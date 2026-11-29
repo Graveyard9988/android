@@ -83,6 +83,9 @@ object Schemas {
         "dialogs-title-text-override-archive" to listOf("title-text-override-archive"),
         "chat-remember-all-replies" to listOf("forward-pro", "forward-pro-replace"),
         "force-no-vibration" to listOf("mask-server-app-name"),
+        "bottom-tabs-open" to listOf("dialogs-bottom-tabs-open"),
+        "snowflakes" to listOf("chat-snowflakes", "action-bar-snowflakes"),
+        "unlimited-pinned-chats" to listOf("unlimited-pinned-chats-count"),
         "bottom-tabs-style" to listOf("bottom-tabs-v2", "m3-bottom-tabs", "ios-bottom-bar", "ios-bottom-navigation-bar"),
         "ios-chats-tab-returns-to-first-folder" to listOf("ios-chats-tab-first-folder"),
         "bottom-tabs-hide-compact-mode" to listOf("compact-mode"),
@@ -221,9 +224,10 @@ object Schemas {
                 ).apply { expanded = true }
             }
         }
-        section(R.string.InuChatDecor) {
-            toggle(InuConfig.CHAT_SNOWFLAKES, R.string.InuChatSnowflakes, onChange = { page, _ -> page.showRestartBulletin() })
-            toggle(InuConfig.ACTION_BAR_SNOWFLAKES, R.string.InuActionBarSnowflakes, onChange = { page, _ -> page.showRestartBulletin() })
+        section(R.string.InuChatBackgroundSection) {
+            toggle(InuConfig.DISABLE_CHAT_BACKGROUNDS, R.string.InuDisableChatBackgrounds)
+            toggle(InuConfig.DISABLE_CHAT_THEMES, R.string.InuDisableChatThemes)
+            toggle(InuConfig.DISABLE_BG_PARALLAX, R.string.InuDisableBgParallax)
         }
         section(R.string.InuLinksAndBrowser) {
             toggle(InuConfig.CONFIRM_INTERNAL_LINKS, R.string.InuConfirmInternalLinks, R.string.InuConfirmInternalLinksInfo)
@@ -638,14 +642,7 @@ object Schemas {
             toggle(InuConfig.LOCAL_REACTIONS, R.string.InuLocalReactions, R.string.InuLocalReactionsInfo)
         }
         section(R.string.InuUnlimitedLimits) {
-            toggle(
-                InuConfig.UNLIMITED_PINNED_CHATS, R.string.InuUnlimitedPinnedChats, R.string.InuUnlimitedPinnedChatsInfo,
-                onChange = { page, _ -> page.refresh() },
-            )
-            slider(
-                InuConfig.UNLIMITED_PINNED_CHATS_COUNT, R.string.InuUnlimitedPinnedChatsCount, 5f, 500f,
-                visible = { InuConfig.UNLIMITED_PINNED_CHATS.value },
-            )
+            toggle(InuConfig.UNLIMITED_PINNED_CHATS, R.string.InuUnlimitedPinnedChats, R.string.InuUnlimitedPinnedChatsInfo)
             toggle(InuConfig.UNLIMITED_FAVORITE_STICKERS, R.string.InuUnlimitedFavoriteStickers, R.string.InuUnlimitedFavoriteStickersInfo)
             toggle(InuConfig.UNLIMITED_FOLDER_CHATS, R.string.InuUnlimitedFolderChats, R.string.InuUnlimitedFolderChatsInfo)
             toggle(InuConfig.LOCAL_FOLDERS, R.string.InuLocalFolders, R.string.InuLocalFoldersInfo)
@@ -712,6 +709,8 @@ object Schemas {
             toggle(InuConfig.ADD_TO_FOLDER_IN_FOLDER, R.string.InuAddToFolderInFolder, R.string.InuAddToFolderInFolderInfo)
             toggle(InuConfig.ADD_TO_FOLDER_IN_CHAT, R.string.InuAddToFolderInChat, R.string.InuAddToFolderInChatInfo)
             toggle(InuConfig.HIDE_ARCHIVE_FROM_CHAT_LIST, R.string.InuHideArchive, onChange = { page, _ -> page.rebuildAll() })
+        }
+        section(R.string.InuUnreadSection) {
             toggle(InuConfig.UNREAD_CHATS_FIRST, R.string.InuUnreadChatsFirst, onChange = { _, _ -> UnreadFirstHelper.refresh() })
             toggle(InuConfig.UNREAD_CHATS_FIRST_PINNED, R.string.InuUnreadChatsFirstPinned, onChange = { _, _ -> UnreadFirstHelper.refresh() })
             toggle(InuConfig.UNREAD_CHATS_ALPHABETICAL, R.string.InuUnreadChatsAlphabetical, R.string.InuUnreadChatsAlphabeticalInfo, onChange = { _, _ -> UnreadFirstHelper.refresh() })
@@ -769,9 +768,6 @@ object Schemas {
                 InuConfig.HIDE_DIALOG_PREVIEW, R.string.InuHideDialogPreview, R.string.InuHideDialogPreviewInfo,
                 onChange = { _, _ -> DialogPreviewHelper.refresh() },
             )
-        }
-        section {
-            link(R.string.InuBottomTabs, R.drawable.entiny_dock_bottom, slug = "dialogs-bottom-tabs-open") { SchemaPageActivity(BOTTOM_TABS) }
         }
         section(R.string.InuDialogsFab) {
             toggle(InuConfig.DIALOGS_FAB_HIDE, R.string.InuDialogsFabHide, onChange = { page, _ -> page.rebuildAll() })
@@ -1094,6 +1090,47 @@ object Schemas {
                 },
             )
         }
+        section(R.string.InuMotion, R.string.InuAnimationSpeedInfo) {
+            toggle(InuConfig.DISABLE_SCRIM_BLUR, R.string.InuDisableScrimBlur, R.string.InuDisableScrimBlurInfo, onChange = { page, _ -> page.refresh() })
+            slider(
+                InuConfig.SCRIM_BLUR_STRENGTH, R.string.InuScrimBlurStrength, 20f, 150f, 5f,
+                format = { "${it.toInt()}%" },
+                visible = { !InuConfig.DISABLE_SCRIM_BLUR.value },
+            )
+            toggle(InuConfig.REDUCE_MENU_MOTION, R.string.InuReduceMenuMotion, R.string.InuReduceMenuMotionInfo)
+            toggle(InuConfig.SIMPLE_ATTACH_POPUP_ANIMATION, R.string.InuSimpleAttachPopupAnimation)
+            toggle(InuConfig.OPTIMIZED_ATTACHMENT_MENU, R.string.InuOptimizedAttachmentMenu, R.string.InuOptimizedAttachmentMenuInfo)
+            choice(
+                InuConfig.PREDICTIVE_BACK_MODE, R.string.InuPredictiveBack,
+                listOf(R.string.InuPredictiveBackOff, R.string.InuPredictiveBackStock, R.string.InuPredictiveBackMaterial3),
+                visible = { Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE },
+                onChange = { page -> page.showRestart() },
+            )
+            custom(
+                "animation-speed", R.string.InuAnimationSpeed,
+                build = { page, id ->
+                    val cell = page.remember(id) {
+                        SliderCell(
+                            page.context!!, min = 0.5f, max = 3f,
+                            defaultValue = InuConfig.ANIMATION_SPEED.default,
+                            initialValue = if (InuConfig.ANIMATION_SPEED.value >= 3f) 3f else InuConfig.ANIMATION_SPEED.value,
+                            step = 0.05f,
+                            title = LocaleController.getString(R.string.InuAnimationSpeed),
+                            format = {
+                                if (it >= 3f) LocaleController.getString(R.string.InuAnimationSpeedInstant)
+                                else String.format("%.2fx", it)
+                            },
+                            onChanged = {
+                                InuConfig.ANIMATION_SPEED.value = if (it >= 3f) 9999f else it
+                                InuHooks.syncAnimationSpeed()
+                            },
+                        )
+                    }
+                    cell.updateColors()
+                    UItem.asCustom(id, cell)
+                },
+            )
+        }
     }
 
     val NETWORK = schema("network-notifications", R.string.InuNetworkAndNotifications, R.drawable.entiny_network_notifications) {
@@ -1286,6 +1323,16 @@ object Schemas {
                     sectionId = id,
                 )
             }
+            group("snowflakes", R.string.InuSnowflakes, onChange = { page, _ -> page.showRestartBulletin() }) { id ->
+                ExpandableBoolGroup(
+                    LocaleController.getString(R.string.InuSnowflakes),
+                    listOf(
+                        ExpandableBoolGroup.Option(R.string.InuChatSnowflakes, InuConfig.CHAT_SNOWFLAKES),
+                        ExpandableBoolGroup.Option(R.string.InuActionBarSnowflakes, InuConfig.ACTION_BAR_SNOWFLAKES),
+                    ),
+                    sectionId = id,
+                )
+            }
         }
         section {
             custom(
@@ -1315,52 +1362,6 @@ object Schemas {
                     page.showRestart()
                 },
             )
-        }
-        section(R.string.InuMotion, R.string.InuAnimationSpeedInfo) {
-            toggle(InuConfig.DISABLE_SCRIM_BLUR, R.string.InuDisableScrimBlur, R.string.InuDisableScrimBlurInfo, onChange = { page, _ -> page.refresh() })
-            slider(
-                InuConfig.SCRIM_BLUR_STRENGTH, R.string.InuScrimBlurStrength, 20f, 150f, 5f,
-                format = { "${it.toInt()}%" },
-                visible = { !InuConfig.DISABLE_SCRIM_BLUR.value },
-            )
-            toggle(InuConfig.REDUCE_MENU_MOTION, R.string.InuReduceMenuMotion, R.string.InuReduceMenuMotionInfo)
-            toggle(InuConfig.SIMPLE_ATTACH_POPUP_ANIMATION, R.string.InuSimpleAttachPopupAnimation)
-            toggle(InuConfig.OPTIMIZED_ATTACHMENT_MENU, R.string.InuOptimizedAttachmentMenu, R.string.InuOptimizedAttachmentMenuInfo)
-            choice(
-                InuConfig.PREDICTIVE_BACK_MODE, R.string.InuPredictiveBack,
-                listOf(R.string.InuPredictiveBackOff, R.string.InuPredictiveBackStock, R.string.InuPredictiveBackMaterial3),
-                visible = { Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE },
-                onChange = { page -> page.showRestart() },
-            )
-            custom(
-                "animation-speed", R.string.InuAnimationSpeed,
-                build = { page, id ->
-                    val cell = page.remember(id) {
-                        SliderCell(
-                            page.context!!, min = 0.5f, max = 3f,
-                            defaultValue = InuConfig.ANIMATION_SPEED.default,
-                            initialValue = if (InuConfig.ANIMATION_SPEED.value >= 3f) 3f else InuConfig.ANIMATION_SPEED.value,
-                            step = 0.05f,
-                            title = LocaleController.getString(R.string.InuAnimationSpeed),
-                            format = {
-                                if (it >= 3f) LocaleController.getString(R.string.InuAnimationSpeedInstant)
-                                else String.format("%.2fx", it)
-                            },
-                            onChanged = {
-                                InuConfig.ANIMATION_SPEED.value = if (it >= 3f) 9999f else it
-                                InuHooks.syncAnimationSpeed()
-                            },
-                        )
-                    }
-                    cell.updateColors()
-                    UItem.asCustom(id, cell)
-                },
-            )
-        }
-        section(R.string.InuChatBackgroundSection) {
-            toggle(InuConfig.DISABLE_CHAT_BACKGROUNDS, R.string.InuDisableChatBackgrounds)
-            toggle(InuConfig.DISABLE_CHAT_THEMES, R.string.InuDisableChatThemes)
-            toggle(InuConfig.DISABLE_BG_PARALLAX, R.string.InuDisableBgParallax)
         }
     }
 

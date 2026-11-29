@@ -87,24 +87,17 @@ object PinHelper {
     @JvmStatic
     fun addLocalPin(account: Int, folderId: Int, filter: MessagesController.DialogFilter?, dialogId: Long) {
         val scope = scopeFor(folderId, filter)
-        val maxExtra = InuConfig.UNLIMITED_PINNED_CHATS_COUNT.value.coerceAtLeast(1)
         val storage = MessagesStorage.getInstance(account) ?: return
-        var evicted: Long? = null
         var nextOrder = 0
         synchronized(cache) {
             val accountMap = cache.get(account) ?: HashMap<Int, LinkedHashMap<Long, Int>>().also { cache.put(account, it) }
             val scopeMap = accountMap.getOrPut(scope) { LinkedHashMap() }
             if (scopeMap.containsKey(dialogId)) return
-            if (scopeMap.size >= maxExtra) {
-                evicted = scopeMap.entries.minByOrNull { it.value }?.key
-                evicted?.let { scopeMap.remove(it) }
-            }
             nextOrder = (scopeMap.values.maxOrNull() ?: 0) + 1
             scopeMap[dialogId] = nextOrder
         }
         storage.storageQueue.postRunnable {
             val db = storage.database ?: return@postRunnable
-            evicted?.let { InuDatabaseHelper.removeLocalPin(db, scope, it) }
             InuDatabaseHelper.saveLocalPin(db, scope, dialogId, nextOrder)
         }
         refresh(account)

@@ -536,9 +536,6 @@ object InuConfig {
     val LOCAL_FOLDERS = BoolItem("local_folders", false)
 
     @JvmField
-    val UNLIMITED_PINNED_CHATS_COUNT = IntItem("unlimited_pinned_chats_count", 20)
-
-    @JvmField
     val HIDE_TRENDING_STICKERS = BoolItem("hide_trending_stickers", true)
 
     @JvmField
