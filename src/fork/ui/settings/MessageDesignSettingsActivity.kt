@@ -48,7 +48,7 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
     override fun withHighlight(itemId: Int): SettingsPageActivity {
         selectedTab = when (itemId) {
             BUTTON_STICKER_TIME_MODE, SLIDER_STICKER_SIZE, STICKER_SHAPE -> Tab.STICKERS
-            TOGGLE_BUBBLE_TAILS, TOGGLE_DISABLE_CHAT_BUBBLES, TOGGLE_COMPACT_EDITED,
+            TOGGLE_BUBBLE_TAILS, TOGGLE_COMPACT_EDITED,
             BUTTON_EDITED_MESSAGE_DATE_MODE, TOGGLE_SHOW_FORWARD_TIME, BUTTON_FORWARD_HEADER_MODE,
             TOGGLE_SHOW_FORWARDS_COUNT, TOGGLE_SHOW_MEDIA_SIZE, TOGGLE_SMALL_GIFS -> Tab.BUBBLES
             else -> Tab.TEXT
@@ -174,12 +174,6 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
                 TOGGLE_BUBBLE_TAILS,
                 LocaleController.getString(R.string.InuBubbleTails),
             ).setChecked(InuConfig.BUBBLE_TAILS.value)
-        )
-        items.add(
-            UItem.asCheck(
-                TOGGLE_DISABLE_CHAT_BUBBLES,
-                LocaleController.getString(R.string.InuDisableChatBubbles),
-            ).setChecked(InuConfig.DISABLE_CHAT_BUBBLES.value)
         )
         items.add(
             UItem.asCheck(
@@ -395,11 +389,6 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
                 (view as? TextCheckCell)?.isChecked = new
             }
 
-            TOGGLE_DISABLE_CHAT_BUBBLES -> {
-                val new = InuConfig.DISABLE_CHAT_BUBBLES.toggle()
-                (view as? TextCheckCell)?.isChecked = new
-            }
-
             TOGGLE_COMPACT_EDITED -> {
                 val new = InuConfig.COMPACT_EDITED.toggle()
                 (view as? TextCheckCell)?.isChecked = new
@@ -462,7 +451,6 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
         private val TOGGLE_SHOW_MEDIA_SIZE = InuUtils.generateId()
         private val TOGGLE_COMPACT_EDITED = InuUtils.generateId()
         private val BUTTON_EDITED_MESSAGE_DATE_MODE = InuUtils.generateId()
-        private val TOGGLE_DISABLE_CHAT_BUBBLES = InuUtils.generateId()
         private val TOGGLE_BUBBLE_TAILS = InuUtils.generateId()
         private val TOGGLE_SMALL_GIFS = InuUtils.generateId()
         private val TOGGLE_WIDE_CHANNEL_POSTS = InuUtils.generateId()
@@ -500,7 +488,6 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("show-media-size", R.string.InuShowMediaSize, TOGGLE_SHOW_MEDIA_SIZE),
                 SearchRegistry.Entry("compact-edited", R.string.InuCompactEdited, TOGGLE_COMPACT_EDITED),
                 SearchRegistry.Entry("edited-message-date", R.string.InuEditedMessageDateMode, BUTTON_EDITED_MESSAGE_DATE_MODE),
-                SearchRegistry.Entry("disable-chat-bubbles", R.string.InuDisableChatBubbles, TOGGLE_DISABLE_CHAT_BUBBLES),
                 SearchRegistry.Entry("bubble-tails", R.string.InuBubbleTails, TOGGLE_BUBBLE_TAILS),
                 SearchRegistry.Entry("small-gifs", R.string.InuSmallGifs, TOGGLE_SMALL_GIFS),
                 SearchRegistry.Entry("wide-channel-posts", R.string.InuWideChannelPosts, TOGGLE_WIDE_CHANNEL_POSTS),
