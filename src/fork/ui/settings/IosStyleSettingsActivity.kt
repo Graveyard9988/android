@@ -38,6 +38,23 @@ class IosStyleSettingsActivity : SettingsPageActivity() {
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         val context = context ?: return
         iosGroup.addTo(items) { onIosOptionsChanged(it) }
+        if (InuConfig.IOS_MESSAGE_MENU.value) {
+            items.add(
+                UItem.asButton(
+                    BUTTON_MESSAGE_MENU_TRIGGER,
+                    LocaleController.getString(R.string.InuMessageMenuTrigger),
+                    LocaleController.getString(MESSAGE_MENU_TRIGGERS.getOrElse(InuConfig.IOS_MESSAGE_MENU_TRIGGER.value) { MESSAGE_MENU_TRIGGERS[0] }),
+                )
+            )
+            items.add(
+                mkTwoLineCheckItem(
+                    TOGGLE_MESSAGE_MENU_SWIPE,
+                    R.string.InuMessageMenuSwipe,
+                    R.string.InuMessageMenuSwipeInfo,
+                    InuConfig.IOS_MESSAGE_MENU_SWIPE.value,
+                )
+            )
+        }
         items.add(UItem.asButton(BUTTON_BOTTOM_TABS, R.drawable.entiny_dock_bottom, LocaleController.getString(R.string.InuBottomTabs)))
         items.add(UItem.asButton(BUTTON_IOS_PROFILE, R.drawable.menu_profile_colors, LocaleController.getString(R.string.InuIosProfile)))
         items.add(UItem.asShadow(null))
@@ -178,6 +195,27 @@ class IosStyleSettingsActivity : SettingsPageActivity() {
                 inputBarPreviewCell?.updateInputBarState()
             }
 
+            BUTTON_MESSAGE_MENU_TRIGGER -> {
+                val ctx = context ?: return
+                showDialog(
+                    RadioDialogBuilder(ctx, getResourceProvider())
+                        .setTitle(LocaleController.getString(R.string.InuMessageMenuTrigger))
+                        .setItems(
+                            MESSAGE_MENU_TRIGGERS.map { RadioDialogBuilder.Item(LocaleController.getString(it)) },
+                            InuConfig.IOS_MESSAGE_MENU_TRIGGER.value,
+                        ) { _, which ->
+                            if (InuConfig.IOS_MESSAGE_MENU_TRIGGER.value == which) return@setItems
+                            InuConfig.IOS_MESSAGE_MENU_TRIGGER.value = which
+                            listView.adapter.update(true)
+                        }.create()
+                )
+            }
+
+            TOGGLE_MESSAGE_MENU_SWIPE -> {
+                val new = InuConfig.IOS_MESSAGE_MENU_SWIPE.toggle()
+                (view as? NotificationsCheckCell)?.isChecked = new
+            }
+
             BUTTON_GLASS_GLARE -> {
                 val ctx = context ?: return
                 showDialog(
@@ -258,6 +296,13 @@ class IosStyleSettingsActivity : SettingsPageActivity() {
         private val TOGGLE_COMPACT_INPUT_SIZE = InuUtils.generateId()
         private val TOGGLE_COMMANDS_NEAR_STICKERS = InuUtils.generateId()
         private val BUTTON_ACTION_BUTTON_STYLE = InuUtils.generateId()
+        private val BUTTON_MESSAGE_MENU_TRIGGER = InuUtils.generateId()
+        private val TOGGLE_MESSAGE_MENU_SWIPE = InuUtils.generateId()
+        private val MESSAGE_MENU_TRIGGERS = intArrayOf(
+            R.string.InuMessageMenuTriggerTap,
+            R.string.InuMessageMenuTriggerLongPress,
+            R.string.InuMessageMenuTriggerBoth,
+        )
 
         @JvmField
         val PAGE = SearchRegistry.Page(
@@ -277,6 +322,8 @@ class IosStyleSettingsActivity : SettingsPageActivity() {
                 // entiny: slugs kept verbatim from AppearanceSettingsActivity so old deeplinks keep resolving
                 SearchRegistry.Entry("ios-chat-list", R.string.InuIosChatList, TOGGLE_IOS_CHAT_LIST),
                 SearchRegistry.Entry("ios-message-menu", R.string.InuIosMessageMenu, TOGGLE_IOS_MESSAGE_MENU),
+                SearchRegistry.Entry("ios-message-menu-trigger", R.string.InuMessageMenuTrigger, BUTTON_MESSAGE_MENU_TRIGGER),
+                SearchRegistry.Entry("ios-message-menu-swipe", R.string.InuMessageMenuSwipe, TOGGLE_MESSAGE_MENU_SWIPE),
                 SearchRegistry.Entry("ios-button-placement", R.string.InuIosButtonPlacement, TOGGLE_IOS_BUTTON_PLACEMENT),
                 SearchRegistry.Entry("ios-input-appearance", R.string.InuIosInputAppearance, TOGGLE_IOS_INPUT_APPEARANCE),
                 SearchRegistry.Entry("compact-input-size", R.string.InuCompactInputSize, TOGGLE_COMPACT_INPUT_SIZE),

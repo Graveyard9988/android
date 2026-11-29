@@ -5,6 +5,7 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.ui.Components.ReactionsContainerLayout
@@ -42,6 +43,10 @@ class MessageMenuOverlay(
     private var lastY = 0f
     private var dragging = false
     private var capturing = false
+    private val hover = MessageMenuGestureHelper.Hover()
+    private var picking = false
+    private var downX = 0f
+    private var downInMenu = false
 
     init {
         addView(menu)
@@ -124,8 +129,11 @@ class MessageMenuOverlay(
                 pointerId = -1
                 dragging = false
                 capturing = false
+                picking = false
+                downX = event.x
                 downY = event.y
                 lastY = event.y
+                downInMenu = isInMenu(event.rawX, event.rawY)
                 if (listener.contains(event.rawX, event.rawY)) {
                     pointerId = event.getPointerId(0)
                     capturing = true
@@ -141,13 +149,51 @@ class MessageMenuOverlay(
                     lastY = event.y
                     return true
                 }
+                val dy = Math.abs(event.y - downY)
+                if (!capturing && downInMenu && MessageMenuGestureHelper.swipeToPick && !listener.canScroll() &&
+                    dy > touchSlop && dy > Math.abs(event.x - downX) &&
+                    !scrollsUnder(menu, event.rawX, event.rawY - (event.y - downY))
+                ) {
+                    picking = true
+                    return true
+                }
             }
         }
         return super.onInterceptTouchEvent(event)
     }
 
+    private fun isInMenu(rawX: Float, rawY: Float): Boolean {
+        menu.getLocationOnScreen(position)
+        return rawX >= position[0] && rawX < position[0] + menu.width &&
+            rawY >= position[1] && rawY < position[1] + menu.height
+    }
+
+    private fun scrollsUnder(view: View, rawX: Float, rawY: Float): Boolean {
+        if (view.visibility != View.VISIBLE) return false
+        view.getLocationOnScreen(position)
+        if (rawX < position[0] || rawX >= position[0] + view.width || rawY < position[1] || rawY >= position[1] + view.height) return false
+        if (view.canScrollVertically(1) || view.canScrollVertically(-1)) return true
+        if (view !is ViewGroup) return false
+        return (0 until view.childCount).any { scrollsUnder(view.getChildAt(it), rawX, rawY) }
+    }
+
     override fun onTouchEvent(event: MotionEvent): Boolean {
         val action = event.actionMasked
+        if (picking) {
+            when (action) {
+                MotionEvent.ACTION_MOVE -> hover.move(menu, event.rawX, event.rawY)
+                MotionEvent.ACTION_UP -> {
+                    picking = false
+                    hover.release(menu, event.rawX, event.rawY)
+                }
+
+                MotionEvent.ACTION_CANCEL -> {
+                    picking = false
+                    hover.cancel()
+                }
+            }
+            return true
+        }
         if (pointerId < 0) {
             if (action == MotionEvent.ACTION_DOWN) listener.dismiss()
             return true

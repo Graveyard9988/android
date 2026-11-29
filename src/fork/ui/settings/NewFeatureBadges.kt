@@ -10,6 +10,8 @@ object NewFeatureBadges {
         "bottom-tabs-open",
         "settings-web-links",
         "ios-profile-open",
+        "ios-message-menu-trigger",
+        "ios-message-menu-swipe",
     )
 
     val active: Boolean get() = SLUGS.isNotEmpty()

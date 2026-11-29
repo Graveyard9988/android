@@ -70,6 +70,7 @@ entinygram is built on top of [inugram](https://github.com/teidesu/inugram). for
 - **liquid glass controls** — live preview, separate ios bottom-bar transparency, and a reset for glass settings - *inspired by LiquidGram and Easygram*
 - **ios glass details** — a brief highlight on the selected tab, denser glass behind message actions, and a soft blur under the chat header
 - **ios profile** — header colored from the avatar when no profile color is set (auto, vivid, dark, muted palettes), tinted page and cards, round action buttons with labels underneath, equalizer in the music pill and an avatar pulse to the beat, gifts in draggable floating bubbles - *inspired by iOS Profile V2 (@nufxa)*
+- **ios message menu gestures** — open the ios-style message menu on long press, with selection moved to a Select item, and slide your finger to an action - *inspired by iOS Message Menu (@nufxa)*
 - **themes & chrome** — standalone amoled, material 3 colors for monet themes, liquid-glass refraction, tint and blur strength, avatar corner radius, action button colors, chat input text size, optional font scaling for messages
 - adjustable backdrop blur behind message menus - *inspired by NagramXF*
 - **glass glare** — disabled, default or solid outline

@@ -191,6 +191,7 @@ object ChatHelper {
     const val OPTION_LOCAL_EDIT_RESET = 535
     const val OPTION_SAVE_VOICE_TO_DOWNLOADS = 536
     const val OPTION_BOOKMARK = 537
+    const val OPTION_SELECT = 538
 
 
     private fun getForwardsCount(msg: MessageObject?): Int {
@@ -580,6 +581,14 @@ object ChatHelper {
             items.add(LocaleController.getString(R.string.InuHideMessage))
             options.add(OPTION_HIDE_MESSAGE)
             icons.add(R.drawable.entiny_eye_off)
+        }
+
+        if (MessageMenuGestureHelper.opensOnLongPress() && isMenuItemEnabled(MessageMenuConfig.Item.SELECT) &&
+            activity.inu_canSelectMessage(selectedObject)
+        ) {
+            items.add(LocaleController.getString(R.string.Select))
+            options.add(OPTION_SELECT)
+            icons.add(R.drawable.msg_select)
         }
 
         // entiny: with Forward Pro replacing Forward, its sheet toggles cover both extra entries
@@ -1186,6 +1195,8 @@ object ChatHelper {
                     LocaleController.getString(R.string.Undo),
                 ) { BlockedMessagesHelper.unhideManually(activity.chatAdapter, messages) }.show()
             }
+
+            OPTION_SELECT -> activity.inu_selectMessage(selectedObject)
 
             OPTION_FORWARD_PRO -> {
                 ForwardProHelper.openSheet(activity, selectedObjectGroup?.messages ?: listOf(selectedObject), forcePro = true)

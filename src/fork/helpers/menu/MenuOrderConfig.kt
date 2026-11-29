@@ -4,6 +4,7 @@ import android.content.SharedPreferences
 import desu.inugram.InuConfig
 import desu.inugram.helpers.chat.ChatActionsHelper
 import desu.inugram.helpers.chat.ChatHelper
+import desu.inugram.helpers.chat.MessageMenuGestureHelper
 import desu.inugram.helpers.feed.FeedHelper
 import org.json.JSONArray
 import org.json.JSONObject
@@ -501,6 +502,7 @@ class MessageMenuConfig(key: String) : MenuOrderConfig<MessageMenuConfig.Item>(k
         BOOKMARK("bookmark", listOf(ChatHelper.OPTION_BOOKMARK), R.string.InuBookmarkAdd, R.drawable.msg_fave),
         LOCAL_EDIT("local_edit", listOf(ChatHelper.OPTION_LOCAL_EDIT, ChatHelper.OPTION_LOCAL_EDIT_RESET), R.string.InuLocalEditMessage, R.drawable.msg_edit),
         HIDE_MESSAGE("hide_message", listOf(ChatHelper.OPTION_HIDE_MESSAGE), R.string.InuHideMessage, R.drawable.entiny_eye_off),
+        SELECT("select", listOf(ChatHelper.OPTION_SELECT), R.string.Select, R.drawable.msg_select),
         ACTIONS("actions", listOf(ChatHelper.OPTION_PLUGIN_ACTIONS), R.string.InuActions, R.drawable.msg_settings_old),
 
         SLOT_REPLY("slot_reply", emptyList(), R.string.Reply, R.drawable.menu_reply, true),
@@ -513,6 +515,7 @@ class MessageMenuConfig(key: String) : MenuOrderConfig<MessageMenuConfig.Item>(k
                 FORWARD_PRO -> InuConfig.FORWARD_PRO.value
                 ADD_FILTER -> InuConfig.REGEX_FILTER_ENABLED.value
                 EDIT_HISTORY -> InuConfig.SAVE_EDITED_MESSAGES.value
+                SELECT -> MessageMenuGestureHelper.opensOnLongPress()
                 ACTIONS -> InuConfig.PLUGINS_ENABLED.value
                 else -> true
             }
