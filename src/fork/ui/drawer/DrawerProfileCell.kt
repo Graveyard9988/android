@@ -270,9 +270,7 @@ class DrawerProfileCell(
         } else {
             PhoneFormat.getInstance().format("+" + user.phone)
         }
-        val avatarDrawable = AvatarDrawable(user)
-        avatarDrawable.setColor(Theme.getColor(Theme.key_avatar_backgroundInProfileBlue))
-        avatarImageView.setForUserOrChat(user, avatarDrawable)
+        avatarImageView.setForUserOrChat(user, AvatarDrawable(user))
     }
 
     private fun updateBadge(user: TLRPC.User) {

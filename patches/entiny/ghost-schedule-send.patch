@@ -25,7 +25,7 @@ index 0000000..0000000 100644
          long myId = getUserConfig().getClientUserId();
          boolean isChannel = false;
          if (!DialogObject.isEncryptedDialog(peer)) {
-@@ -4495,6 +4501,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -4496,6 +4502,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          final SendMessageChatArguments sendMessageChatArguments = sendMessageParams.sendMessageChatArguments != null ?
                  sendMessageParams.sendMessageChatArguments : SendMessageChatArguments.EMPTY;
          String message = sendMessageParams.message;
@@ -33,7 +33,7 @@ index 0000000..0000000 100644
          String caption = sendMessageParams.caption;
          TLRPC.MessageMedia location = sendMessageParams.location;
          TLRPC.TL_photo photo = sendMessageParams.photo;
-@@ -7814,6 +7821,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -7815,6 +7822,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
      }
  
      protected void performSendMessageRequestMulti(final TLObject request, final ArrayList<MessageObject> msgObjs, final ArrayList<String> originalPaths, final ArrayList<Object> parentObjects, DelayedMessage delayedMessage, boolean scheduled) {
@@ -41,7 +41,7 @@ index 0000000..0000000 100644
          for (int a = 0, size = msgObjs.size(); a < size; a++) {
              putToSendingMessages(msgObjs.get(a).messageOwner, scheduled);
          }
-@@ -8163,6 +8171,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -8164,6 +8172,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
      }
  
      protected void performSendMessageRequest(final TLObject req, final MessageObject msgObj, final String originalPath, DelayedMessage parentMessage, boolean check, DelayedMessage delayedMessage, Object parentObject, HashMap<String, String> params, boolean scheduled) {
@@ -53,12 +53,12 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -23594,7 +23594,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -23601,7 +23601,7 @@ public class ChatActivity extends BaseFragment implements
                  boolean scheduled = (Boolean) args[2];
                  int mode = (Integer) args[3];
                  if (mode != chatMode && chatMode != MODE_SAVED && chatMode != MODE_SUGGESTIONS) {
 -                    if (chatMode != MODE_SCHEDULED && mode == MODE_SCHEDULED && !isPaused && LaunchActivity.getSafeLastFragment() == this && messagePreviewParams == null) {
 +                    if (chatMode != MODE_SCHEDULED && mode == MODE_SCHEDULED && !isPaused && LaunchActivity.getSafeLastFragment() == this && messagePreviewParams == null && !desu.inugram.helpers.security.GhostScheduleHelper.justScheduled(dialog_id)) {
-                         if (!arr.isEmpty() && arr.get(0).getId() < 0) {
+                         if (!arr.isEmpty() && arr.get(0).getId() < 0 && !desu.inugram.helpers.plugins.telegram.PluginCompose.isScheduledByPlugin(arr.get(0))) {
                              openScheduledMessages(arr.get(0).getId(), arr.get(0).messageOwner != null && arr.get(0).messageOwner.video_processing_pending);
                          }

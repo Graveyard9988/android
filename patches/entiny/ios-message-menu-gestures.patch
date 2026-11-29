@@ -28,7 +28,7 @@ index 0000000..0000000 100644
              createMenu(view, true, false, x, y, false);
          }
  
-@@ -18824,6 +18826,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -18831,6 +18833,7 @@ public class ChatActivity extends BaseFragment implements
              if (messageMetricsView != null) {
                  messageMetricsView.setIsUserActive();
              }
@@ -36,7 +36,7 @@ index 0000000..0000000 100644
  
              float expandY;
              if (AndroidUtilities.isInMultiwindow || isInBubbleMode()) {
-@@ -32774,6 +32777,43 @@ public class ChatActivity extends BaseFragment implements
+@@ -32781,6 +32784,43 @@ public class ChatActivity extends BaseFragment implements
          return createMenu(v, single, listView, x, y, searchGroup, longpress, false);
      }
  
@@ -80,7 +80,7 @@ index 0000000..0000000 100644
      private boolean inu_needExpandReactions = false;
      public boolean inu_createMenuExpanded(View v, float x, float y) {
          inu_needExpandReactions = true;
-@@ -32986,7 +33026,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -32993,7 +33033,7 @@ public class ChatActivity extends BaseFragment implements
              allowChatActions = false;
          }
  
@@ -89,7 +89,7 @@ index 0000000..0000000 100644
              if (getParentActivity() == null) {
                  return false;
              }
-@@ -43545,6 +43585,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -43552,6 +43592,7 @@ public class ChatActivity extends BaseFragment implements
  
          @Override
          public void didLongPress(ChatMessageCell cell, float x, float y) {

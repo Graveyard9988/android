@@ -40,7 +40,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
-@@ -1220,17 +1220,23 @@ public class LocaleController {
+@@ -1225,17 +1225,23 @@ public class LocaleController {
      // on a parse error returns the strings read so far, or null with nullOnError, so a partial file
      // is never merged or saved over a good one; setReloadFlag is false off the UI thread
      private HashMap<String, String> getLocaleFileStrings(File file, boolean preserveEscapes, boolean nullOnError, boolean setReloadFlag) {
@@ -66,7 +66,7 @@ index 0000000..0000000 100644
              int eventType = parser.getEventType();
              String name = null;
              String value = null;
-@@ -1274,6 +1280,9 @@ public class LocaleController {
+@@ -1279,6 +1285,9 @@ public class LocaleController {
                  }
                  eventType = parser.next();
              }
@@ -76,7 +76,7 @@ index 0000000..0000000 100644
              return stringMap;
          } catch (Exception e) {
              try {
-@@ -2081,9 +2090,13 @@ public class LocaleController {
+@@ -2086,9 +2095,13 @@ public class LocaleController {
          is24HourFormat = DateFormat.is24HourFormat(ApplicationLoader.applicationContext);
          systemDefaultLocale = newConfig.locale;
          if (languageOverride != null) {

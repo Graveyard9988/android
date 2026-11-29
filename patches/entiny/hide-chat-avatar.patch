@@ -34,7 +34,7 @@ index 0000000..0000000 100644
              avatarX = lerp(prevAvatarTranslation, avatarX, avatarAnimationProgress);
          }
          avatarContainer.setTranslationX(avatarX);
-@@ -10503,9 +10503,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10505,9 +10505,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
  
              if (previousTransitionFragment != null) {
                  ChatAvatarContainer avatarContainer = previousTransitionFragment.getAvatarContainer();
@@ -44,7 +44,7 @@ index 0000000..0000000 100644
                  if (avatarContainer != null && avatarContainer.getSubtitleTextView() instanceof SimpleTextView && ((SimpleTextView) avatarContainer.getSubtitleTextView()).getLeftDrawable() != null || avatarContainer.statusMadeShorter[0] || isPreviousTopicsSubtitleDifferent(avatarContainer)) {
                      transitionOnlineText = avatarContainer.getSubtitleTextView();
                      transitionOnlineTextOffsetX = getTransitionOnlineTextOffsetX();
-@@ -10601,7 +10598,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10603,7 +10600,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              if (previousFragment instanceof ChatActivity) {
                  ChatAvatarContainer avatarContainer = ((ChatActivity) previousFragment).getAvatarContainer();
                  AndroidUtilities.doOnPreDraw(avatarContainer, () -> {
@@ -52,7 +52,7 @@ index 0000000..0000000 100644
                      fixAvatarImageInCenter();
                  });
                  View subtitleTextView = avatarContainer.getSubtitleTextView();
-@@ -10615,7 +10611,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10617,7 +10613,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  // topics, also in the side panel of the chat list: the avatar goes back to where the header shows it
                  final ChatAvatarContainer avatarContainer = previousTransitionFragment.getAvatarContainer();
                  AndroidUtilities.doOnPreDraw(avatarContainer, () -> {

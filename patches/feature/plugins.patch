@@ -6,19 +6,20 @@ Subject: Add the QuickJS plugin engine (hooks, action rows)
 ---
  TMessagesProj/jni/gifvideo.cpp                |  13 ++
  TMessagesProj/src/main/AndroidManifest.xml    |   4 +
+ .../telegram/messenger/LocaleController.java  |   5 +
  .../org/telegram/messenger/MessageObject.java |   4 +-
- .../messenger/MessagesController.java         | 131 +++++++++------
+ .../messenger/MessagesController.java         | 131 ++++++++------
  .../messenger/SendMessageChatArguments.java   |   7 +
- .../messenger/SendMessagesHelper.java         |  38 ++++-
+ .../messenger/SendMessagesHelper.java         |  39 ++++-
  .../telegram/tgnet/ConnectionsManager.java    |   8 +-
  .../telegram/ui/Cells/ChatMessageCell.java    |   2 +-
  .../java/org/telegram/ui/Cells/TextCell.java  |   2 +-
- .../java/org/telegram/ui/ChatActivity.java    | 159 +++++++++++++++---
+ .../java/org/telegram/ui/ChatActivity.java    | 161 +++++++++++++++---
  .../ui/Components/AnimatedFileNative.java     |   7 +
  .../ui/Components/ChatAvatarContainer.java    |   9 +-
  .../org/telegram/ui/GroupCreateActivity.java  |  33 +++-
  .../java/org/telegram/ui/LaunchActivity.java  |   1 +
- 14 files changed, 322 insertions(+), 96 deletions(-)
+ 15 files changed, 329 insertions(+), 97 deletions(-)
 
 diff --git a/TMessagesProj/jni/gifvideo.cpp b/TMessagesProj/jni/gifvideo.cpp
 index 0000000..0000000 100644
@@ -59,6 +60,22 @@ index 0000000..0000000 100644
          <activity
              android:name="org.telegram.ui.PopupNotificationActivity"
              android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize"
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
+@@ -816,6 +816,11 @@ public class LocaleController {
+         }
+     }
+ 
++    public String inu_getPluralForm(String lang, int n) {
++        PluralRules rules = allRules.get(lang);
++        return rules == null ? null : stringForQuantity(rules.quantityForNumber(n));
++    }
++
+     private String stringForQuantity(int quantity) {
+         switch (quantity) {
+             case QUANTITY_ZERO:
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
@@ -371,7 +388,15 @@ index 0000000..0000000 100644
          int sendResult = 0;
          long myId = getUserConfig().getClientUserId();
          boolean isChannel = false;
-@@ -4044,7 +4047,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -2509,6 +2512,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                 newMsg.params = new HashMap<>();
+                 newMsg.params.put("fwd_id", "" + msgObj.getId());
+                 newMsg.params.put("fwd_peer", "" + msgObj.getDialogId());
++                desu.inugram.helpers.plugins.telegram.PluginCompose.markForward(newMsg);
+                 if (!msgObj.messageOwner.restriction_reason.isEmpty()) {
+                     newMsg.restriction_reason = msgObj.messageOwner.restriction_reason;
+                     newMsg.flags |= 4194304;
+@@ -4044,7 +4048,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
              req.msg_id = messageObject.messageOwner.fwd_from.saved_from_msg_id;
          } else {
              req.peer = getMessagesController().getInputPeer(messageObject.getDialogId());
@@ -380,7 +405,7 @@ index 0000000..0000000 100644
          }
          req.add_to_recent = addToRecent;
          if (addToRecent && addedReaction != null) {
-@@ -4482,6 +4485,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -4482,6 +4486,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
      }
  
      public void sendMessage(SendMessageParams sendMessageParams) {
@@ -388,7 +413,7 @@ index 0000000..0000000 100644
          desu.inugram.helpers.UrlCleanerHelper.markPendingRedirects(sendMessageParams);
          final SendMessageChatArguments sendMessageChatArguments = sendMessageParams.sendMessageChatArguments != null ?
                  sendMessageParams.sendMessageChatArguments : SendMessageChatArguments.EMPTY;
-@@ -5028,7 +5032,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -5028,7 +5033,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                  if (newMsg.attachPath == null) {
                      newMsg.attachPath = "";
                  }
@@ -398,7 +423,7 @@ index 0000000..0000000 100644
                  newMsg.out = true;
                  TLRPC.Chat chat = sendToPeer != null ? getMessagesController().getChat(sendToPeer.channel_id) : null;
                  if (isChannel && sendToPeer != null && (chat == null || !chat.signatures)) {
-@@ -7666,7 +7671,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -7666,7 +7672,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          }
      }
  
@@ -407,7 +432,7 @@ index 0000000..0000000 100644
          TLRPC.Message message;
          if (mid > 0) {
              message = editingMessages.get(mid);
-@@ -7800,6 +7805,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -7800,6 +7806,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
              return;
          }
  
@@ -415,7 +440,7 @@ index 0000000..0000000 100644
          int reqId = getConnectionsManager().sendRequest(request, (response, error) -> {
              if (error != null && FileRefController.isFileRefError(error.text)) {
                  final int fileRefIndex = FileRefController.getFileRefErrorIndex(error.text);
-@@ -8070,6 +8076,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -8070,6 +8077,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                      }
                      Utilities.stageQueue.postRunnable(() -> getMessagesController().processUpdates(updates, false));
                  } else {
@@ -425,7 +450,7 @@ index 0000000..0000000 100644
                      AlertsCreator.processError(currentAccount, error, null, request);
                      isSentError = true;
                  }
-@@ -8184,6 +8193,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -8184,6 +8194,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          }
          final TLRPC.Message newMsgObj = msgObj.messageOwner;
          putToSendingMessages(newMsgObj, scheduled);
@@ -435,7 +460,7 @@ index 0000000..0000000 100644
          if (desu.inugram.helpers.UrlCleanerHelper.holdSend(currentAccount, req, Collections.singletonList(msgObj), scheduled, () -> performSendMessageRequest(req, msgObj, originalPath, parentMessage, check, delayedMessage, parentObject, params, scheduled))) {
              return;
          }
-@@ -8197,6 +8209,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -8197,6 +8210,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
              return;
          }
  
@@ -443,7 +468,7 @@ index 0000000..0000000 100644
          newMsgObj.reqId = getConnectionsManager().sendRequest(req, (response, error) -> {
              if (error != null && (req instanceof TLRPC.TL_messages_sendMedia || req instanceof TL_ephemeral.TL_sendMessage || req instanceof TLRPC.TL_messages_editMessage || req instanceof TLRPC.TL_messages_addPollAnswer) && FileRefController.isFileRefError(error.text)) {
                  if (FileRefController.isFileRefErrorCover(error.text)) {
-@@ -8618,6 +8631,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -8618,6 +8632,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                              }
                          }
                      } else {
@@ -453,7 +478,7 @@ index 0000000..0000000 100644
                          AlertsCreator.processError(currentAccount, error, null, req);
                          isSentError = true;
                      }
-@@ -8727,7 +8743,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -8727,7 +8744,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          return false;
      }
  
@@ -462,7 +487,7 @@ index 0000000..0000000 100644
          updateMediaPaths(newMsgObj, sentMessage, newMsgId, Collections.singletonList(originalPath), post, -1, params);
      }
  
-@@ -10207,6 +10223,11 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -10207,6 +10224,11 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          if (paths == null && originalPaths == null && uris == null || paths != null && originalPaths != null && paths.size() != originalPaths.size()) {
              return;
          }
@@ -474,7 +499,7 @@ index 0000000..0000000 100644
          Utilities.globalQueue.postRunnable(() -> {
              int error = 0;
              long[] groupId = new long[1];
-@@ -10969,6 +10990,12 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -10969,6 +10991,12 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          if (media.isEmpty()) {
              return;
          }
@@ -487,7 +512,7 @@ index 0000000..0000000 100644
          if (media.size() == 1 && media.get(0).videoEditedInfo != null && media.get(0).videoEditedInfo.roundVideo) {
              // The grouped/document dispatch below (and prepareSendingPhoto's video branch) never
              // preserve VideoEditedInfo.roundVideo, so a video sent this way always lands as a
-@@ -12408,6 +12435,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -12408,6 +12436,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
      }
  
      public static class SendMessageParams {
@@ -826,6 +851,15 @@ index 0000000..0000000 100644
                      createUnreadMessageAfterId = unreadAfterId;
                      startLoadFromMessageId = startLoadFrom;
                      needSelectFromMessageId = needSelect;
+@@ -23116,7 +23177,7 @@ public class ChatActivity extends BaseFragment implements
+                 int mode = (Integer) args[3];
+                 if (mode != chatMode && chatMode != MODE_SAVED && chatMode != MODE_SUGGESTIONS) {
+                     if (chatMode != MODE_SCHEDULED && mode == MODE_SCHEDULED && !isPaused && LaunchActivity.getSafeLastFragment() == this && messagePreviewParams == null) {
+-                        if (!arr.isEmpty() && arr.get(0).getId() < 0) {
++                        if (!arr.isEmpty() && arr.get(0).getId() < 0 && !desu.inugram.helpers.plugins.telegram.PluginCompose.isScheduledByPlugin(arr.get(0))) {
+                             openScheduledMessages(arr.get(0).getId(), arr.get(0).messageOwner != null && arr.get(0).messageOwner.video_processing_pending);
+                         }
+                     }
 @@ -26511,7 +26572,7 @@ public class ChatActivity extends BaseFragment implements
      private Runnable updateStreamingTopic;
  

@@ -9,6 +9,8 @@ Subject: non-island ui in various parts of the app
  .../telegram/ui/ActionBar/BaseFragment.java   |   6 +-
  .../ui/ActionBar/SimpleActionBar.java         |  81 +++++--
  .../ui/ActionBar/SimpleActionBarMenu.java     |  14 +-
+ .../org/telegram/ui/CacheControlActivity.java |  20 +-
+ .../org/telegram/ui/CachedMediaLayout.java    |   2 +-
  .../org/telegram/ui/CalendarActivity.java     |  14 +-
  .../java/org/telegram/ui/CallLogActivity.java |  20 +-
  .../telegram/ui/ChannelAdminLogActivity.java  |  25 ++-
@@ -28,14 +30,14 @@ Subject: non-island ui in various parts of the app
  .../telegram/ui/Components/MediaActivity.java |  21 +-
  .../ui/Components/MentionsContainerView.java  |  19 +-
  .../ui/Components/RecyclerListView.java       |  15 +-
- .../Components/ScrollSlidingTextTabStrip.java | 118 ++++++++++-
+ .../Components/ScrollSlidingTextTabStrip.java | 104 ++++++++-
  .../ui/Components/SearchTagsList.java         |   3 +
  .../telegram/ui/Components/ShareAlert.java    |  39 +++-
  .../ui/Components/SharedMediaLayout.java      |  61 +++++-
  .../ui/Components/TopicsSidePanel.java        |   7 +-
  .../ui/Components/TopicsTabsView.java         |  78 ++++---
  .../ui/Components/TranslateButton.java        |   4 +-
- .../ui/Components/ViewPagerFixed.java         |  12 +-
+ .../ui/Components/ViewPagerFixed.java         |  31 ++-
  .../blur3/drawable/GlassRimRenderer.java      |   4 +-
  .../impl/BlurredBackgroundProviderImpl.java   |  13 +-
  .../chat/ChatInputViewsContainer.java         |  31 ++-
@@ -43,21 +45,26 @@ Subject: non-island ui in various parts of the app
  .../ChatActivityActionsButtonsLayout.java     |  19 ++
  .../ChatActivityChannelButtonsLayout.java     |  33 ++-
  .../ui/Components/glass/GlassTabView.java     |   5 +-
+ .../org/telegram/ui/DataUsage2Activity.java   |  31 ++-
  .../java/org/telegram/ui/DialogsActivity.java | 173 ++++++++++-----
- .../java/org/telegram/ui/ProfileActivity.java |  61 ++++--
+ .../ui/Gifts/ResaleGiftsFragment.java         |   2 +
+ .../java/org/telegram/ui/ProfileActivity.java |  63 ++++--
  .../java/org/telegram/ui/QrShare/QrGlass.java |   3 +
  .../org/telegram/ui/QrShare/QrShareView.java  |   1 +
  .../org/telegram/ui/QrShare/RimPainter.java   |   1 +
  .../ui/SearchTabsAndFiltersLayout.java        |   7 +
  .../org/telegram/ui/SettingsActivity.java     |   4 +-
+ .../telegram/ui/Stars/BotStarsActivity.java   |  25 ++-
+ .../telegram/ui/Stars/StarsIntroActivity.java |  38 +++-
  .../org/telegram/ui/StatisticActivity.java    |  17 ++
+ .../org/telegram/ui/TON/TONIntroActivity.java |  38 +++-
  .../java/org/telegram/ui/bots/BotAdView.java  |   2 +-
  .../ui/bots/BotCommandsMenuContainer.java     |   4 +-
  .../bots/ChatAttachAlertBotWebViewLayout.java |   5 +-
  .../java/org/telegram/ui/iv/RichEditor.java   |   4 +-
  .../utils/glass/BaseFragmentSimpleGlass.java  |   6 +-
  .../utils/glass/GlassCaptureSourceCanvas.java |  52 +++--
- 53 files changed, 1127 insertions(+), 373 deletions(-)
+ 60 files changed, 1262 insertions(+), 401 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 index 0000000..0000000 100644
@@ -475,6 +482,94 @@ index 0000000..0000000 100644
          }
          addView(item, index, lp);
          item.setOnClickListener(v -> {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java
+@@ -1262,6 +1262,9 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+             @Override
+             public float tabsPinnedTop(SiblingRecyclerPagerLayout parent) {
+                 // the glass of the tabs (inset by 9.66dp) 7dp under the header's buttons
++                if (desu.inugram.helpers.theme.NonIslandHelper.headers()) {
++                    return Math.max(0, contentInsetTop + ActionBar.getCurrentActionBarHeight() - dp(7));
++                }
+                 return Math.max(0, BaseFragmentSimpleGlass.getPillGlassTop(contentInsetTop) - dp(9.66f));
+             }
+ 
+@@ -1372,7 +1375,9 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+         getBaseSimpleGlass().setCapture((canvas, position) ->
+                 scrollCoordinator.captureScrollingContent(canvas, position, listCapture));
+ 
++        if (!desu.inugram.helpers.theme.NonIslandHelper.applyClassicHeaderBackground(listTopOverlay, null, resourceProvider, getBaseSimpleGlass(), desu.inugram.helpers.theme.NonIslandHelper.headers(), () -> !actionBarShownAnimator.getValue())) {
+         listTopOverlay.setBackground(getBaseSimpleGlass().createActionBarFadeDrawable(listTopOverlay));
++        }
+         simpleActionBar.setBackground(null);
+ 
+         setListViewParams(contentInsetTop, contentInsetBottom);
+@@ -1398,15 +1403,21 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+             }
+         };
+         tabsContainer = cachedMediaLayout.takeTabsContainer();
++        if (desu.inugram.helpers.theme.NonIslandHelper.headers()) {
++            tabsContainer.setPadding(0, 0, 0, 0);
++            desu.inugram.ui.TabsPillDrawer.attach(cachedMediaLayout.tabs, getBaseSimpleGlass().frostedFactory, resourceProvider);
++        } else {
+         tabsContainer.setBackground(getBaseSimpleGlass().factory
+                 .create(tabsContainer)
+                 .setColorProvider(BlurredBackgroundProviderImpl.simpleActionBar(resourceProvider))
+                 .setPadding(dp(9.66f))
+                 .setRadius(dp(18)));
++        }
+         scrollCoordinator.setPager(cachedMediaLayout, cachedMediaLayout.getViewPager(), cachedMediaLayout::getPageListView);
+         scrollCoordinator.setTabs(tabsContainer, LayoutHelper.WRAP_CONTENT);
++        final int inu_tabsMargin = desu.inugram.helpers.theme.NonIslandHelper.headers() ? 0 : -4;
+         tabsContainer.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT,
+-                Gravity.TOP, -4, 0, -4, 0));
++                Gravity.TOP, inu_tabsMargin, 0, inu_tabsMargin, 0));
+         simpleActionBar.bringToFront();
+         tabsContainer.bringToFront();
+         cachedMediaLayout.setDelegate(new CachedMediaLayout.Delegate() {
+@@ -3176,7 +3187,7 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+         applyListViewInsets(listView, insetTop, insetBottom, ActionBar.getCurrentActionBarHeight() / 2, 0);
+         if (listTopOverlay != null) {
+             ViewGroup.LayoutParams layoutParams = listTopOverlay.getLayoutParams();
+-            layoutParams.height = insetTop + ActionBar.getCurrentActionBarHeight() + dp(44);
++            layoutParams.height = insetTop + ActionBar.getCurrentActionBarHeight() + (desu.inugram.helpers.theme.NonIslandHelper.headers() ? 0 : dp(44));
+             listTopOverlay.setLayoutParams(layoutParams);
+             updateListTopOverlayTranslation();
+         }
+@@ -3198,6 +3209,9 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+     }
+ 
+     private void setTabsPinned(boolean pinned) {
++        if (cachedMediaLayout != null && cachedMediaLayout.tabs.inu_pill != null) {
++            cachedMediaLayout.tabs.inu_pill.setDocked(pinned);
++        }
+         if (tabsPinnedAnimator == null || tabsPinnedAnimator.getValue() == pinned) {
+             return;
+         }
+@@ -3213,7 +3227,7 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+     }
+ 
+     private void updateListTopOverlayTranslation() {
+-        if (listTopOverlay == null) {
++        if (listTopOverlay == null || desu.inugram.helpers.theme.NonIslandHelper.headers()) {
+             return;
+         }
+         final float actionBarFactor = actionBarShownAnimator == null ? 0 : actionBarShownAnimator.getFloatValue();
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/CachedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/CachedMediaLayout.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/CachedMediaLayout.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/CachedMediaLayout.java
+@@ -92,7 +92,7 @@ public class CachedMediaLayout extends FrameLayout implements Theme.Colorable, N
+     public final AnimatedTextView selectedMessagesCountTextView;
+     private final ActionBarMenuItem clearItem;
+     public final FrameLayout tabsContainer;
+-    private final ViewPagerFixed.TabsView tabs;
++    public final ViewPagerFixed.TabsView tabs;
+ 
+     BaseFragment parentFragment;
+ 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/CalendarActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/CalendarActivity.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/CalendarActivity.java
@@ -2523,28 +2618,14 @@ index 0000000..0000000 100644
              float r = l + indicatorWidth + indicatorWidthAnimationDx;
  
              final View current = tabsContainer.getChildAt(currentPosition);
-@@ -764,12 +814,34 @@ public class ScrollSlidingTextTabStrip extends HorizontalScrollView implements T
+@@ -764,12 +814,20 @@ public class ScrollSlidingTextTabStrip extends HorizontalScrollView implements T
  //                (int) r,
  //                height
  //            );
 +            if (inu_pill != null) {
-+                final float t = inu_pill.getDockedProgress();
-+                final float centerX = getPaddingLeft() + l + (r - l) / 2f;
-+                final float barHalf = Math.max(dp(24), inu_currentLabelWidth()) / 2f;
-+                final float pillHalf = (r - l) / 2f - dp(4);
-+                final float half = AndroidUtilities.lerp(pillHalf, barHalf, t);
-+                final float dockExtra = t * dp(4);
-+                final float top = AndroidUtilities.lerp(getPaddingTop() + dp(4), height - getPaddingBottom() - dp(3), t) + dockExtra;
-+                final float bottom = AndroidUtilities.lerp(height - getPaddingBottom() - dp(4), height - getPaddingBottom(), t) + dockExtra;
-+                final float topRad = AndroidUtilities.lerp(dp(14), dp(3), t);
-+                final float botRad = AndroidUtilities.lerp(dp(14), 0, t);
-+                selectorDrawable.setCornerRadii(new float[]{topRad, topRad, topRad, topRad, botRad, botRad, botRad, botRad});
-+                selectorDrawable.setColor(androidx.core.graphics.ColorUtils.blendARGB(
++                inu_pill.updateSelector(selectorDrawable, getPaddingLeft() + l + (r - l) / 2f, (r - l) / 2f - dp(4), Math.max(dp(24), inu_currentLabelWidth()) / 2f,
 +                    Theme.multAlpha(processColor(Theme.getColor(activeTextColorKey, resourcesProvider)), .15f),
-+                    processColor(Theme.getColor(tabLineColorKey, resourcesProvider)),
-+                    t
-+                ));
-+                selectorDrawable.setBounds((int) (centerX - half), (int) top, (int) (centerX + half), (int) bottom);
++                    processColor(Theme.getColor(tabLineColorKey, resourcesProvider)));
 +            } else if (inu_nonIsland) {
 +                desu.inugram.helpers.theme.NonIslandHelper.setMd3TabIndicatorBounds(selectorDrawable, getPaddingLeft() + l, r - l, height, 0f);
 +            } else {
@@ -2558,7 +2639,7 @@ index 0000000..0000000 100644
              selectorDrawable.draw(canvas);
              selectorDrawable.setAlpha(wasAlpha);
  
-@@ -950,8 +1022,38 @@ public class ScrollSlidingTextTabStrip extends HorizontalScrollView implements T
+@@ -950,8 +1008,38 @@ public class ScrollSlidingTextTabStrip extends HorizontalScrollView implements T
          }
      }
  
@@ -3108,11 +3189,23 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ViewPagerFix
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ViewPagerFixed.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ViewPagerFixed.java
-@@ -1636,6 +1636,13 @@ public class ViewPagerFixed extends FrameLayout {
+@@ -1636,6 +1636,25 @@ public class ViewPagerFixed extends FrameLayout {
          ValueAnimator tabsAnimator;
          private float animationValue;
  
 +        public boolean inu_md3Tabs;
++        public desu.inugram.ui.TabsPillDrawer inu_pill;
++
++        @Override
++        protected void dispatchDraw(Canvas canvas) {
++            if (inu_pill == null) {
++                super.dispatchDraw(canvas);
++                return;
++            }
++            inu_pill.drawBackgroundAndClip(canvas, Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider));
++            super.dispatchDraw(canvas);
++            canvas.restore();
++        }
 +
 +        public void inu_applyMd3Style() {
 +            inu_md3Tabs = true;
@@ -3122,18 +3215,32 @@ index 0000000..0000000 100644
          public TabsView(Context context, boolean hasStableIds, int tabsSelectorType, Theme.ResourcesProvider resourcesProvider) {
              super(context);
              this.resourcesProvider = resourcesProvider;
-@@ -2086,7 +2093,10 @@ public class ViewPagerFixed extends FrameLayout {
+@@ -2086,7 +2105,15 @@ public class ViewPagerFixed extends FrameLayout {
                              indicatorX = (int) AndroidUtilities.lerp(lastDrawnIndicatorX, indicatorX, indicatorProgress2);
                              indicatorWidth = (int) AndroidUtilities.lerp(lastDrawnIndicatorW, indicatorWidth, indicatorProgress2);
                          }
 -                        if (selectorType == SELECTOR_TYPE_BUBBLE_STYLE) {
-+                        if (inu_md3Tabs) {
++                        if (inu_pill != null) {
++                            inu_pill.updateSelector(selectorDrawable, indicatorX + indicatorWidth / 2f, indicatorWidth / 2f + dp(tabMarginDp) - dp(4), Math.max(dp(24), indicatorWidth) / 2f,
++                                Theme.multAlpha(Theme.getColor(activeTextColorKey, resourcesProvider), .15f),
++                                Theme.getColor(tabLineColorKey, resourcesProvider));
++                            selectorDrawable.draw(canvas);
++                        } else if (inu_md3Tabs) {
 +                            desu.inugram.helpers.theme.NonIslandHelper.setMd3TabIndicatorBounds(selectorDrawable, indicatorX, indicatorWidth, height, hideProgress);
 +                            selectorDrawable.draw(canvas);
 +                        } else if (selectorType == SELECTOR_TYPE_BUBBLE_STYLE) {
                              final float TAB_INTERNAL_PADDING = 12.5f;
                              final float add = additionalTabWidth / 2f;
                              final int y = height / 2 - dp(14);
+@@ -2112,7 +2139,7 @@ public class ViewPagerFixed extends FrameLayout {
+             if (!tabs.isEmpty()) {
+                 int width = MeasureSpec.getSize(widthMeasureSpec) - dp(7) - dp(7);
+                 int prevWidth = additionalTabWidth;
+-                if (tabs.size() == 1 || selectorType == 9 || selectorType == 10) {
++                if (tabs.size() == 1 || selectorType == 9 || selectorType == 10 || inu_pill != null) {
+                     additionalTabWidth = 0;
+                 } else {
+                     additionalTabWidth = allTabsWidth < width ? (width - allTabsWidth) / tabs.size() : 0;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/GlassRimRenderer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/GlassRimRenderer.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/GlassRimRenderer.java
@@ -3474,6 +3581,83 @@ index 0000000..0000000 100644
          return tab;
      }
  
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DataUsage2Activity.java b/TMessagesProj/src/main/java/org/telegram/ui/DataUsage2Activity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/DataUsage2Activity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/DataUsage2Activity.java
+@@ -127,9 +127,14 @@ public class DataUsage2Activity extends BaseFragment {
+         listTopOverlay = new View(context);
+         frameLayout.addView(listTopOverlay, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.TOP));
+         ViewGroup.LayoutParams layoutParams = listTopOverlay.getLayoutParams();
+-        layoutParams.height = insetTop + ActionBar.getCurrentActionBarHeight() + dp(44);
+-
+-        tabsContainer.setTranslationY(BaseFragmentSimpleGlass.getPillGlassTop(insetTop) - dp(9.66f));
++        layoutParams.height = inu_getListTopOverlayHeight();
++
++        tabsContainer.setTranslationY(inu_getTabsTop());
++        if (desu.inugram.helpers.theme.NonIslandHelper.headers()) {
++            tabsView.inu_applyMd3Style();
++            tabsContainer.addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 44));
++            tabsContainer.setBackground(new desu.inugram.ui.ClassicBarDrawable(getBaseSimpleGlass().frostedFactory, tabsContainer, resourceProvider));
++        } else {
+         tabsContainer.addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 36 + 6 + 6));
+         tabsContainer.setPadding(dp(4), dp(4), dp(4), dp(4));
+         tabsContainer.setBackground(getBaseSimpleGlass().factory
+@@ -138,6 +143,7 @@ public class DataUsage2Activity extends BaseFragment {
+             .setPadding(dp(9.66f))
+             .setRadius(dp(18))
+         );
++        }
+ 
+         getBaseSimpleGlass().setViews(frameLayout, pager, simpleActionBar, resourceProvider);
+         getBaseSimpleGlass().setCapture((canvas, position) -> {
+@@ -150,8 +156,11 @@ public class DataUsage2Activity extends BaseFragment {
+             }
+         });
+         getBaseSimpleGlass().setClipView(null);
+-        frameLayout.addView(tabsContainer, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP, -4, 0, -4, 0));
++        final int inu_tabsMargin = desu.inugram.helpers.theme.NonIslandHelper.headers() ? 0 : -4;
++        frameLayout.addView(tabsContainer, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP, inu_tabsMargin, 0, inu_tabsMargin, 0));
++        if (!desu.inugram.helpers.theme.NonIslandHelper.applyClassicHeaderBackground(listTopOverlay, null, resourceProvider, getBaseSimpleGlass())) {
+         listTopOverlay.setBackground(getBaseSimpleGlass().createActionBarFadeDrawable(listTopOverlay));
++        }
+         simpleActionBar.setBackground(null);
+ 
+         return fragmentView = frameLayout;
+@@ -378,7 +387,7 @@ public class DataUsage2Activity extends BaseFragment {
+         private CacheChart chart;
+ 
+         public void checkInsets() {
+-            BaseFragmentSimpleGlass.setListViewParams(this, insetTop, insetBottom, ActionBar.getCurrentActionBarHeight() + dp(42), 0);
++            BaseFragmentSimpleGlass.setListViewParams(this, insetTop, insetBottom, ActionBar.getCurrentActionBarHeight() + (desu.inugram.helpers.theme.NonIslandHelper.headers() ? dp(44) : dp(42)), 0);
+         }
+ 
+         private String formatPercent(int percent) {
+@@ -1202,14 +1211,22 @@ public class DataUsage2Activity extends BaseFragment {
+     private int insetTop;
+     private int insetBottom;
+ 
++    private float inu_getTabsTop() {
++        return desu.inugram.helpers.theme.NonIslandHelper.headers() ? insetTop + ActionBar.getCurrentActionBarHeight() : BaseFragmentSimpleGlass.getPillGlassTop(insetTop) - dp(9.66f);
++    }
++
++    private int inu_getListTopOverlayHeight() {
++        return insetTop + ActionBar.getCurrentActionBarHeight() + (desu.inugram.helpers.theme.NonIslandHelper.headers() ? 0 : dp(44));
++    }
++
+     @Override
+     public void onInsets(int left, int top, int right, int bottom) {
+         this.insetTop = top;
+         this.insetBottom = bottom;
+ 
+-        tabsContainer.setTranslationY(BaseFragmentSimpleGlass.getPillGlassTop(insetTop) - dp(9.66f));
++        tabsContainer.setTranslationY(inu_getTabsTop());
+         ViewGroup.LayoutParams layoutParams = listTopOverlay.getLayoutParams();
+-        layoutParams.height = insetTop + ActionBar.getCurrentActionBarHeight() + dp(44);
++        layoutParams.height = inu_getListTopOverlayHeight();
+ 
+         for (ListView listView : listViews) {
+             listView.checkInsets();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
@@ -4057,6 +4241,20 @@ index 0000000..0000000 100644
  
          final float actionModeVisible = Math.max(progressToActionMode, animatorActionModeVisible.getFloatValue());
          final float searchFieldVisible = animatorSearchVisible.getFloatValue();
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Gifts/ResaleGiftsFragment.java b/TMessagesProj/src/main/java/org/telegram/ui/Gifts/ResaleGiftsFragment.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Gifts/ResaleGiftsFragment.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Gifts/ResaleGiftsFragment.java
+@@ -227,7 +227,9 @@ public class ResaleGiftsFragment extends BaseFragment implements FactorAnimator.
+         fragmentView.addView(listTopOverlay, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.TOP));
+ 
+         glass.setViews(fragmentView, listView, simpleActionBar, resourceProvider);
++        if (!desu.inugram.helpers.theme.NonIslandHelper.applyClassicHeaderBackground(listTopOverlay, null, resourceProvider, glass)) {
+         listTopOverlay.setBackground(glass.createActionBarFadeDrawable(listTopOverlay));
++        }
+         simpleActionBar.setBackground(null);
+ 
+         final BalancePill balanceView = new BalancePill(context, currentAccount, resourceProvider);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
@@ -4206,7 +4404,16 @@ index 0000000..0000000 100644
      }
  
      private static void setHeaderBlurHeight(View view, int height) {
-@@ -8358,7 +8383,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -8177,6 +8202,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+         view.getLayoutParams().height = height;
+         if (view.isLaidOut()) {
+             // follows the scroll on each frame: the bounds without a layout pass, the params for the next one
++            // a parent's layout without a measure would restore the stale measured height
++            view.measure(View.MeasureSpec.makeMeasureSpec(view.getWidth(), View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
+             view.setBottom(view.getTop() + height);
+         } else {
+             view.requestLayout();
+@@ -8358,7 +8385,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          boolean searchVisible = imageUpdater == null && actionBar.isSearchFieldVisible();
          if (sharedMediaRow != -1 && !searchVisible) {
              holder = (RecyclerListView.Holder) listView.findViewHolderForAdapterPosition(sharedMediaRow);
@@ -4215,7 +4422,7 @@ index 0000000..0000000 100644
          } else {
              mediaHeaderVisible = searchVisible;
          }
-@@ -8591,7 +8616,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -8591,7 +8618,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          nameY = AndroidUtilities.lerp(minNameY, backwardInitialValues[8], backwardDiff);
          onlineY = AndroidUtilities.lerp(minOnlineY, backwardInitialValues[9], backwardDiff);
  
@@ -4224,7 +4431,7 @@ index 0000000..0000000 100644
          final float nameX = lerp(getPreviousHeaderTranslationX(nameTextView, PREVIOUS_HEADER_TITLE, minimizedX), backwardInitialValues[12], backwardDiff);
          final float onlineX = lerp(getPreviousHeaderTranslationX(onlineTextView, PREVIOUS_HEADER_SUBTITLE, minimizedX + customPhotoOffset) - customPhotoOffset, backwardInitialValues[13], backwardDiff);
          nameTextView.setTranslationX(nameX);
-@@ -9052,7 +9077,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9052,7 +9079,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  final float avatarBottom = (float) Math.floor(endNameY) + (avatarContainer.getHeight() * avatarContainer.getScaleY() + dpf2(8)) * (openAnimationInProgress ? avatarAnimationProgress : diff);
                  nameY = avatarBottom + dp(1.3f) + dp(7) * diff + titleAnimationsYDiff * (1f - avatarAnimationProgress);
                  onlineY = avatarBottom + dp(24) + (float) Math.floor(11 * AndroidUtilities.density) * diff;
@@ -4233,7 +4440,7 @@ index 0000000..0000000 100644
  
                  if (showStatusButton != null) {
                      showStatusButton.setAlpha((int) (0xFF * diff));
-@@ -10037,6 +10062,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10037,6 +10064,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
      public void onTransitionAnimationEnd(boolean isOpen, boolean backward) {
          if (isOpen && simpleActionBar != null) {
              simpleActionBar.setAlpha(1f);
@@ -4241,7 +4448,7 @@ index 0000000..0000000 100644
          }
          if (isOpen) {
              if (!backward) {
-@@ -10090,6 +10116,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10090,6 +10118,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          checkPhotoDescriptionAlpha();
          if (simpleActionBar != null) {
              simpleActionBar.setAlpha(progress);
@@ -4249,7 +4456,7 @@ index 0000000..0000000 100644
          }
          if (actionBar != null) {
              // the back button comes from where the previous header has it
-@@ -15619,10 +15646,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -15619,10 +15648,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              if (animated) {
                  LinearSmoothScrollerCustom linearSmoothScroller = new LinearSmoothScrollerCustom(getContext(), LinearSmoothScrollerCustom.POSITION_TOP, .6f);
                  linearSmoothScroller.setTargetPosition(sharedMediaRow);
@@ -4354,6 +4561,216 @@ index 0000000..0000000 100644
          contentView.addView(actionBarFadeView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.TOP));
          contentView.addView(simpleActionBar, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.FILL_HORIZONTAL | Gravity.TOP));
  
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stars/BotStarsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/Stars/BotStarsActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stars/BotStarsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stars/BotStarsActivity.java
+@@ -126,6 +126,7 @@ public class BotStarsActivity extends BaseFragment implements NotificationCenter
+     private StarsIntroActivity.StarsTransactionsLayout transactionsLayout;
+     private FrameLayout tonTransactionsLayout;
+     private FrameLayout transactionTabs;
++    private ViewPagerFixed.TabsView inu_transactionTabsView;
+     private ViewPagerFixed transactionPager;
+     private boolean destroyed;
+ 
+@@ -185,6 +186,9 @@ public class BotStarsActivity extends BaseFragment implements NotificationCenter
+             scrollCoordinator.setGeometry(new SiblingRecyclerPagerLayout.Geometry() {
+                 @Override
+                 public float tabsPinnedTop(SiblingRecyclerPagerLayout parent) {
++                    if (desu.inugram.helpers.theme.NonIslandHelper.headers()) {
++                        return Math.max(0, mSystemInsets.top + ActionBar.getCurrentActionBarHeight() - dp(7));
++                    }
+                     // the glass of the tabs (inset by 9.66dp) 7dp under the header's buttons
+                 return Math.max(0, BaseFragmentSimpleGlass.getPillGlassTop(mSystemInsets.top) - dp(9.66f));
+                 }
+@@ -197,6 +201,9 @@ public class BotStarsActivity extends BaseFragment implements NotificationCenter
+                 @Override
+                 public void onTabsPinnedChanged(boolean pinned) {
+                     if (tabsPinnedAnimator != null) tabsPinnedAnimator.setValue(pinned, true);
++                    if (inu_transactionTabsView != null && inu_transactionTabsView.inu_pill != null) {
++                        inu_transactionTabsView.inu_pill.setDocked(pinned);
++                    }
+                 }
+             });
+             transactionsBoundary = scrollCoordinator.createBoundarySpacer(context);
+@@ -239,6 +246,7 @@ public class BotStarsActivity extends BaseFragment implements NotificationCenter
+         } else if (transactionsLayout != null) {
+             transactionPager = transactionsLayout.getViewPager();
+             transactionTabs = transactionsLayout.getTabsContainer();
++            inu_transactionTabsView = transactionsLayout.tabsView;
+         }
+ 
+         balanceLayout = new LinearLayout(context) {
+@@ -494,7 +502,7 @@ public class BotStarsActivity extends BaseFragment implements NotificationCenter
+         });
+         transactionTabs = new FrameLayout(context);
+         transactionTabs.setPadding(dp(4), dp(4), dp(4), dp(4));
+-        transactionTabs.addView(pager.createTabsView(true, ViewPagerFixed.SELECTOR_TYPE_BUBBLE_STYLE),
++        transactionTabs.addView(inu_transactionTabsView = pager.createTabsView(true, ViewPagerFixed.SELECTOR_TYPE_BUBBLE_STYLE),
+                 LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.TOP));
+         tonTransactionsLayout.addView(pager, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+     }
+@@ -620,8 +628,9 @@ public class BotStarsActivity extends BaseFragment implements NotificationCenter
+                 ? ((TonTransactionsPage) page).recycler : transactionsLayout.getPageListView(page));
+         FrameLayout tabs = transactionTabs;
+         scrollCoordinator.setTabs(tabs, LayoutHelper.WRAP_CONTENT);
++        final int inu_tabsMargin = desu.inugram.helpers.theme.NonIslandHelper.headers() ? 0 : -4;
+         tabs.setLayoutParams(LayoutHelper.createFrame(
+-                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP, -4, 0, -4, 0));
++                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP, inu_tabsMargin, 0, inu_tabsMargin, 0));
+     }
+ 
+     private void configureGlass(FrameLayout root) {
+@@ -632,7 +641,9 @@ public class BotStarsActivity extends BaseFragment implements NotificationCenter
+                 ? root.indexOfChild(transactionTabs) : root.indexOfChild(simpleActionBar);
+         root.addView(listTopOverlay, overlayIndex,
+                 LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.TOP));
++        if (!desu.inugram.helpers.theme.NonIslandHelper.applyClassicHeaderBackground(listTopOverlay, null, resourceProvider, getBaseSimpleGlass())) {
+         listTopOverlay.setBackground(getBaseSimpleGlass().createActionBarFadeDrawable(listTopOverlay));
++        }
+         tabsPinnedAnimator = new BoolAnimator(0, (id, factor, fraction, callee) ->
+                 updateTopOverlayTranslation(), CubicBezierInterpolator.EASE_OUT_QUINT, 380);
+         tabsPinnedAnimator.setValue(scrollCoordinator != null && scrollCoordinator.areTabsPinned(), false);
+@@ -647,9 +658,15 @@ public class BotStarsActivity extends BaseFragment implements NotificationCenter
+             getBaseSimpleGlass().setCapture((canvas, bounds) ->
+                     scrollCoordinator.captureScrollingContent(canvas, bounds, capture));
+             FrameLayout tabs = transactionTabs;
++            if (desu.inugram.helpers.theme.NonIslandHelper.headers()) {
++                tabs.setPadding(0, 0, 0, 0);
++                desu.inugram.ui.TabsPillDrawer.attach(inu_transactionTabsView, getBaseSimpleGlass().frostedFactory, resourceProvider);
++                inu_transactionTabsView.inu_pill.setDocked(scrollCoordinator.areTabsPinned());
++            } else {
+             tabs.setBackground(getBaseSimpleGlass().factory.create(tabs)
+                     .setColorProvider(BlurredBackgroundProviderImpl.simpleActionBar(resourceProvider))
+                     .setPadding(dp(9.66f)).setRadius(dp(18)));
++            }
+         }
+     }
+ 
+@@ -666,7 +683,7 @@ public class BotStarsActivity extends BaseFragment implements NotificationCenter
+         }
+         if (listTopOverlay != null) {
+             int height = mSystemInsets.top + ActionBar.getCurrentActionBarHeight()
+-                    + (scrollCoordinator != null ? dp(44) : 0);
++                    + (scrollCoordinator != null && !desu.inugram.helpers.theme.NonIslandHelper.headers() ? dp(44) : 0);
+             ViewGroup.LayoutParams params = listTopOverlay.getLayoutParams();
+             if (params.height != height) {
+                 params.height = height;
+@@ -679,7 +696,7 @@ public class BotStarsActivity extends BaseFragment implements NotificationCenter
+     private void updateTopOverlayTranslation() {
+         if (listTopOverlay == null) return;
+         float pinnedFactor = tabsPinnedAnimator == null ? 0f : tabsPinnedAnimator.getFloatValue();
+-        listTopOverlay.setTranslationY(scrollCoordinator == null ? 0f : -(1f - pinnedFactor) * dp(44));
++        listTopOverlay.setTranslationY(scrollCoordinator == null || desu.inugram.helpers.theme.NonIslandHelper.headers() ? 0f : -(1f - pinnedFactor) * dp(44));
+     }
+ 
+     @Override
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarsIntroActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarsIntroActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarsIntroActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarsIntroActivity.java
+@@ -316,6 +316,9 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
+         scrollCoordinator.setGeometry(new SiblingRecyclerPagerLayout.Geometry() {
+             @Override
+             public float tabsPinnedTop(SiblingRecyclerPagerLayout parent) {
++                if (desu.inugram.helpers.theme.NonIslandHelper.headers()) {
++                    return Math.max(0, contentInsetTop + ActionBar.getCurrentActionBarHeight() - dp(7));
++                }
+                 // the glass of the tabs (inset by 9.66dp) 7dp under the header's buttons
+                 return Math.max(0, BaseFragmentSimpleGlass.getPillGlassTop(contentInsetTop) - dp(9.66f));
+             }
+@@ -330,6 +333,9 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
+                 if (tabsPinnedAnimator != null) {
+                     tabsPinnedAnimator.setValue(pinned, true);
+                 }
++                if (transactionsLayout != null && transactionsLayout.tabsView.inu_pill != null) {
++                    transactionsLayout.tabsView.inu_pill.setDocked(pinned);
++                }
+                 if (contentView != null) {
+                     contentView.invalidate();
+                 }
+@@ -562,8 +568,9 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
+         scrollCoordinator.setPager(transactionsLayout, transactionsLayout.viewPager,
+                 page -> ((StarsTransactionsLayout.Page) page).listView);
+         scrollCoordinator.setTabs(transactionsLayout.tabsContainer, ViewGroup.LayoutParams.WRAP_CONTENT);
++        final int inu_tabsMargin = desu.inugram.helpers.theme.NonIslandHelper.headers() ? 0 : -4;
+         transactionsLayout.tabsContainer.setLayoutParams(LayoutHelper.createFrame(
+-                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP, -4, 0, -4, 0));
++                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP, inu_tabsMargin, 0, inu_tabsMargin, 0));
+         applyScrollInsets();
+     }
+ 
+@@ -588,15 +595,28 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
+         FrameLayout tabs = transactionsLayout.tabsContainer;
+         listTopOverlay = new View(getContext());
+         listTopOverlay.setAlpha(0f);
++        if (desu.inugram.helpers.theme.NonIslandHelper.headers()) {
++            simpleActionBar.setTitlesAlpha(0f);
++            simpleActionBar.setTitle(getString(R.string.TelegramStars));
++            captureRoot.addView(listTopOverlay, captureRoot.indexOfChild(simpleActionBar),
++                    LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.TOP));
++        } else {
+         scrollCoordinator.addView(listTopOverlay, scrollCoordinator.indexOfChild(tabs),
+                 LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.TOP));
++        }
++        if (!desu.inugram.helpers.theme.NonIslandHelper.applyClassicHeaderBackground(listTopOverlay, null, resourceProvider, getBaseSimpleGlass(), desu.inugram.helpers.theme.NonIslandHelper.headers(), null, tabs)) {
+         listTopOverlay.setBackground(getBaseSimpleGlass().createActionBarFadeDrawable(listTopOverlay));
++        }
+         actionBarShownAnimator = new BoolAnimator(0, (id, factor, fraction, callee) ->
+                 updateListTopOverlayTranslation(), CubicBezierInterpolator.EASE_OUT_QUINT, 380);
+         tabsPinnedAnimator = new BoolAnimator(1, (id, factor, fraction, callee) ->
+                 updateListTopOverlayTranslation(), CubicBezierInterpolator.EASE_OUT_QUINT, 380);
+-        headerVisibleAnimator = new BoolAnimator(2, (id, factor, fraction, callee) ->
+-                listTopOverlay.setAlpha(factor), CubicBezierInterpolator.EASE_OUT_QUINT, 380);
++        headerVisibleAnimator = new BoolAnimator(2, (id, factor, fraction, callee) -> {
++            listTopOverlay.setAlpha(factor);
++            if (desu.inugram.helpers.theme.NonIslandHelper.headers()) {
++                simpleActionBar.setTitlesAlpha(factor);
++            }
++        }, CubicBezierInterpolator.EASE_OUT_QUINT, 380);
+         actionBarShownAnimator.setValue(listView.canScrollVertically(-1) || simpleActionBar.isActionModeShowed(), false);
+         tabsPinnedAnimator.setValue(scrollCoordinator.areTabsPinned(), false);
+         listView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+@@ -607,6 +627,12 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
+             }
+         });
+         updateListTopOverlaySize();
++        if (desu.inugram.helpers.theme.NonIslandHelper.headers()) {
++            tabs.setPadding(0, 0, 0, 0);
++            desu.inugram.ui.TabsPillDrawer.attach(transactionsLayout.tabsView, getBaseSimpleGlass().frostedFactory, resourceProvider);
++            transactionsLayout.tabsView.inu_pill.setDocked(scrollCoordinator.areTabsPinned());
++            return;
++        }
+         tabs.setBackground(getBaseSimpleGlass().factory.create(tabs)
+                 .setColorProvider(BlurredBackgroundProviderImpl.simpleActionBar(resourceProvider))
+                 .setPadding(dp(9.66f))
+@@ -617,7 +643,7 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
+         if (listTopOverlay == null) {
+             return;
+         }
+-        int height = contentInsetTop + ActionBar.getCurrentActionBarHeight() + dp(44);
++        int height = contentInsetTop + ActionBar.getCurrentActionBarHeight() + (desu.inugram.helpers.theme.NonIslandHelper.headers() ? 0 : dp(44));
+         ViewGroup.LayoutParams params = listTopOverlay.getLayoutParams();
+         if (params.height != height) {
+             params.height = height;
+@@ -627,7 +653,7 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
+     }
+ 
+     private void updateListTopOverlayTranslation() {
+-        if (listTopOverlay == null) {
++        if (listTopOverlay == null || desu.inugram.helpers.theme.NonIslandHelper.headers()) {
+             return;
+         }
+         float actionBarFactor = actionBarShownAnimator == null ? 0f : actionBarShownAnimator.getFloatValue();
+@@ -1341,7 +1367,7 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
+         private final boolean ton;
+         private final ViewPagerFixed viewPager;
+         private final PageAdapter adapter;
+-        private final ViewPagerFixed.TabsView tabsView;
++        public final ViewPagerFixed.TabsView tabsView;
+         private final FrameLayout tabsContainer;
+         private final SiblingRecyclerPagerLayout scrollCoordinator;
+         private final long bot_id;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/StatisticActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/StatisticActivity.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/StatisticActivity.java
@@ -4390,6 +4807,112 @@ index 0000000..0000000 100644
      private void updateHeaderOverlayHeight() {
          if (listTopOverlay == null) return;
          int height = mSystemInsets.top + ActionBar.getCurrentActionBarHeight() + dp(44);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/TON/TONIntroActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/TON/TONIntroActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/TON/TONIntroActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/TON/TONIntroActivity.java
+@@ -210,6 +210,9 @@ public class TONIntroActivity extends GradientHeaderActivity implements Notifica
+         scrollCoordinator.setGeometry(new SiblingRecyclerPagerLayout.Geometry() {
+             @Override
+             public float tabsPinnedTop(SiblingRecyclerPagerLayout parent) {
++                if (desu.inugram.helpers.theme.NonIslandHelper.headers()) {
++                    return Math.max(0, contentInsetTop + ActionBar.getCurrentActionBarHeight() - dp(7));
++                }
+                 // the glass of the tabs (inset by 9.66dp) 7dp under the header's buttons
+                 return Math.max(0, BaseFragmentSimpleGlass.getPillGlassTop(contentInsetTop) - dp(9.66f));
+             }
+@@ -224,6 +227,9 @@ public class TONIntroActivity extends GradientHeaderActivity implements Notifica
+                 if (tabsPinnedAnimator != null) {
+                     tabsPinnedAnimator.setValue(pinned, true);
+                 }
++                if (transactionsLayout != null && transactionsLayout.tabsView.inu_pill != null) {
++                    transactionsLayout.tabsView.inu_pill.setDocked(pinned);
++                }
+                 if (contentView != null) {
+                     contentView.invalidate();
+                 }
+@@ -261,7 +267,7 @@ public class TONIntroActivity extends GradientHeaderActivity implements Notifica
+ 
+         aboveTitleView = new FrameLayout(context);
+         aboveTitleView.setClickable(true);
+-        iconTextureView = new WalletDiamondView(context, 170);
++        iconTextureView = new WalletDiamondView(context, 170, desu.inugram.helpers.theme.NonIslandHelper.headers());
+         iconTextureView.setStarParticlesView(particlesView);
+         aboveTitleView.addView(iconTextureView, LayoutHelper.createFrame(170, 170, Gravity.CENTER, 0, 32, 0, 12));
+         configureHeader(getString(R.string.GramEarningsTitle), AndroidUtilities.replaceArrows(AndroidUtilities.replaceSingleTag(getString(R.string.GramEarningsText), () -> {
+@@ -456,8 +462,9 @@ public class TONIntroActivity extends GradientHeaderActivity implements Notifica
+         scrollCoordinator.setPager(transactionsLayout, transactionsLayout.getViewPager(),
+                 transactionsLayout::getPageListView);
+         scrollCoordinator.setTabs(transactionsLayout.getTabsContainer(), ViewGroup.LayoutParams.WRAP_CONTENT);
++        final int inu_tabsMargin = desu.inugram.helpers.theme.NonIslandHelper.headers() ? 0 : -4;
+         transactionsLayout.getTabsContainer().setLayoutParams(LayoutHelper.createFrame(
+-                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP, -4, 0, -4, 0));
++                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP, inu_tabsMargin, 0, inu_tabsMargin, 0));
+         applyScrollInsets();
+     }
+ 
+@@ -482,15 +489,28 @@ public class TONIntroActivity extends GradientHeaderActivity implements Notifica
+         FrameLayout tabs = transactionsLayout.getTabsContainer();
+         listTopOverlay = new View(getContext());
+         listTopOverlay.setAlpha(0f);
++        if (desu.inugram.helpers.theme.NonIslandHelper.headers()) {
++            simpleActionBar.setTitlesAlpha(0f);
++            simpleActionBar.setTitle(getString(R.string.GramEarningsTitle));
++            captureRoot.addView(listTopOverlay, captureRoot.indexOfChild(simpleActionBar),
++                    LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.TOP));
++        } else {
+         scrollCoordinator.addView(listTopOverlay, scrollCoordinator.indexOfChild(tabs),
+                 LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.TOP));
++        }
++        if (!desu.inugram.helpers.theme.NonIslandHelper.applyClassicHeaderBackground(listTopOverlay, null, resourceProvider, getBaseSimpleGlass(), desu.inugram.helpers.theme.NonIslandHelper.headers(), null, tabs)) {
+         listTopOverlay.setBackground(getBaseSimpleGlass().createActionBarFadeDrawable(listTopOverlay));
++        }
+         actionBarShownAnimator = new BoolAnimator(0, (id, factor, fraction, callee) ->
+                 updateListTopOverlayTranslation(), CubicBezierInterpolator.EASE_OUT_QUINT, 380);
+         tabsPinnedAnimator = new BoolAnimator(1, (id, factor, fraction, callee) ->
+                 updateListTopOverlayTranslation(), CubicBezierInterpolator.EASE_OUT_QUINT, 380);
+-        headerVisibleAnimator = new BoolAnimator(2, (id, factor, fraction, callee) ->
+-                listTopOverlay.setAlpha(factor), CubicBezierInterpolator.EASE_OUT_QUINT, 380);
++        headerVisibleAnimator = new BoolAnimator(2, (id, factor, fraction, callee) -> {
++            listTopOverlay.setAlpha(factor);
++            if (desu.inugram.helpers.theme.NonIslandHelper.headers()) {
++                simpleActionBar.setTitlesAlpha(factor);
++            }
++        }, CubicBezierInterpolator.EASE_OUT_QUINT, 380);
+         actionBarShownAnimator.setValue(listView.canScrollVertically(-1) || simpleActionBar.isActionModeShowed(), false);
+         tabsPinnedAnimator.setValue(scrollCoordinator.areTabsPinned(), false);
+         listView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+@@ -501,6 +521,12 @@ public class TONIntroActivity extends GradientHeaderActivity implements Notifica
+             }
+         });
+         updateListTopOverlaySize();
++        if (desu.inugram.helpers.theme.NonIslandHelper.headers()) {
++            tabs.setPadding(0, 0, 0, 0);
++            desu.inugram.ui.TabsPillDrawer.attach(transactionsLayout.tabsView, getBaseSimpleGlass().frostedFactory, resourceProvider);
++            transactionsLayout.tabsView.inu_pill.setDocked(scrollCoordinator.areTabsPinned());
++            return;
++        }
+         tabs.setBackground(getBaseSimpleGlass().factory.create(tabs)
+                 .setColorProvider(BlurredBackgroundProviderImpl.simpleActionBar(resourceProvider))
+                 .setPadding(dp(9.66f))
+@@ -511,7 +537,7 @@ public class TONIntroActivity extends GradientHeaderActivity implements Notifica
+         if (listTopOverlay == null) {
+             return;
+         }
+-        int height = contentInsetTop + ActionBar.getCurrentActionBarHeight() + dp(44);
++        int height = contentInsetTop + ActionBar.getCurrentActionBarHeight() + (desu.inugram.helpers.theme.NonIslandHelper.headers() ? 0 : dp(44));
+         ViewGroup.LayoutParams params = listTopOverlay.getLayoutParams();
+         if (params.height != height) {
+             params.height = height;
+@@ -521,7 +547,7 @@ public class TONIntroActivity extends GradientHeaderActivity implements Notifica
+     }
+ 
+     private void updateListTopOverlayTranslation() {
+-        if (listTopOverlay == null) {
++        if (listTopOverlay == null || desu.inugram.helpers.theme.NonIslandHelper.headers()) {
+             return;
+         }
+         float actionBarFactor = actionBarShownAnimator == null ? 0f : actionBarShownAnimator.getFloatValue();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/bots/BotAdView.java b/TMessagesProj/src/main/java/org/telegram/ui/bots/BotAdView.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/bots/BotAdView.java

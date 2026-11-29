@@ -103,7 +103,7 @@ index 0000000..0000000 100644
  
                      p[0]++;
                      if (onProgress != null) {
-@@ -1602,7 +1602,7 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+@@ -1613,7 +1613,7 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
          getFileLoader().cancelLoadAllFiles();
          getFileLoader().getFileLoaderQueue().postRunnable(() -> {
              for (int i = 0; i < fileInfos.size(); i++) {

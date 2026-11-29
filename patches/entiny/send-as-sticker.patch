@@ -14,7 +14,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelp
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -9518,7 +9518,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -9519,7 +9519,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
      private final static int ERROR_TYPE_UNSUPPORTED = 1;
      private final static int ERROR_TYPE_FILE_TOO_LARGE = 2;
  
@@ -23,7 +23,7 @@ index 0000000..0000000 100644
          final long forcedPollGroupId = pollSendParams != null ? pollSendParams.groupId : 0;
  
          if ((path == null || path.length() == 0) && uri == null) {
-@@ -9546,7 +9546,12 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -9547,7 +9547,12 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
              } else {
                  hasExt = true;
              }
@@ -37,7 +37,7 @@ index 0000000..0000000 100644
              if (path == null) {
                  return ERROR_TYPE_UNSUPPORTED;
              }
-@@ -10251,7 +10256,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -10252,7 +10257,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                      mediaCount++;
                      long prevGroupId = groupId[0];
                      final boolean isGroupFinal = !forcedPollDoNotSendFinal && (pollSendParams == null && mediaCount == 10 || a == count - 1);
@@ -46,7 +46,7 @@ index 0000000..0000000 100644
                      first = false;
                      if (prevGroupId != groupId[0] || groupId[0] == -1) {
                          mediaCount = 1;
-@@ -10281,7 +10286,10 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -10282,7 +10287,10 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                      mediaCount++;
                      long prevGroupId = groupId[0];
                      final boolean isGroupFinal = !forcedPollDoNotSendFinal && (pollSendParams == null && mediaCount == 10 || a == count - 1);
@@ -58,7 +58,7 @@ index 0000000..0000000 100644
                      first = false;
                      if (prevGroupId != groupId[0] || groupId[0] == -1) {
                          mediaCount = 1;
-@@ -10988,6 +10996,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -10989,6 +10997,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
  
      @UiThread
      public static void prepareSendingMedia(AccountInstance accountInstance, ArrayList<SendingMediaInfo> media, long dialogId, MessageObject replyToMsg, MessageObject replyToTopMsg, TL_stories.StoryItem storyItem, ChatActivity.ReplyQuote quote, boolean forceDocument, boolean groupMedia, MessageObject editingMessageObject, TLRPC.TL_inputPollAnswer pollToAddOptionMessageObject, boolean notify, int scheduleDate, int scheduleRepeatPeriod, int mode, boolean updateStikcersOrder, InputContentInfoCompat inputContent, SendMessageChatArguments sendMessageChatArguments, long effectId, boolean invertMedia, long payStars, long monoForumPeerId, MessageSuggestionParams suggestionParams, PollSendParams pollSendParams, boolean forcedPollDoNotSendFinal) {
@@ -66,7 +66,7 @@ index 0000000..0000000 100644
          if (media.isEmpty()) {
              return;
          }
-@@ -11884,7 +11893,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -11885,7 +11894,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                          mediaCount = 0;
                      }
                      mediaCount++;
@@ -75,7 +75,7 @@ index 0000000..0000000 100644
                      handleError(error, accountInstance);
                  }
              }
-@@ -12430,7 +12439,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -12431,7 +12440,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                      }
                  });
              } else {
