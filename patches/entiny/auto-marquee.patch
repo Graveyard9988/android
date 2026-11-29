@@ -745,7 +745,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -4203,6 +4203,16 @@ public class ChatActivity extends BaseFragment implements
+@@ -4215,6 +4215,16 @@ public class ChatActivity extends BaseFragment implements
                  return false;
              }
  
@@ -762,7 +762,7 @@ index 0000000..0000000 100644
              @Override
              protected boolean useAnimatedSubtitle() {
                  return chatMode == MODE_SAVED;
-@@ -4382,6 +4392,39 @@ public class ChatActivity extends BaseFragment implements
+@@ -4394,6 +4404,39 @@ public class ChatActivity extends BaseFragment implements
              headerItem.inu_reorderable = true;
              otherIcon.addView(headerItem.getIconView());
              headerItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
@@ -802,7 +802,7 @@ index 0000000..0000000 100644
  
              if (currentUser != null && currentUser.self && chatMode != MODE_SAVED) {
                  savedChatsItem = headerItem.lazilyAddSubItem(view_as_topics, R.drawable.msg_topics, LocaleController.getString(R.string.SavedViewAsChats));
-@@ -4603,7 +4646,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -4615,7 +4658,11 @@ public class ChatActivity extends BaseFragment implements
  
          if (chatMode == 0 && (!isThreadChat() || isTopic) && !isReport()) {
              attachItem = menu.lazilyAddItem(chat_menu_attach, otherIcon, themeDelegate);
@@ -815,7 +815,7 @@ index 0000000..0000000 100644
              attachItem.setOverrideMenuClick(true);
              attachItem.setAllowCloseAnimation(false);
              attachItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
-@@ -4670,6 +4717,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -4682,6 +4729,9 @@ public class ChatActivity extends BaseFragment implements
              avatarContainer.setActionBar(actionBar);
          }
  
@@ -825,7 +825,7 @@ index 0000000..0000000 100644
          chatInputViewsContainer = new ChatInputViewsContainer(context);
          chatInputViewsContainer.setClipChildren(false);
          chatInputViewsContainer.setWindowInsetsProvider(windowInsetsStateHolder);
-@@ -31382,10 +31432,45 @@ public class ChatActivity extends BaseFragment implements
+@@ -31461,10 +31511,45 @@ public class ChatActivity extends BaseFragment implements
  
      Bulletin.Delegate bulletinDelegate;
  
@@ -870,7 +870,7 @@ index 0000000..0000000 100644
 +        inu_updateMenuSlotAvatar();
          desu.inugram.helpers.chat.AttachMinimizeHelper.syncBadge(this);
          activityResumeTime = System.currentTimeMillis();
-         if (openImport && getSendMessagesHelper().getImportingHistory(dialog_id) != null) {
+         if (wasPaused && currentUser != null && currentUser.bot && chatMode == MODE_DEFAULT) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/BottomSheetWithRecyclerListView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/BottomSheetWithRecyclerListView.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/BottomSheetWithRecyclerListView.java
@@ -1468,7 +1468,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3234,6 +3234,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3242,6 +3242,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
      }
  
@@ -1483,7 +1483,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -9238,7 +9238,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9264,7 +9264,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  final float avatarBottom = (float) Math.floor(endNameY) + (avatarContainer.getHeight() * avatarContainer.getScaleY() + dpf2(8)) * (openAnimationInProgress ? avatarAnimationProgress : diff);
                  nameY = avatarBottom + dp(1.3f) + dp(7) * diff + titleAnimationsYDiff * (1f - avatarAnimationProgress);
                  onlineY = avatarBottom + dp(24) + (float) Math.floor(11 * AndroidUtilities.density) * diff;
@@ -1493,7 +1493,7 @@ index 0000000..0000000 100644
  
                  if (showStatusButton != null) {
                      showStatusButton.setAlpha((int) (0xFF * diff));
-@@ -10377,6 +10378,22 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10403,6 +10404,22 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
      boolean profileTransitionInProgress;
  
      private float prevAvatarTranslation;
@@ -1516,7 +1516,7 @@ index 0000000..0000000 100644
  
      @Override
      public AnimatorSet onCustomTransitionAnimation(final boolean isOpen, final Runnable callback) {
-@@ -10446,6 +10463,24 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10472,6 +10489,24 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
  
          if (isOpen) {
              prevAvatarTranslation = 0;

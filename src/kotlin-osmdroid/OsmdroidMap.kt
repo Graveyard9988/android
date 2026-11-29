@@ -329,10 +329,10 @@ internal class OsmIMap(
                     anchorU = 0.5f; anchorV = 1f
                     flat = true
                     bitmap = headingArrowBitmap(ctx)
-                }) as OsmIMarker).also { it.setRotation(loc.bearing.toInt()) }
+                }) as OsmIMarker).also { it.setRotation(loc.bearing) }
             } else {
                 heading.setPosition(pos)
-                heading.setRotation(loc.bearing.toInt())
+                heading.setRotation(loc.bearing)
             }
         } else {
             myHeadingMarker?.remove()
@@ -371,8 +371,8 @@ internal class OsmIMap(
             mapView.invalidate()
         }
 
-        override fun setRotation(rotation: Int) {
-            marker.rotation = rotation.toFloat()
+        override fun setRotation(rotation: Float) {
+            marker.rotation = rotation
             mapView.invalidate()
         }
 

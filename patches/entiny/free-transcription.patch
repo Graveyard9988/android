@@ -5,8 +5,8 @@ Subject: Free AI Voice-to-Text transcription without Telegram Premium
 
 ---
  .../telegram/ui/Cells/ChatMessageCell.java    |  2 ++
- .../ui/Components/TranscribeButton.java       | 31 ++++++++++++++++---
- 2 files changed, 28 insertions(+), 5 deletions(-)
+ .../ui/Components/TranscribeButton.java       | 33 +++++++++++++++----
+ 2 files changed, 29 insertions(+), 6 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 index 0000000..0000000 100644
@@ -20,7 +20,7 @@ index 0000000..0000000 100644
 +                ||
                  TranscribeButton.isFreeTranscribeInChat(currentMessageObject)
                  ||
-                 MessagesController.getInstance(currentAccount).transcribeAudioTrialWeeklyNumber > 0 &&
+                 TranscribeButton.useLocal(currentMessageObject) // [DICTATION]
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/TranscribeButton.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/TranscribeButton.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/TranscribeButton.java
@@ -63,8 +63,8 @@ index 0000000..0000000 100644
          boolean processClick, toOpen = !shouldBeOpen;
          if (!shouldBeOpen) {
              processClick = !loading;
--            if ((premium || canTranscribeTrial(parent.getMessageObject())) && parent.getMessageObject().isSent()) {
-+            if ((inu_unlocked() || canTranscribeTrial(parent.getMessageObject())) && parent.getMessageObject().isSent()) {
+-            if ((premium || canTranscribeTrial(parent.getMessageObject()) || useLocal(parent.getMessageObject())) && parent.getMessageObject().isSent()) {
++            if ((inu_unlocked() || canTranscribeTrial(parent.getMessageObject()) || useLocal(parent.getMessageObject())) && parent.getMessageObject().isSent()) {
                  setLoading(true, true);
              }
          } else {
@@ -74,7 +74,7 @@ index 0000000..0000000 100644
          if (processClick) {
 -            if (!premium && toOpen) {
 +            if (!inu_unlocked() && toOpen) {
-                 if (canTranscribeTrial(parent.getMessageObject()) || parent.getMessageObject() != null && parent.getMessageObject().messageOwner != null && !TextUtils.isEmpty(parent.getMessageObject().messageOwner.voiceTranscription)) {
+                 if (canTranscribeTrial(parent.getMessageObject()) || useLocal(parent.getMessageObject()) || parent.getMessageObject() != null && parent.getMessageObject().messageOwner != null && !TextUtils.isEmpty(parent.getMessageObject().messageOwner.voiceTranscription)) {
                      transcribePressed(parent.getMessageObject(), toOpen, parent.getDelegate());
                  } else {
 @@ -249,7 +260,7 @@ public class TranscribeButton {
@@ -96,9 +96,18 @@ index 0000000..0000000 100644
          return (
              (transcribeOperationsByDialogPosition != null && (transcribeOperationsByDialogPosition.containsValue(messageObject) || transcribeOperationsByDialogPosition.containsKey((Integer) reqInfoHash(messageObject)))) ||
              (transcribeOperationsById != null && messageObject != null && messageObject.messageOwner != null && transcribeOperationsById.containsKey(messageObject.messageOwner.voiceTranscriptionId))
-@@ -684,6 +698,10 @@ public class TranscribeButton {
+@@ -683,7 +697,7 @@ public class TranscribeButton {
+                 AndroidUtilities.runOnUIThread(() -> {
                      NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.voiceTranscriptionUpdate, messageObject, null, null, (Boolean) true, (Boolean) true);
                  });
+-            } else if (useLocal(messageObject)) {
++            } else if (!desu.inugram.helpers.chat.TranscribeHelper.shouldUseCustomTranscribe(account) && useLocal(messageObject)) {
+                 // [DICTATION] the model isn't here and won't download by itself (auto-download off for this network):
+                 // nothing would transcribe — the speech settings instead, where it's downloaded by hand
+                 final org.telegram.ui.Dictation.DictationAsr.Route route = org.telegram.ui.Dictation.DictationAsr.route(
+@@ -694,6 +708,10 @@ public class TranscribeButton {
+                     transcribeLocally(messageObject);
+                 }
              } else {
 +                if (desu.inugram.helpers.chat.TranscribeHelper.shouldUseCustomTranscribe(account)) {
 +                    desu.inugram.helpers.chat.TranscribeHelper.transcribe(account, messageObject, delegate);
@@ -107,7 +116,7 @@ index 0000000..0000000 100644
                  if (BuildVars.LOGS_ENABLED) {
                      FileLog.d("sending Transcription request, msg_id=" + messageId + " dialog_id=" + dialogId);
                  }
-@@ -854,6 +872,9 @@ public class TranscribeButton {
+@@ -1054,6 +1072,9 @@ public class TranscribeButton {
      }
  
      public static boolean showTranscribeLock(MessageObject messageObject) {

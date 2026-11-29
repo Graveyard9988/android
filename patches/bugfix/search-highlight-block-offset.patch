@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -11698,7 +11698,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -11709,7 +11709,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          if (textLayoutBlocks == null) {
              return;
          }
@@ -19,7 +19,7 @@ index 0000000..0000000 100644
          for (int c = 0; c < textLayoutBlocks.size(); c++) {
              MessageObject.TextLayoutBlock block = textLayoutBlocks.get(c);
              if (start >= block.charactersOffset && start < block.charactersEnd) {
-@@ -11707,22 +11706,21 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -11718,22 +11717,21 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                  try {
                      LinkPath path = obtainNewUrlPath();
                      path.setUseCornerPathImplementation(true);
@@ -47,7 +47,7 @@ index 0000000..0000000 100644
                                  break;
                              }
                          }
-@@ -11769,7 +11767,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -11780,7 +11778,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                  }
              }
              if (start >= 0 && end >= 0) {
@@ -55,7 +55,7 @@ index 0000000..0000000 100644
                  for (int c = 0; c < captionLayout.textLayoutBlocks.size(); c++) {
                      MessageObject.TextLayoutBlock block = captionLayout.textLayoutBlocks.get(c);
                      if (start >= block.charactersOffset && start < block.charactersEnd) {
-@@ -11778,16 +11775,15 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -11789,16 +11786,15 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                          resetUrlPaths();
                          try {
                              LinkPath path = obtainNewUrlPath();
@@ -77,7 +77,7 @@ index 0000000..0000000 100644
                                          break;
                                      }
                                  }
-@@ -11815,7 +11811,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -11826,7 +11822,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                  }
              }
              if (start >= 0 && end >= 0) {
@@ -85,7 +85,7 @@ index 0000000..0000000 100644
                  for (int c = 0; c < messageObject.textLayoutBlocks.size(); c++) {
                      MessageObject.TextLayoutBlock block = messageObject.textLayoutBlocks.get(c);
                      if (start >= block.charactersOffset && start < block.charactersEnd) {
-@@ -11824,16 +11819,15 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -11835,16 +11830,15 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                          resetUrlPaths();
                          try {
                              LinkPath path = obtainNewUrlPath();

@@ -164,7 +164,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -355,6 +355,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -363,6 +363,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          tabsView.setMaxWidth(dp(tabsViewWidth));
          M3MainTabsHelper.applyTabsLayout(tabsView);
          MainTabsHelper.applyIosTabsLayout(tabsView);
@@ -172,7 +172,7 @@ index 0000000..0000000 100644
  
          tabs = new GlassTabView[7];
          tabs[INDEX_CHATS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CHATS, R.string.MainTabsChats);
-@@ -389,6 +390,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -397,6 +398,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          tabsView.addTabToIgnoreClick(tabs[INDEX_CALLS]);
          for (GlassTabView tab : tabs) {
              if (MainTabsHelper.isMaterial()) tab.inu_setMaterialTabs();
@@ -180,7 +180,7 @@ index 0000000..0000000 100644
              tab.setMainTabsCompact(compact || !MainTabsHelper.getShowTitles());
          }
  
-@@ -511,7 +513,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -519,7 +521,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          tabsBarContainer.setClipToPadding(false);
          tabsBarContainer.setPadding(dp(2), 0, dp(2), 0);
          M3MainTabsHelper.applyTabsBar(tabsBarContainer);
@@ -193,7 +193,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java b/T
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java
-@@ -48,6 +48,7 @@ public class MainTabsLayout extends AnimatedLinearLayout {
+@@ -59,6 +59,7 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
  
      private int maxWidthPx;
      public boolean inu_materialTabs;
@@ -201,7 +201,7 @@ index 0000000..0000000 100644
  
      public void setMaxWidth(int maxWidthPx) {
          if (this.maxWidthPx != maxWidthPx) {
-@@ -145,6 +146,8 @@ public class MainTabsLayout extends AnimatedLinearLayout {
+@@ -156,6 +157,8 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
              }
          }
  
@@ -210,7 +210,7 @@ index 0000000..0000000 100644
          int l = 0;
          for (int a = 0, N = getChildCount(); a < N; a++) {
              if (!isViewVisible(getChildAt(a))) {
-@@ -156,6 +159,7 @@ public class MainTabsLayout extends AnimatedLinearLayout {
+@@ -167,6 +170,7 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
              l += tabsWidth[a];
          }
          setMeasuredDimension(l + getPaddingLeft() + getPaddingRight(), height);
@@ -218,7 +218,7 @@ index 0000000..0000000 100644
          for (int a = 0, N = getChildCount(); a < N; a++) {
              final View child = getChildAt(a);
              child.measure(
-@@ -244,6 +248,7 @@ public class MainTabsLayout extends AnimatedLinearLayout {
+@@ -255,6 +259,7 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
      @Override
      protected void onLayout(boolean changed, int l, int t, int r, int b) {
          super.onLayout(changed, l, t, r, b);
@@ -226,7 +226,7 @@ index 0000000..0000000 100644
          checkVisualWidth();
      }
  
-@@ -251,6 +256,7 @@ public class MainTabsLayout extends AnimatedLinearLayout {
+@@ -262,6 +267,7 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
      protected void onItemsChanged() {
          super.onItemsChanged();
          checkVisualWidth();
@@ -234,7 +234,7 @@ index 0000000..0000000 100644
      }
  
      private void checkVisualWidth() {
-@@ -465,7 +471,7 @@ public class MainTabsLayout extends AnimatedLinearLayout {
+@@ -476,7 +482,7 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
  
          @Override
          public boolean needLongPress(float x, float y) {

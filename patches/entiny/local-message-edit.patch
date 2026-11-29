@@ -12,7 +12,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.ja
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -2112,6 +2112,7 @@ public class MessageObject {
+@@ -2114,6 +2114,7 @@ public class MessageObject {
  
          currentAccount = accountNum;
          messageOwner = message;
@@ -24,7 +24,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -493,7 +493,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -494,7 +494,7 @@ public class ChatActivity extends BaseFragment implements
      public ChatListRecyclerView chatListView;
      private ChatListItemAnimator chatListItemAnimator;
      private GridLayoutManagerFixed chatLayoutManager;

@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AppGlobalConfig.
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AppGlobalConfig.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AppGlobalConfig.java
-@@ -117,7 +117,7 @@ public class AppGlobalConfig {
+@@ -141,7 +141,7 @@ public class AppGlobalConfig {
          public boolean get() {
              return super.get() && !desu.inugram.helpers.security.ParanoiaHelper.shouldHideWallet();
          }
@@ -20,7 +20,7 @@ index 0000000..0000000 100644
      {
          map.put("wallet_available", walletAvailable.handler);
      }
-@@ -464,8 +464,15 @@ public class AppGlobalConfig {
+@@ -523,8 +523,15 @@ public class AppGlobalConfig {
              this.handler = new Internal(name, defaultValue);
          }
  

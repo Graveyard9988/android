@@ -12,7 +12,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -13035,6 +13035,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -13049,6 +13049,7 @@ public class ChatActivity extends BaseFragment implements
          args.putBoolean("onlySelect", true);
          args.putInt("dialogsType", DialogsActivity.DIALOGS_TYPE_FORWARD);
          args.putInt("messagesCount", canForwardMessagesCount);
@@ -32,7 +32,7 @@ index 0000000..0000000 100644
      private int hasPoll;
      private boolean hasInvoice;
  
-@@ -2848,6 +2849,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2853,6 +2854,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
              resetDelegate = arguments.getBoolean("resetDelegate", true);
              messagesCount = arguments.getInt("messagesCount", 0);
@@ -40,7 +40,7 @@ index 0000000..0000000 100644
              hasPoll = arguments.getInt("hasPoll", 0);
              hasInvoice = arguments.getBoolean("hasInvoice", false);
              showSetPasswordConfirm = arguments.getBoolean("showSetPasswordConfirm", showSetPasswordConfirm);
-@@ -10278,7 +10280,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10476,7 +10478,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
      }
  
      private boolean validateSlowModeDialog(long dialogId) {

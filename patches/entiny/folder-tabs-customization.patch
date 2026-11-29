@@ -12,7 +12,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -9910,6 +9910,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -10170,6 +10170,9 @@ public class MessagesController extends BaseController implements NotificationCe
          if (dialogs == null) {
              return new ArrayList<>();
          }
@@ -26,7 +26,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsVi
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-@@ -134,7 +134,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -138,7 +138,7 @@ public class FilterTabsView extends FrameLayout {
              int width = titleWidth = FolderHelper.getContentWidth(title, textPaint);
              int c;
              if (store) {
@@ -35,7 +35,7 @@ index 0000000..0000000 100644
                  if (c < 0) {
                      c = 0;
                  }
-@@ -1535,6 +1535,13 @@ public class FilterTabsView extends FrameLayout {
+@@ -1665,6 +1665,13 @@ public class FilterTabsView extends FrameLayout {
                  counterVisible = tabView.tabCounterVisible;
              }
          }
@@ -49,9 +49,9 @@ index 0000000..0000000 100644
          if (indicatorWidth != 0) {
              canvas.save();
              canvas.translate(listView.getTranslationX(), 0);
-@@ -1547,7 +1554,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -1677,7 +1684,7 @@ public class FilterTabsView extends FrameLayout {
              } else {
-                 final int y = height / 2 - dp(14);
+                 final int y = listView.getTop() + listView.getMeasuredHeight() / 2 - dp(14);
                  selectorDrawable.setBounds((int) (indicatorX - dp(FolderHelper.getTabInternalPadding()) - add), y, (int) (indicatorX + indicatorWidth + dp(FolderHelper.getTabInternalPadding()) + add), y + dp(28));
 -                selectorDrawable.setAlpha(31);
 +                if (!desu.inugram.InuConfig.TAB_INDICATOR_STROKE.getValue()) selectorDrawable.setAlpha(31);

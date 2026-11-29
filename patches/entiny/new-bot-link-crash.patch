@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LinkManager.java b/TMes
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LinkManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LinkManager.java
-@@ -1379,10 +1379,11 @@ public class LinkManager {
+@@ -1387,10 +1387,11 @@ public class LinkManager {
          final BaseFragment fragment = LaunchActivity.getSafeLastFragment();
          if (fragment == null || fragment.getContext() == null) return true;
  

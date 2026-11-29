@@ -11,10 +11,10 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivity
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -9059,6 +9059,7 @@ public class ChatActivityEnterView extends FrameLayout implements
- 
-     private int lastRecordState;
+@@ -12660,6 +12660,7 @@ public class ChatActivityEnterView extends FrameLayout implements
      protected void updateRecordInterface(int recordState, boolean animated) {
+         sendAppearSuppressUntil = SystemClock.uptimeMillis() + 1500; // [DICTATION]
+         voiceLiveOnRecordState(recordState); // [VOICE-LIVE]
 +        desu.inugram.helpers.chat.VoiceRecorderHelper.onRecordState(this, recordState);
          if (moveToSendStateRunnable != null) {
              AndroidUtilities.cancelRunOnUIThread(moveToSendStateRunnable);

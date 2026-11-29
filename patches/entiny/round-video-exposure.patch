@@ -137,7 +137,7 @@ index 0000000..0000000 100644
  import java.io.IOException;
  import java.util.ArrayList;
  import java.util.Arrays;
-@@ -182,6 +185,8 @@ final class RoundVideoCameraController {
+@@ -184,6 +187,8 @@ final class RoundVideoCameraController {
      private volatile float zoomProgress;
      private float maximumZoomRatio = 1f;
      private boolean torchEnabled;
@@ -146,7 +146,7 @@ index 0000000..0000000 100644
      private boolean torchVerificationPending;
      private int torchVerificationFrames;
      private int torchVerificationRetries;
-@@ -370,6 +375,47 @@ final class RoundVideoCameraController {
+@@ -372,6 +377,47 @@ final class RoundVideoCameraController {
          return true;
      }
  
@@ -194,7 +194,7 @@ index 0000000..0000000 100644
      boolean stopSegment() {
          Handler handler = cameraHandler;
          if (!active || stopping || handler == null) return false;
-@@ -1655,6 +1701,7 @@ final class RoundVideoCameraController {
+@@ -1688,6 +1734,7 @@ final class RoundVideoCameraController {
          if (activeControls) {
              applyZoom(builder);
              applyTorch(builder);
@@ -202,7 +202,7 @@ index 0000000..0000000 100644
          } else {
              int[] aeModes = selection.characteristics.get(
                      CameraCharacteristics.CONTROL_AE_AVAILABLE_MODES
-@@ -1901,6 +1948,21 @@ final class RoundVideoCameraController {
+@@ -1935,6 +1982,21 @@ final class RoundVideoCameraController {
          }
      }
  

@@ -14,7 +14,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
-@@ -1256,7 +1256,8 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
+@@ -1266,7 +1266,8 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
          int toIndex = fixPosition(toPosition);
          TLRPC.Dialog fromDialog = dialogs.get(fromIndex);
          TLRPC.Dialog toDialog = dialogs.get(toIndex);
@@ -48,7 +48,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawab
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/BlurredBackgroundDrawable.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/BlurredBackgroundDrawable.java
-@@ -1284,7 +1284,7 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
+@@ -1288,7 +1288,7 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
                      thickness,
                      boundProps.liquidIntensity,
                      boundProps.liquidIndex,
@@ -61,7 +61,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -2578,6 +2578,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2583,6 +2583,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              if (dialog == null || !isDialogPinned(dialog) || DialogObject.isFolderDialogId(dialogId)) {
                  return false;
              }
@@ -71,7 +71,7 @@ index 0000000..0000000 100644
              int fromIndex = source.getAdapterPosition();
              int toIndex = target.getAdapterPosition();
              if (parentPage.listView.getItemAnimator() == null) {
-@@ -4540,6 +4543,17 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -4561,6 +4564,17 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                              dialogCell.avatarImage.getImageX(), dialogCell.avatarImage.getImageY(),
                              dialogCell.avatarImage.getImageX2(), dialogCell.avatarImage.getImageY2()
                      );
@@ -89,7 +89,7 @@ index 0000000..0000000 100644
                  }
                  onItemClick(view, position, viewPage.dialogsAdapter, x, y);
              });
-@@ -7269,6 +7283,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7305,6 +7319,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
      @Override
      public void onResume() {
          super.onResume();
@@ -97,7 +97,7 @@ index 0000000..0000000 100644
          if (desu.inugram.helpers.security.ArchiveLockHelper.shouldGate(this, folderId)) {
              if (fragmentView != null) {
                  fragmentView.setAlpha(0f);
-@@ -14328,10 +14343,27 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14547,10 +14562,27 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          final float factor1 = 1f - animatorSearchVisible.getFloatValue();
          final float factor2 = 1f - getRightSlidingProgress();
          final float factor3 = 1f - animatorDoneButtonVisible.getFloatValue();

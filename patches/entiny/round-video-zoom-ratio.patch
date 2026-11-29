@@ -4,15 +4,15 @@ Date: Fri, 13 Nov 2026 01:01:04 +0200
 Subject: Add zoom-ratio API to the round recorder engine
 
 ---
- .../round/RoundVideoCameraController.java     | 40 ++++++++++++++++++-
+ .../round/RoundVideoCameraController.java     | 40 +++++++++++++++++--
  .../recorder/round/RoundVideoSession.java     | 32 ++++++++++++++-
- 2 files changed, 68 insertions(+), 4 deletions(-)
+ 2 files changed, 67 insertions(+), 5 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
-@@ -135,7 +135,8 @@ final class RoundVideoCameraController {
+@@ -137,7 +137,8 @@ final class RoundVideoCameraController {
      private static final int MAXIMUM_SOURCE_SHORT_SIDE = 1088;
      private static final int MAXIMUM_SOURCE_LONG_SIDE = 1920;
      private static final int MAXIMUM_CROP_OVERSIZE_PERCENT = 15;
@@ -22,7 +22,7 @@ index 0000000..0000000 100644
      private static final long FRAME_METRICS_PERIOD_NS = 5_000_000_000L;
      private static final long FRAME_GAP_WARNING_NS = 50_000_000L;
      private static final long FRAME_GAP_SEVERE_NS = 100_000_000L;
-@@ -184,6 +185,9 @@ final class RoundVideoCameraController {
+@@ -186,6 +187,9 @@ final class RoundVideoCameraController {
      private long timelineOffsetUs;
      private volatile float zoomProgress;
      private float maximumZoomRatio = 1f;
@@ -32,7 +32,7 @@ index 0000000..0000000 100644
      private boolean torchEnabled;
      private volatile float requestedExposureEv;
      private volatile boolean aeLocked = desu.inugram.InuConfig.ROUND_RECORDER_LOCK_EXPOSURE.getValue();
-@@ -351,6 +355,7 @@ final class RoundVideoCameraController {
+@@ -353,6 +357,7 @@ final class RoundVideoCameraController {
  
      boolean setZoom(float progress) {
          zoomProgress = clamp(progress, 0f, 1f);
@@ -40,7 +40,7 @@ index 0000000..0000000 100644
          Handler handler = cameraHandler;
          if (!active || handler == null) return false;
          handler.removeCallbacks(applyZoomRunnable);
-@@ -358,6 +363,24 @@ final class RoundVideoCameraController {
+@@ -360,6 +365,24 @@ final class RoundVideoCameraController {
          return true;
      }
  
@@ -65,7 +65,16 @@ index 0000000..0000000 100644
      boolean setTorchEnabled(boolean enabled) {
          Handler handler = cameraHandler;
          if (!active || handler == null) return false;
-@@ -850,6 +873,7 @@ final class RoundVideoCameraController {
+@@ -607,7 +630,7 @@ final class RoundVideoCameraController {
+      * concurrently, so the first zoom ends dual-active and is applied once the standby closed.
+      */
+     private void applyZoomRequest() {
+-        if (dualActiveMode && zoomProgress > 0f) {
++        if (dualActiveMode && (zoomProgress > 0f || getZoomRatio() != 1f)) {
+             if (!active || switchingCamera || captureSession == null
+                     || !activeDualSessionConfigured) {
+                 return;
+@@ -868,6 +891,7 @@ final class RoundVideoCameraController {
          torchEnabled = false;
          torchVerificationPending = false;
          zoomProgress = 0f;
@@ -73,18 +82,16 @@ index 0000000..0000000 100644
          callback.onCameraSwitchStarted(facing);
          cameraSwitchStartedNs = SystemClock.elapsedRealtimeNanos();
          diagnostics.log("camera device switch started: from=" + activeFacing + ", to=" + facing);
-@@ -1903,7 +1927,9 @@ final class RoundVideoCameraController {
-     }
+@@ -1937,7 +1961,7 @@ final class RoundVideoCameraController {
  
      private void applyZoom(@NonNull CaptureRequest.Builder builder) {
--        float ratio = 1f + zoomProgress * (maximumZoomRatio - 1f);
-+        float ratio = Float.isNaN(requestedZoomRatio)
-+                ? 1f + zoomProgress * (maximumZoomRatio - 1f)
-+                : requestedZoomRatio;
+         // Zoom is applied only after dual-active ended, see applyZoomRequest().
+-        float ratio = dualActiveMode ? 1f : 1f + zoomProgress * (maximumZoomRatio - 1f);
++        float ratio = dualActiveMode ? 1f : getZoomRatio();
          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
              Range<Float> range = characteristics == null
                      ? null
-@@ -2070,6 +2096,7 @@ final class RoundVideoCameraController {
+@@ -2104,6 +2128,7 @@ final class RoundVideoCameraController {
          sourceCropSize = pair.cropSize;
          activeCameraResolution = pair.cameraResolution;
          maximumZoomRatio = readMaximumZoomRatio(selectedCharacteristics);
@@ -92,7 +99,7 @@ index 0000000..0000000 100644
          long recordingMinFrameDurationNs = getMinimumFrameDurationNs(
                  selectedCharacteristics,
                  recordingSize
-@@ -2135,6 +2162,7 @@ final class RoundVideoCameraController {
+@@ -2169,6 +2194,7 @@ final class RoundVideoCameraController {
          activeFpsRange = selection.fpsRange;
          regularFallbackPair = selection.regularFallbackPair;
          maximumZoomRatio = selection.maximumZoomRatio;
@@ -100,7 +107,7 @@ index 0000000..0000000 100644
          frameRateFallbackAttempted = false;
          resetCaptureFpsMeasurement();
      }
-@@ -2257,6 +2285,14 @@ final class RoundVideoCameraController {
+@@ -2291,6 +2317,14 @@ final class RoundVideoCameraController {
          return clamp(maximum, 1f, MAXIMUM_UI_ZOOM_RATIO);
      }
  

@@ -15,7 +15,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.ja
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -2122,6 +2122,7 @@ public class MessageObject {
+@@ -2124,6 +2124,7 @@ public class MessageObject {
          currentAccount = accountNum;
          messageOwner = message;
          desu.inugram.helpers.chat.LocalEditHelper.apply(this);
@@ -23,7 +23,7 @@ index 0000000..0000000 100644
          replyMessageObject = replyToMessage;
          eventId = eid;
          wasUnread = !messageOwner.out && messageOwner.unread;
-@@ -4241,6 +4242,11 @@ public class MessageObject {
+@@ -4243,6 +4244,11 @@ public class MessageObject {
          message.flags |= 1048576;
      }
  
@@ -39,7 +39,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -920,7 +920,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -923,7 +923,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public int getMaxUserReactionsCount() {
@@ -48,7 +48,7 @@ index 0000000..0000000 100644
      }
  
      public int getChatReactionsCount() {
-@@ -15085,7 +15085,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -15344,7 +15344,7 @@ public class MessagesController extends BaseController implements NotificationCe
          if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
              FileLog.d("InuRx edit kept recent reactions did=" + message.dialog_id + " mid=" + message.id + " edit=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(message.reactions) + " recent=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(reactions));
          }
@@ -61,7 +61,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -5533,7 +5533,7 @@ public class MessagesStorage extends BaseController {
+@@ -5594,7 +5594,7 @@ public class MessagesStorage extends BaseController {
                                  if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
                                      FileLog.d("InuRx db update reactions did=" + dialogId + " mid=" + msgId + " table=" + i + " stored=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(message.reactions) + " incoming=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(reactions));
                                  }
@@ -86,7 +86,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -24869,7 +24869,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -24946,7 +24946,7 @@ public class ChatActivity extends BaseFragment implements
                  if (!isFeedSearch() && filteredMessagesDict != null) {
                      MessageObject messageObject = filteredMessagesDict.get(msgId);
                      if (messageObject != null) {
@@ -95,7 +95,7 @@ index 0000000..0000000 100644
                          messageObject.forceUpdate = true;
                          messageObject.reactionsChanged = true;
                      }
-@@ -24879,7 +24879,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -24956,7 +24956,7 @@ public class ChatActivity extends BaseFragment implements
                      FileLog.d("InuRx[" + classGuid + "] apply reactions did=" + did + " mid=" + msgId + " found=" + (messageObject != null) + " old=" + (messageObject == null ? null : desu.inugram.helpers.chat.ReactionDebugHelper.describe(messageObject.messageOwner.reactions)) + " new=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe((TLRPC.TL_messageReactions) args[2]));
                  }
                  if (messageObject != null) {
@@ -104,7 +104,7 @@ index 0000000..0000000 100644
                      updateChangedMessageObject(messageObject, true);
                      invalidateMessagesVisiblePart();
                      if (did == dialog_id) {
-@@ -34855,7 +34855,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -34947,7 +34947,7 @@ public class ChatActivity extends BaseFragment implements
      Runnable updateReactionRunnable;
  
      private void showMultipleReactionsPromo(View cell, ReactionsLayoutInBubble.VisibleReaction visibleReaction, int currentChosenReactions) {

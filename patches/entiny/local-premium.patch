@@ -15,7 +15,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -909,7 +909,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -912,7 +912,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public int getMaxUserReactionsCount() {
@@ -24,7 +24,7 @@ index 0000000..0000000 100644
      }
  
      public int getChatReactionsCount() {
-@@ -925,10 +925,13 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -928,10 +928,13 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public boolean isPremiumUser(TLRPC.User currentUser) {
@@ -39,7 +39,7 @@ index 0000000..0000000 100644
          return transcribeButtonPressed >= 2;
      }
  
-@@ -2598,6 +2601,8 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -2819,6 +2822,8 @@ public class MessagesController extends BaseController implements NotificationCe
              TLRPC.User user = getUserConfig().getCurrentUser();
              if (user != null) {
                  user.emoji_status = new_emoji_status;
@@ -48,7 +48,7 @@ index 0000000..0000000 100644
                  getNotificationCenter().postNotificationName(NotificationCenter.userEmojiStatusUpdated, user);
              }
          } else {
-@@ -6838,6 +6843,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -7068,6 +7073,7 @@ public class MessagesController extends BaseController implements NotificationCe
          if (user == null) {
              return false;
          }

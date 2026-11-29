@@ -40,7 +40,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -456,7 +456,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -464,7 +464,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          iBlur3FactoryGlass.setSourceRootView(viewPositionWatcher, contentView);
          iBlur3FactoryGlass.setLiquidGlassEffectAllowed(true);
  
@@ -49,7 +49,7 @@ index 0000000..0000000 100644
          tabsViewBackground.setRadius(dp(MainTabsHelper.getMainTabsHeight() / 2f));
          tabsViewBackground.setPadding(dp(mainTabsMargin - 0.334f));
          M3MainTabsHelper.applyTabsBackground(tabsViewBackground);
-@@ -469,7 +469,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -477,7 +477,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
              searchTabButton = new FrameLayout(context);
              searchTabButton.setClipChildren(false);
              searchTabButton.setClipToPadding(false);

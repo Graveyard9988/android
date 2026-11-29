@@ -27,7 +27,7 @@ index 0000000..0000000 100644
              diagnostics.log("AudioRecord started: minBufferBytes=" + minimumBufferSize
                      + ", bufferBytes=" + audioRecordBufferSize
                      + ", sessionId=" + audioRecord.getAudioSessionId());
-@@ -209,6 +211,10 @@ final class AudioCapture {
+@@ -210,6 +212,10 @@ final class AudioCapture {
          if (failure != null) {
              diagnostics.error("capture failed", failure);
          }

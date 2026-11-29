@@ -212,7 +212,7 @@ diff --git a/TMessagesProj/jni/CMakeLists.txt b/TMessagesProj/jni/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/TMessagesProj/jni/CMakeLists.txt
 +++ b/TMessagesProj/jni/CMakeLists.txt
-@@ -176,6 +176,9 @@ set_target_properties(sqlite PROPERTIES
+@@ -186,6 +186,9 @@ set_target_properties(sqlite PROPERTIES
          ANDROID_ARM_MODE arm)
  target_compile_definitions(sqlite PUBLIC
          NULL=0 SOCKLEN_T=socklen_t LOCALE_NOT_USED ANDROID_NDK DISABLE_IMPORTGL AVOID_TABLES ANDROID_TILE_BASED_DECODE HAVE_STRCHRNUL=0 ANDROID_ARMV6_IDCT)
@@ -265,7 +265,7 @@ index 0000000..0000000 100644
  -keep class org.telegram.messenger.time.* { *; }
  -keep class org.telegram.messenger.video.* { *; }
  -keep class org.telegram.messenger.voip.* { *; }
-@@ -90,9 +94,19 @@
+@@ -92,9 +96,19 @@
  -dontwarn javax.naming.**
  -dontwarn org.bouncycastle.cert.**
  -dontwarn org.bouncycastle.openssl.**
@@ -289,7 +289,7 @@ diff --git a/TMessagesProj/src/main/AndroidManifest.xml b/TMessagesProj/src/main
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/AndroidManifest.xml
 +++ b/TMessagesProj/src/main/AndroidManifest.xml
-@@ -647,12 +647,6 @@
+@@ -670,12 +670,6 @@
              </intent-filter>
          </receiver>
  
@@ -332,7 +332,7 @@ index 0000000..0000000 100644
                          return true;
                      }
  
-@@ -2920,15 +2908,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -2925,15 +2913,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                  }
                              }
                          }

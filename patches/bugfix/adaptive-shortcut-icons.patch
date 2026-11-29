@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataControl
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-@@ -5125,7 +5125,7 @@ public class MediaDataController extends BaseController {
+@@ -5127,7 +5127,7 @@ public class MediaDataController extends BaseController {
                  ShortcutInfoCompat shortcut = new ShortcutInfoCompat.Builder(ApplicationLoader.applicationContext, "compose")
                          .setShortLabel(LocaleController.getString(R.string.NewConversationShortcut))
                          .setLongLabel(LocaleController.getString(R.string.NewConversationShortcut))
@@ -20,7 +20,7 @@ index 0000000..0000000 100644
                          .setRank(0)
                          .setIntent(intent)
                          .build();
-@@ -5189,29 +5189,6 @@ public class MediaDataController extends BaseController {
+@@ -5191,29 +5191,6 @@ public class MediaDataController extends BaseController {
                          try {
                              File path = getFileLoader().getPathToAttach(photo, true);
                              bitmap = BitmapFactory.decodeFile(path.toString());
@@ -50,7 +50,7 @@ index 0000000..0000000 100644
                          } catch (Throwable e) {
                              FileLog.e(e);
                          }
-@@ -5229,11 +5206,7 @@ public class MediaDataController extends BaseController {
+@@ -5231,11 +5208,7 @@ public class MediaDataController extends BaseController {
                      if (SharedConfig.directShare) {
                          builder.setCategories(category);
                      }
@@ -63,7 +63,7 @@ index 0000000..0000000 100644
  
                      if (recreateShortcuts) {
                          ShortcutManagerCompat.pushDynamicShortcut(ApplicationLoader.applicationContext, builder.build());
-@@ -5828,47 +5801,6 @@ public class MediaDataController extends BaseController {
+@@ -5830,47 +5803,6 @@ public class MediaDataController extends BaseController {
                          File path = getFileLoader().getPathToAttach(photo, true);
                          bitmap = BitmapFactory.decodeFile(path.toString());
                      }
@@ -111,7 +111,7 @@ index 0000000..0000000 100644
                  } catch (Throwable e) {
                      FileLog.e(e);
                  }
-@@ -5880,23 +5812,7 @@ public class MediaDataController extends BaseController {
+@@ -5882,23 +5814,7 @@ public class MediaDataController extends BaseController {
                          .setShortLabel(name)
                          .setIntent(shortcutIntent);
  

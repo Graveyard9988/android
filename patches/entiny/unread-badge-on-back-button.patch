@@ -112,7 +112,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -2941,6 +2941,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -2945,6 +2945,7 @@ public class ChatActivity extends BaseFragment implements
              observersGroup.add(NotificationCenter.didLoadSponsoredMessages);
          }
          observersGroup
@@ -120,7 +120,7 @@ index 0000000..0000000 100644
              .add(NotificationCenter.updatedChatRanks)
              .add(NotificationCenter.premiumFloodWaitReceived)
              .add(NotificationCenter.messagesDidLoad)
-@@ -3777,6 +3778,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -3789,6 +3790,7 @@ public class ChatActivity extends BaseFragment implements
          } else {
              actionBar.setBackButtonDrawable(new BackDrawable(isReport()));
          }
@@ -128,7 +128,7 @@ index 0000000..0000000 100644
  
          actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
              @Override
-@@ -21881,6 +21883,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -21951,6 +21953,8 @@ public class ChatActivity extends BaseFragment implements
      public void didReceivedNotification(int id, int account, final Object... args) {
          if (id == NotificationCenter.messagesDidLoad) {
              didReceivedNotification_messagesDidLoad(id, account, args);

@@ -35,7 +35,7 @@ index 0000000..0000000 100644
                                  if (args != null) {
                                      ChatActivity chat = new ChatActivity(args);
                                      long topicId = savedInstanceState.getLong("topic_id");
-@@ -8588,7 +8605,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -8593,7 +8610,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                      outState.putBundle("args", args);
                      outState.putString("fragment", "chat");
                      ChatActivity chatActivity = (ChatActivity) lastFragment;

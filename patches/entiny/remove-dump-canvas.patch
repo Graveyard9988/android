@@ -5,14 +5,14 @@ Subject: Remove the debug-only "Dump Canvas" menu entries
 
 ---
  .../src/main/java/org/telegram/ui/ChatActivity.java         | 6 ------
- .../src/main/java/org/telegram/ui/MainTabsActivity.java     | 4 ----
- 2 files changed, 10 deletions(-)
+ .../src/main/java/org/telegram/ui/MainTabsActivity.java     | 1 -
+ 2 files changed, 7 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -4074,8 +4074,6 @@ public class ChatActivity extends BaseFragment implements
+@@ -4086,8 +4086,6 @@ public class ChatActivity extends BaseFragment implements
                      openTopicsPanel();
                  } else if (id == chat_menu_topic_create) {
                      presentFragment(TopicCreateFragment.create(-dialog_id, 0).setOpenInChatActivity(ChatActivity.this));
@@ -21,7 +21,7 @@ index 0000000..0000000 100644
                  } else if (id == 889) {
                      sendDebugRichMessage();
                  }
-@@ -4558,10 +4556,6 @@ public class ChatActivity extends BaseFragment implements
+@@ -4570,10 +4568,6 @@ public class ChatActivity extends BaseFragment implements
              }
          }
  
@@ -36,14 +36,11 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -669,10 +669,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
-             });
+@@ -678,7 +678,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          }
  
--        if (BuildConfig.DEBUG_PRIVATE_VERSION) {
+         if (BuildConfig.DEBUG_PRIVATE_VERSION) {
 -            o.add(R.drawable.menu_download_round, "Dump Canvas", () -> AndroidUtilities.runOnUIThread(this::dumpCanvas, 1000));
--        }
--
-         if (accountNumbers.size() > 0) {
-             if (o.getItemsCount() > 0) o.addGap();
-             for (int acc : accountNumbers) {
+             o.add(R.drawable.menu_feature_paid, "Test", () -> presentFragment(new NestedRecyclerCoordinatorTestActivity()));
+         }
+ 

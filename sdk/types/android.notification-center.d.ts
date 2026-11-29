@@ -171,7 +171,7 @@ declare namespace inu {
       messagesReadContent(dialogId: number, messageIds: JavaObject): void
 
       /** `botInfo`: `TL_bots.BotInfo` */
-      botInfoDidLoad(botInfo: JavaObject, classGuid: number): void
+      botInfoDidLoad(botInfo: JavaObject, classGuid: number, userId?: number): void
 
       /** `userFull`: `TLRPC.UserFull` */
       userInfoDidLoad(userId: number, userFull: JavaObject | null): void
@@ -875,6 +875,15 @@ declare namespace inu {
       communityPendingRequestsUpdate(): void
 
       communitySwitchedCollapsed(chatId: number, collapsed: boolean): void
+
+      dialogFiltersUnreadOnlyChanged(filterId: number): void
+
+      dialogsReadKeptReleased(dialogId: number): void
+
+      /** Global. */
+      onchainOfferBusyChanged(): void
+
+      aiChatStyleUpdated(dialogId: number): void
     }
 
     /**

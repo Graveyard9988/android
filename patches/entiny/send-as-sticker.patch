@@ -88,7 +88,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivity
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -5471,11 +5471,12 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -7653,11 +7653,12 @@ public class ChatActivityEnterView extends FrameLayout implements
                  return;
              }
              ClipDescription description = inputContentInfo.getDescription();
@@ -106,7 +106,7 @@ index 0000000..0000000 100644
              if (delegate != null) {
                  delegate.onMessageSend(null, true, scheduleDate, scheduleRepeatPeriod, 0);
              }
-@@ -5504,15 +5505,17 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -7686,15 +7687,17 @@ public class ChatActivityEnterView extends FrameLayout implements
                              return false;
                          }
                      }

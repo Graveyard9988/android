@@ -101,7 +101,7 @@ index 0000000..0000000 100644
  
      private static int indexToPosition(int index) {
          return MainTabsHelper.indexToPosition(index);
-@@ -342,7 +344,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -350,7 +352,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          tabletLayout = false;
          searchTabContainer = null;
  
@@ -109,7 +109,7 @@ index 0000000..0000000 100644
          final boolean separateSearchTab = MainTabsHelper.isSearchTabSeparate();
          final int mainTabsMargin = MainTabsHelper.getMainTabsMargin();
          final int tabsViewWidth = MainTabsHelper.getTabsViewWidth();
-@@ -357,14 +358,12 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -365,14 +366,12 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          MainTabsHelper.applyIosTabsLayout(tabsView);
          desu.inugram.helpers.theme.MainTabsV2Helper.applyTabsLayout(tabsView);
  
@@ -130,7 +130,7 @@ index 0000000..0000000 100644
          final boolean[] searchLongPressHandled = {false};
          tabs[INDEX_SEARCH].setOnTouchListener((v, event) -> {
              if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
-@@ -388,11 +387,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -396,11 +395,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          tabsView.addTabToIgnoreClick(tabs[INDEX_CONTACTS]);
          tabsView.addTabToIgnoreClick(tabs[INDEX_PROFILE]);
          tabsView.addTabToIgnoreClick(tabs[INDEX_CALLS]);
@@ -142,7 +142,7 @@ index 0000000..0000000 100644
  
          final int[] inu_visualOrder = MainTabsHelper.visualOrder();
          for (int inu_oi = 0; inu_oi < inu_visualOrder.length; inu_oi++) {
-@@ -409,6 +403,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -417,6 +411,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                      return;
                  }
  
@@ -151,7 +151,7 @@ index 0000000..0000000 100644
                  if (tabIndex == INDEX_SEARCH) {
                      if (searchLongPressHandled[0]) {
                          searchLongPressHandled[0] = false;
-@@ -501,7 +497,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -509,7 +505,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          tabsViewWrapper = new FrameLayout(context) {
              @Override
              public boolean onTouchEvent(android.view.MotionEvent event) {
@@ -160,7 +160,7 @@ index 0000000..0000000 100644
                  return super.onTouchEvent(event);
              }
          };
-@@ -513,7 +509,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -521,7 +517,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          tabsBarContainer.setClipToPadding(false);
          tabsBarContainer.setPadding(dp(2), 0, dp(2), 0);
          M3MainTabsHelper.applyTabsBar(tabsBarContainer);
@@ -169,7 +169,7 @@ index 0000000..0000000 100644
          if (searchTabContainer != null) {
              LinearLayout.LayoutParams searchParams = new LinearLayout.LayoutParams(dp(52), dp(52));
              searchParams.setMarginStart(-dp(Math.max(0, mainTabsMargin - 4)));
-@@ -547,13 +543,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -555,13 +551,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          }
  
          desu.inugram.helpers.feed.FeedHelper.updateUnreadCounter(currentAccount, tabs[inu_INDEX_FEED], animated);
@@ -184,7 +184,7 @@ index 0000000..0000000 100644
      }
  
      public boolean openContactsSelector(View anchor) {
-@@ -949,6 +939,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -961,6 +951,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
              return dialogsActivity;
          } else if (index == inu_INDEX_FEED) {
              return prepareTabFragment(new desu.inugram.ui.feed.FeedActivity(desu.inugram.helpers.feed.FeedScope.Global.INSTANCE, true));
@@ -193,7 +193,7 @@ index 0000000..0000000 100644
          } else if (index == INDEX_PROFILE) {
              Bundle args = new Bundle();
              args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
-@@ -964,6 +956,15 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -976,6 +968,15 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          return dialogsActivity;
      }
  
@@ -209,7 +209,7 @@ index 0000000..0000000 100644
      /* */
  
      public GlassTabView[] tabs;
-@@ -1256,7 +1257,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -1272,7 +1273,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          if (viewPager == null || fadeView == null || MainTabsHelper.isHidden()) {
              return;
          }
@@ -218,7 +218,7 @@ index 0000000..0000000 100644
              fadeView.setVisibility(View.GONE);
              return;
          }
-@@ -1321,7 +1322,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -1337,7 +1338,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          final int containerPadding = tabsBarContainer.getPaddingLeft() + tabsBarContainer.getPaddingRight();
          final int outerInset = dp(Math.min(DialogsActivity.MAIN_TABS_MARGIN, 6));
          final int availableWidth = Math.max(0, wrapperWidth - containerPadding - searchWidth - searchStartMargin - searchEndMargin - outerInset * 2);
@@ -231,7 +231,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java b/T
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java
-@@ -49,6 +49,7 @@ public class MainTabsLayout extends AnimatedLinearLayout {
+@@ -60,6 +60,7 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
      private int maxWidthPx;
      public boolean inu_materialTabs;
      public boolean inu_v2Tabs;
@@ -239,7 +239,7 @@ index 0000000..0000000 100644
  
      public void setMaxWidth(int maxWidthPx) {
          if (this.maxWidthPx != maxWidthPx) {
-@@ -66,9 +67,11 @@ public class MainTabsLayout extends AnimatedLinearLayout {
+@@ -77,9 +78,11 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
          if (maxWidthPx > 0 && width > maxWidthPx) {
              width = maxWidthPx;
          }

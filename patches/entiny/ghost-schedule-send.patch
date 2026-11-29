@@ -5,8 +5,8 @@ Subject: Send ghost mode messages as scheduled about 12 seconds ahead so the sen
 
 ---
  .../java/org/telegram/messenger/SendMessagesHelper.java  | 9 +++++++++
- .../src/main/java/org/telegram/ui/ChatActivity.java      | 2 +-
- 2 files changed, 10 insertions(+), 1 deletion(-)
+ .../src/main/java/org/telegram/ui/ChatActivity.java      | 1 +
+ 2 files changed, 10 insertions(+)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 index 0000000..0000000 100644
@@ -53,12 +53,11 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -23601,7 +23601,7 @@ public class ChatActivity extends BaseFragment implements
-                 boolean scheduled = (Boolean) args[2];
-                 int mode = (Integer) args[3];
-                 if (mode != chatMode && chatMode != MODE_SAVED && chatMode != MODE_SUGGESTIONS) {
--                    if (chatMode != MODE_SCHEDULED && mode == MODE_SCHEDULED && !isPaused && LaunchActivity.getSafeLastFragment() == this && messagePreviewParams == null) {
-+                    if (chatMode != MODE_SCHEDULED && mode == MODE_SCHEDULED && !isPaused && LaunchActivity.getSafeLastFragment() == this && messagePreviewParams == null && !desu.inugram.helpers.security.GhostScheduleHelper.justScheduled(dialog_id)) {
-                         if (!arr.isEmpty() && arr.get(0).getId() < 0 && !desu.inugram.helpers.plugins.telegram.PluginCompose.isScheduledByPlugin(arr.get(0))) {
-                             openScheduledMessages(arr.get(0).getId(), arr.get(0).messageOwner != null && arr.get(0).messageOwner.video_processing_pending);
-                         }
+@@ -23666,6 +23666,7 @@ public class ChatActivity extends BaseFragment implements
+             long did = (Long) args[0];
+             ArrayList<MessageObject> arr = (ArrayList<MessageObject>) args[1];
+             if (isInsideContainer) return;
++            if (did == dialog_id && (Integer) args[3] == MODE_SCHEDULED && chatMode != MODE_SCHEDULED && chatMode != MODE_SAVED && chatMode != MODE_SUGGESTIONS && desu.inugram.helpers.security.GhostScheduleHelper.justScheduled(dialog_id)) return;
+             if (isFeedSearch()) {
+                 if (!(Boolean) args[2] && desu.inugram.helpers.feed.FeedController.getInstance(currentAccount).isIncludedChannelPost(did)) {
+                     AndroidUtilities.cancelRunOnUIThread(loadNextNewerFeedPage);

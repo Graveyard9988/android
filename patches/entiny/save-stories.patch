@@ -4,8 +4,8 @@ Date: Sun, 26 Jul 2026 01:27:04 +0300
 Subject: allow saving any story to gallery without premium requirement
 
 ---
- .../telegram/ui/Stories/PeerStoriesView.java  | 22 ++++++++++++++++---
- 1 file changed, 19 insertions(+), 3 deletions(-)
+ .../telegram/ui/Stories/PeerStoriesView.java  | 19 +++++++++++++++++--
+ 1 file changed, 17 insertions(+), 2 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
 index 0000000..0000000 100644
@@ -48,16 +48,13 @@ index 0000000..0000000 100644
          } else {
              showDownloadAlert();
          }
-@@ -7135,7 +7147,11 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
-             }
-             if (storyItem != null) {
-                 if (storyItem.media != null && storyItem.media.getDocument() != null) {
--                    return FileLoader.getInstance(currentAccount).getPathToAttach(storyItem.media.getDocument());
-+                    File file = FileLoader.getInstance(currentAccount).getPathToAttach(storyItem.media.getDocument(), true);
-+                    if (!file.exists()) {
-+                        file = FileLoader.getInstance(currentAccount).getPathToAttach(storyItem.media.getDocument(), false);
+@@ -7149,6 +7161,9 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
+                             return file;
+                         }
+                     }
++                    if ((file = fileLoader.getPathToAttach(storyItem.media.getDocument(), true)).exists()) {
++                        return file;
 +                    }
-+                    return file;
+                     return fileLoader.getPathToAttach(storyItem.media.getDocument());
                  } else if (storyItem.media != null && storyItem.media.photo != null) {
                      TLRPC.PhotoSize size = FileLoader.getClosestPhotoSizeWithSize(storyItem.media.photo.sizes, Integer.MAX_VALUE);
-                     File file = FileLoader.getInstance(currentAccount).getPathToAttach(size, true);

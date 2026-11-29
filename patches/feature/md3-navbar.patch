@@ -124,7 +124,7 @@ index 0000000..0000000 100644
  import me.vkryl.android.animator.BoolAnimator;
  import me.vkryl.android.animator.FactorAnimator;
  
-@@ -339,6 +340,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -347,6 +348,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          final int paddingV = dp(mainTabsMargin + 4);
          tabsView.setPadding(paddingH, paddingV, paddingH, paddingV);
          tabsView.setMaxWidth(dp(tabsViewWidth));
@@ -132,7 +132,7 @@ index 0000000..0000000 100644
  
          tabs = new GlassTabView[5];
          tabs[INDEX_CHATS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CHATS, R.string.MainTabsChats);
-@@ -356,6 +358,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -364,6 +366,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          tabsView.addTabToIgnoreClick(tabs[INDEX_PROFILE]);
          tabsView.addTabToIgnoreClick(tabs[INDEX_CALLS]);
          for (GlassTabView tab : tabs) {
@@ -140,7 +140,7 @@ index 0000000..0000000 100644
              tab.setMainTabsCompact(compact || !MainTabsHelper.getShowTitles());
          }
  
-@@ -406,6 +409,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -414,6 +417,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          tabsViewBackground = iBlur3FactoryGlass.create(tabsView, BlurredBackgroundProviderImpl.mainTabs(resourceProvider));
          tabsViewBackground.setRadius(dp(MainTabsHelper.getMainTabsHeight() / 2f));
          tabsViewBackground.setPadding(dp(mainTabsMargin - 0.334f));
@@ -148,7 +148,7 @@ index 0000000..0000000 100644
          tabsView.setBackground(tabsViewBackground);
  
          BlurredBackgroundDrawableViewFactory iBlur3FactoryFade = new BlurredBackgroundDrawableViewFactory(iBlur3SourceColor);
-@@ -428,6 +432,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -436,6 +440,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          tabsViewWrapper.setOnClickListener(v -> {});
          tabsViewWrapper.addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, MainTabsHelper.getMainTabsHeightWithMargins(), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
          tabsViewWrapper.setClipToPadding(false);
@@ -156,7 +156,7 @@ index 0000000..0000000 100644
          contentView.addView(tabsViewWrapper, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
  
          updateLayoutWrapper = new UpdateLayoutWrapper(context);
-@@ -471,8 +476,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -479,8 +484,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          o.setBlur(true);
          o.translate(0, -dp(4));
          o.setGravity(Gravity.LEFT);
@@ -166,7 +166,7 @@ index 0000000..0000000 100644
          o.setScrimViewBackground(bg);
          o.show();
          return true;
-@@ -484,8 +488,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -492,8 +496,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          o.add(R.drawable.menu_call_create, getString(R.string.GroupCallCreate2), () -> CallLogActivity.openCreateCall(this));
          o.setBlur(true);
          o.translate(0, -dp(4));
@@ -176,7 +176,7 @@ index 0000000..0000000 100644
          o.setScrimViewBackground(bg);
          o.show();
          return true;
-@@ -544,8 +547,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -552,8 +555,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
  //        o.setBlur(true);
          o.translate(-dp(8), -dp(4));
          o.setMaxHeight(dp(400));
@@ -186,7 +186,7 @@ index 0000000..0000000 100644
          o.setScrimViewBackground(bg);
          o.setGravity(Gravity.LEFT);
          o.show();
-@@ -687,8 +689,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -699,8 +701,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
  
          o.setBlur(true);
          o.translate(0, -dp(4));
@@ -196,7 +196,7 @@ index 0000000..0000000 100644
          o.setScrimViewBackground(bg);
  
          HintsController.Hint.AccountSwitchHint.doNotShowAgain();
-@@ -978,7 +979,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -994,7 +995,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
              }
          }
  
@@ -207,7 +207,7 @@ index 0000000..0000000 100644
  
          final WindowInsetsCompat consumed = isUpdateLayoutVisible ?
              insets.inset(0, 0, 0, navigationBarHeight) : insets;
-@@ -1298,6 +1301,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -1314,6 +1317,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          if (tabsView != null) {
              tabsView.invalidate();
          }
@@ -221,7 +221,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java b/T
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java
-@@ -47,6 +47,7 @@ public class MainTabsLayout extends AnimatedLinearLayout {
+@@ -58,6 +58,7 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
      private static final int[] PASS_PADDINGS_DP = {16, 8, 4};
  
      private int maxWidthPx;
@@ -229,7 +229,7 @@ index 0000000..0000000 100644
  
      public void setMaxWidth(int maxWidthPx) {
          if (this.maxWidthPx != maxWidthPx) {
-@@ -132,6 +133,18 @@ public class MainTabsLayout extends AnimatedLinearLayout {
+@@ -143,6 +144,18 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
              }
          }
  
@@ -248,7 +248,7 @@ index 0000000..0000000 100644
          int l = 0;
          for (int a = 0, N = getChildCount(); a < N; a++) {
              if (!isViewVisible(getChildAt(a))) {
-@@ -452,7 +465,7 @@ public class MainTabsLayout extends AnimatedLinearLayout {
+@@ -463,7 +476,7 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
  
          @Override
          public boolean needLongPress(float x, float y) {

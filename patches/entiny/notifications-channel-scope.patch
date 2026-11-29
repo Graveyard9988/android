@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsCon
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-@@ -4094,9 +4094,9 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -4102,9 +4102,9 @@ public class NotificationsController extends BaseController implements Notificat
                                  if (type == TYPE_STORIES) {
                                      editor.putBoolean("stories_" + NotificationsController.getSharedPrefKey(dialogId, 0), false);
                                  } else {
@@ -23,7 +23,7 @@ index 0000000..0000000 100644
                              }
                              edited = true;
                          } else if (channelImportance != importance) {
-@@ -4136,9 +4136,10 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -4144,9 +4144,10 @@ public class NotificationsController extends BaseController implements Notificat
                                      if (type == TYPE_STORIES) {
                                          editor.putBoolean("stories_" + dialogId, true);
                                      } else {

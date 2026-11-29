@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -2693,7 +2693,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -2696,7 +2696,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                  hasAudioFocus = 0;
                  int index = -1;
                  if (voiceMessagesPlaylist != null) {
@@ -20,7 +20,7 @@ index 0000000..0000000 100644
                          voiceMessagesPlaylist.remove(index);
                          voiceMessagesPlaylistMap.remove(lastFile.getId());
                          if (voiceMessagesPlaylist.isEmpty()) {
-@@ -3109,6 +3109,11 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -3114,6 +3114,11 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
          }
  
          boolean last = traversePlaylist(currentPlayList, isPlaylistOrderReversed() ? +1 : -1);
@@ -32,7 +32,7 @@ index 0000000..0000000 100644
          if (last && byStop && SharedConfig.repeatMode == 0 && !forceLoopCurrentPlaylist) {
              if (audioPlayer != null || videoPlayer != null) {
                  if (audioPlayer != null) {
-@@ -3224,7 +3229,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -3229,7 +3234,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
      }
  
      private void checkIsNextVoiceFileDownloaded(int currentAccount) {
@@ -41,7 +41,7 @@ index 0000000..0000000 100644
              return;
          }
          MessageObject nextAudio = voiceMessagesPlaylist.get(1);
-@@ -3243,7 +3248,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -3248,7 +3253,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
      }
  
      private void checkIsNextMusicFileDownloaded(int currentAccount) {
