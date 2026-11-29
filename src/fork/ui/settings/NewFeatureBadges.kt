@@ -9,6 +9,7 @@ object NewFeatureBadges {
         "voice-enhance",
         "bottom-tabs-open",
         "settings-web-links",
+        "ios-profile-open",
     )
 
     val active: Boolean get() = SLUGS.isNotEmpty()

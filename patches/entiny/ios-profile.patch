@@ -1,0 +1,259 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Sun, 29 Nov 2026 10:44:06 +0200
+Subject: Add an iOS-style profile with an avatar backdrop, tinted page, round actions, music equalizer and gift bubbles.
+
+---
+ .../telegram/messenger/MediaController.java   |  3 +-
+ .../messenger/MessagesController.java         |  9 ++++++
+ .../ui/Components/ProfileActionsView.java     | 10 +++++--
+ .../ui/Components/ProfileMusicView.java       |  6 +++-
+ .../java/org/telegram/ui/ProfileActivity.java | 29 +++++++++++++++++--
+ .../telegram/ui/Stars/ProfileGiftsView.java   | 16 ++++++++++
+ 6 files changed, 67 insertions(+), 6 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
+@@ -4109,11 +4109,12 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+                     @Override
+                     public void onVisualizerUpdate(boolean playing, boolean animate, float[] values) {
+                         Theme.getCurrentAudiVisualizerDrawable().setWaveform(playing, animate, values);
++                        desu.inugram.helpers.profile.IosProfileMusic.onVisualizer(playing, values);
+                     }
+ 
+                     @Override
+                     public boolean needUpdate() {
+-                        return Theme.getCurrentAudiVisualizerDrawable().getParentView() != null;
++                        return Theme.getCurrentAudiVisualizerDrawable().getParentView() != null || desu.inugram.helpers.profile.IosProfileMusic.needsVisualizer();
+                     }
+                 });
+                 if (exists) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+@@ -5467,6 +5467,15 @@ public class MessagesController extends BaseController implements NotificationCe
+             return peerColor;
+         }
+ 
++        public static PeerColor inu_fromColors(int[] colors, int[] darkColors) {
++            final PeerColor peerColor = new PeerColor();
++            peerColor.id = -1;
++            peerColor.hidden = true;
++            System.arraycopy(colors, 0, peerColor.colors, 0, 6);
++            System.arraycopy(darkColors, 0, peerColor.darkColors, 0, 6);
++            return peerColor;
++        }
++
+         public static PeerColor fromTL(TLRPC.TL_help_peerColorOption tl) {
+             if (tl == null) return null;
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java
+@@ -72,6 +72,7 @@ public class ProfileActionsView extends View {
+     private int activeCount = 0;
+     private final int targetHeight;
+     private final boolean inu_materialLayout;
++    private final boolean inu_roundLayout = desu.inugram.helpers.profile.IosProfileHelper.useRoundActions();
+     private float currentHeight = 0;
+ 
+     private OnActionClickListener onActionClickListener = null;
+@@ -213,7 +214,7 @@ public class ProfileActionsView extends View {
+         float width = getItemWidth();
+ 
+         this.radialGradient = new RadialGradient(
+-                width / 2f,
++                inu_roundLayout ? getRoundRadius() : width / 2f,
+                 inu_materialLayout ? getRoundRadius() : targetHeight / 2f,
+                 hasColorById ? width * 0.65f : 1f,
+                 Theme.multAlpha(color, 0.8f),
+@@ -259,6 +260,11 @@ public class ProfileActionsView extends View {
+         if (inu_materialLayout) {
+             out.bottom = Math.min(out.bottom, out.top + getRoundRadius() * 2f);
+         }
++        if (inu_roundLayout) {
++            final float cx = out.centerX();
++            out.left = cx - getRoundRadius();
++            out.right = cx + getRoundRadius();
++        }
+     }
+ 
+     @Override
+@@ -1032,7 +1038,7 @@ public class ProfileActionsView extends View {
+         }
+ 
+         public void setText(CharSequence cs) {
+-            this.text = new Text(cs, inu_materialLayout ? 13 : 11, AndroidUtilities.bold())
++            this.text = new Text(desu.inugram.helpers.profile.IosProfileHelper.actionLabel(cs), inu_materialLayout ? 13 : 11, AndroidUtilities.bold())
+                 .multiline(inu_materialLayout ? 2 : 3)
+                 .align(Layout.Alignment.ALIGN_CENTER);
+         }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileMusicView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileMusicView.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileMusicView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileMusicView.java
+@@ -159,7 +159,10 @@ public class ProfileMusicView extends View {
+ 
+ 
+ 
++    public long inu_documentId;
++
+     public void setMusicDocument(TLRPC.Document document) {
++        inu_documentId = document == null ? 0 : document.id;
+         CharSequence author = getAuthor(document);
+         CharSequence title = getTitle(document);
+         if (TextUtils.isEmpty(author)) {
+@@ -285,8 +288,9 @@ public class ProfileMusicView extends View {
+         final float cy = getHeight() / 2f;
+ 
+         final int iconSz = dp(13);
++        final boolean inu_equalizer = desu.inugram.helpers.profile.IosProfileMusic.drawEqualizer(canvas, this, inu_documentId, iconSz, cy, textColor, alpha);
+         icon.setBounds(0, (int) cy - iconSz / 2, iconSz, (int) cy + iconSz / 2);
+-        icon.draw(canvas);
++        if (!inu_equalizer) icon.draw(canvas);
+ 
+         canvas.translate(dp(16.6f), 0);
+         this.author.draw(canvas, 0, cy, textColor, alpha);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+@@ -2471,6 +2471,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+         if (lastFragment instanceof ChatActivity && ((ChatActivity) lastFragment).themeDelegate != null && ((ChatActivity) lastFragment).themeDelegate.getCurrentTheme() != null && !((ChatActivity) lastFragment).themeDelegate.isGiftTheme()) {
+             resourcesProvider = lastFragment.getResourceProvider();
+         }
++        resourcesProvider = desu.inugram.helpers.profile.IosProfileResources.wrap(resourcesProvider);
+         ActionBar actionBar = new ActionBar(context, resourcesProvider) {
+             @Override
+             public boolean onTouchEvent(MotionEvent event) {
+@@ -2575,6 +2576,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+         if (lastFragment instanceof ChatActivity && ((ChatActivity) lastFragment).themeDelegate != null && ((ChatActivity) lastFragment).themeDelegate.getCurrentTheme() != null && !((ChatActivity) lastFragment).themeDelegate.isGiftTheme()) {
+             resourcesProvider = lastFragment.getResourceProvider();
+         }
++        resourcesProvider = desu.inugram.helpers.profile.IosProfileResources.wrap(resourcesProvider);
+         searchTransitionOffset = 0;
+         searchTransitionProgress = 1f;
+         searchMode = false;
+@@ -5417,9 +5419,25 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+                     animatedEmojiDrawable.getImageReceiver().startAnimation();
+                 }
+             }
++
++            @Override
++            public void draw(Canvas canvas) {
++                final float inu_pulse = desu.inugram.helpers.profile.IosProfileMusic.avatarPulse(this, musicView != null ? musicView.inu_documentId : 0, currentExpandAnimatorValue <= 0f && !openAnimationInProgress);
++                if (inu_pulse == 1f) {
++                    super.draw(canvas);
++                    return;
++                }
++                canvas.save();
++                canvas.scale(inu_pulse, inu_pulse, getWidth() / 2f, getHeight() / 2f);
++                super.draw(canvas);
++                canvas.restore();
++            }
+         };
+         avatarImage.createBlurEffect(getActionsExtraHeight());
+         avatarImage.getImageReceiver().inu_isAvatarImage = true;
++        desu.inugram.helpers.profile.IosProfileHelper.watchAvatar(avatarImage.getImageReceiver(), () -> {
++            if (fragmentView != null) updateProfileData(false);
++        });
+         avatarImage.getImageReceiver().setAllowDecodeSingleFrame(true);
+         avatarImage.setRoundRadiusForExpand(getSmallAvatarRoundRadius());
+         avatarImage.setPivotX(0);
+@@ -11981,6 +11999,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+                 final MessagesController.PeerColors peerColors = MessagesController.getInstance(currentAccount).profilePeerColors;
+                 peerColor = peerColors == null ? null : peerColors.getColor(colorId);
+             }
++            if (peerColor == null) {
++                peerColor = desu.inugram.helpers.profile.IosProfileHelper.avatarPeerColor(avatarImage != null ? avatarImage.getImageReceiver() : null, avatarDrawable);
++            }
+             if (desu.inugram.InuConfig.HIDE_PROFILE_COLORFUL_BACKGROUND.getValue()) {
+                 peerColor = null;
+             }
+@@ -12250,6 +12271,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+                 MessagesController.PeerColors peerColors = MessagesController.getInstance(currentAccount).profilePeerColors;
+                 peerColor = peerColors == null ? null : peerColors.getColor(colorId);
+             }
++            if (peerColor == null) {
++                peerColor = desu.inugram.helpers.profile.IosProfileHelper.chatAvatarPeerColor(avatarImage != null ? avatarImage.getImageReceiver() : null, currentAccount, chat);
++            }
+             if (desu.inugram.InuConfig.HIDE_PROFILE_COLORFUL_BACKGROUND.getValue()) {
+                 peerColor = null;
+             }
+@@ -12520,6 +12544,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+     }
+ 
+     private void updatedPeerColor() {
++        desu.inugram.helpers.profile.IosProfileResources.apply(resourcesProvider, isSettings() ? null : peerColor, listView, fragmentView);
+         adaptedColors.clear();
+         if (topView != null) {
+             topView.setBackgroundColorId(peerColor, true);
+@@ -13004,7 +13029,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+ 
+     @Override
+     public Theme.ResourcesProvider getResourceProvider() {
+-        return resourcesProvider;
++        return desu.inugram.helpers.profile.IosProfileResources.unwrap(resourcesProvider);
+     }
+ 
+     public int getThemedColor(int key) {
+@@ -15835,7 +15860,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+ 
+     @Override
+     public ArrayList<ThemeDescription> getThemeDescriptions() {
+-        if (resourcesProvider != null) {
++        if (desu.inugram.helpers.profile.IosProfileResources.unwrap(resourcesProvider) != null) {
+             return null;
+         }
+         ThemeDescription.ThemeDescriptionDelegate themeDelegate = this::themeDelegateThemeColors;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java
+@@ -235,6 +235,9 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
+             canvas.rotate(rotate);
+             final float scale = ascale * bounce.getScale(0.1f);
+             canvas.scale(scale, scale);
++            if (desu.inugram.helpers.profile.IosGiftBubbles.enabled()) {
++                desu.inugram.helpers.profile.IosGiftBubbles.drawBubble(canvas, gsz, color, alpha);
++            }
+             particles.process();
+             particles.draw(canvas, color, alpha);
+             if (gradientPaint != null) {
+@@ -463,12 +466,22 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
+                 scale = AndroidUtilities.lerp(scale / 2f, scale, collapse);
+             }
+ 
++            if (desu.inugram.helpers.profile.IosGiftBubbles.enabled()) {
++                desu.inugram.helpers.profile.IosGiftBubbles.move(this, gift.id, gx, gy, collapse, alpha, inu_bubbleXY);
++                gx = inu_bubbleXY[0];
++                gy = inu_bubbleXY[1];
++            }
+             gift.draw(canvas, gx, gy, scale, 0, alpha, 1f);
+         }
+ 
+         canvas.restore();
++        if (desu.inugram.helpers.profile.IosGiftBubbles.enabled()) {
++            desu.inugram.helpers.profile.IosGiftBubbles.afterDraw(this);
++        }
+     }
+ 
++    private final float[] inu_bubbleXY = new float[2];
++
+     public Gift getGiftUnder(float x, float y) {
+         for (int i = 0; i < gifts.size(); ++i) {
+             if (gifts.get(i).bounds.contains(x, y))
+@@ -482,6 +495,9 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
+     @Override
+     public boolean onTouchEvent(MotionEvent event) {
+         if (!active) return false;
++        if (desu.inugram.helpers.profile.IosGiftBubbles.enabled()) {
++            return desu.inugram.helpers.profile.IosGiftBubbles.onTouch(this, event);
++        }
+         final Gift hit = getGiftUnder(event.getX(), event.getY());
+         if (event.getAction() == MotionEvent.ACTION_DOWN) {
+             pressedGift = hit;

@@ -1426,6 +1426,30 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     val PROFILE_PHOTO_GRADIENT_FADE = BoolItem("profile_photo_gradient_fade", false)
 
     @JvmField
+    val IOS_PROFILE_AVATAR_BACKDROP = BoolItem("ios_profile_avatar_backdrop", false)
+
+    @JvmField
+    val IOS_PROFILE_PALETTE = IntItem("ios_profile_palette", 0)
+
+    @JvmField
+    val IOS_PROFILE_ROUND_ACTIONS = BoolItem("ios_profile_round_actions", false)
+
+    @JvmField
+    val IOS_PROFILE_LOWERCASE_LABELS = BoolItem("ios_profile_lowercase_labels", false)
+
+    @JvmField
+    val IOS_PROFILE_TINTED_CARDS = BoolItem("ios_profile_tinted_cards", false)
+
+    @JvmField
+    val IOS_PROFILE_MUSIC_REACT = BoolItem("ios_profile_music_react", false)
+
+    @JvmField
+    val IOS_PROFILE_AVATAR_PULSE = BoolItem("ios_profile_avatar_pulse", false)
+
+    @JvmField
+    val IOS_PROFILE_GIFT_BUBBLES = BoolItem("ios_profile_gift_bubbles", false)
+
+    @JvmField
     val SIMPLE_ATTACH_POPUP_ANIMATION = BoolItem("simple_attach_popup_animation", false)
 
     @JvmField

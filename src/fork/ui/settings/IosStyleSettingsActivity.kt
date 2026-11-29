@@ -39,6 +39,7 @@ class IosStyleSettingsActivity : SettingsPageActivity() {
         val context = context ?: return
         iosGroup.addTo(items) { onIosOptionsChanged(it) }
         items.add(UItem.asButton(BUTTON_BOTTOM_TABS, R.drawable.entiny_dock_bottom, LocaleController.getString(R.string.InuBottomTabs)))
+        items.add(UItem.asButton(BUTTON_IOS_PROFILE, R.drawable.menu_profile_colors, LocaleController.getString(R.string.InuIosProfile)))
         items.add(UItem.asShadow(null))
 
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuMessageInput)))
@@ -162,6 +163,8 @@ class IosStyleSettingsActivity : SettingsPageActivity() {
 
             BUTTON_BOTTOM_TABS -> presentFragment(SchemaPageActivity(Schemas.BOTTOM_TABS))
 
+            BUTTON_IOS_PROFILE -> presentFragment(IosProfileSettingsActivity())
+
             TOGGLE_COMPACT_INPUT_SIZE -> {
                 val new = InuConfig.COMPACT_INPUT_SIZE.toggle()
                 (view as? NotificationsCheckCell)?.isChecked = new
@@ -239,6 +242,7 @@ class IosStyleSettingsActivity : SettingsPageActivity() {
 
     companion object {
         private val BUTTON_BOTTOM_TABS = InuUtils.generateId()
+        private val BUTTON_IOS_PROFILE = InuUtils.generateId()
         private val BUTTON_GLASS_GLARE = InuUtils.generateId()
         private val BUTTON_RESET_GLASS = InuUtils.generateId()
         private val SLIDER_GLASS_ANGLE = InuUtils.generateId()
@@ -263,6 +267,7 @@ class IosStyleSettingsActivity : SettingsPageActivity() {
             factory = ::IosStyleSettingsActivity,
             entries = listOf(
                 SearchRegistry.Entry("ios-bottom-tabs-open", R.string.InuBottomTabs, BUTTON_BOTTOM_TABS),
+                SearchRegistry.Entry("ios-profile-open", R.string.InuIosProfile, BUTTON_IOS_PROFILE),
                 SearchRegistry.Entry("liquid-glass-angle", R.string.InuLiquidGlassAngle, SLIDER_GLASS_ANGLE),
                 SearchRegistry.Entry("liquid-glass-intensity", R.string.InuLiquidGlassIntensity, SLIDER_GLASS_INTENSITY),
                 SearchRegistry.Entry("liquid-glass-tint", R.string.InuLiquidGlassTint, SLIDER_GLASS_TINT),
