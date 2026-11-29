@@ -120,7 +120,6 @@ class CacheManagementSettingsActivity : SettingsPageActivity() {
         when (kind) {
             Kind.DELETED -> R.string.InuCacheDeletedCategory
             Kind.EDITS -> R.string.InuCacheEditsCategory
-            Kind.REACTIONS -> R.string.InuCacheReactionsCategory
             Kind.MEDIA -> R.string.InuCacheMediaCategory
             Kind.PRESENCE -> R.string.InuCachePresenceCategory
             Kind.RECENT -> R.string.InuCacheRecentCategory
@@ -133,7 +132,6 @@ class CacheManagementSettingsActivity : SettingsPageActivity() {
     private fun kindIcon(kind: Kind): Int = when (kind) {
         Kind.DELETED -> R.drawable.msg_delete
         Kind.EDITS -> R.drawable.msg_edit
-        Kind.REACTIONS -> R.drawable.msg_reactions
         Kind.MEDIA -> R.drawable.msg_photos
         Kind.PRESENCE -> R.drawable.msg_recent
         Kind.RECENT -> R.drawable.msg_clear_recent
@@ -145,7 +143,6 @@ class CacheManagementSettingsActivity : SettingsPageActivity() {
     private fun kindColorKey(kind: Kind): Int = when (kind) {
         Kind.DELETED -> Theme.key_statisticChartLine_red
         Kind.EDITS -> Theme.key_statisticChartLine_orange
-        Kind.REACTIONS -> Theme.key_statisticChartLine_purple
         Kind.MEDIA -> Theme.key_statisticChartLine_lightblue
         Kind.PRESENCE -> Theme.key_statisticChartLine_blue
         Kind.RECENT -> Theme.key_statisticChartLine_cyan
@@ -157,7 +154,6 @@ class CacheManagementSettingsActivity : SettingsPageActivity() {
     private fun kindParticle(kind: Kind): Int = when (kind) {
         Kind.MEDIA -> R.raw.cache_photos
         Kind.PRESENCE, Kind.RECENT -> R.raw.cache_profile_photos
-        Kind.REACTIONS -> R.raw.cache_stickers
         Kind.LOGS -> R.raw.cache_documents
         else -> R.raw.cache_other
     }

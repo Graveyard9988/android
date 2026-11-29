@@ -19,6 +19,7 @@ the difference from `rebase`: `rebase` moves our stack to a newer stock Telegram
 | no upstream changelogs | never pull `changelogs/` from upstream. our notes live in `changelogs/<YYYYMMDD>.md` |
 | no upstream FEATURES | never take inugram's `FEATURES.md`. ours lists only entinyGram additions and links to inugram's file for the base |
 | nothing goes upstream | never open issues or PRs to inugram or Telegram |
+| no upstream migrations | inugram changes its database with migrations in `InuDatabaseHelper`. port the tables and columns to `EntinyDatabase.kt` and bump `VERSION` |
 
 ## 1. before the merge
 

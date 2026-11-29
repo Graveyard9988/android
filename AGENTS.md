@@ -56,7 +56,7 @@ entinyGram is an independent power-user fork of inugram (`teidesu/inugram`), bui
 | small stock fix (1-5 lines) | inline in the stock java file |
 | settings page or toggle | see the `settings` skill |
 | strings | `src/res/values*/strings_inu.xml`, `Inu*` names |
-| database | `InuDatabaseHelper`, `inu_*` tables, in `migrate()` |
+| database | `inu_*` tables and indexes in `EntinyDatabase.kt`, bump `VERSION` after a change, no migrations. queries in `InuDatabaseHelper` |
 
 ## code rules
 

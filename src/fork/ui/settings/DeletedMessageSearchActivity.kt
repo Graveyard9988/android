@@ -80,8 +80,8 @@ class DeletedMessageSearchActivity : SettingsPageActivity() {
         val storage = MessagesStorage.getInstance(account) ?: return
         storage.storageQueue.postRunnable {
             val db = storage.database ?: return@postRunnable
-            val deleted = ArchiveStore.searchDeletedMessages(db, requestedQuery)
-            val edited = ArchiveStore.searchEditHistory(db, requestedQuery)
+            val deleted = ArchiveStore.searchArchive(db, requestedQuery, edits = false)
+            val edited = ArchiveStore.searchArchive(db, requestedQuery, edits = true)
             val merged = (deleted + edited).sortedByDescending { it.date }
             AndroidUtilities.runOnUIThread {
                 if (query != requestedQuery || currentAccount != account) return@runOnUIThread

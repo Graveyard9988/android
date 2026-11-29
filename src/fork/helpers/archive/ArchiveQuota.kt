@@ -1,6 +1,7 @@
 package desu.inugram.helpers.archive
 
 import desu.inugram.InuConfig
+import desu.inugram.helpers.exec
 import java.io.File
 import org.telegram.SQLite.SQLiteDatabase
 import org.telegram.messenger.AndroidUtilities
@@ -43,7 +44,7 @@ object ArchiveQuota {
                 }
                 detach(db, row)
                 freed = true
-                if (!isReferenced(db, row.path)) {
+                if (!ArchiveStore.isMediaReferenced(db, row.path)) {
                     val size = file.length()
                     ArchiveMediaHelper.deleteSavedMediaFile(file)
                     if (!file.exists()) total -= size
@@ -60,7 +61,7 @@ object ArchiveQuota {
         val rows = ArrayList<Row>()
         val cursor = db.queryFinalized(
             "SELECT 0, rowid, dialog_id, msg_id, media_path, deleted_at AS t FROM inu_deleted_messages WHERE media_path IS NOT NULL AND media_path != ''" +
-                " UNION ALL SELECT 1, rowid, dialog_id, msg_id, media_path, date AS t FROM inu_edit_history WHERE media_path IS NOT NULL AND media_path != ''" +
+                " UNION ALL SELECT 1, rowid, dialog_id, msg_id, media_path, COALESCE(archived_at, date) AS t FROM inu_edit_history WHERE media_path IS NOT NULL AND media_path != ''" +
                 " ORDER BY t LIMIT $PAGE OFFSET $skipped"
         )
         try {
@@ -76,20 +77,11 @@ object ArchiveQuota {
     // entiny: no task and an empty path mean removed on purpose, so a restart does not fetch it again
     private fun detach(db: SQLiteDatabase, row: Row) {
         if (row.edit) {
-            db.executeFast("UPDATE inu_edit_history SET media_path = NULL WHERE rowid = ${row.key}").stepThis().dispose()
+            db.exec("UPDATE inu_edit_history SET media_path = NULL WHERE rowid = ${row.key}")
             return
         }
-        db.executeFast("UPDATE inu_deleted_messages SET media_path = NULL WHERE rowid = ${row.key}").stepThis().dispose()
+        db.exec("UPDATE inu_deleted_messages SET media_path = NULL WHERE rowid = ${row.key}")
         ArchiveStore.deleteMediaTask(db, row.dialogId, row.msgId)
-        db.executeFast("DELETE FROM inu_kept_media WHERE dialog_id = ${row.dialogId} AND msg_id = ${row.msgId}").stepThis().dispose()
-    }
-
-    private fun isReferenced(db: SQLiteDatabase, path: String): Boolean {
-        val cursor = db.queryFinalized(
-            "SELECT 1 FROM inu_deleted_messages WHERE media_path = ? UNION ALL SELECT 1 FROM inu_edit_history WHERE media_path = ? LIMIT 1",
-            path,
-            path,
-        )
-        return try { cursor.next() } finally { cursor.dispose() }
+        db.exec("DELETE FROM inu_kept_media WHERE dialog_id = ${row.dialogId} AND msg_id = ${row.msgId}")
     }
 }

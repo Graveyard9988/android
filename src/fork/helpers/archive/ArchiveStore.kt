@@ -2,6 +2,8 @@ package desu.inugram.helpers.archive
 
 import android.util.Log
 import desu.inugram.helpers.InuDatabaseHelper
+import desu.inugram.helpers.exec
+import desu.inugram.helpers.savepoint
 import org.telegram.SQLite.SQLiteDatabase
 import org.telegram.tgnet.NativeByteBuffer
 import org.telegram.tgnet.TLRPC
@@ -10,12 +12,8 @@ object ArchiveStore {
     fun clearEditHistory(db: SQLiteDatabase, dialogIds: Collection<Long>? = null) {
         val where = dialogFilter(dialogIds)
         val paths = collectMediaPaths(db, "inu_edit_history", where)
-        db.executeFast("DELETE FROM inu_edit_history WHERE $where").stepThis().dispose()
+        db.exec("DELETE FROM inu_edit_history WHERE $where")
         deleteUnreferencedMediaFiles(db, paths)
-    }
-
-    fun clearDeletedReactions(db: SQLiteDatabase) {
-        db.executeFast("DELETE FROM inu_deleted_reactions").stepThis().dispose()
     }
 
     // entiny: a removed attachment drops its pending task and its protection too, so a restart does not bring it back
@@ -49,7 +47,7 @@ object ArchiveStore {
     }
 
     fun putMediaTask(db: SQLiteDatabase, dialogId: Long, msgId: Int) {
-        db.executeFast("INSERT OR IGNORE INTO inu_archive_media_tasks(dialog_id, msg_id, attempts) VALUES($dialogId, $msgId, 0)").stepThis().dispose()
+        db.exec("INSERT OR IGNORE INTO inu_archive_media_tasks(dialog_id, msg_id, attempts) VALUES($dialogId, $msgId, 0)")
     }
 
     fun hasMediaTask(db: SQLiteDatabase, dialogId: Long, msgId: Int): Boolean {
@@ -58,11 +56,11 @@ object ArchiveStore {
     }
 
     fun deleteMediaTask(db: SQLiteDatabase, dialogId: Long, msgId: Int) {
-        db.executeFast("DELETE FROM inu_archive_media_tasks WHERE dialog_id = $dialogId AND msg_id = $msgId").stepThis().dispose()
+        db.exec("DELETE FROM inu_archive_media_tasks WHERE dialog_id = $dialogId AND msg_id = $msgId")
     }
 
     fun bumpMediaTask(db: SQLiteDatabase, dialogId: Long, msgId: Int) {
-        db.executeFast("UPDATE inu_archive_media_tasks SET attempts = attempts + 1 WHERE dialog_id = $dialogId AND msg_id = $msgId").stepThis().dispose()
+        db.exec("UPDATE inu_archive_media_tasks SET attempts = attempts + 1 WHERE dialog_id = $dialogId AND msg_id = $msgId")
     }
 
     class MediaTask(val rowId: Long, val dialogId: Long, val msgId: Int, val attempts: Int, val mediaPath: String?, val message: TLRPC.Message?)
@@ -76,17 +74,7 @@ object ArchiveStore {
         )
         try {
             while (cursor.next()) {
-                val data = if (cursor.isNull(4)) null else cursor.byteBufferValue(4)
-                val message = data?.let {
-                    try {
-                        TLRPC.Message.TLdeserialize(it, it.readInt32(false), false)
-                    } catch (e: Throwable) {
-                        null
-                    } finally {
-                        it.reuse()
-                    }
-                }
-                tasks.add(MediaTask(cursor.longValue(5), cursor.longValue(0), cursor.intValue(1), cursor.intValue(2), if (cursor.isNull(3)) null else cursor.stringValue(3), message))
+                tasks.add(MediaTask(cursor.longValue(5), cursor.longValue(0), cursor.intValue(1), cursor.intValue(2), if (cursor.isNull(3)) null else cursor.stringValue(3), readMessageBlob(cursor, 4)))
             }
         } finally {
             cursor.dispose()
@@ -95,10 +83,10 @@ object ArchiveStore {
     }
 
     fun detachSavedMedia(db: SQLiteDatabase) {
-        db.executeFast("DELETE FROM inu_archive_media_tasks").stepThis().dispose()
-        db.executeFast("DELETE FROM inu_kept_media").stepThis().dispose()
-        db.executeFast("UPDATE inu_deleted_messages SET media_path = NULL WHERE media_path IS NOT NULL").stepThis().dispose()
-        db.executeFast("UPDATE inu_edit_history SET media_path = NULL WHERE media_path IS NOT NULL").stepThis().dispose()
+        db.exec("DELETE FROM inu_archive_media_tasks")
+        db.exec("DELETE FROM inu_kept_media")
+        db.exec("UPDATE inu_deleted_messages SET media_path = NULL WHERE media_path IS NOT NULL")
+        db.exec("UPDATE inu_edit_history SET media_path = NULL WHERE media_path IS NOT NULL")
     }
 
     fun saveDeletedMessage(db: SQLiteDatabase, dialogId: Long, msgId: Int, fromId: Long, text: String, date: Int, deletedAt: Int, mediaPath: String? = null, message: TLRPC.Message? = null) {
@@ -148,14 +136,7 @@ object ArchiveStore {
     }
 
     fun clearDeletedMessageMediaPath(db: SQLiteDatabase, dialogId: Long, msgId: Int) {
-        val query = db.executeFast("UPDATE inu_deleted_messages SET media_path = NULL WHERE dialog_id = ? AND msg_id = ?")
-        try {
-            query.bindLong(1, dialogId)
-            query.bindInteger(2, msgId)
-            query.step()
-        } finally {
-            query.dispose()
-        }
+        db.exec("UPDATE inu_deleted_messages SET media_path = NULL WHERE dialog_id = ? AND msg_id = ?", dialogId, msgId)
     }
 
     fun isDeletedMessageArchived(db: SQLiteDatabase, dialogId: Long, msgId: Int): Boolean {
@@ -309,31 +290,17 @@ object ArchiveStore {
         return list
     }
 
-    fun searchDeletedMessages(db: SQLiteDatabase, query: String, limit: Int = 100): List<MessageSearchResult> {
+    // entiny: sqlite LIKE ignores case for latin letters only, so the text is matched here
+    fun searchArchive(db: SQLiteDatabase, query: String, edits: Boolean, limit: Int = 100): List<MessageSearchResult> {
+        val table = if (edits) "inu_edit_history" else "inu_deleted_messages"
         val list = ArrayList<MessageSearchResult>()
-        val cursor = db.queryFinalized(
-            "SELECT dialog_id, msg_id, text, date FROM inu_deleted_messages WHERE text LIKE ? ORDER BY date DESC LIMIT ?",
-            "%$query%", limit,
-        )
+        val cursor = db.queryFinalized("SELECT dialog_id, msg_id, text, date FROM $table ORDER BY date DESC")
         try {
-            while (cursor.next()) {
-                list.add(MessageSearchResult(cursor.longValue(0), cursor.intValue(1), cursor.stringValue(2), cursor.intValue(3), isEdit = false))
-            }
-        } finally {
-            cursor.dispose()
-        }
-        return list
-    }
-
-    fun searchEditHistory(db: SQLiteDatabase, query: String, limit: Int = 100): List<MessageSearchResult> {
-        val list = ArrayList<MessageSearchResult>()
-        val cursor = db.queryFinalized(
-            "SELECT dialog_id, msg_id, text, date FROM inu_edit_history WHERE text LIKE ? ORDER BY date DESC LIMIT ?",
-            "%$query%", limit,
-        )
-        try {
-            while (cursor.next()) {
-                list.add(MessageSearchResult(cursor.longValue(0), cursor.intValue(1), cursor.stringValue(2), cursor.intValue(3), isEdit = true))
+            while (list.size < limit && cursor.next()) {
+                val text = cursor.stringValue(2) ?: continue
+                if (text.contains(query, ignoreCase = true)) {
+                    list.add(MessageSearchResult(cursor.longValue(0), cursor.intValue(1), text, cursor.intValue(3), edits))
+                }
             }
         } finally {
             cursor.dispose()
@@ -431,68 +398,6 @@ object ArchiveStore {
         }
     }
 
-    // entiny: drops empty rows, repeats of one revision and revisions identical to the next one; keeps the copy that holds media
-    fun cleanEditHistory(db: SQLiteDatabase) {
-        val started = android.os.SystemClock.elapsedRealtime()
-        val doomed = ArrayList<Long>()
-        val doomedPaths = ArrayList<String>()
-        val redated = ArrayList<Pair<Long, Long>>()
-        var keptKey: Pair<Long, Int>? = null
-        var kept: EditHistoryRow? = null
-        fun drop(row: EditHistoryRow) {
-            doomed.add(row.rowId)
-            row.mediaPath?.let(doomedPaths::add)
-        }
-        val cursor = db.queryFinalized("SELECT date, text, media_path, entities, media, id, dialog_id, msg_id FROM inu_edit_history ORDER BY dialog_id, msg_id, date, id")
-        try {
-            while (cursor.next()) {
-                val row = EditHistoryRow(
-                    cursor.longValue(0),
-                    cursor.stringValue(1) ?: "",
-                    if (cursor.isNull(2)) null else cursor.stringValue(2)?.takeIf { it.isNotBlank() },
-                    readTl(cursor, 3) { data -> TLRPC.TL_textWithEntities.TLdeserialize(data, data.readInt32(false), false)?.entities },
-                    readTl(cursor, 4) { data -> TLRPC.MessageMedia.TLdeserialize(data, data.readInt32(false), false) },
-                    cursor.longValue(5),
-                )
-                val key = cursor.longValue(6) to cursor.intValue(7)
-                if (row.text.isEmpty() && row.mediaPath == null && (row.media == null || row.media is TLRPC.TL_messageMediaEmpty)) {
-                    drop(row)
-                    continue
-                }
-                val previous = kept
-                if (previous == null || key != keptKey) {
-                    keptKey = key
-                    kept = row
-                    continue
-                }
-                val sameRevision = previous.date == row.date ||
-                    desu.inugram.helpers.archive.EditHistoryHelper.changes(entryOf(previous), entryOf(row)).isEmpty()
-                if (!sameRevision) {
-                    kept = row
-                } else if (previous.mediaPath == null && row.mediaPath != null) {
-                    drop(previous)
-                    kept = row.copy(date = previous.date)
-                    redated.add(row.rowId to previous.date)
-                } else {
-                    drop(row)
-                }
-            }
-        } finally {
-            cursor.dispose()
-        }
-        for ((id, date) in redated) {
-            db.executeFast("UPDATE inu_edit_history SET date = $date WHERE id = $id").stepThis().dispose()
-        }
-        for (chunk in doomed.chunked(500)) {
-            db.executeFast("DELETE FROM inu_edit_history WHERE id IN (${chunk.joinToString(",")})").stepThis().dispose()
-        }
-        deleteUnreferencedMediaFiles(db, doomedPaths)
-        Log.d("InuDatabaseHelper", "edit history cleanup: ${doomed.size} rows in ${android.os.SystemClock.elapsedRealtime() - started} ms")
-    }
-
-    private fun entryOf(row: EditHistoryRow) =
-        desu.inugram.helpers.archive.EditHistoryHelper.EditEntry(row.date, row.text, row.mediaPath, row.entities, row.media)
-
     fun loadEditHistory(db: SQLiteDatabase, dialogId: Long, msgId: Int = 0): List<Pair<Int, EditHistoryRow>> {
         val list = ArrayList<Pair<Int, EditHistoryRow>>()
         val cursor = db.queryFinalized(
@@ -523,15 +428,7 @@ object ArchiveStore {
 
     fun deleteEditHistoryRevision(db: SQLiteDatabase, dialogId: Long, msgId: Int, rowId: Long) {
         val mediaPaths = collectMediaPaths(db, "inu_edit_history", "dialog_id = $dialogId AND msg_id = $msgId AND id = $rowId")
-        val query = db.executeFast("DELETE FROM inu_edit_history WHERE dialog_id = ? AND msg_id = ? AND id = ?")
-        try {
-            query.bindLong(1, dialogId)
-            query.bindInteger(2, msgId)
-            query.bindLong(3, rowId)
-            query.step()
-        } finally {
-            query.dispose()
-        }
+        db.exec("DELETE FROM inu_edit_history WHERE dialog_id = ? AND msg_id = ? AND id = ?", dialogId, msgId, rowId)
         deleteUnreferencedMediaFiles(db, mediaPaths)
     }
 
@@ -553,12 +450,7 @@ object ArchiveStore {
         val count = try { if (countCursor.next()) countCursor.intValue(0) else 0 } finally { countCursor.dispose() }
         if (count == 0) return 0
         val mediaPaths = collectMediaPaths(db, "inu_edit_history", "archived_at > 0 AND archived_at < $cutoffUnixSec")
-        db.executeFast("DELETE FROM inu_edit_history WHERE archived_at > 0 AND archived_at < ?")
-            .also {
-                it.bindLong(1, cutoffUnixSec)
-                it.step()
-                it.dispose()
-            }
+        db.exec("DELETE FROM inu_edit_history WHERE archived_at > 0 AND archived_at < ?", cutoffUnixSec)
         deleteUnreferencedMediaFiles(db, mediaPaths)
         return count
     }
@@ -632,13 +524,10 @@ object ArchiveStore {
     fun clearDeletedMessages(db: SQLiteDatabase, dialogIds: Collection<Long>? = null, includeHistory: Boolean = true) {
         val where = dialogFilter(dialogIds)
         val mediaPaths = collectMediaPaths(db, "inu_deleted_messages", where) + collectMediaPaths(db, "inu_edit_history", where)
-        db.executeFast("DELETE FROM inu_deleted_messages WHERE $where").stepThis().dispose()
-        db.executeFast("DELETE FROM inu_archive_media_tasks WHERE $where").stepThis().dispose()
-        db.executeFast("DELETE FROM inu_kept_media WHERE $where").stepThis().dispose()
-        if (includeHistory) {
-            db.executeFast("DELETE FROM inu_edit_history WHERE $where").stepThis().dispose()
-            db.executeFast("DELETE FROM inu_deleted_reactions WHERE $where").stepThis().dispose()
-        }
+        db.exec("DELETE FROM inu_deleted_messages WHERE $where")
+        db.exec("DELETE FROM inu_archive_media_tasks WHERE $where")
+        db.exec("DELETE FROM inu_kept_media WHERE $where")
+        if (includeHistory) db.exec("DELETE FROM inu_edit_history WHERE $where")
         deleteUnreferencedMediaFiles(db, mediaPaths)
     }
 
@@ -660,29 +549,33 @@ object ArchiveStore {
         return paths
     }
 
-    fun replaceSavedMediaPath(db: SQLiteDatabase, oldPath: String, newPath: String) {
-        db.executeFast("SAVEPOINT inu_media_move").stepThis().dispose()
-        try {
-            for (table in arrayOf("inu_deleted_messages", "inu_edit_history")) {
-                val query = db.executeFast("UPDATE $table SET media_path = ? WHERE media_path = ?")
-                try {
-                    query.bindString(1, newPath)
-                    query.bindString(2, oldPath)
-                    query.step()
-                } finally {
-                    query.dispose()
-                }
-            }
-            db.executeFast("RELEASE SAVEPOINT inu_media_move").stepThis().dispose()
-        } catch (e: Throwable) {
-            try {
-                db.executeFast("ROLLBACK TO SAVEPOINT inu_media_move").stepThis().dispose()
-                db.executeFast("RELEASE SAVEPOINT inu_media_move").stepThis().dispose()
-            } catch (rollbackError: Throwable) {
-                e.addSuppressed(rollbackError)
-            }
-            throw e
+    fun replaceSavedMediaPath(db: SQLiteDatabase, oldPath: String, newPath: String) = db.savepoint {
+        for (table in arrayOf("inu_deleted_messages", "inu_edit_history")) {
+            db.exec("UPDATE $table SET media_path = ? WHERE media_path = ?", newPath, oldPath)
         }
+    }
+
+    fun savedMediaPaths(db: SQLiteDatabase): List<String> {
+        val paths = ArrayList<String>()
+        val cursor = db.queryFinalized(
+            "SELECT media_path FROM inu_deleted_messages WHERE media_path IS NOT NULL AND media_path != ''" +
+                " UNION SELECT media_path FROM inu_edit_history WHERE media_path IS NOT NULL AND media_path != ''"
+        )
+        try {
+            while (cursor.next()) cursor.stringValue(0)?.let(paths::add)
+        } finally {
+            cursor.dispose()
+        }
+        return paths
+    }
+
+    fun isMediaReferenced(db: SQLiteDatabase, path: String): Boolean {
+        val cursor = db.queryFinalized(
+            "SELECT 1 FROM inu_deleted_messages WHERE media_path = ? UNION ALL SELECT 1 FROM inu_edit_history WHERE media_path = ? LIMIT 1",
+            path,
+            path,
+        )
+        return try { cursor.next() } finally { cursor.dispose() }
     }
 
     private val ACCOUNT_DIR_REGEX = Regex("account_[1-9][0-9]*")
@@ -693,18 +586,7 @@ object ArchiveStore {
             val file = try { java.io.File(path).canonicalFile } catch (_: Throwable) { continue }
             val root = roots.firstOrNull { file.path.startsWith(it) } ?: continue
             if (!file.path.removePrefix(root).substringBefore(java.io.File.separator).matches(ACCOUNT_DIR_REGEX) || !file.isFile) continue
-            val cursor = db.queryFinalized(
-                "SELECT 1 FROM inu_deleted_messages WHERE media_path = ? UNION ALL SELECT 1 FROM inu_edit_history WHERE media_path = ? LIMIT 1",
-                path,
-                path,
-            )
-            try {
-                if (cursor.next()) continue
-                file.delete()
-            } catch (_: Throwable) { }
-            finally {
-                cursor.dispose()
-            }
+            runCatching { if (!isMediaReferenced(db, path)) file.delete() }
         }
     }
 
@@ -726,9 +608,9 @@ object ArchiveStore {
         if (mids.isEmpty()) return
         val idsStr = mids.joinToString(",")
         val mediaPaths = collectMediaPaths(db, "inu_deleted_messages", "dialog_id = $dialogId AND msg_id IN ($idsStr)")
-        db.executeFast("DELETE FROM inu_deleted_messages WHERE dialog_id = $dialogId AND msg_id IN ($idsStr)").stepThis().dispose()
-        db.executeFast("DELETE FROM inu_archive_media_tasks WHERE dialog_id = $dialogId AND msg_id IN ($idsStr)").stepThis().dispose()
-        db.executeFast("DELETE FROM inu_kept_media WHERE dialog_id = $dialogId AND msg_id IN ($idsStr)").stepThis().dispose()
+        db.exec("DELETE FROM inu_deleted_messages WHERE dialog_id = $dialogId AND msg_id IN ($idsStr)")
+        db.exec("DELETE FROM inu_archive_media_tasks WHERE dialog_id = $dialogId AND msg_id IN ($idsStr)")
+        db.exec("DELETE FROM inu_kept_media WHERE dialog_id = $dialogId AND msg_id IN ($idsStr)")
         deleteUnreferencedMediaFiles(db, mediaPaths)
     }
 
@@ -736,7 +618,7 @@ object ArchiveStore {
     fun deleteSavedMessages(db: SQLiteDatabase, dialogId: Long, mids: List<Int>) {
         if (mids.isEmpty()) return
         val idsStr = mids.joinToString(",")
-        db.executeFast("DELETE FROM messages_v2 WHERE uid = $dialogId AND mid IN ($idsStr)").stepThis().dispose()
-        db.executeFast("DELETE FROM messages_topics WHERE uid = $dialogId AND mid IN ($idsStr)").stepThis().dispose()
+        db.exec("DELETE FROM messages_v2 WHERE uid = $dialogId AND mid IN ($idsStr)")
+        db.exec("DELETE FROM messages_topics WHERE uid = $dialogId AND mid IN ($idsStr)")
     }
 }

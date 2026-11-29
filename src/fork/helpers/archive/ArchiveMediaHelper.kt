@@ -1,6 +1,7 @@
 package desu.inugram.helpers.archive
 
 import desu.inugram.InuConfig
+import desu.inugram.helpers.exec
 import java.io.File
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
@@ -66,19 +67,11 @@ object ArchiveMediaHelper {
             dropOldMirror()
             val storage = MessagesStorage.getInstance(account)
             storage.storageQueue.postRunnable {
-                val paths = ArrayList<String>()
-                try {
-                    val cursor = storage.database.queryFinalized(
-                        "SELECT media_path FROM inu_deleted_messages WHERE media_path IS NOT NULL AND media_path != ''" +
-                            " UNION SELECT media_path FROM inu_edit_history WHERE media_path IS NOT NULL AND media_path != ''"
-                    )
-                    try {
-                        while (cursor.next()) cursor.stringValue(0)?.let(paths::add)
-                    } finally {
-                        cursor.dispose()
-                    }
+                val paths = try {
+                    ArchiveStore.savedMediaPaths(storage.database)
                 } catch (e: Throwable) {
                     android.util.Log.d(TAG, "archive media migration query failed", e)
+                    emptyList()
                 }
                 storage.database?.let { DeletedMessagesHelper.resumePendingMedia(account, it) }
                 ArchiveQuota.schedule(account)
@@ -235,14 +228,8 @@ object ArchiveMediaHelper {
     internal fun savedMediaFiles(account: Int, db: org.telegram.SQLite.SQLiteDatabase): List<File> {
         val files = LinkedHashMap<String, File>()
         try {
-            val cursor = db.queryFinalized(
-                "SELECT media_path FROM inu_deleted_messages WHERE media_path IS NOT NULL AND media_path != ''" +
-                    " UNION SELECT media_path FROM inu_edit_history WHERE media_path IS NOT NULL AND media_path != ''"
-            )
-            try {
-                while (cursor.next()) cursor.stringValue(0)?.let { File(it) }?.takeIf { it.isFile && it.length() > 0 }?.let { files[it.absolutePath] = it }
-            } finally {
-                cursor.dispose()
+            for (path in ArchiveStore.savedMediaPaths(db)) {
+                File(path).takeIf { it.isFile && it.length() > 0 }?.let { files[it.absolutePath] = it }
             }
         } catch (e: Throwable) {
             android.util.Log.d(TAG, "saved media query failed", e)
@@ -423,13 +410,7 @@ object ArchiveMediaHelper {
             cursor.dispose()
         }
         if (!current.isNullOrEmpty() && current != path && File(current).let { it.isFile && it.length() > 0 }) return false
-        val query = db.executeFast("UPDATE $table SET media_path = ? WHERE $where")
-        try {
-            query.bindString(1, path)
-            query.step()
-        } finally {
-            query.dispose()
-        }
+        db.exec("UPDATE $table SET media_path = ? WHERE $where", path)
         return true
     }
 

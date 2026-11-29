@@ -16,7 +16,7 @@ import org.telegram.messenger.MessagesStorage
 import java.io.File
 
 object CacheStatsHelper {
-    enum class Kind { DELETED, EDITS, REACTIONS, MEDIA, PRESENCE, RECENT, PILLS, TEMP, LOGS }
+    enum class Kind { DELETED, EDITS, MEDIA, PRESENCE, RECENT, PILLS, TEMP, LOGS }
 
     data class Stat(val kind: Kind, val count: Int, val size: Long)
 
@@ -26,9 +26,8 @@ object CacheStatsHelper {
             val db = storage.database ?: return@postRunnable
             val deleted = InuDatabaseHelper.getTableStat(db, "inu_deleted_messages", "text", 250L)
             val edits = InuDatabaseHelper.getTableStat(db, "inu_edit_history", "text", 150L)
-            val reactions = InuDatabaseHelper.getTableStat(db, "inu_deleted_reactions", null, 40L)
             val recent = InuDatabaseHelper.getTableStat(db, "inu_recent_dialogs", null, 16L)
-            val presence = InuDatabaseHelper.getPresenceLogsStats(db)
+            val presence = InuDatabaseHelper.getTableStat(db, "inu_presence_logs", "status_type", 24L)
             val media = ArchiveMediaHelper.savedMediaFiles(account, db)
             val temp = tempDirs().flatMap(::filesIn)
             val logs = logFiles()
@@ -36,7 +35,6 @@ object CacheStatsHelper {
             val stats = listOf(
                 Stat(Kind.DELETED, deleted.count, deleted.estimatedSize),
                 Stat(Kind.EDITS, edits.count, edits.estimatedSize),
-                Stat(Kind.REACTIONS, reactions.count, reactions.estimatedSize),
                 Stat(Kind.MEDIA, media.size, media.sumOf { it.length() }),
                 Stat(Kind.PRESENCE, presence.count, presence.estimatedSize),
                 Stat(Kind.RECENT, recent.count, recent.estimatedSize),
@@ -52,7 +50,6 @@ object CacheStatsHelper {
         when (kind) {
             Kind.DELETED -> ArchiveCache.clearCache(account, null, true, onDone)
             Kind.EDITS -> ArchiveCache.clearEditHistory(account, onDone)
-            Kind.REACTIONS -> onStorage(account, onDone) { ArchiveStore.clearDeletedReactions(it) }
             Kind.MEDIA -> onStorage(account, onDone) {
                 val files = ArchiveMediaHelper.savedMediaFiles(account, it)
                 ArchiveStore.detachSavedMedia(it)
