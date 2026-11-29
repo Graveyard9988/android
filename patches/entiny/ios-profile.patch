@@ -164,7 +164,7 @@ index 0000000..0000000 100644
          avatarImage.getImageReceiver().setAllowDecodeSingleFrame(true);
          avatarImage.setRoundRadiusForExpand(getSmallAvatarRoundRadius());
          avatarImage.setPivotX(0);
-@@ -11981,6 +11999,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11985,6 +12003,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  final MessagesController.PeerColors peerColors = MessagesController.getInstance(currentAccount).profilePeerColors;
                  peerColor = peerColors == null ? null : peerColors.getColor(colorId);
              }
@@ -174,7 +174,7 @@ index 0000000..0000000 100644
              if (desu.inugram.InuConfig.HIDE_PROFILE_COLORFUL_BACKGROUND.getValue()) {
                  peerColor = null;
              }
-@@ -12250,6 +12271,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12254,6 +12275,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  MessagesController.PeerColors peerColors = MessagesController.getInstance(currentAccount).profilePeerColors;
                  peerColor = peerColors == null ? null : peerColors.getColor(colorId);
              }
@@ -184,7 +184,7 @@ index 0000000..0000000 100644
              if (desu.inugram.InuConfig.HIDE_PROFILE_COLORFUL_BACKGROUND.getValue()) {
                  peerColor = null;
              }
-@@ -12520,6 +12544,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12524,6 +12548,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
      }
  
      private void updatedPeerColor() {
@@ -192,7 +192,7 @@ index 0000000..0000000 100644
          adaptedColors.clear();
          if (topView != null) {
              topView.setBackgroundColorId(peerColor, true);
-@@ -13004,7 +13029,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -13008,7 +13033,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
  
      @Override
      public Theme.ResourcesProvider getResourceProvider() {
@@ -201,7 +201,7 @@ index 0000000..0000000 100644
      }
  
      public int getThemedColor(int key) {
-@@ -15835,7 +15860,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -15839,7 +15864,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
  
      @Override
      public ArrayList<ThemeDescription> getThemeDescriptions() {

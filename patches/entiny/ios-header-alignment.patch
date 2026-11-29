@@ -6,9 +6,9 @@ Subject: Keep the iOS chat header centered through transitions.
 ---
  .../org/telegram/ui/ActionBar/ActionBar.java  | 27 +++++--
  .../ui/Components/ChatAvatarContainer.java    | 11 +--
- .../java/org/telegram/ui/ProfileActivity.java | 72 ++++++++++---------
+ .../java/org/telegram/ui/ProfileActivity.java | 76 ++++++++++---------
  .../utils/glass/BaseFragmentSimpleGlass.java  |  2 +-
- 4 files changed, 65 insertions(+), 47 deletions(-)
+ 4 files changed, 69 insertions(+), 47 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 index 0000000..0000000 100644
@@ -195,7 +195,7 @@ index 0000000..0000000 100644
                  }
  
                  if (expandAnimator == null || !expandAnimator.isRunning()) {
-@@ -10376,21 +10375,41 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10376,21 +10375,43 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
      boolean profileTransitionInProgress;
  
      private float prevAvatarTranslation;
@@ -223,12 +223,14 @@ index 0000000..0000000 100644
 +    }
 +
 +    public void inu_captureChatHeader(ChatAvatarContainer header, View root) {
-+        if (header == null || root == null || !header.inu_isCenteredCandidate() || !header.isLaidOut() || header.getVisibility() != View.VISIBLE) return;
++        if (header == null || root == null || !header.isLaidOut() || header.getVisibility() != View.VISIBLE) return;
++        final boolean centered = header.inu_isCenteredCandidate();
 +        final SimpleTextView title = header.getTitleTextView();
 +        if (title != null && ViewPositionWatcher.computeRectInParent(title, root, previousAvatarRect)) {
-+            prevTitleTranslation = previousAvatarRect.left + title.getTextStartX() - title.getX();
++            // entiny: a left-aligned title is matched by its view edge, so the profile's leading badge lands on the chat's badge
++            prevTitleTranslation = previousAvatarRect.left + (centered ? title.getTextStartX() - title.getX() : 0);
 +        }
-+        final View subtitle = header.getSubtitleTextView();
++        final View subtitle = centered ? header.getSubtitleTextView() : null;
 +        if (subtitle != null && subtitle.getVisibility() == View.VISIBLE && ViewPositionWatcher.computeRectInParent(subtitle, root, previousAvatarRect)) {
 +            if (subtitle instanceof SimpleTextView) {
 +                prevSubtitleTranslation = previousAvatarRect.left + ((SimpleTextView) subtitle).getTextStartX() - subtitle.getX();
@@ -243,14 +245,12 @@ index 0000000..0000000 100644
      }
  
      @Override
-@@ -10459,26 +10478,13 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10459,26 +10480,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          listView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
          // no stand-in for the chat's menu in the old action bar: the glass header comes in with the transition
  
 -        if (isOpen) {
-+        if (previousTransitionFragment instanceof ChatActivity) {
-+            inu_captureChatHeader(previousTransitionFragment.getAvatarContainer(), getPreviousTransitionRoot());
-+        } else {
++        if (!(previousTransitionFragment instanceof ChatActivity)) {
              prevAvatarTranslation = 0;
 -            prevTitleTranslation = 0;
 -            prevSubtitleTranslation = 0;
@@ -272,11 +272,14 @@ index 0000000..0000000 100644
 -            }
 +            prevTitleTranslation = prevSubtitleTranslation = Float.NaN;
 +        }
++        if (previousTransitionFragment != null) {
++            inu_captureChatHeader(previousTransitionFragment.getAvatarContainer(), getPreviousTransitionRoot());
++        }
 +        if (isOpen) {
              final FrameLayout.LayoutParams onlineLayoutParams = (FrameLayout.LayoutParams) onlineTextView.getLayoutParams();
              onlineLayoutParams.rightMargin = (int) (-21 * AndroidUtilities.density + AndroidUtilities.dp(8));
              onlineTextView.setLayoutParams(onlineLayoutParams);
-@@ -10691,6 +10697,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10691,6 +10700,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              if (previousFragment instanceof ChatActivity) {
                  ChatAvatarContainer avatarContainer = ((ChatActivity) previousFragment).getAvatarContainer();
                  AndroidUtilities.doOnPreDraw(avatarContainer, () -> {
@@ -284,7 +287,15 @@ index 0000000..0000000 100644
                      fixAvatarImageInCenter();
                  });
                  View subtitleTextView = avatarContainer.getSubtitleTextView();
-@@ -10794,11 +10801,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10704,6 +10714,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+                 // topics, also in the side panel of the chat list: the avatar goes back to where the header shows it
+                 final ChatAvatarContainer avatarContainer = previousTransitionFragment.getAvatarContainer();
+                 AndroidUtilities.doOnPreDraw(avatarContainer, () -> {
++                    if (previousTransitionFragment != null) inu_captureChatHeader(avatarContainer, getPreviousTransitionRoot());
+                     fixAvatarImageInCenter();
+                 });
+                 if (isPreviousTopicsSubtitleDifferent(avatarContainer)) {
+@@ -10794,11 +10805,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          return animatorSet;
      }
  
