@@ -136,17 +136,16 @@ object SettingsBackupHelper {
         return root.toString(2)
     }
 
-    // entiny: backups from before the protected chats slider carry the two old switches instead of the mode
+    // entiny: older backups carry the slider mode or the two old switches instead of the single toggle
     private fun migrateLegacyRestricted(values: JSONObject) {
-        if (values.has(InuConfig.RESTRICTED_CONTENT_MODE.key)) return
-        if (!values.has(InuConfig.RestrictedContentModeItem.LEGACY_FORWARD) && !values.has(InuConfig.RestrictedContentModeItem.LEGACY_COPY)) return
-        values.put(
-            InuConfig.RESTRICTED_CONTENT_MODE.key,
-            InuConfig.RestrictedContentModeItem.legacyMode(
-                values.optBoolean(InuConfig.RestrictedContentModeItem.LEGACY_FORWARD, false),
-                values.optBoolean(InuConfig.RestrictedContentModeItem.LEGACY_COPY, false),
-            ),
-        )
+        val mode = InuConfig.RestrictedBypassItem.LEGACY_MODE
+        val copy = InuConfig.RestrictedBypassItem.LEGACY_COPY
+        if (!values.has(mode) && !values.has(copy)) return
+        val key = InuConfig.ALLOW_FORWARD_RESTRICTED.key
+        val on = if (values.has(mode)) values.optInt(mode, 0) != 0 else values.optBoolean(key, false) || values.optBoolean(copy, false)
+        values.put(key, on)
+        values.remove(mode)
+        values.remove(copy)
     }
 
     fun apply(parsed: ParseResult.Ok, replace: Boolean = false): Int {

@@ -41,7 +41,7 @@ object RestrictedFeaturesHelper {
         message?.noforwards == true && !InuConfig.ALLOW_FORWARD_RESTRICTED.value
 
     @JvmStatic
-    fun copyAllowed(): Boolean = InuConfig.RESTRICTED_CONTENT_MODE.value != InuConfig.RestrictedContentModeItem.OFF
+    fun copyAllowed(): Boolean = InuConfig.ALLOW_FORWARD_RESTRICTED.value
 
     // entiny: check raw noforwards flags because isPeerNoForwards returns false when toggle is on
     private fun isSourceNoForwards(controller: MessagesController, msg: MessageObject): Boolean {
@@ -214,7 +214,7 @@ object RestrictedFeaturesHelper {
                     ChatHelper.buildResendAction(
                         helper, account, msg, did, null, threadMsg, null, notify, scheduleDate,
                         scheduleRepeatPeriod, mono, suggest, null, hideCaption, payStars, files[msg],
-                        isCloudViewOnce(msg),
+                        isCloudViewOnce(msg), allowRich = true,
                     )?.let { actions.add(it) }
                 }
             }

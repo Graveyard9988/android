@@ -40,8 +40,8 @@ entinygram is built on top of [inugram](https://github.com/teidesu/inugram). for
 
 - **device spoof** — custom device name (or a random pick from 16 phone presets per launch), system and app version, hidden time zone and install source
 - **screenshots anywhere** — disable FLAG_SECURE in protected windows, secret chats, expiring media and protected stories
-- **protected chats slider** — one three-stop slider for protected chats: off, copy only (Copy in the message menu and text selection), or full bypass of forwarding, copying and saving
-- **protected content** — copy text and select messages in protected chats, save any story or auto-save viewed ones, copy and forward from protected channels with background bulk download, forward without the "Forwarded from" header, re-send saved view-once media
+- **protected chats** — one switch: forward, copy, select text and save media from private channels and chats where telegram forbids it, including albums, with background bulk download
+- **protected content** — save any story or auto-save viewed ones, forward without the "Forwarded from" header, re-send saved view-once media
 - **quote protected posts** into another chat as a bold title and blockquote
 - **share button action** — the round button next to channel posts can forward, save, edit, delete, translate, copy or show details
 - **local reactions** — up to 3 reactions on a message without premium: the server keeps only the newest one, the older ones stay on this device and nobody else sees them, toggle under local premium

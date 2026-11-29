@@ -1807,51 +1807,31 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     @JvmField
     val KEEP_REMOVED_CHATS = BoolItem("keep_removed_chats", false)
 
-    class RestrictedContentModeItem : IntItem("restricted_content_mode", OFF) {
-        override var value: Int
-            get() = super.value.coerceIn(OFF, FULL)
-            set(v) {
-                super.value = v
+    class RestrictedBypassItem : BoolItem("allow_forward_restricted", false) {
+        // entiny: the slider mode and the old copy switch fold into this key once, any non-off state counts as on
+        override fun read(prefs: SharedPreferences): Boolean {
+            if (!prefs.contains(LEGACY_MODE) && !prefs.contains(LEGACY_COPY)) return prefs.getBoolean(key, default)
+            val migrated = if (prefs.contains(LEGACY_MODE)) {
+                prefs.getInt(LEGACY_MODE, 0) != 0
+            } else {
+                prefs.getBoolean(key, false) || prefs.getBoolean(LEGACY_COPY, false)
             }
-
-        // entiny: the two old switches become one mode once, then their keys are removed
-        override fun read(prefs: SharedPreferences): Int {
-            if (prefs.contains(key)) return prefs.getInt(key, default)
-            if (!prefs.contains(LEGACY_FORWARD) && !prefs.contains(LEGACY_COPY)) return default
-            val migrated = legacyMode(prefs.getBoolean(LEGACY_FORWARD, false), prefs.getBoolean(LEGACY_COPY, false))
             prefs.edit(commit = false) {
-                putInt(key, migrated)
-                remove(LEGACY_FORWARD)
+                putBoolean(key, migrated)
+                remove(LEGACY_MODE)
                 remove(LEGACY_COPY)
             }
             return migrated
         }
 
         companion object {
-            const val OFF = 0
-            const val COPY = 1
-            const val FULL = 2
-            const val LEGACY_FORWARD = "allow_forward_restricted"
+            const val LEGACY_MODE = "restricted_content_mode"
             const val LEGACY_COPY = "allow_copy_restricted"
-
-            fun legacyMode(forward: Boolean, copy: Boolean): Int = if (forward) FULL else if (copy) COPY else OFF
         }
     }
 
     @JvmField
-    val RESTRICTED_CONTENT_MODE = RestrictedContentModeItem()
-
-    // entiny: stock hooks in patches still read this name, so it follows the mode instead of being stored
-    class FullBypassItem : BoolItem("allow_forward_restricted", false, false) {
-        override var value: Boolean
-            get() = RESTRICTED_CONTENT_MODE.value == RestrictedContentModeItem.FULL
-            set(v) {
-                RESTRICTED_CONTENT_MODE.value = if (v) RestrictedContentModeItem.FULL else RestrictedContentModeItem.OFF
-            }
-    }
-
-    @JvmField
-    val ALLOW_FORWARD_RESTRICTED = FullBypassItem()
+    val ALLOW_FORWARD_RESTRICTED = RestrictedBypassItem()
 
     @JvmField
     val ALLOW_SCREENSHOTS = BoolItem("allow_screenshots", false)

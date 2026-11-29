@@ -7,13 +7,13 @@ Subject: Bypass content protection and safely forward restricted messages
  .../org/telegram/messenger/FileLoader.java    |  4 +--
  .../org/telegram/messenger/MessageObject.java |  8 +++---
  .../messenger/MessagesController.java         |  2 ++
- .../messenger/SendMessagesHelper.java         | 13 +++++++++-
+ .../messenger/SendMessagesHelper.java         | 13 ++++++++-
  .../telegram/ui/Cells/ChatMessageCell.java    |  2 +-
- .../java/org/telegram/ui/ChatActivity.java    | 25 ++++++++++---------
+ .../java/org/telegram/ui/ChatActivity.java    | 27 ++++++++++---------
  .../ui/Components/AudioPlayerAlert.java       |  2 +-
  .../ui/Components/SharedMediaLayout.java      |  2 +-
- .../java/org/telegram/ui/PhotoViewer.java     | 14 +++++++----
- 9 files changed, 45 insertions(+), 27 deletions(-)
+ .../java/org/telegram/ui/PhotoViewer.java     | 14 ++++++----
+ 9 files changed, 46 insertions(+), 28 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
 index 0000000..0000000 100644
@@ -166,7 +166,12 @@ index 0000000..0000000 100644
          actionMode.setItemVisibility(star, selectedMessagesCanStarIds[0].size() + selectedMessagesCanStarIds[1].size() != 0 ? View.VISIBLE : View.GONE);
          actionMode.setItemVisibility(delete, cantDeleteMessagesCount == 0 ? View.VISIBLE : View.GONE);
          actionMode.setItemVisibility(tag_message, getUserConfig().isPremium() ? View.VISIBLE : View.GONE);
-@@ -12804,6 +12804,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -12800,10 +12800,11 @@ public class ChatActivity extends BaseFragment implements
+     }
+ 
+     private boolean canSaveSelectedMessage(MessageObject messageObject) {
+-        return !isPeerNoForwards() && !(messageObject.messageOwner != null && messageObject.messageOwner.noforwards) && !messageObject.isRoundOnce() && !messageObject.isVoiceOnce();
++        return !isPeerNoForwards() && !desu.inugram.helpers.restrictions.RestrictedFeaturesHelper.noforwards(messageObject.messageOwner) && !messageObject.isRoundOnce() && !messageObject.isVoiceOnce();
      }
  
      private boolean hasSelectedNoforwardsMessage() {

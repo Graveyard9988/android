@@ -1675,6 +1675,7 @@ object ChatHelper {
         payStars: Long,
         localFile: File?,
         requireLocalMedia: Boolean = false,
+        allowRich: Boolean = false,
     ): Runnable? {
         if (target.isAnyKindOfSticker) {
             // entiny: stickers in public sets can be referenced by ID even in protected chats without re-upload
@@ -1687,7 +1688,7 @@ object ChatHelper {
         }
 
         val params = buildResendParams(
-            account, target, did, replyTo, threadMsg, notify, scheduleDate, scheduleRepeatPeriod, hideCaption, localFile, requireLocalMedia,
+            account, target, did, replyTo, threadMsg, notify, scheduleDate, scheduleRepeatPeriod, hideCaption, localFile, requireLocalMedia, allowRich,
         ) ?: return null
         params.replyQuote = quote
         params.monoForumPeer = mono
@@ -1708,6 +1709,7 @@ object ChatHelper {
         hideCaption: Boolean,
         localFile: File?,
         requireLocalMedia: Boolean = false,
+        allowRich: Boolean = false,
     ): SendMessagesHelper.SendMessageParams? {
         val msg = target.messageOwner ?: return null
         val media = msg.media
@@ -1756,6 +1758,11 @@ object ChatHelper {
                 }
                 else -> null
             }
+        }
+
+        val rich = msg.rich_message
+        if (allowRich && rich != null && rich.photos.isNullOrEmpty() && rich.documents.isNullOrEmpty()) {
+            return SendMessagesHelper.SendMessageParams.ofRichMessage(rich, did, replyTo, threadMsg, null, null, notify, scheduleDate, scheduleRepeatPeriod)
         }
 
         val text = msg.message

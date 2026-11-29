@@ -1,11 +1,11 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Oleksii Kulinich <entaytion@gmail.com>
 Date: Sat, 14 Nov 2026 13:05:09 +0200
-Subject: Add a separate switch that brings Copy back in the message menu and text selection of protected chats without allowing forwarding.
+Subject: Bring Copy back in the message menu and text selection of protected chats when the protected chats switch is on.
 
 ---
- .../src/main/java/org/telegram/ui/ChatActivity.java | 13 +++++++------
- 1 file changed, 7 insertions(+), 6 deletions(-)
+ .../main/java/org/telegram/ui/ChatActivity.java   | 15 ++++++++-------
+ 1 file changed, 8 insertions(+), 7 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 index 0000000..0000000 100644
@@ -20,6 +20,15 @@ index 0000000..0000000 100644
                  !DialogObject.isEncryptedDialog(chatActivity.getDialogId()) && chatActivity.isPeerNoForwards() ||
                  selectedView != null && selectedView.getMessageObject() != null && (selectedView.getMessageObject().messageOwner != null && desu.inugram.helpers.restrictions.RestrictedFeaturesHelper.noforwards(selectedView.getMessageObject().messageOwner))
              );
+@@ -20561,7 +20561,7 @@ public class ChatActivity extends BaseFragment implements
+             if (selectedMessagesIds[index].indexOfKey(messageObject.getId()) >= 0) {
+                 selectedMessagesIds[index].remove(messageObject.getId());
+                 if (!isReport()) {
+-                    if ((messageObject.type == MessageObject.TYPE_TEXT || messageObject.isAnimatedEmoji() || messageObject.caption != null) && !(messageObject.messageOwner != null && messageObject.messageOwner.noforwards)) {
++                    if ((messageObject.type == MessageObject.TYPE_TEXT || messageObject.isAnimatedEmoji() || messageObject.caption != null) && (desu.inugram.helpers.restrictions.RestrictedFeaturesHelper.copyAllowed() || !(messageObject.messageOwner != null && messageObject.messageOwner.noforwards))) {
+                         selectedMessagesCanCopyIds[index].remove(messageObject.getId());
+                     }
+                     if (!messageObject.isAnimatedEmoji() && (messageObject.isSticker() || messageObject.isAnimatedSticker()) && MessageObject.isStickerHasSet(messageObject.getDocument())) {
 @@ -20590,7 +20590,7 @@ public class ChatActivity extends BaseFragment implements
              } else {
                  selectedMessagesIds[index].put(messageObject.getId(), messageObject);
