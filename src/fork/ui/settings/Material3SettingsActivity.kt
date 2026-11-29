@@ -70,7 +70,6 @@ class Material3SettingsActivity : SettingsPageActivity() {
                 ).setChecked(InuConfig.M3_HEADERS_IN_CARD.value)
             )
         }
-        items.add(UItem.asButton(BUTTON_BOTTOM_TABS, R.drawable.entiny_dock_bottom, LocaleController.getString(R.string.InuBottomTabs)))
         items.add(UItem.asShadow(null))
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuDialogsSections)))
         items.add(
@@ -125,7 +124,6 @@ class Material3SettingsActivity : SettingsPageActivity() {
         }) return
 
         when (item.id) {
-            BUTTON_BOTTOM_TABS -> presentFragment(SchemaPageActivity(Schemas.BOTTOM_TABS))
             TOGGLE_DIALOGS_SECTIONS -> {
                 (view as? TextCheckCell)?.isChecked = InuConfig.DIALOGS_M3_SECTIONS.toggle()
                 DialogsM3SectionsHelper.refresh()
@@ -203,7 +201,6 @@ class Material3SettingsActivity : SettingsPageActivity() {
     }
 
     companion object {
-        private val BUTTON_BOTTOM_TABS = InuUtils.generateId()
         private val BUTTON_MONET_THEME = InuUtils.generateId()
         private val BUTTON_MONET_STYLE = InuUtils.generateId()
         private val SECTION_MATERIAL3 = InuUtils.generateId()
@@ -242,7 +239,6 @@ class Material3SettingsActivity : SettingsPageActivity() {
             iconRes = R.drawable.entiny_grid,
             factory = ::Material3SettingsActivity,
             entries = listOf(
-                SearchRegistry.Entry("material3-bottom-tabs-open", R.string.InuBottomTabs, BUTTON_BOTTOM_TABS),
                 SearchRegistry.Entry("dialogs-m3-margin", R.string.InuDialogsSectionsMargin, BUTTON_DIALOGS_MARGIN,
                     visible = { InuConfig.DIALOGS_M3_SECTIONS.value },
                 ),

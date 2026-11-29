@@ -103,6 +103,7 @@ object Schemas {
     )
 
     val LEGACY_PAGE_SLUGS: Map<String, List<String>> = mapOf(
+        "bottom-tabs" to listOf("ios-bottom-tabs-open", "material3-bottom-tabs-open"),
         "chats-messages" to listOf("chats", "behavior", "messages", "messages-open"),
         "home" to listOf("main-screen", "side-menu", "menus", "recent-chats"),
         "privacy-freedom" to listOf("tos", "stalker-pack", "anti-censorship", "privacy-security"),
