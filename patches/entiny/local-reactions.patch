@@ -48,7 +48,7 @@ index 0000000..0000000 100644
      }
  
      public int getChatReactionsCount() {
-@@ -15086,7 +15086,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -15085,7 +15085,7 @@ public class MessagesController extends BaseController implements NotificationCe
          if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
              FileLog.d("InuRx edit kept recent reactions did=" + message.dialog_id + " mid=" + message.id + " edit=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(message.reactions) + " recent=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(reactions));
          }

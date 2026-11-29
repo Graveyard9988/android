@@ -12,7 +12,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -10162,6 +10162,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -10161,6 +10161,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      protected void deleteDialog(long did, int first, int onlyHistory, int max_id, boolean revoke, TLRPC.InputPeer peer, long taskId) {
@@ -20,7 +20,7 @@ index 0000000..0000000 100644
          if (onlyHistory == 2) {
              if (did == getUserConfig().getClientUserId()) {
                  getSavedMessagesController().deleteAllDialogs();
-@@ -13725,14 +13726,14 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -13724,14 +13725,14 @@ public class MessagesController extends BaseController implements NotificationCe
                          if (!chat.megagroup) {
                              allowCheck = false;
                          }
@@ -37,7 +37,7 @@ index 0000000..0000000 100644
                          continue;
                      }
                  }
-@@ -14302,12 +14303,12 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -14301,12 +14302,12 @@ public class MessagesController extends BaseController implements NotificationCe
                  if (promoDialogId == 0 || promoDialogId != message.dialog_id) {
                      if (message.peer_id != null && message.peer_id.channel_id != 0) {
                          TLRPC.Chat chat = chatsDict.get(message.peer_id.channel_id);
@@ -52,7 +52,7 @@ index 0000000..0000000 100644
                              continue;
                          }
                      }
-@@ -14331,12 +14332,12 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -14330,12 +14331,12 @@ public class MessagesController extends BaseController implements NotificationCe
                  if (promoDialogId == 0 || promoDialogId != d.id) {
                      if (DialogObject.isChannel(d)) {
                          TLRPC.Chat chat = chatsDict.get(-d.id);
@@ -67,7 +67,7 @@ index 0000000..0000000 100644
                              continue;
                          }
                      }
-@@ -21072,7 +21073,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -21071,7 +21072,7 @@ public class MessagesController extends BaseController implements NotificationCe
                          if (chat != null) {
                              if (dialog == null && chat instanceof TLRPC.TL_channel && !chat.left) {
                                  Utilities.stageQueue.postRunnable(() -> getChannelDifference(update.channel_id, 1, 0, null));
@@ -76,7 +76,7 @@ index 0000000..0000000 100644
                                  deleteDialog(dialog.id, 0);
                              }
                              if (chat instanceof TLRPC.TL_channelForbidden || chat.kicked) {
-@@ -21111,7 +21112,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -21110,7 +21111,7 @@ public class MessagesController extends BaseController implements NotificationCe
                                  }
                              }
                              TLRPC.Dialog dialog = dialogs_dict.get(-chat.id);

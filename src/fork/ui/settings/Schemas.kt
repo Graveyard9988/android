@@ -76,6 +76,7 @@ object Schemas {
         "mention-separator-for-bots" to listOf("mention-separator-bots"),
         "presence-color-dots" to listOf("online-dots"),
         "recent-chats-enabled" to listOf("recent-chats-open", "recent-chats-toggle"),
+        "save-read-time" to listOf("save-last-seen"),
         "strip-tracking-params-on-paste" to listOf("strip-tracking-params-paste"),
         "hide-archive-from-chat-list" to listOf("hide-archive"),
         "dialogs-title-text" to listOf("title-text"),
@@ -612,7 +613,6 @@ object Schemas {
         section(R.string.InuStalkerSaved) {
             toggle(InuConfig.SAVE_USER_INFO, R.string.InuSaveUserInfo, R.string.InuSaveUserInfoInfo, experimental = true)
             toggle(InuConfig.SAVE_READ_TIME, R.string.InuSaveReadTime, R.string.InuSaveReadTimeInfo, experimental = true)
-            toggle(InuConfig.SAVE_LAST_SEEN, R.string.InuSaveLastSeen, R.string.InuSaveLastSeenInfo, experimental = true)
         }
         section(R.string.InuStalkerPresence) {
             link(R.string.InuPresenceWatchList, R.drawable.entiny_watch_list, slug = "presence-watch-list-open") { PresenceWatchListSettingsActivity() }

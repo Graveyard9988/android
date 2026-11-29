@@ -1945,9 +1945,6 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     val SAVE_READ_TIME = BoolItem("save_read_time", false)
 
     @JvmField
-    val SAVE_LAST_SEEN = BoolItem("save_last_seen", false)
-
-    @JvmField
     val SHOW_MUTUAL_CONTACT_ICON = BoolItem("show_mutual_contact_icon", true)
 
     @JvmField

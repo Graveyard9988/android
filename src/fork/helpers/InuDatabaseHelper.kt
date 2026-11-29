@@ -92,10 +92,7 @@ object InuDatabaseHelper {
             db.executeFast("CREATE TABLE IF NOT EXISTS inu_read_times(dialog_id INTEGER NOT NULL, max_id INTEGER NOT NULL, read_at INTEGER NOT NULL, PRIMARY KEY(dialog_id, max_id))")
                 .stepThis().dispose()
         },
-        Migration(17) { db ->
-            db.executeFast("CREATE TABLE IF NOT EXISTS inu_last_seen(user_id INTEGER PRIMARY KEY, seen_at INTEGER NOT NULL)")
-                .stepThis().dispose()
-        },
+        Migration(17) {},
         Migration(18) { db ->
             db.executeFast("CREATE TABLE IF NOT EXISTS inu_contact_changes(user_id INTEGER NOT NULL, field TEXT NOT NULL, old_value TEXT, new_value TEXT, date INTEGER NOT NULL)")
                 .stepThis().dispose()
@@ -173,6 +170,9 @@ object InuDatabaseHelper {
         Migration(29) { db ->
             db.executeFast("CREATE TABLE IF NOT EXISTS inu_kept_media(dialog_id INTEGER NOT NULL, msg_id INTEGER NOT NULL, name TEXT NOT NULL, path TEXT, PRIMARY KEY(dialog_id, msg_id, name))")
                 .stepThis().dispose()
+        },
+        Migration(30) { db ->
+            db.executeFast("DROP TABLE IF EXISTS inu_last_seen").stepThis().dispose()
         },
     )
 
@@ -276,27 +276,6 @@ object InuDatabaseHelper {
         val cursor = db.queryFinalized("SELECT max_id, read_at FROM inu_read_times WHERE dialog_id = ? ORDER BY max_id", dialogId)
         try {
             while (cursor.next()) list.add(cursor.intValue(0) to cursor.intValue(1))
-        } finally {
-            cursor.dispose()
-        }
-        return list
-    }
-
-    fun saveLastSeen(db: SQLiteDatabase, userId: Long, seenAt: Int) {
-        val query = db.executeFast("INSERT OR REPLACE INTO inu_last_seen(user_id, seen_at) VALUES(?, ?)")
-        query.bindLong(1, userId)
-        query.bindInteger(2, seenAt)
-        query.step()
-        query.dispose()
-    }
-
-    fun loadLastSeen(db: SQLiteDatabase): List<Pair<Long, Int>> {
-        val list = ArrayList<Pair<Long, Int>>()
-        val cursor = db.queryFinalized("SELECT user_id, seen_at FROM inu_last_seen")
-        try {
-            while (cursor.next()) {
-                list.add(Pair(cursor.longValue(0), cursor.intValue(1)))
-            }
         } finally {
             cursor.dispose()
         }

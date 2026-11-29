@@ -16,6 +16,7 @@ what entinygram used to have and no longer ships, and why. one row per feature, 
 | raise fab buttons | a toggle that lifted the chat-list buttons a few dp | it had no effect: the code that read it was never called |
 | offset for bottom bar | a toggle for how far the chat-list buttons sit above the bottom bar | it had no effect: the code that read it was never called. `tg://entinySettings/dialogs-fab-offset-for-bottom-bar` now opens the hide on scroll row |
 | thicken bold text | a fonts toggle that faked a bold weight for custom fonts without one | it only touched non-variable fonts lacking a bold face and needed a restart, so it did almost nothing. the fake bold stays always on. `tg://entinySettings/thicken-bold-text` now opens the fonts page |
+| save last seen | kept showing a contact's last online time after they hid their status | it worked only some of the time and could show a wrong time, so it needs more work before it can come back. `tg://entinySettings/save-last-seen` now opens the save read time row |
 
 ## how to add a row
 
