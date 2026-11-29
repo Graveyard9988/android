@@ -900,7 +900,7 @@ object ChatActionsHelper {
             {
                 ChatHelper.clearForwardFlags()
                 forward.run(overflow)
-                if (!ForwardProHelper.hideSelectionAuthor(fragment)) ChatHelper.pendingHideAuthor = true
+                ChatHelper.pendingHideAuthor = true
             },
         )
         overflow.setDelegate { id ->
@@ -1172,7 +1172,7 @@ object ChatActionsHelper {
     fun forwardSelectionNoQuote(activity: ChatActivity) {
         ChatHelper.clearForwardFlags()
         activity.openForward(true)
-        if (!ForwardProHelper.hideSelectionAuthor(activity)) ChatHelper.pendingHideAuthor = true
+        ChatHelper.pendingHideAuthor = true
     }
 
     private fun translateSelection(activity: ChatActivity) {

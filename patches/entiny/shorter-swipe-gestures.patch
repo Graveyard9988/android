@@ -96,7 +96,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaL
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-@@ -5771,13 +5771,20 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -5767,13 +5767,20 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
              if (inu_additionalOffset != 0) {
                  if (Math.abs(velX) > 1500) {
                      backAnimation = animatingForward ? velX > 0 : velX < 0;
@@ -159,7 +159,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -19662,7 +19662,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19659,7 +19659,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  zooming = false;
                  moving = false;
              } else if (draggingDown) {

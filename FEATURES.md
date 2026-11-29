@@ -10,7 +10,7 @@ entinygram is built on top of [inugram](https://github.com/teidesu/inugram). for
 | [unlocks & restrictions](#unlocks--restrictions) | copy and save from protected chats, local names and premium ui |
 | [translation & ai](#translation--ai) | whole-chat translation and transcription on your own keys |
 | [appearance & customization](#appearance--customization) | ios-style layout, themes, tabs, feed, player |
-| [messages & sending](#messages--sending) | forward pro, round videos, bookmarks, export |
+| [messages & sending](#messages--sending) | round videos, bookmarks, export |
 | [media, camera & player](#media-camera--player) | downloads, hd photos, camera and player tweaks |
 | [chat list & folders](#chat-list--folders) | local folders, unread chats first |
 | [notifications & calls](#notifications--calls) | unifiedpush, background service, call fixes |
@@ -43,7 +43,7 @@ entinygram is built on top of [inugram](https://github.com/teidesu/inugram). for
 - **protected chats slider** — one three-stop slider for protected chats: off, copy only (Copy in the message menu and text selection), or full bypass of forwarding, copying and saving
 - **protected content** — copy text and select messages in protected chats, save any story or auto-save viewed ones, copy and forward from protected channels with background bulk download, forward without the "Forwarded from" header, re-send saved view-once media
 - **quote protected posts** into another chat as a bold title and blockquote
-- **share button action** — the round button next to channel posts can forward, forward pro, save, edit, delete, translate, copy or show details
+- **share button action** — the round button next to channel posts can forward, save, edit, delete, translate, copy or show details
 - **local reactions** — up to 3 reactions on a message without premium: the server keeps only the newest one, the older ones stay on this device and nobody else sees them, toggle under local premium
 - **local unlocks** — premium ui and limits on the client, premium custom emoji without premium, local names (name, username, photo, bio, badges, emoji status) visible only to you, with export and import
 - **local message edit** — full-screen editor with a live bubble preview, resettable anytime
@@ -107,7 +107,6 @@ entinygram is built on top of [inugram](https://github.com/teidesu/inugram). for
 
 ### messages & sending
 
-- **forward pro** — full-screen editor over your wallpaper with a real bubble preview, albums stay grouped, comment before or after the forward, formatted comment text. forward can open it from chats, shared media and global search
 - **no forward limit** — "forward all messages" in the chat menu sends the whole chat or topic in batches of 100, oldest first, to any chats you pick. chats and shared media get "select all" in the selection menu for everything already loaded (up to 100 messages in a chat). idea and credit: [@zwylair](https://t.me/zwylair) and his NoForwardLimit plugin
 - **round videos** — send from the gallery, zoom slider with presets, pinch zoom, exposure with AE lock, up to 720p with 60 fps and video bitrate up to 2 Mbps or an auto mode that keeps a full minute under the round size limit. 512p stays round, 720p is sent as regular video
 - **send as sticker** — long-press send on photos to send 512 px stickers

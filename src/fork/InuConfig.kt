@@ -1578,18 +1578,6 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     val SHOW_MEDIA_SIZE = BoolItem("show_media_size", false)
 
     @JvmField
-    val FORWARD_PRO = BoolItem("forward_pro", false)
-
-    @JvmField
-    val FORWARD_PRO_REPLACE = BoolItem("forward_pro_replace", false)
-
-    // Forward Pro quick toggles remembered between forwards
-    val FORWARD_PRO_SILENT = BoolItem("forward_pro_silent", false)
-    val FORWARD_PRO_HIDE_CAPTION = BoolItem("forward_pro_hide_caption", false)
-    val FORWARD_PRO_SHOW_SENDER = BoolItem("forward_pro_show_sender", true)
-    val FORWARD_PRO_COMMENT_AFTER = BoolItem("forward_pro_comment_after", false)
-
-    @JvmField
     val BUBBLE_TAILS = BoolItem("bubble_tails", true)
 
     @JvmField

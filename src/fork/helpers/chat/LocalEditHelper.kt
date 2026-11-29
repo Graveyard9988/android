@@ -4,7 +4,7 @@ import android.content.Context
 import android.text.SpannableStringBuilder
 import android.util.Base64
 import desu.inugram.InuConfig
-import desu.inugram.ui.ForwardProFragment
+import desu.inugram.ui.MessageEditorFragment
 import org.json.JSONObject
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.LocaleController
@@ -117,14 +117,14 @@ object LocalEditHelper {
         val key = key(message)
         val existing = entries[key]
         val original = existing?.original ?: owner.message.orEmpty()
-        val item = ForwardProFragment.Item(message, true, original, existing?.text ?: original, false)
+        val item = MessageEditorFragment.Item(message, true, original, existing?.text ?: original, false)
         activity.presentFragment(
-            ForwardProFragment(listOf(item), R.string.InuLocalEditTitle) { result ->
-                if (result == null) return@ForwardProFragment
+            MessageEditorFragment(listOf(item), R.string.InuLocalEditTitle) { result ->
+                if (result == null) return@MessageEditorFragment
                 val text = result[message.id]?.toString()
                 if (text == null) {
                     if (existing != null) reset(activity, message)
-                    return@ForwardProFragment
+                    return@MessageEditorFragment
                 }
                 val holder = arrayOf<CharSequence>(SpannableStringBuilder(text))
                 val entities = MediaDataController.getInstance(message.currentAccount).getEntities(holder, true)

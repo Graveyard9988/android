@@ -1,16 +1,14 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Oleksii Kulinich <entaytion@gmail.com>
 Date: Thu, 12 Nov 2026 16:19:40 +0200
-Subject: Fix chat list avatar tap, pins drag, empty menu button, forward pro select all, glass tint and blur
+Subject: Fix chat list avatar tap, pins drag, empty menu button, glass tint and blur
 
 ---
  .../telegram/ui/Adapters/DialogsAdapter.java  |  3 +-
- .../ui/Components/SearchViewPager.java        |  5 +++
- .../telegram/ui/Components/ShareAlert.java    | 32 +++++++++++++++++
  .../DownscaleScrollableNoiseSuppressor.java   |  2 ++
  .../drawable/BlurredBackgroundDrawable.java   |  2 +-
  .../java/org/telegram/ui/DialogsActivity.java | 34 ++++++++++++++++++-
- 6 files changed, 75 insertions(+), 3 deletions(-)
+ 4 files changed, 38 insertions(+), 3 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
 index 0000000..0000000 100644
@@ -26,65 +24,6 @@ index 0000000..0000000 100644
              MessagesController.DialogFilter filter = MessagesController.getInstance(currentAccount).selectedDialogFilter[dialogsType == 8 ? 1 : 0];
              int idx1 = filter.pinnedDialogs.get(fromDialog.id);
              int idx2 = filter.pinnedDialogs.get(toDialog.id);
-diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchViewPager.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchViewPager.java
-index 0000000..0000000 100644
---- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchViewPager.java
-+++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchViewPager.java
-@@ -986,6 +986,11 @@ public class SearchViewPager extends ViewPagerFixed implements FilteredSearchVie
-             MessageObject messageObject = selectedFiles.values().iterator().next();
-             goToMessage(messageObject);
-         } else if (id == forwardItemId) {
-+            if (desu.inugram.helpers.chat.ForwardProHelper.takeOverMessages(parent, selectedFiles.values())) {
-+                selectedFiles.clear();
-+                showActionMode(false);
-+                return;
-+            }
-             Bundle args = new Bundle();
-             args.putBoolean("onlySelect", true);
-             args.putInt("dialogsType", DialogsActivity.DIALOGS_TYPE_FORWARD);
-diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
-index 0000000..0000000 100644
---- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
-+++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
-@@ -2945,6 +2945,38 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
-         return true;
-     }
- 
-+    public void inu_toggleSelectAll() {
-+        if (listAdapter == null || searchIsVisible || topicsGridView.getVisibility() != View.GONE) return;
-+        final MessagesController controller = MessagesController.getInstance(currentAccount);
-+        final ArrayList<TLRPC.Dialog> selectable = new ArrayList<>();
-+        for (TLRPC.Dialog dialog : listAdapter.dialogs) {
-+            if (dialog == null || dialog instanceof ShareDialogsAdapter.MyStoryDialog) continue;
-+            final TLRPC.Chat chat = controller.getChat(-dialog.id);
-+            if (DialogObject.isChatDialog(dialog.id) && (chat == null || ChatObject.isForum(chat) || ChatObject.isMonoForum(chat) || ChatObject.isChannel(chat) && !chat.megagroup && (!ChatObject.isCanWriteToChannel(-dialog.id, currentAccount) || hasPoll == 2 || hasPoll == 3))) continue;
-+            if (DialogObject.isEncryptedDialog(dialog.id) && hasPoll != 0) continue;
-+            if (DialogObject.isUserDialog(dialog.id) && (isBotForumWithNotEmptyTopics(controller.getUser(dialog.id)) || DialogObject.isPremiumBlocked(controller.isUserContactBlocked(dialog.id)) || DialogObject.getMessagesStarsPrice(controller.isUserContactBlocked(dialog.id)) > 0)) continue;
-+            if (controller.getSendPaidMessagesStars(dialog.id) > 0) continue;
-+            selectable.add(dialog);
-+        }
-+        boolean allSelected = !selectable.isEmpty();
-+        for (TLRPC.Dialog dialog : selectable) {
-+            if (selectedDialogs.indexOfKey(dialog.id) < 0) {
-+                allSelected = false;
-+                break;
-+            }
-+        }
-+        for (TLRPC.Dialog dialog : selectable) {
-+            if (allSelected) {
-+                selectedDialogs.remove(dialog.id);
-+                selectedDialogTopics.remove(dialog);
-+            } else if (selectedDialogs.indexOfKey(dialog.id) < 0) {
-+                selectedDialogs.put(dialog.id, dialog);
-+            }
-+        }
-+        listAdapter.notifyDataSetChanged();
-+        updateSelectedCount(1);
-+    }
-+
-     public void updateSelectedCount(int animated) {
-         if (selectedDialogs.size() == 0) {
-             showCommentTextView(false);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/DownscaleScrollableNoiseSuppressor.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/DownscaleScrollableNoiseSuppressor.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/DownscaleScrollableNoiseSuppressor.java

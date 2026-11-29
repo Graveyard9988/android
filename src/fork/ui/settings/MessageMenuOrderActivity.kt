@@ -31,10 +31,6 @@ class MessageMenuOrderActivity : MenuOrderActivity<MessageMenuConfig.Item>() {
     private fun canToggle(entry: MenuOrderEntry<MessageMenuConfig.Item>): Boolean =
         !entry.bottom || entry.item.isSlot
 
-    // entiny: the forward pro row only makes sense while the feature is on
-    override fun rowVisible(entry: MenuOrderEntry<MessageMenuConfig.Item>): Boolean =
-        entry.item != MessageMenuConfig.Item.FORWARD_PRO || InuConfig.FORWARD_PRO.value
-
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         fillMainSection(items, adapter)
 

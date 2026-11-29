@@ -48,7 +48,6 @@ enum class DoubleTapAction(
 
 enum class SideButtonAction(val value: Int, private val labelRes: Int) {
     FORWARD(0, R.string.Forward),
-    FORWARD_PRO(1, R.string.InuForwardPro),
     SAVE(2, R.string.Save),
     EDIT(3, R.string.Edit),
     FORWARD_NO_QUOTE(4, R.string.InuForwardNoQuote),
@@ -74,7 +73,6 @@ object DoubleTapActionHelper {
         if (action == SideButtonAction.FORWARD || activity.chatMode != 0) return false
         val message = extractMessage(view) ?: return false
         val option = when (action) {
-            SideButtonAction.FORWARD_PRO -> ChatHelper.OPTION_FORWARD_PRO
             SideButtonAction.SAVE -> ChatHelper.OPTION_SAVE.takeIf { canPerformAction(activity, message, DoubleTapAction.SAVE) }
             SideButtonAction.EDIT -> ChatActivity.OPTION_EDIT.takeIf { canPerformAction(activity, message, DoubleTapAction.EDIT) }
             SideButtonAction.DELETE -> ChatActivity.OPTION_DELETE.takeIf { canPerformAction(activity, message, DoubleTapAction.DELETE) }

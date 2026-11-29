@@ -22,7 +22,7 @@ const stem = (key: string) => key.replace(PLURAL, '')
 const sharedTerms = new Set([
   'InuAppIconAurora', 'InuAppIconAvatar', 'InuAppIconBlush', 'InuAppIconLunar',
   'InuAppIconMono', 'InuAppIconNothing', 'InuAppIconRadar', 'InuChatExportMb',
-  'InuDeletedMessageIdFormat', 'InuDialogsFab', 'InuForwardPro', 'InuLiquidGlass',
+  'InuDeletedMessageIdFormat', 'InuDialogsFab', 'InuLiquidGlass',
   'InuMapProviderGoogle', 'InuMessageDesignForwardSender', 'InuMsgDetailFps',
   'InuPillStack', 'InuPillStackDcPingValue', 'InuPillStackProxyPing', 'InuPillStackRam',
   'InuProfileId', 'InuProfileIdModeBotApi', 'InuProfileIdModeTelegram',

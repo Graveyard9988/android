@@ -81,6 +81,7 @@ object Schemas {
         "hide-archive-from-chat-list" to listOf("hide-archive"),
         "dialogs-title-text" to listOf("title-text"),
         "dialogs-title-text-override-archive" to listOf("title-text-override-archive"),
+        "chat-remember-all-replies" to listOf("forward-pro", "forward-pro-replace"),
         "bottom-tabs-style" to listOf("bottom-tabs-v2", "m3-bottom-tabs", "ios-bottom-bar", "ios-bottom-navigation-bar"),
         "ios-chats-tab-returns-to-first-folder" to listOf("ios-chats-tab-first-folder"),
         "bottom-tabs-hide-compact-mode" to listOf("compact-mode"),
@@ -345,8 +346,6 @@ object Schemas {
         }
         section(R.string.InuForwardAndReplies) {
             toggle(InuConfig.CHAT_REMEMBER_ALL_REPLIES, R.string.InuChatRememberAllReplies)
-            toggle(InuConfig.FORWARD_PRO, R.string.InuForwardPro, R.string.InuForwardProInfo, experimental = true)
-            toggle(InuConfig.FORWARD_PRO_REPLACE, R.string.InuForwardProReplace, R.string.InuForwardProReplaceInfo)
         }
         section(R.string.InuDoubleTapActions, R.string.InuDoubleTapInfo) {
             custom(

@@ -40,10 +40,10 @@ import org.telegram.ui.Components.LayoutHelper
 import kotlin.math.ceil
 import kotlin.math.max
 
-// entiny: full-screen forward editor with a stock bubble preview, inspired by Telegraph's special forward
-class ForwardProFragment(
+// entiny: full-screen message editor with a stock bubble preview, inspired by Telegraph's special forward
+class MessageEditorFragment(
     private val items: List<Item>,
-    private val titleRes: Int = R.string.InuForwardPro,
+    private val titleRes: Int,
     private val onResult: (Map<Int, CharSequence>?) -> Unit,
 ) : BaseFragment() {
 
@@ -104,7 +104,7 @@ class ForwardProFragment(
             setTextColor(Theme.getColor(Theme.key_chat_messagePanelHint, resourceProvider))
             gravity = Gravity.CENTER
             background = Theme.createRoundRectDrawable(dp(28f), Theme.getColor(Theme.key_chat_messagePanelBackground, resourceProvider))
-            text = LocaleController.getString(R.string.InuForwardProTapToEdit)
+            text = LocaleController.getString(R.string.InuMessageEditorTapToEdit)
             visibility = if (expanded) View.GONE else View.VISIBLE
             setOnClickListener { select(selected) }
         }
@@ -168,7 +168,7 @@ class ForwardProFragment(
 
     private fun hasEmptyText(): Boolean {
         val bad = items.indices.any { items[it].editable && !items[it].isMedia && texts[it].trim().isEmpty() }
-        if (bad) Toast.makeText(context, LocaleController.getString(R.string.InuForwardProEmptyNotice), Toast.LENGTH_SHORT).show()
+        if (bad) Toast.makeText(context, LocaleController.getString(R.string.InuMessageEditorEmptyNotice), Toast.LENGTH_SHORT).show()
         return bad
     }
 
@@ -195,7 +195,7 @@ class ForwardProFragment(
         if (!item.editable) return
         selected = index
         label?.text = LocaleController.getString(if (item.isMedia) R.string.Caption else R.string.EditMessage)
-        editor?.hint = LocaleController.getString(if (item.isMedia) R.string.InuForwardProPlaceholder else R.string.Message)
+        editor?.hint = LocaleController.getString(if (item.isMedia) R.string.InuMessageEditorPlaceholder else R.string.Message)
         editor?.setText(SpannableStringBuilder(texts[index]))
         editor?.setSelection(editor?.text?.length ?: 0)
         setExpanded(true)
@@ -298,7 +298,7 @@ class ForwardProFragment(
             setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16f)
             setTextColor(Theme.getColor(Theme.key_chat_messagePanelText, resourceProvider))
             setHintTextColor(Theme.getColor(Theme.key_chat_messagePanelHint, resourceProvider))
-            hint = LocaleController.getString(if (items[selected].isMedia) R.string.InuForwardProPlaceholder else R.string.Message)
+            hint = LocaleController.getString(if (items[selected].isMedia) R.string.InuMessageEditorPlaceholder else R.string.Message)
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
             minLines = 1
             maxLines = 5
