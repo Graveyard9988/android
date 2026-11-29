@@ -6,6 +6,7 @@ import android.content.Context
 import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
+import android.graphics.Rect
 import android.text.Layout
 import android.text.SpannableStringBuilder
 import android.text.Spanned
@@ -16,6 +17,7 @@ import android.view.WindowManager
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.core.view.WindowInsetsCompat
 import desu.inugram.SearchRegistry
 import desu.inugram.helpers.InuUtils
 import org.telegram.messenger.AndroidUtilities
@@ -109,6 +111,28 @@ abstract class SettingsPageActivity : UniversalFragment() {
         }
     }
 
+    private var keyboardOverlap = 0
+
+    // entiny: edge-to-edge screens ignore adjustResize and the stock insets drop the keyboard height
+    override fun onInsetsInternal(view: View, windowInsets: WindowInsetsCompat): WindowInsetsCompat {
+        val keyboard = windowInsets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+        val system = AndroidUtilities.getDefaultWindowInsets(windowInsets, false).bottom
+        val overlap = (keyboard - system).coerceAtLeast(0)
+        val raised = overlap > keyboardOverlap
+        keyboardOverlap = overlap
+        val result = super.onInsetsInternal(view, windowInsets)
+        if (raised) revealFocusedField()
+        return result
+    }
+
+    private fun revealFocusedField() {
+        val list = listView ?: return
+        list.post {
+            val field = list.findFocus() as? EditText ?: return@post
+            field.requestRectangleOnScreen(Rect(0, 0, field.width, field.height))
+        }
+    }
+
     override fun onInsets(left: Int, top: Int, right: Int, bottom: Int) {
         stickyButtonContainer?.setPadding(dp(16), dp(8), dp(16), dp(8) + bottom)
         updateListPadding()
@@ -123,7 +147,7 @@ abstract class SettingsPageActivity : UniversalFragment() {
             mSystemInsets.top,
             mSystemInsets.bottom,
             ActionBar.getCurrentActionBarHeight(),
-            getListExtraBottomPadding(),
+            getListExtraBottomPadding() + keyboardOverlap,
         )
     }
 
