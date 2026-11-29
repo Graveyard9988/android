@@ -171,7 +171,7 @@ index 0000000..0000000 100644
      }
  
      public boolean setHighlightedText(String text) {
-@@ -24143,6 +24160,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -24141,6 +24158,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          return currentMessageObject != null ? currentMessageObject.isCompactMode() : Theme.isCompactMode(resourcesProvider);
      }
  

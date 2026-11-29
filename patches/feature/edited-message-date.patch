@@ -4,27 +4,31 @@ Date: Fri, 9 Oct 2026 02:45:43 +0200
 Subject: customizable edit date mode (send date vs edit date)
 
 ---
- .../src/main/java/org/telegram/ui/Cells/ChatMessageCell.java  | 3 +--
- .../org/telegram/ui/Components/MessagePrivateSeenView.java    | 4 ++--
- 2 files changed, 3 insertions(+), 4 deletions(-)
+ .../main/java/org/telegram/ui/Cells/ChatMessageCell.java    | 6 +++---
+ .../org/telegram/ui/Components/MessagePrivateSeenView.java  | 4 ++--
+ 2 files changed, 5 insertions(+), 5 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -15626,11 +15626,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
-             if (desu.inugram.InuConfig.COMPACT_EDITED.getValue()) {
-                 return LocaleController.getInstance().getFormatterDay().format((long) (message.messageOwner.date) * 1000);
-             }
+@@ -15623,13 +15623,13 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+         } else if (current.isRepostPreview) {
+             return LocaleController.formatSmallDateChat(message.messageOwner.date) + ", " + LocaleController.getInstance().getFormatterDay().format((long) (message.messageOwner.date) * 1000);
+         } else if (edited) {
 -            if (AppGlobalConfig.getInstance(current.currentAccount).messagePrimaryEditedDate.get()) {
 +            if (desu.inugram.helpers.chat.ChatHelper.shouldUseEditedDate(current.currentAccount)) {
                  if (editDate == 0 && current.isEditing()) {
                      editDate = ConnectionsManager.getInstance(current.currentAccount).getCurrentTime();
                  }
 -                return LocaleController.formatPmEditedDate(editDate);
++                return desu.inugram.InuConfig.COMPACT_EDITED.getValue() ? LocaleController.formatDateAudio(editDate, true) : LocaleController.formatPmEditedDate(editDate);
              }
-             return getString(R.string.EditedMessage) + " " + LocaleController.getInstance().getFormatterDay().format((long) (message.messageOwner.date) * 1000);
+-            return getString(R.string.EditedMessage) + " " + LocaleController.getInstance().getFormatterDay().format((long) (message.messageOwner.date) * 1000);
++            return (desu.inugram.InuConfig.COMPACT_EDITED.getValue() ? "" : getString(R.string.EditedMessage) + " ") + LocaleController.getInstance().getFormatterDay().format((long) (message.messageOwner.date) * 1000);
          } else if (current.isSaved && current.messageOwner.fwd_from != null && (current.messageOwner.fwd_from.date != 0 || current.messageOwner.fwd_from.saved_date != 0)
+                 // A widget keeps its time alone in Saved Messages: the pill over its corner stays short.
+                 && !(MessageObject.getMedia(current.messageOwner) instanceof TLRPC.TL_messageMediaWidget)) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePrivateSeenView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePrivateSeenView.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePrivateSeenView.java
