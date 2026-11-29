@@ -78,6 +78,11 @@ class MessageDesignPreviewCell(context: Context, fragment: BaseFragment) :
         input.setTextSize(TypedValue.COMPLEX_UNIT_DIP, ChatHelper.getChatInputTextSize())
     }
 
+    fun updateTimeTextSize() {
+        Theme.chat_timePaint.textSize = dp(ChatHelper.timeTextSizeDp()).toFloat()
+        invalidate()
+    }
+
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
         drawMessageAvatars(canvas)

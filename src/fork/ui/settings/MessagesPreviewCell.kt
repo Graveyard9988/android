@@ -90,6 +90,7 @@ open class MessagesPreviewCell(
         cells.forEachIndexed { i, cell ->
             messageObjects[i].forceUpdate = true
             cell.setMessageObject(messageObjects[i], null, false, false, false)
+            cell.requestLayout()
             cell.invalidate()
         }
     }

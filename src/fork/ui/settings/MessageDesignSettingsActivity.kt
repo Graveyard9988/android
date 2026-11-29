@@ -328,8 +328,9 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
             format = { it.toInt().toString() },
             onChanged = {
                 InuConfig.MESSAGE_TIME_SIZE.value = it.toInt()
-                messagePreview?.invalidate()
+                messagePreview?.updateTimeTextSize()
             },
+            onReleased = { reloadChats() },
         )
         messageTimeSizeSlider?.updateColors()
         items.add(UItem.asCustom(SLIDER_MESSAGE_TIME_SIZE, messageTimeSizeSlider))
