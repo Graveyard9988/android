@@ -82,6 +82,7 @@ object Schemas {
         "dialogs-title-text" to listOf("title-text"),
         "dialogs-title-text-override-archive" to listOf("title-text-override-archive"),
         "chat-remember-all-replies" to listOf("forward-pro", "forward-pro-replace"),
+        "force-no-vibration" to listOf("mask-server-app-name"),
         "bottom-tabs-style" to listOf("bottom-tabs-v2", "m3-bottom-tabs", "ios-bottom-bar", "ios-bottom-navigation-bar"),
         "ios-chats-tab-returns-to-first-folder" to listOf("ios-chats-tab-first-folder"),
         "bottom-tabs-hide-compact-mode" to listOf("compact-mode"),
@@ -1047,7 +1048,6 @@ object Schemas {
             link(R.string.InuCacheManagement, R.drawable.entiny_trash, slug = "additional-cache-management") { CacheManagementSettingsActivity() }
         }
         section(R.string.InuDeviceSection) {
-            toggle(InuConfig.MASK_SERVER_APP_NAME, R.string.InuMaskServerAppName, R.string.InuMaskServerAppNameInfo)
             toggle(InuConfig.FORCE_NO_VIBRATION, R.string.InuForceNoVibration, R.string.InuForceNoVibrationInfo)
             toggle(InuConfig.DISABLE_CHAT_BUBBLES, R.string.InuDisableChatBubbles)
             toggle(InuConfig.MEMORY_TRIM, R.string.InuMemoryTrim, R.string.InuMemoryTrimInfo)

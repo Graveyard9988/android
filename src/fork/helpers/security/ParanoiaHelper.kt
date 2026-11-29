@@ -4,8 +4,6 @@ import desu.inugram.helpers.InuPrefs
 import android.app.Activity
 import androidx.core.content.edit
 import org.telegram.messenger.DialogObject
-import org.telegram.messenger.LocaleController
-import org.telegram.messenger.R
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.TLRPC
@@ -13,7 +11,6 @@ import org.telegram.tgnet.tl.TL_stars
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.LauncherIconController
 import org.telegram.ui.LauncherIconController.LauncherIcon
-import desu.inugram.InuConfig
 import desu.inugram.helpers.InuUtils
 
 object ParanoiaHelper {
@@ -175,25 +172,6 @@ object ParanoiaHelper {
 
     @JvmStatic
     fun isDisguised(): Boolean = disguisedCache ?: (isParanoia() && disguiseIcon).also { disguisedCache = it }
-
-    // entiny: Telegram server reports client by registered api_id title; mask with AppName in session list
-    @JvmStatic
-    fun getSessionAppName(serverName: String): String {
-        if (!InuConfig.MASK_SERVER_APP_NAME.value) return serverName
-        if (serverName.contains("inugram", ignoreCase = true) || serverName.contains("entinygram", ignoreCase = true)) {
-            return runCatching { LocaleController.getString(R.string.AppName) }.getOrElse { serverName }
-        }
-        return serverName
-    }
-
-    // entiny: strip git SHA suffix from app_version for cosmetic display in sessions list
-    private val GIT_SHA_SUFFIX = Regex("-[0-9a-fA-F]{6,40}(?=[ (]|$)")
-
-    @JvmStatic
-    fun getSessionAppVersion(rawVersion: String): String {
-        if (!InuConfig.MASK_SERVER_APP_NAME.value) return rawVersion
-        return GIT_SHA_SUFFIX.replace(rawVersion, "")
-    }
 
     @JvmStatic
     fun filterLauncherIcons(icons: MutableList<LauncherIcon>) {

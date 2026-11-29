@@ -469,8 +469,8 @@ index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SessionCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SessionCell.java
 @@ -254,6 +254,10 @@ public class SessionCell extends FrameLayout {
-             stringBuilder.append(desu.inugram.helpers.security.ParanoiaHelper.getSessionAppName(session.app_name));
-             stringBuilder.append(" ").append(desu.inugram.helpers.security.ParanoiaHelper.getSessionAppVersion(session.app_version));
+             stringBuilder.append(session.app_name);
+             stringBuilder.append(" ").append(session.app_version);
  
 +            if (session.current && desu.inugram.helpers.security.ParanoiaHelper.isDisguised()) {
 +                stringBuilder = new StringBuilder("Telegram Android " + desu.inugram.helpers.update.UpdateHelper.getStockVersionName());
@@ -650,10 +650,10 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SessionBottomSheet.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SessionBottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SessionBottomSheet.java
-@@ -111,6 +111,9 @@ public class SessionBottomSheet extends BottomSheet {
- 
-         ItemView applicationItemView = new ItemView(context, false);
+@@ -113,6 +113,9 @@ public class SessionBottomSheet extends BottomSheet {
          stringBuilder = new StringBuilder();
+         stringBuilder.append(session.app_name);
+         stringBuilder.append(" ").append(session.app_version);
 +        if (session.current && desu.inugram.helpers.security.ParanoiaHelper.isDisguised()) {
 +            stringBuilder = new StringBuilder("Telegram Android " + desu.inugram.helpers.update.UpdateHelper.getStockVersionName());
 +        }

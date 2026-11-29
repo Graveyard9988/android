@@ -20,13 +20,10 @@ Subject: entinyGram branding
  .../telegram/messenger/LocaleController.java  | 15 ++++--
  .../telegram/messenger/MediaController.java   | 22 ++++----
  .../org/telegram/messenger/SharedConfig.java  |  6 +--
- .../org/telegram/ui/Cells/SessionCell.java    |  4 +-
  .../ChatAttachAlertDocumentLayout.java        |  5 +-
- .../org/telegram/ui/Components/UndoView.java  |  2 +-
  .../java/org/telegram/ui/DialogsActivity.java |  6 ++-
  .../java/org/telegram/ui/IntroActivity.java   | 17 +++++--
  .../telegram/ui/LauncherIconController.java   |  7 ++-
- .../org/telegram/ui/SessionBottomSheet.java   |  2 -
  .../ui/Stories/DialogStoriesCell.java         | 18 ++++---
  .../java/org/telegram/ui/ThemeActivity.java   | 12 ++++-
  .../org/telegram/ui/UpdateLayoutWrapper.java  | 14 +----
@@ -44,7 +41,7 @@ Subject: entinyGram branding
  TMessagesProj/src/main/res/xml/auth.xml       |  2 +-
  .../src/main/res/xml/sync_contacts.xml        |  2 +-
  TMessagesProj_App/build.gradle                |  2 +-
- 40 files changed, 198 insertions(+), 103 deletions(-)
+ 37 files changed, 195 insertions(+), 98 deletions(-)
  create mode 100644 TMessagesProj/src/main/res/mipmap-anydpi-v26/ic_launcher_stock.xml
  create mode 100644 TMessagesProj/src/main/res/mipmap-anydpi-v26/ic_launcher_stock_round.xml
 
@@ -517,21 +514,6 @@ index 0000000..0000000 100644
                  videoPath.mkdir();
  
                  if (!BuildVars.NO_SCOPED_STORAGE) {
-diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SessionCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SessionCell.java
-index 0000000..0000000 100644
---- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SessionCell.java
-+++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SessionCell.java
-@@ -251,8 +251,8 @@ public class SessionCell extends FrameLayout {
-             detailExTextView.setText(spannableStringBuilder);
- 
-             stringBuilder = new StringBuilder();
--            stringBuilder.append(session.app_name);
--            stringBuilder.append(" ").append(session.app_version);
-+            stringBuilder.append(desu.inugram.helpers.security.ParanoiaHelper.getSessionAppName(session.app_name));
-+            stringBuilder.append(" ").append(desu.inugram.helpers.security.ParanoiaHelper.getSessionAppVersion(session.app_version));
- 
-             detailTextView.setText(stringBuilder);
-         } else if (object instanceof TLRPC.TL_webAuthorization) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java
@@ -550,19 +532,6 @@ index 0000000..0000000 100644
                  fs.subtitle = LocaleController.getString(R.string.AppFolderInfo);
                  fs.icon = R.drawable.files_folder;
                  fs.file = telegramPath;
-diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/UndoView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/UndoView.java
-index 0000000..0000000 100644
---- a/TMessagesProj/src/main/java/org/telegram/ui/Components/UndoView.java
-+++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/UndoView.java
-@@ -1284,7 +1284,7 @@ public class UndoView extends FrameLayout implements Theme.Colorable {
- 
-             layoutParams.leftMargin = AndroidUtilities.dp(58);
-             layoutParams.topMargin = AndroidUtilities.dp(6);
--            subinfoTextView.setText(authorization.app_name);
-+            subinfoTextView.setText(desu.inugram.helpers.security.ParanoiaHelper.getSessionAppName(authorization.app_name));
-             subinfoTextView.setVisibility(VISIBLE);
-             infoTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
-             infoTextView.setTypeface(AndroidUtilities.bold());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
@@ -644,19 +613,6 @@ index 0000000..0000000 100644
  
          public final String key;
          public final int background;
-diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SessionBottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/SessionBottomSheet.java
-index 0000000..0000000 100644
---- a/TMessagesProj/src/main/java/org/telegram/ui/SessionBottomSheet.java
-+++ b/TMessagesProj/src/main/java/org/telegram/ui/SessionBottomSheet.java
-@@ -111,8 +111,6 @@ public class SessionBottomSheet extends BottomSheet {
- 
-         ItemView applicationItemView = new ItemView(context, false);
-         stringBuilder = new StringBuilder();
--        stringBuilder.append(session.app_name);
--        stringBuilder.append(" ").append(session.app_version);
-         applicationItemView.valueText.setText(stringBuilder);
-         Drawable drawable = ContextCompat.getDrawable(context, R.drawable.menu_devices).mutate();
-         ThemeBind.drawableColorFilter(applicationItemView.iconView, drawable, Theme.key_windowBackgroundWhiteGrayIcon, PorterDuff.Mode.SRC_IN);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/DialogStoriesCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/DialogStoriesCell.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/DialogStoriesCell.java

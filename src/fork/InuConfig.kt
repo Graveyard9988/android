@@ -1945,9 +1945,6 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     val CHAT_PLUGIN_ACTIONS = PluginActionSettingsConfig("chat_plugin_actions")
     // #endif
 
-    @JvmField
-    val MASK_SERVER_APP_NAME = BoolItem("mask_server_app_name", false)
-
     class DeletedMessagesTtlItem : IntItem("deleted_messages_ttl", NEVER) {
         companion object {
             const val NEVER = 0
