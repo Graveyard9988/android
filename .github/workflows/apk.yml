@@ -94,6 +94,15 @@ jobs:
           large-packages: false
           swap-storage: true
 
+      # entiny: the cleanup above runs swapoff -a, so the build needs its own swap
+      - name: Add swap
+        run: |
+          sudo fallocate -l 10G /inu-swapfile
+          sudo chmod 600 /inu-swapfile
+          sudo mkswap /inu-swapfile
+          sudo swapon /inu-swapfile
+          free -h
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
