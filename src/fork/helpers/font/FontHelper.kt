@@ -196,7 +196,7 @@ object FontHelper {
     @RequiresApi(Build.VERSION_CODES.P)
     fun getPreviewTypeface(primary: String?, fallbacks: List<String>, weight: Int, italic: Boolean): Typeface? {
         primary ?: return null
-        if (primary == FontConfig.SYSTEM_STACK_ID) return Typeface.create(null as Typeface?, weight, italic)
+        if (primary == FontConfig.SYSTEM_STACK_ID) return Typeface.create(stockDefault, weight, italic)
         val primaryId = FontId.parse(primary)
         val fallbackIds = fallbacks.filter { it != FontConfig.SYSTEM_STACK_ID }.map { FontId.parse(it) }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -281,10 +281,23 @@ object FontHelper {
                 "sans-serif-condensed", "sans-serif-condensed-light"
             )) map?.put(k, regular)
             for (k in arrayOf("sans-serif-medium", "sans-serif-black")) map?.put(k, bold)
+            setNativeDefault(regular)
+            // entiny: AndroidUtilities.bold() keeps its first result, which may be the stock or system face
+            resolve(500, false)?.let { AndroidUtilities.mediumTypeface = it }
         }
         FontLibrary.getTypefaceFor(FontConfig.MONO_FONT.value)?.let { mono ->
             installStatic(typefaceMonospaceField, mono)
             map?.put("monospace", mono)
+        }
+    }
+
+    // entiny: paints without a typeface and Typeface.create(null, ...) read this hidden default, not the static fields
+    @RequiresApi(Build.VERSION_CODES.P)
+    private fun setNativeDefault(value: Typeface) {
+        try {
+            HiddenApiBypass.invoke(Typeface::class.java, null, "setDefault", value)
+        } catch (e: Throwable) {
+            FileLog.e("$TAG: setDefault unavailable, text without a typeface keeps the system font", e)
         }
     }
 
