@@ -43,6 +43,7 @@ sealed class Row {
         val icon: Int,
         val value: (() -> CharSequence?)?,
         val badge: (() -> CharSequence?)?,
+        val chevron: Boolean,
         val create: () -> SettingsPageActivity,
     ) : Row()
 
@@ -154,9 +155,10 @@ class SectionBuilder {
         badge: (() -> CharSequence?)? = null,
         visible: (() -> Boolean)? = null,
         slug: String,
+        chevron: Boolean = false,
         create: () -> SettingsPageActivity,
     ) {
-        rows.add(Row.Link(slug, titleRes, icon, value, badge, create).also { it.visible = visible })
+        rows.add(Row.Link(slug, titleRes, icon, value, badge, chevron, create).also { it.visible = visible })
     }
 
     fun group(
@@ -322,7 +324,7 @@ class SchemaPageActivity(val schema: Schema = Schemas.CHATS) : SettingsPageActiv
                     row.icon != 0 -> {
                         val title = SettingsBadge.title(LocaleController.getString(row.titleRes), slug = row.slug)
                         val value = row.value?.invoke()
-                        if (value != null) mkTwoLineEntry(row.id, row.icon, title, value) else mkSubPageButton(row.id, row.icon, title)
+                        if (value != null) mkTwoLineEntry(row.id, row.icon, title, value, chevron = row.chevron) else mkSubPageButton(row.id, row.icon, title)
                     }
                     else -> {
                         val title = SettingsBadge.title(LocaleController.getString(row.titleRes), slug = row.slug, detail = row.badge?.invoke())

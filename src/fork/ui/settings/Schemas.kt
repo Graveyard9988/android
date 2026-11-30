@@ -1264,12 +1264,21 @@ object Schemas {
     val APPEARANCE = schema("appearance", R.string.InuCategoryAppearance, R.drawable.entiny_appearance) {
         section(R.string.InuTypographyAndIcons) {
             link(R.string.InuFonts, R.drawable.entiny_fonts, slug = "font") { FontsSettingsActivity() }
-            link(R.string.InuIconReplacement, R.drawable.entiny_icon_pack, value = { IconPackHelper.getActivePacksSummary() }, slug = "icon-replacement") { IconPacksActivity() }
-            custom(
-                "notification-icon", R.string.InuNotificationIcon,
-                build = { page, id ->
-                    UItem.asCustom(page.remember(id) { NotificationIconCell(page.context!!) { page.showRestart() } }).also { it.id = id }
-                },
+            link(
+                R.string.InuIconReplacement, R.drawable.entiny_icon_pack,
+                value = { IconPackHelper.getActivePacksSummary() },
+                slug = "icon-replacement",
+                chevron = true,
+            ) { IconPacksActivity() }
+            choice(
+                InuConfig.NOTIFICATION_ICON, R.string.InuNotificationIcon,
+                listOf(R.string.InuNotificationIconTelegram, R.string.InuNotificationIconInugram, R.string.InuNotificationIconOldEntinygram),
+                values = intArrayOf(
+                    InuConfig.NotificationIconItem.TELEGRAM,
+                    InuConfig.NotificationIconItem.INUGRAM,
+                    InuConfig.NotificationIconItem.OLD_ENTINYGRAM,
+                ),
+                onChange = { page -> page.showRestart() },
             )
         }
         section(R.string.InuDesignStyle) {

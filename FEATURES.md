@@ -74,6 +74,7 @@ entinygram is built on top of [inugram](https://github.com/teidesu/inugram). for
 - **themes & chrome** — standalone amoled, material 3 colors for monet themes, liquid-glass refraction, tint and blur strength, avatar corner radius, action button colors, chat input text size, optional font scaling for messages
 - adjustable backdrop blur behind message menus - *inspired by NagramXF*
 - **glass glare** — disabled, default or solid outline
+- **notification icon picker** — choose the telegram, entinygram, or legacy status bar icon in appearance settings
 - **chat headers** — live preview, choice of centered titles, auto marquee for long names
 - **bottom tabs** — dedicated editor with a live chat-list preview, Telegram, Material 3, iOS and floating pill styles, draggable tabs including Plugins, Saved Messages and Archive shortcuts, optional separate search, a start tab, and controls for width, lift, labels, badges, profile avatar, fade and scrolling
 - **profile swipe** — disable swipe-up on profile to open the account menu, long press still works
