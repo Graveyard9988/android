@@ -93,8 +93,12 @@ object MainTabsV2Helper {
         if (animatedTotal > 0f) animatedTotal.roundToInt() else finalTotal
 
     @JvmStatic
-    fun needsRelayout(animatedTotal: Float, paddings: Int, measuredWidth: Int): Boolean =
-        animatedTotal > 0f && animatedTotal.roundToInt() + paddings != measuredWidth
+    fun relayoutIfNeeded(layout: MainTabsLayout) {
+        val total = layout.metadata.getTotalWidth()
+        if (total <= 0f || total.roundToInt() + layout.paddingLeft + layout.paddingRight == layout.measuredWidth) return
+        // entiny: instant animations finish inside onLayout, where a direct requestLayout is dropped
+        if (layout.isInLayout) layout.post { layout.requestLayout() } else layout.requestLayout()
+    }
 
     @JvmStatic
     fun contentLeft(visualWidth: Float, factor: Float, labelWidth: Float): Float {

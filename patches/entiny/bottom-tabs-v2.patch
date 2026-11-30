@@ -230,7 +230,7 @@ index 0000000..0000000 100644
      protected void onItemsChanged() {
          super.onItemsChanged();
          checkVisualWidth();
-+        if (inu_v2Tabs && desu.inugram.helpers.theme.MainTabsV2Helper.needsRelayout(getMetadata().getTotalWidth(), getPaddingLeft() + getPaddingRight(), getMeasuredWidth())) requestLayout();
++        if (inu_v2Tabs) desu.inugram.helpers.theme.MainTabsV2Helper.relayoutIfNeeded(this);
      }
  
      private void checkVisualWidth() {
