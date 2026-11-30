@@ -55,8 +55,8 @@ index 0000000..0000000 100644
      private int fadeZoneTop, fadeZoneBottom;
  
      public ChatActivityFadeView(Context context) {
-@@ -70,6 +79,53 @@ public class ChatActivityFadeView extends View implements Theme.Colorable {
-         fadeDrawableBottom.setFadeHeight(height, true);
+@@ -74,6 +83,53 @@ public class ChatActivityFadeView extends View implements Theme.Colorable {
+         fadeDrawableBottom.setFadeHeight(height, opacity);
      }
  
 +    public void inu_setupTopBlur(GlassEngine engine, GlassSourceRenderNode source) {
@@ -109,7 +109,7 @@ index 0000000..0000000 100644
      @Override
      protected void onSizeChanged(int w, int h, int oldw, int oldh) {
          super.onSizeChanged(w, h, oldw, oldh);
-@@ -95,12 +151,17 @@ public class ChatActivityFadeView extends View implements Theme.Colorable {
+@@ -99,12 +155,17 @@ public class ChatActivityFadeView extends View implements Theme.Colorable {
      public void setFadeTopAlpha(int alpha) {
          if (fadeDrawableTop.getAlpha() != alpha) {
              fadeDrawableTop.setAlpha(alpha);
@@ -127,7 +127,7 @@ index 0000000..0000000 100644
          fadeDrawableBottom.setBounds(0, getMeasuredHeight() - fadeZoneBottom, getMeasuredWidth(), getMeasuredHeight());
          overlayShaderTop = overlayShaderBottom = null;
      }
-@@ -164,12 +225,19 @@ public class ChatActivityFadeView extends View implements Theme.Colorable {
+@@ -168,12 +229,19 @@ public class ChatActivityFadeView extends View implements Theme.Colorable {
  
      @Override
      protected void onDraw(@NonNull Canvas canvas) {

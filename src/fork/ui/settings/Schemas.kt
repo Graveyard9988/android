@@ -690,6 +690,7 @@ object Schemas {
                     page.rebuildAll()
                 },
             )
+            toggle(InuConfig.SUGGEST_FOLDER_AFTER_JOIN, R.string.InuSuggestFolderAfterJoin, R.string.InuSuggestFolderAfterJoinInfo)
             toggle(
                 InuConfig.HIDE_ALL_CHATS_TAB, R.string.InuHideAllChatsTab, R.string.InuHideAllChatsTabInfo,
                 onChange = { page, enabled ->
@@ -1031,6 +1032,14 @@ object Schemas {
                 InuConfig.SHOW_DRAWER_ACCOUNTS, R.string.InuShowDrawerAccounts, R.string.InuShowDrawerAccountsInfo,
                 visible = { InuConfig.NAVIGATION_DRAWER.value },
                 onChange = { _, _ -> DrawerHelper.reloadItems() },
+            )
+            toggle(
+                InuConfig.DRAWER_BOTTOM_ACCOUNTS, R.string.InuDrawerBottomAccounts,
+                visible = { InuConfig.NAVIGATION_DRAWER.value },
+                onChange = { page, _ ->
+                    DrawerHelper.teardown(page.getParentLayout())
+                    DrawerHelper.ensureSetup(page.getParentLayout())
+                },
             )
             toggle(
                 InuConfig.DRAWER_SHOW_BADGE, R.string.InuDrawerShowBadge, R.string.InuDrawerShowBadgeInfo,

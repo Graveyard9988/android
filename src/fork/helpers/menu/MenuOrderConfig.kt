@@ -560,6 +560,7 @@ class DrawerMenuConfig(key: String) : MenuOrderConfig<DrawerMenuConfig.Item>(key
         FEED("feed", R.string.InuFeed, R.drawable.msg_channel),
         ARCHIVE("archive", R.string.ArchivedChats, R.drawable.msg_archive),
         PROXY("proxy", R.string.ProxySettings, R.drawable.outline_shield_check),
+        NIGHT_MODE("night_mode", R.string.InuDrawerMenuNightMode, R.drawable.menu_night_mode_24),
         GHOST_MODE("ghost_mode", R.string.InuGhostMode, R.drawable.inu_ghost),
         SETTINGS("settings", R.string.Settings, R.drawable.msg_settings_old),
         ENTINY_SETTINGS("entiny_settings", R.string.InuSettings, R.drawable.icon_settings_inu),
@@ -579,6 +580,7 @@ class DrawerMenuConfig(key: String) : MenuOrderConfig<DrawerMenuConfig.Item>(key
             get() = when (this) {
                 BOOKMARKS -> InuConfig.BOOKMARKS_ENABLED.value
                 RECENT_CHATS -> InuConfig.RECENT_CHATS_ENABLED.value
+                NIGHT_MODE -> InuConfig.DRAWER_BOTTOM_ACCOUNTS.value
                 else -> true
             }
 

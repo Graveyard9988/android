@@ -734,6 +734,8 @@
     <string name="InuDrawerMenuOrder">Menu items</string>
     <string name="InuDrawerMenuOrderInfo">Reorder or hide side menu items. Drag to move, toggle to hide. Dividers split the menu into groups.</string>
     <string name="InuDrawerMenuReset">Reset menu</string>
+    <string name="InuDrawerMenuNightMode">Night Mode</string>
+    <string name="InuDrawerBottomAccounts">Bottom account switcher</string>
     <string name="InuDrawerShowBadge">Show badge in the side menu</string>
     <string name="InuDrawerShowBadgeInfo">Shows your badge next to your name in the side menu header</string>
     <string name="InuEditedArchive">Edited archive</string>
@@ -792,6 +794,10 @@
     <string name="InuFoldersUnreadCounterHide">Hide</string>
     <string name="InuFoldersUnreadCounterRegular">Regular</string>
     <string name="InuFolderTabsAtBottom">Show tabs at the bottom</string>
+    <string name="InuSuggestFolderAfterJoin">Suggest a folder after joining</string>
+    <string name="InuSuggestFolderAfterJoinInfo">Offer to add newly joined channels and groups to a folder.</string>
+    <string name="InuAddChannelToFolderSuggestion">You can add the channel to your folder</string>
+    <string name="InuAddGroupToFolderSuggestion">You can add the group to your folder</string>
     <string name="InuFontAdd">Add font</string>
     <string name="InuFontAddToFamily">Add to %1$s</string>
     <string name="InuFontCustomOnly">Only Custom (imported) fonts can be set as the app font.</string>
@@ -1513,6 +1519,8 @@
     <string name="InuParanoiaNeedSetup">Set an exit code and pick at least one chat first.</string>
     <string name="InuParanoiaSelect">Chats to hide</string>
     <string name="InuParanoiaSelectInfo">Secret chats are always hidden. Service notifications stay visible.</string>
+    <string name="InuParanoiaEnterAccount">Account on entry</string>
+    <string name="InuParanoiaEnterAccountCurrent">Current</string>
     <string name="InuParanoiaSelectWhitelist">Chats to show</string>
     <string name="InuParanoiaWhitelist">Whitelist mode</string>
     <string name="InuPasscode">Passcode</string>
@@ -1642,6 +1650,12 @@
     <string name="InuPluginInstallEnable">Enable after installing</string>
     <string name="InuPluginInstallTitle">Install plugin</string>
     <string name="InuPluginMinifiedInfo">This plugin\'s code appears to be minified, so it can\'t be easily reviewed. Only keep this plugin if you trust where it came from.</string>
+    <string name="InuSafeMode">Safe mode</string>
+    <string name="InuSafeModeShortcut">Close app, next start is safe mode</string>
+    <string name="InuSafeModeActive">Custom fonts and icon packs are off in this session. Restart the app to turn them back on.</string>
+    <string name="InuSafeModeActivePlugins">Plugins, custom fonts and icon packs are off in this session. Restart the app to turn them back on.</string>
+    <string name="InuSafeModeFroze">The app froze or crashed on the last start, so custom fonts and icon packs are off in this session. Restart the app to turn them back on.</string>
+    <string name="InuSafeModeFrozePlugins">The app froze or crashed on the last start, so plugins, custom fonts and icon packs are off in this session. Restart the app to turn them back on.</string>
     <string name="InuPluginMinifiedTitle">Minified code</string>
     <string name="InuPluginObfuscatedInfo">This plugin\'s code appears to be deliberately obfuscated. Obfuscation is often used to hide malicious behavior — only keep this plugin if you fully trust where it came from.</string>
     <string name="InuPluginObfuscatedTitle">Obfuscated code</string>
@@ -1769,12 +1783,9 @@
     <string name="InuPluginsReviewAllow">Allow</string>
     <string name="InuPluginsReviewPermissions">Review plugin permissions</string>
     <string name="InuPluginsReviewTitle">Allow these permissions?</string>
-    <string name="InuPluginsSafeMode">Safe mode</string>
     <string name="InuPluginsSafeModeCrashed">The app stopped last time while a plugin was starting, so no plugins are running in this session.</string>
     <string name="InuPluginsSafeModeCrashLoop">The app crashed twice in a row soon after plugins started, so no plugins are running in this session.</string>
-    <string name="InuPluginsSafeModeForced">No plugins are running in this session. Restart the app to run them again.</string>
     <string name="InuPluginsSafeModeHostError">An internal error stopped every plugin in this session. Restart the app to run them again.</string>
-    <string name="InuPluginsSafeModeShortcut">Close app, next start is safe mode</string>
     <string name="InuPluginsViewSource">View source code</string>
     <string name="InuPluginTrust1Text">Account permissions read, send and delete messages under your name.</string>
     <string name="InuPluginTrust1Title">Act as you</string>

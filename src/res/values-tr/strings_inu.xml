@@ -789,6 +789,10 @@
     <string name="InuFoldersUnreadCounterHide">Gizle</string>
     <string name="InuFoldersUnreadCounterRegular">Normal</string>
     <string name="InuFolderTabsAtBottom">Sekmeleri altta göster</string>
+    <string name="InuSuggestFolderAfterJoin">Katıldıktan sonra klasör öner</string>
+    <string name="InuSuggestFolderAfterJoinInfo">Yeni katıldığınız kanalları ve grupları bir klasöre eklemeyi önerir.</string>
+    <string name="InuAddChannelToFolderSuggestion">Kanalı klasörünüze ekleyebilirsiniz</string>
+    <string name="InuAddGroupToFolderSuggestion">Grubu klasörünüze ekleyebilirsiniz</string>
     <string name="InuFontAdd">Yazı tipi ekle</string>
     <string name="InuFontAddToFamily">%1$s ailesine ekle</string>
     <string name="InuFontCustomOnly">Uygulama yazı tipi olarak yalnızca Özel (içe aktarılmış) yazı tipleri seçilebilir.</string>
@@ -1449,6 +1453,8 @@
     <string name="InuMutualContactSection">Karşılıklı kişiler</string>
     <string name="InuNavigationDrawer">Gezinme menüsü</string>
     <string name="InuNavigationDrawerInfo">v12.0 öncesi sol yan menüyü geri getirir.</string>
+    <string name="InuDrawerMenuNightMode">Gece modu</string>
+    <string name="InuDrawerBottomAccounts">Altta hesap değiştirici</string>
     <string name="InuNetworkAndNotifications">Ağ ve bildirimler</string>
     <string name="InuNo">Hayır</string>
     <string name="InuNoEditHistory">Düzenleme geçmişi yok</string>
@@ -1505,6 +1511,8 @@
     <string name="InuParanoiaHideStars">Telegram Stars\'ı gizle</string>
     <string name="InuParanoiaLauncherShortcut">Başlatıcı kısayolu</string>
     <string name="InuParanoiaLauncherShortcutInfo">Paranoia moduna hızlıca girmek için uygulama simgesine uzun basma kısayolu ekleyin. Etkinleştiğinde gizlenir.</string>
+    <string name="InuParanoiaEnterAccount">Girişteki hesap</string>
+    <string name="InuParanoiaEnterAccountCurrent">Geçerli</string>
     <string name="InuParanoiaMode">Paranoia modu</string>
     <string name="InuParanoiaModeInfo">Paranoia modu, \"tehlikeli\" sohbetleri gizleyerek ve isteğe bağlı olarak varsayılan uygulama gibi görünerek bir başkasının telefonunuzu kontrol etmesine \"hazırlıklı\" olmanızı sağlar.</string>
     <string name="InuParanoiaNeedSetup">Önce bir çıkış kodu belirleyin ve en az bir sohbet seçin.</string>
@@ -1639,6 +1647,12 @@
     <string name="InuPluginInstallEnable">Yükledikten sonra etkinleştir</string>
     <string name="InuPluginInstallTitle">Eklenti yükle</string>
     <string name="InuPluginMinifiedInfo">Bu eklentinin kodu küçültülmüş görünüyor, bu yüzden kolayca incelenemez. Bu eklentiyi yalnızca kaynağına güveniyorsanız tutun.</string>
+    <string name="InuSafeMode">Güvenli mod</string>
+    <string name="InuSafeModeShortcut">Uygulamayı kapat; sonraki başlangıç güvenli modda</string>
+    <string name="InuSafeModeActive">Bu oturumda özel yazı tipleri ve simge paketleri kapalı. Yeniden açmak için uygulamayı yeniden başlatın.</string>
+    <string name="InuSafeModeActivePlugins">Bu oturumda eklentiler, özel yazı tipleri ve simge paketleri kapalı. Yeniden açmak için uygulamayı yeniden başlatın.</string>
+    <string name="InuSafeModeFroze">Uygulama son başlatmada dondu veya çöktü, bu yüzden bu oturumda özel yazı tipleri ve simge paketleri kapalı. Yeniden açmak için uygulamayı yeniden başlatın.</string>
+    <string name="InuSafeModeFrozePlugins">Uygulama son başlatmada dondu veya çöktü, bu yüzden bu oturumda eklentiler, özel yazı tipleri ve simge paketleri kapalı. Yeniden açmak için uygulamayı yeniden başlatın.</string>
     <string name="InuPluginMinifiedTitle">Küçültülmüş kod</string>
     <string name="InuPluginObfuscatedInfo">Bu eklentinin kodu kasıtlı olarak karmaşıklaştırılmış görünüyor. Karmaşıklaştırma genellikle kötü amaçlı davranışları gizlemek için kullanılır — bu eklentiyi yalnızca kaynağına tamamen güveniyorsanız tutun.</string>
     <string name="InuPluginObfuscatedTitle">Karmaşıklaştırılmış kod</string>
@@ -1766,12 +1780,9 @@
     <string name="InuPluginsReviewAllow">İzin ver</string>
     <string name="InuPluginsReviewPermissions">Eklenti izinlerini incele</string>
     <string name="InuPluginsReviewTitle">Bu izinlere izin verilsin mi?</string>
-    <string name="InuPluginsSafeMode">Güvenli mod</string>
     <string name="InuPluginsSafeModeCrashed">Bir eklenti başlatılırken uygulama son seferinde durduğundan bu oturumda hiçbir eklenti çalışmıyor.</string>
     <string name="InuPluginsSafeModeCrashLoop">Eklentiler başladıktan kısa süre sonra uygulama art arda iki kez çöktüğünden bu oturumda hiçbir eklenti çalışmıyor.</string>
-    <string name="InuPluginsSafeModeForced">Bu oturumda hiçbir eklenti çalışmıyor. Yeniden çalıştırmak için uygulamayı yeniden başlatın.</string>
     <string name="InuPluginsSafeModeHostError">Dahili bir hata bu oturumdaki tüm eklentileri durdurdu. Yeniden çalıştırmak için uygulamayı yeniden başlatın.</string>
-    <string name="InuPluginsSafeModeShortcut">Uygulamayı kapat; sonraki başlangıç güvenli modda</string>
     <string name="InuPluginsViewSource">Kaynak kodunu görüntüle</string>
     <string name="InuPluginTrust1Text">Hesap izinleri adınıza mesajları okur, gönderir ve siler.</string>
     <string name="InuPluginTrust1Title">Sizin adınıza hareket etme</string>

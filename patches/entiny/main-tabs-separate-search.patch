@@ -240,7 +240,7 @@ index 0000000..0000000 100644
 @@ -121,7 +125,12 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
      private UpdateLayoutWrapper updateLayoutWrapper;
      private FrameLayout tabsViewWrapper;
-     private MainTabsLayout tabsView;
+     public MainTabsLayout tabsView;
 +    private LinearLayout tabsBarContainer;
      private BlurredBackgroundDrawable tabsViewBackground;
 +    private FrameLayout searchTabContainer;

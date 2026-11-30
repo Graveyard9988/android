@@ -156,15 +156,30 @@ object ParanoiaHelper {
         get() = prefs.getBoolean("launcherShortcut", false)
         set(value) = prefs.edit { putBoolean("launcherShortcut", value) }
 
-    fun canUseLauncherShortcut(account: Int = UserConfig.selectedAccount): Boolean =
-        hasExitCode() && getHidden(account).isNotEmpty()
+    // an exit code and at least one picked chat on any account, since the mode itself is global.
+    fun canEnterParanoia(): Boolean =
+        hasExitCode() && (0 until UserConfig.MAX_ACCOUNT_COUNT).any {
+            UserConfig.getInstance(it).isClientActivated && getHidden(it).isNotEmpty()
+        }
+
+    // stored as user id, account indices shift on logout. 0 = stay on the current account.
+    var enterAccountUserId: Long
+        get() = prefs.getLong("enterAccount", 0L)
+        set(value) = prefs.edit { putLong("enterAccount", value) }
+
+    fun getEnterAccount(): Int? {
+        val userId = enterAccountUserId.takeIf { it != 0L } ?: return null
+        return (0 until UserConfig.MAX_ACCOUNT_COUNT).firstOrNull {
+            UserConfig.getInstance(it).isClientActivated && UserConfig.getInstance(it).clientUserId == userId
+        }
+    }
 
     @JvmStatic
     fun shouldShowLauncherShortcut(): Boolean =
-        launcherShortcut && !isParanoia() && canUseLauncherShortcut()
+        launcherShortcut && !isParanoia() && canEnterParanoia()
 
     private fun reconcileLauncherShortcut() {
-        if (launcherShortcut && !canUseLauncherShortcut()) launcherShortcut = false
+        if (launcherShortcut && !canEnterParanoia()) launcherShortcut = false
     }
 
     @Volatile
@@ -339,6 +354,11 @@ object ParanoiaHelper {
     private fun setParanoia(activity: Activity, value: Boolean) {
         if (value) {
             if (disguiseIcon) enableDisguise()
+            getEnterAccount()?.takeIf { it != UserConfig.selectedAccount }?.let { account ->
+                UserConfig.selectedAccount = account
+                // stock saveConfig is async, and we restart right away
+                UserConfig.getInstance(0).preferences.edit(commit = true) { putInt("selectedAccount", account) }
+            }
         } else {
             disableDisguise()
         }

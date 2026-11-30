@@ -788,6 +788,10 @@
     <string name="InuFoldersUnreadCounterHide">非表示</string>
     <string name="InuFoldersUnreadCounterRegular">通常</string>
     <string name="InuFolderTabsAtBottom">タブを下部に表示</string>
+    <string name="InuSuggestFolderAfterJoin">参加後にフォルダーを提案</string>
+    <string name="InuSuggestFolderAfterJoinInfo">新しく参加したチャンネルやグループをフォルダーに追加するよう提案します。</string>
+    <string name="InuAddChannelToFolderSuggestion">このチャンネルをフォルダーに追加できます</string>
+    <string name="InuAddGroupToFolderSuggestion">このグループをフォルダーに追加できます</string>
     <string name="InuFontAdd">フォントを追加</string>
     <string name="InuFontAddToFamily">%1$s に追加</string>
     <string name="InuFontCustomOnly">アプリのフォントに設定できるのは、カスタム（インポートした）フォントのみです。</string>
@@ -1447,6 +1451,8 @@
     <string name="InuMutualContactSection">相互連絡先</string>
     <string name="InuNavigationDrawer">ナビゲーションドロワー</string>
     <string name="InuNavigationDrawerInfo">12.0 以前のハンバーガーサイドドロワーを復活させます。</string>
+    <string name="InuDrawerMenuNightMode">ナイトモード</string>
+    <string name="InuDrawerBottomAccounts">アカウント切り替えを下部に表示</string>
     <string name="InuNetworkAndNotifications">ネットワークと通知</string>
     <string name="InuNo">いいえ</string>
     <string name="InuNoEditHistory">編集履歴はありません</string>
@@ -1503,6 +1509,8 @@
     <string name="InuParanoiaHideStars">Telegram Stars を非表示</string>
     <string name="InuParanoiaLauncherShortcut">ランチャーショートカット</string>
     <string name="InuParanoiaLauncherShortcutInfo">アプリアイコンの長押しでパラノイアモードにすばやく入るショートカットを追加します。有効化中は非表示になります。</string>
+    <string name="InuParanoiaEnterAccount">開始時のアカウント</string>
+    <string name="InuParanoiaEnterAccountCurrent">現在のアカウント</string>
     <string name="InuParanoiaMode">パラノイアモード</string>
     <string name="InuParanoiaModeInfo">パラノイアモードでは、「危険な」チャットを隠し、必要に応じて標準アプリに偽装することで、誰かに端末を見られる事態に「備える」ことができます。</string>
     <string name="InuParanoiaNeedSetup">先に解除コードを設定し、チャットを少なくとも1つ選んでください。</string>
@@ -1636,6 +1644,12 @@
     <string name="InuPluginInstallEnable">インストール後に有効化</string>
     <string name="InuPluginInstallTitle">プラグインをインストール</string>
     <string name="InuPluginMinifiedInfo">このプラグインのコードは圧縮されているため、簡単に確認できません。提供元を信頼できる場合のみ、このプラグインを残してください。</string>
+    <string name="InuSafeMode">セーフモード</string>
+    <string name="InuSafeModeShortcut">アプリを閉じ、次回はセーフモードで起動</string>
+    <string name="InuSafeModeActive">このセッションではカスタムフォントとアイコンパックが無効です。再度有効にするにはアプリを再起動してください。</string>
+    <string name="InuSafeModeActivePlugins">このセッションではプラグイン、カスタムフォント、アイコンパックが無効です。再度有効にするにはアプリを再起動してください。</string>
+    <string name="InuSafeModeFroze">前回の起動時にアプリがフリーズまたはクラッシュしたため、このセッションではカスタムフォントとアイコンパックが無効です。再度有効にするにはアプリを再起動してください。</string>
+    <string name="InuSafeModeFrozePlugins">前回の起動時にアプリがフリーズまたはクラッシュしたため、このセッションではプラグイン、カスタムフォント、アイコンパックが無効です。再度有効にするにはアプリを再起動してください。</string>
     <string name="InuPluginMinifiedTitle">圧縮されたコード</string>
     <string name="InuPluginObfuscatedInfo">このプラグインのコードは意図的に難読化されているようです。難読化は悪意のある動作を隠すためによく使われます。提供元を完全に信頼できる場合のみ、このプラグインを残してください。</string>
     <string name="InuPluginObfuscatedTitle">難読化されたコード</string>
@@ -1763,12 +1777,9 @@
     <string name="InuPluginsReviewAllow">許可</string>
     <string name="InuPluginsReviewPermissions">プラグインの権限を確認</string>
     <string name="InuPluginsReviewTitle">これらの権限を許可しますか？</string>
-    <string name="InuPluginsSafeMode">セーフモード</string>
     <string name="InuPluginsSafeModeCrashed">前回プラグインの起動中にアプリが停止したため、このセッションではプラグインが実行されていません。</string>
     <string name="InuPluginsSafeModeCrashLoop">プラグイン起動直後にアプリが 2 回連続でクラッシュしたため、このセッションではプラグインが実行されていません。</string>
-    <string name="InuPluginsSafeModeForced">このセッションではプラグインが実行されていません。再度実行するにはアプリを再起動してください。</string>
     <string name="InuPluginsSafeModeHostError">内部エラーにより、このセッションのすべてのプラグインが停止しました。再度実行するにはアプリを再起動してください。</string>
-    <string name="InuPluginsSafeModeShortcut">アプリを閉じ、次回はセーフモードで起動</string>
     <string name="InuPluginsViewSource">ソースコードを表示</string>
     <string name="InuPluginTrust1Text">アカウント権限を使って、あなたの名前でメッセージを読み取り、送信、削除できます。</string>
     <string name="InuPluginTrust1Title">あなたとして操作</string>

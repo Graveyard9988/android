@@ -61,7 +61,7 @@ object ShortcutHelper {
             rank = 0,
             shouldShow = ParanoiaHelper::shouldShowLauncherShortcut,
             onClick = { activity ->
-                if (!ParanoiaHelper.isParanoia() && ParanoiaHelper.canUseLauncherShortcut()) {
+                if (!ParanoiaHelper.isParanoia() && ParanoiaHelper.canEnterParanoia()) {
                     ParanoiaHelper.enableParanoia(activity)
                 }
             },
@@ -80,13 +80,13 @@ object ShortcutHelper {
         // #if PLUGINS
         Entry(
             id = SAFE_MODE_SHORTCUT_ID,
-            action = PluginManager.SAFE_MODE_ACTION,
-            labelRes = R.string.InuPluginsSafeMode,
-            longLabelRes = R.string.InuPluginsSafeModeShortcut,
+            action = SafeModeHelper.ACTION,
+            labelRes = R.string.InuSafeMode,
+            longLabelRes = R.string.InuSafeModeShortcut,
             iconRes = R.drawable.inu_shortcut_safe_mode,
             rank = 1,
             shouldShow = PluginManager::isEngineEnabled,
-            onClick = { PluginManager.requestSafeMode() },
+            onClick = { SafeModeHelper.request() },
         ),
         // #endif
     )

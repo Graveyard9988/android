@@ -461,6 +461,10 @@ declare namespace inu {
 
       dialogFiltersUpdated(): void
 
+      dialogFiltersUnreadOnlyChanged(filterId: number): void
+
+      dialogsReadKeptReleased(dialogId: number): void
+
       filterSettingsUpdated(): void
 
       suggestedFiltersLoaded(): void
@@ -570,6 +574,9 @@ declare namespace inu {
 
       /** `starGift`: `TL_stars.StarGift` */
       starGiftSoldOut(starGift: JavaObject): void
+
+      /** Global. */
+      onchainOfferBusyChanged(): void
 
       /** Not posted by the app at the moment. */
       updateStories(): void

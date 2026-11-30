@@ -23,7 +23,7 @@ Subject: non-island ui in various parts of the app
  .../ui/Components/ChatAvatarContainer.java    |   1 +
  .../ui/Components/ChatSearchTabs.java         |   2 +-
  .../DialogsActivityTopPanelLayout.java        |  20 +-
- .../ui/Components/FilterTabsView.java         |  21 +-
+ .../ui/Components/FilterTabsView.java         |  32 ++-
  .../ui/Components/FragmentContextView.java    |  11 +-
  .../FragmentContextViewWavesDrawable.java     |  29 ++-
  .../ui/Components/FragmentSearchField.java    |  13 +-
@@ -64,7 +64,7 @@ Subject: non-island ui in various parts of the app
  .../java/org/telegram/ui/iv/RichEditor.java   |   4 +-
  .../utils/glass/BaseFragmentSimpleGlass.java  |   6 +-
  .../utils/glass/GlassCaptureSourceCanvas.java |  52 +++--
- 60 files changed, 1266 insertions(+), 405 deletions(-)
+ 60 files changed, 1275 insertions(+), 407 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 index 0000000..0000000 100644
@@ -2121,7 +2121,16 @@ index 0000000..0000000 100644
          listView.setLayoutManager(layoutManager = new LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false) {
  
              @Override
-@@ -1669,15 +1672,21 @@ public class FilterTabsView extends FrameLayout {
+@@ -1250,7 +1253,7 @@ public class FilterTabsView extends FrameLayout {
+         unreadOnlyBannerVisible = visible;
+         if (visible && unreadOnlyBanner == null) {
+             unreadOnlyBanner = new UnreadOnlyBanner(getContext());
+-            addView(unreadOnlyBanner, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, UNREAD_ONLY_BANNER_HEIGHT_DP, Gravity.TOP, 0, TABS_HEIGHT_DP, 0, 0));
++            addView(unreadOnlyBanner, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, UNREAD_ONLY_BANNER_HEIGHT_DP, Gravity.TOP, 0, inu_tabsHeightDp, 0, 0));
+         }
+         if (unreadOnlyBannerAnimator != null) {
+             unreadOnlyBannerAnimator.cancel();
+@@ -1669,15 +1672,28 @@ public class FilterTabsView extends FrameLayout {
  
              final float add = additionalTabWidth / 2f;
  
@@ -2129,7 +2138,7 @@ index 0000000..0000000 100644
 -            selectorDrawable.setBounds((int) (indicatorX - dp(FolderHelper.getTabInternalPadding()) - add), y, (int) (indicatorX + indicatorWidth + dp(FolderHelper.getTabInternalPadding()) + add), y + dp(28));
 -            selectorDrawable.setAlpha(31);
 +            if (desu.inugram.helpers.theme.NonIslandHelper.foldersBar()) {
-+                desu.inugram.helpers.theme.NonIslandHelper.setMd3TabIndicatorBounds(selectorDrawable, indicatorX, indicatorWidth, height, 0f, inu_indicatorAtTop);
++                desu.inugram.helpers.theme.NonIslandHelper.setMd3TabIndicatorBounds(selectorDrawable, indicatorX, indicatorWidth, listView.getBottom(), 0f, inu_indicatorAtTop);
 +            } else {
 +                final int y = listView.getTop() + listView.getMeasuredHeight() / 2 - dp(14);
 +                selectorDrawable.setBounds((int) (indicatorX - dp(FolderHelper.getTabInternalPadding()) - add), y, (int) (indicatorX + indicatorWidth + dp(FolderHelper.getTabInternalPadding()) + add), y + dp(28));
@@ -2143,10 +2152,17 @@ index 0000000..0000000 100644
      private final Path clipPath = new Path();
 +    public desu.inugram.ui.ClassicBarDrawable inu_classicBackground;
 +    public boolean inu_indicatorAtTop;
++    private int inu_tabsHeightDp = TABS_HEIGHT_DP;
++
++    public void inu_setTabsHeight(int dp) {
++        inu_tabsHeightDp = dp;
++        listView.getLayoutParams().height = dp(dp);
++        requestLayout();
++    }
  
      @Override
      protected void onSizeChanged(int w, int h, int oldw, int oldh) {
-@@ -1689,6 +1698,12 @@ public class FilterTabsView extends FrameLayout {
+@@ -1689,6 +1705,12 @@ public class FilterTabsView extends FrameLayout {
  
      @Override
      protected void dispatchDraw(@NonNull Canvas canvas) {
@@ -2159,6 +2175,15 @@ index 0000000..0000000 100644
          canvas.save();
          canvas.clipPath(clipPath);
          super.dispatchDraw(canvas);
+@@ -1739,7 +1761,7 @@ public class FilterTabsView extends FrameLayout {
+                 updateTabsWidths();
+                 invalidated = false;
+         }
+-        final int height = getPaddingTop() + dp(TABS_HEIGHT_DP) + getPaddingBottom() + (int) getUnreadOnlyBannerHeight();
++        final int height = getPaddingTop() + dp(inu_tabsHeightDp) + getPaddingBottom() + (int) getUnreadOnlyBannerHeight();
+         super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY));
+     }
+ 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentContextView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentContextView.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentContextView.java

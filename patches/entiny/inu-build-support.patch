@@ -5,7 +5,7 @@ Subject: build support stuff for fork-specific code: - added kotlin - bumped min
 
 ---
  .gitmodules                                   |   3 +
- TMessagesProj/build.gradle                    | 176 ++++++++++-------
+ TMessagesProj/build.gradle                    | 175 +++++++++-------
  TMessagesProj/proguard-rules.pro              |  15 ++
  TMessagesProj/src/main/AndroidManifest.xml    |   7 +
  .../org/telegram/messenger/BuildVars.java     |  12 +-
@@ -19,7 +19,7 @@ Subject: build support stuff for fork-specific code: - added kotlin - bumped min
  build.gradle                                  |  19 +-
  gradle.properties                             |   2 +-
  settings.gradle                               |  40 +++-
- 15 files changed, 359 insertions(+), 171 deletions(-)
+ 15 files changed, 358 insertions(+), 171 deletions(-)
  create mode 100644 TMessagesProj_App/jni/CMakeLists.txt
  create mode 160000 TMessagesProj_App/jni/lsplant
 
@@ -63,7 +63,7 @@ index 0000000..0000000 100644
      implementation 'com.google.mlkit:language-id:17.0.6'
      implementation 'com.android.billingclient:billing:8.0.0'
      implementation 'com.google.code.gson:gson:2.11.0'
-@@ -107,11 +109,78 @@ dependencies {
+@@ -107,11 +109,77 @@ dependencies {
      api project(":TMessagesProj_Modules:media3:media-lib-session")
      api project(':jlatexmath')
  
@@ -88,8 +88,7 @@ index 0000000..0000000 100644
 +    include '**/*.kt'
 +    if (rootProject.ext.inuPluginless) {
 +        exclude '**/helpers/plugins/**', '**/ui/settings/Plugin*.kt',
-+            '**/ui/settings/GrantPresentations.kt', '**/ui/settings/ButtonCellFactory.kt',
-+            '**/ui/settings/WarningBanner.kt'
++            '**/ui/settings/GrantPresentations.kt', '**/ui/settings/ButtonCellFactory.kt'
 +    }
 +}
 +def preprocessInuSources = tasks.register('preprocessInuSources') {
@@ -143,7 +142,7 @@ index 0000000..0000000 100644
  }
  
  android {
-@@ -119,10 +188,20 @@ android {
+@@ -119,10 +187,20 @@ android {
      buildToolsVersion '36.0.0'
      ndkVersion "27.2.12479018"
  
@@ -164,7 +163,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -140,23 +219,31 @@ android {
+@@ -140,23 +218,31 @@ android {
      compileOptions {
          sourceCompatibility JavaVersion.VERSION_1_8
          targetCompatibility JavaVersion.VERSION_1_8
@@ -201,7 +200,7 @@ index 0000000..0000000 100644
              }
          }
      }
-@@ -167,64 +254,13 @@ android {
+@@ -167,64 +253,13 @@ android {
              shrinkResources false
              multiDexEnabled true
              ndk.debugSymbolLevel = 'FULL'
@@ -270,7 +269,7 @@ index 0000000..0000000 100644
          }
  
          release {
-@@ -232,12 +268,13 @@ android {
+@@ -232,12 +267,13 @@ android {
              shrinkResources false
              multiDexEnabled true
              ndk.debugSymbolLevel = 'FULL'
@@ -287,7 +286,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -255,7 +292,6 @@ def getProps(String propName) {
+@@ -255,7 +291,6 @@ def getProps(String propName) {
          return "";
      }
  }
@@ -295,7 +294,7 @@ index 0000000..0000000 100644
  
  task checkVisibility {
      doFirst {
-@@ -277,4 +313,10 @@ task checkVisibility {
+@@ -277,4 +312,10 @@ task checkVisibility {
      }
  }
  

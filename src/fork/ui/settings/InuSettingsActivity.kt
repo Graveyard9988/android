@@ -5,6 +5,7 @@ import android.view.View
 import android.widget.EditText
 import desu.inugram.SearchRegistry
 import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.SafeModeHelper
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
@@ -19,8 +20,10 @@ class InuSettingsActivity : SettingsPageActivity() {
 
     private var searchAdapter: ProfileActivity.SearchAdapter? = null
     private var isSearchOpen = false
+    private var safeModeBanner: WarningBanner? = null
 
     override fun createView(context: Context): View {
+        safeModeBanner = null
         return super.createView(context).also {
             listView.overScrollMode = View.OVER_SCROLL_NEVER
             listView.isVerticalScrollBarEnabled = false
@@ -69,6 +72,11 @@ class InuSettingsActivity : SettingsPageActivity() {
             return
         }
 
+        SafeModeHelper.getNotice()?.let { notice ->
+            val banner = safeModeBanner ?: SafeModeHelper.createBanner(this).also { safeModeBanner = it }
+            banner.setText(notice)
+            items.add(UItem.asCustomShadow(SAFE_MODE_BANNER, banner))
+        }
         items.add(UItem.asCustomShadow(createHeaderView()))
         items.add(UItem.asShadow(null))
 
@@ -129,6 +137,7 @@ class InuSettingsActivity : SettingsPageActivity() {
     }
 
     companion object {
+        private val SAFE_MODE_BANNER = InuUtils.generateId()
         private val CAT_APPEARANCE = InuUtils.generateId()
         private val CAT_CHATS = InuUtils.generateId()
         private val CAT_MEDIA = InuUtils.generateId()

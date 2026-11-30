@@ -10,11 +10,13 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import androidx.core.graphics.ColorUtils
-import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.SimpleItemAnimator
 import desu.inugram.InuConfig
+import desu.inugram.helpers.InuPrefs
+import desu.inugram.helpers.theme.MonetHelper
 // #if PLUGINS
 import desu.inugram.helpers.plugins.ui.ActionRow
 import desu.inugram.helpers.plugins.ui.ActionSurface
@@ -28,20 +30,16 @@ import desu.inugram.helpers.menu.DialogsMenuHelper
 import desu.inugram.helpers.security.GhostHelper
 import desu.inugram.helpers.security.ParanoiaHelper
 import desu.inugram.helpers.update.UpdateHelper
-import desu.inugram.ui.drawer.DrawerAddCell
+import desu.inugram.ui.drawer.DrawerAccountsView
 import desu.inugram.ui.drawer.DrawerLayoutAdapter
 import desu.inugram.ui.drawer.DrawerProfileCell
-import desu.inugram.ui.drawer.DrawerThemeButton
 import org.telegram.ui.Components.chat.layouts.ChatActivityFadeView
-import desu.inugram.ui.drawer.DrawerUserCell
-import desu.inugram.ui.drawer.DrawerProxyCell
 import desu.inugram.ui.drawer.DrawerSwipeController
-import desu.inugram.ui.drawer.SideMenultItemAnimator
 import desu.inugram.ui.settings.InuSettingsActivity
 import desu.inugram.ui.settings.ParanoiaActivity
-// #if PLUGINS
-// #endif
 import desu.inugram.ui.settings.GhostModeSettingsActivity
+import desu.inugram.ui.drawer.DrawerSwitchCell
+import desu.inugram.ui.drawer.DrawerThemeButton
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.BuildVars
@@ -77,12 +75,12 @@ import org.telegram.ui.DialogsActivity
 import org.telegram.ui.GroupCreateActivity
 import org.telegram.ui.IUpdateLayout
 import org.telegram.ui.LaunchActivity
-import org.telegram.ui.LoginActivity
 import org.telegram.ui.MainTabsActivity
 import org.telegram.ui.ProfileActivity
 import org.telegram.ui.ProxyListActivity
 import org.telegram.ui.SelectAnimatedEmojiDialog
 import org.telegram.ui.SettingsActivity
+import org.telegram.ui.ThemeActivity
 import org.telegram.ui.Stars.StarGiftSheet
 import org.telegram.ui.Stars.StarsController
 import org.telegram.ui.UpdateLayoutWrapper
@@ -93,8 +91,10 @@ object DrawerHelper {
     private var adapter: DrawerLayoutAdapter? = null
     private var sideMenu: RecyclerListView? = null
     private var sideMenuContainer: FrameLayout? = null
+    private var accountsView: DrawerAccountsView? = null
     private var themeButton: DrawerThemeButton? = null
-    private var bottomFadeView: ChatActivityFadeView? = null
+    private var drawerColumn: LinearLayout? = null
+    private var fadeView: ChatActivityFadeView? = null
     private var themeObserver: NotificationCenter.NotificationCenterDelegate? = null
     private var proxyObserver: NotificationCenter.NotificationCenterDelegate? = null
     private var updateLayout: IUpdateLayout? = null
@@ -129,8 +129,10 @@ object DrawerHelper {
         adapter = null
         sideMenu = null
         sideMenuContainer = null
+        accountsView = null
         themeButton = null
-        bottomFadeView = null
+        drawerColumn = null
+        fadeView = null
         updateLayout = null
         menuDrawableRef = null
     }
@@ -138,7 +140,7 @@ object DrawerHelper {
     fun refreshUpdateState() {
         if (!InuConfig.NAVIGATION_DRAWER.value) return
         updateLayout?.updateAppUpdateViews(UserConfig.selectedAccount, false)
-        sideMenu?.let { applySideMenuBottomPadding(it) }
+        applyInsets()
         refreshMenuButton(false)
     }
 
@@ -152,37 +154,25 @@ object DrawerHelper {
         watchGlobalActions()
         // #endif
         val sm = object : RecyclerListView(context) {
-            override fun findChildViewUnder(x: Float, y: Float): View? {
-                for (i in 0 until childCount) {
-                    val child = getChildAt(i)
-                    if (child is DrawerProfileCell &&
-                        x >= child.left && x <= child.right &&
-                        y >= child.top && y <= child.bottom
-                    ) {
-                        return child
-                    }
-                }
-                return super.findChildViewUnder(x, y)
-            }
-        }
-        sm.setItemSelectorColorProvider { position ->
-            if (position == RecyclerView.NO_POSITION) return@setItemSelectorColorProvider null
-            val type = sm.adapter?.getItemViewType(position)
-            if (type == DrawerLayoutAdapter.TYPE_ACCOUNT || type == DrawerLayoutAdapter.TYPE_ADD_ACCOUNT) 0 else null
+            // the account block handles its own touches; selecting it as a row presses every account inside
+            override fun allowSelectChildAtPosition(child: View) = child !is DrawerAccountsView
         }
         sm.layoutManager = LinearLayoutManager(context)
-        val itemAnimator = SideMenultItemAnimator(sm)
-        val newAdapter = DrawerLayoutAdapter(
-            context,
-            itemAnimator,
-            drawerLayoutContainer,
-            ::applyProxyEnabled,
-            ::applyGhostEnabled,
-        )
+        val accountsAtBottom = InuConfig.DRAWER_BOTTOM_ACCOUNTS.value
+        val accounts = DrawerAccountsView(context, drawerLayoutContainer)
+        accountsView = accounts
+        val newAdapter = DrawerLayoutAdapter(context, if (accountsAtBottom) null else accounts) { itemId, switchView, checked ->
+            when (itemId) {
+                ITEM_NIGHT_MODE -> toggleNightMode(switchView, drawerLayoutContainer)
+                ITEM_GHOST -> applyGhostEnabled(checked)
+                else -> applyProxyEnabled(checked)
+            }
+        }
         adapter = newAdapter
         sideMenu = sm
-        sm.setItemAnimator(itemAnimator)
         sm.adapter = newAdapter
+        // the header is a single view instance, so it can't get a second holder for a change animation
+        (sm.itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false
         sm.setVerticalScrollBarEnabled(false)
         sm.clipToPadding = false
         sm.setPadding(dp(12f), 0, dp(12f), 0)
@@ -203,31 +193,35 @@ object DrawerHelper {
         }
         // #endif
 
-        attachAccountReorder(sm, newAdapter)
+        val menuFrame = FrameLayout(context)
+        menuFrame.addView(sm, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        val fade = ChatActivityFadeView(context)
+        fade.setupColorKey(Theme.key_chats_menuBackground)
+        fade.setFadeHeightTop(dp(24f))
+        fadeView = fade
+        menuFrame.addView(fade, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+
+        val column = LinearLayout(context)
+        column.orientation = LinearLayout.VERTICAL
+        column.addView(menuFrame, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        if (accountsAtBottom) {
+            column.addView(accounts, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+        drawerColumn = column
 
         val container = FrameLayout(context)
         sideMenuContainer = container
         container.setBackgroundColor(Theme.getColor(Theme.key_chats_menuBackground))
-        container.addView(
-            sm, FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT,
-            )
-        )
-        val fade = ChatActivityFadeView(context)
-        fade.setupColorKey(Theme.key_chats_menuBackground)
-        fade.setFadeHeightBottom(dp(24f))
-        bottomFadeView = fade
-        container.addView(fade, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.BOTTOM))
-        val button = DrawerThemeButton(context, drawerLayoutContainer)
-        themeButton = button
-        container.addView(
-            button,
-            FrameLayout.LayoutParams(dp(DrawerThemeButton.SIZE_DP.toFloat()), dp(DrawerThemeButton.SIZE_DP.toFloat()), Gravity.LEFT or Gravity.BOTTOM),
-        )
-        applySideMenuBottomPadding(sm)
+        container.addView(column, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        if (!accountsAtBottom) {
+            val buttonSize = dp(DrawerThemeButton.SIZE_DP.toFloat())
+            val button = DrawerThemeButton(context, drawerLayoutContainer)
+            themeButton = button
+            container.addView(button, FrameLayout.LayoutParams(buttonSize, buttonSize, Gravity.LEFT or Gravity.BOTTOM))
+        }
+        applyInsets()
         container.setOnApplyWindowInsetsListener { _, insets ->
-            applySideMenuBottomPadding(sm)
+            applyInsets()
             insets
         }
 
@@ -239,51 +233,17 @@ object DrawerHelper {
         val lp = FrameLayout.LayoutParams(width, ViewGroup.LayoutParams.MATCH_PARENT)
         val controller = DrawerSwipeController(drawerLayoutContainer)
         drawerLayoutContainer.inu_drawer = controller
-        controller.setDrawerLayout(container, sm, lp)
+        controller.setDrawerLayout(container, column, lp)
         controller.setAllowOpenDrawer(true, false)
 
         installThemeObserver()
         installProxyObserver()
-        installUpdateLayout(context as? Activity, container, sm)
-    }
-
-    private fun attachAccountReorder(sm: RecyclerListView, adapter: DrawerLayoutAdapter) {
-        val callback = object : ItemTouchHelper.Callback() {
-            override fun isLongPressDragEnabled() = true
-
-            override fun getMovementFlags(rv: RecyclerView, vh: RecyclerView.ViewHolder): Int {
-                val dirs = if (vh.itemView is DrawerUserCell) ItemTouchHelper.UP or ItemTouchHelper.DOWN else 0
-                return makeMovementFlags(dirs, 0)
-            }
-
-            override fun onMove(rv: RecyclerView, source: RecyclerView.ViewHolder, target: RecyclerView.ViewHolder): Boolean {
-                if (target.itemView !is DrawerUserCell) return false
-                return adapter.swapAccounts(source.adapterPosition, target.adapterPosition)
-            }
-
-            override fun onSwiped(vh: RecyclerView.ViewHolder, direction: Int) {}
-
-            override fun onSelectedChanged(vh: RecyclerView.ViewHolder?, actionState: Int) {
-                super.onSelectedChanged(vh, actionState)
-                if (actionState == ItemTouchHelper.ACTION_STATE_DRAG) {
-                    sm.cancelClickRunnables(false)
-                    vh?.itemView?.isPressed = true
-                }
-            }
-
-            override fun clearView(rv: RecyclerView, vh: RecyclerView.ViewHolder) {
-                super.clearView(rv, vh)
-                vh.itemView.isPressed = false
-                AccountOrderHelper.setVisibleOrder(adapter.accountNumbers)
-            }
-        }
-        ItemTouchHelper(callback).attachToRecyclerView(sm)
+        installUpdateLayout(context as? Activity, container)
     }
 
     private fun installUpdateLayout(
         activity: Activity?,
         container: FrameLayout,
-        sm: RecyclerListView,
     ) {
         if (activity == null) return
         val wrapper = UpdateLayoutWrapper(activity)
@@ -306,7 +266,7 @@ object DrawerHelper {
         val ul = ApplicationLoader.applicationLoaderInstance
             ?.takeUpdateLayout(activity, wrapper) ?: return
         updateLayout = ul
-        applySideMenuBottomPadding(sm)
+        applyInsets()
         ul.updateAppUpdateViews(UserConfig.selectedAccount, false)
 
         if (updateObserver == null) {
@@ -316,7 +276,7 @@ object DrawerHelper {
                     NotificationCenter.appUpdateAvailable -> {
                         val animated = args.getOrNull(0) as? Boolean ?: true
                         current.updateAppUpdateViews(UserConfig.selectedAccount, animated)
-                        sideMenu?.let { applySideMenuBottomPadding(it) }
+                        applyInsets()
                         refreshMenuButton(animated)
                     }
 
@@ -384,8 +344,11 @@ object DrawerHelper {
         refreshMenuButton(null, animated)
     }
 
-    private fun applySideMenuBottomPadding(sm: RecyclerListView) {
+    private fun applyInsets() {
         val bottomInset = AndroidUtilities.navigationBarHeight + if (SharedConfig.isAppUpdateAvailable()) dp(44f) else 0
+        val statusBar = AndroidUtilities.statusBarHeight
+        val accountsAtBottom = InuConfig.DRAWER_BOTTOM_ACCOUNTS.value
+        fadeView?.setFadeZoneTop(statusBar)
         val buttonMargin = dp(THEME_BUTTON_MARGIN_DP)
         themeButton?.let { button ->
             val lp = button.layoutParams as FrameLayout.LayoutParams
@@ -393,9 +356,13 @@ object DrawerHelper {
             lp.bottomMargin = bottomInset + buttonMargin
             button.layoutParams = lp
         }
-        val reserved = bottomInset + dp(DrawerThemeButton.SIZE_DP.toFloat()) + buttonMargin * 2
-        bottomFadeView?.setFadeZoneBottom(reserved)
-        sm.setPadding(sm.paddingLeft, sm.paddingTop, sm.paddingRight, reserved)
+        val bottomFade = if (accountsAtBottom) dp(32f) else bottomInset + dp(DrawerThemeButton.SIZE_DP.toFloat()) + buttonMargin * 2
+        fadeView?.inu_setFadeHeightBottom(bottomFade, !accountsAtBottom)
+        fadeView?.setFadeZoneBottom(bottomFade)
+        sideMenu?.let {
+            it.setPadding(it.paddingLeft, if (accountsAtBottom) statusBar + dp(8f) else statusBar, it.paddingRight, if (accountsAtBottom) dp(16f) else bottomFade)
+        }
+        drawerColumn?.setPadding(0, 0, 0, if (accountsAtBottom) bottomInset else 0)
     }
 
     /** Tint for drawer surfaces that sit on the menu background (current account, theme button). */
@@ -436,6 +403,59 @@ object DrawerHelper {
         NotificationCenter.getGlobalInstance().addObserver(obs, NotificationCenter.proxySettingsChanged)
     }
 
+    fun toggleNightMode(source: View, drawerLayoutContainer: DrawerLayoutContainer, themeButton: DrawerThemeButton? = null) {
+        if (DialogsActivity.switchingTheme) {
+            adapter?.notifyDataSetChanged()
+            return
+        }
+        DialogsActivity.switchingTheme = true
+        val (target, toDark) = pickToggleTheme()
+        val post = {
+            val pos = IntArray(2)
+            source.getLocationInWindow(pos)
+            pos[0] += source.measuredWidth / 2
+            pos[1] += source.measuredHeight / 2
+            NotificationCenter.getGlobalInstance().postNotificationName(
+                NotificationCenter.needSetDayNightTheme, target, false, pos, -1, toDark, themeButton,
+            )
+        }
+        if (themeButton != null) themeButton.playSwitch(toDark, post) else post()
+        val nav = drawerLayoutContainer.parentActionBarLayout
+        Theme.turnOffAutoNight(nav?.lastFragment?.let { BulletinFactory.of(it) }) {
+            drawerLayoutContainer.inu_drawer?.closeDrawer(false)
+            nav.presentFragment(ThemeActivity(ThemeActivity.THEME_TYPE_NIGHT))
+        }
+    }
+
+    private fun pickToggleTheme(): Pair<Theme.ThemeInfo?, Boolean> {
+        val preferences = InuPrefs.of("themeconfig")
+        if (MonetHelper.isMonetActive()) {
+            val result = MonetHelper.getToggleTheme()
+            val toDark = result?.toDark ?: !Theme.isCurrentThemeDark()
+            val target = result?.themeInfo ?: if (toDark) {
+                Theme.getTheme("Monet Dark") ?: Theme.getTheme("Dark Blue")
+            } else {
+                Theme.getTheme("Monet Light") ?: Theme.getTheme("Blue")
+            }
+            preferences.edit().putString(if (toDark) "lastDarkTheme" else "lastDayTheme", target.key).apply()
+            return target to toDark
+        }
+        var dayThemeName = preferences.getString("lastDayTheme", "Blue")!!
+        if (Theme.getTheme(dayThemeName)?.isDark != false || dayThemeName.startsWith("Monet")) dayThemeName = "Blue"
+        var nightThemeName = preferences.getString("lastDarkTheme", "Dark Blue")!!
+        if (Theme.getTheme(nightThemeName)?.isDark != true || nightThemeName.startsWith("Monet")) nightThemeName = "Dark Blue"
+        val activeTheme = Theme.getActiveTheme()
+        if (dayThemeName == nightThemeName) {
+            if (activeTheme.isDark || dayThemeName == "Dark Blue" || dayThemeName == "Night") {
+                dayThemeName = "Blue"
+            } else {
+                nightThemeName = "Dark Blue"
+            }
+        }
+        val toDark = dayThemeName == activeTheme.key
+        return Theme.getTheme(if (toDark) nightThemeName else dayThemeName) to toDark
+    }
+
     private fun applyProxyEnabled(enabled: Boolean) {
         val proxy = if (enabled) SharedConfig.currentProxy else null
         MessagesController.getGlobalMainSettings().edit()
@@ -470,10 +490,11 @@ object DrawerHelper {
         sideMenuContainer?.setBackgroundColor(Theme.getColor(Theme.key_chats_menuBackground))
         sideMenu?.let { applySideMenuColors(it) }
         adapter?.notifyDataSetChanged()
+        accountsView?.refresh()
         // entiny: sync sunDrawable frame on theme change because static drawable persists across rebinding
         themeButton?.updateSunDrawable(Theme.isCurrentThemeDark())
         themeButton?.updateColors()
-        bottomFadeView?.updateColors()
+        fadeView?.updateColors()
     }
 
     fun dismissStatusPopup() {
@@ -489,7 +510,15 @@ object DrawerHelper {
         val scrimDrawable = cell.status
         scrimDrawable.play()
         cell.getEmojiStatusLocation(AndroidUtilities.rectTmp2)
-        val yoff = -(cell.height - AndroidUtilities.rectTmp2.centerY()) - dp(16f)
+        val upwards = InuConfig.DRAWER_BOTTOM_ACCOUNTS.value
+        val yoff = if (upwards) {
+            // SelectAnimatedEmojiDialog's own max height
+            val popupHeight = minOf(dp(410f - 16 - 64), (AndroidUtilities.displaySize.y * .75f).toInt())
+            // the dialog draws its emoji copy topPaddingDp / 2 above its bottom edge
+            AndroidUtilities.rectTmp2.centerY() + dp(12f) - popupHeight - cell.height
+        } else {
+            -(cell.height - AndroidUtilities.rectTmp2.centerY()) - dp(16f)
+        }
         var xoff = AndroidUtilities.rectTmp2.centerX()
         (cell.context as? Activity)?.window?.decorView?.rootWindowInsets?.let {
             xoff -= it.stableInsetLeft
@@ -499,8 +528,10 @@ object DrawerHelper {
             cell.context,
             true,
             xoff,
-            SelectAnimatedEmojiDialog.TYPE_EMOJI_STATUS,
+            if (upwards) SelectAnimatedEmojiDialog.TYPE_EMOJI_STATUS_TOP else SelectAnimatedEmojiDialog.TYPE_EMOJI_STATUS,
+            true,
             null,
+            if (upwards) 24 else 16,
         ) {
             override fun onSettings() {
                 drawerLayoutContainer.inu_drawer?.closeDrawer(false)
@@ -596,26 +627,6 @@ object DrawerHelper {
         val account = UserConfig.selectedAccount
         val close = { drawerLayoutContainer.inu_drawer?.closeDrawer(false) }
 
-        if (position == 0) {
-            return
-        }
-
-        if (view is DrawerUserCell) {
-            LaunchActivity.instance?.switchToAccount(view.accountNumber, true)
-            close()
-            return
-        }
-
-        if (view is DrawerAddCell) {
-            val availableAccount = (UserConfig.MAX_ACCOUNT_COUNT - 1 downTo 0)
-                .firstOrNull { !UserConfig.getInstance(it).isClientActivated }
-            if (availableAccount != null) {
-                nav.presentFragment(LoginActivity(availableAccount))
-                close()
-            }
-            return
-        }
-
         adapter.getAttachMenuBot(position)?.let { bot ->
             val activity = LaunchActivity.instance ?: return
             LaunchActivity.showAttachMenuBot(activity, account, bot, null, true)
@@ -624,6 +635,8 @@ object DrawerHelper {
         }
 
         val itemId = adapter.getId(position)
+        // RecyclerListView reports clicks on rows its adapter marks disabled too (header, dividers)
+        if (itemId == -1) return
         // #if PLUGINS
         if (itemId >= PluginActions.OPTION_BASE) {
             PluginActions.rowAt(globalActionRows, itemId)?.let {
@@ -716,6 +729,8 @@ object DrawerHelper {
                 LaunchActivity.instance?.let { desu.inugram.helpers.InuUtils.restartApp(it) }
             }
 
+            ITEM_NIGHT_MODE -> (view as? DrawerSwitchCell)?.toggle()
+
             ITEM_PROXY -> {
                 nav.presentFragment(ProxyListActivity())
                 close()
@@ -764,6 +779,7 @@ object DrawerHelper {
     private const val ITEM_SAVED_MESSAGES = 11
     private const val ITEM_SETTINGS = 8
     private const val ITEM_PROXY = DrawerLayoutAdapter.ITEM_PROXY
+    private const val ITEM_NIGHT_MODE = DrawerLayoutAdapter.ITEM_NIGHT_MODE
     private const val ITEM_ARCHIVE = DrawerLayoutAdapter.ITEM_ARCHIVE
     private const val ITEM_GHOST = DrawerLayoutAdapter.ITEM_GHOST
     private const val ITEM_FEED = DrawerLayoutAdapter.ITEM_FEED
@@ -772,6 +788,7 @@ object DrawerHelper {
     @JvmStatic
     fun notifyDataChanged() {
         adapter?.notifyDataSetChanged()
+        accountsView?.refresh()
         // #if PLUGINS
         refreshGlobalActionRows()
         // #endif

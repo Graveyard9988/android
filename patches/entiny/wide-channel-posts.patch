@@ -163,7 +163,7 @@ index 0000000..0000000 100644
              if (!messageObject.isRestrictedMessage && !messageObject.isRepostPreview && (currentPosition == null || currentMessagesGroup != null && currentMessagesGroup.isDocuments && currentPosition.last) && (inlineButtons != null) && !messageObject.hasExtendedMedia()) {
                  ensureBotKeyboard().layoutButtons(messageObject, inlineButtons, separatorHeight, drawAvatar);
              } else {
-@@ -11585,6 +11601,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -11600,6 +11616,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              // there is no bubble: span exactly the text width so time, labels and reply end 16dp from the edge
              backgroundWidth = maxWidth + dp(31);
          }
@@ -171,7 +171,7 @@ index 0000000..0000000 100644
      }
  
      public boolean setHighlightedText(String text) {
-@@ -24310,6 +24327,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -24325,6 +24342,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          return currentMessageObject != null ? currentMessageObject.isCompactMode() : Theme.isCompactMode(resourcesProvider);
      }
  

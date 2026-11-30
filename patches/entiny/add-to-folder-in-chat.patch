@@ -5,8 +5,8 @@ Subject: Add to folder in the chat three-dot menu, behind a toggle that is off b
 
 ---
  .../src/main/java/org/telegram/ui/ChatActivity.java         | 6 ++++++
- .../org/telegram/ui/Components/FiltersListBottomSheet.java  | 4 ++--
- 2 files changed, 8 insertions(+), 2 deletions(-)
+ .../org/telegram/ui/Components/FiltersListBottomSheet.java  | 2 +-
+ 2 files changed, 7 insertions(+), 1 deletion(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 index 0000000..0000000 100644
@@ -43,15 +43,12 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListB
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
-@@ -86,9 +86,9 @@ public class FiltersListBottomSheet extends BottomSheet implements NotificationC
-     }
- 
-     private final ArrayList<Long> selectedDialogs;
--    private final DialogsActivity fragment;
-+    private final BaseFragment fragment;
+@@ -89,7 +89,7 @@ public class FiltersListBottomSheet extends BottomSheet implements NotificationC
+     private final BaseFragment fragment;
+     private final TLRPC.Dialog inu_dialog;
  
 -    public FiltersListBottomSheet(DialogsActivity baseFragment, ArrayList<Long> selectedDialogs) {
 +    public FiltersListBottomSheet(BaseFragment baseFragment, ArrayList<Long> selectedDialogs) {
-         super(baseFragment.getParentActivity(), false);
-         fixNavigationBar();
-         this.selectedDialogs = selectedDialogs;
+         this(baseFragment, selectedDialogs, null);
+     }
+ 

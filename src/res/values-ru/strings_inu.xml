@@ -788,6 +788,10 @@
     <string name="InuFoldersUnreadCounterHide">Скрыть</string>
     <string name="InuFoldersUnreadCounterRegular">Обычный</string>
     <string name="InuFolderTabsAtBottom">Показывать вкладки снизу</string>
+    <string name="InuSuggestFolderAfterJoin">Предлагать папку после вступления</string>
+    <string name="InuSuggestFolderAfterJoinInfo">Предлагать добавить в папку каналы и группы, в которые вы вступили.</string>
+    <string name="InuAddChannelToFolderSuggestion">Вы можете добавить канал в папку</string>
+    <string name="InuAddGroupToFolderSuggestion">Вы можете добавить группу в папку</string>
     <string name="InuFontAdd">Добавить шрифт</string>
     <string name="InuFontAddToFamily">Добавить в %1$s</string>
     <string name="InuFontCustomOnly">Шрифтом приложения можно выбрать только свои (импортированные) шрифты.</string>
@@ -1450,6 +1454,8 @@
     <string name="InuMutualContactSection">Взаимные контакты</string>
     <string name="InuNavigationDrawer">Боковое меню</string>
     <string name="InuNavigationDrawerInfo">Возвращает боковое гамбургер-меню из версий до 12.0.</string>
+    <string name="InuDrawerMenuNightMode">Ночной режим</string>
+    <string name="InuDrawerBottomAccounts">Переключатель аккаунтов снизу</string>
     <string name="InuNetworkAndNotifications">Сеть и уведомления</string>
     <string name="InuNo">Нет</string>
     <string name="InuNoEditHistory">История редактирования отсутствует</string>
@@ -1506,6 +1512,8 @@
     <string name="InuParanoiaHideStars">Скрыть Telegram Stars</string>
     <string name="InuParanoiaLauncherShortcut">Ярлык на иконке лаунчера</string>
     <string name="InuParanoiaLauncherShortcutInfo">Добавляет ярлык по долгому нажатию на иконку приложения для быстрого входа в режим паранойи. Скрыт, пока режим активен.</string>
+    <string name="InuParanoiaEnterAccount">Аккаунт при входе</string>
+    <string name="InuParanoiaEnterAccountCurrent">Текущий</string>
     <string name="InuParanoiaMode">Режим паранойи</string>
     <string name="InuParanoiaModeInfo">Режим паранойи позволяет «подготовиться» к тому, что кто-то заглянет в ваш телефон: он скрывает любые «опасные» чаты и при желании маскирует приложение под стандартное.</string>
     <string name="InuParanoiaNeedSetup">Сначала задайте код выхода и выберите хотя бы один чат.</string>
@@ -1642,6 +1650,12 @@
     <string name="InuPluginInstallEnable">Включить после установки</string>
     <string name="InuPluginInstallTitle">Установить плагин</string>
     <string name="InuPluginMinifiedInfo">Код этого плагина минифицирован, поэтому его сложно проверить. Оставляйте плагин, только если доверяете его источнику.</string>
+    <string name="InuSafeMode">Безопасный режим</string>
+    <string name="InuSafeModeShortcut">Закрыть приложение; следующий запуск безопасный</string>
+    <string name="InuSafeModeActive">В этом сеансе пользовательские шрифты и наборы иконок отключены. Перезапустите приложение, чтобы снова их включить.</string>
+    <string name="InuSafeModeActivePlugins">В этом сеансе плагины, пользовательские шрифты и наборы иконок отключены. Перезапустите приложение, чтобы снова их включить.</string>
+    <string name="InuSafeModeFroze">При прошлом запуске приложение зависло или упало, поэтому в этом сеансе пользовательские шрифты и наборы иконок отключены. Перезапустите приложение, чтобы снова их включить.</string>
+    <string name="InuSafeModeFrozePlugins">При прошлом запуске приложение зависло или упало, поэтому в этом сеансе плагины, пользовательские шрифты и наборы иконок отключены. Перезапустите приложение, чтобы снова их включить.</string>
     <string name="InuPluginMinifiedTitle">Минифицированный код</string>
     <string name="InuPluginObfuscatedInfo">Код этого плагина намеренно обфусцирован. Обфускацию часто используют, чтобы скрыть вредоносное поведение — оставляйте плагин, только если полностью доверяете его источнику.</string>
     <string name="InuPluginObfuscatedTitle">Обфусцированный код</string>
@@ -1771,12 +1785,9 @@
     <string name="InuPluginsReviewAllow">Разрешить</string>
     <string name="InuPluginsReviewPermissions">Проверить разрешения плагинов</string>
     <string name="InuPluginsReviewTitle">Разрешить эти права?</string>
-    <string name="InuPluginsSafeMode">Безопасный режим</string>
     <string name="InuPluginsSafeModeCrashed">В прошлый раз приложение остановилось при запуске плагина, поэтому в этом сеансе плагины не работают.</string>
     <string name="InuPluginsSafeModeCrashLoop">Приложение дважды подряд упало вскоре после запуска плагинов, поэтому в этом сеансе плагины не работают.</string>
-    <string name="InuPluginsSafeModeForced">В этом сеансе плагины не работают. Перезапустите приложение, чтобы снова их запустить.</string>
     <string name="InuPluginsSafeModeHostError">Внутренняя ошибка остановила все плагины в этом сеансе. Перезапустите приложение, чтобы снова их запустить.</string>
-    <string name="InuPluginsSafeModeShortcut">Закрыть приложение; следующий запуск безопасный</string>
     <string name="InuPluginsViewSource">Посмотреть исходный код</string>
     <string name="InuPluginTrust1Text">Разрешения аккаунта позволяют читать, отправлять и удалять сообщения от вашего имени.</string>
     <string name="InuPluginTrust1Title">Действовать от вашего имени</string>

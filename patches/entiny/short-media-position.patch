@@ -66,7 +66,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -10373,7 +10373,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -10378,7 +10378,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                          }
                          shouldSavePositionForCurrentVideoShortTerm = name;
                      }
@@ -75,7 +75,7 @@ index 0000000..0000000 100644
                          if (currentMessageObject.forceSeekTo < 0) {
                              SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("media_saved_pos", Activity.MODE_PRIVATE);
                              float pos = preferences.getFloat(name, -1);
-@@ -10873,7 +10873,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -10878,7 +10878,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                          }
                          shouldSavePositionForCurrentVideoShortTerm = name;
                      }
@@ -84,7 +84,7 @@ index 0000000..0000000 100644
                          if (currentMessageObject.forceSeekTo < 0) {
                              SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("media_saved_pos", Activity.MODE_PRIVATE);
                              float pos = preferences.getFloat(name, -1);
-@@ -23846,7 +23846,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -23851,7 +23851,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                      }
                  }
              }

@@ -788,6 +788,10 @@
     <string name="InuFoldersUnreadCounterHide">隐藏</string>
     <string name="InuFoldersUnreadCounterRegular">常规</string>
     <string name="InuFolderTabsAtBottom">在底部显示标签</string>
+    <string name="InuSuggestFolderAfterJoin">加入后建议添加到文件夹</string>
+    <string name="InuSuggestFolderAfterJoinInfo">建议将新加入的频道和群组添加到文件夹。</string>
+    <string name="InuAddChannelToFolderSuggestion">你可以将该频道添加到文件夹</string>
+    <string name="InuAddGroupToFolderSuggestion">你可以将该群组添加到文件夹</string>
     <string name="InuFontAdd">添加字体</string>
     <string name="InuFontAddToFamily">添加到 %1$s</string>
     <string name="InuFontCustomOnly">只有自定义（导入的）字体才能设为应用字体。</string>
@@ -1447,6 +1451,8 @@
     <string name="InuMutualContactSection">互为联系人</string>
     <string name="InuNavigationDrawer">侧边抽屉</string>
     <string name="InuNavigationDrawerInfo">恢复 12.0 之前的汉堡侧边抽屉。</string>
+    <string name="InuDrawerMenuNightMode">夜间模式</string>
+    <string name="InuDrawerBottomAccounts">底部账号切换器</string>
     <string name="InuNetworkAndNotifications">网络与通知</string>
     <string name="InuNo">否</string>
     <string name="InuNoEditHistory">没有可用的编辑历史</string>
@@ -1503,6 +1509,8 @@
     <string name="InuParanoiaHideStars">隐藏 Telegram Stars</string>
     <string name="InuParanoiaLauncherShortcut">启动器快捷方式</string>
     <string name="InuParanoiaLauncherShortcutInfo">在应用图标上添加长按快捷方式，以快速进入偏执模式。激活时该快捷方式会隐藏。</string>
+    <string name="InuParanoiaEnterAccount">进入时的账号</string>
+    <string name="InuParanoiaEnterAccountCurrent">当前账号</string>
     <string name="InuParanoiaMode">偏执模式</string>
     <string name="InuParanoiaModeInfo">偏执模式让你为他人查看手机做好「准备」：隐藏任何「危险」聊天，并可选择伪装成原版应用。</string>
     <string name="InuParanoiaNeedSetup">请先设置退出码并至少选择一个聊天。</string>
@@ -1636,6 +1644,12 @@
     <string name="InuPluginInstallEnable">安装后启用</string>
     <string name="InuPluginInstallTitle">安装插件</string>
     <string name="InuPluginMinifiedInfo">此插件的代码似乎经过压缩，因此难以审核。只有在你信任其来源时才保留此插件。</string>
+    <string name="InuSafeMode">安全模式</string>
+    <string name="InuSafeModeShortcut">关闭应用，下次以安全模式启动</string>
+    <string name="InuSafeModeActive">本次会话中自定义字体和图标包已关闭。重启应用即可重新启用。</string>
+    <string name="InuSafeModeActivePlugins">本次会话中插件、自定义字体和图标包已关闭。重启应用即可重新启用。</string>
+    <string name="InuSafeModeFroze">上次启动时应用卡死或崩溃，因此本次会话中自定义字体和图标包已关闭。重启应用即可重新启用。</string>
+    <string name="InuSafeModeFrozePlugins">上次启动时应用卡死或崩溃，因此本次会话中插件、自定义字体和图标包已关闭。重启应用即可重新启用。</string>
     <string name="InuPluginMinifiedTitle">压缩代码</string>
     <string name="InuPluginObfuscatedInfo">此插件的代码似乎被刻意混淆。代码混淆常用于隐藏恶意行为——只有在你完全信任其来源时才保留此插件。</string>
     <string name="InuPluginObfuscatedTitle">混淆代码</string>
@@ -1763,12 +1777,9 @@
     <string name="InuPluginsReviewAllow">允许</string>
     <string name="InuPluginsReviewPermissions">检查插件权限</string>
     <string name="InuPluginsReviewTitle">允许这些权限吗？</string>
-    <string name="InuPluginsSafeMode">安全模式</string>
     <string name="InuPluginsSafeModeCrashed">上次启动插件时应用停止，因此本次会话中没有插件运行。</string>
     <string name="InuPluginsSafeModeCrashLoop">插件启动后不久，应用连续崩溃两次，因此本次会话中没有插件运行。</string>
-    <string name="InuPluginsSafeModeForced">本次会话中没有插件运行。重启应用即可再次运行插件。</string>
     <string name="InuPluginsSafeModeHostError">内部错误已停止本次会话中的所有插件。重启应用即可再次运行插件。</string>
-    <string name="InuPluginsSafeModeShortcut">关闭应用，下次以安全模式启动</string>
     <string name="InuPluginsViewSource">查看源代码</string>
     <string name="InuPluginTrust1Text">账号权限允许它以你的名义读取、发送和删除消息。</string>
     <string name="InuPluginTrust1Title">以你的身份操作</string>

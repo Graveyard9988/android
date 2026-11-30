@@ -16,20 +16,15 @@ import android.view.View
 import android.view.ViewOutlineProvider
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.ImageView
-import desu.inugram.helpers.InuPrefs
 import desu.inugram.helpers.dialogs.DrawerHelper
-import desu.inugram.helpers.theme.MonetHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
-import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ActionBar.DrawerLayoutContainer
 import org.telegram.ui.ActionBar.Theme
-import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.RLottieDrawable
 import org.telegram.ui.Components.RLottieImageView
-import org.telegram.ui.DialogsActivity
 import org.telegram.ui.ThemeActivity
 
 class DrawerThemeButton(
@@ -79,78 +74,36 @@ class DrawerThemeButton(
             playAnimation()
         }
 
-        setOnClickListener {
-            if (DialogsActivity.switchingTheme) return@setOnClickListener
-            DialogsActivity.switchingTheme = true
-            val themeInfo: Theme.ThemeInfo
-            val toDark: Boolean
-            if (MonetHelper.isMonetActive()) {
-                val result = MonetHelper.getToggleTheme()
-                if (result != null) {
-                    themeInfo = result.themeInfo
-                    toDark = result.toDark
-                } else {
-                    toDark = !Theme.isCurrentThemeDark()
-                    themeInfo = if (toDark) (Theme.getTheme("Monet Dark") ?: Theme.getTheme("Dark Blue")) else (Theme.getTheme("Monet Light") ?: Theme.getTheme("Blue"))
-                }
-                InuPrefs.of("themeconfig").edit().putString(if (toDark) "lastDarkTheme" else "lastDayTheme", themeInfo.key).apply()
-            } else {
-                val preferences = InuPrefs.of("themeconfig")
-                var dayThemeName = preferences.getString("lastDayTheme", "Blue")!!
-                if (Theme.getTheme(dayThemeName) == null || Theme.getTheme(dayThemeName).isDark || dayThemeName.startsWith("Monet")) {
-                    dayThemeName = "Blue"
-                }
-                var nightThemeName = preferences.getString("lastDarkTheme", "Dark Blue")!!
-                if (Theme.getTheme(nightThemeName) == null || !Theme.getTheme(nightThemeName).isDark || nightThemeName.startsWith("Monet")) {
-                    nightThemeName = "Dark Blue"
-                }
-                val cur = Theme.getActiveTheme()
-                if (dayThemeName == nightThemeName) {
-                    if (cur.isDark || dayThemeName == "Dark Blue" || dayThemeName == "Night") {
-                        dayThemeName = "Blue"
-                    } else {
-                        nightThemeName = "Dark Blue"
-                    }
-                }
-                toDark = dayThemeName == cur.key
-                themeInfo = if (toDark) Theme.getTheme(nightThemeName) else Theme.getTheme(dayThemeName)
-            }
-            sunDrawable!!.setCustomEndFrame(if (toDark) 36 else 0)
-            if (!toDark) {
-                // dark→light: hide icon and wait for a composed frame before snapshot, otherwise
-                // PixelCopy reads the prior surfaceflinger buffer and old sun bleeds through.
-                // Floating sun overlay (sourceView path in LaunchActivity) renders the morph on top.
-                val fromColor = currentIconColor
-                pendingCrossfadeFrom = fromColor
-                if (fromColor != null) {
-                    sunDrawable!!.colorFilter = PorterDuffColorFilter(fromColor, PorterDuff.Mode.SRC_IN)
-                }
-                visibility = INVISIBLE
-                Choreographer.getInstance().postFrameCallback {
-                    Choreographer.getInstance().postFrameCallback {
-                        playAnimation()
-                        switchTheme(themeInfo, toDark)
-                    }
-                }
-            } else {
-                playAnimation()
-                switchTheme(themeInfo, toDark)
-            }
-
-            // Adapted from 11.14.1: 12.x turnOffAutoNight takes BulletinFactory instead of a host FrameLayout.
-            // Build a BulletinFactory from the currently-presented fragment so the bulletin shows on the host.
-            val openSettings = Runnable {
-                drawerLayoutContainer.inu_drawer?.closeDrawer(false)
-                drawerLayoutContainer.parentActionBarLayout.presentFragment(ThemeActivity(ThemeActivity.THEME_TYPE_NIGHT))
-            }
-            val lastFragment: BaseFragment? = drawerLayoutContainer.parentActionBarLayout?.lastFragment
-            val bf: BulletinFactory? = lastFragment?.let { BulletinFactory.of(it) }
-            Theme.turnOffAutoNight(bf, openSettings)
-        }
+        setOnClickListener { DrawerHelper.toggleNightMode(this, drawerLayoutContainer, this) }
         setOnLongClickListener {
             drawerLayoutContainer.inu_drawer?.closeDrawer(false)
             drawerLayoutContainer.parentActionBarLayout.presentFragment(ThemeActivity(ThemeActivity.THEME_TYPE_BASIC))
             true
+        }
+    }
+
+    /** Plays the sun/moon morph, then runs [post], which posts the theme switch with this view as its icon. */
+    fun playSwitch(toDark: Boolean, post: () -> Unit) {
+        sunDrawable!!.setCustomEndFrame(if (toDark) 36 else 0)
+        if (toDark) {
+            playAnimation()
+            post()
+            return
+        }
+        // dark→light: hide icon and wait for a composed frame before snapshot, otherwise
+        // PixelCopy reads the prior surfaceflinger buffer and old sun bleeds through.
+        // Floating sun overlay (sourceView path in LaunchActivity) renders the morph on top.
+        val fromColor = currentIconColor
+        pendingCrossfadeFrom = fromColor
+        if (fromColor != null) {
+            sunDrawable!!.colorFilter = PorterDuffColorFilter(fromColor, PorterDuff.Mode.SRC_IN)
+        }
+        visibility = INVISIBLE
+        Choreographer.getInstance().postFrameCallback {
+            Choreographer.getInstance().postFrameCallback {
+                playAnimation()
+                post()
+            }
         }
     }
 
@@ -174,15 +127,6 @@ class DrawerThemeButton(
     fun updateSunDrawable(toDark: Boolean) {
         sunDrawable?.setCustomEndFrame(if (toDark) 36 else 0)
         playAnimation()
-    }
-
-    private fun switchTheme(themeInfo: Theme.ThemeInfo, toDark: Boolean) {
-        val pos = IntArray(2)
-        getLocationInWindow(pos)
-        pos[0] += measuredWidth / 2
-        pos[1] += measuredHeight / 2
-        NotificationCenter.getGlobalInstance()
-            .postNotificationName(NotificationCenter.needSetDayNightTheme, themeInfo, false, pos, -1, toDark, this)
     }
 
     private fun startIconColorCrossfade(from: Int, to: Int) {

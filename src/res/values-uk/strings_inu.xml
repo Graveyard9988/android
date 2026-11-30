@@ -788,6 +788,10 @@
     <string name="InuFoldersUnreadCounterHide">Приховати</string>
     <string name="InuFoldersUnreadCounterRegular">Звичайний</string>
     <string name="InuFolderTabsAtBottom">Показувати вкладки внизу</string>
+    <string name="InuSuggestFolderAfterJoin">Пропонувати папку після приєднання</string>
+    <string name="InuSuggestFolderAfterJoinInfo">Пропонувати додати до папки канали й групи, до яких ви приєдналися.</string>
+    <string name="InuAddChannelToFolderSuggestion">Ви можете додати канал до папки</string>
+    <string name="InuAddGroupToFolderSuggestion">Ви можете додати групу до папки</string>
     <string name="InuFontAdd">Додати шрифт</string>
     <string name="InuFontAddToFamily">Додати до %1$s</string>
     <string name="InuFontCustomOnly">Лише власні (імпортовані) шрифти можна встановити як шрифт додатка.</string>
@@ -1450,6 +1454,8 @@
     <string name="InuMutualContactSection">Взаємні контакти</string>
     <string name="InuNavigationDrawer">Бічна панель (Drawer)</string>
     <string name="InuNavigationDrawerInfo">Повертає бічне гамбургер-меню з версій до 12.0.</string>
+    <string name="InuDrawerMenuNightMode">Нічний режим</string>
+    <string name="InuDrawerBottomAccounts">Перемикач акаунтів знизу</string>
     <string name="InuNetworkAndNotifications">Мережа та сповіщення</string>
     <string name="InuNo">Ні</string>
     <string name="InuNoEditHistory">Історія редагування для цього повідомлення відсутня</string>
@@ -1506,6 +1512,8 @@
     <string name="InuParanoiaHideStars">Приховати Telegram Stars</string>
     <string name="InuParanoiaLauncherShortcut">Ярлик у лаунчері</string>
     <string name="InuParanoiaLauncherShortcutInfo">Додати швидкий ярлик довгого натискання на іконку для швидкого включення режиму параної.</string>
+    <string name="InuParanoiaEnterAccount">Акаунт під час входу</string>
+    <string name="InuParanoiaEnterAccountCurrent">Поточний</string>
     <string name="InuParanoiaMode">Режим параної</string>
     <string name="InuParanoiaModeInfo">Ховає «небезпечні» чати й за бажанням маскує додаток — будьте готові до перевірки телефону.</string>
     <string name="InuParanoiaNeedSetup">Спочатку встановіть код виходу та оберіть хоча б один чат.</string>
@@ -1642,6 +1650,12 @@
     <string name="InuPluginInstallEnable">Увімкнути після встановлення</string>
     <string name="InuPluginInstallTitle">Встановлення плагіна</string>
     <string name="InuPluginMinifiedInfo">Код цього плагіна, схоже, мініфіковано, тому його важко перевірити. Залишайте плагін, лише якщо довіряєте джерелу.</string>
+    <string name="InuSafeMode">Безпечний режим</string>
+    <string name="InuSafeModeShortcut">Закрийте додаток, щоб наступного разу запустити його в безпечному режимі</string>
+    <string name="InuSafeModeActive">У цій сесії власні шрифти та набори іконок вимкнено. Перезапустіть додаток, щоб знову їх увімкнути.</string>
+    <string name="InuSafeModeActivePlugins">У цій сесії плагіни, власні шрифти та набори іконок вимкнено. Перезапустіть додаток, щоб знову їх увімкнути.</string>
+    <string name="InuSafeModeFroze">Під час минулого запуску додаток завис або аварійно завершився, тому в цій сесії власні шрифти та набори іконок вимкнено. Перезапустіть додаток, щоб знову їх увімкнути.</string>
+    <string name="InuSafeModeFrozePlugins">Під час минулого запуску додаток завис або аварійно завершився, тому в цій сесії плагіни, власні шрифти та набори іконок вимкнено. Перезапустіть додаток, щоб знову їх увімкнути.</string>
     <string name="InuPluginMinifiedTitle">Мініфікований код</string>
     <string name="InuPluginObfuscatedInfo">Код цього плагіна, схоже, навмисно обфусковано. Обфускацію часто використовують, щоб приховати шкідливу поведінку — залишайте плагін, лише якщо повністю довіряєте джерелу.</string>
     <string name="InuPluginObfuscatedTitle">Обфускований код</string>
@@ -1771,12 +1785,9 @@
     <string name="InuPluginsReviewAllow">Дозволити</string>
     <string name="InuPluginsReviewPermissions">Перевірити дозволи плагінів</string>
     <string name="InuPluginsReviewTitle">Дозволити ці права?</string>
-    <string name="InuPluginsSafeMode">Безпечний режим</string>
     <string name="InuPluginsSafeModeCrashed">Минулого разу застосунок зупинився під час запуску плагіна, тому в цьому сеансі плагіни не запущені.</string>
     <string name="InuPluginsSafeModeCrashLoop">Застосунок двічі поспіль впав невдовзі після запуску плагінів, тому в цьому сеансі плагіни не запущені.</string>
-    <string name="InuPluginsSafeModeForced">У цьому сеансі плагіни не запущені. Перезапустіть застосунок, щоб знову їх запустити.</string>
     <string name="InuPluginsSafeModeHostError">Внутрішня помилка зупинила всі плагіни в цьому сеансі. Перезапустіть застосунок, щоб знову їх запустити.</string>
-    <string name="InuPluginsSafeModeShortcut">Закрити застосунок, наступний запуск — безпечний режим</string>
     <string name="InuPluginsViewSource">Переглянути вихідний код</string>
     <string name="InuPluginTrust1Text">Дозволи акаунта дають змогу читати, надсилати й видаляти повідомлення від вашого імені.</string>
     <string name="InuPluginTrust1Title">Діяти від вашого імені</string>
