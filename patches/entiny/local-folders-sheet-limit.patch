@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Mon, 30 Nov 2026 21:26:05 +0200
+Subject: Let the add to folder sheet create local folders past the server folder limit.
+
+---
+ .../org/telegram/ui/Components/FiltersListBottomSheet.java    | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
+@@ -247,7 +247,7 @@ public class FiltersListBottomSheet extends BottomSheet implements NotificationC
+             }
+         });
+         listView.setOnItemClickListener((view, position) -> {
+-            if (adapter.getItem(position) == null && desu.inugram.helpers.dialogs.FolderHelper.isFolderLimitReached(currentAccount)) {
++            if (adapter.getItem(position) == null && !desu.inugram.InuConfig.LOCAL_FOLDERS.getValue() && desu.inugram.helpers.dialogs.FolderHelper.isFolderLimitReached(currentAccount)) {
+                 dismiss();
+                 fragment.showDialog(new org.telegram.ui.Components.Premium.LimitReachedBottomSheet(fragment, fragment.getParentActivity(), org.telegram.ui.Components.Premium.LimitReachedBottomSheet.TYPE_FOLDERS, currentAccount, null));
+                 return;
+@@ -425,7 +425,7 @@ public class FiltersListBottomSheet extends BottomSheet implements NotificationC
+         @Override
+         public int getItemCount() {
+             int count = dialogFilters.size();
+-            if (fragment.getMessagesController().getDialogFilters().size() < fragment.getMessagesController().dialogFiltersLimitPremium) {
++            if (desu.inugram.InuConfig.LOCAL_FOLDERS.getValue() || fragment.getMessagesController().getDialogFilters().size() < fragment.getMessagesController().dialogFiltersLimitPremium) {
+                 count++;
+             }
+             return count;
