@@ -8,9 +8,13 @@ import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.chat.BookmarksHelper
 import desu.inugram.helpers.dialogs.DrawerHelper
 import desu.inugram.ui.settings.SettingsPageActivity
+import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ChatObject
+import org.telegram.messenger.DialogObject
+import org.telegram.messenger.FileLog
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.MessagesController
+import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.R
 import org.telegram.messenger.UserObject
 import org.telegram.tgnet.TLObject
@@ -66,6 +70,32 @@ class BookmarksManagerActivity : SettingsPageActivity() {
     override fun onResume() {
         super.onResume()
         listView?.adapter?.update(false)
+        if (InuConfig.BOOKMARKS_ENABLED.value) loadBookmarkPeers()
+    }
+
+    private fun loadBookmarkPeers() {
+        val account = currentAccount
+        val storage = MessagesStorage.getInstance(account)
+        val controller = MessagesController.getInstance(account)
+        storage.storageQueue.postRunnable {
+            val ids = BookmarksHelper.counts(account).keys
+            val userIds = ArrayList(ids.filter { DialogObject.isUserDialog(it) && controller.getUser(it) == null })
+            val chatIds = ids.filter { DialogObject.isChatDialog(it) && controller.getChat(-it) == null }.map { -it }
+            val users = ArrayList<TLRPC.User>()
+            val chats = ArrayList<TLRPC.Chat>()
+            try {
+                if (userIds.isNotEmpty()) storage.getUsersInternal(userIds, users)
+                if (chatIds.isNotEmpty()) storage.getChatsInternal(chatIds.joinToString(","), chats)
+            } catch (e: Exception) {
+                FileLog.e(e)
+            }
+            AndroidUtilities.runOnUIThread {
+                if (isFinished || currentAccount != account) return@runOnUIThread
+                controller.putUsers(users, true)
+                controller.putChats(chats, true)
+                if (InuConfig.BOOKMARKS_ENABLED.value) listView?.adapter?.update(false)
+            }
+        }
     }
 
     private fun confirmClear() {
@@ -95,7 +125,11 @@ class BookmarksManagerActivity : SettingsPageActivity() {
 
     private fun resolve(dialogId: Long): TLObject? {
         val controller = MessagesController.getInstance(currentAccount)
-        return if (dialogId < 0) controller.getChat(-dialogId) else controller.getUser(dialogId)
+        return when {
+            DialogObject.isChatDialog(dialogId) -> controller.getChat(-dialogId)
+            DialogObject.isUserDialog(dialogId) -> controller.getUser(dialogId)
+            else -> null
+        }
     }
 
     private fun tabOf(obj: TLObject): Int = when {
@@ -123,8 +157,8 @@ class BookmarksManagerActivity : SettingsPageActivity() {
 
         val counts = BookmarksHelper.counts(currentAccount)
         updateActions(counts.isNotEmpty())
-        val all = counts.keys.mapNotNull { id -> resolve(id)?.let { id to it } }
-        val byTab = all.groupBy { tabOf(it.second) }
+        val all = counts.keys.map { id -> id to resolve(id) }
+        val byTab = all.groupBy { (_, peer) -> peer?.let(::tabOf) ?: TAB_ALL }.filterKeys { it != TAB_ALL }
         if (byTab.size < 2 || tab != TAB_ALL && tab !in byTab) tab = TAB_ALL
         if (byTab.size > 1) {
             val ctx = context ?: return
@@ -143,8 +177,8 @@ class BookmarksManagerActivity : SettingsPageActivity() {
         }
 
         val selected = if (tab == TAB_ALL) all else byTab.getValue(tab)
-        val shown = selected.filter { (_, obj) ->
-            query.isEmpty() || titleOf(obj).lowercase(Locale.getDefault()).contains(query)
+        val shown = selected.filter { (dialogId, obj) ->
+            query.isEmpty() || (obj?.let(::titleOf) ?: dialogId.toString()).lowercase(Locale.getDefault()).contains(query)
         }
         if (shown.isEmpty()) {
             items.add(UItem.asShadow(getString(R.string.InuBookmarksEmpty)))
@@ -153,13 +187,16 @@ class BookmarksManagerActivity : SettingsPageActivity() {
         for ((index, pair) in shown.withIndex()) {
             val id = ROW_BASE + index
             rows[id] = pair.first
-            items.add(UItem.asProfileCell(pair.second).also { it.id = id })
+            val row = pair.second?.let { UItem.asProfileCell(it) } ?: UItem.asButton(id, pair.first.toString())
+            row.id = id
+            items.add(row)
         }
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         if (item.id == TOGGLE_MASTER) {
             val enabled = InuConfig.BOOKMARKS_ENABLED.toggle()
+            if (enabled) loadBookmarkPeers()
             (view as? TextCheckCell)?.apply {
                 setChecked(enabled)
                 setBackgroundColorAnimated(

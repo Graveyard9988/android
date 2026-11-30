@@ -51,7 +51,7 @@ object InuConfig {
         if (IOS_CHAT_HEADER.value && !CENTER_TITLE_CHATS.value) CENTER_TITLE_CHATS.value = true
     }
 
-    enum class PrefType { BOOL, INT, LONG, FLOAT, STRING }
+    enum class PrefType { BOOL, INT, LONG, FLOAT, STRING, STRING_SET }
 
     abstract class Item<T>(val key: String, val default: T, val exportable: Boolean = true) {
         @Volatile
@@ -155,8 +155,7 @@ object InuConfig {
 
     open class StringSetItem(key: String, default: Set<String> = emptySet(), exportable: Boolean = true) :
         Item<Set<String>>(key, default, exportable) {
-        // entiny: STRING is a placeholder for string sets because backup import/export checks the runtime prefs type
-        override val prefType = PrefType.STRING
+        override val prefType = PrefType.STRING_SET
         override fun read(prefs: SharedPreferences): Set<String> =
             prefs.getStringSet(key, default)?.toSet() ?: default
         override fun SharedPreferences.Editor.write() {
