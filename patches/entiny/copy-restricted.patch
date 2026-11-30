@@ -20,7 +20,7 @@ index 0000000..0000000 100644
                  !DialogObject.isEncryptedDialog(chatActivity.getDialogId()) && chatActivity.isPeerNoForwards() ||
                  selectedView != null && selectedView.getMessageObject() != null && (selectedView.getMessageObject().messageOwner != null && desu.inugram.helpers.restrictions.RestrictedFeaturesHelper.noforwards(selectedView.getMessageObject().messageOwner))
              );
-@@ -20638,7 +20638,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -20635,7 +20635,7 @@ public class ChatActivity extends BaseFragment implements
              if (selectedMessagesIds[index].indexOfKey(messageObject.getId()) >= 0) {
                  selectedMessagesIds[index].remove(messageObject.getId());
                  if (!isReport()) {
@@ -29,7 +29,7 @@ index 0000000..0000000 100644
                          selectedMessagesCanCopyIds[index].remove(messageObject.getId());
                      }
                      if (!messageObject.isAnimatedEmoji() && (messageObject.isSticker() || messageObject.isAnimatedSticker()) && MessageObject.isStickerHasSet(messageObject.getDocument())) {
-@@ -20667,7 +20667,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -20664,7 +20664,7 @@ public class ChatActivity extends BaseFragment implements
              } else {
                  selectedMessagesIds[index].put(messageObject.getId(), messageObject);
                  if (!isReport()) {
@@ -38,7 +38,7 @@ index 0000000..0000000 100644
                          selectedMessagesCanCopyIds[index].put(messageObject.getId(), messageObject);
                      }
                      if (!messageObject.isAnimatedEmoji() && (messageObject.isSticker() || messageObject.isAnimatedSticker()) && MessageObject.isStickerHasSet(messageObject.getDocument())) {
-@@ -48499,6 +48499,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -48493,6 +48493,7 @@ public class ChatActivity extends BaseFragment implements
          allowPin = allowPin && message.getId() > 0 && (message.messageOwner.action == null || message.messageOwner.action instanceof TLRPC.TL_messageActionEmpty) && !message.isExpiredStory() && message.type != MessageObject.TYPE_STORY_MENTION;
          boolean noforwards = (isEphemeral && !desu.inugram.helpers.security.SelfDestructHelper.shouldBypassOneTimeGate(message.getDialogId())) || isPeerNoForwards() || desu.inugram.helpers.restrictions.RestrictedFeaturesHelper.noforwards(message.messageOwner) || getDialogId() == UserObject.VERIFY;
          boolean noforwardsOrPaidMedia = noforwards || message.type == MessageObject.TYPE_PAID_MEDIA;
@@ -46,7 +46,7 @@ index 0000000..0000000 100644
          boolean allowUnpin = !isEphemeral && message.getDialogId() != mergeDialogId && allowPin && (pinnedMessageObjects.containsKey(message.getId()) || groupedMessages != null && !groupedMessages.messages.isEmpty() && pinnedMessageObjects.containsKey(groupedMessages.messages.get(0).getId())) && !message.isExpiredStory();
          boolean allowEdit = !isEphemeral && message.canEditMessage(currentChat) && !chatActivityEnterView.hasAudioToSend() && message.getDialogId() != mergeDialogId && message.type != MessageObject.TYPE_STORY && message.type != MessageObject.TYPE_POLL;
          if (allowEdit && groupedMessages != null) {
-@@ -48567,7 +48568,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -48561,7 +48562,7 @@ public class ChatActivity extends BaseFragment implements
          }
  
          if (type == -1) {
@@ -55,7 +55,7 @@ index 0000000..0000000 100644
                  items.add(LocaleController.getString(R.string.Copy));
                  options.add(OPTION_COPY);
                  icons.add(R.drawable.msg_copy);
-@@ -48669,7 +48670,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -48663,7 +48664,7 @@ public class ChatActivity extends BaseFragment implements
              items.add(LocaleController.getString(R.string.Retry));
              options.add(OPTION_RETRY);
              icons.add(R.drawable.msg_retry);
@@ -64,7 +64,7 @@ index 0000000..0000000 100644
                  items.add(LocaleController.getString(R.string.Copy));
                  options.add(OPTION_COPY);
                  icons.add(R.drawable.msg_copy);
-@@ -48700,7 +48701,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -48694,7 +48695,7 @@ public class ChatActivity extends BaseFragment implements
                      options.add(OPTION_REPLY);
                      icons.add(R.drawable.menu_reply);
                  }
@@ -73,7 +73,7 @@ index 0000000..0000000 100644
                      items.add(LocaleController.getString(R.string.Copy));
                      options.add(OPTION_COPY);
                      icons.add(R.drawable.msg_copy);
-@@ -49028,7 +49029,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -49022,7 +49023,7 @@ public class ChatActivity extends BaseFragment implements
                      options.add(OPTION_REPLY);
                      icons.add(R.drawable.menu_reply);
                  }

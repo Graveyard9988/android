@@ -152,7 +152,7 @@ index 0000000..0000000 100644
      }
  
      // entiny: Saved Messages centers like any other chat header now; only non-chat headers (no dialog yet, reply-comments, Replies pseudo-user) stay excluded.
-@@ -2126,7 +2127,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -2120,7 +2121,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
      private void checkActionBar(boolean animated) {
          if (actionBar != null) {
              actionBar.checkAvatarContainerWidth(animated);

@@ -64,7 +64,7 @@ class GhostPill(context: Context, resourcesProvider: Theme.ResourcesProvider?) :
         if (fragment != null) {
             BulletinFactory.of(fragment)
                 .createSuccessBulletin(
-                    LocaleController.getString(if (wasActive) R.string.InuGhostModeDisabled else R.string.InuGhostModeEnabled)
+                    LocaleController.getString(if (wasActive) R.string.InuGhostDisabled else R.string.InuGhostEnabled)
                 )
                 .show()
         }

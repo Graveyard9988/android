@@ -36,7 +36,7 @@ index 0000000..0000000 100644
      protected void loadUnknownDialog(final TLRPC.InputPeer peer, long taskId) {
          if (peer == null) {
              return;
-@@ -17522,6 +17532,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -17520,6 +17530,7 @@ public class MessagesController extends BaseController implements NotificationCe
              channelPts = channelsPts.get(channelId);
              if (channelPts != 0) {
                  AndroidUtilities.runOnUIThread(() -> {
@@ -44,7 +44,7 @@ index 0000000..0000000 100644
                      NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.onReceivedChannelDifference, channelId);
                  });
                  return;
-@@ -18532,6 +18543,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -18530,6 +18541,7 @@ public class MessagesController extends BaseController implements NotificationCe
          pushMessages.add(obj);
  
          getMessagesStorage().putMessages(messagesArr, true, true, false, 0, 0, 0);

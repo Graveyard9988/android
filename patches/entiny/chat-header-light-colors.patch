@@ -183,7 +183,7 @@ index 0000000..0000000 100644
                  inu_updateMenuSlotAvatar();
              }
  
-@@ -18562,6 +18552,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -18559,6 +18549,9 @@ public class ChatActivity extends BaseFragment implements
              }
              invalidateAllGlassAttachedViews();
              checkSystemBarColors();
@@ -193,7 +193,7 @@ index 0000000..0000000 100644
          }
  
          int inputFieldHeight = 0;
-@@ -45166,22 +45159,26 @@ public class ChatActivity extends BaseFragment implements
+@@ -45160,22 +45153,26 @@ public class ChatActivity extends BaseFragment implements
                      return compactColor;
                  }
              }
@@ -351,7 +351,7 @@ index 0000000..0000000 100644
      }
  
      public void setCommunityItemVisible(boolean visible) {
-@@ -1275,7 +1283,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -1270,7 +1278,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
          }
          boolean marquee = desu.inugram.InuConfig.CHAT_TITLE_MARQUEE.getValue();
          titleTextView.setScrollNonFitText(marquee);
@@ -360,7 +360,7 @@ index 0000000..0000000 100644
          titleTextView.setRightDrawableOutside(inu_titleRightDrawableOutside(marquee));
          titleTextView.setText(value);
          rightDrawableIsScam = false;
-@@ -2030,7 +2038,12 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -2024,7 +2032,12 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
      }
  
      private int getThemedColor(int key) {
@@ -374,7 +374,7 @@ index 0000000..0000000 100644
      }
  
      // updateColors runs on every theme frame: reuse the filters while their color is unchanged
-@@ -2048,6 +2061,15 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -2042,6 +2055,15 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
      /** also called on every theme update (Theme.Colorable) */
      @Override
      public void updateColors() {
@@ -390,7 +390,7 @@ index 0000000..0000000 100644
          if (currentTypingDrawable != null) {
              currentTypingDrawable.setColor(getThemedColor(Theme.key_chat_status));
          }
-@@ -2087,7 +2109,6 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -2081,7 +2103,6 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
      }
  
      private void checkActionBar(boolean animated) {

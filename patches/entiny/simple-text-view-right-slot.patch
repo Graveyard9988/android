@@ -5,8 +5,7 @@ Subject: Add a second right-drawable slot with its own click target to SimpleTex
 
 ---
  .../telegram/ui/ActionBar/SimpleTextView.java | 74 +++++++++++++++++--
- .../ui/Components/ChatAvatarContainer.java    |  1 +
- 2 files changed, 67 insertions(+), 8 deletions(-)
+ 1 file changed, 66 insertions(+), 8 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java
 index 0000000..0000000 100644
@@ -170,15 +169,3 @@ index 0000000..0000000 100644
      }
  
      public static interface PressableDrawable {
-diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-index 0000000..0000000 100644
---- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-+++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-@@ -993,6 +993,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
-             titleTextView.setRightDrawable(null);
-             rightDrawableContentDescription = null;
-         }
-+        desu.inugram.helpers.security.GhostHelper.applyChatTitleGhost(parentFragment, titleTextView);
-         checkActionBar(animated);
-     }
- 

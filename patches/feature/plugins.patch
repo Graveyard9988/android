@@ -1130,7 +1130,7 @@ index 0000000..0000000 100644
              );
              if (avatarImageIsHidden) {
                  avatarImageView.setVisibility(GONE);
-@@ -1101,6 +1102,12 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -1100,6 +1101,12 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
              setSubtitle(BusinessLinksController.stripHttps(parentFragment.businessLink.link));
              return;
          }
