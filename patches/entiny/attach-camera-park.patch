@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Mon, 30 Nov 2026 15:24:43 +0200
+Subject: Turn the attach menu camera off while its tile is scrolled off screen, under the optimized attachment menu toggle.
+
+---
+ .../telegram/ui/Components/ChatAttachAlertPhotoLayout.java    | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
+@@ -135,6 +135,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+     private static final int SHOW_FAST_SCROLL_MIN_COUNT = 30;
+     private final boolean needCamera;
+     public final boolean inu_cameraOutsideGrid;
++    private final desu.inugram.helpers.chat.AttachCameraParker inu_cameraParker = new desu.inugram.helpers.chat.AttachCameraParker(parentAlert, this);
+ 
+     private RecyclerListView cameraPhotoRecyclerView;
+     private LinearLayoutManager cameraPhotoLayoutManager;
+@@ -2626,6 +2627,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+         if (parentAlert.paused || !mediaEnabled || !CameraView.isCameraAllowed()) {
+             return;
+         }
++        if (inu_cameraParker.isParked()) return;
+         if (cameraView == null) {
+             final boolean lazy = !LiteMode.isEnabled(LiteMode.FLAGS_CHAT);
+             cameraView = new CameraViewInternal(getContext(), isCameraFrontfaceBeforeEnteringEditMode != null ? isCameraFrontfaceBeforeEnteringEditMode : parentAlert.openWithFrontFaceCamera, lazy);
+@@ -4872,6 +4874,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+                     if (builder != null) {
+                         builder.unsupported();
+                     }
++                    if (c != null && position == null) inu_cameraParker.onTileBottom(0);
+                     return;
+                 }
+             }
+@@ -4879,6 +4882,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+             final int left = viewHolder.itemView.getLeft();
+             final int right = left + itemSize;
+             final int bottom = top + desu.inugram.helpers.chat.AttachCameraHelper.cameraTileHeight(itemSize, dp(GAP));
++            if (c != null && position == null) inu_cameraParker.onTileBottom(bottom + parent.getY() + getY());
+ 
+             if (builder != null) {
+                 builder.add(left);
