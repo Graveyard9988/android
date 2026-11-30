@@ -252,7 +252,7 @@ class DrawerLayoutAdapter(
                 DrawerMenuConfig.Item.RECENT_CHATS ->
                     items.add(Item(ITEM_RECENT_CHATS, LocaleController.getString(R.string.InuRecentChats), R.drawable.msg_recent))
                 DrawerMenuConfig.Item.BOOKMARKS ->
-                    items.add(Item(ITEM_BOOKMARKS, LocaleController.getString(R.string.InuBookmarks), R.drawable.msg_fave))
+                    if (entry.item.isFeatureOn) items.add(Item(ITEM_BOOKMARKS, LocaleController.getString(R.string.InuBookmarks), R.drawable.msg_fave))
                 DrawerMenuConfig.Item.FEED ->
                     if (FeedHelper.isEnabled()) items.add(Item(ITEM_FEED, LocaleController.getString(R.string.InuFeed), R.drawable.msg_channel))
                 DrawerMenuConfig.Item.ARCHIVE ->

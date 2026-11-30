@@ -393,6 +393,7 @@ class DialogsMenuConfig(key: String) : MenuOrderConfig<DialogsMenuConfig.Item>(k
 
         override val isFeatureOn: Boolean
             get() = when (this) {
+                BOOKMARKS -> InuConfig.BOOKMARKS_ENABLED.value
                 RECENT_CHATS -> InuConfig.RECENT_CHATS_ENABLED.value
                 else -> true
             }
@@ -512,6 +513,7 @@ class MessageMenuConfig(key: String) : MenuOrderConfig<MessageMenuConfig.Item>(k
         override val isFeatureOn: Boolean
             get() = when (this) {
                 ADD_FILTER -> InuConfig.REGEX_FILTER_ENABLED.value
+                BOOKMARK -> InuConfig.BOOKMARKS_ENABLED.value
                 EDIT_HISTORY -> InuConfig.SAVE_EDITED_MESSAGES.value
                 SELECT -> MessageMenuGestureHelper.opensOnLongPress()
                 ACTIONS -> InuConfig.PLUGINS_ENABLED.value
@@ -575,6 +577,7 @@ class DrawerMenuConfig(key: String) : MenuOrderConfig<DrawerMenuConfig.Item>(key
 
         override val isFeatureOn: Boolean
             get() = when (this) {
+                BOOKMARKS -> InuConfig.BOOKMARKS_ENABLED.value
                 RECENT_CHATS -> InuConfig.RECENT_CHATS_ENABLED.value
                 else -> true
             }

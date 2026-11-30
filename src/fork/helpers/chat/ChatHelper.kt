@@ -559,7 +559,7 @@ object ChatHelper {
             icons.add(R.drawable.msg_notifications)
         }
 
-        if (isMenuItemEnabled(MessageMenuConfig.Item.BOOKMARK) && selectedObject.id > 0) {
+        if (selectedObject.id > 0 && isBookmarkMenuEnabled()) {
             val marked = BookmarksHelper.isBookmarked(activity.currentAccount, dialogId, selectedObject.id)
             items.add(LocaleController.getString(if (marked) R.string.InuBookmarkRemove else R.string.InuBookmarkAdd))
             options.add(OPTION_BOOKMARK)
@@ -1137,6 +1137,7 @@ object ChatHelper {
             }
 
             OPTION_BOOKMARK -> {
+                if (!InuConfig.BOOKMARKS_ENABLED.value) return true
                 val messages = selectedObjectGroup?.messages ?: listOf(selectedObject)
                 val result = BookmarksHelper.toggle(activity.currentAccount, selectedObject.getDialogId(), messages.map { it.id })
                 val text = when (result) {
@@ -1969,6 +1970,7 @@ object ChatHelper {
 
     // entiny: config assigns a fresh list on every change, so list identity is a safe cache key
     private fun isBookmarkMenuEnabled(): Boolean {
+        if (!InuConfig.BOOKMARKS_ENABLED.value) return false
         val source = InuConfig.MESSAGE_MENU_ITEMS.value
         bookmarkMenuState?.let { if (it.source === source) return it.enabled }
         val enabled = source.any { it.item == MessageMenuConfig.Item.BOOKMARK && it.enabled }

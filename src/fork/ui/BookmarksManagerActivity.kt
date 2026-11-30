@@ -2,8 +2,11 @@ package desu.inugram.ui
 
 import android.content.Context
 import android.view.View
+import desu.inugram.InuConfig
+import desu.inugram.SearchRegistry
 import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.chat.BookmarksHelper
+import desu.inugram.helpers.dialogs.DrawerHelper
 import desu.inugram.ui.settings.SettingsPageActivity
 import org.telegram.messenger.ChatObject
 import org.telegram.messenger.LocaleController.getString
@@ -13,7 +16,10 @@ import org.telegram.messenger.UserObject
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
 import org.telegram.ui.ActionBar.ActionBar
+import org.telegram.ui.ActionBar.ActionBarMenuItem
 import org.telegram.ui.ActionBar.AlertDialog
+import org.telegram.ui.ActionBar.Theme
+import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Components.ItemOptions
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
@@ -25,17 +31,27 @@ class BookmarksManagerActivity : SettingsPageActivity() {
     private var query = ""
     private var tab = TAB_ALL
     private var chips: ChipsRow? = null
+    private var searchAction: ActionBarMenuItem? = null
+    private var clearAction: ActionBarMenuItem? = null
+    private var actionsAvailable: Boolean? = null
     private val rows = HashMap<Int, Long>()
 
     override fun getTitle(): CharSequence = getString(R.string.InuBookmarks)
 
     override fun createView(context: Context): View {
         return super.createView(context).also {
-            addSearch(MENU_SEARCH, trim = true) { text ->
+            searchAction = addSearch(MENU_SEARCH, trim = true, onExpand = { expanded ->
+                if (!expanded && query.isNotEmpty()) {
+                    query = ""
+                    listView?.adapter?.update(false)
+                }
+            }) { text ->
                 query = text
                 listView?.adapter?.update(false)
             }
-            simpleActionBar.createMenu().addItem(MENU_CLEAR, R.drawable.msg_delete)
+            clearAction = simpleActionBar.createMenu().addItem(MENU_CLEAR, R.drawable.msg_delete)
+            actionsAvailable = null
+            updateActions(InuConfig.BOOKMARKS_ENABLED.value && BookmarksHelper.counts(currentAccount).isNotEmpty())
             simpleActionBar.setActionBarMenuOnItemClick(object : ActionBar.ActionBarMenuOnItemClick() {
                 override fun onItemClick(id: Int) {
                     when (id) {
@@ -65,6 +81,18 @@ class BookmarksManagerActivity : SettingsPageActivity() {
             .show()
     }
 
+    private fun updateActions(hasBookmarks: Boolean) {
+        if (actionsAvailable == hasBookmarks) return
+        actionsAvailable = hasBookmarks
+        if (!hasBookmarks && searchAction?.isSearchFieldVisible2 == true) {
+            query = ""
+            simpleActionBar.closeSearchField()
+        }
+        val visibility = if (hasBookmarks) View.VISIBLE else View.GONE
+        searchAction?.visibility = visibility
+        clearAction?.visibility = visibility
+    }
+
     private fun resolve(dialogId: Long): TLObject? {
         val controller = MessagesController.getInstance(currentAccount)
         return if (dialogId < 0) controller.getChat(-dialogId) else controller.getUser(dialogId)
@@ -85,28 +113,38 @@ class BookmarksManagerActivity : SettingsPageActivity() {
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         rows.clear()
-        val all = BookmarksHelper.counts(currentAccount).keys.mapNotNull { id -> resolve(id)?.let { id to it } }
-        val ctx = context ?: return
-        val chipsRow = chips ?: ChipsRow(ctx).also { chips = it }
-        chipsRow.bind(
-            listOf(
-                "${getString(R.string.FilterAllChats)} (${all.size})",
-                "${getString(R.string.FilterChannels)} (${all.count { tabOf(it.second) == TAB_CHANNELS }})",
-                "${getString(R.string.FilterGroups)} (${all.count { tabOf(it.second) == TAB_GROUPS }})",
-                "${getString(R.string.InuRecentChatsUsers)} (${all.count { tabOf(it.second) == TAB_USERS }})",
-                "${getString(R.string.FilterBots)} (${all.count { tabOf(it.second) == TAB_BOTS }})",
-            ),
-            tab,
-        ) { which ->
-            tab = which
-            listView?.adapter?.update(true)
-        }
-        items.add(UItem(UniversalAdapter.VIEW_TYPE_CUSTOM, true).also { it.view = chipsRow; it.intValue = 52 })
+        val enabled = InuConfig.BOOKMARKS_ENABLED.value
+        items.add(UItem.asRippleCheck(TOGGLE_MASTER, getString(R.string.Enable)).setChecked(enabled))
         items.add(UItem.asShadow(null))
+        if (!enabled) {
+            updateActions(false)
+            return
+        }
 
-        val shown = all.filter { (_, obj) ->
-            (tab == TAB_ALL || tabOf(obj) == tab) &&
-                (query.isEmpty() || titleOf(obj).lowercase(Locale.getDefault()).contains(query))
+        val counts = BookmarksHelper.counts(currentAccount)
+        updateActions(counts.isNotEmpty())
+        val all = counts.keys.mapNotNull { id -> resolve(id)?.let { id to it } }
+        val byTab = all.groupBy { tabOf(it.second) }
+        if (byTab.size < 2 || tab != TAB_ALL && tab !in byTab) tab = TAB_ALL
+        if (byTab.size > 1) {
+            val ctx = context ?: return
+            val chipsRow = chips ?: ChipsRow(ctx).also { chips = it }
+            val tabs = TAB_LABELS.indices.filter { it == TAB_ALL || it in byTab }
+            val labels = tabs.map { id ->
+                val size = if (id == TAB_ALL) all.size else byTab.getValue(id).size
+                "${getString(TAB_LABELS[id])} ($size)"
+            }
+            chipsRow.bind(labels, tabs.indexOf(tab)) { index ->
+                tab = tabs[index]
+                listView?.adapter?.update(true)
+            }
+            items.add(UItem(UniversalAdapter.VIEW_TYPE_CUSTOM, true).also { it.view = chipsRow; it.intValue = 52 })
+            items.add(UItem.asShadow(null))
+        }
+
+        val selected = if (tab == TAB_ALL) all else byTab.getValue(tab)
+        val shown = selected.filter { (_, obj) ->
+            query.isEmpty() || titleOf(obj).lowercase(Locale.getDefault()).contains(query)
         }
         if (shown.isEmpty()) {
             items.add(UItem.asShadow(getString(R.string.InuBookmarksEmpty)))
@@ -120,7 +158,19 @@ class BookmarksManagerActivity : SettingsPageActivity() {
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
-        if (item.view === chips) {
+        if (item.id == TOGGLE_MASTER) {
+            val enabled = InuConfig.BOOKMARKS_ENABLED.toggle()
+            (view as? TextCheckCell)?.apply {
+                setChecked(enabled)
+                setBackgroundColorAnimated(
+                    enabled,
+                    Theme.getColor(if (enabled) Theme.key_windowBackgroundChecked else Theme.key_windowBackgroundUnchecked),
+                )
+            }
+            DrawerHelper.notifyDataChanged()
+            return
+        }
+        if (chips != null && item.view === chips) {
             chips?.tap(x)
             return
         }
@@ -145,8 +195,22 @@ class BookmarksManagerActivity : SettingsPageActivity() {
         private const val TAB_GROUPS = 2
         private const val TAB_USERS = 3
         private const val TAB_BOTS = 4
+        private const val TOGGLE_MASTER = 1
         private const val ROW_BASE = 30_000
+        private val TAB_LABELS = intArrayOf(
+            R.string.FilterAllChats, R.string.FilterChannels, R.string.FilterGroups,
+            R.string.InuRecentChatsUsers, R.string.FilterBots,
+        )
         private val MENU_SEARCH = InuUtils.generateId()
         private val MENU_CLEAR = InuUtils.generateId()
+
+        val PAGE = SearchRegistry.Page(
+            slug = "bookmarks",
+            titleRes = R.string.InuBookmarks,
+            iconRes = R.drawable.entiny_bookmarks,
+            factory = ::BookmarksManagerActivity,
+            entries = listOf(SearchRegistry.Entry("bookmarks-master", R.string.InuBookmarks, TOGGLE_MASTER)),
+            autoCollect = false,
+        )
     }
 }

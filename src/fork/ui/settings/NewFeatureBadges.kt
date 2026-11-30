@@ -4,6 +4,7 @@ object NewFeatureBadges {
     // entiny: settings added in the current release cycle, keep in sync with the draft changelog (see changelog skill)
     private val SLUGS = setOf(
         "feed-channels",
+        "bookmarks-master",
         "hide-profile-stories-tab",
         "chat-list-avatar-percent",
         "voice-enhance",

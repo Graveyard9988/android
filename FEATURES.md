@@ -117,7 +117,7 @@ entinygram is built on top of [inugram](https://github.com/teidesu/inugram). for
 - **link previews** — never generate or send them, or send the preview's media straight from its menu
 - **message menu** — message details and json, hide a message until you leave the chat, copy photo
 - **export chat** as json or html with media, including voice and video messages
-- **bookmarks** — up to 500 per chat, star next to the time, tap to jump to the message
+- **bookmarks** — enable from home & chat list settings, save up to 500 per chat, and tap a bookmark to jump to its message. bookmarked messages show a star next to the time, and category filters appear when they can narrow the list
 - **silent broadcast bell** — moved out of the input into the chat menu
 - **reactions** — hide them, disable setting them, hide chat-list badges, mark read instantly
 - **chat menu** — privacy and local-data actions grouped under entinygram, with its own order section

@@ -3,6 +3,7 @@ package desu.inugram
 import android.content.Intent
 import desu.inugram.helpers.security.ParanoiaHelper
 import desu.inugram.helpers.security.PasscodeHelper
+import desu.inugram.ui.BookmarksManagerActivity
 import desu.inugram.ui.settings.AdditionalSettingsActivity
 import desu.inugram.ui.settings.AiEditorSettingsActivity
 import desu.inugram.ui.settings.AiSettingsActivity
@@ -94,6 +95,7 @@ object SearchRegistry {
             Schemas.ANNOYANCES.page,
             GhostModeSettingsActivity.PAGE,
             PillStackSettingsActivity.PAGE,
+            BookmarksManagerActivity.PAGE,
             WeatherLocationActivity.PAGE,
             AntiDeletionSettingsActivity.PAGE,
             RegexFilterSettingsActivity.PAGE,

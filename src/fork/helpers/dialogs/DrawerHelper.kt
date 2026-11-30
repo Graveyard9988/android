@@ -732,7 +732,7 @@ object DrawerHelper {
             }
 
             DrawerLayoutAdapter.ITEM_BOOKMARKS -> {
-                nav.presentFragment(desu.inugram.ui.BookmarksManagerActivity())
+                if (InuConfig.BOOKMARKS_ENABLED.value) nav.presentFragment(desu.inugram.ui.BookmarksManagerActivity())
                 close()
             }
 
@@ -844,8 +844,10 @@ object DrawerHelper {
                         RecentChatsHelper.show(instance, instance.getActionBar())
                     }
                 }
-                DialogsMenuConfig.Item.BOOKMARKS -> io.add(R.drawable.msg_fave, getString(R.string.InuBookmarks)) {
-                    instance.presentFragment(desu.inugram.ui.BookmarksManagerActivity())
+                DialogsMenuConfig.Item.BOOKMARKS -> if (entry.item.isFeatureOn) {
+                    io.add(R.drawable.msg_fave, getString(R.string.InuBookmarks)) {
+                        if (InuConfig.BOOKMARKS_ENABLED.value) instance.presentFragment(desu.inugram.ui.BookmarksManagerActivity())
+                    }
                 }
                 DialogsMenuConfig.Item.CLEAR_CACHE -> io.add(R.drawable.entiny_trash, getString(R.string.InuClearCache)) {
                     showClearCacheOptions(instance)
