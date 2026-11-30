@@ -112,7 +112,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -9127,8 +9127,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9139,8 +9139,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
      }
  
@@ -123,7 +123,7 @@ index 0000000..0000000 100644
          final float baseTranslationY = top
              - floatingButtonPanOffset;
  
-@@ -14472,7 +14472,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14497,7 +14497,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          } else if (communityId != 0) {
              return navigationBarHeight + dp(12 + 48 + 12);
          } else {
@@ -132,7 +132,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -14530,7 +14530,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14555,7 +14555,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
      }
  

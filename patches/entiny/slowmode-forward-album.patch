@@ -32,7 +32,7 @@ index 0000000..0000000 100644
      private int hasPoll;
      private boolean hasInvoice;
  
-@@ -2853,6 +2854,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2856,6 +2857,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
              resetDelegate = arguments.getBoolean("resetDelegate", true);
              messagesCount = arguments.getInt("messagesCount", 0);
@@ -40,7 +40,7 @@ index 0000000..0000000 100644
              hasPoll = arguments.getInt("hasPoll", 0);
              hasInvoice = arguments.getBoolean("hasInvoice", false);
              showSetPasswordConfirm = arguments.getBoolean("showSetPasswordConfirm", showSetPasswordConfirm);
-@@ -10476,7 +10478,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10495,7 +10497,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
      }
  
      private boolean validateSlowModeDialog(long dialogId) {
