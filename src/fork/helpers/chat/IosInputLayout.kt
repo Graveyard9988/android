@@ -16,6 +16,7 @@ object IosInputLayout {
     const val COMPACT_TEXT_INSET_DP = 4
     const val SENDER_SELECT_WIDTH_DP = 36
     const val BOT_BUTTON_WIDTH_DP = 36
+    const val MENU_BUTTON_WIDTH_DP = 36
     const val AI_BUTTON_SIZE_REDUCTION_DP = 10
     private const val BOT_COMMANDS_MIN_WIDTH_DP = 40
 
@@ -135,15 +136,13 @@ object IosInputLayout {
         if (IosInputHelper.isAppearance() && !hasInsideRightIcon) {
             rightDp = height + gapDp + NO_ICON_TEXT_INSET_DP
         } else if (ChatInputMenuHelper.isMenuButtonVisible(v)) {
-            rightDp += height + gapDp
+            rightDp = if (hasInsideRightIcon) height + gapDp + MENU_BUTTON_WIDTH_DP else rightDp + MENU_BUTTON_WIDTH_DP + gapDp
         }
         field.setRightMarginPx(dp((rightDp + reserve + nearWidthDp).toFloat()))
         emoji?.setRightMarginPx(dp((gapDp + reserve).toFloat()))
         v.recordedAudioPanel?.setRightMarginPx(if (v.editingMessageObject == null) max(0, sendButtonWidthPx - dp(height.toFloat())) else 0)
-        ChatInputMenuHelper.getMenuButton(v)?.let {
-            IosInputHelper.setInputMenuButtonIconInset(it, hasInsideRightIcon)
-            it.translationX = dp(IosInputHelper.getInputMenuButtonOffsetDp(hasInsideRightIcon, height, gapDp).toFloat()).toFloat()
-        }
+        ChatInputMenuHelper.getMenuButton(v)?.translationX =
+            if (hasInsideRightIcon) -dp((height + gapDp + reserve).toFloat()).toFloat() else 0f
     }
 
     @JvmStatic

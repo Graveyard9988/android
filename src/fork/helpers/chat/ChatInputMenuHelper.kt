@@ -31,27 +31,40 @@ import desu.inugram.helpers.translate.engine.EntinyTranslate
 
 object ChatInputMenuHelper {
     private const val MENU_BUTTON_TAG = "inu_chat_input_menu_button"
+    private const val MENU_RIPPLE_SIZE_DP = 32
 
     @JvmStatic
     fun attach(enterView: ChatActivityEnterView) {
         val container = enterView.messageEditTextContainer ?: return
         val context = enterView.context ?: return
         val theme = enterView.parentFragment?.resourceProvider
+        val height = ChatActivityEnterView.DEFAULT_HEIGHT
+        val placement = enterView.isIosButtonPlacement
+        val width = if (placement) IosInputLayout.MENU_BUTTON_WIDTH_DP else height
+        val selectorColor = Theme.getColor(Theme.key_listSelector, theme)
 
         val button = ImageView(context).apply {
             tag = MENU_BUTTON_TAG
             scaleType = ImageView.ScaleType.CENTER
             setImageResource(R.drawable.ic_ab_other)
             contentDescription = LocaleController.getString(R.string.AccDescrMoreOptions)
-            background = NonIslandHelper.createInputButtonSelector(Theme.getColor(Theme.key_listSelector, theme))
+            background = if (placement) {
+                Theme.createInsetRoundRectDrawable(
+                    selectorColor,
+                    dp(MENU_RIPPLE_SIZE_DP / 2f).toFloat(),
+                    dp((width - MENU_RIPPLE_SIZE_DP) / 2f),
+                    dp((height - MENU_RIPPLE_SIZE_DP) / 2f),
+                )
+            } else {
+                NonIslandHelper.createInputButtonSelector(selectorColor)
+            }
             setColorFilter(PorterDuffColorFilter(Theme.getColor(Theme.key_glass_defaultIcon, theme), PorterDuff.Mode.SRC_IN))
             visibility = View.GONE
             ScaleStateListAnimator.apply(this)
             setOnClickListener { showMenu(enterView, this) }
         }
 
-        val size = ChatActivityEnterView.DEFAULT_HEIGHT
-        container.addView(button, LayoutHelper.createFrame(size, size, Gravity.BOTTOM or if (LocaleController.isRTL && !enterView.isIosButtonPlacement) Gravity.LEFT else Gravity.RIGHT))
+        container.addView(button, LayoutHelper.createFrame(width, height, Gravity.BOTTOM or if (LocaleController.isRTL && !placement) Gravity.LEFT else Gravity.RIGHT))
     }
 
     @JvmStatic
