@@ -881,6 +881,21 @@
     <string name="InuGhostHidePostViews">Не надсилати перегляди постів</string>
     <string name="InuGhostHideTyping">Приховати набір тексту та прогрес завантаження</string>
     <string name="InuGhostHideVoiceRead">Не позначати голосові та відеоповідомлення прослуханими</string>
+    <string name="InuGhostLiveAlertChat">Telegram показує всіх учасників цього відеочату у списку, а каналу, від імені якого можна увійти, тут немає. Все одно увійти від свого імені?</string>
+    <string name="InuGhostLiveAlertLink">Увійти в цей відеочат від імені **%1$s**?</string>
+    <string name="InuGhostLiveAlertRejected">Telegram не дозволив увійти в цей відеочат або трансляцію від імені каналу. Все одно увійти від свого імені?</string>
+    <string name="InuGhostLiveAlertStory">Автор прямого ефіру в історії бачить усіх глядачів, а дивитися від імені каналу Telegram не дозволяє. Все одно дивитися?</string>
+    <string name="InuGhostLiveAlertTitle">Вас буде видно</string>
+    <string name="InuGhostLiveAnonymous">Дивитися ефіри анонімно</string>
+    <string name="InuGhostLiveFallback">Якщо сховатися не можна</string>
+    <string name="InuGhostLiveFallbackAsk">Питати щоразу</string>
+    <string name="InuGhostLiveFallbackJoin">Увійти від свого імені</string>
+    <string name="InuGhostLiveFallbackSkip">Не входити</string>
+    <string name="InuGhostLiveInfo">До відеочатів і трансляцій вхід виконується від імені каналу, від якого ви можете виступати, а статус «говорить» ніколи не надсилається. Telegram зберігає список усіх глядачів на сервері, тому для прямих ефірів в історіях і чатів, куди можна увійти лише зі свого акаунта, діє правило вище.</string>
+    <string name="InuGhostLiveJoinAnyway">Все одно увійти</string>
+    <string name="InuGhostLiveJoinedAs">Вхід від імені %1$s</string>
+    <string name="InuGhostLiveListenersHidden">У цьому відеочаті список слухачів приховано. Вхід без мікрофона від свого імені</string>
+    <string name="InuGhostLiveSkipped">Не підключено: Telegram показав би вас як глядача</string>
     <string name="InuGhostMarkReadLocally">Позначати прочитаним локально</string>
     <string name="InuGhostMarkReadLocallyInfo">Скидати лічильник непрочитаних повідомлень при відкритті чату в режимі примари, залишаючи його непрочитаним на сервері.</string>
     <string name="InuGhostMode">Режим примари</string>
@@ -888,6 +903,8 @@
     <string name="InuGhostModeMaster">Режим примари</string>
     <string name="InuGhostOverrideAlways">Завжди приховувати</string>
     <string name="InuGhostOverrideDefault">За замовчуванням</string>
+    <string name="InuGhostOverrideLive">Ефіри: %1$s</string>
+    <string name="InuGhostOverrideLiveInfo">Стосується відеочатів, трансляцій і прямих ефірів в історіях цього чату. «Завжди приховувати» працює навіть з вимкненим режимом примари, «За замовчуванням» слідує загальному налаштуванню.</string>
     <string name="InuGhostOverrideNever">Ніколи не приховувати</string>
     <string name="InuGhostOverrideRead">Прочитання: %1$s</string>
     <string name="InuGhostOverrideReadInfo">Також покриває прослуховування голосових і відеоповідомлень.</string>
@@ -895,7 +912,7 @@
     <string name="InuGhostOverrides">Налаштування для чатів</string>
     <string name="InuGhostOverridesAdd">Додати чат</string>
     <string name="InuGhostOverridesEmpty">Ще немає налаштувань для чатів. Додати чат можна також з меню чату.</string>
-    <string name="InuGhostOverridesHint">Перевизначайте позначки про прочитання та набір тексту для окремих чатів. Також доступно в меню чату.</string>
+    <string name="InuGhostOverridesHint">Перевизначайте позначки про прочитання, набір тексту та перегляд ефірів для окремих чатів. Також доступно в меню чату.</string>
     <string name="InuGhostOverridesInfo">Натисніть на чат, щоб змінити або видалити його налаштування.</string>
     <string name="InuGhostOverridesRemoved">Налаштування видалено</string>
     <string name="InuGhostOverrideTyping">Набір тексту: %1$s</string>
@@ -904,6 +921,7 @@
     <string name="InuGhostPresenceMode">Статус онлайн</string>
     <string name="InuGhostPresenceModeDelayed">Переходити офлайн невдовзі після входу в мережу</string>
     <string name="InuGhostPresenceModeHidden">Завжди прихований</string>
+    <string name="InuGhostPresenceModeInfo">З «Завжди прихований» той, хто телефонує, бачить «Очікування» замість «Виклик» і не може зрозуміти, що ваш телефон у мережі. З прихованим або відкладеним статусом ви знову виходите з мережі одразу після того, як зателефонували, відповіли чи увійшли в дзвінок.</string>
     <string name="InuGhostPresenceModeNormal">Звичайний</string>
     <string name="InuGhostReadOnSend">Читати при надсиланні</string>
     <string name="InuGifSeekbar">Слайдер прокручування GIF</string>

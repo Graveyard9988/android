@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: entinyGram <entinygram@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 02:46:00 +0330
+Subject: View live anonymously in calls and live stories
+
+---
+ .../main/java/org/telegram/messenger/voip/VoIPService.java    | 1 +
+ .../main/java/org/telegram/ui/Components/voip/VoIPHelper.java | 4 ++++
+ .../src/main/java/org/telegram/ui/Stories/LivePlayer.java     | 1 +
+ 3 files changed, 6 insertions(+)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
+index 0000000..0000000 100755
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
+@@ -2225,6 +2225,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+ 				} else {
+ 					AndroidUtilities.runOnUIThread(() -> {
+ 						if ("JOIN_AS_PEER_INVALID".equals(error.text)) {
++							desu.inugram.helpers.security.LiveGhostHelper.onJoinAsRejected(currentAccount, chat, groupCall, groupCallPeer, joinHash);
+ 							if (chat != null) {
+ 								TLRPC.ChatFull chatFull = MessagesController.getInstance(currentAccount).getChatFull(chat.id);
+ 								if (chatFull != null) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPHelper.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPHelper.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPHelper.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPHelper.java
+@@ -320,6 +320,10 @@ public class VoIPHelper {
+ 		if (SystemClock.elapsedRealtime() - lastCallTime < (chat != null ? 200 : 2000)) {
+ 			return;
+ 		}
++		// entiny: RTMP livestream entry points skip the join-as picker with checkJoiner=false and no peer, so they would join as self
++		if ((checkJoiner || peer == null) && chat != null && !createCall && desu.inugram.helpers.security.LiveGhostHelper.interceptGroupCallJoin(activity, fragment, accountInstance, chat, hash, (joinAs, hasFew) -> doInitiateCall(user, chat, hash, joinAs, hasFew, videoCall, canVideoCall, false, activity, fragment, accountInstance, false, false, isRtmpStream))) {
++			return;
++		}
+ 		if (checkJoiner && chat != null && !createCall) {
+ 			TLRPC.ChatFull chatFull = accountInstance.getMessagesController().getChatFull(chat.id);
+ 			if (chatFull != null && chatFull.groupcall_default_join_as != null) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/LivePlayer.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/LivePlayer.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/LivePlayer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/LivePlayer.java
+@@ -225,6 +225,7 @@ public class LivePlayer implements NotificationCenter.NotificationCenterDelegate
+ 
+     private void init() {
+         if (destroyed) return;
++        if (!outgoing && !desu.inugram.helpers.security.LiveGhostHelper.allowLiveStoryJoin(this, context, dialogId, inputCall, this::init)) return;
+ 
+         instance = NativeInstance.makeGroup(
+                 VoIPHelper.getLogFilePath("live_" + inputCall.id),

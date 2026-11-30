@@ -881,6 +881,21 @@
     <string name="InuGhostHidePostViews">عدم إرسال مشاهدات المنشورات</string>
     <string name="InuGhostHideTyping">إخفاء الكتابة وتقدم الرفع</string>
     <string name="InuGhostHideVoiceRead">عدم تحديد الرسائل الصوتية والمرئية كمشغَّلة</string>
+    <string name="InuGhostLiveAlertChat">يعرض Telegram كل من في محادثة الفيديو هذه في قائمة المشاركين، ولا توجد هنا قناة يمكنك الانضمام باسمها. هل تريد الانضمام بحسابك على أي حال؟</string>
+    <string name="InuGhostLiveAlertLink">الانضمام إلى محادثة الفيديو هذه باسم **%1$s**؟</string>
+    <string name="InuGhostLiveAlertRejected">لم يسمح Telegram بالانضمام إلى محادثة الفيديو أو البث المباشر هذا باسم قناة. هل تريد الانضمام بحسابك على أي حال؟</string>
+    <string name="InuGhostLiveAlertStory">يرى صاحب القصة المباشرة كل من يشاهدها، ولا يسمح Telegram بالمشاهدة باسم قناة. هل تريد المشاهدة على أي حال؟</string>
+    <string name="InuGhostLiveAlertTitle">ستكون مرئيًا</string>
+    <string name="InuGhostLiveAnonymous">مشاهدة البث المباشر دون الكشف عن هويتك</string>
+    <string name="InuGhostLiveFallback">عندما لا يمكنك البقاء مخفيًا</string>
+    <string name="InuGhostLiveFallbackAsk">السؤال في كل مرة</string>
+    <string name="InuGhostLiveFallbackJoin">الانضمام بحسابي</string>
+    <string name="InuGhostLiveFallbackSkip">عدم الانضمام</string>
+    <string name="InuGhostLiveInfo">يتم الانضمام إلى محادثات الفيديو والبث المباشر باسم قناة يمكنك التحدث باسمها، ولا تُرسل حالة «يتحدث» أبدًا. يسجّل Telegram جميع المشاهدين على خوادمه، لذا تتبع القصص المباشرة والمحادثات التي لا يمكن الانضمام إليها إلا بحسابك القاعدة أعلاه.</string>
+    <string name="InuGhostLiveJoinAnyway">الانضمام على أي حال</string>
+    <string name="InuGhostLiveJoinedAs">انضممت باسم %1$s</string>
+    <string name="InuGhostLiveListenersHidden">تُخفي محادثة الفيديو هذه قائمة المستمعين. انضممت بحسابك مع كتم الصوت</string>
+    <string name="InuGhostLiveSkipped">لم تنضم: كان Telegram سيُظهرك كمشاهد</string>
     <string name="InuGhostMarkReadLocally">تحديد كمقروء محلياً</string>
     <string name="InuGhostMarkReadLocallyInfo">إعادة تعيين عدّاد الرسائل غير المقروءة عند فتح محادثة في وضع الشبح، مع إبقائها غير مقروءة على الخادم.</string>
     <string name="InuGhostMode">وضع الشبح</string>
@@ -888,6 +903,8 @@
     <string name="InuGhostModeMaster">وضع الشبح</string>
     <string name="InuGhostOverrideAlways">إخفاء دائماً</string>
     <string name="InuGhostOverrideDefault">الافتراضي</string>
+    <string name="InuGhostOverrideLive">البث المباشر: %1$s</string>
+    <string name="InuGhostOverrideLiveInfo">يشمل محادثات الفيديو والبث المباشر والقصص المباشرة في هذه المحادثة. يعمل «إخفاء دائماً» حتى مع إيقاف وضع الشبح، ويتبع الافتراضي الإعداد العام.</string>
     <string name="InuGhostOverrideNever">عدم الإخفاء أبداً</string>
     <string name="InuGhostOverrideRead">القراءة: %1$s</string>
     <string name="InuGhostOverrideReadInfo">يشمل أيضاً الاستماع إلى الرسائل الصوتية والمرئية.</string>
@@ -895,7 +912,7 @@
     <string name="InuGhostOverrides">استثناءات لكل محادثة</string>
     <string name="InuGhostOverridesAdd">إضافة محادثة</string>
     <string name="InuGhostOverridesEmpty">لا توجد استثناءات لكل محادثة بعد. يمكنك أيضاً إضافة واحد من قائمة المحادثة.</string>
-    <string name="InuGhostOverridesHint">تخصيص إيصالات القراءة والكتابة لكل محادثة. متاحة أيضاً في قائمة المحادثة.</string>
+    <string name="InuGhostOverridesHint">تخصيص إيصالات القراءة والكتابة ومشاهدة البث المباشر لكل محادثة. متاحة أيضاً في قائمة المحادثة.</string>
     <string name="InuGhostOverridesInfo">انقر على محادثة لتعديل استثناءاتها أو إزالتها.</string>
     <string name="InuGhostOverridesRemoved">أُزيلت الاستثناءات</string>
     <string name="InuGhostOverrideTyping">الكتابة: %1$s</string>
@@ -904,6 +921,7 @@
     <string name="InuGhostPresenceMode">حالة الاتصال</string>
     <string name="InuGhostPresenceModeDelayed">قطع الاتصال بعد وقت قصير من الاتصال</string>
     <string name="InuGhostPresenceModeHidden">مخفية دائماً</string>
+    <string name="InuGhostPresenceModeInfo">مع \"مخفية دائماً\" يرى من يتصل بك \"في الانتظار\" بدلًا من \"يرن\"، فلا يعرف أن هاتفك متصل. ومع الحالة المخفية أو المؤجلة تعود غير متصل فور إجراء مكالمة أو الرد عليها أو الانضمام إليها.</string>
     <string name="InuGhostPresenceModeNormal">عادية</string>
     <string name="InuGhostReadOnSend">القراءة عند الإرسال</string>
     <string name="InuGifSeekbar">شريط تقدم للصور المتحركة</string>

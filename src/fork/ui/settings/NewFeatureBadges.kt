@@ -13,6 +13,7 @@ object NewFeatureBadges {
         "ios-profile-open",
         "ios-message-menu-trigger",
         "ios-message-menu-swipe",
+        "ghost-live-anonymous",
     )
 
     val active: Boolean get() = SLUGS.isNotEmpty()

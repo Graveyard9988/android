@@ -891,6 +891,21 @@ Tocca per personalizzare…</string>
     <string name="InuGhostHidePostViews">Non inviare le visualizzazioni dei post</string>
     <string name="InuGhostHideTyping">Nascondi digitazione e avanzamento del caricamento</string>
     <string name="InuGhostHideVoiceRead">Non segnare i messaggi vocali e video come riprodotti</string>
+    <string name="InuGhostLiveAlertChat">Telegram mostra tutti i presenti in questa chat video nell\'elenco dei partecipanti e qui non c\'è nessun canale con cui entrare. Entrare comunque con il tuo account?</string>
+    <string name="InuGhostLiveAlertLink">Entrare in questa chat video come **%1$s**?</string>
+    <string name="InuGhostLiveAlertRejected">Telegram non ha consentito di entrare in questa chat video o diretta come canale. Entrare comunque con il tuo account?</string>
+    <string name="InuGhostLiveAlertStory">Chi trasmette una storia in diretta vede tutti gli spettatori e Telegram non permette di guardarla come canale. Guardare comunque?</string>
+    <string name="InuGhostLiveAlertTitle">Sarai visibile</string>
+    <string name="InuGhostLiveAnonymous">Guarda le dirette in anonimo</string>
+    <string name="InuGhostLiveFallback">Se non puoi restare nascosto</string>
+    <string name="InuGhostLiveFallbackAsk">Chiedi ogni volta</string>
+    <string name="InuGhostLiveFallbackJoin">Entra con il mio account</string>
+    <string name="InuGhostLiveFallbackSkip">Non entrare</string>
+    <string name="InuGhostLiveInfo">Entri nelle chat video e nelle dirette come un canale per cui puoi parlare, e lo stato «sta parlando» non viene mai inviato. Telegram registra ogni spettatore sui suoi server, quindi le storie in diretta e le chat in cui può entrare solo il tuo account seguono la regola qui sopra.</string>
+    <string name="InuGhostLiveJoinAnyway">Entra comunque</string>
+    <string name="InuGhostLiveJoinedAs">Sei entrato come %1$s</string>
+    <string name="InuGhostLiveListenersHidden">Questa chat video nasconde l\'elenco degli ascoltatori. Sei entrato silenziato con il tuo account</string>
+    <string name="InuGhostLiveSkipped">Non sei entrato: Telegram ti mostrerebbe come spettatore</string>
     <string name="InuGhostMarkReadLocally">Segna come letto localmente</string>
     <string name="InuGhostMarkReadLocallyInfo">Azzera il contatore dei messaggi non letti aprendo una chat in Modalità Fantasma, mantenendola non letta sul server.</string>
     <string name="InuGhostMode">Modalità Fantasma</string>
@@ -898,6 +913,8 @@ Tocca per personalizzare…</string>
     <string name="InuGhostModeMaster">Modalità Fantasma</string>
     <string name="InuGhostOverrideAlways">Nascondi sempre</string>
     <string name="InuGhostOverrideDefault">Predefinito</string>
+    <string name="InuGhostOverrideLive">Dirette: %1$s</string>
+    <string name="InuGhostOverrideLiveInfo">Riguarda chat video, dirette e storie in diretta di questa chat. Nascondi sempre funziona anche con la Modalità Fantasma disattivata, Predefinito segue l\'impostazione globale.</string>
     <string name="InuGhostOverrideNever">Non nascondere mai</string>
     <string name="InuGhostOverrideRead">Lettura: %1$s</string>
     <string name="InuGhostOverrideReadInfo">Copre anche l\'ascolto dei messaggi vocali e video.</string>
@@ -905,7 +922,7 @@ Tocca per personalizzare…</string>
     <string name="InuGhostOverrides">Eccezioni per chat</string>
     <string name="InuGhostOverridesAdd">Aggiungi chat</string>
     <string name="InuGhostOverridesEmpty">Ancora nessuna eccezione per chat. Puoi aggiungerne una anche dal menu della chat.</string>
-    <string name="InuGhostOverridesHint">Modifica conferme di lettura e digitazione per singola chat. Disponibile anche nel menu della chat.</string>
+    <string name="InuGhostOverridesHint">Modifica conferme di lettura, digitazione e visione delle dirette per singola chat. Disponibile anche nel menu della chat.</string>
     <string name="InuGhostOverridesInfo">Tocca una chat per modificarne o rimuoverne le eccezioni.</string>
     <string name="InuGhostOverridesRemoved">Eccezioni rimosse</string>
     <string name="InuGhostOverrideTyping">Digitazione: %1$s</string>
@@ -914,6 +931,7 @@ Tocca per personalizzare…</string>
     <string name="InuGhostPresenceMode">Stato online</string>
     <string name="InuGhostPresenceModeDelayed">Vai offline poco dopo essere andato online</string>
     <string name="InuGhostPresenceModeHidden">Sempre nascosto</string>
+    <string name="InuGhostPresenceModeInfo">Con \"Sempre nascosto\", chi ti chiama vede \"In attesa\" invece di \"Squilla\", quindi non può sapere che il tuo telefono è online. Con lo stato nascosto o ritardato torni offline subito dopo aver avviato, risposto o partecipato a una chiamata.</string>
     <string name="InuGhostPresenceModeNormal">Normale</string>
     <string name="InuGhostReadOnSend">Segna come letto all\'invio</string>
     <string name="InuGifSeekbar">Barra di scorrimento per le GIF</string>

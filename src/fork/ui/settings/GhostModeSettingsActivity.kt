@@ -23,6 +23,7 @@ class GhostModeSettingsActivity : SettingsPageActivity() {
             ExpandableBoolGroup.Option(R.string.InuGhostHideStoryRead, InuConfig.GHOST_HIDE_STORY_READ, TOGGLE_HIDE_STORY_READ),
             ExpandableBoolGroup.Option(R.string.InuGhostHidePostViews, InuConfig.GHOST_HIDE_POST_VIEWS, TOGGLE_HIDE_POST_VIEWS),
             ExpandableBoolGroup.Option(R.string.InuGhostHideTyping, InuConfig.GHOST_HIDE_TYPING, TOGGLE_HIDE_TYPING),
+            ExpandableBoolGroup.Option(R.string.InuGhostLiveAnonymous, InuConfig.GHOST_LIVE_ANONYMOUS, TOGGLE_LIVE_ANONYMOUS),
         ),
         sectionId = SECTION_GHOST_MODE,
     ).apply { expanded = true }
@@ -46,6 +47,15 @@ class GhostModeSettingsActivity : SettingsPageActivity() {
                 presenceModeLabel(),
             ).setEnabled(masterOn)
         )
+        items.add(UItem.asShadow(LocaleController.getString(R.string.InuGhostPresenceModeInfo)))
+        items.add(
+            UItem.asButton(
+                BUTTON_LIVE_FALLBACK,
+                LocaleController.getString(R.string.InuGhostLiveFallback),
+                liveFallbackLabel(),
+            ).setEnabled(liveFallbackEnabled())
+        )
+        items.add(UItem.asShadow(LocaleController.getString(R.string.InuGhostLiveInfo)))
         items.add(mkSubPageButton(BUTTON_MANAGE_OVERRIDES, LocaleController.getString(R.string.InuGhostOverrides)))
         items.add(UItem.asShadow(LocaleController.getString(R.string.InuGhostOverridesHint)))
         items.add(
@@ -57,6 +67,17 @@ class GhostModeSettingsActivity : SettingsPageActivity() {
         items.add(mkTwoLineCheckItem(TOGGLE_MARK_READ_LOCALLY, R.string.InuGhostMarkReadLocally, R.string.InuGhostMarkReadLocallyInfo, InuConfig.GHOST_MARK_READ_LOCALLY.value))
         items.add(UItem.asShadow(null))
     }
+
+    private fun liveFallbackEnabled(): Boolean =
+        (GhostHelper.isGhostActive() && InuConfig.GHOST_LIVE_ANONYMOUS.value) || GhostHelper.hasLiveAlwaysOverride()
+
+    private fun liveFallbackLabel(): String = liveFallbackLabels()[InuConfig.GHOST_LIVE_FALLBACK.value.coerceIn(0, 2)]
+
+    private fun liveFallbackLabels(): List<String> = listOf(
+        LocaleController.getString(R.string.InuGhostLiveFallbackAsk),
+        LocaleController.getString(R.string.InuGhostLiveFallbackJoin),
+        LocaleController.getString(R.string.InuGhostLiveFallbackSkip),
+    )
 
     private fun presenceModeLabel(): String = when (InuConfig.GHOST_PRESENCE_MODE.value) {
         InuConfig.GhostPresenceModeItem.HIDDEN -> LocaleController.getString(R.string.InuGhostPresenceModeHidden)
@@ -89,6 +110,14 @@ class GhostModeSettingsActivity : SettingsPageActivity() {
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.mainUserInfoChanged)
                 listView?.adapter?.update(true)
             }
+            BUTTON_LIVE_FALLBACK -> if (liveFallbackEnabled()) RadioItemOptions.show(
+                this, view,
+                liveFallbackLabels(),
+                InuConfig.GHOST_LIVE_FALLBACK.value,
+            ) { which ->
+                InuConfig.GHOST_LIVE_FALLBACK.value = which
+                listView?.adapter?.update(true)
+            }
             BUTTON_MANAGE_OVERRIDES -> presentFragment(GhostChatOverridesSettingsActivity())
             TOGGLE_READ_ON_SEND -> {
                 val new = InuConfig.GHOST_READ_ON_SEND.toggle()
@@ -112,6 +141,8 @@ class GhostModeSettingsActivity : SettingsPageActivity() {
         private val TOGGLE_HIDE_POST_VIEWS = InuUtils.generateId()
         private val TOGGLE_HIDE_TYPING = InuUtils.generateId()
         private val BUTTON_PRESENCE_MODE = InuUtils.generateId()
+        private val TOGGLE_LIVE_ANONYMOUS = InuUtils.generateId()
+        private val BUTTON_LIVE_FALLBACK = InuUtils.generateId()
         private val BUTTON_MANAGE_OVERRIDES = InuUtils.generateId()
 
         @JvmField
@@ -130,6 +161,8 @@ class GhostModeSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("ghost-hide-story-read", R.string.InuGhostHideStoryRead, TOGGLE_HIDE_STORY_READ),
                 SearchRegistry.Entry("ghost-hide-post-views", R.string.InuGhostHidePostViews, TOGGLE_HIDE_POST_VIEWS),
                 SearchRegistry.Entry("ghost-hide-typing", R.string.InuGhostHideTyping, TOGGLE_HIDE_TYPING),
+                SearchRegistry.Entry("ghost-live-anonymous", R.string.InuGhostLiveAnonymous, TOGGLE_LIVE_ANONYMOUS),
+                SearchRegistry.Entry("ghost-live-fallback", R.string.InuGhostLiveFallback, BUTTON_LIVE_FALLBACK),
                 SearchRegistry.Entry("ghost-presence-mode", R.string.InuGhostPresenceMode, BUTTON_PRESENCE_MODE),
                 SearchRegistry.Entry("ghost-auto-offline", R.string.InuGhostPresenceModeDelayed, BUTTON_PRESENCE_MODE),
                 SearchRegistry.Entry("ghost-chat-overrides", R.string.InuGhostOverrides, BUTTON_MANAGE_OVERRIDES),

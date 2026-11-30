@@ -882,6 +882,21 @@
     <string name="InuGhostHidePostViews">Gönderi görüntülemelerini gönderme</string>
     <string name="InuGhostHideTyping">Yazıyor ve yükleme durumunu gizle</string>
     <string name="InuGhostHideVoiceRead">Sesli ve görüntülü mesajları dinlendi olarak işaretleme</string>
+    <string name="InuGhostLiveAlertChat">Telegram bu görüntülü sohbetteki herkesi katılımcı listesinde gösterir ve burada adına katılabileceğin bir kanal yok. Yine de kendi hesabınla katılmak istiyor musun?</string>
+    <string name="InuGhostLiveAlertLink">Bu görüntülü sohbete **%1$s** olarak katılmak istiyor musun?</string>
+    <string name="InuGhostLiveAlertRejected">Telegram bu görüntülü sohbete veya canlı yayına kanal olarak katılmana izin vermedi. Yine de kendi hesabınla katılmak istiyor musun?</string>
+    <string name="InuGhostLiveAlertStory">Canlı hikâyeyi yayınlayan kişi tüm izleyicileri görür ve Telegram kanal olarak izlemeye izin vermez. Yine de izlemek istiyor musun?</string>
+    <string name="InuGhostLiveAlertTitle">Görünür olacaksın</string>
+    <string name="InuGhostLiveAnonymous">Canlı yayınları gizlice izle</string>
+    <string name="InuGhostLiveFallback">Gizli kalamadığında</string>
+    <string name="InuGhostLiveFallbackAsk">Her seferinde sor</string>
+    <string name="InuGhostLiveFallbackJoin">Kendi hesabımla katıl</string>
+    <string name="InuGhostLiveFallbackSkip">Katılma</string>
+    <string name="InuGhostLiveInfo">Görüntülü sohbetlere ve canlı yayınlara adına konuşabildiğin bir kanal olarak katılırsın ve «konuşuyor» durumu asla gönderilmez. Telegram tüm izleyicileri sunucularında listeler; bu yüzden canlı hikâyeler ve yalnızca kendi hesabınla katılabildiğin sohbetler yukarıdaki kurala uyar.</string>
+    <string name="InuGhostLiveJoinAnyway">Yine de katıl</string>
+    <string name="InuGhostLiveJoinedAs">%1$s olarak katıldın</string>
+    <string name="InuGhostLiveListenersHidden">Bu görüntülü sohbet dinleyici listesini gizliyor. Kendi hesabınla sessiz katıldın</string>
+    <string name="InuGhostLiveSkipped">Katılmadın: Telegram seni izleyici olarak gösterirdi</string>
     <string name="InuGhostMarkReadLocally">Yerel olarak okundu işaretle</string>
     <string name="InuGhostMarkReadLocallyInfo">Hayalet Modunda bir sohbet açıldığında okunmamış mesaj sayacını sıfırlar, ancak sunucuda okunmamış olarak tutar.</string>
     <string name="InuGhostMode">Hayalet Modu</string>
@@ -889,6 +904,8 @@
     <string name="InuGhostModeMaster">Hayalet Modu</string>
     <string name="InuGhostOverrideAlways">Her zaman gizle</string>
     <string name="InuGhostOverrideDefault">Varsayılan</string>
+    <string name="InuGhostOverrideLive">Canlı yayın: %1$s</string>
+    <string name="InuGhostOverrideLiveInfo">Bu sohbetteki görüntülü sohbetleri, canlı yayınları ve canlı hikâyeleri kapsar. Her zaman gizle, Hayalet Modu kapalıyken de çalışır; Varsayılan genel ayarı izler.</string>
     <string name="InuGhostOverrideNever">Asla gizleme</string>
     <string name="InuGhostOverrideRead">Okundu: %1$s</string>
     <string name="InuGhostOverrideReadInfo">Sesli ve görüntülü mesaj dinlemelerini de kapsar.</string>
@@ -896,7 +913,7 @@
     <string name="InuGhostOverrides">Sohbete özel ayarlar</string>
     <string name="InuGhostOverridesAdd">Sohbet ekle</string>
     <string name="InuGhostOverridesEmpty">Henüz sohbete özel ayar yok. Sohbet menüsünden de ekleyebilirsiniz.</string>
-    <string name="InuGhostOverridesHint">Okundu bilgisini ve yazıyor göstergesini sohbet başına değiştir. Sohbet menüsünde de var.</string>
+    <string name="InuGhostOverridesHint">Okundu bilgisini, yazıyor göstergesini ve canlı yayın izlemeyi sohbet başına değiştir. Sohbet menüsünde de var.</string>
     <string name="InuGhostOverridesInfo">Ayarlarını düzenlemek veya kaldırmak için bir sohbete dokunun.</string>
     <string name="InuGhostOverridesRemoved">Ayarlar kaldırıldı</string>
     <string name="InuGhostOverrideTyping">Yazıyor: %1$s</string>
@@ -905,6 +922,7 @@
     <string name="InuGhostPresenceMode">Çevrim içi durumu</string>
     <string name="InuGhostPresenceModeDelayed">Çevrim içi olduktan kısa süre sonra çevrim dışı ol</string>
     <string name="InuGhostPresenceModeHidden">Her zaman gizli</string>
+    <string name="InuGhostPresenceModeInfo">\"Her zaman gizli\" seçiliyken seni arayanlar \"Çalıyor\" yerine \"Bekleniyor\" görür, böylece telefonunun çevrimiçi olduğunu anlayamaz. Gizli veya gecikmeli durumda arama yaptıktan, yanıtladıktan ya da bir aramaya katıldıktan hemen sonra yeniden çevrimdışı olursun.</string>
     <string name="InuGhostPresenceModeNormal">Normal</string>
     <string name="InuGhostReadOnSend">Gönderirken okundu olarak işaretle</string>
     <string name="InuGifSeekbar">GIF\'ler için ilerleme çubuğu</string>

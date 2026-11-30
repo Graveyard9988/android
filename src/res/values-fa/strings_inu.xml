@@ -877,6 +877,21 @@
     <string name="InuGhostHidePostViews">ارسال نکردن بازدید پست</string>
     <string name="InuGhostHideTyping">پنهان کردن تایپ و پیشرفت بارگذاری</string>
     <string name="InuGhostHideVoiceRead">پیام‌های صوتی و تصویری را پخش‌شده علامت نزن</string>
+    <string name="InuGhostLiveAlertChat">تلگرام همهٔ افراد حاضر در این ویدیوچت را در فهرست شرکت‌کنندگان نشان می‌دهد و اینجا کانالی برای ورود با نام آن ندارید. با این حال با حساب خودتان وارد می‌شوید؟</string>
+    <string name="InuGhostLiveAlertLink">با نام **%1$s** وارد این ویدیوچت می‌شوید؟</string>
+    <string name="InuGhostLiveAlertRejected">تلگرام اجازه نداد با نام کانال وارد این ویدیوچت یا پخش زنده شوید. با این حال با حساب خودتان وارد می‌شوید؟</string>
+    <string name="InuGhostLiveAlertStory">میزبان استوری زنده همهٔ بینندگان را می‌بیند و تلگرام اجازهٔ تماشا با نام کانال را نمی‌دهد. با این حال تماشا می‌کنید؟</string>
+    <string name="InuGhostLiveAlertTitle">شما دیده خواهید شد</string>
+    <string name="InuGhostLiveAnonymous">تماشای پخش زنده به‌صورت ناشناس</string>
+    <string name="InuGhostLiveFallback">وقتی امکان پنهان ماندن نیست</string>
+    <string name="InuGhostLiveFallbackAsk">هر بار بپرس</string>
+    <string name="InuGhostLiveFallbackJoin">ورود با حساب خودم</string>
+    <string name="InuGhostLiveFallbackSkip">وارد نشو</string>
+    <string name="InuGhostLiveInfo">ورود به ویدیوچت‌ها و پخش‌های زنده با نام کانالی انجام می‌شود که می‌توانید از طرف آن صحبت کنید و وضعیت «در حال صحبت» هرگز ارسال نمی‌شود. تلگرام فهرست همهٔ بینندگان را روی سرور نگه می‌دارد، پس استوری‌های زنده و چت‌هایی که فقط با حساب خودتان می‌توان وارد شد از قانون بالا پیروی می‌کنند.</string>
+    <string name="InuGhostLiveJoinAnyway">با این حال وارد شو</string>
+    <string name="InuGhostLiveJoinedAs">ورود با نام %1$s</string>
+    <string name="InuGhostLiveListenersHidden">فهرست شنوندگان این ویدیوچت پنهان است. با میکروفون خاموش و با حساب خودتان وارد شدید</string>
+    <string name="InuGhostLiveSkipped">وارد نشد: تلگرام شما را به‌عنوان بیننده نشان می‌داد</string>
     <string name="InuGhostMarkReadLocally">علامت خوانده‌شده به‌صورت محلی</string>
     <string name="InuGhostMarkReadLocallyInfo">هنگام باز کردن گفتگو در حالت روح، شمارنده پیام‌های خوانده‌نشده را بازنشانی کن، اما روی سرور خوانده‌نشده بماند.</string>
     <string name="InuGhostMode">حالت روح</string>
@@ -884,6 +899,8 @@
     <string name="InuGhostModeMaster">حالت روح</string>
     <string name="InuGhostOverrideAlways">همیشه پنهان کن</string>
     <string name="InuGhostOverrideDefault">پیش‌فرض</string>
+    <string name="InuGhostOverrideLive">پخش زنده: %1$s</string>
+    <string name="InuGhostOverrideLiveInfo">شامل ویدیوچت‌ها، پخش‌های زنده و استوری‌های زندهٔ این گفتگو می‌شود. «همیشه پنهان کن» حتی با حالت روح خاموش هم کار می‌کند و پیش‌فرض از تنظیم سراسری پیروی می‌کند.</string>
     <string name="InuGhostOverrideNever">هرگز پنهان نکن</string>
     <string name="InuGhostOverrideRead">خواندن: %1$s</string>
     <string name="InuGhostOverrideReadInfo">شنیدن پیام‌های صوتی و تصویری را هم شامل می‌شود.</string>
@@ -891,7 +908,7 @@
     <string name="InuGhostOverrides">استثناها برای هر گفتگو</string>
     <string name="InuGhostOverridesAdd">افزودن گفتگو</string>
     <string name="InuGhostOverridesEmpty">هنوز استثنایی برای گفتگوها نیست. از منوی گفتگو هم می‌توانید یکی اضافه کنید.</string>
-    <string name="InuGhostOverridesHint">رسید خواندن و تایپ را برای هر گفتگو جداگانه تعیین کنید. در منوی گفتگو هم هست.</string>
+    <string name="InuGhostOverridesHint">رسید خواندن، تایپ و تماشای پخش زنده را برای هر گفتگو جداگانه تعیین کنید. در منوی گفتگو هم هست.</string>
     <string name="InuGhostOverridesInfo">برای ویرایش یا حذف استثناهای یک گفتگو روی آن ضربه بزنید.</string>
     <string name="InuGhostOverridesRemoved">استثناها حذف شدند</string>
     <string name="InuGhostOverrideTyping">تایپ: %1$s</string>
@@ -900,6 +917,7 @@
     <string name="InuGhostPresenceMode">وضعیت آنلاین</string>
     <string name="InuGhostPresenceModeDelayed">مدتی کوتاه پس از آنلاین شدن آفلاین شو</string>
     <string name="InuGhostPresenceModeHidden">همیشه پنهان</string>
+    <string name="InuGhostPresenceModeInfo">با \"همیشه پنهان\"، تماس‌گیرنده به‌جای \"در حال زنگ خوردن\" عبارت \"در انتظار\" را می‌بیند و نمی‌فهمد گوشی شما آنلاین است. با وضعیت پنهان یا تأخیری، بلافاصله پس از برقراری، پاسخ دادن یا پیوستن به تماس دوباره آفلاین می‌شوید.</string>
     <string name="InuGhostPresenceModeNormal">عادی</string>
     <string name="InuGhostReadOnSend">خواندن هنگام ارسال</string>
     <string name="InuGifSeekbar">نوار جستجوی گیف</string>

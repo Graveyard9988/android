@@ -881,6 +881,21 @@
     <string name="InuGhostHidePostViews">不发送帖子浏览记录</string>
     <string name="InuGhostHideTyping">隐藏正在输入和上传进度</string>
     <string name="InuGhostHideVoiceRead">不将语音和视频消息标记为已播放</string>
+    <string name="InuGhostLiveAlertChat">Telegram 会在参与者列表中显示此视频聊天中的所有人，而这里没有可用于加入的频道。仍要以你的账号加入吗？</string>
+    <string name="InuGhostLiveAlertLink">以 **%1$s** 的身份加入此视频聊天？</string>
+    <string name="InuGhostLiveAlertRejected">Telegram 不允许以频道身份加入此视频聊天或直播。仍要以你的账号加入吗？</string>
+    <string name="InuGhostLiveAlertStory">直播快拍的主播能看到所有观众，且 Telegram 不允许以频道身份观看。仍要观看吗？</string>
+    <string name="InuGhostLiveAlertTitle">你将被看到</string>
+    <string name="InuGhostLiveAnonymous">匿名观看直播</string>
+    <string name="InuGhostLiveFallback">无法隐藏身份时</string>
+    <string name="InuGhostLiveFallbackAsk">每次询问</string>
+    <string name="InuGhostLiveFallbackJoin">以我的账号加入</string>
+    <string name="InuGhostLiveFallbackSkip">不加入</string>
+    <string name="InuGhostLiveInfo">加入视频聊天和直播时会使用你可以代表其发言的频道身份，并且从不发送“正在讲话”状态。Telegram 会在服务器上记录所有观众，因此直播快拍以及只能用你自己账号加入的聊天将按上方规则处理。</string>
+    <string name="InuGhostLiveJoinAnyway">仍要加入</string>
+    <string name="InuGhostLiveJoinedAs">已以 %1$s 的身份加入</string>
+    <string name="InuGhostLiveListenersHidden">此视频聊天隐藏了听众列表。已以你的账号静音加入</string>
+    <string name="InuGhostLiveSkipped">未加入：Telegram 会将你显示为观众</string>
     <string name="InuGhostMarkReadLocally">本地标记为已读</string>
     <string name="InuGhostMarkReadLocallyInfo">在幽灵模式下打开聊天时重置未读消息计数器，同时在服务器上保持未读状态。</string>
     <string name="InuGhostMode">幽灵模式</string>
@@ -888,6 +903,8 @@
     <string name="InuGhostModeMaster">幽灵模式</string>
     <string name="InuGhostOverrideAlways">始终隐藏</string>
     <string name="InuGhostOverrideDefault">默认</string>
+    <string name="InuGhostOverrideLive">直播：%1$s</string>
+    <string name="InuGhostOverrideLiveInfo">适用于此聊天中的视频聊天、直播和直播快拍。“始终隐藏”即使关闭幽灵模式也会生效，“默认”遵循全局设置。</string>
     <string name="InuGhostOverrideNever">从不隐藏</string>
     <string name="InuGhostOverrideRead">已读：%1$s</string>
     <string name="InuGhostOverrideReadInfo">同样适用于语音和视频消息的收听。</string>
@@ -895,7 +912,7 @@
     <string name="InuGhostOverrides">单独聊天设置</string>
     <string name="InuGhostOverridesAdd">添加聊天</string>
     <string name="InuGhostOverridesEmpty">暂无单独聊天设置。也可以从聊天菜单中添加。</string>
-    <string name="InuGhostOverridesHint">按聊天单独设置已读回执和输入状态，聊天菜单中也可设置。</string>
+    <string name="InuGhostOverridesHint">按聊天单独设置已读回执、输入状态和直播观看，聊天菜单中也可设置。</string>
     <string name="InuGhostOverridesInfo">点击聊天以编辑或移除其设置。</string>
     <string name="InuGhostOverridesRemoved">已移除设置</string>
     <string name="InuGhostOverrideTyping">正在输入：%1$s</string>
@@ -904,6 +921,7 @@
     <string name="InuGhostPresenceMode">在线状态</string>
     <string name="InuGhostPresenceModeDelayed">上线后不久转为离线</string>
     <string name="InuGhostPresenceModeHidden">始终隐藏</string>
+    <string name="InuGhostPresenceModeInfo">选择“始终隐藏”时，来电者看到的是“等待中”而不是“响铃中”，无法得知你的手机在线。隐藏或延迟状态下，拨打、接听或加入通话后会立即重新显示为离线。</string>
     <string name="InuGhostPresenceModeNormal">正常</string>
     <string name="InuGhostReadOnSend">发送时标记已读</string>
     <string name="InuGifSeekbar">GIF 进度条</string>

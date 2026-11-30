@@ -2185,6 +2185,20 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     @JvmField
     val GHOST_HIDE_TYPING = BoolItem("ghost_hide_typing", false)
 
+    @JvmField
+    val GHOST_LIVE_ANONYMOUS = BoolItem("ghost_live_anonymous", false)
+
+    class GhostLiveFallbackItem : IntItem("ghost_live_fallback", ASK) {
+        companion object {
+            const val ASK = 0
+            const val JOIN = 1
+            const val SKIP = 2
+        }
+    }
+
+    @JvmField
+    val GHOST_LIVE_FALLBACK = GhostLiveFallbackItem()
+
     class GhostPresenceModeItem : IntItem("ghost_presence_mode", NORMAL) {
         companion object {
             const val NORMAL = 0

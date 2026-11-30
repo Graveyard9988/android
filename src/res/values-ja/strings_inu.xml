@@ -881,6 +881,21 @@
     <string name="InuGhostHidePostViews">投稿の閲覧履歴を送信しない</string>
     <string name="InuGhostHideTyping">入力中・アップロード中を隠す</string>
     <string name="InuGhostHideVoiceRead">音声・動画メッセージを再生済みにしない</string>
+    <string name="InuGhostLiveAlertChat">Telegramはこのビデオチャットの全員を参加者リストに表示します。ここには参加に使えるチャンネルがありません。それでも自分のアカウントで参加しますか？</string>
+    <string name="InuGhostLiveAlertLink">**%1$s** としてこのビデオチャットに参加しますか？</string>
+    <string name="InuGhostLiveAlertRejected">Telegramはこのビデオチャットまたはライブ配信へのチャンネルとしての参加を許可しませんでした。それでも自分のアカウントで参加しますか？</string>
+    <string name="InuGhostLiveAlertStory">ライブストーリーの配信者はすべての視聴者を確認でき、Telegramはチャンネルとしての視聴を許可していません。それでも視聴しますか？</string>
+    <string name="InuGhostLiveAlertTitle">あなたは表示されます</string>
+    <string name="InuGhostLiveAnonymous">ライブを匿名で視聴</string>
+    <string name="InuGhostLiveFallback">非表示にできない場合</string>
+    <string name="InuGhostLiveFallbackAsk">毎回確認</string>
+    <string name="InuGhostLiveFallbackJoin">自分のアカウントで参加</string>
+    <string name="InuGhostLiveFallbackSkip">参加しない</string>
+    <string name="InuGhostLiveInfo">ビデオチャットとライブ配信には、あなたが発言できるチャンネルとして参加し、「話し中」ステータスは送信されません。Telegramはすべての視聴者をサーバーに記録するため、ライブストーリーや自分のアカウントでしか参加できないチャットでは上の設定に従います。</string>
+    <string name="InuGhostLiveJoinAnyway">それでも参加</string>
+    <string name="InuGhostLiveJoinedAs">%1$s として参加しました</string>
+    <string name="InuGhostLiveListenersHidden">このビデオチャットはリスナー一覧を非表示にしています。自分のアカウントでミュートのまま参加しました</string>
+    <string name="InuGhostLiveSkipped">参加しませんでした：Telegramに視聴者として表示されるためです</string>
     <string name="InuGhostMarkReadLocally">ローカルで既読にする</string>
     <string name="InuGhostMarkReadLocallyInfo">ゴーストモードでチャットを開いたときに未読メッセージカウンターをリセットしますが、サーバー上では未読のまま維持します。</string>
     <string name="InuGhostMode">ゴーストモード</string>
@@ -888,6 +903,8 @@
     <string name="InuGhostModeMaster">ゴーストモード</string>
     <string name="InuGhostOverrideAlways">常に隠す</string>
     <string name="InuGhostOverrideDefault">デフォルト</string>
+    <string name="InuGhostOverrideLive">ライブ: %1$s</string>
+    <string name="InuGhostOverrideLiveInfo">このチャットのビデオチャット、ライブ配信、ライブストーリーに適用されます。「常に隠す」はゴーストモードがオフでも有効で、デフォルトは全体の設定に従います。</string>
     <string name="InuGhostOverrideNever">隠さない</string>
     <string name="InuGhostOverrideRead">既読: %1$s</string>
     <string name="InuGhostOverrideReadInfo">ボイス・ビデオメッセージの再生にも適用されます。</string>
@@ -895,7 +912,7 @@
     <string name="InuGhostOverrides">チャットごとの設定</string>
     <string name="InuGhostOverridesAdd">チャットを追加</string>
     <string name="InuGhostOverridesEmpty">チャットごとの設定はまだありません。チャットのメニューからも追加できます。</string>
-    <string name="InuGhostOverridesHint">既読と入力中表示をチャットごとに上書きします。チャットメニューからも設定できます。</string>
+    <string name="InuGhostOverridesHint">既読、入力中表示、ライブ視聴をチャットごとに上書きします。チャットメニューからも設定できます。</string>
     <string name="InuGhostOverridesInfo">チャットをタップして設定を編集または削除します。</string>
     <string name="InuGhostOverridesRemoved">設定を削除しました</string>
     <string name="InuGhostOverrideTyping">入力中: %1$s</string>
@@ -904,6 +921,7 @@
     <string name="InuGhostPresenceMode">オンライン状態</string>
     <string name="InuGhostPresenceModeDelayed">オンライン直後にオフライン化</string>
     <string name="InuGhostPresenceModeHidden">常に非表示</string>
+    <string name="InuGhostPresenceModeInfo">「常に非表示」では、発信者には「呼び出し中」ではなく「待機中」と表示され、端末がオンラインだと分かりません。非表示または遅延の場合、通話の発信・応答・参加の直後に再びオフラインになります。</string>
     <string name="InuGhostPresenceModeNormal">通常</string>
     <string name="InuGhostReadOnSend">送信時に既読にする</string>
     <string name="InuGifSeekbar">GIF のシークバー</string>
