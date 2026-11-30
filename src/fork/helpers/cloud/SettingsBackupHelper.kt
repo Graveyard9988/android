@@ -3,6 +3,7 @@ package desu.inugram.helpers.cloud
 import desu.inugram.helpers.InuPrefs
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import desu.inugram.ConfigSanitizer
 import desu.inugram.InuConfig
 import desu.inugram.ui.settings.SettingsImportConfirmSheet
 import org.json.JSONObject
@@ -61,8 +62,6 @@ object SettingsBackupHelper {
         }
         if (root.optInt("version", -1) != FORMAT_VERSION) return ParseResult.BadFormat
         val values = root.optJSONObject("values") ?: return ParseResult.BadFormat
-        migrateLegacyRestricted(values)
-        migrateLegacyAvatarBlur(values)
         val byKey = InuConfig.items.filter { it.exportable }.associateBy { it.key }
         var changed = 0
         for (key in values.keys()) {
@@ -137,32 +136,11 @@ object SettingsBackupHelper {
         return root.toString(2)
     }
 
-    // entiny: older backups carry the slider mode or the two old switches instead of the single toggle
-    private fun migrateLegacyRestricted(values: JSONObject) {
-        val mode = InuConfig.RestrictedBypassItem.LEGACY_MODE
-        val copy = InuConfig.RestrictedBypassItem.LEGACY_COPY
-        if (!values.has(mode) && !values.has(copy)) return
-        val key = InuConfig.ALLOW_FORWARD_RESTRICTED.key
-        val on = if (values.has(mode)) values.optInt(mode, 0) != 0 else values.optBoolean(key, false) || values.optBoolean(copy, false)
-        values.put(key, on)
-        values.remove(mode)
-        values.remove(copy)
-    }
-
-    private fun migrateLegacyAvatarBlur(values: JSONObject) {
-        val legacy = InuConfig.ProfilePhotoBlurItem.LEGACY
-        if (!values.has(legacy)) return
-        if (values.optBoolean(legacy, false)) values.put(InuConfig.PROFILE_PHOTO_GRADIENT_FADE.key, true)
-        values.remove(legacy)
-    }
-
     fun apply(parsed: ParseResult.Ok, replace: Boolean = false): Int {
         CloudSettingsHelper.restoring = true
         try {
             val root = parsed.root
             val values = root.optJSONObject("values") ?: return 0
-            migrateLegacyRestricted(values)
-            migrateLegacyAvatarBlur(values)
             // replace: wipe to defaults first, so keys missing from the file end up default instead of kept
             if (replace) resetToDefaults()
 
@@ -183,7 +161,7 @@ object SettingsBackupHelper {
                     if (ok) applied++
                 }
             }
-            for (item in InuConfig.items) item.load(InuConfig.prefs)
+            ConfigSanitizer.loadAll(InuConfig.prefs, InuConfig.items)
             InuConfig.migrateDialogsFab()
 
             val sub = root.optJSONObject("stock")?.optJSONObject(STOCK_PREF_NAME) ?: return applied

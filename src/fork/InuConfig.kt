@@ -289,18 +289,6 @@ object InuConfig {
     val MONET_STYLE = IntItem("monet_style", 0)
 
     class PredictiveBackModeItem : IntItem("predictive_back_mode", MATERIAL3) {
-        // entiny: predictive back mode migrated from boolean to 3-way; old disable flag maps to OFF
-        override fun read(prefs: SharedPreferences): Int {
-            if (prefs.contains(key)) return prefs.getInt(key, default)
-            if (!prefs.contains("disable_predictive_back")) return default
-            val migrated = if (prefs.getBoolean("disable_predictive_back", true)) OFF else STOCK
-            prefs.edit(commit = false) {
-                putInt(key, migrated)
-                remove("disable_predictive_back")
-            }
-            return migrated
-        }
-
         companion object {
             const val OFF = 0
             const val STOCK = 1
@@ -360,17 +348,6 @@ object InuConfig {
     val DISABLE_LINK_PREVIEWS = BoolItem("disable_link_previews", false)
 
     class MediaSpoilerModeItem : IntItem("media_spoiler_mode", PILL) {
-        override fun read(prefs: SharedPreferences): Int {
-            if (prefs.contains(key)) return prefs.getInt(key, default)
-            if (!prefs.contains("simple_media_spoilers")) return default
-            val migrated = if (prefs.getBoolean("simple_media_spoilers", true)) PILL else TELEGRAM
-            prefs.edit {
-                putInt(key, migrated)
-                remove("simple_media_spoilers")
-            }
-            return migrated
-        }
-
         companion object {
             const val TELEGRAM = 0
             const val PILL = 1
@@ -396,17 +373,6 @@ object InuConfig {
     val BLOCKED_MESSAGES_HIDE_REPLIES = BoolItem("blocked_messages_hide_replies", false)
 
     class AttachCameraModeItem : IntItem("attach_camera_mode", INSTANT) {
-        override fun read(prefs: SharedPreferences): Int {
-            if (prefs.contains(key)) return prefs.getInt(key, default)
-            if (!prefs.contains("disable_instant_camera")) return default
-            val migrated = if (prefs.getBoolean("disable_instant_camera", true)) STATIC else INSTANT
-            prefs.edit {
-                putInt(key, migrated)
-                remove("disable_instant_camera")
-            }
-            return migrated
-        }
-
         companion object {
             const val INSTANT = 0
             const val STATIC = 1
@@ -636,17 +602,6 @@ object InuConfig {
     val DISABLE_LOCKSCREEN_PERMISSION_NAG = BoolItem("disable_lockscreen_permission_nag", false)
 
     class PullDownActionItem : IntItem("pull_down_action", REVEAL_ARCHIVE) {
-        override fun read(prefs: SharedPreferences): Int {
-            if (prefs.contains(key)) return prefs.getInt(key, default)
-            if (!prefs.contains("open_archive_on_pull")) return default
-            val migrated = if (prefs.getBoolean("open_archive_on_pull", false)) OPEN_ARCHIVE else REVEAL_ARCHIVE
-            prefs.edit {
-                putInt(key, migrated)
-                remove("open_archive_on_pull")
-            }
-            return migrated
-        }
-
         companion object {
             const val DISABLED = 0
             const val REVEAL_ARCHIVE = 1
@@ -1354,21 +1309,11 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     @JvmField
     val ROUND_AUDIO_SOURCE = IntItem("round_audio_source", 0)
 
-    class NonIslandSplitFromTabBarsItem(key: String) : BoolItem(key, false) {
-        override fun read(prefs: SharedPreferences): Boolean {
-            if (prefs.contains(key)) return prefs.getBoolean(key, default)
-            if (!prefs.contains("non_island_tab_bars")) return default
-            val migrated = prefs.getBoolean("non_island_tab_bars", false)
-            prefs.edit { putBoolean(key, migrated) }
-            return migrated
-        }
-    }
+    @JvmField
+    val NON_ISLAND_FOLDERS_BAR = BoolItem("non_island_folders_bar", false)
 
     @JvmField
-    val NON_ISLAND_FOLDERS_BAR = NonIslandSplitFromTabBarsItem("non_island_folders_bar")
-
-    @JvmField
-    val NON_ISLAND_SHARED_MEDIA_TABS = NonIslandSplitFromTabBarsItem("non_island_shared_media_tabs")
+    val NON_ISLAND_SHARED_MEDIA_TABS = BoolItem("non_island_shared_media_tabs", false)
 
     @JvmField
     val NON_ISLAND_GLOBAL_SEARCH = BoolItem("non_island_global_search", false)
@@ -1413,25 +1358,8 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     @JvmField
     val REDUCE_MENU_MOTION = BoolItem("reduce_menu_motion", true)
 
-    class ProfilePhotoBlurItem : BoolItem("profile_photo_gradient_fade", false) {
-        // entiny: the removed avatar blur toggle folds into this key once
-        override fun read(prefs: SharedPreferences): Boolean {
-            if (!prefs.contains(LEGACY)) return prefs.getBoolean(key, default)
-            val migrated = prefs.getBoolean(key, default) || prefs.getBoolean(LEGACY, false)
-            prefs.edit(commit = false) {
-                putBoolean(key, migrated)
-                remove(LEGACY)
-            }
-            return migrated
-        }
-
-        companion object {
-            const val LEGACY = "disable_profile_avatar_blur"
-        }
-    }
-
     @JvmField
-    val PROFILE_PHOTO_GRADIENT_FADE = ProfilePhotoBlurItem()
+    val PROFILE_PHOTO_GRADIENT_FADE = BoolItem("profile_photo_gradient_fade", false)
 
     @JvmField
     val IOS_PROFILE_AVATAR_BACKDROP = BoolItem("ios_profile_avatar_backdrop", false)
@@ -1544,17 +1472,6 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     val SHOW_FORWARD_TIME = BoolItem("show_forward_time", true)
 
     class ForwardHeaderModeItem : IntItem("forward_header_mode", REGULAR) {
-        override fun read(prefs: SharedPreferences): Int {
-            if (prefs.contains(key)) return prefs.getInt(key, default)
-            if (!prefs.contains("compact_forwarded")) return default
-            val migrated = if (prefs.getBoolean("compact_forwarded", false)) COMPACT else REGULAR
-            prefs.edit {
-                putInt(key, migrated)
-                remove("compact_forwarded")
-            }
-            return migrated
-        }
-
         companion object {
             const val REGULAR = 0
             const val ICON = 1
@@ -1818,31 +1735,8 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     @JvmField
     val KEEP_REMOVED_CHATS = BoolItem("keep_removed_chats", false)
 
-    class RestrictedBypassItem : BoolItem("allow_forward_restricted", false) {
-        // entiny: the slider mode and the old copy switch fold into this key once, any non-off state counts as on
-        override fun read(prefs: SharedPreferences): Boolean {
-            if (!prefs.contains(LEGACY_MODE) && !prefs.contains(LEGACY_COPY)) return prefs.getBoolean(key, default)
-            val migrated = if (prefs.contains(LEGACY_MODE)) {
-                prefs.getInt(LEGACY_MODE, 0) != 0
-            } else {
-                prefs.getBoolean(key, false) || prefs.getBoolean(LEGACY_COPY, false)
-            }
-            prefs.edit(commit = false) {
-                putBoolean(key, migrated)
-                remove(LEGACY_MODE)
-                remove(LEGACY_COPY)
-            }
-            return migrated
-        }
-
-        companion object {
-            const val LEGACY_MODE = "restricted_content_mode"
-            const val LEGACY_COPY = "allow_copy_restricted"
-        }
-    }
-
     @JvmField
-    val ALLOW_FORWARD_RESTRICTED = RestrictedBypassItem()
+    val ALLOW_FORWARD_RESTRICTED = BoolItem("allow_forward_restricted", false)
 
     @JvmField
     val ALLOW_SCREENSHOTS = BoolItem("allow_screenshots", false)
@@ -2014,19 +1908,8 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     @JvmField
     val MAP_PREVIEW_PROVIDER = MapPreviewProviderItem()
 
-    class UpdatesEnabledItem : BoolItem("updates_enabled", true, exportable = false) {
-        override fun read(prefs: SharedPreferences): Boolean {
-            if (!prefs.contains(key) && prefs.contains("update_channel")) {
-                val value = prefs.getInt("update_channel", 1) != 0
-                prefs.edit { putBoolean(key, value) }
-                return value
-            }
-            return prefs.getBoolean(key, default)
-        }
-    }
-
     @JvmField
-    val UPDATES_ENABLED = UpdatesEnabledItem()
+    val UPDATES_ENABLED = BoolItem("updates_enabled", true, exportable = false)
 
     @JvmField
     val WHATS_NEW_ON_UPDATE = BoolItem("whats_new_on_update", true)

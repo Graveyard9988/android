@@ -50,33 +50,11 @@ object FontConfig {
     class FontModeItem : InuConfig.Item<FontMode>("font_config", FontMode.Bundled, false) {
         override val prefType = InuConfig.PrefType.STRING
 
-        override fun read(prefs: SharedPreferences): FontMode {
-            prefs.getString(key, null)?.let { return FontMode.fromJson(it) ?: default }
-            // entiny: migrate legacy split keys (font_mode, active_font_id, font_fallbacks, use_system_font)
-            return when {
-                prefs.contains("font_mode") -> when (prefs.getInt("font_mode", 0)) {
-                    1 -> FontMode.System
-                    2 -> FontMode.Custom(
-                        FontId.parseWithLegacyCompat(prefs.getString("active_font_id", "") ?: ""),
-                        prefs.getString("font_fallbacks", null).parseFallbacks(),
-                    )
-
-                    else -> FontMode.Bundled
-                }
-
-                prefs.getBoolean("use_system_font", false) -> FontMode.System
-                else -> default
-            }
-        }
+        override fun read(prefs: SharedPreferences): FontMode =
+            prefs.getString(key, null)?.let { FontMode.fromJson(it) } ?: default
 
         override fun SharedPreferences.Editor.write() {
             putString(key, value.toJson())
-        }
-
-        private fun String?.parseFallbacks(): List<FontId> = try {
-            if (this == null) emptyList() else JSONArray(this).let { List(it.length()) { i -> FontId.parse(it.getString(i)) } }
-        } catch (_: Exception) {
-            emptyList()
         }
     }
 
