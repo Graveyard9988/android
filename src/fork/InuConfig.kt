@@ -954,9 +954,6 @@ object InuConfig {
 val MEMORY_TRIM = BoolItem("memory_trim", true)
 
     @JvmField
-    val LOCK_MAX_REFRESH_RATE = BoolItem("lock_max_refresh_rate", false)
-
-    @JvmField
     val USE_SYSTEM_EMOJI = BoolItem("use_system_emoji", false)
 
     @JvmField

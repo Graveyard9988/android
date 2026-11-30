@@ -83,6 +83,7 @@ object Schemas {
         "dialogs-title-text-override-archive" to listOf("title-text-override-archive"),
         "chat-remember-all-replies" to listOf("forward-pro", "forward-pro-replace"),
         "force-no-vibration" to listOf("mask-server-app-name"),
+        "memory-trim" to listOf("lock-max-refresh-rate"),
         "bottom-tabs-open" to listOf("dialogs-bottom-tabs-open"),
         "snowflakes" to listOf("chat-snowflakes", "action-bar-snowflakes"),
         "unlimited-pinned-chats" to listOf("unlimited-pinned-chats-count"),
@@ -1041,10 +1042,6 @@ object Schemas {
             toggle(InuConfig.FORCE_NO_VIBRATION, R.string.InuForceNoVibration, R.string.InuForceNoVibrationInfo)
             toggle(InuConfig.DISABLE_CHAT_BUBBLES, R.string.InuDisableChatBubbles)
             toggle(InuConfig.MEMORY_TRIM, R.string.InuMemoryTrim, R.string.InuMemoryTrimInfo)
-            toggle(
-                InuConfig.LOCK_MAX_REFRESH_RATE, R.string.InuLockMaxRefreshRate, R.string.InuLockMaxRefreshRateInfo,
-                onChange = { _, _ -> desu.inugram.helpers.RefreshRateHelper.sync(org.telegram.ui.LaunchActivity.instance) },
-            )
             custom(
                 "performance-class", R.string.InuPerformanceClass,
                 build = { _, id ->

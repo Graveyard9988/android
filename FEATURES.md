@@ -164,7 +164,6 @@ entinygram is built on top of [inugram](https://github.com/teidesu/inugram). for
 - **faster cold start**, locale caching and a smaller apk without android auto
 - **adaptive faster uploads** — adjusts the number of parallel upload requests based on how quickly the server acknowledges file parts
 - **memory** — image caches freed shortly after minimize, closed chats and photo viewers no longer leak through the emoji panel
-- **highest refresh rate** — keep the screen at its highest refresh rate - *inspired by Graniton*
 - **system emoji** — draw emoji with the system font
 - **quiet voice messages when locked** — headset, car or lock screen controls cannot start voice or round messages on a locked phone - *inspired by HushTelegram*
 - **cache management** — stock storage chart per category, every category opens: archives, saved media browser, or a clear sheet
