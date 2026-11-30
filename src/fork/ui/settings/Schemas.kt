@@ -97,7 +97,8 @@ object Schemas {
         "unified-avatar-radius" to listOf("unified-corner-radius"),
         "optimized-attachment-menu" to listOf("lightweight-attachment-animation"),
         "center-titles" to listOf("center-title-chats", "center-title-dialogs", "center-title-pages"),
-        "non-island-ui" to listOf("non-island-folders-bar", "non-island-shared-media-tabs", "non-island-global-search", "non-island-chat-elements", "hide-fade-view", "disable-profile-avatar-blur"),
+        "non-island-ui" to listOf("non-island-folders-bar", "non-island-shared-media-tabs", "non-island-global-search", "non-island-chat-elements", "hide-fade-view"),
+        "profile-photo-gradient-fade" to listOf("disable-profile-avatar-blur"),
         "hide-stories" to listOf("hide-story-avatars", "disable-overscroll-story", "hide-repost-to-story", "hide-profile-story-button", "hide-profile-stories-tab", "hide-profile-menu-archived-stories"),
         "hide-profile" to listOf("hide-stars-rating", "hide-verification-badge", "hide-profile-colorful-background", "hide-gifts-around-avatar", "hide-profile-icons", "hide-profile-live-actions-button"),
         "hide-gifts" to listOf("hide-profile-gifts-tab", "hide-profile-gift-button", "hide-profile-menu-send-gift", "hide-gift-button-input", "hide-gift-cards-in-chat", "hide-gift-auctions-hint", "hide-giveaways"),
@@ -1311,7 +1312,6 @@ object Schemas {
                         ExpandableBoolGroup.Option(R.string.InuNonIslandChatElements, InuConfig.NON_ISLAND_CHAT_ELEMENTS),
                         ExpandableBoolGroup.Option(R.string.InuNonIslandHeaders, InuConfig.NON_ISLAND_HEADERS),
                         ExpandableBoolGroup.Option(R.string.InuHideFadeView, InuConfig.HIDE_FADE_VIEW),
-                        ExpandableBoolGroup.Option(R.string.InuDisableProfileAvatarBlur, InuConfig.DISABLE_PROFILE_AVATAR_BLUR),
                     ),
                     sectionId = id,
                 )

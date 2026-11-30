@@ -21,6 +21,7 @@ what entinygram used to have and no longer ships, and why. one row per feature, 
 | mask app name on the server | replaced the inugram or entinyGram name in the sessions list with the app name and cut the build hash from the version | it only changed what this device showed and hid nothing from the server or other devices. `tg://entinySettings/mask-server-app-name` now opens the force no vibration row |
 | extra pinned chats slider | capped how many chats could be pinned beyond the telegram limit, from 5 to 500, dropping the oldest local pin when full | one more setting than the feature needs, local pins are now unlimited. `tg://entinySettings/unlimited-pinned-chats-count` now opens the unlimited pinned chats row |
 | protected chats slider | a three-stop slider for protected chats: off, copy only, or full bypass of forwarding, copying and saving | copy only was a half step nobody needed, so it is one switch again. anyone who had copy only or full bypass gets the switch on after the update. `tg://entinySettings/restricted-content` and `tg://entinySettings/allow-copy-restricted` now open the protected chats switch |
+| disable profile avatar blur | switched off the blur under the expanded profile photo | it duplicated the disable profile photo blur switch and left a flat colored strip under the buttons. anyone who had it on gets that switch on after the update. `tg://entinySettings/disable-profile-avatar-blur` now opens the disable profile photo blur row |
 
 ## how to add a row
 

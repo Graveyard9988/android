@@ -62,6 +62,7 @@ object SettingsBackupHelper {
         if (root.optInt("version", -1) != FORMAT_VERSION) return ParseResult.BadFormat
         val values = root.optJSONObject("values") ?: return ParseResult.BadFormat
         migrateLegacyRestricted(values)
+        migrateLegacyAvatarBlur(values)
         val byKey = InuConfig.items.filter { it.exportable }.associateBy { it.key }
         var changed = 0
         for (key in values.keys()) {
@@ -148,12 +149,20 @@ object SettingsBackupHelper {
         values.remove(copy)
     }
 
+    private fun migrateLegacyAvatarBlur(values: JSONObject) {
+        val legacy = InuConfig.ProfilePhotoBlurItem.LEGACY
+        if (!values.has(legacy)) return
+        if (values.optBoolean(legacy, false)) values.put(InuConfig.PROFILE_PHOTO_GRADIENT_FADE.key, true)
+        values.remove(legacy)
+    }
+
     fun apply(parsed: ParseResult.Ok, replace: Boolean = false): Int {
         CloudSettingsHelper.restoring = true
         try {
             val root = parsed.root
             val values = root.optJSONObject("values") ?: return 0
             migrateLegacyRestricted(values)
+            migrateLegacyAvatarBlur(values)
             // replace: wipe to defaults first, so keys missing from the file end up default instead of kept
             if (replace) resetToDefaults()
 

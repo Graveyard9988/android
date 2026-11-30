@@ -1414,13 +1414,27 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     const val IOS_BOTTOM_BAR_MAX_TRANSPARENCY = 75
 
     @JvmField
-    val DISABLE_PROFILE_AVATAR_BLUR = BoolItem("disable_profile_avatar_blur", false)
-
-    @JvmField
     val REDUCE_MENU_MOTION = BoolItem("reduce_menu_motion", true)
 
+    class ProfilePhotoBlurItem : BoolItem("profile_photo_gradient_fade", false) {
+        // entiny: the removed avatar blur toggle folds into this key once
+        override fun read(prefs: SharedPreferences): Boolean {
+            if (!prefs.contains(LEGACY)) return prefs.getBoolean(key, default)
+            val migrated = prefs.getBoolean(key, default) || prefs.getBoolean(LEGACY, false)
+            prefs.edit(commit = false) {
+                putBoolean(key, migrated)
+                remove(LEGACY)
+            }
+            return migrated
+        }
+
+        companion object {
+            const val LEGACY = "disable_profile_avatar_blur"
+        }
+    }
+
     @JvmField
-    val PROFILE_PHOTO_GRADIENT_FADE = BoolItem("profile_photo_gradient_fade", false)
+    val PROFILE_PHOTO_GRADIENT_FADE = ProfilePhotoBlurItem()
 
     @JvmField
     val IOS_PROFILE_AVATAR_BACKDROP = BoolItem("ios_profile_avatar_backdrop", false)
