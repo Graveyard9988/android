@@ -32,6 +32,21 @@ import org.json.JSONArray
 import org.telegram.tgnet.TLObject
 import org.telegram.ui.LaunchActivity
 
+private const val XPOSED_PREFIX = "de.robv.android.xposed."
+
+private class PluginDexLoader(path: String, parent: ClassLoader) : DexClassLoader(path, null, null, parent) {
+    override fun loadClass(name: String, resolve: Boolean): Class<*> {
+        if (name.startsWith(XPOSED_PREFIX)) findOwn(name)?.let { return it }
+        return super.loadClass(name, resolve)
+    }
+
+    fun findOwn(name: String): Class<*>? {
+        // entiny: findLoadedClass also returns host classes this loader initiated, so only its own are taken.
+        findLoadedClass(name)?.let { if (it.classLoader === this) return it }
+        return try { findClass(name) } catch (_: ClassNotFoundException) { null }
+    }
+}
+
 /**
  * Direct access to [ENGINE_PACKAGE] is refused so engine objects aren't exposed while a reflected call
  * holds the engine lease. Not a sandbox boundary: `java.lang.reflect` bypasses it.
@@ -162,6 +177,12 @@ object PluginJvm : SessionResource {
         private val definedClasses = ArrayList<PluginJvmClass.Definition>()
         private val pendingClasses = HashMap<Long, PluginJvmClass.Prepared>()
 
+        private fun ownXposedClass(candidates: List<ClassLoader>, name: String): Class<*>? {
+            if (!name.startsWith(XPOSED_PREFIX)) return null
+            for (loader in candidates) if (loader is PluginDexLoader) loader.findOwn(name)?.let { return it }
+            return null
+        }
+
         @Volatile
         internal var live = true
             private set
@@ -187,6 +208,9 @@ object PluginJvm : SessionResource {
                 if (definedClasses.size + pendingClasses.size >= 128) refuse("quota-exceeded", "defineClass: at most 128 classes per engine")
                 val previousLoaders = loaders.toList()
                 val parent = object : ClassLoader(PluginJvm::class.java.classLoader) {
+                    override fun loadClass(name: String, resolve: Boolean): Class<*> =
+                        ownXposedClass(previousLoaders, name) ?: super.loadClass(name, resolve)
+
                     override fun findClass(name: String): Class<*> {
                         for (loader in previousLoaders) {
                             try { return Class.forName(name, false, loader) } catch (_: ClassNotFoundException) {}
@@ -396,7 +420,7 @@ object PluginJvm : SessionResource {
         private fun checkClass(cls: Class<*>) {
             var element = cls
             while (element.isArray) element = element.componentType!!
-            if (element.isPrimitive) return
+            if (element.isPrimitive || element == PluginDexLoader::class.java) return
             checkName(element.name)
         }
 
@@ -497,6 +521,7 @@ object PluginJvm : SessionResource {
         }
 
         private fun classFor(name: String): Class<*> {
+            ownXposedClass(loaders, name)?.let { return it }
             for (loader in loaders) {
                 runCatching { return Class.forName(name, false, loader) }
             }
@@ -771,7 +796,7 @@ object PluginJvm : SessionResource {
                 )
             }
             // the platform verifier fails the class definition rather than refusing the file
-            loaders.add(DexClassLoader(file.absolutePath, null, null, PluginJvm::class.java.classLoader))
+            loaders.add(PluginDexLoader(file.absolutePath, PluginJvm::class.java.classLoader))
             return PluginWire.encodeNull()
         }
 
