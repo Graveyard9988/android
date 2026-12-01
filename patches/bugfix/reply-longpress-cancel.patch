@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 17149f7bcd..d51972ff34 100644
+index 62f7986976..76032d767c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -4325,6 +4325,7 @@ private boolean checkReplyTouchEvent(MotionEvent event) {
+@@ -4340,6 +4340,7 @@ private boolean checkReplyTouchEvent(MotionEvent event) {
                  }
              }
          } else if (event.getAction() == MotionEvent.ACTION_CANCEL) {
@@ -10,7 +10,7 @@ index 17149f7bcd..d51972ff34 100644
              replyPressed = false;
              replySelectorPressed = false;
              if (replySelector != null) {
-@@ -4336,6 +4337,7 @@ private boolean checkReplyTouchEvent(MotionEvent event) {
+@@ -4351,6 +4352,7 @@ private boolean checkReplyTouchEvent(MotionEvent event) {
              }
          } else if (event.getAction() == MotionEvent.ACTION_MOVE) {
              if (!(x >= replyStartX && x <= replyEnd && y >= replyStartY && y <= replyStartY + replyHeight)) {

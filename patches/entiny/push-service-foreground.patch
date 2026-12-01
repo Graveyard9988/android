@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/AndroidManifest.xml b/TMessagesProj/src/main/AndroidManifest.xml
-index c57dd8b984..c85780c274 100644
+index 98faf72866..9bbd834f1f 100644
 --- a/TMessagesProj/src/main/AndroidManifest.xml
 +++ b/TMessagesProj/src/main/AndroidManifest.xml
 @@ -30,6 +30,7 @@
@@ -10,7 +10,7 @@ index c57dd8b984..c85780c274 100644
      <uses-permission android:name="android.permission.RECORD_AUDIO" />
      <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
      <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-@@ -914,8 +915,11 @@
+@@ -917,8 +918,11 @@
              android:name=".NotificationsService"
              android:enabled="true"
              android:exported="true"
@@ -25,10 +25,10 @@ index c57dd8b984..c85780c274 100644
              android:name=".NotificationRepeat"
              android:exported="false"
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-index 91fe6bb1c5..517d0fcaae 100644
+index c4f29385ea..5baa0a566c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-@@ -419,14 +419,24 @@ public static void startPushService() {
+@@ -420,14 +420,24 @@ public static void startPushService() {
          } else {
              enabled = MessagesController.getMainSettings(UserConfig.selectedAccount).getBoolean("keepAliveService", false);
          }

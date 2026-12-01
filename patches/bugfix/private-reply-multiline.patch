@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 4d6de04f45..c1ccf4ed91 100644
+index 69770f1634..49f0dcfdbe 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -16511,7 +16511,7 @@ void setMessageObjectInternal(MessageObject messageObject) {
+@@ -16532,7 +16532,7 @@ void setMessageObjectInternal(MessageObject messageObject) {
  
                  CharSequence name = null;
                  hasReplyQuote = messageObject.messageOwner.reply_to != null && (messageObject.messageOwner.reply_to.flags & 64) != 0 && messageObject.messageOwner.reply_to.quote_text != null && !messageObject.inu_isReplyToDeletedMessage();

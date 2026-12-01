@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 2c9666bd99..62f4ee2e9a 100644
+index 7c1f8b6d25..03f38fcb83 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -8158,7 +8158,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -8488,7 +8488,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
          updateFieldHint(false);
          messageEditText.setSingleLine(false);
          messageEditText.setMaxLines(desu.inugram.InuConfig.CHAT_INPUT_MAX_LINES.getValue());

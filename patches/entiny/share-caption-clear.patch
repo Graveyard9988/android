@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index b700966843..5ab8897b3b 100644
+index bebe4d13d0..5339d354a3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -6564,11 +6564,14 @@ public boolean didSelectDialogs(DialogsActivity dialogsFragment, ArrayList<Messa
+@@ -6576,11 +6576,14 @@ public boolean didSelectDialogs(DialogsActivity dialogsFragment, ArrayList<Messa
                  });
                  mainFragmentsStack.get(mainFragmentsStack.size() - 1).showDialog(alert);
              } else {

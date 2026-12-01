@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/AndroidManifest.xml b/TMessagesProj/src/main/AndroidManifest.xml
-index b7d2d99484..08106dc2ae 100644
+index 7f38e11284..29e5121db7 100644
 --- a/TMessagesProj/src/main/AndroidManifest.xml
 +++ b/TMessagesProj/src/main/AndroidManifest.xml
 @@ -20,6 +20,7 @@
@@ -10,7 +10,7 @@ index b7d2d99484..08106dc2ae 100644
      <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
      <uses-permission android:name="android.permission.INTERNET" />
      <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-@@ -319,6 +320,9 @@
+@@ -322,6 +323,9 @@
                  <data android:host="telegram.dog" android:scheme="https" />
                  <data android:host="t.me" android:scheme="http" />
                  <data android:host="t.me" android:scheme="https" />
@@ -21,10 +21,10 @@ index b7d2d99484..08106dc2ae 100644
              <intent-filter android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:priority="1">
                  <action android:name="android.intent.action.VIEW"/>
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 9768f79d8b..5e1a112c01 100644
+index 21cba24ba8..ee7166fc34 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -18799,6 +18799,7 @@ public boolean processUpdateArray(ArrayList<TLRPC.Update> updates, ArrayList<TLR
+@@ -16597,6 +16597,7 @@ public boolean processUpdateArray(ArrayList<TLRPC.Update> updates, ArrayList<TLR
              if (BuildVars.LOGS_ENABLED && baseUpdate != null) {
                  FileLog.d("process update " + baseUpdate.getClass().getSimpleName());
              }

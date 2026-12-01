@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index a734917d0e..05c6dce7ee 100644
+index dbac4ae32d..c9778cf2b1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3467,6 +3467,9 @@ public void onSearchCollapse() {
+@@ -3470,6 +3470,9 @@ public void onSearchCollapse() {
                  searching = false;
                  if (fragmentSearchField != null && fragmentSearchField.inu_pillStackController != null) fragmentSearchField.inu_pillStackController.onSearchStateChanged(false);
                  searchWas = false;

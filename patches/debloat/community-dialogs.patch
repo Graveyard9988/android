@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 75fbc90fb5..72eefc033d 100644
+index ab11af6074..0759ae7885 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -211,11 +211,17 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -212,11 +212,17 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
      public final StoriesUtilities.AvatarStoryParams storyParams = new StoriesUtilities.AvatarStoryParams(false) {
          @Override
          public boolean isAvatarClickable(long dialogId, TLRPC.Chat chat, TLRPC.User user) {
@@ -20,7 +20,7 @@ index 75fbc90fb5..72eefc033d 100644
              if (parentFragment != null && !insideCommunityList) {
                  if (dialogId > 0) {
                      final TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(dialogId);
-@@ -254,6 +260,9 @@ public void onLongPress() {
+@@ -255,6 +261,9 @@ public void onLongPress() {
              if (delegate == null) {
                  return;
              }
@@ -30,7 +30,7 @@ index 75fbc90fb5..72eefc033d 100644
              delegate.showChatPreview(DialogCell.this);
          }
      };
-@@ -4846,7 +4855,7 @@ protected void onDraw(Canvas canvas) {
+@@ -4870,7 +4879,7 @@ protected void onDraw(Canvas canvas) {
                  storyParams.forceState = s;
              }
  

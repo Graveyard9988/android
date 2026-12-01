@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-index 5161444ff3..566b30232a 100644
+index b4826336a8..d4e7018faf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-@@ -1037,9 +1037,12 @@ public TextPaint getSubtitlePaint() {
+@@ -1051,9 +1051,12 @@ public TextPaint getSubtitlePaint() {
      }
  
      public void onDestroy() {
@@ -15,7 +15,7 @@ index 5161444ff3..566b30232a 100644
      }
  
      private void setTypingAnimation(boolean start) {
-@@ -1548,6 +1551,16 @@ protected void onAttachedToWindow() {
+@@ -1562,6 +1565,16 @@ protected void onAttachedToWindow() {
      @Override
      protected void onDetachedFromWindow() {
          super.onDetachedFromWindow();
@@ -32,7 +32,7 @@ index 5161444ff3..566b30232a 100644
          if (parentFragment != null) {
              NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.didUpdateConnectionState);
              NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.emojiLoaded);
-@@ -1555,12 +1568,6 @@ protected void onDetachedFromWindow() {
+@@ -1569,12 +1582,6 @@ protected void onDetachedFromWindow() {
                  NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.savedMessagesDialogsUpdate);
              }
          }

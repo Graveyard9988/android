@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index e0bb224535..e28422c45e 100644
+index 77e36fe0da..0b06e0e487 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -2195,7 +2195,7 @@ public void buildLayout() {
+@@ -2211,7 +2211,7 @@ public void buildLayout() {
                      } else {
                          drawMention = false;
                      }
@@ -12,7 +12,7 @@ index e0bb224535..e28422c45e 100644
                  }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 16d31fc651..00c683525e 100644
+index 9b385e9000..c2389a0556 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -1991,7 +1991,6 @@ public boolean hasDoubleTap(View view, int position) {
@@ -32,7 +32,7 @@ index 16d31fc651..00c683525e 100644
                  return;
              }
              MessageObject messageObject;
-@@ -32670,7 +32669,7 @@ public void setAutoDeleteHistory(int time, int action) {
+@@ -33205,7 +33204,7 @@ public void setAutoDeleteHistory(int time, int action) {
              final boolean isEphemeral = message != null && message.isEphemeral();
              final boolean isReactionsViewAvailable = !isEphemeral && !suggestEdit && !isSecretChat() && !isInScheduleMode() && currentUser == null && primaryMessage.hasReactions() && (!ChatObject.isChannel(currentChat) || currentChat.megagroup) && !ChatObject.isMonoForum(currentChat) && !availableReacts.isEmpty() && primaryMessage.messageOwner.reactions.can_see_list && !primaryMessage.isSecretMedia();
              final boolean isReactionsAvailable;

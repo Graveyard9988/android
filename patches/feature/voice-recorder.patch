@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index dc4b22c25b..9efe62b8fc 100644
+index f3e52aa69f..2fa2505731 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -13801,13 +13801,31 @@ private void showScheduledOrNoSoundHint() {
+@@ -13935,13 +13935,31 @@ private void showScheduledOrNoSoundHint() {
      }
  
      private void showMediaBannedHint() {
@@ -40,7 +40,7 @@ index dc4b22c25b..9efe62b8fc 100644
          }
  
          try {
-@@ -13817,16 +13835,20 @@ public HintView2 inu_makeMediaBannedHint(boolean isInVideoMode, FrameLayout atta
+@@ -13951,16 +13969,20 @@ public HintView2 inu_makeMediaBannedHint(boolean isInVideoMode, FrameLayout atta
          }
  
          if (mediaBanTooltip == null) {
@@ -65,7 +65,7 @@ index dc4b22c25b..9efe62b8fc 100644
                  mediaBanTooltip.setText(ChatObject.getRestrictedErrorText(currentChat, ChatObject.ACTION_SEND_ROUND));
              } else {
                  mediaBanTooltip.setText(ChatObject.getRestrictedErrorText(currentChat, ChatObject.ACTION_SEND_VOICE));
-@@ -13839,7 +13861,7 @@ public HintView2 inu_makeMediaBannedHint(boolean isInVideoMode, FrameLayout atta
+@@ -13973,7 +13995,7 @@ public HintView2 inu_makeMediaBannedHint(boolean isInVideoMode, FrameLayout atta
              mediaBanTooltip.setText(LocaleController.getString(R.string.GlobalAttachMediaRestricted));
          } else {
              if (currentChat.banned_rights == null) {
@@ -74,7 +74,7 @@ index dc4b22c25b..9efe62b8fc 100644
              }
              if (AndroidUtilities.isBannedForever(currentChat.banned_rights)) {
                  mediaBanTooltip.setText(LocaleController.getString(R.string.AttachMediaRestrictedForever));
-@@ -13847,14 +13869,7 @@ public HintView2 inu_makeMediaBannedHint(boolean isInVideoMode, FrameLayout atta
+@@ -13981,14 +14003,7 @@ public HintView2 inu_makeMediaBannedHint(boolean isInVideoMode, FrameLayout atta
                  mediaBanTooltip.setText(LocaleController.formatString("AttachMediaRestricted", R.string.AttachMediaRestricted, LocaleController.formatDateForBan(currentChat.banned_rights.until_date)));
              }
          }
@@ -91,7 +91,7 @@ index dc4b22c25b..9efe62b8fc 100644
  
      private void showNoSoundHint() {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 7d81ab9bc0..55e584eb2f 100644
+index ae65a44fec..4c3de9c698 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 @@ -229,6 +229,7 @@
@@ -111,7 +111,7 @@ index 7d81ab9bc0..55e584eb2f 100644
      private ChatActivityEnterViewAnimatedIconView audioVideoSendButton;
      private boolean isInVideoMode;
      @Nullable
-@@ -997,6 +998,10 @@ public void run() {
+@@ -1120,6 +1121,10 @@ public void run() {
              if (delegate == null || parentActivity == null) {
                  return;
              }
@@ -122,7 +122,7 @@ index 7d81ab9bc0..55e584eb2f 100644
              delegate.onPreAudioVideoRecord();
              calledRecordRunnable = true;
              recordAudioVideoRunnableStarted = false;
-@@ -3964,6 +3969,7 @@ protected void dispatchDraw(@NonNull Canvas canvas) {
+@@ -4179,6 +4184,7 @@ protected void dispatchDraw(@NonNull Canvas canvas) {
              attachLayout.setEnabled(false);
              attachLayout.setClipChildren(false);
              messageEditTextContainer.addView(attachLayout, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.RIGHT, 0, 0, DEFAULT_HEIGHT, 0));
@@ -130,7 +130,7 @@ index 7d81ab9bc0..55e584eb2f 100644
  
              if (chatMode != ChatActivity.MODE_WELCOME_MESSAGES) {
                  notifyButton = new ImageView(context);
-@@ -4023,7 +4029,9 @@ public void draw(@NonNull Canvas canvas) {
+@@ -4242,7 +4248,9 @@ public void draw(@NonNull Canvas canvas) {
              ThemeBind.colorFilter(attachButton, Theme.key_glass_defaultIcon, resourcesProvider, PorterDuff.Mode.MULTIPLY);
              attachButton.setImageResource(R.drawable.msg_input_attach2);
              ThemeBind.selectorBackground(attachButton, Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector)), null, ThemeBind.of(Theme.key_listSelector), resourcesProvider);
@@ -141,7 +141,7 @@ index 7d81ab9bc0..55e584eb2f 100644
              attachButton.setOnClickListener(v -> {
                  if (adjustPanLayoutHelper != null && adjustPanLayoutHelper.animationInProgress() || attachLayoutPaddingAlpha == 0f) {
                      return;
-@@ -4185,16 +4193,33 @@ public boolean onTouchEvent(MotionEvent event) {
+@@ -4350,16 +4358,33 @@ public boolean onTouchEvent(MotionEvent event) {
          };
          sendButtonContainer.setClipChildren(false);
          sendButtonContainer.setClipToPadding(false);
@@ -176,7 +176,7 @@ index 7d81ab9bc0..55e584eb2f 100644
              public boolean onInterceptTouchEvent(MotionEvent ev) {
                  if (isLiveComment) return false;
                  return true;
-@@ -4513,6 +4538,7 @@ protected void dispatchDraw(@NonNull Canvas canvas) {
+@@ -4692,6 +4717,7 @@ protected void dispatchDraw(@NonNull Canvas canvas) {
              }
          };
          audioVideoButtonContainer.setSoundEffectsEnabled(false);
@@ -184,7 +184,7 @@ index 7d81ab9bc0..55e584eb2f 100644
          sendButtonContainer.addView(audioVideoButtonContainer, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.RIGHT | Gravity.BOTTOM));
          audioVideoButtonContainer.setFocusable(true);
          audioVideoButtonContainer.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
-@@ -4973,7 +4999,7 @@ public void setTranslationX(float translationX) {
+@@ -5148,7 +5174,7 @@ public void setTranslationX(float translationX) {
              public void setTranslationX(float translationX) {
                  innerTranslationX = translationX;
                  super.setTranslationX(
@@ -193,7 +193,7 @@ index 7d81ab9bc0..55e584eb2f 100644
                      innerTranslationX + attachLayoutPaddingTranslationX + attachLayoutTranslationX +
                      dp(giftButton != null && giftButton.getVisibility() == View.VISIBLE ? -DEFAULT_HEIGHT : 0) * (giftButton == null ? 0 : giftButton.getAlpha()) +
                      dp(botButton != null && botButton.getVisibility() == VISIBLE ? -DEFAULT_HEIGHT : 0) * (botButton == null ? 0 : botButton.getAlpha())
-@@ -5232,6 +5258,7 @@ private void createExpandStickersButton() {
+@@ -5407,6 +5433,7 @@ private void createExpandStickersButton() {
          expandStickersButton = new ImageView(getContext()) {
              @Override
              public void setAlpha(float alpha) {
@@ -201,7 +201,7 @@ index 7d81ab9bc0..55e584eb2f 100644
                  super.setAlpha(alpha);
                  if (audioVideoButtonContainer != null) {
                      audioVideoButtonContainer.invalidate();
-@@ -5240,6 +5267,7 @@ public void setAlpha(float alpha) {
+@@ -5415,6 +5442,7 @@ public void setAlpha(float alpha) {
  
              @Override
              public void setVisibility(int visibility) {
@@ -209,7 +209,7 @@ index 7d81ab9bc0..55e584eb2f 100644
                  super.setVisibility(visibility);
                  if (audioVideoButtonContainer != null) {
                      audioVideoButtonContainer.invalidate();
-@@ -6869,7 +6897,9 @@ public void setBotWebViewButtonOffsetX(float offset) {
+@@ -7173,7 +7201,9 @@ public void setBotWebViewButtonOffsetX(float offset) {
              messageTextTranslationX = offset;
              updateMessageTextParams();
          }
@@ -220,7 +220,7 @@ index 7d81ab9bc0..55e584eb2f 100644
          audioVideoSendButton.setTranslationX(offset);
          if (botButton != null) {
              botButton.setTranslationX(offset);
-@@ -9825,6 +9855,29 @@ public void cancelRecordingAudioVideo() {
+@@ -10581,6 +10611,29 @@ public void cancelRecordingAudioVideo() {
          updateRecordInterface(RECORD_STATE_CANCEL, true);
      }
  
@@ -250,7 +250,7 @@ index 7d81ab9bc0..55e584eb2f 100644
      public void showContextProgress(boolean show) {
          if (progressDrawable == null) {
              return;
-@@ -11857,14 +11910,14 @@ public void onAnimationCancel(Animator animation) {
+@@ -12648,14 +12701,14 @@ public void onAnimationCancel(Animator animation) {
              } else {
                  color = getThemedColor(Theme.key_chat_messagePanelSend);
              }
@@ -267,28 +267,28 @@ index 7d81ab9bc0..55e584eb2f 100644
                  if (animated) {
                      if (runningAnimationType == 1 && caption == null || runningAnimationType == 3 && caption != null) {
                          return;
-@@ -18780,7 +18833,7 @@ private void updateAttachLayoutParams() {
+@@ -19739,7 +19792,7 @@ private void updateAttachLayoutParams() {
      private void updateAttachLayoutParams() {
          updateAttachButtonTranslationX();
          if (attachLayout != null) {
--            attachLayout.setTranslationX(attachLayoutPaddingTranslationX + attachLayoutTranslationX);
-+            attachLayout.setTranslationX(VoiceRecorderHelper.attachTranslationXOffset() + attachLayoutPaddingTranslationX + attachLayoutTranslationX);
-             attachLayout.setAlpha(attachLayoutAlpha * attachLayoutPaddingAlpha);
+-            attachLayout.setTranslationX(attachLayoutPaddingTranslationX + attachLayoutTranslationX + clipReturnDx);
++            attachLayout.setTranslationX(VoiceRecorderHelper.attachTranslationXOffset() + attachLayoutPaddingTranslationX + attachLayoutTranslationX + clipReturnDx);
+             attachLayout.setAlpha(SystemClock.uptimeMillis() < clipHoldUntil ? 0f : attachLayoutAlpha * attachLayoutPaddingAlpha); // [CLIP-WITH-MIC] hold
              attachLayout.setVisibility(attachLayout.getAlpha() > 0 ? View.VISIBLE : View.GONE);
              if (attachButton != null && isStories) {
-@@ -18797,8 +18850,8 @@ private boolean isSendButtonEnabled() {
+@@ -19756,8 +19809,8 @@ private boolean isSendButtonEnabled() {
      }
  
      private void updateAttachButtonTranslationX() {
 -        if (attachButton == null) return;
--        attachButton.setTranslationX(attachLayoutPaddingTranslationX + attachLayoutTranslationX + (sendButton != null ? (
+-        attachButton.setTranslationX(attachLayoutPaddingTranslationX + attachLayoutTranslationX + clipReturnDx + (sendButton != null ? (
 +        if (attachButton == null || VoiceRecorderHelper.isMovedToAttach()) return;
-+        attachButton.setTranslationX(VoiceRecorderHelper.attachTranslationXOffset() + attachLayoutPaddingTranslationX + attachLayoutTranslationX + (sendButton != null ? (
++        attachButton.setTranslationX(VoiceRecorderHelper.attachTranslationXOffset() + attachLayoutPaddingTranslationX + attachLayoutTranslationX + clipReturnDx + (sendButton != null ? (
              -Math.max(0, sendButton.width() - dp(DEFAULT_HEIGHT + 12)) * sendButton.getAlpha()
          ) : 0));
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-index ac4286a30e..bdf585308f 100644
+index 63a25d2891..9efbe3bd78 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 @@ -1118,7 +1118,7 @@ protected void setBlur3Capture(RecyclerListView iBlur3Capture) {
@@ -300,26 +300,3 @@ index ac4286a30e..bdf585308f 100644
      protected RecyclerListView buttonsRecyclerView;
  
      private LinearLayoutManager buttonsLayoutManager;
-diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView.java
-index 1cc89d73b9..51e13e8e81 100644
---- a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView.java
-+++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView.java
-@@ -70,6 +70,7 @@
- 
- import androidx.media3.exoplayer.ExoPlayer;
- 
-+import desu.inugram.helpers.chat.VoiceRecorderHelper;
- import org.telegram.messenger.AndroidUtilities;
- import org.telegram.messenger.ApplicationLoader;
- import org.telegram.messenger.AutoDeleteMediaTask;
-@@ -736,9 +737,7 @@ public void showCamera(boolean fromPaused) {
-         cameraReady = false;
-         selectedCamera = null;
-         if (!fromPaused) {
--            if (!useCamera2) {
--                isFrontface = true;
--            }
-+            isFrontface = VoiceRecorderHelper.nextCameraFront;
-             updateFlash();
-             recordedTime = 0;
-             progress = 0;

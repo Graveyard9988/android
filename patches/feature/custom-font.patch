@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index a3d9deee6d..f532a4b5b6 100644
+index 920c679a40..6c878e6b93 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -111,6 +111,7 @@ dependencies {
+@@ -119,6 +119,7 @@ dependencies {
          implementation 'org.maplibre.gl:android-sdk:13.1.0'
      }
      implementation 'com.caverock:androidsvg-aar:1.4'
@@ -11,7 +11,7 @@ index a3d9deee6d..f532a4b5b6 100644
      androidTestImplementation 'junit:junit:4.13.2'
      androidTestImplementation "org.jetbrains.kotlin:kotlin-test:2.1.20"
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-index 121d7d05ec..d46152bc39 100644
+index f020ea51f2..641b985d11 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 @@ -2499,7 +2499,13 @@ public static ArrayList<TLRPC.User> loadVCardFromStream(Uri uri, int currentAcco
@@ -101,10 +101,10 @@ index e6098666f0..07e83d5754 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-index 342de187ad..b8bee30c15 100644
+index f69ae053e0..fcb304a7db 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-@@ -7962,8 +7962,10 @@ public static void createCommonDialogResources(Context context) {
+@@ -7583,8 +7583,10 @@ public static void createCommonDialogResources(Context context) {
          if (dialogs_countTextPaint == null) {
              dialogs_countTextPaint = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
              dialogs_countTextPaint.setTypeface(AndroidUtilities.bold());
@@ -115,7 +115,7 @@ index 342de187ad..b8bee30c15 100644
              dialogs_countPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
              dialogs_onlineCirclePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
              dialogs_tagPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-@@ -8082,6 +8084,7 @@ public static void createDialogsResources(Context context) {
+@@ -7704,6 +7706,7 @@ public static void createDialogsResources(Context context) {
          dialogs_tagTextPaint.setTextSize(dp(10));
          dialogs_searchNamePaint.setTextSize(dp(16));
          dialogs_searchNameEncryptedPaint.setTextSize(dp(16));
@@ -123,7 +123,7 @@ index 342de187ad..b8bee30c15 100644
      }
  
      public static void applyDialogsTheme() {
-@@ -8334,6 +8337,7 @@ public static void createCommonChatResources() {
+@@ -7957,6 +7960,7 @@ public static void createCommonChatResources() {
              addChatPaint(key_paint_chatComposeBackground, chat_composeBackgroundPaint, key_chat_messagePanelBackground);
              addChatPaint(key_paint_chatTimeBackground, chat_timeBackgroundPaint, key_chat_mediaTimeBackground);
          }
@@ -131,7 +131,7 @@ index 342de187ad..b8bee30c15 100644
      }
  
      public static void createChatResources(Context context, boolean fontsOnly) {
-@@ -9069,6 +9073,7 @@ public static void createProfileResources(Context context) {
+@@ -8692,6 +8696,7 @@ public static void createProfileResources(Context context) {
          }
  
          profile_aboutTextPaint.setTextSize(dp(16));
@@ -140,10 +140,10 @@ index 342de187ad..b8bee30c15 100644
  
      private static ColorFilter currentShareColorFilter;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index c07a4e56d5..4814b3ed4f 100644
+index ecf279abe1..61891f8c38 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -3704,10 +3704,11 @@ public void onAnimationEnd(Animator animation) {
+@@ -3727,10 +3727,11 @@ public void onAnimationEnd(Animator animation) {
                              }
                          }
  
@@ -159,10 +159,10 @@ index c07a4e56d5..4814b3ed4f 100644
                          countOldLayout = countLayout;
                      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java
-index 40f0f07214..f0e680aa51 100644
+index 09db0b904a..6d64975441 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java
-@@ -708,6 +708,7 @@ public void buildLayout() {
+@@ -722,6 +722,7 @@ public void buildLayout() {
          if (customPaints) {
              if (statusPaint == null) {
                  statusPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
@@ -195,7 +195,7 @@ index 971698b0a9..1a68cdfcc1 100644
  
          private ColorFilter emojiColorFilter;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedTextView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedTextView.java
-index 9ff7326e3a..99fe3eca85 100644
+index 4903cb5dcf..7ebbcae67f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedTextView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedTextView.java
 @@ -228,6 +228,7 @@ public AnimatedTextDrawable(boolean splitByWords, boolean preserveIndex, boolean
@@ -359,7 +359,7 @@ index efa4712276..cd28fd9f75 100644
  
      public void setDelegate(Delegate delegate) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/TextPaintView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/TextPaintView.java
-index e9ba2e66c8..623b14f33c 100644
+index d915833dc7..0cf7c11430 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/TextPaintView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/TextPaintView.java
 @@ -270,6 +270,10 @@ public void setTypeface(String key) {

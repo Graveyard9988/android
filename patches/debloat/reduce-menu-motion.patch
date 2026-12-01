@@ -67,10 +67,10 @@ index d84da35b1e..5549499293 100644
                  @Override
                  public void onAnimationEnd(Animator animation) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 723003bb03..e21fba3d35 100644
+index 40e032cd66..440a6c7321 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -33561,6 +33561,10 @@ public void hideMenu() {
+@@ -34096,6 +34096,10 @@ public void hideMenu() {
  
                              @Override
                              public void onSwipeBackProgress(PopupSwipeBackLayout layout, float toProgress, float progress) {
@@ -81,7 +81,7 @@ index 723003bb03..e21fba3d35 100644
                                  if (toProgress == 0 && !isEnter) {
                                      finalReactionsLayout.startEnterAnimation(false);
                                      isEnter = true;
-@@ -33747,7 +33751,7 @@ public void dismiss(boolean animated) {
+@@ -34282,7 +34286,7 @@ public void dismiss(boolean animated) {
              scrimPopupWindow.setDismissAnimationDuration(220);
              scrimPopupWindow.setOutsideTouchable(true);
              scrimPopupWindow.setClippingEnabled(true);

@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-index a488a7fd23..78e5ba0bd2 100644
+index 0ded063ef0..0368a5b6dc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 @@ -5015,7 +5015,7 @@ public void buildShortcuts() {
@@ -12,10 +12,10 @@ index a488a7fd23..78e5ba0bd2 100644
                  hintsFinal.add(hints.get(a));
                  if (hintsFinal.size() == maxShortcuts - 2) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 18e83b4966..2ff8fc9369 100644
+index 72496fbfa5..4a3adc2e09 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -9061,6 +9061,10 @@ public void onAllEffectsEnd() {
+@@ -9158,6 +9158,10 @@ public void onAllEffectsEnd() {
              FileLog.d("InuRx[" + classGuid + "] init did=" + dialog_id + " topic=" + getTopicId() + " reactions=" + reactionsMentionCount);
          }
  
@@ -26,7 +26,7 @@ index 18e83b4966..2ff8fc9369 100644
          if (getDialogId() == getUserConfig().getClientUserId() && chatMode != MODE_SAVED) {
              savedMessagesHint = new HintView2(context, HintView2.DIRECTION_TOP);
              savedMessagesHint.setMultilineText(true);
-@@ -9204,6 +9208,7 @@ protected void onShownUpdate(boolean finish) {
+@@ -9301,6 +9305,7 @@ protected void onShownUpdate(boolean finish) {
              });
          }
  
@@ -35,10 +35,10 @@ index 18e83b4966..2ff8fc9369 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 46fbea0548..f36cc47c7c 100644
+index 24193e8f13..a3bad97e7f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -2133,12 +2133,16 @@ protected void onMeasure(int widthSpec, int heightSpec) {
+@@ -2135,12 +2135,16 @@ protected void onMeasure(int widthSpec, int heightSpec) {
                  additionalPadding += h;
              }
  
@@ -56,7 +56,7 @@ index 46fbea0548..f36cc47c7c 100644
              if (t != topPadding || b != getPaddingBottom()) {
                  setTopGlowOffset(t);
                  setPadding(0, t, 0, b);
-@@ -5752,6 +5756,7 @@ void setOpenProgress(float progress) {
+@@ -5756,6 +5760,7 @@ void setOpenProgress(float progress) {
          glassEngine.setPositionsMerger(new GlassPositionsMerger(Float.POSITIVE_INFINITY, dp(48)));
  
          ViewCompat.setOnApplyWindowInsetsListener(fragmentView, this::onApplyWindowInsets);

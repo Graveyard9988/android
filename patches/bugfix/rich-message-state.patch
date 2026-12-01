@@ -140,10 +140,10 @@ index f3cc5126f0..804f9c0dbe 100644
          if (oldText == null || newText == null) return false;
          if (oldText.length() > newText.length()) return false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index faf40a1322..2ec6c96b51 100644
+index f2e7204f18..ec1d5fc5f1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -28164,6 +28164,9 @@ private void replaceMessageObjects(ArrayList<MessageObject> messageObjects, int 
+@@ -28666,6 +28666,9 @@ private void replaceMessageObjects(ArrayList<MessageObject> messageObjects, int 
                      messageObject.reactionsChanged |= old.isBotPendingDraft && !messageObject.isBotPendingDraft;
                      desu.inugram.helpers.chat.ReactionDebugHelper.onMessageObjectReplaced(old, messageObject);
                      messageObject.copyStableParams(old);

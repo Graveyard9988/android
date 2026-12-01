@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index c9043689b2..b523acc050 100644
+index 88349f7d48..3a9a45f59a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -41070,6 +41070,9 @@ public void didPressSideButton(ChatMessageCell cell) {
+@@ -41618,6 +41618,9 @@ public void didPressSideButton(ChatMessageCell cell) {
              if (chatActivityEnterView != null) {
                  chatActivityEnterView.closeKeyboard();
              }

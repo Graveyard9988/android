@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index f92389c359..98f4379a60 100644
+index 8776170743..04eaa6a356 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -16762,9 +16762,7 @@ void setMessageObjectInternal(MessageObject messageObject) {
+@@ -16783,9 +16783,7 @@ void setMessageObjectInternal(MessageObject messageObject) {
                          if (mess.length() > 150) {
                              mess = mess.subSequence(0, 150);
                          }
@@ -13,7 +13,7 @@ index f92389c359..98f4379a60 100644
                          mess = AndroidUtilities.removeSpans(mess, QuoteSpan.class);
                          mess = AndroidUtilities.removeSpans(mess, QuoteSpan.QuoteStyleSpan.class);
                          mess = AndroidUtilities.replaceNewLines(mess);
-@@ -16880,7 +16878,7 @@ public void updateDrawState(TextPaint tp) {
+@@ -16901,7 +16899,7 @@ public void updateDrawState(TextPaint tp) {
                  try {
                      replyTextWidth = dp(4) + (needReplyImage ? dp(33) : 0);
                      if (stringFinalText != null) {

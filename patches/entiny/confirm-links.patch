@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-index 5eddfed8b5..eb0f9e78a0 100644
+index fc2c6bb425..b59cbe8b12 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 @@ -5617,6 +5617,7 @@ public static boolean checkHostForPunycode(String url) {
@@ -11,10 +11,10 @@ index 5eddfed8b5..eb0f9e78a0 100644
              url = uri.getHost();
              return checkHostForPunycode(url);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
-index 85cbc546cb..3363477bc0 100644
+index 6b0697122b..3a6357bd85 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
-@@ -1787,7 +1787,7 @@ public static void showOpenUrlAlert(Context context, String url, boolean punycod
+@@ -1786,7 +1786,7 @@ public static void showOpenUrlAlert(Context context, String url, boolean punycod
      public static void showOpenUrlAlert(Context context, String url, boolean punycode, boolean tryTelegraph, boolean ask, boolean forceNotInternalForApps, long inlineReturn, Browser.Progress progress, @Nullable TLRPC.WebPage webPage, Theme.ResourcesProvider resourcesProvider) {
          if (!AndroidUtilities.isContextSafe(context)) return;
          final String scheme = url == null ? null : Uri.parse(url).getScheme();

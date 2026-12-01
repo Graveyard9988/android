@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 53bbe048ff..cb3397da8c 100644
+index a6f7765942..d75423d006 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -1353,6 +1353,7 @@ public boolean needPostpone(int id, int currentAccount, Object[] args) {
@@ -10,7 +10,7 @@ index 53bbe048ff..cb3397da8c 100644
      private int fixedKeyboardHeight = -1;
      private Runnable cancelFixedPositionRunnable;
      private boolean invalidateMessagesVisiblePart;
-@@ -19391,8 +19392,7 @@ protected void onMeasure(int origWidthMeasureSpec, int heightMeasureSpec) {
+@@ -19740,8 +19741,7 @@ protected void onMeasure(int origWidthMeasureSpec, int heightMeasureSpec) {
              if (actionBar.getVisibility() == VISIBLE) {
                  heightSize -= actionBarHeight;
              }
@@ -20,7 +20,7 @@ index 53bbe048ff..cb3397da8c 100644
              if (lastHeight != allHeight) {
                  measureKeyboardHeight();
              }
-@@ -19408,7 +19408,11 @@ protected void onMeasure(int origWidthMeasureSpec, int heightMeasureSpec) {
+@@ -19757,7 +19757,11 @@ protected void onMeasure(int origWidthMeasureSpec, int heightMeasureSpec) {
              }
              setEmojiKeyboardHeight(chatEmojiViewPadding);
  
@@ -33,7 +33,7 @@ index 53bbe048ff..cb3397da8c 100644
              boolean waitingChatListItemAnimator = false;
              if (MediaController.getInstance().getPlayingMessageObject() != null && MediaController.getInstance().getPlayingMessageObject().isRoundVideo() && keyboardVisibleOld != keyboardVisible) {
                  for (int i = 0; i < chatListView.getChildCount(); i++) {
-@@ -19419,7 +19423,16 @@ protected void onMeasure(int origWidthMeasureSpec, int heightMeasureSpec) {
+@@ -19768,7 +19772,16 @@ protected void onMeasure(int origWidthMeasureSpec, int heightMeasureSpec) {
                          if (messageObject.isRoundVideo() && MediaController.getInstance().isPlayingMessage(messageObject)) {
                              int p = chatListView.getChildAdapterPosition(child);
                              if (p >= 0) {
@@ -51,7 +51,7 @@ index 53bbe048ff..cb3397da8c 100644
                                  chatAdapter.notifyItemChanged(p);
                                  adjustPanLayoutHelper.delayAnimation();
                                  waitingChatListItemAnimator = true;
-@@ -22529,6 +22542,26 @@ private void didReceivedNotification_messagesDidLoad(int id, int account, final 
+@@ -22918,6 +22931,26 @@ private void didReceivedNotification_messagesDidLoad(int id, int account, final 
                      createUnreadMessageAfterId = 0;
                      if (!universalNotify && !chatAdapter.isFiltered) {
                          chatAdapter.notifyItemRemoved(chatAdapter.loadingDownRow);
@@ -78,7 +78,7 @@ index 53bbe048ff..cb3397da8c 100644
                      }
                  }
                  startLoadFromMessageId = 0;
-@@ -24049,7 +24082,7 @@ private void didReceivedNotification4(int id, int account, final Object... args)
+@@ -24442,7 +24475,7 @@ private void didReceivedNotification4(int id, int account, final Object... args)
                                  if (MediaController.getInstance().isPlayingMessage(messageObject1)) {
                                      boolean keyboardIsVisible = contentView.getKeyboardHeight() >= AndroidUtilities.dp(20);
                                      float topPadding = chatListViewPaddingTop - (contentPanTranslation);

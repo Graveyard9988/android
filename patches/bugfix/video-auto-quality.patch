@@ -36,10 +36,10 @@ index 4865500db7..1cac1df466 100644
                                      if (requestedLength != C.LENGTH_UNSET) {
                                          bytesRemaining = Math.min(bytesRemaining, requestedLength - bytesTransferred);
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index b966417f7d..bd5f11fc13 100644
+index dec4ad8f47..95932f617b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -500,10 +500,7 @@ public void sendRequestInternal(TLObject object, RequestDelegate onComplete, Req
+@@ -501,10 +501,7 @@ public void sendRequestInternal(TLObject object, RequestDelegate onComplete, Req
                          }
                      }
                      if ((connectionType & ConnectionTypeDownload) != 0 && VideoPlayer.activePlayers.isEmpty()) {
@@ -52,7 +52,7 @@ index b966417f7d..bd5f11fc13 100644
                      if (BuildVars.DEBUG_PRIVATE_VERSION && !getUserConfig().isClientActivated() && error != null && error.code == 400 && Objects.equals(error.text, "CONNECTION_NOT_INITED")) {
                          if (BuildVars.LOGS_ENABLED) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
-index bcaedef076..9edaf3cdb7 100644
+index 5110d26532..94e95d4596 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
 @@ -42,6 +42,7 @@
@@ -92,7 +92,7 @@ index bcaedef076..9edaf3cdb7 100644
                      }
                  }
  
-@@ -2047,6 +2044,13 @@ public void setIsStory() {
+@@ -2055,6 +2052,13 @@ public void setIsStory() {
      }
  
      @Override
@@ -107,10 +107,10 @@ index bcaedef076..9edaf3cdb7 100644
          Player.Listener.super.onTracksChanged(tracks);
          if (onQualityChangeListener != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index a9cf5c2f70..80eb2cdb4d 100644
+index 66da52a844..45527d9819 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -8751,7 +8751,7 @@ private void updateQualityItems() {
+@@ -8863,7 +8863,7 @@ private void updateQualityItems() {
                      }
                      title.setSpan(new ForegroundColorSpan(Theme.multAlpha(0xFFFFFFFF, .5f)), start, title.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                  }

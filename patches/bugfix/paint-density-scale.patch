@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index e50aae090b..045bd7f508 100644
+index 64624a6159..3d6fcd4ed0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -917,6 +917,7 @@ public void rebuildPhoto(boolean highQuality) {
+@@ -919,6 +919,7 @@ public void rebuildPhoto(boolean highQuality) {
                      final Paint bitmapPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
                      final Bitmap resultBitmap = Bitmap.createBitmap(b.getWidth(), b.getHeight(), Bitmap.Config.ARGB_8888);
                      final Canvas canvas = new Canvas(resultBitmap);

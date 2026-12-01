@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 7ab7d164cf..7faa5d7435 100644
+index 4d40a564ff..b42a6fdbc6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -13748,7 +13748,7 @@ public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
+@@ -13747,7 +13747,7 @@ public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
                          if (user != null && !TextUtils.isEmpty(vcardPhone)) {
                              text = PhoneFormat.getInstance().format("+" + vcardPhone);
                              phoneNumber = vcardPhone;
@@ -12,7 +12,7 @@ index 7ab7d164cf..7faa5d7435 100644
                              phoneNumber = user.phone;
                          } else {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index 31036a15ac..2bd6a43c28 100644
+index e17378a806..23529d216a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 @@ -535,7 +535,7 @@ public void setInfo(TLRPC.User user) {

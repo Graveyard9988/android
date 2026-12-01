@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ChatThemeController.java b/TMessagesProj/src/main/java/org/telegram/messenger/ChatThemeController.java
-index 62b4a630ec..0823cc72c8 100644
+index 16abb4b337..ae74313cbe 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ChatThemeController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ChatThemeController.java
-@@ -327,6 +327,7 @@ private void setDialogTheme(final long dialogId, final @Nullable ThemeKey themeK
+@@ -316,6 +316,7 @@ private void setDialogTheme(final long dialogId, final @Nullable ThemeKey themeK
      }
  
      public EmojiThemes getDialogTheme(long dialogId) {
@@ -10,7 +10,7 @@ index 62b4a630ec..0823cc72c8 100644
          ThemeKey themeKey = dialogEmoticonsMap.get(dialogId);
          if (themeKey == null) {
              themeKey = ThemeKey.fromSavedString(getEmojiSharedPreferences().getString("chatTheme_" + currentAccount + "_" + dialogId, null));
-@@ -369,6 +370,7 @@ public void saveChatWallpaper(long dialogId, TLRPC.WallPaper wallPaper) {
+@@ -358,6 +359,7 @@ public void saveChatWallpaper(long dialogId, TLRPC.WallPaper wallPaper) {
      }
  
      public TLRPC.WallPaper getDialogWallpaper(long dialogId) {
@@ -19,10 +19,10 @@ index 62b4a630ec..0823cc72c8 100644
              TLRPC.UserFull userFull = getMessagesController().getUserFull(dialogId);
              if (userFull != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 8fc1419103..b0f092eff8 100644
+index 46f606f417..1170272650 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -44216,6 +44216,11 @@ private void setChatThemeEmoticon(final TLRPC.ChatTheme theme) {
+@@ -44795,6 +44795,11 @@ private void setChatThemeEmoticon(final TLRPC.ChatTheme theme) {
          if (themeDelegate == null || parentThemeDelegate != null) {
              return;
          }

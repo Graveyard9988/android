@@ -30,7 +30,7 @@ index 2914eead15..ac7c347ebd 100644
                  switchCell.getCheckBox().setColors(item.intValue == 0 ? Theme.key_switchTrack : Theme.key_fill_RedNormal,
                      Theme.key_switchTrackChecked, Theme.key_windowBackgroundWhite, Theme.key_windowBackgroundWhite);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index 2550f6ae32..59cfd96ef9 100644
+index 7941ed539e..2b34a5b39d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 @@ -783,13 +783,8 @@ private void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {

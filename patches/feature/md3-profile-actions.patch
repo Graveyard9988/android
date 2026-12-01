@@ -202,10 +202,10 @@ index ab35023c4c..2b965e4146 100644
          }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 9c3c84bcd9..1bbf87ff36 100644
+index 09938bbff9..cdee0fe086 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -403,6 +403,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -402,6 +402,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
      private FrameLayout avatarContainer;
      private FrameLayout avatarContainer2;
      private ProfileActionsView actionsView;
@@ -214,7 +214,7 @@ index 9c3c84bcd9..1bbf87ff36 100644
      private MessagesController.SavedMusicList savedMusicList;
      private ProfileMusicView musicView;
      private ProfileBalanceView balanceView;
-@@ -2563,6 +2565,8 @@ public void setParentLayout(INavigationLayout layout) {
+@@ -2562,6 +2564,8 @@ public void setParentLayout(INavigationLayout layout) {
  
      @Override
      public View createView(Context context) {
@@ -223,7 +223,7 @@ index 9c3c84bcd9..1bbf87ff36 100644
          Theme.createProfileResources(context);
          Theme.createChatResources(context, false);
          BaseFragment lastFragment = parentLayout.getLastFragment();
-@@ -3899,7 +3903,7 @@ public void updateTabs(boolean animated) {
+@@ -3898,7 +3902,7 @@ public void updateTabs(boolean animated) {
                  }
              });
  
@@ -232,7 +232,7 @@ index 9c3c84bcd9..1bbf87ff36 100644
              setActionsMode();
              updateNotifications(false);
  
-@@ -5544,7 +5548,7 @@ protected void setCustomAvatarProgress(float progress) {
+@@ -5538,7 +5542,7 @@ protected void setCustomAvatarProgress(float progress) {
              avatarsViewPager.setChatInfo(chatInfo);
          }
          avatarContainer2.addView(avatarsViewPager);
@@ -241,7 +241,7 @@ index 9c3c84bcd9..1bbf87ff36 100644
          avatarContainer2.addView(overlaysView);
          if (actionsView != null) {
              avatarContainer2.addView(actionsView, LayoutHelper.createFrame(-1, -1));
-@@ -6279,7 +6283,7 @@ private int getActionsExtraHeight(boolean withPills) {
+@@ -6273,7 +6277,7 @@ private int getActionsExtraHeight(boolean withPills) {
      private int getActionsExtraHeight(boolean withPills) {
          if (userId != 0 && imageUpdater != null && !myProfile)
              return 0;
@@ -250,7 +250,7 @@ index 9c3c84bcd9..1bbf87ff36 100644
      }
  
      private int getHeaderExtraHeight() {
-@@ -11758,17 +11762,18 @@ private void updateActionsPosition() {
+@@ -11756,17 +11760,18 @@ private void updateActionsPosition() {
              return;
          }
          final int newTop = ActionBar.getCurrentActionBarHeight() + (actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0);
@@ -272,7 +272,7 @@ index 9c3c84bcd9..1bbf87ff36 100644
              actionsView.updatePosition(bottom - height + ProfileHelper.expandedActionsOffset(playProfileAnimation, avatarAnimationProgress, currentExpandAnimatorValue, openAnimationInProgress), height);
          }
  
-@@ -11788,22 +11793,23 @@ private void updateMusicPosition() {
+@@ -11786,22 +11791,23 @@ private void updateMusicPosition() {
              return;
          }
          final int newTop = ActionBar.getCurrentActionBarHeight() + (actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0);

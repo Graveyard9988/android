@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 657fbca07b..7543cef1f4 100644
+index e359c94f1f..e80c72732e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -27902,6 +27902,13 @@ private void replaceMessageObjects(ArrayList<MessageObject> messageObjects, int 
+@@ -28404,6 +28404,13 @@ private void replaceMessageObjects(ArrayList<MessageObject> messageObjects, int 
              desu.inugram.helpers.translate.TranslateHelper.carryTranslation(old, messageObject);
  
              addToPolls(messageObject, old);

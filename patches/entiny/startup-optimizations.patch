@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-index 40f08a3920..b47072e2ba 100644
+index 59ccf08407..609110e0f1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-@@ -276,8 +276,10 @@ public void onReceive(Context context, Intent intent) {
+@@ -277,8 +277,10 @@ public void onReceive(Context context, Intent intent) {
  
          MediaController.getInstance();
          for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) { //TODO improve account
@@ -15,7 +15,7 @@ index 40f08a3920..b47072e2ba 100644
          }
          BillingController.getInstance().startConnection();
          // HTML widgets: the isolated engine's process up front, after the app's own start, so that a widget's first
-@@ -294,6 +296,9 @@ public void onReceive(Context context, Intent intent) {
+@@ -295,6 +297,9 @@ public void onReceive(Context context, Intent intent) {
  
      private static void initAccount(int a) {
          UserConfig.getInstance(a).loadConfig();
@@ -26,7 +26,7 @@ index 40f08a3920..b47072e2ba 100644
          if (a == 0) {
              SharedConfig.pushStringStatus = "__FIREBASE_GENERATING_SINCE_" + ConnectionsManager.getInstance(a).getCurrentTime() + "__";
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
-index 36cd676090..442168e0a3 100644
+index 52e8db8b71..cf887e11c3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
 @@ -1225,17 +1225,23 @@ private HashMap<String, String> getLocaleFileStrings(File file) {
@@ -83,10 +83,10 @@ index 36cd676090..442168e0a3 100644
              Locale newLocale = newConfig.locale;
              if (newLocale != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index 0d946238ab..9e5ca84eae 100644
+index 9b9fdc383c..787eab30c0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -766,7 +766,7 @@ public void init(int version, int layer, int apiId, String deviceModel, String s
+@@ -767,7 +767,7 @@ public void init(int version, int layer, int apiId, String deviceModel, String s
              packageId = "";
          }
  

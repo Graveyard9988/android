@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index aea5deb7be..b28a91b167 100644
+index 0d052e7faa..8fb9ffd7fd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -8038,6 +8038,8 @@ public void loadFullChat(long chatId, int classGuid, boolean force) {
+@@ -5685,6 +5685,8 @@ public void loadFullChat(long chatId, int classGuid, boolean force) {
                              dialog.view_forum_as_messages = res.full_chat.view_forum_as_messages;
                              getMessagesStorage().setDialogViewThreadAsMessages(dialogId, res.full_chat.view_forum_as_messages);
                          }
@@ -11,7 +11,7 @@ index aea5deb7be..b28a91b167 100644
                      }
                  });
              } else {
-@@ -13146,6 +13148,14 @@ public void forceResetDialogs() {
+@@ -10917,6 +10919,14 @@ public void forceResetDialogs() {
          getNotificationsController().deleteAllNotificationChannels();
      }
  
@@ -26,7 +26,7 @@ index aea5deb7be..b28a91b167 100644
      protected void loadUnknownDialog(final TLRPC.InputPeer peer, long taskId) {
          if (peer == null) {
              return;
-@@ -17523,6 +17533,7 @@ protected void getChannelDifference(long channelId, int newDialogType, long task
+@@ -15320,6 +15330,7 @@ protected void getChannelDifference(long channelId, int newDialogType, long task
              channelPts = channelsPts.get(channelId);
              if (channelPts != 0) {
                  AndroidUtilities.runOnUIThread(() -> {
@@ -34,7 +34,7 @@ index aea5deb7be..b28a91b167 100644
                      NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.onReceivedChannelDifference, channelId);
                  });
                  return;
-@@ -18533,6 +18544,7 @@ public void generateJoinMessage(long chatId, boolean ignoreLeft) {
+@@ -16331,6 +16342,7 @@ public void generateJoinMessage(long chatId, boolean ignoreLeft) {
          pushMessages.add(obj);
  
          getMessagesStorage().putMessages(messagesArr, true, true, false, 0, 0, 0);

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 93ec28bf3c..77f2ff39eb 100644
+index e5a93e40b8..98839ed7a9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -5068,7 +5068,9 @@ private boolean processTopicsPanelSwipe(MotionEvent e) {
+@@ -5143,7 +5143,9 @@ private boolean processTopicsPanelSwipe(MotionEvent e) {
                  }
                  final int action = e.getActionMasked();
                  if (action == MotionEvent.ACTION_DOWN) {

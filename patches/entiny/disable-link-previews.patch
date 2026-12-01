@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 673d8b3afe..0a77d95990 100644
+index 1e704210c0..998eca0b1e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 @@ -3650,7 +3650,7 @@ public int editMessage(MessageObject messageObject, String message, boolean sear
@@ -25,10 +25,10 @@ index 673d8b3afe..0a77d95990 100644
              peer = -sendMessageChatArguments.welcomeMessageChatId;
              user = null;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index dd18d88446..69908ab4cf 100644
+index c7d67a8550..8cdbce90db 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -14984,6 +14984,9 @@ public void searchLinks(final CharSequence charSequence, final boolean force) {
+@@ -15118,6 +15118,9 @@ public void searchLinks(final CharSequence charSequence, final boolean force) {
      }
  
      public void searchLinks(final CharSequence charSequence, final boolean force, final boolean inu_force) {

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index d232b705ca..e50aae090b 100644
+index 95ad35bce2..64624a6159 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -2709,6 +2709,10 @@ public void onAnimationEnd(Animator animation) {
+@@ -2714,6 +2714,10 @@ public void onAnimationEnd(Animator animation) {
                          voiceMessagesPlaylistMap = null;
                      }
                  }
@@ -14,10 +14,10 @@ index d232b705ca..e50aae090b 100644
                      MessageObject nextVoiceMessage = voiceMessagesPlaylist.get(index);
                      playMessage(nextVoiceMessage);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 37750351e8..c8adb5072d 100644
+index af5c03bdb2..b532f25745 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -8685,7 +8685,7 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
+@@ -8700,7 +8700,7 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
                      photoImage.setAllowStartAnimation(true);
                  } else if (messageObject.isRoundVideo()) {
                      MessageObject playingMessage = MediaController.getInstance().getPlayingMessageObject();
@@ -26,7 +26,7 @@ index 37750351e8..c8adb5072d 100644
                  } else {
                      photoImage.setAllowStartAnimation(messageObject.gifState == 0);
                  }
-@@ -10632,7 +10632,7 @@ public void checkVideoPlayback(boolean allowStart, Bitmap thumb) {
+@@ -10647,7 +10647,7 @@ public void checkVideoPlayback(boolean allowStart, Bitmap thumb) {
          } else {
              if (allowStart) {
                  MessageObject playingMessage = MediaController.getInstance().getPlayingMessageObject();
@@ -35,7 +35,7 @@ index 37750351e8..c8adb5072d 100644
              }
              photoImage.setAllowStartAnimation(allowStart);
              if (thumb != null) {
-@@ -15359,9 +15359,14 @@ public void onSuccessDownload(String fileName) {
+@@ -15380,9 +15380,14 @@ public void onSuccessDownload(String fileName) {
              if (!currentMessageObject.needDrawBluredPreview() && !autoPlayingMedia && documentAttach != null && !desu.inugram.helpers.chat.LinkPreviewSpoilerHelper.isMediaCovered(currentMessageObject)) {
                  if (documentAttachType == DOCUMENT_ATTACH_TYPE_ROUND) {
                      photoImage.setImage(ImageLocation.getForDocument(documentAttach), ImageLoader.AUTOPLAY_FILTER, ImageLocation.getForObject(currentPhotoObject, photoParentObject), currentPhotoObject instanceof TLRPC.TL_photoStrippedSize || currentPhotoObject != null && "s".equals(currentPhotoObject.type) ? currentPhotoFilterThumb : currentPhotoFilter, ImageLocation.getForObject(currentPhotoObjectThumb, photoParentObject), currentPhotoFilterThumb, currentPhotoObjectThumbStripped, documentAttach.size, null, currentMessageObject, 0);
@@ -106,10 +106,10 @@ index 61934efc99..24831a128b 100644
  
          @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index d390f39982..22c0ca013e 100644
+index 037a4b1de8..52016a455f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -15329,6 +15329,11 @@ private void updateSearchArray() {
+@@ -15328,6 +15328,11 @@ private void updateSearchArray() {
                          f.presentFragment(set);
                          set.scrollToFlags(LiteMode.FLAG_AUTOPLAY_GIFS);
                      }).withLink("tg://settings/power-saving/gifs"),

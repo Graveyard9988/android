@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index e94baca7bf..263947d033 100644
+index b43f359761..e90fbe9d85 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -11214,6 +11214,8 @@ private void updateWaveform() {
+@@ -11230,6 +11230,8 @@ private void updateWaveform() {
              (
                  UserConfig.getInstance(currentAccount).isPremium()
                  ||
@@ -12,7 +12,7 @@ index e94baca7bf..263947d033 100644
                  ||
                  TranscribeButton.useLocal(currentMessageObject) // [DICTATION]
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/TranscribeButton.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/TranscribeButton.java
-index 2c29a4a7aa..88bc230f40 100644
+index 6a47297617..044c389ee6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/TranscribeButton.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/TranscribeButton.java
 @@ -76,7 +76,6 @@ public class TranscribeButton {
@@ -95,9 +95,9 @@ index 2c29a4a7aa..88bc230f40 100644
                  // [DICTATION] the model isn't here and won't download by itself (auto-download off for this network):
                  // nothing would transcribe — the speech settings instead, where it's downloaded by hand
                  final org.telegram.ui.Dictation.DictationAsr.Route route = org.telegram.ui.Dictation.DictationAsr.route(
-@@ -694,6 +708,10 @@ private static void transcribePressed(MessageObject messageObject, boolean open,
-                     transcribeLocally(messageObject);
-                 }
+@@ -696,6 +710,10 @@ private static void transcribePressed(MessageObject messageObject, boolean open,
+             } else if (isSecret(messageObject)) {
+                 localFailed(messageObject); // nothing to ask the server about: it has no such message
              } else {
 +                if (desu.inugram.helpers.chat.TranscribeHelper.shouldUseCustomTranscribe(account)) {
 +                    desu.inugram.helpers.chat.TranscribeHelper.transcribe(account, messageObject, delegate);
@@ -106,7 +106,7 @@ index 2c29a4a7aa..88bc230f40 100644
                  if (BuildVars.LOGS_ENABLED) {
                      FileLog.d("sending Transcription request, msg_id=" + messageId + " dialog_id=" + dialogId);
                  }
-@@ -1054,6 +1072,9 @@ public static int getTranscribeTrialCount(int currentAccount) {
+@@ -1096,6 +1114,9 @@ public static int getTranscribeTrialCount(int currentAccount) {
      }
  
      public static boolean showTranscribeLock(MessageObject messageObject) {

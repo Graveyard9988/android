@@ -14,7 +14,7 @@ index 0adeb7424e..d23fb96461 100644
              hideUnusedGlass();
              return;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index 2efbb2c66f..0a26b8aff8 100644
+index 807994af54..22108b33da 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 @@ -6732,6 +6732,9 @@ public void updateTabs(boolean animated) {
@@ -28,10 +28,10 @@ index 2efbb2c66f..0a26b8aff8 100644
          boolean hasSavedDialogs = false;
          boolean hasSavedMessages = savedMessagesContainer != null && sharedMediaPreloader != null && sharedMediaPreloader.hasSavedMessages;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftSheet.java
-index cc53d3b2a2..0e7f2ede3f 100644
+index 17551e849f..b6f769fb5e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftSheet.java
-@@ -1367,6 +1367,10 @@ public GiftCell(Context context, int currentAccount, Theme.ResourcesProvider res
+@@ -1379,6 +1379,10 @@ public GiftCell(Context context, int currentAccount, Theme.ResourcesProvider res
  
              imageView = new BackupImageView(context);
              imageView.getImageReceiver().setAutoRepeat(0);
@@ -43,10 +43,10 @@ index cc53d3b2a2..0e7f2ede3f 100644
  
              lockView = new PremiumLockIconView(context, PremiumLockIconView.TYPE_GIFT_LOCK, resourcesProvider);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 62b4bb9aec..4c4a313f93 100644
+index f0ad306e82..2ba977d53d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -1418,7 +1418,8 @@ protected void onDraw(Canvas canvas) {
+@@ -1417,7 +1417,8 @@ protected void onDraw(Canvas canvas) {
                          canvas.clipRect(0, 0, getMeasuredWidth(), y1);
                          float atop = actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0;
                          float maxExpand = getHeaderOnlyExtraHeight() + atop + (actionBar.getHeight() - atop) / 2f;
@@ -56,7 +56,7 @@ index 62b4bb9aec..4c4a313f93 100644
                          canvas.restore();
                      }
                  }
-@@ -4281,7 +4282,7 @@ protected void onMoveAnimationUpdate(RecyclerView.ViewHolder holder) {
+@@ -4280,7 +4281,7 @@ protected void onMoveAnimationUpdate(RecyclerView.ViewHolder holder) {
                  updateBottomButtonY();
              }
          };
@@ -65,7 +65,7 @@ index 62b4bb9aec..4c4a313f93 100644
          defaultItemAnimator.setMoveDelay(0);
          defaultItemAnimator.setMoveDuration(320);
          defaultItemAnimator.setRemoveDuration(320);
-@@ -6207,6 +6208,10 @@ private void updateGooey() {
+@@ -6201,6 +6202,10 @@ private void updateGooey() {
              avatarGooey.setVisibility(pullUpProgress >= 1.0f ? View.GONE : View.VISIBLE);
          } else {
              avatarGooey.setHideProgress(pullUpProgress);
@@ -76,7 +76,7 @@ index 62b4bb9aec..4c4a313f93 100644
          }
          if (storyView != null && playProfileAnimation != 2) {
              storyView.setAlpha(pullUpProgress > 0 ? lerp(1.0f, 0.0f, ilerp(pullUpProgress, 0, 0.5f)) : 1.0f);
-@@ -8823,7 +8828,7 @@ private void needLayout(boolean animated) {
+@@ -8818,7 +8823,7 @@ private void needLayout(boolean animated) {
                          + ActionBar.getCurrentActionBarHeight()
                          - dp(21)
                          + actionBar.getTranslationY();
@@ -85,7 +85,7 @@ index 62b4bb9aec..4c4a313f93 100644
              } else {
                  avatarY = endNameY;
              }
-@@ -9091,6 +9096,10 @@ public void onAnimationEnd(Animator animation) {
+@@ -9086,6 +9091,10 @@ public void onAnimationEnd(Animator animation) {
                      avatarScale = lerp(intoSize, 96, diff) / 100f;
                      pullUpProgress = 1.0f - diff;
                  }
@@ -96,7 +96,7 @@ index 62b4bb9aec..4c4a313f93 100644
  
                  if (actionsView != null) {
                      if (openAnimationInProgress) {
-@@ -9104,7 +9113,7 @@ public void onAnimationEnd(Animator animation) {
+@@ -9099,7 +9108,7 @@ public void onAnimationEnd(Animator animation) {
                      storyView.invalidate();
                  }
                  if (giftsView != null) {
@@ -105,7 +105,7 @@ index 62b4bb9aec..4c4a313f93 100644
                  }
                  final float nameScale = openAnimationInProgress ? AndroidUtilities.lerp(getPreviousHeaderTextScale(PREVIOUS_HEADER_TITLE), 1.12f, diff) : 1.0f + 0.12f * diff;
                  if (expandAnimator == null || !expandAnimator.isRunning()) {
-@@ -9182,6 +9191,7 @@ public void onAnimationEnd(Animator animation) {
+@@ -9177,6 +9186,7 @@ public void onAnimationEnd(Animator animation) {
          if (diff >= 1f) {
              avatarImage.setAlpha(1f);
          }
@@ -113,7 +113,7 @@ index 62b4bb9aec..4c4a313f93 100644
      }
  
      private void updateExtraViews(float newTop) {
-@@ -9192,7 +9202,7 @@ private void updateExtraViews(float newTop) {
+@@ -9187,7 +9197,7 @@ private void updateExtraViews(float newTop) {
              overlaysView.requestLayout();
          }
          if (topView != null) {
@@ -122,7 +122,7 @@ index 62b4bb9aec..4c4a313f93 100644
              if (topView.backgroundGradient != null) {
                  topView.backgroundGradient.setLocalMatrix(topView.backgroundGradientMatrix);
              }
-@@ -11693,7 +11703,7 @@ private void updateActionsPosition() {
+@@ -11691,7 +11701,7 @@ private void updateActionsPosition() {
              return;
          }
          final int newTop = ActionBar.getCurrentActionBarHeight() + (actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0);
@@ -131,12 +131,12 @@ index 62b4bb9aec..4c4a313f93 100644
  
          if (openAnimationInProgress && playProfileAnimation == 2 && avatarContainer != null) {
              float vh = avatarContainer.getHeight() * avatarContainer.getScaleY();
-@@ -11918,11 +11928,11 @@ private void updateProfileData(boolean reload) {
+@@ -11917,11 +11927,11 @@ private void updateProfileData(boolean reload) {
                  }
-                 if (user != null && !MessagesController.isSupportUser(user) && DialogObject.getEmojiStatusDocumentId(user.emoji_status) != 0) {
+                 if (user != null && !MessagesController.isSupportUser(user) && DialogObject.getEmojiStatusDocumentId(emojiStatus) != 0) {
                      rightIconIsStatus = true;
--                    nameTextView.setRightDrawable(getEmojiStatusDrawable(user.emoji_status, true, true));
-+                    nameTextView.setRightDrawable(getEmojiStatusDrawable(user.emoji_status, true, !ProfileHelper.reduceMotion()));
+-                    nameTextView.setRightDrawable(getEmojiStatusDrawable(emojiStatus, true, true));
++                    nameTextView.setRightDrawable(getEmojiStatusDrawable(emojiStatus, true, !ProfileHelper.reduceMotion()));
                      nameTextViewRightDrawableContentDescription = LocaleController.getString(R.string.AccDescrPremium);
                  } else if (getMessagesController().isPremiumUser(user)) {
                      rightIconIsPremium = true;
@@ -145,7 +145,7 @@ index 62b4bb9aec..4c4a313f93 100644
                      nameTextViewRightDrawableContentDescription = LocaleController.getString(R.string.AccDescrPremium);
                  } else {
                      nameTextView.setRightDrawable(null);
-@@ -16885,7 +16895,7 @@ public void setCollectibleGiftStatus(TLRPC.TL_emojiStatusCollectible status) {
+@@ -16884,7 +16894,7 @@ public void setCollectibleGiftStatus(TLRPC.TL_emojiStatusCollectible status) {
          if (collectibleHint != null) {
              collectibleHint.hide();
          }
@@ -155,7 +155,7 @@ index 62b4bb9aec..4c4a313f93 100644
              collectibleHint = new HintView2(getContext(), HintView2.DIRECTION_BOTTOM);
              collectibleHintBackgroundColor = Theme.blendOver(status.center_color | 0xFF000000, Theme.multAlpha(status.pattern_color | 0xFF000000, .5f));
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index bd0e200d08..efbba0d04d 100644
+index a1c2a5f7ce..0fe7243a0e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 @@ -660,13 +660,14 @@ private void updateAvatarHide() {
@@ -191,7 +191,7 @@ index bd0e200d08..efbba0d04d 100644
  
      private float avatarHideCenterY, avatarHideScale, avatarHideShown = -1;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java
-index a253fee508..717bd96c44 100644
+index 49a482b6fc..ab7cde1825 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java
 @@ -20,6 +20,8 @@

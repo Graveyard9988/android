@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 12f8d7ade8..0e2dc9e27c 100644
+index 496b6e66d1..460cc313b5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -4625,14 +4625,25 @@ protected void onDraw(Canvas canvas) {
+@@ -4649,14 +4649,25 @@ protected void onDraw(Canvas canvas) {
                          mentionLayout.draw(canvas);
                          canvas.restore();
                      } else {
@@ -28,7 +28,7 @@ index 12f8d7ade8..0e2dc9e27c 100644
                      }
                  }
  
-@@ -4645,15 +4656,31 @@ protected void onDraw(Canvas canvas) {
+@@ -4669,15 +4680,31 @@ protected void onDraw(Canvas canvas) {
                          s = drawReactionMention ? reactionsMentionsChangeProgress : (1f - reactionsMentionsChangeProgress);
                      }
  

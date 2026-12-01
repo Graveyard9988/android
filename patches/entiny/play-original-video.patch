@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index ff600b27b4..37750351e8 100644
+index 98dbebc3ab..af5c03bdb2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -9730,6 +9730,7 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
+@@ -9745,6 +9745,7 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
                          if (messageObject.hasVideoQualities() && messageObject.thumbQuality != null) {
                              document = messageObject.thumbQuality.document;
                          }
@@ -11,10 +11,10 @@ index ff600b27b4..37750351e8 100644
                          final String filter = currentMessageObject.isLivePhoto() ? ImageLoader.AUTOPLAY_FILTER_NONLOOP : ImageLoader.AUTOPLAY_FILTER;
                          if (currentMessageObject.videoEditedInfo != null && currentMessageObject.videoEditedInfo.canAutoPlaySourceVideo() && document != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index eb5a907d83..e8137cba20 100644
+index f514de91e5..992dcf5024 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -10887,7 +10887,7 @@ public void onSurfaceTextureUpdated(SurfaceTexture surfaceTexture) {
+@@ -10933,7 +10933,7 @@ public void onSurfaceTextureUpdated(SurfaceTexture surfaceTexture) {
  
              videoPlayer.inu_setMediaDurationMs(currentMessageObject != null ? (long) (currentMessageObject.getDuration() * 1000) : 0);
              if (videoUrises != null) {

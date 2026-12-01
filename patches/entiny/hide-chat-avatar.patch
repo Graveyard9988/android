@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-index 1943a79907..fdf4b06f0d 100644
+index 4c9fedb598..75782c92cf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-@@ -251,7 +251,7 @@ public boolean onTouchEvent(MotionEvent event) {
+@@ -252,7 +252,7 @@ public boolean onTouchEvent(MotionEvent event) {
              if (parentFragment == null || (parentFragment.getChatMode() != ChatActivity.MODE_QUICK_REPLIES && parentFragment.getChatMode() != ChatActivity.MODE_WELCOME_MESSAGES && parentFragment.getChatMode() != ChatActivity.MODE_EDIT_BUSINESS_LINK) && parentFragment.getChatMode() != ChatActivity.MODE_SUGGESTIONS && !parentFragment.isInBotForumMode()) {
                  sharedMediaPreloader = new SharedMediaLayout.SharedMediaPreloader(baseFragment);
              }
@@ -12,10 +12,10 @@ index 1943a79907..fdf4b06f0d 100644
                  parentFragment.getChatMode() == ChatActivity.MODE_PINNED ||
                  parentFragment.getChatMode() == ChatActivity.MODE_QUICK_REPLIES ||
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 5dd42f4fb5..2bfbc27736 100644
+index 49b52b8ddd..efa3287900 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -6695,7 +6695,7 @@ private void fixAvatarImageInCenter() {
+@@ -6689,7 +6689,7 @@ private void fixAvatarImageInCenter() {
          if (listView == null) return;
          final FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) avatarContainer.getLayoutParams();
          avatarX = listView.getMeasuredWidth() / 2f - (params.width * avatarScale * 0.5f);
@@ -24,7 +24,7 @@ index 5dd42f4fb5..2bfbc27736 100644
              avatarX = lerp(prevAvatarTranslation, avatarX, avatarAnimationProgress);
          }
          avatarContainer.setTranslationX(avatarX);
-@@ -10531,9 +10531,6 @@ public AnimatorSet onCustomTransitionAnimation(final boolean isOpen, final Runna
+@@ -10526,9 +10526,6 @@ public AnimatorSet onCustomTransitionAnimation(final boolean isOpen, final Runna
  
              if (previousTransitionFragment != null) {
                  ChatAvatarContainer avatarContainer = previousTransitionFragment.getAvatarContainer();
@@ -34,7 +34,7 @@ index 5dd42f4fb5..2bfbc27736 100644
                  if (avatarContainer != null && avatarContainer.getSubtitleTextView() instanceof SimpleTextView && ((SimpleTextView) avatarContainer.getSubtitleTextView()).getLeftDrawable() != null || avatarContainer.statusMadeShorter[0] || isPreviousTopicsSubtitleDifferent(avatarContainer)) {
                      transitionOnlineText = avatarContainer.getSubtitleTextView();
                      transitionOnlineTextOffsetX = getTransitionOnlineTextOffsetX();
-@@ -10629,7 +10626,6 @@ public AnimatorSet onCustomTransitionAnimation(final boolean isOpen, final Runna
+@@ -10624,7 +10621,6 @@ public AnimatorSet onCustomTransitionAnimation(final boolean isOpen, final Runna
              if (previousFragment instanceof ChatActivity) {
                  ChatAvatarContainer avatarContainer = ((ChatActivity) previousFragment).getAvatarContainer();
                  AndroidUtilities.doOnPreDraw(avatarContainer, () -> {
@@ -42,7 +42,7 @@ index 5dd42f4fb5..2bfbc27736 100644
                      fixAvatarImageInCenter();
                  });
                  View subtitleTextView = avatarContainer.getSubtitleTextView();
-@@ -10643,7 +10639,6 @@ public AnimatorSet onCustomTransitionAnimation(final boolean isOpen, final Runna
+@@ -10638,7 +10634,6 @@ public AnimatorSet onCustomTransitionAnimation(final boolean isOpen, final Runna
                  // topics, also in the side panel of the chat list: the avatar goes back to where the header shows it
                  final ChatAvatarContainer avatarContainer = previousTransitionFragment.getAvatarContainer();
                  AndroidUtilities.doOnPreDraw(avatarContainer, () -> {

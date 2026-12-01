@@ -27,10 +27,10 @@ index db01911867..6686fd3239 100644
      public final int top;
      public final int bottom;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index ccf29c520b..9d987fbc3c 100644
+index b5e5f883d1..e370236bbd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -1379,6 +1379,7 @@ public void set(
+@@ -1378,6 +1378,7 @@ public void set(
              iconBackground.setColor(iconColorTop, iconColorBottom);
              iconView.setImageResource(icon);
              titleView.setText(title);
@@ -38,7 +38,7 @@ index ccf29c520b..9d987fbc3c 100644
              subtitleView.setVisibility((twoLines = !TextUtils.isEmpty(subtitle)) ? View.VISIBLE : View.GONE);
              subtitleView.setText(subtitle);
              setValue(value);
-@@ -1418,6 +1419,8 @@ public Background() {
+@@ -1417,6 +1418,8 @@ public Background() {
              }
  
              public void setColor(int topColor, int bottomColor) {

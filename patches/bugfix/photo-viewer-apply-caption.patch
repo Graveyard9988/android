@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index aa372236c9..8f06b95661 100644
+index 1478541782..3aad563cdb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -8022,6 +8022,7 @@ private void sendPressed(boolean notify, int scheduleDate, int scheduleRepeatPer
+@@ -8131,6 +8131,7 @@ private void sendPressed(boolean notify, int scheduleDate, int scheduleRepeatPer
          if (isCaptionOpen()) {
              return;
          }

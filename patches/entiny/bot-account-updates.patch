@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 2d7f2d7f9d..214b482297 100644
+index d4e3d40a99..139786dbf7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -17324,6 +17324,11 @@ public void getDifference(int pts, int date, int qts, boolean slice) {
+@@ -15121,6 +15121,11 @@ public void getDifference(int pts, int date, int qts, boolean slice) {
                  TLRPC.updates_Difference res = (TLRPC.updates_Difference) response;
                  if (res instanceof TLRPC.TL_updates_differenceTooLong) {
                      AndroidUtilities.runOnUIThread(() -> {

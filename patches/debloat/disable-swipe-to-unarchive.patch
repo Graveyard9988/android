@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 73acbab197..a155d98005 100644
+index e820ec2387..878c1b7f76 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -2427,6 +2427,9 @@ public int getMovementFlags(@NonNull RecyclerView recyclerView, @NonNull Recycle
+@@ -2429,6 +2429,9 @@ public int getMovementFlags(@NonNull RecyclerView recyclerView, @NonNull Recycle
              if (waitingForDialogsAnimationEnd(parentPage) || parentLayout != null && parentLayout.isInPreviewMode() || rightSlidingDialogContainer.hasFragment() || communityId != 0) {
                  return 0;
              }

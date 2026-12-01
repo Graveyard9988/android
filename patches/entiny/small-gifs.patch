@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 789fbc8b14..d711b1e98b 100644
+index b1b9e81e80..27e43f517f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -9303,6 +9303,9 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
+@@ -9318,6 +9318,9 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
                      if (w == 0 || h == 0) {
                          w = h = dp(150);
                      }

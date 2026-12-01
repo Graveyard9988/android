@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
-index 4715984010..f9c62ee2b7 100644
+index 63e50e71d9..9ec3c4d5d9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
 @@ -127,6 +127,9 @@ public static interface AttachedSheet {
@@ -46,7 +46,7 @@ index c27b9a8ac0..8baaec32d7 100644
                  iconTextureView.setDialogVisible(false);
              }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
-index 115fb44a26..c55a4ef852 100644
+index cdea1292ec..436e697364 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
 @@ -1898,9 +1898,17 @@ public void checkSelfStoriesView() {

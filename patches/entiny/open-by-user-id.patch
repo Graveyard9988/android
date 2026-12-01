@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 8668a239fc..6b1f5453b4 100644
+index ac9a417d48..ec033fcc5c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -46165,6 +46165,13 @@ public void didPressPhoneNumber(ChatMessageCell cell, CharacterStyle link, Strin
+@@ -46758,6 +46758,13 @@ public void didPressPhoneNumber(ChatMessageCell cell, CharacterStyle link, Strin
                      AndroidUtilities.addToClipboard(phone);
                      BulletinFactory.of(this).createCopyBulletin(LocaleController.getString(R.string.PhoneCopied)).show();
                  });

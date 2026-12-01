@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
-index 48f421fbce..823125fc75 100644
+index f61ce4746e..f88ab4f709 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
 @@ -1335,6 +1335,7 @@ public boolean isPlayerPrepared() {
@@ -10,7 +10,7 @@ index 48f421fbce..823125fc75 100644
          if (player != null) {
              player.release();
              player = null;
-@@ -1620,6 +1621,12 @@ public boolean isBuffering() {
+@@ -1628,6 +1629,12 @@ public boolean isBuffering() {
      }
  
  
@@ -23,7 +23,7 @@ index 48f421fbce..823125fc75 100644
      private boolean handleAudioFocus = false;
      public void handleAudioFocus(boolean handleAudioFocus) {
          this.handleAudioFocus = handleAudioFocus;
-@@ -1665,6 +1672,7 @@ private void checkPlayersReady() {
+@@ -1673,6 +1680,7 @@ private void checkPlayersReady() {
      @Override
      public void onPlayerStateChanged(boolean playWhenReady, int playbackState) {
          maybeReportPlayerState();
@@ -32,10 +32,10 @@ index 48f421fbce..823125fc75 100644
              NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.playerDidStartPlaying, this);
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index c0f2f89c56..bd0e3222d2 100644
+index 01610a8678..7c9aa40ecc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -10571,6 +10571,7 @@ public void setPlaybackSpeed(float speed) {
+@@ -10636,6 +10636,7 @@ public void setPlaybackSpeed(float speed) {
                      }
                  };
                  videoPlayer.setOnQualityChangeListener(this::updateQualityItems);

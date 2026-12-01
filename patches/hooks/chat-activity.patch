@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-index 29bf062939..f25e729539 100644
+index 066cd524a8..cfb0c4e3c7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 @@ -4278,6 +4278,9 @@ public static void openDocument(MessageObject message, Activity activity, BaseFr
@@ -13,10 +13,10 @@ index 29bf062939..f25e729539 100644
          String fileName = message.messageOwner.media != null ? FileLoader.getAttachFileName(document) : "";
          if (message.messageOwner.attachPath != null && message.messageOwner.attachPath.length() != 0) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index d90c839cce..bd077a62da 100644
+index 876cdfaa85..2517713e77 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -160,7 +160,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -162,7 +162,7 @@ public class MessagesController extends BaseController implements NotificationCe
      public ArrayList<TLRPC.RecentMeUrl> hintDialogs = new ArrayList<>();
      public final SparseArray<ArrayList<TLRPC.Dialog>> dialogsByFolder = new SparseArray<>();
      private final LongSparseArray<ArrayList<TLRPC.Dialog>> dialogsByCommunity = new LongSparseArray<>();
@@ -75,7 +75,7 @@ index 15c476c914..d43a161fe0 100644
          private final String labelKey;
          private final int labelResId;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 530a60fdac..da54e146ce 100644
+index 75634782b0..dfec82229d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -380,6 +380,9 @@ public class ChatActivity extends BaseFragment implements
@@ -225,7 +225,7 @@ index 530a60fdac..da54e146ce 100644
      private final static int remove_fee = 71;
      private final static int charge_fee = 72;
  
-@@ -3447,6 +3450,7 @@ public void onFragmentDestroy() {
+@@ -3494,6 +3497,7 @@ public void onFragmentDestroy() {
              AndroidUtilities.removeFromParent(starReactionsOverlay);
              starReactionsOverlay = null;
          }
@@ -233,7 +233,7 @@ index 530a60fdac..da54e146ce 100644
      }
  
      private static class ChatActivityTextSelectionHelper extends TextSelectionHelper.ChatListTextSelectionHelper {
-@@ -3730,6 +3734,7 @@ public void onItemClick(final int id) {
+@@ -3795,6 +3799,7 @@ public void onItemClick(final int id) {
                  if (id != chat_menu_options && id != chat_menu_topics_panel && id != -1 && topicsPanel != null && topicsPanel.isOpen()) {
                      topicsPanel.close();
                  }
@@ -241,7 +241,7 @@ index 530a60fdac..da54e146ce 100644
                  if (id == -1) {
                      if (isInPollAddOptionMode()) {
                          pollAddOptionModeClose();
-@@ -4301,6 +4306,7 @@ public void onHideSubMenu() {
+@@ -4366,6 +4371,7 @@ public void onHideSubMenu() {
  
                  }
              });
@@ -249,7 +249,7 @@ index 530a60fdac..da54e146ce 100644
              otherIcon.addView(headerItem.getIconView());
              headerItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
  
-@@ -4507,6 +4513,9 @@ public void toggleMute() {
+@@ -4572,6 +4578,9 @@ public void toggleMute() {
              closeTopicItem = headerItem.lazilyAddSubItem(topic_close, R.drawable.msg_topic_close, LocaleController.getString(R.string.CloseTopic));
              closeTopicItem.setVisibility(currentChat != null && ChatObject.canManageTopic(currentAccount, currentChat, forumTopic) && forumTopic != null && !forumTopic.closed ? View.VISIBLE : View.GONE);
          }
@@ -259,7 +259,7 @@ index 530a60fdac..da54e146ce 100644
          menu.setVisibility(inMenuMode ? View.GONE : View.VISIBLE);
  
          updateTitle(false);
-@@ -10763,7 +10772,7 @@ private void createBizBotButton() {
+@@ -10892,7 +10901,7 @@ private void createBizBotButton() {
          topPanelLayout.setDebugName(bizBotButton, "bot biz");
      }
  
@@ -268,7 +268,7 @@ index 530a60fdac..da54e146ce 100644
          if (undoView != null || getContext() == null) {
              return;
          }
-@@ -10777,7 +10786,7 @@ public INavigationLayout.BackButtonState getBackButtonState() {
+@@ -10906,7 +10915,7 @@ public INavigationLayout.BackButtonState getBackButtonState() {
          return INavigationLayout.BackButtonState.BACK;
      }
  
@@ -277,7 +277,7 @@ index 530a60fdac..da54e146ce 100644
          if (selectedMessagesCountTextView != null || getContext() == null) {
              return;
          }
-@@ -10848,12 +10857,14 @@ public void endTransition(LayoutTransition transition, ViewGroup container, View
+@@ -10977,12 +10986,14 @@ public void endTransition(LayoutTransition transition, ViewGroup container, View
              actionModeViews.add(actionMode.addItemWithWidth(copy, R.drawable.msg_copy, dp(48), LocaleController.getString(R.string.Copy)));
              actionModeViews.add(actionMode.addItemWithWidth(delete, R.drawable.msg_delete, dp(48), LocaleController.getString(R.string.Delete)));
          }
@@ -292,7 +292,7 @@ index 530a60fdac..da54e146ce 100644
      }
  
      private void hideTagSelector() {
-@@ -12300,7 +12311,7 @@ public void onUnpin(boolean all, boolean hide) {
+@@ -12429,7 +12440,7 @@ public void onUnpin(boolean all, boolean hide) {
          }
      }
  
@@ -301,7 +301,7 @@ index 530a60fdac..da54e146ce 100644
          boolean show = (parentLayout != null && parentLayout.isInPreviewMode() && !parentLayout.hasIntegratedBlurInPreview() && !inPreviewMode) || (forwardingPreviewView != null && forwardingPreviewView.isShowing());
  
          if (show && (blurredView == null || blurredView.getTag() == null)) {
-@@ -12771,7 +12782,7 @@ private void share() {
+@@ -12900,7 +12911,7 @@ private void share() {
          updateSelectedMessageReactions();
      }
  
@@ -310,7 +310,7 @@ index 530a60fdac..da54e146ce 100644
          if (isPeerNoForwards() || hasSelectedNoforwardsMessage()) {
              // We should update text if user changed locale without re-opening chat activity
              String str;
-@@ -13388,7 +13399,7 @@ public void setBotUser(String value) {
+@@ -13522,7 +13533,7 @@ public void setBotUser(String value) {
          }
      }
  
@@ -319,7 +319,7 @@ index 530a60fdac..da54e146ce 100644
          messageSuggestionParams = null;
          if (threadMessageId == 0 || isTopic) {
              if (isTopic) {
-@@ -14995,7 +15006,7 @@ private void requestLinkPreview(TL_account.getWebPagePreview req, Utilities.Call
+@@ -15129,7 +15140,7 @@ private void requestLinkPreview(TL_account.getWebPagePreview req, Utilities.Call
          getConnectionsManager().bindRequestToGuid(linkSearchRequestId, classGuid);
      }
  
@@ -328,7 +328,7 @@ index 530a60fdac..da54e146ce 100644
          if (arrayList == null || arrayList.isEmpty()) {
              return;
          }
-@@ -19920,7 +19931,7 @@ private void addToSelectedMessages(MessageObject messageObject, boolean outside)
+@@ -20280,7 +20291,7 @@ private void addToSelectedMessages(MessageObject messageObject, boolean outside)
          addToSelectedMessages(messageObject, outside, true);
      }
  
@@ -337,7 +337,7 @@ index 530a60fdac..da54e146ce 100644
          int prevCantForwardCount = cantForwardMessagesCount;
          if (messageObject != null) {
              if (threadMessageObjects != null && threadMessageObjects.contains(messageObject) && !isThreadChat()) {
-@@ -20103,6 +20114,7 @@ public void onAnimationEnd(Animator animation) {
+@@ -20463,6 +20474,7 @@ public void onAnimationEnd(Animator animation) {
                  if (deleteItem != null) {
                      deleteItem.setVisibility(cantDeleteMessagesCount == 0 ? View.VISIBLE : View.GONE);
                  }
@@ -345,7 +345,7 @@ index 530a60fdac..da54e146ce 100644
                  hasUnfavedSelected = false;
                  for (int a = 0; a < 2; a++) {
                      for (int b = 0; b < selectedMessagesCanStarIds[a].size(); b++) {
-@@ -20255,7 +20267,7 @@ private void updateSelectedMessageReactions() {
+@@ -20615,7 +20627,7 @@ private void updateSelectedMessageReactions() {
          }
      }
  
@@ -354,7 +354,7 @@ index 530a60fdac..da54e146ce 100644
          MessageObject message = null;
          if (view instanceof ChatMessageCell) {
              ChatMessageCell cell = (ChatMessageCell) view;
-@@ -20281,7 +20293,7 @@ public void processRowSelect(View view, boolean outside, float touchX, float tou
+@@ -20641,7 +20653,7 @@ public void processRowSelect(View view, boolean outside, float touchX, float tou
          updateVisibleRows();
      }
  
@@ -363,7 +363,7 @@ index 530a60fdac..da54e146ce 100644
          if (!isReport()) {
              if (!actionBar.isActionModeShowed()) {
                  return;
-@@ -32940,8 +32952,12 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -33475,8 +33487,12 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
                          if (selectedObject == null || i >= options.size()) {
                              return;
                          }
@@ -376,7 +376,7 @@ index 530a60fdac..da54e146ce 100644
                      if (option == OPTION_TRANSLATE) {
                          final boolean translateEnabled = getMessagesController().getTranslateController().isContextTranslateEnabled();
                          String toLangDefault = LocaleController.getInstance().getCurrentLocale().getLanguage();
-@@ -34336,7 +34352,7 @@ public static ChatActivity openReportChat(long dialogId, String title, byte[] op
+@@ -34871,7 +34887,7 @@ public static ChatActivity openReportChat(long dialogId, String title, byte[] op
          return fragment;
      }
  
@@ -385,7 +385,7 @@ index 530a60fdac..da54e146ce 100644
          String path = messageObject.messageOwner.attachPath;
          if (!TextUtils.isEmpty(path)) {
              File temp = new File(path);
-@@ -35425,6 +35441,10 @@ private void processSelectedOption(int option) {
+@@ -35960,6 +35976,10 @@ private void processSelectedOption(int option) {
                  }, getResourceProvider(), AlertsCreator.SUGGEST_DATE_PICKER_MODE_EDIT).show(), AmountUtils.Amount.of(suggestedPost != null ? suggestedPost.price : null), !ChatObject.canManageMonoForum(currentAccount, getDialogId()));
                  break;
              }
@@ -396,7 +396,7 @@ index 530a60fdac..da54e146ce 100644
          }
          selectedObject = null;
          selectedObjectGroup = null;
-@@ -40854,7 +40874,8 @@ public boolean didLongPressUserAvatar(ChatMessageCell cell, TLRPC.User user, flo
+@@ -41405,7 +41425,8 @@ public boolean didLongPressUserAvatar(ChatMessageCell cell, TLRPC.User user, flo
              if (isAvatarPreviewerEnabled()) {
                  final boolean enableMention = currentChat != null && (bottomChannelButtonsLayout == null || bottomChannelButtonsLayout.getVisibility() != View.VISIBLE) && (bottomOverlay == null || bottomOverlay.getVisibility() != View.VISIBLE);
                  final boolean enableSearchMessages = currentChat != null && (threadMessageId == 0 || isTopic) && (!ChatObject.isChannel(currentChat) || currentChat.megagroup);
@@ -406,7 +406,7 @@ index 530a60fdac..da54e146ce 100644
                  int a = 0;
                  menuItems[a++] = AvatarPreviewer.MenuItem.OPEN_PROFILE;
                  menuItems[a++] = AvatarPreviewer.MenuItem.SEND_MESSAGE;
-@@ -40864,6 +40885,9 @@ public boolean didLongPressUserAvatar(ChatMessageCell cell, TLRPC.User user, flo
+@@ -41415,6 +41436,9 @@ public boolean didLongPressUserAvatar(ChatMessageCell cell, TLRPC.User user, flo
                  if (enableSearchMessages) {
                      menuItems[a++] = AvatarPreviewer.MenuItem.SEARCH_MESSAGES;
                  }
@@ -416,7 +416,7 @@ index 530a60fdac..da54e146ce 100644
                  final TLRPC.UserFull userFull = getMessagesController().getUserFull(user.id);
                  AvatarPreviewer.Data data;
                  if (userFull != null) {
-@@ -40876,6 +40900,7 @@ public boolean didLongPressUserAvatar(ChatMessageCell cell, TLRPC.User user, flo
+@@ -41427,6 +41451,7 @@ public boolean didLongPressUserAvatar(ChatMessageCell cell, TLRPC.User user, flo
                  }
                  if (AvatarPreviewer.canPreview(data)) {
                      AvatarPreviewer.getInstance().show((ViewGroup) fragmentView, themeDelegate, data, item -> {
@@ -424,7 +424,7 @@ index 530a60fdac..da54e146ce 100644
                          switch (item) {
                              case SEND_MESSAGE:
                                  openDialog(cell, user);
-@@ -40893,7 +40918,7 @@ public boolean didLongPressUserAvatar(ChatMessageCell cell, TLRPC.User user, flo
+@@ -41444,7 +41469,7 @@ public boolean didLongPressUserAvatar(ChatMessageCell cell, TLRPC.User user, flo
                      });
                      return true;
                  } else {
@@ -433,7 +433,7 @@ index 530a60fdac..da54e146ce 100644
                          .add(R.drawable.msg_openprofile, getString(R.string.OpenProfile), () -> {
                              openProfile(user);
                          })
-@@ -40905,7 +40930,7 @@ public boolean didLongPressUserAvatar(ChatMessageCell cell, TLRPC.User user, flo
+@@ -41456,7 +41481,7 @@ public boolean didLongPressUserAvatar(ChatMessageCell cell, TLRPC.User user, flo
                          })
                          .addIf(enableSearchMessages, R.drawable.msg_search, getString(R.string.AvatarPreviewSearchMessages), () -> {
                              openSearchWithUser(user);
@@ -442,7 +442,7 @@ index 530a60fdac..da54e146ce 100644
                          .setDrawScrim(false)
                          .setGravity(Gravity.LEFT)
                          .forceBottom(true)
-@@ -40978,7 +41003,8 @@ public boolean didLongPressChannelAvatar(ChatMessageCell cell, TLRPC.Chat chat, 
+@@ -41529,7 +41554,8 @@ public boolean didLongPressChannelAvatar(ChatMessageCell cell, TLRPC.Chat chat, 
                  final boolean enableMention = !TextUtils.isEmpty(ChatObject.getPublicUsername(chat)) && currentChat != null && (bottomChannelButtonsLayout == null || bottomChannelButtonsLayout.getVisibility() != View.VISIBLE) && (bottomOverlay == null || bottomOverlay.getVisibility() != View.VISIBLE);
                  final boolean enableSearchMessages = currentChat != null && (threadMessageId == 0 || isTopic) && (!ChatObject.isChannel(currentChat) || currentChat.megagroup);
                  final boolean openChannel = currentChat == null || currentChat.id != chat.id || isThreadChat();
@@ -452,7 +452,7 @@ index 530a60fdac..da54e146ce 100644
                  int a = 0;
                  menuItems[a++] = AvatarPreviewer.MenuItem.OPEN_PROFILE;
                  if (openChannel) {
-@@ -40990,6 +41016,9 @@ public boolean didLongPressChannelAvatar(ChatMessageCell cell, TLRPC.Chat chat, 
+@@ -41541,6 +41567,9 @@ public boolean didLongPressChannelAvatar(ChatMessageCell cell, TLRPC.Chat chat, 
                  if (enableSearchMessages) {
                      menuItems[a++] = AvatarPreviewer.MenuItem.SEARCH_MESSAGES;
                  }
@@ -462,7 +462,7 @@ index 530a60fdac..da54e146ce 100644
                  final TLRPC.ChatFull chatFull = getMessagesController().getChatFull(chat.id);
                  final AvatarPreviewer.Data data;
                  if (chatFull != null) {
-@@ -40999,6 +41028,7 @@ public boolean didLongPressChannelAvatar(ChatMessageCell cell, TLRPC.Chat chat, 
+@@ -41550,6 +41579,7 @@ public boolean didLongPressChannelAvatar(ChatMessageCell cell, TLRPC.Chat chat, 
                  }
                  if (AvatarPreviewer.canPreview(data)) {
                      AvatarPreviewer.getInstance().show((ViewGroup) fragmentView, themeDelegate, data, item -> {
@@ -470,7 +470,7 @@ index 530a60fdac..da54e146ce 100644
                          switch (item) {
                              case OPEN_PROFILE:
                                  openProfile(chat);
-@@ -41017,7 +41047,7 @@ public boolean didLongPressChannelAvatar(ChatMessageCell cell, TLRPC.Chat chat, 
+@@ -41568,7 +41598,7 @@ public boolean didLongPressChannelAvatar(ChatMessageCell cell, TLRPC.Chat chat, 
                      });
                      return true;
                  } else {
@@ -479,7 +479,7 @@ index 530a60fdac..da54e146ce 100644
                          .add(R.drawable.msg_openprofile, getString(R.string.OpenProfile), () -> {
                              openProfile(chat);
                          })
-@@ -41029,7 +41059,7 @@ public boolean didLongPressChannelAvatar(ChatMessageCell cell, TLRPC.Chat chat, 
+@@ -41580,7 +41610,7 @@ public boolean didLongPressChannelAvatar(ChatMessageCell cell, TLRPC.Chat chat, 
                          })
                          .addIf(enableSearchMessages, R.drawable.msg_search, getString(R.string.AvatarPreviewSearchMessages), () -> {
                              openSearchWithChat(chat);
@@ -488,7 +488,7 @@ index 530a60fdac..da54e146ce 100644
                          .setDrawScrim(false)
                          .setGravity(Gravity.LEFT)
                          .forceBottom(true)
-@@ -41344,6 +41374,7 @@ public void didLongPressBotButton(ChatMessageCell cell, TL_keyboard.KeyboardButt
+@@ -41910,6 +41940,7 @@ public void didLongPressBotButton(ChatMessageCell cell, TL_keyboard.KeyboardButt
                  return;
              }
  
@@ -496,7 +496,7 @@ index 530a60fdac..da54e146ce 100644
              if (buttonTypeCopy != null) {
                  didLongPressCopyButton(buttonTypeCopy.copy_text);
                  return;
-@@ -42737,6 +42768,7 @@ public void end(boolean replaced) {
+@@ -43310,6 +43341,7 @@ public void end(boolean replaced) {
                      presentFragment(fragment);
                  }
              } else if (message.type == MessageObject.TYPE_FILE || message.type == MessageObject.TYPE_TEXT) {
@@ -504,7 +504,7 @@ index 530a60fdac..da54e146ce 100644
                  if (message.getDocumentName().toLowerCase().endsWith("attheme")) {
                      File locFile = null;
                      if (message.messageOwner.attachPath != null && message.messageOwner.attachPath.length() != 0) {
-@@ -45339,6 +45371,8 @@ public void didLongPressLink(ChatMessageCell cell, MessageObject messageObject, 
+@@ -45927,6 +45959,8 @@ public void didLongPressLink(ChatMessageCell cell, MessageObject messageObject, 
              });
          }
  
@@ -513,7 +513,7 @@ index 530a60fdac..da54e146ce 100644
          if (customTabs && !isHashtag || isMail) {
              options.add(R.drawable.msg_openin, getString(R.string.OpenInSystemBrowser2), () -> {
                  if (MessagesController.getInstance(currentAccount).isWebBrowserExceptionsLimitReached(true)) {
-@@ -46754,6 +46788,7 @@ public void fillMessageMenu(
+@@ -47347,6 +47381,7 @@ public void fillMessageMenu(
                  options.add(OPTION_DELETE);
                  icons.add(deleteIconRes);
              }
@@ -521,7 +521,7 @@ index 530a60fdac..da54e146ce 100644
          } else if (type == 20) {
              items.add(LocaleController.getString(R.string.Retry));
              options.add(OPTION_RETRY);
-@@ -47201,6 +47236,7 @@ public void fillMessageMenu(
+@@ -47794,6 +47829,7 @@ public void fillMessageMenu(
                  options.add(OPTION_DELETE);
                  icons.add(deleteIconRes);
              }

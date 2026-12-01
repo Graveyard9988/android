@@ -33,7 +33,7 @@ index 67d201a54e..1b1afee2fb 100644
 \ No newline at end of file
 +}
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 033084ee9b..314e8759b9 100644
+index 19d9b392f3..c423bf8d1f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -1067,6 +1067,9 @@ public int getColor(int key) {
@@ -62,7 +62,7 @@ index 033084ee9b..314e8759b9 100644
              createMenu(view, true, false, x, y, false);
          }
  
-@@ -11540,6 +11545,9 @@ public void onAnimationEnd(Animator animation) {
+@@ -11669,6 +11674,9 @@ public void onAnimationEnd(Animator animation) {
                      if (cell != null) {
                          cell.invalidate();
                      }
@@ -72,7 +72,7 @@ index 033084ee9b..314e8759b9 100644
                      setScrimView(null);
                      scrimViewTask = null;
                      scrimViewReaction = null;
-@@ -18610,6 +18618,7 @@ public boolean dispatchTouchEvent(MotionEvent ev) {
+@@ -18959,6 +18967,7 @@ public boolean dispatchTouchEvent(MotionEvent ev) {
              if (messageMetricsView != null) {
                  messageMetricsView.setIsUserActive();
              }
@@ -80,7 +80,7 @@ index 033084ee9b..314e8759b9 100644
  
              float expandY;
              if (AndroidUtilities.isInMultiwindow || isInBubbleMode()) {
-@@ -19042,6 +19051,11 @@ protected void dispatchDraw(Canvas canvas) {
+@@ -19391,6 +19400,11 @@ protected void dispatchDraw(Canvas canvas) {
                      }
                  } else {
                      float listTop = chatListView.getY() + chatListViewPaddingTop - chatListViewPaddingVisibleOffset - AndroidUtilities.dp(4);
@@ -92,7 +92,7 @@ index 033084ee9b..314e8759b9 100644
                      MessageObject.GroupedMessages scrimGroup;
                      if (scrimView instanceof ChatMessageCell) {
                          scrimGroup = ((ChatMessageCell) scrimView).getCurrentMessagesGroup();
-@@ -19140,6 +19154,10 @@ protected void dispatchDraw(Canvas canvas) {
+@@ -19489,6 +19503,10 @@ protected void dispatchDraw(Canvas canvas) {
                          }
                          viewClipTop += clipTop;
                          viewClipBottom -= clipBottom;
@@ -103,7 +103,7 @@ index 033084ee9b..314e8759b9 100644
  
                          if (cell == null || !cell.getTransitionParams().animateBackgroundBoundsInner) {
                              viewClipLeft = Math.max(viewClipLeft, chatListView.getLeft() + child.getX());
-@@ -19344,6 +19362,7 @@ protected void dispatchDraw(Canvas canvas) {
+@@ -19693,6 +19711,7 @@ protected void dispatchDraw(Canvas canvas) {
                          }
                          drawReactionsAfter.clear();
                      }
@@ -111,7 +111,7 @@ index 033084ee9b..314e8759b9 100644
                  }
  
                  if (scrimViewReaction == null && scrimViewAlpha < 1f) {
-@@ -32393,6 +32412,43 @@ private boolean createMenu(View v, boolean single, boolean listView, float x, fl
+@@ -32928,6 +32947,43 @@ private boolean createMenu(View v, boolean single, boolean listView, float x, fl
          return createMenu(v, single, listView, x, y, searchGroup, longpress, false);
      }
  
@@ -155,7 +155,7 @@ index 033084ee9b..314e8759b9 100644
      private boolean inu_needExpandReactions = false;
      public boolean inu_createMenuExpanded(View v, float x, float y) {
          inu_needExpandReactions = true;
-@@ -32607,7 +32663,7 @@ private boolean createMenu(View v, boolean single, boolean listView, float x, fl
+@@ -33142,7 +33198,7 @@ private boolean createMenu(View v, boolean single, boolean listView, float x, fl
  
          // an on-chain offer's card has its Decline in this menu: a long press opens it too, not the selection mode
          final boolean onchainOfferCard = message.messageOwner != null && message.messageOwner.action instanceof TLRPC.TL_messageActionStarGiftOnchainOffer;
@@ -164,7 +164,7 @@ index 033084ee9b..314e8759b9 100644
              if (getParentActivity() == null) {
                  return false;
              }
-@@ -32794,10 +32850,11 @@ public void setAutoDeleteHistory(int time, int action) {
+@@ -33329,10 +33385,11 @@ public void setAutoDeleteHistory(int time, int action) {
  
              updateScrimSourceBitmap();
  
@@ -179,7 +179,7 @@ index 033084ee9b..314e8759b9 100644
  
              boolean addGap = false;
  
-@@ -33971,7 +34028,20 @@ public void dismiss() {
+@@ -34506,7 +34563,20 @@ public void dismiss() {
              if (reactionsLayout != null) {
                  reactionsLayout.setParentLayout(scrimPopupContainerLayout);
              }
@@ -201,7 +201,7 @@ index 033084ee9b..314e8759b9 100644
                  @Override
                  public void dismiss() {
                      super.dismiss();
-@@ -33998,7 +34068,8 @@ public void dismiss() {
+@@ -34533,7 +34603,8 @@ public void dismiss() {
  
                  @Override
                  public void dismiss(boolean animated) {
@@ -211,7 +211,7 @@ index 033084ee9b..314e8759b9 100644
                      if (finalReactionsLayout1 != null) {
                          finalReactionsLayout1.dismissParent(animated);
                      }
-@@ -34062,7 +34133,7 @@ public void dismiss(boolean animated) {
+@@ -34597,7 +34668,7 @@ public void dismiss(boolean animated) {
              } else {
                  popupY = inBubbleMode ? 0 : AndroidUtilities.statusBarHeight;
              }
@@ -220,7 +220,7 @@ index 033084ee9b..314e8759b9 100644
                  popupY = ChatHelper.reserveMenuRoomAbove(scrimPopupContainerLayout, popupY);
              }
              final int finalPopupX = scrimPopupX = popupX;
-@@ -34073,10 +34144,21 @@ public void dismiss(boolean animated) {
+@@ -34608,10 +34679,21 @@ public void dismiss(boolean animated) {
                  if (scrimPopupWindow == null || fragmentView == null || scrimPopupWindow.isShowing() || !AndroidUtilities.isActivityRunning(getParentActivity())) {
                      return;
                  }
@@ -244,7 +244,7 @@ index 033084ee9b..314e8759b9 100644
                  }
                  AndroidUtilities.runOnUIThread(() -> {
                      if (scrimPopupWindowItems != null && scrimPopupWindowItems.length > 0 && scrimPopupWindowItems[0] != null) {
-@@ -34094,7 +34176,7 @@ public void dismiss(boolean animated) {
+@@ -34629,7 +34711,7 @@ public void dismiss(boolean animated) {
              }
              chatListView.stopScroll();
              chatLayoutManager.setCanScrollVertically(false);
@@ -253,7 +253,7 @@ index 033084ee9b..314e8759b9 100644
              hideHints(false);
              if (topUndoView != null) {
                  topUndoView.hide(true, 1);
-@@ -42493,6 +42575,7 @@ public void didPressCancelSendButton(ChatMessageCell cell) {
+@@ -43059,6 +43141,7 @@ public void didPressCancelSendButton(ChatMessageCell cell) {
  
          @Override
          public void didLongPress(ChatMessageCell cell, float x, float y) {
@@ -275,10 +275,10 @@ index 2f44b72cf5..f951beea91 100644
          int[] loc = new int[2];
          root.getLocationOnScreen(loc);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/color/impl/BlurredBackgroundProviderImpl.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/color/impl/BlurredBackgroundProviderImpl.java
-index 317f0e01b4..c00069ea55 100644
+index 0109af74fd..b2f156296c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/color/impl/BlurredBackgroundProviderImpl.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/color/impl/BlurredBackgroundProviderImpl.java
-@@ -100,8 +100,15 @@ public static BlurredBackgroundProvider messageMenuReactionsBackground(Theme.Res
+@@ -117,8 +117,15 @@ public static BlurredBackgroundProvider messageMenuReactionsBackground(Theme.Res
      }
  
      public static BlurredBackgroundProvider messageMenuBackground(Theme.ResourcesProvider resourcesProvider) {

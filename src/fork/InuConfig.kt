@@ -1279,19 +1279,10 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     val ROUND_DEFAULT_CAMERA = IntItem("round_default_camera", 1)
 
     @JvmField
-    val ROUND_RECORDER_KEEP_ZOOM = BoolItem("round_recorder_keep_zoom", false)
-
-    @JvmField
     val ROUND_RECORDER_MIRROR_FRONT = BoolItem("round_recorder_mirror_front", false)
 
     @JvmField
     val ROUND_RECORDER_ZOOM_SLIDER = BoolItem("round_recorder_zoom_slider", true)
-
-    @JvmField
-    val ROUND_RECORDER_ZOOM_BUTTONS = BoolItem("round_recorder_zoom_buttons", true)
-
-    @JvmField
-    val ROUND_RECORDER_EXPONENTIAL_ZOOM = BoolItem("round_recorder_exponential_zoom", true)
 
     @JvmField
     val ROUND_RECORDER_DUAL_CAMERA = BoolItem("round_recorder_dual_camera", true)
@@ -2236,6 +2227,12 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
 
     @JvmField
     val SELECTION_BOTTOM_NO_QUOTE = BoolItem("selection_bottom_no_quote", false)
+
+    @JvmField
+    val ENABLE_LOCAL_SPEECH_TO_TEXT = BoolItem("enable_local_speech_to_text", false)
+
+    @JvmField
+    val USE_TELEGRAM_FEED = BoolItem("use_telegram_feed", false)
 
     @JvmField
     val FEED_ENABLED = BoolItem("feed_enabled", false)

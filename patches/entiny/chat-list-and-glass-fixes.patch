@@ -46,10 +46,10 @@ index 0116170d4c..6387f5a762 100644
                      downsample
                  );
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 47ca8faf86..e3e707ecf8 100644
+index 3431cc4706..ddc0428941 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -2586,6 +2586,9 @@ public boolean onMove(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.
+@@ -2588,6 +2588,9 @@ public boolean onMove(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.
              if (dialog == null || !isDialogPinned(dialog) || DialogObject.isFolderDialogId(dialogId)) {
                  return false;
              }
@@ -59,7 +59,7 @@ index 47ca8faf86..e3e707ecf8 100644
              int fromIndex = source.getAdapterPosition();
              int toIndex = target.getAdapterPosition();
              if (parentPage.listView.getItemAnimator() == null) {
-@@ -4570,6 +4573,17 @@ public void didFailChatCreation() {
+@@ -4573,6 +4576,17 @@ public void didFailChatCreation() {
                              dialogCell.avatarImage.getImageX(), dialogCell.avatarImage.getImageY(),
                              dialogCell.avatarImage.getImageX2(), dialogCell.avatarImage.getImageY2()
                      );
@@ -77,15 +77,15 @@ index 47ca8faf86..e3e707ecf8 100644
                  }
                  onItemClick(view, position, viewPage.dialogsAdapter, x, y);
              });
-@@ -7317,6 +7331,7 @@ public void finishFragment() {
-     @Override
+@@ -7362,6 +7376,7 @@ public void onResume() {
      public void onResume() {
          super.onResume();
+         listViewTick();
 +        checkUi_itemOptionsVisibility();
          if (desu.inugram.helpers.security.ArchiveLockHelper.shouldGate(this, folderId)) {
              if (fragmentView != null) {
                  fragmentView.setAlpha(0f);
-@@ -14574,10 +14589,27 @@ private void checkUi_itemOptionsVisibility() {
+@@ -14625,10 +14640,27 @@ private void checkUi_itemOptionsVisibility() {
          final float factor1 = 1f - animatorSearchVisible.getFloatValue();
          final float factor2 = 1f - getRightSlidingProgress();
          final float factor3 = 1f - animatorDoneButtonVisible.getFloatValue();

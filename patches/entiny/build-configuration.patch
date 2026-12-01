@@ -16,18 +16,19 @@ index 9db930039c..21b9e60c13 100644
 +**/.cxx/
 +.local_build_number
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index f532a4b5b6..46e252f7e8 100644
+index 6c878e6b93..fa6d7ccbe2 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -45,6 +45,7 @@ dependencies {
- dependencies {
-     implementation project(':InuCore')
+@@ -48,7 +48,7 @@ dependencies {
      implementation 'androidx.core:core:1.16.0'
+     // Used directly (MutableIntList etc.). Since AGP 9 the compile classpath is no longer aligned
+     // with the runtime one, so the version that ships in the APK has to be declared here.
+-    implementation 'androidx.collection:collection:1.4.2'
 +    implementation 'androidx.collection:collection:1.5.0'
      implementation 'androidx.palette:palette:1.0.0'
      implementation 'androidx.exifinterface:exifinterface:1.3.6'
      implementation 'androidx.dynamicanimation:dynamicanimation:1.0.0'
-@@ -58,12 +59,11 @@ dependencies {
+@@ -63,12 +63,11 @@ dependencies {
      implementation 'com.google.zxing:core:3.5.4'
      implementation 'com.neovisionaries:nv-websocket-client:2.14'
  
@@ -41,7 +42,7 @@ index f532a4b5b6..46e252f7e8 100644
  
      implementation 'com.google.android.gms:play-services-maps:18.1.0'
      implementation 'com.google.android.gms:play-services-auth:20.4.0'
-@@ -72,11 +72,23 @@ dependencies {
+@@ -77,11 +76,23 @@ dependencies {
      implementation 'com.google.android.gms:play-services-location:21.0.1'
      implementation 'com.google.android.gms:play-services-wallet:19.1.0'
      implementation 'com.googlecode.mp4parser:isoparser:1.0.6'
@@ -67,7 +68,7 @@ index f532a4b5b6..46e252f7e8 100644
  
      implementation 'com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1'
      implementation 'com.google.android.gms:play-services-mlkit-image-labeling:16.0.8'
-@@ -88,7 +100,6 @@ dependencies {
+@@ -93,7 +104,6 @@ dependencies {
      // 34.19.0 is the last BoM for minSdk 23: BoM 35.x requires minSdk 24 (33.16.0 was the last for Android 5).
      api platform('com.google.firebase:firebase-bom:34.19.0')
      implementation 'com.google.firebase:firebase-messaging'
@@ -75,8 +76,8 @@ index f532a4b5b6..46e252f7e8 100644
  
      implementation "io.noties.markwon:core:4.6.2"
      implementation "io.noties.markwon:ext-strikethrough:4.6.2"
-@@ -107,9 +118,8 @@ dependencies {
-     api project(':jlatexmath')
+@@ -115,9 +125,8 @@ dependencies {
+     api project(':TMessagesProj_Modules:webrtc')
  
      // inu
 -    if (!project.hasProperty("NOMAPS")) {
@@ -87,16 +88,7 @@ index f532a4b5b6..46e252f7e8 100644
      implementation 'com.caverock:androidsvg-aar:1.4'
      implementation 'org.lsposed.hiddenapibypass:hiddenapibypass:6.1'
      androidTestImplementation 'androidx.test:runner:1.6.2'
-@@ -182,7 +192,7 @@ def preprocessInuSources = tasks.register('preprocessInuSources') {
- }
- 
- android {
--    compileSdkVersion 36
-+    compileSdk 36
-     buildToolsVersion '36.0.0'
-     ndkVersion "27.2.12479018"
- 
-@@ -197,9 +207,7 @@ android {
+@@ -205,9 +214,7 @@ android {
      }
  
      // inu
@@ -107,29 +99,16 @@ index f532a4b5b6..46e252f7e8 100644
      // end inu
  
      externalNativeBuild {
-@@ -214,6 +222,10 @@ android {
-         aidl true
+@@ -223,6 +230,7 @@ android {
+         buildConfig true
      }
  
-+    kotlinOptions {
-+        jvmTarget = "1.8"
-+    }
 +
-     lintOptions {
-         disable 'MissingTranslation'
-         disable 'ExtraTranslation'
-@@ -225,9 +237,6 @@ android {
-         targetCompatibility JavaVersion.VERSION_1_8
+     lint {
+         disable += ['MissingTranslation', 'ExtraTranslation', 'BlockedPrivateApi']
      }
- 
--    kotlinOptions {
--        jvmTarget = "1.8"
--    }
- 
-     defaultConfig {
-         buildConfigField "boolean", "INU_PLUGINLESS", rootProject.ext.inuPluginless.toString()
-@@ -237,7 +246,12 @@ android {
-         targetSdkVersion 36
+@@ -240,7 +248,12 @@ android {
+         minSdk 23
  
          ndk {
 -            abiFilters "arm64-v8a"
@@ -142,7 +121,7 @@ index f532a4b5b6..46e252f7e8 100644
          }
  
          externalNativeBuild {
-@@ -245,6 +259,9 @@ android {
+@@ -248,6 +261,9 @@ android {
                  version '3.22.1'
                  arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-26' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
                  targets 'tmessages.49', 'twidget'
@@ -152,7 +131,7 @@ index f532a4b5b6..46e252f7e8 100644
                  if (rootProject.ext.ccachePath) {
                      arguments += ["-DCMAKE_C_COMPILER_LAUNCHER=${rootProject.ext.ccachePath}", "-DCMAKE_CXX_COMPILER_LAUNCHER=${rootProject.ext.ccachePath}"]
                  }
-@@ -257,6 +274,7 @@ android {
+@@ -260,6 +276,7 @@ android {
              jniDebuggable true
              shrinkResources false
              multiDexEnabled true
@@ -160,7 +139,7 @@ index f532a4b5b6..46e252f7e8 100644
              ndk.debugSymbolLevel = 'FULL'
              buildConfigField "String", "BUILD_VERSION_STRING", "\"" + rootProject.ext.verName + "\""
              buildConfigField "String", "BUILD_DATE", "\"" + rootProject.ext.buildDate + "\""
-@@ -269,9 +287,15 @@ android {
+@@ -272,9 +289,15 @@ android {
  
          release {
              jniDebuggable false
@@ -177,7 +156,7 @@ index f532a4b5b6..46e252f7e8 100644
              buildConfigField "String", "BUILD_VERSION_STRING", "\"" + rootProject.ext.verName + "\""
              buildConfigField "String", "BUILD_DATE", "\"" + rootProject.ext.buildDate + "\""
              buildConfigField "String", "INU_BUILD_TYPE", "\"" + (System.getenv('INU_BUILD_TYPE') ?: 'debug') + "\""
-@@ -282,6 +306,10 @@ android {
+@@ -285,6 +308,10 @@ android {
          }
      }
  
@@ -189,12 +168,12 @@ index f532a4b5b6..46e252f7e8 100644
  }
  
 diff --git a/TMessagesProj/jni/CMakeLists.txt b/TMessagesProj/jni/CMakeLists.txt
-index 4dfdd96689..079ab67c04 100644
+index 6a82daa5c4..cca33cd63a 100644
 --- a/TMessagesProj/jni/CMakeLists.txt
 +++ b/TMessagesProj/jni/CMakeLists.txt
-@@ -186,6 +186,9 @@ set_target_properties(sqlite PROPERTIES
-         ANDROID_ARM_MODE arm)
- target_compile_definitions(sqlite PUBLIC
+@@ -196,6 +196,9 @@ set_property(TARGET sqlite PROPERTY INTERFACE_COMPILE_OPTIONS
+         -fno-strict-aliasing -Oz)
+ set_property(TARGET sqlite PROPERTY INTERFACE_COMPILE_DEFINITIONS
          NULL=0 SOCKLEN_T=socklen_t LOCALE_NOT_USED ANDROID_NDK DISABLE_IMPORTGL AVOID_TABLES ANDROID_TILE_BASED_DECODE HAVE_STRCHRNUL=0 ANDROID_ARMV6_IDCT)
 +if(INU_EXPORT_SQLITE)
 +    target_compile_options(sqlite PRIVATE -fvisibility=default)
@@ -216,7 +195,7 @@ index 77964c7ba2..fb1a4e8f6e 100644
  };
 \ No newline at end of file
 diff --git a/TMessagesProj/proguard-rules.pro b/TMessagesProj/proguard-rules.pro
-index c6d4c3fecb..9a8eb70903 100644
+index 6ed107f77f..9ae05c0de9 100644
 --- a/TMessagesProj/proguard-rules.pro
 +++ b/TMessagesProj/proguard-rules.pro
 @@ -1,4 +1,4 @@
@@ -225,19 +204,19 @@ index c6d4c3fecb..9a8eb70903 100644
  -keepnames @com.google.android.gms.common.annotation.KeepName class *
  -keepclassmembernames class * {
      @com.google.android.gms.common.annotation.KeepName *;
-@@ -8,6 +8,11 @@
- -keep @androidx.annotation.Keep class * { *; }
+@@ -9,6 +9,11 @@
  -keepclasseswithmembers class * { @androidx.annotation.Keep *; }
  
+ # org.webrtc and org.jni_zero: TMessagesProj_Modules/webrtc/consumer-rules.pro
 +# NagramX R8 UI allowshrinking rules
 +-keepclassmembernames,allowshrinking class org.telegram.ui.* { <fields>; }
 +-keepclassmembernames,allowshrinking class org.telegram.ui.Cells.* { <fields>; }
 +-keepclassmembernames,allowshrinking class org.telegram.ui.Components.* { <fields>; }
 +-keep class org.telegram.messenger.GcmPushListenerService { *; }
- -keep class org.webrtc.* { *; }
- -keep class org.webrtc.audio.* { *; }
  -keep class org.webrtc.voiceengine.* { *; }
-@@ -32,7 +37,6 @@
+ # org.telegram.messenger: only the names that native code and reflection resolve at runtime.
+ # Before changing these rules see TMessagesProj/proguard-checklist.md and run Tools/r8_keep_check.py.
+@@ -31,7 +36,6 @@
  -keep class org.telegram.messenger.camera.* { *; }
  -keep class org.telegram.messenger.secretmedia.* { *; }
  -keep class org.telegram.messenger.support.* { *; }
@@ -245,7 +224,7 @@ index c6d4c3fecb..9a8eb70903 100644
  -keep class org.telegram.messenger.time.* { *; }
  -keep class org.telegram.messenger.video.* { *; }
  -keep class org.telegram.messenger.voip.* { *; }
-@@ -92,9 +96,19 @@
+@@ -91,9 +95,19 @@
  -dontwarn javax.naming.**
  -dontwarn org.bouncycastle.cert.**
  -dontwarn org.bouncycastle.openssl.**
@@ -266,10 +245,10 @@ index c6d4c3fecb..9a8eb70903 100644
  -dontoptimize
  # /inu
 diff --git a/TMessagesProj/src/main/AndroidManifest.xml b/TMessagesProj/src/main/AndroidManifest.xml
-index 9bc1eb784c..3b6e0d7793 100644
+index 7876890a61..270eaca6cc 100644
 --- a/TMessagesProj/src/main/AndroidManifest.xml
 +++ b/TMessagesProj/src/main/AndroidManifest.xml
-@@ -670,12 +670,6 @@
+@@ -673,12 +673,6 @@
              </intent-filter>
          </receiver>
  
@@ -283,7 +262,7 @@ index 9bc1eb784c..3b6e0d7793 100644
  
          <service
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index ea3442693e..f0bd00ef39 100644
+index c7f5a00397..e6f1f66ed4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 @@ -94,9 +94,6 @@
@@ -296,7 +275,7 @@ index ea3442693e..f0bd00ef39 100644
  
  import org.telegram.PhoneFormat.PhoneFormat;
  import org.telegram.messenger.AccountInstance;
-@@ -1993,15 +1990,6 @@ private boolean handleIntent(Intent intent, boolean isNew, boolean restore, bool
+@@ -1992,15 +1989,6 @@ private boolean handleIntent(Intent intent, boolean isNew, boolean restore, bool
  
                      final LinkManager linkManager = new LinkManager(this, intentAccount[0], progress, openedTelegram);
                      if (linkManager.handle(data)) {
@@ -312,7 +291,7 @@ index ea3442693e..f0bd00ef39 100644
                          return true;
                      }
  
-@@ -2925,15 +2913,6 @@ private boolean handleIntent(Intent intent, boolean isNew, boolean restore, bool
+@@ -2924,15 +2912,6 @@ private boolean handleIntent(Intent intent, boolean isNew, boolean restore, bool
                                  }
                              }
                          }
@@ -329,7 +308,7 @@ index ea3442693e..f0bd00ef39 100644
                              if (phone != null || phoneHash != null) {
                                  AlertDialog cancelDeleteProgressDialog = new AlertDialog(LaunchActivity.this, AlertDialog.ALERT_TYPE_SPINNER);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PaymentFormActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/PaymentFormActivity.java
-index 16b0e7aff1..65a4f23b71 100644
+index 3a653bc898..1e7fbc0afa 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PaymentFormActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PaymentFormActivity.java
 @@ -82,12 +82,14 @@
@@ -411,15 +390,12 @@ index 16b0e7aff1..65a4f23b71 100644
                                  if (canceled) {
                                      return;
 diff --git a/TMessagesProj_App/build.gradle b/TMessagesProj_App/build.gradle
-index db7d08ffde..08d0252f51 100644
+index 0196e46791..283cc45821 100644
 --- a/TMessagesProj_App/build.gradle
 +++ b/TMessagesProj_App/build.gradle
-@@ -31,16 +31,29 @@ dependencies {
- }
- 
+@@ -32,14 +32,27 @@ android {
  android {
--    compileSdkVersion 36
-+    compileSdk 36
+     compileSdk 36
      buildToolsVersion '36.0.0'
 +    ndkVersion "27.2.12479018"
  
@@ -444,8 +420,8 @@ index db7d08ffde..08d0252f51 100644
 +        }
      }
  
-     lintOptions {
-@@ -81,11 +94,10 @@ android {
+     lint {
+@@ -78,11 +91,10 @@ android {
              debuggable true
              jniDebuggable true
              signingConfig signingConfigs.release
@@ -458,7 +434,7 @@ index db7d08ffde..08d0252f51 100644
              ndk.debugSymbolLevel = 'FULL'
          }
  
-@@ -93,11 +105,14 @@ android {
+@@ -90,11 +102,14 @@ android {
              debuggable false
              jniDebuggable false
              signingConfig signingConfigs.release
@@ -476,19 +452,16 @@ index db7d08ffde..08d0252f51 100644
          }
      }
  
-@@ -109,55 +124,22 @@ android {
+@@ -106,43 +121,26 @@ android {
          manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_SDK23.xml'
      }
  
--    flavorDimensions "minApi"
+-    flavorDimensions = ["minApi"]
 -
 -    productFlavors {
 -        bundleAfat {
 -            ndk {
 -                abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
--            }
--            ext {
--                abiVersionCode = 1
 -            }
 -            buildConfigField "boolean", "BUNDLE", "true"
 -        }
@@ -505,25 +478,18 @@ index db7d08ffde..08d0252f51 100644
 -            sourceSets.standalone {
 -                manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_standalone.xml'
 -            }
--            ext {
--                abiVersionCode = 9
--            }
 -            buildConfigField "boolean", "BUNDLE", "false"
 -        }
--    }
--
++    defaultConfig {
++        buildConfigField "boolean", "BUNDLE", "false"
+     }
+ 
      defaultConfig.versionCode = rootProject.ext.verCode
  
--    applicationVariants.all { variant ->
--        variant.outputs.all { output ->
--            outputFileName = "app.apk"
--        }
--    }
--
      defaultConfig {
          buildConfigField "boolean", "INU_PLUGINLESS", rootProject.ext.inuPluginless.toString()
--        minSdkVersion 23
--        targetSdkVersion 36
+-        minSdk 23
+-        targetSdk 36
 +        minSdk 26
 +        targetSdk 37
          versionName rootProject.ext.verName
@@ -540,10 +506,10 @@ index db7d08ffde..08d0252f51 100644
          }
  
          if (!rootProject.ext.inuPluginless) externalNativeBuild {
-@@ -190,6 +172,13 @@ android {
-     kotlinOptions {
-         jvmTarget = "1.8"
-     }
+@@ -176,6 +174,13 @@ android {
+ 
+ telegramApp {
+     apkName = "app.apk"
 +
 +}
 +
@@ -554,7 +520,7 @@ index db7d08ffde..08d0252f51 100644
  }
  
  apply plugin: 'com.google.gms.google-services'
-@@ -236,11 +225,22 @@ inuNativeProfiles.each { buildType, cargoProfile ->
+@@ -222,11 +227,22 @@ inuNativeProfiles.each { buildType, cargoProfile ->
  inuNativeProfiles.each { buildType, cargoProfile ->
      def taskName = "buildInuNative${buildType.capitalize()}"
      def outputDir = new File(rustJniLibsDir, buildType)
@@ -579,7 +545,7 @@ index db7d08ffde..08d0252f51 100644
          def ndkHost = prebuilt.listFiles()?.find { it.isDirectory() }
          def libclangCandidates = [
              project.findProperty('libclang.path'),
-@@ -250,13 +250,24 @@ inuNativeProfiles.each { buildType, cargoProfile ->
+@@ -236,13 +252,24 @@ inuNativeProfiles.each { buildType, cargoProfile ->
              '/opt/homebrew/opt/llvm/lib', '/usr/local/opt/llvm/lib',
              '/run/current-system/sw/lib', "${System.getProperty('user.home')}/.nix-profile/lib",
              '/usr/lib/llvm/lib', '/usr/lib',
@@ -607,18 +573,18 @@ index db7d08ffde..08d0252f51 100644
  
      android.sourceSets[buildType].jniLibs.srcDirs += outputDir
 diff --git a/build.gradle b/build.gradle
-index 55b1af7134..6bb9298cd2 100644
+index f09a6f7b14..1333bd7fd4 100644
 --- a/build.gradle
 +++ b/build.gradle
 @@ -7,7 +7,7 @@ buildscript {
      }
      dependencies {
-         classpath 'com.android.tools.build:gradle:8.13.2'
+         classpath 'com.android.tools.build:gradle:9.5.2'
 -        classpath 'com.google.gms:google-services:4.5.0'
 +        classpath 'com.google.gms:google-services:4.4.4'
-         classpath 'com.huawei.agconnect:agcp:1.9.1.301'
+         classpath 'com.huawei.agconnect:agcp:1.9.6.301'
          classpath 'com.google.firebase:firebase-crashlytics-gradle:3.0.8'
-         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:2.1.20"
+         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.10"
 @@ -17,6 +17,13 @@ repositories {
      google()
  }
@@ -633,16 +599,7 @@ index 55b1af7134..6bb9298cd2 100644
  // Strip JLatexMath fonts we don't ship (transitive AAR assets from
  // io.noties.markwon:ext-latex -> ru.noties:jlatexmath-android, ~764 KB total under
  // assets/org/scilab/forge/jlatexmath/fonts/). Has to live in the APK modules — a
-@@ -41,7 +48,7 @@ subprojects {
-                     def manifestFile = file("${project.projectDir}/src/main/AndroidManifest.xml")
- 
-                     if (manifestFile.exists()) {
--                        def manifest = new XmlSlurper().parse(manifestFile)
-+                        def manifest = new groovy.xml.XmlSlurper().parse(manifestFile)
-                         def manifestPackage = manifest.@package.text()
- 
-                         if (manifestPackage) {
-@@ -58,13 +65,54 @@ def inuBuildFile = file('inu-build.properties')
+@@ -39,13 +46,54 @@ def inuBuildFile = file('inu-build.properties')
  def inuBuildFile = file('inu-build.properties')
  if (inuBuildFile.exists()) inuBuildFile.withInputStream { inuBuildProperties.load(it) }
  
@@ -701,7 +658,7 @@ index 55b1af7134..6bb9298cd2 100644
 +  }
  }
 diff --git a/gradle.properties b/gradle.properties
-index ed37f257a1..0ec4d9ded9 100644
+index 210335856f..a1e357768b 100644
 --- a/gradle.properties
 +++ b/gradle.properties
 @@ -25,7 +25,7 @@ org.gradle.parallel=true
@@ -714,7 +671,7 @@ index ed37f257a1..0ec4d9ded9 100644
  android.enableR8.fullMode=true
  android.r8.optimizedResourceShrinking=true
 diff --git a/settings.gradle b/settings.gradle
-index 1ac70ef801..6b0a7d3181 100644
+index 6bceec1cc1..8271a4654d 100644
 --- a/settings.gradle
 +++ b/settings.gradle
 @@ -1,3 +1,6 @@ plugins {
@@ -724,12 +681,8 @@ index 1ac70ef801..6b0a7d3181 100644
  import java.nio.channels.FileChannel
  import java.nio.channels.FileLock
  import java.nio.file.StandardOpenOption
-@@ -46,5 +49,6 @@ dependencyResolutionManagement {
-     }
+@@ -79,3 +82,4 @@ if (rootLocalProperties.exists()) {
  }
  
-+file('TMessagesProj_Modules/media3').mkdirs()
- gradle.ext.androidxMediaModulePrefix = 'TMessagesProj_Modules:media3:media-'
--apply from: file("TMessagesProj_Modules/media/core_settings.gradle")
-\ No newline at end of file
-+apply from: file("TMessagesProj_Modules/media/core_settings.gradle")
+ includeMedia3.execute(media3Dir)
++

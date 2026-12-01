@@ -73,7 +73,7 @@ index 789ae2cbee..daef9d8a89 100644
          detectLanguage(text, onSuccess, onFail, false);
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-index e4f9fb2e5a..0e040dab98 100644
+index 0b588a38ed..32bf4e16e1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 @@ -8207,7 +8207,7 @@ private static boolean suggestedPostEquals(TLRPC.SuggestedPost a, TLRPC.Suggeste
@@ -86,7 +86,7 @@ index e4f9fb2e5a..0e040dab98 100644
              return true;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index e035e5202c..63223e91ed 100644
+index f84eb0f7bb..5d1be0d382 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 @@ -3857,7 +3857,7 @@ public boolean updateTranslation(boolean force) {
@@ -138,7 +138,7 @@ index e035e5202c..63223e91ed 100644
          }
          return messageOwner.entities;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/TranslateController.java b/TMessagesProj/src/main/java/org/telegram/messenger/TranslateController.java
-index ea658d8af8..2418fb6133 100644
+index a7df15ac67..a5b9111882 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/TranslateController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/TranslateController.java
 @@ -38,6 +38,7 @@
@@ -463,7 +463,7 @@ index ea658d8af8..2418fb6133 100644
 @@ -1104,7 +1161,7 @@ public void inu_pushToTranslate(
                  }
  
-                 final String method = getMessagesController().translationsAutoEnabled;
+                 final String method = getMessagesController().config.translationsAutoEnabled.get();
 -                if ("alternative".equals(method) || "system".equals(method)) {
 +                if (!desu.inugram.helpers.translate.TranslationProviderHelper.isActive(pendingTranslation1.inu_provider) && ("alternative".equals(method) || "system".equals(method))) {
                      final String toLanguage = pendingTranslation1.language;
@@ -766,10 +766,10 @@ index ea658d8af8..2418fb6133 100644
          req.to_lang = normalizeLanguage(toLang);
          final long start = System.currentTimeMillis();
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index c714b6accd..0dffdce9c0 100644
+index 2965493c07..c05bd9e510 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -414,6 +414,9 @@ public int sendRequest(final TLObject object, final RequestDelegate onComplete, 
+@@ -415,6 +415,9 @@ public int sendRequest(final TLObject object, final RequestDelegate onComplete, 
      }
  
      private void sendRequestInternal(TLObject object, RequestDelegate onComplete, RequestDelegateTimestamp onCompleteTimestamp, QuickAckDelegate onQuickAck, WriteToSocketDelegate onWriteToSocket, int flags, int datacenterId, int connectionType, boolean immediate, int requestToken) {
@@ -779,7 +779,7 @@ index c714b6accd..0dffdce9c0 100644
          if (BuildVars.LOGS_ENABLED) {
              FileLog.d("send request " + object + " with token = " + requestToken);
          }
-@@ -618,6 +621,12 @@ public void cancelRequest(int token, boolean notifyServer, Runnable onCancelled)
+@@ -619,6 +622,12 @@ public void cancelRequest(int token, boolean notifyServer, Runnable onCancelled)
                  }
                  return;
              }
@@ -870,10 +870,10 @@ index 571e889796..f90f154465 100644
          private boolean isRtl;
          private int diffScrollX;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 3557f352c8..e94baca7bf 100644
+index 5c1839a855..b43f359761 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -1083,6 +1083,8 @@ static class InstantViewButton {
+@@ -1086,6 +1086,8 @@ static class InstantViewButton {
      public int textX;
      int unmovedTextX;
      int linkPreviewY;
@@ -882,7 +882,7 @@ index 3557f352c8..e94baca7bf 100644
      int factCheckY;
      ChatMessageFactCheck factCheck;
      private ChatMessageLocation location;
-@@ -1744,6 +1746,7 @@ class LoadingDrawableLocation {
+@@ -1761,6 +1763,7 @@ class LoadingDrawableLocation {
      private int lastDeleteDate;
      private int lastViewsCount;
      private int lastRepliesCount;
@@ -890,7 +890,7 @@ index 3557f352c8..e94baca7bf 100644
      private float selectedBackgroundProgress;
      private boolean lastTranslated;
  
-@@ -6270,7 +6273,8 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
+@@ -6285,7 +6288,8 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
                  lastPostAuthor != messageObject.messageOwner.post_author ||
                  wasPinned != isPinned ||
                  newReply != lastReplyMessage ||
@@ -900,7 +900,7 @@ index 3557f352c8..e94baca7bf 100644
          boolean groupChanged = groupedMessages != currentMessagesGroup;
          boolean pollChanged = false;
  
-@@ -6412,6 +6416,7 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
+@@ -6427,6 +6431,7 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
              linkPreviewY = 0;
              factCheckY = 0;
              lastTranslated = messageObject.translated;
@@ -908,7 +908,7 @@ index 3557f352c8..e94baca7bf 100644
              lastSendState = messageObject.messageOwner.send_state;
              lastDeleteDate = messageObject.messageOwner.destroyTime;
              lastViewsCount = messageObject.messageOwner.views;
-@@ -7423,7 +7428,7 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
+@@ -7438,7 +7443,7 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
                          isSmallImage = false;
                          linkPreviewAbove = currentMessageObject.messageOwner != null && currentMessageObject.messageOwner.invert_media;
                      } else if (hasLinkPreview) {
@@ -917,7 +917,7 @@ index 3557f352c8..e94baca7bf 100644
                          site_name = webPage.site_name;
                          title = drawInstantViewType != 6 && drawInstantViewType != 7 ? webPage.title : null;
                          if (instantViewTypeIsGiftAuction != null) {
-@@ -10966,6 +10971,27 @@ public void invalidateOutbounds() {
+@@ -10981,6 +10986,27 @@ public void invalidateOutbounds() {
          }
      }
  
@@ -945,7 +945,7 @@ index 3557f352c8..e94baca7bf 100644
      @Override
      public void invalidate() {
          if (currentMessageObject == null) {
-@@ -13968,7 +13994,7 @@ public void drawMessageText(float textX, float textY, Canvas canvas, ArrayList<M
+@@ -13986,7 +14012,7 @@ public void drawMessageText(float textX, float textY, Canvas canvas, ArrayList<M
  
          final TranslateController translateController = MessagesController.getInstance(currentAccount).getTranslateController();
          final boolean translating = translateController.isTranslating(currentMessageObject);
@@ -954,7 +954,7 @@ index 3557f352c8..e94baca7bf 100644
          final boolean shouldSummarize = currentMessageObject != null && currentMessageObject.messageOwner.summarizedOpen;
          final boolean isFinal = shouldTranslate == (currentMessageObject != null && currentMessageObject.translated) && shouldSummarize == (currentMessageObject != null && currentMessageObject.summarized);
          if (origin == !isFinal) {
-@@ -15746,7 +15772,8 @@ void measureTime(MessageObject messageObject) {
+@@ -15767,7 +15793,8 @@ void measureTime(MessageObject messageObject) {
                  currentTimeString = TextUtils.concat(formatString(R.string.MessageScheduledRepeatSeconds, period), ", ", currentTimeString);
              }
          }
@@ -964,7 +964,7 @@ index 3557f352c8..e94baca7bf 100644
          if (currentMessageObject.scheduled && currentMessageObject.messageOwner.date == 0x7FFFFFFE || currentMessageObject.notime) {
              timeWidth -= dp(8);
          }
-@@ -15844,6 +15871,7 @@ void measureTime(MessageObject messageObject) {
+@@ -15865,6 +15892,7 @@ void measureTime(MessageObject messageObject) {
          } else {
              signWidth = 0;
          }
@@ -1007,10 +1007,10 @@ index 2627667a16..4d9ba2d195 100644
  
      public void setInvalidateParent() {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 2222ffdd14..43b9d27ee2 100644
+index ed5063e62a..185c837223 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -10019,18 +10019,7 @@ private void createTranslateButton() {
+@@ -10148,18 +10148,7 @@ private void createTranslateButton() {
          translateButton = new TranslateButton(getContext(), this, themeDelegate) {
              @Override
              protected void onButtonClick() {
@@ -1030,7 +1030,7 @@ index 2222ffdd14..43b9d27ee2 100644
                  updateTopPanel(true);
              }
          };
-@@ -11907,7 +11896,7 @@ private void updateTranslateItemVisibility() {
+@@ -12036,7 +12025,7 @@ private void updateTranslateItemVisibility() {
          if (translateItem == null) {
              return;
          }
@@ -1039,7 +1039,7 @@ index 2222ffdd14..43b9d27ee2 100644
      }
  
      private Animator infoTopViewAnimator;
-@@ -25904,6 +25893,14 @@ public void showQuoteMessageUpdate() {
+@@ -26299,6 +26288,14 @@ public void showQuoteMessageUpdate() {
      }
  
      private void saveGeneralScroll() {
@@ -1054,7 +1054,7 @@ index 2222ffdd14..43b9d27ee2 100644
          int scrollByCellHeight = 0;
          View scrollByCell = null;
          for (int i = 0; i < chatListView.getChildCount(); ++i) {
-@@ -25940,6 +25937,7 @@ private boolean updateMessageTranslation(MessageObject messageObject, boolean sc
+@@ -26335,6 +26332,7 @@ private boolean updateMessageTranslation(MessageObject messageObject, boolean sc
          for (MessageObject pinnedMessageObject : pinnedMessageObjects.values()) {
              if (pinnedMessageObject != null && pinnedMessageObject.getId() == messageObject.getId()) {
                  pinnedMessageObject.messageOwner.translatedText = messageObject.messageOwner.translatedText;
@@ -1062,7 +1062,7 @@ index 2222ffdd14..43b9d27ee2 100644
                  pinnedMessageObject.messageOwner.translatedToLanguage = messageObject.messageOwner.translatedToLanguage;
                  if (pinnedMessageObject.updateTranslation(true)) {
                      updatePinnedMessageView(true, 1);
-@@ -25962,16 +25960,20 @@ private boolean updateMessageTranslation(MessageObject messageObject, boolean sc
+@@ -26357,16 +26355,20 @@ private boolean updateMessageTranslation(MessageObject messageObject, boolean sc
                  boolean update = false;
                  if (cellMessageObject.getId() == messageObject.getId()) {
                      cellMessageObject.messageOwner.translatedText = messageObject.messageOwner.translatedText;
@@ -1089,7 +1089,7 @@ index 2222ffdd14..43b9d27ee2 100644
                      }
                  }
                  MessageObject.GroupedMessages group = groupedMessagesMap.get(messageObject.getGroupId());
-@@ -26000,6 +26002,7 @@ private boolean updateMessageTranslation(MessageObject messageObject, boolean sc
+@@ -26395,6 +26397,7 @@ private boolean updateMessageTranslation(MessageObject messageObject, boolean sc
                          saveGeneralScroll();
                      }
                      cellMessageObject.forceUpdate = true;
@@ -1097,7 +1097,7 @@ index 2222ffdd14..43b9d27ee2 100644
                      cell.setMessageObject(cellMessageObject, cell.getCurrentMessagesGroup(), cell.isPinnedBottom(), cell.isPinnedTop(), cell.isFirstInChat(), cell.isLastInChatList());
                      if (group != null) {
                          if (chatListItemAnimator != null) {
-@@ -26077,12 +26080,12 @@ private void checkTranslation(boolean force) {
+@@ -26472,12 +26475,12 @@ private void checkTranslation(boolean force) {
              }
  
              if (minId <= maxId) {
@@ -1112,7 +1112,7 @@ index 2222ffdd14..43b9d27ee2 100644
                              for (int j = 0; j < group.messages.size(); ++j) {
                                  MessageObject messageObject1 = group.messages.get(j);
                                  if (messageObject1 != null) {
-@@ -26092,7 +26095,6 @@ private void checkTranslation(boolean force) {
+@@ -26487,7 +26490,6 @@ private void checkTranslation(boolean force) {
                                      );
                                  }
                              }
@@ -1120,7 +1120,7 @@ index 2222ffdd14..43b9d27ee2 100644
                          }
                      } else {
                          final int mid = messageObject.getId();
-@@ -27906,6 +27908,8 @@ private void replaceMessageObjects(ArrayList<MessageObject> messageObjects, int 
+@@ -28408,6 +28410,8 @@ private void replaceMessageObjects(ArrayList<MessageObject> messageObjects, int 
                  a--;
              }
  
@@ -1129,7 +1129,7 @@ index 2222ffdd14..43b9d27ee2 100644
              addToPolls(messageObject, old);
              if (old.richCheckboxEcho && messageObject.type == MessageObject.TYPE_ARTICLE && old.richLayout != null && messageObject.messageOwner != null) {
                  messageObject.richLayout = old.richLayout;
-@@ -30396,11 +30400,7 @@ public void updateTopPanel(boolean animated) {
+@@ -30911,11 +30915,7 @@ public void updateTopPanel(boolean animated) {
          }
  
          boolean showRestartTopic = !isInPreviewMode() && forumTopic != null && forumTopic.closed && !forumTopic.hidden && ChatObject.canManageTopic(currentAccount, currentChat, forumTopic);
@@ -1142,7 +1142,7 @@ index 2222ffdd14..43b9d27ee2 100644
          boolean showAddProfilePicture = UserObject.isBot(currentUser) && currentUser.bot_can_edit && currentUser.photo == null;
          boolean showBizBot = currentEncryptedChat == null && preferences.getLong("dialog_botid" + did, 0) != 0 || DEBUG_TOP_PANELS;
          boolean showBotAd = currentUser != null && currentUser.bot && messages.size() >= 2 && botSponsoredMessage != null;
-@@ -33298,169 +33298,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -33833,169 +33833,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
                      });
                      cell.setOnLongClickListener(v1 -> ChatHelper.onMenuOptionLongClick(this, popupLayout, cell, options, i, selectedObject, selectedObjectGroup));
                      if (option == OPTION_TRANSLATE) {
@@ -1313,7 +1313,7 @@ index 2222ffdd14..43b9d27ee2 100644
                      }
                  }
                  if (selectedObject != null && selectedObject.messageOwner != null && selectedObject.messageOwner.video_processing_pending) {
-@@ -47150,7 +46988,7 @@ public void fillMessageMenu(
+@@ -47743,7 +47581,7 @@ public void fillMessageMenu(
                      options.add(OPTION_PIN);
                      icons.add(R.drawable.msg_pin);
                  }
@@ -1322,7 +1322,7 @@ index 2222ffdd14..43b9d27ee2 100644
                      items.add(LocaleController.getString(R.string.TranslateMessage));
                      options.add(OPTION_TRANSLATE);
                      icons.add(R.drawable.msg_translate);
-@@ -47516,7 +47354,7 @@ public void fillMessageMenu(
+@@ -48109,7 +47947,7 @@ public void fillMessageMenu(
                          icons.add(R.drawable.msg_cancel);
                      }
                  }
@@ -1332,10 +1332,10 @@ index 2222ffdd14..43b9d27ee2 100644
                      options.add(OPTION_TRANSLATE);
                      icons.add(R.drawable.msg_translate);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index f5fc4e123e..54520efc2b 100644
+index ed9201eff0..0524aae27d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -7452,6 +7452,7 @@ public void didSelectDate(boolean notify, int scheduleDate, int scheduleRepeatPe
+@@ -7782,6 +7782,7 @@ public void didSelectDate(boolean notify, int scheduleDate, int scheduleRepeatPe
                  }
              });
          }
@@ -1344,7 +1344,7 @@ index f5fc4e123e..54520efc2b 100644
          if (sendWhenOnlineButton != null) {
              TLRPC.User user = parentFragment == null ? null : parentFragment.getCurrentUser();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/TranslateAlert2.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/TranslateAlert2.java
-index aeaf64fb54..7d5f70d011 100644
+index 864572061d..9363b50161 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/TranslateAlert2.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/TranslateAlert2.java
 @@ -66,6 +66,7 @@
@@ -1391,7 +1391,7 @@ index aeaf64fb54..7d5f70d011 100644
 @@ -321,7 +324,7 @@ public void translate() {
          }
  
-         final String method = MessagesController.getInstance(currentAccount).translationsManualEnabled;
+         final String method = MessagesController.getInstance(currentAccount).config.translationsManualEnabled.get();
 -        if ("alternative".equalsIgnoreCase(method)) {
 +        if (!desu.inugram.helpers.translate.TranslationProviderHelper.isActive(inu_provider) && "alternative".equalsIgnoreCase(method)) {
              translateAlt();

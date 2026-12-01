@@ -1,18 +1,18 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
-index 0a2c4e6ab9..e9703501a0 100644
+index 1ab09faf4f..5349cffa70 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
 @@ -299,7 +299,7 @@ public interface FileLoadOperationDelegate {
      }
  
      private void updateParams() {
--        if ((preloadPrefixSize > 0 || MessagesController.getInstance(currentAccount).getfileExperimentalParams) && !forceSmallChunk) {
-+        if ((preloadPrefixSize > 0 || MessagesController.getInstance(currentAccount).getfileExperimentalParams || desu.inugram.InuConfig.FASTER_DOWNLOADS.getValue()) && !forceSmallChunk) {
+-        if ((preloadPrefixSize > 0 || MessagesController.getInstance(currentAccount).config.getfileExperimentalParams.get()) && !forceSmallChunk) {
++        if ((preloadPrefixSize > 0 || MessagesController.getInstance(currentAccount).config.getfileExperimentalParams.get() || desu.inugram.InuConfig.FASTER_DOWNLOADS.getValue()) && !forceSmallChunk) {
              downloadChunkSizeBig = 1024 * 512;
              maxDownloadRequests = 8;
              maxDownloadRequestsBig = 8;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java
-index 9c6702cb23..4f5ef5e2b2 100644
+index fd34edeba8..d5afbc70db 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java
 @@ -11,6 +11,7 @@
@@ -42,7 +42,7 @@ index 9c6702cb23..4f5ef5e2b2 100644
      private int uploadChunkSize = 64 * 1024;
 @@ -328,7 +332,8 @@ private void startUploadRequest() {
                  if (AccountInstance.getInstance(currentAccount).getUserConfig().isPremium() && totalFileSize > FileLoader.DEFAULT_MAX_FILE_SIZE) {
-                     maxUploadParts = MessagesController.getInstance(currentAccount).uploadMaxFilePartsPremium;
+                     maxUploadParts = MessagesController.getInstance(currentAccount).config.uploadMaxFilePartsPremium.get();
                  }
 -                uploadChunkSize = (int) Math.max(slowNetwork ? minUploadChunkSlowNetworkSize : isBigFile ? minUploadChunkSizeBig : minUploadChunkSize, (totalFileSize + 1024L * maxUploadParts - 1) / (1024L * maxUploadParts));
 +                boolean fasterUploads = desu.inugram.InuConfig.FASTER_UPLOADS.getValue();

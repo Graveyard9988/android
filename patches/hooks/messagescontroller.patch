@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 5e1a112c01..579b3f1a9b 100644
+index ee7166fc34..5a6f7ca0e4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -1729,6 +1729,7 @@ public static MessagesController getInstance(int num) {
+@@ -1559,6 +1559,7 @@ public static MessagesController getInstance(int num) {
                  localInstance = Instance[num];
                  if (localInstance == null) {
                      Instance[num] = localInstance = new MessagesController(num);

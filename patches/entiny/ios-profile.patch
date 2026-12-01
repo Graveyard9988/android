@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 1a4acb0900..3f805009e6 100644
+index decd499f40..80b9d6fbac 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -4114,11 +4114,12 @@ public void onRenderedFirstFrame() {
+@@ -4110,11 +4110,12 @@ public void onRenderedFirstFrame() {
                      @Override
                      public void onVisualizerUpdate(boolean playing, boolean animate, float[] values) {
                          Theme.getCurrentAudiVisualizerDrawable().setWaveform(playing, animate, values);
@@ -17,10 +17,10 @@ index 1a4acb0900..3f805009e6 100644
                  });
                  if (exists) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index b28a91b167..a0d7a2de65 100644
+index 8fb9ffd7fd..7a05a34773 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -5694,6 +5694,15 @@ public static PeerColor fromCollectible(TLRPC.EmojiStatus status) {
+@@ -3367,6 +3367,15 @@ public static PeerColor fromCollectible(TLRPC.EmojiStatus status) {
              return peerColor;
          }
  
@@ -105,10 +105,10 @@ index c492784df5..94dad9fe7b 100644
          canvas.translate(dp(16.6f), 0);
          this.author.draw(canvas, 0, cy, textColor, alpha);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index efbaa80869..1c8d5d93fa 100644
+index a1c3856ddf..c7d3f5cce3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -2475,6 +2475,7 @@ public ActionBar createActionBar(Context context) {
+@@ -2474,6 +2474,7 @@ public ActionBar createActionBar(Context context) {
          if (lastFragment instanceof ChatActivity && ((ChatActivity) lastFragment).themeDelegate != null && ((ChatActivity) lastFragment).themeDelegate.getCurrentTheme() != null && !((ChatActivity) lastFragment).themeDelegate.isGiftTheme()) {
              resourcesProvider = lastFragment.getResourceProvider();
          }
@@ -116,7 +116,7 @@ index efbaa80869..1c8d5d93fa 100644
          ActionBar actionBar = new ActionBar(context, resourcesProvider) {
              @Override
              public boolean onTouchEvent(MotionEvent event) {
-@@ -2579,6 +2580,7 @@ public View createView(Context context) {
+@@ -2578,6 +2579,7 @@ public View createView(Context context) {
          if (lastFragment instanceof ChatActivity && ((ChatActivity) lastFragment).themeDelegate != null && ((ChatActivity) lastFragment).themeDelegate.getCurrentTheme() != null && !((ChatActivity) lastFragment).themeDelegate.isGiftTheme()) {
              resourcesProvider = lastFragment.getResourceProvider();
          }
@@ -124,7 +124,7 @@ index efbaa80869..1c8d5d93fa 100644
          searchTransitionOffset = 0;
          searchTransitionProgress = 1f;
          searchMode = false;
-@@ -5438,9 +5440,25 @@ protected void dispatchDraw(Canvas canvas) {
+@@ -5432,9 +5434,25 @@ protected void dispatchDraw(Canvas canvas) {
                      animatedEmojiDrawable.getImageReceiver().startAnimation();
                  }
              }
@@ -150,7 +150,7 @@ index efbaa80869..1c8d5d93fa 100644
          avatarImage.getImageReceiver().setAllowDecodeSingleFrame(true);
          avatarImage.setRoundRadiusForExpand(getSmallAvatarRoundRadius());
          avatarImage.setPivotX(0);
-@@ -12020,6 +12038,9 @@ private void updateProfileData(boolean reload) {
+@@ -12019,6 +12037,9 @@ private void updateProfileData(boolean reload) {
                  final MessagesController.PeerColors peerColors = MessagesController.getInstance(currentAccount).profilePeerColors;
                  peerColor = peerColors == null ? null : peerColors.getColor(colorId);
              }
@@ -160,7 +160,7 @@ index efbaa80869..1c8d5d93fa 100644
              if (desu.inugram.InuConfig.HIDE_PROFILE_COLORFUL_BACKGROUND.getValue()) {
                  peerColor = null;
              }
-@@ -12289,6 +12310,9 @@ private void updateProfileData(boolean reload) {
+@@ -12288,6 +12309,9 @@ private void updateProfileData(boolean reload) {
                  MessagesController.PeerColors peerColors = MessagesController.getInstance(currentAccount).profilePeerColors;
                  peerColor = peerColors == null ? null : peerColors.getColor(colorId);
              }
@@ -170,7 +170,7 @@ index efbaa80869..1c8d5d93fa 100644
              if (desu.inugram.InuConfig.HIDE_PROFILE_COLORFUL_BACKGROUND.getValue()) {
                  peerColor = null;
              }
-@@ -12559,6 +12583,7 @@ public void clearViews() {
+@@ -12558,6 +12582,7 @@ public void clearViews() {
      }
  
      private void updatedPeerColor() {
@@ -178,7 +178,7 @@ index efbaa80869..1c8d5d93fa 100644
          adaptedColors.clear();
          if (topView != null) {
              topView.setBackgroundColorId(peerColor, true);
-@@ -13043,7 +13068,7 @@ public void showGlobalAutoDeleteScreen() {
+@@ -13042,7 +13067,7 @@ public void showGlobalAutoDeleteScreen() {
  
      @Override
      public Theme.ResourcesProvider getResourceProvider() {
@@ -187,7 +187,7 @@ index efbaa80869..1c8d5d93fa 100644
      }
  
      public int getThemedColor(int key) {
-@@ -15904,7 +15929,7 @@ public void onAnimationEnd(Animator animation) {
+@@ -15903,7 +15928,7 @@ public void onAnimationEnd(Animator animation) {
  
      @Override
      public ArrayList<ThemeDescription> getThemeDescriptions() {
@@ -197,7 +197,7 @@ index efbaa80869..1c8d5d93fa 100644
          }
          ThemeDescription.ThemeDescriptionDelegate themeDelegate = this::themeDelegateThemeColors;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java
-index 717bd96c44..8e01dc2ced 100644
+index ab7cde1825..5157c2e205 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java
 @@ -235,6 +235,9 @@ public void draw(

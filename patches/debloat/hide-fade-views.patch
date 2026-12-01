@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-index 635b9b9c5a..c3ddffc6e6 100644
+index 990ba40940..8c63c68ff4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 @@ -2719,6 +2719,7 @@ protected void onSizeChanged(int w, int h, int oldw, int oldh) {
@@ -43,7 +43,7 @@ index ce58490e4a..39c7f3f5da 100644
                  fadeDrawable.setBounds(0, getMeasuredHeight() - systemInsets.bottom - dp(72), getMeasuredWidth(), getMeasuredHeight());
                  fadeDrawable.draw(canvas);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/ChatInputViewsContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/ChatInputViewsContainer.java
-index 1e83f3264e..f7b8f84ffd 100644
+index 195416bb88..3d15a17f4d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/ChatInputViewsContainer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/ChatInputViewsContainer.java
 @@ -56,6 +56,7 @@ public void addView(View child, int width, int height) {
@@ -78,10 +78,10 @@ index de27d8a87c..37c6808bc9 100644
          if (Theme.isCompactMode(resourcesProvider)) {
              drawCompactFades(canvas);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 4b0cc92b9a..0e70883130 100644
+index 1a0e7f7ffb..d391c69b21 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -433,7 +433,13 @@ public View createView(Context context) {
+@@ -448,7 +448,13 @@ public View createView(Context context) {
  
          contentView.addView(fadeView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.BOTTOM));
  
@@ -96,7 +96,7 @@ index 4b0cc92b9a..0e70883130 100644
          tabsViewWrapper.setOnClickListener(v -> {});
          tabsViewWrapper.addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, MainTabsHelper.getMainTabsHeightWithMargins(), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
          tabsViewWrapper.setClipToPadding(false);
-@@ -1125,6 +1131,10 @@ private void checkUi_fadeView() {
+@@ -1192,6 +1198,10 @@ private void checkUi_fadeView() {
          if (viewPager == null || fadeView == null || MainTabsHelper.isHidden()) {
              return;
          }

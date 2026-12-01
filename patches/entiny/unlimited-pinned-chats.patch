@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index c5ce690870..ac84f032fb 100644
+index e6b1ee36cc..ad03c3e50e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -22993,6 +22993,7 @@ public void sortDialogs(LongSparseArray<TLRPC.Chat> chatsDict) {
+@@ -20812,6 +20812,7 @@ public void sortDialogs(LongSparseArray<TLRPC.Chat> chatsDict) {
          if (desu.inugram.helpers.security.ParanoiaHelper.hidesArchiveFolder(currentAccount, hasArchivedChats)) {
              getDialogs(0).remove(dialogs_dict.get(DialogObject.makeFolderDialogId(1)));
          }
@@ -11,10 +11,10 @@ index c5ce690870..ac84f032fb 100644
          for (int b = 0; b < selectedDialogFilter.length; b++) {
              final DialogFilter filter = selectedDialogFilter[b];
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 82eb4e0801..7c7f7ee70c 100644
+index fedc9735c5..306502e3f9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -3372,9 +3372,9 @@ public boolean update(int mask, boolean animated) {
+@@ -3395,9 +3395,9 @@ public boolean update(int mask, boolean animated) {
                          lastMessageDate = dialog.last_message_date;
                          if (dialogsType == 7 || dialogsType == 8) {
                              MessagesController.DialogFilter filter = MessagesController.getInstance(currentAccount).selectedDialogFilter[dialogsType == 8 ? 1 : 0];
@@ -27,10 +27,10 @@ index 82eb4e0801..7c7f7ee70c 100644
                          if (message != null) {
                              lastSendState = message.messageOwner.send_state;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 271f0bbd07..4392530818 100644
+index a89e7ae1d2..4afbd2cc43 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -8812,6 +8812,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -8858,6 +8858,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
  
          final boolean[] hasPinAction = new boolean[1];
          hasPinAction[0] = true;
@@ -38,8 +38,8 @@ index 271f0bbd07..4392530818 100644
          TLRPC.Dialog dialog = getMessagesController().dialogs_dict.get(dialogId);
          boolean containsFilter;
          final MessagesController.DialogFilter filter = (
-@@ -8866,10 +8867,16 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-                     maxPinnedCount = getMessagesController().maxPinnedDialogsCountDefault;
+@@ -8912,10 +8913,16 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+                     maxPinnedCount = getMessagesController().config.maxPinnedDialogsCountDefault.get();
                  }
              }
 +            maxPinnedCount = desu.inugram.helpers.dialogs.PinHelper.serverLimit(currentAccount, maxPinnedCount, containsFilter && filter != null, folderId != 0 || filter != null, false);
@@ -56,7 +56,7 @@ index 271f0bbd07..4392530818 100644
          }
  
          if (hasPinAction[0]) {
-@@ -8899,20 +8906,25 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -8945,20 +8952,25 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
                          return;
                      }
                      if (!isDialogPinned(dialog)) {
@@ -94,7 +94,7 @@ index 271f0bbd07..4392530818 100644
                          pinDialog(dialogId, false, filter, minPinnedNum, true);
                          undoView.showWithAction(0, UndoView.ACTION_UNPIN_DIALOGS, 1, 1600, null, null);
                      }
-@@ -9473,9 +9485,9 @@ private boolean isDialogPinned(TLRPC.Dialog dialog) {
+@@ -9519,9 +9531,9 @@ private boolean isDialogPinned(TLRPC.Dialog dialog) {
              filter = null;
          }
          if (filter != null) {
@@ -106,7 +106,7 @@ index 271f0bbd07..4392530818 100644
      }
  
      private boolean filterAlwaysShowsDialog(MessagesController.DialogFilter filter, long dialogId) {
-@@ -9506,6 +9518,7 @@ private void performSelectedDialogsAction(ArrayList<Long> selectedDialogs, int a
+@@ -9552,6 +9564,7 @@ private void performSelectedDialogsAction(ArrayList<Long> selectedDialogs, int a
          }
          int count = selectedDialogs.size();
          int pinnedActionCount = 0;
@@ -114,9 +114,9 @@ index 271f0bbd07..4392530818 100644
          if (action == archive || action == archive2) {
              ArrayList<Long> copy = new ArrayList<>(selectedDialogs);
              getMessagesController().addDialogToFolder(copy, canUnarchiveCount == 0 ? 1 : 0, -1, null, 0);
-@@ -9584,17 +9597,24 @@ private void performSelectedDialogsAction(ArrayList<Long> selectedDialogs, int a
+@@ -9630,17 +9643,24 @@ private void performSelectedDialogsAction(ArrayList<Long> selectedDialogs, int a
              } else {
-                 maxPinnedCount = getUserConfig().isPremium() ? getMessagesController().dialogFiltersPinnedLimitPremium : getMessagesController().dialogFiltersPinnedLimitDefault;
+                 maxPinnedCount = getUserConfig().isPremium() ? getMessagesController().config.dialogFiltersPinnedLimitPremium.get() : getMessagesController().config.dialogFiltersPinnedLimitDefault.get();
              }
 +            maxPinnedCount = desu.inugram.helpers.dialogs.PinHelper.serverLimit(currentAccount, maxPinnedCount, containsFilter && filter != null, folderId != 0 || filter != null, true);
              int newFilterAlwaysShowCount = newPinnedCount + newPinnedSecretCount - alreadyAdded;
@@ -141,7 +141,7 @@ index 271f0bbd07..4392530818 100644
              }
          } else if (action == community_ungroup) {
              if (alert) {
-@@ -9731,6 +9751,10 @@ private void performSelectedDialogsAction(ArrayList<Long> selectedDialogs, int a
+@@ -9777,6 +9797,10 @@ private void performSelectedDialogsAction(ArrayList<Long> selectedDialogs, int a
                          continue;
                      }
                      pinnedActionCount++;
@@ -152,7 +152,7 @@ index 271f0bbd07..4392530818 100644
                      pinDialog(selectedDialog, true, filter, minPinnedNum, count == 1);
                      if (filter != null) {
                          minPinnedNum++;
-@@ -9749,6 +9773,7 @@ private void performSelectedDialogsAction(ArrayList<Long> selectedDialogs, int a
+@@ -9795,6 +9819,7 @@ private void performSelectedDialogsAction(ArrayList<Long> selectedDialogs, int a
                          continue;
                      }
                      pinnedActionCount++;

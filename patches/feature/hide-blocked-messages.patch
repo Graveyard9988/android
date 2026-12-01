@@ -12,7 +12,7 @@ index 575fb121c6..38b17176ec 100644
          ensureLayoutState();
          @ViewBoundsCheck.ViewBounds int preferredBoundsFlag = 0;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-index 1ff9a22a41..e4f9fb2e5a 100644
+index a756232e11..0b588a38ed 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 @@ -7009,7 +7009,7 @@ public static void addStyleToText(TextStyleSpan span, int start, int end, Spanna
@@ -34,7 +34,7 @@ index 1ff9a22a41..e4f9fb2e5a 100644
  
      public static void addTextStyleRuns(ArrayList<TLRPC.MessageEntity> entities, CharSequence messageText, Spannable text) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index b8ee169f52..aaf77751f3 100644
+index 468c983560..95e2d5e546 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 @@ -349,6 +349,7 @@ public int getChatMode() {
@@ -64,10 +64,10 @@ index b8ee169f52..aaf77751f3 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 1a532a0d53..29743a79ac 100644
+index ab9851d8c9..8d60e9f094 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -9236,6 +9236,9 @@ public void getBlockedPeers(boolean reset) {
+@@ -6981,6 +6981,9 @@ public void getBlockedPeers(boolean reset) {
                  totalBlockedCount = desu.inugram.helpers.security.ParanoiaHelper.adjustBlockedTotal(currentAccount, totalBlockedCount);
                  loadingBlockedPeers = false;
                  getNotificationCenter().postNotificationName(NotificationCenter.blockedUsersDidLoad);
@@ -164,10 +164,10 @@ index f38f1a09b8..1da3fbc424 100644
                          continue;
                      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index a8e5792038..679448c23f 100644
+index e50a00f87c..4f62fae62d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -6940,7 +6940,7 @@ private void setMessageContent(MessageObject messageObject, MessageObject.Groupe
+@@ -6955,7 +6955,7 @@ private void setMessageContent(MessageObject messageObject, MessageObject.Groupe
                          hasInvoicePrice = false;
                      }
                  }
@@ -176,7 +176,7 @@ index a8e5792038..679448c23f 100644
                  TLRPC.WebPage webpage = hasLinkPreview ? MessageObject.getMedia(messageObject.messageOwner).webpage : null;
                  if (messageObject.isStoryMention()) {
                      hasLinkPreview = true;
-@@ -16708,7 +16708,7 @@ void setMessageObjectInternal(MessageObject messageObject) {
+@@ -16729,7 +16729,7 @@ void setMessageObjectInternal(MessageObject messageObject) {
                          }
                          stringFinalText = TextUtils.ellipsize(stringFinalText, textPaint, maxWidth, TextUtils.TruncateAt.END);
                          if (stringFinalText instanceof Spannable && messageObject.replyMessageObject.messageOwner != null) {
@@ -186,10 +186,10 @@ index a8e5792038..679448c23f 100644
                          }
                      } else if (messageObject.replyMessageObject != null && messageObject.replyMessageObject.messageText != null && messageObject.replyMessageObject.messageText.length() > 0) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 13777070b9..c21059cb91 100644
+index e551e17692..fbb31354f6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -1951,7 +1951,7 @@ public void buildLayout() {
+@@ -1967,7 +1967,7 @@ public void buildLayout() {
                                              if (message != null) {
                                                  message.spoilLoginCode();
                                              }
@@ -198,7 +198,7 @@ index 13777070b9..c21059cb91 100644
                                              MediaDataController.addAnimatedEmojiSpans(message.messageOwner.entities, msgBuilder, currentMessagePaint == null ? null : currentMessagePaint.getFontMetricsInt());
                                          }
                                          messageString = new SpannableStringBuilder(emoji).append(msgBuilder);
-@@ -6058,7 +6058,7 @@ public SpannableStringBuilder getMessageStringFormatted(int messageFormatType, S
+@@ -6082,7 +6082,7 @@ public SpannableStringBuilder getMessageStringFormatted(int messageFormatType, S
                  if (message != null) {
                      message.spoilLoginCode();
                  }
@@ -208,7 +208,7 @@ index 13777070b9..c21059cb91 100644
                      MediaDataController.addAnimatedEmojiSpans(message.messageOwner.entities, msgBuilder, currentMessagePaint == null ? null : currentMessagePaint.getFontMetricsInt());
                  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 543d8cd2ba..df6ea460be 100644
+index e4dd979e11..f65b7fbab5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -1852,7 +1852,7 @@ public boolean canSelect(int position) {
@@ -220,7 +220,7 @@ index 543d8cd2ba..df6ea460be 100644
                          if (!unselect && alreadySelectedMessagesIds.get(messageObject.getId(), null) == null) {
                              return true;
                          }
-@@ -2988,6 +2988,8 @@ public boolean onFragmentCreate() {
+@@ -3027,6 +3027,8 @@ public boolean onFragmentCreate() {
              .addGlobal(NotificationCenter.didApplyNewTheme)
              .addGlobal(NotificationCenter.goingToPreviewTheme);
  
@@ -229,7 +229,7 @@ index 543d8cd2ba..df6ea460be 100644
          if (chatMode == MODE_EDIT_BUSINESS_LINK) {
              observersGroup.add(NotificationCenter.businessLinksUpdated);
          }
-@@ -4317,6 +4319,7 @@ protected void openSearch() {
+@@ -4382,6 +4384,7 @@ protected void openSearch() {
                  @Override
                  public void onShowSubMenu() {
                      updateScrimSourceBitmap();
@@ -237,7 +237,7 @@ index 543d8cd2ba..df6ea460be 100644
                  }
  
                  @Override
-@@ -6610,6 +6613,11 @@ public void endAnimations() {
+@@ -6685,6 +6688,11 @@ public void endAnimations() {
              boolean computingScroll;
  
              @Override
@@ -249,7 +249,7 @@ index 543d8cd2ba..df6ea460be 100644
              public int getStartForFixGap() {
                  int padding = (int) chatListViewPaddingTop;
                  return padding;
-@@ -13065,7 +13073,7 @@ public MessageObject.GroupedMessages getValidGroupedMessage(MessageObject messag
+@@ -13199,7 +13207,7 @@ public MessageObject.GroupedMessages getValidGroupedMessage(MessageObject messag
                  groupedMessages = null;
              }
          }
@@ -258,7 +258,7 @@ index 543d8cd2ba..df6ea460be 100644
      }
  
      public void jumpToDate(int date) {
-@@ -16918,7 +16926,7 @@ public void updateMessagesVisiblePart(boolean inLayout) {
+@@ -17061,7 +17069,7 @@ public void updateMessagesVisiblePart(boolean inLayout) {
                  keyboardOffset = chatActivityEnterView.getEmojiPadding();
              }
  
@@ -267,7 +267,7 @@ index 543d8cd2ba..df6ea460be 100644
  
              final float visibleTop = getServiceTop(view);
              final int visibleBackgroundHeight = getServiceHeight(view);
-@@ -17065,6 +17073,8 @@ public void updateMessagesVisiblePart(boolean inLayout) {
+@@ -17208,6 +17216,8 @@ public void updateMessagesVisiblePart(boolean inLayout) {
                  }
              } else if (view instanceof BotHelpCell) {
                  view.invalidate();
@@ -276,7 +276,7 @@ index 543d8cd2ba..df6ea460be 100644
              } else if (view instanceof ChatLoadingCell) {
                  ((ChatLoadingCell) view).setVisiblePart(visibleTop, visibleBackgroundHeight);
              } else if (view instanceof UserInfoCell) {
-@@ -23918,6 +23928,7 @@ private void didReceivedNotification4(int id, int account, final Object... args)
+@@ -24311,6 +24321,7 @@ private void didReceivedNotification4(int id, int account, final Object... args)
          } else if (id == NotificationCenter.screenshotTook) {
              updateInformationForScreenshotDetector();
          } else if (id == NotificationCenter.blockedUsersDidLoad) {
@@ -284,7 +284,7 @@ index 543d8cd2ba..df6ea460be 100644
              if (currentUser != null && !UserObject.isReplyUser(currentUser)) {
                  boolean oldValue = userBlocked;
                  userBlocked = getMessagesController().blockePeers.indexOfKey(currentUser.id) >= 0;
-@@ -26800,7 +26811,7 @@ private void processNewMessages(ArrayList<MessageObject> arr, final boolean anim
+@@ -27195,7 +27206,7 @@ private void processNewMessages(ArrayList<MessageObject> arr, final boolean anim
                          newMentionsCount++;
                      }
                  }
@@ -293,7 +293,7 @@ index 543d8cd2ba..df6ea460be 100644
                      newUnreadMessageCount++;
                  }
                  if (obj.type == 10 || obj.type == MessageObject.TYPE_ACTION_PHOTO) {
-@@ -27175,7 +27186,7 @@ private void processNewMessages(ArrayList<MessageObject> arr, final boolean anim
+@@ -27570,7 +27581,7 @@ private void processNewMessages(ArrayList<MessageObject> arr, final boolean anim
                          newMentionsCount++;
                      }
                  }
@@ -302,7 +302,7 @@ index 543d8cd2ba..df6ea460be 100644
                      newUnreadMessageCount++;
                  }
                  if (obj.type == 10 || obj.type == MessageObject.TYPE_ACTION_PHOTO) {
-@@ -38299,6 +38310,8 @@ public ArrayList<MessageObject> getMessages() {
+@@ -38850,6 +38861,8 @@ public ArrayList<MessageObject> getMessages() {
              }
          }
  
@@ -311,7 +311,7 @@ index 543d8cd2ba..df6ea460be 100644
          public boolean isFrozen;
          public ArrayList<MessageObject> frozenMessages = new ArrayList<>();
  
-@@ -38372,6 +38385,7 @@ private void updateRowsInternal() {
+@@ -38923,6 +38936,7 @@ private void updateRowsInternal() {
              } else {
                  messages = ChatActivity.this.messages;
              }
@@ -319,7 +319,7 @@ index 543d8cd2ba..df6ea460be 100644
              if (chatMode == MODE_SAVED && isInsideContainer) {
                  hintRow = rowCount++;
              } else {
-@@ -38895,6 +38909,8 @@ public int getSideMenuWidth() {
+@@ -39446,6 +39460,8 @@ public int getSideMenuWidth() {
                  ChatMessageUnsupportedCell cell = new ChatMessageUnsupportedCell(mContext, themeDelegate);
                  cell.setDelegate(getChatMessageCellDelegate());
                  view = cell;
@@ -328,7 +328,7 @@ index 543d8cd2ba..df6ea460be 100644
              }
              view.setLayoutParams(new RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT));
              return new RecyclerListView.Holder(view);
-@@ -38974,7 +38990,9 @@ public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
+@@ -39525,7 +39541,9 @@ public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
                  MessageObject message = messages.get(position - messagesStartRow);
                  View view = holder.itemView;
  
@@ -339,7 +339,7 @@ index 543d8cd2ba..df6ea460be 100644
                      final ChatMessageCell messageCell = (ChatMessageCell) view;
                      MessageObject.GroupedMessages groupedMessages = getValidGroupedMessage(message);
                      messageCell.isChat = currentChat != null || UserObject.isUserSelf(currentUser) || UserObject.isReplyUser(currentUser) || (chatMode == MODE_SEARCH);
-@@ -39526,7 +39544,7 @@ public int getItemViewType(int position) {
+@@ -40074,7 +40092,7 @@ public int getItemViewType(int position) {
                  } else {
                      messages = ChatActivity.this.messages;
                  }

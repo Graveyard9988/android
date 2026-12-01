@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index dc2c6081ab..17f91db3f0 100644
+index 3fbf8db825..d52b016752 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -1737,6 +1737,7 @@ public void willHidePhotoViewer() {
@@ -10,7 +10,7 @@ index dc2c6081ab..17f91db3f0 100644
      public final static int delete_chat = 16;
      public final static int share_contact = 17;
      private final static int mute = 18;
-@@ -3985,6 +3986,8 @@ public void onItemClick(final int id) {
+@@ -4050,6 +4051,8 @@ public void onItemClick(final int id) {
                              BulletinFactory.of(ChatActivity.this).createDownloadBulletin(isMusic ? BulletinFactory.FileType.AUDIOS : BulletinFactory.FileType.UNKNOWNS, count, themeDelegate).show();
                          }
                      });
@@ -19,7 +19,7 @@ index dc2c6081ab..17f91db3f0 100644
                  } else if (id == chat_enc_timer) {
                      if (getParentActivity() == null) {
                          return;
-@@ -4613,6 +4616,9 @@ public void toggleMute() {
+@@ -4678,6 +4681,9 @@ public void toggleMute() {
              if (currentUser != null && currentUser.self && getDialogId() != UserObject.VERIFY) {
                  headerItem.lazilyAddSubItem(add_shortcut, R.drawable.msg_home, LocaleController.getString(R.string.AddShortcut));
              }

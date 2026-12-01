@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 683f2e2108..6ac7add89f 100644
+index 9206ca35cf..42ac4e94a1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -19832,6 +19832,7 @@ public boolean processUpdateArray(ArrayList<TLRPC.Update> updates, ArrayList<TLR
+@@ -17630,6 +17630,7 @@ public boolean processUpdateArray(ArrayList<TLRPC.Update> updates, ArrayList<TLR
                      dialogId = -update.peer.chat_id;
                  } else {
                      markAsReadMessagesOutbox.put(update.peer.user_id, update.max_id);
@@ -11,10 +11,10 @@ index 683f2e2108..6ac7add89f 100644
                      TLRPC.User user = getUser(update.peer.user_id);
                      if (user != null && user.status != null && user.status.expires <= 0 && Math.abs(getConnectionsManager().getCurrentTime() - date) < 30) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0d26391c6a..7aa78a8aac 100644
+index 6302981944..780129221c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -24990,7 +24990,7 @@ private void didReceivedNotification5(int id, int account, final Object... args)
+@@ -25383,7 +25383,7 @@ private void didReceivedNotification5(int id, int account, final Object... args)
                          }
                      }
                  }
@@ -23,7 +23,7 @@ index 0d26391c6a..7aa78a8aac 100644
                      existMessageObject.setType();
                      if (chatAdapter != null) {
                          chatAdapter.updateRowWithMessageObject(existMessageObject, false, false);
-@@ -30286,7 +30286,7 @@ private void updatePinnedMessageView(boolean animated, int animateToNext) {
+@@ -30792,7 +30792,7 @@ private void updatePinnedMessageView(boolean animated, int animateToNext) {
          String callLink = callLink(pinnedMessageObject);
          pinnedMessageButtonShown = botButton != null || !TextUtils.isEmpty(callLink);
          SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);
@@ -33,10 +33,10 @@ index 0d26391c6a..7aa78a8aac 100644
          } else {
              if (pinnedMessageView == null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 831719511f..0f94fc1906 100644
+index fdab930899..199b728e11 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -6068,6 +6068,9 @@ public boolean isPremiumHintVisible() {
+@@ -6072,6 +6072,9 @@ public boolean isPremiumHintVisible() {
      }
  
      private boolean isCacheHintVisible() {
@@ -46,7 +46,7 @@ index 831719511f..0f94fc1906 100644
          if (cacheSize == null || deviceSize == null) {
              return false;
          }
-@@ -6611,6 +6614,7 @@ private void checkActiveGiftAuctionsHintCellVisibility() {
+@@ -6615,6 +6618,7 @@ private void checkActiveGiftAuctionsHintCellVisibility() {
  
          final boolean isVisible = !isInPreviewMode()
              && folderId == 0 && communityId == 0 && initialDialogsType == DIALOGS_TYPE_DEFAULT
@@ -54,7 +54,7 @@ index 831719511f..0f94fc1906 100644
              && getGiftAuctionsController().hasActiveAuctions()
              && (rightSlidingDialogContainer == null || !rightSlidingDialogContainer.hasFragment())
              && (!animatorSearchVisible.getValue() || NonIslandHelper.globalSearch());
-@@ -7076,15 +7080,15 @@ public MessagesController.DialogFilter inu_getCurrentFilter() {
+@@ -7080,15 +7084,15 @@ public MessagesController.DialogFilter inu_getCurrentFilter() {
          return index >= 0 && index < filters.size() ? filters.get(index) : null;
      }
  
@@ -74,7 +74,7 @@ index 831719511f..0f94fc1906 100644
          inu_applyDialogsTitle();
          if (dialogStoriesCell != null) {
              dialogStoriesCell.updateItems(true, false);
-@@ -7218,7 +7222,7 @@ private void updateFilterTabs(boolean force, boolean animated) {
+@@ -7222,7 +7226,7 @@ private void updateFilterTabs(boolean force, boolean animated) {
                      if (viewPages[a].selectedType >= filters.size()) {
                          viewPages[a].selectedType = filters.size() - 1;
                      }
@@ -83,7 +83,7 @@ index 831719511f..0f94fc1906 100644
                      if (snapped != viewPages[a].selectedType) {
                          viewPages[a].selectedType = snapped;
                          if (a == 0) updateCurrentTab = true;
-@@ -7427,7 +7431,7 @@ public void onResume() {
+@@ -7472,7 +7476,7 @@ public void onResume() {
                                      }));
                                  }
                              });
@@ -92,7 +92,7 @@ index 831719511f..0f94fc1906 100644
                              AlertDialog.Builder builder = AlertsCreator.createContactsPermissionDialog(activity, param -> {
                                  askAboutContacts = param != 0;
                                  MessagesController.getGlobalNotificationsSettings().edit().putBoolean("askAboutContacts", askAboutContacts).apply();
-@@ -7449,7 +7453,7 @@ public void onResume() {
+@@ -7494,7 +7498,7 @@ public void onResume() {
              if (getParentActivity() == null) {
                  return;
              }
@@ -101,7 +101,7 @@ index 831719511f..0f94fc1906 100644
                  showDialog(new AlertDialog.Builder(getParentActivity())
                      .setTopAnimation(R.raw.permission_request_apk, AlertsCreator.PERMISSIONS_REQUEST_TOP_ICON_SIZE, false, getThemedColor(Theme.key_dialogTopBackground))
                      .setTopBackgroundColorKey(Theme.key_dialogTopBackground, getResourceProvider())
-@@ -7473,11 +7477,12 @@ public void onResume() {
+@@ -7518,11 +7522,12 @@ public void onResume() {
                      .setNegativeButton(getString(R.string.ContactsPermissionAlertNotNow), (dialog, which) -> MessagesController.getGlobalNotificationsSettings().edit().putBoolean("askedAboutMiuiLockscreen", true).commit())
                      .create());
              }
@@ -115,7 +115,7 @@ index 831719511f..0f94fc1906 100644
                  showDialog(new AlertDialog.Builder(getParentActivity())
                      .setTopAnimation(R.raw.permission_request_apk, AlertsCreator.PERMISSIONS_REQUEST_TOP_ICON_SIZE, false, getThemedColor(Theme.key_dialogTopBackground))
                      .setTopBackgroundColorKey(Theme.key_dialogTopBackground, getResourceProvider())
-@@ -11008,7 +11013,7 @@ private void askForPermissons(boolean alert) {
+@@ -11054,7 +11059,7 @@ private void askForPermissons(boolean alert) {
              }
              permissons.add(Manifest.permission.POST_NOTIFICATIONS);
          }
@@ -124,7 +124,7 @@ index 831719511f..0f94fc1906 100644
              if (alert) {
                  AlertDialog.Builder builder = AlertsCreator.createContactsPermissionDialog(activity, param -> {
                      askAboutContacts = param != 0;
-@@ -14788,6 +14793,14 @@ public GlassSourceRenderNode getFrostedGlassSource() {
+@@ -14839,6 +14844,14 @@ public GlassSourceRenderNode getFrostedGlassSource() {
  
      @Override
      public void onParentScrollToTop() {

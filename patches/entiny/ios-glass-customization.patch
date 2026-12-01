@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/color/impl/BlurredBackgroundProviderImpl.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/color/impl/BlurredBackgroundProviderImpl.java
-index c00069ea55..0c9218e10c 100644
+index b2f156296c..42b17fde02 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/color/impl/BlurredBackgroundProviderImpl.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/color/impl/BlurredBackgroundProviderImpl.java
 @@ -20,12 +20,21 @@ public class BlurredBackgroundProviderImpl {
@@ -26,10 +26,10 @@ index c00069ea55..0c9218e10c 100644
              .setStrokeColorTop(0x11000000, 0x06FFFFFF)
              .setStrokeColorBottom(0x20000000, 0x11FFFFFF)
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 7bcb5d9a4c..f371c6c6a9 100644
+index 68516ae653..d6bdf03db5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -464,7 +464,7 @@ public View createView(Context context) {
+@@ -465,7 +465,7 @@ public View createView(Context context) {
          iBlur3FactoryGlass.setSourceRootView(viewPositionWatcher, contentView);
          iBlur3FactoryGlass.setLiquidGlassEffectAllowed(true);
  
@@ -38,7 +38,7 @@ index 7bcb5d9a4c..f371c6c6a9 100644
          tabsViewBackground.setRadius(dp(MainTabsHelper.getMainTabsHeight() / 2f));
          tabsViewBackground.setPadding(dp(mainTabsMargin - 0.334f));
          M3MainTabsHelper.applyTabsBackground(tabsViewBackground);
-@@ -477,7 +477,7 @@ public View createView(Context context) {
+@@ -478,7 +478,7 @@ public View createView(Context context) {
              searchTabButton = new FrameLayout(context);
              searchTabButton.setClipChildren(false);
              searchTabButton.setClipToPadding(false);

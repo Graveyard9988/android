@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index de29df0ca1..6f77979fa9 100644
+index d9c74e3cf5..21b93edc61 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -10170,6 +10170,9 @@ public ArrayList<TLRPC.Dialog> getDialogs(int folderId) {
+@@ -7912,6 +7912,9 @@ public ArrayList<TLRPC.Dialog> getDialogs(int folderId) {
          if (dialogs == null) {
              return new ArrayList<>();
          }
@@ -13,7 +13,7 @@ index de29df0ca1..6f77979fa9 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-index 013642d2f1..0aafa6c39f 100644
+index ad775ccf63..18dbea4c04 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 @@ -138,7 +138,7 @@ public int getWidth(boolean store) {
@@ -25,7 +25,7 @@ index 013642d2f1..0aafa6c39f 100644
                  if (c < 0) {
                      c = 0;
                  }
-@@ -1665,6 +1665,13 @@ private void drawSelector(Canvas canvas) {
+@@ -1674,6 +1674,13 @@ private void drawSelector(Canvas canvas) {
                  counterVisible = tabView.tabCounterVisible;
              }
          }
@@ -39,7 +39,7 @@ index 013642d2f1..0aafa6c39f 100644
          if (indicatorWidth != 0) {
              canvas.save();
              canvas.translate(listView.getTranslationX(), 0);
-@@ -1677,7 +1684,7 @@ private void drawSelector(Canvas canvas) {
+@@ -1686,7 +1693,7 @@ private void drawSelector(Canvas canvas) {
              } else {
                  final int y = listView.getTop() + listView.getMeasuredHeight() / 2 - dp(14);
                  selectorDrawable.setBounds((int) (indicatorX - dp(FolderHelper.getTabInternalPadding()) - add), y, (int) (indicatorX + indicatorWidth + dp(FolderHelper.getTabInternalPadding()) + add), y + dp(28));

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index cb3397da8c..4df0417e8a 100644
+index d75423d006..7e85a76f59 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -16062,6 +16062,13 @@ public void showFieldPanel(boolean show, MessageObject messageObjectToReply, Mes
+@@ -16196,6 +16196,13 @@ public void showFieldPanel(boolean show, MessageObject messageObjectToReply, Mes
                  if (messagePreviewParams.isEmpty() && editingMessageObject == null) {
                      messagePreviewParams = null;
                  }

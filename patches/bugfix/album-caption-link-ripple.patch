@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 64b7393632..8fe7928d7b 100644
+index 88478991c4..7e4b526fad 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -21310,6 +21310,17 @@ private void drawCaptionLayout(Canvas canvas, MessageObject.TextLayoutBlocks cap
+@@ -21470,6 +21470,17 @@ private void drawCaptionLayout(Canvas canvas, MessageObject.TextLayoutBlocks cap
              invalidate();
          }
          canvas.restore();

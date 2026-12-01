@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index e18e17fff3..21cfa6bf9d 100644
+index 67c4e6a8ac..a242b01463 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -4152,6 +4152,8 @@ public boolean needUpdate() {
+@@ -4148,6 +4148,8 @@ public boolean needUpdate() {
                          if (Math.abs(currentMusicPlaybackSpeed - 1.0f) > 0.001f) {
                              audioPlayer.setPlaybackSpeed(Math.round(currentMusicPlaybackSpeed * 10f) / 10f);
                          }
@@ -12,10 +12,10 @@ index e18e17fff3..21cfa6bf9d 100644
                  }
                  if (messageObject.forceSeekTo >= 0) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 31df3fe07e..93ec28bf3c 100644
+index 0572e46c86..e5a93e40b8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -38353,7 +38353,7 @@ private void didPressMessageUrl(CharacterStyle url, boolean longPress, MessageOb
+@@ -38900,7 +38900,7 @@ private void didPressMessageUrl(CharacterStyle url, boolean longPress, MessageOb
                      cell.resetPressedLink(-1);
                  }
                  if (!messageObject.isVoice()) {
@@ -94,10 +94,10 @@ index 1d6e3f367f..b09fefbf18 100644
              if (playingMessageObject != null) {
                  final float left = -dpf2(1);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 631dacb334..a45f74cd7a 100644
+index e4de3117fe..7c49bc86c0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -9139,8 +9139,8 @@ private void updateFloatingButtonVisibility(boolean animated) {
+@@ -9185,8 +9185,8 @@ private void updateFloatingButtonVisibility(boolean animated) {
          }
      }
  
@@ -108,7 +108,7 @@ index 631dacb334..a45f74cd7a 100644
          final float baseTranslationY = top
              - floatingButtonPanOffset;
  
-@@ -14499,7 +14499,7 @@ private int calculateListViewPaddingBottom() {
+@@ -14550,7 +14550,7 @@ private int calculateListViewPaddingBottom() {
          } else if (communityId != 0) {
              return navigationBarHeight + dp(12 + 48 + 12);
          } else {
@@ -117,7 +117,7 @@ index 631dacb334..a45f74cd7a 100644
          }
      }
  
-@@ -14557,7 +14557,7 @@ private void checkUi_fadeView() {
+@@ -14608,7 +14608,7 @@ private void checkUi_fadeView() {
          }
      }
  
@@ -127,10 +127,10 @@ index 631dacb334..a45f74cd7a 100644
              final int listPaddingBottom = calculateListViewPaddingBottom();
              for (int i = 0; i < viewPages.length; i++) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index f8d87a1e44..e2c73ebd4f 100644
+index ad9eef56f6..488a99ca83 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -3190,7 +3190,7 @@ private boolean handleIntent(Intent intent, boolean isNew, boolean restore, bool
+@@ -3189,7 +3189,7 @@ private boolean handleIntent(Intent intent, boolean isNew, boolean restore, bool
              } else if (showPlayer) {
                  if (!actionBarLayout.getFragmentStack().isEmpty()) {
                      BaseFragment fragment = actionBarLayout.getFragmentStack().get(0);
@@ -140,10 +140,10 @@ index f8d87a1e44..e2c73ebd4f 100644
                  pushOpened = false;
              } else if (showLocations) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 9b82b72d7d..32ceafc822 100644
+index cd0d1eeea7..90be3f9e74 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -498,6 +498,7 @@ public View createView(Context context) {
+@@ -499,6 +499,7 @@ public View createView(Context context) {
          fadeView.setBackground(fadeDrawable);
  
          contentView.addView(fadeView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.BOTTOM));
@@ -151,7 +151,7 @@ index 9b82b72d7d..32ceafc822 100644
  
          tabsViewWrapper = new FrameLayout(context) {
              @Override
-@@ -1199,6 +1200,7 @@ public void onFactorChanged(int id, float factor, float fraction, FactorAnimator
+@@ -1201,6 +1202,7 @@ public void onFactorChanged(int id, float factor, float fraction, FactorAnimator
      }
  
      private void checkUi_fadeView() {
@@ -160,10 +160,10 @@ index 9b82b72d7d..32ceafc822 100644
              return;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 2bfbc27736..3cc87e8998 100644
+index efa3287900..57a1088769 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -3911,7 +3911,7 @@ public void updateTabs(boolean animated) {
+@@ -3910,7 +3910,7 @@ public void updateTabs(boolean animated) {
                              MediaController.getInstance().playMessage(savedMusicList.list.get(0));
                          }
                      }

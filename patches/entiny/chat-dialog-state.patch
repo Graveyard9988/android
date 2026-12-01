@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index aab1f51c4c..850f65db22 100644
+index 93c05f451d..a42b67ab83 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -10631,6 +10631,9 @@ protected void deleteDialog(long did, int first, int onlyHistory, int max_id, bo
+@@ -8377,6 +8377,9 @@ protected void deleteDialog(long did, int first, int onlyHistory, int max_id, bo
                      if (newTaskId != 0) {
                          getMessagesStorage().removePendingTask(newTaskId);
                      }
@@ -12,7 +12,7 @@ index aab1f51c4c..850f65db22 100644
                      if (error == null) {
                          TLRPC.TL_messages_affectedHistory res = (TLRPC.TL_messages_affectedHistory) response;
                          if (res.offset > 0) {
-@@ -22747,6 +22750,7 @@ public void updateFilterDialogs(DialogFilter filter) {
+@@ -20566,6 +20569,7 @@ public void updateFilterDialogs(DialogFilter filter) {
          try {
              Collections.sort(allDialogs, dialogComparator);
          } catch (Exception e) {}

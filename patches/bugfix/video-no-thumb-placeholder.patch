@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 3abe09b873..b16fc493a6 100644
+index 020efc01a6..ca1e6d919b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -17062,6 +17062,9 @@ private void setIndexToImage(ImageReceiver imageReceiver, int index, CropTransfo
+@@ -17170,6 +17170,9 @@ private void setIndexToImage(ImageReceiver imageReceiver, int index, CropTransfo
                          if (currentThumb != null) {
                              imageReceiver.setOrientation(currentThumb.orientation, false);
                          }

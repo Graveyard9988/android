@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 972ed3bcbf..3b68e21614 100644
+index 6938a1012b..01dc176f8c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -13201,7 +13201,7 @@ public void processInlineBotContextPM(TLRPC.TL_inlineBotSwitchPM object) {
+@@ -13335,7 +13335,7 @@ public void processInlineBotContextPM(TLRPC.TL_inlineBotSwitchPM object) {
          }
      }
  
@@ -11,7 +11,7 @@ index 972ed3bcbf..3b68e21614 100644
          if (getParentActivity() == null || getContext() == null) {
              return;
          }
-@@ -21452,6 +21452,7 @@ public void onActivityResultFragment(int requestCode, int resultCode, Intent dat
+@@ -21821,6 +21821,7 @@ public void onActivityResultFragment(int requestCode, int resultCode, Intent dat
                  ((ChatAttachAlertRichLayout) chatAttachAlert.getCurrentAttachLayout()).onExternalDocumentPicked(data);
                  return;
              } else if (requestCode == 1) {
@@ -20,7 +20,7 @@ index 972ed3bcbf..3b68e21614 100644
                      showAttachmentError();
                      return;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-index 84f952333c..06b4863a65 100644
+index d9f2edac43..58f4dd566e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 @@ -1148,7 +1148,7 @@ protected void setBlur3Capture(RecyclerListView iBlur3Capture) {

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index b628c56e65..dc3dbafcc5 100644
+index 46287af0eb..a7b3ecadf5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -33716,7 +33716,7 @@ private void createEmptyView(boolean recreate) {
+@@ -34251,7 +34251,7 @@ private void createEmptyView(boolean recreate) {
              businessLinksEmptyView = new BusinessLinksEmptyView(getContext(), this, businessLink, getResourceProvider());
              businessLinksEmptyView.setBackground(Theme.createServiceDrawable(AndroidUtilities.dp(24), businessLinksEmptyView, contentView, getThemedPaint(Theme.key_paint_chatActionBackground)));
              emptyViewContainer.addView(businessLinksEmptyView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER));
@@ -11,7 +11,7 @@ index b628c56e65..dc3dbafcc5 100644
              greetingsViewContainer = new ChatGreetingsView(getContext(), currentUser, currentAccount, preloadedGreetingsSticker, themeDelegate) {
                  @Override
                  protected void onLayout(boolean changed, int l, int t, int r, int b) {
-@@ -33726,6 +33726,7 @@ protected void onLayout(boolean changed, int l, int t, int r, int b) {
+@@ -34261,6 +34261,7 @@ protected void onLayout(boolean changed, int l, int t, int r, int b) {
              };
              updateGreetingLock();
              greetingsViewContainer.setListener((sticker) -> {
@@ -19,7 +19,7 @@ index b628c56e65..dc3dbafcc5 100644
                  animatingDocuments.put(sticker, 0);
                  SendMessagesHelper.getInstance(currentAccount).sendSticker(sticker, null, dialog_id, null, null, null, replyingQuote, null, true, 0, 0, false, null, getMessageChatSendParams(), 0, getSendMonoForumPeerId(), getSendMessageSuggestionParams());
              });
-@@ -33764,6 +33765,8 @@ protected void onLayout(boolean changed, int l, int t, int r, int b) {
+@@ -34299,6 +34300,8 @@ protected void onLayout(boolean changed, int l, int t, int r, int b) {
                      emptyMessage = LocaleController.getString(R.string.GotAQuestion);
                  } else if (chatMode != MODE_SUGGESTIONS && (currentUser == null || currentUser.self || currentUser.deleted || userBlocked)) {
                      emptyMessage = LocaleController.getString(R.string.NoMessages);
@@ -28,7 +28,7 @@ index b628c56e65..dc3dbafcc5 100644
                  }
                  if (emptyMessage == null) {
                      greetingsViewContainer = new ChatGreetingsView(getContext(), currentUser, currentAccount, preloadedGreetingsSticker, themeDelegate) {
-@@ -33775,6 +33778,7 @@ protected void onLayout(boolean changed, int l, int t, int r, int b) {
+@@ -34310,6 +34313,7 @@ protected void onLayout(boolean changed, int l, int t, int r, int b) {
                      };
                      updateGreetingLock();
                      greetingsViewContainer.setListener((sticker) -> {

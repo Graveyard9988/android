@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 22c0ca013e..e7eeb7d74e 100644
+index 52016a455f..d8a10dfe98 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -10943,7 +10943,7 @@ private void inu_fetchLinkedChannelMessage() {
+@@ -10941,7 +10941,7 @@ private void inu_fetchLinkedChannelMessage() {
      }
  
      private boolean needInsetForStories() {
@@ -37,7 +37,7 @@ index 80ca8a113e..2b1282e634 100644
          if (expandProgress < .9f) {
              hit = rect2.contains(event.getX(), event.getY());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
-index 3e6c8adf93..38ef43b17f 100644
+index 5574b18f4e..fd4b3fcc3f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
 @@ -287,7 +287,7 @@ public TL_stories.PeerStories getStoriesFromFullPeer(long dialogId) {

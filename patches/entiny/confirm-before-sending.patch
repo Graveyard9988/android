@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 1f04791ac9..b17bd4d87b 100644
+index c3f4993f61..a625c7ef21 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -4279,14 +4279,12 @@ public boolean onTouchEvent(MotionEvent motionEvent) {
+@@ -4445,14 +4445,12 @@ public boolean onTouchEvent(MotionEvent motionEvent) {
                          if (!hasRecordVideo || calledRecordRunnable) {
                              startedDraggingX = -1;
                              if (hasRecordVideo && isInVideoMode()) {
@@ -19,7 +19,7 @@ index 1f04791ac9..b17bd4d87b 100644
                                      return true;
                                  }
                                  delegate.needStartRecordVideo(1, true, 0, 0, voiceOnce ? 0x7FFFFFFF : 0, effectId, 0);
-@@ -4295,7 +4293,7 @@ public boolean onTouchEvent(MotionEvent motionEvent) {
+@@ -4461,7 +4459,7 @@ public boolean onTouchEvent(MotionEvent motionEvent) {
                                  if (recordingAudioVideo && isInScheduleMode()) {
                                      AlertsCreator.createScheduleDatePickerDialog(parentActivity, parentFragment.getDialogId(), (notify, scheduleDate, scheduleRepeatPeriod) -> MediaController.getInstance().stopRecording(1, notify, scheduleDate, false, 0), () -> MediaController.getInstance().stopRecording(0, false, 0, false, 0), resourcesProvider);
                                  }
@@ -28,7 +28,7 @@ index 1f04791ac9..b17bd4d87b 100644
                                      if (isInVideoMode()) {
                                          if (slideText != null) {
                                              slideText.setEnabled(false);
-@@ -4311,9 +4309,7 @@ public boolean onTouchEvent(MotionEvent motionEvent) {
+@@ -4477,9 +4475,7 @@ public boolean onTouchEvent(MotionEvent motionEvent) {
                                              slideText.setEnabled(false);
                                          }
                                      }
@@ -39,7 +39,7 @@ index 1f04791ac9..b17bd4d87b 100644
                                      return true;
                                  }
                                  MediaController.getInstance().stopRecording(isInScheduleMode() ? 3 : 1, true, 0, voiceOnce, 0);
-@@ -4428,14 +4424,12 @@ public boolean onTouchEvent(MotionEvent motionEvent) {
+@@ -4592,14 +4588,12 @@ public boolean onTouchEvent(MotionEvent motionEvent) {
                          } else if (!hasRecordVideo || calledRecordRunnable) {
                              startedDraggingX = -1;
                              if (hasRecordVideo && isInVideoMode()) {
@@ -55,8 +55,8 @@ index 1f04791ac9..b17bd4d87b 100644
 +                                    desu.inugram.helpers.chat.ConfirmSendHelper.confirmRecorded(getContext(), resourcesProvider, currentAccount, dialog_id, payStars -> sendMessageInternal(true, 0, 0, payStars, false));
                                      return true;
                                  }
-                                 CameraController.getInstance().cancelOnInitRunnable(onFinishInitCameraRunnable);
-@@ -4448,7 +4442,7 @@ public boolean onTouchEvent(MotionEvent motionEvent) {
+                                 delegate.needStartRecordVideo(1, true, 0, 0, voiceOnce ? 0x7FFFFFFF : 0, effectId, 0);
+@@ -4611,7 +4605,7 @@ public boolean onTouchEvent(MotionEvent motionEvent) {
                              } else if (!sendVoiceEnabled) {
                                  delegate.needShowMediaBanHint();
                              } else {
@@ -65,7 +65,7 @@ index 1f04791ac9..b17bd4d87b 100644
                                      if (sendButtonVisible) {
                                          calledRecordRunnable = true;
                                      }
-@@ -4457,9 +4451,7 @@ public boolean onTouchEvent(MotionEvent motionEvent) {
+@@ -4620,9 +4614,7 @@ public boolean onTouchEvent(MotionEvent motionEvent) {
                                      if (slideText != null) {
                                          slideText.setEnabled(false);
                                      }
@@ -76,7 +76,7 @@ index 1f04791ac9..b17bd4d87b 100644
                                      return true;
                                  }
                                  if (recordingAudioVideo && isInScheduleMode()) {
-@@ -16369,7 +16361,10 @@ public void onGifSelected(View view, Object gif, String query, Object parent, bo
+@@ -17223,7 +17215,10 @@ public void onGifSelected(View view, Object gif, String query, Object parent, bo
                              }
                          };
                          if (!showConfirmAlert(runnable)) {
@@ -88,7 +88,7 @@ index 1f04791ac9..b17bd4d87b 100644
                          }
                      });
                  }
-@@ -16643,7 +16638,10 @@ public void onStickerSelected(TLRPC.Document sticker, String query, Object paren
+@@ -17497,7 +17492,10 @@ public void onStickerSelected(TLRPC.Document sticker, String query, Object paren
                      MediaDataController.getInstance(currentAccount).addRecentSticker(MediaDataController.TYPE_IMAGE, parent, sticker, (int) (System.currentTimeMillis() / 1000), false);
                  };
                  if (!showConfirmAlert(runnable)) {

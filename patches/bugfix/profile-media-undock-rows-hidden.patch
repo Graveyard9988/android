@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 80e39a6531..a7da948549 100644
+index ef45cf90d5..eaaf06fe53 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -8299,6 +8299,7 @@ private void setupHeaderGlass() {
+@@ -8294,6 +8294,7 @@ private void setupHeaderGlass() {
          headerFadeView.setAlpha(0);
          // follows the media every frame: it stays at the top of the screen
          contentView.getViewTreeObserver().addOnPreDrawListener(() -> {
@@ -10,7 +10,7 @@ index 80e39a6531..a7da948549 100644
              updateHeaderBlurHeight();
              updateHeaderBlurViews();
              return true;
-@@ -8387,7 +8388,9 @@ private void checkPagesVisibleOverscan() {
+@@ -8382,7 +8383,9 @@ private void checkPagesVisibleOverscan() {
      private void checkPagesVisibleOverscan() {
          if (sharedMediaLayout != null) {
              // until the header has grown back over them: the header draws its color only above (1 - progress) of its height

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-index ba2756f4ad..9489e2819b 100644
+index 800523b466..6f335a1093 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-@@ -2307,6 +2307,8 @@ public void run() {
+@@ -1994,6 +1994,8 @@ public void run() {
      public static int currentColor;
      private static Drawable wallpaper;
      private static Drawable themedWallpaper;
@@ -11,10 +11,10 @@ index ba2756f4ad..9489e2819b 100644
      private static int themedWallpaperFileOffset;
      private static String themedWallpaperLink;
      private static boolean isWallpaperMotion;
-@@ -9564,13 +9566,16 @@ public static void reloadWallpaper(boolean async) {
-             backgroundGradientDisposable.dispose();
-             backgroundGradientDisposable = null;
-         }
+@@ -9183,13 +9185,16 @@ public static boolean isCustomTheme() {
+     }
+ 
+     public static void reloadWallpaper(boolean async) {
 -        if (wallpaper instanceof MotionBackgroundDrawable) {
 -            previousPhase = ((MotionBackgroundDrawable) wallpaper).getPhase();
 -        } else {
@@ -34,7 +34,7 @@ index ba2756f4ad..9489e2819b 100644
          loadWallpaper(async);
      }
  
-@@ -9592,8 +9597,12 @@ public static int getServiceMessageColor() {
+@@ -9211,8 +9216,12 @@ public static int getServiceMessageColor() {
      }
  
      public static void loadWallpaper(boolean async) {
@@ -48,13 +48,13 @@ index ba2756f4ad..9489e2819b 100644
 +            generation = ++inu_wallpaperGeneration;
          }
          boolean defaultTheme = currentTheme.firstAccentIsDefault && currentTheme.currentAccentId == DEFALT_THEME_ACCENT_ID;
-         File wallpaperFile;
-@@ -9625,7 +9634,11 @@ public static void loadWallpaper(boolean async) {
+         String patternSlug;
+@@ -9244,7 +9253,11 @@ public static void loadWallpaper(boolean async) {
          TLRPC.Document finalWallpaperDocument = wallpaperDocument;
          if (async) {
              Utilities.themeQueue.postRunnable(wallpaperLoadTask = () -> {
--                Drawable drawable = loadWallpaperInternal(overrideWallpaper, wallpaperFile, intensity, wallpaperMotion, finalWallpaperDocument, defaultTheme);
-+                BackgroundDrawableSettings settings = loadWallpaperInternal(overrideWallpaper, wallpaperFile, intensity, wallpaperMotion, finalWallpaperDocument, defaultTheme, generation);
+-                Drawable drawable = loadWallpaperInternal(overrideWallpaper, patternSlug, intensity, wallpaperMotion, finalWallpaperDocument, defaultTheme);
++                BackgroundDrawableSettings settings = loadWallpaperInternal(overrideWallpaper, patternSlug, intensity, wallpaperMotion, finalWallpaperDocument, defaultTheme, generation);
 +                if (settings == null) {
 +                    return;
 +                }
@@ -62,12 +62,12 @@ index ba2756f4ad..9489e2819b 100644
                  AndroidUtilities.runOnUIThread(() -> {
                      wallpaperLoadTask = null;
                      createCommonChatResources();
-@@ -9637,7 +9650,11 @@ public static void loadWallpaper(boolean async) {
+@@ -9256,7 +9269,11 @@ public static void loadWallpaper(boolean async) {
                  });
              });
          } else {
--            Drawable drawable = loadWallpaperInternal(overrideWallpaper, wallpaperFile, intensity, wallpaperMotion, finalWallpaperDocument, defaultTheme);
-+            BackgroundDrawableSettings settings = loadWallpaperInternal(overrideWallpaper, wallpaperFile, intensity, wallpaperMotion, finalWallpaperDocument, defaultTheme, generation);
+-            Drawable drawable = loadWallpaperInternal(overrideWallpaper, patternSlug, intensity, wallpaperMotion, finalWallpaperDocument, defaultTheme);
++            BackgroundDrawableSettings settings = loadWallpaperInternal(overrideWallpaper, patternSlug, intensity, wallpaperMotion, finalWallpaperDocument, defaultTheme, generation);
 +            if (settings == null) {
 +                return;
 +            }
@@ -75,12 +75,12 @@ index ba2756f4ad..9489e2819b 100644
              createCommonChatResources();
              if (!disallowChangeServiceMessageColor) {
                  applyChatServiceMessageColor(null, null, drawable);
-@@ -9647,7 +9664,12 @@ public static void loadWallpaper(boolean async) {
+@@ -9266,7 +9283,12 @@ public static void loadWallpaper(boolean async) {
          }
      }
  
--    private static Drawable loadWallpaperInternal(OverrideWallpaperInfo overrideWallpaper, File wallpaperFile, int intensity, boolean wallpaperMotion, TLRPC.Document finalWallpaperDocument, boolean defaultTheme) {
-+    private static BackgroundDrawableSettings loadWallpaperInternal(OverrideWallpaperInfo overrideWallpaper, File wallpaperFile, int intensity, boolean wallpaperMotion, TLRPC.Document finalWallpaperDocument, boolean defaultTheme, int generation) {
+-    private static Drawable loadWallpaperInternal(OverrideWallpaperInfo overrideWallpaper, String patternSlug, int intensity, boolean wallpaperMotion, TLRPC.Document finalWallpaperDocument, boolean defaultTheme) {
++    private static BackgroundDrawableSettings loadWallpaperInternal(OverrideWallpaperInfo overrideWallpaper, String patternSlug, int intensity, boolean wallpaperMotion, TLRPC.Document finalWallpaperDocument, boolean defaultTheme, int generation) {
 +        synchronized (inu_wallpaperLock) {
 +            if (generation != inu_wallpaperGeneration) {
 +                return null;
@@ -89,7 +89,7 @@ index ba2756f4ad..9489e2819b 100644
          BackgroundDrawableSettings settings = createBackgroundDrawable(
                  currentTheme,
                  overrideWallpaper,
-@@ -9662,17 +9684,21 @@ private static BackgroundDrawableSettings loadWallpaperInternal(OverrideWallpape
+@@ -9281,17 +9303,21 @@ private static BackgroundDrawableSettings loadWallpaperInternal(OverrideWallpape
                  isApplyingAccent,
                  wallpaperMotion,
                  finalWallpaperDocument,
@@ -121,7 +121,7 @@ index ba2756f4ad..9489e2819b 100644
      }
  
  
-@@ -9838,8 +9864,11 @@ public void onSizeReady(int width, int height) {
+@@ -9399,8 +9425,11 @@ public static BackgroundDrawableSettings createBackgroundDrawable(
                      }
                      Bitmap bitmap = loadScreenSizedBitmap(new FileInputStream(file), themedWallpaperFileOffset);
                      if (bitmap != null) {

@@ -1,44 +1,44 @@
 diff --git a/libraries/exoplayer/src/main/java/androidx/media3/exoplayer/trackselection/AdaptiveTrackSelection.java b/libraries/exoplayer/src/main/java/androidx/media3/exoplayer/trackselection/AdaptiveTrackSelection.java
-index 69803d8..1cce2e5 100644
 --- a/libraries/exoplayer/src/main/java/androidx/media3/exoplayer/trackselection/AdaptiveTrackSelection.java
 +++ b/libraries/exoplayer/src/main/java/androidx/media3/exoplayer/trackselection/AdaptiveTrackSelection.java
-@@ -447,7 +447,7 @@ public class AdaptiveTrackSelection extends BaseTrackSelection {
+@@ -534,7 +534,7 @@
      // Make initial selection
      if (reason == C.SELECTION_REASON_UNKNOWN) {
        reason = C.SELECTION_REASON_INITIAL;
--      selectedIndex = determineIdealSelectedIndex(0, nowMs, chunkDurationUs);
-+      selectedIndex = determineIdealSelectedIndex(nowMs, chunkDurationUs);
+-      selectedIndex = determineIdealSelectedIndex(0, nowMs, effectiveBitrate);
++      selectedIndex = determineIdealSelectedIndex(nowMs, effectiveBitrate);
        return;
      }
  
-@@ -459,7 +459,7 @@ public class AdaptiveTrackSelection extends BaseTrackSelection {
+@@ -546,7 +546,7 @@
        previousSelectedIndex = formatIndexOfPreviousChunk;
        previousReason = Iterables.getLast(queue).trackSelectionReason;
      }
--    int newSelectedIndex = determineIdealSelectedIndex(1, nowMs, chunkDurationUs);
-+    int newSelectedIndex = determineIdealSelectedIndex(nowMs, chunkDurationUs);
+-    int newSelectedIndex = determineIdealSelectedIndex(1, nowMs, effectiveBitrate);
++    int newSelectedIndex = determineIdealSelectedIndex(nowMs, effectiveBitrate);
      if (newSelectedIndex != previousSelectedIndex
          && !isTrackExcluded(previousSelectedIndex, nowMs)) {
        // Revert back to the previous selection if conditions are not suitable for switching.
-@@ -522,7 +522,7 @@ public class AdaptiveTrackSelection extends BaseTrackSelection {
-     if (playoutBufferedDurationBeforeLastChunkUs < minDurationToRetainAfterDiscardUs) {
-       return queueSize;
+@@ -609,7 +609,7 @@
      }
--    int idealSelectedIndex = determineIdealSelectedIndex(-1, nowMs, getLastChunkDurationUs(queue));
-+    int idealSelectedIndex = determineIdealSelectedIndex(nowMs, getLastChunkDurationUs(queue));
+     int idealSelectedIndex =
+         determineIdealSelectedIndex(
+-            -1, nowMs, getAllocatedBandwidth(getLastChunkDurationUs(queue)));
++            nowMs, getAllocatedBandwidth(getLastChunkDurationUs(queue)));
      Format idealFormat = getFormat(idealSelectedIndex);
      // If chunks contain video, discard from the first chunk after minDurationToRetainAfterDiscardUs
      // whose resolution and bitrate are both lower than the ideal track, and whose width and height
-@@ -597,7 +597,7 @@ public class AdaptiveTrackSelection extends BaseTrackSelection {
-    * @param chunkDurationUs The duration of a media chunk in microseconds, or {@link C#TIME_UNSET}
-    *     if unknown.
+@@ -683,8 +683,7 @@
+    *     Long#MIN_VALUE} to ignore track exclusion.
+    * @param effectiveBitrate The bitrate available to this selection.
     */
--  private int determineIdealSelectedIndex(int type, long nowMs, long chunkDurationUs) {
-+  private int determineIdealSelectedIndex(long nowMs, long chunkDurationUs) {
-     final long effectiveBitrate = getAllocatedBandwidth(chunkDurationUs);
- //    FileLog.d("debug_loading_player: determineIdealSelectedIndex: type="+type+" effectiveBitrate=" + effectiveBitrate);
+-  private int determineIdealSelectedIndex(int type, long nowMs, long effectiveBitrate) {
+-//    FileLog.d("debug_loading_player: determineIdealSelectedIndex: type="+type+" effectiveBitrate=" + effectiveBitrate);
++  private int determineIdealSelectedIndex(long nowMs, long effectiveBitrate) {
      final HashMap<Integer, Integer> formatsByResolution = new HashMap<>();
-@@ -623,15 +623,6 @@ public class AdaptiveTrackSelection extends BaseTrackSelection {
+     final ArrayList<Integer> formatIndices = new ArrayList<>();
+     for (int i = 0; i < length; i++) {
+@@ -708,15 +707,6 @@
          }
        }
      }

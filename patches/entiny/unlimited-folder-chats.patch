@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index ac84f032fb..de29df0ca1 100644
+index ad03c3e50e..d9c74e3cf5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -1333,6 +1333,9 @@ public boolean includesDialog(AccountInstance accountInstance, long dialogId, TL
+@@ -1161,6 +1161,9 @@ public boolean includesDialog(AccountInstance accountInstance, long dialogId, TL
              if (alwaysShow.contains(dialogId)) {
                  return true;
              }
@@ -13,10 +13,10 @@ index ac84f032fb..de29df0ca1 100644
                  return false;
              }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 4392530818..d353652d33 100644
+index 4afbd2cc43..a98bfbe577 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3955,7 +3955,9 @@ public void onItemClick(int id) {
+@@ -3958,7 +3958,9 @@ public void onItemClick(int id) {
                      FiltersListBottomSheet sheet = new FiltersListBottomSheet(DialogsActivity.this, selectedDialogs);
                      sheet.setDelegate((filter, checked) -> {
                          ArrayList<Long> alwaysShow = FiltersListBottomSheet.getDialogsCount(DialogsActivity.this, filter, selectedDialogs, true, false);
@@ -27,7 +27,7 @@ index 4392530818..d353652d33 100644
                              int currentCount;
                              if (filter != null) {
                                  currentCount = filter.alwaysShow.size();
-@@ -3973,6 +3975,7 @@ public void onItemClick(int id) {
+@@ -3976,6 +3978,7 @@ public void onItemClick(int id) {
                                  for (int a = 0; a < selectedDialogs.size(); a++) {
                                      filter.neverShow.add(selectedDialogs.get(a));
                                      filter.alwaysShow.remove(selectedDialogs.get(a));
@@ -35,7 +35,7 @@ index 4392530818..d353652d33 100644
                                  }
                                  FilterCreateActivity.saveFilterToServer(filter, filter.flags, filter.name, filter.entities, filter.title_noanimate, filter.color, filter.alwaysShow, filter.neverShow, filter.pinnedDialogs, false, false, true, true, false, DialogsActivity.this, null);
                                  long did;
-@@ -3990,7 +3993,14 @@ public void onItemClick(int id) {
+@@ -3993,7 +3996,14 @@ public void onItemClick(int id) {
                                      for (int a = 0; a < alwaysShow.size(); a++) {
                                          filter.neverShow.remove(alwaysShow.get(a));
                                      }
@@ -51,7 +51,7 @@ index 4392530818..d353652d33 100644
                                      FilterCreateActivity.saveFilterToServer(filter, filter.flags, filter.name, filter.entities, filter.title_noanimate, filter.color, filter.alwaysShow, filter.neverShow, filter.pinnedDialogs, false, false, true, true, false, DialogsActivity.this, null);
                                  }
                                  long did;
-@@ -4030,6 +4040,7 @@ public void onItemClick(int id) {
+@@ -4033,6 +4043,7 @@ public void onItemClick(int id) {
                              Long did = neverShow.get(a);
                              filter.alwaysShow.remove(did);
                              filter.pinnedDialogs.delete(did);
@@ -60,7 +60,7 @@ index 4392530818..d353652d33 100644
                          if (filter.isChatlist()) {
                              filter.neverShow.clear();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
-index a61eeda051..65a34ae701 100644
+index 058e599e21..c2471ddfed 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
 @@ -330,6 +330,11 @@ private void updateRows(boolean animated) {
@@ -124,15 +124,15 @@ index a61eeda051..65a34ae701 100644
              fillFilterName();
              updateRows();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/UsersSelectActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/UsersSelectActivity.java
-index 4d24d93986..10ca0bc3fd 100644
+index a5a3118082..fdcbfae243 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/UsersSelectActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/UsersSelectActivity.java
 @@ -786,7 +786,7 @@ public void setVisibility(int visibility) {
                      GroupCreateSpan span = selectedContacts.get(id);
                      spansContainer.removeSpan(span);
                  } else {
--                    if (!(object instanceof String) && (!getUserConfig().isPremium() && selectedCount >= MessagesController.getInstance(currentAccount).dialogFiltersChatsLimitDefault) || selectedCount >= MessagesController.getInstance(currentAccount).dialogFiltersChatsLimitPremium) {
-+                    if (!(type == TYPE_FILTER && desu.inugram.InuConfig.UNLIMITED_FOLDER_CHATS.getValue()) && (!(object instanceof String) && (!getUserConfig().isPremium() && selectedCount >= MessagesController.getInstance(currentAccount).dialogFiltersChatsLimitDefault) || selectedCount >= MessagesController.getInstance(currentAccount).dialogFiltersChatsLimitPremium)) {
+-                    if (!(object instanceof String) && (!getUserConfig().isPremium() && selectedCount >= MessagesController.getInstance(currentAccount).config.dialogFiltersChatsLimitDefault.get()) || selectedCount >= MessagesController.getInstance(currentAccount).config.dialogFiltersChatsLimitPremium.get()) {
++                    if (!(type == TYPE_FILTER && desu.inugram.InuConfig.UNLIMITED_FOLDER_CHATS.getValue()) && (!(object instanceof String) && (!getUserConfig().isPremium() && selectedCount >= MessagesController.getInstance(currentAccount).config.dialogFiltersChatsLimitDefault.get()) || selectedCount >= MessagesController.getInstance(currentAccount).config.dialogFiltersChatsLimitPremium.get())) {
                          LimitReachedBottomSheet limitReachedBottomSheet = new LimitReachedBottomSheet(this, context, LimitReachedBottomSheet.TYPE_CHATS_IN_FOLDER, currentAccount, null);
                          limitReachedBottomSheet.setCurrentValue(selectedCount);
                          showDialog(limitReachedBottomSheet);

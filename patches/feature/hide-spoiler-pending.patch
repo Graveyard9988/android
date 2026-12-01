@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 55452d3d69..b396cc12e8 100644
+index 307353b68f..f399a24f49 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 @@ -2073,10 +2073,10 @@ public void sendSticker(TLRPC.Document document, String query, long peer, Messag
@@ -32,10 +32,10 @@ index 55452d3d69..b396cc12e8 100644
          }
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index e6719a7b0c..8fc1419103 100644
+index 9a1cd8ee4d..46f606f417 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -20785,6 +20785,7 @@ private void sendPhotosGroup(ArrayList<MediaController.PhotoEntry> entries, bool
+@@ -21154,6 +21154,7 @@ private void sendPhotosGroup(ArrayList<MediaController.PhotoEntry> entries, bool
                  info.entities = entry.entities;
                  info.masks = entry.stickers;
                  info.ttl = entry.ttl;
@@ -44,10 +44,10 @@ index e6719a7b0c..8fc1419103 100644
                  info.canDeleteAfter = entry.canDeleteAfter;
                  info.highQuality = entry.isHighQuality();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 0c66b7d41e..4405f84f9f 100644
+index d80e0387b5..680abab32a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -7849,6 +7849,7 @@ public void sendButtonPressed(int index, VideoEditedInfo videoEditedInfo, boolea
+@@ -8195,6 +8195,7 @@ public void sendButtonPressed(int index, VideoEditedInfo videoEditedInfo, boolea
                      info.entities = photoEntry.entities;
                      info.masks = photoEntry.stickers;
                      info.ttl = photoEntry.ttl;
@@ -55,7 +55,7 @@ index 0c66b7d41e..4405f84f9f 100644
                      info.videoEditedInfo = videoEditedInfo;
                      info.canDeleteAfter = true;
                      photos.add(info);
-@@ -16207,7 +16208,7 @@ public void onGifSelected(View view, Object gif, String query, Object parent, bo
+@@ -17061,7 +17062,7 @@ public void onGifSelected(View view, Object gif, String query, Object parent, bo
  
                                      SendMessagesHelper.prepareSendingMedia(AccountInstance.getInstance(currentAccount), photos, dialog_id, replyingMessageObject, getThreadMessage(), null, replyingQuote, false, false, editingMessageObject, notify, scheduleDate, scheduleRepeatPeriod, 0, false, null, parentFragment != null ? parentFragment.getMessageChatSendParams() : null, effectId, invertMedia, stars, getSendMonoForumPeerId(),  getSendMessageSuggestionParams());
                                  } else {
@@ -125,10 +125,10 @@ index 16662caf95..b9ec666a74 100644
              });
              if (parentAlert.getCurrentAttachLayout() != this) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index cb34dc9df3..56e69a0f91 100644
+index 52c51a72a2..e9f1a5a269 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -2940,6 +2940,7 @@ public void onClose() {
+@@ -3003,6 +3003,7 @@ public void onClose() {
      }
  
      public interface PhotoViewerProvider {
@@ -136,7 +136,7 @@ index cb34dc9df3..56e69a0f91 100644
          PlaceProviderObject getPlaceForPhoto(MessageObject messageObject, TLRPC.FileLocation fileLocation, int index, boolean needPreview, boolean closing);
          ImageReceiver.BitmapHolder getThumbForPhoto(MessageObject messageObject, TLRPC.FileLocation fileLocation, int index);
          void willSwitchFromPhoto(MessageObject messageObject, TLRPC.FileLocation fileLocation, int index);
-@@ -7426,6 +7427,9 @@ public int getFillColor() {
+@@ -7535,6 +7536,9 @@ public int getFillColor() {
                  return false;
              }
  
@@ -146,7 +146,7 @@ index cb34dc9df3..56e69a0f91 100644
              final boolean canEdit = placeProvider != null && placeProvider.canEdit(currentIndex);
              final boolean canReplace = placeProvider != null && placeProvider.canReplace(currentIndex);
              final boolean userIsSelf = UserObject.isUserSelf(user);
-@@ -7452,13 +7456,22 @@ public int getFillColor() {
+@@ -7561,13 +7565,22 @@ public int getFillColor() {
              final boolean showSchedule = !canEdit && canScheduleMessage && !hasTtl;
              final boolean showWithoutSound = !(canEdit && canReplace) && !userIsSelf;
              final boolean multipleSelected = placeProvider != null && placeProvider.getSelectedCount() > 1;

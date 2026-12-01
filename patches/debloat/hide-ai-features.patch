@@ -11,10 +11,10 @@ index 1e0ec4c8fa..25fe403a5d 100644
                      block.first = true;
                      if (block instanceof TL_iv.pageBlockCover) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index e04eee2a2e..c897f8b016 100644
+index 0d35536e53..141b1af6d0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -6461,7 +6461,7 @@ private void setMessageContent(MessageObject messageObject, MessageObject.Groupe
+@@ -6476,7 +6476,7 @@ private void setMessageContent(MessageObject messageObject, MessageObject.Groupe
                      drawSideButton = 2;
                  }
              }
@@ -24,7 +24,7 @@ index e04eee2a2e..c897f8b016 100644
                  // no share/go-to side buttons in compact mode; comments and sponsored actions have no other entry point
                  if (drawSideButton == 1 || drawSideButton == 2) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/CaptionPhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/CaptionPhotoViewer.java
-index a5c19a412c..608ee1a5a3 100644
+index 46f6f866bf..340da3b602 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/CaptionPhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/CaptionPhotoViewer.java
 @@ -529,7 +529,7 @@ public boolean dispatchTouchEvent(MotionEvent event) {
@@ -37,10 +37,10 @@ index a5c19a412c..608ee1a5a3 100644
          if (shownAiButton == show) return;
          if (show) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 83c274559c..9f67d20b67 100644
+index 872962ec5e..1498b6f4f1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -8345,7 +8345,7 @@ public void onAnimationEnd(Animator animation) {
+@@ -8795,7 +8795,7 @@ public void didSelectDate(boolean notify, int scheduleDate, int scheduleRepeatPe
  
      private boolean shownAiButton;
      private void showAiButton(boolean show_) {
@@ -50,7 +50,7 @@ index 83c274559c..9f67d20b67 100644
          if (shownAiButton == show) return;
          if (show) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-index 606410c5c9..635b9b9c5a 100644
+index d0026c5a18..990ba40940 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 @@ -6555,7 +6555,7 @@ private static boolean checkPhotoAndDocumentsPermission(Context context) {

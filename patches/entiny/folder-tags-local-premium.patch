@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index feb1803087..aab1f51c4c 100644
+index a7cb01ab65..93c05f451d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -2698,7 +2698,7 @@ public void loadRemoteFilters(boolean force, Utilities.Callback<Boolean> whenDon
+@@ -2331,7 +2331,7 @@ public void loadRemoteFilters(boolean force, Utilities.Callback<Boolean> whenDon
                  });
              } else if (response instanceof TLRPC.TL_messages_dialogFilters) {
                  TLRPC.TL_messages_dialogFilters res = (TLRPC.TL_messages_dialogFilters) response;
@@ -12,7 +12,7 @@ index feb1803087..aab1f51c4c 100644
                      AndroidUtilities.runOnUIThread(() -> {
                          getNotificationCenter().postNotificationName(NotificationCenter.dialogFiltersUpdated);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java
-index 2120e20ab9..845e5af5ef 100644
+index 5e28f0c8aa..7642fa4866 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java
 @@ -808,6 +808,7 @@ protected boolean shouldClipChildToSection(View child) {

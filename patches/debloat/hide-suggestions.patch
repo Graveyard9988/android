@@ -11,11 +11,11 @@ index 4441e841c0..b66d04409b 100644
          return state != null && !state.isTodayEmpty();
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index bd077a62da..4141dee87c 100644
+index 2517713e77..8784d7eea6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -11173,6 +11173,7 @@ private void checkPromoInfoInternal(boolean reset) {
-                 noDialog = true;
+@@ -8920,6 +8920,7 @@ private void checkPromoInfoInternal(boolean reset) {
+                 AndroidUtilities.runOnUIThread(() -> applyServerSuggestions(null, null, null));
              } else if (response instanceof TLRPC.TL_help_promoData) {
                  TLRPC.TL_help_promoData res = (TLRPC.TL_help_promoData) response;
 +                desu.inugram.helpers.dialogs.SuggestionFilter.filterPromoData(res);

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 6aafa80f0a..0f4b026df9 100644
+index 0ce0124394..14f30a1307 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3434,7 +3434,7 @@ public void hideActionMode() {
+@@ -3437,7 +3437,7 @@ public void hideActionMode() {
          });
          fragmentSearchFieldWatcher.setDoNotCloseAfterFieldEmpty();
  
@@ -11,7 +11,7 @@ index 6aafa80f0a..0f4b026df9 100644
              optionsItem = menu.addItem(4, R.drawable.ic_ab_other);
              optionsItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
              optionsItem.setOnClickListener(v -> {
-@@ -6942,6 +6942,7 @@ public void switchToCurrentSelectedMode(boolean animated) {
+@@ -6946,6 +6946,7 @@ public void switchToCurrentSelectedMode(boolean animated) {
              }
              viewPages[a].listView.setScrollEnabled(true);
              getMessagesController().selectDialogFilter(filter, viewPages[a].dialogsType == 8 ? 1 : 0);
@@ -19,7 +19,7 @@ index 6aafa80f0a..0f4b026df9 100644
          }
  
          if (viewPages.length > 1) {
-@@ -11367,10 +11368,13 @@ private void setDialogsListFrozen(boolean frozen, boolean notify) {
+@@ -11418,10 +11419,13 @@ private void setDialogsListFrozen(boolean frozen, boolean notify) {
          dialogsListFrozen = frozen;
          viewPages[0].dialogsAdapter.setDialogsListFrozen(frozen);
          if (!frozen && notify) {

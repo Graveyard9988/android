@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 8194434391..e770980d4a 100644
+index c734eeeb0c..6fc56c4509 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -4306,7 +4306,7 @@ public int scrollVerticallyBy(int dy, RecyclerView.Recycler recycler, RecyclerVi
+@@ -4309,7 +4309,7 @@ public int scrollVerticallyBy(int dy, RecyclerView.Recycler recycler, RecyclerVi
                              if (undoView[0] != null && undoView[0].getVisibility() == View.VISIBLE) {
                                  undoView[0].hide(true, 1);
                              }
@@ -11,7 +11,7 @@ index 8194434391..e770980d4a 100644
                              if (scrollYOffset == 0) {
                                  viewPage.listView.setOverScrollMode(View.OVER_SCROLL_ALWAYS);
                              } else {
-@@ -4398,7 +4398,7 @@ public int scrollVerticallyBy(int dy, RecyclerView.Recycler recycler, RecyclerVi
+@@ -4401,7 +4401,7 @@ public int scrollVerticallyBy(int dy, RecyclerView.Recycler recycler, RecyclerVi
                          if (firstView != null) {
                              firstView.invalidate();
                          }
@@ -20,7 +20,7 @@ index 8194434391..e770980d4a 100644
                              float newOverScroll = storiesOverscroll - dy * AndroidUtilities.lerp( 0.2f, 0.5f, dialogStoriesCell.overscrollProgress());
                              setStoriesOvercroll(viewPage, newOverScroll);
                          }
-@@ -4412,7 +4412,7 @@ public int scrollVerticallyBy(int dy, RecyclerView.Recycler recycler, RecyclerVi
+@@ -4415,7 +4415,7 @@ public int scrollVerticallyBy(int dy, RecyclerView.Recycler recycler, RecyclerVi
                      }
  
                      int scrolled = super.scrollVerticallyBy(measuredDy, recycler, state);
@@ -29,7 +29,7 @@ index 8194434391..e770980d4a 100644
                          float newOverScroll = storiesOverscroll - dy * dialogStoriesCell.getOverScrollCoef();
                          setStoriesOvercroll(viewPage, newOverScroll);
                      }
-@@ -7485,7 +7485,7 @@ public boolean onBackPressed(boolean invoked) {
+@@ -7531,7 +7531,7 @@ public boolean onBackPressed(boolean invoked) {
          if (hasShownSheet()) {
              if (invoked) closeSheet();
              return false;

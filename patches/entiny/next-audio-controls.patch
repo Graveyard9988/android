@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 21cfa6bf9d..9e92b076fb 100644
+index a242b01463..8eb790af87 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -2696,7 +2696,7 @@ public void onAnimationEnd(Animator animation) {
+@@ -2701,7 +2701,7 @@ public void onAnimationEnd(Animator animation) {
                  hasAudioFocus = 0;
                  int index = -1;
                  if (voiceMessagesPlaylist != null) {
@@ -23,7 +23,7 @@ index 21cfa6bf9d..9e92b076fb 100644
          if (last && byStop && SharedConfig.repeatMode == 0 && !forceLoopCurrentPlaylist) {
              if (audioPlayer != null || videoPlayer != null) {
                  if (audioPlayer != null) {
-@@ -3229,7 +3234,7 @@ protected void checkIsNextMediaFileDownloaded() {
+@@ -3230,7 +3235,7 @@ protected void checkIsNextMediaFileDownloaded() {
      }
  
      private void checkIsNextVoiceFileDownloaded(int currentAccount) {
@@ -32,7 +32,7 @@ index 21cfa6bf9d..9e92b076fb 100644
              return;
          }
          MessageObject nextAudio = voiceMessagesPlaylist.get(1);
-@@ -3248,7 +3253,7 @@ private void checkIsNextVoiceFileDownloaded(int currentAccount) {
+@@ -3249,7 +3254,7 @@ private void checkIsNextVoiceFileDownloaded(int currentAccount) {
      }
  
      private void checkIsNextMusicFileDownloaded(int currentAccount) {

@@ -12,7 +12,7 @@ index 043e11f905..63f31dccc5 100644
              setPlaybackSpeed(playSpeed);
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
-index 823125fc75..bcf1509974 100644
+index f88ab4f709..d40b4140e4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
 @@ -195,6 +195,30 @@ public interface AudioVisualizerDelegate {
@@ -68,7 +68,7 @@ index 823125fc75..bcf1509974 100644
              }
          } catch (Exception ignore) {}
      }
-@@ -1806,25 +1831,42 @@ public int getRepeatCount() {
+@@ -1814,25 +1839,42 @@ public int getRepeatCount() {
          return repeatCount;
      }
  
@@ -123,10 +123,10 @@ index 823125fc75..bcf1509974 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index f48284fd3f..065234afaa 100644
+index 8bf4d72278..f9d7569dc6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -10772,6 +10772,7 @@ public void onSurfaceTextureUpdated(SurfaceTexture surfaceTexture) {
+@@ -10818,6 +10818,7 @@ public void onSurfaceTextureUpdated(SurfaceTexture surfaceTexture) {
                  }
              }
  

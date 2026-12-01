@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index c1ccf4ed91..b87c9a28a7 100644
+index 49f0dcfdbe..a41b768c92 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -9876,6 +9876,9 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
+@@ -9891,6 +9891,9 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
                      totalHeight += dp(21);
                      additionalTimeOffsetY = dp(21);
                  }
@@ -12,7 +12,7 @@ index c1ccf4ed91..b87c9a28a7 100644
  
                  int additionalTop = 0;
                  if (currentPosition != null && !currentMessageObject.isDocument()) {
-@@ -10187,13 +10190,19 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
+@@ -10202,13 +10205,19 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
                      totalHeight -= dp(1);
                  }
              }

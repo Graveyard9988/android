@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 78bc3652b7..4d32d6b976 100644
+index ee83e8f80a..9d3c00a652 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -3423,6 +3423,7 @@ public boolean update(int mask, boolean animated) {
+@@ -3446,6 +3446,7 @@ public boolean update(int mask, boolean animated) {
                          groupMessages = MessagesController.getInstance(currentAccount).dialogMessage.get(dialog.id);
                          message = groupMessages != null && groupMessages.size() > 0 ? groupMessages.get(0) : null;
                          lastUnreadState = message != null && message.isUnread();
@@ -11,10 +11,10 @@ index 78bc3652b7..4d32d6b976 100644
                          boolean isForumCell = localChat != null && localChat.forum && !isTopic;
                          if (localChat != null && (localChat.forum || localChat.monoforum && ChatObject.canManageMonoForum(currentAccount, localChat))) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index c6d361f4f5..4970a7163b 100644
+index a09dfcd8c5..e9b71cde69 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -17888,6 +17888,12 @@ public void updateMessagesVisiblePart(boolean inLayout) {
+@@ -18031,6 +18031,12 @@ public void updateMessagesVisiblePart(boolean inLayout) {
          invalidateChatListViewTopPadding();
          if (!firstLoading && !paused && !inPreviewMode && (chatMode == 0 || chatMode == MODE_SUGGESTIONS) && !getMessagesController().ignoreSetOnline) {
              int scheduledRead = 0;

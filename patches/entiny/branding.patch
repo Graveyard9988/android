@@ -1,9 +1,9 @@
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index f56191f7a2..a6a212ea69 100644
+index 31d758581b..d1413d0e96 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -110,7 +110,9 @@ dependencies {
-     api project(':jlatexmath')
+@@ -118,7 +118,9 @@ dependencies {
+     api project(':TMessagesProj_Modules:webrtc')
  
      // inu
 -    implementation 'org.maplibre.gl:android-sdk:13.1.0'
@@ -13,7 +13,7 @@ index f56191f7a2..a6a212ea69 100644
      implementation 'com.caverock:androidsvg-aar:1.4'
      androidTestImplementation 'androidx.test:runner:1.6.2'
      androidTestImplementation 'junit:junit:4.13.2'
-@@ -197,6 +199,12 @@ android {
+@@ -205,6 +207,12 @@ android {
          sourceSets.androidTest.jniLibs.srcDirs += ["$rootDir/TMessagesProj_App/build/inuTestJniLibs"]
      }
  
@@ -109,10 +109,10 @@ index a999f94f2f..23448dc1b3 100644
      fast_body = create_textured_rectangle(CSizeMake(148, 148), fast_body_texture);
  
 diff --git a/TMessagesProj/src/main/AndroidManifest.xml b/TMessagesProj/src/main/AndroidManifest.xml
-index 172f25c117..b7d2d99484 100644
+index 9ecb2661f5..7f38e11284 100644
 --- a/TMessagesProj/src/main/AndroidManifest.xml
 +++ b/TMessagesProj/src/main/AndroidManifest.xml
-@@ -121,6 +121,57 @@
+@@ -124,6 +124,57 @@
              android:enabled="true"
              android:name="org.telegram.messenger.DefaultIcon"
              android:targetActivity="org.telegram.ui.LaunchActivity"
@@ -171,7 +171,7 @@ index 172f25c117..b7d2d99484 100644
  
              <intent-filter>
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-index d59b29a66c..29bf062939 100644
+index 245b36d8e6..066cd524a8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 @@ -3762,7 +3762,7 @@ private static File getAlbumDir(boolean secretChat) {
@@ -184,7 +184,7 @@ index d59b29a66c..29bf062939 100644
                  if (!storageDir.exists()) {
                      if (BuildVars.LOGS_ENABLED) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java b/TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
-index cc4066b180..1a297275f0 100644
+index 2e3d23daf9..057b433476 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
 @@ -28,8 +28,8 @@ public class BuildVars {
@@ -272,7 +272,7 @@ index 28d73e413f..6ce2a28696 100644
          }
          if (hasOldFolder) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
-index 427d8eeb13..0e4e4206bd 100644
+index 371a5e4715..4df0048295 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
 @@ -2481,14 +2481,14 @@ public SparseArray<File> createMediaPaths() {
@@ -311,7 +311,7 @@ index 427d8eeb13..0e4e4206bd 100644
                              break;
                          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
-index 3a5413ce1f..520d3fec23 100644
+index fae1442223..b5d7ad480d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
 @@ -1478,7 +1478,8 @@ private String getStringInternal(String key, String fallback, int res) {
@@ -351,10 +351,10 @@ index 3a5413ce1f..520d3fec23 100644
  
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 2ec340089e..b9d6de6057 100644
+index d5326b7852..b94ec2d0f5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -5880,7 +5880,7 @@ private boolean processLivePhotoMessage(MessageObject messageObject) throws Exce
+@@ -5876,7 +5876,7 @@ private boolean processLivePhotoMessage(MessageObject messageObject) throws Exce
              if (Build.VERSION.SDK_INT >= 29) {
                  final ContentValues cv = new ContentValues();
                  final Uri uriToInsert = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
@@ -363,7 +363,7 @@ index 2ec340089e..b9d6de6057 100644
                  cv.put(MediaStore.MediaColumns.RELATIVE_PATH, dirDest + File.separator);
                  cv.put(MediaStore.Downloads.DISPLAY_NAME, filename);
                  cv.put(MediaStore.MediaColumns.MIME_TYPE, outputMime);
-@@ -5902,7 +5902,7 @@ private boolean processLivePhotoMessage(MessageObject messageObject) throws Exce
+@@ -5898,7 +5898,7 @@ private boolean processLivePhotoMessage(MessageObject messageObject) throws Exce
                      }
                  }
              } else {
@@ -372,7 +372,7 @@ index 2ec340089e..b9d6de6057 100644
                  destDir.mkdirs();
                  File destFile = new File(destDir, filename);
                  if (!destFile.exists()) {
-@@ -6122,11 +6122,11 @@ public static void saveFile(String fullPath, Context context, final int type, fi
+@@ -6118,11 +6118,11 @@ public static void saveFile(String fullPath, Context context, final int type, fi
                      } else {
                          File destFile;
                          if (type == 0) {
@@ -386,7 +386,7 @@ index 2ec340089e..b9d6de6057 100644
                              destFile.mkdirs();
                              destFile = new File(destFile, AndroidUtilities.generateFileName(1, FileLoader.getFileExtension(sourceFile)));
                          } else {
-@@ -6136,7 +6136,7 @@ public static void saveFile(String fullPath, Context context, final int type, fi
+@@ -6132,7 +6132,7 @@ public static void saveFile(String fullPath, Context context, final int type, fi
                              } else {
                                  dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC);
                              }
@@ -395,7 +395,7 @@ index 2ec340089e..b9d6de6057 100644
                              dir.mkdirs();
                              destFile = new File(dir, name);
                              if (destFile.exists()) {
-@@ -6281,7 +6281,7 @@ public static void saveFile(String fullPath, String liveVideoPath, Context conte
+@@ -6277,7 +6277,7 @@ public static void saveFile(String fullPath, String liveVideoPath, Context conte
                      final String filename = AndroidUtilities.generateFileName(0, "jpg");
                      final ContentValues cv = new ContentValues();
                      final Uri uriToInsert = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
@@ -404,7 +404,7 @@ index 2ec340089e..b9d6de6057 100644
                      cv.put(MediaStore.MediaColumns.RELATIVE_PATH, dirDest + File.separator);
                      cv.put(MediaStore.Images.Media.DISPLAY_NAME, filename);
                      cv.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
-@@ -6303,7 +6303,7 @@ public static void saveFile(String fullPath, String liveVideoPath, Context conte
+@@ -6299,7 +6299,7 @@ public static void saveFile(String fullPath, String liveVideoPath, Context conte
                          }
                      }
                  } else {
@@ -413,7 +413,7 @@ index 2ec340089e..b9d6de6057 100644
                      destDir.mkdirs();
                      File destFile = new File(destDir, AndroidUtilities.generateFileName(0, "jpg"));
                      if (!destFile.exists()) {
-@@ -6434,7 +6434,7 @@ private static Uri saveFileInternal(int type, File sourceFile, String filename) 
+@@ -6430,7 +6430,7 @@ private static Uri saveFileInternal(int type, File sourceFile, String filename) 
                      filename = AndroidUtilities.generateFileName(0, extension);
                  }
                  uriToInsert = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
@@ -422,7 +422,7 @@ index 2ec340089e..b9d6de6057 100644
                  contentValues.put(MediaStore.MediaColumns.RELATIVE_PATH, dirDest + File.separator);
                  contentValues.put(MediaStore.Images.Media.DISPLAY_NAME, filename);
                  contentValues.put(MediaStore.Images.Media.MIME_TYPE, mimeType);
-@@ -6442,7 +6442,7 @@ private static Uri saveFileInternal(int type, File sourceFile, String filename) 
+@@ -6438,7 +6438,7 @@ private static Uri saveFileInternal(int type, File sourceFile, String filename) 
                  if (filename == null) {
                      filename = AndroidUtilities.generateFileName(1, extension);
                  }
@@ -431,7 +431,7 @@ index 2ec340089e..b9d6de6057 100644
                  contentValues.put(MediaStore.MediaColumns.RELATIVE_PATH, dirDest + File.separator);
                  uriToInsert = MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
                  contentValues.put(MediaStore.Video.Media.DISPLAY_NAME, filename);
-@@ -6450,7 +6450,7 @@ private static Uri saveFileInternal(int type, File sourceFile, String filename) 
+@@ -6446,7 +6446,7 @@ private static Uri saveFileInternal(int type, File sourceFile, String filename) 
                  if (filename == null) {
                      filename = sourceFile.getName();
                  }
@@ -440,7 +440,7 @@ index 2ec340089e..b9d6de6057 100644
                  contentValues.put(MediaStore.MediaColumns.RELATIVE_PATH, dirDest + File.separator);
                  uriToInsert = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
                  contentValues.put(MediaStore.Downloads.DISPLAY_NAME, filename);
-@@ -6458,7 +6458,7 @@ private static Uri saveFileInternal(int type, File sourceFile, String filename) 
+@@ -6454,7 +6454,7 @@ private static Uri saveFileInternal(int type, File sourceFile, String filename) 
                  if (filename == null) {
                      filename = sourceFile.getName();
                  }
@@ -450,10 +450,10 @@ index 2ec340089e..b9d6de6057 100644
                  uriToInsert = MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
                  contentValues.put(MediaStore.Audio.Media.DISPLAY_NAME, filename);
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
-index 85ab1d8a33..4db62e1ac3 100644
+index 94904ea24f..b0c10043d0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
-@@ -1561,10 +1561,10 @@ public static void checkSaveToGalleryFiles() {
+@@ -1547,10 +1547,10 @@ public static void checkSaveToGalleryFiles() {
      public static void checkSaveToGalleryFiles() {
          Utilities.globalQueue.postRunnable(() -> {
              try {
@@ -468,7 +468,7 @@ index 85ab1d8a33..4db62e1ac3 100644
  
                  if (!BuildVars.NO_SCOPED_STORAGE) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java
-index 4dd458c60d..50cd1c77a3 100644
+index 4a02611556..86cc0793bb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java
 @@ -1363,10 +1363,11 @@ private void listRoots() {
@@ -486,10 +486,10 @@ index 4dd458c60d..50cd1c77a3 100644
                  fs.icon = R.drawable.files_folder;
                  fs.file = telegramPath;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index df9ca65ea4..f4f0f9d987 100644
+index 07760d2571..2ec2e26ffa 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3444,6 +3444,10 @@ public void hideActionMode() {
+@@ -3447,6 +3447,10 @@ public void hideActionMode() {
              } else {
                  statusDrawable = new AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable(null, dp(26));
                  statusDrawable.center = true;
@@ -500,7 +500,7 @@ index df9ca65ea4..f4f0f9d987 100644
                  logoDrawable = context.getResources().getDrawable(R.drawable.telegram_logo_2).mutate();
                  logoDrawable.setBounds(0, dp(2), logoDrawable.getIntrinsicWidth(), dp(2) + logoDrawable.getIntrinsicHeight());
                  // a new drawable (also when the view is recreated after a theme switch made elsewhere): remember its tint, the
-@@ -14607,4 +14611,4 @@ public void addThemeColorKeys(HashSet<Integer> keys) {
+@@ -14658,4 +14662,4 @@ public void addThemeColorKeys(HashSet<Integer> keys) {
          keys.add(Theme.key_actionBarDefaultSubmenuItem);
          keys.add(Theme.key_actionBarDefaultSubmenuBackground);
      }
@@ -635,7 +635,7 @@ index 81ccaa52af..57267f1177 100644
          if (subtitleOverlayContainer != null) {
              subtitleOverlayContainer.setAlpha(progress);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java
-index 07effaf2ba..347e3eeb78 100644
+index 0bd5687444..dcad4c3195 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java
 @@ -956,6 +956,7 @@ public boolean onFragmentCreate() {
@@ -665,7 +665,7 @@ index 07effaf2ba..347e3eeb78 100644
          } else if (id == NotificationCenter.themeListUpdated) {
              updateRows(true);
          } else if (id == NotificationCenter.themeUploadedToServer) {
-@@ -2648,6 +2654,8 @@ public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
+@@ -2644,6 +2650,8 @@ public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
                          cell.setText(getString("ChatListSwipeGestureInfo", R.string.ChatListSwipeGestureInfo));
                      } else if (position == liteModeInfoRow) {
                          cell.setText(getString("LiteModeInfo", R.string.LiteModeInfo));
@@ -674,7 +674,7 @@ index 07effaf2ba..347e3eeb78 100644
                      } else {
                          cell.setFixedSize(12);
                          cell.setText("");
-@@ -2857,11 +2865,11 @@ public int getItemViewType(int position) {
+@@ -2854,11 +2862,11 @@ public int getItemViewType(int position) {
                      position == contactsReimportRow || position == contactsSortRow ||
                      position == bluetoothScoRow || position == searchEngineRow) {
                  return TYPE_TEXT_SETTING;
@@ -738,7 +738,7 @@ index 0000000000..527bf8f90b
 +    <monochrome android:drawable="@drawable/icon_plane" />
 +</adaptive-icon>
 diff --git a/TMessagesProj/src/main/res/values/strings.xml b/TMessagesProj/src/main/res/values/strings.xml
-index eed4cde72a..f9628dc43d 100644
+index 00eeb6a913..d2487dec34 100644
 --- a/TMessagesProj/src/main/res/values/strings.xml
 +++ b/TMessagesProj/src/main/res/values/strings.xml
 @@ -1,7 +1,7 @@
@@ -751,7 +751,7 @@ index eed4cde72a..f9628dc43d 100644
      <string name="LanguageName">English</string>
      <string name="English">English</string>
      <string name="LanguageNameInEnglish">English</string>
-@@ -2770,8 +2770,8 @@
+@@ -2775,8 +2775,8 @@
      <string name="AuthAnotherClientUrl">This code can be used to allow someone to log in to your Telegram account.\n\nTo confirm Telegram login, please go to Settings &gt; Devices &gt; Scan QR and scan the code.</string>
      <string name="QRCodePermissionNoCameraWithHint">**Telegram** needs camera access so that you can scan QR codes. Tap Settings -> Permissions, and turn **Camera** on.</string>
      <string name="SetProfilePhoto">Set Profile Photo</string>
@@ -762,7 +762,7 @@ index eed4cde72a..f9628dc43d 100644
      <string name="AppUpdateVersionAndSize">Version %1$s • %2$s</string>
      <string name="AppBetaUpdateVersion">Version %1$s (%2$s)</string>
      <string name="AppUpdateDownloading">Downloading %1$d%%...</string>
-@@ -4218,7 +4218,7 @@
+@@ -4223,7 +4223,7 @@
      <string name="ViewMessageStatistic">Message Statistic</string>
      <string name="ViewMessage">Open Message</string>
      <!--Intro view-->
@@ -941,11 +941,11 @@ index 9e9962e687..70f05d41bf 100644
 +    android:accountType="ua.entaytion.entinygram"/>
 \ No newline at end of file
 diff --git a/TMessagesProj_App/build.gradle b/TMessagesProj_App/build.gradle
-index f5981881d0..db7d08ffde 100644
+index 527af90459..0196e46791 100644
 --- a/TMessagesProj_App/build.gradle
 +++ b/TMessagesProj_App/build.gradle
-@@ -34,7 +34,7 @@ android {
-     compileSdkVersion 36
+@@ -33,7 +33,7 @@ android {
+     compileSdk 36
      buildToolsVersion '36.0.0'
  
 -    defaultConfig.applicationId = "desu.inugram"

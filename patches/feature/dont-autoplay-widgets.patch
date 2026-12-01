@@ -115,10 +115,10 @@ index 5613489787..d8c1d1d217 100644
          canvas.restore();
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetMedia.java b/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetMedia.java
-index 73a96f7c33..63838e09c7 100644
+index 20b46e87fc..870809fb27 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetMedia.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetMedia.java
-@@ -350,6 +350,7 @@ public static WidgetSandboxMessage find(String url) {
+@@ -391,6 +391,7 @@ public static WidgetSandboxMessage find(String url) {
          if (entry == null) return null;
          // Kill switch (AppGlobalConfig#widgetsDisabled): no runtime, the block keeps its placeholder.
          if (WidgetSandboxSession.disabledByConfig()) return null;
@@ -126,7 +126,7 @@ index 73a96f7c33..63838e09c7 100644
          synchronized (entry) {
              if (entry.message == null) {
                  if (entry.html == null) entry.html = inflate(entry.payload);
-@@ -368,6 +369,25 @@ public static WidgetSandboxMessage find(String url) {
+@@ -409,6 +410,25 @@ public static WidgetSandboxMessage find(String url) {
          }
      }
  
@@ -153,10 +153,10 @@ index 73a96f7c33..63838e09c7 100644
      public static int widgetWidthPx(String url, int bubbleWidthPx) {
          Entry entry = isWidgetUrl(url) ? entries.get(url) : null;
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetSandboxMessage.java b/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetSandboxMessage.java
-index 50f93cb4ad..ac9172db71 100644
+index 3f5e659451..e8e03d2e67 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetSandboxMessage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetSandboxMessage.java
-@@ -188,6 +188,7 @@ public void activate() {
+@@ -207,6 +207,7 @@ public void activate() {
          if (active) return;
          // Kill switch: nothing starts, the last frame (if any) stays as it is.
          if (WidgetSandboxSession.disabledByConfig()) return;

@@ -905,11 +905,6 @@ author = "alina sireneva alina@tei.su"
 date = "2026-06-13T16:44:25+04:00"
 message = "fix non-joined channels history getting stuck in the past\n"
 
-[patches."bugfix/instant-camera-cancel-race.patch"]
-author = "alina sireneva alina@tei.su"
-date = "2026-06-14T21:18:58+04:00"
-message = "fix round recorder cancel crash\n"
-
 [patches."bugfix/zoom-reset-on-edit.patch"]
 author = "alina sireneva alina@tei.su"
 date = "2026-06-17T18:22:40+04:00"
@@ -2780,11 +2775,6 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-10-24T21:39:19+03:00"
 message = "Show unread counter on the All chats tab on cold start\n"
 
-[patches."bugfix/round-recorder-ae-lock-toggle.patch"]
-author = "ixode0 252606080+ixode0@users.noreply.github.com"
-date = "2026-10-24T11:11:58Z"
-message = "round recorder: AE lock button ignored the setting it was toggling\n"
-
 [patches."entiny/plugin-dev-provider.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-10-24T22:54:09+03:00"
@@ -3330,11 +3320,6 @@ author = "alina sireneva alina@tei.pet"
 date = "2026-11-28T10:19:46+04:00"
 message = "fix unsent messages bunching and skipping history after jumping to a message\n"
 
-[patches."bugfix/twidget-security-bump.patch"]
-author = "alina sireneva alina@tei.pet"
-date = "2026-11-30T13:00:40+04:00"
-message = "update widget renderer to cap widget image memory\n"
-
 [patches."feature/suggest-folder-after-join.patch"]
 author = "Nika Krasnova nika@nikableh.moe"
 date = "2026-11-30T15:59:54+04:00"
@@ -3619,3 +3604,8 @@ message = "Let the add to folder sheet create local folders past the server fold
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-01T10:40:42+02:00"
 message = "Skip missing theme descriptions when updating pager fragments."
+
+[patches."entiny/slop-features.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-01T16:21:10+02:00"
+message = "Add Telegram News and local speech recognition controls."

@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-index 4cae9bc4ae..1ff9a22a41 100644
+index 15cbfb108c..a756232e11 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 @@ -6857,6 +6857,7 @@ private void broadcastReplyMessages(ArrayList<TLRPC.Message> result, LongSparseA
@@ -11,7 +11,7 @@ index 4cae9bc4ae..1ff9a22a41 100644
                          m.applyTimestampsHighlightForReplyMsg();
                          if (m.messageOwner.action instanceof TLRPC.TL_messageActionPinMessage) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 5be79ce3d8..79c512c6ce 100644
+index 972d65d688..6c70ccfb2c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 @@ -810,6 +810,7 @@ public void copyStableParams(MessageObject old) {
@@ -23,10 +23,10 @@ index 5be79ce3d8..79c512c6ce 100644
          if (messageOwner.media != null && old.messageOwner.media != null) {
              messageOwner.media.storyItem = old.messageOwner.media.storyItem;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 02cb57ee22..0fea479909 100644
+index 33f42a2cd8..cd57e9429b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -21331,6 +21331,7 @@ public boolean processUpdateArray(ArrayList<TLRPC.Update> updates, ArrayList<TLR
+@@ -19150,6 +19150,7 @@ public boolean processUpdateArray(ArrayList<TLRPC.Update> updates, ArrayList<TLR
                                      updateDialogs = true;
                                      break;
                                  } else if (oldObject.getDialogId() == newMessage.getDialogId() && oldObject.messageOwner.action instanceof TLRPC.TL_messageActionPinMessage && oldObject.replyMessageObject != null && oldObject.replyMessageObject.getId() == newMessage.getId()) {
@@ -35,10 +35,10 @@ index 02cb57ee22..0fea479909 100644
                                      oldObject.generatePinMessageText(null, null);
                                      updateDialogs = true;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 00ed1c9c0f..c09cafc89c 100644
+index 2157c5b3de..88c15c5a95 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -26443,6 +26443,7 @@ private void updateReplyMessageOwners(int id, MessageObject update) {
+@@ -26838,6 +26838,7 @@ private void updateReplyMessageOwners(int id, MessageObject update) {
                  if (update == null) {
                      object.replyMessageObject = emptyMessage;
                  } else {

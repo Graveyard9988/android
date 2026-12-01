@@ -17,7 +17,7 @@ index 5abd2ed61c..cfb9f16da6 100644
          for (int i = 0; i < reactionsRequests.size(); i++) {
              chatActivity.getConnectionsManager().cancelRequest(reactionsRequests.get(i), false);
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index aefa1eee46..a5d74655f9 100644
+index 556db15624..e69a8c8313 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 @@ -774,11 +774,30 @@ public static TLRPC.VideoSize getPremiumStickerAnimation(TLRPC.Document document
@@ -52,10 +52,10 @@ index aefa1eee46..a5d74655f9 100644
              for (int i = 0; i < messageOwner.reactions.results.size(); i++) {
                  TLRPC.ReactionCount reactionCount = messageOwner.reactions.results.get(i);
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 579b3f1a9b..22b6080924 100644
+index 5a6f7ca0e4..91af178904 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -18087,6 +18087,32 @@ private static int getUpdateQts(TLRPC.Update update) {
+@@ -15885,6 +15885,32 @@ private static int getUpdateQts(TLRPC.Update update) {
          }
      }
  
@@ -88,7 +88,7 @@ index 579b3f1a9b..22b6080924 100644
      public static long getUpdateChannelId(TLRPC.Update update) {
          if (update instanceof TL_update.TL_updateNewChannelMessage) {
              return ((TL_update.TL_updateNewChannelMessage) update).message.peer_id.channel_id;
-@@ -18427,6 +18453,7 @@ public void processUpdates(final TLRPC.Updates updates, boolean fromQueue) {
+@@ -16225,6 +16251,7 @@ public void processUpdates(final TLRPC.Updates updates, boolean fromQueue) {
              }
              if (!needGetDiff) {
                  getMessagesStorage().putUsersAndChats(updates.users, updates.chats, true, true);
@@ -96,7 +96,7 @@ index 579b3f1a9b..22b6080924 100644
                  Collections.sort(updates.updates, updatesComparator);
                  for (int a = 0; a < updates.updates.size(); a++) {
                      TLRPC.Update update = updates.updates.get(a);
-@@ -18722,6 +18749,7 @@ public boolean processUpdateArray(ArrayList<TLRPC.Update> updates, ArrayList<TLR
+@@ -16520,6 +16547,7 @@ public boolean processUpdateArray(ArrayList<TLRPC.Update> updates, ArrayList<TLR
              }
              return true;
          }
@@ -105,7 +105,7 @@ index 579b3f1a9b..22b6080924 100644
          boolean printChanged = false;
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 20aa6baaa7..95ffa07e41 100644
+index 858914a37a..27d1b36030 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 @@ -4007,6 +4007,7 @@ public void sendReaction(
@@ -117,10 +117,10 @@ index 20aa6baaa7..95ffa07e41 100644
          if (messageObject.messageOwner.isThreadMessage && messageObject.messageOwner.fwd_from != null) {
              req.peer = getMessagesController().getInputPeer(messageObject.getFromChatId());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 88ed2f616d..e0060fe20e 100644
+index 25bd9eaca4..452ac8912a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -34254,6 +34254,7 @@ public void selectReaction(View cell, MessageObject primaryMessage, ReactionsCon
+@@ -34789,6 +34789,7 @@ public void selectReaction(View cell, MessageObject primaryMessage, ReactionsCon
          }
  
          ReactionsEffectOverlay.removeCurrent(false);

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 9e92b076fb..0872dbcf4b 100644
+index 8eb790af87..96ff1f47ac 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -2013,7 +2013,8 @@ public void didReceivedNotification(int id, int account, Object... args) {
+@@ -2017,7 +2017,8 @@ public void didReceivedNotification(int id, int account, Object... args) {
              }
          } else if (id == NotificationCenter.removeAllMessagesFromDialog) {
              long did = (Long) args[0];
@@ -13,10 +13,10 @@ index 9e92b076fb..0872dbcf4b 100644
              }
          } else if (id == NotificationCenter.musicDidLoad) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 5164fff9bf..f5e093e9c7 100644
+index 8e4f5534a9..89c7127113 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -12140,6 +12140,9 @@ private void loadMessagesInternal(long dialogId, long mergeDialogId, boolean loa
+@@ -9911,6 +9911,9 @@ private void loadMessagesInternal(long dialogId, long mergeDialogId, boolean loa
                          if (res.messages.size() > count) {
                              res.messages.remove(0);
                          }

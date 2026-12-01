@@ -124,10 +124,10 @@ index f660f9cb79..b07ee36722 100644
          }
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index bd9d30de4c..b03d78c52c 100644
+index e6dd6cddd5..94578d1dc5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -367,7 +367,7 @@ public View createView(Context context) {
+@@ -382,7 +382,7 @@ public View createView(Context context) {
          tabs[INDEX_CHATS].setOnLongClickListener(this::openFoldersSelector);
          tabs[INDEX_CONTACTS].setOnLongClickListener(this::openContactsSelector);
          tabs[INDEX_CALLS].setOnLongClickListener(this::openCallsSelector);
@@ -135,8 +135,8 @@ index bd9d30de4c..b03d78c52c 100644
 +        desu.inugram.helpers.LongPressDragMenuHelper.attach(tabs[INDEX_PROFILE], this::openAccountSelector);
  
          tabsView.addTabToIgnoreClick(tabs[INDEX_CHATS]);
-         tabsView.addTabToIgnoreClick(tabs[INDEX_CONTACTS]);
-@@ -662,7 +662,7 @@ private void openFolder(int folderId) {
+         tabsView.addTabToIgnoreClick(tabs[INDEX_NEWS]);
+@@ -668,7 +668,7 @@ private void openFolder(int folderId) {
          }
      }
  
@@ -145,7 +145,7 @@ index bd9d30de4c..b03d78c52c 100644
          final ArrayList<Integer> accountNumbers = new ArrayList<>();
  
          accountNumbers.clear();
-@@ -732,11 +732,10 @@ public ItemOptions openAccountSelector(View button) {
+@@ -738,11 +738,10 @@ public ItemOptions openAccountSelector(View button) {
          final ShapeDrawable bg = Theme.createRoundRectDrawable(dp(28), getThemedColor(Theme.key_windowBackgroundWhite));
          bg.getPaint().setShadowLayer(dp(6), 0, dp(1), Theme.multAlpha(0xFF000000, 0.15f));
          o.setScrimViewBackground(bg);

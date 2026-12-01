@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-index fa203c06c9..51f9cd4457 100644
+index 246139cfb0..58dd7e78a2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-@@ -2781,7 +2781,7 @@ private void adaptive_updateColor() {
+@@ -2797,7 +2797,7 @@ private void adaptive_updateColor() {
          }
  
          setBackgroundColor(ColorUtils.blendARGB(lowerColor, topColor, factor));

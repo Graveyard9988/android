@@ -92,6 +92,7 @@ object SearchRegistry {
             AiVoiceSettingsActivity.PAGE,
             AiEditorSettingsActivity.PAGE,
             AiSummarySettingsActivity.PAGE,
+            Schemas.SLOP.page,
             Schemas.ANNOYANCES.page,
             GhostModeSettingsActivity.PAGE,
             PillStackSettingsActivity.PAGE,

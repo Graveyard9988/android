@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index a51882c9de..d390f39982 100644
+index 7091577240..037a4b1de8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -15591,6 +15591,29 @@ public void addRecent(Object object) {
+@@ -15590,6 +15590,29 @@ public void addRecent(Object object) {
              MessagesController.getGlobalMainSettings().edit().putStringSet("settingsSearchRecent2", toSave).commit();
          }
  
@@ -33,10 +33,10 @@ index a51882c9de..d390f39982 100644
              recentSearches.clear();
              MessagesController.getGlobalMainSettings().edit().remove("settingsSearchRecent2").commit();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index dd3198c8f8..ccf29c520b 100644
+index 9b23bc7cfc..b5e5f883d1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -1045,6 +1045,10 @@ private boolean onLongClick(UItem item, View view, int position, float x, float 
+@@ -1044,6 +1044,10 @@ private boolean onLongClick(UItem item, View view, int position, float x, float 
              return true;
          }
  

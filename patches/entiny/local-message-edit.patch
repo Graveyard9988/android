@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 656550d552..a3088f659c 100644
+index a29250e97c..f7ac13e6b0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 @@ -2114,6 +2114,7 @@ public MessageObject(int accountNum, TLRPC.Message message, MessageObject replyT
@@ -11,7 +11,7 @@ index 656550d552..a3088f659c 100644
          eventId = eid;
          wasUnread = !messageOwner.out && messageOwner.unread;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index a0f8e75a10..16d31fc651 100644
+index 4c8d9bc125..9b385e9000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -494,7 +494,7 @@ protected WindowInsetsCompat filterInsets(@Nullable WindowInsetsCompat insets) {

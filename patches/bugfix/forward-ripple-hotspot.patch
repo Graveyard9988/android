@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index b5753bfefa..bf84ca003a 100644
+index 385e2de9f2..1da44ad7fd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -4678,7 +4678,7 @@ public boolean onTouchEvent(MotionEvent event) {
+@@ -4693,7 +4693,7 @@ public boolean onTouchEvent(MotionEvent event) {
                              forwardBotPressed = true;
                          } else {
                              if (forwardBg != null) {

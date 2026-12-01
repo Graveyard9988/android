@@ -36,10 +36,10 @@ index c0c5263ee4..0cf449af30 100644
                  canvas.translate(getMaxTextWidth() - paddingRight - dp(6), 0);
                  canvas.drawRect(0, 0, 0 + dp(6), getMeasuredHeight(), fadePaintBack);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 1c8d5d93fa..7042d7e223 100644
+index c7d3f5cce3..8cc637f88f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -5651,6 +5651,7 @@ protected void onDraw(Canvas canvas) {
+@@ -5645,6 +5645,7 @@ protected void onDraw(Canvas canvas) {
          nameTextView.setPivotX(0);
          nameTextView.setPivotY(0);
          nameTextView.setScrollNonFitText(true);

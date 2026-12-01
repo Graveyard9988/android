@@ -1,52 +1,5 @@
-diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/camera/Camera2Session.java b/TMessagesProj/src/main/java/org/telegram/messenger/camera/Camera2Session.java
-index e538818909..8c08bac942 100644
---- a/TMessagesProj/src/main/java/org/telegram/messenger/camera/Camera2Session.java
-+++ b/TMessagesProj/src/main/java/org/telegram/messenger/camera/Camera2Session.java
-@@ -31,6 +31,8 @@
- import androidx.annotation.NonNull;
- import androidx.annotation.RequiresApi;
- 
-+import desu.inugram.core.camera.ExposureEv;
-+
- import org.telegram.messenger.AndroidUtilities;
- import org.telegram.messenger.ApplicationLoader;
- import org.telegram.messenger.FileLog;
-@@ -537,25 +539,26 @@ public boolean isAeLocked() {
-         return aeLocked;
-     }
- 
--    // entiny: raw device compensation steps, converted to/from human EV via getExposureCompensationStep()
-+    // entiny: raw device compensation steps; EV<->step conversion lives in ExposureEv (fractional step, rounding away from zero)
-     private int exposureCompensation = 0;
-     public boolean isFrontCamera() {
-         return isFront;
-     }
--    public float getExposureCompensationStep() {
--        Rational step = cameraCharacteristics != null ? cameraCharacteristics.get(CameraCharacteristics.CONTROL_AE_COMPENSATION_STEP) : null;
--        return step != null && step.floatValue() > 0f ? step.floatValue() : 1f;
-+    public Rational getExposureCompensationStep() {
-+        return cameraCharacteristics != null ? cameraCharacteristics.get(CameraCharacteristics.CONTROL_AE_COMPENSATION_STEP) : null;
-     }
-     public Range<Integer> getExposureCompensationRange() {
-         return cameraCharacteristics != null ? cameraCharacteristics.get(CameraCharacteristics.CONTROL_AE_COMPENSATION_RANGE) : null;
-     }
-     public float getExposureCompensationEv() {
--        return exposureCompensation * getExposureCompensationStep();
-+        Rational step = getExposureCompensationStep();
-+        if (step == null) return 0f;
-+        return ExposureEv.stepsToEv(exposureCompensation, step.getNumerator(), step.getDenominator());
-     }
-     public void setExposureCompensationEv(float ev) {
-+        Rational step = getExposureCompensationStep();
-         Range<Integer> range = getExposureCompensationRange();
--        int raw = Math.round(ev / getExposureCompensationStep());
--        if (range != null) raw = Math.max(range.getLower(), Math.min(range.getUpper(), raw));
-+        int raw = step == null || range == null ? 0 : ExposureEv.evToSteps(ev, step.getNumerator(), step.getDenominator(), range.getLower(), range.getUpper());
-         if (exposureCompensation != raw) {
-             exposureCompensation = raw;
-             updateCaptureRequest();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
-index 7a107c113b..425f00e520 100644
+index 5a5a615fe6..a243c965ea 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
 @@ -31,6 +31,7 @@
@@ -82,7 +35,7 @@ index 7a107c113b..425f00e520 100644
          buttonIconSize = dp(isNewDesign ? 24 : 28);
          switchCameraDrawable = new RLottieDrawable(
                  R.raw.roundcamera_flip,
-@@ -772,6 +784,12 @@ public void onStateChanged(@NonNull RoundVideoSession.StateInfo info) {
+@@ -771,6 +783,12 @@ public void onStateChanged(@NonNull RoundVideoSession.StateInfo info) {
              zoomProgress = info.getZoomProgress();
              inu_syncZoomSlider();
              RoundRecorderHelper.setSliderVisible(inu_zoomSlider, info.getState() == RoundVideoSession.State.RECORDING);
@@ -95,7 +48,7 @@ index 7a107c113b..425f00e520 100644
          }
  
          @Override
-@@ -784,6 +802,8 @@ public void onCameraCapabilitiesChanged(
+@@ -783,6 +801,8 @@ public void onCameraCapabilitiesChanged(
              }
              updateButtons();
              inu_syncZoomSlider();

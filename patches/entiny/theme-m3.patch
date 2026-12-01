@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-index b8bee30c15..8505ffa8f3 100644
+index fcb304a7db..6dce0c7555 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-@@ -1698,7 +1698,7 @@ public boolean isDark() {
+@@ -1389,7 +1389,7 @@ public boolean isDark() {
              if (isDark != UNKNOWN) {
                  return isDark == DARK;
              }
@@ -11,7 +11,7 @@ index b8bee30c15..8505ffa8f3 100644
                  isDark = DARK;
              } else if ("Blue".equals(name) || "Arctic Blue".equals(name) || "Day".equals(name) || "Monet Light".equals(name)) {
                  isDark = LIGHT;
-@@ -4132,6 +4132,32 @@ public void run() {
+@@ -3820,6 +3820,32 @@ public void run() {
          themes.add(themeInfo);
          themesDict.put("Night", themeInfo);
  
@@ -44,7 +44,7 @@ index b8bee30c15..8505ffa8f3 100644
          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
              themeInfo = new ThemeInfo();
              themeInfo.name = "Monet Light";
-@@ -7380,6 +7406,7 @@ public static void setThemeUploadInfo(ThemeInfo theme, ThemeAccent accent, TLRPC
+@@ -7039,6 +7065,7 @@ public static void setThemeUploadInfo(ThemeInfo theme, ThemeAccent accent, TLRPC
      }
  
      public static File getAssetFile(String assetName) {

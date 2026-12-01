@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
-index ad4269b9e8..218ab3744d 100755
+index 107ea73951..ac1c5d6a86 100755
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
-@@ -5130,6 +5130,10 @@ private void fetchBluetoothDeviceName() {
+@@ -5274,6 +5274,10 @@ private void fetchBluetoothDeviceName() {
  	@Override
  	public void onSensorChanged(SensorEvent event) {
  		lastSensorEvent = event;

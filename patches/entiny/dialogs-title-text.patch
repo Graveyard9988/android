@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 0f4b026df9..f0b810a06b 100644
+index 14f30a1307..b7a4c29d84 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -1585,6 +1585,10 @@ public void onAnimationEnd(Animator animator) {
+@@ -1587,6 +1587,10 @@ public void onAnimationEnd(Animator animator) {
                                      viewPages[0].dialogsAdapter.resume();
                                      viewPages[1].dialogsAdapter.pause();
                                  }
@@ -13,7 +13,7 @@ index 0f4b026df9..f0b810a06b 100644
                                  viewPages[1].setVisibility(View.GONE);
                                  showScrollbars(true);
                                  tabsAnimationInProgress = false;
-@@ -2991,6 +2995,7 @@ public static void loadDialogs(AccountInstance accountInstance) {
+@@ -2993,6 +2997,7 @@ public static void loadDialogs(AccountInstance accountInstance) {
      private Drawable premiumStar;
  
      public void updateStatus(TLRPC.User user, boolean animated) {
@@ -21,7 +21,7 @@ index 0f4b026df9..f0b810a06b 100644
          if (dialogStoriesCell != null) {
              dialogStoriesCell.updateStatus(user, animated);
          }
-@@ -3518,7 +3523,7 @@ public void hideActionMode() {
+@@ -3521,7 +3526,7 @@ public void hideActionMode() {
                  statusDrawable.center = true;
                  if (desu.inugram.helpers.security.ParanoiaHelper.isDisguised()) {
                  } else {
@@ -30,7 +30,7 @@ index 0f4b026df9..f0b810a06b 100644
                  }
                  logoDrawable = context.getResources().getDrawable(R.drawable.telegram_logo_2).mutate();
                  logoDrawable.setBounds(0, dp(2), logoDrawable.getIntrinsicWidth(), dp(2) + logoDrawable.getIntrinsicHeight());
-@@ -3674,6 +3679,7 @@ public void onPageScrolled(float progress) {
+@@ -3677,6 +3682,7 @@ public void onPageScrolled(float progress) {
                          checkListLoad(viewPages[0]);
                          viewPages[0].dialogsAdapter.resume();
                          viewPages[1].dialogsAdapter.pause();
@@ -38,7 +38,7 @@ index 0f4b026df9..f0b810a06b 100644
                      }
                  }
  
-@@ -6922,6 +6928,45 @@ public void inu_setActiveFilter(int filterIndex) {
+@@ -6926,6 +6932,45 @@ public void inu_setActiveFilter(int filterIndex) {
          switchToCurrentSelectedMode(false);
      }
  
@@ -84,7 +84,7 @@ index 0f4b026df9..f0b810a06b 100644
      public void switchToCurrentSelectedMode(boolean animated) {
          for (int a = 0; a < viewPages.length; a++) {
              viewPages[a].listView.stopScroll();
-@@ -6949,6 +6994,10 @@ public void switchToCurrentSelectedMode(boolean animated) {
+@@ -6953,6 +6998,10 @@ public void switchToCurrentSelectedMode(boolean animated) {
              viewPages[1].isLocked = filter.locked;
          }
  
@@ -95,7 +95,7 @@ index 0f4b026df9..f0b810a06b 100644
          viewPages[a].dialogsAdapter.setDialogsType(viewPages[a].dialogsType);
          viewPages[a].layoutManager.scrollToPositionWithOffset(viewPages[a].dialogsType == DIALOGS_TYPE_DEFAULT && hasHiddenArchive() && viewPages[a].archivePullViewState == ARCHIVE_ITEM_STATE_HIDDEN ? 1 : 0, (int) scrollYOffset);
          checkListLoad(viewPages[a]);
-@@ -7040,6 +7089,8 @@ private void updateFilterTabs(boolean force, boolean animated) {
+@@ -7044,6 +7093,8 @@ private void updateFilterTabs(boolean force, boolean animated) {
                  FolderHelper.refreshSelectedTab(filterTabsView, viewPages[0].selectedType, filters.size());
                  if (updateCurrentTab) {
                      switchToCurrentSelectedMode(false);

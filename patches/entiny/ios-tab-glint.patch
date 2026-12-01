@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
-index b31321435b..33319bafb9 100644
+index ab5d5a8c0c..490ddf685b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
 @@ -4,6 +4,7 @@
@@ -79,10 +79,10 @@ index b31321435b..33319bafb9 100644
          final boolean saveLayer = hasCounter > 0;
          if (saveLayer) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index d42fceb344..7bcb5d9a4c 100644
+index aa8beadbf4..68516ae653 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -430,6 +430,9 @@ public View createView(Context context) {
+@@ -431,6 +431,9 @@ public View createView(Context context) {
                      return;
                  }
  

@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java b/TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
-index 1a297275f0..25b595865b 100644
+index 057b433476..2f6adf05a2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
 @@ -40,7 +40,7 @@ public class BuildVars {
@@ -12,13 +12,13 @@ index 1a297275f0..25b595865b 100644
      // works only on official app ids, disable on your forks
      public static boolean SUPPORTS_PASSKEYS = true;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PremiumPreviewFragment.java b/TMessagesProj/src/main/java/org/telegram/ui/PremiumPreviewFragment.java
-index 4295a189e9..eb57d65c70 100644
+index 598997c9fc..5df6b1ac68 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PremiumPreviewFragment.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PremiumPreviewFragment.java
 @@ -1178,6 +1178,9 @@ public static void buyPremium(BaseFragment fragment, SubscriptionTier tier, Stri
-                         launchActivity.onNewIntent(new Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/" + messagesController.premiumBotUsername + "?start=" + source)), (Browser.Progress) null);
-                     } else if (!TextUtils.isEmpty(messagesController.premiumInvoiceSlug)) {
-                         launchActivity.onNewIntent(new Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/$" + messagesController.premiumInvoiceSlug)), (Browser.Progress) null);
+                         launchActivity.onNewIntent(new Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/" + messagesController.config.premiumBotUsername.get() + "?start=" + source)), (Browser.Progress) null);
+                     } else if (!TextUtils.isEmpty(messagesController.config.premiumInvoiceSlug.get())) {
+                         launchActivity.onNewIntent(new Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/$" + messagesController.config.premiumInvoiceSlug.get())), (Browser.Progress) null);
 +                    } else {
 +                        launchActivity.setNavigateToPremiumBot(true);
 +                        launchActivity.onNewIntent(new Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/PremiumBot?start=" + source)), (Browser.Progress) null);

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index e4bcd1cf76..7d81ab9bc0 100644
+index 8611a74963..ae65a44fec 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -16872,7 +16872,7 @@ private void updateFormatButton(boolean animated) {
+@@ -17726,7 +17726,7 @@ private void updateFormatButton(boolean animated) {
          if (emojiButton == null) {
              return;
          }
@@ -12,10 +12,10 @@ index e4bcd1cf76..7d81ab9bc0 100644
          if (!show && formatOptions != null) {
              formatOptions.dismiss();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextBoldCursor.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextBoldCursor.java
-index 1847c86837..6ea1d0b184 100644
+index a15df63262..0db425a1f5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextBoldCursor.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextBoldCursor.java
-@@ -1290,8 +1290,10 @@ public ActionMode startActionMode(ActionMode.Callback callback) {
+@@ -1313,8 +1313,10 @@ public ActionMode startActionMode(ActionMode.Callback callback) {
              };
              callback.onCreateActionMode(floatingActionMode, floatingActionMode.getMenu());
              extendActionMode(floatingActionMode, floatingActionMode.getMenu());

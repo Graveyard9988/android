@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 69908ab4cf..e7d1882a56 100644
+index 8cdbce90db..aa188a2554 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -11745,6 +11745,31 @@ protected void removeForward() {
+@@ -11874,6 +11874,31 @@ protected void removeForward() {
              }
  
              @Override
@@ -35,7 +35,7 @@ index 69908ab4cf..e7d1882a56 100644
                  if (messagePreviewParams != null) {
                      messagePreviewParams.attach(null);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePreviewView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePreviewView.java
-index 6100119047..d7ea01eb19 100644
+index 59aaff1565..6609ec0f5f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePreviewView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePreviewView.java
 @@ -1154,6 +1154,19 @@ public void updateBackground() {

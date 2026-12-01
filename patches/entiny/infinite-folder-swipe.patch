@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-index 4abc93fd94..bcb293f7dd 100644
+index 1a8e8356f3..7edfdec06c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-@@ -1392,7 +1392,15 @@ public RecyclerListView getTabsContainer() {
+@@ -1401,7 +1401,15 @@ public RecyclerListView getTabsContainer() {
      }
  
      public int getNextPageId(boolean forward) {
@@ -20,10 +20,10 @@ index 4abc93fd94..bcb293f7dd 100644
  
      public void removeTabs() {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index de5565e4d8..67459d0ac2 100644
+index 1b8ead6c7e..a35774e8c2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -13906,6 +13906,9 @@ public boolean canParentTabsSlide(MotionEvent ev, boolean forward) {
+@@ -13957,6 +13957,9 @@ public boolean canParentTabsSlide(MotionEvent ev, boolean forward) {
              return true;
          }
  

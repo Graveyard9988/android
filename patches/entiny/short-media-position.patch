@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 1d671a13b1..1a4acb0900 100644
+index a6048f44b8..decd499f40 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -1775,10 +1775,16 @@ public void run() {
+@@ -1779,10 +1779,16 @@ public void run() {
                                      if (value >= 0 && shouldSavePositionForCurrentAudio != null && SystemClock.elapsedRealtime() - lastSaveTime >= 1000) {
                                          final String saveFor = shouldSavePositionForCurrentAudio;
                                          lastSaveTime = SystemClock.elapsedRealtime();
@@ -23,7 +23,7 @@ index 1d671a13b1..1a4acb0900 100644
                                      }
                                      NotificationCenter.getInstance(currentPlayingMessageObject.currentAccount).postNotificationName(NotificationCenter.messagePlayingProgressDidChanged, currentPlayingMessageObject.getId(), value);
                                  } catch (Exception e) {
-@@ -4061,6 +4067,10 @@ public void onStateChanged(boolean playWhenReady, int playbackState) {
+@@ -4057,6 +4063,10 @@ public void onStateChanged(boolean playWhenReady, int playbackState) {
                              return;
                          }
                          if (playbackState == ExoPlayer.STATE_ENDED || (playbackState == ExoPlayer.STATE_IDLE || playbackState == ExoPlayer.STATE_BUFFERING) && playWhenReady && messageObject.audioProgress >= 0.999f) {
@@ -34,7 +34,7 @@ index 1d671a13b1..1a4acb0900 100644
                              messageObject.audioProgress = 1f;
                              NotificationCenter.getInstance(messageObject.currentAccount).postNotificationName(NotificationCenter.messagePlayingProgressDidChanged, messageObject.getId(), 0);
                              if (desu.inugram.helpers.media.SleepTimerHelper.onTrackEnded()) {
-@@ -4135,7 +4145,7 @@ public boolean needUpdate() {
+@@ -4131,7 +4141,7 @@ public boolean needUpdate() {
                  }
                  if (messageObject.isVoice()) {
                      String name = messageObject.getFileName();
@@ -43,7 +43,7 @@ index 1d671a13b1..1a4acb0900 100644
                          SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("media_saved_pos", Activity.MODE_PRIVATE);
                          float pos = preferences.getFloat(name, -1);
                          if (pos > 0 && pos < 0.99f) {
-@@ -4157,7 +4167,7 @@ public boolean needUpdate() {
+@@ -4153,7 +4163,7 @@ public boolean needUpdate() {
                          FileLog.e(e);
                      }
                      String name = messageObject.getFileName();
@@ -53,10 +53,10 @@ index 1d671a13b1..1a4acb0900 100644
                          float pos = preferences.getFloat(name, -1);
                          if (pos > 0 && pos < 0.999f) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 017492923f..cbda84f5be 100644
+index aed60a83da..80dae086a9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -10378,7 +10378,7 @@ private void updatePlayerState(boolean playWhenReady, int playbackState) {
+@@ -10443,7 +10443,7 @@ private void updatePlayerState(boolean playWhenReady, int playbackState) {
                          }
                          shouldSavePositionForCurrentVideoShortTerm = name;
                      }
@@ -65,7 +65,7 @@ index 017492923f..cbda84f5be 100644
                          if (currentMessageObject.forceSeekTo < 0) {
                              SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("media_saved_pos", Activity.MODE_PRIVATE);
                              float pos = preferences.getFloat(name, -1);
-@@ -10878,7 +10878,7 @@ public void onSurfaceTextureUpdated(SurfaceTexture surfaceTexture) {
+@@ -10924,7 +10924,7 @@ public void onSurfaceTextureUpdated(SurfaceTexture surfaceTexture) {
                          }
                          shouldSavePositionForCurrentVideoShortTerm = name;
                      }
@@ -74,7 +74,7 @@ index 017492923f..cbda84f5be 100644
                          if (currentMessageObject.forceSeekTo < 0) {
                              SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("media_saved_pos", Activity.MODE_PRIVATE);
                              float pos = preferences.getFloat(name, -1);
-@@ -23851,7 +23851,7 @@ public static float getSavedProgress(MessageObject msg) {
+@@ -23951,7 +23951,7 @@ public static float getSavedProgress(MessageObject msg) {
                      }
                  }
              }

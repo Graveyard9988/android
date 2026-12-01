@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index e2240fc361..15fa5338ea 100644
+index ba8aea2709..ced29a2720 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -1649,6 +1649,8 @@ private long getUnreadListDialogId(TLRPC.Dialog d) {
+@@ -1479,6 +1479,8 @@ private long getUnreadListDialogId(TLRPC.Dialog d) {
                  return 0;
              }
          }
@@ -11,7 +11,7 @@ index e2240fc361..15fa5338ea 100644
          MediaDataController mediaDataController = getMediaDataController();
          long date1 = DialogObject.getLastMessageOrDraftDate(dialog1, mediaDataController.getDraft(dialog1.id, 0));
          long date2 = DialogObject.getLastMessageOrDraftDate(dialog2, mediaDataController.getDraft(dialog2.id, 0));
-@@ -1685,6 +1687,8 @@ public void sortDialogsList(ArrayList<TLRPC.Dialog> dialogs) {
+@@ -1515,6 +1517,8 @@ public void sortDialogsList(ArrayList<TLRPC.Dialog> dialogs) {
                  return 0;
              }
          }
@@ -20,7 +20,7 @@ index e2240fc361..15fa5338ea 100644
          MediaDataController mediaDataController = getMediaDataController();
          long date1 = DialogObject.getLastMessageOrDraftDate(dialog1, mediaDataController.getDraft(dialog1.id, 0));
          long date2 = DialogObject.getLastMessageOrDraftDate(dialog2, mediaDataController.getDraft(dialog2.id, 0));
-@@ -14409,6 +14413,7 @@ public void processDialogsUpdateRead(final LongSparseIntArray dialogsToUpdate, L
+@@ -12183,6 +12187,7 @@ public void processDialogsUpdateRead(final LongSparseIntArray dialogsToUpdate, L
                      }
                  }
              }

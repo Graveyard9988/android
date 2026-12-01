@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index 1a01dea819..068cebfc4e 100644
+index f9f1b6cf3e..b16eca04ac 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -2956,11 +2956,11 @@ private boolean handleIntent(Intent intent, boolean isNew, boolean restore, bool
+@@ -2955,11 +2955,11 @@ private boolean handleIntent(Intent intent, boolean isNew, boolean restore, bool
                                      runLinkRequest(intentAccount[0], username, group, sticker, emoji, botUser, botChat, botChannel, botChatAdminParams, message, contactToken, folderSlug, text, hasUrl, messageId, channelId, threadId, commentId, game, auth, lang, unsupportedUrl, code, login, wallPaper, inputInvoiceSlug, uniqueGiftSlug, theme, voicechat, videochat, livestream, 0, videoTimestamp, setAsAttachBot, attachMenuBotToOpen, attachMenuBotChoose, botAppMaybe, startApp, progress, forceNotInternalForApps, storyId, liveStory, storyAlbumId, giftCollectionId, auctionSlug, stargiftPreviewSlug, isBoost, chatLinkSlug, botCompact, botFullscreen, openedTelegram, openProfile, forceRequest, referrer, taskId, openDirect, optionId);
                                  }
                              } else {
@@ -17,7 +17,7 @@ index 1a01dea819..068cebfc4e 100644
                                              for (int a = -1; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
                                                  int i = a == -1 ? intentAccount[0] : a;
                                                  if ((a == -1 && MessagesStorage.getInstance(i).containsLocalDialog(userId)) || UserConfig.getInstance(i).getClientUserId() == accountId) {
-@@ -2971,7 +2971,7 @@ private boolean handleIntent(Intent intent, boolean isNew, boolean restore, bool
+@@ -2970,7 +2970,7 @@ private boolean handleIntent(Intent intent, boolean isNew, boolean restore, bool
                                              }
                                              NotificationCenter.getInstance(intentAccount[0]).postNotificationName(NotificationCenter.closeChats);
                                              push_user_id = userId;

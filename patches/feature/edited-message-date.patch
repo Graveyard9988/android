@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index b018e46c10..cb6cdaf21d 100644
+index 5f357cfcec..42e0f58f45 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -15641,13 +15641,13 @@ public static String timeString(MessageObject current, MessageObject message, bo
+@@ -15662,13 +15662,13 @@ public static String timeString(MessageObject current, MessageObject message, bo
          } else if (current.isRepostPreview) {
              return LocaleController.formatSmallDateChat(message.messageOwner.date) + ", " + LocaleController.getInstance().getFormatterDay().format((long) (message.messageOwner.date) * 1000);
          } else if (edited) {

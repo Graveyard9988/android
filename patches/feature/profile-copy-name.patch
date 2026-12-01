@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 6a544e9fde..9c3c84bcd9 100644
+index cc0b5d1931..09938bbff9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -5606,6 +5606,15 @@ protected void onDraw(Canvas canvas) {
+@@ -5600,6 +5600,15 @@ protected void onDraw(Canvas canvas) {
          nameTextView.setFocusable(true);
          nameTextView.setEllipsizeByGradient(true);
          avatarContainer2.addView(nameTextView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.TOP, 109, -6, 0, 0));

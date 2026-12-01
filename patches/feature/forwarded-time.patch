@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index b396cc12e8..20aa6baaa7 100644
+index f399a24f49..858914a37a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 @@ -2433,6 +2433,9 @@ public int sendMessage(
@@ -25,10 +25,10 @@ index 6130d33288..931bbdba81 100644
                      for (int a = 0; a < 2; a++) {
                          sb.append(cell.forwardedNameLayout[a].getText());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index b3add6712c..5bcad5dde2 100644
+index ee2070b6a2..be1659b82e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -16372,7 +16372,7 @@ void setMessageObjectInternal(MessageObject messageObject) {
+@@ -16393,7 +16393,7 @@ void setMessageObjectInternal(MessageObject messageObject) {
                      if (verified) {
                          stringBuilder.setSpan(getForwardVerifiedSpan(), verifiedIndex, verifiedIndex + 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
                      }
@@ -37,7 +37,7 @@ index b3add6712c..5bcad5dde2 100644
                      if (currentForwardName == null || messageObject.messageOwner.fwd_from.from_id != null) {
                          stringBuilder.setSpan(new TypefaceSpan(AndroidUtilities.bold()), 0, stringBuilder.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
                      }
-@@ -16382,15 +16382,17 @@ void setMessageObjectInternal(MessageObject messageObject) {
+@@ -16403,15 +16403,17 @@ void setMessageObjectInternal(MessageObject messageObject) {
                      lastLine = Emoji.replaceEmoji(lastLine, Theme.chat_forwardNamePaint.getFontMetricsInt(), false);
                  } catch (Exception ignore) {
                  }
@@ -57,7 +57,7 @@ index b3add6712c..5bcad5dde2 100644
                      forwardedNameWidth = Math.max((int) Math.ceil(forwardedNameLayout[0].getLineWidth(0)), (int) Math.ceil(forwardedNameLayout[1].getLineWidth(0)));
                      if (hasPsaHint) {
                          forwardedNameWidth += dp(36);
-@@ -16398,7 +16400,7 @@ void setMessageObjectInternal(MessageObject messageObject) {
+@@ -16419,7 +16421,7 @@ void setMessageObjectInternal(MessageObject messageObject) {
                      forwardNameOffsetX[0] = forwardedNameLayout[0].getLineLeft(0);
                      forwardNameOffsetX[1] = forwardedNameLayout[1].getLineLeft(0);
                      if (isSideMenued && !drawBackground || messageObject.type != MessageObject.TYPE_ROUND_VIDEO && !messageObject.isAnyKindOfSticker() || messageObject.type == MessageObject.TYPE_EMOJIS) {
@@ -66,7 +66,7 @@ index b3add6712c..5bcad5dde2 100644
                          if (messageObject.type == MessageObject.TYPE_EMOJIS) {
                              namesOffset += dp(8);
                          }
-@@ -17497,7 +17499,7 @@ public void drawInternal(Canvas canvas) {
+@@ -17655,7 +17657,7 @@ public void drawInternal(Canvas canvas) {
                      replyStartX = backgroundDrawableLeft + backgroundDrawableRight + dp(17);
                  }
                  if (drawForwardedName) {
@@ -75,7 +75,7 @@ index b3add6712c..5bcad5dde2 100644
                      replyStartY = forwardNameY + forwardHeight + dp(6);
                  } else {
                      replyStartY = dp(12);
-@@ -17518,7 +17520,7 @@ public void drawInternal(Canvas canvas) {
+@@ -17676,7 +17678,7 @@ public void drawInternal(Canvas canvas) {
                  if (currentMessageObject.type == MessageObject.TYPE_EMOJIS) {
                      replyStartX -= dp(7);
                  }
@@ -84,7 +84,7 @@ index b3add6712c..5bcad5dde2 100644
                  replyStartY = dp(12) + (int) (drawNameLayout && nameLayout != null ? getNameHeightAnimated() + dp(1) : 0) + (drawForwardedName && forwardedNameLayout[0] != null ? dp(4) + forwardHeight : 0);
              }
              replyStartY += dp(.66f);
-@@ -19732,7 +19734,7 @@ public void drawNamesLayout(Canvas canvas, float alpha) {
+@@ -19890,7 +19892,7 @@ public void drawNamesLayout(Canvas canvas, float alpha) {
                      forwardNameXLocal -= dp(78) * (isPlayingRound ? transitionParams.animateChangeProgress : (1f - transitionParams.animateChangeProgress));
                  }
                  forwardNameY = dp(12);
@@ -93,7 +93,7 @@ index b3add6712c..5bcad5dde2 100644
  
                  int backWidth = forwardedNameWidthLocal + dp(14);
                  if (hasReply) {
-@@ -19791,7 +19793,7 @@ public void drawNamesLayout(Canvas canvas, float alpha) {
+@@ -19949,7 +19951,7 @@ public void drawNamesLayout(Canvas canvas, float alpha) {
                  if (!drawNameLayout && currentMessageObject.type == MessageObject.TYPE_TEXT && !drawPinnedTop) {
                      forwardNameY += dp(2);
                  }

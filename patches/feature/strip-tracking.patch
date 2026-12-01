@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 95ffa07e41..38f321ad79 100644
+index 27d1b36030..77530016ec 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 @@ -4445,6 +4445,7 @@ public void sendGame(TLRPC.InputPeer peer, TLRPC.TL_inputMediaGame game, long ra
@@ -31,10 +31,10 @@ index 95ffa07e41..38f321ad79 100644
              return;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/browser/Browser.java b/TMessagesProj/src/main/java/org/telegram/messenger/browser/Browser.java
-index 3f2f990fbb..a11e1ad289 100644
+index 82702082b2..f6be4372ab 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/browser/Browser.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/browser/Browser.java
-@@ -363,12 +363,20 @@ public static void openUrl(final Context context, Uri uri, boolean _allowCustom,
+@@ -364,6 +364,13 @@ public static void openUrl(final Context context, Uri uri, boolean _allowCustom,
      }
  
      public static void openUrl(final Context context, Uri uri, boolean _allowCustom, boolean tryTelegraph, boolean forceNotInternalForApps, Progress inCaseLoading, String browser, boolean allowIntent, boolean allowInAppBrowser, boolean forceRequest, boolean keepWebAuthTokens) {
@@ -48,6 +48,7 @@ index 3f2f990fbb..a11e1ad289 100644
          if (context == null || uri == null) {
              return;
          }
+@@ -371,6 +378,7 @@ private static void inu_openUrl(final Context context, Uri uri, boolean _allowCu
          if (!keepWebAuthTokens) {
              uri = withoutWebAuthTokens(uri);
          }
@@ -56,10 +57,10 @@ index 3f2f990fbb..a11e1ad289 100644
          boolean[] forceBrowser = new boolean[]{false};
          boolean internalUri = isInternalUri(uri, forceBrowser);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index a4dd66cd85..16028b0d0a 100644
+index 80b7f17cd3..379c2dfebd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -14838,6 +14838,9 @@ public void searchLinks(final CharSequence charSequence, final boolean force) {
+@@ -14972,6 +14972,9 @@ public void searchLinks(final CharSequence charSequence, final boolean force) {
      }
  
      public void searchLinks(final CharSequence charSequence, final boolean force, final boolean inu_force) {
@@ -70,10 +71,10 @@ index a4dd66cd85..16028b0d0a 100644
              return;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 8201d29454..f563306b0d 100644
+index f098f0a575..c6cbb3e42f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -8117,6 +8117,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -8463,6 +8463,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
              messageEditText.setLocalePreferredLineHeightForMinimumUsed(false);
          }
@@ -81,7 +82,7 @@ index 8201d29454..f563306b0d 100644
          messageEditText.setDelegate(() -> {
              messageEditText.invalidateEffects();
              if (delegate != null) {
-@@ -11169,6 +11170,9 @@ protected boolean sendMessageInternal(boolean notify, int scheduleDate, int sche
+@@ -11942,6 +11943,9 @@ protected boolean sendMessageInternal(boolean notify, int scheduleDate, int sche
                  sendRichDraft(notify, scheduleDate, scheduleRepeatPeriod, payStars);
                  return;
              }
@@ -91,7 +92,7 @@ index 8201d29454..f563306b0d 100644
              CharSequence message = messageEditText == null ? "" : messageEditText.getTextToUse();
              if (parentFragment != null) {
                  TLRPC.Chat chat = parentFragment.getCurrentChat();
-@@ -11431,6 +11435,9 @@ public void doneEditingMessage() {
+@@ -12204,6 +12208,9 @@ public void doneEditingMessage() {
          if (editingMessageObject == null) {
              return;
          }
@@ -210,10 +211,10 @@ index bda83c8f52..885fa6b52a 100644
 +    }
  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index 968d955884..51ec2f2e1f 100644
+index e0be5277a1..01a2a56652 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -1745,7 +1745,7 @@ private boolean handleIntent(Intent intent, boolean isNew, boolean restore, bool
+@@ -1744,7 +1744,7 @@ private boolean handleIntent(Intent intent, boolean isNew, boolean restore, bool
                              if ((text.startsWith("http://") || text.startsWith("https://")) && !TextUtils.isEmpty(subject)) {
                                  text = subject + "\n" + text;
                              }

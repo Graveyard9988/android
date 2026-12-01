@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-index 7350f5dc51..fa203c06c9 100644
+index 5cb91d9515..246139cfb0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 @@ -557,7 +557,7 @@ protected boolean drawChild(Canvas canvas, View child, long drawingTime) {
@@ -12,10 +12,10 @@ index 7350f5dc51..fa203c06c9 100644
                          snowflakesEffect = new SnowflakesEffect(0);
                      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-index 8505ffa8f3..a71d011fa6 100644
+index 6dce0c7555..15e8c0e56a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-@@ -4667,13 +4667,18 @@ public static Drawable getCurrentHolidayDrawable() {
+@@ -4355,13 +4355,18 @@ public static Drawable getCurrentHolidayDrawable() {
                  canStartHolidayAnimation = false;
              }
              if (dialogs_holidayDrawable == null) {

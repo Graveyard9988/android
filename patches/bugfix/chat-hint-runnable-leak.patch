@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 23aae1307a..123f61f08c 100644
+index e893ee5ebb..7b761ec825 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -3418,6 +3418,9 @@ public void onFragmentDestroy() {
+@@ -3465,6 +3465,9 @@ public void onFragmentDestroy() {
              AndroidUtilities.cancelRunOnUIThread(chatInviteRunnable);
              chatInviteRunnable = null;
          }
@@ -12,7 +12,7 @@ index 23aae1307a..123f61f08c 100644
          getNotificationCenter().removePostponeNotificationsCallback(postponeNotificationsWhileLoadingCallback);
          getMessagesController().setLastCreatedDialogId(dialog_id, chatMode == MODE_SCHEDULED, false);
          if (retainedReadDialog) {
-@@ -7117,8 +7120,8 @@ public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
+@@ -7194,8 +7197,8 @@ public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
                          savedMessagesTagHint.hide();
                      } else if (!savedMessagesTagHintShown) {
                          lastScrollTime = System.currentTimeMillis();
@@ -23,7 +23,7 @@ index 23aae1307a..123f61f08c 100644
                      }
                  }
                  if (videoConversionTimeHint != null && videoConversionTimeHint.shown()) {
-@@ -7127,8 +7130,8 @@ public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
+@@ -7204,8 +7207,8 @@ public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
                  if (botMessageHint != null && botMessageHint.shown()) {
                      botMessageHint.hide();
                  } else {
@@ -34,7 +34,7 @@ index 23aae1307a..123f61f08c 100644
                  }
                  if (factCheckHint != null) {
                      factCheckHint.hide();
-@@ -28651,8 +28654,8 @@ protected void onLayout(boolean changed, int left, int top, int right, int botto
+@@ -29153,8 +29156,8 @@ protected void onLayout(boolean changed, int left, int top, int right, int botto
              videoConversionTimeHint.setJointPx(0, -dp(16) + loc[0] + foundCell.timeX + foundCell.timeWidth / 2f);
              videoConversionTimeHint.show();
          } else {
@@ -45,7 +45,7 @@ index 23aae1307a..123f61f08c 100644
          }
      }
  
-@@ -28682,6 +28685,9 @@ private void checkSavedMessagesHint() {
+@@ -29184,6 +29187,9 @@ private void checkSavedMessagesHint() {
  
      private long lastScrollTime;
      private boolean savedMessagesTagHintShown;
@@ -55,7 +55,7 @@ index 23aae1307a..123f61f08c 100644
      private void checkSavedMessagesTagHint() {
          if (savedMessagesTagHint == null || savedMessagesTagHint.shown() || savedMessagesTagHintShown || !checkedSavedMessagesHint) {
              return;
-@@ -28715,8 +28721,8 @@ private void checkSavedMessagesTagHint() {
+@@ -29217,8 +29223,8 @@ private void checkSavedMessagesTagHint() {
  
                  MessagesController.getGlobalMainSettings().edit().putInt("savedsearchtaghint", 1).apply();
              } else {

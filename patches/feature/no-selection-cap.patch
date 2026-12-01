@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 0fea479909..1a532a0d53 100644
+index cd57e9429b..ab9851d8c9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -9604,6 +9604,15 @@ public void deleteMessages(ArrayList<Integer> messages, ArrayList<Long> randoms,
+@@ -7346,6 +7346,15 @@ public void deleteMessages(ArrayList<Integer> messages, ArrayList<Long> randoms,
      }
  
      public void deleteMessages(ArrayList<Integer> messages, ArrayList<Long> randoms, TLRPC.EncryptedChat encryptedChat, long dialogId, boolean forAll, int mode, boolean cacheOnly, long taskId, TLObject taskRequest, int topicId, boolean movedToScheduled, int movedToScheduledMessageId) {
@@ -19,7 +19,7 @@ index 0fea479909..1a532a0d53 100644
          final boolean quickReplies = mode == ChatActivity.MODE_QUICK_REPLIES;
          final boolean welcomeMessages = mode == ChatActivity.MODE_WELCOME_MESSAGES;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 2e0443e577..543d8cd2ba 100644
+index 8932aae9f8..e4dd979e11 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -1834,11 +1834,7 @@ public void onSelectionChanged(int position, boolean selected, float x, float y)
@@ -35,7 +35,7 @@ index 2e0443e577..543d8cd2ba 100644
                          RecyclerView.ViewHolder holder = chatListView.findViewHolderForAdapterPosition(position);
                          if (holder != null && holder.itemView instanceof ChatMessageCell) {
                              processRowSelect(holder.itemView, false, x, y);
-@@ -20201,14 +20197,6 @@ public void addToSelectedMessages(MessageObject messageObject, boolean outside, 
+@@ -20561,14 +20557,6 @@ public void addToSelectedMessages(MessageObject messageObject, boolean outside, 
                      }
                  }
              } else {

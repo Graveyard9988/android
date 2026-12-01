@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index cbf7a296fc..34b5c5e4ea 100644
+index 372b9aa7d2..81e4a66fd6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -1798,7 +1798,7 @@ public void onNestedScroll(View target, int dxConsumed, int dyConsumed, int dxUn
+@@ -1797,7 +1797,7 @@ public void onNestedScroll(View target, int dxConsumed, int dyConsumed, int dxUn
                  if (target == listView && sharedMediaLayoutAttached) {
                      RecyclerListView innerListView = sharedMediaLayout.getCurrentListView();
                      int top = sharedMediaLayout.getTop();
@@ -11,7 +11,7 @@ index cbf7a296fc..34b5c5e4ea 100644
                          consumed[1] = dyUnconsumed;
                          innerListView.scrollBy(0, dyUnconsumed);
                      }
-@@ -4289,6 +4289,12 @@ protected long getAddAnimationDelay(long removeDuration, long moveDuration, long
+@@ -4288,6 +4288,12 @@ protected long getAddAnimationDelay(long removeDuration, long moveDuration, long
              }
  
              @Override
@@ -24,7 +24,7 @@ index cbf7a296fc..34b5c5e4ea 100644
              protected void onMoveAnimationUpdate(RecyclerView.ViewHolder holder) {
                  super.onMoveAnimationUpdate(holder);
                  updateBottomButtonY();
-@@ -11615,7 +11621,7 @@ private void updateRowsIds() {
+@@ -11613,7 +11619,7 @@ private void updateRowsIds() {
              avatarsViewPager.setPadding(0, 0, 0, getActionsExtraHeight());
          }
          if (isPulledDown && listView != null) {

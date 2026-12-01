@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
-index 7d801ebacf..ad4269b9e8 100755
+index 7321144cda..107ea73951 100755
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
-@@ -1968,6 +1968,9 @@ public void onCallUpdated(TL_phone.PhoneCall phoneCall) {
+@@ -2165,6 +2165,9 @@ public void onCallUpdated(TL_phone.PhoneCall phoneCall) {
  	}
  
  	private void startRatingActivity() {
@@ -13,10 +13,10 @@ index 7d801ebacf..ad4269b9e8 100755
  			PendingIntent.getActivity(VoIPService.this, 0, new Intent(VoIPService.this, VoIPFeedbackActivity.class)
  					.putExtra("call_id", privateCall.id)
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java b/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java
-index 1ae334f110..dc28adbe64 100644
+index b361bf15af..b2652ffe21 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java
-@@ -1882,8 +1882,10 @@ private void updateViewState() {
+@@ -1881,8 +1881,10 @@ private void updateViewState() {
                          }, false);
                      }
  

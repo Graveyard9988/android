@@ -200,10 +200,10 @@ index 48107ebc2c..54f8a99ba8 100644
                              cursor.dispose();
                              cursor = null;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 63f68ea080..f256ebe4b2 100644
+index 1b99ed3992..0e8e973ee7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -48055,7 +48055,7 @@ private void loadLastUnreadMention() {
+@@ -48648,7 +48648,7 @@ private void loadLastUnreadMention() {
      private void loadLastUnreadMention() {
          wasManualScroll = true;
          if (hasAllMentionsLocal) {

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index dc3dbafcc5..7a65c66090 100644
+index a7b3ecadf5..f8bf401f8f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -40547,7 +40547,7 @@ public void didPressSideButton(ChatMessageCell cell) {
+@@ -41095,7 +41095,7 @@ public void didPressSideButton(ChatMessageCell cell) {
                      arrayList = new ArrayList<>();
                      arrayList.add(messageObject);
                  }
@@ -12,10 +12,10 @@ index dc3dbafcc5..7a65c66090 100644
                      { includeStoryFromMessage = includeStory; }
                      @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index c961f54dbe..6776053e92 100644
+index 52638cf0e5..d0cc391a1b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -6305,7 +6305,7 @@ public void onNewIntent(Intent intent, Browser.Progress progress) {
+@@ -6317,7 +6317,7 @@ public void onNewIntent(Intent intent, Browser.Progress progress) {
  
      @Override
      public boolean canSelectStories() {
@@ -25,7 +25,7 @@ index c961f54dbe..6776053e92 100644
  
      @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
-index 529eb5ca3c..60668c4429 100644
+index 3e0b6b5bad..a2c8763495 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
 @@ -281,6 +281,7 @@ public TL_stories.PeerStories getStoriesFromFullPeer(long dialogId) {

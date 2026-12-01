@@ -23,10 +23,10 @@ index 9a3d48cfef..e5517961f6 100644
              return null;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 877479629a..feb1803087 100644
+index 2a5eef9575..a7cb01ab65 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -7082,6 +7082,7 @@ public boolean putUser(TLRPC.User user, boolean fromCache, boolean force) {
+@@ -4729,6 +4729,7 @@ public boolean putUser(TLRPC.User user, boolean fromCache, boolean force) {
          }
          desu.inugram.helpers.LocalPremiumHelper.applyToSelfUser(user, currentAccount);
          desu.inugram.helpers.badges.BadgeRegistry.applyTo(user);
@@ -34,7 +34,7 @@ index 877479629a..feb1803087 100644
          fromCache = fromCache && user.id / 1000 != 333 && user.id != 777000;
          TLRPC.User oldUser = users.get(user.id);
          if (oldUser == user && !force) {
-@@ -7238,6 +7239,7 @@ public void putChat(final TLRPC.Chat chat, boolean fromCache) {
+@@ -4885,6 +4886,7 @@ public void putChat(final TLRPC.Chat chat, boolean fromCache) {
              return;
          }
          desu.inugram.helpers.badges.BadgeRegistry.applyTo(chat);
@@ -42,7 +42,7 @@ index 877479629a..feb1803087 100644
          TLRPC.Chat oldChat = chats.get(chat.id);
          if (oldChat == chat) {
              return;
-@@ -7969,6 +7971,7 @@ public void loadFullChat(long chatId, int classGuid, boolean force) {
+@@ -5616,6 +5618,7 @@ public void loadFullChat(long chatId, int classGuid, boolean force) {
                      if (old != null) {
                          res.full_chat.inviterId = old.inviterId;
                      }
@@ -50,7 +50,7 @@ index 877479629a..feb1803087 100644
                      fullChats.put(chatId, res.full_chat);
                      getTranslateController().updateDialogFull(-chatId);
  
-@@ -8093,6 +8096,7 @@ public void loadFullUser(final TLRPC.User user, int classGuid, boolean force, Ut
+@@ -5740,6 +5743,7 @@ public void loadFullUser(final TLRPC.User user, int classGuid, boolean force, Ut
                              getNotificationCenter().postNotificationName(NotificationCenter.blockedUsersDidLoad);
                          }
                      }
@@ -58,7 +58,7 @@ index 877479629a..feb1803087 100644
                      fullUsers.put(user.id, userFull);
                      final boolean contactBlockedChanged = syncUserContactBlocked(user.id, userFull);
                      getTranslateController().updateDialogFull(user.id);
-@@ -10773,6 +10777,7 @@ public void loadChannelParticipants(Long chatId, Utilities.Callback<TLRPC.TL_cha
+@@ -8519,6 +8523,7 @@ public void loadChannelParticipants(Long chatId, Utilities.Callback<TLRPC.TL_cha
      }
  
      public void putChatFull(TLRPC.ChatFull chatFull) {
@@ -66,7 +66,7 @@ index 877479629a..feb1803087 100644
          fullChats.put(chatFull.id, chatFull);
          getTranslateController().updateDialogFull(-chatFull.id);
      }
-@@ -10786,6 +10791,7 @@ public void processChatInfo(long chatId, TLRPC.ChatFull info, ArrayList<TLRPC.Us
+@@ -8532,6 +8537,7 @@ public void processChatInfo(long chatId, TLRPC.ChatFull info, ArrayList<TLRPC.Us
                  }
              }
              if (info != null) {
@@ -74,7 +74,7 @@ index 877479629a..feb1803087 100644
                  if (fullChats.get(chatId) == null) {
                      fullChats.put(chatId, info);
                      getTranslateController().updateDialogFull(-chatId);
-@@ -10834,6 +10840,7 @@ public void processUserInfo(TLRPC.User user, TLRPC.UserFull info, boolean fromCa
+@@ -8580,6 +8586,7 @@ public void processUserInfo(TLRPC.User user, TLRPC.UserFull info, boolean fromCa
                  }
              }
              if (info != null) {

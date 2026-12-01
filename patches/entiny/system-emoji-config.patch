@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
-index 21c3d1dcbe..d5963cad73 100644
+index 2277df3cf7..330d928c8e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
-@@ -617,7 +617,7 @@ public static void loadConfig() {
+@@ -613,7 +613,7 @@ public static void loadConfig() {
              bubbleRadius = preferences.getInt("bubbleRadius", 17);
              ivFontSize = preferences.getInt("iv_font_size", fontSize);
              allowBigEmoji = preferences.getBoolean("allowBigEmoji", true);

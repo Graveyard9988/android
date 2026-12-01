@@ -112,7 +112,7 @@ index bccf5435ff..6e478fcb88 100644
              checkNeedRebuild();
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java
-index d1a572a8a2..9917c52e78 100644
+index 94b78a85a8..d4702a26d5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java
 @@ -169,9 +169,11 @@ public void draw(@NonNull Canvas canvas) {
@@ -234,7 +234,7 @@ index 3fa7042628..8c58fe377f 100644
          if (actionBar != null && actionBar.isSearchFieldVisible()) {
              actionBar.closeSearchField();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-index c650609618..ac4286a30e 100644
+index 80fe625d3a..63a25d2891 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 @@ -7023,6 +7023,13 @@ private void removeFromRoot() {
@@ -316,7 +316,7 @@ index eb57ab8c5e..69d24ed36a 100644
          if (ContentPreviewViewer.getInstance().isVisible()) {
              ContentPreviewViewer.getInstance().closeWithMenu();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftMessageBottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftMessageBottomSheet.java
-index a7fde11157..609b84c01c 100644
+index 043b7c799c..eb011cc9d5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftMessageBottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftMessageBottomSheet.java
 @@ -513,6 +513,11 @@ protected boolean canDismissWithSwipe() {
@@ -332,7 +332,7 @@ index a7fde11157..609b84c01c 100644
          if (commentView != null && commentView.isPopupShowing()) {
              commentView.hidePopup(true);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Gifts/SendGiftSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/Gifts/SendGiftSheet.java
-index 0b0cd19a28..417b504450 100644
+index 86bd6a5da0..ddf950956c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Gifts/SendGiftSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Gifts/SendGiftSheet.java
 @@ -1011,6 +1011,11 @@ public void dismiss() {
@@ -348,10 +348,10 @@ index 0b0cd19a28..417b504450 100644
          if (messageEdit.editTextEmoji.getEmojiPadding() > 0) {
              messageEdit.editTextEmoji.hidePopup(true);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index 0bf1085fb0..22f42851d9 100644
+index 94ab499755..2f676c61c6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -735,7 +735,27 @@ public int getBottomOffset(int tag) {
+@@ -734,7 +734,27 @@ public int getBottomOffset(int tag) {
          BackupAgent.requestBackup();
  
          RestrictedLanguagesSelectActivity.checkRestrictedLanguages(false);
@@ -380,7 +380,7 @@ index 0bf1085fb0..22f42851d9 100644
              if (onBackAnimationCallback == null) {
                  onBackAnimationCallback =  new OnBackAnimationCallback() {
                      private AnimationNotificationsLocker locker = new AnimationNotificationsLocker();
-@@ -824,7 +844,7 @@ public void onBackCancelled() {
+@@ -823,7 +843,7 @@ public void onBackCancelled() {
              }
              getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                  OnBackInvokedDispatcher.PRIORITY_DEFAULT,
@@ -390,7 +390,7 @@ index 0bf1085fb0..22f42851d9 100644
          } else if (Build.VERSION.SDK_INT >= 33) {
              if (onBackInvokedCallback == null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index d0ae25654f..2208cb0bb4 100644
+index 41467dbcad..787f411e21 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 @@ -347,7 +347,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
@@ -402,7 +402,7 @@ index d0ae25654f..2208cb0bb4 100644
  
      private static final int ANIMATOR_ID_POLL_ATTACH_BUTTONS_VISIBLE = 0;
      private final BoolAnimator animatorPollAttachButtonsVisibility = new BoolAnimator(ANIMATOR_ID_POLL_ATTACH_BUTTONS_VISIBLE, this, CubicBezierInterpolator.EASE_OUT_QUINT, 380);
-@@ -17541,7 +17541,7 @@ public boolean openPhoto(final MessageObject messageObject, final TLRPC.FileLoca
+@@ -17653,7 +17653,7 @@ public boolean openPhoto(final MessageObject messageObject, final TLRPC.FileLoca
                  if (dispatcher != null) {
                      dispatcher.registerOnBackInvokedCallback(
                          OnBackInvokedDispatcher.PRIORITY_DEFAULT,
@@ -411,7 +411,7 @@ index d0ae25654f..2208cb0bb4 100644
                              if (parentActivity instanceof LaunchActivity) {
                                  ((LaunchActivity) parentActivity).onBackPressed();
                              } else {
-@@ -17549,7 +17549,7 @@ public boolean openPhoto(final MessageObject messageObject, final TLRPC.FileLoca
+@@ -17661,7 +17661,7 @@ public boolean openPhoto(final MessageObject messageObject, final TLRPC.FileLoca
                                      closePhoto(true, false);
                                  }
                              }
@@ -420,7 +420,7 @@ index d0ae25654f..2208cb0bb4 100644
                      );
                  }
              }
-@@ -19457,6 +19457,30 @@ private void animateTo(float newScale, float newTx, float newTy, boolean isZoom)
+@@ -19565,6 +19565,30 @@ private void animateTo(float newScale, float newTx, float newTy, boolean isZoom)
          animateTo(newScale, newTx, newTy, isZoom, 250);
      }
  
@@ -451,7 +451,7 @@ index d0ae25654f..2208cb0bb4 100644
      private void animateTo(float newScale, float newTx, float newTy, boolean isZoom, int duration) {
          if (scale == newScale && translationX == newTx && translationY == newTy) {
              return;
-@@ -19818,8 +19842,13 @@ public void onAnimationEnd(Animator animation) {
+@@ -19926,8 +19950,13 @@ public void onAnimationEnd(Animator animation) {
          if (videoSizeSet && aspectRatioFrameLayout != null && aspectRatioFrameLayout.getVisibility() == View.VISIBLE) {
              containerHeight = getVideoFitHeight();
          }
@@ -483,7 +483,7 @@ index 50203bc7c5..7b97b69b42 100644
          if (viewPager.getCurrentView() instanceof Page) {
              Page page = (Page) viewPager.getCurrentView();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
-index be34ebdcad..115fb44a26 100644
+index ac8b9f2b17..cdea1292ec 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
 @@ -89,7 +89,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
@@ -559,7 +559,7 @@ index be34ebdcad..115fb44a26 100644
          float newProgress = Utilities.clamp01(Math.abs(Math.max(swipeToDismissHorizontalOffset, swipeToDismissOffset) / dp(80)));
          if (progressToDismiss != newProgress) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryPrivacyBottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryPrivacyBottomSheet.java
-index 6fe8c4003f..a97e773096 100644
+index 08c8bf5a10..04d7aff39b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryPrivacyBottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryPrivacyBottomSheet.java
 @@ -2484,6 +2484,11 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {

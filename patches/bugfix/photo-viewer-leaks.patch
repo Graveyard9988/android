@@ -16,10 +16,10 @@ index 2c240a5ff0..7799462bdc 100644
          this.linkedDrawables = linkedDrawables;
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index f481f47069..7302da6a1e 100644
+index 9ccc1b7c39..1f52f2a88d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -12223,6 +12223,13 @@ public void switchToEditMode(final int mode) {
+@@ -12273,6 +12273,13 @@ public void switchToEditMode(final int mode) {
                  animatorX.addUpdateListener(animation -> photoPaintView.setOffsetTranslationX((Float) animation.getAnimatedValue()));
                  paintingOverlay.showAll();
                  containerView.invalidate();
@@ -33,7 +33,7 @@ index f481f47069..7302da6a1e 100644
                  photoPaintView.shutdown();
                  animators.add(animatorY);
                  animators.add(animatorX);
-@@ -18253,6 +18260,13 @@ public void closePhoto(boolean animated, boolean fromEditMode) {
+@@ -18361,6 +18368,13 @@ public void closePhoto(boolean animated, boolean fromEditMode) {
                  editorDoneLayout.setVisibility(View.GONE);
                  photoCropView.setVisibility(View.GONE);
              } else if (currentEditMode == EDIT_MODE_PAINT) {
@@ -47,7 +47,7 @@ index f481f47069..7302da6a1e 100644
                  photoPaintView.shutdown();
                  containerView.removeView(photoPaintView.getView());
                  photoPaintView = null;
-@@ -18777,6 +18791,12 @@ public void destroyPhotoViewer() {
+@@ -18885,6 +18899,12 @@ public void destroyPhotoViewer() {
              currentThumb = null;
          }
          animatingImageView.setImageBitmap(null);

@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index e00b360cd4..7c12f34dd0 100644
+index 49fa88d1aa..5f396d6959 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 @@ -6935,7 +6935,7 @@ private boolean hasNonEmojiEntities() {
@@ -32,7 +32,7 @@ index e00b360cd4..7c12f34dd0 100644
                  linksCount++;
                  url = run.urlEntity.url;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 84cc1e4de3..1261b91124 100644
+index 8c34b392df..85e764d5d4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 @@ -3570,7 +3570,7 @@ public void editMessage(MessageObject messageObject, TLRPC.TL_inputPollAnswer po

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index f0bd00ef39..3b6aa05871 100644
+index e6f1f66ed4..1b899746df 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -307,7 +307,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -306,7 +306,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
  
  
      private ThemeRevealView themeSwitchImageView;
@@ -11,7 +11,7 @@ index f0bd00ef39..3b6aa05871 100644
      public ActionBarLayout actionBarLayout;
      private ActionBarLayout layersActionBarLayout;
      public ActionBarLayout rightActionBarLayout;
-@@ -7278,6 +7278,7 @@ protected void onResume() {
+@@ -7298,6 +7298,7 @@ protected void onResume() {
              onResumeStaticCallback.run();
              onResumeStaticCallback = null;
          }
@@ -19,7 +19,7 @@ index f0bd00ef39..3b6aa05871 100644
          if (Theme.selectedAutoNightType == Theme.AUTO_NIGHT_TYPE_SYSTEM) {
              Theme.checkAutoNightThemeConditions();
          }
-@@ -7733,6 +7734,7 @@ public void updateDrawState(@NonNull TextPaint ds) {
+@@ -7742,6 +7743,7 @@ public void updateDrawState(@NonNull TextPaint ds) {
                      }
                      themeSwitchImageView.setImageBitmap(bitmap);
                      themeSwitchImageView.setVisibility(View.VISIBLE);

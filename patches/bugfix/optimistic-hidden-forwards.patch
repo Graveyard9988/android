@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 3f30df762f..dada694242 100644
+index bfa3e6fa01..1ffaf1dd79 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 @@ -2438,7 +2438,17 @@ public int sendMessage(
@@ -22,10 +22,10 @@ index 3f30df762f..dada694242 100644
                              newMsg.fwd_from.flags |= 1;
                          } else {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 4df0417e8a..aa9c7e795e 100644
+index 7e85a76f59..de57991736 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -23605,6 +23605,7 @@ private void didReceivedNotification3(int id, int account, final Object... args)
+@@ -23997,6 +23997,7 @@ private void didReceivedNotification3(int id, int account, final Object... args)
                  }
                  boolean mediaUpdated = false;
                  boolean updatedForward = false;
@@ -33,7 +33,7 @@ index 4df0417e8a..aa9c7e795e 100644
                  if (newMsgObj != null) {
                      try {
                          updatedForward = obj.isForwarded() && (obj.messageOwner.reply_markup == null && newMsgObj.reply_markup != null || !obj.messageOwner.message.equals(newMsgObj.message));
-@@ -23625,8 +23626,8 @@ private void didReceivedNotification3(int id, int account, final Object... args)
+@@ -24017,8 +24018,8 @@ private void didReceivedNotification3(int id, int account, final Object... args)
                      TLRPC.MessageFwdHeader fwdHeader = obj.messageOwner.fwd_from;
                      obj.messageOwner = newMsgObj;
                      if (fwdHeader != null && newMsgObj.fwd_from != null && !TextUtils.isEmpty(newMsgObj.fwd_from.from_name)) {
@@ -43,7 +43,7 @@ index 4df0417e8a..aa9c7e795e 100644
                      }
                      obj.generateThumbs(true);
                      obj.setType();
-@@ -23642,7 +23643,7 @@ private void didReceivedNotification3(int id, int account, final Object... args)
+@@ -24034,7 +24035,7 @@ private void didReceivedNotification3(int id, int account, final Object... args)
                  messagesDict[0].put(newMsgId, obj);
                  obj.messageOwner.id = newMsgId;
                  obj.messageOwner.send_state = MessageObject.MESSAGE_SEND_STATE_SENT;

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 501b0b3ef2..46fbea0548 100644
+index d68a341fcb..24193e8f13 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -13924,42 +13924,44 @@ private void showItemOptions() {
+@@ -13975,42 +13975,44 @@ private void showItemOptions() {
          } else {
              isCurrentThemeDark = Theme.isCurrentThemeDark();
          }
@@ -78,7 +78,7 @@ index 501b0b3ef2..46fbea0548 100644
          io.add(R.drawable.msg_contacts, getString(R.string.Contacts), () -> {
              presentFragment(new ContactsActivity(null));
          });
-@@ -13968,23 +13970,25 @@ private void showItemOptions() {
+@@ -14019,23 +14021,25 @@ private void showItemOptions() {
          });
          io.addGap();
          final boolean inu_needNewMessage = !DialogsFabHelper.hasNewMessage();
@@ -117,7 +117,7 @@ index 501b0b3ef2..46fbea0548 100644
                  presentFragment(new WalletActivity());
              });
          } else {
-@@ -14013,7 +14017,8 @@ private void showItemOptions() {
+@@ -14064,7 +14068,8 @@ private void showItemOptions() {
                  }
              }
          }
@@ -127,7 +127,7 @@ index 501b0b3ef2..46fbea0548 100644
              io.add(R.drawable.msg_settings_old, getString(R.string.Settings), () -> {
                  presentFragment(new SettingsActivity());
              });
-@@ -14034,7 +14039,7 @@ private void showItemOptions() {
+@@ -14085,7 +14090,7 @@ private void showItemOptions() {
              final boolean proxyVisible = proxyEnabled && !TextUtils.isEmpty(proxyAddress)
                      || getMessagesController().blockedCountry && !SharedConfig.proxyList.isEmpty();
  

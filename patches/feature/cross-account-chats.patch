@@ -210,10 +210,10 @@ index ea99da46ac..371ba83bbe 100644
                      username = null;
                      savedMessages = true;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index ae901a1ba9..0478953745 100644
+index 36ea0efafe..997d31d6e9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -243,6 +243,11 @@ public boolean onAvatarClick(View view, long dialogId) {
+@@ -244,6 +244,11 @@ public boolean onAvatarClick(View view, long dialogId) {
          }
  
          @Override
@@ -225,7 +225,7 @@ index ae901a1ba9..0478953745 100644
          public void openStory(long dialogId, Runnable onDone) {
              if (delegate == null) {
                  return;
-@@ -454,6 +459,42 @@ public static class CustomDialog {
+@@ -455,6 +460,42 @@ public static class CustomDialog {
      private int paintIndex;
  
      private int currentAccount;
@@ -268,7 +268,7 @@ index ae901a1ba9..0478953745 100644
      private CustomDialog customDialog;
      private long currentDialogId;
      private String customMessage;
-@@ -981,6 +1022,9 @@ protected void onDetachedFromWindow() {
+@@ -994,6 +1035,9 @@ protected void onDetachedFromWindow() {
          for (int i = 0; i < thumbImage.length; ++i) {
              thumbImage[i].onDetachedFromWindow();
          }
@@ -278,7 +278,7 @@ index ae901a1ba9..0478953745 100644
          if (translationDrawable != null) {
              translationDrawable.stop();
              translationDrawable.setProgress(0.0f);
-@@ -1012,6 +1056,9 @@ protected void onAttachedToWindow() {
+@@ -1025,6 +1069,9 @@ protected void onAttachedToWindow() {
          for (int i = 0; i < thumbImage.length; ++i) {
              thumbImage[i].onAttachedToWindow();
          }
@@ -288,7 +288,7 @@ index ae901a1ba9..0478953745 100644
          resetPinnedArchiveState();
          animatedEmojiStack = AnimatedEmojiSpan.update(AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, this, animatedEmojiStack, messageLayout);
          animatedEmojiStack2 = AnimatedEmojiSpan.update(AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, this, animatedEmojiStack2, messageNameLayout);
-@@ -1481,7 +1528,7 @@ public void buildLayout() {
+@@ -1494,7 +1541,7 @@ public void buildLayout() {
                  }
              }
  
@@ -297,7 +297,7 @@ index ae901a1ba9..0478953745 100644
  
              if (customDialog.unread_count != 0) {
                  drawCount = true;
-@@ -3270,6 +3317,9 @@ public void animateArchiveAvatar() {
+@@ -3293,6 +3340,9 @@ public void animateArchiveAvatar() {
      }
  
      public void setChecked(boolean checked, boolean animated) {
@@ -307,7 +307,7 @@ index ae901a1ba9..0478953745 100644
          if (checkBox == null && !checked) {
              return;
          }
-@@ -3345,6 +3395,9 @@ public boolean update(int mask, boolean animated) {
+@@ -3368,6 +3418,9 @@ public boolean update(int mask, boolean animated) {
              } else {
                  avatarImage.setImage(null, "50_50", avatarDrawable, null, 0);
              }
@@ -317,7 +317,7 @@ index ae901a1ba9..0478953745 100644
  
              for (int i = 0; i < thumbImage.length; ++i) {
                  thumbImage[i].setImageBitmap((BitmapDrawable) null);
-@@ -3435,6 +3488,9 @@ public boolean update(int mask, boolean animated) {
+@@ -3458,6 +3511,9 @@ public boolean update(int mask, boolean animated) {
              if (dialogsType == DialogsActivity.DIALOGS_TYPE_ADD_USERS_TO) {
                  drawPin = false;
              }
@@ -327,7 +327,7 @@ index ae901a1ba9..0478953745 100644
  
              if (tags != null) {
                  final boolean tagsWereEmpty = tags.isEmpty();
-@@ -4884,6 +4940,12 @@ protected void onDraw(Canvas canvas) {
+@@ -4908,6 +4964,12 @@ protected void onDraw(Canvas canvas) {
                  DrawableUtils.drawCommunityCardDrawable(canvas, Theme.dialogs_communityCardsDrawable,
                      avatarImage.getCenterX(), avatarImage.getCenterY(), dp(48));
                  avatarImage.draw(canvas);
@@ -341,10 +341,10 @@ index ae901a1ba9..0478953745 100644
                  storyParams.drawHiddenStoriesAsSegments = isShareToStoryCell || currentDialogFolderId != 0;
                  int s = storyParams.forceState;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java
-index 97ecb6e111..5d9d8ce060 100644
+index dcc797d403..1c98496e6c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java
-@@ -84,6 +84,26 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
+@@ -85,6 +85,26 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
      private AvatarDrawable avatarDrawable;
      private CharSequence subLabel;
      private Theme.ResourcesProvider resourcesProvider;
@@ -371,7 +371,7 @@ index 97ecb6e111..5d9d8ce060 100644
      private TLRPC.TL_sponsoredPeer ad;
  
      private TLRPC.User user;
-@@ -337,6 +357,9 @@ protected void onDetachedFromWindow() {
+@@ -339,6 +359,9 @@ protected void onDetachedFromWindow() {
      protected void onDetachedFromWindow() {
          super.onDetachedFromWindow();
          avatarImage.onDetachedFromWindow();
@@ -381,7 +381,7 @@ index 97ecb6e111..5d9d8ce060 100644
          NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.emojiLoaded);
          if (showPremiumBlocked) {
              NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.userIsPremiumBlockedUpadted);
-@@ -349,6 +372,9 @@ protected void onAttachedToWindow() {
+@@ -351,6 +374,9 @@ protected void onAttachedToWindow() {
      protected void onAttachedToWindow() {
          super.onAttachedToWindow();
          avatarImage.onAttachedToWindow();
@@ -391,7 +391,7 @@ index 97ecb6e111..5d9d8ce060 100644
          NotificationCenter.getGlobalInstance().addWeakObserver(this, NotificationCenter.emojiLoaded);
          if (showPremiumBlocked) {
              NotificationCenter.getGlobalInstance().addWeakObserver(this, NotificationCenter.userIsPremiumBlockedUpadted);
-@@ -1081,6 +1107,9 @@ protected void onDraw(Canvas canvas) {
+@@ -1119,6 +1145,9 @@ protected void onDraw(Canvas canvas) {
              avatarImage.setImageCoords(avatarStoryParams.originalAvatarRect);
              avatarImage.draw(canvas);
          }
@@ -425,10 +425,10 @@ index d25796cd01..0028d1132b 100644
  
      @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index e3e707ecf8..831719511f 100644
+index ddc0428941..fdab930899 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -727,6 +727,7 @@ public void updateList(boolean animated) {
+@@ -729,6 +729,7 @@ public void updateList(boolean animated) {
      private final static int remove_from_folder = 110;
      private final static int community_ungroup = 111;
      private final static int inu_select_all = 900;
@@ -436,7 +436,7 @@ index e3e707ecf8..831719511f 100644
  
      private final static int ARCHIVE_ITEM_STATE_PINNED = 0;
      private final static int ARCHIVE_ITEM_STATE_SHOWED = 1;
-@@ -2427,6 +2428,11 @@ public boolean onInterceptTouchEvent(MotionEvent e) {
+@@ -2429,6 +2430,11 @@ public boolean onInterceptTouchEvent(MotionEvent e) {
          }
  
          @Override
@@ -448,7 +448,7 @@ index e3e707ecf8..831719511f 100644
          protected boolean allowSelectChildAtPosition(View child) {
              if (child instanceof HeaderCell && !child.isClickable()) {
                  return false;
-@@ -2525,6 +2531,9 @@ public SwipeController(ViewPage page) {
+@@ -2527,6 +2533,9 @@ public SwipeController(ViewPage page) {
  
          @Override
          public int getMovementFlags(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder) {
@@ -458,7 +458,7 @@ index e3e707ecf8..831719511f 100644
              if (waitingForDialogsAnimationEnd(parentPage) || parentLayout != null && parentLayout.isInPreviewMode() || rightSlidingDialogContainer.hasFragment() || communityId != 0) {
                  return 0;
              }
-@@ -2577,7 +2586,7 @@ public int getMovementFlags(@NonNull RecyclerView recyclerView, @NonNull Recycle
+@@ -2579,7 +2588,7 @@ public int getMovementFlags(@NonNull RecyclerView recyclerView, @NonNull Recycle
  
          @Override
          public boolean onMove(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder source, RecyclerView.ViewHolder target) {
@@ -467,7 +467,7 @@ index e3e707ecf8..831719511f 100644
                  return false;
              }
              DialogCell dialogCell = (DialogCell) target.itemView;
-@@ -2942,6 +2951,7 @@ public boolean onFragmentCreate() {
+@@ -2944,6 +2953,7 @@ public boolean onFragmentCreate() {
                  observersGroup.add(NotificationCenter.filterSettingsUpdated);
                  observersGroup.add(NotificationCenter.dialogsUnreadCounterChanged);
              }
@@ -475,7 +475,7 @@ index e3e707ecf8..831719511f 100644
              observersGroup
                  .add(NotificationCenter.dialogsNeedReload)
                  .add(NotificationCenter.dialogFiltersUpdated)
-@@ -3122,6 +3132,10 @@ public void onFragmentDestroy() {
+@@ -3125,6 +3135,10 @@ public void onFragmentDestroy() {
              observersGroup.removeAllObservers();
              observersGroup = null;
          }
@@ -486,7 +486,7 @@ index e3e707ecf8..831719511f 100644
  
          if (commentView != null) {
              commentView.onDestroy();
-@@ -8224,6 +8238,9 @@ private void onItemClick(View view, int position, RecyclerListView.Adapter adapt
+@@ -8270,6 +8284,9 @@ private void onItemClick(View view, int position, RecyclerListView.Adapter adapt
          if (getParentActivity() == null) {
              return;
          }
@@ -496,7 +496,7 @@ index e3e707ecf8..831719511f 100644
          long dialogId = 0;
          long topicId = 0;
          int message_id = 0;
-@@ -8650,6 +8667,9 @@ private boolean onItemLongClick(RecyclerListView listView, View view, int positi
+@@ -8696,6 +8713,9 @@ private boolean onItemLongClick(RecyclerListView listView, View view, int positi
          if (adapter.getItemViewType(position) == DialogsAdapter.VIEW_TYPE_FORWARD_TO_STORIES_CELL) {
              return false;
          }
@@ -506,7 +506,7 @@ index e3e707ecf8..831719511f 100644
  
          if (!actionBar.isActionModeShowed() && !AndroidUtilities.isTablet() && !onlySelect && view instanceof DialogCell && !getMessagesController().isForum(((DialogCell) view).getDialogId()) && !rightSlidingDialogContainer.hasFragment()) {
              DialogCell cell = (DialogCell) view;
-@@ -8974,6 +8994,10 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -9020,6 +9040,10 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
          if (hasFolders) {
              flags |= ActionBarPopupWindow.ActionBarPopupWindowLayout.FLAG_USE_SWIPEBACK;
          }
@@ -517,7 +517,7 @@ index e3e707ecf8..831719511f 100644
  
          final BaseFragment[] previewActivity = new BaseFragment[1];
          previewMenu[0] = new ActionBarPopupWindow.ActionBarPopupWindowLayout(getParentActivity(), R.drawable.popup_fixed_alert4, getResourceProvider(), flags);
-@@ -8988,6 +9012,9 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -9034,6 +9058,9 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
              );
              previewMenu[0].addView(addToFolderItem);
              previewMenu[0].getSwipeBack().setOnHeightUpdateListener(height -> {
@@ -527,7 +527,7 @@ index e3e707ecf8..831719511f 100644
                  if (previewActivity[0] == null || previewActivity[0].getFragmentView() == null || !previewActivity[0].isInPreviewMode()) {
                      return;
                  }
-@@ -9186,6 +9213,10 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -9232,6 +9259,10 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
              previewMenu[0].addView(muteItem);
          }
  
@@ -538,7 +538,7 @@ index e3e707ecf8..831719511f 100644
          if (!isCommunityCell) {
              ActionBarMenuSubItem deleteItem = new ActionBarMenuSubItem(getParentActivity(), false, true);
              deleteItem.setIconColor(getThemedColor(Theme.key_text_RedRegular));
-@@ -9350,7 +9381,7 @@ private void setScrollY(float value) {
+@@ -9396,7 +9427,7 @@ private void setScrollY(float value) {
          fragmentView.invalidate();
      }
  

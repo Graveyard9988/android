@@ -1,0 +1,25 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+index 7a05a34773..9ca6fb6f2a 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+@@ -22800,6 +22800,7 @@ public boolean callsTabShown() {
+ 
+     /** The speech_to_text app config: on-device speech recognition offered to this user. */
+     public boolean speechToTextAllowed() {
++        if (desu.inugram.InuConfig.ENABLE_LOCAL_SPEECH_TO_TEXT.getValue()) return true;
+         final String v = config.speechToText.get();
+         if (v == null) return false;
+         switch (v) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
+index d574abcebe..6781e61597 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
+@@ -951,7 +951,7 @@ protected BaseFragment createBaseFragmentAt(int position) {
+             dialogsActivity.setMainTabsActivityController(new MainTabsActivityControllerImpl());
+             return dialogsActivity;
+         } else if (index == inu_INDEX_FEED) {
+-            return prepareTabFragment(new desu.inugram.ui.feed.FeedActivity(desu.inugram.helpers.feed.FeedScope.Global.INSTANCE, true));
++            return prepareTabFragment(desu.inugram.ui.feed.FeedActivity.openFeed(true));
+         } else if (index == inu_INDEX_PLUGINS) {
+             return prepareTabFragment(MainTabsHelper.createPluginsTab());
+         } else if (index == INDEX_PROFILE) {

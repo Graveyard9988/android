@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index d51972ff34..e0331b5737 100644
+index 76032d767c..867620e16f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -4598,7 +4598,7 @@ public boolean onTouchEvent(MotionEvent event) {
+@@ -4613,7 +4613,7 @@ public boolean onTouchEvent(MotionEvent event) {
              final float y = getEventY(event);
              if (event.getAction() == MotionEvent.ACTION_DOWN) {
                  if (delegate == null || delegate.canPerformActions()) {
@@ -11,7 +11,7 @@ index d51972ff34..e0331b5737 100644
                          avatarPressed = true;
                          result = true;
                      } else if (psaButtonVisible && hasPsaHint && x >= psaHelpX && x <= psaHelpX + dp(40) && y >= psaHelpY && y <= psaHelpY + dp(40)) {
-@@ -4695,7 +4695,7 @@ public boolean onTouchEvent(MotionEvent event) {
+@@ -4710,7 +4710,7 @@ public boolean onTouchEvent(MotionEvent event) {
                      } else if (event.getAction() == MotionEvent.ACTION_CANCEL) {
                          avatarPressed = false;
                      } else if (event.getAction() == MotionEvent.ACTION_MOVE) {

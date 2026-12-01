@@ -11,10 +11,10 @@ index ddb068973f..a7206a9583 100644
              holder.itemView.setAlpha(1f);
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 449df6e9b5..77f76adf1a 100644
+index 8f91974d6d..8a7eec275d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -2046,7 +2046,7 @@ protected void dispatchDraw(Canvas canvas) {
+@@ -2048,7 +2048,7 @@ protected void dispatchDraw(Canvas canvas) {
                              canvas.save();
                          }
                          canvas.translate(view.getX(), view.getY());
@@ -23,7 +23,7 @@ index 449df6e9b5..77f76adf1a 100644
                          view.draw(canvas);
                          canvas.restore();
                      }
-@@ -4187,6 +4187,7 @@ public void onItemClick(int id) {
+@@ -4190,6 +4190,7 @@ public void onItemClick(int id) {
              viewPage.listView.setAnimateEmptyView(true, RecyclerListView.EMPTY_VIEW_ANIMATION_TYPE_ALPHA);
              viewPage.listView.setClipToPadding(false);
              viewPage.listView.setPivotY(0);

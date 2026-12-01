@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index 8d67322c7c..14fe74af06 100644
+index b17557d1e7..b480e05d8a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 @@ -1390,7 +1390,7 @@ public PhotoViewer.PlaceProviderObject getPlaceForPhoto(MessageObject messageObj
@@ -12,10 +12,10 @@ index 8d67322c7c..14fe74af06 100644
                      object.animatingImageViewYOffset = -coords[1];
                      object.imageReceiver = imageReceiver;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index de2b65b9f6..b2b235c879 100644
+index 5494b16e48..ba4c21a26e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -9498,14 +9498,18 @@ public int getMainFragmentsStackSize() {
+@@ -9510,14 +9510,18 @@ public int getMainFragmentsStackSize() {
      private int reasonsToHideMainContent = 0;
      private int reasonsToHideDecorView = 0;
  

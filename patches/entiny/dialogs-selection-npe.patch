@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index f73003acda..0271392cc5 100644
+index e88de20acd..131ea51de2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -4172,7 +4172,7 @@ public void onItemClick(int id) {
+@@ -4175,7 +4175,7 @@ public void onItemClick(int id) {
                      }
                      updateVisibleRows(MessagesController.UPDATE_MASK_SELECT_DIALOG);
                      updateCounters(false);
@@ -11,7 +11,7 @@ index f73003acda..0271392cc5 100644
                  } else if (id == pin || id == read || id == delete || id == clear || id == mute || id == archive || id == block || id == archive2 || id == pin2) {
                      performSelectedDialogsAction(selectedDialogs, id, true, false);
                  }
-@@ -6991,7 +6991,7 @@ public void updateSpeedItem(boolean visibleByPosition) {
+@@ -6995,7 +6995,7 @@ public void updateSpeedItem(boolean visibleByPosition) {
      }
  
      private void createActionMode(String tag) {
@@ -20,7 +20,7 @@ index f73003acda..0271392cc5 100644
              return;
          }
          final ActionBarMenu actionMode = actionBar.createActionMode(false, tag);
-@@ -10779,7 +10779,7 @@ public void onAnimationEnd(Animator animation) {
+@@ -10825,7 +10825,7 @@ public void onAnimationEnd(Animator animation) {
              }
          }
          updateCounters(false);

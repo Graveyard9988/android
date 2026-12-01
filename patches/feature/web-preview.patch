@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 210a280f8b..283ed8dc32 100644
+index ab258f9d14..dd5319b394 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -14742,7 +14742,11 @@ public void checkEditLinkRemoved(final CharSequence charSequence) {
+@@ -14876,7 +14876,11 @@ public void checkEditLinkRemoved(final CharSequence charSequence) {
      }
  
      public void searchLinks(final CharSequence charSequence, final boolean force) {
@@ -15,7 +15,7 @@ index 210a280f8b..283ed8dc32 100644
              return;
          }
          if (currentChat != null && !ChatObject.canSendEmbed(currentChat)) {
-@@ -14757,6 +14761,12 @@ public void searchLinks(final CharSequence charSequence, final boolean force, fi
+@@ -14891,6 +14895,12 @@ public void searchLinks(final CharSequence charSequence, final boolean force, fi
              return;
          }
          checkEditLinkRemoved(charSequence);
@@ -28,7 +28,7 @@ index 210a280f8b..283ed8dc32 100644
          if (force && foundWebPage != null && !(foundWebPage instanceof TLRPC.TL_webPagePending)) {
              if (foundWebPage.url != null) {
                  int index = TextUtils.indexOf(charSequence, foundWebPage.url);
-@@ -14885,6 +14895,7 @@ public void searchLinks(final CharSequence charSequence, final boolean force, fi
+@@ -15019,6 +15029,7 @@ public void searchLinks(final CharSequence charSequence, final boolean force, fi
              } else {
                  req.message = textToCheck.toString();
              }
@@ -36,7 +36,7 @@ index 210a280f8b..283ed8dc32 100644
              if (foundWebPage != null && req.message.equals(foundWebPage.displayedText)) {
                  return;
              }
-@@ -14930,6 +14941,34 @@ public void searchLinks(final CharSequence charSequence, final boolean force, fi
+@@ -15064,6 +15075,34 @@ public void searchLinks(final CharSequence charSequence, final boolean force, fi
  
      private HashMap<String, TLRPC.WebPage> lastLinkPreviewResults;
  
@@ -72,10 +72,10 @@ index 210a280f8b..283ed8dc32 100644
          if (lastLinkPreviewResults == null) {
              lastLinkPreviewResults = new HashMap<>();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 7229674370..0c66b7d41e 100644
+index 06b08d2194..d80e0387b5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -13734,6 +13734,7 @@ public void setEditingMessageObject(MessageObject messageObject, MessageObject.G
+@@ -14535,6 +14535,7 @@ public void setEditingMessageObject(MessageObject messageObject, MessageObject.G
              }
  
              doneButton.setOnLongClickListener(v -> {
@@ -83,7 +83,7 @@ index 7229674370..0c66b7d41e 100644
                  if (messageObject.isMediaEmpty()) return false;
                  if (messageEditText == null || TextUtils.isEmpty(messageEditText.getTextToUse())) return false;
                  if (groupedMessages != null && (!groupedMessages.hasCaption || groupedMessages.isDocuments)) return false;
-@@ -13827,7 +13828,7 @@ R.raw.position_above, getString(R.string.CaptionBelow),
+@@ -14628,7 +14629,7 @@ R.raw.position_above, getString(R.string.CaptionBelow),
                  draftMessage = messageEditText != null && messageEditText.length() > 0 ? messageEditText.getText() : null;
                  draftSearchWebpage = messageWebPageSearch;
              }

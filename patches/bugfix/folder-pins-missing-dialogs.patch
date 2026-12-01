@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index b405a0576d..2a4d6ca74b 100644
+index 2871990133..0203193dd0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -2607,6 +2607,17 @@ protected void processLoadedDialogFilters(ArrayList<DialogFilter> filters, TLRPC
+@@ -2240,6 +2240,17 @@ protected void processLoadedDialogFilters(ArrayList<DialogFilter> filters, TLRPC
                      }
                      sortDialogs(null);
                      getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);

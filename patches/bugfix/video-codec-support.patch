@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 717326fd5b..e12df69368 100644
+index ae5154d318..a2906014dd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -11464,6 +11464,9 @@ public static void prepareSendingMedia(AccountInstance accountInstance, ArrayLis
+@@ -11463,6 +11463,9 @@ public static void prepareSendingMedia(AccountInstance accountInstance, ArrayLis
                                  }
                                  if (videoEditedInfo.inu_originalQuality) {
                                      originalPath += "_oq";
@@ -12,7 +12,7 @@ index 717326fd5b..e12df69368 100644
                                  }
                                  startTime = videoEditedInfo.startTime >= 0 ? videoEditedInfo.startTime : 0;
                              }
-@@ -12308,6 +12311,9 @@ public static void prepareSendingVideo(AccountInstance accountInstance, String v
+@@ -12307,6 +12310,9 @@ public static void prepareSendingVideo(AccountInstance accountInstance, String v
                          }
                          if (videoEditedInfo.inu_originalQuality) {
                              originalPath += "_oq";
@@ -58,10 +58,10 @@ index 7e8eb667fe..2dc74c29df 100644
              Trace.endSection();
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 3e0f5b496b..14bf71556a 100644
+index b70d13a696..90476ca6af 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -9992,7 +9992,6 @@ private VideoEditedInfo getCurrentVideoEditedInfo() {
+@@ -10057,7 +10057,6 @@ private VideoEditedInfo getCurrentVideoEditedInfo() {
          videoEditedInfo.end = videoCutEnd;
          videoEditedInfo.compressQuality = selectedCompression;
          videoEditedInfo.inu_originalQuality = inu_isOriginalVideoQuality();
@@ -69,7 +69,7 @@ index 3e0f5b496b..14bf71556a 100644
          videoEditedInfo.inu_preferHevc = inu_encodesToHevc();
          videoEditedInfo.rotationValue = rotationValue;
          videoEditedInfo.originalWidth = originalWidth;
-@@ -15291,6 +15290,8 @@ private void setIsAboutToSwitchToIndex(int index, boolean init, boolean animated
+@@ -15399,6 +15398,8 @@ private void setIsAboutToSwitchToIndex(int index, boolean init, boolean animated
                          animateCaption = false;
                      }
                      isCurrentVideo = false;
@@ -78,7 +78,7 @@ index 3e0f5b496b..14bf71556a 100644
                      if (object instanceof MediaController.PhotoEntry && !((MediaController.PhotoEntry) object).isVideo) {
                          final MediaController.PhotoEntry entry = (MediaController.PhotoEntry) object;
                          if (!entry.isVideo && sendPhotoType != SELECT_TYPE_STICKER && sendPhotoType != SELECT_TYPE_QR && (currentIndex == index ? getCurrentVideoEditedInfo() : entry.editedInfo) == null) {
-@@ -21513,10 +21514,6 @@ private boolean inu_isOriginalVideoQuality() {
+@@ -21613,10 +21614,6 @@ private boolean inu_isOriginalVideoQuality() {
          return inu_originalQualitySelected && inu_originalVideoQualityAvailable();
      }
  
@@ -89,7 +89,7 @@ index 3e0f5b496b..14bf71556a 100644
      private boolean inu_encodesToHevc() {
          return inu_isOriginalVideoQuality() && desu.inugram.helpers.media.OriginalVideoQualityHelper.isHevc(inu_videoCodecMime);
      }
-@@ -21770,7 +21767,7 @@ private boolean needEncoding() {
+@@ -21870,7 +21867,7 @@ private boolean needEncoding() {
                  ? (editState.croppedMediaEntities != null && !editState.croppedMediaEntities.isEmpty() ? editState.croppedMediaEntities : null)
                  : (editState.mediaEntities != null && !editState.mediaEntities.isEmpty() ? editState.mediaEntities : null);
          Object paintPath = editState.croppedPaintPath != null ? editState.croppedPaintPath : editState.paintPath;
@@ -98,7 +98,7 @@ index 3e0f5b496b..14bf71556a 100644
                  || editState.cropState != null || mediaEntities != null || paintPath != null || editState.savedFilterState != null || sendPhotoType == SELECT_TYPE_AVATAR;
      }
  
-@@ -22200,6 +22197,8 @@ public void run() {
+@@ -22300,6 +22297,8 @@ public void run() {
                      }
  
                      updateVideoInfo();

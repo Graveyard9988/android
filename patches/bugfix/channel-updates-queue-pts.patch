@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 0c45c9ccac..fee86a9598 100644
+index c1cc583a46..243cd878a9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -16721,6 +16721,7 @@ private void processChannelsUpdatesQueue(long channelId, int state) {
+@@ -14518,6 +14518,7 @@ private void processChannelsUpdatesQueue(long channelId, int state) {
              }
              if (updateState == 0) {
                  processUpdates(updates, true);

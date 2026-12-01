@@ -12,7 +12,7 @@ index 29d67c7fc9..19adaf757c 100644
          @Override
          public int compare(Runnable o1, Runnable o2) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
-index 70c5e8951b..86831f6a2e 100644
+index 2006a96c02..ec5135c22f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
 @@ -657,6 +657,11 @@ private void addPart(ArrayList<Range> ranges, long start, long end, boolean save
@@ -83,7 +83,7 @@ index 70c5e8951b..86831f6a2e 100644
                      if (totalBytesCount > 0 && state == stateDownloading) {
                          copyNotLoadedRanges();
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
-index 0e4e4206bd..52d01982d6 100644
+index 4df0048295..bc10a8f8a8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
 @@ -136,8 +136,6 @@ public class ImageLoader {

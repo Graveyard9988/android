@@ -87,7 +87,7 @@ index 1e6d975f50..ca4c994cc4 100644
          } catch (Exception e) {
              FileLog.e(e);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
-index 72c8bd8593..0418d389e2 100644
+index 20cec1a7bf..244f297b18 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
 @@ -1900,6 +1900,8 @@ private void createLayout(CharSequence text, int width) {
@@ -100,10 +100,10 @@ index 72c8bd8593..0418d389e2 100644
  
          textLayout = new StaticLayout(text, paint, maxWidth,
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 0e2dc9e27c..c07a4e56d5 100644
+index 460cc313b5..ecf279abe1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -2741,6 +2741,7 @@ public void buildLayout() {
+@@ -2759,6 +2759,7 @@ public void buildLayout() {
              }
          } else if ((useForceThreeLines || SharedConfig.useThreeLinesLayout) && !hasTags() && messageNameString != null && (currentDialogFolderId == 0 || currentDialogFolderDialogsCount == 1)) {
              try {
@@ -319,7 +319,7 @@ index 3c6c41daa1..a905ab41e7 100644
          location.setLatitude(messageObject.messageOwner.media.geo.lat);
          location.setLongitude(messageObject.messageOwner.media.geo._long);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChannelAdminLogActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChannelAdminLogActivity.java
-index c16c60fc04..8753482345 100644
+index 60f4832ffb..bc63f5eb8e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChannelAdminLogActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChannelAdminLogActivity.java
 @@ -83,6 +83,7 @@
@@ -330,7 +330,7 @@ index c16c60fc04..8753482345 100644
  import org.telegram.messenger.FileLoader;
  import org.telegram.messenger.FileLog;
  import org.telegram.messenger.ImageLocation;
-@@ -789,7 +790,7 @@ private MessageObject actionMessagesDeletedBy(long eventId, long user_id, ArrayL
+@@ -788,7 +789,7 @@ private MessageObject actionMessagesDeletedBy(long eventId, long user_id, ArrayL
              ssb.append(" S");
              ssb.setSpan(new ColoredImageSpan(drawable), ssb.length() - 1, ssb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
          }
@@ -340,10 +340,10 @@ index c16c60fc04..8753482345 100644
          if (lastMessage != null) {
              if (!stableIdByEventExpand.containsKey(lastMessage.eventId))
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 9c82666e6f..47ec6b305d 100644
+index 7449f088eb..cf6ab73754 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -11853,7 +11853,7 @@ private void searchUserMessages(TLRPC.User user, TLRPC.Chat chat) {
+@@ -11982,7 +11982,7 @@ private void searchUserMessages(TLRPC.User user, TLRPC.Chat chat) {
          String from = LocaleController.getString(R.string.SearchFrom);
          Spannable spannable = new SpannableString(from + " " + name);
          spannable.setSpan(new ForegroundColorSpanThemable(Theme.key_actionBarDefaultSubtitle, getResourceProvider()), from.length() + 1, spannable.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -352,7 +352,7 @@ index 9c82666e6f..47ec6b305d 100644
          mentionContainer.getAdapter().searchUsernameOrHashtag(null, 0, null, false, true);
          searchItem.setSearchFieldHint(null);
          searchItem.clearSearchText();
-@@ -16168,11 +16168,11 @@ public void showFieldPanel(boolean show, MessageObject messageObjectToReply, Mes
+@@ -16302,11 +16302,11 @@ public void showFieldPanel(boolean show, MessageObject messageObjectToReply, Mes
                              }
                          }
                          if (userNamesCount == 1) {
@@ -366,7 +366,7 @@ index 9c82666e6f..47ec6b305d 100644
                      }
                  }
                  replyObjectHintTextView.setText(LocaleController.getString(R.string.TapForForwardingOptions));
-@@ -16204,20 +16204,20 @@ public void showFieldPanel(boolean show, MessageObject messageObjectToReply, Mes
+@@ -16338,20 +16338,20 @@ public void showFieldPanel(boolean show, MessageObject messageObjectToReply, Mes
                      replyObjectTextView.setText(pendingLinkSearchString);
                  } else {
                      if (webPage.site_name != null) {
@@ -393,7 +393,7 @@ index 9c82666e6f..47ec6b305d 100644
                      }
                      chatActivityEnterView.setWebPage(webPage, true);
                  }
-@@ -22948,6 +22948,10 @@ private void didReceivedNotification2(int id, int account, final Object... args)
+@@ -23340,6 +23340,10 @@ private void didReceivedNotification2(int id, int account, final Object... args)
              if (chatListView != null) {
                  chatListView.invalidateViews();
              }
@@ -404,7 +404,7 @@ index 9c82666e6f..47ec6b305d 100644
              if (alertTextView != null) {
                  alertTextView.invalidate();
              }
-@@ -29754,6 +29758,7 @@ private void updatePinnedMessageView(boolean animated, int animateToNext) {
+@@ -30260,6 +30264,7 @@ private void updatePinnedMessageView(boolean animated, int animateToNext) {
                  pinnedMessageObject.updateTranslation(false);
                  if (pinnedMessageObject.type == MessageObject.TYPE_MUSIC) {
                      pinnedText = String.format("%s - %s", pinnedMessageObject.getMusicAuthor(), pinnedMessageObject.getMusicTitle());
@@ -412,7 +412,7 @@ index 9c82666e6f..47ec6b305d 100644
                  } else if (pinnedMessageObject.type == MessageObject.TYPE_POLL) {
                      if (pinnedMessageObject.messageOwner.media instanceof TLRPC.TL_messageMediaPoll) {
                          TLRPC.TL_messageMediaPoll poll = (TLRPC.TL_messageMediaPoll) pinnedMessageObject.messageOwner.media;
-@@ -41737,15 +41742,16 @@ protected void dispatchDraw(Canvas canvas) {
+@@ -42303,15 +42308,16 @@ protected void dispatchDraw(Canvas canvas) {
                  userButton.addView(imageView, LayoutHelper.createFrame(34, 34, Gravity.LEFT | Gravity.CENTER_VERTICAL, 13, 0, 0, 0));
  
                  final TextView titleText = new TextView(getContext());
@@ -523,7 +523,7 @@ index b07ee36722..c41b6e9aa2 100644
          userButton.addView(titleText, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.FILL_HORIZONTAL | Gravity.TOP, 59, 6, 16, 0));
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePreviewView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePreviewView.java
-index fb91d886d0..34f805a24b 100644
+index 696105ffa4..929530eab7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePreviewView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePreviewView.java
 @@ -47,6 +47,7 @@
@@ -641,10 +641,10 @@ index e03aae0d6e..f905100fb7 100644
                  hintView.setText(getString(R.string.ProximityTooltioGroup));
              }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index b03d78c52c..a738f8a275 100644
+index 94578d1dc5..b87d6355e9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -776,9 +776,10 @@ protected void dispatchDraw(@NonNull Canvas canvas) {
+@@ -782,9 +782,10 @@ protected void dispatchDraw(@NonNull Canvas canvas) {
          final TextView textView = new TextView(getContext());
          textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
          ThemeBind.textColor(textView, Theme.key_dialogTextBlack, getResourceProvider());
@@ -686,7 +686,7 @@ index 7f8b6ac1f9..945cc7925a 100644
          titleView.animate().alpha(1f).setDuration(220).start();
          flickerLoadingView.animate().alpha(0f).setDuration(220).setListener(new HideViewAfterAnimation(flickerLoadingView)).start();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MessageSeenView.java b/TMessagesProj/src/main/java/org/telegram/ui/MessageSeenView.java
-index f3ced4afb5..a565ccd029 100644
+index d4adecefc7..be362c5f42 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MessageSeenView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MessageSeenView.java
 @@ -25,6 +25,7 @@
@@ -732,10 +732,10 @@ index f3ced4afb5..a565ccd029 100644
  
              if (date <= 0) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 2208cb0bb4..abcd4f38fe 100644
+index 787f411e21..974e51df2c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -15287,6 +15287,7 @@ private void setIsAboutToSwitchToIndex(int index, boolean init, boolean animated
+@@ -15399,6 +15399,7 @@ private void setIsAboutToSwitchToIndex(int index, boolean init, boolean animated
              navigationBar.setBackgroundColor(fancyShadows ? (sendPhotoType == SELECT_TYPE_STICKER ? 0x66000000 : 0) : (sendPhotoType == SELECT_TYPE_STICKER ? 0xFF000000 : 0x7f000000));
          }
          if (title != null) {
@@ -744,7 +744,7 @@ index 2208cb0bb4..abcd4f38fe 100644
                  if (wasIndex == index) {
                      actionBarContainer.setTitleAnimated(title, true, true);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index 36d33082fa..31036a15ac 100644
+index 2b84539c33..e17378a806 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 @@ -451,6 +451,7 @@ protected void onDraw(Canvas canvas) {
@@ -764,7 +764,7 @@ index 36d33082fa..31036a15ac 100644
          final StringBuilder sb = new StringBuilder();
          if (user != null) {
              sb.append(PhoneFormat.getInstance().format("+" + user.phone));
-@@ -1100,6 +1101,7 @@ public AccountCell(Context context, Theme.ResourcesProvider resourcesProvider) {
+@@ -1099,6 +1100,7 @@ public AccountCell(Context context, Theme.ResourcesProvider resourcesProvider) {
              textView = new SimpleTextView(context);
              textView.setTextSize(15);
              textView.setTypeface(AndroidUtilities.bold());
@@ -772,7 +772,7 @@ index 36d33082fa..31036a15ac 100644
              ThemeBind.textColor(textView, Theme.key_windowBackgroundWhiteBlackText, resourcesProvider);
  
              botDrawable = new AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable(textView, dp(24), AnimatedEmojiDrawable.CACHE_TYPE_EMOJI_STATUS);
-@@ -1190,7 +1192,7 @@ public void set(int account) {
+@@ -1189,7 +1191,7 @@ public void set(int account) {
              avatarDrawable.setInfo(account, user);
              avatarView.getImageReceiver().setCurrentAccount(account);
              avatarView.setForUserOrChat(user, avatarDrawable);
@@ -782,7 +782,7 @@ index 36d33082fa..31036a15ac 100644
              botDrawable.setCurrentAccount(account);
              emojiStatusDrawable.setCurrentAccount(account);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/CaptionContainerView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/CaptionContainerView.java
-index d7a0c740f6..692344f90e 100644
+index 4e4863a540..6fdfd945fc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/CaptionContainerView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/CaptionContainerView.java
 @@ -33,6 +33,7 @@

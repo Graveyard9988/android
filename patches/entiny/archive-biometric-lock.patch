@@ -1,11 +1,11 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index d353652d33..942d8c6df2 100644
+index a98bfbe577..ff549364bc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -7153,6 +7153,19 @@ public void finishFragment() {
-     @Override
+@@ -7198,6 +7198,19 @@ public void onResume() {
      public void onResume() {
          super.onResume();
+         listViewTick();
 +        if (desu.inugram.helpers.security.ArchiveLockHelper.shouldGate(this, folderId)) {
 +            if (fragmentView != null) {
 +                fragmentView.setAlpha(0f);

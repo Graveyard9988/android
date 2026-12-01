@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 22b6080924..87da692d41 100644
+index 91af178904..ef341cddec 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -12009,13 +12009,15 @@ private void loadMessagesInternal(long dialogId, long mergeDialogId, boolean loa
+@@ -9780,13 +9780,15 @@ private void loadMessagesInternal(long dialogId, long mergeDialogId, boolean loa
                              if (!res.dialogs.isEmpty()) {
                                  TLRPC.Dialog dialog = res.dialogs.get(0);
  

@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatEditActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatEditActivity.java
-index e38ea60c66..177fa57cc0 100644
+index b511a40b8d..c516797a34 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatEditActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatEditActivity.java
 @@ -773,7 +773,7 @@ protected void onDraw(Canvas canvas) {
@@ -233,7 +233,7 @@ index 94100190f7..0bd42890c4 100644
              position == sendMusicRow || position == sendRoundRow || position == sendVoiceRow || position == sendReactionsRow ||
              position == channelPostMessagesRow || position == channelEditMessagesRow || position == channelDeleteMessagesRow ||
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatUsersActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatUsersActivity.java
-index 537a992e54..4ebd7e9352 100644
+index 57f25bf7a4..14b2db7210 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatUsersActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatUsersActivity.java
 @@ -144,6 +144,9 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
@@ -309,18 +309,18 @@ index 537a992e54..4ebd7e9352 100644
                      return;
                  } else if (position == antiSpamRow) {
                      final TextCell textCell = (TextCell) view;
--                    if (info != null && !info.antispam && getParticipantsCount() < getMessagesController().telegramAntispamGroupSizeMin) {
+-                    if (info != null && !info.antispam && getParticipantsCount() < getMessagesController().config.telegramAntispamGroupSizeMin.get()) {
 +                    // inu: client-side limitation that is not checked server-side
-+                    if (false && info != null && !info.antispam && getParticipantsCount() < getMessagesController().telegramAntispamGroupSizeMin) {
-                         BulletinFactory.of(this).createSimpleBulletin(R.raw.msg_antispam, AndroidUtilities.replaceTags(LocaleController.formatPluralString("ChannelAntiSpamForbidden", getMessagesController().telegramAntispamGroupSizeMin))).show();
++                    if (false && info != null && !info.antispam && getParticipantsCount() < getMessagesController().config.telegramAntispamGroupSizeMin.get()) {
+                         BulletinFactory.of(this).createSimpleBulletin(R.raw.msg_antispam, AndroidUtilities.replaceTags(LocaleController.formatPluralString("ChannelAntiSpamForbidden", getMessagesController().config.telegramAntispamGroupSizeMin.get()))).show();
                      } else if (info != null && ChatObject.canUserDoAdminAction(currentChat, ChatObject.ACTION_DELETE_MESSAGES) && !antiSpamToggleLoading) {
                          antiSpamToggleLoading = true;
 @@ -1071,7 +1088,7 @@ public void needAddBot(TLRPC.User user) {
                          TLRPC.TL_channels_toggleAntiSpam req = new TLRPC.TL_channels_toggleAntiSpam();
                          req.channel = getMessagesController().getInputChannel(chatId);
                          textCell.setChecked(req.enabled = (info.antispam = !info.antispam));
--                        textCell.getCheckBox().setIcon(ChatObject.canUserDoAdminAction(currentChat, ChatObject.ACTION_DELETE_MESSAGES) && (info == null || info.antispam || getParticipantsCount() >= getMessagesController().telegramAntispamGroupSizeMin) ? 0 : R.drawable.permission_locked);
-+                        textCell.getCheckBox().setIcon(ChatObject.canUserDoAdminAction(currentChat, ChatObject.ACTION_DELETE_MESSAGES) && (true || info == null || info.antispam || getParticipantsCount() >= getMessagesController().telegramAntispamGroupSizeMin) ? 0 : R.drawable.permission_locked);
+-                        textCell.getCheckBox().setIcon(ChatObject.canUserDoAdminAction(currentChat, ChatObject.ACTION_DELETE_MESSAGES) && (info == null || info.antispam || getParticipantsCount() >= getMessagesController().config.telegramAntispamGroupSizeMin.get()) ? 0 : R.drawable.permission_locked);
++                        textCell.getCheckBox().setIcon(ChatObject.canUserDoAdminAction(currentChat, ChatObject.ACTION_DELETE_MESSAGES) && (true || info == null || info.antispam || getParticipantsCount() >= getMessagesController().config.telegramAntispamGroupSizeMin.get()) ? 0 : R.drawable.permission_locked);
                          getConnectionsManager().sendRequest(req, (res, err) -> {
                              if (res != null) {
                                  getMessagesController().processUpdates((TLRPC.Updates) res, false);
@@ -328,8 +328,8 @@ index 537a992e54..4ebd7e9352 100644
                                          return;
                                      }
                                      textCell.setChecked(info.antispam = wasAntispam);
--                                    textCell.getCheckBox().setIcon(ChatObject.canUserDoAdminAction(currentChat, ChatObject.ACTION_DELETE_MESSAGES) && (info == null || !info.antispam || getParticipantsCount() >= getMessagesController().telegramAntispamGroupSizeMin) ? 0 : R.drawable.permission_locked);
-+                                    textCell.getCheckBox().setIcon(ChatObject.canUserDoAdminAction(currentChat, ChatObject.ACTION_DELETE_MESSAGES) && (true || info == null || !info.antispam || getParticipantsCount() >= getMessagesController().telegramAntispamGroupSizeMin) ? 0 : R.drawable.permission_locked);
+-                                    textCell.getCheckBox().setIcon(ChatObject.canUserDoAdminAction(currentChat, ChatObject.ACTION_DELETE_MESSAGES) && (info == null || !info.antispam || getParticipantsCount() >= getMessagesController().config.telegramAntispamGroupSizeMin.get()) ? 0 : R.drawable.permission_locked);
++                                    textCell.getCheckBox().setIcon(ChatObject.canUserDoAdminAction(currentChat, ChatObject.ACTION_DELETE_MESSAGES) && (true || info == null || !info.antispam || getParticipantsCount() >= getMessagesController().config.telegramAntispamGroupSizeMin.get()) ? 0 : R.drawable.permission_locked);
                                      BulletinFactory.of(ChatUsersActivity.this).createSimpleBulletin(R.raw.error, getString("UnknownError", R.string.UnknownError)).show();
                                  });
                              }
@@ -538,10 +538,10 @@ index 9ab2fdaca3..604be82195 100644
          float y = event.getY();
          float indexTouch = MathUtils.clamp((x - sideSide + circleSize / 2f) / (lineSize + gapSize * 2 + circleSize), 0, optionsStr.length - 1);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 7faa5d7435..7fd96298ba 100644
+index b42a6fdbc6..a7bdb3969b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -12531,7 +12531,7 @@ private void createActionBarMenu(boolean animated) {
+@@ -12530,7 +12530,7 @@ private void createActionBarMenu(boolean animated) {
                          editItemVisible = true;
                      }
                  } else {

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index a45f74cd7a..14b547e825 100644
+index 7c49bc86c0..d821a417bb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3193,6 +3193,9 @@ public void hideActionMode() {
+@@ -3196,6 +3196,9 @@ public void hideActionMode() {
  
      @Override
      public void setTitleOverlayText(String title, int titleId, Runnable action) {
@@ -12,7 +12,7 @@ index a45f74cd7a..14b547e825 100644
          super.setTitleOverlayText(title, titleId, action);
          if (actionBar != null && selectAnimatedEmojiDialog != null && selectAnimatedEmojiDialog.getContentView() instanceof SelectAnimatedEmojiDialog) {
              SimpleTextView textView = actionBar.getTitleTextView();
-@@ -5660,6 +5663,9 @@ public void openAnimationFinished(boolean backward) {
+@@ -5664,6 +5667,9 @@ public void openAnimationFinished(boolean backward) {
                  updateFilterTabs(false, true);
                  checkUi_searchFieldHint();
                  updateDialogsHint();

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 866155b1ce..b018e46c10 100644
+index c455c75353..5f357cfcec 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -11709,7 +11709,6 @@ private void highlight(int start, int end, ArrayList<MessageObject.TextLayoutBlo
+@@ -11726,7 +11726,6 @@ private void highlight(int start, int end, ArrayList<MessageObject.TextLayoutBlo
          if (textLayoutBlocks == null) {
              return;
          }
@@ -10,7 +10,7 @@ index 866155b1ce..b018e46c10 100644
          for (int c = 0; c < textLayoutBlocks.size(); c++) {
              MessageObject.TextLayoutBlock block = textLayoutBlocks.get(c);
              if (start >= block.charactersOffset && start < block.charactersEnd) {
-@@ -11718,22 +11717,21 @@ private void highlight(int start, int end, ArrayList<MessageObject.TextLayoutBlo
+@@ -11735,22 +11734,21 @@ private void highlight(int start, int end, ArrayList<MessageObject.TextLayoutBlo
                  try {
                      LinkPath path = obtainNewUrlPath();
                      path.setUseCornerPathImplementation(true);
@@ -38,7 +38,7 @@ index 866155b1ce..b018e46c10 100644
                                  break;
                              }
                          }
-@@ -11780,7 +11778,6 @@ public boolean setHighlightedSpan(CharacterStyle span) {
+@@ -11797,7 +11795,6 @@ public boolean setHighlightedSpan(CharacterStyle span) {
                  }
              }
              if (start >= 0 && end >= 0) {
@@ -46,7 +46,7 @@ index 866155b1ce..b018e46c10 100644
                  for (int c = 0; c < captionLayout.textLayoutBlocks.size(); c++) {
                      MessageObject.TextLayoutBlock block = captionLayout.textLayoutBlocks.get(c);
                      if (start >= block.charactersOffset && start < block.charactersEnd) {
-@@ -11789,16 +11786,15 @@ public boolean setHighlightedSpan(CharacterStyle span) {
+@@ -11806,16 +11803,15 @@ public boolean setHighlightedSpan(CharacterStyle span) {
                          resetUrlPaths();
                          try {
                              LinkPath path = obtainNewUrlPath();
@@ -68,7 +68,7 @@ index 866155b1ce..b018e46c10 100644
                                          break;
                                      }
                                  }
-@@ -11826,7 +11822,6 @@ public boolean setHighlightedSpan(CharacterStyle span) {
+@@ -11843,7 +11839,6 @@ public boolean setHighlightedSpan(CharacterStyle span) {
                  }
              }
              if (start >= 0 && end >= 0) {
@@ -76,7 +76,7 @@ index 866155b1ce..b018e46c10 100644
                  for (int c = 0; c < messageObject.textLayoutBlocks.size(); c++) {
                      MessageObject.TextLayoutBlock block = messageObject.textLayoutBlocks.get(c);
                      if (start >= block.charactersOffset && start < block.charactersEnd) {
-@@ -11835,16 +11830,15 @@ public boolean setHighlightedSpan(CharacterStyle span) {
+@@ -11852,16 +11847,15 @@ public boolean setHighlightedSpan(CharacterStyle span) {
                          resetUrlPaths();
                          try {
                              LinkPath path = obtainNewUrlPath();

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 29743a79ac..03d1b03b67 100644
+index 8d60e9f094..49b27f9127 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -12263,6 +12263,22 @@ public void processLoadedMessages(TLRPC.messages_Messages messagesRes, int resCo
+@@ -10034,6 +10034,22 @@ public void processLoadedMessages(TLRPC.messages_Messages messagesRes, int resCo
          }
          final boolean isInitialLoading = offset_date == 0 && max_id == 0;
          final boolean reload;
@@ -25,7 +25,7 @@ index 29743a79ac..03d1b03b67 100644
          final LongSparseArray<TLRPC.User> usersDict = new LongSparseArray<>();
          final LongSparseArray<TLRPC.Chat> chatsDict = new LongSparseArray<>();
          for (int a = 0; a < messagesRes.users.size(); a++) {
-@@ -12284,7 +12300,7 @@ public void processLoadedMessages(TLRPC.messages_Messages messagesRes, int resCo
+@@ -10055,7 +10071,7 @@ public void processLoadedMessages(TLRPC.messages_Messages messagesRes, int resCo
          } else if (mode == ChatActivity.MODE_SAVED) {
              reload = resCount == 0 && (!isInitialLoading || (SystemClock.elapsedRealtime() - lastSavedServerQueryTime.get(threadMessageId, 0L)) > 60 * 1000 || isCache);
          } else {
@@ -34,7 +34,7 @@ index 29743a79ac..03d1b03b67 100644
          }
          if (!DialogObject.isEncryptedDialog(dialogId) && isCache && reload) {
              if (mode == ChatActivity.MODE_SCHEDULED) {
-@@ -12344,8 +12360,10 @@ public void processLoadedMessages(TLRPC.messages_Messages messagesRes, int resCo
+@@ -10115,8 +10131,10 @@ public void processLoadedMessages(TLRPC.messages_Messages messagesRes, int resCo
                  }
              }
              final long finalHash = hash;
@@ -47,7 +47,7 @@ index 29743a79ac..03d1b03b67 100644
                  return;
              }
          }
-@@ -12526,11 +12544,11 @@ public void processLoadedMessages(TLRPC.messages_Messages messagesRes, int resCo
+@@ -10297,11 +10315,11 @@ public void processLoadedMessages(TLRPC.messages_Messages messagesRes, int resCo
                      if (!needProcess) {
                          getNotificationCenter().postNotificationName(NotificationCenter.messagesDidLoadWithoutProcess, classGuid, resCount, isCache, isEnd, last_message_id);
                      } else {

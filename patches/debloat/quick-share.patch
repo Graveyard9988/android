@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 9cdb3f747a..a8e5792038 100644
+index 3510626b36..e50a00f87c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -10868,7 +10868,8 @@ public void invalidate() {
+@@ -10883,7 +10883,8 @@ public void invalidate() {
              } else if (sideButtonPressed) {
                  if (pressedSideButton != SIDE_BUTTON_SPONSORED_CLOSE &&
                      pressedSideButton != SIDE_BUTTON_SPONSORED_MORE &&

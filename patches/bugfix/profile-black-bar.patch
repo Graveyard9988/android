@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 4c4a313f93..49024d30ba 100644
+index 2ba977d53d..0442ef4f2d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -1271,6 +1271,7 @@ public void setBackgroundColor(int color) {
+@@ -1270,6 +1270,7 @@ public void setBackgroundColor(int color) {
          private final Paint backgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
  
          public void setBackgroundColorId(MessagesController.PeerColor peerColor, boolean animated) {
@@ -10,7 +10,7 @@ index 4c4a313f93..49024d30ba 100644
              if (peerColor != null) {
                  hasColorById = true;
                  color1 = peerColor.getBgColor1(Theme.isCurrentThemeDark());
-@@ -1297,9 +1298,10 @@ public void setBackgroundColorId(MessagesController.PeerColor peerColor, boolean
+@@ -1296,9 +1297,10 @@ public void setBackgroundColorId(MessagesController.PeerColor peerColor, boolean
                      btnColor = Theme.multAlpha(PeerColorActivity.adaptProfileEmojiColor(getThemedColor(Theme.key_actionBarDefault)), .15f);
                  }
              }

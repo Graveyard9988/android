@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-index 1d1aa2c521..3aa926632d 100644
+index af2f3a7cec..8fa53185aa 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 @@ -4307,7 +4307,7 @@ public static void openDocument(MessageObject message, Activity activity, BaseFr
@@ -74,7 +74,7 @@ index 590dc2d548..028bc22bab 100644
      private String lastFoundChannel;
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
-index c0319ee085..07d3e7b09a 100644
+index 8839e65f5f..e4b01d73bc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
 @@ -652,6 +652,12 @@ public void setMessageObject(MessageObject messageObject) {
@@ -91,10 +91,10 @@ index c0319ee085..07d3e7b09a 100644
          // a recycled cell doesn't carry the previous message's loading border over to this one
          if (currentMessageObject != messageObject) loadingDrawable = null;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index a6ffd6152a..0e94b4508a 100644
+index 35679aec6b..633851f91d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -1910,6 +1910,11 @@ public void setRoundRadius(int[] value) {
+@@ -1925,6 +1925,11 @@ public void setRoundRadius(int[] value) {
          blurredPhotoImage = new ImageReceiver(this);
          blurredPhotoImage.setAllowLoadingOnAttachedOnly(true);
          blurredPhotoImage.setUseRoundForThumbDrawable(true);
@@ -106,7 +106,7 @@ index a6ffd6152a..0e94b4508a 100644
          radialProgress = new RadialProgress2(this, resourcesProvider);
          videoRadialProgress = new RadialProgress2(this, resourcesProvider);
          videoRadialProgress.setDrawBackground(false);
-@@ -2000,6 +2005,7 @@ private void createCommentUI() {
+@@ -2015,6 +2020,7 @@ private void createCommentUI() {
          commentAvatarImagesVisible = new boolean[3];
          for (int a = 0; a < commentAvatarImages.length; a++) {
              commentAvatarImages[a] = new ImageReceiver(this);
@@ -160,10 +160,10 @@ index a68b4919b7..f7efafa653 100644
          setChecked(false, false);
          imageReceiver.setParentView(this);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-index 96332832c3..2444a97eaf 100644
+index c1e3fe4cca..d8067f0452 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-@@ -178,6 +178,9 @@ public ChatAvatarContainer(Context context, BaseFragment baseFragment, boolean n
+@@ -179,6 +179,9 @@ public ChatAvatarContainer(Context context, BaseFragment baseFragment, boolean n
      public ChatAvatarContainer(Context context, BaseFragment baseFragment, boolean needTime, Theme.ResourcesProvider resourcesProvider) {
          super(context);
          this.resourcesProvider = resourcesProvider;
@@ -173,7 +173,7 @@ index 96332832c3..2444a97eaf 100644
          if (baseFragment instanceof ChatActivity) {
              parentFragment = (ChatActivity) baseFragment;
          }
-@@ -265,6 +268,7 @@ public boolean onTouchEvent(MotionEvent event) {
+@@ -266,6 +269,7 @@ public boolean onTouchEvent(MotionEvent event) {
          }
          avatarImageView.setContentDescription(getString(R.string.AccDescrProfilePicture));
          avatarImageView.setRoundRadius(dp(21));
@@ -206,10 +206,10 @@ index c386f47d0e..f52320113c 100644
  
          itemAnimator = new DefaultItemAnimator();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index c20f1b5883..6f3386c7f6 100644
+index 79d21e0c54..d87e1563d7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -4740,7 +4740,7 @@ public void setParentActivity(Activity inActivity, BaseFragment fragment, Theme.
+@@ -4805,7 +4805,7 @@ public void setParentActivity(Activity inActivity, BaseFragment fragment, Theme.
          Theme.createChatResources(activity, false);
          this.resourcesProvider = resourcesProvider;
          this.parentFragment = fragment;
@@ -219,7 +219,7 @@ index c20f1b5883..6f3386c7f6 100644
          leftImage.setCurrentAccount(currentAccount);
          rightImage.setCurrentAccount(currentAccount);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
-index b51835f748..f497819461 100644
+index cb96558410..88aa51eea7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
 @@ -6287,6 +6287,9 @@ public boolean findClickableView(ViewGroup container, float x, float y, boolean 
@@ -233,7 +233,7 @@ index b51835f748..f497819461 100644
          emojiAnimationsOverlay.setAccount(currentAccount);
          if (reactionsContainerLayout != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
-index d18b4da8ab..6412834832 100644
+index 03d70af0f7..53149d5e9d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
 @@ -308,8 +308,12 @@ public void setSpeed(float speed) {

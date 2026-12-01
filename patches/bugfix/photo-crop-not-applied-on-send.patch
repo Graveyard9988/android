@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 9da8c2b681..fbb9f522a7 100644
+index 14ace51e71..c4c5ead0f9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -7758,7 +7758,7 @@ public void draw(@NonNull Canvas canvas) {
+@@ -7867,7 +7867,7 @@ public void draw(@NonNull Canvas canvas) {
              if (currentEditMode == EDIT_MODE_CROP && !photoCropView.isReady()) {
                  return;
              }
@@ -11,7 +11,7 @@ index 9da8c2b681..fbb9f522a7 100644
              switchToEditMode(EDIT_MODE_NONE);
          });
  
-@@ -8113,7 +8113,13 @@ public void onDismiss(DialogInterface dialog) {
+@@ -8222,7 +8222,13 @@ public void onDismiss(DialogInterface dialog) {
                      }
                      return;
                  }
@@ -26,7 +26,7 @@ index 9da8c2b681..fbb9f522a7 100644
              }
              if (!replace && parentChatActivity != null) {
                  TLRPC.Chat chat = parentChatActivity.getCurrentChat();
-@@ -11435,15 +11441,16 @@ private static int editBaseSize(MediaController.MediaEditState entry) {
+@@ -11489,15 +11495,16 @@ private static int editBaseSize(MediaController.MediaEditState entry) {
          return entry.isLivePhoto() ? AndroidUtilities.getPhotoSize() : thumbSize;
      }
  
@@ -46,7 +46,7 @@ index 9da8c2b681..fbb9f522a7 100644
          Bitmap[] paintThumbBitmap = new Bitmap[1];
          List<TLRPC.InputDocument> stickers = null;
          MediaController.SavedFilterState savedFilterState = null;
-@@ -11452,10 +11459,6 @@ private void applyCurrentEditMode() {
+@@ -11506,10 +11513,6 @@ private void applyCurrentEditMode() {
          boolean hasChanged = false;
          MediaController.MediaEditState entry = (MediaController.MediaEditState) imagesArrLocals.get(currentIndex);
          if (currentEditMode == EDIT_MODE_CROP || currentEditMode == EDIT_MODE_NONE && sendPhotoType == SELECT_TYPE_AVATAR) {
@@ -57,7 +57,7 @@ index 9da8c2b681..fbb9f522a7 100644
              if (isCurrentVideo) {
                  if (!TextUtils.isEmpty(entry.filterPath)) {
                      bitmap = ImageLoader.loadBitmap(entry.filterPath, null, editBaseSize(entry), editBaseSize(entry), true);
-@@ -11472,6 +11475,24 @@ private boolean applyCurrentEditMode() {
+@@ -11526,6 +11529,24 @@ private boolean applyCurrentEditMode() {
              } else {
                  bitmap = centerImage.getBitmap();
                  orientation = new int[]{centerImage.getOrientation(), centerImage.getInvert()};
@@ -82,7 +82,7 @@ index 9da8c2b681..fbb9f522a7 100644
              }
          } else if (currentEditMode == EDIT_MODE_FILTER) {
              bitmap = photoFilterView.getBitmap();
-@@ -11513,10 +11534,10 @@ private boolean applyCurrentEditMode() {
+@@ -11567,10 +11588,10 @@ private boolean applyCurrentEditMode() {
                      stickerMakerView.updateOutlinePath(bitmap);
                  }
              }
@@ -95,7 +95,7 @@ index 9da8c2b681..fbb9f522a7 100644
          }
  
          if (entry.thumbPath != null) {
-@@ -11534,7 +11555,7 @@ private boolean applyCurrentEditMode() {
+@@ -11588,7 +11609,7 @@ private boolean applyCurrentEditMode() {
              editState.croppedMediaEntities = entry.croppedMediaEntities;
  
              if (entry.cropState != null) {
@@ -104,7 +104,7 @@ index 9da8c2b681..fbb9f522a7 100644
                  if (entry.paintPath != null) {
                      Bitmap paintBitmap = BitmapFactory.decodeFile(entry.fullPaintPath);
                      Bitmap croppedPaintBitmap = createCroppedBitmap(paintBitmap, entry.cropState, null, false);
-@@ -11806,6 +11827,7 @@ private boolean applyCurrentEditMode() {
+@@ -11860,6 +11881,7 @@ private boolean applyCurrentEditMode() {
          }
          ignoreDidSetImage = false;
          centerImage.setParentView(containerView);

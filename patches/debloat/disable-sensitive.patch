@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 5129e51ae1..2eb7b2fd8c 100644
+index 17a6a4d096..0e7b9c5618 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 @@ -657,6 +657,7 @@ public boolean hasMediaSpoilers() {
@@ -11,10 +11,10 @@ index 5129e51ae1..2eb7b2fd8c 100644
          if (messageOwner == null) return false;
          if (!canBeSensitive()) return false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index f6c9c11e32..d90c839cce 100644
+index c18813c4e1..876cdfaa85 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -22971,6 +22971,7 @@ private void addDialogToItsFolder(int index, TLRPC.Dialog dialog) {
+@@ -20796,6 +20796,7 @@ private void addDialogToItsFolder(int index, TLRPC.Dialog dialog) {
      }
  
      public String getRestrictionReason(ArrayList<TLRPC.RestrictionReason> reasons) {
@@ -22,7 +22,7 @@ index f6c9c11e32..d90c839cce 100644
          if (reasons.isEmpty()) {
              return null;
          }
-@@ -22990,6 +22991,7 @@ public String getRestrictionReason(ArrayList<TLRPC.RestrictionReason> reasons) {
+@@ -20815,6 +20816,7 @@ public String getRestrictionReason(ArrayList<TLRPC.RestrictionReason> reasons) {
      }
  
      public boolean isSensitive(ArrayList<TLRPC.RestrictionReason> reasons) {

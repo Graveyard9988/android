@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 2ff8fc9369..9f9a2c977e 100644
+index 4a3adc2e09..7323cca493 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -15178,6 +15178,22 @@ private void requestLinkPreviewCached(TL_account.getWebPagePreview req, Utilitie
+@@ -15312,6 +15312,22 @@ private void requestLinkPreviewCached(TL_account.getWebPagePreview req, Utilitie
          }
      }
  
@@ -25,7 +25,7 @@ index 2ff8fc9369..9f9a2c977e 100644
      private void requestLinkPreview(TL_account.getWebPagePreview req, Utilities.Callback2<Boolean, TLRPC.WebPage> done) {
          cancelSearchLinks();
          linkSearchRequestId = getConnectionsManager().sendRequestTyped(req, AndroidUtilities::runOnUIThread, (response, error) -> {
-@@ -29076,9 +29092,9 @@ public static void fillActionModeMenu(Menu menu, TLRPC.EncryptedChat encryptedCh
+@@ -29578,9 +29594,9 @@ public static void fillActionModeMenu(Menu menu, TLRPC.EncryptedChat encryptedCh
          if (chat && encryptedChat == null) {
              menu.add(R.id.menu_groupbolditalic, R.id.menu_date, order++, LocaleController.getString(R.string.FormattedDate));
          }
@@ -39,10 +39,10 @@ index 2ff8fc9369..9f9a2c977e 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index b17bd4d87b..2c9666bd99 100644
+index a625c7ef21..7c1f8b6d25 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -4056,6 +4056,7 @@ protected void onDraw(Canvas canvas) {
+@@ -4275,6 +4275,7 @@ protected void onDraw(Canvas canvas) {
              attachButton.setContentDescription(getString(R.string.AccDescrAttachButton));
              updateFieldRight(1);
          }
@@ -50,7 +50,7 @@ index b17bd4d87b..2c9666bd99 100644
  
          aiButton = new ImageView(context);
          aiButton.setImageDrawable(aiButtonIcon = new AiButtonDrawable(context));
-@@ -9887,6 +9888,12 @@ public void inu_toggleVideoMode() {
+@@ -10643,6 +10644,12 @@ public void inu_toggleVideoMode() {
          setRecordVideoButtonVisible(!isInVideoMode(), true);
      }
  
@@ -63,7 +63,7 @@ index b17bd4d87b..2c9666bd99 100644
      public void inu_startRecordingLocked(boolean video) {
          createRecordCircle();
          setRecordVideoButtonVisible(video, false);
-@@ -12573,6 +12580,7 @@ public void onAnimationCancel(Animator animation) {
+@@ -13364,6 +13371,7 @@ public void onAnimationCancel(Animator animation) {
                  suggestButton.setTranslationX(shownSendButton ? -Math.max(0, sendButton.width() - dp(64)) : dp(42));
              }
          }
@@ -71,7 +71,7 @@ index b17bd4d87b..2c9666bd99 100644
      }
  
      private void setSlowModeButtonVisible(boolean visible) {
-@@ -12605,8 +12613,15 @@ private void updateFieldRight(int attachVisible) {
+@@ -13396,8 +13404,15 @@ private void updateFieldRight(int attachVisible) {
              if (suggestButtonVisible) {
                  layoutParams.rightMargin += dp(48);
              }
@@ -88,7 +88,7 @@ index b17bd4d87b..2c9666bd99 100644
                  layoutParams.rightMargin = dp(50);
              } else {
                  layoutParams.rightMargin = dp(2);
-@@ -12627,6 +12642,15 @@ private void updateFieldRight(int attachVisible) {
+@@ -13418,6 +13433,15 @@ private void updateFieldRight(int attachVisible) {
              layoutParams2.rightMargin = editingMessageObject == null ? Math.max(0, sendButton.width() - dp(DEFAULT_HEIGHT)) : 0;
              recordedAudioPanel.setLayoutParams(layoutParams2);
          }

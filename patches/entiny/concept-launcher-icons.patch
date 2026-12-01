@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/AndroidManifest.xml b/TMessagesProj/src/main/AndroidManifest.xml
-index 544ed44920..7318d98b80 100644
+index cf26597caa..0db89d7363 100644
 --- a/TMessagesProj/src/main/AndroidManifest.xml
 +++ b/TMessagesProj/src/main/AndroidManifest.xml
-@@ -137,7 +137,7 @@
+@@ -140,7 +140,7 @@
              android:enabled="false"
              android:name="org.telegram.messenger.OldIcon"
              android:targetActivity="org.telegram.ui.LaunchActivity"
@@ -11,7 +11,7 @@ index 544ed44920..7318d98b80 100644
              android:icon="@mipmap/ic_launcher_old"
              android:roundIcon="@mipmap/ic_launcher_old"
              android:exported="true">
-@@ -185,6 +185,337 @@
+@@ -188,6 +188,337 @@
  
          <activity-alias
              android:enabled="false"

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 62f4ee2e9a..212e878507 100644
+index 03f38fcb83..dddd18706e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -12672,6 +12672,7 @@ protected void updateRecordInterface(int recordState, boolean animated) {
+@@ -13463,6 +13463,7 @@ protected void updateRecordInterface(int recordState, boolean animated) {
      protected void updateRecordInterface(int recordState, boolean animated) {
          sendAppearSuppressUntil = SystemClock.uptimeMillis() + 1500; // [DICTATION]
          voiceLiveOnRecordState(recordState); // [VOICE-LIVE]

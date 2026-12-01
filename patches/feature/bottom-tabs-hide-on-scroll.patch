@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index ce8e9c36b3..3b0599ca6f 100644
+index 0a608a5b71..e6bf4f6fe2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -313,7 +313,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -315,7 +315,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
      private static final int ANIMATOR_ID_FORWARD_BUTTON_VISIBLE = 7;
      private static final int ANIMATOR_ID_FILTER_TABS_VISIBLE = 8;
      private static final int ANIMATOR_ID_SEARCH_FILTER_TABS_VISIBLE = 9;
@@ -13,7 +13,7 @@ index ce8e9c36b3..3b0599ca6f 100644
      private final BoolAnimator animatorSearchVisible = new BoolAnimator(ANIMATOR_ID_SEARCH_VISIBLE,
              this, CubicBezierInterpolator.EASE_OUT_QUINT, 350);
      private final BoolAnimator animatorDoneButtonVisible = new BoolAnimator(ANIMATOR_ID_DONE_BUTTON_VISIBLE,
-@@ -1162,7 +1165,7 @@ protected void dispatchDraw(Canvas canvas) {
+@@ -1164,7 +1167,7 @@ protected void dispatchDraw(Canvas canvas) {
                      blurredView.draw(canvas);
                  }
              }
@@ -22,7 +22,7 @@ index ce8e9c36b3..3b0599ca6f 100644
                  AndroidUtilities.drawNavigationBarProtection(canvas, this, getThemedColor(Theme.key_windowBackgroundWhite), navigationBarHeight);
              }
              wasDrawn = true;
-@@ -3257,6 +3260,7 @@ public View createView(final Context context) {
+@@ -3260,6 +3263,7 @@ public View createView(final Context context) {
          selectedDialogs.clear();
  
          maximumVelocity = ViewConfiguration.get(context).getScaledMaximumFlingVelocity();
@@ -30,7 +30,7 @@ index ce8e9c36b3..3b0599ca6f 100644
  
          AndroidUtilities.runOnUIThread(() -> Theme.createChatResources(context, false));
  
-@@ -4654,6 +4658,9 @@ public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
+@@ -4658,6 +4662,9 @@ public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
                          }
                      }
                      checkListLoad(viewPage);
@@ -40,7 +40,7 @@ index ce8e9c36b3..3b0599ca6f 100644
                      invalidateScrollY = true;
                      if (fragmentView != null) {
                          fragmentView.invalidate();
-@@ -4678,6 +4685,9 @@ public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
+@@ -4682,6 +4689,9 @@ public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
                                  if (changed && scrollUpdated && (goingDown || scrollingManually) && DialogsFabHelper.hideOnScroll() && !disableActionBarScrolling) {
                                      hideFloatingButton(goingDown);
                                  }
@@ -50,7 +50,7 @@ index ce8e9c36b3..3b0599ca6f 100644
                                  prevPosition = firstVisiblePosition;
                                  prevTop = firstViewTop;
                                  scrollUpdated = true;
-@@ -5321,7 +5331,7 @@ public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
+@@ -5325,7 +5335,7 @@ public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
              if (inu_filterTabsAtBottom) {
                  NonIslandHelper.moveFilterTabBarToBottom(filterTabsView, inu_aboveMaterialTabs);
              }
@@ -59,7 +59,7 @@ index ce8e9c36b3..3b0599ca6f 100644
                  inu_filterTabsBottomFill = new View(context);
                  inu_filterTabsBottomFill.setClickable(true);
                  inu_filterTabsBottomFill.setVisibility(View.GONE);
-@@ -7065,6 +7075,7 @@ private void inu_applyDialogsTitle() {
+@@ -7069,6 +7079,7 @@ private void inu_applyDialogsTitle() {
      }
  
      public void switchToCurrentSelectedMode(boolean animated) {
@@ -67,7 +67,7 @@ index ce8e9c36b3..3b0599ca6f 100644
          for (int a = 0; a < viewPages.length; a++) {
              viewPages[a].listView.stopScroll();
          }
-@@ -9225,7 +9236,8 @@ private void updateFloatingButtonVisibility(boolean animated) {
+@@ -9271,7 +9282,8 @@ private void updateFloatingButtonVisibility(boolean animated) {
      }
  
      public void updateFloatingButtonOffset() {
@@ -77,7 +77,7 @@ index ce8e9c36b3..3b0599ca6f 100644
          final float baseTranslationY = top
              - floatingButtonPanOffset;
  
-@@ -14234,7 +14246,8 @@ private void inu_updateUndoViewMargins() {
+@@ -14285,7 +14297,8 @@ private void inu_updateUndoViewMargins() {
  
      private float inu_getBottomFilterTabsOffset() {
          if (commentView == null) {
@@ -87,7 +87,7 @@ index ce8e9c36b3..3b0599ca6f 100644
          }
          final float aboveInput = windowInsetsStateHolder.getAnimatedMaxBottomInset() + chatInputViewsContainer.getInputBubbleHeight() + (NonIslandHelper.chatElements() ? 0 : dp(9 + 4));
          return lerp((float) navigationBarHeight, aboveInput, animatorForwardButtonVisible.getFloatValue());
-@@ -14259,6 +14272,14 @@ public boolean inu_drawsMainTabsBackground() {
+@@ -14310,6 +14323,14 @@ public boolean inu_drawsMainTabsBackground() {
              && filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE;
      }
  
@@ -102,7 +102,7 @@ index ce8e9c36b3..3b0599ca6f 100644
      public float inu_getClassicBottomFilterTabsVisibility() {
          return inu_filterTabsAtBottom && NonIslandHelper.foldersBar() ? getFilterTabsVisibilityFactor(true) : 0f;
      }
-@@ -14275,7 +14296,16 @@ public int inu_getBottomFilterTabsHeight() {
+@@ -14326,7 +14347,16 @@ public int inu_getBottomFilterTabsHeight() {
  
      @Override
      public void onFactorChanged(int id, float factor, float fraction, FactorAnimator callee) {
@@ -120,7 +120,7 @@ index ce8e9c36b3..3b0599ca6f 100644
              checkUi_menuItems();
              checkUi_searchFieldVisibility();
              checkUi_topPanelVisible();
-@@ -14471,6 +14501,9 @@ private void checkUi_filterTabsVisible() {
+@@ -14522,6 +14552,9 @@ private void checkUi_filterTabsVisible() {
      }
  
      private void checkUi_mainTabsVisible() {
@@ -130,7 +130,7 @@ index ce8e9c36b3..3b0599ca6f 100644
          final boolean mainTabsVisible = !searching && (blurredView == null || blurredView.getBackground() == null || blurredView.getAlpha() < 0.01f || blurredView.getVisibility() == View.GONE);
          if (mainTabsActivityController != null) {
              mainTabsActivityController.setTabsVisible(mainTabsVisible);
-@@ -14637,7 +14670,7 @@ private void invalidateBlurCaptures(int flags) {
+@@ -14688,7 +14721,7 @@ private void invalidateBlurCaptures(int flags) {
  
              boolean hasBottomBlur = false;
              if (hasMainTabs) {
@@ -140,10 +140,10 @@ index ce8e9c36b3..3b0599ca6f 100644
  
                  hasBottomBlur = true;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 68907147a8..7cc62a4a84 100644
+index 2c5679ea24..490777ad76 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -858,6 +858,9 @@ protected void onViewPagerScrollEnd() {
+@@ -859,6 +859,9 @@ protected void onViewPagerScrollEnd() {
              if (currentPosition != profile) {
                  dropFragmentAtPosition(profile);
              }
@@ -153,7 +153,7 @@ index 68907147a8..7cc62a4a84 100644
              if (pendingFolderId != null && currentPosition == MainTabsHelper.chatsPosition() && dialogsActivity != null) {
                  dialogsActivity.scrollToFolder(pendingFolderId);
                  pendingFolderId = null;
-@@ -878,6 +881,9 @@ protected void onViewPagerTabAnimationUpdate(boolean manual) {
+@@ -879,6 +882,9 @@ protected void onViewPagerTabAnimationUpdate(boolean manual) {
              }
          }
  
@@ -163,7 +163,7 @@ index 68907147a8..7cc62a4a84 100644
          checkUi_fadeView();
          blur3_invalidateBlur();
          contentView.invalidate();
-@@ -1213,13 +1219,21 @@ private boolean inu_getChatsOwnTabsSpan(RectF out) {
+@@ -1215,13 +1221,21 @@ private boolean inu_getChatsOwnTabsSpan(RectF out) {
          return true;
      }
  
@@ -186,7 +186,7 @@ index 68907147a8..7cc62a4a84 100644
      }
  
      private void checkUi_fadeView() {
-@@ -1236,7 +1250,7 @@ private void checkUi_fadeView() {
+@@ -1238,7 +1252,7 @@ private void checkUi_fadeView() {
          final float animatedPosition = viewPager.getPositionAnimated();
          final float isProfile = 1f - MathUtils.clamp(Math.abs(MainTabsHelper.indexToPosition(INDEX_PROFILE) - animatedPosition), 0, 1);
          final float hide = 1f - AndroidUtilities.getNavigationBarThirdButtonsFactor(0, 1f, navigationBarHeight);
@@ -195,7 +195,7 @@ index 68907147a8..7cc62a4a84 100644
          if (tabletLayout) {
              alpha = 0.0f;
          }
-@@ -1259,7 +1273,7 @@ private void checkUi_tabsPosition() {
+@@ -1261,7 +1275,7 @@ private void checkUi_tabsPosition() {
          final int normalY = -(updateLayoutHeight);
          final int hiddenY = normalY + dp(MainTabsHelper.isCompact() ? 30 : 40);
  
@@ -204,7 +204,7 @@ index 68907147a8..7cc62a4a84 100644
          final float scale = lerp(0.85f, 1f, factor);
  
          tabsViewWrapper.setTranslationY(lerp(hiddenY, normalY, factor));
-@@ -1330,6 +1344,12 @@ public void inu_onBottomFilterTabsChanged() {
+@@ -1332,6 +1346,12 @@ public void inu_onBottomFilterTabsChanged() {
          public void inu_onBottomFilterTabsChanged() {
              inu_checkUi_tabsDivider();
          }

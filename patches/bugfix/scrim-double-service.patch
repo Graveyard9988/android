@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 5a2fb7ba26..fa77d8d41b 100644
+index 027e2380a0..629be19692 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -6240,6 +6240,7 @@ public boolean drawChild(Canvas canvas, View child, long drawingTime) {
+@@ -6315,6 +6315,7 @@ public boolean drawChild(Canvas canvas, View child, long drawingTime) {
                  int clipLeft = 0;
                  int clipBottom = 0;
                  boolean skipDraw = child == scrimView && scrimViewTask == null;
@@ -10,7 +10,7 @@ index 5a2fb7ba26..fa77d8d41b 100644
                  IMessageCell mcell = null;
                  ChatMessageCell cell;
                  ChatActionCell actionCell = null;
-@@ -6277,6 +6278,7 @@ public boolean drawChild(Canvas canvas, View child, long drawingTime) {
+@@ -6352,6 +6353,7 @@ public boolean drawChild(Canvas canvas, View child, long drawingTime) {
                          ChatMessageCell cell2 = (ChatMessageCell) scrimView;
                          if (cell2.getCurrentMessagesGroup() != null && cell2.getCurrentMessagesGroup() == group) {
                              skipDraw = true;
@@ -18,7 +18,7 @@ index 5a2fb7ba26..fa77d8d41b 100644
                          }
                      }
                      if (skipDraw) {
-@@ -6303,6 +6305,7 @@ public boolean drawChild(Canvas canvas, View child, long drawingTime) {
+@@ -6378,6 +6380,7 @@ public boolean drawChild(Canvas canvas, View child, long drawingTime) {
                      skipDraw = false;
                  }
  
@@ -26,7 +26,7 @@ index 5a2fb7ba26..fa77d8d41b 100644
                  boolean result;
                  if (!skipDraw) {
                      boolean clipToGroupBounds = (cell != null && !cell.transitionParams.needsStopClipping) && (group != null && group.transitionParams.backgroundChangeBounds) && !cell.isCompactLayout();
-@@ -6321,7 +6324,10 @@ public boolean drawChild(Canvas canvas, View child, long drawingTime) {
+@@ -6396,7 +6399,10 @@ public boolean drawChild(Canvas canvas, View child, long drawingTime) {
                                  b - AndroidUtilities.dp(4)
                          );
                      }
@@ -38,7 +38,7 @@ index 5a2fb7ba26..fa77d8d41b 100644
                          canvas.save();
                          canvas.translate(cell.getX(), cell.getY());
                          cell.drawInternal(canvas);
-@@ -6351,6 +6357,7 @@ public boolean drawChild(Canvas canvas, View child, long drawingTime) {
+@@ -6426,6 +6432,7 @@ public boolean drawChild(Canvas canvas, View child, long drawingTime) {
                  } else {
                      result = false;
                  }
@@ -46,7 +46,7 @@ index 5a2fb7ba26..fa77d8d41b 100644
                  if (clipLeft != 0 || clipBottom != 0) {
                      canvas.restore();
                  }
-@@ -6376,7 +6383,7 @@ public boolean drawChild(Canvas canvas, View child, long drawingTime) {
+@@ -6451,7 +6458,7 @@ public boolean drawChild(Canvas canvas, View child, long drawingTime) {
                  if (cell != null) {
                      final MessageObject message = cell.getMessageObject();
                      final MessageObject.GroupedMessagePosition position = cell.getCurrentPosition();

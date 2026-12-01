@@ -49,7 +49,7 @@ index 8d45a83f9b..cc931dc2e2 100644
  
          HeaderCell headerCell = new HeaderCell(getContext());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BoostsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BoostsActivity.java
-index e15aac0bad..55109bea5d 100644
+index 31e1a7a437..2a60dfbd80 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/BoostsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/BoostsActivity.java
 @@ -161,10 +161,12 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
@@ -328,7 +328,7 @@ index 2f40038765..774c1e8e36 100644
          }
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChannelBoostLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/ChannelBoostLayout.java
-index cba91f7221..cd068b094d 100644
+index 59a0da681a..7aab57983c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChannelBoostLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChannelBoostLayout.java
 @@ -135,10 +135,12 @@ public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int
@@ -427,7 +427,7 @@ index 0bd42890c4..8daecdb462 100644
                  case VIEW_TYPE_EXPANDABLE_SWITCH:
                  case VIEW_TYPE_SWITCH_CELL:
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatUsersActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatUsersActivity.java
-index 4ebd7e9352..715cd2efe9 100644
+index 14b2db7210..e2284b09c4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatUsersActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatUsersActivity.java
 @@ -3742,6 +3742,9 @@ public void run() {
@@ -937,7 +937,7 @@ index c30da27455..a0b99cd316 100644
                  if (needDivider) {
                      canvas.drawLine(dp(64) + textView.getTranslationX(), getMeasuredHeight() - 1, getMeasuredWidth(), getMeasuredHeight() - 1, Theme.dividerPaint);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LogoutActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LogoutActivity.java
-index 55854b71ca..0c19540e7e 100644
+index 09edbb4c22..1c6b4254e3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LogoutActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LogoutActivity.java
 @@ -311,7 +311,9 @@ public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType
@@ -969,7 +969,7 @@ index 91d8c10890..c02ca311d7 100644
                      break;
                  case 4:
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PeerColorActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/PeerColorActivity.java
-index 936f20624d..ed007799b4 100644
+index 0b4ccf8231..0649b8f60a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PeerColorActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PeerColorActivity.java
 @@ -2512,10 +2512,13 @@ private float rtl(float x) {
@@ -1022,10 +1022,10 @@ index 271182cc7d..5321fd3f6d 100644
              }
              view.setLayoutParams(new RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT));
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index 33ed907c40..eb860338a1 100644
+index 77eee502c0..e15fac9ada 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -1349,6 +1349,8 @@ public void set(
+@@ -1348,6 +1348,8 @@ public void set(
              titleView.setTranslationX(icon == 0 ? dp(2) : 0);
              subtitleView.setTranslationX(icon == 0 ? dp(2) : 0);
  
@@ -1034,7 +1034,7 @@ index 33ed907c40..eb860338a1 100644
              iconBackground.setColor(iconColorTop, iconColorBottom);
              iconView.setImageResource(icon);
              titleView.setText(title);
-@@ -1365,6 +1367,13 @@ public void setValue(CharSequence value) {
+@@ -1364,6 +1366,13 @@ public void setValue(CharSequence value) {
  
          @Override
          protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
@@ -1048,7 +1048,7 @@ index 33ed907c40..eb860338a1 100644
              super.onMeasure(
                  MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.EXACTLY),
                  MeasureSpec.makeMeasureSpec(dp(mini ? 44 : twoLines ? 60 : 50), MeasureSpec.EXACTLY)
-@@ -1393,8 +1402,17 @@ public void setDrawBorder(boolean drawBorder) {
+@@ -1392,8 +1401,17 @@ public void setDrawBorder(boolean drawBorder) {
                  this.border = drawBorder;
              }
  

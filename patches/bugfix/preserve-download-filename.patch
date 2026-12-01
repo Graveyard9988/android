@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index d35281d326..2e6a10adc7 100644
+index 48d57fabf4..8da066bcc0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -6158,7 +6158,7 @@ public static void saveFile(String fullPath, Context context, final int type, fi
+@@ -6154,7 +6154,7 @@ public static void saveFile(String fullPath, Context context, final int type, fi
                      Uri uri;
                      boolean result = true;
                      if (Build.VERSION.SDK_INT >= 29) {

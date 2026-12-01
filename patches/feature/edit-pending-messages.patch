@@ -108,7 +108,7 @@ index 50fcf0ee8f..b29025b7fd 100644
      uint32_t serverFailureCount = 0;
      TLObject *rawRequest;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 3239bb518f..b878584d9e 100644
+index fa20d71657..2942bf1c7e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 @@ -12108,7 +12108,7 @@ public static boolean canEditMessage(int currentAccount, TLRPC.Message message, 
@@ -121,7 +121,7 @@ index 3239bb518f..b878584d9e 100644
          }
          final TLRPC.MessageMedia media = getMedia(message);
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 653460da73..00151cb632 100644
+index b6be0bbed1..ea4fcc010a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 @@ -137,7 +137,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
@@ -151,7 +151,7 @@ index 653460da73..00151cb632 100644
          if (params == null) {
              params = new HashMap<>();
          }
-@@ -8639,6 +8643,7 @@ protected void performSendMessageRequest(final TLObject req, final MessageObject
+@@ -8638,6 +8642,7 @@ protected void performSendMessageRequest(final TLObject req, final MessageObject
                  getNotificationCenter().postNotificationName(NotificationCenter.messageReceivedByAck, msg_id);
              });
          }, ConnectionsManager.RequestFlagCanCompress | ConnectionsManager.RequestFlagInvokeAfter | (req instanceof TLRPC.TL_messages_sendMessage ? ConnectionsManager.RequestFlagNeedQuickAck : 0));
@@ -160,10 +160,10 @@ index 653460da73..00151cb632 100644
              parentMessage.sendDelayedRequests();
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index 0dffdce9c0..dc48b9fbbb 100644
+index c05bd9e510..b2c21766d8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -171,6 +171,32 @@ public void failNotRunningRequest(int requestToken) {
+@@ -172,6 +172,32 @@ public void failNotRunningRequest(int requestToken) {
          });
      }
  
@@ -196,7 +196,7 @@ index 0dffdce9c0..dc48b9fbbb 100644
      private static class ResolvedDomain {
  
          public ArrayList<String> addresses;
-@@ -1068,6 +1094,7 @@ public static void setProxySettings(boolean enabled, ProxySettings settings) {
+@@ -1070,6 +1096,7 @@ public static void setProxySettings(boolean enabled, ProxySettings settings) {
      public static native void native_onHostNameResolved(String host, long address, String ip);
      public static native void native_discardConnection(int currentAccount, int datacenterId, int connectionType);
      public static native void native_failNotRunningRequest(int currentAccount, int token);
@@ -205,10 +205,10 @@ index 0dffdce9c0..dc48b9fbbb 100644
      public static native void native_receivedCaptchaResult(int currentAccount, int requestToken, int generation, String token);
      public static native boolean native_isGoodPrime(byte[] prime, int g);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index a3c16f7163..2e5f415ead 100644
+index dd863921df..c735f4c8c2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -34476,7 +34476,7 @@ private void startEditingMessageObject(MessageObject messageObject, boolean asSu
+@@ -35011,7 +35011,7 @@ private void startEditingMessageObject(MessageObject messageObject, boolean asSu
          updatePinnedMessageView(true);
          updateVisibleRows();
  
@@ -217,7 +217,7 @@ index a3c16f7163..2e5f415ead 100644
              TLRPC.TL_messages_getMessageEditData req = new TLRPC.TL_messages_getMessageEditData();
              req.peer = getMessagesController().getInputPeer(dialog_id);
              req.id = messageObject.getId();
-@@ -47049,6 +47049,11 @@ public void fillMessageMenu(
+@@ -47642,6 +47642,11 @@ public void fillMessageMenu(
                  options.add(OPTION_COPY);
                  icons.add(R.drawable.msg_copy);
              }

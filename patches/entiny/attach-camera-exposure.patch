@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraController.java b/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraController.java
-index a71a629782..dee4d93534 100644
+index 88e1d7c1c8..a9f96c6d02 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraController.java
-@@ -716,6 +716,10 @@ public void recordVideo(final Object sessionObject, final File path, boolean mir
+@@ -710,6 +710,10 @@ public void recordVideo(final Object sessionObject, final File path, boolean mir
                              Size pictureSize;
                              pictureSize = new Size(16, 9);
                              pictureSize = CameraController.chooseOptimalSize(info.getPictureSizes(), 720, 480, pictureSize, false);

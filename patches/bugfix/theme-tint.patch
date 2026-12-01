@@ -16,10 +16,10 @@ index bcd4f84a02..b58ec05ad2 100644
          videoTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 12);
          videoTextView.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java
-index f0e680aa51..97ecb6e111 100644
+index 6d64975441..dcc797d403 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java
-@@ -1121,7 +1121,7 @@ protected void onDraw(Canvas canvas) {
+@@ -1159,7 +1159,7 @@ protected void onDraw(Canvas canvas) {
              final float s = openButtonBounce.getScale(.06f);
              canvas.scale(s, s, openButtonRect.centerX(), openButtonRect.centerY());
              canvas.drawRoundRect(openButtonRect, openButtonRect.height() / 2.0f, openButtonRect.height() / 2.0f, openButtonBackgroundPaint);
@@ -158,7 +158,7 @@ index 6de2fce25f..9413c834a6 100644
                  linkIcon.draw(canvas);
              }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index eb860338a1..e0b1c2c477 100644
+index e15fac9ada..35aa8cad37 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 @@ -441,6 +441,7 @@ protected void onDraw(Canvas canvas) {

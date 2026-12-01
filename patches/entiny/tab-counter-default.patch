@@ -13,10 +13,10 @@ index f8eae0f869..6369a84c99 100644
                      int encryptedChatId = DialogObject.getEncryptedChatId(did);
                      if (!encryptedToLoad.contains(encryptedChatId)) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 67459d0ac2..f4bd2ac5bf 100644
+index a35774e8c2..653c20ba9c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3713,7 +3713,7 @@ public int getTabCounter(int tabId) {
+@@ -3716,7 +3716,7 @@ public int getTabCounter(int tabId) {
                      if (desu.inugram.InuConfig.FOLDERS_UNREAD_COUNTER_MODE.getValue() == desu.inugram.InuConfig.FoldersUnreadCounterModeItem.HIDE) {
                          return 0;
                      }

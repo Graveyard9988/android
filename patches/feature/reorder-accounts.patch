@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
-index 9d5140aa0e..87918456b3 100644
+index 397b37facc..5bafdb7d72 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
-@@ -7705,7 +7705,12 @@ public static AlertDialog createAccountSelectDialog(Activity parentActivity, fin
+@@ -7650,7 +7650,12 @@ public static AlertDialog createAccountSelectDialog(Activity parentActivity, fin
  
          final LinearLayout linearLayout = new LinearLayout(parentActivity);
          linearLayout.setOrientation(LinearLayout.VERTICAL);
@@ -16,10 +16,10 @@ index 9d5140aa0e..87918456b3 100644
              if (u != null) {
                  AccountSelectCell cell = new AccountSelectCell(parentActivity, false);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index a8d72f347d..97395ec0d3 100644
+index 00e04906af..de338cd437 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -674,16 +674,7 @@ public ItemOptions openAccountSelector(View button) {
+@@ -681,16 +681,7 @@ public ItemOptions openAccountSelector(View button) {
                  accountNumbers.add(a);
              }
          }
@@ -38,7 +38,7 @@ index a8d72f347d..97395ec0d3 100644
          ItemOptions o = ItemOptions.makeOptions(this, button);
          if (UserConfig.getActivatedAccountsCount() < UserConfig.MAX_ACCOUNT_COUNT) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index e3a22387d7..bd0e200d08 100644
+index 1a534319aa..a1c2a5f7ce 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 @@ -280,6 +280,8 @@ public void onItemClick(int id) {

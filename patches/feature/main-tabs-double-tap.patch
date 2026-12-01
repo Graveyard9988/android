@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index b1310baaec..a8d72f347d 100644
+index df54c13ed5..00e04906af 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -381,7 +381,11 @@ public View createView(Context context) {
+@@ -398,7 +398,11 @@ public View createView(Context context) {
              final GlassTabView view = tabs[index];
  
              final int position = indexToPosition(index);

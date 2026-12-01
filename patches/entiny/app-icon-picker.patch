@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java
-index 347e3eeb78..bdcdb8b005 100644
+index dcad4c3195..ab2b281b15 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java
 @@ -781,9 +781,9 @@ private void updateRows(boolean notify) {
@@ -29,7 +29,7 @@ index 347e3eeb78..bdcdb8b005 100644
              }
          } else if (id == NotificationCenter.themeListUpdated) {
              updateRows(true);
-@@ -2580,7 +2584,8 @@ public boolean onInterceptTouchEvent(MotionEvent e) {
+@@ -2576,7 +2580,8 @@ public boolean onInterceptTouchEvent(MotionEvent e) {
                      view = new RadioButtonCell(mContext);
                      break;
                  case TYPE_APP_ICON:

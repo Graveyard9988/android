@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-index d46152bc39..e07bd74aa5 100644
+index 641b985d11..fbbb78485c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 @@ -1127,12 +1127,13 @@ public static void getBitmapFromSurface(SurfaceView surfaceView, Bitmap surfaceB
@@ -19,10 +19,10 @@ index d46152bc39..e07bd74aa5 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 8b36ab26b5..f481f47069 100644
+index 939c5fd3a3..9ccc1b7c39 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -6585,8 +6585,12 @@ public void setVisibility(int visibility) {
+@@ -6694,8 +6694,12 @@ public void setVisibility(int visibility) {
  
                  if (usedSurfaceView) {
                      Bitmap toBitmap = Bitmap.createBitmap(videoSurfaceView.getWidth(), videoSurfaceView.getHeight(), Bitmap.Config.ARGB_8888);
@@ -37,7 +37,7 @@ index 8b36ab26b5..f481f47069 100644
                      });
                  } else {
                      Bitmap src = videoTextureView.getBitmap(videoTextureView.getWidth(), videoTextureView.getHeight());
-@@ -9043,8 +9047,8 @@ private void switchToPip(boolean fromGesture) {
+@@ -9155,8 +9159,8 @@ private void switchToPip() {
                      try {
                          if (usedSurfaceView) {
                              Bitmap toBitmap = Bitmap.createBitmap(bitmap);
@@ -48,39 +48,45 @@ index 8b36ab26b5..f481f47069 100644
                                  animation.replaceAnimatedBitmap(toBitmap);
                                  animation.invalidateInternal();
                              });
-@@ -9134,27 +9138,23 @@ public void getOutline(View view, Outline outline) {
-                     Bitmap bitmap = Bitmaps.createBitmap(videoSurfaceView.getWidth(), videoSurfaceView.getHeight(), Bitmap.Config.ARGB_8888);
-                     awaitBeforeAnimation = true;
-                     final boolean[] started = new boolean[1];
--                    AndroidUtilities.getBitmapFromSurface(videoSurfaceView, bitmap, () -> {
+@@ -9231,31 +9235,23 @@ public void getOutline(View view, Outline outline) {
+                 Bitmap bitmap = Bitmaps.createBitmap(videoSurfaceView.getWidth(), videoSurfaceView.getHeight(), Bitmap.Config.ARGB_8888);
+                 awaitBeforeAnimation = true;
+                 final boolean[] started = new boolean[1];
+-                AndroidUtilities.getBitmapFromSurface(videoSurfaceView, bitmap, () -> {
+-                    if (textureImageView != null) {
++                final Runnable startOnce = () -> {
++                    if (started[0]) return;
++                    started[0] = true;
++                    start.run();
++                };
++                AndroidUtilities.getBitmapFromSurface(videoSurfaceView, bitmap, success -> {
++                    if (started[0]) return;
++                    if (success && textureImageView != null) {
+                         textureImageView.setImageBitmap(bitmap);
+                         textureImageView.setVisibility(View.VISIBLE);
+                         if (videoSurfaceView != null) {
+                             videoSurfaceView.setVisibility(View.INVISIBLE);
+                         }
+-                        if (!started[0]) {
+-                            started[0] = true;
+-                            start.run();
+-                        }
+                     }
++                    startOnce.run();
+                 });
+-                AndroidUtilities.runOnUIThread(() -> {
+-                    if (!started[0]) {
 -                        if (textureImageView != null) {
-+                    AndroidUtilities.getBitmapFromSurface(videoSurfaceView, bitmap, success -> {
-+                        if (started[0]) {
-+                            return;
-+                        }
-+                        // on failed capture keep the live surface and let it animate instead of flashing an empty (red) snapshot
-+                        if (success && textureImageView != null) {
-                             textureImageView.setImageBitmap(bitmap);
-                             textureImageView.setVisibility(View.VISIBLE);
-                             if (videoSurfaceView != null) {
-                                 videoSurfaceView.setVisibility(View.INVISIBLE);
-                             }
--                            if (!started[0]) {
--                                started[0] = true;
--                                start.run();
--                            }
-                         }
-+                        started[0] = true;
-+                        start.run();
-                     });
-                     AndroidUtilities.runOnUIThread(() -> {
-                         if (!started[0]) {
--                            if (textureImageView != null) {
--                                textureImageView.setVisibility(View.VISIBLE);
--                            }
--                            if (videoSurfaceView != null) {
--                                videoSurfaceView.setVisibility(View.INVISIBLE);
--                            }
-                             started[0] = true;
-                             start.run();
-                         }
+-                            textureImageView.setVisibility(View.VISIBLE);
+-                        }
+-                        if (videoSurfaceView != null) {
+-                            videoSurfaceView.setVisibility(View.INVISIBLE);
+-                        }
+-                        started[0] = true;
+-                        start.run();
+-                    }
+-                }, 600);
++                AndroidUtilities.runOnUIThread(startOnce, 600);
+             } else {
+                 textureImageView.setVisibility(View.VISIBLE);
+                 videoSurfaceView.setVisibility(View.INVISIBLE);

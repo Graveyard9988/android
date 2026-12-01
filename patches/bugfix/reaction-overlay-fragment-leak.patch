@@ -1,10 +1,10 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index d7a85df7aa..9b70ccf9a7 100644
+index 8ed2da91f4..796f8c7ff1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -3361,6 +3361,7 @@ public void onFragmentDestroy() {
-     public void onFragmentDestroy() {
+@@ -3407,6 +3407,7 @@ public void onFragmentDestroy() {
          TranscribeButton.stopLocal(dialog_id); // [DICTATION] on-device transcriptions of this chat's voice messages
+         getMessagesController().setSkipPeerDialogOnLoad(classGuid, false);
          super.onFragmentDestroy();
 +        ReactionsEffectOverlay.dismissByFragment(this);
          if (messageMetricsView != null) {

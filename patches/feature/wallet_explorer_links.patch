@@ -110,7 +110,7 @@ index bb80c3aeb8..14d9683e8f 100644
          else animateTo(0);
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Wallet/WalletActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/Wallet/WalletActivity.java
-index 4854f92be3..ca9c5b0bb5 100644
+index 4c6e6bf7c0..24f23fade1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Wallet/WalletActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Wallet/WalletActivity.java
 @@ -485,6 +485,10 @@ public View createView(Context context) {
@@ -124,7 +124,7 @@ index 4854f92be3..ca9c5b0bb5 100644
              .addGap()
              .add(R.drawable.wallet_help, LocaleController.getString(R.string.WalletWhatIsWallet), () -> {
                  o.dismiss();
-@@ -3600,16 +3604,17 @@ private static void openTransactionInExplorer(Context context, int currentAccoun
+@@ -3604,16 +3608,17 @@ private static void openTransactionInExplorer(Context context, int currentAccoun
          if (TextUtils.isEmpty(hash)) {
              return;
          }
@@ -132,7 +132,7 @@ index 4854f92be3..ca9c5b0bb5 100644
 +    }
 +
 +    public static void inu_openInExplorer(Context context, int currentAccount, String path) {
-         String baseUrl = MessagesController.getInstance(currentAccount).tonBlockchainExplorerUrl;
+         String baseUrl = MessagesController.getInstance(currentAccount).config.tonBlockchainExplorerUrl.get();
          if (TextUtils.isEmpty(baseUrl)) {
              baseUrl = "https://tonviewer.com/";
          } else if (!baseUrl.endsWith("/")) {

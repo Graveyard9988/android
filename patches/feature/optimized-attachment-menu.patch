@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
-index 1b4204c427..7a1390a794 100644
+index ca9bca9b97..373121d38c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
 @@ -2039,6 +2039,9 @@ public void setImageAndClear(final Drawable image, String decrementKey) {
@@ -65,10 +65,10 @@ index bf35319505..cc83590b7d 100644
  
      @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 2d3590550a..874a385b8f 100644
+index b23c5988a3..3eed463cc7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -2259,7 +2259,9 @@ public void draw(Canvas canvas) {
+@@ -2322,7 +2322,9 @@ public void draw(Canvas canvas) {
                  return;
              }
  
@@ -79,7 +79,7 @@ index 2d3590550a..874a385b8f 100644
                  animatingImageView.getClippedVisibleRect(visibleRect);
                  if (!visibleRect.isEmpty()) {
                      visibleRect.inset(dp(1f), dp(1f));
-@@ -6346,7 +6348,9 @@ protected void drawBlur(Canvas canvas, RectF rect) {
+@@ -6455,7 +6457,9 @@ protected void drawBlur(Canvas canvas, RectF rect) {
  
              @Override
              public void invalidate() {
@@ -90,7 +90,7 @@ index 2d3590550a..874a385b8f 100644
                      return;
                  }
                  super.invalidate();
-@@ -6803,6 +6807,21 @@ public void setTranslationY(float translationY) {
+@@ -6912,6 +6916,21 @@ public void setTranslationY(float translationY) {
              private final Path path = new Path();
  
              @Override
@@ -112,7 +112,7 @@ index 2d3590550a..874a385b8f 100644
              protected boolean customBlur() {
                  return true;
              }
-@@ -6901,7 +6920,9 @@ protected void onUpdateShowKeyboard(float keyboardT) {
+@@ -7010,7 +7029,9 @@ protected void onUpdateShowKeyboard(float keyboardT) {
  
              @Override
              public void invalidate() {
@@ -123,7 +123,7 @@ index 2d3590550a..874a385b8f 100644
                      return;
                  }
                  super.invalidate();
-@@ -6968,6 +6989,21 @@ protected void openedKeyboard() {
+@@ -7077,6 +7098,21 @@ protected void openedKeyboard() {
              private final Path path = new Path();
  
              @Override
@@ -145,7 +145,7 @@ index 2d3590550a..874a385b8f 100644
              protected boolean customBlur() {
                  return true;
              }
-@@ -7011,7 +7047,9 @@ protected boolean captionLimitToast() {
+@@ -7120,7 +7156,9 @@ protected boolean captionLimitToast() {
  
              @Override
              public void invalidate() {
@@ -156,7 +156,7 @@ index 2d3590550a..874a385b8f 100644
                      return;
                  }
                  super.invalidate();
-@@ -14585,6 +14623,11 @@ private void onPhotoShow(final MessageObject messageObject, final TLRPC.FileLoca
+@@ -14693,6 +14731,11 @@ private void onPhotoShow(final MessageObject messageObject, final TLRPC.FileLoca
                  paintItem.setVisibility(View.GONE);
                  tuneItem.setVisibility(View.GONE);
              }
@@ -168,7 +168,7 @@ index 2d3590550a..874a385b8f 100644
              updateSelectedCount();
          } else {
              setImageIndex(index);
-@@ -16974,7 +17017,7 @@ private void setIndexToImage(ImageReceiver imageReceiver, int index, CropTransfo
+@@ -17082,7 +17125,7 @@ private void setIndexToImage(ImageReceiver imageReceiver, int index, CropTransfo
                          imageReceiver.setImage(ImageLocation.getForWebFile(webDocument), filter, placeHolder != null ? new BitmapDrawable(placeHolder.bitmap) : (isVideo && parentActivity != null ? parentActivity.getResources().getDrawable(R.drawable.nophotos) : null), null, object, cacheType);
                      }
                  } else {
@@ -177,7 +177,7 @@ index 2d3590550a..874a385b8f 100644
                  }
  
                  if (cropTransform != null) {
-@@ -17998,8 +18041,18 @@ public boolean onPreDraw() {
+@@ -18106,8 +18149,18 @@ public boolean onPreDraw() {
                      if (provider != null) {
                          provider.onPreOpen();
                      }
@@ -196,7 +196,7 @@ index 2d3590550a..874a385b8f 100644
                          if (containerView == null || windowView == null) {
                              return;
                          }
-@@ -18057,8 +18110,18 @@ public boolean onPreDraw() {
+@@ -18165,8 +18218,18 @@ public boolean onPreDraw() {
                          if (animatingImageViews.length > 1) {
                              animators.add(ObjectAnimator.ofFloat(animatingImageView, View.ALPHA, 0f, 1f));
                          }
@@ -215,7 +215,7 @@ index 2d3590550a..874a385b8f 100644
                          animators.add(ObjectAnimator.ofFloat(navigationBar, View.ALPHA, 0.0f, 1.0f));
                          if (sendPhotoType == SELECT_TYPE_AVATAR) {
                              animators.add(ObjectAnimator.ofFloat(photoCropView, View.ALPHA, 0, 1.0f));
-@@ -18079,7 +18142,11 @@ public void onAnimationEnd(Animator animation) {
+@@ -18187,7 +18250,11 @@ public void onAnimationEnd(Animator animation) {
                              }
                          });
  
@@ -228,7 +228,7 @@ index 2d3590550a..874a385b8f 100644
                          setCaptionHwLayerEnabled(false);
                          transitionAnimationStartTime = System.currentTimeMillis();
                          AndroidUtilities.runOnUIThread(() -> {
-@@ -18894,6 +18961,7 @@ private void removeObservers() {
+@@ -19002,6 +19069,7 @@ private void removeObservers() {
      }
  
      public void destroyPhotoViewer() {
@@ -236,7 +236,7 @@ index 2d3590550a..874a385b8f 100644
          desu.inugram.helpers.media.AttachmentPreviewHelper.clearAttachmentPreviews(this);
          if (parentActivity == null || windowView == null) {
              return;
-@@ -18938,6 +19006,7 @@ public void destroyPhotoViewer() {
+@@ -19046,6 +19114,7 @@ public void destroyPhotoViewer() {
      }
  
      private void onPhotoClosed(PlaceProviderObject object) {
@@ -244,7 +244,7 @@ index 2d3590550a..874a385b8f 100644
          desu.inugram.helpers.media.AttachmentPreviewHelper.clearAttachmentPreviews(this);
          if (doneButtonPressed) {
              releasePlayer(true);
-@@ -20723,13 +20792,17 @@ private void drawFancyShadows(Canvas canvas) {
+@@ -20827,13 +20896,17 @@ private void drawFancyShadows(Canvas canvas) {
          if (!fancyShadows) {
              return;
          }
@@ -267,7 +267,7 @@ index 2d3590550a..874a385b8f 100644
  
          if (clipFancyShadows == null) {
              clipFancyShadows = new Path();
-@@ -22391,6 +22464,10 @@ private int getThemedColor(int key) {
+@@ -22491,6 +22564,10 @@ private int getThemedColor(int key) {
      private final LongSparseArray<RenderNode> matrixRenderNodes = new LongSparseArray<>();
  
      public boolean BLUR_RENDERNODE() {
@@ -278,7 +278,7 @@ index 2d3590550a..874a385b8f 100644
          return !textureViewSkipRender
              && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
              && SharedConfig.useNewBlur
-@@ -22471,7 +22548,9 @@ public void drawCaptionBlur(Canvas canvas, BlurringShader.StoryBlurDrawer drawer
+@@ -22571,7 +22648,9 @@ public void drawCaptionBlur(Canvas canvas, BlurringShader.StoryBlurDrawer drawer
      }
  
      public void drawCaptionBlur(Canvas canvas, BlurringShader.StoryBlurDrawer drawer, int bgColor, int overlayColor, boolean clip, boolean allowTransparent, boolean allowCrossfade, boolean glass) {
@@ -289,7 +289,7 @@ index 2d3590550a..874a385b8f 100644
              bgColor = Theme.multAlpha(bgColor, 0.75f);
          }
          if (BLUR_RENDERNODE()) {
-@@ -22492,7 +22571,7 @@ public void drawCaptionBlur(Canvas canvas, BlurringShader.StoryBlurDrawer drawer
+@@ -22592,7 +22671,7 @@ public void drawCaptionBlur(Canvas canvas, BlurringShader.StoryBlurDrawer drawer
              }
              return;
          }
@@ -298,7 +298,7 @@ index 2d3590550a..874a385b8f 100644
  
          drawer.paint.setShader(null);
          if (bgColor != 0) {
-@@ -22501,7 +22580,7 @@ public void drawCaptionBlur(Canvas canvas, BlurringShader.StoryBlurDrawer drawer
+@@ -22601,7 +22680,7 @@ public void drawCaptionBlur(Canvas canvas, BlurringShader.StoryBlurDrawer drawer
              canvas.drawPaint(drawer.paint);
          }
  
@@ -307,7 +307,7 @@ index 2d3590550a..874a385b8f 100644
              blurAlpha.set(0, true);
              if (overlayColor != 0) {
                  drawer.paint.setColor(overlayColor);
-@@ -23059,6 +23138,9 @@ private void invalidateBlur() {
+@@ -23159,6 +23238,9 @@ private void invalidateBlur() {
          if (stickerMakerView != null && stickerMakerView.isThanosInProgress) {
              return;
          }
@@ -317,7 +317,7 @@ index 2d3590550a..874a385b8f 100644
          if (!BLUR_RENDERNODE() && !SharedConfig.photoViewerBlurEnabled()) {
              return;
          }
-@@ -24367,6 +24449,12 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -24532,6 +24614,12 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
              // setMeasuredDimension(widthSize, heightSize);
              ViewGroup.LayoutParams layoutParams = animatingImageView.getLayoutParams();
              animatingImageView.measure(MeasureSpec.makeMeasureSpec(layoutParams.width, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(layoutParams.height, MeasureSpec.AT_MOST));

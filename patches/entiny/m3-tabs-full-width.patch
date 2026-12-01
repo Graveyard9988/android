@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
-index 4f7b44c90c..b31321435b 100644
+index 1bd6f0148f..ab5d5a8c0c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
-@@ -702,9 +702,18 @@ public void setAttachBotUser(TLRPC.User user, int currentAccount) {
+@@ -703,9 +703,18 @@ public void setAttachBotUser(TLRPC.User user, int currentAccount) {
          }
          avatarDrawable.setInfo(currentAccount, user);
          backupImageView.setForUserOrChat(user, avatarDrawable);
@@ -24,7 +24,7 @@ index 4f7b44c90c..b31321435b 100644
          backupImageView.setColorFilter(null);
          needUpdateBackupViewColor = false;
          invalidate();
-@@ -717,12 +726,17 @@ public void inu_setMaterialTabs() {
+@@ -718,12 +727,17 @@ public void inu_setMaterialTabs() {
      public void inu_setMaterialTabs() {
          inu_materialTabs = true;
          final int iconSize = (int) M3MainTabsHelper.ICON_SIZE;
@@ -44,7 +44,7 @@ index 4f7b44c90c..b31321435b 100644
          }
          textView.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, M3MainTabsHelper.LABEL_HEIGHT, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, M3MainTabsHelper.LABEL_TOP_MARGIN, 0, 0));
          M3MainTabsHelper.applyTabRipple(this, colorSelected);
-@@ -741,11 +755,17 @@ public void setMainTabsCompact(boolean compact) {
+@@ -742,11 +756,17 @@ public void setMainTabsCompact(boolean compact) {
              setContentDescription(null);
          }
  
@@ -66,10 +66,10 @@ index 4f7b44c90c..b31321435b 100644
              imageView.setLayoutParams(compact ?
                  LayoutHelper.createFrame(24, 24, Gravity.CENTER) :
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 4e075904c1..9b82b72d7d 100644
+index 6c9c7cbc8a..cd0d1eeea7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -513,7 +513,8 @@ public boolean onTouchEvent(android.view.MotionEvent event) {
+@@ -514,7 +514,8 @@ public boolean onTouchEvent(android.view.MotionEvent event) {
          tabsBarContainer.setClipChildren(false);
          tabsBarContainer.setClipToPadding(false);
          tabsBarContainer.setPadding(dp(2), 0, dp(2), 0);
@@ -79,7 +79,7 @@ index 4e075904c1..9b82b72d7d 100644
          if (searchTabContainer != null) {
              LinearLayout.LayoutParams searchParams = new LinearLayout.LayoutParams(dp(52), dp(52));
              searchParams.setMarginStart(-dp(Math.max(0, mainTabsMargin - 4)));
-@@ -522,7 +523,7 @@ public boolean onTouchEvent(android.view.MotionEvent event) {
+@@ -523,7 +524,7 @@ public boolean onTouchEvent(android.view.MotionEvent event) {
              tabsBarContainer.addView(searchTabContainer, searchParams);
          }
          tabsBarContainer.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> repositionSearchButton());
@@ -88,7 +88,7 @@ index 4e075904c1..9b82b72d7d 100644
          tabsViewWrapper.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> repositionSearchButton());
          tabsViewWrapper.setClipToPadding(false);
          M3MainTabsHelper.applyTabsWrapper(tabsViewWrapper);
-@@ -1250,6 +1251,10 @@ private void checkUi_tabsPosition() {
+@@ -1252,6 +1253,10 @@ private void checkUi_tabsPosition() {
  
      private void repositionSearchButton() {
          if (tabsView == null || tabsViewWrapper == null || tabsBarContainer == null) return;

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index f37637cdf3..c6d6dd68b8 100644
+index 5a81684457..d652d46816 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -23296,7 +23296,7 @@ private void didReceivedNotification2(int id, int account, final Object... args)
+@@ -23688,7 +23688,7 @@ private void didReceivedNotification2(int id, int account, final Object... args)
              } else {
                  if (AndroidUtilities.isTablet() && parentLayout != null && parentLayout.getFragmentStack().size() > 1) {
                      finishFragment();
@@ -12,10 +12,10 @@ index f37637cdf3..c6d6dd68b8 100644
                  }
              }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index f6f816c9ec..3840a3f71b 100644
+index 3600bd3fe5..7d8b038d16 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -7292,7 +7292,7 @@ private void openChat() {
+@@ -7286,7 +7286,7 @@ private void openChat() {
              if (!getMessagesController().checkCanOpenChat(args, ProfileActivity.this)) {
                  return;
              }
@@ -24,7 +24,7 @@ index f6f816c9ec..3840a3f71b 100644
              if (!AndroidUtilities.isTablet() && removeFragment) {
                  getNotificationCenter().removeObserver(ProfileActivity.this, NotificationCenter.closeChats);
                  getNotificationCenter().postNotificationName(NotificationCenter.closeChats);
-@@ -9527,7 +9527,7 @@ public void didReceivedNotification(int id, int account, final Object... args) {
+@@ -9522,7 +9522,7 @@ public void didReceivedNotification(int id, int account, final Object... args) {
                      TLRPC.EncryptedChat encryptedChat = (TLRPC.EncryptedChat) args[0];
                      Bundle args2 = new Bundle();
                      args2.putInt("enc_id", encryptedChat.id);
@@ -33,7 +33,7 @@ index f6f816c9ec..3840a3f71b 100644
                  });
              }
          } else if (id == NotificationCenter.encryptedChatUpdated) {
-@@ -9636,7 +9636,7 @@ public void didReceivedNotification(int id, int account, final Object... args) {
+@@ -9631,7 +9631,7 @@ public void didReceivedNotification(int id, int account, final Object... args) {
                      sharedMediaLayout.setChatInfo(chatInfo);
                  }
              }

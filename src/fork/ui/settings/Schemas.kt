@@ -1381,6 +1381,14 @@ object Schemas {
         }
     }
 
+    val SLOP = schema("slop-features", R.string.InuSlopFeatures, R.drawable.entiny_sparkles) {
+        notice(R.string.InuSlopFeaturesInfo)
+        section {
+            toggle(InuConfig.USE_TELEGRAM_FEED, R.string.InuUseTelegramFeed, R.string.InuUseTelegramFeedInfo, onChange = { page, _ -> page.showRestart() })
+            toggle(InuConfig.ENABLE_LOCAL_SPEECH_TO_TEXT, R.string.SpeechToTextOnDevice2)
+        }
+    }
+
     val ANNOYANCES = schema("annoyances", R.string.InuAnnoyances, R.drawable.entiny_hide_clutter) {
         section {
             link(R.string.InuRegexFilter, R.drawable.entiny_regex_filter, slug = "regex-filter-open") { RegexFilterSettingsActivity() }

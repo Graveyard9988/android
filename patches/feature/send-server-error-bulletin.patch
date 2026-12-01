@@ -61,10 +61,10 @@ index ae76f56f92..9c091e0db5 100644
  
  typedef struct HandshakeDelegate {
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index 8bc43bf06d..b966417f7d 100644
+index 2c63d85ac3..dec4ad8f47 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -1573,6 +1573,11 @@ protected void onPostExecute(final NativeByteBuffer result) {
+@@ -1575,6 +1575,11 @@ protected void onPostExecute(final NativeByteBuffer result) {
          }
      }
  

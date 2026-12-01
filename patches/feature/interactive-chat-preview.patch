@@ -18,10 +18,10 @@ index 6e478fcb88..b5fb3fa2a0 100644
          final boolean isSupportEdgeToEdge = edgeToEdgeSupportMode != EdgeToEdgeSupportMode.NONE;
          final boolean drawNavigationBar = fragment.drawEdgeNavigationBar();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 47ec6b305d..6de36376e1 100644
+index cf6ab73754..0f9a1eb89c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -18468,8 +18468,9 @@ public boolean dispatchTouchEvent(MotionEvent ev) {
+@@ -18817,8 +18817,9 @@ public boolean dispatchTouchEvent(MotionEvent ev) {
                  return true;
              }
  
@@ -32,7 +32,7 @@ index 47ec6b305d..6de36376e1 100644
                      boolean pressedOnPageDownButtons = false, pressedOnAction = false;
                      int[] off = new int[2];
                      getLocationInWindow(off);
-@@ -18499,7 +18500,7 @@ public boolean dispatchTouchEvent(MotionEvent ev) {
+@@ -18848,7 +18849,7 @@ public boolean dispatchTouchEvent(MotionEvent ev) {
                              pressedOnAction = true;
                          }
                      }
@@ -41,7 +41,7 @@ index 47ec6b305d..6de36376e1 100644
                          x = ev.getX();
                          y = ev.getY();
                          pressTime = SystemClock.elapsedRealtime();
-@@ -18525,8 +18526,10 @@ public boolean dispatchTouchEvent(MotionEvent ev) {
+@@ -18874,8 +18875,10 @@ public boolean dispatchTouchEvent(MotionEvent ev) {
                          }
                          ev.setAction(MotionEvent.ACTION_CANCEL);
                      }
@@ -52,7 +52,7 @@ index 47ec6b305d..6de36376e1 100644
                      pressTime = -1;
                  }
              }
-@@ -42085,12 +42088,12 @@ public void didLongPress(ChatMessageCell cell, float x, float y) {
+@@ -42651,12 +42654,12 @@ public void didLongPress(ChatMessageCell cell, float x, float y) {
  
          @Override
          public boolean canPerformActions() {
@@ -68,10 +68,10 @@ index 47ec6b305d..6de36376e1 100644
  
          @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index f924f9fa93..995afb427a 100644
+index ce960a1f24..8d92cc1d13 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -8704,6 +8704,18 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -8750,6 +8750,18 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
              });
          }
  
@@ -90,7 +90,7 @@ index f924f9fa93..995afb427a 100644
          if (!isCommunityCell) {
              ActionBarMenuSubItem markAsUnreadItem = new ActionBarMenuSubItem(getParentActivity(), !hasFolders, false);
              if (cell.getHasUnread()) {
-@@ -8906,7 +8918,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -8952,7 +8964,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
              } else {
                  presentFragmentAsPreviewWithMenu(previewActivity[0] = chatActivity1, previewMenu[0]);
                  if (chatActivity1 != null) {

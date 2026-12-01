@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index b064bf08e9..9cdb3f747a 100644
+index 6a7528d802..3510626b36 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -1294,7 +1294,7 @@ public float getLastTouchY() {
+@@ -1297,7 +1297,7 @@ public float getLastTouchY() {
      int buttonY;
      int videoButtonX;
      int videoButtonY;
@@ -11,7 +11,7 @@ index b064bf08e9..9cdb3f747a 100644
      int buttonPressed;
      int videoButtonPressed;
      int miniButtonPressed;
-@@ -13512,6 +13512,9 @@ public void drawBlurredPhoto(Canvas canvas) {
+@@ -13530,6 +13530,9 @@ public void drawBlurredPhoto(Canvas canvas) {
      }
  
      public void drawBlurredPhotoParticles(Canvas canvas) {
@@ -21,7 +21,7 @@ index b064bf08e9..9cdb3f747a 100644
          if (mediaSpoilerEffect2 == null) {
              if (!LiteMode.isEnabled(LiteMode.FLAG_CHAT_SPOILER)) {
                  if (mediaSpoilerEffect == null) {
-@@ -16846,6 +16849,7 @@ void setMessageObjectInternal(MessageObject messageObject) {
+@@ -16867,6 +16870,7 @@ void setMessageObjectInternal(MessageObject messageObject) {
                              final int richWidth = messageObject.richLayout.getMaxWidth() + getExtraTextX() * 2;
                              maxWidth = Math.max(dp(40), Math.min(maxWidth, richWidth - replyTextWidth - dp(18)));
                          }
@@ -29,7 +29,7 @@ index b064bf08e9..9cdb3f747a 100644
                          if (changed || !isReplyQuote) {
                              stringFinalText = TextUtils.ellipsize(sb, textPaint, maxWidth, TextUtils.TruncateAt.END);
                          } else {
-@@ -16873,6 +16877,7 @@ void setMessageObjectInternal(MessageObject messageObject) {
+@@ -16894,6 +16898,7 @@ void setMessageObjectInternal(MessageObject messageObject) {
                          if (isSideMenued && !drawBackground || (!messageObject.isAnyKindOfSticker() && messageObject.type != MessageObject.TYPE_ROUND_VIDEO || messageObject.type == MessageObject.TYPE_EMOJIS)) {
                              namesOffset += Math.max(0, replyTextHeight - dp(3.66f) - Theme.chat_replyTextPaint.getTextSize());
                          }
@@ -37,7 +37,7 @@ index b064bf08e9..9cdb3f747a 100644
                          if (replyTextLayout.getLineCount() > 0) {
                              int width = 0;
                              replyTextOffset = replyTextLayout.getWidth();
-@@ -16885,13 +16890,14 @@ void setMessageObjectInternal(MessageObject messageObject) {
+@@ -16906,13 +16911,14 @@ void setMessageObjectInternal(MessageObject messageObject) {
                                  replyTextOffset = Math.min(replyTextOffset, left);
                              }
                              replyTextWidth += width + dp(18);
@@ -54,10 +54,10 @@ index b064bf08e9..9cdb3f747a 100644
                          animatedEmojiReplyStack = AnimatedEmojiSpan.update(AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, this, false, animatedEmojiReplyStack, replyTextLayout);
                      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 4814b3ed4f..13777070b9 100644
+index 61891f8c38..e551e17692 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -4312,6 +4312,7 @@ protected void onDraw(Canvas canvas) {
+@@ -4335,6 +4335,7 @@ protected void onDraw(Canvas canvas) {
  
                              for (int i = 0; i < spoilers.size(); i++) {
                                  SpoilerEffect eff = spoilers.get(i);

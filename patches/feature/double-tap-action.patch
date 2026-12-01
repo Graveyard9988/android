@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 7a65c66090..2d74813c74 100644
+index f8bf401f8f..7efc8f5b94 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -829,9 +829,9 @@ public void reloadPinnedMessages() {
@@ -46,7 +46,7 @@ index 7a65c66090..2d74813c74 100644
              if (getParentActivity() == null || isSecretChat() || isInScheduleMode() || isInPreviewMode() || isQuickRepliesOrWelcomeMessagesMode()) {
                  return;
              }
-@@ -31826,6 +31836,12 @@ private boolean createMenu(View v, boolean single, boolean listView, float x, fl
+@@ -32361,6 +32371,12 @@ private boolean createMenu(View v, boolean single, boolean listView, float x, fl
          return createMenu(v, single, listView, x, y, searchGroup, longpress, false);
      }
  
@@ -59,7 +59,7 @@ index 7a65c66090..2d74813c74 100644
      @SuppressLint("ClickableViewAccessibility")
      private boolean createMenu(View v, boolean single, boolean listView, float x, float y, boolean searchGroup, boolean longpress, boolean suggestEdit) {
          if (actionBar.isActionModeShowed() || isReport()) {
-@@ -33279,6 +33295,7 @@ public boolean onTouch(View v, MotionEvent event) {
+@@ -33814,6 +33830,7 @@ public boolean onTouch(View v, MotionEvent event) {
                  final boolean tags = getUserConfig().getClientUserId() == getDialogId();
                  reactionsLayout = new ReactionsContainerLayout(tags ? ReactionsContainerLayout.TYPE_TAGS : ReactionsContainerLayout.TYPE_DEFAULT, ChatActivity.this, contentView.getContext(), currentAccount, getResourceProvider());
                  reactionsLayout.setBackgroundFactory(scrimBlur3Factory, BlurredBackgroundProviderImpl.messageMenuReactionsBackground(resourceProvider));
@@ -67,7 +67,7 @@ index 7a65c66090..2d74813c74 100644
                  if (tags) {
                      reactionsLayout.setHint(getUserConfig().isPremium() ? LocaleController.getString(R.string.SavedTagReactionsHint2) : AndroidUtilities.replaceSingleTag(LocaleController.getString(R.string.SavedTagReactionsPremiumHint), Theme.key_windowBackgroundWhiteBlueText2, 0, () -> {
                          closeMenu(false);
-@@ -34477,7 +34494,7 @@ public void saveMessageToGallery(MessageObject messageObject) {
+@@ -35012,7 +35029,7 @@ public void saveMessageToGallery(MessageObject messageObject) {
          MediaController.saveFile(path, getParentActivity(), messageObject.isVideo() ? 1 : 0, null, null);
      }
  

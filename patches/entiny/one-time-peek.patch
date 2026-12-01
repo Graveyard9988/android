@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 5bd93df0f8..877479629a 100644
+index ed2c201aa2..2a5eef9575 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -14777,6 +14777,9 @@ public void markMessageContentAsRead(MessageObject messageObject) {
+@@ -12555,6 +12555,9 @@ public void markMessageContentAsRead(MessageObject messageObject) {
          if (messageObject.scheduled) {
              return;
          }
@@ -13,10 +13,10 @@ index 5bd93df0f8..877479629a 100644
          if (desu.inugram.helpers.DebugLogUtils.isEnabled()) {
              FileLog.d("InuMn mark content read did=" + messageObject.getDialogId() + " mid=" + messageObject.getId() + " mentioned=" + messageObject.messageOwner.mentioned + " from " + desu.inugram.helpers.DebugLogUtils.getCaller());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 9f9a2c977e..e71ec756a9 100644
+index 7323cca493..41cb366243 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -16579,6 +16579,9 @@ public Runnable sendSecretMessageRead(MessageObject messageObject, boolean readN
+@@ -16713,6 +16713,9 @@ public Runnable sendSecretMessageRead(MessageObject messageObject, boolean readN
          if (messageObject == null || messageObject.isOut() || !messageObject.isSecretMedia() || messageObject.messageOwner.destroyTime != 0 || messageObject.messageOwner.ttl <= 0) {
              return null;
          }
@@ -26,7 +26,7 @@ index 9f9a2c977e..e71ec756a9 100644
          if (desu.inugram.helpers.security.SelfDestructHelper.shouldAllowMediaViewRead(dialog_id, messageObject)) {
              desu.inugram.helpers.security.GhostHelper.allowReadContents(messageObject.getId());
          }
-@@ -16612,7 +16615,7 @@ public Runnable sendSecretMediaDelete(MessageObject messageObject) {
+@@ -16746,7 +16749,7 @@ public Runnable sendSecretMediaDelete(MessageObject messageObject) {
              return null;
          }
          if (desu.inugram.helpers.security.SelfDestructHelper.shouldPreserveMedia(dialog_id)) {

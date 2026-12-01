@@ -1,17 +1,17 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index a73d809160..6149a1d124 100644
+index 34c81ca07e..258797cb89 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -923,7 +923,7 @@ public int getAboutLimit() {
+@@ -750,7 +750,7 @@ public int getAboutLimit() {
      }
  
      public int getMaxUserReactionsCount() {
--        return getUserConfig().isPremium() && !desu.inugram.InuConfig.LOCAL_PREMIUM.getValue() ? reactionsUserMaxPremium : reactionsUserMaxDefault;
-+        return getUserConfig().isPremium() ? reactionsUserMaxPremium : reactionsUserMaxDefault;
+-        return getUserConfig().isPremium() && !desu.inugram.InuConfig.LOCAL_PREMIUM.getValue() ? config.reactionsUserMaxPremium.get() : config.reactionsUserMaxDefault.get();
++        return getUserConfig().isPremium() ? config.reactionsUserMaxPremium.get() : config.reactionsUserMaxDefault.get();
      }
  
      public int getChatReactionsCount() {
-@@ -7094,7 +7094,7 @@ public boolean putUser(TLRPC.User user, boolean fromCache, boolean force) {
+@@ -4741,7 +4741,7 @@ public boolean putUser(TLRPC.User user, boolean fromCache, boolean force) {
          if (user == null) {
              return false;
          }

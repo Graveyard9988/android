@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index 51ec2f2e1f..c934147192 100644
+index 01a2a56652..f9f4daea2e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -8767,7 +8767,7 @@ public boolean dispatchKeyEvent(KeyEvent event) {
+@@ -8779,7 +8779,7 @@ public boolean dispatchKeyEvent(KeyEvent event) {
                          showVoiceChatTooltip(mute ? UndoView.ACTION_VOIP_SOUND_MUTED : UndoView.ACTION_VOIP_SOUND_UNMUTED);
                      }
                  }

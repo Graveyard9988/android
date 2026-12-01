@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 87da692d41..2395aff4e1 100644
+index ef341cddec..613bf88d49 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -16448,11 +16448,14 @@ public void performLogout(int type) {
+@@ -14245,11 +14245,14 @@ public void performLogout(int type) {
              if (UserConfig.selectedAccount == currentAccount) {
                  int account = -1;
                  for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
@@ -19,10 +19,10 @@ index 87da692d41..2395aff4e1 100644
                      UserConfig.selectedAccount = account;
                      UserConfig.getInstance(0).saveConfig(false);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
-index 87918456b3..7ebaa28dc8 100644
+index 5bafdb7d72..dd2d13e177 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
-@@ -7712,7 +7712,7 @@ public static AlertDialog createAccountSelectDialog(Activity parentActivity, fin
+@@ -7657,7 +7657,7 @@ public static AlertDialog createAccountSelectDialog(Activity parentActivity, fin
          desu.inugram.helpers.dialogs.AccountOrderHelper.sort(inu_accountNumbers);
          for (int a : inu_accountNumbers) {
              TLRPC.User u = UserConfig.getInstance(a).getCurrentUser();
@@ -54,10 +54,10 @@ index 650d7d988d..aa7c938769 100644
          }
          Activity parentActivity = AndroidUtilities.findActivity(getContext());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 3fe0c540b1..8e119dbc9b 100644
+index 2791f20717..65e1b98b34 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -160,6 +160,7 @@
+@@ -162,6 +162,7 @@
  import org.telegram.ui.Adapters.DialogsAdapter;
  import org.telegram.ui.Adapters.DialogsSearchAdapter;
  import org.telegram.ui.Adapters.FiltersView;
@@ -65,7 +65,7 @@ index 3fe0c540b1..8e119dbc9b 100644
  import org.telegram.ui.Cells.ActiveGiftAuctionsHintCell;
  import org.telegram.ui.Cells.AnimatedStatusView;
  import org.telegram.ui.Cells.ArchiveHintInnerCell;
-@@ -3882,6 +3883,15 @@ public void onDeletePressed(int id) {
+@@ -3885,6 +3886,15 @@ public void onDeletePressed(int id) {
              imageView.getImageReceiver().setCurrentAccount(currentAccount);
              Drawable thumb = user != null && user.photo != null && user.photo.strippedBitmap != null ? user.photo.strippedBitmap : avatarDrawable;
              imageView.setImage(ImageLocation.getForUserOrChat(currentAccount, user, ImageLocation.TYPE_SMALL), "50_50", ImageLocation.getForUserOrChat(user, ImageLocation.TYPE_STRIPPED), "50_50", thumb, user);
@@ -81,7 +81,7 @@ index 3fe0c540b1..8e119dbc9b 100644
          }
  
          actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
-@@ -14471,7 +14481,7 @@ private boolean openAccountSelector(View view) {
+@@ -14522,7 +14532,7 @@ private boolean openAccountSelector(View view) {
  
          accountNumbers.clear();
          for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
@@ -91,10 +91,10 @@ index 3fe0c540b1..8e119dbc9b 100644
              }
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index d6034ab87d..de2b65b9f6 100644
+index 7860e46b2c..5494b16e48 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -1310,7 +1310,7 @@ private void switchToAvailableAccountOrLogout() {
+@@ -1309,7 +1309,7 @@ private void switchToAvailableAccountOrLogout() {
      private void switchToAvailableAccountOrLogout() {
          int account = -1;
          for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
@@ -103,7 +103,7 @@ index d6034ab87d..de2b65b9f6 100644
                  account = a;
                  break;
              }
-@@ -1329,6 +1329,9 @@ private void switchToAvailableAccountOrLogout() {
+@@ -1328,6 +1328,9 @@ private void switchToAvailableAccountOrLogout() {
                  rightActionBarLayout.rebuildLogout();
              }
              presentFragment(new IntroActivity().setOnLogout());
@@ -126,10 +126,10 @@ index 255c8236d8..17964805bf 100644
          ConnectionsManager.getInstance(currentAccount).setUserId(res.user.id);
          UserConfig.getInstance(currentAccount).clearConfig();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 5106319dc1..09abb401b3 100644
+index af17f7d675..b68b698064 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -670,7 +670,7 @@ public ItemOptions openAccountSelector(View button) {
+@@ -677,7 +677,7 @@ public ItemOptions openAccountSelector(View button) {
  
          accountNumbers.clear();
          for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
@@ -177,7 +177,7 @@ index 76f30a27a1..4894f43018 100644
                  passwordEditText.setText("");
                  for (CodeNumberField f : codeFieldContainer.codeField) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index 7c874aa9fb..33ed907c40 100644
+index d677a01f02..77eee502c0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 @@ -736,7 +736,7 @@ private void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index faa7ed0cf1..b99180674b 100644
+index c64230b427..c0404df1df 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -13513,6 +13513,14 @@ public void drawBlurredPhoto(Canvas canvas) {
+@@ -13531,6 +13531,14 @@ public void drawBlurredPhoto(Canvas canvas) {
  
      public void drawBlurredPhotoParticles(Canvas canvas) {
          if (mediaSpoilerEffect2 == null) {

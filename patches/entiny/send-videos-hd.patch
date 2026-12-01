@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 855417aeab..0d0d5f6f7d 100644
+index c85c796d2e..4e982e8a3b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -902,7 +902,7 @@ public void rebuildPhoto(boolean highQuality) {
+@@ -904,7 +904,7 @@ public void rebuildPhoto(boolean highQuality) {
                  }
              }
              if (fullPaintPath == null) {
@@ -11,7 +11,7 @@ index 855417aeab..0d0d5f6f7d 100644
                  imagePath = FileLoader.getInstance(UserConfig.selectedAccount).getPathToAttach(size, true).toString();
              } else {
                  Bitmap paintBitmap;
-@@ -923,7 +923,7 @@ public void rebuildPhoto(boolean highQuality) {
+@@ -925,7 +925,7 @@ public void rebuildPhoto(boolean highQuality) {
                      canvas.drawBitmap(paintBitmap, 0, 0, bitmapPaint);
  
                      imagePath = getTempFileAbsolutePath();
@@ -21,10 +21,10 @@ index 855417aeab..0d0d5f6f7d 100644
                      FileLog.e(e);
                  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index e12df69368..bce8c2c2a0 100644
+index a2906014dd..83e0a848c4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -9500,7 +9500,7 @@ public TLRPC.TL_photo generatePhotoSizes(TLRPC.TL_photo photo, String path, Uri 
+@@ -9499,7 +9499,7 @@ public TLRPC.TL_photo generatePhotoSizes(TLRPC.TL_photo photo, String path, Uri 
              sizes.add(size);
          }
          if (highQuality) {
@@ -33,7 +33,7 @@ index e12df69368..bce8c2c2a0 100644
          } else {
              size = ImageLoader.scaleAndSaveImage(bitmap, AndroidUtilities.getPhotoSize(highQuality), AndroidUtilities.getPhotoSize(highQuality), true, 80, false, 101, 101);
          }
-@@ -12224,7 +12224,7 @@ private static VideoEditedInfo createCompressionSettings(String videoPath, long 
+@@ -12223,7 +12223,7 @@ private static VideoEditedInfo createCompressionSettings(String videoPath, long 
  
          int selectedCompression = Math.round(DownloadController.getInstance(UserConfig.selectedAccount).getMaxVideoBitrate() / (100f / compressionsCount));
  
@@ -43,10 +43,10 @@ index e12df69368..bce8c2c2a0 100644
          }
          boolean needCompress = false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 0ab0aa0efc..eb5a907d83 100644
+index 479291f69c..f514de91e5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -22208,6 +22208,9 @@ public void run() {
+@@ -22308,6 +22308,9 @@ public void run() {
      }
  
      private int selectCompression() {

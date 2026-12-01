@@ -6,9 +6,7 @@ import desu.inugram.SearchRegistry
 import desu.inugram.helpers.InuUtils
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
-import org.telegram.messenger.MessagesController
 import org.telegram.messenger.R
-import org.telegram.messenger.SharedConfig
 import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Components.UItem
@@ -27,8 +25,6 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
     }
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
-        val newRecorder = SharedSettings.roundVideoCamera2Enabled.get()
-
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuRoundVideos)))
         items.add(
             UItem.asButton(
@@ -42,13 +38,6 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
                 }
             )
         )
-        items.add(
-            UItem.asCheck(
-                TOGGLE_ROUND_NEW_RECORDER,
-                LocaleController.getString(R.string.RoundVideoUseNewRecorder),
-            ).setChecked(newRecorder)
-        )
-        // entiny: FPS и битрейт — общая настройка кружочков (SharedSettings), действует на оба рекордера
         items.add(
             UItem.asButton(
                 BUTTON_ROUND_FRAME_RATE,
@@ -69,66 +58,41 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
                 LocaleController.getString(R.string.InuRoundRecorderZoomSlider),
             ).setChecked(InuConfig.ROUND_RECORDER_ZOOM_SLIDER.value)
         )
-        if (newRecorder) {
-            items.add(
-                UItem.asButton(
-                    BUTTON_ROUND_VIDEO_RESOLUTION,
-                    LocaleController.getString(R.string.RoundVideoOutputResolution),
-                    SharedSettings.roundVideoOutputResolution.get().size.toString() + "p",
-                )
+        items.add(
+            UItem.asButton(
+                BUTTON_ROUND_VIDEO_RESOLUTION,
+                LocaleController.getString(R.string.RoundVideoOutputResolution),
+                SharedSettings.roundVideoOutputResolution.get().size.toString() + "p",
             )
-            items.add(UItem.asButton(BUTTON_ROUND_CAMERA_RESOLUTION, LocaleController.getString(R.string.RoundVideoCameraResolution), roundCameraResolutionLabel(SharedSettings.roundVideoCameraResolution.get())))
-            items.add(
-                UItem.asCheck(TOGGLE_ROUND_COMPOSITION, LocaleController.getString(R.string.RoundVideoCompositionEnabled))
-                    .setChecked(SharedSettings.roundVideoComposition.get())
+        )
+        items.add(UItem.asButton(BUTTON_ROUND_CAMERA_RESOLUTION, LocaleController.getString(R.string.RoundVideoCameraResolution), roundCameraResolutionLabel(SharedSettings.roundVideoCameraResolution.get())))
+        items.add(
+            UItem.asCheck(TOGGLE_ROUND_COMPOSITION, LocaleController.getString(R.string.RoundVideoCompositionEnabled))
+                .setChecked(SharedSettings.roundVideoComposition.get())
+        )
+        items.add(
+            UItem.asCheck(
+                TOGGLE_ROUND_EV_SLIDER_RIGHT,
+                LocaleController.getString(R.string.InuRoundRecorderEvSliderRight),
+            ).setChecked(InuConfig.ROUND_RECORDER_EV_SLIDER_RIGHT.value)
+        )
+        items.add(
+            mkTwoLineCheckItem(
+                TOGGLE_ROUND_RECORDER_MIRROR_FRONT,
+                R.string.InuRoundRecorderMirrorFront,
+                R.string.InuRoundRecorderMirrorFrontInfo,
+                InuConfig.ROUND_RECORDER_MIRROR_FRONT.value
             )
-            items.add(
-                UItem.asCheck(
-                    TOGGLE_ROUND_EV_SLIDER_RIGHT,
-                    LocaleController.getString(R.string.InuRoundRecorderEvSliderRight),
-                ).setChecked(InuConfig.ROUND_RECORDER_EV_SLIDER_RIGHT.value)
-            )
-        } else {
-            items.add(
-                mkTwoLineCheckItem(
-                    TOGGLE_ROUND_RECORDER_ZOOM_BUTTONS,
-                    R.string.InuRoundRecorderZoomButtons,
-                    R.string.InuRoundRecorderZoomButtonsInfo,
-                    InuConfig.ROUND_RECORDER_ZOOM_BUTTONS.value
-                )
-            )
-            items.add(
-                UItem.asCheck(
-                    TOGGLE_ROUND_RECORDER_KEEP_ZOOM,
-                    LocaleController.getString(R.string.InuRoundRecorderKeepZoom),
-                ).setChecked(InuConfig.ROUND_RECORDER_KEEP_ZOOM.value)
-            )
+        )
+        if (DualCameraView.roundDualAvailableStatic(this.context)) {
             items.add(
                 mkTwoLineCheckItem(
-                    TOGGLE_ROUND_RECORDER_MIRROR_FRONT,
-                    R.string.InuRoundRecorderMirrorFront,
-                    R.string.InuRoundRecorderMirrorFrontInfo,
-                    InuConfig.ROUND_RECORDER_MIRROR_FRONT.value
+                    TOGGLE_ROUND_RECORDER_DUAL_CAMERA,
+                    R.string.InuRoundRecorderDualCamera,
+                    R.string.InuRoundRecorderDualCameraInfo,
+                    InuConfig.ROUND_RECORDER_DUAL_CAMERA.value
                 )
             )
-            items.add(
-                mkTwoLineCheckItem(
-                    TOGGLE_ROUND_RECORDER_EXPONENTIAL_ZOOM,
-                    R.string.InuRoundRecorderExponentialZoom,
-                    R.string.InuRoundRecorderExponentialZoomInfo,
-                    InuConfig.ROUND_RECORDER_EXPONENTIAL_ZOOM.value
-                )
-            )
-            if (DualCameraView.roundDualAvailableStatic(this.context)) {
-                items.add(
-                    mkTwoLineCheckItem(
-                        TOGGLE_ROUND_RECORDER_DUAL_CAMERA,
-                        R.string.InuRoundRecorderDualCamera,
-                        R.string.InuRoundRecorderDualCameraInfo,
-                        InuConfig.ROUND_RECORDER_DUAL_CAMERA.value
-                    )
-                )
-            }
         }
         items.add(
             mkTwoLineCheckItem(
@@ -277,14 +241,6 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
                 InuConfig.ROUND_DEFAULT_CAMERA.value = which + 1
             }
 
-            TOGGLE_ROUND_NEW_RECORDER -> {
-                val newRecorder = SharedSettings.roundVideoCamera2Enabled.toggle()
-                if (newRecorder) {
-                    SharedConfig.useCamera2Force = null
-                    MessagesController.getGlobalMainSettings().edit().remove("useCamera2Force_2").apply()
-                }
-                listView.adapter.update(true)
-            }
             TOGGLE_ROUND_COMPOSITION -> (view as? TextCheckCell)?.isChecked = SharedSettings.roundVideoComposition.toggle()
             TOGGLE_ROUND_EV_SLIDER_RIGHT ->
                 (view as? TextCheckCell)?.isChecked = InuConfig.ROUND_RECORDER_EV_SLIDER_RIGHT.toggle()
@@ -336,13 +292,8 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
                 listView.adapter.update(true)
             }
             TOGGLE_ROUND_RECORDER_ZOOM_SLIDER -> (view as? TextCheckCell)?.isChecked = InuConfig.ROUND_RECORDER_ZOOM_SLIDER.toggle()
-            TOGGLE_ROUND_RECORDER_ZOOM_BUTTONS ->
-                (view as? NotificationsCheckCell)?.isChecked = InuConfig.ROUND_RECORDER_ZOOM_BUTTONS.toggle()
-            TOGGLE_ROUND_RECORDER_KEEP_ZOOM -> (view as? TextCheckCell)?.isChecked = InuConfig.ROUND_RECORDER_KEEP_ZOOM.toggle()
             TOGGLE_ROUND_RECORDER_MIRROR_FRONT ->
                 (view as? NotificationsCheckCell)?.isChecked = InuConfig.ROUND_RECORDER_MIRROR_FRONT.toggle()
-            TOGGLE_ROUND_RECORDER_EXPONENTIAL_ZOOM ->
-                (view as? NotificationsCheckCell)?.isChecked = InuConfig.ROUND_RECORDER_EXPONENTIAL_ZOOM.toggle()
             TOGGLE_ROUND_RECORDER_DUAL_CAMERA -> (view as? NotificationsCheckCell)?.isChecked = InuConfig.ROUND_RECORDER_DUAL_CAMERA.toggle()
             TOGGLE_ROUND_RECORDER_LOCK_EXPOSURE ->
                 (view as? NotificationsCheckCell)?.isChecked = InuConfig.ROUND_RECORDER_LOCK_EXPOSURE.toggle()
@@ -370,7 +321,6 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
         private val BUTTON_ATTACH_HIDE_MENU = InuUtils.generateId()
         private val TOGGLE_ATTACH_CAMERA_EXPOSURE_LEVELS = InuUtils.generateId()
         private val BUTTON_ROUND_DEFAULT_CAMERA = InuUtils.generateId()
-        private val TOGGLE_ROUND_NEW_RECORDER = InuUtils.generateId()
         private val TOGGLE_ROUND_COMPOSITION = InuUtils.generateId()
         private val BUTTON_ROUND_VIDEO_RESOLUTION = InuUtils.generateId()
         private val BUTTON_ROUND_CAMERA_RESOLUTION = InuUtils.generateId()
@@ -379,10 +329,7 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
         private val BUTTON_ROUND_AUDIO_BITRATE = InuUtils.generateId()
         private val BUTTON_ROUND_AUDIO_SOURCE = InuUtils.generateId()
         private val TOGGLE_ROUND_RECORDER_ZOOM_SLIDER = InuUtils.generateId()
-        private val TOGGLE_ROUND_RECORDER_ZOOM_BUTTONS = InuUtils.generateId()
-        private val TOGGLE_ROUND_RECORDER_KEEP_ZOOM = InuUtils.generateId()
         private val TOGGLE_ROUND_RECORDER_MIRROR_FRONT = InuUtils.generateId()
-        private val TOGGLE_ROUND_RECORDER_EXPONENTIAL_ZOOM = InuUtils.generateId()
         private val TOGGLE_ROUND_RECORDER_DUAL_CAMERA = InuUtils.generateId()
         private val TOGGLE_ROUND_RECORDER_LOCK_EXPOSURE = InuUtils.generateId()
         private val TOGGLE_ROUND_RECORDER_EXPOSURE_BUTTON = InuUtils.generateId()
@@ -433,7 +380,7 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
             titleRes = R.string.InuCameraSound,
             iconRes = R.drawable.entiny_camera,
             factory = ::CameraSoundSettingsActivity,
-            aliases = listOf("camera", "round video", "voice"),
+            aliases = listOf("camera", "round video", "voice", "round-new-recorder"),
             entries = listOf(
                 SearchRegistry.Entry("attach-camera-mode", R.string.InuAttachCameraMode, BUTTON_ATTACH_CAMERA_MODE),
                 SearchRegistry.Entry("keep-screen-on-recording", R.string.InuKeepScreenOnRecording, TOGGLE_KEEP_SCREEN_ON_RECORDING),
@@ -444,13 +391,7 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("attach-camera-resolution", R.string.InuAttachCameraResolution, BUTTON_ATTACH_CAMERA_RESOLUTION),
                 SearchRegistry.Entry("attach-camera-exposure-levels", R.string.InuAttachCameraExposureLevels, TOGGLE_ATTACH_CAMERA_EXPOSURE_LEVELS),
                 SearchRegistry.Entry("round-default-camera", R.string.InuRoundDefaultCamera, BUTTON_ROUND_DEFAULT_CAMERA),
-                SearchRegistry.Entry("round-recorder-zoom-slider", R.string.InuRoundRecorderZoomSlider, TOGGLE_ROUND_RECORDER_ZOOM_SLIDER),
-                SearchRegistry.Entry("round-recorder-zoom-buttons", R.string.InuRoundRecorderZoomButtons, TOGGLE_ROUND_RECORDER_ZOOM_BUTTONS),
-                SearchRegistry.Entry("round-recorder-keep-zoom", R.string.InuRoundRecorderKeepZoom, TOGGLE_ROUND_RECORDER_KEEP_ZOOM),
-                SearchRegistry.Entry("round-recorder-mirror-front", R.string.InuRoundRecorderMirrorFront, TOGGLE_ROUND_RECORDER_MIRROR_FRONT),
-                SearchRegistry.Entry("round-recorder-exponential-zoom", R.string.InuRoundRecorderExponentialZoom, TOGGLE_ROUND_RECORDER_EXPONENTIAL_ZOOM),
-                SearchRegistry.Entry("round-recorder-dual-camera", R.string.InuRoundRecorderDualCamera, TOGGLE_ROUND_RECORDER_DUAL_CAMERA),
-                SearchRegistry.Entry("round-new-recorder", R.string.RoundVideoUseNewRecorder, TOGGLE_ROUND_NEW_RECORDER),
+                SearchRegistry.Entry("round-recorder-zoom-slider", R.string.InuRoundRecorderZoomSlider, TOGGLE_ROUND_RECORDER_ZOOM_SLIDER, aliases = listOf("round-recorder-zoom-buttons", "round-recorder-keep-zoom", "round-recorder-exponential-zoom")),
                 SearchRegistry.Entry("round-output-resolution", R.string.RoundVideoOutputResolution, BUTTON_ROUND_VIDEO_RESOLUTION),
                 SearchRegistry.Entry("round-camera-resolution", R.string.RoundVideoCameraResolution, BUTTON_ROUND_CAMERA_RESOLUTION),
                 SearchRegistry.Entry("round-frame-rate", R.string.RoundVideoFrameRate, BUTTON_ROUND_FRAME_RATE),
@@ -458,6 +399,8 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("round-audio-bitrate", R.string.InuRoundAudioBitrate, BUTTON_ROUND_AUDIO_BITRATE),
                 SearchRegistry.Entry("round-audio-source", R.string.InuRoundAudioSource, BUTTON_ROUND_AUDIO_SOURCE),
                 SearchRegistry.Entry("round-composition", R.string.RoundVideoCompositionEnabled, TOGGLE_ROUND_COMPOSITION),
+                SearchRegistry.Entry("round-recorder-mirror-front", R.string.InuRoundRecorderMirrorFront, TOGGLE_ROUND_RECORDER_MIRROR_FRONT),
+                SearchRegistry.Entry("round-recorder-dual-camera", R.string.InuRoundRecorderDualCamera, TOGGLE_ROUND_RECORDER_DUAL_CAMERA),
                 SearchRegistry.Entry("round-recorder-lock-exposure", R.string.InuRoundRecorderLockExposure, TOGGLE_ROUND_RECORDER_LOCK_EXPOSURE),
                 SearchRegistry.Entry("round-recorder-exposure-button", R.string.InuRoundRecorderExposureButton, TOGGLE_ROUND_RECORDER_EXPOSURE_BUTTON),
                 SearchRegistry.Entry("round-recorder-exposure-levels", R.string.InuRoundRecorderExposureLevels, TOGGLE_ROUND_RECORDER_EXPOSURE_LEVELS),

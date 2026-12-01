@@ -45,10 +45,10 @@ index 64f8ed07d7..d84da35b1e 100644
                      backgroundDrawable.draw(canvas);
                      if (clipChildren) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index e17a78c976..096dc20e99 100644
+index 601bdaa2cd..a1650f245f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -33726,6 +33726,9 @@ public void dismiss(boolean animated) {
+@@ -34261,6 +34261,9 @@ public void dismiss(boolean animated) {
              } else {
                  popupY = inBubbleMode ? 0 : AndroidUtilities.statusBarHeight;
              }

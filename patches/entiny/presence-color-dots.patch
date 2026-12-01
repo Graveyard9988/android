@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 79280d735e..e0bb224535 100644
+index 16f2b6aa76..77e36fe0da 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -860,6 +860,9 @@ private void checkOnline() {
+@@ -873,6 +873,9 @@ private void checkOnline() {
              }
          }
          boolean isOnline = isOnline();
@@ -12,7 +12,7 @@ index 79280d735e..e0bb224535 100644
          onlineProgress = isOnline ? 1.0f : 0.0f;
      }
  
-@@ -5205,6 +5208,8 @@ public boolean drawAvatarOverlays(Canvas canvas) {
+@@ -5229,6 +5232,8 @@ public boolean drawAvatarOverlays(Canvas canvas) {
              }
              if (user != null && !MessagesController.isSupportUser(user) && !user.bot) {
                  boolean isOnline = isOnline();
@@ -21,7 +21,7 @@ index 79280d735e..e0bb224535 100644
                  wasDrawnOnline = isOnline;
                  if (isOnline || onlineProgress != 0) {
                      int top = (int) (storyParams.originalAvatarRect.bottom - dp(useForceThreeLines || SharedConfig.useThreeLinesLayout ? 6 : 8));
-@@ -5217,7 +5222,7 @@ public boolean drawAvatarOverlays(Canvas canvas) {
+@@ -5241,7 +5246,7 @@ public boolean drawAvatarOverlays(Canvas canvas) {
  
                      Theme.dialogs_onlineCirclePaint.setColor(Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider));
                      canvas.drawCircle(left, top, dp(7) * onlineProgress, Theme.dialogs_onlineCirclePaint);
@@ -56,10 +56,10 @@ index 67c973c118..7aa8b0c92b 100644
                  canvas.restore();
              }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ShareDialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ShareDialogCell.java
-index 8a5e38372f..1bc72d4715 100644
+index 3884ea1434..11e8c541ff 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ShareDialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ShareDialogCell.java
-@@ -412,12 +412,14 @@ protected boolean drawChild(Canvas canvas, View child, long drawingTime) {
+@@ -433,12 +433,14 @@ protected boolean drawChild(Canvas canvas, View child, long drawingTime) {
                  }
  
                  boolean isOnline = !premiumBlocked && !user.self && !user.bot && (user.status != null && user.status.expires > ConnectionsManager.getInstance(currentAccount).getCurrentTime() || MessagesController.getInstance(currentAccount).onlinePrivacy.containsKey(user.id));

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 7543cef1f4..3424c54dd6 100644
+index e80c72732e..cf4d24dc95 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -8220,6 +8220,10 @@ public void onAudioVideoInterfaceUpdated() {}
+@@ -8301,6 +8301,10 @@ public void onAudioVideoInterfaceUpdated() {}
          actionsButtonsLayout = new ChatActivityActionsButtonsLayout(context, resourceProvider, blurredBackgroundButtonsColorProvider, glassBackgroundDrawableFactory);
          actionsButtonsLayout.setForwardButtonOnClickListener(v -> openForward(false));
          actionsButtonsLayout.setReplyButtonOnClickListener(v -> {
@@ -13,7 +13,7 @@ index 7543cef1f4..3424c54dd6 100644
              MessageObject messageObject = null;
              for (int a = 1; a >= 0; a--) {
                  if (messageObject == null && selectedMessagesIds[a].size() != 0) {
-@@ -20278,6 +20282,9 @@ public void addToSelectedMessages(MessageObject messageObject, boolean outside, 
+@@ -20638,6 +20642,9 @@ public void addToSelectedMessages(MessageObject messageObject, boolean outside, 
                      }
                      if (actionsButtonsLayout != null) {
                          actionsButtonsLayout.setForwardButtonEnabled(cantForwardMessagesCount == 0 || noforwards, true);
@@ -23,7 +23,7 @@ index 7543cef1f4..3424c54dd6 100644
                      }
                      forwardButtonAnimation.playTogether(animators);
                      forwardButtonAnimation.setDuration(100);
-@@ -20299,6 +20306,9 @@ public void onAnimationEnd(Animator animation) {
+@@ -20659,6 +20666,9 @@ public void onAnimationEnd(Animator animation) {
                      }
                      if (actionsButtonsLayout != null) {
                          actionsButtonsLayout.setForwardButtonEnabled(cantForwardMessagesCount == 0 || noforwards, false);
@@ -33,7 +33,7 @@ index 7543cef1f4..3424c54dd6 100644
                      }
                  }
                  if (saveItem != null) {
-@@ -20385,7 +20395,11 @@ public void onAnimationEnd(Animator animation) {
+@@ -20745,7 +20755,11 @@ public void onAnimationEnd(Animator animation) {
                              }
                          }
                      }

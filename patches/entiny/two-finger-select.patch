@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 16028b0d0a..723003bb03 100644
+index 379c2dfebd..40e032cd66 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -5197,6 +5197,14 @@ private void processTouchEvent(MotionEvent e) {
+@@ -5272,6 +5272,14 @@ private void processTouchEvent(MotionEvent e) {
                  }
              }
  
@@ -17,7 +17,7 @@ index 16028b0d0a..723003bb03 100644
              @Override
              public boolean onTouchEvent(MotionEvent e) {
                  textSelectionHelper.checkSelectionCancel(e);
-@@ -10852,6 +10860,14 @@ public INavigationLayout.BackButtonState getBackButtonState() {
+@@ -10981,6 +10989,14 @@ public INavigationLayout.BackButtonState getBackButtonState() {
          return INavigationLayout.BackButtonState.BACK;
      }
  

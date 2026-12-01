@@ -35,7 +35,7 @@ index 2bf575ffe8..69b8076733 100644
  
          private Context mContext;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index aeccd10310..d0ae25654f 100644
+index 7892cec6fc..41467dbcad 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 @@ -918,6 +918,7 @@ private interface GlassSourceWithDrawables extends GlassSource, BlurredBackgroun
@@ -46,7 +46,7 @@ index aeccd10310..d0ae25654f 100644
      private LinearLayout itemsLayout;
      private SpeedButtonsLayout chooseSpeedLayout;
      private ChooseDownloadQualityLayout chooseDownloadQualityLayout;
-@@ -1987,6 +1988,7 @@ public void restore() {
+@@ -1942,6 +1943,7 @@ public void restore() {
      }
  
      private int currentImageHasFace;
@@ -54,7 +54,7 @@ index aeccd10310..d0ae25654f 100644
      private String currentImageFaceKey;
      private PaintingOverlay paintingOverlay;
      private PaintingOverlay leftPaintingOverlay;
-@@ -5109,6 +5111,16 @@ public void onItemClick(int id) {
+@@ -5175,6 +5177,16 @@ public void onItemClick(int id) {
                          dialog.setTextColor(getThemedColor(Theme.key_voipgroup_actionBarItems));
                      }
                  } else if (id == gallery_menu_chromecast) {
@@ -71,7 +71,7 @@ index aeccd10310..d0ae25654f 100644
                      ChromecastController.getInstance().setCurrentMediaAndCastIfNeeded(getCurrentChromecastMedia());
                      castItemButton.performClick();
                  } else if (id == gallery_menu_showall) {
-@@ -5839,20 +5851,11 @@ public void stateUpdated(boolean connected) {
+@@ -5911,20 +5923,11 @@ public void stateUpdated(boolean connected) {
                  }
              }
          };
@@ -96,7 +96,7 @@ index aeccd10310..d0ae25654f 100644
  
          videoItem.redrawPopup(0xf9222222);
          videoItem.setOnMenuDismiss(byClick -> checkProgress(0, false, false));
-@@ -7697,7 +7700,16 @@ public void draw(@NonNull Canvas canvas) {
+@@ -7806,7 +7809,16 @@ public void draw(@NonNull Canvas canvas) {
                      return;
                  }
              }
@@ -114,7 +114,7 @@ index aeccd10310..d0ae25654f 100644
          });
          tuneItem.setContentDescription(getString("AccDescrPhotoAdjust", R.string.AccDescrPhotoAdjust));
  
-@@ -7783,7 +7795,6 @@ public void draw(@NonNull Canvas canvas) {
+@@ -7892,7 +7904,6 @@ public void draw(@NonNull Canvas canvas) {
                  if (paintingOverlay.getVisibility() == View.VISIBLE) {
                      containerView.requestLayout();
                  }
@@ -122,7 +122,7 @@ index aeccd10310..d0ae25654f 100644
              }
              if (imageReceiver == centerImage && set && placeProvider != null && placeProvider.scaleToFill() && !ignoreDidSetImage && sendPhotoType != SELECT_TYPE_AVATAR && sendPhotoType != SELECT_TYPE_STICKER) {
                  if (!wasLayout) {
-@@ -11896,6 +11907,14 @@ private void startVideoPlayer() {
+@@ -11950,6 +11961,14 @@ private void startVideoPlayer() {
          }
      }
  
@@ -137,7 +137,7 @@ index aeccd10310..d0ae25654f 100644
      private void detectFaces() {
          if (centerImage.getAnimation() != null || imagesArrLocals.isEmpty() || sendPhotoType == SELECT_TYPE_AVATAR) {
              return;
-@@ -11929,6 +11948,10 @@ private void detectFaces(String key, ImageReceiver.BitmapHolder bitmap, int orie
+@@ -11983,6 +12002,10 @@ private void detectFaces(String key, ImageReceiver.BitmapHolder bitmap, int orie
                          if (key.equals(imageKey)) {
                              currentImageHasFace = hasFaces ? 1 : 0;
                              currentImageFaceKey = key;
@@ -148,7 +148,7 @@ index aeccd10310..d0ae25654f 100644
                          }
                      });
                  } else {
-@@ -11942,6 +11965,7 @@ private void detectFaces(String key, ImageReceiver.BitmapHolder bitmap, int orie
+@@ -11996,6 +12019,7 @@ private void detectFaces(String key, ImageReceiver.BitmapHolder bitmap, int orie
                              currentImageHasFace = 2;
                              currentImageFaceKey = key;
                          }
@@ -156,7 +156,7 @@ index aeccd10310..d0ae25654f 100644
                      });
                  }
              } catch (Exception e) {
-@@ -16081,7 +16105,9 @@ private void setImageIndex(int index, boolean init, boolean animateCaption, bool
+@@ -16193,7 +16217,9 @@ private void setImageIndex(int index, boolean init, boolean animateCaption, bool
                  videoFrameBitmap = null;
              }
          }

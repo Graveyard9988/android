@@ -477,12 +477,18 @@ class FeedActivity @JvmOverloads constructor(
         parentTabsGlassInvalidationCallback = callback
     }
 
-    private companion object {
-        const val ARG_HAS_MAIN_TABS = "hasMainTabs"
-        const val FEED_SEARCH_TYPE = 4
-        const val MENU_FEED_SETTINGS = 75
-        const val MENU_MARK_ALL_READ = 76
-        const val MENU_FEED_FOLDER = 77
-        const val LOAD_NEW_POSTS_DELAY = 1000L
+    companion object {
+        @JvmStatic
+        @JvmOverloads
+        fun openFeed(hasMainTabs: Boolean = false): BaseFragment =
+            if (InuConfig.USE_TELEGRAM_FEED.value) org.telegram.ui.NewsActivity()
+            else FeedActivity(hasMainTabs = hasMainTabs)
+
+        private const val ARG_HAS_MAIN_TABS = "hasMainTabs"
+        private const val FEED_SEARCH_TYPE = 4
+        private const val MENU_FEED_SETTINGS = 75
+        private const val MENU_MARK_ALL_READ = 76
+        private const val MENU_FEED_FOLDER = 77
+        private const val LOAD_NEW_POSTS_DELAY = 1000L
     }
 }

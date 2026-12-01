@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
-index 0418d389e2..d41adf0884 100644
+index 244f297b18..54ef70417e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
 @@ -3908,18 +3908,11 @@ public void drawBackground(Canvas canvas, boolean fromParent) {
@@ -27,18 +27,18 @@ index 0418d389e2..d41adf0884 100644
          if (currentMessageObject == null || !currentMessageObject.isRepostPreview) {
              canvas.drawPath(backgroundPath, backgroundPaint);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index aa9c7e795e..fcac9693eb 100644
+index de57991736..9c7be9e53d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -7208,7 +7208,6 @@ protected void onDraw(Canvas canvas) {
+@@ -7285,7 +7285,6 @@ protected void onDraw(Canvas canvas) {
              protected void onDraw(Canvas canvas) {
                  if (scrimBlurBitmap != null) return;
                  float clipTop = chatListView.getY() + chatListViewPaddingTop - getY();
 -                clipTop -= AndroidUtilities.dp(4);
-                 if (clipTop > 0) {
-                     if (clipTop < getMeasuredHeight()) {
-                         canvas.save();
-@@ -12615,7 +12614,7 @@ private void updateChatListViewTopPadding() {
+                 if (actionBar.getVisibility() == View.VISIBLE || parentChatActivity != null) {
+                     // the header buttons don't reach the bottom of the action bar: hide the date under them, not below them
+                     clipTop -= ActionBar.getCurrentActionBarHeight() / 2f;
+@@ -12744,7 +12743,7 @@ private void updateChatListViewTopPadding() {
          }
  
          if (floatingDateView != null) {
@@ -47,7 +47,7 @@ index aa9c7e795e..fcac9693eb 100644
          }
          updateFloatingTopicView();
  
-@@ -17476,7 +17475,7 @@ public void updateMessagesVisiblePart(boolean inLayout) {
+@@ -17619,7 +17618,7 @@ public void updateMessagesVisiblePart(boolean inLayout) {
          }
          if (floatingDateView != null) {
              floatingDateView.setTranslationX(getSideMenuWidth() / 2f);

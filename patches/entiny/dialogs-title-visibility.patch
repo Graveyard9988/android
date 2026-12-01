@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-index 8f1fe6c427..9d47dd8ebc 100644
+index 9425786d94..b7c51e5774 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 @@ -2083,6 +2083,7 @@ public void setTitleOverlayText(String title, int titleId, Runnable action) {
@@ -20,10 +20,10 @@ index 8f1fe6c427..9d47dd8ebc 100644
              titleTextView[1] = titleTextView[0];
              titleTextView[0] = tmp;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 05c6dce7ee..e8f78ff965 100644
+index c9778cf2b1..87dc2421ad 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -1722,6 +1722,18 @@ private void updateStoriesViewAlpha(float alpha) {
+@@ -1724,6 +1724,18 @@ private void updateStoriesViewAlpha(float alpha) {
              actionBar.setTranslationY(0);
          }
          final float inu_preSearchAlpha = containersAlpha;

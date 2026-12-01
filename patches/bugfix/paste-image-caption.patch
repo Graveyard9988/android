@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 78a6441caf..b659f298ef 100644
+index e8c90c103d..930169074b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -8132,6 +8132,7 @@ private void editPhoto(Uri uri, String mime) {
+@@ -8462,6 +8462,7 @@ private void editPhoto(Uri uri, String mime) {
                      ArrayList<Object> entries = new ArrayList<>();
                      entries.add(photoEntry);
                      AndroidUtilities.runOnUIThread(() -> {
@@ -10,7 +10,7 @@ index 78a6441caf..b659f298ef 100644
                          openPhotoViewerForEdit(entries, file);
                      });
                  } catch (Throwable e) {
-@@ -8190,12 +8191,20 @@ public void sendButtonPressed(int index, VideoEditedInfo videoEditedInfo, boolea
+@@ -8520,12 +8521,20 @@ public void sendButtonPressed(int index, VideoEditedInfo videoEditedInfo, boolea
                      sending = true;
                      boolean updateStickersOrder = SendMessagesHelper.checkUpdateStickersOrder(info.caption);
                      SendMessagesHelper.prepareSendingMedia(accountInstance, photos, dialog_id, replyingMessageObject, getThreadMessage(), null, replyingQuote, false, false, editingMessageObject, notify, scheduleDate, scheduleRepeatPeriod, parentFragment == null ? 0 : parentFragment.getChatMode(), updateStickersOrder, null, parentFragment != null ? parentFragment.getMessageChatSendParams() : null, 0, false, 0, getSendMonoForumPeerId(), parentFragment != null ? parentFragment.messageSuggestionParams : null);

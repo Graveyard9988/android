@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
-index b40184e323..f710c6a9fd 100644
+index 4ae6e72edf..b03c26c207 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
 @@ -48,6 +48,8 @@
@@ -67,7 +67,7 @@ index b40184e323..f710c6a9fd 100644
          invalidate();
      }
  
-@@ -703,6 +711,20 @@ public void onPreBind() {
+@@ -704,6 +712,20 @@ public void onPreBind() {
  
      }
  
@@ -88,7 +88,7 @@ index b40184e323..f710c6a9fd 100644
      public void setMainTabsCompact(boolean compact) {
          if (textView.getVisibility() == (compact ? GONE : VISIBLE)) {
              return;
-@@ -717,9 +739,10 @@ public void setMainTabsCompact(boolean compact) {
+@@ -718,9 +740,10 @@ public void setMainTabsCompact(boolean compact) {
          }
  
          if (backupImageView != null) {
@@ -102,7 +102,7 @@ index b40184e323..f710c6a9fd 100644
              imageView.setLayoutParams(compact ?
                  LayoutHelper.createFrame(24, 24, Gravity.CENTER) :
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 7d4b05f7ac..e1e98ed494 100644
+index feee735f5b..96e6d9eaaa 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 @@ -91,6 +91,7 @@
@@ -119,17 +119,17 @@ index 7d4b05f7ac..e1e98ed494 100644
          tabsView.setMaxWidth(dp(tabsViewWidth));
 +        M3MainTabsHelper.applyTabsLayout(tabsView);
  
-         tabs = new GlassTabView[5];
+         tabs = new GlassTabView[INDEX_PROFILE + 1];
          tabs[INDEX_CHATS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CHATS, R.string.MainTabsChats);
-@@ -364,6 +366,7 @@ public View createView(Context context) {
+@@ -365,6 +367,7 @@ public View createView(Context context) {
          tabsView.addTabToIgnoreClick(tabs[INDEX_PROFILE]);
-         tabsView.addTabToIgnoreClick(tabs[INDEX_CALLS]);
+ 
          for (GlassTabView tab : tabs) {
 +            if (MainTabsHelper.isMaterial()) tab.inu_setMaterialTabs();
              tab.setMainTabsCompact(compact || !MainTabsHelper.getShowTitles());
          }
  
-@@ -414,6 +417,7 @@ public View createView(Context context) {
+@@ -415,6 +418,7 @@ public View createView(Context context) {
          tabsViewBackground = iBlur3FactoryGlass.create(tabsView, BlurredBackgroundProviderImpl.mainTabs(resourceProvider));
          tabsViewBackground.setRadius(dp(MainTabsHelper.getMainTabsHeight() / 2f));
          tabsViewBackground.setPadding(dp(mainTabsMargin - 0.334f));
@@ -137,7 +137,7 @@ index 7d4b05f7ac..e1e98ed494 100644
          tabsView.setBackground(tabsViewBackground);
  
          BlurredBackgroundDrawableViewFactory iBlur3FactoryFade = new BlurredBackgroundDrawableViewFactory(iBlur3SourceColor);
-@@ -436,6 +440,7 @@ public boolean onTouchEvent(android.view.MotionEvent event) {
+@@ -437,6 +441,7 @@ public boolean onTouchEvent(android.view.MotionEvent event) {
          tabsViewWrapper.setOnClickListener(v -> {});
          tabsViewWrapper.addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, MainTabsHelper.getMainTabsHeightWithMargins(), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
          tabsViewWrapper.setClipToPadding(false);
@@ -145,7 +145,7 @@ index 7d4b05f7ac..e1e98ed494 100644
          contentView.addView(tabsViewWrapper, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
  
          updateLayoutWrapper = new UpdateLayoutWrapper(context);
-@@ -479,8 +484,7 @@ public boolean openContactsSelector(View anchor) {
+@@ -480,8 +485,7 @@ public boolean openContactsSelector(View anchor) {
          o.setBlur(true);
          o.translate(0, -dp(4));
          o.setGravity(Gravity.LEFT);
@@ -155,7 +155,7 @@ index 7d4b05f7ac..e1e98ed494 100644
          o.setScrimViewBackground(bg);
          o.show();
          return true;
-@@ -492,8 +496,7 @@ public boolean openCallsSelector(View anchor) {
+@@ -493,8 +497,7 @@ public boolean openCallsSelector(View anchor) {
          o.add(R.drawable.menu_call_create, getString(R.string.GroupCallCreate2), () -> CallLogActivity.openCreateCall(this));
          o.setBlur(true);
          o.translate(0, -dp(4));
@@ -165,7 +165,7 @@ index 7d4b05f7ac..e1e98ed494 100644
          o.setScrimViewBackground(bg);
          o.show();
          return true;
-@@ -552,8 +555,7 @@ private boolean openFoldersSelector(View anchor) {
+@@ -553,8 +556,7 @@ private boolean openFoldersSelector(View anchor) {
  //        o.setBlur(true);
          o.translate(-dp(8), -dp(4));
          o.setMaxHeight(dp(400));
@@ -175,7 +175,7 @@ index 7d4b05f7ac..e1e98ed494 100644
          o.setScrimViewBackground(bg);
          o.setGravity(Gravity.LEFT);
          o.show();
-@@ -699,8 +701,7 @@ public ItemOptions openAccountSelector(View button) {
+@@ -700,8 +702,7 @@ public ItemOptions openAccountSelector(View button) {
  
          o.setBlur(true);
          o.translate(0, -dp(4));
@@ -185,7 +185,7 @@ index 7d4b05f7ac..e1e98ed494 100644
          o.setScrimViewBackground(bg);
  
          HintsController.Hint.AccountSwitchHint.doNotShowAgain();
-@@ -994,7 +995,9 @@ protected WindowInsetsCompat onApplyWindowInsets(@NonNull View v, @NonNull Windo
+@@ -995,7 +996,9 @@ protected WindowInsetsCompat onApplyWindowInsets(@NonNull View v, @NonNull Windo
              }
          }
  
@@ -196,7 +196,7 @@ index 7d4b05f7ac..e1e98ed494 100644
  
          final WindowInsetsCompat consumed = isUpdateLayoutVisible ?
              insets.inset(0, 0, 0, navigationBarHeight) : insets;
-@@ -1314,6 +1317,9 @@ private void blur3_updateColors() {
+@@ -1316,6 +1319,9 @@ private void blur3_updateColors() {
          if (tabsView != null) {
              tabsView.invalidate();
          }

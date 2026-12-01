@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-index 51f9cd4457..ba50a40147 100644
+index 58dd7e78a2..b79af1dfa2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 @@ -100,6 +100,7 @@ public boolean canOpenMenu() {
@@ -295,7 +295,7 @@ index 51f9cd4457..ba50a40147 100644
      }
  
      public void onMenuButtonPressed() {
-@@ -2453,8 +2618,163 @@ public void draw(@NonNull Canvas canvas) {
+@@ -2465,8 +2630,163 @@ public void draw(@NonNull Canvas canvas) {
          super.draw(canvas);
      }
  
@@ -459,7 +459,7 @@ index 51f9cd4457..ba50a40147 100644
          if (drawSectionsBackground) {
              final int color = Theme.multAlpha(getThemedColor(Theme.key_windowBackgroundGray), customHeaderAlpha / 255f);
  
-@@ -2511,33 +2831,10 @@ protected void dispatchDraw(Canvas canvas) {
+@@ -2523,33 +2843,10 @@ protected void dispatchDraw(Canvas canvas) {
                      glassDrawable.draw(canvas);
                  }
              } else {
@@ -728,10 +728,10 @@ index fd222720ed..49592a5265 100644
          return super.onTouchEvent(event) || maybeClick || maybeClick2;
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index ae43994ce8..f1be61a4d2 100644
+index 7134dd18d2..27bc5aefc9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -4218,6 +4218,16 @@ protected boolean onAvatarClick() {
+@@ -4283,6 +4283,16 @@ protected boolean onAvatarClick() {
              }
  
              @Override
@@ -748,7 +748,7 @@ index ae43994ce8..f1be61a4d2 100644
              protected boolean useAnimatedSubtitle() {
                  return chatMode == MODE_SAVED;
              }
-@@ -4396,6 +4406,39 @@ public void onHideSubMenu() {
+@@ -4461,6 +4471,39 @@ public void onHideSubMenu() {
              headerItem.inu_reorderable = true;
              otherIcon.addView(headerItem.getIconView());
              headerItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
@@ -788,7 +788,7 @@ index ae43994ce8..f1be61a4d2 100644
  
              if (currentUser != null && currentUser.self && chatMode != MODE_SAVED) {
                  savedChatsItem = headerItem.lazilyAddSubItem(view_as_topics, R.drawable.msg_topics, LocaleController.getString(R.string.SavedViewAsChats));
-@@ -4617,7 +4660,11 @@ public void toggleMute() {
+@@ -4682,7 +4725,11 @@ public void toggleMute() {
  
          if (chatMode == 0 && (!isThreadChat() || isTopic) && !isReport()) {
              attachItem = menu.lazilyAddItem(chat_menu_attach, otherIcon, themeDelegate);
@@ -801,7 +801,7 @@ index ae43994ce8..f1be61a4d2 100644
              attachItem.setOverrideMenuClick(true);
              attachItem.setAllowCloseAnimation(false);
              attachItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
-@@ -4684,6 +4731,9 @@ public void toggleMute() {
+@@ -4749,6 +4796,9 @@ public void toggleMute() {
              avatarContainer.setActionBar(actionBar);
          }
  
@@ -811,7 +811,7 @@ index ae43994ce8..f1be61a4d2 100644
          chatInputViewsContainer = new ChatInputViewsContainer(context);
          chatInputViewsContainer.setClipChildren(false);
          chatInputViewsContainer.setWindowInsetsProvider(windowInsetsStateHolder);
-@@ -31475,10 +31525,45 @@ public void setInPreviewMode(boolean value) {
+@@ -32005,10 +32055,45 @@ public void setInPreviewMode(boolean value) {
  
      Bulletin.Delegate bulletinDelegate;
  
@@ -870,10 +870,10 @@ index bb54cf4a2f..cfd258a34e 100644
              containerView.addView(actionBar, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 6, 0, 6, 0));
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-index 624f293c00..c5a59e478e 100644
+index d168c8e9a1..d8244ddd2b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-@@ -276,17 +276,20 @@ public boolean onTouchEvent(MotionEvent event) {
+@@ -277,17 +277,20 @@ public boolean onTouchEvent(MotionEvent event) {
                      openProfile(true);
                  }
              });
@@ -897,7 +897,7 @@ index 624f293c00..c5a59e478e 100644
          titleTextView.setPadding(0, dp(6), 0, dp(12));
          addView(titleTextView);
  
-@@ -297,17 +300,16 @@ public boolean onTouchEvent(MotionEvent event) {
+@@ -298,17 +301,16 @@ public boolean onTouchEvent(MotionEvent event) {
              ThemeBind.textColor(animatedSubtitleTextView, Theme.key_actionBarDefaultSubtitle, resourcesProvider);
              animatedSubtitleTextView.setTag(Theme.key_actionBarDefaultSubtitle);
              animatedSubtitleTextView.setTextSize(dp(14));
@@ -917,7 +917,7 @@ index 624f293c00..c5a59e478e 100644
              subtitleTextView.setPadding(0, 0, dp(10), 0);
              addView(subtitleTextView);
          }
-@@ -427,28 +429,34 @@ protected void dispatchDraw(Canvas canvas) {
+@@ -428,28 +430,34 @@ protected void dispatchDraw(Canvas canvas) {
          canvas.restore();
      }
  
@@ -961,7 +961,7 @@ index 624f293c00..c5a59e478e 100644
                  canvas.restore();
                  return b;
              }
-@@ -475,6 +483,10 @@ protected boolean onAvatarClick() {
+@@ -476,6 +484,10 @@ protected boolean onAvatarClick() {
          return false;
      }
  
@@ -972,7 +972,7 @@ index 624f293c00..c5a59e478e 100644
      public void setOverrideSubtitleColor(Integer overrideSubtitleColor) {
          this.overrideSubtitleColor = overrideSubtitleColor;
      }
-@@ -666,14 +678,38 @@ public void setTitleColors(int title, int subtitle) {
+@@ -675,14 +687,38 @@ public void setTitleColors(int title, int subtitle) {
          subtitleTextView.setTag(subtitle);
      }
  
@@ -1015,7 +1015,7 @@ index 624f293c00..c5a59e478e 100644
          } else if (animatedSubtitleTextView != null) {
              animatedSubtitleTextView.measure(MeasureSpec.makeMeasureSpec(availableWidth, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(dp(20), MeasureSpec.AT_MOST));
          }
-@@ -748,7 +784,7 @@ private void fadeOutToLessWidth(int largerWidth) {
+@@ -757,7 +793,7 @@ private void fadeOutToLessWidth(int largerWidth) {
              if (subtitleTextLargerCopyView2 != null) {
                  removeView(subtitleTextLargerCopyView2);
                  this.subtitleTextLargerCopyView.set(null);
@@ -1024,7 +1024,7 @@ index 624f293c00..c5a59e478e 100644
                      setClipChildren(true);
                  }
              }
-@@ -770,55 +806,339 @@ public void setGlassMode() {
+@@ -779,55 +815,339 @@ public void setGlassMode() {
          glassMode = true;
      }
  
@@ -1379,7 +1379,7 @@ index 624f293c00..c5a59e478e 100644
          }
      }
  
-@@ -832,6 +1152,7 @@ public int getLeftPadding() {
+@@ -841,6 +1161,7 @@ public int getLeftPadding() {
  
      public void setRightAvatarPadding(int value) {
          rightAvatarPadding = value;
@@ -1387,7 +1387,7 @@ index 624f293c00..c5a59e478e 100644
      }
  
      public void setCommunityItemVisible(boolean visible) {
-@@ -920,10 +1241,11 @@ public void setTitleIcons(Drawable leftIcon, Drawable mutedIcon) {
+@@ -929,10 +1250,11 @@ public void setTitleIcons(Drawable leftIcon, Drawable mutedIcon) {
          if (!rightDrawableIsScamOrVerified && !rightDrawableIsScam) {
              if (mutedIcon != null) {
                  rightDrawable2ContentDescription = getString(R.string.NotificationsMuted);
@@ -1400,7 +1400,7 @@ index 624f293c00..c5a59e478e 100644
          }
          checkActionBar(true);
      }
-@@ -946,6 +1268,10 @@ public void setTitle(CharSequence value, boolean scam, boolean fake, boolean ver
+@@ -959,6 +1281,10 @@ public void setTitle(CharSequence value, boolean scam, boolean fake, boolean spa
          if (value != null) {
              value = Emoji.replaceEmoji(value, titleTextView.getPaint().getFontMetricsInt(), false);
          }
@@ -1410,8 +1410,8 @@ index 624f293c00..c5a59e478e 100644
 +        titleTextView.setRightDrawableOutside(inu_titleRightDrawableOutside(marquee));
          titleTextView.setText(value);
          rightDrawableIsScam = false;
-         if (scam || fake) {
-@@ -1539,6 +1865,7 @@ public void updateOnlineCount() {
+         if (scam || fake || spam) {
+@@ -1553,6 +1879,7 @@ public void updateOnlineCount() {
      @Override
      protected void onAttachedToWindow() {
          super.onAttachedToWindow();
@@ -1419,7 +1419,7 @@ index 624f293c00..c5a59e478e 100644
          if (parentFragment != null) {
              NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.didUpdateConnectionState);
              NotificationCenter.getGlobalInstance().addWeakObserver(this, NotificationCenter.emojiLoaded);
-@@ -1613,6 +1940,9 @@ private void updateCurrentConnectionState() {
+@@ -1627,6 +1954,9 @@ private void updateCurrentConnectionState() {
          if (title == null) {
              if (lastSubtitle != null) {
                  if (subtitleTextView != null) {
@@ -1429,7 +1429,7 @@ index 624f293c00..c5a59e478e 100644
                      subtitleTextView.setText(lastSubtitle);
                      lastSubtitle = null;
                      if (overrideSubtitleColor != null) {
-@@ -1751,8 +2081,12 @@ public void setActionBar(ActionBar actionBar) {
+@@ -1766,8 +2096,12 @@ public void setActionBar(ActionBar actionBar) {
      }
  
      private void checkActionBar(boolean animated) {
@@ -1442,7 +1442,7 @@ index 624f293c00..c5a59e478e 100644
          }
      }
  
-@@ -1772,7 +2106,7 @@ public int getVisualWidth() {
+@@ -1787,7 +2121,7 @@ public int getVisualWidth() {
          if (hasVisibleAvatar()) {
              width += dp(52 + 18);
          } else {
@@ -1452,10 +1452,10 @@ index 624f293c00..c5a59e478e 100644
          return (int) width;
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 79eb278bc2..1bf769b499 100644
+index 22bc47e0b9..0185f207a4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3245,6 +3245,10 @@ public void setTitleOverlayText(String title, int titleId, Runnable action) {
+@@ -3248,6 +3248,10 @@ public void setTitleOverlayText(String title, int titleId, Runnable action) {
          }
      }
  
@@ -1467,10 +1467,10 @@ index 79eb278bc2..1bf769b499 100644
      public View createView(final Context context) {
          searching = false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 760bfa5413..051973372a 100644
+index 8ca1639f7f..a791a7f7bc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -9264,7 +9264,8 @@ public void onAnimationEnd(Animator animation) {
+@@ -9259,7 +9259,8 @@ public void onAnimationEnd(Animator animation) {
                  final float avatarBottom = (float) Math.floor(endNameY) + (avatarContainer.getHeight() * avatarContainer.getScaleY() + dpf2(8)) * (openAnimationInProgress ? avatarAnimationProgress : diff);
                  nameY = avatarBottom + dp(1.3f) + dp(7) * diff + titleAnimationsYDiff * (1f - avatarAnimationProgress);
                  onlineY = avatarBottom + dp(24) + (float) Math.floor(11 * AndroidUtilities.density) * diff;
@@ -1480,7 +1480,7 @@ index 760bfa5413..051973372a 100644
  
                  if (showStatusButton != null) {
                      showStatusButton.setAlpha((int) (0xFF * diff));
-@@ -10403,6 +10404,22 @@ public void setAvatarAnimationProgress(float progress) {
+@@ -10398,6 +10399,22 @@ public void setAvatarAnimationProgress(float progress) {
      boolean profileTransitionInProgress;
  
      private float prevAvatarTranslation;
@@ -1503,7 +1503,7 @@ index 760bfa5413..051973372a 100644
  
      @Override
      public AnimatorSet onCustomTransitionAnimation(final boolean isOpen, final Runnable callback) {
-@@ -10472,6 +10489,24 @@ public AnimatorSet onCustomTransitionAnimation(final boolean isOpen, final Runna
+@@ -10467,6 +10484,24 @@ public AnimatorSet onCustomTransitionAnimation(final boolean isOpen, final Runna
  
          if (isOpen) {
              prevAvatarTranslation = 0;

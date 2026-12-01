@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 4090ab47c1..dbebcfc7f9 100644
+index 01afb43584..3ec9098903 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 @@ -309,7 +309,7 @@ public void onResume() {
@@ -11,7 +11,7 @@ index 4090ab47c1..dbebcfc7f9 100644
              }
          };
  
-@@ -523,7 +523,7 @@ public boolean onTouchEvent(android.view.MotionEvent event) {
+@@ -524,7 +524,7 @@ public boolean onTouchEvent(android.view.MotionEvent event) {
              tabsBarContainer.addView(searchTabContainer, searchParams);
          }
          tabsBarContainer.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> repositionSearchButton());
@@ -20,7 +20,7 @@ index 4090ab47c1..dbebcfc7f9 100644
          tabsViewWrapper.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> repositionSearchButton());
          tabsViewWrapper.setClipToPadding(false);
          M3MainTabsHelper.applyTabsWrapper(tabsViewWrapper);
-@@ -889,7 +889,7 @@ protected int getFragmentsCount() {
+@@ -890,7 +890,7 @@ protected int getFragmentsCount() {
  
      @Override
      protected int getStartPosition() {
@@ -29,7 +29,7 @@ index 4090ab47c1..dbebcfc7f9 100644
      }
  
      private DialogsActivity dialogsActivity;
-@@ -1085,7 +1085,7 @@ protected WindowInsetsCompat onApplyWindowInsets(@NonNull View v, @NonNull Windo
+@@ -1086,7 +1086,7 @@ protected WindowInsetsCompat onApplyWindowInsets(@NonNull View v, @NonNull Windo
  
          if (!M3MainTabsHelper.applyTabsInsets(tabsViewWrapper, tabsView, systemInsets.left, systemInsets.right, navigationBarHeight)) {
              final int iosSidePadding = MainTabsHelper.getIosSidePaddingExtra();

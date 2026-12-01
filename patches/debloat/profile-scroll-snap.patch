@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 7fd96298ba..efc877e2a7 100644
+index a7bdb3969b..9d135531b9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -4093,6 +4093,14 @@ public void onHideSubMenu() {
+@@ -4092,6 +4092,14 @@ public void onHideSubMenu() {
              private VelocityTracker velocityTracker;
  
              @Override
@@ -17,7 +17,7 @@ index 7fd96298ba..efc877e2a7 100644
              protected boolean canHighlightChildAt(View child, float x, float y) {
                  return !(child instanceof AboutLinkCell);
              }
-@@ -6196,7 +6204,7 @@ private void settleHeader(View firstRow, float velocityY) {
+@@ -6190,7 +6198,7 @@ private void settleHeader(View firstRow, float velocityY) {
              } else {
                  listView.smoothScrollBy(0, firstRow.getTop() - getHeaderExtraHeight(), CubicBezierInterpolator.EASE_OUT_QUINT);
              }
@@ -27,7 +27,7 @@ index 7fd96298ba..efc877e2a7 100644
              if (hasActions && extraHeight > 0 && (extraHeight < getHeaderExtraHeight() * 0.6f || velocityY < -1000f) && extraHeight > getActionsExtraHeight() * .6f) {
                  listView.smoothScrollBy(0, (int) (extraHeight - getActionsExtraHeight()), CubicBezierInterpolator.EASE_OUT_QUINT);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index 2bd6a43c28..e3a22387d7 100644
+index 23529d216a..1a534319aa 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 @@ -688,7 +688,7 @@ private void updateAvatarHide() {

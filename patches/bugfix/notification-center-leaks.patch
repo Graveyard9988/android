@@ -22,10 +22,10 @@ index 2ff916af7e..81fa663549 100644
              }
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 832882713b..2cd65e6fe7 100644
+index d1f404968f..f5c2a4b2ef 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -23558,7 +23558,11 @@ public void didReceivedNotification(int id, int account, Object... args) {
+@@ -21383,7 +21383,11 @@ public void didReceivedNotification(int id, int account, Object... args) {
              loadMessagesInternal(dialogId, 0, true, count, finalMessageId, 0, true, 0, classGuid, 2, 0, 0, 0, -1, 0, 0, 0, false, 0, true, false, false, null, 0L);
          }
  
@@ -39,12 +39,12 @@ index 832882713b..2cd65e6fe7 100644
  
      public int getChatPendingRequestsOnClosed(long chatId) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 9b70ccf9a7..972ed3bcbf 100644
+index 796f8c7ff1..6938a1012b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -3361,6 +3361,10 @@ public void onFragmentDestroy() {
-     public void onFragmentDestroy() {
+@@ -3407,6 +3407,10 @@ public void onFragmentDestroy() {
          TranscribeButton.stopLocal(dialog_id); // [DICTATION] on-device transcriptions of this chat's voice messages
+         getMessagesController().setSkipPeerDialogOnLoad(classGuid, false);
          super.onFragmentDestroy();
 +        if (commentsMessagesObserver != null) {
 +            getNotificationCenter().removeObserver(commentsMessagesObserver, NotificationCenter.messagesDidLoad);
@@ -53,7 +53,7 @@ index 9b70ccf9a7..972ed3bcbf 100644
          ReactionsEffectOverlay.dismissByFragment(this);
          if (messageMetricsView != null) {
              messageMetricsView.finish();
-@@ -37193,6 +37197,7 @@ public void showOpenGameAlert(final TLRPC.TL_game game, final MessageObject mess
+@@ -37740,6 +37744,7 @@ public void showOpenGameAlert(final TLRPC.TL_game game, final MessageObject mess
      private int commentMessagesRequestId;
      private int commentLoadingMessageId;
      private boolean hideCommentLoading;
@@ -61,7 +61,7 @@ index 9b70ccf9a7..972ed3bcbf 100644
      private long commentLoadingStartedAt;
      private TLRPC.TL_messages_discussionMessage savedDiscussionMessage;
      private TLRPC.messages_Messages savedHistory;
-@@ -37290,9 +37295,11 @@ public void didReceivedNotification(int id, int account, Object... args) {
+@@ -37837,9 +37842,11 @@ public void didReceivedNotification(int id, int account, Object... args) {
                                      chatActivity.didReceivedNotification(id, account, args);
                                  }, 50);
                                  NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.messagesDidLoad);
@@ -74,10 +74,10 @@ index 9b70ccf9a7..972ed3bcbf 100644
                      Utilities.stageQueue.postRunnable(() -> {
                          getMessagesController().processLoadedMessages(historyFinal, historyFinal.messages.size(), dialogId, 0, 30, (highlightMsgId > 0 ? highlightMsgId : maxReadId), 0, false, commentsClassGuid, fnidFinal, 0, 0, 0, (highlightMsgId > 0 ? 3 : 2), true, 0, arrayList.get(arrayList.size() - 1).getId(), 1, false, 0, true, isTopic, null);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Bulletin.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Bulletin.java
-index 8982b2c86e..4361b6ddb4 100644
+index 7ab574eade..e1c31691c1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Bulletin.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Bulletin.java
-@@ -1922,16 +1922,22 @@ private void showTaggedReactionToast(ReactionsLayoutInBubble.VisibleReaction vis
+@@ -1923,16 +1923,22 @@ private void showTaggedReactionToast(ReactionsLayoutInBubble.VisibleReaction vis
              reactionsContainerLayout.setMessage(null, null, true);
          }
  
@@ -115,7 +115,7 @@ index 05894a8f89..bfa9260e11 100644
  
      private void checkDocuments(boolean isGif) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ChatCustomReactionsEditActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ChatCustomReactionsEditActivity.java
-index 76934192c0..49acbb2f65 100644
+index 2b06293799..c3189eae28 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ChatCustomReactionsEditActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ChatCustomReactionsEditActivity.java
 @@ -794,6 +794,7 @@ public void onFragmentDestroy() {
@@ -175,7 +175,7 @@ index 4c78828909..2f738cb256 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/web/BotWebViewContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/web/BotWebViewContainer.java
-index 4863e9957e..694b540f60 100644
+index 03c8b5fe48..6769429b32 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/web/BotWebViewContainer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/web/BotWebViewContainer.java
 @@ -241,6 +241,7 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific

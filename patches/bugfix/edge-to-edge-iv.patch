@@ -55,7 +55,7 @@ index 2577c18dfe..14bd576b5c 100644
                          int addHeight = isSupportEdgeToEdge ? systemAndDisplayInsets.bottom : 0;
                          measureChildWithMargins(child, widthMeasureSpec, 0, heightMeasureSpec, addHeight);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
-index 800ec55b1e..4715984010 100644
+index 5f7651fc5f..63e50e71d9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
 @@ -142,7 +142,11 @@ default public BulletinFactory getBulletinFactory() {

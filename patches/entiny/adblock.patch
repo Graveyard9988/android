@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index eead12c1bd..77ab6715f7 100644
+index 64a1cd9c71..ae94cb32ad 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -24852,6 +24852,7 @@ public void disableAds(boolean send) {
+@@ -22697,6 +22697,7 @@ public void disableAds(boolean send) {
      }
  
      public boolean isSponsoredDisabled() {
@@ -11,7 +11,7 @@ index eead12c1bd..77ab6715f7 100644
          if (userFull == null) return false;
          return !userFull.sponsored_enabled;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/video/VideoAds.java b/TMessagesProj/src/main/java/org/telegram/messenger/video/VideoAds.java
-index c9dce56d3e..fa0dbb02a1 100644
+index d3f942b014..abb683bb35 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/video/VideoAds.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/video/VideoAds.java
 @@ -196,7 +196,7 @@ private void load() {
@@ -37,10 +37,10 @@ index b78c4f2309..da8c181fc2 100644
              } else {
                  final TLRPC.TL_contacts_getSponsoredPeers req = new TLRPC.TL_contacts_getSponsoredPeers();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 82eca639d7..82eb4e0801 100644
+index b708099040..fedc9735c5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -2718,6 +2718,10 @@ public void buildLayout() {
+@@ -2736,6 +2736,10 @@ public void buildLayout() {
              }
          }
  
@@ -51,7 +51,7 @@ index 82eca639d7..82eb4e0801 100644
          if (checkMessage) {
              if (messageString == null) {
                  messageString = "";
-@@ -6005,6 +6009,10 @@ public SpannableStringBuilder getMessageStringFormatted(int messageFormatType, S
+@@ -6029,6 +6033,10 @@ public SpannableStringBuilder getMessageStringFormatted(int messageFormatType, S
      public SpannableStringBuilder getMessageStringFormatted(int messageFormatType, String restrictionReason, CharSequence messageNameString, boolean applyThumbs) {
          SpannableStringBuilder stringBuilder;
          MessageObject captionMessage = getCaptionMessage();
@@ -63,10 +63,10 @@ index 82eca639d7..82eb4e0801 100644
          applyName = true;
          if (!TextUtils.isEmpty(restrictionReason)) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 43b9d27ee2..3d97690f91 100644
+index 185c837223..373de8e753 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -26148,7 +26148,7 @@ private void loadSendAsPeers(boolean animatedUpdate) {
+@@ -26543,7 +26543,7 @@ private void loadSendAsPeers(boolean animatedUpdate) {
      private Pattern sponsoredUrlPattern;
      private MessageObject botSponsoredMessage;
      private void addSponsoredMessages(boolean animated) {

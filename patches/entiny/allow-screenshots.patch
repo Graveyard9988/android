@@ -32,10 +32,10 @@ index 4b2287a26a..56b493c9e6 100644
          params.flags |= WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN |
                  WindowManager.LayoutParams.FLAG_LAYOUT_INSET_DECOR |
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 10e7078086..f48284fd3f 100644
+index e4ce6c25ab..8bf4d72278 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -17604,8 +17604,10 @@ public boolean openPhoto(final MessageObject messageObject, final TLRPC.FileLoca
+@@ -17712,8 +17712,10 @@ public boolean openPhoto(final MessageObject messageObject, final TLRPC.FileLoca
                  (messageObject.messageOwner != null && desu.inugram.helpers.restrictions.RestrictedFeaturesHelper.noforwards(messageObject.messageOwner))) || messageObject != null && messageObject.hasRevealedExtendedMedia() ||
                  isPageBlocksNoForwards(pageBlocksAdapter)
              ) {
@@ -83,7 +83,7 @@ index 49921be9aa..fcda48b72c 100644
          params.flags |= WindowManager.LayoutParams.FLAG_FULLSCREEN;
          params.flags |= WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
-index 7446943669..b36f6479cb 100644
+index ef2f504666..c9bebe0841 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
 @@ -7194,6 +7194,9 @@ public boolean forCloseFriends() {

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 5bcdeb42b7..c87d4d0652 100644
+index 9df9920e8b..30e53cee2e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -3616,7 +3616,7 @@ protected boolean canCopy() {
+@@ -3663,7 +3663,7 @@ protected boolean canCopy() {
              if (chatActivity != null && chatActivity.getDialogId() == UserObject.VERIFY) {
                  return true;
              }
@@ -11,7 +11,7 @@ index 5bcdeb42b7..c87d4d0652 100644
                  !DialogObject.isEncryptedDialog(chatActivity.getDialogId()) && chatActivity.isPeerNoForwards() ||
                  selectedView != null && selectedView.getMessageObject() != null && (selectedView.getMessageObject().messageOwner != null && desu.inugram.helpers.restrictions.RestrictedFeaturesHelper.noforwards(selectedView.getMessageObject().messageOwner))
              );
-@@ -20639,7 +20639,7 @@ public void addToSelectedMessages(MessageObject messageObject, boolean outside, 
+@@ -20999,7 +20999,7 @@ public void addToSelectedMessages(MessageObject messageObject, boolean outside, 
              if (selectedMessagesIds[index].indexOfKey(messageObject.getId()) >= 0) {
                  selectedMessagesIds[index].remove(messageObject.getId());
                  if (!isReport()) {
@@ -20,7 +20,7 @@ index 5bcdeb42b7..c87d4d0652 100644
                          selectedMessagesCanCopyIds[index].remove(messageObject.getId());
                      }
                      if (!messageObject.isAnimatedEmoji() && (messageObject.isSticker() || messageObject.isAnimatedSticker()) && MessageObject.isStickerHasSet(messageObject.getDocument())) {
-@@ -20668,7 +20668,7 @@ public void addToSelectedMessages(MessageObject messageObject, boolean outside, 
+@@ -21028,7 +21028,7 @@ public void addToSelectedMessages(MessageObject messageObject, boolean outside, 
              } else {
                  selectedMessagesIds[index].put(messageObject.getId(), messageObject);
                  if (!isReport()) {
@@ -29,7 +29,7 @@ index 5bcdeb42b7..c87d4d0652 100644
                          selectedMessagesCanCopyIds[index].put(messageObject.getId(), messageObject);
                      }
                      if (!messageObject.isSendError() && !messageObject.isAnimatedEmoji() && (messageObject.isSticker() || messageObject.isAnimatedSticker()) && MessageObject.isStickerHasSet(messageObject.getDocument())) {
-@@ -48555,6 +48555,7 @@ public void fillMessageMenu(
+@@ -49148,6 +49148,7 @@ public void fillMessageMenu(
          allowPin = allowPin && message.getId() > 0 && (message.messageOwner.action == null || message.messageOwner.action instanceof TLRPC.TL_messageActionEmpty) && !message.isExpiredStory() && message.type != MessageObject.TYPE_STORY_MENTION;
          boolean noforwards = (isEphemeral && !desu.inugram.helpers.security.SelfDestructHelper.shouldBypassOneTimeGate(message.getDialogId())) || isPeerNoForwards() || desu.inugram.helpers.restrictions.RestrictedFeaturesHelper.noforwards(message.messageOwner) || getDialogId() == UserObject.VERIFY;
          boolean noforwardsOrPaidMedia = noforwards || message.type == MessageObject.TYPE_PAID_MEDIA;
@@ -37,7 +37,7 @@ index 5bcdeb42b7..c87d4d0652 100644
          boolean allowUnpin = !isEphemeral && message.getDialogId() != mergeDialogId && allowPin && (pinnedMessageObjects.containsKey(message.getId()) || groupedMessages != null && !groupedMessages.messages.isEmpty() && pinnedMessageObjects.containsKey(groupedMessages.messages.get(0).getId())) && !message.isExpiredStory();
          boolean allowEdit = !isEphemeral && message.canEditMessage(currentChat) && !chatActivityEnterView.hasAudioToSend() && message.getDialogId() != mergeDialogId && message.type != MessageObject.TYPE_STORY && message.type != MessageObject.TYPE_POLL;
          if (allowEdit && groupedMessages != null) {
-@@ -48623,7 +48624,7 @@ public void fillMessageMenu(
+@@ -49216,7 +49217,7 @@ public void fillMessageMenu(
          }
  
          if (type == -1) {
@@ -46,7 +46,7 @@ index 5bcdeb42b7..c87d4d0652 100644
                  items.add(LocaleController.getString(R.string.Copy));
                  options.add(OPTION_COPY);
                  icons.add(R.drawable.msg_copy);
-@@ -48725,7 +48726,7 @@ public void fillMessageMenu(
+@@ -49318,7 +49319,7 @@ public void fillMessageMenu(
              items.add(LocaleController.getString(R.string.Retry));
              options.add(OPTION_RETRY);
              icons.add(R.drawable.msg_retry);
@@ -55,7 +55,7 @@ index 5bcdeb42b7..c87d4d0652 100644
                  items.add(LocaleController.getString(R.string.Copy));
                  options.add(OPTION_COPY);
                  icons.add(R.drawable.msg_copy);
-@@ -48756,7 +48757,7 @@ public void fillMessageMenu(
+@@ -49349,7 +49350,7 @@ public void fillMessageMenu(
                      options.add(OPTION_REPLY);
                      icons.add(R.drawable.menu_reply);
                  }
@@ -64,7 +64,7 @@ index 5bcdeb42b7..c87d4d0652 100644
                      items.add(LocaleController.getString(R.string.Copy));
                      options.add(OPTION_COPY);
                      icons.add(R.drawable.msg_copy);
-@@ -49084,7 +49085,7 @@ public void fillMessageMenu(
+@@ -49677,7 +49678,7 @@ public void fillMessageMenu(
                      options.add(OPTION_REPLY);
                      icons.add(R.drawable.menu_reply);
                  }

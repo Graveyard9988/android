@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 69b9884737..0b2c00ecd1 100644
+index b40ebe4afe..0f8a8ad204 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -3529,6 +3529,7 @@ protected void onDetachedFromWindow() {
+@@ -3528,6 +3528,7 @@ protected void onDetachedFromWindow() {
  
          if (myProfile) {
              bottomButtonsContainer = new FrameLayout(context);
@@ -10,7 +10,7 @@ index 69b9884737..0b2c00ecd1 100644
  
              bottomButtonContainer = new FrameLayout[2];
              bottomButton = new ButtonWithCounterView[2];
-@@ -6342,7 +6343,7 @@ private void updateBottomButtonY() {
+@@ -6336,7 +6337,7 @@ private void updateBottomButtonY() {
          } else {
              buttonsTranslationY = dp(72);
          }

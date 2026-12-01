@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 7f7252e0ad..87657954e5 100644
+index ccae4ae365..c7fd83f2cd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -5839,7 +5839,7 @@ protected void drawChatBackgroundElements(Canvas canvas, RectF positionF) {
+@@ -5914,7 +5914,7 @@ protected void drawChatBackgroundElements(Canvas canvas, RectF positionF) {
                                              backgroundPaint = Theme.chat_replyLinePaint;
                                              backgroundPaint.setColor(getThemedColor(Theme.key_chat_selectedBackground));
                                          } else {
@@ -11,7 +11,7 @@ index 7f7252e0ad..87657954e5 100644
                                              int backgroundHeight = contentView.getBackgroundSizeY();
                                              if (themeDelegate != null) {
                                                  themeDelegate.applyServiceShaderMatrix(getMeasuredWidth(), backgroundHeight, cell.getX(), viewTop);
-@@ -5891,7 +5891,7 @@ protected void drawChatBackgroundElements(Canvas canvas, RectF positionF) {
+@@ -5966,7 +5966,7 @@ protected void drawChatBackgroundElements(Canvas canvas, RectF positionF) {
                                      Paint selectedBackgroundPaint = getThemedPaint(Theme.key_paint_chatMessageBackgroundSelected);
                                      if (themeDelegate != null && !themeDelegate.isDark && selectedBackgroundPaint != null) {
                                          backgroundDrawable.setCustomPaint(selectedBackgroundPaint);
@@ -20,7 +20,7 @@ index 7f7252e0ad..87657954e5 100644
                                          int backgroundHeight = contentView.getBackgroundSizeY();
                                          if (themeDelegate != null) {
                                              themeDelegate.applyServiceShaderMatrix(getMeasuredWidth(), backgroundHeight, cell.getX(), viewTop);
-@@ -16940,7 +16940,7 @@ public void updateMessagesVisiblePart(boolean inLayout) {
+@@ -17083,7 +17083,7 @@ public void updateMessagesVisiblePart(boolean inLayout) {
                      viewBottom - viewTop,
                      recyclerChatViewHeight,
                      0,

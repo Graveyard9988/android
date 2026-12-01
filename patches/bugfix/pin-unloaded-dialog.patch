@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 214b482297..5164fff9bf 100644
+index 139786dbf7..8e4f5534a9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -295,6 +295,7 @@ public ChatlistUpdatesStat(TL_chatlists.TL_chatlists_chatlistUpdates value) {
+@@ -286,6 +286,7 @@ public ChatlistUpdatesStat(TL_chatlists.TL_chatlists_chatlistUpdates value) {
  
      private LongSparseArray<Boolean> gettingUnknownChannels = new LongSparseArray<>();
      private LongSparseArray<Boolean> gettingUnknownDialogs = new LongSparseArray<>();
@@ -10,7 +10,7 @@ index 214b482297..5164fff9bf 100644
      private LongSparseArray<Boolean> checkingLastMessagesDialogs = new LongSparseArray<>();
  
      private ArrayList<TLRPC.Updates> updatesQueueSeq = new ArrayList<>();
-@@ -13177,6 +13178,85 @@ protected void loadUnknownDialog(final TLRPC.InputPeer peer, long taskId) {
+@@ -10948,6 +10949,85 @@ protected void loadUnknownDialog(final TLRPC.InputPeer peer, long taskId) {
          });
      }
  
@@ -96,7 +96,7 @@ index 214b482297..5164fff9bf 100644
      private void fetchFolderInLoadedPinnedDialogs(TLRPC.TL_messages_peerDialogs res) {
          for (int a = 0, N = res.dialogs.size(); a < N; a++) {
              TLRPC.Dialog dialog = res.dialogs.get(a);
-@@ -17772,6 +17852,9 @@ public boolean pinDialog(long dialogId, boolean pin, TLRPC.InputPeer peer, long 
+@@ -15569,6 +15649,9 @@ public boolean pinDialog(long dialogId, boolean pin, TLRPC.InputPeer peer, long 
              }
          }
          getMessagesStorage().setDialogPinned(dialogId, dialog.pinnedNum);
@@ -106,7 +106,7 @@ index 214b482297..5164fff9bf 100644
          return true;
      }
  
-@@ -23006,7 +23089,7 @@ public void sortDialogs(LongSparseArray<TLRPC.Chat> chatsDict) {
+@@ -20825,7 +20908,7 @@ public void sortDialogs(LongSparseArray<TLRPC.Chat> chatsDict) {
                          }
                      }
                      if (maxDate > Integer.MIN_VALUE) {
@@ -177,10 +177,10 @@ index da8c181fc2..eaee5eb4fd 100644
                          });
                      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 4d3b8fe2d1..de5565e4d8 100644
+index d6b2412a65..1b8ead6c7e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -10176,6 +10176,9 @@ private void pinDialog(long selectedDialog, boolean pin, MessagesController.Dial
+@@ -10222,6 +10222,9 @@ private void pinDialog(long selectedDialog, boolean pin, MessagesController.Dial
          if (filter != null) {
              if (pin) {
                  filter.pinnedDialogs.put(selectedDialog, minPinnedNum);
@@ -190,7 +190,7 @@ index 4d3b8fe2d1..de5565e4d8 100644
              } else {
                  filter.pinnedDialogs.delete(selectedDialog);
              }
-@@ -10510,6 +10513,13 @@ private boolean validateSlowModeDialog(long dialogId) {
+@@ -10556,6 +10559,13 @@ private boolean validateSlowModeDialog(long dialogId) {
  
      private void showOrUpdateActionMode(long dialogId, View cell) {
          addOrRemoveSelectedDialog(dialogId, cell);

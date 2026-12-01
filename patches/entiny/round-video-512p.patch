@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
-index 425f00e520..4019f1b35f 100644
+index a243c965ea..a35e7bf493 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
 @@ -31,7 +31,6 @@
@@ -85,7 +85,7 @@ index 425f00e520..4019f1b35f 100644
          if (session != null && isSendFinishing()) {
              // The output is still being produced: the session keeps finishing on its own and
              // the message is sent from onCompleted, so neither the session nor the upload goes.
-@@ -781,15 +769,11 @@ public void onStateChanged(@NonNull RoundVideoSession.StateInfo info) {
+@@ -780,15 +768,11 @@ public void onStateChanged(@NonNull RoundVideoSession.StateInfo info) {
              if (info.isPreviewPlaying() && getWindowVisibility() != VISIBLE) {
                  AndroidUtilities.runOnUIThread(InstantCameraView2.this::pauseForHiddenWindow);
              }
@@ -102,7 +102,7 @@ index 425f00e520..4019f1b35f 100644
          }
  
          @Override
-@@ -801,13 +785,13 @@ public void onCameraCapabilitiesChanged(
+@@ -800,13 +784,13 @@ public void onCameraCapabilitiesChanged(
                  SharedSettings.roundVideoLastCamera.set(cameraCapabilities.getActiveFacing());
              }
              updateButtons();
@@ -118,7 +118,7 @@ index 425f00e520..4019f1b35f 100644
              startCameraFlipAnimation(facing);
          }
  
-@@ -816,6 +800,7 @@ public void onCameraSwitchCompleted(@NonNull RoundVideoSession.CameraFacing faci
+@@ -815,6 +799,7 @@ public void onCameraSwitchCompleted(@NonNull RoundVideoSession.CameraFacing faci
              cameraFlipSessionReady = true;
              FileLog.d("RoundVideo camera flip session ready: facing=" + facing
                      + ", elapsedMs=" + getCameraFlipElapsedMs());
@@ -126,7 +126,7 @@ index 425f00e520..4019f1b35f 100644
              maybeFinishCameraFlip();
          }
  
-@@ -1092,7 +1077,6 @@ private boolean handleZoomTouch(View view, MotionEvent event) {
+@@ -1091,7 +1076,6 @@ private boolean handleZoomTouch(View view, MotionEvent event) {
              return false;
          }
          if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
@@ -134,7 +134,7 @@ index 425f00e520..4019f1b35f 100644
              pinchZoomActive = false;
              zoomPointerId1 = event.getPointerId(0);
              zoomPointerId2 = -1;
-@@ -1108,7 +1092,7 @@ private boolean handleZoomTouch(View view, MotionEvent event) {
+@@ -1107,7 +1091,7 @@ private boolean handleZoomTouch(View view, MotionEvent event) {
              zoomPointerId2 = event.getPointerId(1);
              pinchStartDistance = pointerDistance(event, 0, 1);
              pinchZoomActive = pinchStartDistance > 0f;
@@ -143,7 +143,7 @@ index 425f00e520..4019f1b35f 100644
              return true;
          }
          if (event.getActionMasked() == MotionEvent.ACTION_MOVE && pinchZoomActive) {
-@@ -1118,8 +1102,7 @@ private boolean handleZoomTouch(View view, MotionEvent event) {
+@@ -1117,8 +1101,7 @@ private boolean handleZoomTouch(View view, MotionEvent event) {
                  finishZoomGesture();
                  return true;
              }
@@ -153,7 +153,7 @@ index 425f00e520..4019f1b35f 100644
              return true;
          }
          if (event.getActionMasked() == MotionEvent.ACTION_POINTER_UP && pinchZoomActive) {
-@@ -1134,6 +1117,10 @@ private boolean handleZoomTouch(View view, MotionEvent event) {
+@@ -1133,6 +1116,10 @@ private boolean handleZoomTouch(View view, MotionEvent event) {
              finishZoomGesture();
              return true;
          }
@@ -164,7 +164,7 @@ index 425f00e520..4019f1b35f 100644
          return true;
      }
  
-@@ -1147,39 +1134,9 @@ private void finishZoomGesture() {
+@@ -1146,39 +1133,9 @@ private void finishZoomGesture() {
      private void finishZoomGesture() {
          if (!pinchZoomActive) return;
          pinchZoomActive = false;

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 4c945ed8a4..f4f6fa4748 100644
+index 4d4145abab..c9e1f91134 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -281,6 +281,7 @@
+@@ -283,6 +283,7 @@
  import java.util.concurrent.ConcurrentHashMap;
  
  import desu.inugram.InuHooks;
@@ -10,7 +10,7 @@ index 4c945ed8a4..f4f6fa4748 100644
  import desu.inugram.helpers.dialogs.FolderHelper;
  import desu.inugram.helpers.dialogs.MainTabsHelper;
  import me.vkryl.android.animator.BoolAnimator;
-@@ -4501,7 +4502,7 @@ public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
+@@ -4505,7 +4506,7 @@ public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
                                  } else {
                                      goingDown = firstVisiblePosition > prevPosition;
                                  }
@@ -19,7 +19,7 @@ index 4c945ed8a4..f4f6fa4748 100644
                                      hideFloatingButton(goingDown);
                                  }
                                  prevPosition = firstVisiblePosition;
-@@ -4689,13 +4690,18 @@ protected void onOpenBot(TLRPC.User bot) {
+@@ -4693,13 +4694,18 @@ protected void onOpenBot(TLRPC.User bot) {
          searchTabsAndFiltersLayout.addView(filtersView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.TOP));
  
          floatingButtonStories = new FragmentFloatingButton(context, resourceProvider, true);
@@ -43,7 +43,7 @@ index 4c945ed8a4..f4f6fa4748 100644
          floatingButton3.setOnClickListener(v -> {
              if (parentLayout != null && parentLayout.isInPreviewMode()) {
                  finishPreviewFragment();
-@@ -4715,7 +4721,7 @@ protected void onOpenBot(TLRPC.User bot) {
+@@ -4719,7 +4725,7 @@ protected void onOpenBot(TLRPC.User bot) {
                      AccountFrozenAlert.show(currentAccount);
                      return;
                  }
@@ -52,7 +52,7 @@ index 4c945ed8a4..f4f6fa4748 100644
              }
          });
  
-@@ -8857,12 +8863,15 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -8903,12 +8909,15 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
  
      private void updateFloatingButtonVisibility(boolean animated) {
          final boolean isVisible = !(onlySelect && initialDialogsType != 10 || folderId != 0 || communityId != 0 || inPreviewMode || (searching && !onlySelect) || floatingButtonHidden);
@@ -70,7 +70,7 @@ index 4c945ed8a4..f4f6fa4748 100644
          }
      }
  
-@@ -8901,8 +8910,9 @@ private void updateStoriesPosting() {
+@@ -8947,8 +8956,9 @@ private void updateStoriesPosting() {
              floatingButton3.setImageResource(R.drawable.floating_check);
              floatingButton3.setContentDescription(LocaleController.getString(R.string.Done));
          } else {
@@ -82,7 +82,7 @@ index 4c945ed8a4..f4f6fa4748 100644
          }
      }
  
-@@ -13413,13 +13423,13 @@ public void didUploadPhoto(TLRPC.InputFile photo, TLRPC.InputFile video, double 
+@@ -13464,13 +13474,13 @@ public void didUploadPhoto(TLRPC.InputFile photo, TLRPC.InputFile video, double 
          }, 0);
      }
  
@@ -98,7 +98,7 @@ index 4c945ed8a4..f4f6fa4748 100644
          if (!storiesEnabled) {
              if (storyPremiumHint != null) {
                  if (storyPremiumHint.shown()) {
-@@ -13647,10 +13657,12 @@ private void showItemOptions() {
+@@ -13698,10 +13708,12 @@ private void showItemOptions() {
              presentFragment(new CallLogActivity());
          });
          io.addGap();

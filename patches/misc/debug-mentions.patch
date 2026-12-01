@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 707919a880..a14cdbd6b6 100644
+index 748cc82911..64779bf0f5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -14273,6 +14273,9 @@ public void processDialogsUpdateRead(final LongSparseIntArray dialogsToUpdate, L
+@@ -12047,6 +12047,9 @@ public void processDialogsUpdateRead(final LongSparseIntArray dialogsToUpdate, L
                      long dialogId = dialogsMentionsToUpdate.keyAt(a);
                      TLRPC.Dialog currentDialog = dialogs_dict.get(dialogId);
                      if (currentDialog != null) {
@@ -12,7 +12,7 @@ index 707919a880..a14cdbd6b6 100644
                          currentDialog.unread_mentions_count = dialogsMentionsToUpdate.valueAt(a);
                          if (createdDialogMainThreadIds.contains(currentDialog.id)) {
                              getNotificationCenter().postNotificationName(NotificationCenter.updateMentionsCount, currentDialog.id, 0L, currentDialog.unread_mentions_count);
-@@ -14559,6 +14562,9 @@ public void processDialogsUpdate(final TLRPC.messages_Dialogs dialogsRes, ArrayL
+@@ -12337,6 +12340,9 @@ public void processDialogsUpdate(final TLRPC.messages_Dialogs dialogsRes, ArrayL
                          }
                          currentDialog.unread_count = value.unread_count;
                          if (currentDialog.unread_mentions_count != value.unread_mentions_count) {
@@ -22,7 +22,7 @@ index 707919a880..a14cdbd6b6 100644
                              currentDialog.unread_mentions_count = value.unread_mentions_count;
                              if (createdDialogMainThreadIds.contains(currentDialog.id)) {
                                  getNotificationCenter().postNotificationName(NotificationCenter.updateMentionsCount, currentDialog.id, 0L, currentDialog.unread_mentions_count);
-@@ -14765,6 +14771,9 @@ public void markMessageContentAsRead(MessageObject messageObject) {
+@@ -12543,6 +12549,9 @@ public void markMessageContentAsRead(MessageObject messageObject) {
              return;
          }
          ArrayList<Integer> arrayList = new ArrayList<>();
@@ -32,7 +32,7 @@ index 707919a880..a14cdbd6b6 100644
          if (messageObject.messageOwner.mentioned) {
              getMessagesStorage().markMentionMessageAsRead(-messageObject.messageOwner.peer_id.channel_id, messageObject.getId(), messageObject.getDialogId());
          }
-@@ -14799,6 +14808,9 @@ public void markMessageContentAsRead(MessageObject messageObject) {
+@@ -12577,6 +12586,9 @@ public void markMessageContentAsRead(MessageObject messageObject) {
      }
  
      public void markMentionMessageAsRead(int mid, long channelId, long did) {
@@ -42,7 +42,7 @@ index 707919a880..a14cdbd6b6 100644
          getMessagesStorage().markMentionMessageAsRead(-channelId, mid, did);
          if (channelId != 0) {
              TLRPC.TL_channels_readMessageContents req = new TLRPC.TL_channels_readMessageContents();
-@@ -15029,6 +15041,9 @@ public void markMentionsAsRead(long dialogId, long topicId) {
+@@ -12807,6 +12819,9 @@ public void markMentionsAsRead(long dialogId, long topicId) {
          if (DialogObject.isEncryptedDialog(dialogId) || dialogId == getUserConfig().getClientUserId()) {
              return;
          }
@@ -52,7 +52,7 @@ index 707919a880..a14cdbd6b6 100644
          getMessagesStorage().resetMentionsCount(dialogId, topicId, 0);
          TLRPC.TL_messages_readMentions req = new TLRPC.TL_messages_readMentions();
          req.peer = getInputPeer(dialogId);
-@@ -19156,6 +19171,9 @@ public boolean processUpdateArray(ArrayList<TLRPC.Update> updates, ArrayList<TLR
+@@ -16954,6 +16969,9 @@ public boolean processUpdateArray(ArrayList<TLRPC.Update> updates, ArrayList<TLR
                  stakeDiceInfo = ((TL_update.TL_updateEmojiGameInfo) baseUpdate).info;
              } else if (baseUpdate instanceof TL_update.TL_updateReadMessagesContents) {
                  TL_update.TL_updateReadMessagesContents update = (TL_update.TL_updateReadMessagesContents) baseUpdate;
@@ -62,7 +62,7 @@ index 707919a880..a14cdbd6b6 100644
                  markContentAsReadMessagesDate = update.date;
                  if (markContentAsReadMessages == null) {
                      markContentAsReadMessages = new LongSparseArray<>();
-@@ -19168,6 +19186,9 @@ public boolean processUpdateArray(ArrayList<TLRPC.Update> updates, ArrayList<TLR
+@@ -16966,6 +16984,9 @@ public boolean processUpdateArray(ArrayList<TLRPC.Update> updates, ArrayList<TLR
                  ids.addAll(update.messages);
              } else if (baseUpdate instanceof TL_update.TL_updateChannelReadMessagesContents) {
                  TL_update.TL_updateChannelReadMessagesContents update = (TL_update.TL_updateChannelReadMessagesContents) baseUpdate;
@@ -213,10 +213,10 @@ index 1805a53493..aad19fb624 100644
                          LongSparseIntArray sparseArray = new LongSparseIntArray(1);
                          sparseArray.put(dialogId, mentionCountUpdate);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 9bc183a30a..733cb82856 100644
+index 1f8730bd52..2d413c19b0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -21851,6 +21851,9 @@ private void didReceivedNotification_messagesDidLoad(int id, int account, final 
+@@ -22220,6 +22220,9 @@ private void didReceivedNotification_messagesDidLoad(int id, int account, final 
          } else if (first) {
              hasAllMentionsLocal = true;
          }
@@ -226,7 +226,7 @@ index 9bc183a30a..733cb82856 100644
          if (load_type == 4) {
              startLoadFromMessageId = loaded_max_id;
  
-@@ -24796,6 +24799,9 @@ private void didReceivedNotification6(int id, int account, final Object... args)
+@@ -25189,6 +25192,9 @@ private void didReceivedNotification6(int id, int account, final Object... args)
                  MessageObject currentMessage = messagesDict[0].get(mid);
                  if (currentMessage != null) {
                      currentMessage.setContentIsRead();
@@ -236,7 +236,7 @@ index 9bc183a30a..733cb82856 100644
                      if (currentMessage.messageOwner.mentioned) {
                          newMentionsCount--;
                          if (newMentionsCount <= 0) {
-@@ -25279,6 +25285,9 @@ private void didReceivedNotification7(int id, int account, final Object... args)
+@@ -25673,6 +25679,9 @@ private void didReceivedNotification7(int id, int account, final Object... args)
              long topicId = (Long) args[1];
              if (dialog_id == dialogId && this.getTopicId() == topicId) {
                  int count = (int) args[2];
@@ -246,7 +246,7 @@ index 9bc183a30a..733cb82856 100644
                  if (newMentionsCount > count) {
                      newMentionsCount = count;
                      if (newMentionsCount <= 0) {
-@@ -26895,6 +26904,9 @@ private void processNewMessages(ArrayList<MessageObject> arr, final boolean anim
+@@ -27290,6 +27299,9 @@ private void processNewMessages(ArrayList<MessageObject> arr, final boolean anim
  
                  if (threadMessageId == 0 || isTopic) {
                      if (obj.messageOwner.mentioned && obj.isContentUnread()) {
@@ -256,7 +256,7 @@ index 9bc183a30a..733cb82856 100644
                          newMentionsCount++;
                      }
                  }
-@@ -27270,6 +27282,9 @@ private void processNewMessages(ArrayList<MessageObject> arr, final boolean anim
+@@ -27665,6 +27677,9 @@ private void processNewMessages(ArrayList<MessageObject> arr, final boolean anim
                  }
                  if (threadMessageId == 0 || isTopic) {
                      if (!obj.isOut() && obj.messageOwner.mentioned && obj.isContentUnread()) {
@@ -266,7 +266,7 @@ index 9bc183a30a..733cb82856 100644
                          newMentionsCount++;
                      }
                  }
-@@ -31033,6 +31048,9 @@ public void setInPreviewMode(boolean value) {
+@@ -31563,6 +31578,9 @@ public void setInPreviewMode(boolean value) {
                  }
                  if (message != null && message.messageOwner != null && message.messageOwner.media_unread && message.messageOwner.mentioned) {
                      if (!message.isVoice() && !message.isRoundVideo()) {
@@ -276,7 +276,7 @@ index 9bc183a30a..733cb82856 100644
                          newMentionsCount--;
                          if (newMentionsCount <= 0) {
                              newMentionsCount = 0;
-@@ -39614,6 +39632,9 @@ public void onViewAttachedToWindow(RecyclerView.ViewHolder holder) {
+@@ -40162,6 +40180,9 @@ public void onViewAttachedToWindow(RecyclerView.ViewHolder holder) {
                  if (message != null && message.messageOwner != null && message.messageOwner.media_unread && message.messageOwner.mentioned) {
                      if (!inPreviewMode && chatMode == 0) {
                          if (!message.isVoice() && !message.isRoundVideo()) {
@@ -286,7 +286,7 @@ index 9bc183a30a..733cb82856 100644
                              newMentionsCount--;
                              if (newMentionsCount <= 0) {
                                  newMentionsCount = 0;
-@@ -48064,6 +48085,9 @@ private void goToNextOrPrevSearchMessage(boolean searchUp) {
+@@ -48657,6 +48678,9 @@ private void goToNextOrPrevSearchMessage(boolean searchUp) {
  
      private void loadLastUnreadMention() {
          wasManualScroll = true;
@@ -296,7 +296,7 @@ index 9bc183a30a..733cb82856 100644
          if (hasAllMentionsLocal) {
              getMessagesStorage().getUnreadMention(dialog_id, getTopicId(), newMentionsCount, param -> {
                  if (param == 0) {
-@@ -48085,6 +48109,9 @@ private void loadLastUnreadMention() {
+@@ -48678,6 +48702,9 @@ private void loadLastUnreadMention() {
              req.add_offset = newMentionsCount - 1;
              getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
                  TLRPC.messages_Messages res = (TLRPC.messages_Messages) response;

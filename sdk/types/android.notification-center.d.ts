@@ -230,6 +230,8 @@ declare namespace inu {
       /** `chat`: `TLRPC.Chat` */
       channelRightsUpdated(chat: JavaObject): void
 
+      channelNewsUpdated(channelId: number | bigint): void
+
       /** `webPage`: `TLRPC.WebPage` */
       openArticle(webPage: JavaObject, url: string): void
 

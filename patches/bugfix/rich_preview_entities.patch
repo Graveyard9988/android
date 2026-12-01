@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 5355873418..b641d99418 100644
+index 2951ef2c54..bb8f4bff53 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 @@ -106,6 +106,7 @@
@@ -27,10 +27,10 @@ index 5355873418..b641d99418 100644
          if (out.length() > start && flags != 0) {
              final TextStyleSpan.TextStyleRun run = new TextStyleSpan.TextStyleRun();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 7c7f7ee70c..79280d735e 100644
+index 306502e3f9..16f2b6aa76 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -1681,7 +1681,7 @@ public void buildLayout() {
+@@ -1697,7 +1697,7 @@ public void buildLayout() {
                      } else {
                          CharSequence mess;
                          if (draftMessage != null && draftMessage.rich_message != null) {
@@ -39,7 +39,7 @@ index 7c7f7ee70c..79280d735e 100644
                          } else if (draftVoice) {
                              mess = getString(R.string.AttachAudio);
                          } else if (draftMessage != null) {
-@@ -6093,7 +6093,7 @@ public SpannableStringBuilder getMessageStringFormatted(int messageFormatType, S
+@@ -6117,7 +6117,7 @@ public SpannableStringBuilder getMessageStringFormatted(int messageFormatType, S
                  final TL_iv.PageBlock block = message.messageOwner.rich_message.blocks.get(0);
                  accentColor = MessageObject.isBlueBlock(block);
              }

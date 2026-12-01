@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index b9d6de6057..b3e7afde41 100644
+index b94ec2d0f5..8e0b790a67 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -638,6 +638,7 @@ public boolean isUnalivePhoto() {
+@@ -640,6 +640,7 @@ public boolean isUnalivePhoto() {
          @Override
          public boolean isLivePhoto() {
              if (parsedXmp) return isLivePhoto;
@@ -10,7 +10,7 @@ index b9d6de6057..b3e7afde41 100644
              synchronized (this) {
                  if (!parsedXmp) {
                      if (!isVideo) {
-@@ -650,7 +651,7 @@ public boolean isLivePhoto() {
+@@ -652,7 +653,7 @@ public boolean isLivePhoto() {
          }
  
          public boolean isLivePhotoLoaded() {
@@ -20,7 +20,7 @@ index b9d6de6057..b3e7afde41 100644
  
          // UI thread only: returns true if isLivePhoto() won't block, otherwise parses it once on a background queue and calls onLoaded on the UI thread
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index de0c182e28..dcd4491a9f 100644
+index 183b83825c..4b681682b0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 @@ -11020,6 +11020,9 @@ public static boolean isVideoMessage(TLRPC.Message message) {

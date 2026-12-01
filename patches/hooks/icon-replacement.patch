@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-index 3c7ddc4401..f38389ea1a 100644
+index 7b781d694d..38e6b8d52e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 @@ -50,6 +50,8 @@
@@ -191,7 +191,7 @@ index 5644bbaa16..0189ddfdec 100644
          speedMultiply *= multiplier;
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index 22f42851d9..968d955884 100644
+index 2f676c61c6..e0be5277a1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 @@ -29,7 +29,9 @@
@@ -204,7 +204,7 @@ index 22f42851d9..968d955884 100644
  import android.database.Cursor;
  import android.animation.ObjectAnimator;
  import android.graphics.drawable.Drawable;
-@@ -401,6 +403,20 @@ public WindowAnimatedInsetsProvider getRootAnimatedInsetsListener() {
+@@ -400,6 +402,20 @@ public WindowAnimatedInsetsProvider getRootAnimatedInsetsListener() {
      private FrameMetricsOverlayView frameMetricsOverlayView;
      // private RefreshRateController refreshRateController;
  

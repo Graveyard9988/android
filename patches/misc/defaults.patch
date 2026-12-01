@@ -44,10 +44,10 @@ index 37619e6c1a..19146e3732 100644
      public static int PRESET_POWER_SAVER = 0;
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
-index 4db62e1ac3..1160370f22 100644
+index b0c10043d0..c95b3b74f5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
-@@ -635,7 +635,7 @@ public static void loadConfig() {
+@@ -631,7 +631,7 @@ public static void loadConfig() {
              streamAllVideo = preferences.getBoolean("streamAllVideo", BuildVars.DEBUG_VERSION);
              streamMkv = preferences.getBoolean("streamMkv", false);
              suggestStickers = preferences.getInt("suggestStickers", 0);
@@ -56,7 +56,7 @@ index 4db62e1ac3..1160370f22 100644
              overrideDevicePerformanceClass = preferences.getInt("overrideDevicePerformanceClass", -1);
              devicePerformanceClass = preferences.getInt("devicePerformanceClass", -1);
              sortContactsByName = preferences.getBoolean("sortContactsByName", false);
-@@ -687,7 +687,7 @@ public static void loadConfig() {
+@@ -681,7 +681,7 @@ public static void loadConfig() {
              callEncryptionHintDisplayedCount = preferences.getInt("callEncryptionHintDisplayedCount", 0);
              debugVideoQualities = preferences.getBoolean("debugVideoQualities", false);
              debugViewMetrics = preferences.getBoolean("debugViewMetrics", false);

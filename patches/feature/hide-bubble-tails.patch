@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/MessageDrawable.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/MessageDrawable.java
-index a5c1589e7f..55a59be440 100644
+index c30497e077..589b5f9ade 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/MessageDrawable.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/MessageDrawable.java
 @@ -78,6 +78,8 @@ public Path getPath() {
@@ -11,7 +11,7 @@ index a5c1589e7f..55a59be440 100644
      private int[][] backgroundDrawableColor = new int[][]{
              {0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff},
              {0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff},
-@@ -348,6 +350,16 @@ public Paint getPaint() {
+@@ -353,6 +355,16 @@ public Paint getPaint() {
      }
  
      public Drawable getBackgroundDrawable() {
@@ -28,7 +28,7 @@ index a5c1589e7f..55a59be440 100644
          int newRad;
          if (overrideRoundRadius != 0) {
              newRad = overrideRoundRadius;
-@@ -478,6 +490,13 @@ public Drawable getShadowDrawable() {
+@@ -483,6 +495,13 @@ public Drawable getShadowDrawable() {
          if (gradientShader == null && !isSelected && crossfadeFromDrawable == null) {
              return null;
          }
@@ -42,7 +42,7 @@ index a5c1589e7f..55a59be440 100644
          int newRad = dp(SharedConfig.bubbleRadius);
          int idx;
          if (isTopNear && isBottomNear) {
-@@ -713,6 +732,8 @@ private void generatePath(Path path, Rect bounds, int padding, int rad, int smal
+@@ -718,6 +737,8 @@ private void generatePath(Path path, Rect bounds, int padding, int rad, int smal
                  int radToUse = botButtonsBottom ? nearRad : rad;
                  if (currentType == TYPE_MEDIA) {
                      path.moveTo(bounds.right - dp(8) - radToUse, bounds.bottom - padding);
@@ -51,7 +51,7 @@ index a5c1589e7f..55a59be440 100644
                  } else {
                      path.moveTo(bounds.right - dp(2.6f), bounds.bottom - padding);
                  }
-@@ -763,9 +784,16 @@ private void generatePath(Path path, Rect bounds, int padding, int rad, int smal
+@@ -768,9 +789,16 @@ private void generatePath(Path path, Rect bounds, int padding, int rad, int smal
                  }
              } else {
                  if (drawFullBubble || currentType == TYPE_PREVIEW || customPaint || drawFullBottom) {
@@ -68,7 +68,7 @@ index a5c1589e7f..55a59be440 100644
                  } else {
                      path.lineTo(bounds.right - dp(8), top - topY + currentBackgroundHeight);
                  }
-@@ -776,6 +804,8 @@ private void generatePath(Path path, Rect bounds, int padding, int rad, int smal
+@@ -781,6 +809,8 @@ private void generatePath(Path path, Rect bounds, int padding, int rad, int smal
  
                  if (currentType == TYPE_MEDIA) {
                      path.moveTo(bounds.left + dp(8) + radToUse, bounds.bottom - padding);
@@ -77,7 +77,7 @@ index a5c1589e7f..55a59be440 100644
                  } else {
                      path.moveTo(bounds.left + dp(2.6f), bounds.bottom - padding);
                  }
-@@ -820,9 +850,16 @@ private void generatePath(Path path, Rect bounds, int padding, int rad, int smal
+@@ -825,9 +855,16 @@ private void generatePath(Path path, Rect bounds, int padding, int rad, int smal
                  }
              } else {
                  if (drawFullBubble || currentType == TYPE_PREVIEW || customPaint || drawFullBottom) {
@@ -94,7 +94,7 @@ index a5c1589e7f..55a59be440 100644
                  } else {
                      path.lineTo(bounds.left + dp(8), top - topY + currentBackgroundHeight);
                  }
-@@ -892,12 +929,15 @@ public static class PathDrawParams {
+@@ -897,12 +934,15 @@ public static class PathDrawParams {
          Rect lastRect = new Rect();
          boolean lastDrawFullTop;
          boolean lastDrawFullBottom;
@@ -112,10 +112,10 @@ index a5c1589e7f..55a59be440 100644
          }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index c923c98c2c..64b7393632 100644
+index 8ee696f7c0..88478991c4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -11973,7 +11973,12 @@ public void updatePath() {
+@@ -11990,7 +11990,12 @@ public void updatePath() {
                          path.addCircle(rect.centerX(), rect.centerY(), dp(selectorDrawableMaskType[num] == 3 ? 16 : 20), Path.Direction.CW);
                      } else if (selectorDrawableMaskType[num] == 2) {
                          boolean out = currentMessageObject != null && currentMessageObject.isOutOwner();
@@ -128,7 +128,7 @@ index c923c98c2c..64b7393632 100644
                              if (!instantTextNewLine) {
                                  if (a == (out ? 3 : 2)) {
                                      radii[a * 2] = radii[a * 2 + 1] = dp(SharedConfig.bubbleRadius);
-@@ -11986,7 +11991,7 @@ public void updatePath() {
+@@ -12003,7 +12008,7 @@ public void updatePath() {
                              }
                              radii[a * 2] = radii[a * 2 + 1] = 0;
                          }
@@ -137,7 +137,7 @@ index c923c98c2c..64b7393632 100644
                              path.moveTo(rect.left + dp(6), rect.top);
                              path.lineTo(rect.left + dp(6), rect.bottom - dp(6) - dp(2 + 3));
                              AndroidUtilities.rectTmp.set(
-@@ -20743,7 +20748,7 @@ public void drawCommentLayout(Canvas canvas, float alpha) {
+@@ -20901,7 +20906,7 @@ public void drawCommentLayout(Canvas canvas, float alpha) {
                  buttonX -= dp(10);
              }
              commentButtonRect.set(

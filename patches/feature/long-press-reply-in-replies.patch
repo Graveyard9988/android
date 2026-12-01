@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 096dc20e99..83443a4332 100644
+index a1650f245f..2911b697ea 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -42327,7 +42327,11 @@ public void didPressReplyMessage(ChatMessageCell cell, int id, float x, float y,
+@@ -42900,7 +42900,11 @@ public void didPressReplyMessage(ChatMessageCell cell, int id, float x, float y,
                  }
              }
              if (UserObject.isReplyUser(currentUser)) {

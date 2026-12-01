@@ -1,17 +1,17 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 6f77979fa9..6a8b104935 100644
+index 21b93edc61..beb27cadee 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -912,7 +912,7 @@ public int getAboutLimit() {
+@@ -739,7 +739,7 @@ public int getAboutLimit() {
      }
  
      public int getMaxUserReactionsCount() {
--        return getUserConfig().isPremium() ? reactionsUserMaxPremium : reactionsUserMaxDefault;
-+        return getUserConfig().isPremium() && !desu.inugram.InuConfig.LOCAL_PREMIUM.getValue() ? reactionsUserMaxPremium : reactionsUserMaxDefault;
+-        return getUserConfig().isPremium() ? config.reactionsUserMaxPremium.get() : config.reactionsUserMaxDefault.get();
++        return getUserConfig().isPremium() && !desu.inugram.InuConfig.LOCAL_PREMIUM.getValue() ? config.reactionsUserMaxPremium.get() : config.reactionsUserMaxDefault.get();
      }
  
      public int getChatReactionsCount() {
-@@ -928,10 +928,13 @@ public int getChatMaxUniqReactions(long dialogId) {
+@@ -755,10 +755,13 @@ public int getChatMaxUniqReactions(long dialogId) {
      }
  
      public boolean isPremiumUser(TLRPC.User currentUser) {
@@ -26,7 +26,7 @@ index 6f77979fa9..6a8b104935 100644
          return transcribeButtonPressed >= 2;
      }
  
-@@ -2819,6 +2822,8 @@ public void updateEmojiStatus(long dialogId, TLRPC.EmojiStatus newStatus, TL_sta
+@@ -2452,6 +2455,8 @@ public void updateEmojiStatus(long dialogId, TLRPC.EmojiStatus newStatus, TL_sta
              TLRPC.User user = getUserConfig().getCurrentUser();
              if (user != null) {
                  user.emoji_status = new_emoji_status;
@@ -35,7 +35,7 @@ index 6f77979fa9..6a8b104935 100644
                  getNotificationCenter().postNotificationName(NotificationCenter.userEmojiStatusUpdated, user);
              }
          } else {
-@@ -7068,6 +7073,7 @@ public boolean putUser(TLRPC.User user, boolean fromCache, boolean force) {
+@@ -4715,6 +4720,7 @@ public boolean putUser(TLRPC.User user, boolean fromCache, boolean force) {
          if (user == null) {
              return false;
          }
@@ -79,7 +79,7 @@ index c3c7917b15..52a795db2b 100644
              statusDrawable.setColor(colorFilter);
          } else {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PeerColorActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/PeerColorActivity.java
-index ed007799b4..ca05ac87d5 100644
+index 0649b8f60a..0915bba6a0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PeerColorActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PeerColorActivity.java
 @@ -2054,6 +2054,8 @@ private void apply() {
@@ -99,10 +99,10 @@ index ed007799b4..ca05ac87d5 100644
 \ No newline at end of file
 +}
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index 59cfd96ef9..60f57c585e 100644
+index 2b34a5b39d..83ecc0a61f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -1200,7 +1200,7 @@ public void set(int account) {
+@@ -1199,7 +1199,7 @@ public void set(int account) {
              emojiStatusDrawable.setColor(Theme.getColor(Theme.key_profile_verifiedBackground, resourcesProvider));
              if (emojiStatusId != null) {
                  emojiStatusDrawable.set(emojiStatusId, false);

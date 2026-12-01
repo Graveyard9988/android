@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index dada694242..e16a00de72 100644
+index 1ffaf1dd79..185705a9cd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -9473,7 +9473,7 @@ public TLRPC.TL_photo generatePhotoSizes(TLRPC.TL_photo photo, String path, Uri 
+@@ -9472,7 +9472,7 @@ public TLRPC.TL_photo generatePhotoSizes(TLRPC.TL_photo photo, String path, Uri 
      private final static int ERROR_TYPE_UNSUPPORTED = 1;
      private final static int ERROR_TYPE_FILE_TOO_LARGE = 2;
  
@@ -11,7 +11,7 @@ index dada694242..e16a00de72 100644
          final long forcedPollGroupId = pollSendParams != null ? pollSendParams.groupId : 0;
  
          if ((path == null || path.length() == 0) && uri == null) {
-@@ -9724,6 +9724,7 @@ private static int prepareSendingDocumentInternal(AccountInstance accountInstanc
+@@ -9723,6 +9723,7 @@ private static int prepareSendingDocumentInternal(AccountInstance accountInstanc
                  }
              }
          }
@@ -19,7 +19,7 @@ index dada694242..e16a00de72 100644
          final String captionFinal = caption != null ? caption.toString() : "";
  
          final TLRPC.TL_document documentFinal = document;
-@@ -9733,7 +9734,7 @@ private static int prepareSendingDocumentInternal(AccountInstance accountInstanc
+@@ -9732,7 +9733,7 @@ private static int prepareSendingDocumentInternal(AccountInstance accountInstanc
          if (originalPath != null) {
              params.put("originalPath", originalPath);
          }
@@ -28,7 +28,7 @@ index dada694242..e16a00de72 100644
              params.put("forceDocument", "1");
          }
          if (parentFinal != null) {
-@@ -10200,7 +10201,7 @@ public static void prepareSendingDocuments(AccountInstance accountInstance, Arra
+@@ -10199,7 +10200,7 @@ public static void prepareSendingDocuments(AccountInstance accountInstance, Arra
                      mediaCount++;
                      long prevGroupId = groupId[0];
                      final boolean isGroupFinal = !forcedPollDoNotSendFinal && (pollSendParams == null && mediaCount == 10 || a == count - 1);
@@ -37,7 +37,7 @@ index dada694242..e16a00de72 100644
                      first = false;
                      if (prevGroupId != groupId[0] || groupId[0] == -1) {
                          mediaCount = 1;
-@@ -10230,7 +10231,7 @@ public static void prepareSendingDocuments(AccountInstance accountInstance, Arra
+@@ -10229,7 +10230,7 @@ public static void prepareSendingDocuments(AccountInstance accountInstance, Arra
                      mediaCount++;
                      long prevGroupId = groupId[0];
                      final boolean isGroupFinal = !forcedPollDoNotSendFinal && (pollSendParams == null && mediaCount == 10 || a == count - 1);
@@ -46,7 +46,7 @@ index dada694242..e16a00de72 100644
                      first = false;
                      if (prevGroupId != groupId[0] || groupId[0] == -1) {
                          mediaCount = 1;
-@@ -11818,7 +11819,7 @@ public static void prepareSendingMedia(AccountInstance accountInstance, ArrayLis
+@@ -11817,7 +11818,7 @@ public static void prepareSendingMedia(AccountInstance accountInstance, ArrayLis
                          mediaCount = 0;
                      }
                      mediaCount++;
@@ -55,7 +55,7 @@ index dada694242..e16a00de72 100644
                      handleError(error, accountInstance);
                  }
              }
-@@ -12364,7 +12365,7 @@ public static void prepareSendingVideo(AccountInstance accountInstance, String v
+@@ -12363,7 +12364,7 @@ public static void prepareSendingVideo(AccountInstance accountInstance, String v
                      }
                  });
              } else {

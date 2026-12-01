@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPWindowView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPWindowView.java
-index 7a589840e3..7ad5f2ea27 100644
+index 1c86960e5c..b4bfe954f5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPWindowView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPWindowView.java
 @@ -3,6 +3,7 @@
@@ -44,10 +44,10 @@ index 7a589840e3..7ad5f2ea27 100644
              WindowManager wm = (WindowManager) activity.getSystemService(Context.WINDOW_SERVICE);
              setVisibility(View.GONE);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index eb3bdd4d3c..f3c9e5fa53 100644
+index 023944dea2..a4665008ee 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -7288,6 +7288,7 @@ protected void onUserLeaveHint() {
+@@ -7308,6 +7308,7 @@ protected void onUserLeaveHint() {
      @Override
      protected void onResume() {
          super.onResume();

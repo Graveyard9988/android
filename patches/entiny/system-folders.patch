@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index c65c1cdb5d..2d7f2d7f9d 100644
+index b35200297c..d4e3d40a99 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -1345,6 +1345,9 @@ public boolean includesDialog(AccountInstance accountInstance, long dialogId, TL
+@@ -1173,6 +1173,9 @@ public boolean includesDialog(AccountInstance accountInstance, long dialogId, TL
              if (desu.inugram.helpers.dialogs.FolderMembershipHelper.isLocallyIncluded(accountInstance.getCurrentAccount(), id, dialogId)) {
                  return true;
              }
@@ -12,7 +12,7 @@ index c65c1cdb5d..2d7f2d7f9d 100644
              if (d.folder_id != 0 && (flags & DIALOG_FILTER_FLAG_EXCLUDE_ARCHIVED) != 0) {
                  return false;
              }
-@@ -2470,6 +2473,7 @@ protected void processLoadedDialogFilters(ArrayList<DialogFilter> filters, TLRPC
+@@ -2103,6 +2106,7 @@ protected void processLoadedDialogFilters(ArrayList<DialogFilter> filters, TLRPC
                      putUsers(users, true);
                      putChats(chats, true);
                      dialogFiltersLoaded = true;
@@ -20,7 +20,7 @@ index c65c1cdb5d..2d7f2d7f9d 100644
                      getNotificationCenter().postNotificationName(NotificationCenter.dialogFiltersUpdated);
                      if (remote == 0) {
                          loadRemoteFilters(false);
-@@ -2854,6 +2858,7 @@ public void removeFilter(DialogFilter filter) {
+@@ -2487,6 +2491,7 @@ public void removeFilter(DialogFilter filter) {
      public void removeFilter(DialogFilter filter) {
          dialogFilters.remove(filter);
          dialogFiltersById.remove(filter.id);
@@ -108,7 +108,7 @@ index 1dfd8d422f..55820e1554 100644
                  if ((filter.flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) != 0) {
                      filter.pendingUnreadCount = -1;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java
-index 845e5af5ef..b041646f41 100644
+index 7642fa4866..0dcb67cfbf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java
 @@ -187,6 +187,7 @@ public static class SuggestedFilterCell extends FrameLayout implements Theme.Col

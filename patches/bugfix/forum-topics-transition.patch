@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 09693be0fa..449df6e9b5 100644
+index dbc661a519..8f91974d6d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -2185,6 +2185,29 @@ protected void onMeasure(int widthSpec, int heightSpec) {
+@@ -2187,6 +2187,29 @@ protected void onMeasure(int widthSpec, int heightSpec) {
              }
          }
  
@@ -32,7 +32,7 @@ index 09693be0fa..449df6e9b5 100644
          @Override
          protected void onLayout(boolean changed, int l, int t, int r, int b) {
              super.onLayout(changed, l, t, r, b);
-@@ -2442,7 +2465,7 @@ public void setAnimationSupportView(RecyclerListView animationSupportListView, f
+@@ -2444,7 +2467,7 @@ public void setAnimationSupportView(RecyclerListView animationSupportListView, f
  
              if (anchorView != null) {
                  if (animationSupportListView != null) {

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index a6d1bb5996..3732af22f1 100644
+index 62e7f4a81c..2007b16468 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -14297,8 +14297,11 @@ private void openAttachMenu() {
+@@ -14431,8 +14431,11 @@ private void openAttachMenu() {
              chatAttachAlert.setMaxSelectedPhotos(-1, true);
          }
          chatAttachAlert.enableDefaultMode();
@@ -16,7 +16,7 @@ index a6d1bb5996..3732af22f1 100644
          chatAttachAlert.parentThemeDelegate = themeDelegate;
          showDialog(chatAttachAlert);
      }
-@@ -31096,6 +31099,7 @@ public void onResume() {
+@@ -31626,6 +31629,7 @@ public void onResume() {
      public void onResume() {
          super.onResume();
          checkShowBlur(false);
@@ -25,7 +25,7 @@ index a6d1bb5996..3732af22f1 100644
          if (wasPaused && currentUser != null && currentUser.bot && chatMode == MODE_DEFAULT) {
              // the chat was kept open (back stack, app in background): the bot's description is not pushed by the server
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index c737f10169..d5a522371a 100644
+index 3b16bc25ce..ba45ee3fd4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 @@ -733,6 +733,7 @@ public boolean getSendRestInWindow(float[] out) {
@@ -36,7 +36,7 @@ index c737f10169..d5a522371a 100644
      private AiButtonDrawable aiButtonIcon;
      private ImageView aiButton;
      private ImageView richButton;
-@@ -4032,6 +4033,12 @@ public void draw(@NonNull Canvas canvas) {
+@@ -4251,6 +4252,12 @@ public void draw(@NonNull Canvas canvas) {
                      }
                      super.draw(canvas);
                  }
@@ -50,7 +50,7 @@ index c737f10169..d5a522371a 100644
              attachButton.setScaleType(ImageView.ScaleType.CENTER);
              ThemeBind.colorFilter(attachButton, Theme.key_glass_defaultIcon, resourcesProvider, PorterDuff.Mode.MULTIPLY);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-index f532819441..644d4acafe 100644
+index 828f13b125..f86b7d69c4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 @@ -6164,6 +6164,8 @@ public void setEmojiViewDelegate(EmojiView.EmojiViewDelegate delegate) {

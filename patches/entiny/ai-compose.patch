@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index 96a24a3aec..c714b6accd 100644
+index 1e3719cea5..2965493c07 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -417,6 +417,9 @@ private void sendRequestInternal(TLObject object, RequestDelegate onComplete, Re
+@@ -418,6 +418,9 @@ private void sendRequestInternal(TLObject object, RequestDelegate onComplete, Re
          if (BuildVars.LOGS_ENABLED) {
              FileLog.d("send request " + object + " with token = " + requestToken);
          }
@@ -12,7 +12,7 @@ index 96a24a3aec..c714b6accd 100644
          try {
              NativeByteBuffer buffer = new NativeByteBuffer(object.getObjectSize());
              object.serializeToStream(buffer);
-@@ -609,6 +612,12 @@ public void cancelRequest(int token, boolean notifyServer) {
+@@ -610,6 +613,12 @@ public void cancelRequest(int token, boolean notifyServer) {
  
      public void cancelRequest(int token, boolean notifyServer, Runnable onCancelled) {
          Utilities.stageQueue.postRunnable(() -> {
@@ -26,33 +26,33 @@ index 96a24a3aec..c714b6accd 100644
                  listenCancel(token, () -> {
                      Utilities.stageQueue.postRunnable(onCancelled);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index f563306b0d..f5fc4e123e 100644
+index c6cbb3e42f..ed9201eff0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -4061,6 +4061,22 @@ public void draw(@NonNull Canvas canvas) {
-         aiButton.setOnClickListener(v -> {
-             MessagesController.getGlobalMainSettings().edit().putInt("aihintshown", 3).apply();
-             final long dialogId = parentFragment != null ? parentFragment.getDialogId() : dialog_id;
-+            if (desu.inugram.helpers.ai.AiComposeHelper.useOwnEditor() && !richDraftActive) {
-+                if (messageEditText == null) return;
-+                desu.inugram.helpers.ai.AiComposeHelper.showEditor(getContext(), messageEditText.getText(), text -> {
-+                    if (desu.inugram.InuConfig.AI_INSERT_QUOTE.getValue()) {
-+                        Editable editable = messageEditText.getText();
-+                        editable.clear();
-+                        editable.append(text);
-+                        QuoteSpan.putQuoteToEditable(editable, 0, editable.length(), false);
-+                        messageEditText.setSelection(editable.length(), editable.length());
-+                    } else {
-+                        messageEditText.setText(text);
-+                        messageEditText.setSelection(text.length(), text.length());
-+                    }
-+                });
-+                return;
-+            }
-             if (richDraftActive) {
-                 if (richDraftMessage == null) return;
-                 new AIEditorAlert(getContext(), resourcesProvider)
-@@ -8412,7 +8428,9 @@ private void showAiButton(boolean show_) {
+@@ -8781,6 +8781,22 @@ private void openAiEditor() {
+         MessagesController.getGlobalMainSettings().edit().putInt("aihintshown", 3).apply();
+         MessagesController.getInstance(currentAccount).getTonesController().load();
+         final long dialogId = parentFragment != null ? parentFragment.getDialogId() : dialog_id;
++        if (desu.inugram.helpers.ai.AiComposeHelper.useOwnEditor() && !richDraftActive) {
++            if (messageEditText == null) return;
++            desu.inugram.helpers.ai.AiComposeHelper.showEditor(getContext(), messageEditText.getText(), text -> {
++                if (desu.inugram.InuConfig.AI_INSERT_QUOTE.getValue()) {
++                    Editable editable = messageEditText.getText();
++                    editable.clear();
++                    editable.append(text);
++                    QuoteSpan.putQuoteToEditable(editable, 0, editable.length(), false);
++                    messageEditText.setSelection(editable.length(), editable.length());
++                } else {
++                    messageEditText.setText(text);
++                    messageEditText.setSelection(text.length(), text.length());
++                }
++            });
++            return;
++        }
+         if (richDraftActive) {
+             if (richDraftMessage == null) return;
+             new AIEditorAlert(getContext(), resourcesProvider)
+@@ -8862,7 +8878,9 @@ private void showAiButton(boolean show_) {
  
          if (shownAiButton == show) return;
          if (show) {
@@ -63,7 +63,7 @@ index f563306b0d..f5fc4e123e 100644
          }
          shownAiButton = show;
          aiButton.setVisibility(View.VISIBLE);
-@@ -8437,6 +8455,7 @@ private void showAiButton(boolean show_) {
+@@ -8887,6 +8905,7 @@ private void showAiButton(boolean show_) {
              }
  
              if (

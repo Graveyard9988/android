@@ -45,7 +45,7 @@ Install Git, Bun, and Jujutsu before running local setup. Edit stock patches in 
 
 ## credits
 
-entinygram builds on [inugram](https://github.com/teidesu/inugram) by [@teidesu](https://github.com/teidesu) and the official [telegram for android](https://github.com/DrKLO/Telegram) client. thanks to the forks credited next to each feature in [FEATURES.md](FEATURES.md).
+entinygram builds on [inugram](https://github.com/teidesu/inugram) by [@teidesu](https://github.com/teidesu) and the official [telegram for android](https://github.com/TelegramMessenger/Telegram-Android) client. thanks to the forks credited next to each feature in [FEATURES.md](FEATURES.md).
 
 ## license
 

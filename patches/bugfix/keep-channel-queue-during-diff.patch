@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index f5e093e9c7..7a85dd8e17 100644
+index 89c7127113..10e5519007 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -16849,6 +16849,10 @@ private void processChannelsUpdatesQueue(long channelId, int state) {
+@@ -14646,6 +14646,10 @@ private void processChannelsUpdatesQueue(long channelId, int state) {
                      if (anyProceed) {
                          updatesStartWaitTimeChannels.put(channelId, System.currentTimeMillis());
                      }
@@ -13,7 +13,7 @@ index f5e093e9c7..7a85dd8e17 100644
                  } else {
                      if (BuildVars.LOGS_ENABLED) {
                          FileLog.d("HOLE IN CHANNEL " + channelId + " UPDATES QUEUE - getChannelDifference ");
-@@ -17289,7 +17293,6 @@ protected void getChannelDifference(long channelId, int newDialogType, long task
+@@ -15086,7 +15090,6 @@ protected void getChannelDifference(long channelId, int newDialogType, long task
                              if (!res.other_updates.isEmpty()) {
                                  processUpdateArray(res.other_updates, res.users, res.chats, true, 0);
                              }
@@ -21,7 +21,7 @@ index f5e093e9c7..7a85dd8e17 100644
                              getMessagesStorage().saveChannelPts(channelId, res.pts);
                          } else if (res instanceof TLRPC.TL_updates_channelDifferenceTooLong) {
                              long dialogId = -channelId;
-@@ -17317,7 +17320,8 @@ protected void getChannelDifference(long channelId, int newDialogType, long task
+@@ -15114,7 +15117,8 @@ protected void getChannelDifference(long channelId, int newDialogType, long task
                              notifyAbountDifference = false;
                          }
                          gettingDifferenceChannels.delete(channelId);

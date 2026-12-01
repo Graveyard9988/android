@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 2a4d6ca74b..eead12c1bd 100644
+index 0203193dd0..64a1cd9c71 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -7834,6 +7834,11 @@ public boolean isChannelAdminsLoaded(long chatId) {
+@@ -5481,6 +5481,11 @@ public boolean isChannelAdminsLoaded(long chatId) {
      }
  
      public void loadChannelAdmins(long chatId, boolean cache) {

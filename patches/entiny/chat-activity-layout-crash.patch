@@ -1,11 +1,11 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 3d97690f91..1e45095d0a 100644
+index 373de8e753..d929ab2cc5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -6739,15 +6739,11 @@ protected boolean hasSiblingChild(int position) {
- 
+@@ -6815,15 +6815,11 @@ protected boolean hasSiblingChild(int position) {
              @Override
              public void onLayoutChildren(RecyclerView.Recycler recycler, RecyclerView.State state) {
+                 applyNewsAnchorToLayout(this);
 -                if (BuildVars.DEBUG_PRIVATE_VERSION) {
 +                try {
                      super.onLayoutChildren(recycler, state);

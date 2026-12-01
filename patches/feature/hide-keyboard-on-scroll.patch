@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 558230ff1a..530a60fdac 100644
+index 2669706abb..75634782b0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -6871,6 +6871,13 @@ public void onScrollStateChanged(RecyclerView recyclerView, int newState) {
+@@ -6948,6 +6948,13 @@ public void onScrollStateChanged(RecyclerView recyclerView, int newState) {
                          wasManualScroll = true;
                          scrollingChatListView = true;
                      } else if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {

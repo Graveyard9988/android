@@ -6,6 +6,7 @@ what entinygram used to have and no longer ships, and why. one row per feature, 
 
 | feature | what it did | why it is gone |
 | --- | --- | --- |
+| legacy round-video recorder | selected the old camera engine for video messages | Telegram 13.4.0 removed the engine. Round videos use the current recorder |
 | dc status page | showed the state and ping of every telegram datacenter | rarely used and hard to find. the code is deleted: `DatacenterStatusActivity`, `DatacenterPing`, `TelegramDc`, `Obfuscated2` |
 | old config migrations | imported legacy keys for ghost mode, self-destruct, regex filter, translation language and feed | old keys are no longer read. `ConfigSanitizer` resets a broken value to its default on load. only recent migrations stay: archive scope, dialogs fab, center title |
 | own icon packs | entinygram's own phosphor and vkui icon sets | upstream `.icons` packs from inugram are used instead |

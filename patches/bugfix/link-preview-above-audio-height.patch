@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index dc49df5097..4d6de04f45 100644
+index 91e6e50cf5..69770f1634 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -7962,7 +7962,7 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
+@@ -7977,7 +7977,7 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
                              if (MessageObject.isVoiceDocument(document)) {
                                  createDocumentLayout(backgroundWidth - dp(10), messageObject);
                                  mediaOffsetY = (linkPreviewAbove ? 0 : currentMessageObject.textHeight(transitionParams)) + dp(8) + linkPreviewHeight;
@@ -11,7 +11,7 @@ index dc49df5097..4d6de04f45 100644
                                  linkPreviewHeight += dp(44 + (hasLinkPreview ? 4 : 0));
  
                                  maxWidth = maxWidth - dp(86);
-@@ -7975,7 +7975,7 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
+@@ -7990,7 +7990,7 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
                              } else if (MessageObject.isMusicDocument(document)) {
                                  int durationWidth = createDocumentLayout(backgroundWidth - dp(10), messageObject);
                                  mediaOffsetY = (linkPreviewAbove ? 0 : currentMessageObject.textHeight(transitionParams)) + dp(8) + linkPreviewHeight;

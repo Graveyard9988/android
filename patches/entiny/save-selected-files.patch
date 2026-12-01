@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 045bd7f508..2f7f6136da 100644
+index 3d6fcd4ed0..6cc3a1c01a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -6511,7 +6511,7 @@ private static String buildMotionPhotoXmp(long videoLength) {
+@@ -6507,7 +6507,7 @@ private static String buildMotionPhotoXmp(long videoLength) {
                  "<?xpacket end=\"w\"?>";
      }
  
@@ -46,7 +46,7 @@ index d3937ef581..c386f47d0e 100644
              if (parent == null || parent.getParentActivity() == null) {
                  return;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index 619a0be4fb..f73c2f7d54 100644
+index 39591427ef..0a230d5851 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 @@ -1615,6 +1615,7 @@ public Period(TLRPC.TL_searchResultPosition calendarPeriod) {
@@ -80,10 +80,10 @@ index 619a0be4fb..f73c2f7d54 100644
              if (isAnyStoryPageType(getSelectedTab()) || getSelectedTab() == TAB_BOT_PREVIEWS) {
                  if (selectedFiles[0] != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 3b0599ca6f..79eb278bc2 100644
+index e6bf4f6fe2..22bc47e0b9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3969,7 +3969,7 @@ public void onDeletePressed(int id) {
+@@ -3972,7 +3972,7 @@ public void onDeletePressed(int id) {
          actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
              @Override
              public void onItemClick(int id) {

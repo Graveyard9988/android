@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-index f25e729539..121d7d05ec 100644
+index cfb0c4e3c7..f020ea51f2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 @@ -6103,6 +6103,13 @@ public static void makeGlobalBlurBitmap(Utilities.Callback<Bitmap> onBitmapDone,
@@ -93,10 +93,10 @@ index 836a2b9422..4eb506d090 100644
          backgroundDrawable.draw(canvas);
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index aa5067892d..c29531d026 100644
+index 3617e07c9d..53069c68cf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -9045,6 +9045,16 @@ private void prepareBlurBitmap() {
+@@ -9091,6 +9091,16 @@ private void prepareBlurBitmap() {
          if (blurredView == null) {
              return;
          }
@@ -113,7 +113,7 @@ index aa5067892d..c29531d026 100644
          int w = (int) (fragmentView.getMeasuredWidth() / 9.0f);
          int h = (int) (fragmentView.getMeasuredHeight() / 9.0f);
          Bitmap bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-@@ -14599,7 +14609,7 @@ private void cellDelegateThemeColors() {
+@@ -14650,7 +14660,7 @@ private void cellDelegateThemeColors() {
                          searchTabsAndFiltersLayout.updateColors();
                      }
                      if (blurredView != null) {

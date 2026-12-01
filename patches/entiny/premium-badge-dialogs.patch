@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 1cab0fa6b6..2f7434f1af 100644
+index 1740a49f61..15b6b15828 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -7081,6 +7081,7 @@ public boolean putUser(TLRPC.User user, boolean fromCache, boolean force) {
+@@ -4728,6 +4728,7 @@ public boolean putUser(TLRPC.User user, boolean fromCache, boolean force) {
              return false;
          }
          desu.inugram.helpers.LocalPremiumHelper.applyToSelfUser(user, currentAccount);
@@ -10,7 +10,7 @@ index 1cab0fa6b6..2f7434f1af 100644
          fromCache = fromCache && user.id / 1000 != 333 && user.id != 777000;
          TLRPC.User oldUser = users.get(user.id);
          if (oldUser == user && !force) {
-@@ -7236,6 +7237,7 @@ public void putChat(final TLRPC.Chat chat, boolean fromCache) {
+@@ -4883,6 +4884,7 @@ public void putChat(final TLRPC.Chat chat, boolean fromCache) {
          if (chat == null) {
              return;
          }
@@ -40,10 +40,10 @@ index 21d6ab6c05..e076d907a9 100644
 \ No newline at end of file
 +}
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 3bde193ced..78a6179bd3 100644
+index 860edc7909..52a97c7235 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3012,7 +3012,7 @@ public void updateStatus(TLRPC.User user, boolean animated) {
+@@ -3014,7 +3014,7 @@ public void updateStatus(TLRPC.User user, boolean animated) {
          }
          Long emojiStatusId = UserObject.getEmojiStatusDocumentId(user);
          statusDrawableGiftId = null;
@@ -52,7 +52,7 @@ index 3bde193ced..78a6179bd3 100644
              final boolean isCollectible = user.emoji_status instanceof TLRPC.TL_emojiStatusCollectible;
              statusDrawable.set(emojiStatusId, animated);
              statusDrawable.setParticles(isCollectible, animated);
-@@ -3027,7 +3027,7 @@ public void updateStatus(TLRPC.User user, boolean animated) {
+@@ -3029,7 +3029,7 @@ public void updateStatus(TLRPC.User user, boolean animated) {
                  showSelectStatusDialog();
              });
              SelectAnimatedEmojiDialog.preload(currentAccount);

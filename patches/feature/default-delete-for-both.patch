@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
-index 1a97d2e7cb..77740df624 100644
+index 832453ae69..f3aa49f3cf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
-@@ -2789,6 +2789,9 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -2788,6 +2788,9 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
              if (forceDeleteForAll) {
                  cell[0].setChecked(deleteForAll[0] = true, false);
                  updateText.run();
@@ -12,7 +12,7 @@ index 1a97d2e7cb..77740df624 100644
              }
          }
  
-@@ -8042,6 +8045,9 @@ public static void createDeleteMessagesAlert(BaseFragment fragment, TLRPC.User u
+@@ -7987,6 +7990,9 @@ public static void createDeleteMessagesAlert(BaseFragment fragment, TLRPC.User u
                      deleteForAll[0] = !deleteForAll[0];
                      cell12.setChecked(deleteForAll[0], true);
                  });
@@ -22,7 +22,7 @@ index 1a97d2e7cb..77740df624 100644
                  builder.setView(frameLayout);
                  builder.setCustomViewOffset(9);
              }
-@@ -8101,6 +8107,9 @@ public static void createDeleteMessagesAlert(BaseFragment fragment, TLRPC.User u
+@@ -8046,6 +8052,9 @@ public static void createDeleteMessagesAlert(BaseFragment fragment, TLRPC.User u
                      deleteForAll[0] = !deleteForAll[0];
                      cell1.setChecked(deleteForAll[0], true);
                  });

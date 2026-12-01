@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 3b82e64f5f..1cb631eaf2 100644
+index 6fd3d1511f..0c00fd83ad 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -356,6 +356,7 @@
+@@ -355,6 +355,7 @@
  
  import me.vkryl.android.animator.FactorAnimator;
  import desu.inugram.helpers.dialogs.MainTabsHelper;
@@ -10,7 +10,7 @@ index 3b82e64f5f..1cb631eaf2 100644
  import me.vkryl.android.animator.BoolAnimator;
  import me.vkryl.core.reference.ReferenceList;
  
-@@ -633,6 +634,8 @@ public void setAlpha(int a) {
+@@ -632,6 +633,8 @@ public void setAlpha(int a) {
      public int birthdayRow;
      private int setUsernameRow;
      private int bioRow;
@@ -19,7 +19,7 @@ index 3b82e64f5f..1cb631eaf2 100644
      private int phoneSuggestionSectionRow;
      private int graceSuggestionRow;
      private int graceSuggestionSectionRow;
-@@ -4476,6 +4479,10 @@ public int scrollVerticallyBy(int dy, RecyclerView.Recycler recycler, RecyclerVi
+@@ -4475,6 +4478,10 @@ public int scrollVerticallyBy(int dy, RecyclerView.Recycler recycler, RecyclerVi
                          showDialog(new CommunitySheet(this, user.linked_community_id));
                      }
                  }
@@ -30,7 +30,7 @@ index 3b82e64f5f..1cb631eaf2 100644
              } else if (position == locationRow) {
                  if (chatInfo.location instanceof TLRPC.TL_channelLocation) {
                      LocationActivity fragment = new LocationActivity(LocationActivity.LOCATION_TYPE_GROUP_VIEW);
-@@ -5027,6 +5034,12 @@ protected void onSend(LongSparseArray<TLRPC.Dialog> dids, int count, TLRPC.TL_fo
+@@ -5021,6 +5028,12 @@ protected void onSend(LongSparseArray<TLRPC.Dialog> dids, int count, TLRPC.TL_fo
                  } else if (position == noteRow) {
                      editNotes(view, position);
                      return true;
@@ -43,7 +43,7 @@ index 3b82e64f5f..1cb631eaf2 100644
                  } else {
                      if (editRow(view, position)) return true;
                      return processOnClickOrPress(position, view, view.getWidth() / 2f, (int) (view.getHeight() * .75f));
-@@ -10847,6 +10860,8 @@ private void updateRowsIds() {
+@@ -10845,6 +10858,8 @@ private void updateRowsIds() {
          birthdayRow = -1;
          setUsernameRow = -1;
          bioRow = -1;
@@ -52,7 +52,7 @@ index 3b82e64f5f..1cb631eaf2 100644
          channelRow = -1;
          channelDividerRow = -1;
          phoneSuggestionSectionRow = -1;
-@@ -11015,6 +11030,8 @@ private void updateRowsIds() {
+@@ -11013,6 +11028,8 @@ private void updateRowsIds() {
                  numberSectionRow = rowCount++;
                  numberRow = rowCount++;
                  setUsernameRow = rowCount++;
@@ -61,7 +61,7 @@ index 3b82e64f5f..1cb631eaf2 100644
                  bioRow = rowCount++;
  
                  settingsSectionRow = rowCount++;
-@@ -11107,6 +11124,8 @@ private void updateRowsIds() {
+@@ -11105,6 +11122,8 @@ private void updateRowsIds() {
                  if (user != null && username != null) {
                      usernameRow = rowCount++;
                  }
@@ -70,7 +70,7 @@ index 3b82e64f5f..1cb631eaf2 100644
                  if (userInfo != null) {
                      if (userInfo.birthday != null) {
                          birthdayRow = rowCount++;
-@@ -11271,6 +11290,8 @@ private void updateRowsIds() {
+@@ -11269,6 +11288,8 @@ private void updateRowsIds() {
                      usernameRow = rowCount++;
                  }
              }
@@ -79,7 +79,7 @@ index 3b82e64f5f..1cb631eaf2 100644
              if (emptyRow < 0 && emptyRow2 < 0) {
                  if (hasMusic || hasBalance || peerColor != null || actionsView == null) {
                      emptyRow2 = rowCount++;
-@@ -13703,6 +13724,12 @@ public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
+@@ -13702,6 +13723,12 @@ public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
                          }
                          isFragmentPhoneNumber = phoneNumber != null && phoneNumber.matches("888\\d{8}");
                          detailCell.setTextAndValue(text, LocaleController.getString(isFragmentPhoneNumber ? R.string.AnonymousNumber : R.string.PhoneMobile), false);
@@ -92,7 +92,7 @@ index 3b82e64f5f..1cb631eaf2 100644
                      } else if (position == noteRow) {
                          final TLRPC.UserFull userInfo = getMessagesController().getUserFull(userId);
                          if (userInfo == null) return;
-@@ -14551,7 +14578,7 @@ public int getItemViewType(int position) {
+@@ -14550,7 +14577,7 @@ public int getItemViewType(int position) {
              if (position == infoHeaderRow || position == membersHeaderRow || position == settingsSectionRow2 ||
                      position == numberSectionRow || position == helpHeaderRow || position == debugHeaderRow || position == botPermissionsHeader) {
                  return VIEW_TYPE_HEADER;
@@ -101,7 +101,7 @@ index 3b82e64f5f..1cb631eaf2 100644
                  return VIEW_TYPE_TEXT_DETAIL;
              } else if (position == usernameRow || position == setUsernameRow) {
                  return VIEW_TYPE_TEXT_DETAIL_MULTILINE;
-@@ -15917,6 +15944,8 @@ public void fillPositions(SparseIntArray sparseIntArray) {
+@@ -15916,6 +15943,8 @@ public void fillPositions(SparseIntArray sparseIntArray) {
              put(++pointer, bizHoursRow, sparseIntArray);
              put(++pointer, bizLocationRow, sparseIntArray);
              put(++pointer, birthdayRow, sparseIntArray);

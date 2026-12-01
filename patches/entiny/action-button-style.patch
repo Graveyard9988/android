@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 74ae800fb4..c1e2c418bc 100644
+index 3e7bc09c9f..beb6a02d89 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -4658,7 +4658,7 @@ protected void dispatchDraw(@NonNull Canvas canvas) {
+@@ -4821,7 +4821,7 @@ protected void dispatchDraw(@NonNull Canvas canvas) {
                          desu.inugram.helpers.chat.IosInputGlass.drawCorner(canvas, inu_glass.voice, getMeasuredWidth(), getMeasuredHeight(), DEFAULT_HEIGHT, s * audioVideoSendButton.getAlpha(), audioVideoSendButton.getScaleX());
                      } else {
                          final float r = dpf2(19);
@@ -11,7 +11,7 @@ index 74ae800fb4..c1e2c418bc 100644
                          final float margin = dpf2(3);
                          final float height = dpf2(38);
                          final float width = dpf2(38);
-@@ -14711,7 +14711,7 @@ private int inu_audioVideoIconColor() {
+@@ -15565,7 +15565,7 @@ private int inu_audioVideoIconColor() {
          if (!isIosInputAppearance() && (audioVideoButtonContainerForbidden || desu.inugram.helpers.theme.NonIslandHelper.chatElements())) {
              return getThemedColor(Theme.key_glass_defaultIcon);
          }
@@ -20,7 +20,7 @@ index 74ae800fb4..c1e2c418bc 100644
      }
  
      private void updateAudioVideoSendButtonColor() {
-@@ -19993,10 +19993,29 @@ public boolean onTouchEvent(MotionEvent event) {
+@@ -20960,10 +20960,29 @@ public boolean onTouchEvent(MotionEvent event) {
  
          private int drawableColor, inactiveDrawableColor, drawableInverseColor;
  
@@ -52,7 +52,7 @@ index 74ae800fb4..c1e2c418bc 100644
              if (color != drawableColor || c != inactiveDrawableColor || inverseColor != drawableInverseColor) {
                  drawableColor = color;
                  inactiveDrawableColor = c;
-@@ -20005,7 +20024,9 @@ public void updateColors() {
+@@ -20972,7 +20991,9 @@ public void updateColors() {
                  inactiveDrawable.setColorFilter(new PorterDuffColorFilter(Color.argb(0xb4, Color.red(c), Color.green(c), Color.blue(c)), PorterDuff.Mode.SRC_IN));
                  drawableInverse.setColorFilter(new PorterDuffColorFilter(inverseColor, PorterDuff.Mode.SRC_IN));
              }

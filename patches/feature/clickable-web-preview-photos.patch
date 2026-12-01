@@ -21,7 +21,7 @@ index ad8d00a0ab..9802fdf946 100644
                              return getPathToAttach(sizeFull, null, forceCache, useFileDatabaseQueue);
                          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index a5d74655f9..5be79ce3d8 100644
+index e69a8c8313..972d65d688 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 @@ -7204,7 +7204,7 @@ public static boolean canPreviewDocument(TLRPC.Document document) {
@@ -34,10 +34,10 @@ index a5d74655f9..5be79ce3d8 100644
                      TLRPC.DocumentAttribute attribute = document.attributes.get(a);
                      if (attribute instanceof TLRPC.TL_documentAttributeImageSize) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 5bcad5dde2..b064bf08e9 100644
+index be1659b82e..6a7528d802 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -941,7 +941,7 @@ private ChatActivityDraftMessageMeasureController getDraftMessageMeasureControll
+@@ -944,7 +944,7 @@ private ChatActivityDraftMessageMeasureController getDraftMessageMeasureControll
          return delegate != null ? delegate.getDraftMessageMeasureController() : null;
      }
  

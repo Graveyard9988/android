@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 9efe62b8fc..9c82666e6f 100644
+index 2fa2505731..7449f088eb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -471,7 +471,7 @@ protected WindowInsetsCompat filterInsets(@Nullable WindowInsetsCompat insets) {
@@ -27,7 +27,7 @@ index 9efe62b8fc..9c82666e6f 100644
      private int maxPinnedMessageId;
      private HashMap<Integer, MessageObject> pinnedMessageObjects = new HashMap<>();
      private SparseArray<Boolean> loadingPinnedMessages = new SparseArray<>();
-@@ -12154,6 +12154,7 @@ protected void onDraw(Canvas canvas) {
+@@ -12283,6 +12283,7 @@ protected void onDraw(Canvas canvas) {
          ThemeBind.selectorBackground(pinnedListButton, Theme.createSelectorDrawable(getThemedColor(Theme.key_inappPlayerClose) & 0x19ffffff), null, ThemeBind.alpha(Theme.key_inappPlayerClose, 0x19), getResourceProvider());
          pinnedMessageView.addView(pinnedListButton, LayoutHelper.createFrame(36, 48, Gravity.RIGHT | Gravity.TOP, 0, 0, 7, 0));
          pinnedListButton.setOnClickListener(v -> openPinnedMessagesList(false));
@@ -35,7 +35,7 @@ index 9efe62b8fc..9c82666e6f 100644
  
          closePinned = new ImageView(getContext());
          closePinned.setImageResource(R.drawable.miniplayer_close);
-@@ -12206,6 +12207,7 @@ protected void onDraw(Canvas canvas) {
+@@ -12335,6 +12336,7 @@ protected void onDraw(Canvas canvas) {
                  updatePinnedMessageView(true);
              }
          });
@@ -43,7 +43,7 @@ index 9efe62b8fc..9c82666e6f 100644
  
          updatePinnedListButton(false);
      }
-@@ -29341,7 +29343,7 @@ private boolean hidePinnedMessageView(boolean animated) {
+@@ -29847,7 +29849,7 @@ private boolean hidePinnedMessageView(boolean animated) {
          return false;
      }
  
@@ -52,7 +52,7 @@ index 9efe62b8fc..9c82666e6f 100644
          updatePinnedMessageView(animated, 0);
      }
  
-@@ -29460,6 +29462,7 @@ private void updatePinnedMessageView(boolean animated, int animateToNext) {
+@@ -29966,6 +29968,7 @@ private void updatePinnedMessageView(boolean animated, int animateToNext) {
          if (currentEncryptedChat != null || chatMode != 0) {
              return;
          }

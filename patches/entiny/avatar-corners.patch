@@ -135,10 +135,10 @@ index 8b11a17c50..087e7d33d8 100644
              }
              super.dispatchDraw(canvas);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 34b5c5e4ea..c9d95eb462 100644
+index 81e4a66fd6..5facda9292 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -1101,6 +1101,11 @@ protected void onDraw(Canvas canvas) {
+@@ -1100,6 +1100,11 @@ protected void onDraw(Canvas canvas) {
                  AndroidUtilities.rectTmp.set(inset, inset, thisWidth - inset, thisHeight - inset);
                  clipPath.addRoundRect(AndroidUtilities.rectTmp, r, r, Path.Direction.CW);
                  canvas.clipPath(clipPath);
@@ -150,7 +150,7 @@ index 34b5c5e4ea..c9d95eb462 100644
              }
  
              canvas.save();
-@@ -5421,6 +5426,7 @@ protected void dispatchDraw(Canvas canvas) {
+@@ -5415,6 +5420,7 @@ protected void dispatchDraw(Canvas canvas) {
              }
          };
          avatarImage.createBlurEffect(getActionsExtraHeight());
@@ -158,7 +158,7 @@ index 34b5c5e4ea..c9d95eb462 100644
          avatarImage.getImageReceiver().setAllowDecodeSingleFrame(true);
          avatarImage.setRoundRadiusForExpand(getSmallAvatarRoundRadius());
          avatarImage.setPivotX(0);
-@@ -6681,6 +6687,18 @@ private void fixAvatarImageInCenter() {
+@@ -6675,6 +6681,18 @@ private void fixAvatarImageInCenter() {
      }
  
      private int getSmallAvatarRoundRadius() {
@@ -267,7 +267,7 @@ index 55a119229b..cd3c6888dc 100644
              float pathAngleStart = -199 + rotateAngle;
              float percentFrom = (startAngle - pathAngleStart) / 360;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryRecorder.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryRecorder.java
-index 7aeffac67c..f7d317b541 100644
+index f275af55ee..6d372f113f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryRecorder.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryRecorder.java
 @@ -288,7 +288,8 @@ public static SourceView fromAvatarImage(ProfileActivity.AvatarImageView avatarI

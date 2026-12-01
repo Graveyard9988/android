@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 272940bcf5..cac00d5ea4 100644
+index 9a05f00d05..7dd25a2b5e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 @@ -2124,6 +2124,7 @@ public MessageObject(int accountNum, TLRPC.Message message, MessageObject replyT
@@ -23,19 +23,19 @@ index 272940bcf5..cac00d5ea4 100644
          return messageOwner.reactions != null && !messageOwner.reactions.results.isEmpty();
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 6149a1d124..aea5deb7be 100644
+index 258797cb89..0d052e7faa 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -923,7 +923,7 @@ public int getAboutLimit() {
+@@ -750,7 +750,7 @@ public int getAboutLimit() {
      }
  
      public int getMaxUserReactionsCount() {
--        return getUserConfig().isPremium() ? reactionsUserMaxPremium : reactionsUserMaxDefault;
-+        return desu.inugram.helpers.chat.LocalReactionsHelper.maxCount(this, getUserConfig().isPremium() ? reactionsUserMaxPremium : reactionsUserMaxDefault);
+-        return getUserConfig().isPremium() ? config.reactionsUserMaxPremium.get() : config.reactionsUserMaxDefault.get();
++        return desu.inugram.helpers.chat.LocalReactionsHelper.maxCount(this, getUserConfig().isPremium() ? config.reactionsUserMaxPremium.get() : config.reactionsUserMaxDefault.get());
      }
  
      public int getChatReactionsCount() {
-@@ -15344,7 +15344,7 @@ private void inu_keepRecentReactionsOnEdit(TLRPC.Message message) {
+@@ -13122,7 +13122,7 @@ private void inu_keepRecentReactionsOnEdit(TLRPC.Message message) {
          if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
              FileLog.d("InuRx edit kept recent reactions did=" + message.dialog_id + " mid=" + message.id + " edit=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(message.reactions) + " recent=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(reactions));
          }
@@ -58,7 +58,7 @@ index 45d204208c..2e1a2ae355 100644
                                  if (i == 0) {
                                      state = database.executeFast("UPDATE messages_v2 SET data = ? WHERE mid = ? AND uid = ?");
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 17e5788ecc..65140a86ca 100644
+index 64013a903e..3e33c6172f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 @@ -4045,6 +4045,7 @@ public void sendReaction(
@@ -70,10 +70,10 @@ index 17e5788ecc..65140a86ca 100644
          if (messageObject.messageOwner.isThreadMessage && messageObject.messageOwner.fwd_from != null) {
              req.peer = getMessagesController().getInputPeer(messageObject.getFromChatId());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index e80200b802..dc2c6081ab 100644
+index fa946d1a2f..3fbf8db825 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -24962,7 +24962,7 @@ private void didReceivedNotification5(int id, int account, final Object... args)
+@@ -25355,7 +25355,7 @@ private void didReceivedNotification5(int id, int account, final Object... args)
                  if (!isFeedSearch() && filteredMessagesDict != null) {
                      MessageObject messageObject = filteredMessagesDict.get(msgId);
                      if (messageObject != null) {
@@ -82,7 +82,7 @@ index e80200b802..dc2c6081ab 100644
                          messageObject.forceUpdate = true;
                          messageObject.reactionsChanged = true;
                      }
-@@ -24972,7 +24972,7 @@ private void didReceivedNotification5(int id, int account, final Object... args)
+@@ -25365,7 +25365,7 @@ private void didReceivedNotification5(int id, int account, final Object... args)
                      FileLog.d("InuRx[" + classGuid + "] apply reactions did=" + did + " mid=" + msgId + " found=" + (messageObject != null) + " old=" + (messageObject == null ? null : desu.inugram.helpers.chat.ReactionDebugHelper.describe(messageObject.messageOwner.reactions)) + " new=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe((TLRPC.TL_messageReactions) args[2]));
                  }
                  if (messageObject != null) {
@@ -91,7 +91,7 @@ index e80200b802..dc2c6081ab 100644
                      updateChangedMessageObject(messageObject, true);
                      invalidateMessagesVisiblePart();
                      if (did == dialog_id) {
-@@ -34998,7 +34998,7 @@ protected void onLayout(boolean changed, int l, int t, int r, int b) {
+@@ -35533,7 +35533,7 @@ protected void onLayout(boolean changed, int l, int t, int r, int b) {
      Runnable updateReactionRunnable;
  
      private void showMultipleReactionsPromo(View cell, ReactionsLayoutInBubble.VisibleReaction visibleReaction, int currentChosenReactions) {
