@@ -28,6 +28,12 @@ class GhostModeSettingsActivity : SettingsPageActivity() {
         sectionId = SECTION_GHOST_MODE,
     ).apply { expanded = true }
 
+    // entiny: the overrides page, the pill and the drawer change state this page renders (master switch, live fallback availability)
+    override fun onResume() {
+        super.onResume()
+        listView?.adapter?.update(true)
+    }
+
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         items.add(
             UItem.asCheck(TOGGLE_MASTER, LocaleController.getString(R.string.InuGhostModeMaster))

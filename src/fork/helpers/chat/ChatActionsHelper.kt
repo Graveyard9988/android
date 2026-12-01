@@ -122,9 +122,9 @@ object ChatActionsHelper {
     private fun isEntinyItemAvailable(item: ChatMenuConfig.Item, activity: ChatActivity): Boolean {
         val notEncrypted = activity.currentEncryptedChat == null && activity.dialogId != 0L
         return when (item) {
+            // entiny: offered for channels with ghost mode off too, since their live override still applies
             ChatMenuConfig.Item.GHOST_MODE ->
-                activity.dialogId != UserConfig.getInstance(activity.currentAccount).clientUserId &&
-                    (GhostHelper.isGhostActive() || !GhostHelper.isChannelDialog(activity.dialogId))
+                activity.dialogId != UserConfig.getInstance(activity.currentAccount).clientUserId
             ChatMenuConfig.Item.CHAT_LOCAL_NAME -> InuConfig.LOCAL_NAMES.value && notEncrypted
             ChatMenuConfig.Item.TYPING_SPOOF -> notEncrypted &&
                 TypingSpoofHelper.canSpoofTyping(activity.currentAccount, activity.dialogId)

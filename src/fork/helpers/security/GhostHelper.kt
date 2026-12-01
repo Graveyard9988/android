@@ -180,22 +180,6 @@ object GhostHelper {
     @JvmStatic
     fun hasLiveAlwaysOverride(): Boolean = overrides().values.any { it.live == OVERRIDE_ALWAYS }
 
-    // entiny: broadcast channels get the per-chat menu entry only while global ghost mode covers them
-    @JvmStatic
-    fun isChannelDialog(dialogId: Long): Boolean {
-        if (dialogId >= 0 || DialogObject.isEncryptedDialog(dialogId)) return false
-        val chat = findChat(-dialogId) ?: return false
-        return ChatObject.isChannelAndNotMegaGroup(chat)
-    }
-
-    private fun findChat(chatId: Long): TLRPC.Chat? {
-        MessagesController.getInstance(UserConfig.selectedAccount).getChat(chatId)?.let { return it }
-        for (a in 0 until UserConfig.MAX_ACCOUNT_COUNT) {
-            MessagesController.getInstance(a).getChat(chatId)?.let { return it }
-        }
-        return null
-    }
-
     @JvmStatic
     fun shouldSuppress(dialogId: Long, kind: SuppressKind): Boolean {
         val o = getChatOverride(dialogId)
