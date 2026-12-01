@@ -54,7 +54,7 @@ index 0000000..0000000 100644
          } else {
              if (taskRequest instanceof TLRPC.TL_channels_deleteMessages) {
                  channelId = ((TLRPC.TL_channels_deleteMessages) taskRequest).channel.channel_id;
-@@ -19239,6 +19247,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19241,6 +19249,7 @@ public class MessagesController extends BaseController implements NotificationCe
                          messagesArr = new ArrayList<>();
                      }
                      messagesArr.add(message);
@@ -284,7 +284,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -23662,6 +23662,19 @@ public class ChatActivity extends BaseFragment implements
+@@ -23665,6 +23665,19 @@ public class ChatActivity extends BaseFragment implements
              ArrayList<Integer> sentMessages = null;
              if (args.length > 6) sentMessages = (ArrayList<Integer>) args[6];
              boolean movedToScheduled = args.length > 4 && (boolean) args[4] || sentMessages != null && !sentMessages.isEmpty();

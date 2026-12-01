@@ -16,7 +16,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -16738,6 +16738,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -16740,6 +16740,9 @@ public class MessagesController extends BaseController implements NotificationCe
                      getNotificationCenter().postNotificationName(NotificationCenter.joinedGroup, chatId);
                  });
              }
@@ -30,7 +30,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -26367,6 +26367,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -26373,6 +26373,7 @@ public class ChatActivity extends BaseFragment implements
          } else if (id == NotificationCenter.joinedGroup) {
              final long chatId = (long) args[0];
              if (getDialogId() != -chatId || currentChat == null) return;
@@ -38,7 +38,7 @@ index 0000000..0000000 100644
  
              final boolean admin = currentChat.admin_rights != null;
              final boolean owner = currentChat.creator;
-@@ -43647,6 +43648,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -43653,6 +43654,7 @@ public class ChatActivity extends BaseFragment implements
                          getNotificationCenter().postNotificationName(NotificationCenter.channelRecommendationsLoaded, cell.channelRecommendationsCell.chatId);
                      }
                      getMessagesController().addUserToChat(chat.id, getUserConfig().getCurrentUser(), 0, null, ChatActivity.this, () -> {

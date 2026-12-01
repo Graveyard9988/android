@@ -825,7 +825,7 @@ index 0000000..0000000 100644
          chatInputViewsContainer = new ChatInputViewsContainer(context);
          chatInputViewsContainer.setClipChildren(false);
          chatInputViewsContainer.setWindowInsetsProvider(windowInsetsStateHolder);
-@@ -31472,10 +31522,45 @@ public class ChatActivity extends BaseFragment implements
+@@ -31478,10 +31528,45 @@ public class ChatActivity extends BaseFragment implements
  
      Bulletin.Delegate bulletinDelegate;
  
@@ -1400,7 +1400,7 @@ index 0000000..0000000 100644
      }
  
      public void setCommunityItemVisible(boolean visible) {
-@@ -920,10 +1241,11 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -925,10 +1246,11 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
          if (!rightDrawableIsScamOrVerified && !rightDrawableIsScam) {
              if (mutedIcon != null) {
                  rightDrawable2ContentDescription = getString(R.string.NotificationsMuted);
@@ -1413,7 +1413,7 @@ index 0000000..0000000 100644
          }
          checkActionBar(true);
      }
-@@ -946,6 +1268,10 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -951,6 +1273,10 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
          if (value != null) {
              value = Emoji.replaceEmoji(value, titleTextView.getPaint().getFontMetricsInt(), false);
          }
@@ -1424,7 +1424,7 @@ index 0000000..0000000 100644
          titleTextView.setText(value);
          rightDrawableIsScam = false;
          if (scam || fake) {
-@@ -1539,6 +1865,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -1545,6 +1871,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
      @Override
      protected void onAttachedToWindow() {
          super.onAttachedToWindow();
@@ -1432,7 +1432,7 @@ index 0000000..0000000 100644
          if (parentFragment != null) {
              NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.didUpdateConnectionState);
              NotificationCenter.getGlobalInstance().addWeakObserver(this, NotificationCenter.emojiLoaded);
-@@ -1613,6 +1940,9 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -1619,6 +1946,9 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
          if (title == null) {
              if (lastSubtitle != null) {
                  if (subtitleTextView != null) {
@@ -1442,7 +1442,7 @@ index 0000000..0000000 100644
                      subtitleTextView.setText(lastSubtitle);
                      lastSubtitle = null;
                      if (overrideSubtitleColor != null) {
-@@ -1751,8 +2081,12 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -1757,8 +2087,12 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
      }
  
      private void checkActionBar(boolean animated) {
@@ -1455,7 +1455,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -1772,7 +2106,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -1778,7 +2112,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
          if (hasVisibleAvatar()) {
              width += dp(52 + 18);
          } else {

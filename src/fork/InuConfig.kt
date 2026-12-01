@@ -2174,6 +2174,9 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     val GHOST_MARK_READ_LOCALLY = BoolItem("ghost_mark_read_locally", true)
 
     @JvmField
+    val GHOST_HIDE_SEEN_MENTIONS = BoolItem("ghost_hide_seen_mentions", false)
+
+    @JvmField
     val GHOST_HIDE_VOICE_READ = BoolItem("ghost_hide_voice_read", false)
 
     @JvmField
@@ -2210,8 +2213,36 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     @JvmField
     val GHOST_PRESENCE_MODE = GhostPresenceModeItem()
 
-    // entiny: per-chat overrides as "dialogId:read:typing[:live]" (0 default, 1 always, 2 never)
+    class GhostSilentModeItem : IntItem("ghost_silent_send", OFF) {
+        companion object {
+            const val OFF = 0
+            const val GHOST = 1
+            const val ALWAYS = 2
+        }
+    }
+
+    @JvmField
+    val GHOST_SILENT_SEND = GhostSilentModeItem()
+
+    @JvmField
+    val GHOST_STORY_ALERT = BoolItem("ghost_story_alert", false)
+
+    @JvmField
+    val GHOST_SCHEDULE_SEND = BoolItem("ghost_schedule_send", false)
+
+    @JvmField
+    val GHOST_HIDE_APP_BAR_ICON = BoolItem("ghost_hide_app_bar_icon", false)
+
+    @JvmField
+    val GHOST_MODE_LAUNCHER_SHORTCUT = BoolItem("ghost_mode_launcher_shortcut", false)
+
+        // entiny: per-chat overrides as "dialogId:read:typing[:live]" (0 default, 1 always, 2 never)
     val GHOST_CHAT_OVERRIDES = StringSetItem("ghost_chat_overrides", emptySet())
+
+    // entiny: which chat types global ghost mode covers; ghost chats ignore these
+    val GHOST_SCOPE_USERS = BoolItem("ghost_scope_users", true)
+    val GHOST_SCOPE_GROUPS = BoolItem("ghost_scope_groups", true)
+    val GHOST_SCOPE_CHANNELS = BoolItem("ghost_scope_channels", true)
 
     @JvmField
     val LOCAL_PREMIUM = BoolItem("local_premium", false)

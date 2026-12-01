@@ -1,6 +1,7 @@
 package desu.inugram.helpers.dialogs
 
 import desu.inugram.InuConfig
+import desu.inugram.helpers.security.GhostHelper
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.UserConfig
@@ -30,7 +31,7 @@ object UnreadFirstHelper {
 
     @JvmStatic
     fun isUnread(controller: MessagesController, d: TLRPC.Dialog): Boolean =
-        d.unread_mark || d.unread_mentions_count > 0 || controller.getDialogUnreadCount(d) > 0
+        d.unread_mark || GhostHelper.effectiveMentions(d) > 0 || controller.getDialogUnreadCount(d) > 0
 
     @JvmStatic
     fun refresh() {

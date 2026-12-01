@@ -637,7 +637,9 @@ object ChatActionsHelper {
             ChatMenuConfig.Item.CHAT_DELETE_MY_REACTIONS.id -> SelfReactionWipeHelper.confirmAndDelete(activity, activity.currentAccount, activity.dialogId)
             ChatMenuConfig.Item.CHAT_FORWARD_ALL.id -> ForwardAllHelper.confirmAndPick(activity)
             ChatMenuConfig.Item.REGEX_CHAT_FILTERS.id -> activity.presentFragment(desu.inugram.ui.settings.RegexChatFilterSettingsActivity(activity.dialogId))
-            ChatMenuConfig.Item.GHOST_MODE.id -> GhostHelper.showChatOverridesDialog(activity, activity.currentAccount, activity.dialogId)
+            ChatMenuConfig.Item.GHOST_MODE.id -> GhostHelper.showChatOverridesDialog(activity, activity.currentAccount, activity.dialogId) {
+                GhostHelper.applyChatTitleGhost(activity, activity.avatarContainer?.titleTextView)
+            }
 
             ACTION_SELECT_RANGE -> fillSelectionGaps(activity)
             ACTION_SEL_SELECT_ALL -> selectAllLoaded(activity)

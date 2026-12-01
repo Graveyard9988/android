@@ -23,13 +23,6 @@ what entinygram used to have and no longer ships, and why. one row per feature, 
 | protected chats slider | a three-stop slider for protected chats: off, copy only, or full bypass of forwarding, copying and saving | copy only was a half step nobody needed, so it is one switch again. anyone who had copy only or full bypass gets the switch on after the update. `tg://entinySettings/restricted-content` and `tg://entinySettings/allow-copy-restricted` now open the protected chats switch |
 | disable profile avatar blur | switched off the blur under the expanded profile photo | it duplicated the disable profile photo blur switch and left a flat colored strip under the buttons. anyone who had it on gets that switch on after the update. `tg://entinySettings/disable-profile-avatar-blur` now opens the disable profile photo blur row |
 | lock max refresh rate | asked the system to keep the app screen at its highest refresh rate | it did not hold the high rate in use, the screen still dropped to 60 hz after scrolling. `tg://entinySettings/lock-max-refresh-rate` now opens the memory trim row |
-| ghost icons in the chat list and chat headers, with the hide indicator in header switch | marked every chat covered by ghost mode | they showed up even when ghost mode hid nothing. one icon stays by the main title while something is hidden. `tg://entinySettings/ghost-hide-app-bar-icon` now opens the ghost mode switch |
-| send without sound (ghost mode) | sent messages silently, in ghost mode or always | the always option had nothing to do with ghost mode, and holding the send button already offers it. `tg://entinySettings/ghost-silent-send` now opens the ghost mode switch |
-| send as scheduled | sent messages as scheduled about 12 seconds ahead | a delay hack that held every message back. `tg://entinySettings/ghost-schedule-send` now opens the ghost mode switch |
-| ask before opening stories | asked before opening a story whose view would be sent | it fired even with ghost mode off, the hide story views switch covers the need. `tg://entinySettings/ghost-story-alert` now opens the ghost mode switch |
-| apply to | limited ghost mode to private chats, groups or channels | an extra layer over the per-chat settings. ghost mode now covers all chat types |
-| ghost mode launcher shortcut | toggled ghost mode from the app icon | it duplicated the drawer switch. `tg://entinySettings/ghost-launcher-shortcut` now opens the ghost mode switch |
-| hide seen mentions | hid mention badges and the jump button in chats read only locally | a cosmetic layer over the stock unread counters in many places. `tg://entinySettings/ghost-hide-seen-mentions` now opens the ghost mode switch |
 
 ## how to add a row
 

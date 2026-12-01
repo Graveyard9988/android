@@ -28,7 +28,7 @@ index 0000000..0000000 100644
              createMenu(view, true, false, x, y, false);
          }
  
-@@ -18899,6 +18901,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -18902,6 +18904,7 @@ public class ChatActivity extends BaseFragment implements
              if (messageMetricsView != null) {
                  messageMetricsView.setIsUserActive();
              }
@@ -36,7 +36,7 @@ index 0000000..0000000 100644
  
              float expandY;
              if (AndroidUtilities.isInMultiwindow || isInBubbleMode()) {
-@@ -32882,6 +32885,43 @@ public class ChatActivity extends BaseFragment implements
+@@ -32889,6 +32892,43 @@ public class ChatActivity extends BaseFragment implements
          return createMenu(v, single, listView, x, y, searchGroup, longpress, false);
      }
  
@@ -80,7 +80,7 @@ index 0000000..0000000 100644
      private boolean inu_needExpandReactions = false;
      public boolean inu_createMenuExpanded(View v, float x, float y) {
          inu_needExpandReactions = true;
-@@ -33096,7 +33136,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -33103,7 +33143,7 @@ public class ChatActivity extends BaseFragment implements
  
          // an on-chain offer's card has its Decline in this menu: a long press opens it too, not the selection mode
          final boolean onchainOfferCard = message.messageOwner != null && message.messageOwner.action instanceof TLRPC.TL_messageActionStarGiftOnchainOffer;
@@ -89,7 +89,7 @@ index 0000000..0000000 100644
              if (getParentActivity() == null) {
                  return false;
              }
-@@ -43662,6 +43702,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -43669,6 +43709,7 @@ public class ChatActivity extends BaseFragment implements
  
          @Override
          public void didLongPress(ChatMessageCell cell, float x, float y) {
