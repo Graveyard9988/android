@@ -158,6 +158,8 @@ entinygram is built on top of [inugram](https://github.com/teidesu/inugram). for
 
 ### proxy, plugins & performance
 
+- **entiny scanner** — local plugin checks before installation, with a findings report and automatic blocking for critical results.
+
 - **experimental proxy page** — ping all and delete failed proxies, proxy list menu with copy and share all links, save a proxy without connecting, custom proxy link sheet with status check, aggressive rotation, all off by default
   - **websocket tunnel** — connect through Telegram Web endpoints, no third-party servers; excluded from settings backups - *inspired by [tg-ws-proxy](https://github.com/Flowseal/tg-ws-proxy) (@Flowseal) and [NimarkoGram](https://github.com/Ettacent/NimarkoGram)*
   - **block direct connections** — extra requests go only through your SOCKS5 proxy

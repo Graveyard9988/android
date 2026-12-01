@@ -9,12 +9,14 @@ import desu.inugram.core.plugins.PluginAsset
 import desu.inugram.core.plugins.PluginManifest
 import desu.inugram.core.plugins.SourceObfuscation
 import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.plugins.EntinyScanner
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.BaseFragment
+import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Cells.TextCell
 import org.telegram.ui.Components.BottomSheetWithRecyclerListView
@@ -22,6 +24,8 @@ import org.telegram.ui.Components.LayoutHelper
 import org.telegram.ui.Components.RecyclerListView
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
+import ua.lezneve.pluginguard.PluginGuard
+import ua.lezneve.pluginguard.PluginGuard.Decision
 
 /**
  * The confirmation shown before a plugin is written to disk: what it is, what it may do once it
@@ -43,8 +47,9 @@ class PluginInstallSheet(
     source: String,
     assets: List<PluginAsset>,
     obfuscation: SourceObfuscation?,
+    scanCandidate: PluginGuard.Candidate?,
     previous: PluginManifest? = null,
-    onInstall: (enable: Boolean) -> Unit,
+    onInstall: (enable: Boolean, approved: PluginGuard.Approved) -> Unit,
 ) : BottomSheetWithRecyclerListView(
     context, fragment, false, false, false, false, ActionBarType.SLIDING, null,
 ) {
@@ -74,6 +79,11 @@ class PluginInstallSheet(
 
     private val buttons: SheetButtonsView
     private var seenEnd = false
+    private var scanResult: PluginGuard.Result? = null
+    private var scanFinished = false
+    private var scanAcknowledged = false
+    private var scanClosed = false
+    private var scanRefresh: (() -> Unit)? = null
 
     init {
         ignoreTouchActionBar = false
@@ -107,12 +117,13 @@ class PluginInstallSheet(
             textColor = Theme.getColor(Theme.key_featuredStickers_buttonText),
             bold = true,
         ) {
+            val approved = approvedScan() ?: return@createSheetButton
             if (!seenEnd) {
                 scrollAhead()
                 return@createSheetButton
             }
             dismiss()
-            onInstall(enableNow)
+            onInstall(enableNow, approved)
         }
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -135,7 +146,57 @@ class PluginInstallSheet(
         )
         recyclerListView.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> checkScrolledToEnd() }
 
-        adapter.update(false)
+        fun refreshScan() {
+            install.isEnabled = approvedScan() != null
+            install.alpha = if (install.isEnabled) 1f else 0.45f
+            adapter.update(false)
+        }
+        scanRefresh = ::refreshScan
+        scanFinished = scanCandidate == null
+        refreshScan()
+        if (scanCandidate != null) {
+            PluginGuard.scan(context, scanCandidate) { result ->
+                if (!scanClosed) {
+                    scanResult = result
+                    scanFinished = true
+                    refreshScan()
+                }
+            }
+        }
+    }
+
+    override fun dismiss() {
+        scanClosed = true
+        super.dismiss()
+    }
+
+    private fun approvedScan(): PluginGuard.Approved? =
+        scanResult?.let { runCatching { it.approve(scanAcknowledged) }.getOrNull() }
+
+    private fun scanLabel(): String = LocaleController.getString(when {
+        !scanFinished -> R.string.InuPluginScanPending
+        scanResult?.reportJson() == null -> R.string.InuPluginScanFailed
+        scanResult?.decision() == Decision.BLOCK -> R.string.InuPluginScanBlocked
+        scanResult?.decision() == Decision.INCOMPLETE -> R.string.InuPluginScanIncomplete
+        scanResult?.decision() == Decision.REVIEW -> R.string.InuPluginScanReview
+        else -> R.string.InuPluginScanClear
+    })
+
+    private fun showScanDetails() {
+        if (!scanFinished) return
+        val result = scanResult
+        val details = result?.let(EntinyScanner::details).orEmpty()
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(scanLabel())
+            .setMessage(details.ifEmpty { result?.error() ?: scanLabel() })
+            .setNegativeButton(LocaleController.getString(R.string.Close), null)
+        if (result?.reportJson() != null && result.decision() in listOf(Decision.REVIEW, Decision.INCOMPLETE)) {
+            dialog.setPositiveButton(LocaleController.getString(R.string.InuPluginScanAcknowledge)) { _, _ ->
+                scanAcknowledged = true
+                scanRefresh?.invoke()
+            }
+        }
+        dialog.create().show()
     }
 
     /**
@@ -194,6 +255,7 @@ class PluginInstallSheet(
         items.add(UItem.asCustom(HEADER, headerView))
         val description = manifest.description(LocaleController.getInstance().currentLocaleInfo?.langCode)
         items.add(UItem.asShadow(description?.let { formatPluginDescription(it, openUsername) }))
+        items.add(UItem.asButton(BUTTON_SCAN, R.drawable.entiny_code, scanLabel()))
 
         content.obfuscation?.let { kind ->
             val banner = obfuscationBanner ?: WarningBanner(context).also { banner ->
@@ -313,6 +375,7 @@ class PluginInstallSheet(
         val content = this.content ?: return
         val item = adapter.getItem(position) ?: return
         when (item.id) {
+            BUTTON_SCAN -> showScanDetails()
             BUTTON_ASSETS -> PluginAssetsSheet(context, content.source, content.assets).show()
             BUTTON_SOURCE -> PluginTextSheet.createForSource(context, content.manifest.name, content.source).show()
             // nothing here moves what is already on screen: the rows land below the fold, where
@@ -332,6 +395,7 @@ class PluginInstallSheet(
         private val TOGGLE_ENABLE = InuUtils.generateId()
         private val BUTTON_ASSETS = InuUtils.generateId()
         private val BUTTON_SOURCE = InuUtils.generateId()
+        private val BUTTON_SCAN = InuUtils.generateId()
         private val BUTTON_KEPT_GRANTS = InuUtils.generateId()
         private const val GRANT_BASE = 20000
         private const val DROPPED_GRANT_BASE = 21000

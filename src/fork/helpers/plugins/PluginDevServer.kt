@@ -17,6 +17,7 @@ import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.ui.Components.BulletinFactory
+import ua.lezneve.pluginguard.PluginGuard
 
 /**
  * Skips review, with no undo. The receiver exists only after the user enables
@@ -82,6 +83,7 @@ object PluginDevServer {
             when (intent.getStringExtra("cmd")) {
                 "eval" -> return answerLater(isOrderedBroadcast, goAsync()) { startEval(context, intent, it) }
                 "memory" -> return answerLater(isOrderedBroadcast, goAsync()) { startMemory(context, intent, it) }
+                "install" -> return answerLater(isOrderedBroadcast, goAsync()) { install(context, intent.getStringExtra("file"), it) }
             }
             // on the main thread, unlike other install paths: an ordered broadcast's result must be set before onReceive returns
             val reply = try {
@@ -104,7 +106,6 @@ object PluginDevServer {
                 .put("dropDir", dropDir(context)?.absolutePath ?: "")
 
             "list" -> JSONObject().put("ok", true).put("plugins", listPlugins())
-            "install" -> install(context, intent.getStringExtra("file"))
             "remove" -> remove(context, intent.getStringExtra("file"))
             else -> fail("unknown command: $cmd")
         }
@@ -129,13 +130,36 @@ object PluginDevServer {
         .putOpt("failure", plugin.failure?.describe())
 
     /** [name] null installs every source in the drop dir, in name order */
-    private fun install(context: Context, name: String?): JSONObject {
-        val results = resolve(context, name).map { installOne(it) }
-        if (results.isEmpty()) return fail("nothing to install in ${dropDir(context)}")
-        announce(results.filter { it.optBoolean("ok") })
-        val arr = JSONArray()
-        for (result in results) arr.put(result)
-        return JSONObject().put("ok", results.all { it.optBoolean("ok") }).put("results", arr)
+    private fun install(context: Context, name: String?, answer: (JSONObject) -> Unit): JSONObject? {
+        val files = resolve(context, name).iterator()
+        if (!files.hasNext()) return fail("nothing to install in ${dropDir(context)}")
+        val results = mutableListOf<JSONObject>()
+        fun next() {
+            if (!files.hasNext()) {
+                announce(results.filter { it.optBoolean("ok") })
+                answer(JSONObject().put("ok", results.all { it.optBoolean("ok") }).put("results", JSONArray(results)))
+                return
+            }
+            val file = files.next()
+            EngineDispatch.scheduler.postRunnable {
+                val candidate = runCatching { PluginGuard.Candidate.fromInuSource(EntinyScanner.readSource(file)) }.getOrNull()
+                if (candidate == null) {
+                    AndroidUtilities.runOnUIThread {
+                        results.add(failFile(file, LocaleController.getString(R.string.InuPluginsErrorRead)))
+                        next()
+                    }
+                    return@postRunnable
+                }
+                PluginGuard.scan(context, candidate) { scan ->
+                    results.add(runCatching { installOne(file, scan.approve(false)) }.getOrElse {
+                        failFile(file, "entiny scanner: ${scan.decision()} · install through the app to review findings")
+                    })
+                    next()
+                }
+            }
+        }
+        next()
+        return null
     }
 
     /** dev installs have no review or undo bulletin. Skipped in the background, or it would show on an unrelated screen later */
@@ -152,22 +176,18 @@ object PluginDevServer {
         BulletinFactory.global().createSimpleBulletin(R.raw.info, text).show()
     }
 
-    private fun installOne(file: File): JSONObject {
-        val source = try {
-            file.readText()
-        } catch (e: Exception) {
-            return failFile(file, "${e.message ?: e}")
-        }
+    private fun installOne(file: File, approved: PluginGuard.Approved): JSONObject {
+        val source = approved.inuSource()
         val manifest = PluginManifestParser.parseOrNull(source)
             ?: return failFile(file, "no valid manifest header")
         PluginManager.incompatibility(manifest)?.let { return failFile(file, it) }
 
         val target = PluginManager.findUpdateTarget(manifest)
         if (target != null) {
-            PluginManager.update(target, source, dev = true)?.let { return failFile(file, it) }
+            PluginManager.update(target, approved, dev = true)?.let { return failFile(file, it) }
             return installed("updated", file, target)
         }
-        return when (val result = PluginManager.import(source, enabled = true, dev = true)) {
+        return when (val result = PluginManager.import(approved, enabled = true, dev = true)) {
             is PluginManager.ImportResult.Refused -> failFile(file, result.reason)
             is PluginManager.ImportResult.Installed -> installed("installed", file, result.plugin)
         }

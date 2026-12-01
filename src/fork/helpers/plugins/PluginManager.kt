@@ -334,7 +334,8 @@ object PluginManager {
      * Reuses the install id of a same-id record that failed to load this boot, to keep its otherwise
      * unreachable storage. Plugins already in the installed list go through [update].
      */
-    fun import(source: String, enabled: Boolean = true, dev: Boolean = false, origin: PluginOrigin? = null): ImportResult {
+    fun import(approved: ua.lezneve.pluginguard.PluginGuard.Approved, enabled: Boolean = true, dev: Boolean = false, origin: PluginOrigin? = null): ImportResult {
+        val source = approved.inuSource()
         val manifest = PluginManifestParser.parseOrNull(source)
             ?: return ImportResult.Refused(getString(R.string.InuPluginsErrorNoManifest))
         (badGrants(manifest) ?: badAssets(source))?.let { return ImportResult.Refused(it) }
@@ -363,7 +364,8 @@ object PluginManager {
         return ImportResult.Installed(plugin, reversible)
     }
 
-    fun update(plugin: Plugin, source: String, dev: Boolean = false, origin: PluginOrigin? = null): String? {
+    fun update(plugin: Plugin, approved: ua.lezneve.pluginguard.PluginGuard.Approved, dev: Boolean = false, origin: PluginOrigin? = null): String? {
+        val source = approved.inuSource()
         val manifest = PluginManifestParser.parseOrNull(source)
             ?: return getString(R.string.InuPluginsErrorNoManifest)
         (incompatibility(manifest) ?: badAssets(source))?.let { return it }
