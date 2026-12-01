@@ -32,7 +32,6 @@ object GlassGlareHelper {
     @JvmStatic
     fun invalidateLiquidGlass() {
         for (drawable in drawables.keys.toList()) {
-            if (drawable is BlurredBackgroundDrawable) drawable.updateColors()
             drawable.invalidateSelf()
         }
     }
