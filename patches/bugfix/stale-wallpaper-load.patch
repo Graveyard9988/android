@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Mon, 9 Nov 2026 22:54:44 +0400
-Subject: drop stale async wallpaper loads that overwrite a newer theme's wallpaper
-
----
- .../java/org/telegram/ui/ActionBar/Theme.java | 75 +++++++++++++------
- 1 file changed, 52 insertions(+), 23 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-index 0000000..0000000 100644
+index ba2756f4ad..9489e2819b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-@@ -2307,6 +2307,8 @@ public class Theme {
+@@ -2307,6 +2307,8 @@ public void run() {
      public static int currentColor;
      private static Drawable wallpaper;
      private static Drawable themedWallpaper;
@@ -20,7 +11,7 @@ index 0000000..0000000 100644
      private static int themedWallpaperFileOffset;
      private static String themedWallpaperLink;
      private static boolean isWallpaperMotion;
-@@ -9559,13 +9561,16 @@ public class Theme {
+@@ -9564,13 +9566,16 @@ public static void reloadWallpaper(boolean async) {
              backgroundGradientDisposable.dispose();
              backgroundGradientDisposable = null;
          }
@@ -43,7 +34,7 @@ index 0000000..0000000 100644
          loadWallpaper(async);
      }
  
-@@ -9587,8 +9592,12 @@ public class Theme {
+@@ -9592,8 +9597,12 @@ public static int getServiceMessageColor() {
      }
  
      public static void loadWallpaper(boolean async) {
@@ -58,7 +49,7 @@ index 0000000..0000000 100644
          }
          boolean defaultTheme = currentTheme.firstAccentIsDefault && currentTheme.currentAccentId == DEFALT_THEME_ACCENT_ID;
          File wallpaperFile;
-@@ -9620,7 +9629,11 @@ public class Theme {
+@@ -9625,7 +9634,11 @@ public static void loadWallpaper(boolean async) {
          TLRPC.Document finalWallpaperDocument = wallpaperDocument;
          if (async) {
              Utilities.themeQueue.postRunnable(wallpaperLoadTask = () -> {
@@ -71,7 +62,7 @@ index 0000000..0000000 100644
                  AndroidUtilities.runOnUIThread(() -> {
                      wallpaperLoadTask = null;
                      createCommonChatResources();
-@@ -9632,7 +9645,11 @@ public class Theme {
+@@ -9637,7 +9650,11 @@ public static void loadWallpaper(boolean async) {
                  });
              });
          } else {
@@ -84,7 +75,7 @@ index 0000000..0000000 100644
              createCommonChatResources();
              if (!disallowChangeServiceMessageColor) {
                  applyChatServiceMessageColor(null, null, drawable);
-@@ -9642,7 +9659,12 @@ public class Theme {
+@@ -9647,7 +9664,12 @@ public static void loadWallpaper(boolean async) {
          }
      }
  
@@ -98,7 +89,7 @@ index 0000000..0000000 100644
          BackgroundDrawableSettings settings = createBackgroundDrawable(
                  currentTheme,
                  overrideWallpaper,
-@@ -9657,17 +9679,21 @@ public class Theme {
+@@ -9662,17 +9684,21 @@ private static BackgroundDrawableSettings loadWallpaperInternal(OverrideWallpape
                  isApplyingAccent,
                  wallpaperMotion,
                  finalWallpaperDocument,
@@ -130,7 +121,7 @@ index 0000000..0000000 100644
      }
  
  
-@@ -9833,8 +9859,11 @@ public class Theme {
+@@ -9838,8 +9864,11 @@ public void onSizeReady(int width, int height) {
                      }
                      Bitmap bitmap = loadScreenSizedBitmap(new FileInputStream(file), themedWallpaperFileOffset);
                      if (bitmap != null) {

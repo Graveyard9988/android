@@ -1,22 +1,11 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Wed, 29 Apr 2026 18:48:53 +0300
-Subject: disable scroll snapping in profile
-
----
- .../src/main/java/org/telegram/ui/ProfileActivity.java | 10 +++++++++-
- .../main/java/org/telegram/ui/SettingsActivity.java    |  2 +-
- 2 files changed, 10 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 0000000..0000000 100644
+index 7fd96298ba..efc877e2a7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -4092,6 +4092,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
- 
+@@ -4093,6 +4093,14 @@ public void onHideSubMenu() {
              private VelocityTracker velocityTracker;
  
-+            @Override
+             @Override
 +            public boolean requestChildRectangleOnScreen(View child, android.graphics.Rect rect, boolean immediate) {
 +                if (child == sharedMediaLayout && desu.inugram.InuConfig.DISABLE_PROFILE_SCROLL_SNAP.getValue()) {
 +                    return false;
@@ -24,10 +13,11 @@ index 0000000..0000000 100644
 +                return super.requestChildRectangleOnScreen(child, rect, immediate);
 +            }
 +
-             @Override
++            @Override
              protected boolean canHighlightChildAt(View child, float x, float y) {
                  return !(child instanceof AboutLinkCell);
-@@ -6196,7 +6204,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+             }
+@@ -6196,7 +6204,7 @@ private void settleHeader(View firstRow, float velocityY) {
              } else {
                  listView.smoothScrollBy(0, firstRow.getTop() - getHeaderExtraHeight(), CubicBezierInterpolator.EASE_OUT_QUINT);
              }
@@ -37,10 +27,10 @@ index 0000000..0000000 100644
              if (hasActions && extraHeight > 0 && (extraHeight < getHeaderExtraHeight() * 0.6f || velocityY < -1000f) && extraHeight > getActionsExtraHeight() * .6f) {
                  listView.smoothScrollBy(0, (int) (extraHeight - getActionsExtraHeight()), CubicBezierInterpolator.EASE_OUT_QUINT);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index 0000000..0000000 100644
+index 2bd6a43c28..e3a22387d7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -688,7 +688,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -688,7 +688,7 @@ private void updateAvatarHide() {
  
      /** The list does not stop with the avatar half hidden: it scrolls on to the shown or the hidden avatar. */
      private void snapAvatarHide() {

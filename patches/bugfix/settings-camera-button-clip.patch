@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Wed, 21 Oct 2026 08:35:05 +0400
-Subject: fix settings camera button clipping on fractional density
-
----
- .../src/main/java/org/telegram/ui/SettingsActivity.java        | 3 +--
- 1 file changed, 1 insertion(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index 0000000..0000000 100644
+index 94461451f9..bd58893e27 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -436,7 +436,6 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -436,7 +436,6 @@ protected void onDraw(Canvas canvas) {
  
          cameraButton = new FrameLayout(context);
          ThemeBind.fillBackground(cameraButton, Theme.createCircleDrawable(dp(32), getThemedColor(Theme.key_windowBackgroundGray)), ThemeBind.of(Theme.key_windowBackgroundGray), getResourceProvider());
@@ -19,7 +10,7 @@ index 0000000..0000000 100644
          cameraBackground = new FrameLayout(context);
          ThemeBind.fillBackground(cameraBackground, Theme.createCircleDrawable(dp(30), getThemedColor(Theme.key_featuredStickers_addButton)), ThemeBind.of(Theme.key_featuredStickers_addButton), getResourceProvider());
          cameraImageView = new ImageView(context);
-@@ -444,7 +443,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -444,7 +443,7 @@ protected void onDraw(Canvas canvas) {
          cameraImageView.setImageResource(R.drawable.filled_premium_camera);
          cameraImageView.setColorFilter(getThemedColor(Theme.key_featuredStickers_buttonText), android.graphics.PorterDuff.Mode.SRC_IN);
          cameraBackground.addView(cameraImageView, LayoutHelper.createFrame(22, 22, Gravity.CENTER));

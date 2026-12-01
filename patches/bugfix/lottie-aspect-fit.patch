@@ -1,14 +1,5 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Sun, 22 Nov 2026 19:00:38 +0400
-Subject: fit non-square lottie animations instead of stretching them
-
----
- TMessagesProj/jni/lottie.cpp | 109 ++++++++++++++++++-----------------
- 1 file changed, 56 insertions(+), 53 deletions(-)
-
 diff --git a/TMessagesProj/jni/lottie.cpp b/TMessagesProj/jni/lottie.cpp
-index 0000000..0000000 100644
+index 9926aa567a..7305be0ec2 100644
 --- a/TMessagesProj/jni/lottie.cpp
 +++ b/TMessagesProj/jni/lottie.cpp
 @@ -134,6 +134,52 @@ static bool writeMetadata(JNIEnv *env, jintArray data, TLottieInstance *instance

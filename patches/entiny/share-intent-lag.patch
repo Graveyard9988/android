@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Wed, 7 Oct 2026 12:57:40 +0300
-Subject: share intent doesn't freeze ui
-
----
- .../src/main/java/org/telegram/ui/LaunchActivity.java          | 3 ++-
- 1 file changed, 2 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index 0000000..0000000 100644
+index 5ab8897b3b..f8d87a1e44 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -1817,7 +1817,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -1817,7 +1817,8 @@ private boolean handleIntent(Intent intent, boolean isNew, boolean restore, bool
                                      if (exportingChatUri == null) {
                                          path = AndroidUtilities.getPath(uri);
                                          if (!BuildVars.NO_SCOPED_STORAGE) {

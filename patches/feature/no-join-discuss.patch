@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Mon, 13 Apr 2026 01:29:31 +0300
-Subject: allow sending message to discussion group without joining
-
----
- .../main/java/org/telegram/ui/ChatActivity.java  | 16 ++++++++--------
- 1 file changed, 8 insertions(+), 8 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 83443a4332..dc4b22c25b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -5153,7 +5153,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -5153,7 +5153,7 @@ private void processTouchEvent(MotionEvent e) {
                          if (
                              bottomChannelButtonsLayout != null && bottomChannelButtonsLayout.getVisibility() == View.VISIBLE && !(bottomOverlayChatWaitsReply && allowReplyOnOpenTopic || message.wasJustSent) ||
                              currentChat != null && (
@@ -20,7 +11,7 @@ index 0000000..0000000 100644
                                  ChatObject.isChannel(currentChat) && !ChatObject.canPost(currentChat) && !currentChat.megagroup ||
                                  !ChatObject.canSendMessages(currentChat)
                              )
-@@ -20279,7 +20279,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -20279,7 +20279,7 @@ public void onAnimationEnd(Animator animation) {
                  if (actionsButtonsLayout != null) {
                      boolean allowChatActions = true;
                      if (bottomChannelButtonsLayout != null && bottomChannelButtonsLayout.getVisibility() == View.VISIBLE && !bottomOverlayChatWaitsReply ||
@@ -29,7 +20,7 @@ index 0000000..0000000 100644
                          allowChatActions = false;
                      }
  
-@@ -28890,7 +28890,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -28890,7 +28890,7 @@ public void updateBottomOverlay(boolean animated) {
              long requestedTime = MessagesController.getNotificationsSettings(currentAccount).getLong("dialog_join_requested_time_" + dialog_id, -1);
              boolean shouldApply = false;
              if (ChatObject.isChannel(currentChat) && !(currentChat instanceof TLRPC.TL_channelForbidden)) {
@@ -38,7 +29,7 @@ index 0000000..0000000 100644
                      if (getMessagesController().isJoiningChannel(currentChat.id)) {
                          showBottomOverlayProgress(true, false);
                      } else {
-@@ -29113,7 +29113,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -29113,7 +29113,7 @@ public void onAnimationEnd(Animator animation) {
                  bottomChannelButtonsLayout.setVisibility(View.VISIBLE);
                  chatActivityEnterView.setVisibility(View.INVISIBLE);
              } else if (chatMode == MODE_PINNED ||
@@ -47,7 +38,7 @@ index 0000000..0000000 100644
                      currentUser != null && (UserObject.isDeleted(currentUser) || userBlocked || UserObject.isReplyUser(currentUser))) {
                  if (chatActivityEnterView.isEditingMessage()) {
                      chatActivityEnterView.setVisibility(View.VISIBLE);
-@@ -32101,7 +32101,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -32101,7 +32101,7 @@ private boolean createMenu(View v, boolean single, boolean listView, float x, fl
              allowChatActions = false;
          }
  
@@ -56,7 +47,7 @@ index 0000000..0000000 100644
              allowChatActions = false;
          }
  
-@@ -34937,7 +34937,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -34937,7 +34937,7 @@ public void processSelectedOption(int option) {
                  break;
              }
              case OPTION_REPLY: {
@@ -65,7 +56,7 @@ index 0000000..0000000 100644
                      if (selectedObject.messageOwner != null && selectedObject.messageOwner.noforwards) {
                          return;
                      }
-@@ -46340,7 +46340,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -46340,7 +46340,7 @@ private void gotChatInfo() {
              final boolean suggestUpdate = (currentChat != null && currentChat.broadcast_messages_allowed && currentChat.linked_monoforum_id != 0)
                  != (bottomChannelButtonsLayout != null && bottomChannelButtonsLayout.isButtonVisible(ChatActivityChannelButtonsLayout.BUTTON_DIRECT));
  
@@ -74,7 +65,7 @@ index 0000000..0000000 100644
                  updateBottomOverlay(true);
              }
          }
-@@ -46893,7 +46893,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -46893,7 +46893,7 @@ public void fillMessageMenu(
              allowChatActions = false;
          }
  

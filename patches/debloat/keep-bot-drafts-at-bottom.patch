@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Thu, 11 Jun 2026 22:20:20 +0400
-Subject: keep bot drafts (streaming) at the bottom of the dialog
-
----
- .../main/java/org/telegram/ui/ChatActivity.java   | 15 ++++++++++++---
- 1 file changed, 12 insertions(+), 3 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 95aa665337..6a821750fd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -25673,13 +25673,17 @@ public class ChatActivity extends BaseFragment implements
+@@ -25673,13 +25673,17 @@ private void didReceivedNotification7(int id, int account, final Object... args)
              if (dialog_id != arg.botUserId) return;
              if (getTopicId() != arg.botTopicId) return;
  
@@ -30,7 +21,7 @@ index 0000000..0000000 100644
                  if (updateStreamingTopic != null) {
                      AndroidUtilities.cancelRunOnUIThread(updateStreamingTopic);
                      updateStreamingTopic = null;
-@@ -25688,9 +25692,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -25688,9 +25692,12 @@ private void didReceivedNotification7(int id, int account, final Object... args)
  
                  final int firstMessageGroupHeight = calculateHeightUntilOutOwner(startRow);
                  botDraftHeightController.setPreviousMessageHeight(firstMessageGroupHeight);
@@ -43,7 +34,7 @@ index 0000000..0000000 100644
              checkSendButtonBlockedByTyping(true);
          } else if (id == NotificationCenter.botForumDraftDelete) {
              final BotForumHelper.BotForumTextDraftDeleteNotification arg = (BotForumHelper.BotForumTextDraftDeleteNotification) args[0];
-@@ -26490,7 +26497,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -26490,7 +26497,7 @@ private void processNewMessages(ArrayList<MessageObject> arr, final boolean anim
  
          final boolean isBot = UserObject.isBot(currentUser);
          final boolean isStreamingTopic = isBot && BotForumHelper.getInstance(currentAccount).isStreamingTopic(getDialogId(), getTopicId());
@@ -52,7 +43,7 @@ index 0000000..0000000 100644
              MessageObject message = arr.get(0);
  
              final boolean isOutButWithHeight = !message.isBotPendingDraft && !message.isOutOwner()
-@@ -26695,7 +26702,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -26695,7 +26702,7 @@ private void processNewMessages(ArrayList<MessageObject> arr, final boolean anim
  
          checkSendButtonBlockedByTyping(true);
  
@@ -61,7 +52,7 @@ index 0000000..0000000 100644
  
          if (isBot && isStreamingTopic && !hasDraftsReplaces) {
              boolean hasMessageFromBot = false;
-@@ -27814,8 +27821,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -27814,8 +27821,10 @@ private void replaceMessageObjects(ArrayList<MessageObject> messageObjects, int 
              if (messageObject.getId() > 0 && old == null && UserObject.isBot(currentUser)) {
                  old = BotForumHelper.getInstance(currentAccount).onBotForumDraftCheckNewMessages(currentUser.id, (int) getTopicId(), messageObject.getId(), messageObject.messageText.toString());
                  if (old != null) {

@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sat, 10 Oct 2026 10:46:17 +0300
-Subject: scope system notification channel mutes
-
----
- .../telegram/messenger/NotificationsController.java   | 11 ++++++-----
- 1 file changed, 6 insertions(+), 5 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-index 0000000..0000000 100644
+index c2eb13c71a..9fb961eff3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-@@ -4102,9 +4102,9 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -4102,9 +4102,9 @@ private String validateChannelId(long dialogId, long topicId, String name, long[
                                  if (type == TYPE_STORIES) {
                                      editor.putBoolean("stories_" + NotificationsController.getSharedPrefKey(dialogId, 0), false);
                                  } else {
@@ -23,7 +14,7 @@ index 0000000..0000000 100644
                              }
                              edited = true;
                          } else if (channelImportance != importance) {
-@@ -4144,9 +4144,10 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -4144,9 +4144,10 @@ private String validateChannelId(long dialogId, long topicId, String name, long[
                                      if (type == TYPE_STORIES) {
                                          editor.putBoolean("stories_" + dialogId, true);
                                      } else {

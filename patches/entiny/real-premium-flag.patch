@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Thu, 19 Nov 2026 02:13:31 +0200
-Subject: Keep real Premium apart from local Premium so reaction limits follow the server.
-
----
- .../main/java/org/telegram/messenger/MessagesController.java  | 4 ++--
- 1 file changed, 2 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 0000000..0000000 100644
+index a73d809160..6149a1d124 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -923,7 +923,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -923,7 +923,7 @@ public int getAboutLimit() {
      }
  
      public int getMaxUserReactionsCount() {
@@ -20,7 +11,7 @@ index 0000000..0000000 100644
      }
  
      public int getChatReactionsCount() {
-@@ -7094,7 +7094,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -7094,7 +7094,7 @@ public boolean putUser(TLRPC.User user, boolean fromCache, boolean force) {
          if (user == null) {
              return false;
          }

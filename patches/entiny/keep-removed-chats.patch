@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 17 Nov 2026 21:19:20 +0200
-Subject: Keep chats you were removed or banned from, with their saved history, when the toggle is on.
-
----
- .../telegram/messenger/MessagesController.java  | 17 +++++++++--------
- .../main/java/org/telegram/ui/ChatActivity.java |  1 +
- 2 files changed, 10 insertions(+), 8 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 0000000..0000000 100644
+index ca7a0f8839..a73d809160 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -10422,6 +10422,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -10422,6 +10422,7 @@ public void setDialogsInTransaction(boolean transaction) {
      }
  
      protected void deleteDialog(long did, int first, int onlyHistory, int max_id, boolean revoke, TLRPC.InputPeer peer, long taskId) {
@@ -20,7 +10,7 @@ index 0000000..0000000 100644
          if (onlyHistory == 2) {
              if (did == getUserConfig().getClientUserId()) {
                  getSavedMessagesController().deleteAllDialogs();
-@@ -13987,14 +13988,14 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -13987,14 +13988,14 @@ public void processLoadedDialogs(final TLRPC.messages_Dialogs dialogsRes, ArrayL
                          if (!chat.megagroup) {
                              allowCheck = false;
                          }
@@ -37,7 +27,7 @@ index 0000000..0000000 100644
                          continue;
                      }
                  }
-@@ -14560,12 +14561,12 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -14560,12 +14561,12 @@ public void processDialogsUpdate(final TLRPC.messages_Dialogs dialogsRes, ArrayL
                  if (promoDialogId == 0 || promoDialogId != message.dialog_id) {
                      if (message.peer_id != null && message.peer_id.channel_id != 0) {
                          TLRPC.Chat chat = chatsDict.get(message.peer_id.channel_id);
@@ -52,7 +42,7 @@ index 0000000..0000000 100644
                              continue;
                          }
                      }
-@@ -14589,12 +14590,12 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -14589,12 +14590,12 @@ public void processDialogsUpdate(final TLRPC.messages_Dialogs dialogsRes, ArrayL
                  if (promoDialogId == 0 || promoDialogId != d.id) {
                      if (DialogObject.isChannel(d)) {
                          TLRPC.Chat chat = chatsDict.get(-d.id);
@@ -67,7 +57,7 @@ index 0000000..0000000 100644
                              continue;
                          }
                      }
-@@ -21322,7 +21323,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -21322,7 +21323,7 @@ public boolean processUpdateArray(ArrayList<TLRPC.Update> updates, ArrayList<TLR
                          if (chat != null) {
                              if (dialog == null && chat instanceof TLRPC.TL_channel && !chat.left) {
                                  Utilities.stageQueue.postRunnable(() -> getChannelDifference(update.channel_id, 1, 0, null));
@@ -76,7 +66,7 @@ index 0000000..0000000 100644
                                  deleteDialog(dialog.id, 0);
                              }
                              if (chat instanceof TLRPC.TL_channelForbidden || chat.kicked) {
-@@ -21361,7 +21362,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -21361,7 +21362,7 @@ public boolean processUpdateArray(ArrayList<TLRPC.Update> updates, ArrayList<TLR
                                  }
                              }
                              TLRPC.Dialog dialog = dialogs_dict.get(-chat.id);
@@ -86,10 +76,10 @@ index 0000000..0000000 100644
                              }
                          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 6f44631537..c6d361f4f5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -24475,6 +24475,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -24478,6 +24478,7 @@ private void didReceivedNotification4(int id, int account, final Object... args)
          } else if (id == NotificationCenter.chatInfoCantLoad) {
              long chatId = (Long) args[0];
              if (currentChat != null && currentChat.id == chatId) {

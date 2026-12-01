@@ -1,19 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Fri, 9 Oct 2026 17:59:59 +0300
-Subject: System folders with recommended folder entries
-
----
- .../messenger/MessagesController.java         |  5 ++++
- .../telegram/messenger/MessagesStorage.java   | 25 ++++++++++++++-----
- .../org/telegram/ui/FiltersSetupActivity.java | 12 ++++++++-
- 3 files changed, 35 insertions(+), 7 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 0000000..0000000 100644
+index c65c1cdb5d..2d7f2d7f9d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -1345,6 +1345,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -1345,6 +1345,9 @@ public boolean includesDialog(AccountInstance accountInstance, long dialogId, TL
              if (desu.inugram.helpers.dialogs.FolderMembershipHelper.isLocallyIncluded(accountInstance.getCurrentAccount(), id, dialogId)) {
                  return true;
              }
@@ -23,7 +12,7 @@ index 0000000..0000000 100644
              if (d.folder_id != 0 && (flags & DIALOG_FILTER_FLAG_EXCLUDE_ARCHIVED) != 0) {
                  return false;
              }
-@@ -2470,6 +2473,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -2470,6 +2473,7 @@ protected void processLoadedDialogFilters(ArrayList<DialogFilter> filters, TLRPC
                      putUsers(users, true);
                      putChats(chats, true);
                      dialogFiltersLoaded = true;
@@ -31,7 +20,7 @@ index 0000000..0000000 100644
                      getNotificationCenter().postNotificationName(NotificationCenter.dialogFiltersUpdated);
                      if (remote == 0) {
                          loadRemoteFilters(false);
-@@ -2854,6 +2858,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -2854,6 +2858,7 @@ public void removeFilter(DialogFilter filter) {
      public void removeFilter(DialogFilter filter) {
          dialogFilters.remove(filter);
          dialogFiltersById.remove(filter.id);
@@ -40,10 +29,10 @@ index 0000000..0000000 100644
              saveUnreadOnlyFilters();
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 0000000..0000000 100644
+index 1dfd8d422f..55820e1554 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -3120,7 +3120,8 @@ public class MessagesStorage extends BaseController {
+@@ -3120,7 +3120,8 @@ private void calcUnreadCounters(boolean apply) {
                      FileLog.d("bots = " + bots[b][0] + ", " + bots[b][1]);
                  }
              }*/
@@ -53,7 +42,7 @@ index 0000000..0000000 100644
                  final boolean isFilter = a < N;
                  final boolean isMain = a == N;
                  final boolean isArchive = a == N + 1;
-@@ -3128,7 +3129,7 @@ public class MessagesStorage extends BaseController {
+@@ -3128,7 +3129,7 @@ private void calcUnreadCounters(boolean apply) {
                  MessagesController.DialogFilter filter;
                  int flags;
                  if (a < N) {
@@ -62,7 +51,7 @@ index 0000000..0000000 100644
                      if (filter.pendingUnreadCount >= 0) {
                          continue;
                      }
-@@ -3861,7 +3862,16 @@ public class MessagesStorage extends BaseController {
+@@ -3861,7 +3862,16 @@ public void deleteDialogFilter(MessagesController.DialogFilter filter) {
          storageQueue.postRunnable(() -> deleteDialogFilterInternal(filter));
      }
  
@@ -79,7 +68,7 @@ index 0000000..0000000 100644
          storageQueue.postRunnable(() -> {
              saveDialogFilterInternal(filter, atBegin, peers);
              calcUnreadCounters(false);
-@@ -3901,6 +3911,7 @@ public class MessagesStorage extends BaseController {
+@@ -3901,6 +3911,7 @@ public void saveDialogFiltersOrderInternal() {
      }
  
      public void saveDialogFiltersOrder() {
@@ -87,7 +76,7 @@ index 0000000..0000000 100644
          ArrayList<MessagesController.DialogFilter> filtersFinal = new ArrayList<>(getMessagesController().dialogFilters);
          storageQueue.postRunnable(() -> {
              dialogFilters.clear();
-@@ -6722,7 +6733,8 @@ public class MessagesStorage extends BaseController {
+@@ -6722,7 +6733,8 @@ private void updateFiltersReadCounter(LongSparseIntArray dialogsToUpdate, LongSp
              }
          }*/
  
@@ -97,7 +86,7 @@ index 0000000..0000000 100644
              final boolean isFilter = a < N;
              final boolean isMain = a == N;
              final boolean isArchive = a == N + 1;
-@@ -6731,7 +6743,7 @@ public class MessagesStorage extends BaseController {
+@@ -6731,7 +6743,7 @@ private void updateFiltersReadCounter(LongSparseIntArray dialogsToUpdate, LongSp
              MessagesController.DialogFilter filter;
              int flags;
              if (a < N) {
@@ -106,7 +95,7 @@ index 0000000..0000000 100644
                  if (filter.pendingUnreadCount < 0) {
                      continue;
                  }
-@@ -18494,8 +18506,9 @@ public class MessagesStorage extends BaseController {
+@@ -18494,8 +18506,9 @@ public void setDialogViewThreadAsMessages(long did, boolean enabled) {
  
      public void resetAllUnreadCounters(boolean muted) {
          if (muted && FolderHelper.isMuteFilteringActive()) muted = false;
@@ -119,10 +108,10 @@ index 0000000..0000000 100644
                  if ((filter.flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) != 0) {
                      filter.pendingUnreadCount = -1;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java
-index 0000000..0000000 100644
+index 845e5af5ef..b041646f41 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java
-@@ -187,6 +187,7 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
+@@ -187,6 +187,7 @@ public static class SuggestedFilterCell extends FrameLayout implements Theme.Col
          private TextView valueTextView;
          private ProgressButton addButton;
          private boolean needDivider;
@@ -130,7 +119,7 @@ index 0000000..0000000 100644
          private TLRPC.TL_dialogFilterSuggested suggestedFilter;
  
          public SuggestedFilterCell(Context context) {
-@@ -223,7 +224,7 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
+@@ -223,7 +224,7 @@ public SuggestedFilterCell(Context context) {
  
          @Override
          protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
@@ -139,7 +128,7 @@ index 0000000..0000000 100644
              measureChildWithMargins(addButton, widthMeasureSpec, 0, heightMeasureSpec, 0);
              measureChildWithMargins(textView, widthMeasureSpec, addButton.getMeasuredWidth(), heightMeasureSpec, 0);
              measureChildWithMargins(valueTextView, widthMeasureSpec, addButton.getMeasuredWidth(), heightMeasureSpec, 0);
-@@ -235,7 +236,9 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
+@@ -235,7 +236,9 @@ public void setFilter(TLRPC.TL_dialogFilterSuggested filter, boolean divider) {
              setWillNotDraw(!needDivider);
  
              textView.setText(filter.filter.title.text);
@@ -149,7 +138,7 @@ index 0000000..0000000 100644
          }
  
          public TLRPC.TL_dialogFilterSuggested getSuggestedFilter() {
-@@ -652,6 +655,7 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
+@@ -652,6 +655,7 @@ private void updateRows(boolean animated) {
          oldItems.addAll(items);
          items.clear();
  
@@ -157,7 +146,7 @@ index 0000000..0000000 100644
          ArrayList<TLRPC.TL_dialogFilterSuggested> suggestedFilters = getMessagesController().suggestedFilters;
          ArrayList<MessagesController.DialogFilter> dialogFilters = getMessagesController().getDialogFilters();
          items.add(ItemInner.asHint());
-@@ -1100,6 +1104,12 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
+@@ -1100,6 +1104,12 @@ public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType
                      SuggestedFilterCell suggestedFilterCell = new SuggestedFilterCell(mContext);
                      suggestedFilterCell.setAddOnClickListener(v -> {
                          TLRPC.TL_dialogFilterSuggested suggested = suggestedFilterCell.getSuggestedFilter();

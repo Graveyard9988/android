@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Mon, 31 Aug 2026 19:18:19 +0400
-Subject: fix shared media photo transition offset by the grid spacing
-
----
- .../main/java/org/telegram/ui/Components/SharedMediaLayout.java | 2 --
- 1 file changed, 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index 0000000..0000000 100644
+index 6c2def9ae6..13104b6d6d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-@@ -1359,8 +1359,6 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -1359,8 +1359,6 @@ public PhotoViewer.PlaceProviderObject getPlaceForPhoto(MessageObject messageObj
                      if (message.getId() == messageObject.getId()) {
                          imageReceiver = cell.imageReceiver;
                          cell.getLocationInWindow(coords);

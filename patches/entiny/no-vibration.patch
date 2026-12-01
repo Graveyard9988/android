@@ -1,153 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sun, 8 Nov 2026 22:49:10 +0200
-Subject: Disable vibration across the app
-
----
- .../androidx/recyclerview/widget/ItemTouchHelper.java    | 2 +-
- .../src/main/java/me/vkryl/android/ViewUtils.java        | 2 +-
- .../src/main/java/me/vkryl/android/util/ClickHelper.java | 2 +-
- .../java/org/telegram/messenger/AndroidUtilities.java    | 2 +-
- .../java/org/telegram/messenger/ApplicationLoader.java   | 5 +++++
- .../telegram/messenger/BotWebViewVibrationEffect.java    | 1 +
- .../java/org/telegram/messenger/FactCheckController.java | 2 +-
- .../java/org/telegram/messenger/MediaController.java     | 2 +-
- .../org/telegram/messenger/NotificationsController.java  | 2 +-
- .../java/org/telegram/messenger/RichMessageLayout.java   | 2 +-
- .../java/org/telegram/messenger/camera/CameraView.java   | 3 ++-
- .../messenger/voip/VoIPPreNotificationService.java       | 2 +-
- .../java/org/telegram/messenger/voip/VoIPService.java    | 9 +++++++--
- .../java/org/telegram/ui/ActionBar/ActionBarLayout.java  | 2 +-
- .../org/telegram/ui/ActionBar/ActionBarMenuItem.java     | 2 +-
- .../src/main/java/org/telegram/ui/ArticleViewer.java     | 2 +-
- .../src/main/java/org/telegram/ui/CalendarActivity.java  | 2 +-
- .../main/java/org/telegram/ui/Cells/AboutLinkCell.java   | 2 +-
- .../src/main/java/org/telegram/ui/Cells/BaseCell.java    | 2 +-
- .../main/java/org/telegram/ui/Cells/ChatActionCell.java  | 2 +-
- .../main/java/org/telegram/ui/Cells/ChatMessageCell.java | 2 +-
- .../main/java/org/telegram/ui/Cells/ChatMessagePoll.java | 2 +-
- .../src/main/java/org/telegram/ui/Cells/DialogCell.java  | 2 +-
- .../main/java/org/telegram/ui/Cells/SharedLinkCell.java  | 2 +-
- .../java/org/telegram/ui/Cells/SlideIntChooseView.java   | 2 +-
- .../main/java/org/telegram/ui/Cells/TextDetailCell.java  | 2 +-
- .../java/org/telegram/ui/Cells/TextSelectionHelper.java  | 2 +-
- .../org/telegram/ui/Cells/ThemesHorizontalListCell.java  | 2 +-
- .../main/java/org/telegram/ui/Charts/BaseChartView.java  | 3 ++-
- .../main/java/org/telegram/ui/Charts/PieChartView.java   | 2 +-
- .../src/main/java/org/telegram/ui/ChatActivity.java      | 2 +-
- .../src/main/java/org/telegram/ui/ChatEditActivity.java  | 2 +-
- .../java/org/telegram/ui/ChatPullingDownDrawable.java    | 2 +-
- .../java/org/telegram/ui/Components/AIEditorAlert.java   | 2 +-
- .../java/org/telegram/ui/Components/AlertsCreator.java   | 2 +-
- .../java/org/telegram/ui/Components/BulletinFactory.java | 2 +-
- .../java/org/telegram/ui/Components/CanvasButton.java    | 2 +-
- .../telegram/ui/Components/ChatActivityEnterView.java    | 2 +-
- .../java/org/telegram/ui/Components/ChatAttachAlert.java | 2 +-
- .../ui/Components/ChatAttachAlertPhotoLayoutPreview.java | 2 +-
- .../telegram/ui/Components/Crop/CropRotationWheel.java   | 2 +-
- .../telegram/ui/Components/CustomPhoneKeyboardView.java  | 2 +-
- .../telegram/ui/Components/EmojiColorPickerWindow.java   | 2 +-
- .../java/org/telegram/ui/Components/EmojiPacksAlert.java | 2 +-
- .../main/java/org/telegram/ui/Components/EmojiView.java  | 2 +-
- .../java/org/telegram/ui/Components/FilterTabsView.java  | 2 +-
- .../ui/Components/FloatingDebug/FloatingDebugView.java   | 2 +-
- .../org/telegram/ui/Components/FragmentContextView.java  | 2 +-
- .../java/org/telegram/ui/Components/GroupCallPip.java    | 2 +-
- .../org/telegram/ui/Components/InstantCameraView.java    | 2 +-
- .../java/org/telegram/ui/Components/NumberPicker.java    | 2 +-
- .../telegram/ui/Components/Paint/Views/EntityView.java   | 2 +-
- .../java/org/telegram/ui/Components/PasscodeView.java    | 2 +-
- .../java/org/telegram/ui/Components/PhotoFilterView.java | 2 +-
- .../ui/Components/PhotoViewerCaptionEnterView.java       | 2 +-
- .../org/telegram/ui/Components/Premium/CarouselView.java | 2 +-
- .../telegram/ui/Components/Premium/LimitPreviewView.java | 2 +-
- .../ui/Components/Premium/LimitReachedBottomSheet.java   | 2 +-
- .../ui/Components/Premium/PremiumPreviewBottomSheet.java | 2 +-
- .../Premium/PremiumStickersPreviewRecycler.java          | 2 +-
- .../ui/Components/Premium/boosts/BoostDialogs.java       | 2 +-
- .../Premium/boosts/UserSelectorBottomSheet.java          | 2 +-
- .../org/telegram/ui/Components/ProfileActionsView.java   | 2 +-
- .../java/org/telegram/ui/Components/ProximitySheet.java  | 2 +-
- .../java/org/telegram/ui/Components/RLottieDrawable.java | 2 +-
- .../ui/Components/Reactions/BackSpaceButtonView.java     | 2 +-
- .../Components/Reactions/CustomEmojiReactionsWindow.java | 2 +-
- .../ui/Components/Reactions/ReactionsEffectOverlay.java  | 2 +-
- .../telegram/ui/Components/ReactionsContainerLayout.java | 2 +-
- .../org/telegram/ui/Components/RecyclerListView.java     | 2 +-
- .../java/org/telegram/ui/Components/RichWidgetBlock.java | 2 +-
- .../telegram/ui/Components/ScrollSlidingTabStrip.java    | 2 +-
- .../org/telegram/ui/Components/SenderSelectPopup.java    | 2 +-
- .../main/java/org/telegram/ui/Components/ShareAlert.java | 2 +-
- .../java/org/telegram/ui/Components/SlideChooseView.java | 2 +-
- .../java/org/telegram/ui/Components/StickersAlert.java   | 2 +-
- .../org/telegram/ui/Components/SuggestEmojiView.java     | 2 +-
- .../telegram/ui/Components/SwipeGestureSettingsView.java | 2 +-
- .../main/java/org/telegram/ui/Components/UndoView.java   | 2 +-
- .../java/org/telegram/ui/Components/ZoomControlView.java | 2 +-
- .../quickforward/QuickShareSelectorDrawable.java         | 2 +-
- .../main/java/org/telegram/ui/ContentPreviewViewer.java  | 3 ++-
- .../src/main/java/org/telegram/ui/DialogsActivity.java   | 2 +-
- .../java/org/telegram/ui/EmojiAnimationsOverlay.java     | 2 +-
- .../java/org/telegram/ui/FilterChatlistActivity.java     | 2 +-
- .../main/java/org/telegram/ui/FiltersSetupActivity.java  | 2 +-
- .../org/telegram/ui/Gifts/ProfileGiftsContainer.java     | 2 +-
- .../src/main/java/org/telegram/ui/GroupCallActivity.java | 2 +-
- .../src/main/java/org/telegram/ui/LaunchActivity.java    | 7 ++++++-
- .../java/org/telegram/ui/LiteModeSettingsActivity.java   | 2 +-
- .../src/main/java/org/telegram/ui/LoginActivity.java     | 2 +-
- .../main/java/org/telegram/ui/ManageLinksActivity.java   | 2 +-
- .../java/org/telegram/ui/MessageStatisticActivity.java   | 2 +-
- .../telegram/ui/MultiContactsSelectorBottomSheet.java    | 2 +-
- .../java/org/telegram/ui/NotificationsSoundActivity.java | 2 +-
- .../src/main/java/org/telegram/ui/PasscodeActivity.java  | 2 +-
- .../main/java/org/telegram/ui/PaymentFormActivity.java   | 2 +-
- .../java/org/telegram/ui/PhotoAlbumPickerActivity.java   | 2 +-
- .../main/java/org/telegram/ui/PhotoPickerActivity.java   | 2 +-
- .../src/main/java/org/telegram/ui/PhotoViewer.java       | 2 +-
- .../java/org/telegram/ui/PremiumPreviewFragment.java     | 2 +-
- .../java/org/telegram/ui/PrivacySettingsActivity.java    | 2 +-
- .../src/main/java/org/telegram/ui/ProfileActivity.java   | 2 +-
- .../main/java/org/telegram/ui/QrShare/QrScanOverlay.java | 2 +-
- .../main/java/org/telegram/ui/QrShare/QrShareView.java   | 2 +-
- .../java/org/telegram/ui/SelectAnimatedEmojiDialog.java  | 2 +-
- .../main/java/org/telegram/ui/Stars/StarGiftSheet.java   | 2 +-
- .../java/org/telegram/ui/Stars/StarReactionsOverlay.java | 2 +-
- .../java/org/telegram/ui/Stars/StarsReactionsSheet.java  | 2 +-
- .../java/org/telegram/ui/Stories/PeerStoriesView.java    | 2 +-
- .../java/org/telegram/ui/Stories/SelfStoryViewsPage.java | 2 +-
- .../java/org/telegram/ui/Stories/StealthModeAlert.java   | 2 +-
- .../java/org/telegram/ui/Stories/StoriesUtilities.java   | 2 +-
- .../main/java/org/telegram/ui/Stories/StoryViewer.java   | 2 +-
- .../org/telegram/ui/Stories/recorder/CaptionStory.java   | 2 +-
- .../telegram/ui/Stories/recorder/CollageLayoutView2.java | 2 +-
- .../org/telegram/ui/Stories/recorder/DualCameraView.java | 2 +-
- .../telegram/ui/Stories/recorder/EmojiBottomSheet.java   | 2 +-
- .../java/org/telegram/ui/Stories/recorder/PaintView.java | 2 +-
- .../telegram/ui/Stories/recorder/RoundVideoRecorder.java | 2 +-
- .../org/telegram/ui/Stories/recorder/SliderView.java     | 2 +-
- .../ui/Stories/recorder/StoryPrivacyBottomSheet.java     | 2 +-
- .../ui/Stories/recorder/StoryPrivacySelector.java        | 2 +-
- .../org/telegram/ui/Stories/recorder/StoryRecorder.java  | 2 +-
- .../org/telegram/ui/Stories/recorder/TimelineView.java   | 2 +-
- .../src/main/java/org/telegram/ui/TopicsFragment.java    | 2 +-
- .../org/telegram/ui/TwoStepVerificationActivity.java     | 2 +-
- .../telegram/ui/TwoStepVerificationSetupActivity.java    | 2 +-
- .../java/org/telegram/ui/Wallet/WalletGiftStickers.java  | 2 +-
- .../org/telegram/ui/bots/BotCommandsMenuContainer.java   | 2 +-
- .../org/telegram/ui/iv/ChatAttachAlertRichLayout.java    | 2 +-
- .../main/java/org/telegram/ui/iv/RichButtonRowCell.java  | 2 +-
- .../src/main/java/org/telegram/ui/iv/RichEditText.java   | 2 +-
- .../src/main/java/org/telegram/ui/iv/RichEditor.java     | 2 +-
- .../main/java/org/telegram/ui/iv/RichEditorListView.java | 6 +++---
- .../src/main/java/org/telegram/ui/web/WebActionBar.java  | 2 +-
- .../java/org/telegram/utils/twidget/WidgetMedia.java     | 2 +-
- 137 files changed, 157 insertions(+), 138 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/androidx/recyclerview/widget/ItemTouchHelper.java b/TMessagesProj/src/main/java/androidx/recyclerview/widget/ItemTouchHelper.java
-index 0000000..0000000 100644
+index c667072d32..3e9711716e 100644
 --- a/TMessagesProj/src/main/java/androidx/recyclerview/widget/ItemTouchHelper.java
 +++ b/TMessagesProj/src/main/java/androidx/recyclerview/widget/ItemTouchHelper.java
-@@ -24,7 +24,7 @@ import android.graphics.Rect;
+@@ -24,7 +24,7 @@
  import android.os.Build;
  import android.util.Log;
  import android.view.GestureDetector;
@@ -157,10 +12,10 @@ index 0000000..0000000 100644
  import android.view.VelocityTracker;
  import android.view.View;
 diff --git a/TMessagesProj/src/main/java/me/vkryl/android/ViewUtils.java b/TMessagesProj/src/main/java/me/vkryl/android/ViewUtils.java
-index 0000000..0000000 100644
+index 48bafb846a..a93b166c92 100644
 --- a/TMessagesProj/src/main/java/me/vkryl/android/ViewUtils.java
 +++ b/TMessagesProj/src/main/java/me/vkryl/android/ViewUtils.java
-@@ -19,7 +19,7 @@ package me.vkryl.android;
+@@ -19,7 +19,7 @@
  
  import android.graphics.drawable.Drawable;
  import android.os.Build;
@@ -170,7 +25,7 @@ index 0000000..0000000 100644
  import android.view.SoundEffectConstants;
  import android.view.View;
 diff --git a/TMessagesProj/src/main/java/me/vkryl/android/util/ClickHelper.java b/TMessagesProj/src/main/java/me/vkryl/android/util/ClickHelper.java
-index 0000000..0000000 100644
+index 7d199b40b9..3e8da85376 100644
 --- a/TMessagesProj/src/main/java/me/vkryl/android/util/ClickHelper.java
 +++ b/TMessagesProj/src/main/java/me/vkryl/android/util/ClickHelper.java
 @@ -19,7 +19,7 @@
@@ -183,10 +38,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewConfiguration;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-index 0000000..0000000 100644
+index 2fb926f665..1d1aa2c521 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-@@ -91,7 +91,7 @@ import android.util.StateSet;
+@@ -91,7 +91,7 @@
  import android.util.TypedValue;
  import android.view.Display;
  import android.view.Gravity;
@@ -196,10 +51,10 @@ index 0000000..0000000 100644
  import android.view.PixelCopy;
  import android.view.Surface;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-index 0000000..0000000 100644
+index 517d0fcaae..719697980c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-@@ -51,6 +51,11 @@ import java.util.Locale;
+@@ -51,6 +51,11 @@ public class ApplicationLoader extends Application {
  
  public class ApplicationLoader extends Application {
  
@@ -212,10 +67,10 @@ index 0000000..0000000 100644
  
      @SuppressLint("StaticFieldLeak")
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/BotWebViewVibrationEffect.java b/TMessagesProj/src/main/java/org/telegram/messenger/BotWebViewVibrationEffect.java
-index 0000000..0000000 100644
+index d689cbac4e..6263e2ce9f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/BotWebViewVibrationEffect.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/BotWebViewVibrationEffect.java
-@@ -42,6 +42,7 @@ public enum BotWebViewVibrationEffect {
+@@ -42,6 +42,7 @@ public VibrationEffect getVibrationEffectForOreo() {
      }
  
      public void vibrate() {
@@ -224,10 +79,10 @@ index 0000000..0000000 100644
              AndroidUtilities.getVibrator().vibrate(getVibrationEffectForOreo());
          } else {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FactCheckController.java b/TMessagesProj/src/main/java/org/telegram/messenger/FactCheckController.java
-index 0000000..0000000 100644
+index 53d799c083..1dac82ca01 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FactCheckController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FactCheckController.java
-@@ -19,7 +19,7 @@ import android.util.LongSparseArray;
+@@ -19,7 +19,7 @@
  import android.util.TypedValue;
  import android.view.ActionMode;
  import android.view.Gravity;
@@ -237,10 +92,10 @@ index 0000000..0000000 100644
  import android.view.Menu;
  import android.view.View;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 0000000..0000000 100644
+index 2f7f6136da..9f4f4b5148 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -63,7 +63,7 @@ import android.telephony.TelephonyManager;
+@@ -63,7 +63,7 @@
  import android.text.TextUtils;
  import android.util.Pair;
  import android.util.SparseArray;
@@ -250,10 +105,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.WindowManager;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-index 0000000..0000000 100644
+index 1ab416ff2f..c2e3c74649 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-@@ -4451,7 +4451,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -4451,7 +4451,7 @@ public InuDialogNotificationSettings inu_computeDialogNotificationSettings(Share
  
          InuDialogNotificationSettings result = new InuDialogNotificationSettings();
          result.notifyDisabled = notifyDisabled;
@@ -263,10 +118,10 @@ index 0000000..0000000 100644
          result.isInternalSoundFile = isInternalSoundFile;
          result.ledColor = ledColor;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java b/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
-index 0000000..0000000 100644
+index 804f9c0dbe..f522550164 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
-@@ -47,7 +47,7 @@ import android.text.style.ReplacementSpan;
+@@ -47,7 +47,7 @@
  import android.text.style.URLSpan;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -276,10 +131,10 @@ index 0000000..0000000 100644
  import android.view.SoundEffectConstants;
  import android.view.VelocityTracker;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraView.java b/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraView.java
-index 0000000..0000000 100644
+index 89038b2dd8..bb13255f40 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraView.java
-@@ -48,7 +48,7 @@ import android.os.Message;
+@@ -48,7 +48,7 @@
  import android.os.VibrationEffect;
  import android.os.Vibrator;
  import android.view.Gravity;
@@ -288,7 +143,7 @@ index 0000000..0000000 100644
  import android.view.Surface;
  import android.view.TextureView;
  import android.view.View;
-@@ -1080,6 +1080,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
+@@ -1080,6 +1080,7 @@ public void startTakePictureAnimation(boolean haptic) {
      }
  
      public void runHaptic() {
@@ -297,10 +152,10 @@ index 0000000..0000000 100644
          if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
              final Vibrator vibrator = (Vibrator) getContext().getSystemService(Context.VIBRATOR_SERVICE);
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPPreNotificationService.java b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPPreNotificationService.java
-index 0000000..0000000 100644
+index a09c4d4d7d..a0aa88230d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPPreNotificationService.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPPreNotificationService.java
-@@ -342,7 +342,7 @@ public class VoIPPreNotificationService { // } extends Service implements AudioM
+@@ -342,7 +342,7 @@ public static void startRinging(Context context, int account, long user_id) {
                  } else {
                      vibrate = prefs.getInt("vibrate_calls", 0);
                  }
@@ -310,10 +165,10 @@ index 0000000..0000000 100644
                      long duration = 700;
                      if (vibrate == 1) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
-index 0000000..0000000 100755
+index 218ab3744d..2aa17d2b9d 100755
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
-@@ -83,7 +83,7 @@ import android.text.SpannableString;
+@@ -83,7 +83,7 @@
  import android.text.TextUtils;
  import android.text.style.ForegroundColorSpan;
  import android.util.LruCache;
@@ -322,7 +177,7 @@ index 0000000..0000000 100755
  import android.view.KeyEvent;
  import android.view.View;
  import android.view.WindowManager;
-@@ -169,6 +169,11 @@ import java.util.concurrent.atomic.AtomicInteger;
+@@ -169,6 +169,11 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  @SuppressLint("NewApi")
  public class VoIPService extends Service implements SensorEventListener, AudioManager.OnAudioFocusChangeListener, NotificationCenter.NotificationCenterDelegate, VoIPServiceState {
  
@@ -334,7 +189,7 @@ index 0000000..0000000 100755
  	public static final int CALL_MIN_LAYER = 65;
  
  	public static final int STATE_HANGING_UP = 10;
-@@ -4284,7 +4289,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+@@ -4284,7 +4289,7 @@ private void startRingtoneAndVibration(long chatID) {
  				} else {
  					vibrate = prefs.getInt("vibrate_calls", 0);
  				}
@@ -344,10 +199,10 @@ index 0000000..0000000 100755
  					long duration = 700;
  					if (vibrate == 1) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-index 0000000..0000000 100644
+index 7c764bb466..08b4c0dc94 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-@@ -36,7 +36,7 @@ import android.graphics.drawable.Drawable;
+@@ -36,7 +36,7 @@
  import android.os.Build;
  import android.text.TextUtils;
  import android.view.Gravity;
@@ -357,10 +212,10 @@ index 0000000..0000000 100644
  import android.view.Menu;
  import android.view.MotionEvent;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
-index 0000000..0000000 100644
+index e721cad9bc..2981862b50 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
-@@ -38,7 +38,7 @@ import android.transition.Visibility;
+@@ -38,7 +38,7 @@
  import android.util.TypedValue;
  import android.view.ActionMode;
  import android.view.Gravity;
@@ -370,10 +225,10 @@ index 0000000..0000000 100644
  import android.view.Menu;
  import android.view.MenuItem;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
-index 0000000..0000000 100644
+index 8bee16b97e..cfc1bf72af 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
-@@ -68,7 +68,7 @@ import android.util.SparseArray;
+@@ -68,7 +68,7 @@
  import android.util.TypedValue;
  import android.view.DisplayCutout;
  import android.view.Gravity;
@@ -383,10 +238,10 @@ index 0000000..0000000 100644
  import android.view.MotionEvent;
  import android.view.SoundEffectConstants;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/CalendarActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/CalendarActivity.java
-index 0000000..0000000 100644
+index 8666129427..451a092eff 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/CalendarActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/CalendarActivity.java
-@@ -22,7 +22,7 @@ import android.util.SparseArray;
+@@ -22,7 +22,7 @@
  import android.util.TypedValue;
  import android.view.GestureDetector;
  import android.view.Gravity;
@@ -396,10 +251,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewGroup;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/AboutLinkCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/AboutLinkCell.java
-index 0000000..0000000 100644
+index edbb2e7a2c..56aa7f9220 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/AboutLinkCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/AboutLinkCell.java
-@@ -33,7 +33,7 @@ import android.text.style.ClickableSpan;
+@@ -33,7 +33,7 @@
  import android.text.style.URLSpan;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -409,10 +264,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewConfiguration;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/BaseCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/BaseCell.java
-index 0000000..0000000 100644
+index f352ac78dc..1c938fccd9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/BaseCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/BaseCell.java
-@@ -13,7 +13,7 @@ import android.content.res.ColorStateList;
+@@ -13,7 +13,7 @@
  import android.graphics.Canvas;
  import android.graphics.drawable.Drawable;
  import android.graphics.drawable.RippleDrawable;
@@ -422,10 +277,10 @@ index 0000000..0000000 100644
  import android.view.ViewConfiguration;
  import android.view.ViewGroup;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
-index 0000000..0000000 100644
+index d41adf0884..c0319ee085 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
-@@ -51,7 +51,7 @@ import android.text.style.URLSpan;
+@@ -51,7 +51,7 @@
  import android.util.StateSet;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -435,10 +290,10 @@ index 0000000..0000000 100644
  import android.view.SoundEffectConstants;
  import android.view.View;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 0000000..0000000 100644
+index 688034bd24..fc43b73fde 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -79,7 +79,7 @@ import android.util.Property;
+@@ -79,7 +79,7 @@
  import android.util.SparseArray;
  import android.util.StateSet;
  import android.view.Gravity;
@@ -448,10 +303,10 @@ index 0000000..0000000 100644
  import android.view.MotionEvent;
  import android.view.SoundEffectConstants;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessagePoll.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessagePoll.java
-index 0000000..0000000 100644
+index 150bec0467..0c22a8a6df 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessagePoll.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessagePoll.java
-@@ -40,7 +40,7 @@ import android.text.style.StrikethroughSpan;
+@@ -40,7 +40,7 @@
  import android.text.style.URLSpan;
  import android.util.StateSet;
  import android.view.Gravity;
@@ -461,10 +316,10 @@ index 0000000..0000000 100644
  import android.view.SoundEffectConstants;
  import android.widget.Toast;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 0000000..0000000 100644
+index 5d93ba2973..ae901a1ba9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -46,7 +46,7 @@ import android.text.style.ClickableSpan;
+@@ -46,7 +46,7 @@
  import android.text.style.ReplacementSpan;
  import android.text.style.StyleSpan;
  import android.view.Gravity;
@@ -474,10 +329,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.accessibility.AccessibilityEvent;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedLinkCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedLinkCell.java
-index 0000000..0000000 100644
+index f0a673f1e9..8ca7175e33 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedLinkCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedLinkCell.java
-@@ -27,7 +27,7 @@ import android.text.TextPaint;
+@@ -27,7 +27,7 @@
  import android.text.TextUtils;
  import android.util.SparseArray;
  import android.view.Gravity;
@@ -487,10 +342,10 @@ index 0000000..0000000 100644
  import android.view.ViewConfiguration;
  import android.view.accessibility.AccessibilityNodeInfo;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SlideIntChooseView.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SlideIntChooseView.java
-index 0000000..0000000 100644
+index 15d18f0d6f..8f4c579eed 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SlideIntChooseView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SlideIntChooseView.java
-@@ -17,7 +17,7 @@ import android.graphics.Rect;
+@@ -17,7 +17,7 @@
  import android.os.Build;
  import android.text.TextUtils;
  import android.view.Gravity;
@@ -500,10 +355,10 @@ index 0000000..0000000 100644
  import android.widget.FrameLayout;
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextDetailCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextDetailCell.java
-index 0000000..0000000 100644
+index 2fe8fb308f..92cf1cf5fb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextDetailCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextDetailCell.java
-@@ -18,7 +18,7 @@ import android.graphics.drawable.Drawable;
+@@ -18,7 +18,7 @@
  import android.text.TextUtils;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -513,10 +368,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.accessibility.AccessibilityNodeInfo;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextSelectionHelper.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextSelectionHelper.java
-index 0000000..0000000 100644
+index 6dc367699b..a05637623a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextSelectionHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextSelectionHelper.java
-@@ -28,7 +28,7 @@ import android.util.SparseIntArray;
+@@ -28,7 +28,7 @@
  import android.util.TypedValue;
  import android.view.ActionMode;
  import android.view.Gravity;
@@ -526,10 +381,10 @@ index 0000000..0000000 100644
  import android.view.MenuItem;
  import android.view.MotionEvent;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ThemesHorizontalListCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ThemesHorizontalListCell.java
-index 0000000..0000000 100644
+index 7c1a37215a..01c6648a7a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ThemesHorizontalListCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ThemesHorizontalListCell.java
-@@ -24,7 +24,7 @@ import android.os.SystemClock;
+@@ -24,7 +24,7 @@
  import android.text.TextPaint;
  import android.text.TextUtils;
  import android.view.Gravity;
@@ -539,10 +394,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewGroup;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Charts/BaseChartView.java b/TMessagesProj/src/main/java/org/telegram/ui/Charts/BaseChartView.java
-index 0000000..0000000 100644
+index 5f2098d0b2..f60f5ecebc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Charts/BaseChartView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Charts/BaseChartView.java
-@@ -19,7 +19,7 @@ import android.os.Bundle;
+@@ -19,7 +19,7 @@
  import android.os.VibrationEffect;
  import android.os.Vibrator;
  import android.text.TextPaint;
@@ -551,7 +406,7 @@ index 0000000..0000000 100644
  import android.view.MotionEvent;
  import android.view.View;
  import android.view.ViewConfiguration;
-@@ -1095,6 +1095,7 @@ public abstract class BaseChartView<T extends ChartData, L extends LineViewData>
+@@ -1095,6 +1095,7 @@ protected void selectXOnChart(int x, int y) {
      }
  
      protected void runSmoothHaptic() {
@@ -560,10 +415,10 @@ index 0000000..0000000 100644
              final Vibrator vibrator = (Vibrator) getContext().getSystemService(Context.VIBRATOR_SERVICE);
              if (vibrationEffect == null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Charts/PieChartView.java b/TMessagesProj/src/main/java/org/telegram/ui/Charts/PieChartView.java
-index 0000000..0000000 100644
+index 718a5e02bd..d5fc576f04 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Charts/PieChartView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Charts/PieChartView.java
-@@ -9,7 +9,7 @@ import android.graphics.RectF;
+@@ -9,7 +9,7 @@
  import android.graphics.Typeface;
  import android.os.Build;
  import android.text.TextPaint;
@@ -573,10 +428,10 @@ index 0000000..0000000 100644
  import org.telegram.messenger.AndroidUtilities;
  import org.telegram.ui.Charts.data.ChartData;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index c12d20daf3..c61ecbb3f7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -84,7 +84,7 @@ import android.util.SparseArray;
+@@ -84,7 +84,7 @@
  import android.util.SparseIntArray;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -586,10 +441,10 @@ index 0000000..0000000 100644
  import android.view.Menu;
  import android.view.MotionEvent;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatEditActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatEditActivity.java
-index 0000000..0000000 100644
+index 8c9e369c2f..555b9b0898 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatEditActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatEditActivity.java
-@@ -38,7 +38,7 @@ import android.text.TextWatcher;
+@@ -38,7 +38,7 @@
  import android.text.style.ClickableSpan;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -599,10 +454,10 @@ index 0000000..0000000 100644
  import android.view.ViewGroup;
  import android.view.inputmethod.EditorInfo;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatPullingDownDrawable.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatPullingDownDrawable.java
-index 0000000..0000000 100644
+index e87a956d69..2c1175533f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatPullingDownDrawable.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatPullingDownDrawable.java
-@@ -18,7 +18,7 @@ import android.text.StaticLayout;
+@@ -18,7 +18,7 @@
  import android.text.TextPaint;
  import android.text.TextUtils;
  import android.view.Gravity;
@@ -612,10 +467,10 @@ index 0000000..0000000 100644
  
  import org.telegram.messenger.AccountInstance;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AIEditorAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AIEditorAlert.java
-index 0000000..0000000 100644
+index 21fdf9c81b..9e96ca0c26 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AIEditorAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AIEditorAlert.java
-@@ -32,7 +32,7 @@ import android.text.TextWatcher;
+@@ -32,7 +32,7 @@
  import android.text.style.ReplacementSpan;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -625,10 +480,10 @@ index 0000000..0000000 100644
  import android.view.inputmethod.EditorInfo;
  import android.widget.FrameLayout;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
-index 0000000..0000000 100644
+index 3363477bc0..10492bde35 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
-@@ -55,7 +55,7 @@ import android.util.Base64;
+@@ -55,7 +55,7 @@
  import android.util.SparseArray;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -638,10 +493,10 @@ index 0000000..0000000 100644
  import android.view.MotionEvent;
  import android.view.View;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/BulletinFactory.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/BulletinFactory.java
-index 0000000..0000000 100644
+index 23e92497db..bf3cee2881 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/BulletinFactory.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/BulletinFactory.java
-@@ -18,7 +18,7 @@ import android.text.TextUtils;
+@@ -18,7 +18,7 @@
  import android.text.style.ClickableSpan;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -651,10 +506,10 @@ index 0000000..0000000 100644
  import android.view.ViewGroup;
  import android.widget.FrameLayout;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/CanvasButton.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/CanvasButton.java
-index 0000000..0000000 100644
+index 2cf869bebb..aa3b124491 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/CanvasButton.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/CanvasButton.java
-@@ -12,7 +12,7 @@ import android.graphics.drawable.Drawable;
+@@ -12,7 +12,7 @@
  import android.graphics.drawable.RippleDrawable;
  import android.os.Build;
  import android.util.StateSet;
@@ -664,10 +519,10 @@ index 0000000..0000000 100644
  import android.view.SoundEffectConstants;
  import android.view.View;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 0000000..0000000 100644
+index c1e2c418bc..78a6441caf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -72,7 +72,7 @@ import android.util.Property;
+@@ -72,7 +72,7 @@
  import android.util.TypedValue;
  import android.view.ActionMode;
  import android.view.Gravity;
@@ -677,10 +532,10 @@ index 0000000..0000000 100644
  import android.view.Menu;
  import android.view.MotionEvent;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-index 0000000..0000000 100644
+index 64bb6152b7..355a713a56 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -56,7 +56,7 @@ import android.util.Property;
+@@ -56,7 +56,7 @@
  import android.util.TypedValue;
  import android.view.ActionMode;
  import android.view.Gravity;
@@ -690,10 +545,10 @@ index 0000000..0000000 100644
  import android.view.Menu;
  import android.view.MotionEvent;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayoutPreview.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayoutPreview.java
-index 0000000..0000000 100644
+index 714e0e7573..aab582e226 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayoutPreview.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayoutPreview.java
-@@ -26,7 +26,7 @@ import android.os.SystemClock;
+@@ -26,7 +26,7 @@
  import android.text.TextPaint;
  import android.text.TextUtils;
  import android.view.Gravity;
@@ -703,10 +558,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewConfiguration;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Crop/CropRotationWheel.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Crop/CropRotationWheel.java
-index 0000000..0000000 100644
+index ef1d31a0b9..7f4d9fe805 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Crop/CropRotationWheel.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Crop/CropRotationWheel.java
-@@ -10,7 +10,7 @@ import android.graphics.RectF;
+@@ -10,7 +10,7 @@
  import android.os.Build;
  import android.text.TextPaint;
  import android.view.Gravity;
@@ -716,10 +571,10 @@ index 0000000..0000000 100644
  import android.widget.FrameLayout;
  import android.widget.ImageView;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/CustomPhoneKeyboardView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/CustomPhoneKeyboardView.java
-index 0000000..0000000 100644
+index 66fbae8252..a98e27f3c6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/CustomPhoneKeyboardView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/CustomPhoneKeyboardView.java
-@@ -12,7 +12,7 @@ import android.graphics.drawable.Drawable;
+@@ -12,7 +12,7 @@
  import android.text.Editable;
  import android.text.TextPaint;
  import android.view.GestureDetector;
@@ -729,10 +584,10 @@ index 0000000..0000000 100644
  import android.view.MotionEvent;
  import android.view.SoundEffectConstants;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiColorPickerWindow.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiColorPickerWindow.java
-index 0000000..0000000 100644
+index c6fa44ebd0..075005cd16 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiColorPickerWindow.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiColorPickerWindow.java
-@@ -9,7 +9,7 @@ import android.graphics.Paint;
+@@ -9,7 +9,7 @@
  import android.graphics.RectF;
  import android.graphics.drawable.Drawable;
  import android.util.Pair;
@@ -742,10 +597,10 @@ index 0000000..0000000 100644
  import android.view.MotionEvent;
  import android.view.View;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiPacksAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiPacksAlert.java
-index 0000000..0000000 100644
+index e27736656a..08c7831cca 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiPacksAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiPacksAlert.java
-@@ -27,7 +27,7 @@ import android.util.LongSparseArray;
+@@ -27,7 +27,7 @@
  import android.util.SparseArray;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -755,10 +610,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewGroup;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java
-index 0000000..0000000 100644
+index a37b23cb95..fc96ff7077 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java
-@@ -55,7 +55,7 @@ import android.util.SparseArray;
+@@ -55,7 +55,7 @@
  import android.util.SparseIntArray;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -768,10 +623,10 @@ index 0000000..0000000 100644
  import android.view.VelocityTracker;
  import android.view.View;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-index 0000000..0000000 100644
+index bcb293f7dd..a2b1c8fc83 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-@@ -36,7 +36,7 @@ import android.text.TextPaint;
+@@ -36,7 +36,7 @@
  import android.text.TextUtils;
  import android.util.Property;
  import android.util.SparseIntArray;
@@ -781,10 +636,10 @@ index 0000000..0000000 100644
  import android.view.ViewGroup;
  import android.view.accessibility.AccessibilityNodeInfo;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FloatingDebug/FloatingDebugView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FloatingDebug/FloatingDebugView.java
-index 0000000..0000000 100644
+index 5eaf2000de..255e17af1a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FloatingDebug/FloatingDebugView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FloatingDebug/FloatingDebugView.java
-@@ -18,7 +18,7 @@ import android.util.DisplayMetrics;
+@@ -18,7 +18,7 @@
  import android.util.TypedValue;
  import android.view.GestureDetector;
  import android.view.Gravity;
@@ -794,10 +649,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewConfiguration;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentContextView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentContextView.java
-index 0000000..0000000 100644
+index b09fefbf18..19f33d1793 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentContextView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentContextView.java
-@@ -42,7 +42,7 @@ import android.text.TextPaint;
+@@ -42,7 +42,7 @@
  import android.text.TextUtils;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -807,10 +662,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewGroup;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/GroupCallPip.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/GroupCallPip.java
-index 0000000..0000000 100644
+index 2d04b293bb..7927565b79 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/GroupCallPip.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/GroupCallPip.java
-@@ -14,7 +14,7 @@ import android.graphics.PixelFormat;
+@@ -14,7 +14,7 @@
  import android.os.Build;
  import android.os.SystemClock;
  import android.view.Gravity;
@@ -820,10 +675,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewConfiguration;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView.java
-index 0000000..0000000 100644
+index bdd47b4c34..d7c3db042e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView.java
-@@ -51,7 +51,7 @@ import android.os.Looper;
+@@ -51,7 +51,7 @@
  import android.os.Message;
  import android.os.SystemClock;
  import android.view.Gravity;
@@ -833,10 +688,10 @@ index 0000000..0000000 100644
  import android.view.Surface;
  import android.view.TextureView;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/NumberPicker.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/NumberPicker.java
-index 0000000..0000000 100644
+index 76103af66e..54e466d25b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/NumberPicker.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/NumberPicker.java
-@@ -27,7 +27,7 @@ import android.text.TextUtils;
+@@ -27,7 +27,7 @@
  import android.util.SparseArray;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -846,10 +701,10 @@ index 0000000..0000000 100644
  import android.view.MotionEvent;
  import android.view.VelocityTracker;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/EntityView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/EntityView.java
-index 0000000..0000000 100644
+index 46ea4d28ba..28be3eab22 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/EntityView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/EntityView.java
-@@ -11,7 +11,7 @@ import android.graphics.DashPathEffect;
+@@ -11,7 +11,7 @@
  import android.graphics.Paint;
  import android.graphics.PointF;
  import android.os.Build;
@@ -859,10 +714,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewConfiguration;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeView.java
-index 0000000..0000000 100644
+index 58b2a04d60..436303b246 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeView.java
-@@ -37,7 +37,7 @@ import android.text.method.PasswordTransformationMethod;
+@@ -37,7 +37,7 @@
  import android.util.TypedValue;
  import android.view.ActionMode;
  import android.view.Gravity;
@@ -872,10 +727,10 @@ index 0000000..0000000 100644
  import android.view.MenuItem;
  import android.view.View;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/PhotoFilterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/PhotoFilterView.java
-index 0000000..0000000 100644
+index 69b8076733..09f7453a41 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/PhotoFilterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/PhotoFilterView.java
-@@ -28,7 +28,7 @@ import android.text.StaticLayout;
+@@ -28,7 +28,7 @@
  import android.text.TextPaint;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -885,10 +740,10 @@ index 0000000..0000000 100644
  import android.view.TextureView;
  import android.view.View;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/PhotoViewerCaptionEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/PhotoViewerCaptionEnterView.java
-index 0000000..0000000 100644
+index 105fc968fd..8870bc748b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/PhotoViewerCaptionEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/PhotoViewerCaptionEnterView.java
-@@ -33,7 +33,7 @@ import android.text.style.ImageSpan;
+@@ -33,7 +33,7 @@
  import android.util.TypedValue;
  import android.view.ActionMode;
  import android.view.Gravity;
@@ -898,10 +753,10 @@ index 0000000..0000000 100644
  import android.view.Menu;
  import android.view.View;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/CarouselView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/CarouselView.java
-index 0000000..0000000 100644
+index 289ea38155..5bfa430067 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/CarouselView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/CarouselView.java
-@@ -6,7 +6,7 @@ import android.animation.ValueAnimator;
+@@ -6,7 +6,7 @@
  import android.content.Context;
  import android.graphics.Canvas;
  import android.view.GestureDetector;
@@ -911,10 +766,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.animation.Interpolator;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/LimitPreviewView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/LimitPreviewView.java
-index 0000000..0000000 100644
+index 9c8237744f..6eb6ef7fc3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/LimitPreviewView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/LimitPreviewView.java
-@@ -24,7 +24,7 @@ import android.text.StaticLayout;
+@@ -24,7 +24,7 @@
  import android.text.TextPaint;
  import android.text.style.RelativeSizeSpan;
  import android.view.Gravity;
@@ -924,10 +779,10 @@ index 0000000..0000000 100644
  import android.view.ViewGroup;
  import android.view.animation.OvershootInterpolator;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/LimitReachedBottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/LimitReachedBottomSheet.java
-index 0000000..0000000 100644
+index c46039bda2..4b46c9222c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/LimitReachedBottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/LimitReachedBottomSheet.java
-@@ -30,7 +30,7 @@ import android.transition.TransitionValues;
+@@ -30,7 +30,7 @@
  import android.transition.Visibility;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -937,10 +792,10 @@ index 0000000..0000000 100644
  import android.view.ViewGroup;
  import android.widget.FrameLayout;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/PremiumPreviewBottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/PremiumPreviewBottomSheet.java
-index 0000000..0000000 100644
+index 8baaec32d7..b827b41e41 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/PremiumPreviewBottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/PremiumPreviewBottomSheet.java
-@@ -22,7 +22,7 @@ import android.text.TextUtils;
+@@ -22,7 +22,7 @@
  import android.text.style.ClickableSpan;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -950,10 +805,10 @@ index 0000000..0000000 100644
  import android.view.ViewGroup;
  import android.widget.FrameLayout;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/PremiumStickersPreviewRecycler.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/PremiumStickersPreviewRecycler.java
-index 0000000..0000000 100644
+index 55d1ad3318..fe86a5ac89 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/PremiumStickersPreviewRecycler.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/PremiumStickersPreviewRecycler.java
-@@ -3,7 +3,7 @@ package org.telegram.ui.Components.Premium;
+@@ -3,7 +3,7 @@
  import android.content.Context;
  import android.graphics.Canvas;
  import android.view.Gravity;
@@ -963,10 +818,10 @@ index 0000000..0000000 100644
  import android.view.ViewGroup;
  import android.widget.FrameLayout;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/boosts/BoostDialogs.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/boosts/BoostDialogs.java
-index 0000000..0000000 100644
+index 86872ddf2a..4ef79a0888 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/boosts/BoostDialogs.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/boosts/BoostDialogs.java
-@@ -18,7 +18,7 @@ import android.text.TextPaint;
+@@ -18,7 +18,7 @@
  import android.text.TextUtils;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -976,10 +831,10 @@ index 0000000..0000000 100644
  import android.widget.Button;
  import android.widget.FrameLayout;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/boosts/UserSelectorBottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/boosts/UserSelectorBottomSheet.java
-index 0000000..0000000 100644
+index 1b8306d4af..6e12e0614a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/boosts/UserSelectorBottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/boosts/UserSelectorBottomSheet.java
-@@ -18,7 +18,7 @@ import android.text.TextUtils;
+@@ -18,7 +18,7 @@
  import android.text.style.ReplacementSpan;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -989,10 +844,10 @@ index 0000000..0000000 100644
  import android.widget.FrameLayout;
  import android.widget.LinearLayout;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java
-index 0000000..0000000 100644
+index 2b965e4146..b94759646e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java
-@@ -20,7 +20,7 @@ import android.graphics.Shader;
+@@ -20,7 +20,7 @@
  import android.graphics.drawable.Drawable;
  import android.os.Bundle;
  import android.text.Layout;
@@ -1002,10 +857,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.accessibility.AccessibilityEvent;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProximitySheet.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProximitySheet.java
-index 0000000..0000000 100644
+index 30b009bb94..599ad28c76 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProximitySheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProximitySheet.java
-@@ -14,7 +14,7 @@ import android.os.Build;
+@@ -14,7 +14,7 @@
  import android.text.TextUtils;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1015,10 +870,10 @@ index 0000000..0000000 100644
  import android.view.VelocityTracker;
  import android.view.View;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/RLottieDrawable.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/RLottieDrawable.java
-index 0000000..0000000 100644
+index a35bb016c6..84021792ec 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/RLottieDrawable.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/RLottieDrawable.java
-@@ -25,7 +25,7 @@ import android.graphics.drawable.Animatable;
+@@ -25,7 +25,7 @@
  import android.graphics.drawable.BitmapDrawable;
  import android.text.TextUtils;
  import android.util.JsonReader;
@@ -1028,10 +883,10 @@ index 0000000..0000000 100644
  
  import androidx.annotation.AnyThread;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/BackSpaceButtonView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/BackSpaceButtonView.java
-index 0000000..0000000 100644
+index 51c38f183d..06c4a44d5e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/BackSpaceButtonView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/BackSpaceButtonView.java
-@@ -7,7 +7,7 @@ import android.graphics.PorterDuffColorFilter;
+@@ -7,7 +7,7 @@
  import android.graphics.drawable.Drawable;
  import android.os.Build;
  import android.view.Gravity;
@@ -1041,10 +896,10 @@ index 0000000..0000000 100644
  import android.widget.FrameLayout;
  import android.widget.ImageView;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/CustomEmojiReactionsWindow.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/CustomEmojiReactionsWindow.java
-index 0000000..0000000 100644
+index f30b107bb4..f3b9682f31 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/CustomEmojiReactionsWindow.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/CustomEmojiReactionsWindow.java
-@@ -26,7 +26,7 @@ import android.view.accessibility.AccessibilityNodeInfo;
+@@ -26,7 +26,7 @@
  import android.graphics.drawable.Drawable;
  import android.os.Build;
  import android.view.Gravity;
@@ -1054,10 +909,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewGroup;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsEffectOverlay.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsEffectOverlay.java
-index 0000000..0000000 100644
+index db7d9cd75d..a5fde12dd2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsEffectOverlay.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsEffectOverlay.java
-@@ -9,7 +9,7 @@ import android.graphics.Color;
+@@ -9,7 +9,7 @@
  import android.graphics.PixelFormat;
  import android.graphics.PorterDuff;
  import android.graphics.PorterDuffColorFilter;
@@ -1067,10 +922,10 @@ index 0000000..0000000 100644
  import android.view.ViewGroup;
  import android.view.WindowManager;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsContainerLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsContainerLayout.java
-index 0000000..0000000 100644
+index c0a9726dde..2c9c9ce830 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsContainerLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsContainerLayout.java
-@@ -30,7 +30,7 @@ import android.util.LongSparseArray;
+@@ -30,7 +30,7 @@
  import android.util.Property;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1080,10 +935,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewConfiguration;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java
-index 0000000..0000000 100644
+index d151758408..0d7df07d89 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java
-@@ -40,7 +40,7 @@ import android.text.TextPaint;
+@@ -40,7 +40,7 @@
  import android.util.Pair;
  import android.util.SparseIntArray;
  import android.util.StateSet;
@@ -1093,10 +948,10 @@ index 0000000..0000000 100644
  import android.view.SoundEffectConstants;
  import android.view.View;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/RichWidgetBlock.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/RichWidgetBlock.java
-index 0000000..0000000 100644
+index a199912d40..f58daca110 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/RichWidgetBlock.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/RichWidgetBlock.java
-@@ -277,7 +277,7 @@ public final class RichWidgetBlock extends RichMessageLayout.RichBlock
+@@ -277,7 +277,7 @@ protected void onAttachedToWindow() {
  
      private void inu_load() {
          WidgetMedia.inu_allow(embed.url);
@@ -1106,10 +961,10 @@ index 0000000..0000000 100644
          if (view != null) view.invalidate();
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrollSlidingTabStrip.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrollSlidingTabStrip.java
-index 0000000..0000000 100644
+index e016b26e83..a83a393459 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrollSlidingTabStrip.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrollSlidingTabStrip.java
-@@ -27,7 +27,7 @@ import android.transition.TransitionSet;
+@@ -27,7 +27,7 @@
  import android.transition.TransitionValues;
  import android.util.SparseArray;
  import android.view.Gravity;
@@ -1119,10 +974,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewConfiguration;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SenderSelectPopup.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SenderSelectPopup.java
-index 0000000..0000000 100644
+index b6883d4878..a7570bffd0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SenderSelectPopup.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SenderSelectPopup.java
-@@ -16,7 +16,7 @@ import android.text.SpannableStringBuilder;
+@@ -16,7 +16,7 @@
  import android.text.TextUtils;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1132,10 +987,10 @@ index 0000000..0000000 100644
  import android.view.MotionEvent;
  import android.view.View;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
-index 0000000..0000000 100644
+index e680105507..04ffe921b7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
-@@ -38,7 +38,7 @@ import android.text.TextUtils;
+@@ -38,7 +38,7 @@
  import android.text.TextWatcher;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1145,10 +1000,10 @@ index 0000000..0000000 100644
  import android.view.MotionEvent;
  import android.view.View;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SlideChooseView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SlideChooseView.java
-index 0000000..0000000 100644
+index ee09dfabb1..7a3846c8e4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SlideChooseView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SlideChooseView.java
-@@ -8,7 +8,7 @@ import android.graphics.PorterDuff;
+@@ -8,7 +8,7 @@
  import android.graphics.drawable.Drawable;
  import android.os.Bundle;
  import android.text.TextPaint;
@@ -1158,10 +1013,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.accessibility.AccessibilityNodeInfo;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/StickersAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/StickersAlert.java
-index 0000000..0000000 100644
+index c06be14459..8c29ef0ae3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/StickersAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/StickersAlert.java
-@@ -40,7 +40,7 @@ import android.transition.TransitionValues;
+@@ -40,7 +40,7 @@
  import android.util.SparseArray;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1171,10 +1026,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewGroup;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SuggestEmojiView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SuggestEmojiView.java
-index 0000000..0000000 100644
+index 00e9d7b6be..ef6bbf97ca 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SuggestEmojiView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SuggestEmojiView.java
-@@ -15,7 +15,7 @@ import android.text.SpannableStringBuilder;
+@@ -15,7 +15,7 @@
  import android.text.Spanned;
  import android.text.TextWatcher;
  import android.view.Gravity;
@@ -1184,10 +1039,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewGroup;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SwipeGestureSettingsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SwipeGestureSettingsView.java
-index 0000000..0000000 100644
+index 4cafee46ad..d63c741813 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SwipeGestureSettingsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SwipeGestureSettingsView.java
-@@ -8,7 +8,7 @@ import android.graphics.PorterDuffColorFilter;
+@@ -8,7 +8,7 @@
  import android.graphics.RectF;
  import android.os.Build;
  import android.view.Gravity;
@@ -1197,10 +1052,10 @@ index 0000000..0000000 100644
  import android.view.accessibility.AccessibilityEvent;
  import android.view.accessibility.AccessibilityNodeInfo;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/UndoView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/UndoView.java
-index 0000000..0000000 100644
+index 808ce32d65..d6605f3948 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/UndoView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/UndoView.java
-@@ -27,7 +27,7 @@ import android.text.method.LinkMovementMethod;
+@@ -27,7 +27,7 @@
  import android.text.style.CharacterStyle;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1210,10 +1065,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewGroup;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ZoomControlView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ZoomControlView.java
-index 0000000..0000000 100644
+index 2fa7db57fc..9c4ba9a505 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ZoomControlView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ZoomControlView.java
-@@ -8,7 +8,7 @@ import android.content.Context;
+@@ -8,7 +8,7 @@
  import android.graphics.Canvas;
  import android.graphics.drawable.Drawable;
  import android.util.Property;
@@ -1223,10 +1078,10 @@ index 0000000..0000000 100644
  import android.view.View;
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/quickforward/QuickShareSelectorDrawable.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/quickforward/QuickShareSelectorDrawable.java
-index 0000000..0000000 100644
+index 80d99ec384..38c2238192 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/quickforward/QuickShareSelectorDrawable.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/quickforward/QuickShareSelectorDrawable.java
-@@ -23,7 +23,7 @@ import android.graphics.RectF;
+@@ -23,7 +23,7 @@
  import android.graphics.Shader;
  import android.graphics.drawable.Drawable;
  import android.util.Property;
@@ -1236,10 +1091,10 @@ index 0000000..0000000 100644
  import android.view.ViewTreeObserver;
  import android.view.animation.DecelerateInterpolator;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.java
-index 0000000..0000000 100644
+index f457bbdb7b..fb14aa8130 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.java
-@@ -37,7 +37,7 @@ import android.text.StaticLayout;
+@@ -37,7 +37,7 @@
  import android.text.TextPaint;
  import android.text.TextUtils;
  import android.view.Gravity;
@@ -1248,7 +1103,7 @@ index 0000000..0000000 100644
  import android.view.KeyEvent;
  import android.view.MotionEvent;
  import android.view.View;
-@@ -1541,6 +1541,7 @@ public class ContentPreviewViewer {
+@@ -1541,6 +1541,7 @@ public boolean onTouch(MotionEvent event, final RecyclerListView listView, final
      VibrationEffect vibrationEffect;
  
      protected void runSmoothHaptic() {
@@ -1257,10 +1112,10 @@ index 0000000..0000000 100644
              final Vibrator vibrator = (Vibrator) containerView.getContext().getSystemService(Context.VIBRATOR_SERVICE);
              if (vibrationEffect == null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 0000000..0000000 100644
+index 1bf769b499..47ca8faf86 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -65,7 +65,7 @@ import android.util.Property;
+@@ -65,7 +65,7 @@
  import android.util.StateSet;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1270,10 +1125,10 @@ index 0000000..0000000 100644
  import android.view.VelocityTracker;
  import android.view.View;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/EmojiAnimationsOverlay.java b/TMessagesProj/src/main/java/org/telegram/ui/EmojiAnimationsOverlay.java
-index 0000000..0000000 100644
+index 47c0db1a58..f687eaf61b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/EmojiAnimationsOverlay.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/EmojiAnimationsOverlay.java
-@@ -2,7 +2,7 @@ package org.telegram.ui;
+@@ -2,7 +2,7 @@
  
  import android.graphics.Canvas;
  import android.text.TextUtils;
@@ -1283,10 +1138,10 @@ index 0000000..0000000 100644
  import android.widget.FrameLayout;
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/FilterChatlistActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/FilterChatlistActivity.java
-index 0000000..0000000 100644
+index 9fdfd34274..584e6d650f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/FilterChatlistActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/FilterChatlistActivity.java
-@@ -29,7 +29,7 @@ import android.text.TextUtils;
+@@ -29,7 +29,7 @@
  import android.text.TextWatcher;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1296,10 +1151,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewGroup;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java
-index 0000000..0000000 100644
+index b041646f41..a591960ea6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java
-@@ -14,7 +14,7 @@ import android.graphics.drawable.Drawable;
+@@ -14,7 +14,7 @@
  import android.text.TextUtils;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1309,10 +1164,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewGroup;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Gifts/ProfileGiftsContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/Gifts/ProfileGiftsContainer.java
-index 0000000..0000000 100644
+index 51754a80d1..bbb5e1ff9a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Gifts/ProfileGiftsContainer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Gifts/ProfileGiftsContainer.java
-@@ -32,7 +32,7 @@ import android.text.TextWatcher;
+@@ -32,7 +32,7 @@
  import android.util.Pair;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1322,10 +1177,10 @@ index 0000000..0000000 100644
  import android.view.MotionEvent;
  import android.view.View;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java
-index 0000000..0000000 100644
+index 16eb54b698..cdd9967912 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java
-@@ -58,7 +58,7 @@ import android.text.TextUtils;
+@@ -58,7 +58,7 @@
  import android.text.TextWatcher;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1335,10 +1190,10 @@ index 0000000..0000000 100644
  import android.view.MotionEvent;
  import android.view.View;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index 0000000..0000000 100644
+index 068cebfc4e..0174a22d1f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -60,7 +60,7 @@ import android.util.Base64;
+@@ -60,7 +60,7 @@
  import android.util.SparseIntArray;
  import android.view.ActionMode;
  import android.view.Gravity;
@@ -1347,7 +1202,7 @@ index 0000000..0000000 100644
  import android.view.KeyEvent;
  import android.view.Menu;
  import android.view.MotionEvent;
-@@ -265,6 +265,11 @@ import java.util.zip.ZipInputStream;
+@@ -265,6 +265,11 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
  import java.util.HashSet;
  
  public class LaunchActivity extends BasePermissionsActivity implements INavigationLayout.INavigationLayoutDelegate, NotificationCenter.NotificationCenterDelegate, DialogsActivity.DialogsActivityDelegate {
@@ -1360,10 +1215,10 @@ index 0000000..0000000 100644
      public final static String EXTRA_VOIP_ANSWER_TOKEN = "voip_answer_token";
      // only our own call notifications know it, so other apps can't answer calls via the exported activity
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LiteModeSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LiteModeSettingsActivity.java
-index 0000000..0000000 100644
+index 24831a128b..f7567f0bf9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LiteModeSettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LiteModeSettingsActivity.java
-@@ -22,7 +22,7 @@ import android.text.style.DynamicDrawableSpan;
+@@ -22,7 +22,7 @@
  import android.text.style.ImageSpan;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1373,10 +1228,10 @@ index 0000000..0000000 100644
  import android.view.ViewGroup;
  import android.view.accessibility.AccessibilityEvent;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-index 0000000..0000000 100644
+index f732dbb182..9e2e06983f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-@@ -72,7 +72,7 @@ import android.text.style.ReplacementSpan;
+@@ -72,7 +72,7 @@
  import android.util.Base64;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1386,10 +1241,10 @@ index 0000000..0000000 100644
  import android.view.MotionEvent;
  import android.view.View;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ManageLinksActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ManageLinksActivity.java
-index 0000000..0000000 100644
+index 9413c834a6..edd76a79cf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ManageLinksActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ManageLinksActivity.java
-@@ -18,7 +18,7 @@ import android.text.TextUtils;
+@@ -18,7 +18,7 @@
  import android.util.SparseIntArray;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1399,10 +1254,10 @@ index 0000000..0000000 100644
  import android.view.ViewGroup;
  import android.widget.FrameLayout;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MessageStatisticActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MessageStatisticActivity.java
-index 0000000..0000000 100644
+index de863b3a33..7c2ad0fdd8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MessageStatisticActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MessageStatisticActivity.java
-@@ -22,7 +22,7 @@ import android.os.Bundle;
+@@ -22,7 +22,7 @@
  import android.text.TextUtils;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1412,10 +1267,10 @@ index 0000000..0000000 100644
  import android.view.ViewGroup;
  import android.widget.FrameLayout;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MultiContactsSelectorBottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/MultiContactsSelectorBottomSheet.java
-index 0000000..0000000 100644
+index 16ba7b3392..9322f88b6a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MultiContactsSelectorBottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MultiContactsSelectorBottomSheet.java
-@@ -12,7 +12,7 @@ import android.text.Spanned;
+@@ -12,7 +12,7 @@
  import android.text.TextUtils;
  import android.text.style.ReplacementSpan;
  import android.view.Gravity;
@@ -1425,10 +1280,10 @@ index 0000000..0000000 100644
  import android.widget.LinearLayout;
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NotificationsSoundActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NotificationsSoundActivity.java
-index 0000000..0000000 100644
+index 959b32bef0..263e9b55ff 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/NotificationsSoundActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/NotificationsSoundActivity.java
-@@ -20,7 +20,7 @@ import android.text.TextUtils;
+@@ -20,7 +20,7 @@
  import android.util.SparseArray;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1438,10 +1293,10 @@ index 0000000..0000000 100644
  import android.view.ViewGroup;
  import android.view.accessibility.AccessibilityNodeInfo;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PasscodeActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/PasscodeActivity.java
-index 0000000..0000000 100644
+index 4894f43018..d366a9afa7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PasscodeActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PasscodeActivity.java
-@@ -27,7 +27,7 @@ import android.text.method.PasswordTransformationMethod;
+@@ -27,7 +27,7 @@
  import android.util.TypedValue;
  import android.view.ActionMode;
  import android.view.Gravity;
@@ -1451,10 +1306,10 @@ index 0000000..0000000 100644
  import android.view.MenuItem;
  import android.view.View;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PaymentFormActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/PaymentFormActivity.java
-index 0000000..0000000 100644
+index 65a4f23b71..96e5191d36 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PaymentFormActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PaymentFormActivity.java
-@@ -44,7 +44,7 @@ import android.text.method.PasswordTransformationMethod;
+@@ -44,7 +44,7 @@
  import android.text.style.ClickableSpan;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1464,10 +1319,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewGroup;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoAlbumPickerActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoAlbumPickerActivity.java
-index 0000000..0000000 100644
+index 1b9f7aa0da..cd3d392f66 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoAlbumPickerActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoAlbumPickerActivity.java
-@@ -23,7 +23,7 @@ import android.text.InputFilter;
+@@ -23,7 +23,7 @@
  import android.text.TextPaint;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1477,10 +1332,10 @@ index 0000000..0000000 100644
  import android.view.MotionEvent;
  import android.view.Surface;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoPickerActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoPickerActivity.java
-index 0000000..0000000 100644
+index febfa9b4e3..5c1d0e65f0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoPickerActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoPickerActivity.java
-@@ -35,7 +35,7 @@ import android.text.TextUtils;
+@@ -35,7 +35,7 @@
  import android.text.TextWatcher;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1490,10 +1345,10 @@ index 0000000..0000000 100644
  import android.view.MotionEvent;
  import android.view.View;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 0000000..0000000 100644
+index 80eb2cdb4d..c20f1b5883 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -91,7 +91,7 @@ import android.util.SparseArray;
+@@ -91,7 +91,7 @@
  import android.util.TypedValue;
  import android.view.ContextThemeWrapper;
  import android.view.Gravity;
@@ -1503,10 +1358,10 @@ index 0000000..0000000 100644
  import android.view.MotionEvent;
  import android.view.OrientationEventListener;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PremiumPreviewFragment.java b/TMessagesProj/src/main/java/org/telegram/ui/PremiumPreviewFragment.java
-index 0000000..0000000 100644
+index eb57d65c70..f2a7e81df9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PremiumPreviewFragment.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PremiumPreviewFragment.java
-@@ -34,7 +34,7 @@ import android.text.Spanned;
+@@ -34,7 +34,7 @@
  import android.text.TextUtils;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1516,10 +1371,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewGroup;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PrivacySettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/PrivacySettingsActivity.java
-index 0000000..0000000 100644
+index ca657ffb9c..e97a329660 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PrivacySettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PrivacySettingsActivity.java
-@@ -25,7 +25,7 @@ import android.text.TextUtils;
+@@ -25,7 +25,7 @@
  import android.text.style.DynamicDrawableSpan;
  import android.text.style.ImageSpan;
  import android.view.Gravity;
@@ -1529,10 +1384,10 @@ index 0000000..0000000 100644
  import android.view.ViewGroup;
  import android.widget.FrameLayout;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 0000000..0000000 100644
+index 051973372a..016195f40f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -82,7 +82,7 @@ import android.util.SparseIntArray;
+@@ -82,7 +82,7 @@
  import android.util.TypedValue;
  import android.view.Display;
  import android.view.Gravity;
@@ -1542,10 +1397,10 @@ index 0000000..0000000 100644
  import android.view.VelocityTracker;
  import android.view.View;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/QrShare/QrScanOverlay.java b/TMessagesProj/src/main/java/org/telegram/ui/QrShare/QrScanOverlay.java
-index 0000000..0000000 100644
+index 504a8503ea..624e3c4104 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/QrShare/QrScanOverlay.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/QrShare/QrScanOverlay.java
-@@ -30,7 +30,7 @@ import android.text.StaticLayout;
+@@ -30,7 +30,7 @@
  import android.text.TextPaint;
  import android.text.TextUtils;
  import android.util.SparseArray;
@@ -1555,10 +1410,10 @@ index 0000000..0000000 100644
  import android.view.TextureView;
  import android.view.View;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/QrShare/QrShareView.java b/TMessagesProj/src/main/java/org/telegram/ui/QrShare/QrShareView.java
-index 0000000..0000000 100644
+index c1c6df0aa2..fe7a2e30b1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/QrShare/QrShareView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/QrShare/QrShareView.java
-@@ -28,7 +28,7 @@ import android.text.StaticLayout;
+@@ -28,7 +28,7 @@
  import android.text.TextPaint;
  import android.text.TextUtils;
  import android.view.Gravity;
@@ -1568,10 +1423,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.animation.AnimationUtils;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SelectAnimatedEmojiDialog.java b/TMessagesProj/src/main/java/org/telegram/ui/SelectAnimatedEmojiDialog.java
-index 0000000..0000000 100644
+index 39b1e0b9b7..45477f2617 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SelectAnimatedEmojiDialog.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SelectAnimatedEmojiDialog.java
-@@ -39,7 +39,7 @@ import android.util.SparseArray;
+@@ -39,7 +39,7 @@
  import android.util.SparseIntArray;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1581,10 +1436,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewConfiguration;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarGiftSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarGiftSheet.java
-index 0000000..0000000 100644
+index 9e2ed912d5..88d046f9c7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarGiftSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarGiftSheet.java
-@@ -68,7 +68,7 @@ import android.text.style.ForegroundColorSpan;
+@@ -68,7 +68,7 @@
  import android.text.style.RelativeSizeSpan;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1594,10 +1449,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewGroup;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarReactionsOverlay.java b/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarReactionsOverlay.java
-index 0000000..0000000 100644
+index f1cca99d3d..7c128b5bff 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarReactionsOverlay.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarReactionsOverlay.java
-@@ -10,7 +10,7 @@ import android.graphics.Canvas;
+@@ -10,7 +10,7 @@
  import android.graphics.Paint;
  import android.graphics.RectF;
  import android.view.Gravity;
@@ -1607,10 +1462,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewConfiguration;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarsReactionsSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarsReactionsSheet.java
-index 0000000..0000000 100644
+index 9a70ad2c79..21a518641d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarsReactionsSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarsReactionsSheet.java
-@@ -34,7 +34,7 @@ import android.transition.ChangeBounds;
+@@ -34,7 +34,7 @@
  import android.transition.TransitionManager;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1620,10 +1475,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewConfiguration;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
-index 0000000..0000000 100644
+index 3d24612425..b51835f748 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
-@@ -47,7 +47,7 @@ import android.text.style.ReplacementSpan;
+@@ -47,7 +47,7 @@
  import android.text.style.URLSpan;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1633,10 +1488,10 @@ index 0000000..0000000 100644
  import android.view.MotionEvent;
  import android.view.SurfaceView;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/SelfStoryViewsPage.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/SelfStoryViewsPage.java
-index 0000000..0000000 100644
+index a46ed584eb..f89fe8531d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/SelfStoryViewsPage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/SelfStoryViewsPage.java
-@@ -17,7 +17,7 @@ import android.text.TextUtils;
+@@ -17,7 +17,7 @@
  import android.util.SparseArray;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1646,10 +1501,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewGroup;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StealthModeAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StealthModeAlert.java
-index 0000000..0000000 100644
+index f9e98538b0..de2c08fdaf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StealthModeAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StealthModeAlert.java
-@@ -6,7 +6,7 @@ import android.graphics.PorterDuffColorFilter;
+@@ -6,7 +6,7 @@
  import android.text.Layout;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1659,10 +1514,10 @@ index 0000000..0000000 100644
  import android.widget.ImageView;
  import android.widget.LinearLayout;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesUtilities.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesUtilities.java
-index 0000000..0000000 100644
+index c0d007bf55..bc1c6703d8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesUtilities.java
-@@ -21,7 +21,7 @@ import android.graphics.drawable.BitmapDrawable;
+@@ -21,7 +21,7 @@
  import android.graphics.drawable.Drawable;
  import android.text.SpannableStringBuilder;
  import android.text.TextPaint;
@@ -1672,10 +1527,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewConfiguration;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
-index 0000000..0000000 100644
+index c55a4ef852..d18b4da8ab 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
-@@ -30,7 +30,7 @@ import android.util.LongSparseArray;
+@@ -30,7 +30,7 @@
  import android.util.SparseArray;
  import android.view.GestureDetector;
  import android.view.Gravity;
@@ -1685,10 +1540,10 @@ index 0000000..0000000 100644
  import android.view.MotionEvent;
  import android.view.SurfaceView;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/CaptionStory.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/CaptionStory.java
-index 0000000..0000000 100644
+index d3ae3c8fe8..c4f096c86b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/CaptionStory.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/CaptionStory.java
-@@ -17,7 +17,7 @@ import android.graphics.RectF;
+@@ -17,7 +17,7 @@
  import android.graphics.drawable.AnimatedVectorDrawable;
  import android.graphics.drawable.Drawable;
  import android.view.Gravity;
@@ -1698,10 +1553,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.widget.FrameLayout;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/CollageLayoutView2.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/CollageLayoutView2.java
-index 0000000..0000000 100644
+index 639685e444..b3da0b933c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/CollageLayoutView2.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/CollageLayoutView2.java
-@@ -24,7 +24,7 @@ import android.net.Uri;
+@@ -24,7 +24,7 @@
  import android.os.Build;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1711,10 +1566,10 @@ index 0000000..0000000 100644
  import android.view.TextureView;
  import android.view.View;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/DualCameraView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/DualCameraView.java
-index 0000000..0000000 100644
+index 70ac2b31d4..de60e99776 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/DualCameraView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/DualCameraView.java
-@@ -11,7 +11,7 @@ import android.hardware.camera2.CameraAccessException;
+@@ -11,7 +11,7 @@
  import android.os.Build;
  import android.text.TextUtils;
  import android.util.Log;
@@ -1724,10 +1579,10 @@ index 0000000..0000000 100644
  import android.view.ViewConfiguration;
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/EmojiBottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/EmojiBottomSheet.java
-index 0000000..0000000 100644
+index f0ff1e1ffe..acddcfc25f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/EmojiBottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/EmojiBottomSheet.java
-@@ -37,7 +37,7 @@ import android.util.SparseArray;
+@@ -37,7 +37,7 @@
  import android.util.SparseIntArray;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1737,10 +1592,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewGroup;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintView.java
-index 0000000..0000000 100644
+index fcc0a44454..3b0fbff438 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintView.java
-@@ -43,7 +43,7 @@ import android.util.Pair;
+@@ -43,7 +43,7 @@
  import android.util.SparseArray;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1750,10 +1605,10 @@ index 0000000..0000000 100644
  import android.view.MotionEvent;
  import android.view.View;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/RoundVideoRecorder.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/RoundVideoRecorder.java
-index 0000000..0000000 100644
+index 4fbff8bf87..9d45e5dc3d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/RoundVideoRecorder.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/RoundVideoRecorder.java
-@@ -10,7 +10,7 @@ import android.graphics.Canvas;
+@@ -10,7 +10,7 @@
  import android.graphics.Paint;
  import android.graphics.Path;
  import android.view.Gravity;
@@ -1763,10 +1618,10 @@ index 0000000..0000000 100644
  import android.widget.FrameLayout;
  import android.widget.ViewAnimator;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/SliderView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/SliderView.java
-index 0000000..0000000 100644
+index 53c88ccd0a..54195b15b5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/SliderView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/SliderView.java
-@@ -14,7 +14,7 @@ import android.graphics.drawable.Drawable;
+@@ -14,7 +14,7 @@
  import android.text.TextPaint;
  import android.text.TextUtils;
  import android.view.Gravity;
@@ -1776,10 +1631,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewConfiguration;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryPrivacyBottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryPrivacyBottomSheet.java
-index 0000000..0000000 100644
+index a97e773096..c0142a72cc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryPrivacyBottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryPrivacyBottomSheet.java
-@@ -34,7 +34,7 @@ import android.text.TextUtils;
+@@ -34,7 +34,7 @@
  import android.text.TextWatcher;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1789,10 +1644,10 @@ index 0000000..0000000 100644
  import android.view.MotionEvent;
  import android.view.View;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryPrivacySelector.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryPrivacySelector.java
-index 0000000..0000000 100644
+index 665ca81ad5..1ec75a9d17 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryPrivacySelector.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryPrivacySelector.java
-@@ -19,7 +19,7 @@ import android.text.Layout;
+@@ -19,7 +19,7 @@
  import android.text.StaticLayout;
  import android.text.TextPaint;
  import android.view.Gravity;
@@ -1802,10 +1657,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewConfiguration;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryRecorder.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryRecorder.java
-index 0000000..0000000 100644
+index f7d317b541..04f83704ab 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryRecorder.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryRecorder.java
-@@ -62,7 +62,7 @@ import android.text.style.ImageSpan;
+@@ -62,7 +62,7 @@
  import android.text.style.URLSpan;
  import android.util.Pair;
  import android.view.Gravity;
@@ -1815,10 +1670,10 @@ index 0000000..0000000 100644
  import android.view.MotionEvent;
  import android.view.ScaleGestureDetector;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/TimelineView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/TimelineView.java
-index 0000000..0000000 100644
+index 2479b30827..8dd4bba5ab 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/TimelineView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/TimelineView.java
-@@ -29,7 +29,7 @@ import android.text.StaticLayout;
+@@ -29,7 +29,7 @@
  import android.text.TextPaint;
  import android.text.TextUtils;
  import android.view.Gravity;
@@ -1828,10 +1683,10 @@ index 0000000..0000000 100644
  import android.view.VelocityTracker;
  import android.view.View;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java b/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
-index 0000000..0000000 100644
+index 736289121c..ba3239c8aa 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
-@@ -31,7 +31,7 @@ import android.text.style.DynamicDrawableSpan;
+@@ -31,7 +31,7 @@
  import android.text.style.ImageSpan;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1841,10 +1696,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewGroup;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/TwoStepVerificationActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/TwoStepVerificationActivity.java
-index 0000000..0000000 100644
+index b3c0fe8a3d..d9b8d4b416 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/TwoStepVerificationActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/TwoStepVerificationActivity.java
-@@ -26,7 +26,7 @@ import android.text.TextWatcher;
+@@ -26,7 +26,7 @@
  import android.text.method.PasswordTransformationMethod;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1854,10 +1709,10 @@ index 0000000..0000000 100644
  import android.view.ViewGroup;
  import android.view.inputmethod.EditorInfo;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/TwoStepVerificationSetupActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/TwoStepVerificationSetupActivity.java
-index 0000000..0000000 100644
+index 0fb0e1ee22..a8c12f587c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/TwoStepVerificationSetupActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/TwoStepVerificationSetupActivity.java
-@@ -32,7 +32,7 @@ import android.text.TextWatcher;
+@@ -32,7 +32,7 @@
  import android.text.method.PasswordTransformationMethod;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1867,10 +1722,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewGroup;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Wallet/WalletGiftStickers.java b/TMessagesProj/src/main/java/org/telegram/ui/Wallet/WalletGiftStickers.java
-index 0000000..0000000 100644
+index 98ec310438..43ca8fe5b6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Wallet/WalletGiftStickers.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Wallet/WalletGiftStickers.java
-@@ -10,7 +10,7 @@ import android.content.SharedPreferences;
+@@ -10,7 +10,7 @@
  import android.graphics.*;
  import android.os.SystemClock;
  import android.text.TextUtils;
@@ -1880,10 +1735,10 @@ index 0000000..0000000 100644
  import android.view.VelocityTracker;
  import android.view.View;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/bots/BotCommandsMenuContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/bots/BotCommandsMenuContainer.java
-index 0000000..0000000 100644
+index fc94eb8c15..9c9eda951d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/bots/BotCommandsMenuContainer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/bots/BotCommandsMenuContainer.java
-@@ -11,7 +11,7 @@ import android.graphics.Paint;
+@@ -11,7 +11,7 @@
  import android.graphics.PorterDuff;
  import android.graphics.PorterDuffColorFilter;
  import android.graphics.drawable.Drawable;
@@ -1893,10 +1748,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.animation.OvershootInterpolator;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/iv/ChatAttachAlertRichLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/iv/ChatAttachAlertRichLayout.java
-index 0000000..0000000 100644
+index 65e1d7a252..199f4af5da 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/iv/ChatAttachAlertRichLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/iv/ChatAttachAlertRichLayout.java
-@@ -16,7 +16,7 @@ import android.text.TextUtils;
+@@ -16,7 +16,7 @@
  import android.text.TextWatcher;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1906,10 +1761,10 @@ index 0000000..0000000 100644
  import android.view.MotionEvent;
  import android.view.View;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/iv/RichButtonRowCell.java b/TMessagesProj/src/main/java/org/telegram/ui/iv/RichButtonRowCell.java
-index 0000000..0000000 100644
+index 74a5bb7153..77fc904fb5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/iv/RichButtonRowCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/iv/RichButtonRowCell.java
-@@ -9,7 +9,7 @@ import android.graphics.PorterDuffColorFilter;
+@@ -9,7 +9,7 @@
  import android.graphics.drawable.Drawable;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1919,10 +1774,10 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewConfiguration;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/iv/RichEditText.java b/TMessagesProj/src/main/java/org/telegram/ui/iv/RichEditText.java
-index 0000000..0000000 100644
+index 087c59d4d7..c697f8fee0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/iv/RichEditText.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/iv/RichEditText.java
-@@ -495,7 +495,7 @@ public class RichEditText extends EditTextCaption implements Theme.Colorable {
+@@ -495,7 +495,7 @@ public void finishActionMode() {
          inlineButtonLongPressed = true;
          pressedInlineButton.setPressed(false);
          try {
@@ -1932,10 +1787,10 @@ index 0000000..0000000 100644
          inlineButtonClickListener.onInlineButtonClick(this, pressedInlineButton, true);
      };
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/iv/RichEditor.java b/TMessagesProj/src/main/java/org/telegram/ui/iv/RichEditor.java
-index 0000000..0000000 100644
+index 0ddad8d088..ca14531ea1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/iv/RichEditor.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/iv/RichEditor.java
-@@ -31,7 +31,7 @@ import android.text.Spanned;
+@@ -31,7 +31,7 @@
  import android.text.TextUtils;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1945,10 +1800,10 @@ index 0000000..0000000 100644
  import android.view.MotionEvent;
  import android.view.View;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/iv/RichEditorListView.java b/TMessagesProj/src/main/java/org/telegram/ui/iv/RichEditorListView.java
-index 0000000..0000000 100644
+index d529e78bc1..e854d11de5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/iv/RichEditorListView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/iv/RichEditorListView.java
-@@ -2280,14 +2280,14 @@ public class RichEditorListView extends UniversalRecyclerView {
+@@ -2280,14 +2280,14 @@ public boolean handleSelectionTouch(MotionEvent ev) {
                          } else if (pressTarget instanceof RichTableCell) {
                              RichTableCell cell = (RichTableCell) pressTarget;
                              if (handleTableHandleTap(cell, localX, localY)) {
@@ -1965,7 +1820,7 @@ index 0000000..0000000 100644
                                  longPressConsumed = true;
                              } else {
                                  startBlockDrag(pressTarget);
-@@ -2617,7 +2617,7 @@ public class RichEditorListView extends UniversalRecyclerView {
+@@ -2617,7 +2617,7 @@ private void startBlockDrag(View cell) {
          longPressConsumed = true;
          if (textSelectionHelper.isInSelectionMode()) textSelectionHelper.clear();
          try {
@@ -1975,10 +1830,10 @@ index 0000000..0000000 100644
          itemTouchHelper.startDrag(holder);
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/web/WebActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/web/WebActionBar.java
-index 0000000..0000000 100644
+index 568bfeea69..d70fff4dc7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/web/WebActionBar.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/web/WebActionBar.java
-@@ -25,7 +25,7 @@ import android.text.TextUtils;
+@@ -25,7 +25,7 @@
  import android.text.TextWatcher;
  import android.util.TypedValue;
  import android.view.Gravity;
@@ -1988,10 +1843,10 @@ index 0000000..0000000 100644
  import android.view.MotionEvent;
  import android.view.ViewConfiguration;
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetMedia.java b/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetMedia.java
-index 0000000..0000000 100644
+index 63838e09c7..556cbce547 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetMedia.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetMedia.java
-@@ -2,7 +2,7 @@ package org.telegram.utils.twidget;
+@@ -2,7 +2,7 @@
  
  import android.content.Context;
  import android.text.TextUtils;

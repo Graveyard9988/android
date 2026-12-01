@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Wed, 2 Sep 2026 10:11:02 +0300
-Subject: Add toggles to hide premium upsells in the attach menu and emoji panel
-
----
- .../java/org/telegram/ui/Components/ChatAttachAlert.java    | 5 ++++-
- .../src/main/java/org/telegram/ui/Components/EmojiView.java | 6 ++++--
- 2 files changed, 8 insertions(+), 3 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-index 0000000..0000000 100644
+index 644d4acafe..e22d6d98cb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -4374,6 +4374,9 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
+@@ -4374,6 +4374,9 @@ public boolean checkEditingCaptionLimit() {
      }
  
      private void showCaptionLimitBulletin(BaseFragment parentFragment) {
@@ -22,7 +12,7 @@ index 0000000..0000000 100644
          if (!(parentFragment instanceof ChatActivity) || !ChatObject.isChannelAndNotMegaGroup(((ChatActivity) parentFragment).getCurrentChat())) {
              return;
          }
-@@ -6799,7 +6802,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
+@@ -6799,7 +6802,7 @@ public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
                          needPremium = !MessagesController.getInstance(currentAccount).storyEntitiesAllowed();
                      }
                      attachButton.glassTabView.setCounter(err ? "!" : null, err, false);
@@ -32,10 +22,10 @@ index 0000000..0000000 100644
                  case VIEW_TYPE_BOT_BUTTON:
                      AttachBotButton child = (AttachBotButton) holder.itemView;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java
-index 0000000..0000000 100644
+index bfa9260e11..b33bfae115 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java
-@@ -3938,7 +3938,8 @@ public class EmojiView extends FrameLayout implements
+@@ -3938,7 +3938,8 @@ public void updateInstall(boolean installed, boolean animated) {
          private float lockT;
          private Boolean lockShow;
          private ValueAnimator lockAnimator;
@@ -45,7 +35,7 @@ index 0000000..0000000 100644
              if (lockAnimator != null) {
                  lockAnimator.cancel();
                  lockAnimator = null;
-@@ -4325,7 +4326,8 @@ public class EmojiView extends FrameLayout implements
+@@ -4325,7 +4326,8 @@ public void updateState(boolean animated) {
  
          private int currentButtonState;
          private AnimatorSet stateAnimator;

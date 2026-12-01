@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Fri, 10 Apr 2026 05:40:19 +0300
-Subject: hide server-pushed suggestions throughout the app
-
----
- .../src/main/java/org/telegram/messenger/BirthdayController.java | 1 +
- .../src/main/java/org/telegram/messenger/MessagesController.java | 1 +
- 2 files changed, 2 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/BirthdayController.java b/TMessagesProj/src/main/java/org/telegram/messenger/BirthdayController.java
-index 0000000..0000000 100644
+index 4441e841c0..b66d04409b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/BirthdayController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/BirthdayController.java
-@@ -131,6 +131,7 @@ public class BirthdayController {
+@@ -131,6 +131,7 @@ public void check() {
      }
  
      public boolean contains() {
@@ -21,10 +11,10 @@ index 0000000..0000000 100644
          return state != null && !state.isTodayEmpty();
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 0000000..0000000 100644
+index bd077a62da..4141dee87c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -11173,6 +11173,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -11173,6 +11173,7 @@ private void checkPromoInfoInternal(boolean reset) {
                  noDialog = true;
              } else if (response instanceof TLRPC.TL_help_promoData) {
                  TLRPC.TL_help_promoData res = (TLRPC.TL_help_promoData) response;

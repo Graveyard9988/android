@@ -1,20 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Wed, 14 Oct 2026 18:08:15 +0300
-Subject: snowflakes in chats toggle
-
----
- .../src/main/java/org/telegram/ui/ActionBar/ActionBar.java      | 2 +-
- .../src/main/java/org/telegram/ui/ActionBar/Theme.java          | 2 +-
- .../org/telegram/ui/Components/SizeNotifierFrameLayout.java     | 2 +-
- .../main/java/org/telegram/ui/Components/SnowflakesEffect.java  | 2 +-
- 4 files changed, 4 insertions(+), 4 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-index 0000000..0000000 100644
+index 7350f5dc51..fa203c06c9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-@@ -557,7 +557,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -557,7 +557,7 @@ protected boolean drawChild(Canvas canvas, View child, long drawingTime) {
                      }
                  }
  
@@ -24,10 +12,10 @@ index 0000000..0000000 100644
                          snowflakesEffect = new SnowflakesEffect(0);
                      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-index 0000000..0000000 100644
+index 8505ffa8f3..a71d011fa6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-@@ -4667,7 +4667,7 @@ public class Theme {
+@@ -4667,13 +4667,18 @@ public static Drawable getCurrentHolidayDrawable() {
                  canStartHolidayAnimation = false;
              }
              if (dialogs_holidayDrawable == null) {
@@ -36,11 +24,22 @@ index 0000000..0000000 100644
                      dialogs_holidayDrawable = ApplicationLoader.applicationContext.getResources().getDrawable(R.drawable.newyear);
                      dialogs_holidayDrawableOffsetX = -dp(3);
                      dialogs_holidayDrawableOffsetY = -dp(-7);
+                 }
+             }
+         }
++        if (dialogs_holidayDrawable == null && desu.inugram.InuConfig.ACTION_BAR_SNOWFLAKES.getValue()) {
++            dialogs_holidayDrawable = ApplicationLoader.applicationContext.getResources().getDrawable(R.drawable.newyear);
++            dialogs_holidayDrawableOffsetX = -dp(3);
++            dialogs_holidayDrawableOffsetY = -dp(-7);
++        }
+         return dialogs_holidayDrawable;
+     }
+ 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SizeNotifierFrameLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SizeNotifierFrameLayout.java
-index 0000000..0000000 100644
+index be5bc1a134..c2df69e4f0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SizeNotifierFrameLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SizeNotifierFrameLayout.java
-@@ -558,7 +558,7 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
+@@ -558,7 +558,7 @@ public void setEmojiOffset(boolean animInProgress, float offset) {
      }
  
      private void checkSnowflake(Canvas canvas) {
@@ -50,10 +49,19 @@ index 0000000..0000000 100644
                  snowflakesEffect = new SnowflakesEffect(1);
                  snowflakesEffect.setForcedColor(0xFFFFFFFF);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SnowflakesEffect.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SnowflakesEffect.java
-index 0000000..0000000 100644
+index 5ca91566f2..5cf2d12ddb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SnowflakesEffect.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SnowflakesEffect.java
-@@ -177,7 +177,7 @@ public class SnowflakesEffect {
+@@ -162,7 +162,7 @@ private void updateParticles(long dt) {
+     }
+ 
+     public void onDraw(View parent, Canvas canvas) {
+-        if (parent == null || canvas == null || !LiteMode.isEnabled(LiteMode.FLAG_CHAT_BACKGROUND)) {
++        if (parent == null || canvas == null || !LiteMode.isEnabled(LiteMode.FLAG_CHAT_BACKGROUND) && !desu.inugram.InuConfig.CHAT_SNOWFLAKES.getValue() && !desu.inugram.InuConfig.ACTION_BAR_SNOWFLAKES.getValue()) {
+             return;
+         }
+         updateColors(); // cheap (cached), follows theme switches: owners never call it
+@@ -177,7 +177,7 @@ public void onDraw(View parent, Canvas canvas) {
                  final float h = particle.type == 0 ? (texSize / 2f) : (texSize / 2f * particle.scale);
                  final float tx = particle.type == 0 ? texSize : 0;
  

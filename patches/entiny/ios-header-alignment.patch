@@ -1,20 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 10 Nov 2026 22:27:29 +0200
-Subject: Keep the iOS chat header centered through transitions.
-
----
- .../org/telegram/ui/ActionBar/ActionBar.java  | 27 +++++--
- .../ui/Components/ChatAvatarContainer.java    | 11 +--
- .../java/org/telegram/ui/ProfileActivity.java | 76 ++++++++++---------
- .../utils/glass/BaseFragmentSimpleGlass.java  |  2 +-
- 4 files changed, 69 insertions(+), 47 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-index 0000000..0000000 100644
+index 1432b3af0a..8f1fe6c427 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-@@ -233,6 +233,8 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -233,6 +233,8 @@ public void setChatAvatarContainer(ChatAvatarContainer chatAvatarContainer) {
  
      public int inu_titlePillLeft;
      public int inu_titlePillRight;
@@ -23,7 +11,7 @@ index 0000000..0000000 100644
      // entiny: the centered decision latched for the geometry currently in place -- ChatAvatarContainer reads this instead of re-deriving it, so its text can never be laid out for a different pill than the one drawn.
      public boolean inu_centeredPill;
      private boolean inu_prevCentered;
-@@ -255,7 +257,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -255,7 +257,7 @@ private boolean inu_pillAvatarOnRight() {
      // entiny: non-centered header's avatar x, in this action bar's own coords -- see entinyProto/comment-cleanup-notes.md.
      public int inu_getStaticAvatarLeft() {
          final boolean hasBackButton = backButtonImageView != null && backButtonImageView.getVisibility() == View.VISIBLE;
@@ -32,7 +20,7 @@ index 0000000..0000000 100644
      }
  
      public int inu_getPillTextInsetLeft() {
-@@ -2659,6 +2661,8 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -2659,6 +2661,8 @@ public void updateGlassBounds(int width, int height, boolean allowRequestLayout)
  
          final int prevPillLeft = inu_titlePillLeft;
          final int prevPillRight = inu_titlePillRight;
@@ -41,7 +29,7 @@ index 0000000..0000000 100644
  
          final boolean centered = inu_centeredPill;
          if (centered) {
-@@ -2674,10 +2678,12 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -2674,10 +2678,12 @@ public void updateGlassBounds(int width, int height, boolean allowRequestLayout)
                      ? Math.max(roomLeft + dp(INU_PILL_MIN_WIDTH_DP), width - symmetricInset)
                      : Math.max(roomLeft, width - rightOffset);
              final int centerX = (roomLeft + roomRight) / 2;
@@ -55,7 +43,7 @@ index 0000000..0000000 100644
                      : roomRight - roomLeft;
              target = Math.max(target, dp(INU_PILL_MIN_WIDTH_DP));
              target = Math.min(target, roomRight - Math.max(roomLeft, leftLimit));
-@@ -2696,6 +2702,15 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -2696,6 +2702,15 @@ public void updateGlassBounds(int width, int height, boolean allowRequestLayout)
  
              leftDefault = inu_placePill(centerX, drawn, pillLeftLimit, roomRight);
              rightDefault = leftDefault + drawn;
@@ -71,7 +59,7 @@ index 0000000..0000000 100644
          } else {
              // entiny: not centered -- pill spans the full back-button-to-menu room, container stays at its own margins (left-aligned), unlike stock's shrink-then-recenter.
              final int stockRightOffset = lerp(menuWidthWithPadding, Math.max(menuWidthWithPadding, p + s), chatAvatarContainer == null ? 0f : 1f - animatorAvatarContainerHasAvatar.getFloatValue());
-@@ -2713,6 +2728,8 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -2713,6 +2728,8 @@ public void updateGlassBounds(int width, int height, boolean allowRequestLayout)
              }
              inu_titlePillLeft = leftDefault;
              inu_titlePillRight = rightDefault;
@@ -80,7 +68,7 @@ index 0000000..0000000 100644
              inu_animatorPillWidth.forceFactor(0);
          }
  
-@@ -2730,17 +2747,15 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -2730,17 +2747,15 @@ public void updateGlassBounds(int width, int height, boolean allowRequestLayout)
          // pill, and the container would keep drawing its old geometry until some unrelated layout pass.
          final boolean centeredChanged = centered != inu_prevCentered;
          inu_prevCentered = centered;
@@ -101,10 +89,10 @@ index 0000000..0000000 100644
  
      // Center a pill of the given width, then keep it clear of the back button and the menu.
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-index 0000000..0000000 100644
+index 66068ef3d6..96332832c3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-@@ -639,6 +639,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -639,6 +639,7 @@ public void openProfile(boolean byAvatar, boolean fromChatAnimation, boolean rem
                  }
                  if (fromChatAnimation) {
                      fragment.setPlayProfileAnimation(byAvatar ? 2 : 1);
@@ -112,7 +100,7 @@ index 0000000..0000000 100644
                  }
                  parentFragment.presentFragment(fragment, removeLast);
              }
-@@ -656,6 +657,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -656,6 +657,7 @@ public void openProfile(boolean byAvatar, boolean fromChatAnimation, boolean rem
              }
              if (fromChatAnimation) {
                  fragment.setPlayProfileAnimation(byAvatar ? 2 : 1);
@@ -120,7 +108,7 @@ index 0000000..0000000 100644
              }
              parentFragment.presentFragment(fragment, removeLast);
          }
-@@ -735,7 +737,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -735,7 +737,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
              starFgItem.measure(MeasureSpec.makeMeasureSpec(dp(20), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(dp(20), MeasureSpec.EXACTLY));
          }
          setMeasuredDimension(width, MeasureSpec.getSize(heightMeasureSpec));
@@ -129,7 +117,7 @@ index 0000000..0000000 100644
              fadeOutToLessWidth(lastWidth);
          }
          SimpleTextView titleTextLargerCopyView = this.titleTextLargerCopyView.get();
-@@ -844,7 +846,6 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -844,7 +846,6 @@ private void inu_syncCenteredGravity(boolean centered) {
          if (animatedSubtitleTextView != null) {
              animatedSubtitleTextView.setGravity(gravity);
          }
@@ -137,7 +125,7 @@ index 0000000..0000000 100644
      }
  
      // entiny: pill width = max(title, subtitle) measured width + each view's own horizontal padding, not SimpleTextView#getTextWidth (stale after a post-measure setText).
-@@ -958,12 +959,12 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -958,12 +959,12 @@ private int inu_containerLeft() {
  
      private int inu_bandLeft() {
          final ActionBar actionBar = inu_actionBar();
@@ -152,7 +140,7 @@ index 0000000..0000000 100644
      }
  
      // entiny: Saved Messages centers like any other chat header now; only non-chat headers (no dialog yet, reply-comments, Replies pseudo-user) stay excluded.
-@@ -2120,7 +2121,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -2120,7 +2121,7 @@ private void checkActionBar(boolean animated) {
      private void checkActionBar(boolean animated) {
          if (actionBar != null) {
              actionBar.checkAvatarContainerWidth(animated);
@@ -162,10 +150,10 @@ index 0000000..0000000 100644
              }
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 0000000..0000000 100644
+index 016195f40f..efbaa80869 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -8798,9 +8798,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -8798,9 +8798,8 @@ private void backwardAnimationLayout() {
          nameY = AndroidUtilities.lerp(minNameY, backwardInitialValues[8], backwardDiff);
          onlineY = AndroidUtilities.lerp(minOnlineY, backwardInitialValues[9], backwardDiff);
  
@@ -177,7 +165,7 @@ index 0000000..0000000 100644
          nameTextView.setTranslationX(nameX);
          nameTextView.setTranslationY(nameY);
          onlineTextView.setTranslationX(onlineX + customPhotoOffset);
-@@ -9265,7 +9264,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9265,7 +9264,7 @@ public void onAnimationEnd(Animator animation) {
                  nameY = avatarBottom + dp(1.3f) + dp(7) * diff + titleAnimationsYDiff * (1f - avatarAnimationProgress);
                  onlineY = avatarBottom + dp(24) + (float) Math.floor(11 * AndroidUtilities.density) * diff;
                  final float minimizedX = openAnimationInProgress ? inu_getStartTitleX() : -dpf2(42 + 4);
@@ -186,7 +174,7 @@ index 0000000..0000000 100644
  
                  if (showStatusButton != null) {
                      showStatusButton.setAlpha((int) (0xFF * diff));
-@@ -9293,7 +9292,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9293,7 +9292,7 @@ public void onAnimationEnd(Animator animation) {
                  if (openAnimationInProgress) {
                      // from the title of the chat's header to the centre
                      nameX = AndroidUtilities.lerp(getPreviousHeaderTranslationX(nameTextView, PREVIOUS_HEADER_TITLE, minimizedX), nameX, diff);
@@ -195,7 +183,7 @@ index 0000000..0000000 100644
                  }
  
                  if (expandAnimator == null || !expandAnimator.isRunning()) {
-@@ -10404,21 +10403,43 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10404,21 +10403,43 @@ public void setAvatarAnimationProgress(float progress) {
      boolean profileTransitionInProgress;
  
      private float prevAvatarTranslation;
@@ -245,7 +233,7 @@ index 0000000..0000000 100644
      }
  
      @Override
-@@ -10487,26 +10508,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10487,26 +10508,14 @@ public AnimatorSet onCustomTransitionAnimation(final boolean isOpen, final Runna
          listView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
          // no stand-in for the chat's menu in the old action bar: the glass header comes in with the transition
  
@@ -279,7 +267,7 @@ index 0000000..0000000 100644
              final FrameLayout.LayoutParams onlineLayoutParams = (FrameLayout.LayoutParams) onlineTextView.getLayoutParams();
              onlineLayoutParams.rightMargin = (int) (-21 * AndroidUtilities.density + AndroidUtilities.dp(8));
              onlineTextView.setLayoutParams(onlineLayoutParams);
-@@ -10719,6 +10728,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10719,6 +10728,7 @@ public AnimatorSet onCustomTransitionAnimation(final boolean isOpen, final Runna
              if (previousFragment instanceof ChatActivity) {
                  ChatAvatarContainer avatarContainer = ((ChatActivity) previousFragment).getAvatarContainer();
                  AndroidUtilities.doOnPreDraw(avatarContainer, () -> {
@@ -287,7 +275,7 @@ index 0000000..0000000 100644
                      fixAvatarImageInCenter();
                  });
                  View subtitleTextView = avatarContainer.getSubtitleTextView();
-@@ -10732,6 +10742,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10732,6 +10742,7 @@ public AnimatorSet onCustomTransitionAnimation(final boolean isOpen, final Runna
                  // topics, also in the side panel of the chat list: the avatar goes back to where the header shows it
                  final ChatAvatarContainer avatarContainer = previousTransitionFragment.getAvatarContainer();
                  AndroidUtilities.doOnPreDraw(avatarContainer, () -> {
@@ -295,7 +283,7 @@ index 0000000..0000000 100644
                      fixAvatarImageInCenter();
                  });
                  if (isPreviousTopicsSubtitleDifferent(avatarContainer)) {
-@@ -10822,11 +10833,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10822,11 +10833,6 @@ public void onAnimationEnd(Animator animation) {
          return animatorSet;
      }
  
@@ -308,10 +296,10 @@ index 0000000..0000000 100644
          return previousTransitionMainFragment != null && previousTransitionMainFragment.getFragmentView() != null ? previousTransitionMainFragment.getFragmentView() : previousTransitionFragment.getContentView();
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/glass/BaseFragmentSimpleGlass.java b/TMessagesProj/src/main/java/org/telegram/utils/glass/BaseFragmentSimpleGlass.java
-index 0000000..0000000 100644
+index 226fe17025..b6b6ef3534 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/glass/BaseFragmentSimpleGlass.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/glass/BaseFragmentSimpleGlass.java
-@@ -271,7 +271,7 @@ public class BaseFragmentSimpleGlass {
+@@ -271,7 +271,7 @@ private void setupHeader(FrameLayout contentView, @Nullable View header, Theme.R
              if (desu.inugram.helpers.theme.NonIslandHelper.headers()) {
                  return;
              }

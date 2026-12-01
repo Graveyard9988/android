@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Mon, 16 Nov 2026 20:41:54 +0400
-Subject: cross-account forwards: forward messages to another account's chat via the accounts' private chat
-
----
- .../main/java/org/telegram/ui/ChatActivity.java   | 15 ++++++++++-----
- .../java/org/telegram/ui/DialogsActivity.java     | 15 +++++++++++++++
- 2 files changed, 25 insertions(+), 5 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index bb98989c99..a3c16f7163 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -12963,6 +12963,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -12963,6 +12963,7 @@ public void openForward(boolean fromActionBar) {
          args.putInt("hasPoll", hasPoll);
          args.putBoolean("hasInvoice", hasInvoice);
          args.putBoolean("canSelectTopics", true);
@@ -20,7 +10,7 @@ index 0000000..0000000 100644
          DialogsActivity fragment = new DialogsActivity(args);
          fragment.setDelegate(ChatActivity.this);
          presentFragment(fragment);
-@@ -34745,6 +34746,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -34745,6 +34746,7 @@ public void processSelectedOption(int option) {
                  }
                  args.putBoolean("hasInvoice", forwardingMessage.isInvoice());
                  args.putBoolean("canSelectTopics", true);
@@ -28,7 +18,7 @@ index 0000000..0000000 100644
                  DialogsActivity fragment = new DialogsActivity(args);
                  fragment.setDelegate(this);
                  presentFragment(fragment);
-@@ -35818,8 +35820,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -35818,8 +35820,9 @@ public boolean didSelectDialogs(DialogsActivity fragment, ArrayList<MessagesStor
                  }
              }
          }
@@ -39,7 +29,7 @@ index 0000000..0000000 100644
              if (chat != null) {
                  for (int i = 0; i < fmessages.size(); i++) {
                      int sendError = SendMessagesHelper.canSendMessageToChat(chat, fmessages.get(i));
-@@ -35831,8 +35834,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -35831,8 +35834,8 @@ public boolean didSelectDialogs(DialogsActivity fragment, ArrayList<MessagesStor
              }
          }
  
@@ -50,7 +40,7 @@ index 0000000..0000000 100644
                  if (fragment.resetDelegate) {
                      fragment.setDelegate(null);
                  }
-@@ -35853,7 +35856,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -35853,7 +35856,9 @@ public boolean didSelectDialogs(DialogsActivity fragment, ArrayList<MessagesStor
  
                  messagePreviewParams = null;
                  hideFieldPanel(false);
@@ -61,7 +51,7 @@ index 0000000..0000000 100644
                      final long did = dids.get(a).dialogId;
                      final Long price = prices == null ? (Long) 0L : prices.get(did);
                      if (message != null) {
-@@ -35869,7 +35874,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -35869,7 +35874,7 @@ public boolean didSelectDialogs(DialogsActivity fragment, ArrayList<MessagesStor
                  ChatHelper.clearForwardFlags();
                  fragment.finishFragment();
                  createUndoView();
@@ -71,10 +61,10 @@ index 0000000..0000000 100644
                          if (!BulletinFactory.of(ChatActivity.this).showForwardedBulletinWithTag(dids.get(0).dialogId, fmessages.size())) {
                              undoView.showWithAction(dids.get(0).dialogId, UndoView.ACTION_FWD_MESSAGES, fmessages.size());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 0000000..0000000 100644
+index f0b810a06b..8194434391 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -2834,6 +2834,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2834,6 +2834,13 @@ public boolean onFragmentCreate() {
              selectAlertStringGroup = arguments.getString("selectAlertStringGroup");
              addToGroupAlertString = arguments.getString("addToGroupAlertString");
              allowSwitchAccount = arguments.getBoolean("allowSwitchAccount");
@@ -88,7 +78,7 @@ index 0000000..0000000 100644
              checkCanWrite = arguments.getBoolean("checkCanWrite", true);
              afterSignup = arguments.getBoolean("afterSignup", false);
              folderId = arguments.getInt("folderId", 0);
-@@ -14639,6 +14646,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14641,6 +14648,14 @@ private boolean openAccountSelector(View view) {
                      o.dismiss();
  
                      if (getParentActivity() == null) return;

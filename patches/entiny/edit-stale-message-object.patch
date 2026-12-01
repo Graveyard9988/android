@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Sat, 10 Oct 2026 03:34:44 +0200
-Subject: keep edited message object in sync with replacements
-
----
- .../src/main/java/org/telegram/ui/ChatActivity.java       | 8 ++++++++
- .../org/telegram/ui/Components/ChatActivityEnterView.java | 2 +-
- 2 files changed, 9 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 6e0454deb4..0a2ae493bc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -28164,6 +28164,14 @@ public class ChatActivity extends BaseFragment implements
+@@ -28164,6 +28164,14 @@ private void replaceMessageObjects(ArrayList<MessageObject> messageObjects, int 
                      desu.inugram.helpers.chat.ReactionDebugHelper.onMessageObjectReplaced(old, messageObject);
                      messageObject.copyStableParams(old);
                      messages.set(index, messageObject);
@@ -28,10 +18,10 @@ index 0000000..0000000 100644
                          chatAdapter.updateRowAtPosition(chatAdapter.messagesStartRow + index);
                      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 0000000..0000000 100644
+index d5a522371a..1f04791ac9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -780,7 +780,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -780,7 +780,7 @@ public boolean getSendRestInWindow(float[] out) {
  
      private boolean destroyed;
  

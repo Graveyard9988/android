@@ -1,14 +1,5 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sun, 27 Sep 2026 16:09:07 +0300
-Subject: theme switch recovery for Android 17 and Monet ROMs
-
----
- .../src/main/java/org/telegram/ui/LaunchActivity.java         | 4 +++-
- 1 file changed, 3 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index 0000000..0000000 100644
+index f0bd00ef39..3b6aa05871 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 @@ -307,7 +307,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
@@ -20,7 +11,7 @@ index 0000000..0000000 100644
      public ActionBarLayout actionBarLayout;
      private ActionBarLayout layersActionBarLayout;
      public ActionBarLayout rightActionBarLayout;
-@@ -7278,6 +7278,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -7278,6 +7278,7 @@ protected void onResume() {
              onResumeStaticCallback.run();
              onResumeStaticCallback = null;
          }
@@ -28,7 +19,7 @@ index 0000000..0000000 100644
          if (Theme.selectedAutoNightType == Theme.AUTO_NIGHT_TYPE_SYSTEM) {
              Theme.checkAutoNightThemeConditions();
          }
-@@ -7733,6 +7734,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -7733,6 +7734,7 @@ public void updateDrawState(@NonNull TextPaint ds) {
                      }
                      themeSwitchImageView.setImageBitmap(bitmap);
                      themeSwitchImageView.setVisibility(View.VISIBLE);

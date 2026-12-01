@@ -1,15 +1,5 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Wed, 4 Nov 2026 23:09:45 +0400
-Subject: check the inline bot permission instead of the stickers one
-
----
- .../main/java/org/telegram/messenger/ChatObject.java  | 11 +++++++++++
- .../org/telegram/ui/Adapters/MentionsAdapter.java     |  4 ++--
- 2 files changed, 13 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ChatObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/ChatObject.java
-index 0000000..0000000 100644
+index 2675e7bc1d..e9960571f3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ChatObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ChatObject.java
 @@ -82,6 +82,7 @@ public class ChatObject {
@@ -20,7 +10,7 @@ index 0000000..0000000 100644
  
      public final static int VIDEO_FRAME_NO_FRAME = 0;
      public final static int VIDEO_FRAME_REQUESTING = 1;
-@@ -1633,6 +1634,7 @@ public class ChatObject {
+@@ -1633,6 +1634,7 @@ private static boolean isBannableAction(int action) {
              case ACTION_SEND_REACTIONS:
              case ACTION_SEND_PLAIN:
              case ACTION_MANAGE_LINKED_CHATS:
@@ -28,7 +18,7 @@ index 0000000..0000000 100644
                  return true;
          }
          return false;
-@@ -1698,6 +1700,8 @@ public class ChatObject {
+@@ -1698,6 +1700,8 @@ private static boolean getBannedRight(TLRPC.TL_chatBannedRights rights, int acti
                  return rights.send_plain;
              case ACTION_MANAGE_LINKED_CHATS:
                  return rights.manage_linked_peers;
@@ -37,7 +27,7 @@ index 0000000..0000000 100644
          }
          return false;
      }
-@@ -2165,6 +2169,13 @@ public class ChatObject {
+@@ -2165,6 +2169,13 @@ public static boolean canSendStickers(TLRPC.Chat chat) {
          return canUserDoAction(chat, ACTION_SEND_STICKERS);
      }
  
@@ -52,10 +42,10 @@ index 0000000..0000000 100644
          if (isIgnoredChatRestrictionsForBoosters(chat)) {
              return true;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/MentionsAdapter.java b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/MentionsAdapter.java
-index 0000000..0000000 100644
+index 9c925334d2..07120be55f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/MentionsAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/MentionsAdapter.java
-@@ -499,7 +499,7 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
+@@ -499,7 +499,7 @@ public void setChatInfo(TLRPC.ChatFull chatInfo) {
          if (!inlineMediaEnabled && foundContextBot != null && parentFragment != null) {
              TLRPC.Chat chat = parentFragment.getCurrentChat();
              if (chat != null) {
@@ -64,7 +54,7 @@ index 0000000..0000000 100644
                  if (inlineMediaEnabled) {
                      searchResultUsernames = null;
                      notifyDataSetChanged();
-@@ -573,7 +573,7 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
+@@ -573,7 +573,7 @@ private void processFoundUser(TLRPC.User user) {
              if (parentFragment != null) {
                  TLRPC.Chat chat = parentFragment.getCurrentChat();
                  if (chat != null) {

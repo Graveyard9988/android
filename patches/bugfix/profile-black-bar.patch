@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Tue, 12 May 2026 20:36:20 +0200
-Subject: fix black bar glitch in profiles with peercolor
-
----
- .../src/main/java/org/telegram/ui/ProfileActivity.java        | 4 +++-
- 1 file changed, 3 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 0000000..0000000 100644
+index 4c4a313f93..49024d30ba 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -1271,6 +1271,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -1271,6 +1271,7 @@ public void setBackgroundColor(int color) {
          private final Paint backgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
  
          public void setBackgroundColorId(MessagesController.PeerColor peerColor, boolean animated) {
@@ -19,7 +10,7 @@ index 0000000..0000000 100644
              if (peerColor != null) {
                  hasColorById = true;
                  color1 = peerColor.getBgColor1(Theme.isCurrentThemeDark());
-@@ -1297,9 +1298,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -1297,9 +1298,10 @@ public void setBackgroundColorId(MessagesController.PeerColor peerColor, boolean
                      btnColor = Theme.multAlpha(PeerColorActivity.adaptProfileEmojiColor(getThemedColor(Theme.key_actionBarDefault)), .15f);
                  }
              }

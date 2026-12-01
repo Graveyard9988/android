@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Tue, 23 Jun 2026 17:19:08 +0400
-Subject: fix photo viewer dismissing keyboard (and also breaking close animation target), by essentially reverting to its pre-12.8 behavior
-
----
- .../org/telegram/ui/Components/SharedMediaLayout.java  |  2 +-
- .../src/main/java/org/telegram/ui/LaunchActivity.java  | 10 +++++++---
- 2 files changed, 8 insertions(+), 4 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index 0000000..0000000 100644
+index 8d67322c7c..14fe74af06 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-@@ -1390,7 +1390,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -1390,7 +1390,7 @@ public PhotoViewer.PlaceProviderObject getPlaceForPhoto(MessageObject messageObj
                      object.viewX = coords[0];
                      object.viewY = coords[1] - (Build.VERSION.SDK_INT >= 21 ? 0 : AndroidUtilities.statusBarHeight);
                      object.parentView = listView;
@@ -22,10 +12,10 @@ index 0000000..0000000 100644
                      object.animatingImageViewYOffset = -coords[1];
                      object.imageReceiver = imageReceiver;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index 0000000..0000000 100644
+index de2b65b9f6..b2b235c879 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -9498,14 +9498,18 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -9498,14 +9498,18 @@ public int getMainFragmentsStackSize() {
      private int reasonsToHideMainContent = 0;
      private int reasonsToHideDecorView = 0;
  

@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 21 Sep 2026 22:06:55 +0300
-Subject: separator after mention
-
----
- .../java/org/telegram/ui/ChatActivity.java    | 20 +++++++++++--------
- 1 file changed, 12 insertions(+), 8 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index e71ec756a9..b06689490e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -385,6 +385,7 @@ import me.vkryl.core.reference.ReferenceList;
+@@ -385,6 +385,7 @@ public class ChatActivity extends BaseFragment implements
  import desu.inugram.InuConfig;
  import desu.inugram.helpers.chat.ChatHelper;
  import desu.inugram.helpers.chat.ChatActionsHelper;
@@ -19,7 +10,7 @@ index 0000000..0000000 100644
  
  @SuppressWarnings("unchecked")
  public class ChatActivity extends BaseFragment implements
-@@ -7510,7 +7511,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -7510,7 +7511,7 @@ public long getDialogId() {
                  } else {
                      String username = ChatObject.getPublicUsername(chat);
                      if (username != null) {
@@ -28,7 +19,7 @@ index 0000000..0000000 100644
                      }
                  }
              } else if (object instanceof TLRPC.User) {
-@@ -7519,11 +7520,13 @@ public class ChatActivity extends BaseFragment implements
+@@ -7519,11 +7520,13 @@ public long getDialogId() {
                      searchUserMessages(user, null);
                  } else {
                      if (UserObject.getPublicUsername(user) != null) {
@@ -45,7 +36,7 @@ index 0000000..0000000 100644
                          chatActivityEnterView.replaceWithText(start, len, spannable, false);
                      }
                  }
-@@ -41467,7 +41470,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -41467,7 +41470,7 @@ private void appendMention(TLRPC.Chat chat) {
                  }
                  String username = ChatObject.getPublicUsername(chat);
                  if (username != null) {
@@ -54,7 +45,7 @@ index 0000000..0000000 100644
                  } else {
                      return;
                  }
-@@ -41493,11 +41496,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -41493,11 +41496,12 @@ private void appendMention(TLRPC.User user) {
                  }
                  String username = UserObject.getPublicUsername(user);
                  if (username != null) {

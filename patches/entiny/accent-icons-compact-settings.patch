@@ -1,19 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sun, 15 Nov 2026 21:51:40 +0200
-Subject: Accent-colored settings icons draw flat rounded plates in monet tones, compact settings rows hide descriptions, and the entinyGram row icon gets a gradient.
-
----
- .../src/main/java/org/telegram/ui/Cells/TextCell.java         | 4 ++--
- .../java/org/telegram/ui/Components/IconBackgroundColors.java | 2 +-
- .../src/main/java/org/telegram/ui/SettingsActivity.java       | 3 +++
- 3 files changed, 6 insertions(+), 3 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java
-index 0000000..0000000 100644
+index a7fc692f08..d1627a061d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java
-@@ -736,8 +736,8 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
+@@ -736,8 +736,8 @@ public void setColorfulIcon(int colorTop, int colorBottom, int resId, boolean fo
          final boolean border = resourcesProvider != null ? resourcesProvider.isDark() : Theme.isCurrentThemeDark();
          SettingsActivity.SettingCell.Background drawable = new SettingsActivity.SettingCell.Background();
          drawable.setColor(colorTop, colorBottom);
@@ -25,7 +14,7 @@ index 0000000..0000000 100644
          }
          drawable.setDrawBorder(border);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/IconBackgroundColors.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/IconBackgroundColors.java
-index 0000000..0000000 100644
+index db01911867..6686fd3239 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/IconBackgroundColors.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/IconBackgroundColors.java
 @@ -14,7 +14,7 @@ public enum IconBackgroundColors {
@@ -38,10 +27,10 @@ index 0000000..0000000 100644
      public final int top;
      public final int bottom;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index 0000000..0000000 100644
+index ccf29c520b..9d987fbc3c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -1379,6 +1379,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -1379,6 +1379,7 @@ public void set(
              iconBackground.setColor(iconColorTop, iconColorBottom);
              iconView.setImageResource(icon);
              titleView.setText(title);
@@ -49,7 +38,7 @@ index 0000000..0000000 100644
              subtitleView.setVisibility((twoLines = !TextUtils.isEmpty(subtitle)) ? View.VISIBLE : View.GONE);
              subtitleView.setText(subtitle);
              setValue(value);
-@@ -1418,6 +1419,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -1418,6 +1419,8 @@ public Background() {
              }
  
              public void setColor(int topColor, int bottomColor) {

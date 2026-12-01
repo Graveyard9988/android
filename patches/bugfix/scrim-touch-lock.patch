@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Tue, 1 Sep 2026 00:20:31 +0400
-Subject: lock scroll/swipes when long-tap scrim is rendered in ChatActivity
-
----
- .../java/org/telegram/ui/ChatActivity.java    | 37 +++++++++++++++----
- 1 file changed, 30 insertions(+), 7 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 3732af22f1..bb98989c99 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -4812,6 +4812,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -4812,6 +4812,9 @@ public boolean onInterceptTouchEvent(MotionEvent e) {
                  if (quickShareSelectorOverlay != null && quickShareSelectorOverlay.isActive()) {
                      return false;
                  }
@@ -21,7 +12,7 @@ index 0000000..0000000 100644
                  boolean result = super.onInterceptTouchEvent(e);
                  if (actionBar.isActionModeShowed() || isReport()) {
                      return result;
-@@ -5211,6 +5214,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -5211,6 +5214,9 @@ public boolean dispatchTouchEvent(MotionEvent ev) {
  
              @Override
              public boolean onTouchEvent(MotionEvent e) {
@@ -31,7 +22,7 @@ index 0000000..0000000 100644
                  textSelectionHelper.checkSelectionCancel(e);
                  if (e.getAction() == MotionEvent.ACTION_DOWN) {
                      scrollByTouch = true;
-@@ -38226,7 +38232,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -38226,7 +38232,7 @@ public boolean canBeginSlide() {
          if (animatorSearchResultAsListVisibility.getValue()) {
              return false;
          }
@@ -40,7 +31,7 @@ index 0000000..0000000 100644
              && (quickShareSelectorOverlay == null || !quickShareSelectorOverlay.isActive());
      }
  
-@@ -38241,7 +38247,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -38241,7 +38247,7 @@ public boolean isSwipeBackEnabled(MotionEvent event) {
          if (animatorSearchResultAsListVisibility.getValue()) {
              return false;
          }
@@ -49,7 +40,7 @@ index 0000000..0000000 100644
              && (quickShareSelectorOverlay == null || !quickShareSelectorOverlay.isActive());
      }
  
-@@ -45660,6 +45666,23 @@ public class ChatActivity extends BaseFragment implements
+@@ -45660,6 +45666,23 @@ public void showPremiumFloodWaitBulletin(final boolean isUpload) {
          ).setDuration(8000).show(true);
      }
  
@@ -73,7 +64,7 @@ index 0000000..0000000 100644
      public void didLongPressLink(ChatMessageCell cell, MessageObject messageObject, CharacterStyle span, String str) {
          final ItemOptions options = ItemOptions.makeOptions(ChatActivity.this, cell, true);
          final ScrimOptions dialog = new ScrimOptions(getContext(), themeDelegate);
-@@ -45811,7 +45834,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -45811,7 +45834,7 @@ public void didLongPressLink(ChatMessageCell cell, MessageObject messageObject, 
          } else {
              dialog.setScrim(cell, span, null);
          }
@@ -82,7 +73,7 @@ index 0000000..0000000 100644
      }
  
      public void didLongPressFormattedDate(ChatMessageCell cell, CharacterStyle span, String originalText, TLRPC.TL_messageEntityFormattedDate entity) {
-@@ -45891,7 +45914,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -45891,7 +45914,7 @@ public void didLongPressFormattedDate(ChatMessageCell cell, CharacterStyle span,
  
          dialog.setItemOptions(options);
          dialog.setScrim(cell, span, s);
@@ -91,7 +82,7 @@ index 0000000..0000000 100644
      }
  
  
-@@ -45988,7 +46011,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -45988,7 +46011,7 @@ public void didLongPressCard(ChatMessageCell cell, CharacterStyle link, String c
  
              dialog.setItemOptions(options);
              dialog.setScrim(cell, link, null);
@@ -100,7 +91,7 @@ index 0000000..0000000 100644
          }), null, null, 0, getMessagesController().webFileDatacenterId, ConnectionsManager.ConnectionTypeGeneric, true);
          progress.onCancel(() -> getConnectionsManager().cancelRequest(reqId, true));
          progress.init();
-@@ -46041,7 +46064,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -46041,7 +46064,7 @@ public void didLongPressUsername(ChatMessageCell cell, CharacterStyle link, Stri
  
              dialog.setItemOptions(options);
              dialog.setScrim(cell, link, null);
@@ -109,7 +100,7 @@ index 0000000..0000000 100644
          };
          if (true || BuildVars.DEBUG_PRIVATE_VERSION) {
              TL_account.checkUsername req2 = new TL_account.checkUsername();
-@@ -46281,7 +46304,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -46281,7 +46304,7 @@ public void didPressPhoneNumber(ChatMessageCell cell, CharacterStyle link, Strin
              } else {
                  dialog.setScrim(cell, link, null);
              }

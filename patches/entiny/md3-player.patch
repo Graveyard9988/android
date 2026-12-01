@@ -1,23 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 26 Oct 2026 00:07:48 +0200
-Subject: md3 player
-
----
- .../org/telegram/messenger/MediaController.java   |  2 ++
- .../main/java/org/telegram/ui/ChatActivity.java   |  2 +-
- .../ui/Components/FragmentContextView.java        | 15 +++++++++------
- .../java/org/telegram/ui/DialogsActivity.java     |  8 ++++----
- .../main/java/org/telegram/ui/LaunchActivity.java |  2 +-
- .../java/org/telegram/ui/MainTabsActivity.java    |  2 ++
- .../java/org/telegram/ui/ProfileActivity.java     |  2 +-
- 7 files changed, 20 insertions(+), 13 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 0000000..0000000 100644
+index e18e17fff3..21cfa6bf9d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -4152,6 +4152,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -4152,6 +4152,8 @@ public boolean needUpdate() {
                          if (Math.abs(currentMusicPlaybackSpeed - 1.0f) > 0.001f) {
                              audioPlayer.setPlaybackSpeed(Math.round(currentMusicPlaybackSpeed * 10f) / 10f);
                          }
@@ -27,10 +12,10 @@ index 0000000..0000000 100644
                  }
                  if (messageObject.forceSeekTo >= 0) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 31df3fe07e..93ec28bf3c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -38353,7 +38353,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -38353,7 +38353,7 @@ private void didPressMessageUrl(CharacterStyle url, boolean longPress, MessageOb
                      cell.resetPressedLink(-1);
                  }
                  if (!messageObject.isVoice()) {
@@ -40,10 +25,10 @@ index 0000000..0000000 100644
              } else if (str.startsWith("tonaddress:")) {
                  didPressTonAddress(cell, url, str.substring(11));
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentContextView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentContextView.java
-index 0000000..0000000 100644
+index 1d6e3f367f..b09fefbf18 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentContextView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentContextView.java
-@@ -770,9 +770,9 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
+@@ -770,9 +770,9 @@ public boolean dispatchTouchEvent(MotionEvent ev) {
                      if (messageObject.isMusic()) {
                          final Activity activity = AndroidUtilities.findActivity(getContext());
                          if (activity instanceof LaunchActivity) {
@@ -55,7 +40,7 @@ index 0000000..0000000 100644
                          }
                      } else {
                          long dialogId = 0;
-@@ -1200,6 +1200,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
+@@ -1200,6 +1200,7 @@ private void updateStyle(@Style int style, boolean force) {
              }
          }
          currentStyle = style;
@@ -63,7 +48,7 @@ index 0000000..0000000 100644
          frameLayout.setWillNotDraw(currentStyle != STYLE_INACTIVE_GROUP_CALL);
          if (style != STYLE_INACTIVE_GROUP_CALL) {
              notifyButtonEnabled = false;
-@@ -1302,7 +1303,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
+@@ -1302,7 +1303,7 @@ private void updateStyle(@Style int style, boolean force) {
                  titleTextView.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 36, Gravity.LEFT | Gravity.TOP, 37, 0, (isSideMenued ? 64 : 0) + 36, 0));
                  createPlaybackSpeedButton();
                  if (playbackSpeedButton != null) {
@@ -72,7 +57,7 @@ index 0000000..0000000 100644
                      playbackSpeedButton.setTag(1);
                  }
                  closeButton.setContentDescription(getString(R.string.AccDescrClosePlayer));
-@@ -1636,6 +1637,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
+@@ -1636,6 +1637,7 @@ public void didReceivedNotification(int id, int account, Object... args) {
      float micAmplitude;
  
      public int getStyleHeight() {
@@ -80,7 +65,7 @@ index 0000000..0000000 100644
          return currentStyle == STYLE_INACTIVE_GROUP_CALL ? 48 : 36;
      }
  
-@@ -1859,7 +1861,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
+@@ -1859,7 +1861,7 @@ private void checkPlayer(boolean create) {
              }
          }
          boolean wasVisible = visible;
@@ -89,7 +74,7 @@ index 0000000..0000000 100644
              lastMessageObject = null;
              boolean callAvailable = supportsCalls && VoIPService.getSharedInstance() != null && !VoIPService.getSharedInstance().isHangingUp() && VoIPService.getSharedInstance().getCallState() != VoIPService.STATE_WAITING_INCOMING && !GroupCallPip.isShowing();
              if (!isPlayingVoice() && !callAvailable && chatActivity != null && !GroupCallPip.isShowing()) {
-@@ -1930,7 +1932,8 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
+@@ -1930,7 +1932,8 @@ public void onAnimationEnd(Animator animation) {
                  return;
              }
              int prevStyle = currentStyle;
@@ -99,7 +84,7 @@ index 0000000..0000000 100644
              if (create && topPadding == 0) {
                  setTopPadding(AndroidUtilities.dp2(getStyleHeight()));
                  if (delegate != null) {
-@@ -2688,7 +2691,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
+@@ -2688,7 +2691,7 @@ protected void dispatchDraw(@NonNull Canvas canvas) {
          }
          super.dispatchDraw(canvas);
  
@@ -109,10 +94,10 @@ index 0000000..0000000 100644
              if (playingMessageObject != null) {
                  final float left = -dpf2(1);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 0000000..0000000 100644
+index 631dacb334..a45f74cd7a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -9139,8 +9139,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9139,8 +9139,8 @@ private void updateFloatingButtonVisibility(boolean animated) {
          }
      }
  
@@ -123,7 +108,7 @@ index 0000000..0000000 100644
          final float baseTranslationY = top
              - floatingButtonPanOffset;
  
-@@ -14497,7 +14497,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14499,7 +14499,7 @@ private int calculateListViewPaddingBottom() {
          } else if (communityId != 0) {
              return navigationBarHeight + dp(12 + 48 + 12);
          } else {
@@ -132,7 +117,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -14555,7 +14555,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14557,7 +14557,7 @@ private void checkUi_fadeView() {
          }
      }
  
@@ -142,10 +127,10 @@ index 0000000..0000000 100644
              final int listPaddingBottom = calculateListViewPaddingBottom();
              for (int i = 0; i < viewPages.length; i++) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index 0000000..0000000 100644
+index f8d87a1e44..e2c73ebd4f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -3190,7 +3190,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -3190,7 +3190,7 @@ private boolean handleIntent(Intent intent, boolean isNew, boolean restore, bool
              } else if (showPlayer) {
                  if (!actionBarLayout.getFragmentStack().isEmpty()) {
                      BaseFragment fragment = actionBarLayout.getFragmentStack().get(0);
@@ -155,10 +140,10 @@ index 0000000..0000000 100644
                  pushOpened = false;
              } else if (showLocations) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 0000000..0000000 100644
+index 9b82b72d7d..32ceafc822 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -498,6 +498,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -498,6 +498,7 @@ public View createView(Context context) {
          fadeView.setBackground(fadeDrawable);
  
          contentView.addView(fadeView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.BOTTOM));
@@ -166,7 +151,7 @@ index 0000000..0000000 100644
  
          tabsViewWrapper = new FrameLayout(context) {
              @Override
-@@ -1199,6 +1200,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -1199,6 +1200,7 @@ public void onFactorChanged(int id, float factor, float fraction, FactorAnimator
      }
  
      private void checkUi_fadeView() {
@@ -175,10 +160,10 @@ index 0000000..0000000 100644
              return;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 0000000..0000000 100644
+index 2bfbc27736..3cc87e8998 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -3911,7 +3911,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -3911,7 +3911,7 @@ public void updateTabs(boolean animated) {
                              MediaController.getInstance().playMessage(savedMusicList.list.get(0));
                          }
                      }

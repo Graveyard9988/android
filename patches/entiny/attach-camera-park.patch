@@ -1,14 +1,5 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 30 Nov 2026 15:24:43 +0200
-Subject: Turn the attach menu camera off while its tile is scrolled off screen, under the optimized attachment menu toggle.
-
----
- .../telegram/ui/Components/ChatAttachAlertPhotoLayout.java    | 4 ++++
- 1 file changed, 4 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-index 0000000..0000000 100644
+index ee25a5a95a..344f189ac1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
 @@ -135,6 +135,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
@@ -19,7 +10,7 @@ index 0000000..0000000 100644
  
      private RecyclerListView cameraPhotoRecyclerView;
      private LinearLayoutManager cameraPhotoLayoutManager;
-@@ -2626,6 +2627,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -2626,6 +2627,7 @@ public void showCamera() {
          if (parentAlert.paused || !mediaEnabled || !CameraView.isCameraAllowed()) {
              return;
          }
@@ -27,7 +18,7 @@ index 0000000..0000000 100644
          if (cameraView == null) {
              final boolean lazy = !LiteMode.isEnabled(LiteMode.FLAGS_CHAT);
              cameraView = new CameraViewInternal(getContext(), isCameraFrontfaceBeforeEnteringEditMode != null ? isCameraFrontfaceBeforeEnteringEditMode : parentAlert.openWithFrontFaceCamera, lazy);
-@@ -4872,6 +4874,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -4872,6 +4874,7 @@ private void draw(@Nullable Canvas c, @NonNull RecyclerView parent, @Nullable IB
                      if (builder != null) {
                          builder.unsupported();
                      }
@@ -35,7 +26,7 @@ index 0000000..0000000 100644
                      return;
                  }
              }
-@@ -4879,6 +4882,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -4879,6 +4882,7 @@ private void draw(@Nullable Canvas c, @NonNull RecyclerView parent, @Nullable IB
              final int left = viewHolder.itemView.getLeft();
              final int right = left + itemSize;
              final int bottom = top + desu.inugram.helpers.chat.AttachCameraHelper.cameraTileHeight(itemSize, dp(GAP));

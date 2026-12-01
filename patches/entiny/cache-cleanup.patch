@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sat, 21 Nov 2026 21:29:49 +0200
-Subject: Fix clearable cache accounting and report bytes actually removed.
-
----
- .../java/org/telegram/messenger/FileLog.java  |  48 ++++---
- .../org/telegram/ui/CacheControlActivity.java | 127 +++++++++---------
- 2 files changed, 95 insertions(+), 80 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLog.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLog.java
-index 0000000..0000000 100644
+index fd76e5703a..6dd77ded5f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLog.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLog.java
-@@ -617,30 +617,44 @@ public class FileLog {
+@@ -617,30 +617,44 @@ public static void w(final String message) {
      }
  
      public static void cleanupLogs() {
@@ -21,17 +11,13 @@ index 0000000..0000000 100644
 +
 +    public static long inu_cleanupLogs() {
          ensureInitied();
--        File dir = AndroidUtilities.getLogsDir();
--        if (dir == null) {
--            return;
 +        long clearedSize = 0;
 +        for (File file : inu_getCleanableLogs()) {
 +            long size = file.length();
 +            if (file.delete()) {
 +                clearedSize += size;
 +            }
-         }
--        File[] files = dir.listFiles();
++        }
 +        return clearedSize;
 +    }
 +
@@ -45,7 +31,11 @@ index 0000000..0000000 100644
 +
 +    private static ArrayList<File> inu_getCleanableLogs() {
 +        ArrayList<File> cleanable = new ArrayList<>();
-+        File dir = AndroidUtilities.getLogsDir();
+         File dir = AndroidUtilities.getLogsDir();
+-        if (dir == null) {
+-            return;
+-        }
+-        File[] files = dir.listFiles();
 +        File[] files = dir == null ? null : dir.listFiles();
          if (files != null) {
 -            for (int a = 0; a < files.length; a++) {
@@ -60,13 +50,15 @@ index 0000000..0000000 100644
 -                    continue;
 -                }
 -                if (getInstance().tlRequestsFile != null && file.getAbsolutePath().equals(getInstance().tlRequestsFile.getAbsolutePath())) {
+-                    continue;
+-                }
+-                file.delete();
 +            FileLog log = Instance;
 +            for (File file : files) {
 +                if (log != null && (file.equals(log.currentFile) || file.equals(log.networkFile) ||
 +                        file.equals(log.tonlibFile) || file.equals(log.tlRequestsFile))) {
-                     continue;
-                 }
--                file.delete();
++                    continue;
++                }
 +                cleanable.add(file);
              }
          }
@@ -75,10 +67,10 @@ index 0000000..0000000 100644
  
      public static class IgnoreSentException extends Exception{
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java
-index 0000000..0000000 100644
+index e30904e35a..4db1b319b8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java
-@@ -245,7 +245,7 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+@@ -245,7 +245,7 @@ public static void calculateTotalSize(Utilities.Callback<Long> onDone) {
                  return;
              }
          }
@@ -87,7 +79,7 @@ index 0000000..0000000 100644
              canceled = false;
              long cacheSize = getDirectorySize(FileLoader.checkDirectory(FileLoader.MEDIA_DIR_CACHE), 5);
              long cacheTempSize = getDirectorySize(FileLoader.checkDirectory(FileLoader.MEDIA_DIR_CACHE), 4);
-@@ -261,7 +261,7 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+@@ -261,7 +261,7 @@ public static void calculateTotalSize(Utilities.Callback<Long> onDone) {
              stickersCacheSize += getDirectorySize(FileLoader.checkDirectory(FileLoader.MEDIA_DIR_CACHE), 3);
              long audioSize = getDirectorySize(FileLoader.checkDirectory(FileLoader.MEDIA_DIR_AUDIO), 0);
              long storiesSize = getDirectorySize(FileLoader.checkDirectory(FileLoader.MEDIA_DIR_STORIES), 0);
@@ -96,7 +88,7 @@ index 0000000..0000000 100644
              if (!BuildVars.DEBUG_VERSION && logsSize < 1024 * 1024 * 256) {
                  logsSize = 0;
              }
-@@ -272,7 +272,7 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+@@ -272,7 +272,7 @@ public static void calculateTotalSize(Utilities.Callback<Long> onDone) {
                      onDone.run(totalSize);
                  });
              }
@@ -105,7 +97,7 @@ index 0000000..0000000 100644
      }
  
      public static void resetCalculatedTotalSIze() {
-@@ -326,7 +326,7 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+@@ -326,7 +326,7 @@ public boolean onFragmentCreate() {
          databaseSize = MessagesStorage.getInstance(currentAccount).getDatabaseSize();
          loadingDialogs = true;
  
@@ -114,7 +106,7 @@ index 0000000..0000000 100644
              cacheSize = getDirectorySize(FileLoader.checkDirectory(FileLoader.MEDIA_DIR_CACHE), 5);
              if (canceled) {
                  return;
-@@ -347,7 +347,7 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+@@ -347,7 +347,7 @@ public boolean onFragmentCreate() {
              if (canceled) {
                  return;
              }
@@ -123,7 +115,7 @@ index 0000000..0000000 100644
              if (!BuildVars.DEBUG_VERSION && logsSize < 1024 * 1024 * 256) {
                  logsSize = 0;
              }
-@@ -414,7 +414,7 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+@@ -414,7 +414,7 @@ public boolean onFragmentCreate() {
              });
  
              loadDialogEntities();
@@ -132,7 +124,7 @@ index 0000000..0000000 100644
  
          fragmentCreateTime = System.currentTimeMillis();
          updateRows(false);
-@@ -830,8 +830,19 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+@@ -830,8 +830,19 @@ private static long getDirectorySize(File dir, int documentsMusicType) {
          }
          long size = 0;
          if (dir.isDirectory()) {
@@ -154,7 +146,7 @@ index 0000000..0000000 100644
              size += dir.length();
          }
          return size;
-@@ -850,9 +861,9 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+@@ -850,9 +861,9 @@ private void cleanupFolders(Utilities.Callback2<Float, Boolean> onProgress, Runn
  //        progressDialog.setCanCancel(false);
  //        progressDialog.showDelayed(500);
          getFileLoader().cancelLoadAllFiles();
@@ -166,7 +158,7 @@ index 0000000..0000000 100644
          setCacheModel(null);
          loadingDialogs = true;
  //        updateRows();
-@@ -866,6 +877,22 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+@@ -866,6 +877,22 @@ private void cleanupFolders(Utilities.Callback2<Float, Boolean> onProgress, Runn
      private static int LISTDIR_DOCTYPE2_TEMP = 4;
      private static int LISTDIR_DOCTYPE2_OTHER = 5;
  
@@ -189,7 +181,7 @@ index 0000000..0000000 100644
      public static int countDirJava(String fileName, int docType) {
          int count = 0;
          File dir = new File(fileName);
-@@ -879,22 +906,8 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+@@ -879,22 +906,8 @@ public static int countDirJava(String fileName, int docType) {
                      continue;
                  }
  
@@ -214,7 +206,7 @@ index 0000000..0000000 100644
                  }
  
                  if (entry.isDirectory()) {
-@@ -907,7 +920,8 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+@@ -907,7 +920,8 @@ public static int countDirJava(String fileName, int docType) {
          return count;
      }
  
@@ -224,7 +216,7 @@ index 0000000..0000000 100644
          int count = countDirJava(fileName, docType);
          if (p == null) {
              p = new int[] { 0 };
-@@ -915,7 +929,7 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+@@ -915,7 +929,7 @@ public static long cleanDirJava(String fileName, int docType, int[] p, Utilities
          File dir = new File(fileName);
          if (dir.exists()) {
              File[] entries = dir.listFiles();
@@ -233,7 +225,7 @@ index 0000000..0000000 100644
              for (int i = 0; i < entries.length; ++i) {
                  File entry = entries[i];
                  String name = entry.getName();
-@@ -923,31 +937,22 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+@@ -923,31 +937,22 @@ public static long cleanDirJava(String fileName, int docType, int[] p, Utilities
                      continue;
                  }
  
@@ -274,7 +266,7 @@ index 0000000..0000000 100644
  
                      p[0]++;
                      if (onProgress != null) {
-@@ -956,6 +961,7 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+@@ -956,6 +961,7 @@ public static long cleanDirJava(String fileName, int docType, int[] p, Utilities
                  }
              }
          }
@@ -282,7 +274,7 @@ index 0000000..0000000 100644
      }
  
      private void cleanupFoldersInternal(Utilities.Callback2<Float, Boolean> onProgress, Runnable onDone) {
-@@ -981,37 +987,27 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+@@ -981,37 +987,27 @@ private void cleanupFoldersInternal(Utilities.Callback2<Float, Boolean> onProgre
              int documentsMusicType = 0;
              if (a == 0) {
                  type = FileLoader.MEDIA_DIR_IMAGE;
@@ -320,7 +312,7 @@ index 0000000..0000000 100644
                  documentsMusicType = 1;
                  type = 0;
              }
-@@ -1020,14 +1016,17 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+@@ -1020,14 +1016,17 @@ private void cleanupFoldersInternal(Utilities.Callback2<Float, Boolean> onProgre
              }
              if (a == 7) {
                  try {
@@ -340,7 +332,7 @@ index 0000000..0000000 100644
                  file = null;
              } else if (type == 100) {
                  file = new File(FileLoader.checkDirectory(FileLoader.MEDIA_DIR_CACHE), "acache");
-@@ -1035,14 +1034,14 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+@@ -1035,14 +1034,14 @@ private void cleanupFoldersInternal(Utilities.Callback2<Float, Boolean> onProgre
                  file = FileLoader.checkDirectory(type);
              }
              if (file != null) {
@@ -357,7 +349,7 @@ index 0000000..0000000 100644
                  }
                  clearDirI[0]++;
                  next.run();
-@@ -1057,7 +1056,7 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+@@ -1057,7 +1056,7 @@ private void cleanupFoldersInternal(Utilities.Callback2<Float, Boolean> onProgre
                  file = FileLoader.checkDirectory(publicDirectoryType);
  
                  if (file != null) {
@@ -366,7 +358,7 @@ index 0000000..0000000 100644
                  }
                  clearDirI[0]++;
                  next.run();
-@@ -1065,14 +1064,14 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+@@ -1065,14 +1064,14 @@ private void cleanupFoldersInternal(Utilities.Callback2<Float, Boolean> onProgre
              if (type == FileLoader.MEDIA_DIR_DOCUMENT) {
                  file = FileLoader.checkDirectory(FileLoader.MEDIA_DIR_FILES);
                  if (file != null) {
@@ -383,7 +375,7 @@ index 0000000..0000000 100644
              } else if (type == FileLoader.MEDIA_DIR_CACHE) {
                  cacheSize = getDirectorySize(FileLoader.checkDirectory(FileLoader.MEDIA_DIR_CACHE), 5);
                  cacheTempSize = getDirectorySize(FileLoader.checkDirectory(FileLoader.MEDIA_DIR_CACHE), 4);
-@@ -1144,6 +1143,8 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+@@ -1144,6 +1143,8 @@ private void cleanupFoldersInternal(Utilities.Callback2<Float, Boolean> onProgre
              }, 150);
              MediaDataController.getInstance(currentAccount).checkAllMedia(true);
  

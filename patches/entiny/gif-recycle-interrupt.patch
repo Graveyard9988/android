@@ -1,25 +1,16 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 2 Nov 2026 15:14:52 +0200
-Subject: clear a pending interrupt before recycling animated drawables
-
----
- .../src/main/java/org/telegram/messenger/ImageLoader.java       | 2 ++
- 1 file changed, 2 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
-index 0000000..0000000 100644
+index 7a1390a794..0c4094c74d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
-@@ -1183,6 +1183,7 @@ public class ImageLoader {
-                 if (fistFrame) {
+@@ -1184,6 +1184,7 @@ private void runInternal() {
                      Bitmap bitmap = fileDrawable.getFrameAtTime(0, false);
  
-+                    Thread.interrupted();
                      Thread.interrupted();
++                    Thread.interrupted();
                      fileDrawable.recycle();
                      if (bitmap == null) {
-@@ -1683,6 +1684,7 @@ public class ImageLoader {
+                         onPostExecute(null);
+@@ -1683,6 +1684,7 @@ private Bitmap getVideoFrame(File file) {
              try {
                  return fileDrawable.getFrameAtTime(0, true);
              } finally {

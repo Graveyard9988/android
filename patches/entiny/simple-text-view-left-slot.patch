@@ -1,14 +1,5 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Wed, 9 Sep 2026 16:14:55 +0300
-Subject: Add a left-drawable click slot to SimpleTextView, mirroring the existing right one
-
----
- .../telegram/ui/ActionBar/SimpleTextView.java | 41 ++++++++++++++++++-
- 1 file changed, 40 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java
-index 0000000..0000000 100644
+index 6ddb15077e..c0c5263ee4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java
 @@ -102,6 +102,8 @@ public class SimpleTextView extends View implements Drawable.Callback {
@@ -29,7 +20,7 @@ index 0000000..0000000 100644
      private float touchDownX, touchDownY;
  
      private AnimatedEmojiSpan.EmojiGroupedSpans emojiStack;
-@@ -1139,6 +1143,8 @@ public class SimpleTextView extends View implements Drawable.Callback {
+@@ -1139,6 +1143,8 @@ protected void onDraw(Canvas canvas) {
                  y = getPaddingTop() + (textHeight - dh) / 2 + leftDrawableTopPadding;
              }
              leftDrawable.setBounds(x, y, x + dw, y + dh);
@@ -38,7 +29,7 @@ index 0000000..0000000 100644
              leftDrawable.draw(canvas);
          }
          if (rightDrawable != null && rightDrawableOutside) {
-@@ -1375,6 +1381,12 @@ public class SimpleTextView extends View implements Drawable.Callback {
+@@ -1375,6 +1381,12 @@ public void setRightDrawable2OnClick(OnClickListener onClickListener) {
          rightDrawable2OnClickListener = onClickListener;
      }
  
@@ -51,7 +42,7 @@ index 0000000..0000000 100644
      @Override
      public boolean onTouchEvent(MotionEvent event) {
          if (event.getAction() == MotionEvent.ACTION_DOWN) {
-@@ -1397,6 +1409,11 @@ public class SimpleTextView extends View implements Drawable.Callback {
+@@ -1397,6 +1409,11 @@ public boolean onTouchEvent(MotionEvent event) {
                      in1 = false;
                  }
              }
@@ -63,7 +54,7 @@ index 0000000..0000000 100644
              if (in1) {
                  maybeClick = true;
                  touchDownX = event.getX();
-@@ -1413,6 +1430,14 @@ public class SimpleTextView extends View implements Drawable.Callback {
+@@ -1413,6 +1430,14 @@ public boolean onTouchEvent(MotionEvent event) {
                  if (rightDrawable2 instanceof PressableDrawable) {
                      ((PressableDrawable) rightDrawable2).setPressed(true);
                  }
@@ -78,7 +69,7 @@ index 0000000..0000000 100644
              }
          } else if (event.getAction() == MotionEvent.ACTION_MOVE) {
              if (maybeClick && (Math.abs(event.getX() - touchDownX) >= AndroidUtilities.touchSlop || Math.abs(event.getY() - touchDownY) >= AndroidUtilities.touchSlop)) {
-@@ -1429,6 +1454,13 @@ public class SimpleTextView extends View implements Drawable.Callback {
+@@ -1429,6 +1454,13 @@ public boolean onTouchEvent(MotionEvent event) {
                      ((PressableDrawable) rightDrawable2).setPressed(false);
                  }
              }
@@ -92,7 +83,7 @@ index 0000000..0000000 100644
          } else if (event.getAction() == MotionEvent.ACTION_UP || event.getAction() == MotionEvent.ACTION_CANCEL) {
              if (maybeClick && event.getAction() == MotionEvent.ACTION_UP) {
                  rightDrawableOnClickListener.onClick(this);
-@@ -1436,17 +1468,24 @@ public class SimpleTextView extends View implements Drawable.Callback {
+@@ -1436,17 +1468,24 @@ public boolean onTouchEvent(MotionEvent event) {
              if (maybeClick2 && event.getAction() == MotionEvent.ACTION_UP) {
                  rightDrawable2OnClickListener.onClick(this);
              }

@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Thu, 4 Jun 2026 03:59:31 +0300
-Subject: hopefully fix chat avatar listener leak (causing a ChatActivity memory leak)
-
----
- .../ui/Components/ChatAvatarContainer.java    | 19 +++++++++++++------
- 1 file changed, 13 insertions(+), 6 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-index 0000000..0000000 100644
+index 5161444ff3..566b30232a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-@@ -1037,9 +1037,12 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -1037,9 +1037,12 @@ public TextPaint getSubtitlePaint() {
      }
  
      public void onDestroy() {
@@ -24,7 +15,7 @@ index 0000000..0000000 100644
      }
  
      private void setTypingAnimation(boolean start) {
-@@ -1548,6 +1551,16 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -1548,6 +1551,16 @@ protected void onAttachedToWindow() {
      @Override
      protected void onDetachedFromWindow() {
          super.onDetachedFromWindow();
@@ -41,7 +32,7 @@ index 0000000..0000000 100644
          if (parentFragment != null) {
              NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.didUpdateConnectionState);
              NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.emojiLoaded);
-@@ -1555,12 +1568,6 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -1555,12 +1568,6 @@ protected void onDetachedFromWindow() {
                  NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.savedMessagesDialogsUpdate);
              }
          }

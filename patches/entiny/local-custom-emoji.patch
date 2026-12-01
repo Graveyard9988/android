@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Wed, 9 Sep 2026 16:01:53 +0300
-Subject: Send premium custom emoji as local emoji links
-
----
- .../main/java/org/telegram/messenger/MessageObject.java   | 8 +++++---
- .../java/org/telegram/messenger/SendMessagesHelper.java   | 8 ++++----
- 2 files changed, 9 insertions(+), 7 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 0000000..0000000 100644
+index e00b360cd4..7c12f34dd0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -6935,7 +6935,7 @@ public class MessageObject {
+@@ -6935,7 +6935,7 @@ private boolean hasNonEmojiEntities() {
          if (messageOwner == null || messageOwner.entities == null)
              return false;
          for (int i = 0; i < messageOwner.entities.size(); ++i)
@@ -21,7 +11,7 @@ index 0000000..0000000 100644
                  return true;
          return false;
      }
-@@ -8367,8 +8367,9 @@ public class MessageObject {
+@@ -8367,8 +8367,9 @@ public static Spannable replaceAnimatedEmoji(CharSequence text, ArrayList<TLRPC.
          for (int i = 0; i < entities.size(); ++i) {
              if (limitCount <= 0) break;
              TLRPC.MessageEntity messageEntity = entities.get(i);
@@ -33,7 +23,7 @@ index 0000000..0000000 100644
                  for (int j = 0; j < emojiSpans.length; ++j) {
                      Emoji.EmojiSpan span = emojiSpans[j];
                      if (span != null) {
-@@ -8667,6 +8668,7 @@ public class MessageObject {
+@@ -8667,6 +8668,7 @@ public static boolean addEntitiesToText(CharSequence text, ArrayList<TLRPC.Messa
                  }
                  spannable.setSpan(new URLSpanNoUnderline("tel:" + tel, run), run.start, run.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
              } else if (run.urlEntity instanceof TLRPC.TL_messageEntityTextUrl) {
@@ -42,10 +32,10 @@ index 0000000..0000000 100644
                  linksCount++;
                  url = run.urlEntity.url;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 0000000..0000000 100644
+index 84cc1e4de3..1261b91124 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -3570,7 +3570,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -3570,7 +3570,7 @@ public void editMessage(MessageObject messageObject, TLRPC.TL_inputPollAnswer po
                          request.flags |= 2048;
                          request.no_webpage = !messageObject.editingMessageSearchWebPage;
                          if (messageObject.editingMessageEntities != null) {
@@ -54,7 +44,7 @@ index 0000000..0000000 100644
                              request.flags |= 8;
                          } else {
                              CharSequence[] message = new CharSequence[]{messageObject.editingMessage};
-@@ -3656,7 +3656,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -3656,7 +3656,7 @@ public int editMessage(MessageObject messageObject, String message, boolean sear
              req.flags |= 131072;
          }
          if (entities != null) {
@@ -63,7 +53,7 @@ index 0000000..0000000 100644
              req.flags |= 8;
          }
          if (scheduleDate != 0) {
-@@ -4510,7 +4510,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -4510,7 +4510,7 @@ public void sendMessage(SendMessageParams sendMessageParams) {
          TLRPC.TL_messageMediaWebPage mediaWebPage = sendMessageParams.mediaWebPage;
          boolean searchLinks = sendMessageParams.searchLinks;
          MessageObject retryMessageObject = sendMessageParams.retryMessageObject;
@@ -72,7 +62,7 @@ index 0000000..0000000 100644
          TLRPC.ReplyMarkup replyMarkup = sendMessageParams.replyMarkup;
          HashMap<String, String> params = sendMessageParams.params;
          boolean notify = sendMessageParams.notify;
-@@ -5954,7 +5954,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -5954,7 +5954,7 @@ public void sendMessage(SendMessageParams sendMessageParams) {
                              req.silent = newMsg.silent;
                              req.message = pollSendParams.caption;
                              if (pollSendParams.entities != null && !pollSendParams.entities.isEmpty()) {

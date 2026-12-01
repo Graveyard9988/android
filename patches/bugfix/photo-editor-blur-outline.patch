@@ -1,19 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Mon, 12 Oct 2026 02:44:04 +0200
-Subject: fix blur outlines after reopening photo editor
-
----
- .../ui/Components/Paint/Painting.java         | 43 ++++++++++++++++---
- .../ui/Components/Paint/ShaderSet.java        | 15 +++++++
- .../telegram/ui/Components/Paint/Texture.java | 10 ++---
- 3 files changed, 57 insertions(+), 11 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Painting.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Painting.java
-index 0000000..0000000 100644
+index 68b2344a33..1a23054b2d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Painting.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Painting.java
-@@ -59,6 +59,7 @@ public class Painting {
+@@ -59,6 +59,7 @@ public static class PaintingData {
      private Brush brush;
      private HashMap<Integer, Texture> brushTextures = new HashMap<>();
      private Texture bitmapTexture;
@@ -21,7 +10,7 @@ index 0000000..0000000 100644
      private Texture originalBitmapTexture;
      private ByteBuffer vertexBuffer;
      private ByteBuffer textureBuffer;
-@@ -163,14 +164,16 @@ public class Painting {
+@@ -163,14 +164,16 @@ private void endSuppressingChanges() {
      }
  
      public void setBitmap(Bitmap bitmap) {
@@ -42,7 +31,7 @@ index 0000000..0000000 100644
          }
          if (bitmapBlurTexture == null) {
              bitmapBlurTexture = new Texture(blurBitmap);
-@@ -1185,7 +1188,11 @@ public class Painting {
+@@ -1185,7 +1188,11 @@ public void cleanResources(boolean recycle) {
          }
  
          if (bitmapTexture != null) {
@@ -55,7 +44,7 @@ index 0000000..0000000 100644
          }
          if (bitmapBlurTexture != null) {
              bitmapBlurTexture.cleanResources(recycle);
-@@ -1237,12 +1244,38 @@ public class Painting {
+@@ -1237,12 +1244,38 @@ private int getReusableFramebuffer() {
      }
  
      private int getTexture() {
@@ -95,7 +84,7 @@ index 0000000..0000000 100644
          if (paintTexture == 0) {
              paintTexture = Texture.generateTexture(size);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/ShaderSet.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/ShaderSet.java
-index 0000000..0000000 100644
+index 1ff746a3e4..6b9f449bff 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/ShaderSet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/ShaderSet.java
 @@ -59,6 +59,14 @@ public class ShaderSet {
@@ -113,25 +102,25 @@ index 0000000..0000000 100644
      // The editable texture holds absolute alpha, not a mask relative to the PNG's alpha.
      // Android uploads premultiplied RGB, so change its alpha exactly once.
      private static final String inu_MASKING_COLOR_FSH =
-@@ -405,6 +413,13 @@ public class ShaderSet {
-         shader.put(UNIFORMS, new String[]{"mvpMatrix", "texture", "alpha"});
-         result.put("blit", Collections.unmodifiableMap(shader));
+@@ -407,6 +415,13 @@ private static Map<String, Map<String, Object>> createMap() {
  
-+        shader = new HashMap<>();
-+        shader.put(VERTEX, PAINT_BLIT_VSH);
+         shader = new HashMap<>();
+         shader.put(VERTEX, PAINT_BLIT_VSH);
 +        shader.put(FRAGMENT, PAINT_UNPREMULTIPLY_FSH);
 +        shader.put(ATTRIBUTES, new String[]{"inPosition", "inTexcoord"});
 +        shader.put(UNIFORMS, new String[]{"mvpMatrix", "texture"});
 +        result.put("unpremultiply", Collections.unmodifiableMap(shader));
 +
-         shader = new HashMap<>();
-         shader.put(VERTEX, PAINT_BLIT_VSH);
++        shader = new HashMap<>();
++        shader.put(VERTEX, PAINT_BLIT_VSH);
          shader.put(FRAGMENT, PAINT_MASKING_BLIT_FSH);
+         shader.put(ATTRIBUTES, new String[]{"inPosition", "inTexcoord"});
+         shader.put(UNIFORMS, new String[]{"mvpMatrix", "texture", "mask", "alpha", "preview"});
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Texture.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Texture.java
-index 0000000..0000000 100644
+index 7473797c8b..9e592d88a2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Texture.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Texture.java
-@@ -30,14 +30,12 @@ public class Texture {
+@@ -30,14 +30,12 @@ public Texture(Size size) {
      }
  
      public void cleanResources(boolean recycleBitmap) {

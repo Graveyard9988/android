@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Sat, 16 May 2026 16:08:00 +0400
-Subject: faster upload&download by tweaking chunk size params
-
----
- .../telegram/messenger/FileLoadOperation.java    |  2 +-
- .../telegram/messenger/FileUploadOperation.java  | 16 ++++++++++++++--
- 2 files changed, 15 insertions(+), 3 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
-index 0000000..0000000 100644
+index 0a2c4e6ab9..e9703501a0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
-@@ -299,7 +299,7 @@ public class FileLoadOperation {
+@@ -299,7 +299,7 @@ public interface FileLoadOperationDelegate {
      }
  
      private void updateParams() {
@@ -22,10 +12,10 @@ index 0000000..0000000 100644
              maxDownloadRequests = 8;
              maxDownloadRequestsBig = 8;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java
-index 0000000..0000000 100644
+index 9c6702cb23..4f5ef5e2b2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java
-@@ -11,6 +11,7 @@ package org.telegram.messenger;
+@@ -11,6 +11,7 @@
  import android.annotation.SuppressLint;
  import android.app.Activity;
  import android.content.SharedPreferences;
@@ -33,7 +23,7 @@ index 0000000..0000000 100644
  import android.util.Log;
  import android.util.SparseArray;
  import android.util.SparseIntArray;
-@@ -27,6 +28,8 @@ import java.lang.reflect.Method;
+@@ -27,6 +28,8 @@ public class FileUploadOperation {
  import java.util.ArrayList;
  import java.util.Arrays;
  
@@ -42,7 +32,7 @@ index 0000000..0000000 100644
  public class FileUploadOperation {
  
      private static class UploadCachedResult {
-@@ -48,6 +51,7 @@ public class FileUploadOperation {
+@@ -48,6 +51,7 @@ private static class UploadCachedResult {
      private static final int maxUploadingSlowNetworkKBytes = 32;
  
      private int maxRequestsCount;
@@ -50,7 +40,7 @@ index 0000000..0000000 100644
      private int uploadConnectionsCount = 4;
      private final int[] uploadRequestsPerConnection = new int[ConnectionsManager.UploadConnectionsCountPremium];
      private int uploadChunkSize = 64 * 1024;
-@@ -328,7 +332,8 @@ public class FileUploadOperation {
+@@ -328,7 +332,8 @@ private void startUploadRequest() {
                  if (AccountInstance.getInstance(currentAccount).getUserConfig().isPremium() && totalFileSize > FileLoader.DEFAULT_MAX_FILE_SIZE) {
                      maxUploadParts = MessagesController.getInstance(currentAccount).uploadMaxFilePartsPremium;
                  }
@@ -60,7 +50,7 @@ index 0000000..0000000 100644
                  if (1024 % uploadChunkSize != 0) {
                      int chunkSize = 64;
                      while (uploadChunkSize > chunkSize) {
-@@ -337,6 +342,7 @@ public class FileUploadOperation {
+@@ -337,6 +342,7 @@ private void startUploadRequest() {
                      uploadChunkSize = chunkSize;
                  }
                  maxRequestsCount = Math.max(1, (slowNetwork ? maxUploadingSlowNetworkKBytes : maxUploadingKBytes) / uploadChunkSize);
@@ -68,7 +58,7 @@ index 0000000..0000000 100644
                  // TDLib uploads premium files over 8 sessions.
                  uploadConnectionsCount = AccountInstance.getInstance(currentAccount).getUserConfig().isPremium() ? ConnectionsManager.UploadConnectionsCountPremium : 4;
  
-@@ -477,6 +483,9 @@ public class FileUploadOperation {
+@@ -477,6 +483,9 @@ private void startUploadRequest() {
                  }
              }
  
@@ -78,7 +68,7 @@ index 0000000..0000000 100644
              if (estimatedSize != 0) {
                  if (readBytesCount + uploadChunkSize > availableSize) {
                      return;
-@@ -577,7 +586,7 @@ public class FileUploadOperation {
+@@ -577,7 +586,7 @@ private void startUploadRequest() {
          }
          final int requestConnectionNum = connectionType >> 16;
          uploadRequestsPerConnection[requestConnectionNum]++;
@@ -87,7 +77,7 @@ index 0000000..0000000 100644
          int[] requestToken = new int[1];
          requestToken[0] = ConnectionsManager.getInstance(currentAccount).sendRequest(finalRequest, (response, error) -> {
              if (currentOperationGuid != operationGuid) {
-@@ -610,6 +619,9 @@ public class FileUploadOperation {
+@@ -610,6 +619,9 @@ private void startUploadRequest() {
                  if (state != 1) {
                      return;
                  }

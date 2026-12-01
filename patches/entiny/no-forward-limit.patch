@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Fri, 13 Nov 2026 13:14:25 +0200
-Subject: Adds forward all messages to the chat menu and select all to the shared media selection menu.
-
----
- .../ui/Components/SharedMediaLayout.java      | 23 +++++++++++++++++++
- 1 file changed, 23 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index 0000000..0000000 100644
+index 613cbd8749..4e61646aee 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-@@ -6778,6 +6778,29 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -6778,6 +6778,29 @@ public void updateAdapters() {
          }
      }
  

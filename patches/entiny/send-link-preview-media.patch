@@ -1,22 +1,11 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 2 Nov 2026 21:49:30 +0200
-Subject: Send media from the link preview menu
-
----
- .../java/org/telegram/ui/ChatActivity.java    | 25 +++++++++++++++++++
- .../ui/Components/MessagePreviewView.java     | 17 +++++++++++++
- 2 files changed, 42 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 69908ab4cf..e7d1882a56 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -11742,6 +11742,31 @@ public class ChatActivity extends BaseFragment implements
-                 fallbackFieldPanel();
+@@ -11745,6 +11745,31 @@ protected void removeForward() {
              }
  
-+            @Override
+             @Override
 +            protected void sendWebpageMedia(boolean notify, int scheduleDate, int scheduleRepeatPeriod) {
 +                if (checkSlowModeAlert()) {
 +                    SendMessagesHelper.SendMessageParams params;
@@ -41,14 +30,15 @@ index 0000000..0000000 100644
 +                }
 +            }
 +
-             @Override
++            @Override
              protected void onFullDismiss(boolean canShowKeyboard) {
                  if (messagePreviewParams != null) {
+                     messagePreviewParams.attach(null);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePreviewView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePreviewView.java
-index 0000000..0000000 100644
+index 6100119047..d7ea01eb19 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePreviewView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePreviewView.java
-@@ -1154,6 +1154,19 @@ public class MessagePreviewView extends FrameLayout {
+@@ -1154,6 +1154,19 @@ public void updateBackground() {
                  applyChanges.setOnClickListener(v -> dismiss(true));
                  menu.addView(applyChanges, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48));
  
@@ -68,7 +58,7 @@ index 0000000..0000000 100644
                  ActionBarMenuSubItem deleteLink = new ActionBarMenuSubItem(context, true, false, true, resourcesProvider);
                  deleteLink.setTextAndIcon(LocaleController.getString(R.string.DoNotLinkPreview), R.drawable.msg_delete);
                  deleteLink.setColorKeys(Theme.key_text_RedBold, Theme.key_text_RedRegular);
-@@ -2042,6 +2055,10 @@ public class MessagePreviewView extends FrameLayout {
+@@ -2042,6 +2055,10 @@ protected void selectAnotherChat(boolean forward) {
  
      }
  

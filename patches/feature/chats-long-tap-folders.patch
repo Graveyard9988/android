@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Wed, 29 Apr 2026 16:53:25 +0300
-Subject: show folders as a menu when long-tapping the "Chats" tab in the main page
-
----
- .../main/java/org/telegram/ui/DialogsActivity.java  |  9 +++++++++
- .../main/java/org/telegram/ui/MainTabsActivity.java | 13 +++++++++++--
- 2 files changed, 20 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 0000000..0000000 100644
+index 995afb427a..aa5067892d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -6837,6 +6837,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -6837,6 +6837,15 @@ public void scrollToFolder(int fid) {
          }
      }
  
@@ -29,10 +19,10 @@ index 0000000..0000000 100644
          for (int a = 0; a < viewPages.length; a++) {
              viewPages[a].listView.stopScroll();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 0000000..0000000 100644
+index a738f8a275..b1310baaec 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -364,16 +364,15 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -364,16 +364,15 @@ public View createView(Context context) {
          tabs[INDEX_SETTINGS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.SETTINGS, R.string.Settings);
          tabs[INDEX_CALLS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CALLS, R.string.MainTabsCalls);
          tabs[INDEX_PROFILE] = GlassTabView.createAvatar(context, resourceProvider, currentAccount, R.string.MainTabsProfile);
@@ -50,7 +40,7 @@ index 0000000..0000000 100644
          for (GlassTabView tab : tabs) {
              tab.setMainTabsCompact(compact);
          }
-@@ -919,6 +918,16 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -919,6 +918,16 @@ public void selectTab(int position, boolean animated) {
          }
      }
  

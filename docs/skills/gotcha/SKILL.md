@@ -145,6 +145,6 @@ Set-Location worktree
 
 - search the patches for every symbol before deleting it from `src/fork`: `rg -n "symbol" patches`.
 - remove the patch, the hook, the config item, the settings row, the strings in every locale and the `FEATURES.md` line in the same change.
-- `stg delete` on a patch in the middle needs a push of everything above it. check for conflicts and stop if one appears.
+- `jj abandon` rebases descendants. resolve conflicts from their earliest affected changes before exporting.
 - `bun run export` rewrites many unrelated patch files with context offsets. that is noise, not a mistake.
 - a removed feature gets a row in `docs/removed.md`, written so it can be shown publicly.

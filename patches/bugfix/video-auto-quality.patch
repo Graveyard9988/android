@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Fri, 6 Nov 2026 21:39:55 +0400
-Subject: fix auto video quality sticking to the lowest track
-
----
- .../java/org/telegram/messenger/FileStreamLoadOperation.java | 5 ++---
- .../src/main/java/org/telegram/tgnet/ConnectionsManager.java | 5 +----
- 2 files changed, 3 insertions(+), 7 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileStreamLoadOperation.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileStreamLoadOperation.java
-index 0000000..0000000 100644
+index 4865500db7..1cac1df466 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileStreamLoadOperation.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileStreamLoadOperation.java
-@@ -114,7 +114,6 @@ public class FileStreamLoadOperation implements DataSource, FileLoadOperationStr
+@@ -114,7 +114,6 @@ public long open(DataSpec dataSpec) throws IOException {
              bytesRemaining = Math.min(bytesRemaining, requestedLength - bytesTransferred);
          }
          opened = true;
@@ -20,7 +10,7 @@ index 0000000..0000000 100644
          if (loadOperation != null) {
              currentFile = loadOperation.getCurrentFile();
              if (currentFile != null) {
-@@ -122,7 +121,6 @@ public class FileStreamLoadOperation implements DataSource, FileLoadOperationStr
+@@ -122,7 +121,6 @@ public long open(DataSpec dataSpec) throws IOException {
                      file = new RandomAccessFile(currentFile, "r");
                      file.seek(currentOffset);
                      if (loadOperation.isFinished()) {
@@ -28,7 +18,7 @@ index 0000000..0000000 100644
                          bytesRemaining = currentFile.length() - currentOffset;
                          if (requestedLength != C.LENGTH_UNSET) {
                              bytesRemaining = Math.min(bytesRemaining, requestedLength - bytesTransferred);
-@@ -132,6 +130,8 @@ public class FileStreamLoadOperation implements DataSource, FileLoadOperationStr
+@@ -132,6 +130,8 @@ public long open(DataSpec dataSpec) throws IOException {
                  }
              }
          }
@@ -37,7 +27,7 @@ index 0000000..0000000 100644
          FileLog.e("FileStreamLoadOperation " + document.id + " open operation=" + loadOperation + " currentFile=" + currentFile + " file=" + file + " bytesRemaining=" + bytesRemaining + " me=" + this);
          FileLog.e("FileStreamLoadOperation " + document.id + " " + MessageObject.getVideoWidth(document) + "x" + MessageObject.getVideoWidth(document) + " mime_type="+document.mime_type+" codec="+MessageObject.getVideoCodec(document)+" size="+ document.size);
          return bytesRemaining;
-@@ -196,7 +196,6 @@ public class FileStreamLoadOperation implements DataSource, FileLoadOperationStr
+@@ -196,7 +196,6 @@ public int read(byte[] buffer, int offset, int readLength) throws IOException {
                                  file = new RandomAccessFile(currentFile, "r");
                                  file.seek(currentOffset);
                                  if (loadOperation.isFinished()) {
@@ -46,10 +36,10 @@ index 0000000..0000000 100644
                                      if (requestedLength != C.LENGTH_UNSET) {
                                          bytesRemaining = Math.min(bytesRemaining, requestedLength - bytesTransferred);
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index 0000000..0000000 100644
+index b966417f7d..bd5f11fc13 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -500,10 +500,7 @@ public class ConnectionsManager extends BaseController {
+@@ -500,10 +500,7 @@ public void sendRequestInternal(TLObject object, RequestDelegate onComplete, Req
                          }
                      }
                      if ((connectionType & ConnectionTypeDownload) != 0 && VideoPlayer.activePlayers.isEmpty()) {
@@ -61,3 +51,71 @@ index 0000000..0000000 100644
                      }
                      if (BuildVars.DEBUG_PRIVATE_VERSION && !getUserConfig().isClientActivated() && error != null && error.code == 400 && Objects.equals(error.text, "CONNECTION_NOT_INITED")) {
                          if (BuildVars.LOGS_ENABLED) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
+index bcaedef076..9edaf3cdb7 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
+@@ -42,6 +42,7 @@
+ import androidx.media3.datasource.DataSource;
+ import androidx.media3.datasource.DataSpec;
+ import androidx.media3.datasource.TransferListener;
++import androidx.media3.exoplayer.DecoderReuseEvaluation;
+ import androidx.media3.exoplayer.DefaultLoadControl;
+ import androidx.media3.exoplayer.DefaultRenderersFactory;
+ import androidx.media3.exoplayer.ExoPlayer;
+@@ -621,22 +622,18 @@ public int getCurrentQualityIndex() {
+     public int getCurrentQualityIndex() {
+         if (selectedQualityIndex == QUALITY_AUTO) {
+             try {
+-                if (autoIsOriginal) {
+-                    for (int j = 0; j < getQualitiesCount(); ++j) {
+-                        final Quality q = getQuality(j);
+-                        if (q.original) {
+-                            return j;
+-                        }
+-                    }
++                if (!currentStreamIsHls && videoQualityToSelect != null && videoQualities != null) {
++                    return videoQualities.indexOf(videoQualityToSelect);
+                 }
+ 
+                 if (player == null) return -1;
+                 final Format format = player.getVideoFormat();
+                 if (format == null) return -1;
+                 for (int j = 0; j < getQualitiesCount(); ++j) {
+-                    final Quality q = getQuality(j);
+-                    if (!q.original && format.width == q.width && format.height == q.height && format.bitrate == (int) Math.floor(q.uris.get(0).bitrate * 8)) {
+-                        return j;
++                    for (VideoUri uri : getQuality(j).uris) {
++                        if (uri.docId == format.documentId) {
++                            return j;
++                        }
+                     }
+                 }
+ 
+@@ -2047,6 +2044,13 @@ public void setIsStory() {
+     }
+ 
+     @Override
++    public void onVideoInputFormatChanged(EventTime eventTime, Format format, @Nullable DecoderReuseEvaluation decoderReuseEvaluation) {
++        if (onQualityChangeListener != null) {
++            AndroidUtilities.runOnUIThread(onQualityChangeListener);
++        }
++    }
++
++    @Override
+     public void onTracksChanged(Tracks tracks) {
+         Player.Listener.super.onTracksChanged(tracks);
+         if (onQualityChangeListener != null) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+index a9cf5c2f70..80eb2cdb4d 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+@@ -8751,7 +8751,7 @@ private void updateQualityItems() {
+                     }
+                     title.setSpan(new ForegroundColorSpan(Theme.multAlpha(0xFFFFFFFF, .5f)), start, title.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                 }
+-                ActionBarMenuSubItem item = ActionBarMenuItem.addItem(videoQualityLayout, 0, title, true, null);
++                ActionBarMenuSubItem item = ActionBarMenuItem.addItem(videoQualityLayout, 0, title, true, new DarkThemeResourceProvider());
+                 if (SharedConfig.debugVideoQualities && q != null) {
+                     StringBuilder subtext = new StringBuilder();
+                     for (VideoPlayer.VideoUri uri : q.uris) {

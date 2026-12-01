@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Fri, 27 Nov 2026 18:02:59 +0400
-Subject: keep input text as caption when pasting an image
-
----
- .../telegram/ui/Components/ChatActivityEnterView.java    | 9 +++++++++
- 1 file changed, 9 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 0000000..0000000 100644
+index 78a6441caf..b659f298ef 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -8132,6 +8132,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8132,6 +8132,7 @@ private void editPhoto(Uri uri, String mime) {
                      ArrayList<Object> entries = new ArrayList<>();
                      entries.add(photoEntry);
                      AndroidUtilities.runOnUIThread(() -> {
@@ -19,7 +10,7 @@ index 0000000..0000000 100644
                          openPhotoViewerForEdit(entries, file);
                      });
                  } catch (Throwable e) {
-@@ -8190,11 +8191,19 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8190,12 +8191,20 @@ public void sendButtonPressed(int index, VideoEditedInfo videoEditedInfo, boolea
                      sending = true;
                      boolean updateStickersOrder = SendMessagesHelper.checkUpdateStickersOrder(info.caption);
                      SendMessagesHelper.prepareSendingMedia(accountInstance, photos, dialog_id, replyingMessageObject, getThreadMessage(), null, replyingQuote, false, false, editingMessageObject, notify, scheduleDate, scheduleRepeatPeriod, parentFragment == null ? 0 : parentFragment.getChatMode(), updateStickersOrder, null, parentFragment != null ? parentFragment.getMessageChatSendParams() : null, 0, false, 0, getSendMonoForumPeerId(), parentFragment != null ? parentFragment.messageSuggestionParams : null);
@@ -29,13 +20,14 @@ index 0000000..0000000 100644
                      }
                  }
  
-+                @Override
+                 @Override
 +                public void onApplyCaption(CharSequence caption) {
 +                    if (!sending) {
 +                        setFieldText(caption, true);
 +                    }
 +                }
 +
-                 @Override
++                @Override
                  public void willHidePhotoViewer() {
                      if (!sending) {
+                         try {

@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 9 Nov 2026 22:19:09 +0200
-Subject: Hide the overlapping premium badge in stories
-
----
- .../main/java/org/telegram/ui/Stories/DialogStoriesCell.java  | 4 ++--
- 1 file changed, 2 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/DialogStoriesCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/DialogStoriesCell.java
-index 0000000..0000000 100644
+index 6c18e722f8..26f34d8e6e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/DialogStoriesCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/DialogStoriesCell.java
-@@ -2238,8 +2238,8 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
+@@ -2238,8 +2238,8 @@ private void checkUi_titleVisibility() {
              telegramLogoView.setVisibility(inu_disguised && logoAlpha > 0 ? VISIBLE : GONE);
          }
          if (emojiStatusView != null) {

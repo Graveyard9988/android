@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Wed, 13 May 2026 16:47:39 +0200
-Subject: hide the "call" button from the chat header
-
----
- .../src/main/java/org/telegram/ui/ChatActivity.java         | 6 +++---
- 1 file changed, 3 insertions(+), 3 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index e0060fe20e..63f68ea080 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -4281,7 +4281,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -4281,7 +4281,7 @@ protected void openSearch() {
                  audioCallIconItem = menu.lazilyAddItem(call, R.drawable.call, themeDelegate);
                  audioCallIconItem.setContentDescription(LocaleController.getString(R.string.Call));
                  userFull = getMessagesController().getUserFull(currentUser.id);
@@ -20,7 +11,7 @@ index 0000000..0000000 100644
                      showAudioCallAsIcon = !inPreviewMode;
                      audioCallIconItem.setVisibility(View.VISIBLE);
                  } else {
-@@ -25061,7 +25061,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -25061,7 +25061,7 @@ private void didReceivedNotification6(int id, int account, final Object... args)
                      }
                  }
                  if (headerItem != null) {
@@ -29,7 +20,7 @@ index 0000000..0000000 100644
                      if (userInfo.phone_calls_available) {
                          if (showAudioCallAsIcon) {
                              if (audioCallIconItem != null) {
-@@ -30864,7 +30864,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -30864,7 +30864,7 @@ public void setInPreviewMode(boolean value) {
          super.setInPreviewMode(value);
          if (currentUser != null && audioCallIconItem != null) {
              TLRPC.UserFull userFull = getMessagesController().getUserFull(currentUser.id);

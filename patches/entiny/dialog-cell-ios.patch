@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Fri, 16 Oct 2026 11:50:54 +0300
-Subject: Dialog cell: hide message preview and iOS chat list.
-
----
- .../org/telegram/ui/Cells/DialogCell.java     | 48 ++++++++++++++++---
- 1 file changed, 41 insertions(+), 7 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 0000000..0000000 100644
+index e28422c45e..5394bb046c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -273,6 +273,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -273,6 +273,7 @@ public void onLongPress() {
      private boolean drawForwardIcon, drawGiftIcon;
      private boolean visibleOnScreen = true;
      private boolean updateLayout;
@@ -19,7 +10,7 @@ index 0000000..0000000 100644
      private boolean wasDrawnOnline;
  
      public void setMoving(boolean moving) {
-@@ -1080,8 +1081,19 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -1080,8 +1081,19 @@ private int computeHeight() {
          return height;
      }
  
@@ -39,7 +30,7 @@ index 0000000..0000000 100644
          if (useSeparator || true) {
              height += 1;
          }
-@@ -2796,6 +2808,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -2796,6 +2808,7 @@ public void buildLayout() {
          try {
              buttonCreated = false;
              if (!TextUtils.isEmpty(buttonString)) {
@@ -47,7 +38,7 @@ index 0000000..0000000 100644
                  buttonString = Emoji.replaceEmoji(buttonString, currentMessagePaint.getFontMetricsInt(), false);
                  CharSequence buttonStringFinal = TextUtils.ellipsize(buttonString, currentMessagePaint, messageWidth - dp(26), TextUtils.TruncateAt.END);
                  buttonLayout = new StaticLayout(buttonStringFinal, currentMessagePaint, messageWidth - dp(20), Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
-@@ -2834,6 +2847,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -2834,6 +2847,7 @@ public void buildLayout() {
                      }
                  }
              }
@@ -55,7 +46,7 @@ index 0000000..0000000 100644
              if ((useForceThreeLines || SharedConfig.useThreeLinesLayout) && !hasTags() && currentDialogFolderId != 0 && currentDialogFolderDialogsCount > 1) {
                  messageStringFinal = messageNameString;
                  messageNameString = null;
-@@ -3041,6 +3055,22 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -3041,6 +3055,22 @@ public void buildLayout() {
                  statusDrawableLeft = (int) (typingLeft + x2 + dp(3));
              }
          }
@@ -78,7 +69,7 @@ index 0000000..0000000 100644
          updateThumbsPosition();
      }
  
-@@ -3802,6 +3832,10 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -3802,6 +3832,10 @@ public void onAnimationEnd(Animator animation) {
          if (isForumCell() != oldIsForumCell) {
              requestLayout = true;
          }
@@ -89,7 +80,7 @@ index 0000000..0000000 100644
          if (rebuildLayout) {
              if (attachedToWindow) {
                  buildLayout();
-@@ -4177,7 +4211,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -4177,7 +4211,7 @@ protected void onDraw(Canvas canvas) {
                  Theme.dialogs_lockDrawable.draw(canvas);
              }
  
@@ -98,7 +89,7 @@ index 0000000..0000000 100644
              if ((!(useForceThreeLines || SharedConfig.useThreeLinesLayout) || isForumCell()) && hasTags()) {
                  nameTop -= dp(isForumCell() ? 8 : 9);
              }
-@@ -4491,7 +4525,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -4491,7 +4525,7 @@ protected void onDraw(Canvas canvas) {
              }
  
              if (drawBotVerified) {
@@ -107,7 +98,7 @@ index 0000000..0000000 100644
                  if ((!(useForceThreeLines || SharedConfig.useThreeLinesLayout) || isForumCell()) && hasTags()) {
                      y -= dp(9);
                  }
-@@ -4525,7 +4559,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -4525,7 +4559,7 @@ protected void onDraw(Canvas canvas) {
                  }
                  int muteAnchor = drawPremium ? nameMutedIconLeft : nameMuteLeft;
                  float muteX = muteAnchor - dp(useForceThreeLines || SharedConfig.useThreeLinesLayout ? 0 : 1);
@@ -116,7 +107,7 @@ index 0000000..0000000 100644
                  if ((!(useForceThreeLines || SharedConfig.useThreeLinesLayout) || isForumCell()) && hasTags()) {
                      muteY -= dp(isForumCell() ? 8 : 9);
                  }
-@@ -4564,7 +4598,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -4564,7 +4598,7 @@ protected void onDraw(Canvas canvas) {
  
              }
              if (drawVerified) {
@@ -125,7 +116,7 @@ index 0000000..0000000 100644
                  if ((!(useForceThreeLines || SharedConfig.useThreeLinesLayout) || isForumCell()) && hasTags()) {
                      y -= dp(9);
                  }
-@@ -4573,7 +4607,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -4573,7 +4607,7 @@ protected void onDraw(Canvas canvas) {
                  Theme.dialogs_verifiedDrawable.draw(canvas);
                  Theme.dialogs_verifiedCheckDrawable.draw(canvas);
              } else if (drawPremium) {
@@ -134,7 +125,7 @@ index 0000000..0000000 100644
                  if ((!(useForceThreeLines || SharedConfig.useThreeLinesLayout) || isForumCell()) && hasTags()) {
                      y -= dp(9);
                  }
-@@ -4594,11 +4628,11 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -4594,11 +4628,11 @@ protected void onDraw(Canvas canvas) {
                      emojiStatus.setColor(Theme.getColor(Theme.key_chats_verifiedBackground, resourcesProvider));
                  } else {
                      Drawable premiumDrawable = PremiumGradient.getInstance().premiumStarDrawableMini;

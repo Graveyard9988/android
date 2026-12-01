@@ -1,27 +1,16 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Sun, 26 Jul 2026 17:53:34 +0400
-Subject: fix sticky date pill in chat jumping when sticking
-
----
- .../java/org/telegram/ui/Cells/ChatActionCell.java  | 13 +++----------
- .../src/main/java/org/telegram/ui/ChatActivity.java |  5 ++---
- 2 files changed, 5 insertions(+), 13 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
-index 0000000..0000000 100644
+index 0418d389e2..d41adf0884 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
-@@ -3908,18 +3908,11 @@ public class ChatActionCell extends BaseCell implements DownloadController.FileD
+@@ -3908,18 +3908,11 @@ public void drawBackground(Canvas canvas, boolean fromParent) {
  
          int oldAlpha = -1;
          int oldAlpha2 = -1;
 -        // compact mode has a solid background, keep the floating date opaque too
 -        final float floatingAlpha = isFloating() && !Theme.isCompactMode(themeDelegate) ? .75f : 1f;
 -        if (fromParent && (getAlpha() != 1f || isFloating())) {
-+        if (fromParent && getAlpha() != 1f) {
-             oldAlpha = backgroundPaint.getAlpha();
-             oldAlpha2 = darkenBackgroundPaint.getAlpha();
+-            oldAlpha = backgroundPaint.getAlpha();
+-            oldAlpha2 = darkenBackgroundPaint.getAlpha();
 -            backgroundPaint.setAlpha((int) (oldAlpha * getAlpha() * floatingAlpha));
 -            darkenBackgroundPaint.setAlpha((int) (oldAlpha2 * getAlpha() * floatingAlpha));
 -        } else if (isFloating()) {
@@ -29,16 +18,19 @@ index 0000000..0000000 100644
 -            oldAlpha2 = darkenBackgroundPaint.getAlpha();
 -            backgroundPaint.setAlpha((int) (oldAlpha * floatingAlpha));
 -            darkenBackgroundPaint.setAlpha((int) (oldAlpha2 * floatingAlpha));
++        if (fromParent && getAlpha() != 1f) {
++            oldAlpha = backgroundPaint.getAlpha();
++            oldAlpha2 = darkenBackgroundPaint.getAlpha();
 +            backgroundPaint.setAlpha((int) (oldAlpha * getAlpha()));
 +            darkenBackgroundPaint.setAlpha((int) (oldAlpha2 * getAlpha()));
          }
          if (currentMessageObject == null || !currentMessageObject.isRepostPreview) {
              canvas.drawPath(backgroundPath, backgroundPaint);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index aa9c7e795e..fcac9693eb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -7208,7 +7208,6 @@ public class ChatActivity extends BaseFragment implements
+@@ -7208,7 +7208,6 @@ protected void onDraw(Canvas canvas) {
              protected void onDraw(Canvas canvas) {
                  if (scrimBlurBitmap != null) return;
                  float clipTop = chatListView.getY() + chatListViewPaddingTop - getY();
@@ -46,7 +38,7 @@ index 0000000..0000000 100644
                  if (clipTop > 0) {
                      if (clipTop < getMeasuredHeight()) {
                          canvas.save();
-@@ -12615,7 +12614,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -12615,7 +12614,7 @@ private void updateChatListViewTopPadding() {
          }
  
          if (floatingDateView != null) {
@@ -55,7 +47,7 @@ index 0000000..0000000 100644
          }
          updateFloatingTopicView();
  
-@@ -17476,7 +17475,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -17476,7 +17475,7 @@ public void updateMessagesVisiblePart(boolean inLayout) {
          }
          if (floatingDateView != null) {
              floatingDateView.setTranslationX(getSideMenuWidth() / 2f);

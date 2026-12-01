@@ -1,22 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Nika Krasnova <nika@nikableh.moe>
-Date: Mon, 30 Nov 2026 15:59:54 +0400
-Subject: Suggest adding newly joined chats to folders
-
----
- .../messenger/MessagesController.java         |  3 +++
- .../java/org/telegram/ui/ChatActivity.java    |  2 ++
- .../ui/Components/FiltersListBottomSheet.java | 25 ++++++++++++++-----
- .../ui/Components/JoinGroupAlert.java         |  9 ++++---
- .../ui/Components/SharedMediaLayout.java      |  1 +
- .../java/org/telegram/ui/LaunchActivity.java  |  1 +
- 6 files changed, 32 insertions(+), 9 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 0000000..0000000 100644
+index 6ac7add89f..ca7a0f8839 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -16738,6 +16738,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -16738,6 +16738,9 @@ public void addUserToChat(
                      getNotificationCenter().postNotificationName(NotificationCenter.joinedGroup, chatId);
                  });
              }
@@ -27,10 +13,10 @@ index 0000000..0000000 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index fa77d8d41b..e225d5aa3a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -26367,6 +26367,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -26370,6 +26370,7 @@ private void didReceivedNotification7(int id, int account, final Object... args)
          } else if (id == NotificationCenter.joinedGroup) {
              final long chatId = (long) args[0];
              if (getDialogId() != -chatId || currentChat == null) return;
@@ -38,7 +24,7 @@ index 0000000..0000000 100644
  
              final boolean admin = currentChat.admin_rights != null;
              final boolean owner = currentChat.creator;
-@@ -43647,6 +43648,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -43690,6 +43691,7 @@ public void didPressChannelRecommendation(ChatMessageCell cell, TLObject peer, b
                          getNotificationCenter().postNotificationName(NotificationCenter.channelRecommendationsLoaded, cell.channelRecommendationsCell.chatId);
                      }
                      getMessagesController().addUserToChat(chat.id, getUserConfig().getCurrentUser(), 0, null, ChatActivity.this, () -> {
@@ -47,10 +33,10 @@ index 0000000..0000000 100644
                      });
                  });
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
-index 0000000..0000000 100644
+index 3438732855..a4500a807e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
-@@ -86,13 +86,19 @@ public class FiltersListBottomSheet extends BottomSheet implements NotificationC
+@@ -86,13 +86,19 @@ public interface FiltersListBottomSheetDelegate {
      }
  
      private final ArrayList<Long> selectedDialogs;
@@ -72,7 +58,7 @@ index 0000000..0000000 100644
  //        dialogFilters = getCanAddDialogFilters(baseFragment, selectedDialogs);
          dialogFilters = new ArrayList<>(baseFragment.getMessagesController().dialogFilters);
          for (int i = 0; i < dialogFilters.size(); ++i) {
-@@ -183,13 +189,13 @@ public class FiltersListBottomSheet extends BottomSheet implements NotificationC
+@@ -183,13 +189,13 @@ protected void onDraw(Canvas canvas) {
                  shadowDrawable.draw(canvas);
  
                  if (radProgress != 1.0f) {
@@ -88,7 +74,7 @@ index 0000000..0000000 100644
                      canvas.drawRect(backgroundPaddingLeft, AndroidUtilities.statusBarHeight - statusBarHeight, getMeasuredWidth() - backgroundPaddingLeft, AndroidUtilities.statusBarHeight, Theme.dialogs_onlineCirclePaint);
                  }
                  updateLightStatusBar(statusBarHeight > AndroidUtilities.statusBarHeight / 2);
-@@ -242,6 +248,10 @@ public class FiltersListBottomSheet extends BottomSheet implements NotificationC
+@@ -242,6 +248,10 @@ public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
          });
          listView.setOnItemClickListener((view, position) -> {
              delegate.didSelectFilter(adapter.getItem(position), view instanceof BottomSheet.BottomSheetCell ? ((BottomSheet.BottomSheetCell) view).isChecked() : false);
@@ -99,7 +85,7 @@ index 0000000..0000000 100644
              dismiss();
          });
          containerView.addView(listView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.TOP | Gravity.LEFT, 0, 48, 0, 0));
-@@ -265,6 +275,9 @@ public class FiltersListBottomSheet extends BottomSheet implements NotificationC
+@@ -265,6 +275,9 @@ public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
  
      @Override
      protected boolean canDismissWithSwipe() {
@@ -109,7 +95,7 @@ index 0000000..0000000 100644
          return false;
      }
  
-@@ -425,7 +438,7 @@ public class FiltersListBottomSheet extends BottomSheet implements NotificationC
+@@ -425,7 +438,7 @@ public boolean isEnabled(RecyclerView.ViewHolder holder) {
  
          @Override
          public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
@@ -118,7 +104,7 @@ index 0000000..0000000 100644
              cell.setBackground(null);
              cell.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
              return new RecyclerListView.Holder(cell);
-@@ -462,7 +475,7 @@ public class FiltersListBottomSheet extends BottomSheet implements NotificationC
+@@ -462,7 +475,7 @@ public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
                  boolean isChecked = true;
                  for (int i = 0; i < selectedDialogs.size(); ++i) {
                      long did = selectedDialogs.get(i);
@@ -128,10 +114,10 @@ index 0000000..0000000 100644
                      }
                  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/JoinGroupAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/JoinGroupAlert.java
-index 0000000..0000000 100644
+index b483075b59..ff7b180173 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/JoinGroupAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/JoinGroupAlert.java
-@@ -390,11 +390,11 @@ public class JoinGroupAlert extends BottomSheet {
+@@ -390,11 +390,11 @@ public JoinGroupAlert(final Context context, TLObject obj, String group, BaseFra
                                  chat.kicked = false;
                                  MessagesController.getInstance(currentAccount).putUsers(updates.users, false);
                                  MessagesController.getInstance(currentAccount).putChats(updates.chats, false);
@@ -145,7 +131,7 @@ index 0000000..0000000 100644
                              } else {
                                  AlertsCreator.processError(currentAccount, error, fragment, req);
                              }
-@@ -458,7 +458,7 @@ public class JoinGroupAlert extends BottomSheet {
+@@ -458,7 +458,7 @@ private Drawable getScamDrawable(int type) {
          return type == 0 ? Theme.dialogs_scamDrawable : Theme.dialogs_fakeDrawable;
      }
  
@@ -154,7 +140,7 @@ index 0000000..0000000 100644
          Bundle args = new Bundle();
          args.putLong("chat_id", chatId);
          if (MessagesController.getInstance(currentAccount).checkCanOpenChat(args, fragment)) {
-@@ -467,6 +467,9 @@ public class JoinGroupAlert extends BottomSheet {
+@@ -467,6 +467,9 @@ private void openChat(long chatId, boolean showJoined, boolean inu_joined) {
                  @Override
                  public void onBecomeFullyVisible() {
                      super.onBecomeFullyVisible();
@@ -165,10 +151,10 @@ index 0000000..0000000 100644
                          shownToast = true;
                          final TLRPC.Chat chat = getMessagesController().getChat(chatId);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index 0000000..0000000 100644
+index f73c2f7d54..613cbd8749 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-@@ -10197,6 +10197,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -10197,6 +10197,7 @@ public void openPreview(int position) {
                      }
                      profileActivity.getNotificationCenter().postNotificationName(NotificationCenter.channelRecommendationsLoaded, -dialog_id);
                      profileActivity.getMessagesController().addUserToChat(chat.id, profileActivity.getUserConfig().getCurrentUser(), 0, null, profileActivity, () -> {
@@ -177,10 +163,10 @@ index 0000000..0000000 100644
                      });
                  });
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index 0000000..0000000 100644
+index 0174a22d1f..f97a48b0fa 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -5253,6 +5253,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -5253,6 +5253,7 @@ public void onError() {
                                              ChatActivity fragment = new ChatActivity(args);
                                              NotificationCenter.getInstance(intentAccount).postNotificationName(NotificationCenter.closeChats);
                                              getActionBarLayout().presentFragment(fragment, false, true, true, false);

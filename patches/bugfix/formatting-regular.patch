@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Tue, 21 Apr 2026 19:11:39 +0300
-Subject: fix for "Regular" option in formatting popup not properly handling cases when the selection does not match one specific span
-
----
- .../ui/Components/EditTextCaption.java        | 60 ++++++++++++++++++-
- 1 file changed, 59 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextCaption.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextCaption.java
-index 0000000..0000000 100644
+index 0442fdf456..ae2306c126 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextCaption.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextCaption.java
-@@ -524,7 +524,65 @@ public class EditTextCaption extends EditTextBoldCursor implements FloatingToolb
+@@ -524,7 +524,65 @@ public boolean closeCreationLinkDialog(boolean invoked) {
      }
  
      public void makeSelectedRegular() {

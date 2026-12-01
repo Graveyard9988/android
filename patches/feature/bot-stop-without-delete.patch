@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Mon, 24 Aug 2026 01:29:47 +0300
-Subject: stop the bot instead of deleting the chat from the profile Stop button.
-
----
- .../src/main/java/org/telegram/ui/ProfileActivity.java        | 4 ++++
- 1 file changed, 4 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 0000000..0000000 100644
+index cd2c274788..f6f816c9ec 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -6440,6 +6440,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -6440,6 +6440,10 @@ private void onBlockContactClicked(boolean fromActions) {
                  }
              }
          } else {

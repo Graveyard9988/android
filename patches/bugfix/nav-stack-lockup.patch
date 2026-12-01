@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Mon, 27 Apr 2026 18:00:37 +0300
-Subject: hopefully fix nav stack sometimes locking up after rapid back swipes
-
----
- .../org/telegram/ui/ActionBar/ActionBarLayout.java  | 13 +++++++++++--
- 1 file changed, 11 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-index 0000000..0000000 100644
+index b5fb3fa2a0..753886efbe 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-@@ -1409,7 +1409,16 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -1409,7 +1409,16 @@ public void onSlideAnimationEnd(final boolean backAnimation) {
          desu.inugram.helpers.theme.Material3NavigationAnimation.cleanup(this);
          if (!backAnimation) {
              if (fragmentsStack.size() < 2) {
@@ -28,7 +19,7 @@ index 0000000..0000000 100644
                  return;
              }
              BaseFragment lastFragment = fragmentsStack.get(fragmentsStack.size() - 1);
-@@ -2079,7 +2088,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -2079,7 +2088,7 @@ public boolean presentFragment(NavigationParams params) {
          boolean preview = params.preview;
          ActionBarPopupWindow.ActionBarPopupWindowLayout menu = params.menuView;
  
@@ -37,7 +28,7 @@ index 0000000..0000000 100644
              return false;
          }
          if (inPreviewMode && !preview && desu.inugram.InuConfig.INTERACTIVE_CHAT_PREVIEW.getValue()) {
-@@ -2694,7 +2703,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -2694,7 +2703,7 @@ public void closeLastFragment(boolean animated, boolean forceNoAnimation) {
          if (fragment != null && fragment.closeLastFragment()) {
              return;
          }

@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Thu, 9 Apr 2026 06:24:04 +0300
-Subject: hide trending stickers and emoji packs in egs
-
----
- .../main/java/org/telegram/messenger/MediaDataController.java | 4 ++++
- 1 file changed, 4 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-index 0000000..0000000 100644
+index 230ca60a21..26620bdfdf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-@@ -113,6 +113,7 @@ import java.util.concurrent.CountDownLatch;
+@@ -113,6 +113,7 @@ public class MediaDataController extends BaseController {
  import java.util.concurrent.atomic.AtomicInteger;
  import java.util.regex.Matcher;
  import java.util.regex.Pattern;
@@ -19,7 +10,7 @@ index 0000000..0000000 100644
  
  @SuppressWarnings("unchecked")
  public class MediaDataController extends BaseController {
-@@ -1765,10 +1766,12 @@ public class MediaDataController extends BaseController {
+@@ -1765,10 +1766,12 @@ public LongSparseArray<TLRPC.Document> getStickerByIds(int type) {
      }
  
      public ArrayList<TLRPC.StickerSetCovered> getFeaturedStickerSets() {
@@ -32,7 +23,7 @@ index 0000000..0000000 100644
          return featuredStickerSets[1];
      }
  
-@@ -2271,6 +2274,7 @@ public class MediaDataController extends BaseController {
+@@ -2271,6 +2274,7 @@ public void addNewStickerSet(TLRPC.TL_messages_stickerSet set) {
      }
  
      public void loadFeaturedStickers(boolean emoji, boolean cache) {

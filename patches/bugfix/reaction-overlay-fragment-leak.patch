@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Wed, 1 Jul 2026 18:49:01 +0400
-Subject: dismiss reaction effect overlays on chat destroy
-
----
- .../java/org/telegram/ui/ChatActivity.java    |  1 +
- .../Reactions/ReactionsEffectOverlay.java     | 23 +++++++++++++++++++
- 2 files changed, 24 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index d7a85df7aa..9b70ccf9a7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -3361,6 +3361,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -3361,6 +3361,7 @@ public void onFragmentDestroy() {
      public void onFragmentDestroy() {
          TranscribeButton.stopLocal(dialog_id); // [DICTATION] on-device transcriptions of this chat's voice messages
          super.onFragmentDestroy();
@@ -21,7 +11,7 @@ index 0000000..0000000 100644
              messageMetricsView.finish();
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsEffectOverlay.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsEffectOverlay.java
-index 0000000..0000000 100644
+index e7a193312e..cd5f5fe632 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsEffectOverlay.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsEffectOverlay.java
 @@ -85,6 +85,8 @@ public class ReactionsEffectOverlay {
@@ -33,7 +23,7 @@ index 0000000..0000000 100644
      private static long lastHapticTime;
      ArrayList<AvatarParticle> avatars = new ArrayList<>();
      public long startTime;
-@@ -111,6 +113,7 @@ public class ReactionsEffectOverlay {
+@@ -111,6 +113,7 @@ public ReactionsEffectOverlay(Context context, BaseFragment fragment, ReactionsC
          this.animationType = animationType;
          this.currentAccount = currentAccount;
          this.cell = cell;
@@ -41,7 +31,7 @@ index 0000000..0000000 100644
          ReactionsLayoutInBubble.ReactionButton reactionButton = null;
          if (cell instanceof ChatMessageCell) {
              reactionButton = ((ChatMessageCell) cell).getReactionButton(visibleReaction);
-@@ -479,6 +482,9 @@ public class ReactionsEffectOverlay {
+@@ -479,6 +482,9 @@ protected void dispatchDraw(Canvas canvas) {
  
                                      ViewGroup viewGroup = (ViewGroup) getParent();
                                      viewGroup.addView(nextReactionOverlay.windowView);
@@ -51,7 +41,7 @@ index 0000000..0000000 100644
                                      nextReactionOverlay.isStories = true;
                                      nextReactionOverlay.started = true;
                                      nextReactionOverlay.startTime = System.currentTimeMillis();
-@@ -739,6 +745,7 @@ public class ReactionsEffectOverlay {
+@@ -739,6 +745,7 @@ public static String getFilterForAroundAnimation() {
      }
  
      private void removeCurrentView() {
@@ -59,7 +49,7 @@ index 0000000..0000000 100644
          try {
              if (useWindow) {
                  windowManager.removeView(windowView);
-@@ -750,6 +757,21 @@ public class ReactionsEffectOverlay {
+@@ -750,6 +757,21 @@ private void removeCurrentView() {
          }
      }
  
@@ -81,7 +71,7 @@ index 0000000..0000000 100644
      public static void show(BaseFragment baseFragment, ReactionsContainerLayout reactionsLayout, View cell, View fromAnimationView, float x, float y, ReactionsLayoutInBubble.VisibleReaction visibleReaction, int currentAccount, int animationType) {
          if (cell == null || visibleReaction == null || baseFragment == null || baseFragment.getParentActivity() == null) {
              return;
-@@ -792,6 +814,7 @@ public class ReactionsEffectOverlay {
+@@ -792,6 +814,7 @@ public static void show(BaseFragment baseFragment, ReactionsContainerLayout reac
              reactionsEffectOverlay.decorView = (FrameLayout) baseFragment.getParentActivity().getWindow().getDecorView();
              reactionsEffectOverlay.decorView.addView(reactionsEffectOverlay.windowView);
          }

@@ -1,19 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Wed, 21 Oct 2026 12:23:55 +0300
-Subject: Keep settings cell APIs compatible
-
----
- .../main/java/org/telegram/ui/Cells/TextCheckCell2.java  | 4 ++--
- .../org/telegram/ui/Components/UniversalAdapter.java     | 2 +-
- .../src/main/java/org/telegram/ui/SettingsActivity.java  | 9 ++-------
- 3 files changed, 5 insertions(+), 10 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCheckCell2.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCheckCell2.java
-index 0000000..0000000 100644
+index 10538571ce..e3cade5f0f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCheckCell2.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCheckCell2.java
-@@ -151,11 +151,11 @@ public class TextCheckCell2 extends FrameLayout {
+@@ -151,11 +151,11 @@ protected void onLayout(boolean changed, int left, int top, int right, int botto
          }
      }
  
@@ -28,10 +17,10 @@ index 0000000..0000000 100644
          isMultiline = false;
          checkBox.setChecked(checked, animated);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/UniversalAdapter.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/UniversalAdapter.java
-index 0000000..0000000 100644
+index 2914eead15..ac7c347ebd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/UniversalAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/UniversalAdapter.java
-@@ -1083,7 +1083,7 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
+@@ -1083,7 +1083,7 @@ public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int positi
              case VIEW_TYPE_SWITCH:
              case VIEW_TYPE_EXPANDABLE_SWITCH:
                  TextCheckCell2 switchCell = (TextCheckCell2) holder.itemView;
@@ -41,10 +30,10 @@ index 0000000..0000000 100644
                  switchCell.getCheckBox().setColors(item.intValue == 0 ? Theme.key_switchTrack : Theme.key_fill_RedNormal,
                      Theme.key_switchTrackChecked, Theme.key_windowBackgroundWhite, Theme.key_windowBackgroundWhite);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index 0000000..0000000 100644
+index 2550f6ae32..59cfd96ef9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -783,13 +783,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -783,13 +783,8 @@ private void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
              items.add(UItem.asShadow(null));
          }
  

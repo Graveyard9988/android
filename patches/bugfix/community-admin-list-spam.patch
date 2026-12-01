@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Mon, 3 Aug 2026 14:59:06 +0400
-Subject: Don't request the admin list for communities where we're not an admin
-
----
- .../main/java/org/telegram/messenger/MessagesController.java | 5 +++++
- 1 file changed, 5 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 0000000..0000000 100644
+index 2a4d6ca74b..eead12c1bd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -7834,6 +7834,11 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -7834,6 +7834,11 @@ public boolean isChannelAdminsLoaded(long chatId) {
      }
  
      public void loadChannelAdmins(long chatId, boolean cache) {

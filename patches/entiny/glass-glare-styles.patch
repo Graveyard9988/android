@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Thu, 5 Nov 2026 12:48:54 +0200
-Subject: [+] glass glare styles
-
----
- .../java/org/telegram/ui/Components/blur3/StrokeDrawable.java  | 1 +
- .../Components/blur3/drawable/BlurredBackgroundDrawable.java   | 3 ++-
- 2 files changed, 3 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/StrokeDrawable.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/StrokeDrawable.java
-index 0000000..0000000 100644
+index 085387fd31..4ab309ec71 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/StrokeDrawable.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/StrokeDrawable.java
-@@ -21,6 +21,7 @@ import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundColorPro
+@@ -21,6 +21,7 @@ public class StrokeDrawable extends Drawable {
  import java.util.Arrays;
  
  public class StrokeDrawable extends Drawable {
@@ -21,10 +11,10 @@ index 0000000..0000000 100644
      private BlurredBackgroundColorProvider colorProvider;
      protected int strokeColorTop, strokeColorBottom;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/BlurredBackgroundDrawable.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/BlurredBackgroundDrawable.java
-index 0000000..0000000 100644
+index 3bef6abfed..0116170d4c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/BlurredBackgroundDrawable.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/BlurredBackgroundDrawable.java
-@@ -82,6 +82,7 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
+@@ -82,6 +82,7 @@ public BlurredBackgroundDrawable(@NonNull GlassSource glassSource, @NonNull Glas
          this.frostedSource = frostedSource;
          this.staticSource = staticSource;
          source = pickSource();
@@ -32,7 +22,7 @@ index 0000000..0000000 100644
  
          boundProps.strokeWidthTop = dpf2(1);
          boundProps.strokeWidthBottom = dpf2(2 / 3f);
-@@ -389,7 +390,7 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
+@@ -389,7 +390,7 @@ private GlassRim getRim() {
              return rim;
          }
          if (rimFromColors == null) {

@@ -1,20 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Sat, 30 May 2026 18:27:35 +0400
-Subject: fix bottom transparent gap in some bottom sheets
-
----
- .../java/org/telegram/ui/Components/FiltersListBottomSheet.java  | 1 -
- .../java/org/telegram/ui/Components/PhonebookShareAlert.java     | 1 -
- .../main/java/org/telegram/ui/Components/ThemeEditorView.java    | 1 -
- .../src/main/java/org/telegram/ui/Components/UsersAlertBase.java | 1 -
- 4 files changed, 4 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
-index 0000000..0000000 100644
+index 27ae1260d8..3438732855 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
-@@ -166,7 +166,6 @@ public class FiltersListBottomSheet extends BottomSheet implements NotificationC
+@@ -166,7 +166,6 @@ protected void onDraw(Canvas canvas) {
                  int statusBarHeight = 0;
                  float radProgress = 1.0f;
                  top += AndroidUtilities.statusBarHeight;
@@ -23,10 +11,10 @@ index 0000000..0000000 100644
                  if (fullHeight) {
                      if (top + backgroundPaddingTop < AndroidUtilities.statusBarHeight * 2) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/PhonebookShareAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/PhonebookShareAlert.java
-index 0000000..0000000 100644
+index f7812f1e8a..a36b52be00 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/PhonebookShareAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/PhonebookShareAlert.java
-@@ -442,7 +442,6 @@ public class PhonebookShareAlert extends BottomSheet {
+@@ -442,7 +442,6 @@ protected void onDraw(Canvas canvas) {
  
                  if (Build.VERSION.SDK_INT >= 21) {
                      top += AndroidUtilities.statusBarHeight;
@@ -35,10 +23,10 @@ index 0000000..0000000 100644
  
                  shadowDrawable.setBounds(0, top, getMeasuredWidth(), height);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ThemeEditorView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ThemeEditorView.java
-index 0000000..0000000 100644
+index ee861ec4cc..9b7bd631c6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ThemeEditorView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ThemeEditorView.java
-@@ -792,7 +792,6 @@ public class ThemeEditorView {
+@@ -792,7 +792,6 @@ protected void onDraw(@NonNull Canvas canvas) {
                      if (!isFullscreen) {
                          top += AndroidUtilities.statusBarHeight;
                          y += AndroidUtilities.statusBarHeight;
@@ -47,10 +35,10 @@ index 0000000..0000000 100644
                          if (top + backgroundPaddingTop < AndroidUtilities.statusBarHeight * 2) {
                              int diff = Math.min(AndroidUtilities.statusBarHeight, AndroidUtilities.statusBarHeight * 2 - top - backgroundPaddingTop);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/UsersAlertBase.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/UsersAlertBase.java
-index 0000000..0000000 100644
+index ee959d89c2..276b1453b0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/UsersAlertBase.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/UsersAlertBase.java
-@@ -523,7 +523,6 @@ public class UsersAlertBase extends BottomSheet {
+@@ -523,7 +523,6 @@ protected void onDraw(Canvas canvas) {
              if (Build.VERSION.SDK_INT >= 21) {
                  top += AndroidUtilities.statusBarHeight;
                  y += AndroidUtilities.statusBarHeight;

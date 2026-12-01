@@ -1,15 +1,5 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 27 Jul 2026 19:36:38 +0300
-Subject: Enable Premium purchase via invoice and PremiumBot
-
----
- .../src/main/java/org/telegram/messenger/BuildVars.java        | 2 +-
- .../src/main/java/org/telegram/ui/PremiumPreviewFragment.java  | 3 +++
- 2 files changed, 4 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java b/TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
-index 0000000..0000000 100644
+index 1a297275f0..25b595865b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
 @@ -40,7 +40,7 @@ public class BuildVars {
@@ -22,10 +12,10 @@ index 0000000..0000000 100644
      // works only on official app ids, disable on your forks
      public static boolean SUPPORTS_PASSKEYS = true;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PremiumPreviewFragment.java b/TMessagesProj/src/main/java/org/telegram/ui/PremiumPreviewFragment.java
-index 0000000..0000000 100644
+index 4295a189e9..eb57d65c70 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PremiumPreviewFragment.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PremiumPreviewFragment.java
-@@ -1178,6 +1178,9 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
+@@ -1178,6 +1178,9 @@ public static void buyPremium(BaseFragment fragment, SubscriptionTier tier, Stri
                          launchActivity.onNewIntent(new Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/" + messagesController.premiumBotUsername + "?start=" + source)), (Browser.Progress) null);
                      } else if (!TextUtils.isEmpty(messagesController.premiumInvoiceSlug)) {
                          launchActivity.onNewIntent(new Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/$" + messagesController.premiumInvoiceSlug)), (Browser.Progress) null);

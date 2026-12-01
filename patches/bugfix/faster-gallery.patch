@@ -1,20 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Thu, 27 Aug 2026 00:55:20 +0400
-Subject: faster gallery handling in attach sheet
-
----
- .../telegram/messenger/MediaController.java   | 42 +++++++++++++++----
- .../ui/Cells/PhotoAttachPhotoCell.java        |  1 +
- .../ChatAttachAlertPhotoLayout.java           |  3 +-
- .../java/org/telegram/ui/PhotoViewer.java     | 26 ++++++++++++
- 4 files changed, 64 insertions(+), 8 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 0000000..0000000 100644
+index b3e7afde41..c3ba702e76 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -77,7 +77,6 @@ import androidx.media3.common.C;
+@@ -77,7 +77,6 @@
  import androidx.media3.exoplayer.ExoPlayer;
  import androidx.media3.common.Player;
  import androidx.media3.extractor.jpeg.MotionPhotoDescription;
@@ -22,7 +10,7 @@ index 0000000..0000000 100644
  
  import org.telegram.ui.AspectRatioFrameLayout;
  import com.google.android.gms.cast.MediaMetadata;
-@@ -706,7 +705,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -706,7 +705,7 @@ private void parseXmp() {
                  final ExifInterface ei = new ExifInterface(new File(path));
                  final String xmp = ei.getAttribute(ExifInterface.TAG_XMP);
                  if (xmp != null) {
@@ -31,7 +19,7 @@ index 0000000..0000000 100644
                      if (motionPhoto != null) {
                          MotionPhotoDescription.ContainerItem photo = null, video = null;
                          for (int i = 0; i < motionPhoto.items.size(); ++i) {
-@@ -1338,8 +1337,10 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -1338,8 +1337,10 @@ private void scheduleReloadRunnable() {
                      return;
                  }
                  refreshGalleryRunnable = null;
@@ -44,7 +32,7 @@ index 0000000..0000000 100644
          }
  
          @Override
-@@ -1350,6 +1351,18 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -1350,6 +1351,18 @@ public void onChange(boolean selfChange) {
              }
              scheduleReloadRunnable();
          }
@@ -63,7 +51,7 @@ index 0000000..0000000 100644
      }
  
      private static class GalleryObserverExternal extends ContentObserver {
-@@ -1365,8 +1378,22 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -1365,8 +1378,22 @@ public void onChange(boolean selfChange) {
              }
              AndroidUtilities.runOnUIThread(refreshGalleryRunnable = () -> {
                  refreshGalleryRunnable = null;
@@ -88,7 +76,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -6946,7 +6973,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -6946,7 +6973,7 @@ private static void broadcastNewPhotos(final int guid, final ArrayList<AlbumEntr
              AndroidUtilities.cancelRunOnUIThread(broadcastPhotosRunnable);
          }
          AndroidUtilities.runOnUIThread(broadcastPhotosRunnable = () -> {
@@ -97,7 +85,7 @@ index 0000000..0000000 100644
                  broadcastNewPhotos(guid, mediaAlbumsSorted, photoAlbumsSorted, cameraAlbumIdFinal, allMediaAlbumFinal, allPhotosAlbumFinal, allVideosAlbumFinal, 1000);
                  return;
              }
-@@ -6956,6 +6983,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -6956,6 +6983,7 @@ private static void broadcastNewPhotos(final int guid, final ArrayList<AlbumEntr
              allPhotosAlbumEntry = allPhotosAlbumFinal;
              allMediaAlbumEntry = allMediaAlbumFinal;
              allVideosAlbumEntry = allVideosAlbumFinal;
@@ -106,10 +94,10 @@ index 0000000..0000000 100644
          }, delay);
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/PhotoAttachPhotoCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/PhotoAttachPhotoCell.java
-index 0000000..0000000 100644
+index 6a6c053f16..bcd4f84a02 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/PhotoAttachPhotoCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/PhotoAttachPhotoCell.java
-@@ -513,6 +513,7 @@ public class PhotoAttachPhotoCell extends FrameLayout {
+@@ -513,6 +513,7 @@ public View getVideoInfoContainer() {
  
      public void setPhotoEntry(MediaController.PhotoEntry entry, boolean selectedMultiple, boolean needCheckShow, boolean last, boolean allowLivePhotos) {
          pressed = false;
@@ -118,10 +106,10 @@ index 0000000..0000000 100644
          isLast = last;
          this.allowLivePhotos = allowLivePhotos;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-index 0000000..0000000 100644
+index b9ec666a74..feb187c494 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-@@ -531,7 +531,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -531,7 +531,7 @@ public boolean cancelButtonPressed() {
          @Override
          public void sendButtonPressed(int index, VideoEditedInfo videoEditedInfo, boolean notify, int scheduleDate, int scheduleRepeatPeriod, boolean forceDocument) {
              parentAlert.sent = true;
@@ -130,7 +118,7 @@ index 0000000..0000000 100644
              if (photoEntry != null) {
                  photoEntry.editedInfo = videoEditedInfo;
              }
-@@ -4293,6 +4293,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -4293,6 +4293,7 @@ public void didReceivedNotification(int id, int account, Object... args) {
                          }
                      }
                  }
@@ -139,10 +127,10 @@ index 0000000..0000000 100644
              }
          } else if (id == NotificationCenter.cameraInitied) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 0000000..0000000 100644
+index abcd4f38fe..17104fb514 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -19515,6 +19515,32 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19515,6 +19515,32 @@ public List<Object> getImagesArrLocals() {
          return imagesArrLocals;
      }
  

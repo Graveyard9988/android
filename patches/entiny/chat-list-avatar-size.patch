@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 24 Nov 2026 23:45:00 +0200
-Subject: Add a chat list avatar size slider that shrinks avatars inside their slot, default 100 percent.
-
----
- .../src/main/java/org/telegram/ui/Cells/DialogCell.java   | 8 +++++---
- 1 file changed, 5 insertions(+), 3 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 0000000..0000000 100644
+index 4d32d6b976..74ff57a147 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -2565,7 +2565,8 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -2565,7 +2565,8 @@ public void buildLayout() {
                  avatarLeft = dp(avatarStart);
                  thumbLeft = avatarLeft + dp(56 + 13);
              }
@@ -21,7 +12,7 @@ index 0000000..0000000 100644
              for (int i = 0; i < thumbImage.length; ++i) {
                  thumbImage[i].setImageCoords(thumbLeft + (thumbSize + 2) * i, avatarTop + dp(31) + (twoLinesForName ? dp(20) : 0) - (!(useForceThreeLines || SharedConfig.useThreeLinesLayout) && tags != null && !tags.isEmpty() ? dp(9) : 0), dp(18), dp(18));
              }
-@@ -2588,7 +2589,8 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -2588,7 +2589,8 @@ public void buildLayout() {
                  avatarLeft = dp(avatarStart);
                  thumbLeft = avatarLeft + dp(56 + 11);
              }
@@ -31,7 +22,7 @@ index 0000000..0000000 100644
              for (int i = 0; i < thumbImage.length; ++i) {
                  thumbImage[i].setImageCoords(thumbLeft + (thumbSize + 2) * i, avatarTop + dp(30) + (twoLinesForName ? dp(20) : 0) - (!(useForceThreeLines || SharedConfig.useThreeLinesLayout) && tags != null && !tags.isEmpty() ? dp(9) : 0), dp(thumbSize), dp(thumbSize));
              }
-@@ -3864,7 +3866,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -3864,7 +3866,7 @@ public void onAnimationEnd(Animator animation) {
                  avatarRadius = dp(28);
              }
  

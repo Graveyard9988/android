@@ -1,19 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Thu, 19 Nov 2026 16:58:31 +0200
-Subject: Apply bottom bar transparency and glass blur customization.
-
----
- .../impl/BlurredBackgroundProviderImpl.java   | 11 ++++++++++-
- .../org/telegram/ui/MainTabsActivity.java     |  4 ++--
- .../utils/glass/GlassCaptureSourceCanvas.java | 19 +++++++++++--------
- 3 files changed, 23 insertions(+), 11 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/color/impl/BlurredBackgroundProviderImpl.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/color/impl/BlurredBackgroundProviderImpl.java
-index 0000000..0000000 100644
+index c00069ea55..0c9218e10c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/color/impl/BlurredBackgroundProviderImpl.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/color/impl/BlurredBackgroundProviderImpl.java
-@@ -20,12 +20,21 @@ import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundProvider
+@@ -20,12 +20,21 @@ public class BlurredBackgroundProviderImpl {
  
  public class BlurredBackgroundProviderImpl {
      public static BlurredBackgroundProvider mainTabs(Theme.ResourcesProvider resourcesProvider) {
@@ -37,10 +26,10 @@ index 0000000..0000000 100644
              .setStrokeColorTop(0x11000000, 0x06FFFFFF)
              .setStrokeColorBottom(0x20000000, 0x11FFFFFF)
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 0000000..0000000 100644
+index 7bcb5d9a4c..f371c6c6a9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -464,7 +464,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -464,7 +464,7 @@ public View createView(Context context) {
          iBlur3FactoryGlass.setSourceRootView(viewPositionWatcher, contentView);
          iBlur3FactoryGlass.setLiquidGlassEffectAllowed(true);
  
@@ -49,7 +38,7 @@ index 0000000..0000000 100644
          tabsViewBackground.setRadius(dp(MainTabsHelper.getMainTabsHeight() / 2f));
          tabsViewBackground.setPadding(dp(mainTabsMargin - 0.334f));
          M3MainTabsHelper.applyTabsBackground(tabsViewBackground);
-@@ -477,7 +477,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -477,7 +477,7 @@ public View createView(Context context) {
              searchTabButton = new FrameLayout(context);
              searchTabButton.setClipChildren(false);
              searchTabButton.setClipToPadding(false);
@@ -59,10 +48,10 @@ index 0000000..0000000 100644
              searchTabBackground.setPadding(dp(0.334f));
              searchTabButton.setBackground(searchTabBackground);
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/glass/GlassCaptureSourceCanvas.java b/TMessagesProj/src/main/java/org/telegram/utils/glass/GlassCaptureSourceCanvas.java
-index 0000000..0000000 100644
+index 30e7a6285a..3a24199c1b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/glass/GlassCaptureSourceCanvas.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/glass/GlassCaptureSourceCanvas.java
-@@ -425,24 +425,27 @@ public class GlassCaptureSourceCanvas {
+@@ -425,24 +425,27 @@ public void setDownsamples(
                  int frostedGlassDownsample,
                  int normalizationDownsample
          ) {

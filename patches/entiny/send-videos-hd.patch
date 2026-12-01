@@ -1,19 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 26 Oct 2026 15:43:20 +0200
-Subject: Send videos and photos in HD
-
----
- .../src/main/java/org/telegram/messenger/MediaController.java | 4 ++--
- .../main/java/org/telegram/messenger/SendMessagesHelper.java  | 4 ++--
- TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java  | 3 +++
- 3 files changed, 7 insertions(+), 4 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 0000000..0000000 100644
+index 855417aeab..0d0d5f6f7d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -902,7 +902,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -902,7 +902,7 @@ public void rebuildPhoto(boolean highQuality) {
                  }
              }
              if (fullPaintPath == null) {
@@ -22,7 +11,7 @@ index 0000000..0000000 100644
                  imagePath = FileLoader.getInstance(UserConfig.selectedAccount).getPathToAttach(size, true).toString();
              } else {
                  Bitmap paintBitmap;
-@@ -923,7 +923,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -923,7 +923,7 @@ public void rebuildPhoto(boolean highQuality) {
                      canvas.drawBitmap(paintBitmap, 0, 0, bitmapPaint);
  
                      imagePath = getTempFileAbsolutePath();
@@ -32,10 +21,10 @@ index 0000000..0000000 100644
                      FileLog.e(e);
                  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 0000000..0000000 100644
+index e12df69368..bce8c2c2a0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -9500,7 +9500,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -9500,7 +9500,7 @@ public TLRPC.TL_photo generatePhotoSizes(TLRPC.TL_photo photo, String path, Uri 
              sizes.add(size);
          }
          if (highQuality) {
@@ -44,7 +33,7 @@ index 0000000..0000000 100644
          } else {
              size = ImageLoader.scaleAndSaveImage(bitmap, AndroidUtilities.getPhotoSize(highQuality), AndroidUtilities.getPhotoSize(highQuality), true, 80, false, 101, 101);
          }
-@@ -12224,7 +12224,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -12224,7 +12224,7 @@ private static VideoEditedInfo createCompressionSettings(String videoPath, long 
  
          int selectedCompression = Math.round(DownloadController.getInstance(UserConfig.selectedAccount).getMaxVideoBitrate() / (100f / compressionsCount));
  
@@ -54,10 +43,10 @@ index 0000000..0000000 100644
          }
          boolean needCompress = false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 0000000..0000000 100644
+index 0ab0aa0efc..eb5a907d83 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -22208,6 +22208,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -22208,6 +22208,9 @@ public void run() {
      }
  
      private int selectCompression() {

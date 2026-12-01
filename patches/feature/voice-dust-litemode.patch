@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Mon, 30 Nov 2026 18:26:59 +0400
-Subject: respect lite mode dust deletion effect in voice recorder
-
----
- .../ui/Components/ChatActivityEnterView.java  | 53 +++++++++++++------
- .../Components/RecordedAudioPlayerView.java   | 14 +++--
- 2 files changed, 47 insertions(+), 20 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 0000000..0000000 100644
+index b659f298ef..c57f9ed55c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -1185,10 +1185,11 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -1185,10 +1185,11 @@ public void updateColors() {
              int background = getThemedColor(Theme.key_chat_messagePanelBackground);
              int greyColor = getThemedColor(Theme.key_chat_messagePanelVoiceDelete);
              redDotPaint.setColor(dotColor);
@@ -26,7 +16,7 @@ index 0000000..0000000 100644
              drawable.setLayerColor("Cup Grey", greyColor);
              drawable.setLayerColor("Box Grey", greyColor);
              drawable.setLayerColor("Box_Grey 2", greyColor);
-@@ -1203,9 +1204,11 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -1203,9 +1204,11 @@ public void updateColors() {
              // background-coloured line cut-outs stay background)
              final android.graphics.ColorMatrix cm = new android.graphics.ColorMatrix();
              cm.setSaturation(0f);
@@ -39,7 +29,7 @@ index 0000000..0000000 100644
          public void resetAlpha() {
              redDotPaint.setColor(getThemedColor(Theme.key_chat_recordedVoiceDot));
              alpha = 1.0f;
-@@ -1391,6 +1394,16 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -1391,6 +1394,16 @@ protected void onDraw(Canvas canvas) {
                  alpha = enterAnimation || playing ? 1f : dotPulse(now - pulseStartMs);
                  lastUpdateTime = now;
              }
@@ -56,7 +46,7 @@ index 0000000..0000000 100644
              // [DICTATION] delete: the grey bin fades in over the first 160 ms while the red dot shrinks and fades out
              final float binK = playing ? Math.min(1f, (android.os.SystemClock.uptimeMillis() - playStartMs) / 160f) : 0f;
              if (playing) {
-@@ -1428,6 +1441,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -1428,6 +1441,7 @@ protected void onDraw(Canvas canvas) {
          private long playStartMs;
  
          public void playDeleteAnimation() {
@@ -64,7 +54,7 @@ index 0000000..0000000 100644
              playing = true;
              playStartMs = android.os.SystemClock.uptimeMillis();
              drawable.setProgress(0);
-@@ -5631,6 +5645,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -5631,6 +5645,7 @@ private void applyNewVoiceStyle(boolean animated) {
              if (on) {
                  setVoiceTextMode(false, false);
                  setNewVoiceIslands(false, animated);
@@ -72,7 +62,7 @@ index 0000000..0000000 100644
                  AndroidUtilities.cancelRunOnUIThread(startVoiceTranscriptionRunnable);
                  AndroidUtilities.runOnUIThread(startVoiceTranscriptionRunnable, 700);
              }
-@@ -5652,17 +5667,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -5652,17 +5667,7 @@ private void applyNewVoiceStyle(boolean animated) {
              FrameLayout.LayoutParams dlp = (FrameLayout.LayoutParams) recordDeleteImageView.getLayoutParams();
              dlp.gravity = on ? Gravity.BOTTOM | Gravity.LEFT : Gravity.TOP | Gravity.LEFT;
              recordDeleteImageView.setLayoutParams(dlp);
@@ -91,7 +81,7 @@ index 0000000..0000000 100644
          }
          recordedAudioPanel.setClipChildren(!on);
          FrameLayout.LayoutParams plp = (FrameLayout.LayoutParams) recordedAudioPanel.getLayoutParams();
-@@ -6041,7 +6046,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -6041,7 +6046,7 @@ private static int vtGroup(int lum, int[] edge) {
  
      /** builds the dust + the sequence animator; null when it can't run (then the stock cancel plays) */
      private Animator createRecordCancelDust() {
@@ -100,7 +90,7 @@ index 0000000..0000000 100644
              || !recordCircle.isShown() || recordCircle.skipDraw || recordCircle.getWidth() <= 0) {
              return null;
          }
-@@ -6270,6 +6275,21 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -6270,6 +6275,21 @@ private void drawRecordCancelDust(Canvas canvas, View host) {
          if (vtDust != null && vtDust.draw(canvas, 1f)) host.invalidate();
      }
  
@@ -122,7 +112,7 @@ index 0000000..0000000 100644
      private RLottieDrawable outlineBinDrawable() {
          if (binOutline == null) {
              binOutline = new RLottieDrawable(R.raw.chat_audio_record_delete_outline, dp(28), dp(28), false, null);
-@@ -6281,7 +6301,8 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -6281,7 +6301,8 @@ private RLottieDrawable outlineBinDrawable() {
      /** Trash tap in the new voice preview: pieces of the preview get sucked into the can, then the stock delete runs. */
      private boolean startNewVoiceDeleteVacuum() {
          if (!newVoiceActive || voiceTextMode || audioTimelineView == null || audioToSend == null
@@ -133,10 +123,10 @@ index 0000000..0000000 100644
          }
          if (audioTimelineView.isVacuuming()) return true;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecordedAudioPlayerView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecordedAudioPlayerView.java
-index 0000000..0000000 100644
+index 6033d24317..bc34fc16c2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecordedAudioPlayerView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecordedAudioPlayerView.java
-@@ -21,6 +21,7 @@ import android.view.View;
+@@ -21,6 +21,7 @@
  import androidx.annotation.NonNull;
  
  import org.telegram.messenger.AndroidUtilities;
@@ -144,7 +134,7 @@ index 0000000..0000000 100644
  import org.telegram.messenger.LocaleController;
  import org.telegram.ui.ActionBar.Theme;
  
-@@ -715,6 +716,7 @@ public class RecordedAudioPlayerView extends View {
+@@ -715,6 +716,7 @@ private void drawInNew(Canvas canvas, RectF rect, float progress) {
          final int barColor = androidx.core.graphics.ColorUtils.blendARGB(accent, 0xFFFFFFFF, 0.46f);
          final boolean dark = isDarkTheme();
          final int[] dustTones = Stardust.tonesOf(accent, dark);
@@ -152,7 +142,7 @@ index 0000000..0000000 100644
          trimT.set(trimming);
          final float press = playPressT.set(playPressed);
          final float handlePress = handlePressT.set(trimming);
-@@ -798,7 +800,7 @@ public class RecordedAudioPlayerView extends View {
+@@ -798,7 +800,7 @@ private void drawInNew(Canvas canvas, RectF rect, float progress) {
              if (target > 0) anyCut = true;
              if (was <= 0f && t > 0f) {
                  initBarDust(i);
@@ -161,7 +151,7 @@ index 0000000..0000000 100644
                      // [DICTATION] the cut bar turns into stardust: grains fill the bar's own column (its height), so for
                      // a moment the cut waveform reads as dust, then it floats up / outward and fades
                      final float bh = lerp(minH, maxH, barNorm[i]);
-@@ -817,13 +819,17 @@ public class RecordedAudioPlayerView extends View {
+@@ -817,13 +819,17 @@ private void drawInNew(Canvas canvas, RectF rect, float progress) {
                      }
                  }
              }
@@ -181,7 +171,7 @@ index 0000000..0000000 100644
                  final float te = CubicBezierInterpolator.EASE_OUT.getInterpolation(t);
                  hs = lerp(1f, 0.55f, te);
                  a = (1f - te) * (1f - te); // the stardust takes over at once
-@@ -854,7 +860,7 @@ public class RecordedAudioPlayerView extends View {
+@@ -854,7 +860,7 @@ private void drawInNew(Canvas canvas, RectF rect, float progress) {
          dustPaint.setStrokeCap(Paint.Cap.ROUND);
          for (int i = 0; i < count; i++) {
              final float t = barCutT[i];

@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Mon, 25 May 2026 19:59:57 +0400
-Subject: hooks inside NotificationsController
-
----
- .../org/telegram/messenger/NotificationsController.java  | 9 +++++----
- 1 file changed, 5 insertions(+), 4 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-index 0000000..0000000 100644
+index 1d05735d79..421d0a3a23 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-@@ -99,7 +99,7 @@ import java.util.List;
+@@ -99,7 +99,7 @@ public class NotificationsController extends BaseController implements Notificat
  import java.util.Locale;
  import java.util.Map;
  import java.util.concurrent.CountDownLatch;
@@ -20,7 +11,7 @@ index 0000000..0000000 100644
  
  public class NotificationsController extends BaseController implements NotificationCenter.NotificationCenterDelegate {
  
-@@ -1139,6 +1139,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -1139,6 +1139,7 @@ public void processNewMessages(ArrayList<MessageObject> messageObjects, boolean 
  
              for (int a = 0; a < messageObjects.size(); a++) {
                  MessageObject messageObject = messageObjects.get(a);
@@ -28,7 +19,7 @@ index 0000000..0000000 100644
                  if (messageObject.messageOwner != null && (messageObject.isImportedForward() ||
                          messageObject.messageOwner.action instanceof TLRPC.TL_messageActionSetMessagesTTL ||
                          messageObject.messageOwner.silent && (messageObject.messageOwner.action instanceof TLRPC.TL_messageActionContactSignUp || messageObject.messageOwner.action instanceof TLRPC.TL_messageActionUserJoined)) ||
-@@ -4178,7 +4179,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -4178,7 +4179,7 @@ private String validateChannelId(long dialogId, long topicId, String name, long[
      }
  
      private void showOrUpdateNotification(boolean notifyAboutLast) {
@@ -37,7 +28,7 @@ index 0000000..0000000 100644
              dismissNotification();
              return;
          }
-@@ -4662,7 +4663,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -4662,7 +4663,7 @@ private void showOrUpdateNotification(boolean notifyAboutLast) {
              PendingIntent contentIntent = PendingIntent.getActivity(ApplicationLoader.applicationContext, 0, intent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_ONE_SHOT);
  
              mBuilder.setContentTitle(name)
@@ -46,7 +37,7 @@ index 0000000..0000000 100644
                      .setAutoCancel(true)
                      .setNumber(total_unread_count)
                      .setContentIntent(contentIntent)
-@@ -5665,7 +5666,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -5665,7 +5666,7 @@ void call() {
  
              NotificationCompat.Builder builder = new NotificationCompat.Builder(ApplicationLoader.applicationContext)
                      .setContentTitle(name)

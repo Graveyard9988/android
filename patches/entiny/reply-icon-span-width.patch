@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Fri, 21 Aug 2026 14:35:53 +0300
-Subject: Fix reply-header icon span reserving less width than it draws
-
----
- .../src/main/java/org/telegram/messenger/MessageObject.java  | 5 ++++-
- 1 file changed, 4 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 0000000..0000000 100644
+index 2f8a56ed9d..516b61186f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -13027,7 +13027,10 @@ public class MessageObject {
+@@ -13027,7 +13027,10 @@ public static CharSequence userSpan(int a) {
          if (userSpan[a] == null) {
              userSpan[a] = new SpannableStringBuilder("u");
              ColoredImageSpan span = new ColoredImageSpan(R.drawable.mini_reply_user);

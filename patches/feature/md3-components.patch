@@ -1,21 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Thu, 21 May 2026 02:21:56 +0400
-Subject: support patch for material 3 stylized switches and fabs
-
----
- .../java/org/telegram/ui/Cells/AvailableReactionCell.java | 2 +-
- .../main/java/org/telegram/ui/Cells/CheckBoxUserCell.java | 2 +-
- .../src/main/java/org/telegram/ui/Cells/TextCell.java     | 4 ++--
- .../telegram/ui/Components/FragmentFloatingButton.java    | 4 ++--
- .../src/main/java/org/telegram/ui/Components/Switch.java  | 8 ++++++++
- 5 files changed, 14 insertions(+), 6 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/AvailableReactionCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/AvailableReactionCell.java
-index 0000000..0000000 100644
+index d359c50126..08ee821617 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/AvailableReactionCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/AvailableReactionCell.java
-@@ -70,7 +70,7 @@ public class AvailableReactionCell extends FrameLayout {
+@@ -70,7 +70,7 @@ public AvailableReactionCell(@NonNull Context context, boolean checkbox, boolean
          } else {
              switchView = new Switch(context);
              switchView.setColors(Theme.key_switchTrack, Theme.key_switchTrackChecked, Theme.key_switchTrackBlueThumb, Theme.key_switchTrackBlueThumbChecked);
@@ -25,10 +12,10 @@ index 0000000..0000000 100644
          overlaySelectorView = new View(context);
          overlaySelectorView.setBackground(Theme.getSelectorDrawable(false));
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/CheckBoxUserCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/CheckBoxUserCell.java
-index 0000000..0000000 100644
+index 0eb2221326..21de2dcc6e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/CheckBoxUserCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/CheckBoxUserCell.java
-@@ -54,7 +54,7 @@ public class CheckBoxUserCell extends FrameLayout {
+@@ -54,7 +54,7 @@ public CheckBoxUserCell(Context context, boolean alert) {
  
          checkBox = new Switch(context, null);
          checkBox.setColors(Theme.key_switchTrack, Theme.key_switchTrackChecked, Theme.key_windowBackgroundWhite, Theme.key_windowBackgroundWhite);
@@ -38,10 +25,10 @@ index 0000000..0000000 100644
  
      @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java
-index 0000000..0000000 100644
+index 94b04da835..4a9ee15392 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java
-@@ -54,7 +54,7 @@ import org.telegram.ui.Stories.recorder.HintView2;
+@@ -54,7 +54,7 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
  public class TextCell extends FrameLayout implements Theme.Colorable {
  
      public final SimpleTextView textView;
@@ -50,7 +37,7 @@ index 0000000..0000000 100644
      public final AnimatedTextView valueTextView;
      public final SimpleTextView valueSpoilersTextView;
      public final RLottieImageView imageView;
-@@ -212,7 +212,7 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
+@@ -212,7 +212,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
              valueImageView.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(height, MeasureSpec.AT_MOST));
          }
          if (checkBox != null) {
@@ -60,10 +47,10 @@ index 0000000..0000000 100644
          setMeasuredDimension(width, height + (needDivider ? 1 : 0));
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentFloatingButton.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentFloatingButton.java
-index 0000000..0000000 100644
+index 1310a9f5d2..97bd316e5e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentFloatingButton.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentFloatingButton.java
-@@ -71,7 +71,7 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
+@@ -71,7 +71,7 @@ public FragmentFloatingButton(@NonNull Context context, Theme.ResourcesProvider 
  
          ScaleStateListAnimator.apply(this);
          if (!isSubButton) {
@@ -72,7 +59,7 @@ index 0000000..0000000 100644
              setTranslationZ(dpf2(0.5f));
          }
  
-@@ -210,7 +210,7 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
+@@ -210,7 +210,7 @@ public void updateColors() {
              } else {
                  themedBackgroundColor = color;
                  themedBackgroundPressedColor = pressedColor;
@@ -82,10 +69,10 @@ index 0000000..0000000 100644
          }
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Switch.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Switch.java
-index 0000000..0000000 100644
+index da60afd918..e59dc4ddb1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Switch.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Switch.java
-@@ -241,6 +241,9 @@ public class Switch extends View implements Theme.Colorable {
+@@ -241,6 +241,9 @@ private void animateToCheckedState(boolean newCheckedState) {
      private void animateToCheckedState(boolean newCheckedState) {
          checkAnimator = ObjectAnimator.ofFloat(this, "progress", newCheckedState ? 1 : 0);
          checkAnimator.setDuration(200);
@@ -95,7 +82,7 @@ index 0000000..0000000 100644
          checkAnimator.addListener(new AnimatorListenerAdapter() {
              @Override
              public void onAnimationEnd(Animator animation) {
-@@ -382,6 +385,11 @@ public class Switch extends View implements Theme.Colorable {
+@@ -382,6 +385,11 @@ protected void onDraw(Canvas canvas) {
              return;
          }
  

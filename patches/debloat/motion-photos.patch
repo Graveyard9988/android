@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Wed, 22 Apr 2026 08:10:29 +0300
-Subject: disable "motion photos" throughout the app, both sending and rendering
-
----
- .../main/java/org/telegram/messenger/MediaController.java  | 3 ++-
- .../main/java/org/telegram/messenger/MessageObject.java    | 7 ++++++-
- 2 files changed, 8 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 0000000..0000000 100644
+index b9d6de6057..b3e7afde41 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -638,6 +638,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -638,6 +638,7 @@ public boolean isUnalivePhoto() {
          @Override
          public boolean isLivePhoto() {
              if (parsedXmp) return isLivePhoto;
@@ -20,7 +10,7 @@ index 0000000..0000000 100644
              synchronized (this) {
                  if (!parsedXmp) {
                      if (!isVideo) {
-@@ -650,7 +651,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -650,7 +651,7 @@ public boolean isLivePhoto() {
          }
  
          public boolean isLivePhotoLoaded() {
@@ -30,10 +20,10 @@ index 0000000..0000000 100644
  
          // UI thread only: returns true if isLivePhoto() won't block, otherwise parses it once on a background queue and calls onLoaded on the UI thread
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 0000000..0000000 100644
+index de0c182e28..dcd4491a9f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -11020,6 +11020,9 @@ public class MessageObject {
+@@ -11020,6 +11020,9 @@ public static boolean isVideoMessage(TLRPC.Message message) {
          if (getMedia(message) instanceof TLRPC.TL_messageMediaWebPage) {
              return isVideoDocument(getMedia(message).webpage.document);
          }
@@ -43,7 +33,7 @@ index 0000000..0000000 100644
          return getMedia(message) != null && isVideoDocument(getMedia(message).document);
      }
  
-@@ -11544,7 +11547,8 @@ public class MessageObject {
+@@ -11544,7 +11547,8 @@ public boolean isMusic() {
      }
  
      public boolean isDocument() {
@@ -53,7 +43,7 @@ index 0000000..0000000 100644
      }
  
      public boolean isVoice() {
-@@ -11564,6 +11568,7 @@ public class MessageObject {
+@@ -11564,6 +11568,7 @@ public boolean isVideo() {
      }
  
      public boolean isLivePhoto() {

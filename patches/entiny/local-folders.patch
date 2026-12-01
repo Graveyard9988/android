@@ -1,22 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sun, 20 Sep 2026 23:05:33 +0300
-Subject:
-
----
- .../messenger/MessagesController.java         |  2 +-
- .../telegram/messenger/MessagesStorage.java   |  6 ++
- .../ui/Components/FilterTabsView.java         |  3 +
- .../ui/Components/ViewPagerFixed.java         |  4 +-
- .../org/telegram/ui/FilterCreateActivity.java | 58 ++++++++++++++++---
- .../org/telegram/ui/FiltersSetupActivity.java |  5 ++
- 6 files changed, 68 insertions(+), 10 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 0000000..0000000 100644
+index 2f7434f1af..5bd93df0f8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -886,7 +886,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -886,7 +886,7 @@ public void updatePremium(boolean premium) {
  
      public void lockFiltersInternal() {
          boolean changed = false;
@@ -26,10 +12,10 @@ index 0000000..0000000 100644
              ArrayList<DialogFilter> filtersSortedById = new ArrayList<>(dialogFilters);
              Collections.reverse(filtersSortedById);
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 0000000..0000000 100644
+index 8d64799ded..9c2496cbfb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -3468,6 +3468,9 @@ public class MessagesStorage extends BaseController {
+@@ -3468,6 +3468,9 @@ public void checkLoadedRemoteFilters(ArrayList<TLRPC.DialogFilter> vector, Runna
                  SparseArray<MessagesController.DialogFilter> filtersToDelete = new SparseArray<>();
                  for (int a = 0, N = dialogFilters.size(); a < N; a++) {
                      MessagesController.DialogFilter filter = dialogFilters.get(a);
@@ -39,7 +25,7 @@ index 0000000..0000000 100644
                      filtersToDelete.put(filter.id, filter);
                  }
                  ArrayList<Integer> filtersOrder = new ArrayList<>();
-@@ -3812,6 +3815,9 @@ public class MessagesStorage extends BaseController {
+@@ -3812,6 +3815,9 @@ private void processLoadedFilterPeersInternal(TLRPC.messages_Dialogs pinnedDialo
          boolean orderChanged = false;
          for (int a = 0, N = dialogFilters.size(); a < N; a++) {
              MessagesController.DialogFilter filter = dialogFilters.get(a);
@@ -50,10 +36,10 @@ index 0000000..0000000 100644
              if (filter.order != order) {
                  filter.order = order;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-index 0000000..0000000 100644
+index 0aafa6c39f..4abc93fd94 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-@@ -1894,6 +1894,9 @@ public class FilterTabsView extends FrameLayout {
+@@ -1894,6 +1894,9 @@ public void setIsEditing(boolean value) {
              ArrayList<MessagesController.DialogFilter> filters = MessagesController.getInstance(UserConfig.selectedAccount).getDialogFilters();
              for (int a = 0, N = filters.size(); a < N; a++) {
                  MessagesController.DialogFilter filter = filters.get(a);
@@ -64,10 +50,10 @@ index 0000000..0000000 100644
                      req.order.add(0);
                  } else {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ViewPagerFixed.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ViewPagerFixed.java
-index 0000000..0000000 100644
+index 75019e0dde..9f2a0afee8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ViewPagerFixed.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ViewPagerFixed.java
-@@ -2320,7 +2320,9 @@ public class ViewPagerFixed extends FrameLayout {
+@@ -2320,7 +2320,9 @@ public void setIsEditing(boolean value) {
                  TLRPC.TL_messages_updateDialogFiltersOrder req = new TLRPC.TL_messages_updateDialogFiltersOrder();
                  ArrayList<MessagesController.DialogFilter> filters = MessagesController.getInstance(UserConfig.selectedAccount).dialogFilters;
                  for (int a = 0, N = filters.size(); a < N; a++) {
@@ -79,10 +65,10 @@ index 0000000..0000000 100644
                  }
                  ConnectionsManager.getInstance(UserConfig.selectedAccount).sendRequest(req, (response, error) -> {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
-index 0000000..0000000 100644
+index 65a34ae701..6803f9a6d6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
-@@ -200,6 +200,16 @@ public class FilterCreateActivity extends BaseFragment {
+@@ -200,6 +200,16 @@ public FilterCreateActivity(MessagesController.DialogFilter dialogFilter, ArrayL
              while (getMessagesController().dialogFiltersById.get(filter.id) != null) {
                  filter.id++;
              }
@@ -99,7 +85,7 @@ index 0000000..0000000 100644
              filter.name = "";
              filter.color = (int) (Math.random() * 8);
              creatingNew = true;
-@@ -616,16 +626,28 @@ public class FilterCreateActivity extends BaseFragment {
+@@ -616,16 +626,28 @@ public boolean requestFocus(int direction, Rect previouslyFocusedRect) {
          itemAnimator.setDurations(350);
          listView.setItemAnimator(itemAnimator);
          listView.setOnScrollListener(new RecyclerView.OnScrollListener() {
@@ -135,7 +121,7 @@ index 0000000..0000000 100644
                  }
              }
          });
-@@ -832,7 +854,19 @@ public class FilterCreateActivity extends BaseFragment {
+@@ -832,7 +854,19 @@ private void deleteFolder(View view) {
                  final AlertDialog progressDialogFinal = progressDialog;
                  TLRPC.TL_messages_updateDialogFilter req = new TLRPC.TL_messages_updateDialogFilter();
                  req.id = filter.id;
@@ -156,7 +142,7 @@ index 0000000..0000000 100644
                      try {
                          if (progressDialogFinal != null) {
                              progressDialogFinal.dismiss();
-@@ -1146,6 +1180,10 @@ public class FilterCreateActivity extends BaseFragment {
+@@ -1146,6 +1180,10 @@ private static void processAddFilter(MessagesController.DialogFilter filter, int
              TLRPC.TL_messages_updateDialogFiltersOrder req = new TLRPC.TL_messages_updateDialogFiltersOrder();
              ArrayList<MessagesController.DialogFilter> filters = fragment.getMessagesController().getDialogFilters();
              for (int a = 0, N = filters.size(); a < N; a++) {
@@ -167,7 +153,7 @@ index 0000000..0000000 100644
                  req.order.add(filters.get(a).id);
              }
              fragment.getConnectionsManager().sendRequest(req, null);
-@@ -1159,6 +1197,10 @@ public class FilterCreateActivity extends BaseFragment {
+@@ -1159,6 +1197,10 @@ public static void saveFilterToServer(MessagesController.DialogFilter filter, in
          if (fragment == null || fragment.getParentActivity() == null) {
              return;
          }
@@ -179,10 +165,10 @@ index 0000000..0000000 100644
          if (progress) {
              progressDialog = new AlertDialog(fragment.getParentActivity(), AlertDialog.ALERT_TYPE_SPINNER);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java
-index 0000000..0000000 100644
+index 55f1dcf22d..2120e20ab9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java
-@@ -722,6 +722,9 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
+@@ -722,6 +722,9 @@ private void saveFiltersOrder(Runnable done) {
          ArrayList<MessagesController.DialogFilter> filters = getMessagesController().getDialogFilters();
          for (int a = 0, N = filters.size(); a < N; a++) {
              MessagesController.DialogFilter filter = filters.get(a);
@@ -192,7 +178,7 @@ index 0000000..0000000 100644
              req.order.add(filter.id);
          }
          getConnectionsManager().sendRequest(req, (response, error) -> {
-@@ -848,8 +851,10 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
+@@ -848,8 +851,10 @@ public void createFolder(INavigationLayout navigationLayout) {
      public void createFolder(INavigationLayout navigationLayout) {
          final int count = getMessagesController().getDialogFilters().size();
          if (

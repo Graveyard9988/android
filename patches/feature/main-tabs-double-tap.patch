@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Mon, 4 May 2026 22:21:21 +0200
-Subject: double-tap the account tab to quickly switch account to the next one
-
----
- .../src/main/java/org/telegram/ui/MainTabsActivity.java       | 4 ++++
- 1 file changed, 4 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 0000000..0000000 100644
+index b1310baaec..a8d72f347d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -381,7 +381,11 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -381,7 +381,11 @@ public View createView(Context context) {
              final GlassTabView view = tabs[index];
  
              final int position = indexToPosition(index);

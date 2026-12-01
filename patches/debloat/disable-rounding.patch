@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Thu, 9 Apr 2026 05:47:40 +0300
-Subject: disable number rounding
-
----
- .../main/java/org/telegram/messenger/LocaleController.java    | 4 ++++
- 1 file changed, 4 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
-index 0000000..0000000 100644
+index 8c871ca24a..08ed9dd2e4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
-@@ -2894,6 +2894,10 @@ public class LocaleController {
+@@ -2894,6 +2894,10 @@ public static String stringForMessageListDate(long date) {
      }
  
      public static String formatShortNumber(int number, int[] rounded) {

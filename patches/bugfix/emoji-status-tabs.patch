@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Fri, 9 Oct 2026 02:09:48 +0200
-Subject: fix emoji status tabs without gifts
-
----
- .../main/java/org/telegram/ui/SelectAnimatedEmojiDialog.java  | 4 ++--
- 1 file changed, 2 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SelectAnimatedEmojiDialog.java b/TMessagesProj/src/main/java/org/telegram/ui/SelectAnimatedEmojiDialog.java
-index 0000000..0000000 100644
+index b1cd300660..39b1e0b9b7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SelectAnimatedEmojiDialog.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SelectAnimatedEmojiDialog.java
-@@ -684,7 +684,7 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
+@@ -684,7 +684,7 @@ protected boolean onTabClick(int index) {
  //                        index--;
                      }
                      int position = 0;
@@ -20,7 +11,7 @@ index 0000000..0000000 100644
                      if (isGiftsVisible() && index == 1) {
                          position = giftsSectionRow;
                      } else if (type == TYPE_AVATAR_CONSTRUCTOR && index == 0) {
-@@ -1285,7 +1285,7 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
+@@ -1285,7 +1285,7 @@ private void updateTabsPosition(int position) {
                      }
                      final int count = pack.expanded ? pack.documents.size() : Math.min(maxlen, pack.documents.size());
                      if (position > startPosition && position <= startPosition + 1 + count) {

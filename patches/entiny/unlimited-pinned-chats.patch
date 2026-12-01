@@ -1,19 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Thu, 20 Aug 2026 00:29:19 +0300
-Subject: Allow pinning chats beyond Telegram's server limit locally
-
----
- .../messenger/MessagesController.java         |  1 +
- .../org/telegram/ui/Cells/DialogCell.java     |  4 +-
- .../java/org/telegram/ui/DialogsActivity.java | 53 +++++++++++++------
- 3 files changed, 41 insertions(+), 17 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 0000000..0000000 100644
+index c5ce690870..ac84f032fb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -22993,6 +22993,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -22993,6 +22993,7 @@ public void sortDialogs(LongSparseArray<TLRPC.Chat> chatsDict) {
          if (desu.inugram.helpers.security.ParanoiaHelper.hidesArchiveFolder(currentAccount, hasArchivedChats)) {
              getDialogs(0).remove(dialogs_dict.get(DialogObject.makeFolderDialogId(1)));
          }
@@ -22,10 +11,10 @@ index 0000000..0000000 100644
          for (int b = 0; b < selectedDialogFilter.length; b++) {
              final DialogFilter filter = selectedDialogFilter[b];
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 0000000..0000000 100644
+index 82eb4e0801..7c7f7ee70c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -3372,9 +3372,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -3372,9 +3372,9 @@ public boolean update(int mask, boolean animated) {
                          lastMessageDate = dialog.last_message_date;
                          if (dialogsType == 7 || dialogsType == 8) {
                              MessagesController.DialogFilter filter = MessagesController.getInstance(currentAccount).selectedDialogFilter[dialogsType == 8 ? 1 : 0];
@@ -38,10 +27,10 @@ index 0000000..0000000 100644
                          if (message != null) {
                              lastSendState = message.messageOwner.send_state;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 0000000..0000000 100644
+index 271f0bbd07..4392530818 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -8812,6 +8812,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -8812,6 +8812,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
  
          final boolean[] hasPinAction = new boolean[1];
          hasPinAction[0] = true;
@@ -49,7 +38,7 @@ index 0000000..0000000 100644
          TLRPC.Dialog dialog = getMessagesController().dialogs_dict.get(dialogId);
          boolean containsFilter;
          final MessagesController.DialogFilter filter = (
-@@ -8866,10 +8867,16 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -8866,10 +8867,16 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
                      maxPinnedCount = getMessagesController().maxPinnedDialogsCountDefault;
                  }
              }
@@ -67,20 +56,11 @@ index 0000000..0000000 100644
          }
  
          if (hasPinAction[0]) {
-@@ -8899,20 +8906,25 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -8899,20 +8906,25 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
                          return;
                      }
                      if (!isDialogPinned(dialog)) {
 -                        pinDialog(dialogId, true, filter, minPinnedNum, true);
--                        undoView.showWithAction(0, UndoView.ACTION_PIN_DIALOGS, 1, 1600, null, null);
--                        if (filter != null) {
--                            if (encryptedChat != null) {
--                                if (!filter.alwaysShow.contains(encryptedChat.user_id)) {
--                                    filter.alwaysShow.add(encryptedChat.user_id);
--                                }
--                            } else {
--                                if (!filter.alwaysShow.contains(dialogId)) {
--                                    filter.alwaysShow.add(dialogId);
 +                        if (useLocalPin[0]) {
 +                            desu.inugram.helpers.dialogs.PinHelper.addLocalPin(currentAccount, folderId, filter, dialogId);
 +                        } else {
@@ -94,16 +74,27 @@ index 0000000..0000000 100644
 +                                    if (!filter.alwaysShow.contains(dialogId)) {
 +                                        filter.alwaysShow.add(dialogId);
 +                                    }
-                                 }
-                             }
-                         }
-+                        undoView.showWithAction(0, UndoView.ACTION_PIN_DIALOGS, 1, 1600, null, null);
++                                }
++                            }
++                        }
+                         undoView.showWithAction(0, UndoView.ACTION_PIN_DIALOGS, 1, 1600, null, null);
+-                        if (filter != null) {
+-                            if (encryptedChat != null) {
+-                                if (!filter.alwaysShow.contains(encryptedChat.user_id)) {
+-                                    filter.alwaysShow.add(encryptedChat.user_id);
+-                                }
+-                            } else {
+-                                if (!filter.alwaysShow.contains(dialogId)) {
+-                                    filter.alwaysShow.add(dialogId);
+-                                }
+-                            }
+-                        }
                      } else {
 +                        desu.inugram.helpers.dialogs.PinHelper.removeLocalPin(currentAccount, folderId, filter, dialogId);
                          pinDialog(dialogId, false, filter, minPinnedNum, true);
                          undoView.showWithAction(0, UndoView.ACTION_UNPIN_DIALOGS, 1, 1600, null, null);
                      }
-@@ -9473,9 +9485,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9473,9 +9485,9 @@ private boolean isDialogPinned(TLRPC.Dialog dialog) {
              filter = null;
          }
          if (filter != null) {
@@ -115,7 +106,7 @@ index 0000000..0000000 100644
      }
  
      private boolean filterAlwaysShowsDialog(MessagesController.DialogFilter filter, long dialogId) {
-@@ -9506,6 +9518,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9506,6 +9518,7 @@ private void performSelectedDialogsAction(ArrayList<Long> selectedDialogs, int a
          }
          int count = selectedDialogs.size();
          int pinnedActionCount = 0;
@@ -123,7 +114,7 @@ index 0000000..0000000 100644
          if (action == archive || action == archive2) {
              ArrayList<Long> copy = new ArrayList<>(selectedDialogs);
              getMessagesController().addDialogToFolder(copy, canUnarchiveCount == 0 ? 1 : 0, -1, null, 0);
-@@ -9584,17 +9597,22 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9584,17 +9597,24 @@ private void performSelectedDialogsAction(ArrayList<Long> selectedDialogs, int a
              } else {
                  maxPinnedCount = getUserConfig().isPremium() ? getMessagesController().dialogFiltersPinnedLimitPremium : getMessagesController().dialogFiltersPinnedLimitDefault;
              }
@@ -136,6 +127,8 @@ index 0000000..0000000 100644
 +                boolean anySecret = newPinnedSecretCount > 0;
 +                if (desu.inugram.InuConfig.UNLIMITED_PINNED_CHATS.getValue()) {
 +                    bulkUseLocalPin = true;
++                } else if (desu.inugram.helpers.dialogs.PinHelper.showLimitHint(this)) {
++                    return;
 +                } else if (folderId != 0 || filter != null) {
                      AlertsCreator.showSimpleAlert(DialogsActivity.this, LocaleController.formatString("PinFolderLimitReached", R.string.PinFolderLimitReached, LocaleController.formatPluralString("Chats", maxPinnedCount)));
 +                    return;
@@ -148,7 +141,7 @@ index 0000000..0000000 100644
              }
          } else if (action == community_ungroup) {
              if (alert) {
-@@ -9731,6 +9749,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9731,6 +9751,10 @@ private void performSelectedDialogsAction(ArrayList<Long> selectedDialogs, int a
                          continue;
                      }
                      pinnedActionCount++;
@@ -159,7 +152,7 @@ index 0000000..0000000 100644
                      pinDialog(selectedDialog, true, filter, minPinnedNum, count == 1);
                      if (filter != null) {
                          minPinnedNum++;
-@@ -9749,6 +9771,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9749,6 +9773,7 @@ private void performSelectedDialogsAction(ArrayList<Long> selectedDialogs, int a
                          continue;
                      }
                      pinnedActionCount++;

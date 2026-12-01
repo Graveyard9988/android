@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Thu, 19 Nov 2026 16:58:34 +0200
-Subject: Limit the first folder action to the iOS bottom bar.
-
----
- .../src/main/java/org/telegram/ui/DialogsActivity.java          | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 0000000..0000000 100644
+index 0271392cc5..c59debdca6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -14813,7 +14813,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14815,7 +14815,7 @@ public GlassSourceRenderNode getFrostedGlassSource() {
  
      @Override
      public void onParentScrollToTop() {

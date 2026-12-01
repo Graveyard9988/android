@@ -1,20 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: xmogdemaybe <xmogdelegenda@gmail.com>
-Date: Wed, 4 Nov 2026 22:15:17 +0400
-Subject: [+] attach camera exposure buttons and resolution presets
-
----
- .../telegram/messenger/camera/CameraController.java   |  4 ++++
- .../org/telegram/messenger/camera/CameraInfo.java     |  4 ++++
- .../org/telegram/messenger/camera/CameraSession.java  | 11 +++++++++++
- .../ui/Components/ChatAttachAlertPhotoLayout.java     |  7 +++++++
- 4 files changed, 26 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraController.java b/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraController.java
-index 0000000..0000000 100644
+index a71a629782..dee4d93534 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraController.java
-@@ -716,6 +716,10 @@ public class CameraController implements MediaRecorder.OnInfoListener {
+@@ -716,6 +716,10 @@ public void recordVideo(final Object sessionObject, final File path, boolean mir
                              Size pictureSize;
                              pictureSize = new Size(16, 9);
                              pictureSize = CameraController.chooseOptimalSize(info.getPictureSizes(), 720, 480, pictureSize, false);
@@ -26,7 +14,7 @@ index 0000000..0000000 100644
                              if (Math.min(pictureSize.mHeight, pictureSize.mWidth) >= 720) {
                                  bitrate = 3500000;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraInfo.java b/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraInfo.java
-index 0000000..0000000 100644
+index ac65a7dbdc..13eed87e5b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraInfo.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraInfo.java
 @@ -24,6 +24,10 @@ public class CameraInfo {
@@ -41,10 +29,10 @@ index 0000000..0000000 100644
      CameraCharacteristics cameraCharacteristics;
      CaptureRequest.Builder captureRequestBuilder;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraSession.java b/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraSession.java
-index 0000000..0000000 100644
+index 4f6aca5ac1..a32eabcddc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraSession.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraSession.java
-@@ -32,6 +32,8 @@ import java.util.List;
+@@ -32,6 +32,8 @@ public class CameraSession {
  public class CameraSession {
  
      public CameraInfo cameraInfo;
@@ -53,7 +41,7 @@ index 0000000..0000000 100644
      private String currentFlashMode;
      private OrientationEventListener orientationEventListener;
      private int lastOrientation = -1;
-@@ -159,6 +161,13 @@ public class CameraSession {
+@@ -159,6 +161,13 @@ public void setCurrentFlashMode(String mode) {
          }
      }
  
@@ -67,7 +55,7 @@ index 0000000..0000000 100644
      public void setTorchEnabled(boolean enabled) {
          try {
              String beforeFlashMode = currentFlashMode;
-@@ -421,6 +430,8 @@ public class CameraSession {
+@@ -421,6 +430,8 @@ protected void configurePhotoCamera() {
                      }
                      params.setFlashMode(useTorch ? Camera.Parameters.FLASH_MODE_TORCH : currentFlashMode);
  
@@ -77,7 +65,7 @@ index 0000000..0000000 100644
                          camera.setParameters(params);
                      } catch (Exception e) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-index 0000000..0000000 100644
+index b8d60d2ae1..6da4d89a62 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
 @@ -179,6 +179,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
@@ -88,7 +76,7 @@ index 0000000..0000000 100644
      private AnimatorSet zoomControlAnimation;
      private Runnable zoomControlHideRunnable;
      private Runnable afterCameraInitRunnable;
-@@ -1317,6 +1318,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -1317,6 +1318,7 @@ public boolean shutterLongPressed() {
                      AndroidUtilities.runOnUIThread(videoRecordRunnable, 1000);
                  };
                  AndroidUtilities.lockOrientation(baseFragment.getParentActivity());
@@ -96,7 +84,7 @@ index 0000000..0000000 100644
                  CameraController.getInstance().recordVideo(cameraView.getCameraSessionObject(), outputFile, parentAlert.avatarPicker != 0, (thumbPath, duration) -> {
                      if (outputFile == null || parentAlert.destroyed || cameraView == null) {
                          return;
-@@ -1449,6 +1451,8 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -1449,6 +1451,8 @@ public void onAnimationEnd(Animator animator) {
          });
          switchCameraButton.setContentDescription(LocaleController.getString(R.string.AccDescrSwitchCamera));
  
@@ -105,7 +93,7 @@ index 0000000..0000000 100644
          for (int a = 0; a < 2; a++) {
              flashModeButton[a] = new ImageView(context);
              flashModeButton[a].setScaleType(ImageView.ScaleType.CENTER);
-@@ -2585,6 +2589,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -2585,6 +2589,7 @@ public void onAnimationEnd(Animator animator) {
              }
          }
          cameraOpened = true;
@@ -113,7 +101,7 @@ index 0000000..0000000 100644
          if (cameraView != null) {
              cameraView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
          }
-@@ -2675,6 +2680,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -2675,6 +2680,7 @@ public void onCameraInit() {
                      }
                      switchCameraButton.setImageResource(cameraView.isFrontface() ? R.drawable.camera_revert1 : R.drawable.camera_revert2);
                      switchCameraButton.setVisibility(cameraView.hasFrontFaceCamera() ? View.VISIBLE : View.INVISIBLE);
@@ -121,7 +109,7 @@ index 0000000..0000000 100644
                      if (!cameraOpened) {
                          cameraInitAnimation = new AnimatorSet();
                          cameraInitAnimation.playTogether(
-@@ -2733,6 +2739,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -2733,6 +2739,7 @@ public void hideCamera(boolean async) {
          if (!deviceHasGoodCamera || cameraView == null) {
              return;
          }

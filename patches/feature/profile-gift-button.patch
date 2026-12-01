@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Sun, 18 Oct 2026 18:10:08 +0200
-Subject: show send gift in profile menu, toggle for header gift action
-
----
- .../main/java/org/telegram/ui/ProfileActivity.java | 14 +++++++-------
- 1 file changed, 7 insertions(+), 7 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 0000000..0000000 100644
+index 3cc87e8998..848569a27a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -9573,10 +9573,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9573,10 +9573,10 @@ public void didReceivedNotification(int id, int account, final Object... args) {
                      avatarImage.setHasStories(needInsetForStories());
                  }
                  if (chatId != 0) {
@@ -24,7 +15,7 @@ index 0000000..0000000 100644
                      }
                  }
              }
-@@ -10875,10 +10875,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10875,10 +10875,10 @@ public void setChatInfo(TLRPC.ChatFull value) {
          fetchUsersFromChannelInfo();
          inu_fetchLinkedChannelMessage();
          if (chatId != 0) {
@@ -37,7 +28,7 @@ index 0000000..0000000 100644
              }
          }
      }
-@@ -12681,7 +12681,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12681,7 +12681,7 @@ private void createActionBarMenu(boolean animated) {
                      otherItem.addSubItem(delete_contact, R.drawable.msg_delete, LocaleController.getString(R.string.DeleteContact));
                  }
                  if (!UserObject.isDeleted(user) && !isBot && currentEncryptedChat == null && !userBlocked && userId != 333000 && userId != 777000 && userId != 42777) {
@@ -46,7 +37,7 @@ index 0000000..0000000 100644
                          StarsController.getInstance(currentAccount).loadStarGifts();
                          otherItem.addSubItem(gift_premium, R.drawable.msg_gift_premium, LocaleController.getString(R.string.ProfileSendAGift));
                          giftAction = true;
-@@ -12773,7 +12773,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12773,7 +12773,7 @@ private void createActionBarMenu(boolean animated) {
                          otherItem.addSubItem(share, R.drawable.msg_share, LocaleController.getString(R.string.BotShare));
                          shareAction = !chat.creator;
                      }
@@ -55,7 +46,7 @@ index 0000000..0000000 100644
                          StarsController.getInstance(currentAccount).loadStarGifts();
                          otherItem.addSubItem(gift_premium, R.drawable.msg_gift_premium, LocaleController.getString(R.string.ProfileSendAGiftToChannel));
                          otherItem.setSubItemShown(gift_premium, chatInfo != null && chatInfo.stargifts_available);
-@@ -12868,7 +12868,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12868,7 +12868,7 @@ private void createActionBarMenu(boolean animated) {
              actionsView.set(ProfileActionsView.KEY_VOICE_CHAT, voiceChatAction);
              actionsView.set(ProfileActionsView.KEY_STREAM, streamAction);
  

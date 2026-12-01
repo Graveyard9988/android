@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Wed, 4 Nov 2026 21:32:47 +0400
-Subject: fix downloads stalling forever after a repeated file reference expiry
-
----
- .../java/org/telegram/messenger/FileRefController.java     | 7 ++++++-
- 1 file changed, 6 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileRefController.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileRefController.java
-index 0000000..0000000 100644
+index 5c3f2c5e8e..8589ba2d0e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileRefController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileRefController.java
-@@ -1494,12 +1494,17 @@ public class FileRefController extends BaseController {
+@@ -1494,12 +1494,17 @@ private boolean onRequestComplete(String locationKey, String parentKey, TLObject
              if (result != null) {
                  if (onUpdateObjectReference(requester, result, locationReplacement != null ? locationReplacement[0] : null, fromCache)) {
                      found = true;

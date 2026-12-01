@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Thu, 11 Jun 2026 01:25:47 +0400
-Subject: fix being unable to pin chats in a folder when there are >100 chats manually added
-
----
- .../java/org/telegram/ui/DialogsActivity.java | 31 ++++++++++++++-----
- 1 file changed, 24 insertions(+), 7 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 0000000..0000000 100644
+index a3c2f19974..4658934653 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -8834,13 +8834,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -8834,13 +8834,13 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
                  } else {
                      newPinnedCount++;
                  }
@@ -27,7 +18,7 @@ index 0000000..0000000 100644
              } else if (folderId != 0 || filter != null) {
                  if (getUserConfig().isPremium()) {
                      maxPinnedCount = getMessagesController().maxFolderPinnedDialogsCountPremium;
-@@ -8854,7 +8854,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -8854,7 +8854,10 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
                      maxPinnedCount = getMessagesController().maxPinnedDialogsCountDefault;
                  }
              }
@@ -39,7 +30,7 @@ index 0000000..0000000 100644
          }
  
          if (hasPinAction[0]) {
-@@ -9463,6 +9466,17 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9463,6 +9466,17 @@ private boolean isDialogPinned(TLRPC.Dialog dialog) {
          return dialog.pinned;
      }
  
@@ -57,7 +48,7 @@ index 0000000..0000000 100644
      private void performSelectedDialogsAction(ArrayList<Long> selectedDialogs, int action, boolean alert, boolean longPress) {
          performSelectedDialogsAction(selectedDialogs, action, alert, longPress, null);
      }
-@@ -9542,13 +9556,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9542,13 +9556,13 @@ private void performSelectedDialogsAction(ArrayList<Long> selectedDialogs, int a
                  } else {
                      newPinnedCount++;
                  }
@@ -74,7 +65,7 @@ index 0000000..0000000 100644
              } else if (folderId != 0 || filter != null) {
                  if (UserConfig.getInstance(currentAccount).isPremium()) {
                      maxPinnedCount = getMessagesController().maxFolderPinnedDialogsCountPremium;
-@@ -9558,7 +9572,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9558,7 +9572,10 @@ private void performSelectedDialogsAction(ArrayList<Long> selectedDialogs, int a
              } else {
                  maxPinnedCount = getUserConfig().isPremium() ? getMessagesController().dialogFiltersPinnedLimitPremium : getMessagesController().dialogFiltersPinnedLimitDefault;
              }

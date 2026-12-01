@@ -1,21 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Thu, 9 Apr 2026 16:14:57 +0300
-Subject: hide ai features
-
----
- TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java  | 1 +
- .../src/main/java/org/telegram/ui/Cells/ChatMessageCell.java    | 2 +-
- .../java/org/telegram/ui/Components/CaptionPhotoViewer.java     | 2 +-
- .../java/org/telegram/ui/Components/ChatActivityEnterView.java  | 2 +-
- .../main/java/org/telegram/ui/Components/ChatAttachAlert.java   | 2 +-
- 5 files changed, 5 insertions(+), 4 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
-index 0000000..0000000 100644
+index 1e0ec4c8fa..25fe403a5d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
-@@ -2001,6 +2001,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+@@ -2001,6 +2001,7 @@ public void onAnimationEnd(Animator animation) {
              int count = webPage.cached_page.blocks.size();
              for (int a = 0; a < count; a++) {
                  TL_iv.PageBlock block = webPage.cached_page.blocks.get(a);
@@ -24,10 +11,10 @@ index 0000000..0000000 100644
                      block.first = true;
                      if (block instanceof TL_iv.pageBlockCover) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 0000000..0000000 100644
+index e04eee2a2e..c897f8b016 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -6461,7 +6461,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -6461,7 +6461,7 @@ private void setMessageContent(MessageObject messageObject, MessageObject.Groupe
                      drawSideButton = 2;
                  }
              }
@@ -37,10 +24,10 @@ index 0000000..0000000 100644
                  // no share/go-to side buttons in compact mode; comments and sponsored actions have no other entry point
                  if (drawSideButton == 1 || drawSideButton == 2) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/CaptionPhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/CaptionPhotoViewer.java
-index 0000000..0000000 100644
+index a5c19a412c..608ee1a5a3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/CaptionPhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/CaptionPhotoViewer.java
-@@ -529,7 +529,7 @@ public class CaptionPhotoViewer extends CaptionContainerView {
+@@ -529,7 +529,7 @@ public boolean dispatchTouchEvent(MotionEvent event) {
  
      private boolean shownAiButton;
      private void showAiButton(boolean show_) {
@@ -50,10 +37,10 @@ index 0000000..0000000 100644
          if (shownAiButton == show) return;
          if (show) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 0000000..0000000 100644
+index 83c274559c..9f67d20b67 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -8345,7 +8345,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8345,7 +8345,7 @@ public void onAnimationEnd(Animator animation) {
  
      private boolean shownAiButton;
      private void showAiButton(boolean show_) {
@@ -63,10 +50,10 @@ index 0000000..0000000 100644
          if (shownAiButton == show) return;
          if (show) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-index 0000000..0000000 100644
+index 606410c5c9..635b9b9c5a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -6555,7 +6555,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
+@@ -6555,7 +6555,7 @@ private static boolean checkPhotoAndDocumentsPermission(Context context) {
  
      private boolean shownAiButton;
      private void showAiButton(boolean show_) {

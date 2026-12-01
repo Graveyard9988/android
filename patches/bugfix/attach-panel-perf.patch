@@ -1,14 +1,5 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Sun, 19 Apr 2026 11:01:40 +0300
-Subject: improve attach sheet performance
-
----
- .../ui/Stories/recorder/AlbumButton.java      | 55 +++++++++++++------
- 1 file changed, 37 insertions(+), 18 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/AlbumButton.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/AlbumButton.java
-index 0000000..0000000 100644
+index 7260ce1dc5..1003e907fa 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/AlbumButton.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/AlbumButton.java
 @@ -38,6 +38,10 @@ public class AlbumButton extends View implements Theme.Colorable {
@@ -22,7 +13,7 @@ index 0000000..0000000 100644
      private final Theme.ResourcesProvider resourcesProvider;
  
      @Override
-@@ -47,6 +51,7 @@ public class AlbumButton extends View implements Theme.Colorable {
+@@ -47,6 +51,7 @@ public void updateColors() {
              namePaintLayout.setColor(color);
              countPaintLayout.setColor(color);
              countPaintLayout.setAlpha((int) (.4f * 0xFF));
@@ -30,7 +21,7 @@ index 0000000..0000000 100644
              invalidate();
          } catch (Exception e) {
              FileLog.e(e);
-@@ -58,7 +63,7 @@ public class AlbumButton extends View implements Theme.Colorable {
+@@ -58,7 +63,7 @@ public AlbumButton(Context context, MediaController.PhotoEntry cover, CharSequen
          this.resourcesProvider = resourcesProvider;
  
          setPadding(dp(16), 0, dp(16), 0);
@@ -39,7 +30,7 @@ index 0000000..0000000 100644
          setMinimumWidth(dp(196));
          setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 48));
  
-@@ -72,23 +77,7 @@ public class AlbumButton extends View implements Theme.Colorable {
+@@ -72,23 +77,7 @@ public AlbumButton(Context context, MediaController.PhotoEntry cover, CharSequen
          subtitle = "" + count;
  
          imageReceiver.setRoundRadius(dp(4));
@@ -64,7 +55,7 @@ index 0000000..0000000 100644
  
          setContentDescription(title + (count > 0 ? " " + LocaleController.formatPluralStringComma("Media", count) : ""));
      }
-@@ -97,6 +86,27 @@ public class AlbumButton extends View implements Theme.Colorable {
+@@ -97,6 +86,27 @@ protected void onAttachedToWindow() {
      protected void onAttachedToWindow() {
          super.onAttachedToWindow();
          imageReceiver.onAttachedToWindow();
@@ -92,17 +83,16 @@ index 0000000..0000000 100644
      }
  
      @Override
-@@ -132,8 +142,17 @@ public class AlbumButton extends View implements Theme.Colorable {
-         }
+@@ -133,7 +143,16 @@ private void updateLayouts(int widthAvailable) {
      }
  
-+    @Override
+     @Override
 +    protected void drawableStateChanged() {
 +        super.drawableStateChanged();
 +        invalidate();
 +    }
 +
-     @Override
++    @Override
      protected void dispatchDraw(Canvas canvas) {
 +        if (isPressed()) {
 +            canvas.drawRect(0, 0, getWidth(), getHeight(), inu_selectorPaint);

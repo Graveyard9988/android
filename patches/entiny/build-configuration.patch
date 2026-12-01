@@ -1,45 +1,25 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 1 Sep 2026 11:12:44 +0300
-Subject: entinyGram build configuration
-
----
- .gitignore                                    |   3 +
- TMessagesProj/build.gradle                    |  62 +++++++---
- TMessagesProj/jni/CMakeLists.txt              |   3 +
- TMessagesProj/jni/exports.map                 |   1 +
- TMessagesProj/proguard-rules.pro              |  18 ++-
- TMessagesProj/src/main/AndroidManifest.xml    |   6 -
- .../java/org/telegram/ui/LaunchActivity.java  |  21 ----
- .../org/telegram/ui/PaymentFormActivity.java  |  28 +++--
- TMessagesProj_App/build.gradle                | 113 ++++++++++--------
- build.gradle                                  |  58 ++++++++-
- gradle.properties                             |   2 +-
- settings.gradle                               |   6 +-
- 12 files changed, 204 insertions(+), 117 deletions(-)
-
 diff --git a/.gitignore b/.gitignore
-index 0000000..0000000 100644
+index 9db930039c..21b9e60c13 100644
 --- a/.gitignore
 +++ b/.gitignore
-@@ -1,5 +1,6 @@
+@@ -1,5 +1,6 @@ build/
  .idea/
  .gradle/
 +.kotlin/
  build/
  obj/
  *.iml
-@@ -14,3 +15,5 @@ TMessagesProj_AppHockeyApp/afat/
+@@ -14,3 +15,5 @@ TMessagesProj_AppStandalone/afat/
  TMessagesProj_AppStandalone/afat/
  TMessagesProj_AppHuawei/afat/
  TMessagesProj/jni/ffmpeg/build_android
 +**/.cxx/
 +.local_build_number
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index 0000000..0000000 100644
+index f532a4b5b6..46e252f7e8 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -45,6 +45,7 @@ configurations.all {
+@@ -45,6 +45,7 @@ dependencies {
  dependencies {
      implementation project(':InuCore')
      implementation 'androidx.core:core:1.16.0'
@@ -209,7 +189,7 @@ index 0000000..0000000 100644
  }
  
 diff --git a/TMessagesProj/jni/CMakeLists.txt b/TMessagesProj/jni/CMakeLists.txt
-index 0000000..0000000 100644
+index 4dfdd96689..079ab67c04 100644
 --- a/TMessagesProj/jni/CMakeLists.txt
 +++ b/TMessagesProj/jni/CMakeLists.txt
 @@ -186,6 +186,9 @@ set_target_properties(sqlite PROPERTIES
@@ -223,7 +203,7 @@ index 0000000..0000000 100644
  #breakpad
  add_library(breakpad STATIC
 diff --git a/TMessagesProj/jni/exports.map b/TMessagesProj/jni/exports.map
-index 0000000..0000000 100644
+index 77964c7ba2..fb1a4e8f6e 100644
 --- a/TMessagesProj/jni/exports.map
 +++ b/TMessagesProj/jni/exports.map
 @@ -3,6 +3,7 @@
@@ -236,7 +216,7 @@ index 0000000..0000000 100644
  };
 \ No newline at end of file
 diff --git a/TMessagesProj/proguard-rules.pro b/TMessagesProj/proguard-rules.pro
-index 0000000..0000000 100644
+index c6d4c3fecb..9a8eb70903 100644
 --- a/TMessagesProj/proguard-rules.pro
 +++ b/TMessagesProj/proguard-rules.pro
 @@ -1,4 +1,4 @@
@@ -286,7 +266,7 @@ index 0000000..0000000 100644
  -dontoptimize
  # /inu
 diff --git a/TMessagesProj/src/main/AndroidManifest.xml b/TMessagesProj/src/main/AndroidManifest.xml
-index 0000000..0000000 100644
+index 9bc1eb784c..3b6e0d7793 100644
 --- a/TMessagesProj/src/main/AndroidManifest.xml
 +++ b/TMessagesProj/src/main/AndroidManifest.xml
 @@ -670,12 +670,6 @@
@@ -303,10 +283,10 @@ index 0000000..0000000 100644
  
          <service
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index 0000000..0000000 100644
+index ea3442693e..f0bd00ef39 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -94,9 +94,6 @@ import androidx.core.view.ViewCompat;
+@@ -94,9 +94,6 @@
  
  import com.google.android.gms.common.api.Status;
  import com.google.common.primitives.Longs;
@@ -316,7 +296,7 @@ index 0000000..0000000 100644
  
  import org.telegram.PhoneFormat.PhoneFormat;
  import org.telegram.messenger.AccountInstance;
-@@ -1993,15 +1990,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -1993,15 +1990,6 @@ private boolean handleIntent(Intent intent, boolean isNew, boolean restore, bool
  
                      final LinkManager linkManager = new LinkManager(this, intentAccount[0], progress, openedTelegram);
                      if (linkManager.handle(data)) {
@@ -332,7 +312,7 @@ index 0000000..0000000 100644
                          return true;
                      }
  
-@@ -2925,15 +2913,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -2925,15 +2913,6 @@ private boolean handleIntent(Intent intent, boolean isNew, boolean restore, bool
                                  }
                              }
                          }
@@ -349,10 +329,10 @@ index 0000000..0000000 100644
                              if (phone != null || phoneHash != null) {
                                  AlertDialog cancelDeleteProgressDialog = new AlertDialog(LaunchActivity.this, AlertDialog.ALERT_TYPE_SPINNER);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PaymentFormActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/PaymentFormActivity.java
-index 0000000..0000000 100644
+index 16b0e7aff1..65a4f23b71 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PaymentFormActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PaymentFormActivity.java
-@@ -82,12 +82,14 @@ import com.google.android.gms.wallet.PaymentDataRequest;
+@@ -82,12 +82,14 @@
  import com.google.android.gms.wallet.PaymentsClient;
  import com.google.android.gms.wallet.Wallet;
  import com.google.android.gms.wallet.WalletConstants;
@@ -368,7 +348,7 @@ index 0000000..0000000 100644
  
  import org.json.JSONArray;
  import org.json.JSONException;
-@@ -2982,7 +2984,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
+@@ -2982,7 +2984,7 @@ private void createGooglePayButton(Context context) {
                              put("parameters", new JSONObject() {{
                                  put("gateway", "stripe");
                                  put("stripe:publishableKey", providerApiKey);
@@ -377,7 +357,7 @@ index 0000000..0000000 100644
                              }});
                          }
                      }});
-@@ -3417,7 +3419,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
+@@ -3417,7 +3419,7 @@ public void onActivityResultFragment(int requestCode, int resultCode, Intent dat
                                  cardName = "Android Pay";
                              }
                          } else {
@@ -386,7 +366,7 @@ index 0000000..0000000 100644
                              paymentJson = String.format(Locale.US, "{\"type\":\"%1$s\", \"id\":\"%2$s\"}", t.getType(), t.getId());
                              Card card = t.getCard();
                              cardName = card.getBrand() + " *" + card.getLast4();
-@@ -3906,16 +3908,16 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
+@@ -3906,16 +3908,16 @@ private boolean sendCardData() {
              month = null;
              year = null;
          }
@@ -410,7 +390,7 @@ index 0000000..0000000 100644
          cardName = card.getBrand() + " *" + card.getLast4();
  
          boolean skipDateCheck = false;
-@@ -3932,7 +3934,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
+@@ -3932,7 +3934,7 @@ private boolean sendCardData() {
          if (!card.validateNumber()) {
              shakeField(FIELD_CARD);
              return false;
@@ -419,7 +399,7 @@ index 0000000..0000000 100644
              shakeField(FIELD_EXPIRE_DATE);
              return false;
          } else if (need_card_name && inputFields[FIELD_CARDNAME].length() == 0) {
-@@ -3951,8 +3953,8 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
+@@ -3951,8 +3953,8 @@ private boolean sendCardData() {
          showEditDoneProgress(true, true);
          try {
              if ("stripe".equals(paymentForm.native_provider)) {
@@ -431,7 +411,7 @@ index 0000000..0000000 100644
                                  if (canceled) {
                                      return;
 diff --git a/TMessagesProj_App/build.gradle b/TMessagesProj_App/build.gradle
-index 0000000..0000000 100644
+index db7d08ffde..08d0252f51 100644
 --- a/TMessagesProj_App/build.gradle
 +++ b/TMessagesProj_App/build.gradle
 @@ -31,16 +31,29 @@ dependencies {
@@ -574,7 +554,7 @@ index 0000000..0000000 100644
  }
  
  apply plugin: 'com.google.gms.google-services'
-@@ -236,11 +225,22 @@ def inuNativeProfiles = [debug: 'profiling', release: 'release']
+@@ -236,11 +225,22 @@ inuNativeProfiles.each { buildType, cargoProfile ->
  inuNativeProfiles.each { buildType, cargoProfile ->
      def taskName = "buildInuNative${buildType.capitalize()}"
      def outputDir = new File(rustJniLibsDir, buildType)
@@ -627,7 +607,7 @@ index 0000000..0000000 100644
  
      android.sourceSets[buildType].jniLibs.srcDirs += outputDir
 diff --git a/build.gradle b/build.gradle
-index 0000000..0000000 100644
+index 55b1af7134..6bb9298cd2 100644
 --- a/build.gradle
 +++ b/build.gradle
 @@ -7,7 +7,7 @@ buildscript {
@@ -662,7 +642,7 @@ index 0000000..0000000 100644
                          def manifestPackage = manifest.@package.text()
  
                          if (manifestPackage) {
-@@ -58,13 +65,54 @@ def inuBuildProperties = new Properties()
+@@ -58,13 +65,54 @@ def inuBuildFile = file('inu-build.properties')
  def inuBuildFile = file('inu-build.properties')
  if (inuBuildFile.exists()) inuBuildFile.withInputStream { inuBuildProperties.load(it) }
  
@@ -721,10 +701,10 @@ index 0000000..0000000 100644
 +  }
  }
 diff --git a/gradle.properties b/gradle.properties
-index 0000000..0000000 100644
+index ed37f257a1..0ec4d9ded9 100644
 --- a/gradle.properties
 +++ b/gradle.properties
-@@ -25,7 +25,7 @@ org.gradle.daemon=true
+@@ -25,7 +25,7 @@ org.gradle.parallel=true
  org.gradle.parallel=true
  org.gradle.configureondemand=false
  android.useAndroidX=true
@@ -734,10 +714,10 @@ index 0000000..0000000 100644
  android.enableR8.fullMode=true
  android.r8.optimizedResourceShrinking=true
 diff --git a/settings.gradle b/settings.gradle
-index 0000000..0000000 100644
+index 1ac70ef801..6b0a7d3181 100644
 --- a/settings.gradle
 +++ b/settings.gradle
-@@ -1,3 +1,6 @@
+@@ -1,3 +1,6 @@ plugins {
 +plugins {
 +    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
 +}

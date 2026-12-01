@@ -1,20 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Thu, 21 May 2026 23:00:51 +0400
-Subject: click to open photos in webpage preview
-
----
- .../src/main/java/org/telegram/messenger/FileLoader.java      | 4 ++--
- .../src/main/java/org/telegram/messenger/MessageObject.java   | 2 +-
- .../src/main/java/org/telegram/ui/Cells/ChatMessageCell.java  | 2 +-
- .../java/org/telegram/ui/Cells/ChatMessageLinkPreview.java    | 4 ++++
- 4 files changed, 8 insertions(+), 4 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
-index 0000000..0000000 100644
+index ad8d00a0ab..9802fdf946 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
-@@ -1257,7 +1257,7 @@ public class FileLoader extends BaseController {
+@@ -1257,7 +1257,7 @@ public static String getMessageFileName(TLRPC.Message message) {
                  } else if (MessageObject.getMedia(message).webpage.photo != null) {
                      ArrayList<TLRPC.PhotoSize> sizes = MessageObject.getMedia(message).webpage.photo.sizes;
                      if (sizes.size() > 0) {
@@ -23,7 +11,7 @@ index 0000000..0000000 100644
                          if (sizeFull != null) {
                              return getAttachFileName(sizeFull);
                          }
-@@ -1312,7 +1312,7 @@ public class FileLoader extends BaseController {
+@@ -1312,7 +1312,7 @@ public File getPathToMessage(TLRPC.Message message, boolean forceCache, boolean 
                  } else if (MessageObject.getMedia(message).webpage.photo != null) {
                      ArrayList<TLRPC.PhotoSize> sizes = MessageObject.getMedia(message).webpage.photo.sizes;
                      if (sizes.size() > 0) {
@@ -33,10 +21,10 @@ index 0000000..0000000 100644
                              return getPathToAttach(sizeFull, null, forceCache, useFileDatabaseQueue);
                          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 0000000..0000000 100644
+index a5d74655f9..5be79ce3d8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -7204,7 +7204,7 @@ public class MessageObject {
+@@ -7204,7 +7204,7 @@ public static boolean canPreviewDocument(TLRPC.Document document) {
      public static boolean canPreviewDocument(TLRPC.Document document) {
          if (document != null && document.mime_type != null) {
              String mime = document.mime_type;
@@ -46,10 +34,10 @@ index 0000000..0000000 100644
                      TLRPC.DocumentAttribute attribute = document.attributes.get(a);
                      if (attribute instanceof TLRPC.TL_documentAttributeImageSize) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 0000000..0000000 100644
+index 5bcad5dde2..b064bf08e9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -941,7 +941,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -941,7 +941,7 @@ private ChatActivityDraftMessageMeasureController getDraftMessageMeasureControll
          return delegate != null ? delegate.getDraftMessageMeasureController() : null;
      }
  
@@ -59,10 +47,10 @@ index 0000000..0000000 100644
      final static int DOCUMENT_ATTACH_TYPE_GIF = 2;
      final static int DOCUMENT_ATTACH_TYPE_AUDIO = 3;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageLinkPreview.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageLinkPreview.java
-index 0000000..0000000 100644
+index 837ed85d59..5dd4f7a305 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageLinkPreview.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageLinkPreview.java
-@@ -933,6 +933,10 @@ class ChatMessageLinkPreview {
+@@ -933,6 +933,10 @@ boolean checkMotionEvent(MotionEvent event) {
                          } else {
                              MediaController.getInstance().pauseMessage(cell.currentMessageObject);
                          }

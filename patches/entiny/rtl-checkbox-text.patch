@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sat, 3 Oct 2026 21:33:19 +0300
-Subject: fix clipped checkbox text in rtl
-
----
- .../src/main/java/org/telegram/ui/Cells/CheckBoxCell.java     | 4 ++--
- 1 file changed, 2 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/CheckBoxCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/CheckBoxCell.java
-index 0000000..0000000 100644
+index 2470e737d1..5c325c974b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/CheckBoxCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/CheckBoxCell.java
-@@ -112,7 +112,7 @@ public class CheckBoxCell extends FrameLayout {
+@@ -112,7 +112,7 @@ protected void onDraw(Canvas canvas) {
                  }
              };
              NotificationCenter.listenEmojiLoading(animatedTextView);
@@ -20,7 +11,7 @@ index 0000000..0000000 100644
              animatedTextView.setRightPadding(dp(8));
              animatedTextView.getDrawable().setHacks(true, true, false);
              animatedTextView.setTag(getThemedColor(type == TYPE_CHECK_BOX_DEFAULT || type == TYPE_CHECK_BOX_URL ? Theme.key_dialogTextBlack : Theme.key_windowBackgroundWhiteBlackText));
-@@ -125,7 +125,7 @@ public class CheckBoxCell extends FrameLayout {
+@@ -125,7 +125,7 @@ protected void onDraw(Canvas canvas) {
                  addView(animatedTextView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.CENTER_VERTICAL, 29, 0, 0, 0));
                  animatedTextView.setPadding(0, 0, 0, dp(3));
              } else {

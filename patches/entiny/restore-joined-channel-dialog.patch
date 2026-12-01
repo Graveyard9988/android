@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Thu, 26 Nov 2026 09:54:07 +0200
-Subject: Restore missing dialogs for channels the account has joined.
-
----
- .../org/telegram/messenger/MessagesController.java   | 12 ++++++++++++
- .../java/org/telegram/messenger/MessagesStorage.java | 12 ++++++++++++
- 2 files changed, 24 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 0000000..0000000 100644
+index aea5deb7be..b28a91b167 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -8038,6 +8038,8 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -8038,6 +8038,8 @@ public void loadFullChat(long chatId, int classGuid, boolean force) {
                              dialog.view_forum_as_messages = res.full_chat.view_forum_as_messages;
                              getMessagesStorage().setDialogViewThreadAsMessages(dialogId, res.full_chat.view_forum_as_messages);
                          }
@@ -21,7 +11,7 @@ index 0000000..0000000 100644
                      }
                  });
              } else {
-@@ -13146,6 +13148,14 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -13146,6 +13148,14 @@ public void forceResetDialogs() {
          getNotificationsController().deleteAllNotificationChannels();
      }
  
@@ -36,7 +26,7 @@ index 0000000..0000000 100644
      protected void loadUnknownDialog(final TLRPC.InputPeer peer, long taskId) {
          if (peer == null) {
              return;
-@@ -17523,6 +17533,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -17523,6 +17533,7 @@ protected void getChannelDifference(long channelId, int newDialogType, long task
              channelPts = channelsPts.get(channelId);
              if (channelPts != 0) {
                  AndroidUtilities.runOnUIThread(() -> {
@@ -44,7 +34,7 @@ index 0000000..0000000 100644
                      NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.onReceivedChannelDifference, channelId);
                  });
                  return;
-@@ -18533,6 +18544,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -18533,6 +18544,7 @@ public void generateJoinMessage(long chatId, boolean ignoreLeft) {
          pushMessages.add(obj);
  
          getMessagesStorage().putMessages(messagesArr, true, true, false, 0, 0, 0);
@@ -53,10 +43,10 @@ index 0000000..0000000 100644
          AndroidUtilities.runOnUIThread(() -> {
              updateInterfaceWithMessages(-chatId, pushMessages, 0);
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 0000000..0000000 100644
+index 2e1a2ae355..79e573abeb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -18081,6 +18081,18 @@ public class MessagesStorage extends BaseController {
+@@ -18081,6 +18081,18 @@ public void inu_createFirstHoles(long did, int topMessageId) {
          });
      }
  

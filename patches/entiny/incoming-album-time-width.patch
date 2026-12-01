@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 30 Nov 2026 19:22:03 +0200
-Subject: Fit the time, views and signature of an incoming album row inside its bubble.
-
----
- .../src/main/java/org/telegram/ui/Cells/ChatMessageCell.java   | 3 +++
- 1 file changed, 3 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 0000000..0000000 100644
+index 8b7d636024..6b863bb3e5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -9415,6 +9415,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -9415,6 +9415,9 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
                              }
                          }
                          availableTimeWidth = firstLineWidth - dp(35);

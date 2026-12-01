@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 2 Nov 2026 15:11:10 +0200
-Subject: show the dimmed voice icon when voice and round video are both forbidden
-
----
- .../ui/Components/ChatActivityEnterView.java    | 17 ++++++-----------
- 1 file changed, 6 insertions(+), 11 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 0000000..0000000 100644
+index 9e884aa117..13fc58a22c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -10299,6 +10299,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -10299,6 +10299,7 @@ public void updateRecordButton(TLRPC.Chat chat, TLRPC.UserFull userFull) {
          sendPlainEnabled = true;
          sendRoundEnabled = true;
          sendVoiceEnabled = true;
@@ -19,7 +10,7 @@ index 0000000..0000000 100644
  
          if (chat != null) {
              audioVideoButtonContainerForbidden = !(ChatObject.canSendVoice(chat) || (ChatObject.canSendRoundVideo(chat) && hasRecordVideo));
-@@ -10317,6 +10318,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -10317,6 +10318,9 @@ public void updateRecordButton(TLRPC.Chat chat, TLRPC.UserFull userFull) {
          } else if (userFull != null) {
              audioVideoButtonContainerForbidden = userFull.voice_messages_forbidden;
              userInfo = userFull;
@@ -29,7 +20,7 @@ index 0000000..0000000 100644
          }
          // [DICT-HOLD] forbidden voice → the dictation button where a model for the keyboard's languages exists; round
          // videos, where allowed (a group may forbid voices only), stay the button's other mode
-@@ -10340,7 +10344,6 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -10340,7 +10344,6 @@ public void updateRecordButton(TLRPC.Chat chat, TLRPC.UserFull userFull) {
              getThemedColor(Theme.key_glass_defaultIcon) : Color.WHITE, PorterDuff.Mode.SRC_IN));
          audioVideoSendButton.invalidate();
          updateFieldHint(false);
@@ -37,7 +28,7 @@ index 0000000..0000000 100644
          if (!sendRoundEnabled && currentModeVideo) {
              currentModeVideo = false;
          }
-@@ -10349,11 +10352,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -10349,11 +10352,7 @@ public void updateRecordButton(TLRPC.Chat chat, TLRPC.UserFull userFull) {
              currentModeVideo = MessagesController.getGlobalMainSettings().getBoolean("currentModeVideo", false);
          }
          if (!sendVoiceEnabled && !currentModeVideo && !dictHoldMode) { // [DICT-HOLD] the voice slot dictates: it stays
@@ -50,7 +41,7 @@ index 0000000..0000000 100644
          }
          if (dictHoldMode && !dictVideoAllowed) currentModeVideo = false; // [DICT-VOICE] video messages are forbidden too: always the voice flow
          setRecordVideoButtonVisible(currentModeVideo, false);
-@@ -10573,11 +10572,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -10573,11 +10572,7 @@ public void checkRoundVideo() {
              currentModeVideo = false;
          }
          if (!sendVoiceEnabled && !currentModeVideo) {

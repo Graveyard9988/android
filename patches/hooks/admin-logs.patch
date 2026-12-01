@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Thu, 23 Apr 2026 18:09:31 +0300
-Subject: hooks inside admin logs activity
-
----
- .../org/telegram/messenger/MessageObject.java |  4 ++
- .../telegram/ui/ChannelAdminLogActivity.java  | 46 +++++++++++++++++--
- 2 files changed, 47 insertions(+), 3 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 0000000..0000000 100644
+index dcd4491a9f..aefa1eee46 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -3089,6 +3089,9 @@ public class MessageObject {
+@@ -3089,6 +3089,9 @@ public MessageObject(int accountNum, TLRPC.TL_channelAdminLogEvent event, ArrayL
                  message.media.webpage.display_url = "";
                  message.media.webpage.url = "";
              }
@@ -22,7 +12,7 @@ index 0000000..0000000 100644
          } else if (event.action instanceof TLRPC.TL_channelAdminLogEventActionChangeEmojiStickerSet) {
              TLRPC.InputStickerSet newPack = ((TLRPC.TL_channelAdminLogEventActionChangeEmojiStickerSet) event.action).new_stickerset;
              TLRPC.InputStickerSet oldPack = ((TLRPC.TL_channelAdminLogEventActionChangeEmojiStickerSet) event.action).new_stickerset;
-@@ -3668,6 +3671,7 @@ public class MessageObject {
+@@ -3668,6 +3671,7 @@ public MessageObject(int accountNum, TLRPC.TL_channelAdminLogEvent event, ArrayL
                  messageObject.linkDescription = null;
                  messageObject.generateLinkDescription();
              }
@@ -31,10 +21,10 @@ index 0000000..0000000 100644
          if (event.action instanceof TLRPC.TL_channelAdminLogEventActionDeleteMessage) {
              return;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChannelAdminLogActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChannelAdminLogActivity.java
-index 0000000..0000000 100644
+index 38ca8ecc21..b0cc11e317 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChannelAdminLogActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChannelAdminLogActivity.java
-@@ -170,6 +170,7 @@ import java.util.ArrayList;
+@@ -170,6 +170,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
  import java.util.HashMap;
  import java.util.HashSet;
  
@@ -51,7 +41,7 @@ index 0000000..0000000 100644
      private LinearLayout emptyLayoutView;
      private ImageView emptyImageView;
      private TextView emptyView;
-@@ -515,6 +516,34 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
+@@ -515,6 +516,34 @@ public void reloadLastMessages() {
          });
      }
  
@@ -86,7 +76,7 @@ index 0000000..0000000 100644
      private void loadMessages(boolean reset) {
          if (loading) {
              return;
-@@ -930,7 +959,9 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
+@@ -930,7 +959,9 @@ public void onItemClick(final int id) {
              public void onItemClick(final int id) {
                  if (id == -1) {
                      finishFragment();
@@ -96,7 +86,7 @@ index 0000000..0000000 100644
              }
          });
  
-@@ -973,6 +1004,11 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
+@@ -973,6 +1004,11 @@ public void onSearchPressed(EditText editText) {
          });
          searchItem.setSearchFieldHint(getString(R.string.Search));
          searchItem.setSearchPaddingStart(7);
@@ -108,7 +98,7 @@ index 0000000..0000000 100644
          avatarContainer.setEnabled(false);
  
          avatarContainer.setTitle(currentChat.title);
-@@ -1634,7 +1670,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
+@@ -1634,7 +1670,7 @@ private void closeMenu() {
      private final static int OPTION_CALL = 17;
      private final static int OPTION_RESTRICT = 33;
      private final static int OPTION_REPORT_FALSE_POSITIVE = 34;
@@ -117,7 +107,7 @@ index 0000000..0000000 100644
  
      private boolean createMenu(View v) {
          return createMenu(v, 0, 0);
-@@ -1848,6 +1884,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
+@@ -1848,6 +1884,7 @@ public void onAutoDeleteHistory(int ttl, int action) {
                  options.add(OPTION_CALL);
              }
          }
@@ -125,7 +115,7 @@ index 0000000..0000000 100644
  
          boolean callbackSent = false;
  
-@@ -2104,11 +2141,14 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
+@@ -2104,11 +2141,14 @@ private void destroyTextureView() {
          roundVideoContainer.setVisibility(View.INVISIBLE);
      }
  

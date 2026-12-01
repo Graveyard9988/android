@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Tue, 20 Oct 2026 04:34:53 +0400
-Subject: don't mark messages as sent on transport quick ack
-
----
- .../java/org/telegram/messenger/SendMessagesHelper.java   | 8 +-------
- 1 file changed, 1 insertion(+), 7 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 0000000..0000000 100644
+index fed67cf528..2cc0364aec 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -8667,13 +8667,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -8667,13 +8667,7 @@ protected void performSendMessageRequest(final TLObject req, final MessageObject
                      }
                  });
              }

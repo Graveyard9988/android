@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { rootDir, worktreeDir } from './config.js'
+import { worktreeDir, rootDir } from './config.js'
 
 const RES_DIR = join(worktreeDir, 'TMessagesProj/src/main/res')
 const OUT_FILE = join(rootDir, 'out/icons.html')

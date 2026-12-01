@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Fri, 17 Jul 2026 22:02:09 +0400
-Subject: hopefully fix stuck stickers
-
----
- .../main/java/org/telegram/messenger/FileLoadOperation.java  | 5 +++++
- 1 file changed, 5 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
-index 0000000..0000000 100644
+index 86831f6a2e..0a2c4e6ab9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
-@@ -1463,6 +1463,7 @@ public class FileLoadOperation {
+@@ -1463,6 +1463,7 @@ private void cancelOnStage(boolean deleteFiles) {
  
      private void cancelRequests(Runnable fullyCancelled) {
          FileLog.d("cancelRequests" + (fullyCancelled != null ? " with callback" : ""));
@@ -19,7 +10,7 @@ index 0000000..0000000 100644
          if (requestInfos != null) {
              int[] waitingForCancelledCount = new int[1];
              int[] waitingDownloadSize = new int[ConnectionsManager.DownloadConnectionsCount];
-@@ -1484,6 +1485,7 @@ public class FileLoadOperation {
+@@ -1484,6 +1485,7 @@ private void cancelRequests(Runnable fullyCancelled) {
                              }
                          };
                          waitingForCancelledCount[0]++;
@@ -27,7 +18,7 @@ index 0000000..0000000 100644
                          FileLog.d("cancelRequests cancel " + requestInfo.requestToken + " with callback");
                          ConnectionsManager.getInstance(currentAccount).cancelRequest(requestInfo.requestToken, true, () -> {
                              if (requestInfo.whenCancelled != null) {
-@@ -1503,6 +1505,9 @@ public class FileLoadOperation {
+@@ -1503,6 +1505,9 @@ private void cancelRequests(Runnable fullyCancelled) {
                  }
              }
          }

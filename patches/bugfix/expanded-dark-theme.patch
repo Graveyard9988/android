@@ -1,19 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Tue, 20 Oct 2026 02:35:08 +0400
-Subject: opt out of android 16 expanded dark theme
-
----
- .../main/java/org/telegram/messenger/AndroidUtilities.java  | 4 ++++
- TMessagesProj/src/main/res/values-v21/styles.xml            | 6 ++++++
- TMessagesProj/src/main/res/values-v31/styles.xml            | 2 ++
- 3 files changed, 12 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-index 0000000..0000000 100644
+index 401191bbc7..5eddfed8b5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-@@ -6518,6 +6518,10 @@ public class AndroidUtilities {
+@@ -6518,6 +6518,10 @@ public static void checkAndroidTheme(Context context, boolean open) {
          if (context == null) {
              return;
          }
@@ -25,7 +14,7 @@ index 0000000..0000000 100644
      }
  
 diff --git a/TMessagesProj/src/main/res/values-v21/styles.xml b/TMessagesProj/src/main/res/values-v21/styles.xml
-index 0000000..0000000 100644
+index 23b8f95b95..32538ea86f 100644
 --- a/TMessagesProj/src/main/res/values-v21/styles.xml
 +++ b/TMessagesProj/src/main/res/values-v21/styles.xml
 @@ -23,6 +23,7 @@
@@ -49,7 +38,7 @@ index 0000000..0000000 100644
  
      <style name="Theme.TMessages.Dark" parent="Theme.AppCompat.DayNight">
 diff --git a/TMessagesProj/src/main/res/values-v31/styles.xml b/TMessagesProj/src/main/res/values-v31/styles.xml
-index 0000000..0000000 100644
+index b1e124784b..8cce280fd0 100644
 --- a/TMessagesProj/src/main/res/values-v31/styles.xml
 +++ b/TMessagesProj/src/main/res/values-v31/styles.xml
 @@ -28,6 +28,7 @@

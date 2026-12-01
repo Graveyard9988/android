@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 2 Nov 2026 15:56:32 +0200
-Subject: mirror the front attach camera
-
----
- .../telegram/messenger/camera/CameraView.java  | 18 +++++++++++++++---
- .../Components/ChatAttachAlertPhotoLayout.java |  6 +++++-
- 2 files changed, 20 insertions(+), 4 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraView.java b/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraView.java
-index 0000000..0000000 100644
+index 07e769e5b9..89038b2dd8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraView.java
-@@ -1759,7 +1759,11 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
+@@ -1759,7 +1759,11 @@ private void onDraw(int cameraId1, int cameraId2, boolean updateTexImage1, boole
                  GLES20.glUniformMatrix4fv(oppositeCameraMatrixHandle, 1, false, cameraMatrix[1 - i], 0);
  
                  GLES20.glUniformMatrix4fv(textureMatrixHandle, 1, false, mSTMatrix[i], 0);
@@ -25,7 +15,7 @@ index 0000000..0000000 100644
                  Size size = previewSize[i];
                  if (size != null && currentSession[i] != null) {
                      int angle = currentSession[i].getWorldAngle();
-@@ -1863,7 +1867,11 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
+@@ -1863,7 +1867,11 @@ private void onDraw(int cameraId1, int cameraId2, boolean updateTexImage1, boole
                      GLES20.glUniformMatrix4fv(blurCameraMatrixHandle, 1, false, cameraMatrix[0], 0);
  
                      GLES20.glUniformMatrix4fv(blurTextureMatrixHandle, 1, false, mSTMatrix[0], 0);
@@ -38,7 +28,7 @@ index 0000000..0000000 100644
  
                      GLES20.glUniform2f(blurPixelHandle, pixelW, pixelH);
  
-@@ -2784,7 +2792,11 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
+@@ -2784,7 +2792,11 @@ private void handleVideoFrameAvailable(long timestampNanos, Integer cameraId) {
                  GLES20.glEnableVertexAttribArray(positionHandle);
                  GLES20.glVertexAttribPointer(textureHandle, 2, GLES20.GL_FLOAT, false, 8, textureBuffer);
                  GLES20.glEnableVertexAttribArray(textureHandle);
@@ -52,10 +42,10 @@ index 0000000..0000000 100644
                  GLES20.glUniformMatrix4fv(cameraMatrixHandle, 1, false, cameraMatrix[i], 0);
                  GLES20.glUniformMatrix4fv(oppositeCameraMatrixHandle, 1, false, cameraMatrix[1 - i], 0);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-index 0000000..0000000 100644
+index 6158a85f7b..b8d60d2ae1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-@@ -1373,12 +1373,16 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -1373,12 +1373,16 @@ public void shutterReleased() {
                  }
                  final File cameraFile = AndroidUtilities.generatePicturePath(parentAlert.baseFragment instanceof ChatActivity && ((ChatActivity) parentAlert.baseFragment).isSecretChat(), null);
                  final boolean sameTakePictureOrientation = cameraView.getCameraSession().isSameTakePictureOrientation();

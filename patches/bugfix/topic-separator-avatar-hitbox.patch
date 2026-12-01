@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Fri, 3 Jul 2026 21:04:40 +0400
-Subject: fix avatar hit area on messages below a topic separator
-
----
- .../src/main/java/org/telegram/ui/Cells/ChatMessageCell.java  | 4 ++--
- 1 file changed, 2 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 0000000..0000000 100644
+index d51972ff34..e0331b5737 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -4598,7 +4598,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -4598,7 +4598,7 @@ public boolean onTouchEvent(MotionEvent event) {
              final float y = getEventY(event);
              if (event.getAction() == MotionEvent.ACTION_DOWN) {
                  if (delegate == null || delegate.canPerformActions()) {
@@ -20,7 +11,7 @@ index 0000000..0000000 100644
                          avatarPressed = true;
                          result = true;
                      } else if (psaButtonVisible && hasPsaHint && x >= psaHelpX && x <= psaHelpX + dp(40) && y >= psaHelpY && y <= psaHelpY + dp(40)) {
-@@ -4695,7 +4695,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -4695,7 +4695,7 @@ public boolean onTouchEvent(MotionEvent event) {
                      } else if (event.getAction() == MotionEvent.ACTION_CANCEL) {
                          avatarPressed = false;
                      } else if (event.getAction() == MotionEvent.ACTION_MOVE) {

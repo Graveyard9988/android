@@ -1,20 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Fri, 13 Nov 2026 00:59:23 +0200
-Subject: mirror the front round video camera
-
----
- .../telegram/ui/Components/InstantCameraView.java  | 12 ++++++++++--
- .../recorder/round/RoundVideoCameraController.java |  6 +++++-
- .../recorder/round/RoundVideoGlProcessor.java      |  7 +++++++
- .../recorder/round/RoundVideoOverlayRenderer.java  | 14 ++++++++++++--
- 4 files changed, 34 insertions(+), 5 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView.java
-index 0000000..0000000 100644
+index ef1aebbff5..bdd47b4c34 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView.java
-@@ -1935,7 +1935,11 @@ public class InstantCameraView extends InstantCameraViewBase implements Notifica
+@@ -1935,7 +1935,11 @@ private void onDraw(Integer cameraId, boolean updateTexImage1, boolean updateTex
              GLES20.glEnableVertexAttribArray(textureHandle);
  
              GLES20.glUniformMatrix4fv(textureMatrixHandle, 1, false, mSTMatrix, 0);
@@ -27,7 +15,7 @@ index 0000000..0000000 100644
  
              GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
  
-@@ -2753,7 +2757,11 @@ public class InstantCameraView extends InstantCameraViewBase implements Notifica
+@@ -2753,7 +2757,11 @@ private void handleVideoFrameAvailable(long timestampNanos, Integer cameraId) {
              GLES20.glEnableVertexAttribArray(positionHandle);
              GLES20.glVertexAttribPointer(textureHandle, 2, GLES20.GL_FLOAT, false, 8, textureBuffer);
              GLES20.glEnableVertexAttribArray(textureHandle);
@@ -41,10 +29,10 @@ index 0000000..0000000 100644
              GLES20.glUniform2f(resolutionHandle, videoWidth, videoHeight);
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
-index 0000000..0000000 100644
+index 14c17efa55..40d9a8b851 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
-@@ -769,6 +769,7 @@ final class RoundVideoCameraController {
+@@ -769,6 +769,7 @@ private void createRecordingPipeline() throws IOException {
          });
          appliedDisplayRotation = displayRotationDegrees();
          glProcessor.setDisplayRotation(appliedDisplayRotation);
@@ -52,7 +40,7 @@ index 0000000..0000000 100644
          recordingSurface = glProcessor.start();
          if (dualActiveMode) {
              CameraSelection secondarySelection = selectionForFacing(
-@@ -1444,7 +1445,10 @@ final class RoundVideoCameraController {
+@@ -1444,7 +1445,10 @@ public void onConfigured(@NonNull CameraCaptureSession session) {
                      try {
                          activeFacing = selectedFacing;
                          repeatingBuilder = createRepeatingRequestBuilder(true);
@@ -65,10 +53,10 @@ index 0000000..0000000 100644
                                  && pendingWarmSwitchFacing != null;
                          boolean wasSwitch = notifySwitchCompletion && !pendingDualSwitch;
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoGlProcessor.java b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoGlProcessor.java
-index 0000000..0000000 100644
+index e4fb333a31..cbaa967464 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoGlProcessor.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoGlProcessor.java
-@@ -124,6 +124,7 @@ final class RoundVideoGlProcessor {
+@@ -124,6 +124,7 @@ interface ErrorListener {
      /** Display rotation applied to the camera quad; see RoundVideoOverlayRenderer. */
      private volatile int displayRotation;
      private volatile boolean recordingStarted;
@@ -76,7 +64,7 @@ index 0000000..0000000 100644
      private volatile Runnable firstFrameListener;
      private Runnable dualSwitchFrameListener;
      private boolean firstFrameReported;
-@@ -281,6 +282,10 @@ final class RoundVideoGlProcessor {
+@@ -281,6 +282,10 @@ public Surface getCameraSurface() {
      }
  
      @NonNull
@@ -87,7 +75,7 @@ index 0000000..0000000 100644
      public Surface getSecondaryCameraSurface() {
          if (!dualInputEnabled || secondaryCameraSurface == null) {
              throw new IllegalStateException("Secondary GL camera surface is unavailable");
-@@ -337,6 +342,7 @@ final class RoundVideoGlProcessor {
+@@ -337,6 +342,7 @@ public void beginCameraSwitch(
              cameraSwitchStartNs = switchStageStartNs = SystemClock.elapsedRealtimeNanos();
              switchFromFacing = from;
              switchToFacing = to;
@@ -95,7 +83,7 @@ index 0000000..0000000 100644
              configureSwitchTiming(RoundVideoSwitchTimingStore.getAverageMs(from, to));
              diagnostics.log("synthetic camera switch started: from=" + from
                      + ", to=" + to
-@@ -663,6 +669,7 @@ final class RoundVideoGlProcessor {
+@@ -663,6 +669,7 @@ private void drawFrame(boolean secondary) {
              int cameraTexture = secondary ? secondaryTextureId : textureId;
              surfaceTexture.updateTexImage();
              surfaceTexture.getTransformMatrix(matrix);
@@ -104,7 +92,7 @@ index 0000000..0000000 100644
              inputFrames++;
              long inputCount;
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoOverlayRenderer.java b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoOverlayRenderer.java
-index 0000000..0000000 100644
+index f76c77a029..cf1bb20283 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoOverlayRenderer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoOverlayRenderer.java
 @@ -256,6 +256,8 @@ final class RoundVideoOverlayRenderer {
@@ -126,7 +114,7 @@ index 0000000..0000000 100644
          updateCameraTextureBuffers();
  
          GLES20.glGenTextures(textures.length, textures, 0);
-@@ -417,6 +422,10 @@ final class RoundVideoOverlayRenderer {
+@@ -417,6 +422,10 @@ void updateInputConfiguration(@NonNull Size inputSize, int sourceCropSize) {
          lastHistoryFrameNs = 0;
      }
  
@@ -137,7 +125,7 @@ index 0000000..0000000 100644
      void captureSwitchFrame(
              int cameraTexture,
              @NonNull float[] textureMatrix,
-@@ -789,14 +798,15 @@ final class RoundVideoOverlayRenderer {
+@@ -789,14 +798,15 @@ private void bindProgram(Program program, int textureOffset) {
  
      private void bindCameraProgram(CameraProgram program, float[] textureMatrix) {
          GLES20.glUseProgram(program.program);

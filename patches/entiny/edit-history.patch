@@ -1,19 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 27 Oct 2026 13:43:00 +0200
-Subject: edit history hooks
-
----
- .../main/java/org/telegram/messenger/DownloadController.java   | 2 ++
- .../src/main/java/org/telegram/messenger/MessagesStorage.java  | 3 +++
- .../main/java/org/telegram/messenger/SendMessagesHelper.java   | 2 ++
- 3 files changed, 7 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java b/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java
-index 0000000..0000000 100644
+index b445e7d769..724ba180f9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java
-@@ -618,6 +618,7 @@ public class DownloadController extends BaseController implements NotificationCe
+@@ -618,6 +618,7 @@ public boolean canDownloadMedia(MessageObject messageObject) {
          }
          if (messageObject.isHiddenSensitive())
              return false;
@@ -21,7 +10,7 @@ index 0000000..0000000 100644
          return canDownloadMediaInternal(messageObject) == 1;
      }
  
-@@ -658,6 +659,7 @@ public class DownloadController extends BaseController implements NotificationCe
+@@ -658,6 +659,7 @@ public int canDownloadMediaType(MessageObject messageObject) {
          }
          if (messageObject.isHiddenSensitive())
              return 0;
@@ -30,10 +19,10 @@ index 0000000..0000000 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 0000000..0000000 100644
+index e63619cbbc..f3a7edd7a7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -16873,6 +16873,7 @@ public class MessagesStorage extends BaseController {
+@@ -16873,6 +16873,7 @@ public void putMessages(TLRPC.messages_Messages messages, long dialogId, int loa
                          closeHolesInMedia(dialogId, minId, maxId, -1, threadMessageId);
                      }
                      int count = messages.messages.size();
@@ -41,7 +30,7 @@ index 0000000..0000000 100644
  
                      //load_type == 0 ? backward loading
                      //load_type == 1 ? forward loading
-@@ -16927,6 +16928,7 @@ public class MessagesStorage extends BaseController {
+@@ -16927,6 +16928,7 @@ public void putMessages(TLRPC.messages_Messages messages, long dialogId, int loa
                                      TLRPC.Message oldMessage = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
                                      oldMessage.readAttachPath(data, getUserConfig().clientUserId);
                                      data.reuse();
@@ -49,7 +38,7 @@ index 0000000..0000000 100644
                                      if (reactionUpdates != null) {
                                          reactionUpdates.add(new SavedReactionsUpdate(selfId, oldMessage, message));
                                      }
-@@ -16998,6 +17000,7 @@ public class MessagesStorage extends BaseController {
+@@ -16998,6 +17000,7 @@ public void putMessages(TLRPC.messages_Messages messages, long dialogId, int loa
                              cursor.dispose();
                              cursor = null;
                              if (!exist) {
@@ -58,10 +47,10 @@ index 0000000..0000000 100644
                              }
                          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 0000000..0000000 100644
+index f24bbc3e17..673d8b3afe 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -3146,6 +3146,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -3146,6 +3146,7 @@ public void editMessage(MessageObject messageObject, TLRPC.TL_inputPollAnswer po
                  messageObject.editingMessageEntities = newMsg.entities;
                  path = newMsg.attachPath;
              } else {
@@ -69,7 +58,7 @@ index 0000000..0000000 100644
                  messageObject.previousMedia = newMsg.media;
                  messageObject.previousMessage = newMsg.message;
                  messageObject.previousMessageEntities = newMsg.entities;
-@@ -3667,6 +3668,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -3667,6 +3668,7 @@ public int editMessage(MessageObject messageObject, String message, boolean sear
                  req.flags |= TLObject.FLAG_18;
              }
          }

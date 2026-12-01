@@ -1,19 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 14 Sep 2026 11:04:12 +0300
-Subject: Fast binary cache and eliminate redundant reload in LocaleController
-
----
- .../telegram/messenger/ApplicationLoader.java |  9 ++++++--
- .../telegram/messenger/LocaleController.java  | 23 +++++++++++++++----
- .../telegram/tgnet/ConnectionsManager.java    |  2 +-
- 3 files changed, 26 insertions(+), 8 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-index 0000000..0000000 100644
+index 40f08a3920..b47072e2ba 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-@@ -276,8 +276,10 @@ public class ApplicationLoader extends Application {
+@@ -276,8 +276,10 @@ public void onReceive(Context context, Intent intent) {
  
          MediaController.getInstance();
          for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) { //TODO improve account
@@ -26,7 +15,7 @@ index 0000000..0000000 100644
          }
          BillingController.getInstance().startConnection();
          // HTML widgets: the isolated engine's process up front, after the app's own start, so that a widget's first
-@@ -294,6 +296,9 @@ public class ApplicationLoader extends Application {
+@@ -294,6 +296,9 @@ public void onReceive(Context context, Intent intent) {
  
      private static void initAccount(int a) {
          UserConfig.getInstance(a).loadConfig();
@@ -37,10 +26,10 @@ index 0000000..0000000 100644
          if (a == 0) {
              SharedConfig.pushStringStatus = "__FIREBASE_GENERATING_SINCE_" + ConnectionsManager.getInstance(a).getCurrentTime() + "__";
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
-index 0000000..0000000 100644
+index 36cd676090..442168e0a3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
-@@ -1225,17 +1225,23 @@ public class LocaleController {
+@@ -1225,17 +1225,23 @@ private HashMap<String, String> getLocaleFileStrings(File file) {
      // on a parse error returns the strings read so far, or null with nullOnError, so a partial file
      // is never merged or saved over a good one; setReloadFlag is false off the UI thread
      private HashMap<String, String> getLocaleFileStrings(File file, boolean preserveEscapes, boolean nullOnError, boolean setReloadFlag) {
@@ -66,7 +55,7 @@ index 0000000..0000000 100644
              int eventType = parser.getEventType();
              String name = null;
              String value = null;
-@@ -1279,6 +1285,9 @@ public class LocaleController {
+@@ -1279,6 +1285,9 @@ private HashMap<String, String> getLocaleFileStrings(File file, boolean preserve
                  }
                  eventType = parser.next();
              }
@@ -76,7 +65,7 @@ index 0000000..0000000 100644
              return stringMap;
          } catch (Exception e) {
              try {
-@@ -2086,9 +2095,13 @@ public class LocaleController {
+@@ -2086,9 +2095,13 @@ public void onDeviceConfigurationChange(Configuration newConfig) {
          is24HourFormat = DateFormat.is24HourFormat(ApplicationLoader.applicationContext);
          systemDefaultLocale = newConfig.locale;
          if (languageOverride != null) {
@@ -94,10 +83,10 @@ index 0000000..0000000 100644
              Locale newLocale = newConfig.locale;
              if (newLocale != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index 0000000..0000000 100644
+index 0d946238ab..9e5ca84eae 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -766,7 +766,7 @@ public class ConnectionsManager extends BaseController {
+@@ -766,7 +766,7 @@ public void init(int version, int layer, int apiId, String deviceModel, String s
              packageId = "";
          }
  

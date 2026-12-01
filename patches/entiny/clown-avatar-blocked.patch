@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sun, 4 Oct 2026 20:42:04 +0300
-Subject: clown avatar for blocked users
-
----
- .../java/org/telegram/messenger/ImageReceiver.java    |  5 +++++
- .../org/telegram/ui/Components/AvatarDrawable.java    | 11 +++++++++++
- 2 files changed, 16 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java b/TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java
-index 0000000..0000000 100644
+index 38641358ef..1e5afbc97b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java
-@@ -440,6 +440,11 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
+@@ -440,6 +440,11 @@ public void setForUserOrChat(TLObject object, Drawable avatarDrawable, Object pa
          boolean isPremium = false;
          if (object instanceof TLRPC.User) {
              TLRPC.User user = (TLRPC.User) object;
@@ -25,7 +15,7 @@ index 0000000..0000000 100644
              if (user.photo != null) {
                  strippedBitmap = user.photo.strippedBitmap;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AvatarDrawable.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AvatarDrawable.java
-index 0000000..0000000 100644
+index 27c56d8b5b..4629f4e1c1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AvatarDrawable.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AvatarDrawable.java
 @@ -57,6 +57,7 @@ public class AvatarDrawable extends Drawable {
@@ -36,7 +26,7 @@ index 0000000..0000000 100644
      private int avatarType;
      private float archivedAvatarProgress;
      private float scaleSize = 1f;
-@@ -147,6 +148,7 @@ public class AvatarDrawable extends Drawable {
+@@ -147,6 +148,7 @@ public AvatarDrawable(TLRPC.User user, boolean profile) {
          if (user != null) {
              setInfo(user.id, user.first_name, user.last_name, null);
              drawDeleted = UserObject.isDeleted(user);
@@ -44,7 +34,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -222,6 +224,7 @@ public class AvatarDrawable extends Drawable {
+@@ -222,6 +224,7 @@ public void setInfo(int currentAccount, TLRPC.User user) {
          if (user != null) {
              setInfo(user.id, user.first_name, user.last_name, null, user != null && user.color != null ? UserObject.getColorId(user) : null, UserObject.getPeerColorForAvatar(currentAccount, user));
              drawDeleted = UserObject.isDeleted(user);
@@ -52,7 +42,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -444,6 +447,7 @@ public class AvatarDrawable extends Drawable {
+@@ -444,6 +447,7 @@ public void setInfo(long id) {
          color2 = getThemedColor(Theme.keys_avatar_background2[getColorIndex(id)]);
          avatarType = AVATAR_TYPE_NORMAL;
          drawDeleted = false;
@@ -60,7 +50,7 @@ index 0000000..0000000 100644
          getAvatarSymbols("", "", "", stringBuilder);
      }
  
-@@ -497,6 +501,7 @@ public class AvatarDrawable extends Drawable {
+@@ -497,6 +501,7 @@ public void setInfo(long id, String firstName, String lastName, String custom, I
  
          avatarType = AVATAR_TYPE_NORMAL;
          drawDeleted = false;
@@ -68,7 +58,7 @@ index 0000000..0000000 100644
  
          if (firstName == null || firstName.length() == 0) {
              firstName = lastName;
-@@ -545,10 +550,15 @@ public class AvatarDrawable extends Drawable {
+@@ -545,10 +550,15 @@ public void setPeerColor(int id) {
          }
      }
  
@@ -84,7 +74,7 @@ index 0000000..0000000 100644
          getAvatarSymbols(text, null, null, stringBuilder);
      }
  
-@@ -762,6 +772,7 @@ public class AvatarDrawable extends Drawable {
+@@ -762,6 +772,7 @@ public void draw(Canvas canvas) {
                      drawable.draw(canvas);
                  }
              }

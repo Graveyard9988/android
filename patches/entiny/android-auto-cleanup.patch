@@ -1,22 +1,5 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Thu, 8 Oct 2026 15:46:12 +0300
-Subject: remove Android Auto integration
-
----
- TMessagesProj/src/main/AndroidManifest.xml    |  19 -
- .../telegram/messenger/car/HomeScreen.java    | 430 ------------------
- .../messenger/car/MusicSongsScreen.java       | 123 -----
- .../messenger/car/TelegramCarAppService.java  |  29 --
- .../messenger/car/TelegramCarSession.java     |  16 -
- 5 files changed, 617 deletions(-)
- delete mode 100644 TMessagesProj/src/main/java/org/telegram/messenger/car/HomeScreen.java
- delete mode 100644 TMessagesProj/src/main/java/org/telegram/messenger/car/MusicSongsScreen.java
- delete mode 100644 TMessagesProj/src/main/java/org/telegram/messenger/car/TelegramCarAppService.java
- delete mode 100644 TMessagesProj/src/main/java/org/telegram/messenger/car/TelegramCarSession.java
-
 diff --git a/TMessagesProj/src/main/AndroidManifest.xml b/TMessagesProj/src/main/AndroidManifest.xml
-index 0000000..0000000 100644
+index 3b6e0d7793..544ed44920 100644
 --- a/TMessagesProj/src/main/AndroidManifest.xml
 +++ b/TMessagesProj/src/main/AndroidManifest.xml
 @@ -780,25 +780,6 @@
@@ -47,10 +30,10 @@ index 0000000..0000000 100644
          <meta-data android:name="android.max_aspect" android:value="2.5" />
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/car/HomeScreen.java b/TMessagesProj/src/main/java/org/telegram/messenger/car/HomeScreen.java
 deleted file mode 100644
-index 0000000..0000000
+index f171f2c56d..0000000000
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/car/HomeScreen.java
 +++ /dev/null
-@@ -1,430 +0,0 @@
+@@ -1,430 +0,0 @@ public class HomeScreen extends Screen
 -package org.telegram.messenger.car;
 -
 -import android.graphics.Bitmap;
@@ -483,10 +466,10 @@ index 0000000..0000000
 -}
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/car/MusicSongsScreen.java b/TMessagesProj/src/main/java/org/telegram/messenger/car/MusicSongsScreen.java
 deleted file mode 100644
-index 0000000..0000000
+index a2652c2678..0000000000
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/car/MusicSongsScreen.java
 +++ /dev/null
-@@ -1,123 +0,0 @@
+@@ -1,123 +0,0 @@ public class MusicSongsScreen extends Screen
 -package org.telegram.messenger.car;
 -
 -import android.support.v4.media.session.MediaControllerCompat;
@@ -612,10 +595,10 @@ index 0000000..0000000
 -}
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/car/TelegramCarAppService.java b/TMessagesProj/src/main/java/org/telegram/messenger/car/TelegramCarAppService.java
 deleted file mode 100644
-index 0000000..0000000
+index 31da8c1c20..0000000000
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/car/TelegramCarAppService.java
 +++ /dev/null
-@@ -1,29 +0,0 @@
+@@ -1,29 +0,0 @@ public class TelegramCarAppService extends CarAppService {
 -package org.telegram.messenger.car;
 -
 -import androidx.annotation.NonNull;
@@ -647,10 +630,10 @@ index 0000000..0000000
 -}
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/car/TelegramCarSession.java b/TMessagesProj/src/main/java/org/telegram/messenger/car/TelegramCarSession.java
 deleted file mode 100644
-index 0000000..0000000
+index 6790393fa2..0000000000
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/car/TelegramCarSession.java
 +++ /dev/null
-@@ -1,16 +0,0 @@
+@@ -1,16 +0,0 @@ public class TelegramCarSession extends Session {
 -package org.telegram.messenger.car;
 -
 -import android.content.Intent;

@@ -1,15 +1,5 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Tue, 6 Oct 2026 17:17:14 +0400
-Subject: open bot description photo/video in photo viewer
-
----
- .../org/telegram/ui/Cells/BotHelpCell.java    | 20 +++++++++++++++++++
- .../java/org/telegram/ui/ChatActivity.java    | 11 ++++++++++
- 2 files changed, 31 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/BotHelpCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/BotHelpCell.java
-index 0000000..0000000 100644
+index 3a3c8d0d34..f0ebadd10e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/BotHelpCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/BotHelpCell.java
 @@ -94,6 +94,9 @@ public class BotHelpCell extends View {
@@ -22,7 +12,7 @@ index 0000000..0000000 100644
      public interface BotHelpCellDelegate {
          void didPressUrl(String url);
      }
-@@ -242,6 +245,10 @@ public class BotHelpCell extends View {
+@@ -242,6 +245,10 @@ public void setText(boolean bot, long botId, String text, TLObject imageOrAnimat
          }
      }
  
@@ -33,7 +23,7 @@ index 0000000..0000000 100644
      public CharSequence getText() {
          if (textLayout == null) {
              return null;
-@@ -254,6 +261,19 @@ public class BotHelpCell extends View {
+@@ -254,6 +261,19 @@ public boolean onTouchEvent(MotionEvent event) {
          float x = event.getX();
          float y = event.getY();
  
@@ -54,10 +44,10 @@ index 0000000..0000000 100644
          if (textLayout != null) {
              if (event.getAction() == MotionEvent.ACTION_DOWN || pressedLink != null && event.getAction() == MotionEvent.ACTION_UP) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 2df804500f..f37637cdf3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -21178,6 +21178,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -21178,6 +21178,8 @@ private PhotoViewer.PlaceProviderObject getPlaceForPhoto(MessageObject messageOb
                          }
                      }
                  }
@@ -66,7 +56,7 @@ index 0000000..0000000 100644
              }
  
              if (imageReceiver != null) {
-@@ -21188,6 +21190,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -21188,6 +21190,9 @@ private PhotoViewer.PlaceProviderObject getPlaceForPhoto(MessageObject messageOb
                  view.getLocationInWindow(coords);
                  PhotoViewer.PlaceProviderObject object = new PhotoViewer.PlaceProviderObject();
                  object.viewX = coords[0];
@@ -76,7 +66,7 @@ index 0000000..0000000 100644
                  object.viewY = coords[1] - 0 + view.getPaddingTop();
                  object.parentView = chatListView;
                  object.animatingImageView = null;
-@@ -38966,6 +38971,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -38966,6 +38971,12 @@ public int getSideMenuWidth() {
                          return ChatActivity.this.getSideMenuWidth();
                      }
                  };

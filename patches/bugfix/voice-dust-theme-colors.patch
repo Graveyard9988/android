@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Mon, 30 Nov 2026 18:25:53 +0400
-Subject: make voice recorder dust follow the theme color
-
----
- .../ui/Components/RecordedAudioPlayerView.java   | 16 +++++++++-------
- 1 file changed, 9 insertions(+), 7 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecordedAudioPlayerView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecordedAudioPlayerView.java
-index 0000000..0000000 100644
+index c1d3532ad8..6033d24317 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecordedAudioPlayerView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecordedAudioPlayerView.java
-@@ -713,6 +713,8 @@ public class RecordedAudioPlayerView extends View {
+@@ -713,6 +713,8 @@ private void drawInNew(Canvas canvas, RectF rect, float progress) {
          final int accent = accentColor();
          final int handleColor = handleColorFor(accent);
          final int barColor = androidx.core.graphics.ColorUtils.blendARGB(accent, 0xFFFFFFFF, 0.46f);
@@ -20,7 +11,7 @@ index 0000000..0000000 100644
          trimT.set(trimming);
          final float press = playPressT.set(playPressed);
          final float handlePress = handlePressT.set(trimming);
-@@ -803,7 +805,8 @@ public class RecordedAudioPlayerView extends View {
+@@ -803,7 +805,8 @@ private void drawInNew(Canvas canvas, RectF rect, float progress) {
                      final float bxc = waveA + i * pitch + pitch / 2f;
                      final float outDir = fc < (left + right) / 2f ? -1f : 1f;
                      final int n = Math.round(16 + 44 * barNorm[i]);
@@ -30,7 +21,7 @@ index 0000000..0000000 100644
                      for (int q = 0; q < n; q++) {
                          final float ry = trimDust.rand() - .5f;
                          final float px = bxc + (trimDust.rand() - .5f) * pitch * 1.1f;
-@@ -901,20 +904,18 @@ public class RecordedAudioPlayerView extends View {
+@@ -901,20 +904,18 @@ private void drawInNew(Canvas canvas, RectF rect, float progress) {
          } else {
              canvas.clipRect(selL + dp(2), capRect.top, selR - dp(2), capRect.bottom, android.graphics.Region.Op.DIFFERENCE);
          }
@@ -55,7 +46,7 @@ index 0000000..0000000 100644
                  dustPaint.setColor(Theme.multAlpha(c, Math.min(1f, ba * 1.6f)));
                  dustPaint.setStrokeWidth(Math.max(1f, dp(1)));
              }
-@@ -1091,6 +1092,7 @@ public class RecordedAudioPlayerView extends View {
+@@ -1091,6 +1092,7 @@ public void startVacuum(float tx, float ty, VacuumCallback callback) {
          vacDust.clear();
          vacDust.suckDx = vacDust.suckDy = 0;
          vacDust.setDark(dustDark);

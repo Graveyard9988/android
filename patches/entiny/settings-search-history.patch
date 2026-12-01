@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 26 Oct 2026 11:31:53 +0200
-Subject: Delete single entries from the settings search history with a long tap
-
----
- .../java/org/telegram/ui/ProfileActivity.java | 23 +++++++++++++++++++
- .../org/telegram/ui/SettingsActivity.java     |  4 ++++
- 2 files changed, 27 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 0000000..0000000 100644
+index a51882c9de..d390f39982 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -15591,6 +15591,29 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -15591,6 +15591,29 @@ public void addRecent(Object object) {
              MessagesController.getGlobalMainSettings().edit().putStringSet("settingsSearchRecent2", toSave).commit();
          }
  
@@ -43,10 +33,10 @@ index 0000000..0000000 100644
              recentSearches.clear();
              MessagesController.getGlobalMainSettings().edit().remove("settingsSearchRecent2").commit();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index 0000000..0000000 100644
+index dd3198c8f8..ccf29c520b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -1045,6 +1045,10 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -1045,6 +1045,10 @@ private boolean onLongClick(UItem item, View view, int position, float x, float 
              return true;
          }
  

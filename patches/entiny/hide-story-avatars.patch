@@ -1,20 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Thu, 5 Nov 2026 15:32:37 +0200
-Subject: [+] hide story avatars
-
----
- .../src/main/java/org/telegram/ui/ProfileActivity.java    | 2 +-
- .../java/org/telegram/ui/Stories/ProfileStoriesView.java  | 7 +++++++
- .../java/org/telegram/ui/Stories/StoriesController.java   | 2 +-
- .../java/org/telegram/ui/Stories/StoriesUtilities.java    | 8 ++++++++
- 4 files changed, 17 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 0000000..0000000 100644
+index 22c0ca013e..e7eeb7d74e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -10943,7 +10943,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10943,7 +10943,7 @@ private void inu_fetchLinkedChannelMessage() {
      }
  
      private boolean needInsetForStories() {
@@ -24,10 +12,10 @@ index 0000000..0000000 100644
  
      public void setUserInfo(
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/ProfileStoriesView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/ProfileStoriesView.java
-index 0000000..0000000 100644
+index 80ca8a113e..2b1282e634 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/ProfileStoriesView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/ProfileStoriesView.java
-@@ -498,6 +498,10 @@ public class ProfileStoriesView extends View implements NotificationCenter.Notif
+@@ -498,6 +498,10 @@ public void onAnimationEnd(Animator animation) {
  
      @Override
      protected void dispatchDraw(Canvas canvas) {
@@ -38,7 +26,7 @@ index 0000000..0000000 100644
          float rright = rightAnimated.set(this.right);
          float avatarPullProgress = Utilities.clamp((avatarContainer.getScaleX() - 1f) / 0.4f, 1f, 0f);
          float insetMain = lerp(dpf2(4f), dpf2(3.5f), avatarPullProgress);
-@@ -1168,6 +1172,9 @@ public class ProfileStoriesView extends View implements NotificationCenter.Notif
+@@ -1168,6 +1172,9 @@ private float getExpandRight() {
  
      @Override
      public boolean onTouchEvent(MotionEvent event) {
@@ -49,10 +37,10 @@ index 0000000..0000000 100644
          if (expandProgress < .9f) {
              hit = rect2.contains(event.getX(), event.getY());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
-index 0000000..0000000 100644
+index 3e6c8adf93..38ef43b17f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
-@@ -287,7 +287,7 @@ public class StoriesController {
+@@ -287,7 +287,7 @@ public TL_stories.PeerStories getStoriesFromFullPeer(long dialogId) {
      }
  
      public boolean hasStories() {
@@ -62,7 +50,7 @@ index 0000000..0000000 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesUtilities.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesUtilities.java
-index 0000000..0000000 100644
+index cd3c6888dc..c0d007bf55 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesUtilities.java
 @@ -97,6 +97,11 @@ public class StoriesUtilities {
@@ -77,7 +65,7 @@ index 0000000..0000000 100644
          StoriesController storiesController = MessagesController.getInstance(UserConfig.selectedAccount).getStoriesController();
          boolean hasStories = storiesController.hasStories(dialogId);
          drawAvatarWithStory(dialogId, canvas, avatarImage, UserConfig.getInstance(UserConfig.selectedAccount).getClientUserId() != dialogId && hasStories, params);
-@@ -1295,6 +1300,9 @@ public class StoriesUtilities {
+@@ -1295,6 +1300,9 @@ public boolean onAvatarClick(View view, long dialogId) {
          }
  
          public boolean checkOnTouchEvent(MotionEvent event, View view) {

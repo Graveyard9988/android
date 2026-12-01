@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Tue, 28 Jul 2026 19:28:39 +0400
-Subject: refresh sticker/emoji sets
-
----
- .../org/telegram/ui/Components/EmojiPacksAlert.java   | 11 +++++++++++
- .../org/telegram/ui/Components/StickersAlert.java     |  3 +++
- 2 files changed, 14 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiPacksAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiPacksAlert.java
-index 0000000..0000000 100644
+index 35a2dfa8eb..e27736656a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiPacksAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiPacksAlert.java
-@@ -1520,6 +1520,16 @@ public class EmojiPacksAlert extends BottomSheet implements NotificationCenter.N
+@@ -1520,6 +1520,16 @@ protected void onSend(androidx.collection.LongSparseArray<TLRPC.Dialog> dids, in
              } catch (Exception e) {
                  FileLog.e(e);
              }
@@ -29,7 +19,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -1735,6 +1745,7 @@ public class EmojiPacksAlert extends BottomSheet implements NotificationCenter.N
+@@ -1735,6 +1745,7 @@ public EmojiPackHeader(Context context, boolean single) {
                  addView(optionsButton, LayoutHelper.createFrame(40, 40, Gravity.TOP | Gravity.RIGHT, 0, 5, 5 - backgroundPaddingLeft / AndroidUtilities.density, 0));
                  optionsButton.addSubItem(1, R.drawable.msg_share, LocaleController.getString(R.string.StickersShare));
                  optionsButton.addSubItem(2, R.drawable.msg_link, LocaleController.getString(R.string.CopyLink));
@@ -38,10 +28,10 @@ index 0000000..0000000 100644
                  optionsButton.setDelegate(EmojiPacksAlert.this::onSubItemClick);
                  optionsButton.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/StickersAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/StickersAlert.java
-index 0000000..0000000 100644
+index 69d24ed36a..c6fc8604e7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/StickersAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/StickersAlert.java
-@@ -1123,6 +1123,7 @@ public class StickersAlert extends BottomSheet implements NotificationCenter.Not
+@@ -1123,6 +1123,7 @@ public void requestLayout() {
          containerView.addView(optionsButton, LayoutHelper.createFrame(40, 40, Gravity.TOP | Gravity.RIGHT, 0, 5, 5, 0));
          optionsButton.addSubItem(1, R.drawable.msg_share, LocaleController.getString(R.string.StickersShare));
          optionsButton.addSubItem(2, R.drawable.msg_link, LocaleController.getString(R.string.CopyLink));
@@ -49,7 +39,7 @@ index 0000000..0000000 100644
  
          optionsButton.setOnClickListener(v -> {
              checkOptions();
-@@ -1424,6 +1425,8 @@ public class StickersAlert extends BottomSheet implements NotificationCenter.Not
+@@ -1424,6 +1425,8 @@ protected void onSend(LongSparseArray<TLRPC.Dialog> dids, int count, TLRPC.TL_fo
                  dismiss();
                  MediaDataController.getInstance(currentAccount).toggleStickerSet(getContext(), stickerSet, 1, parentFragment, false, false);
              });

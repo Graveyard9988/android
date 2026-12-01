@@ -1,19 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 16 Nov 2026 00:46:43 +0200
-Subject: Routes message text and caption rewrites through the regex text cleaner.
-
----
- .../org/telegram/messenger/MessageObject.java  | 18 ++++++++++++++++--
- .../messenger/NotificationsController.java     |  2 +-
- .../java/org/telegram/ui/Cells/DialogCell.java |  2 +-
- 3 files changed, 18 insertions(+), 4 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 0000000..0000000 100644
+index d38e857f30..272940bcf5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -352,6 +352,7 @@ public class MessageObject {
+@@ -352,6 +352,7 @@ public int getChatMode() {
  
      public boolean forceUpdate;
      public boolean inu_spoiled;
@@ -21,7 +10,7 @@ index 0000000..0000000 100644
  
      public SendAnimationData sendAnimationData;
  
-@@ -3942,7 +3943,7 @@ public class MessageObject {
+@@ -3942,7 +3943,7 @@ public boolean updateTranslation(boolean force) {
              if (type == TYPE_ARTICLE) {
                  generateLayout(null);
              } else {
@@ -30,7 +19,7 @@ index 0000000..0000000 100644
                  generateCaption();
              }
              return replyUpdated || true;
-@@ -4001,7 +4002,8 @@ public class MessageObject {
+@@ -4001,7 +4002,8 @@ public void applyNewText() {
      public void applyNewText() {
          translated = false;
          summarized = false;
@@ -40,7 +29,7 @@ index 0000000..0000000 100644
      }
  
      public void applyNewText(CharSequence text) {
-@@ -4870,6 +4872,7 @@ public class MessageObject {
+@@ -4870,6 +4872,7 @@ public void updateMessageText() {
      }
  
      private void updateMessageText(AbstractMap<Long, TLRPC.User> users, AbstractMap<Long, TLRPC.Chat> chats, LongSparseArray<TLRPC.User> sUsers, LongSparseArray<TLRPC.Chat> sChats) {
@@ -48,7 +37,7 @@ index 0000000..0000000 100644
          TLRPC.User fromUser = null;
          TLRPC.Chat fromChat = null;
          if (messageOwner.from_id instanceof TLRPC.TL_peerUser) {
-@@ -6409,6 +6412,9 @@ public class MessageObject {
+@@ -6409,6 +6412,9 @@ private void updateMessageText(AbstractMap<Long, TLRPC.User> users, AbstractMap<
                  } else {
                      messageText = messageOwner.message;
                  }
@@ -58,7 +47,7 @@ index 0000000..0000000 100644
              }
          }
  
-@@ -7961,6 +7967,11 @@ public class MessageObject {
+@@ -7961,6 +7967,11 @@ public void generateCaption() {
          captionLinksHidden = hideLinks;
          String text = messageOwner.message;
          ArrayList<TLRPC.MessageEntity> entities = messageOwner.entities;
@@ -70,7 +59,7 @@ index 0000000..0000000 100644
          boolean forceManualEntities = false;
          if (type == TYPE_STORY) {
              if (messageOwner.media != null && messageOwner.media.storyItem != null) {
-@@ -8344,6 +8355,9 @@ public class MessageObject {
+@@ -8344,6 +8355,9 @@ public ArrayList<TLRPC.MessageEntity> getEntities() {
                  return inu_tt != null ? inu_tt.entities : null;
              }
          }
@@ -81,10 +70,10 @@ index 0000000..0000000 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-index 0000000..0000000 100644
+index c2e3c74649..59ee154566 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-@@ -2638,7 +2638,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -2638,7 +2638,7 @@ private String replaceSpoilers(MessageObject messageObject) {
          if (messageObject == null || messageObject.messageOwner == null) {
              return null;
          }
@@ -94,10 +83,10 @@ index 0000000..0000000 100644
              return null;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 0000000..0000000 100644
+index 0478953745..78bc3652b7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -6270,7 +6270,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -6270,7 +6270,7 @@ public SpannableStringBuilder getMessageStringFormatted(int messageFormatType, S
                  }
              }
          } else if (message.messageOwner.message != null) {

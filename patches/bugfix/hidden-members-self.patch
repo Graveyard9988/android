@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Sat, 24 Oct 2026 20:10:15 +0400
-Subject: show own account in members list when members are hidden
-
----
- .../java/org/telegram/ui/ProfileActivity.java | 48 +++++++++++++++++++
- 1 file changed, 48 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 0000000..0000000 100644
+index 848569a27a..28c9ef76a7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -506,6 +506,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -506,6 +506,7 @@ public void setAlpha(int a) {
      private boolean loadingUsers;
      private LongSparseArray<TLRPC.ChatParticipant> participantsMap = new LongSparseArray<>();
      private boolean usersEndReached;
@@ -19,7 +10,7 @@ index 0000000..0000000 100644
  
      private long banFromGroup;
      private float backwardTransitionFromExtraHeight;
-@@ -7993,10 +7994,56 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -7993,10 +7994,56 @@ private void getChannelParticipants(boolean reload) {
              loadingUsers = false;
              saveScrollPosition();
              updateListAnimated(true);
@@ -76,7 +67,7 @@ index 0000000..0000000 100644
      private AnimatorSet headerAnimatorSet;
      private AnimatorSet headerShadowAnimatorSet;
      private float mediaHeaderAnimationProgress;
-@@ -9621,6 +9668,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9621,6 +9668,7 @@ public void didReceivedNotification(int id, int account, final Object... args) {
                  if (currentChat.megagroup && (loadChannelParticipants || !byChannelUsers)) {
                      getChannelParticipants(true);
                  }

@@ -1,14 +1,5 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sat, 12 Sep 2026 13:39:11 +0300
-Subject: Pin implicit %s/%d format args to explicit positions in strings.xml
-
----
- TMessagesProj/src/main/res/values/strings.xml | 84 +++++++++----------
- 1 file changed, 42 insertions(+), 42 deletions(-)
-
 diff --git a/TMessagesProj/src/main/res/values/strings.xml b/TMessagesProj/src/main/res/values/strings.xml
-index 0000000..0000000 100644
+index f9628dc43d..598f2a51f0 100644
 --- a/TMessagesProj/src/main/res/values/strings.xml
 +++ b/TMessagesProj/src/main/res/values/strings.xml
 @@ -6006,8 +6006,8 @@

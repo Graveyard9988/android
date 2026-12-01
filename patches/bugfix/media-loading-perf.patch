@@ -1,19 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Fri, 24 Apr 2026 13:06:22 +0300
-Subject: a very experimental patch that might actually break a lot and might not actually be that much worth it, but theoretically should reduce background cpu usage
-
----
- .../org/telegram/DispatchQueuePriority.java   |  2 +-
- .../telegram/messenger/FileLoadOperation.java | 18 ++++++++++--
- .../org/telegram/messenger/ImageLoader.java   | 29 ++++++++++++++-----
- 3 files changed, 37 insertions(+), 12 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/DispatchQueuePriority.java b/TMessagesProj/src/main/java/org/telegram/DispatchQueuePriority.java
-index 0000000..0000000 100644
+index 29d67c7fc9..19adaf757c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/DispatchQueuePriority.java
 +++ b/TMessagesProj/src/main/java/org/telegram/DispatchQueuePriority.java
-@@ -10,7 +10,7 @@ import java.util.concurrent.TimeUnit;
+@@ -10,7 +10,7 @@ public class DispatchQueuePriority {
  
  public class DispatchQueuePriority {
  
@@ -23,22 +12,22 @@ index 0000000..0000000 100644
          @Override
          public int compare(Runnable o1, Runnable o2) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
-index 0000000..0000000 100644
+index 70c5e8951b..86831f6a2e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
-@@ -656,6 +656,11 @@ public class FileLoadOperation {
-                             filePartsStream.write(filesQueueByteBuffer.buf, 0, bufferSize);
+@@ -657,6 +657,11 @@ private void addPart(ArrayList<Range> ranges, long start, long end, boolean save
                              writingToFilePartsStream = false;
                              if (closeFilePartsStreamOnWriteEnd) {
-+                                try {
+                                 try {
 +                                    filePartsStream.getFD().sync();
 +                                } catch (Exception e) {
 +                                    FileLog.e(e);
 +                                }
-                                 try {
++                                try {
                                      filePartsStream.getChannel().close();
                                  } catch (Exception e) {
-@@ -1186,7 +1191,7 @@ public class FileLoadOperation {
+                                     FileLog.e(e);
+@@ -1186,7 +1191,7 @@ public boolean start(final FileLoadOperationStream stream, final long streamOffs
                      cacheFileParts.delete();
                  }
                  try {
@@ -47,7 +36,7 @@ index 0000000..0000000 100644
                      long len = filePartsStream.length();
                      if (len % 8 == 4) {
                          len -= 4;
-@@ -1252,7 +1257,7 @@ public class FileLoadOperation {
+@@ -1252,7 +1257,7 @@ public boolean start(final FileLoadOperationStream stream, final long streamOffs
              if (fileNameIv != null) {
                  cacheIvTemp = new File(tempPath, fileNameIv);
                  try {
@@ -56,7 +45,7 @@ index 0000000..0000000 100644
                      if (downloadedBytes != 0 && !newKeyGenerated) {
                          long len = cacheIvTemp.length();
                          if (len > 0 && len % 64 == 0) {
-@@ -1279,7 +1284,7 @@ public class FileLoadOperation {
+@@ -1279,7 +1284,7 @@ public boolean start(final FileLoadOperationStream stream, final long streamOffs
              }
              updateProgress();
              try {
@@ -65,19 +54,19 @@ index 0000000..0000000 100644
                  if (downloadedBytes != 0) {
                      fileOutputStream.seek(downloadedBytes);
                  }
-@@ -1544,6 +1549,11 @@ public class FileLoadOperation {
-             if (filePartsStream != null) {
+@@ -1545,6 +1550,11 @@ private void cleanup() {
                  synchronized (FileLoadOperation.this) {
                      if (!writingToFilePartsStream) {
-+                        try {
+                         try {
 +                            filePartsStream.getFD().sync();
 +                        } catch (Exception e) {
 +                            FileLog.e(e);
 +                        }
-                         try {
++                        try {
                              filePartsStream.getChannel().close();
                          } catch (Exception e) {
-@@ -1994,6 +2004,7 @@ public class FileLoadOperation {
+                             FileLog.e(e);
+@@ -1994,6 +2004,7 @@ protected boolean processRequestResult(RequestInfo requestInfo, TLRPC.TL_error e
                      }
                      FileChannel channel = fileOutputStream.getChannel();
                      channel.write(bytes.buffer);
@@ -85,7 +74,7 @@ index 0000000..0000000 100644
                      addPart(notLoadedBytesRanges, requestInfo.offset, requestInfo.offset + currentBytesSize, true);
                      if (BuildVars.LOGS_ENABLED && FULL_LOGS) {
                          FileLog.d(fileName + " add part " + requestInfo.offset + " " + (requestInfo.offset + currentBytesSize));
-@@ -2057,6 +2068,7 @@ public class FileLoadOperation {
+@@ -2057,6 +2068,7 @@ protected boolean processRequestResult(RequestInfo requestInfo, TLRPC.TL_error e
                      if (fiv != null) {
                          fiv.seek(0);
                          fiv.write(iv);
@@ -94,7 +83,7 @@ index 0000000..0000000 100644
                      if (totalBytesCount > 0 && state == stateDownloading) {
                          copyNotLoadedRanges();
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
-index 0000000..0000000 100644
+index 0e4e4206bd..52d01982d6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
 @@ -136,8 +136,6 @@ public class ImageLoader {
@@ -106,7 +95,7 @@ index 0000000..0000000 100644
      private int currentHttpTasksCount = 0;
      private int currentArtworkTasksCount = 0;
      private boolean canForce8888;
-@@ -172,11 +170,24 @@ public class ImageLoader {
+@@ -172,11 +170,24 @@ public static boolean hasAutoplayFilter(String s) {
          return false;
      }
  
@@ -132,7 +121,7 @@ index 0000000..0000000 100644
              }
          }
          return null;
-@@ -854,6 +865,8 @@ public class ImageLoader {
+@@ -854,6 +865,8 @@ private class CacheOutTask implements Runnable {
      private class CacheOutTask implements Runnable {
          private Thread runningThread;
          private final Object sync = new Object();
@@ -141,15 +130,15 @@ index 0000000..0000000 100644
  
          private CacheImage cacheImage;
          private boolean isCancelled;
-@@ -2087,14 +2100,14 @@ public class ImageLoader {
+@@ -2087,14 +2100,14 @@ public ImageLoader() {
          int memoryClass = ((ActivityManager) ApplicationLoader.applicationContext.getSystemService(Context.ACTIVITY_SERVICE)).getMemoryClass();
          int maxSize;
          if (canForce8888 = memoryClass >= 192) {
--            maxSize = 30;
 +            maxSize = 80;
-         } else {
++        } else {
+             maxSize = 30;
+-        } else {
 -            maxSize = 15;
-+            maxSize = 30;
          }
 -        int cacheSize = DEBUG_MODE ? 1 : Math.min(maxSize, memoryClass / 7) * 1024 * 1024;
 +        int cacheSize = DEBUG_MODE ? 1 : Math.min(maxSize, memoryClass / 6) * 1024 * 1024;

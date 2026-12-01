@@ -1,16 +1,5 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 28 Sep 2026 17:50:55 +0300
-Subject: background push service
-
----
- TMessagesProj/src/main/AndroidManifest.xml    |  8 ++-
- .../telegram/messenger/ApplicationLoader.java | 14 +++-
- .../messenger/NotificationsService.java       | 64 +++++++++++++++++++
- 3 files changed, 82 insertions(+), 4 deletions(-)
-
 diff --git a/TMessagesProj/src/main/AndroidManifest.xml b/TMessagesProj/src/main/AndroidManifest.xml
-index 0000000..0000000 100644
+index c57dd8b984..c85780c274 100644
 --- a/TMessagesProj/src/main/AndroidManifest.xml
 +++ b/TMessagesProj/src/main/AndroidManifest.xml
 @@ -30,6 +30,7 @@
@@ -36,10 +25,10 @@ index 0000000..0000000 100644
              android:name=".NotificationRepeat"
              android:exported="false"
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-index 0000000..0000000 100644
+index 91fe6bb1c5..517d0fcaae 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-@@ -419,14 +419,24 @@ public class ApplicationLoader extends Application {
+@@ -419,14 +419,24 @@ public static void startPushService() {
          } else {
              enabled = MessagesController.getMainSettings(UserConfig.selectedAccount).getBoolean("keepAliveService", false);
          }
@@ -67,10 +56,10 @@ index 0000000..0000000 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsService.java b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsService.java
-index 0000000..0000000 100644
+index a32cd26b40..e9e42e2f76 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsService.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsService.java
-@@ -8,21 +8,50 @@
+@@ -8,21 +8,50 @@ public class NotificationsService extends Service {
  
  package org.telegram.messenger;
  
@@ -121,7 +110,7 @@ index 0000000..0000000 100644
          return START_STICKY;
      }
  
-@@ -33,6 +62,8 @@ public class NotificationsService extends Service {
+@@ -33,6 +62,8 @@ public IBinder onBind(Intent intent) {
  
      public void onDestroy() {
          super.onDestroy();
@@ -130,7 +119,7 @@ index 0000000..0000000 100644
          SharedPreferences preferences = MessagesController.getGlobalNotificationsSettings();
          if (preferences.getBoolean("pushService", true)) {
              Intent intent = new Intent("org.telegram.start");
-@@ -40,4 +71,37 @@ public class NotificationsService extends Service {
+@@ -40,4 +71,37 @@ public void onDestroy() {
              sendBroadcast(intent);
          }
      }

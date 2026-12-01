@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Mon, 25 May 2026 03:24:36 +0400
-Subject: hopefully fix phantom non-joined chats (from channels/comments) appearing in the dialogs list
-
----
- .../messenger/MessagesController.java         |  4 +++-
- .../telegram/messenger/MessagesStorage.java   | 21 +++++++++++++++++++
- 2 files changed, 24 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 0000000..0000000 100644
+index 22b6080924..87da692d41 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -12009,13 +12009,15 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12009,13 +12009,15 @@ private void loadMessagesInternal(long dialogId, long mergeDialogId, boolean loa
                              if (!res.dialogs.isEmpty()) {
                                  TLRPC.Dialog dialog = res.dialogs.get(0);
  
@@ -30,10 +20,10 @@ index 0000000..0000000 100644
  
                                  loadMessagesInternal(dialogId, mergeDialogId, loadInfo, count, max_id, offset_date, false, minDate, classGuid, load_type, dialog.top_message, 0, threadMessageId, loadIndex, first_unread, dialog.unread_count, last_date, queryFromServer, dialog.unread_mentions_count, false, processMessages, isTopic, null, 0L);
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 0000000..0000000 100644
+index 88d6305809..e3ff74159f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -17774,6 +17774,27 @@ public class MessagesStorage extends BaseController {
+@@ -17774,6 +17774,27 @@ public static void createFirstHoles(long did, SQLitePreparedStatement state5, SQ
          }
      }
  

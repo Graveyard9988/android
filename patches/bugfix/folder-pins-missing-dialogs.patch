@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Fri, 17 Jul 2026 20:41:35 +0400
-Subject: Fix folder pins missing when the pinned dialog is not in the local cache
-
----
- .../messenger/MessagesController.java         | 11 ++++++++
- .../telegram/messenger/MessagesStorage.java   | 28 +++++++++++++------
- 2 files changed, 31 insertions(+), 8 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 0000000..0000000 100644
+index b405a0576d..2a4d6ca74b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -2607,6 +2607,17 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -2607,6 +2607,17 @@ protected void processLoadedDialogFilters(ArrayList<DialogFilter> filters, TLRPC
                      }
                      sortDialogs(null);
                      getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
@@ -31,10 +21,10 @@ index 0000000..0000000 100644
                  if (remote != 0) {
                      getUserConfig().filtersLoaded = true;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 0000000..0000000 100644
+index d6cd03589b..c80cb3e062 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -3613,10 +3613,10 @@ public class MessagesStorage extends BaseController {
+@@ -3613,10 +3613,10 @@ public void checkLoadedRemoteFilters(ArrayList<TLRPC.DialogFilter> vector, Runna
                              existingIds.remove(id);
                              if (!existingDialogsIds.remove(id)) {
                                  changed = true;
@@ -49,7 +39,7 @@ index 0000000..0000000 100644
                              }
                          }
                          if (secretChatsMap != null) {
-@@ -3732,19 +3732,17 @@ public class MessagesStorage extends BaseController {
+@@ -3732,19 +3732,17 @@ public void checkLoadedRemoteFilters(ArrayList<TLRPC.DialogFilter> vector, Runna
                  TLRPC.messages_Dialogs dialogs;
                  if (!dialogsToLoad.isEmpty()) {
                      dialogs = loadDialogsByIds(TextUtils.join(",", dialogsToLoad), usersToLoad, chatsToLoad, new ArrayList<>());
@@ -71,7 +61,7 @@ index 0000000..0000000 100644
                      }
                  }
                  ArrayList<TLRPC.Chat> chats = new ArrayList<>();
-@@ -3753,6 +3751,20 @@ public class MessagesStorage extends BaseController {
+@@ -3753,6 +3751,20 @@ public void checkLoadedRemoteFilters(ArrayList<TLRPC.DialogFilter> vector, Runna
                      for (int a = 0, N = chats.size(); a < N; a++) {
                          TLRPC.Chat chat = chats.get(a);
                          chatsToLoadMap.remove(chat.id);

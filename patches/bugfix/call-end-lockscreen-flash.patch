@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Thu, 13 Aug 2026 01:16:50 +0400
-Subject: Dont flash the dialogs list over the lockscreen after ending a call
-
----
- .../telegram/ui/Components/voip/VoIPWindowView.java   | 11 +++++++++++
- .../src/main/java/org/telegram/ui/LaunchActivity.java |  1 +
- 2 files changed, 12 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPWindowView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPWindowView.java
-index 0000000..0000000 100644
+index 7a589840e3..7ad5f2ea27 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPWindowView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPWindowView.java
-@@ -3,6 +3,7 @@ package org.telegram.ui.Components.voip;
+@@ -3,6 +3,7 @@
  import android.animation.Animator;
  import android.animation.AnimatorListenerAdapter;
  import android.app.Activity;
@@ -20,7 +10,7 @@ index 0000000..0000000 100644
  import android.content.Context;
  import android.content.pm.ActivityInfo;
  import android.graphics.PixelFormat;
-@@ -129,6 +130,7 @@ public class VoIPWindowView extends FrameLayout {
+@@ -129,6 +130,7 @@ public void finish(long animDuration) {
              VoIPFragment.clearInstance();
  
              if (lockOnScreen) {
@@ -28,7 +18,7 @@ index 0000000..0000000 100644
                  try {
                      WindowManager wm = (WindowManager) activity.getSystemService(Context.WINDOW_SERVICE);
                      wm.removeView(VoIPWindowView.this);
-@@ -144,6 +146,7 @@ public class VoIPWindowView extends FrameLayout {
+@@ -144,6 +146,7 @@ public void onAnimationEnd(Animator animation) {
                          notificationsLocker.unlock();
                          AndroidUtilities.unlockOrientation(activity);
                          if (getParent() != null) {
@@ -36,7 +26,7 @@ index 0000000..0000000 100644
                              WindowManager wm = (WindowManager) activity.getSystemService(Context.WINDOW_SERVICE);
                              setVisibility(View.GONE);
                              try {
-@@ -207,8 +210,16 @@ public class VoIPWindowView extends FrameLayout {
+@@ -207,8 +210,16 @@ public void requestFullscreen(boolean request) {
  
      }
  
@@ -54,10 +44,10 @@ index 0000000..0000000 100644
              WindowManager wm = (WindowManager) activity.getSystemService(Context.WINDOW_SERVICE);
              setVisibility(View.GONE);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index 0000000..0000000 100644
+index eb3bdd4d3c..f3c9e5fa53 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -7288,6 +7288,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -7288,6 +7288,7 @@ protected void onUserLeaveHint() {
      @Override
      protected void onResume() {
          super.onResume();

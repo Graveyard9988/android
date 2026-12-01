@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Tue, 17 Nov 2026 22:19:55 +0200
-Subject: preserve rich message state on message object replace
-
----
- .../telegram/messenger/RichMessageLayout.java | 123 ++++++++++++++++++
- .../java/org/telegram/ui/ChatActivity.java    |   3 +
- 2 files changed, 126 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java b/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
-index 0000000..0000000 100644
+index f3cc5126f0..804f9c0dbe 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
-@@ -414,6 +414,7 @@ public class RichMessageLayout {
+@@ -414,6 +414,7 @@ public void layout(RichMessageLayout prev) {
          }
          applyListPaddingFromBlocks();
          this.prev = null;
@@ -20,7 +10,7 @@ index 0000000..0000000 100644
  
          if (typingAnimator != null) {
              for (int i = 0; i < blocks.size(); ++i) {
-@@ -432,6 +433,128 @@ public class RichMessageLayout {
+@@ -432,6 +433,128 @@ public void layout(RichMessageLayout prev) {
          snapshotForDetailsAnimation();
      }
  
@@ -150,10 +140,10 @@ index 0000000..0000000 100644
          if (oldText == null || newText == null) return false;
          if (oldText.length() > newText.length()) return false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index faf40a1322..2ec6c96b51 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -28164,6 +28164,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -28164,6 +28164,9 @@ private void replaceMessageObjects(ArrayList<MessageObject> messageObjects, int 
                      messageObject.reactionsChanged |= old.isBotPendingDraft && !messageObject.isBotPendingDraft;
                      desu.inugram.helpers.chat.ReactionDebugHelper.onMessageObjectReplaced(old, messageObject);
                      messageObject.copyStableParams(old);

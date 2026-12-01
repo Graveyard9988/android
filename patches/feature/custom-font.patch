@@ -1,34 +1,5 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Tue, 12 May 2026 14:58:17 +0200
-Subject: force system font for ui
-
----
- TMessagesProj/build.gradle                    |  1 +
- .../telegram/messenger/AndroidUtilities.java  |  6 ++
- .../java/org/telegram/messenger/Emoji.java    |  4 +-
- .../telegram/messenger/RichMessageLayout.java |  6 ++
- .../telegram/ui/ActionBar/SimpleTextView.java |  1 +
- .../java/org/telegram/ui/ActionBar/Theme.java |  5 ++
- .../org/telegram/ui/Cells/DialogCell.java     |  7 ++-
- .../telegram/ui/Cells/ProfileSearchCell.java  |  1 +
- .../telegram/ui/ChatPullingDownDrawable.java  |  1 +
- .../ui/Components/AnimatedEmojiSpan.java      |  1 +
- .../ui/Components/AnimatedTextView.java       |  1 +
- .../telegram/ui/Components/CounterView.java   |  8 ++-
- .../ui/Components/Paint/PaintTypeface.java    | 63 +++++++------------
- .../Paint/Views/PaintTextOptionsView.java     |  5 +-
- .../Components/Paint/Views/TextPaintView.java |  4 ++
- .../Reactions/ReactionsLayoutInBubble.java    |  1 +
- .../ui/Components/SearchCounterView.java      | 15 +++--
- .../org/telegram/ui/iv/RichAudioCell.java     |  1 +
- .../org/telegram/ui/iv/RichBlockChrome.java   |  1 +
- .../org/telegram/ui/iv/RichDocumentCell.java  |  1 +
- .../java/org/telegram/ui/iv/RichMapCell.java  |  1 +
- 21 files changed, 80 insertions(+), 54 deletions(-)
-
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index 0000000..0000000 100644
+index a3d9deee6d..f532a4b5b6 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
 @@ -111,6 +111,7 @@ dependencies {
@@ -40,10 +11,10 @@ index 0000000..0000000 100644
      androidTestImplementation 'junit:junit:4.13.2'
      androidTestImplementation "org.jetbrains.kotlin:kotlin-test:2.1.20"
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-index 0000000..0000000 100644
+index 121d7d05ec..d46152bc39 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-@@ -2499,7 +2499,13 @@ public class AndroidUtilities {
+@@ -2499,7 +2499,13 @@ public static ArrayList<TLRPC.User> loadVCardFromStream(Uri uri, int currentAcco
      }
  
      public static Typeface getTypeface(String assetPath) {
@@ -58,10 +29,10 @@ index 0000000..0000000 100644
                  try {
                      Typeface t;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/Emoji.java b/TMessagesProj/src/main/java/org/telegram/messenger/Emoji.java
-index 0000000..0000000 100644
+index a19705634e..d89edafb01 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/Emoji.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/Emoji.java
-@@ -590,6 +590,7 @@ public class Emoji {
+@@ -590,6 +590,7 @@ public static CharSequence replaceEmoji(CharSequence cs, Paint.FontMetricsInt fo
          if (SharedConfig.useSystemEmoji || cs == null || cs.length() == 0) {
              return cs;
          }
@@ -69,7 +40,7 @@ index 0000000..0000000 100644
          Spannable s;
          if (!createNew && cs instanceof Spannable) {
              s = (Spannable) cs;
-@@ -858,7 +859,8 @@ public class Emoji {
+@@ -858,7 +859,8 @@ public void draw(Canvas canvas, CharSequence text, int start, int end, float x, 
                  getDrawable().setAlpha(paint.getAlpha());
              }
              boolean needRestore = false;
@@ -80,10 +51,10 @@ index 0000000..0000000 100644
                  needRestore = true;
                  canvas.save();
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java b/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
-index 0000000..0000000 100644
+index 4d1b10c95c..3990776488 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
-@@ -232,6 +232,8 @@ public class RichMessageLayout {
+@@ -232,6 +232,8 @@ private RichMessageLayout(int currentAccount, int maxWidth, Theme.ResourcesProvi
          density = AndroidUtilities.density;
          textPaint.setTextSize(dp(fontSize));
          numTextPaint.setTextSize(dp(fontSize));
@@ -92,7 +63,7 @@ index 0000000..0000000 100644
      }
  
      /** Uses the message renderer for editable inline buttons without laying out a message. */
-@@ -389,6 +391,8 @@ public class RichMessageLayout {
+@@ -389,6 +391,8 @@ public void layout(RichMessageLayout prev) {
          density = AndroidUtilities.density;
          textPaint.setTextSize(dp(SharedConfig.fontSize));
          numTextPaint.setTextSize(dp(SharedConfig.fontSize));
@@ -101,7 +72,7 @@ index 0000000..0000000 100644
          isPart = false;
  
          richMessage = null;
-@@ -7636,6 +7640,7 @@ public class RichMessageLayout {
+@@ -7636,6 +7640,7 @@ public RichAudioBlock(RichMessageLayout root, Rect padding, int maxWidth, TL_iv.
              this.currentMessageObject = root.audioBlocks.get(block);
              this.currentDocument = currentMessageObject != null ? currentMessageObject.getDocument() : null;
              this.observerTag = DownloadController.getInstance(root.currentAccount).generateObserverTag();
@@ -109,7 +80,7 @@ index 0000000..0000000 100644
  
              radialProgress = new RadialProgress2(null);
              radialProgress.setCircleRadius(dp(24));
-@@ -8021,6 +8026,7 @@ public class RichMessageLayout {
+@@ -8021,6 +8026,7 @@ public RichDocumentBlock(RichMessageLayout root, Rect padding, int maxWidth, TL_
              this.previewX = root.padLeft + dp(10);
              this.hasPreview = MessageObject.isDocumentHasThumb(document);
              observerTag = DownloadController.getInstance(root.currentAccount).generateObserverTag();
@@ -118,10 +89,10 @@ index 0000000..0000000 100644
              radialProgress.setCircleRadius(buttonSize / 2);
              final int progressX = hasPreview ? previewX + (dp(86) - buttonSize) / 2 : buttonX;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java
-index 0000000..0000000 100644
+index e6098666f0..07e83d5754 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java
-@@ -145,6 +145,7 @@ public class SimpleTextView extends View implements Drawable.Callback {
+@@ -145,6 +145,7 @@ public SimpleTextView(Context context) {
      public SimpleTextView(Context context) {
          super(context);
          textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
@@ -130,10 +101,10 @@ index 0000000..0000000 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-index 0000000..0000000 100644
+index 342de187ad..b8bee30c15 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-@@ -7962,8 +7962,10 @@ public class Theme {
+@@ -7962,8 +7962,10 @@ public static void createCommonDialogResources(Context context) {
          if (dialogs_countTextPaint == null) {
              dialogs_countTextPaint = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
              dialogs_countTextPaint.setTypeface(AndroidUtilities.bold());
@@ -144,7 +115,7 @@ index 0000000..0000000 100644
              dialogs_countPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
              dialogs_onlineCirclePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
              dialogs_tagPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-@@ -8082,6 +8084,7 @@ public class Theme {
+@@ -8082,6 +8084,7 @@ public static void createDialogsResources(Context context) {
          dialogs_tagTextPaint.setTextSize(dp(10));
          dialogs_searchNamePaint.setTextSize(dp(16));
          dialogs_searchNameEncryptedPaint.setTextSize(dp(16));
@@ -152,7 +123,7 @@ index 0000000..0000000 100644
      }
  
      public static void applyDialogsTheme() {
-@@ -8334,6 +8337,7 @@ public class Theme {
+@@ -8334,6 +8337,7 @@ public static void createCommonChatResources() {
              addChatPaint(key_paint_chatComposeBackground, chat_composeBackgroundPaint, key_chat_messagePanelBackground);
              addChatPaint(key_paint_chatTimeBackground, chat_timeBackgroundPaint, key_chat_mediaTimeBackground);
          }
@@ -160,7 +131,7 @@ index 0000000..0000000 100644
      }
  
      public static void createChatResources(Context context, boolean fontsOnly) {
-@@ -9069,6 +9073,7 @@ public class Theme {
+@@ -9069,6 +9073,7 @@ public static void createProfileResources(Context context) {
          }
  
          profile_aboutTextPaint.setTextSize(dp(16));
@@ -169,10 +140,10 @@ index 0000000..0000000 100644
  
      private static ColorFilter currentShareColorFilter;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 0000000..0000000 100644
+index c07a4e56d5..4814b3ed4f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -3704,10 +3704,11 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -3704,10 +3704,11 @@ public void onAnimationEnd(Animator animation) {
                              }
                          }
  
@@ -188,10 +159,10 @@ index 0000000..0000000 100644
                          countOldLayout = countLayout;
                      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java
-index 0000000..0000000 100644
+index 40f0f07214..f0e680aa51 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java
-@@ -708,6 +708,7 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
+@@ -708,6 +708,7 @@ public void buildLayout() {
          if (customPaints) {
              if (statusPaint == null) {
                  statusPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
@@ -200,10 +171,10 @@ index 0000000..0000000 100644
              statusPaint.setTextSize(dp(callCellStyle ? 13f : 15));
              if (currentStatusPaint == Theme.dialogs_offlinePaint) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatPullingDownDrawable.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatPullingDownDrawable.java
-index 0000000..0000000 100644
+index 91e272474f..e87a956d69 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatPullingDownDrawable.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatPullingDownDrawable.java
-@@ -126,6 +126,7 @@ public class ChatPullingDownDrawable implements NotificationCenter.NotificationC
+@@ -126,6 +126,7 @@ public ChatPullingDownDrawable(int currentAccount, View fragmentView, long curre
  
          textPaint.setTextSize(AndroidUtilities.dp(13));
          textPaint.setTypeface(AndroidUtilities.bold());
@@ -212,10 +183,10 @@ index 0000000..0000000 100644
  
          xRefPaint.setColor(0xff000000);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedEmojiSpan.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedEmojiSpan.java
-index 0000000..0000000 100644
+index 971698b0a9..1a68cdfcc1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedEmojiSpan.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedEmojiSpan.java
-@@ -1114,6 +1114,7 @@ public class AnimatedEmojiSpan extends ReplacementSpan {
+@@ -1114,6 +1114,7 @@ public static class TextViewEmojis extends TextView {
          private int cacheType = AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES;
          public TextViewEmojis(Context context) {
              super(context);
@@ -224,10 +195,10 @@ index 0000000..0000000 100644
  
          private ColorFilter emojiColorFilter;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedTextView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedTextView.java
-index 0000000..0000000 100644
+index 9ff7326e3a..99fe3eca85 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedTextView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedTextView.java
-@@ -228,6 +228,7 @@ public class AnimatedTextView extends View {
+@@ -228,6 +228,7 @@ public AnimatedTextDrawable(boolean splitByWords, boolean preserveIndex, boolean
              this.startFromEnd = startFromEnd;
              this.enforceByLetter = enforceByLetter;
              this.startEndDiff = startEndDiff;
@@ -236,10 +207,10 @@ index 0000000..0000000 100644
  
          public void setAllowCancel(boolean allowCancel) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/CounterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/CounterView.java
-index 0000000..0000000 100644
+index f3027c2079..59dcc98cfb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/CounterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/CounterView.java
-@@ -132,6 +132,7 @@ public class CounterView extends View {
+@@ -132,6 +132,7 @@ public CounterDrawable(View parent, boolean drawBackground, Theme.ResourcesProvi
                  circlePaint.setColor(Color.BLACK);
              }
              textPaint.setTypeface(AndroidUtilities.bold());
@@ -247,7 +218,7 @@ index 0000000..0000000 100644
              textPaint.setTextSize(AndroidUtilities.dp(13));
          }
  
-@@ -272,10 +273,11 @@ public class CounterView extends View {
+@@ -272,10 +273,11 @@ public void onAnimationEnd(Animator animation) {
                              }
                          }
  
@@ -263,10 +234,10 @@ index 0000000..0000000 100644
                          countOldLayout = countLayout;
                      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/PaintTypeface.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/PaintTypeface.java
-index 0000000..0000000 100644
+index 5948d75e06..02aee38d4b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/PaintTypeface.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/PaintTypeface.java
-@@ -33,16 +33,16 @@ import java.util.Set;
+@@ -33,16 +33,16 @@ public class PaintTypeface {
  public class PaintTypeface {
      private final static boolean SYSTEM_FONTS_ENABLED = true;
  
@@ -298,7 +269,7 @@ index 0000000..0000000 100644
          public interface LazyTypefaceLoader {
              Typeface load();
          }
-@@ -87,6 +87,15 @@ public class PaintTypeface {
+@@ -87,6 +87,15 @@ public Typeface get() {
          this.font = null;
      }
  
@@ -314,7 +285,7 @@ index 0000000..0000000 100644
      PaintTypeface(String key, String nameKey, LazyTypeface lazyTypeface) {
          this.key = key;
          this.nameKey = nameKey;
-@@ -140,7 +149,7 @@ public class PaintTypeface {
+@@ -140,7 +149,7 @@ public String getName() {
          return LocaleController.getString(nameKey);
      }
  
@@ -323,7 +294,7 @@ index 0000000..0000000 100644
      public static boolean loadingTypefaces;
  
      private static void load() {
-@@ -149,40 +158,12 @@ public class PaintTypeface {
+@@ -149,40 +158,12 @@ private static void load() {
          }
          loadingTypefaces = true;
          Utilities.themeQueue.postRunnable(() -> {
@@ -370,10 +341,10 @@ index 0000000..0000000 100644
                  loadingTypefaces = false;
                  NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.customTypefacesLoaded);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/PaintTextOptionsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/PaintTextOptionsView.java
-index 0000000..0000000 100644
+index efa4712276..cd28fd9f75 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/PaintTextOptionsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/PaintTextOptionsView.java
-@@ -218,9 +218,12 @@ public class PaintTextOptionsView extends FrameLayout implements NotificationCen
+@@ -218,9 +218,12 @@ public void setTypeface(String key) {
          for (PaintTypeface typeface : PaintTypeface.get()) {
              if (typeface.getKey().equals(key)) {
                  typefaceCell.bind(typeface);
@@ -388,10 +359,10 @@ index 0000000..0000000 100644
  
      public void setDelegate(Delegate delegate) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/TextPaintView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/TextPaintView.java
-index 0000000..0000000 100644
+index e9ba2e66c8..623b14f33c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/TextPaintView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/TextPaintView.java
-@@ -270,6 +270,10 @@ public class TextPaintView extends EntityView {
+@@ -270,6 +270,10 @@ public void setTypeface(String key) {
                  break;
              }
          }
@@ -403,10 +374,10 @@ index 0000000..0000000 100644
          updateSelectionView();
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java
-index 0000000..0000000 100644
+index 01131d4d6a..edc6f49c05 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java
-@@ -84,6 +84,7 @@ public class ReactionsLayoutInBubble {
+@@ -84,6 +84,7 @@ public static void initPaints(Theme.ResourcesProvider resourcesProvider) {
          textPaint.setColor(Theme.getColor(Theme.key_featuredStickers_buttonText, resourcesProvider));
          textPaint.setTextSize(dp(12));
          textPaint.setTypeface(AndroidUtilities.bold());
@@ -415,10 +386,10 @@ index 0000000..0000000 100644
      }
      public boolean isSmall;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchCounterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchCounterView.java
-index 0000000..0000000 100644
+index b3adcfdd00..cca586231c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchCounterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchCounterView.java
-@@ -182,15 +182,20 @@ public class SearchCounterView extends View {
+@@ -182,15 +182,20 @@ public void onAnimationEnd(Animator animation) {
                      }
                  }
  
@@ -445,10 +416,10 @@ index 0000000..0000000 100644
                  } else {
                      countAnimationStableLayout2 = null;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/iv/RichAudioCell.java b/TMessagesProj/src/main/java/org/telegram/ui/iv/RichAudioCell.java
-index 0000000..0000000 100644
+index b114717558..042705a9ff 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/iv/RichAudioCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/iv/RichAudioCell.java
-@@ -98,6 +98,7 @@ public class RichAudioCell extends RichBlockCell
+@@ -98,6 +98,7 @@ public RichAudioCell(Context context, int currentAccount, Theme.ResourcesProvide
          setWillNotDraw(false);
  
          observerTag = DownloadController.getInstance(currentAccount).generateObserverTag();
@@ -457,10 +428,10 @@ index 0000000..0000000 100644
          radialProgress = new RadialProgress2(this, resourcesProvider);
          radialProgress.setCircleRadius(dp(24));
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/iv/RichBlockChrome.java b/TMessagesProj/src/main/java/org/telegram/ui/iv/RichBlockChrome.java
-index 0000000..0000000 100644
+index f40fc4068b..234ffe66ca 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/iv/RichBlockChrome.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/iv/RichBlockChrome.java
-@@ -157,5 +157,6 @@ public class RichBlockChrome {
+@@ -157,5 +157,6 @@ public RichBlockChrome() {
      public RichBlockChrome() {
          markerPaint.setTextSize(dp(16));
          markerPaint.setTextAlign(Paint.Align.CENTER);
@@ -468,10 +439,10 @@ index 0000000..0000000 100644
      }
  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/iv/RichDocumentCell.java b/TMessagesProj/src/main/java/org/telegram/ui/iv/RichDocumentCell.java
-index 0000000..0000000 100644
+index ac974e2bd5..0198c94d3f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/iv/RichDocumentCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/iv/RichDocumentCell.java
-@@ -92,6 +92,7 @@ public class RichDocumentCell extends RichBlockCell implements Theme.Colorable,
+@@ -92,6 +92,7 @@ public RichDocumentCell(Context context, int currentAccount, Theme.ResourcesProv
          setWillNotDraw(false);
          setMinimumHeight(dp(66));
          observerTag = DownloadController.getInstance(currentAccount).generateObserverTag();
@@ -480,10 +451,10 @@ index 0000000..0000000 100644
          radialProgress.setCircleRadius(dp(24));
          radialProgress.setProgressRect(buttonX, buttonY, buttonX + buttonSize, buttonY + buttonSize);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/iv/RichMapCell.java b/TMessagesProj/src/main/java/org/telegram/ui/iv/RichMapCell.java
-index 0000000..0000000 100644
+index cd1ea56450..745482c899 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/iv/RichMapCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/iv/RichMapCell.java
-@@ -77,6 +77,7 @@ public class RichMapCell extends RichBlockCell
+@@ -77,6 +77,7 @@ public RichMapCell(Context context, int currentAccount, Theme.ResourcesProvider 
  
          hintPaint.setTextSize(dp(15));
          hintPaint.setTextAlign(Paint.Align.CENTER);

@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Mon, 31 Aug 2026 05:26:43 +0400
-Subject: dont persist scroll position from a chat preview
-
----
- TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 733cb82856..91e6b9d4bb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -31369,7 +31369,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -31369,7 +31369,7 @@ public void onPause() {
              getMessagesController().cancelTyping(0, dialog_id, threadMessageId);
          }
          if (chatMode == 0 || chatMode == MODE_SAVED) {

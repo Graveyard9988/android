@@ -1,24 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Sun, 22 Nov 2026 21:38:34 +0400
-Subject: edit text messages that are still sending
-
----
- TMessagesProj/jni/TgNetWrapper.cpp            | 12 +++++++++
- .../jni/tgnet/ConnectionsManager.cpp          | 23 ++++++++++++++++
- TMessagesProj/jni/tgnet/ConnectionsManager.h  |  1 +
- TMessagesProj/jni/tgnet/Request.h             |  1 +
- .../org/telegram/messenger/MessageObject.java |  2 +-
- .../messenger/SendMessagesHelper.java         |  7 ++++-
- .../telegram/tgnet/ConnectionsManager.java    | 27 +++++++++++++++++++
- .../java/org/telegram/ui/ChatActivity.java    |  7 ++++-
- 8 files changed, 77 insertions(+), 3 deletions(-)
-
 diff --git a/TMessagesProj/jni/TgNetWrapper.cpp b/TMessagesProj/jni/TgNetWrapper.cpp
-index 0000000..0000000 100644
+index cc9f5d85a7..bc5b1add11 100644
 --- a/TMessagesProj/jni/TgNetWrapper.cpp
 +++ b/TMessagesProj/jni/TgNetWrapper.cpp
-@@ -23,6 +23,7 @@ jmethodID jclass_ConnectionsManager_onRequestClear;
+@@ -23,6 +23,7 @@
  jmethodID jclass_ConnectionsManager_onRequestComplete;
  jmethodID jclass_ConnectionsManager_onRequestQuickAck;
  jmethodID jclass_ConnectionsManager_onRequestWriteToSocket;
@@ -26,7 +10,7 @@ index 0000000..0000000 100644
  jmethodID jclass_ConnectionsManager_onUnparsedMessageReceived;
  jmethodID jclass_ConnectionsManager_onUpdate;
  jmethodID jclass_ConnectionsManager_onSessionCreated;
-@@ -150,6 +151,12 @@ void failNotRunningRequest(JNIEnv *env, jclass c, jint instanceNum, jint token)
+@@ -150,6 +151,12 @@ void failNotRunningRequest(JNIEnv *env, jclass c, jint instanceNum, jint token) 
      return ConnectionsManager::getInstance(instanceNum).failNotRunningRequest(token);
  }
  
@@ -39,7 +23,7 @@ index 0000000..0000000 100644
  void receivedIntegrityCheckClassic(JNIEnv *env, jclass c, jint instanceNum, jint requestToken, jstring nonce, jstring token) {
      const char* nonceStr = env->GetStringUTFChars(nonce, 0);
      const char* tokenStr = env->GetStringUTFChars(token, 0);
-@@ -554,6 +561,7 @@ static JNINativeMethod ConnectionsManagerMethods[] = {
+@@ -554,6 +561,7 @@ void setJava(JNIEnv *env, jclass c, jboolean useJavaByteBuffers) {
          {"native_onHostNameResolved", "(Ljava/lang/String;JLjava/lang/String;)V", (void *) onHostNameResolved},
          {"native_discardConnection", "(III)V", (void *) discardConnection},
          {"native_failNotRunningRequest", "(II)V", (void *) failNotRunningRequest},
@@ -47,7 +31,7 @@ index 0000000..0000000 100644
          {"native_receivedIntegrityCheckClassic", "(IILjava/lang/String;Ljava/lang/String;)V", (void *) receivedIntegrityCheckClassic},
          {"native_receivedCaptchaResult", "(IIILjava/lang/String;)V", (void *) receivedCaptchaResult},
          {"native_isGoodPrime", "([BI)Z", (void *) isGoodPrime},
-@@ -621,6 +629,10 @@ extern "C" int registerNativeTgNetFunctions(JavaVM *vm, JNIEnv *env) {
+@@ -621,6 +629,10 @@ inline int registerNativeMethods(JNIEnv *env, const char *className, JNINativeMe
      if (jclass_ConnectionsManager_onRequestWriteToSocket == 0) {
          return JNI_FALSE;
      }
@@ -59,7 +43,7 @@ index 0000000..0000000 100644
      if (jclass_ConnectionsManager_onRequestQuickAck == 0) {
          return JNI_FALSE;
 diff --git a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp b/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
-index 0000000..0000000 100644
+index b3fedd44a6..3b6897e749 100644
 --- a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
 +++ b/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
 @@ -2232,6 +2232,28 @@ void ConnectionsManager::failNotRunningRequest(int32_t token) {
@@ -91,7 +75,7 @@ index 0000000..0000000 100644
  void ConnectionsManager::receivedIntegrityCheckClassic(int32_t requestToken, std::string nonce, std::string token) {
      scheduleTask([&, requestToken, nonce, token] {
          for (auto iter = runningRequests.begin(); iter != runningRequests.end(); iter++) {
-@@ -3015,6 +3037,7 @@ void ConnectionsManager::processRequestQueue(uint32_t connectionTypes, uint32_t
+@@ -3015,6 +3037,7 @@ void ConnectionsManager::processRequestQueue(uint32_t connectionTypes, uint32_t 
          if (!hasPendingRequestsForConnection(connection)) {
              connection->resetLastEventTime();
          }
@@ -100,10 +84,10 @@ index 0000000..0000000 100644
  
          switch (request->connectionType & 0x0000ffff) {
 diff --git a/TMessagesProj/jni/tgnet/ConnectionsManager.h b/TMessagesProj/jni/tgnet/ConnectionsManager.h
-index 0000000..0000000 100644
+index 60f286f643..cc3985aac9 100644
 --- a/TMessagesProj/jni/tgnet/ConnectionsManager.h
 +++ b/TMessagesProj/jni/tgnet/ConnectionsManager.h
-@@ -84,6 +84,7 @@ public:
+@@ -84,6 +84,7 @@
  
      void reconnect(int32_t datacentrId, int32_t connectionType);
      void failNotRunningRequest(int32_t token);
@@ -112,10 +96,10 @@ index 0000000..0000000 100644
      void receivedCaptchaResult(int32_t requestToken, int32_t generation, std::string token);
      void moveToDatacenter(uint32_t datacenterId);
 diff --git a/TMessagesProj/jni/tgnet/Request.h b/TMessagesProj/jni/tgnet/Request.h
-index 0000000..0000000 100644
+index 50fcf0ee8f..b29025b7fd 100644
 --- a/TMessagesProj/jni/tgnet/Request.h
 +++ b/TMessagesProj/jni/tgnet/Request.h
-@@ -53,6 +53,7 @@ public:
+@@ -53,6 +53,7 @@
      int32_t minStartTime = 0;
      int32_t lastResendTime = 0;
      bool isResending = false;
@@ -124,10 +108,10 @@ index 0000000..0000000 100644
      uint32_t serverFailureCount = 0;
      TLObject *rawRequest;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 0000000..0000000 100644
+index 3239bb518f..b878584d9e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -12108,7 +12108,7 @@ public class MessageObject {
+@@ -12108,7 +12108,7 @@ public static boolean canEditMessage(int currentAccount, TLRPC.Message message, 
          if (chat != null && (chat.left || chat.kicked) && (!chat.megagroup || !chat.has_link)) {
              return false;
          }
@@ -137,7 +121,7 @@ index 0000000..0000000 100644
          }
          final TLRPC.MessageMedia media = getMedia(message);
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 0000000..0000000 100644
+index 653460da73..00151cb632 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 @@ -137,7 +137,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
@@ -149,7 +133,7 @@ index 0000000..0000000 100644
      private final SparseArray<TLRPC.Message> editingMessages = new SparseArray<>();
      private final SparseArray<TLRPC.Message> uploadMessages = new SparseArray<>();
      private final LongSparseArray<Integer> sendingMessagesIdDialogs = new LongSparseArray<>();
-@@ -1780,6 +1780,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -1780,6 +1780,7 @@ public boolean retrySendMessage(MessageObject messageObject, boolean unsent, lon
      }
  
      protected void processSentMessage(int id) {
@@ -157,7 +141,7 @@ index 0000000..0000000 100644
          int prevSize = unsentMessages.size();
          unsentMessages.remove(id);
          if (prevSize != 0 && unsentMessages.size() == 0) {
-@@ -3090,6 +3091,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -3090,6 +3091,9 @@ public void editMessage(MessageObject messageObject, TLRPC.TL_inputPollAnswer po
          if (messageObject == null) {
              return;
          }
@@ -167,7 +151,7 @@ index 0000000..0000000 100644
          if (params == null) {
              params = new HashMap<>();
          }
-@@ -8639,6 +8643,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -8639,6 +8643,7 @@ protected void performSendMessageRequest(final TLObject req, final MessageObject
                  getNotificationCenter().postNotificationName(NotificationCenter.messageReceivedByAck, msg_id);
              });
          }, ConnectionsManager.RequestFlagCanCompress | ConnectionsManager.RequestFlagInvokeAfter | (req instanceof TLRPC.TL_messages_sendMessage ? ConnectionsManager.RequestFlagNeedQuickAck : 0));
@@ -176,10 +160,10 @@ index 0000000..0000000 100644
              parentMessage.sendDelayedRequests();
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index 0000000..0000000 100644
+index 0dffdce9c0..dc48b9fbbb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -171,6 +171,32 @@ public class ConnectionsManager extends BaseController {
+@@ -171,6 +171,32 @@ public void failNotRunningRequest(int requestToken) {
          });
      }
  
@@ -212,7 +196,7 @@ index 0000000..0000000 100644
      private static class ResolvedDomain {
  
          public ArrayList<String> addresses;
-@@ -1068,6 +1094,7 @@ public class ConnectionsManager extends BaseController {
+@@ -1068,6 +1094,7 @@ public static void setProxySettings(boolean enabled, ProxySettings settings) {
      public static native void native_onHostNameResolved(String host, long address, String ip);
      public static native void native_discardConnection(int currentAccount, int datacenterId, int connectionType);
      public static native void native_failNotRunningRequest(int currentAccount, int token);
@@ -221,10 +205,10 @@ index 0000000..0000000 100644
      public static native void native_receivedCaptchaResult(int currentAccount, int requestToken, int generation, String token);
      public static native boolean native_isGoodPrime(byte[] prime, int g);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index a3c16f7163..2e5f415ead 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -34476,7 +34476,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -34476,7 +34476,7 @@ private void startEditingMessageObject(MessageObject messageObject, boolean asSu
          updatePinnedMessageView(true);
          updateVisibleRows();
  
@@ -233,7 +217,7 @@ index 0000000..0000000 100644
              TLRPC.TL_messages_getMessageEditData req = new TLRPC.TL_messages_getMessageEditData();
              req.peer = getMessagesController().getInputPeer(dialog_id);
              req.id = messageObject.getId();
-@@ -47049,6 +47049,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -47049,6 +47049,11 @@ public void fillMessageMenu(
                  options.add(OPTION_COPY);
                  icons.add(R.drawable.msg_copy);
              }

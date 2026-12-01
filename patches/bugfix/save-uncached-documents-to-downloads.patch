@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Thu, 30 Jul 2026 03:08:57 +0400
-Subject: Save uncached documents to Downloads on the first attempt
-
----
- .../telegram/messenger/MediaController.java    | 18 ++++++++++++++++--
- 1 file changed, 16 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 0000000..0000000 100644
+index 2e6a10adc7..576b9ce964 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -5671,6 +5671,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -5671,6 +5671,7 @@ private static class MediaLoader implements NotificationCenter.NotificationCente
          private AlertDialog progressDialog;
          private ArrayList<MessageObject> messageObjects;
          private HashMap<String, MessageObject> loadingMessageObjects = new HashMap<>();
@@ -19,7 +10,7 @@ index 0000000..0000000 100644
          private float finishedProgress;
          private boolean cancelled;
          private boolean finished;
-@@ -5743,16 +5744,18 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -5743,16 +5744,18 @@ public void start() {
                                  path = file.toString();
                              }
                              File sourceFile = new File(path);
@@ -39,7 +30,7 @@ index 0000000..0000000 100644
                                  FileLog.d("saving file: correcting path from " + path + " to " + (sourceFile == null ? null : sourceFile.getAbsolutePath()));
                              }
                              if (sourceFile != null && sourceFile.exists()) {
-@@ -5816,12 +5819,17 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -5816,12 +5819,17 @@ public void start() {
                                  }
                                  sourceFile = new File(path);
                              }
@@ -48,9 +39,10 @@ index 0000000..0000000 100644
                                  waitingForFile = new CountDownLatch(1);
                                  addMessageToLoad(message);
                                  waitingForFile.await();
-+                                loadedFile = loadedFiles.remove(FileLoader.getAttachFileName(document));
-                             }
+-                            }
 -                            if (sourceFile.exists()) {
++                                loadedFile = loadedFiles.remove(FileLoader.getAttachFileName(document));
++                            }
 +                            if (!sourceFile.exists()) {
 +                                sourceFile = loadedFile;
 +                            }
@@ -58,7 +50,7 @@ index 0000000..0000000 100644
                                  copyFile(sourceFile, destFile, message.getMimeType());
                                  copiedFiles++;
                              }
-@@ -5855,6 +5863,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -5855,6 +5863,7 @@ private void checkIfFinished() {
                  currentAccount.getNotificationCenter().removeObserver(this, NotificationCenter.fileLoaded);
                  currentAccount.getNotificationCenter().removeObserver(this, NotificationCenter.fileLoadProgressChanged);
                  currentAccount.getNotificationCenter().removeObserver(this, NotificationCenter.fileLoadFailed);
@@ -66,7 +58,7 @@ index 0000000..0000000 100644
              });
          }
  
-@@ -5894,6 +5903,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -5894,6 +5903,8 @@ private boolean processLivePhotoMessage(MessageObject messageObject) throws Exce
                      }
                  });
                  waitingForFile.await();
@@ -75,7 +67,7 @@ index 0000000..0000000 100644
              }
              if (cancelled) {
                  return true;
-@@ -6074,6 +6085,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -6074,6 +6085,9 @@ public void didReceivedNotification(int id, int account, Object... args) {
              if (id == NotificationCenter.fileLoaded || id == NotificationCenter.fileLoadFailed) {
                  String fileName = (String) args[0];
                  if (loadingMessageObjects.remove(fileName) != null) {

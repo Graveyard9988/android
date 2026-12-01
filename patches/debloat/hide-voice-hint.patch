@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Fri, 10 Apr 2026 02:49:39 +0300
-Subject: show voice/video button hint only once
-
----
- .../src/main/java/org/telegram/messenger/SharedConfig.java      | 1 +
- TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java   | 2 ++
- 2 files changed, 3 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
-index 0000000..0000000 100644
+index 1160370f22..6294721ae9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
-@@ -900,6 +900,7 @@ public class SharedConfig {
+@@ -900,6 +900,7 @@ public static void clearConfig() {
          dayNightThemeSwitchHintCount = 3;
          stealthModeSendMessageConfirm = 2;
          dayNightWallpaperSwitchHint = 0;
@@ -21,10 +11,10 @@ index 0000000..0000000 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index baae7b5427..558230ff1a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -13563,6 +13563,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -13563,6 +13563,7 @@ public void shareMyContact(int type, MessageObject messageObject) {
      }
  
      private void showVoiceHint(boolean hide, boolean video) {
@@ -32,7 +22,7 @@ index 0000000..0000000 100644
          if (getParentActivity() == null || fragmentView == null || hide && voiceHintTextView == null || chatMode != 0 || chatActivityEnterView == null  || chatActivityEnterView.getAudioVideoButtonContainer() == null || chatActivityEnterView.getAudioVideoButtonContainer().getVisibility() != View.VISIBLE || isInPreviewMode()) {
              return;
          }
-@@ -13586,6 +13587,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -13586,6 +13587,7 @@ private void showVoiceHint(boolean hide, boolean video) {
          }
  
          voiceHintTextView.showForView(chatActivityEnterView.getAudioVideoButtonContainer(), true);

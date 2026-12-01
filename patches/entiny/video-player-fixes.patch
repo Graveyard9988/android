@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Fri, 25 Sep 2026 23:46:37 +0300
-Subject: Video player fixes: audiotrack playback params and near-end freeze.
-
----
- .../org/telegram/ui/Components/VideoPlayer.java     | 13 ++++++++-----
- 1 file changed, 8 insertions(+), 5 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
-index 0000000..0000000 100644
+index bcf1509974..bcaedef076 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
-@@ -203,9 +203,9 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
+@@ -203,9 +203,9 @@ public void inu_setMediaDurationMs(long durationMs) {
  
      /**
       * The platform never starts a MODE_STREAM AudioTrack whose buffer has not filled, so a buffer
@@ -24,7 +15,7 @@ index 0000000..0000000 100644
       */
      private final DefaultAudioSink.AudioTrackBufferSizeProvider inu_bufferSizeProvider =
              (minBufferSizeInBytes, encoding, outputMode, pcmFrameSize, sampleRate, bitrate, maxAudioTrackPlaybackSpeed) -> {
-@@ -215,8 +215,11 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
+@@ -215,8 +215,11 @@ public void inu_setMediaDurationMs(long durationMs) {
                      return size;
                  }
                  final int unscaled = provider.getBufferSizeInBytes(minBufferSizeInBytes, encoding, outputMode, pcmFrameSize, sampleRate, bitrate, 1.0);
@@ -37,7 +28,7 @@ index 0000000..0000000 100644
              };
  
      public VideoPlayer() {
-@@ -280,7 +283,7 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
+@@ -280,7 +283,7 @@ private void ensurePlayerCreated() {
              }
              factory.setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON);
              // factory.setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER);

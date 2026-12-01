@@ -1,20 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Thu, 5 Nov 2026 15:41:29 +0400
-Subject: send stickers without their sticker pack
-
----
- .../java/org/telegram/messenger/MediaDataController.java  | 2 +-
- .../java/org/telegram/messenger/SendMessagesHelper.java   | 3 ++-
- .../main/java/org/telegram/ui/Cells/ChatMessageCell.java  | 8 +++++++-
- .../main/java/org/telegram/ui/ContentPreviewViewer.java   | 5 +++++
- 4 files changed, 15 insertions(+), 3 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-index 0000000..0000000 100644
+index c55a389473..deeac41964 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-@@ -962,7 +962,7 @@ public class MediaDataController extends BaseController {
+@@ -962,7 +962,7 @@ public void clearRecentStickers() {
      }
  
      public void addRecentSticker(int type, Object parentObject, TLRPC.Document document, int date, boolean remove) {
@@ -24,10 +12,10 @@ index 0000000..0000000 100644
          }
          boolean found = false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 0000000..0000000 100644
+index 0a77d95990..47be3c6247 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -2217,7 +2217,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -2217,7 +2217,7 @@ public void sendSticker(TLRPC.Document document, String query, long peer, CharSe
              } else {
                  params = null;
              }
@@ -36,7 +24,7 @@ index 0000000..0000000 100644
              sendMessageParams.replyToStoryItem = storyItem;
              sendMessageParams.replyQuote = quote;
              sendMessageParams.sendMessageChatArguments = sendMessageChatArguments;
-@@ -9151,6 +9151,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -9151,6 +9151,7 @@ private void updateMediaPaths(MessageObject newMsgObj, TLRPC.Message sentMessage
              newMedia.document.size = sentMedia.document.size;
              newMedia.document.mime_type = sentMedia.document.mime_type;
  
@@ -45,10 +33,10 @@ index 0000000..0000000 100644
                  if (MessageObject.isNewGifDocument(sentMedia.document)) {
                      boolean save;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 0000000..0000000 100644
+index 9c3ee513df..7b85337555 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -9125,7 +9125,13 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -9125,7 +9125,13 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
                          flipImage = true;
                      }
                      if (messageObject.getDocument() != null) {
@@ -64,10 +52,10 @@ index 0000000..0000000 100644
                                      ImageLocation.getForObject(currentPhotoObjectThumb, photoParentObject), "b1",
                                      messageObject.pathThumb,
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.java
-index 0000000..0000000 100644
+index a0ea6a633b..f457bbdb7b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.java
-@@ -792,6 +792,7 @@ public class ContentPreviewViewer {
+@@ -792,6 +792,7 @@ public void dismiss() {
                  }
  
                  desu.inugram.helpers.StickerDownloadHelper.addPreviewMenuItems(currentDocument, items, icons, actions);
@@ -75,7 +63,7 @@ index 0000000..0000000 100644
  
                  if (items.isEmpty()) {
                      return;
-@@ -810,6 +811,10 @@ public class ContentPreviewViewer {
+@@ -810,6 +811,10 @@ public void onClick(View v) {
                              dismissPopupWindow();
                              return;
                          }

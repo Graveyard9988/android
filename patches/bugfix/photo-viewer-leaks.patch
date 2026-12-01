@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Thu, 2 Jul 2026 13:38:44 +0400
-Subject: various memory leaks fixes in PhotoViewer
-
----
- .../BlurredBackgroundDrawableViewFactory.java |  6 ++++++
- .../java/org/telegram/ui/PhotoViewer.java     | 20 +++++++++++++++++++
- 2 files changed, 26 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/BlurredBackgroundDrawableViewFactory.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/BlurredBackgroundDrawableViewFactory.java
-index 0000000..0000000 100644
+index 2c240a5ff0..7799462bdc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/BlurredBackgroundDrawableViewFactory.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/BlurredBackgroundDrawableViewFactory.java
-@@ -82,6 +82,12 @@ public class BlurredBackgroundDrawableViewFactory {
+@@ -82,6 +82,12 @@ public void setLinkedViewsRef(@Nullable ReferenceList<View> linkedViews) {
          this.linkedViews = linkedViews;
      }
  
@@ -26,10 +16,10 @@ index 0000000..0000000 100644
          this.linkedDrawables = linkedDrawables;
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 0000000..0000000 100644
+index f481f47069..7302da6a1e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -12223,6 +12223,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -12223,6 +12223,13 @@ public void switchToEditMode(final int mode) {
                  animatorX.addUpdateListener(animation -> photoPaintView.setOffsetTranslationX((Float) animation.getAnimatedValue()));
                  paintingOverlay.showAll();
                  containerView.invalidate();
@@ -43,7 +33,7 @@ index 0000000..0000000 100644
                  photoPaintView.shutdown();
                  animators.add(animatorY);
                  animators.add(animatorX);
-@@ -18253,6 +18260,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18253,6 +18260,13 @@ public void closePhoto(boolean animated, boolean fromEditMode) {
                  editorDoneLayout.setVisibility(View.GONE);
                  photoCropView.setVisibility(View.GONE);
              } else if (currentEditMode == EDIT_MODE_PAINT) {
@@ -57,7 +47,7 @@ index 0000000..0000000 100644
                  photoPaintView.shutdown();
                  containerView.removeView(photoPaintView.getView());
                  photoPaintView = null;
-@@ -18777,6 +18791,12 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18777,6 +18791,12 @@ public void destroyPhotoViewer() {
              currentThumb = null;
          }
          animatingImageView.setImageBitmap(null);

@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Thu, 22 Oct 2026 12:11:11 +0400
-Subject: fix voice button staying invisible after editing a message during slow mode
-
----
- .../org/telegram/ui/Components/ChatActivityEnterView.java   | 6 +++---
- 1 file changed, 3 insertions(+), 3 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 0000000..0000000 100644
+index 4c0710e217..74b232f0b9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -14053,9 +14053,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -14053,9 +14053,9 @@ R.raw.position_above, getString(R.string.CaptionBelow),
                      attachButton.setScaleX(0.5f);
                      attachButton.setScaleY(0.5f);
                  }

@@ -1,19 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Thu, 17 Sep 2026 00:05:12 +0300
-Subject: pill stack
-
----
- .../main/java/org/telegram/ui/ActionBar/ActionBarMenu.java | 2 +-
- .../org/telegram/ui/Components/FragmentSearchField.java    | 3 +++
- .../src/main/java/org/telegram/ui/DialogsActivity.java     | 7 +++++++
- 3 files changed, 11 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenu.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenu.java
-index 0000000..0000000 100644
+index 49c4c96c20..e4270ee998 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenu.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenu.java
-@@ -585,7 +585,7 @@ public class ActionBarMenu extends LinearLayout {
+@@ -585,7 +585,7 @@ public int getVisibleItemsMeasuredWidthWithAlpha() {
          float w = 0;
          for (int i = 0, count = getChildCount(); i < count; i++) {
              View view = getChildAt(i);
@@ -23,7 +12,7 @@ index 0000000..0000000 100644
              }
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentSearchField.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentSearchField.java
-index 0000000..0000000 100644
+index bb362de6c7..560e87a6cd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentSearchField.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentSearchField.java
 @@ -68,6 +68,7 @@ public class FragmentSearchField extends FrameLayout implements FactorAnimator.T
@@ -34,7 +23,7 @@ index 0000000..0000000 100644
  
      public FragmentSearchField(Context context, Theme.ResourcesProvider resourcesProvider) {
          super(context);
-@@ -312,6 +313,8 @@ public class FragmentSearchField extends FrameLayout implements FactorAnimator.T
+@@ -312,6 +313,8 @@ public void updateColors() {
              }
          }
  
@@ -44,10 +33,10 @@ index 0000000..0000000 100644
      }
      @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 0000000..0000000 100644
+index f36cc47c7c..50122174a6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3312,6 +3312,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3312,6 +3312,10 @@ public boolean dispatchTouchEvent(MotionEvent ev) {
              fragmentSearchField.updateColors();
          }
  
@@ -58,7 +47,7 @@ index 0000000..0000000 100644
          fragmentSearchField.setCloseButtonOnClickListener(() -> {
              if (searchViewPager != null && searchViewPager.actionModeShowing()) {
                  searchViewPager.hideActionMode();
-@@ -3332,6 +3336,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3332,6 +3336,7 @@ public boolean dispatchTouchEvent(MotionEvent ev) {
              @Override
              public void onSearchExpand() {
                  searching = true;
@@ -66,7 +55,7 @@ index 0000000..0000000 100644
                  if (switchItem != null) {
                      switchItem.setVisibility(View.GONE);
                  }
-@@ -3395,6 +3400,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3395,6 +3400,7 @@ public void onSearchCollapse() {
                  }
  
                  searching = false;
@@ -74,7 +63,7 @@ index 0000000..0000000 100644
                  searchWas = false;
                  if (viewPages[0] != null) {
                      viewPages[0].listView.setEmptyView(folderId == 0 ? viewPages[0].progressView : null);
-@@ -5547,6 +5553,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -5547,6 +5553,7 @@ boolean getOccupyStatusbar() {
  
              @Override
              public void openAnimationStarted(boolean open) {

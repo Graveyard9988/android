@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Sat, 10 Oct 2026 16:38:26 +0200
-Subject: fix extended grid layout cache invalidation
-
----
- .../org/telegram/ui/Components/ExtendedGridLayoutManager.java   | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ExtendedGridLayoutManager.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ExtendedGridLayoutManager.java
-index 0000000..0000000 100644
+index ceba3d2ee0..95f475d05e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ExtendedGridLayoutManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ExtendedGridLayoutManager.java
-@@ -57,7 +57,7 @@ public class ExtendedGridLayoutManager extends GridLayoutManager {
+@@ -57,7 +57,7 @@ private void prepareLayout(float viewPortAvailableSize) {
          firstRowMax = 0;
  
          final int itemsCount = getFlowItemCount();

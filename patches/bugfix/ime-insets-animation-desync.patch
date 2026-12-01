@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Thu, 23 Jul 2026 07:02:27 +0400
-Subject: Fix chat permanently not following keyboard during predictive back
-
----
- .../inset/WindowAnimatedInsetsProvider.java   | 76 ++++++++++++++++---
- .../inset/WindowInsetsStateHolder.java        |  2 +-
- 2 files changed, 68 insertions(+), 10 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowAnimatedInsetsProvider.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowAnimatedInsetsProvider.java
-index 0000000..0000000 100644
+index b99964cbdc..ed9c88c1ab 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowAnimatedInsetsProvider.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowAnimatedInsetsProvider.java
-@@ -15,6 +15,8 @@ import org.jspecify.annotations.Nullable;
+@@ -15,6 +15,8 @@
  import org.telegram.messenger.AndroidUtilities;
  import org.telegram.ui.Components.chat.ViewPositionWatcher;
  
@@ -21,7 +11,7 @@ index 0000000..0000000 100644
  import java.util.List;
  
  import me.vkryl.core.BitwiseUtils;
-@@ -38,7 +40,11 @@ public class WindowAnimatedInsetsProvider extends WindowInsetsAnimationCompat.Ca
+@@ -38,7 +40,11 @@ public WindowInsetsCompat onProgress(
          int typeMask = 0;
          for (WindowInsetsAnimationCompat animation : runningAnimations) {
              typeMask |= animation.getTypeMask();
@@ -33,7 +23,7 @@ index 0000000..0000000 100644
  
          if (BitwiseUtils.hasFlag(typeMask, WindowInsetsCompat.Type.ime())) {
              dispatchWindowInsetsAnimationChange(insets);
-@@ -46,28 +52,80 @@ public class WindowAnimatedInsetsProvider extends WindowInsetsAnimationCompat.Ca
+@@ -46,28 +52,80 @@ public WindowInsetsCompat onProgress(
          return insets;
      }
  
@@ -124,10 +114,10 @@ index 0000000..0000000 100644
  
      private final ReferenceList<Listener> listeners =  new ReferenceList<>();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowInsetsStateHolder.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowInsetsStateHolder.java
-index 0000000..0000000 100644
+index a14b05781f..27ed8b60aa 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowInsetsStateHolder.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowInsetsStateHolder.java
-@@ -319,7 +319,7 @@ public class WindowInsetsStateHolder implements WindowInsetsProvider, WindowInse
+@@ -319,7 +319,7 @@ public void onAnimatedInsetsFinished() {
      public void onAnimatedInsetsFinished() {
          if (animatedInsetsProviderTarget != null) {
              animatedInsetsProviderTarget.postOnAnimation(() -> {

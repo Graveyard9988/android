@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sat, 10 Oct 2026 11:09:09 +0300
-Subject: stop topics panel redraw storm
-
----
- .../src/main/java/org/telegram/ui/ChatActivity.java        | 4 +++-
- .../java/org/telegram/ui/RightSlidingDialogContainer.java  | 7 ++++++-
- 2 files changed, 9 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 93ec28bf3c..77f2ff39eb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -5068,7 +5068,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -5068,7 +5068,9 @@ private boolean processTopicsPanelSwipe(MotionEvent e) {
                  }
                  final int action = e.getActionMasked();
                  if (action == MotionEvent.ACTION_DOWN) {
@@ -24,10 +14,10 @@ index 0000000..0000000 100644
                          topicsPanelSwiping = false;
                          return false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/RightSlidingDialogContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/RightSlidingDialogContainer.java
-index 0000000..0000000 100644
+index 049ba639ae..5441e75068 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/RightSlidingDialogContainer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/RightSlidingDialogContainer.java
-@@ -493,6 +493,8 @@ public abstract class RightSlidingDialogContainer extends FrameLayout {
+@@ -493,6 +493,8 @@ public BaseFragment getFragment() {
      }
  
      private Paint actionModePaint;
@@ -36,7 +26,7 @@ index 0000000..0000000 100644
  
      @Override
      protected boolean drawChild(Canvas canvas, View child, long drawingTime) {
-@@ -542,7 +544,10 @@ public abstract class RightSlidingDialogContainer extends FrameLayout {
+@@ -542,7 +544,10 @@ protected void dispatchDraw(Canvas canvas) {
                  currentActionBarView.draw(canvas);
              }
              canvas.restore();

@@ -1,21 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sat, 8 Aug 2026 12:56:43 +0300
-Subject: Block sponsored messages and video ads
-
----
- .../java/org/telegram/messenger/MessagesController.java   | 1 +
- .../main/java/org/telegram/messenger/video/VideoAds.java  | 2 +-
- .../org/telegram/ui/Adapters/DialogsSearchAdapter.java    | 2 +-
- .../src/main/java/org/telegram/ui/Cells/DialogCell.java   | 8 ++++++++
- .../src/main/java/org/telegram/ui/ChatActivity.java       | 2 +-
- 5 files changed, 12 insertions(+), 3 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 0000000..0000000 100644
+index eead12c1bd..77ab6715f7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -24852,6 +24852,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -24852,6 +24852,7 @@ public void disableAds(boolean send) {
      }
  
      public boolean isSponsoredDisabled() {
@@ -24,10 +11,10 @@ index 0000000..0000000 100644
          if (userFull == null) return false;
          return !userFull.sponsored_enabled;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/video/VideoAds.java b/TMessagesProj/src/main/java/org/telegram/messenger/video/VideoAds.java
-index 0000000..0000000 100644
+index c9dce56d3e..fa0dbb02a1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/video/VideoAds.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/video/VideoAds.java
-@@ -196,7 +196,7 @@ public static VideoAds make(
+@@ -196,7 +196,7 @@ private void load() {
      private void load() {
          if (loading || loaded) return;
  
@@ -37,10 +24,10 @@ index 0000000..0000000 100644
          }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java
-index 0000000..0000000 100644
+index b78c4f2309..da8c181fc2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java
-@@ -1143,7 +1143,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+@@ -1143,7 +1143,7 @@ public void searchDialogs(String text, int folderId, boolean allowPublicPosts) {
                  ConnectionsManager.getInstance(currentAccount).cancelRequest(sponsoredReqId, true);
                  sponsoredReqId = 0;
              }
@@ -50,10 +37,10 @@ index 0000000..0000000 100644
              } else {
                  final TLRPC.TL_contacts_getSponsoredPeers req = new TLRPC.TL_contacts_getSponsoredPeers();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 0000000..0000000 100644
+index 82eca639d7..82eb4e0801 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -2718,6 +2718,10 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -2718,6 +2718,10 @@ public void buildLayout() {
              }
          }
  
@@ -64,7 +51,7 @@ index 0000000..0000000 100644
          if (checkMessage) {
              if (messageString == null) {
                  messageString = "";
-@@ -6005,6 +6009,10 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -6005,6 +6009,10 @@ public SpannableStringBuilder getMessageStringFormatted(int messageFormatType, S
      public SpannableStringBuilder getMessageStringFormatted(int messageFormatType, String restrictionReason, CharSequence messageNameString, boolean applyThumbs) {
          SpannableStringBuilder stringBuilder;
          MessageObject captionMessage = getCaptionMessage();
@@ -76,10 +63,10 @@ index 0000000..0000000 100644
          applyName = true;
          if (!TextUtils.isEmpty(restrictionReason)) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 43b9d27ee2..3d97690f91 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -26148,7 +26148,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -26148,7 +26148,7 @@ private void loadSendAsPeers(boolean animatedUpdate) {
      private Pattern sponsoredUrlPattern;
      private MessageObject botSponsoredMessage;
      private void addSponsoredMessages(boolean animated) {

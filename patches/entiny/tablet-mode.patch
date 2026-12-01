@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Thu, 5 Nov 2026 12:38:58 +0200
-Subject: tablet mode: on, off or automatic
-
----
- .../java/org/telegram/messenger/AndroidUtilities.java     | 8 +++++++-
- 1 file changed, 7 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-index 0000000..0000000 100644
+index eb0f9e78a0..2fb926f665 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-@@ -3078,7 +3078,9 @@ public class AndroidUtilities {
+@@ -3078,7 +3078,9 @@ public static boolean isValidWallChar(char ch) {
      }
  
      public static boolean isTabletForce() {
@@ -22,7 +13,7 @@ index 0000000..0000000 100644
      }
  
      public static boolean isTabletInternal() {
-@@ -3088,6 +3090,10 @@ public class AndroidUtilities {
+@@ -3088,6 +3090,10 @@ public static boolean isTabletInternal() {
          return isTablet;
      }
  

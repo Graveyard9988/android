@@ -1,14 +1,5 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Tue, 6 Oct 2026 18:01:59 +0400
-Subject: batch import proxies from clipboard
-
----
- .../java/org/telegram/ui/ProxyListActivity.java    | 14 +++++++++++---
- 1 file changed, 11 insertions(+), 3 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java
-index 0000000..0000000 100644
+index 5321fd3f6d..31147f8b0e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java
 @@ -104,6 +104,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
@@ -19,7 +10,7 @@ index 0000000..0000000 100644
  
      private ItemTouchHelper itemTouchHelper;
      private ActionBarMenuItem shareMenuItem;
-@@ -490,6 +491,8 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+@@ -490,6 +491,8 @@ public void onItemClick(int id) {
                  ConnectionsManager.setProxySettings(useProxySettings, SharedConfig.currentProxy.settings);
              } else if (position == proxyAddRow) {
                  presentFragment(new ProxySettingsActivity());
@@ -28,7 +19,7 @@ index 0000000..0000000 100644
              } else if (position == deleteAllRow) {
                  AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
                  builder.setMessage(getString(R.string.DeleteAllProxiesConfirm));
-@@ -674,6 +677,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+@@ -674,6 +677,7 @@ private void updateRows(boolean notify) {
              proxyEndRow = -1;
          }
          proxyAddRow = rowCount++;
@@ -36,7 +27,7 @@ index 0000000..0000000 100644
          proxyShadowRow = rowCount++;
          if (proxyList.size() >= 10) {
              deleteAllRow = rowCount++;
-@@ -857,7 +861,9 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+@@ -857,7 +861,9 @@ public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
                      TextSettingsCell textCell = (TextSettingsCell) holder.itemView;
                      ThemeBind.textColor(textCell.getTextView(), Theme.key_windowBackgroundWhiteBlackText);
                      if (position == proxyAddRow) {
@@ -47,7 +38,7 @@ index 0000000..0000000 100644
                      } else if (position == deleteAllRow) {
                          ThemeBind.textColor(textCell.getTextView(), Theme.key_text_RedRegular);
                          textCell.setText(getString(R.string.DeleteAllProxies), false);
-@@ -955,7 +961,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+@@ -955,7 +961,7 @@ public void onViewAttachedToWindow(RecyclerView.ViewHolder holder) {
          @Override
          public boolean isEnabled(RecyclerView.ViewHolder holder) {
              int position = holder.getAdapterPosition();
@@ -56,7 +47,7 @@ index 0000000..0000000 100644
          }
  
          @Override
-@@ -1010,6 +1016,8 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+@@ -1010,6 +1016,8 @@ public long getItemId(int position) {
                  return -10;
              } else if (position == rotationTimeoutInfoRow) {
                  return -11;
@@ -65,7 +56,7 @@ index 0000000..0000000 100644
              } else if (position >= proxyStartRow && position < proxyEndRow) {
                  return proxyList.get(position - proxyStartRow).hashCode();
              } else {
-@@ -1021,7 +1029,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+@@ -1021,7 +1029,7 @@ public int getItemViewType(int position) {
          public int getItemViewType(int position) {
              if (position == useProxyShadowRow || position == proxyShadowRow) {
                  return VIEW_TYPE_SHADOW;

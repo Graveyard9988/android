@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Thu, 15 Oct 2026 21:07:59 +0300
-Subject: sticker pack ZIP download
-
----
- .../main/java/org/telegram/ui/Components/StickersAlert.java    | 3 +++
- 1 file changed, 3 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/StickersAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/StickersAlert.java
-index 0000000..0000000 100644
+index c6fc8604e7..c06be14459 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/StickersAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/StickersAlert.java
-@@ -1124,6 +1124,7 @@ public class StickersAlert extends BottomSheet implements NotificationCenter.Not
+@@ -1124,6 +1124,7 @@ public void requestLayout() {
          optionsButton.addSubItem(1, R.drawable.msg_share, LocaleController.getString(R.string.StickersShare));
          optionsButton.addSubItem(2, R.drawable.msg_link, LocaleController.getString(R.string.CopyLink));
          optionsButton.addSubItem(100, R.drawable.msg_retry, LocaleController.getString(R.string.InuRefreshStickerSet));
@@ -19,7 +10,7 @@ index 0000000..0000000 100644
  
          optionsButton.setOnClickListener(v -> {
              checkOptions();
-@@ -1427,6 +1428,8 @@ public class StickersAlert extends BottomSheet implements NotificationCenter.Not
+@@ -1427,6 +1428,8 @@ protected void onSend(LongSparseArray<TLRPC.Dialog> dids, int count, TLRPC.TL_fo
              });
          } else if (id == 100) {
              desu.inugram.helpers.StickerSetHelper.refreshStickerSet(currentAccount, (FrameLayout) containerView, resourcesProvider, stickerSet, this::updateStickerSet);

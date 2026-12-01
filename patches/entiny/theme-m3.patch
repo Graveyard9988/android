@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 1 Sep 2026 23:23:01 +0300
-Subject: Theme: AMOLED theme and Monet M3 style.
-
----
- .../java/org/telegram/ui/ActionBar/Theme.java | 29 ++++++++++++++++++-
- 1 file changed, 28 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-index 0000000..0000000 100644
+index b8bee30c15..8505ffa8f3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-@@ -1698,7 +1698,7 @@ public class Theme {
+@@ -1698,7 +1698,7 @@ public boolean isDark() {
              if (isDark != UNKNOWN) {
                  return isDark == DARK;
              }
@@ -20,7 +11,7 @@ index 0000000..0000000 100644
                  isDark = DARK;
              } else if ("Blue".equals(name) || "Arctic Blue".equals(name) || "Day".equals(name) || "Monet Light".equals(name)) {
                  isDark = LIGHT;
-@@ -4132,6 +4132,32 @@ public class Theme {
+@@ -4132,6 +4132,32 @@ public void run() {
          themes.add(themeInfo);
          themesDict.put("Night", themeInfo);
  
@@ -53,7 +44,7 @@ index 0000000..0000000 100644
          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
              themeInfo = new ThemeInfo();
              themeInfo.name = "Monet Light";
-@@ -7380,6 +7406,7 @@ public class Theme {
+@@ -7380,6 +7406,7 @@ public static void setThemeUploadInfo(ThemeInfo theme, ThemeAccent accent, TLRPC
      }
  
      public static File getAssetFile(String assetName) {

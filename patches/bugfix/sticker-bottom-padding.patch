@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Wed, 28 Oct 2026 18:25:45 +0400
-Subject: remove extra bottom padding under stickers
-
----
- .../telegram/ui/Cells/ChatMessageCell.java    | 23 +++++++++++++------
- 1 file changed, 16 insertions(+), 7 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 0000000..0000000 100644
+index c1ccf4ed91..b87c9a28a7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -9876,6 +9876,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -9876,6 +9876,9 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
                      totalHeight += dp(21);
                      additionalTimeOffsetY = dp(21);
                  }
@@ -21,7 +12,7 @@ index 0000000..0000000 100644
  
                  int additionalTop = 0;
                  if (currentPosition != null && !currentMessageObject.isDocument()) {
-@@ -10187,13 +10190,19 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -10187,13 +10190,19 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
                      totalHeight -= dp(1);
                  }
              }

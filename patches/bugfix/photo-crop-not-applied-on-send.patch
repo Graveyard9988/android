@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Thu, 11 Jun 2026 15:34:25 +0400
-Subject: hopefully fix cropping not saving sometimes in PhotoViewer
-
----
- .../java/org/telegram/ui/PhotoViewer.java     | 46 ++++++++++++++-----
- 1 file changed, 34 insertions(+), 12 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 0000000..0000000 100644
+index 9da8c2b681..fbb9f522a7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -7758,7 +7758,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -7758,7 +7758,7 @@ public void draw(@NonNull Canvas canvas) {
              if (currentEditMode == EDIT_MODE_CROP && !photoCropView.isReady()) {
                  return;
              }
@@ -20,7 +11,7 @@ index 0000000..0000000 100644
              switchToEditMode(EDIT_MODE_NONE);
          });
  
-@@ -8113,7 +8113,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -8113,7 +8113,13 @@ public void onDismiss(DialogInterface dialog) {
                      }
                      return;
                  }
@@ -35,7 +26,7 @@ index 0000000..0000000 100644
              }
              if (!replace && parentChatActivity != null) {
                  TLRPC.Chat chat = parentChatActivity.getCurrentChat();
-@@ -11435,15 +11441,16 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -11435,15 +11441,16 @@ private static int editBaseSize(MediaController.MediaEditState entry) {
          return entry.isLivePhoto() ? AndroidUtilities.getPhotoSize() : thumbSize;
      }
  
@@ -55,7 +46,7 @@ index 0000000..0000000 100644
          Bitmap[] paintThumbBitmap = new Bitmap[1];
          List<TLRPC.InputDocument> stickers = null;
          MediaController.SavedFilterState savedFilterState = null;
-@@ -11452,10 +11459,6 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -11452,10 +11459,6 @@ private void applyCurrentEditMode() {
          boolean hasChanged = false;
          MediaController.MediaEditState entry = (MediaController.MediaEditState) imagesArrLocals.get(currentIndex);
          if (currentEditMode == EDIT_MODE_CROP || currentEditMode == EDIT_MODE_NONE && sendPhotoType == SELECT_TYPE_AVATAR) {
@@ -66,7 +57,7 @@ index 0000000..0000000 100644
              if (isCurrentVideo) {
                  if (!TextUtils.isEmpty(entry.filterPath)) {
                      bitmap = ImageLoader.loadBitmap(entry.filterPath, null, editBaseSize(entry), editBaseSize(entry), true);
-@@ -11472,6 +11475,24 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -11472,6 +11475,24 @@ private boolean applyCurrentEditMode() {
              } else {
                  bitmap = centerImage.getBitmap();
                  orientation = new int[]{centerImage.getOrientation(), centerImage.getInvert()};
@@ -91,7 +82,7 @@ index 0000000..0000000 100644
              }
          } else if (currentEditMode == EDIT_MODE_FILTER) {
              bitmap = photoFilterView.getBitmap();
-@@ -11513,10 +11534,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -11513,10 +11534,10 @@ private boolean applyCurrentEditMode() {
                      stickerMakerView.updateOutlinePath(bitmap);
                  }
              }
@@ -104,7 +95,7 @@ index 0000000..0000000 100644
          }
  
          if (entry.thumbPath != null) {
-@@ -11534,7 +11555,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -11534,7 +11555,7 @@ private boolean applyCurrentEditMode() {
              editState.croppedMediaEntities = entry.croppedMediaEntities;
  
              if (entry.cropState != null) {
@@ -113,7 +104,7 @@ index 0000000..0000000 100644
                  if (entry.paintPath != null) {
                      Bitmap paintBitmap = BitmapFactory.decodeFile(entry.fullPaintPath);
                      Bitmap croppedPaintBitmap = createCroppedBitmap(paintBitmap, entry.cropState, null, false);
-@@ -11806,6 +11827,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -11806,6 +11827,7 @@ private boolean applyCurrentEditMode() {
          }
          ignoreDidSetImage = false;
          centerImage.setParentView(containerView);

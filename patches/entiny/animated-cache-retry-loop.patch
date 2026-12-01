@@ -1,14 +1,5 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sun, 25 Oct 2026 00:47:20 +0300
-Subject: Stop the animated cache retry loop when the cache file cannot be created
-
----
- .../java/org/telegram/messenger/utils/BitmapsCache.java  | 9 ++++++++-
- 1 file changed, 8 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/utils/BitmapsCache.java b/TMessagesProj/src/main/java/org/telegram/messenger/utils/BitmapsCache.java
-index 0000000..0000000 100644
+index 49323c55a5..869048b90c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/utils/BitmapsCache.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/utils/BitmapsCache.java
 @@ -36,6 +36,7 @@ public class BitmapsCache {
@@ -19,7 +10,7 @@ index 0000000..0000000 100644
      String fileName;
      int w;
      int h;
-@@ -227,6 +228,10 @@ public class BitmapsCache {
+@@ -227,6 +228,10 @@ public void createCache() {
                  }
              }
  
@@ -30,7 +21,7 @@ index 0000000..0000000 100644
              RandomAccessFile randomAccessFile = new RandomAccessFile(file, "rw");
  
              if (sharedTools == null) {
-@@ -378,8 +383,10 @@ public class BitmapsCache {
+@@ -378,8 +383,10 @@ public void createCache() {
              fileExist = true;
              checked = true;
          } catch (FileNotFoundException e) {
@@ -41,7 +32,7 @@ index 0000000..0000000 100644
              e.printStackTrace();
          } finally {
              source.releaseForGenerateCache();
-@@ -578,7 +585,7 @@ public class BitmapsCache {
+@@ -578,7 +585,7 @@ private void closeCachedFile() {
      }
  
      public boolean needGenCache() {

@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 1 Sep 2026 00:10:55 +0300
-Subject: Add No-Quote button option to the message selection bar
-
----
- .../main/java/org/telegram/ui/ChatActivity.java  | 16 +++++++++++++++-
- .../ChatActivityActionsButtonsLayout.java        |  6 +++++-
- 2 files changed, 20 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 7543cef1f4..3424c54dd6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -8220,6 +8220,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -8220,6 +8220,10 @@ public void onAudioVideoInterfaceUpdated() {}
          actionsButtonsLayout = new ChatActivityActionsButtonsLayout(context, resourceProvider, blurredBackgroundButtonsColorProvider, glassBackgroundDrawableFactory);
          actionsButtonsLayout.setForwardButtonOnClickListener(v -> openForward(false));
          actionsButtonsLayout.setReplyButtonOnClickListener(v -> {
@@ -23,7 +13,7 @@ index 0000000..0000000 100644
              MessageObject messageObject = null;
              for (int a = 1; a >= 0; a--) {
                  if (messageObject == null && selectedMessagesIds[a].size() != 0) {
-@@ -20278,6 +20282,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -20278,6 +20282,9 @@ public void addToSelectedMessages(MessageObject messageObject, boolean outside, 
                      }
                      if (actionsButtonsLayout != null) {
                          actionsButtonsLayout.setForwardButtonEnabled(cantForwardMessagesCount == 0 || noforwards, true);
@@ -33,7 +23,7 @@ index 0000000..0000000 100644
                      }
                      forwardButtonAnimation.playTogether(animators);
                      forwardButtonAnimation.setDuration(100);
-@@ -20299,6 +20306,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -20299,6 +20306,9 @@ public void onAnimationEnd(Animator animation) {
                      }
                      if (actionsButtonsLayout != null) {
                          actionsButtonsLayout.setForwardButtonEnabled(cantForwardMessagesCount == 0 || noforwards, false);
@@ -43,7 +33,7 @@ index 0000000..0000000 100644
                      }
                  }
                  if (saveItem != null) {
-@@ -20385,7 +20395,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -20385,7 +20395,11 @@ public void onAnimationEnd(Animator animation) {
                              }
                          }
                      }
@@ -57,10 +47,10 @@ index 0000000..0000000 100644
  
                  if (editItem != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivityActionsButtonsLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivityActionsButtonsLayout.java
-index 0000000..0000000 100644
+index 889ab22592..bf1ec4e443 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivityActionsButtonsLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivityActionsButtonsLayout.java
-@@ -62,7 +62,11 @@ public class ChatActivityActionsButtonsLayout extends LinearLayout {
+@@ -62,7 +62,11 @@ public ChatActivityActionsButtonsLayout(@NonNull Context context,
          forwardButton.button.setOnClickListener(v -> {});
          ScaleStateListAnimator.apply(forwardButton.button, .065f, 2f);
  

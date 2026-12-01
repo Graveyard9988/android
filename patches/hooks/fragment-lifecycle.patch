@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Tue, 10 Nov 2026 20:24:49 +0400
-Subject: fragment resume/pause hooks
-
----
- .../src/main/java/org/telegram/ui/ActionBar/BaseFragment.java  | 3 +++
- 1 file changed, 3 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
-index 0000000..0000000 100644
+index f9c62ee2b7..f2d142edae 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
-@@ -650,6 +650,7 @@ public abstract class BaseFragment {
+@@ -650,6 +650,7 @@ public boolean onFragmentCreate() {
  
      @CallSuper
      public void onFragmentDestroy() {
@@ -19,7 +10,7 @@ index 0000000..0000000 100644
          getConnectionsManager().cancelRequestsForGuid(classGuid);
          getMessagesStorage().cancelTasksForGuid(classGuid);
          isFinished = true;
-@@ -688,6 +689,7 @@ public abstract class BaseFragment {
+@@ -688,6 +689,7 @@ public void onUserLeaveHint() {}
  
      @CallSuper
      public void onResume() {
@@ -27,7 +18,7 @@ index 0000000..0000000 100644
          isPaused = false;
          if (actionBar != null) {
              actionBar.onResume();
-@@ -700,6 +702,7 @@ public abstract class BaseFragment {
+@@ -700,6 +702,7 @@ public void onResume() {
  
      @CallSuper
      public void onPause() {

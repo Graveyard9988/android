@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Tue, 5 May 2026 17:49:14 +0200
-Subject: hooks inside LoginActivity
-
----
- .../java/org/telegram/ui/LoginActivity.java    | 18 +++++++++++-------
- 1 file changed, 11 insertions(+), 7 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-index 0000000..0000000 100644
+index ee61f9b615..d08b9345c2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-@@ -127,6 +127,7 @@ import org.telegram.messenger.MessagesStorage;
+@@ -127,6 +127,7 @@
  import org.telegram.messenger.NotificationCenter;
  import org.telegram.messenger.PasskeysController;
  import org.telegram.messenger.PushListenerController;
@@ -36,7 +27,7 @@ index 0000000..0000000 100644
      private ProxyDrawable proxyDrawable;
  
      // Open animation stuff
-@@ -591,6 +593,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -591,6 +593,9 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
                  marginLayoutParams = (MarginLayoutParams) proxyButtonView.getLayoutParams();
                  marginLayoutParams.topMargin = AndroidUtilities.dp(16) + statusBarHeight;
  
@@ -46,7 +37,7 @@ index 0000000..0000000 100644
                  marginLayoutParams = (MarginLayoutParams) radialProgressView.getLayoutParams();
                  marginLayoutParams.topMargin = AndroidUtilities.dp(16) + statusBarHeight;
  
-@@ -781,15 +786,17 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -781,15 +786,17 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
          proxyButtonView.setOnClickListener(v -> presentFragment(new ProxyListActivity()));
          proxyButtonView.setAlpha(0f);
          proxyButtonView.setVisibility(View.GONE);
@@ -66,7 +57,7 @@ index 0000000..0000000 100644
  
          floatingButtonIcon = new TransformableLoginButtonView(context);
          floatingButtonIcon.setTransformType(TransformableLoginButtonView.TRANSFORM_OPEN_ARROW);
-@@ -1659,7 +1666,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -1659,7 +1666,7 @@ private void fakeSuccess() {
          onAuthSuccess(res);
      }
  
@@ -75,7 +66,7 @@ index 0000000..0000000 100644
          onAuthSuccess(res, false);
      }
  
-@@ -3303,9 +3310,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -3303,9 +3310,6 @@ public void onShow() {
                          }
                      }
                  }

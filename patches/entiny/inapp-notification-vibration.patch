@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 5 Oct 2026 15:18:44 +0300
-Subject: in-app notification vibration
-
----
- .../java/org/telegram/messenger/NotificationsController.java    | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-index 0000000..0000000 100644
+index 8fc6ff30ee..c2eb13c71a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-@@ -4080,7 +4080,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -4080,7 +4080,7 @@ private String validateChannelId(long dialogId, long topicId, String name, long[
                      }
                      newSettingsHash = Utilities.MD5(newSettings.toString());
                      newSettings.setLength(0);

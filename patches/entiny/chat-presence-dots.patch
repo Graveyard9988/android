@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Thu, 15 Oct 2026 21:18:55 +0300
-Subject: online dots in chats
-
----
- TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java | 1 +
- 1 file changed, 1 insertion(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 00c683525e..0f8ffc24b6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -6541,6 +6541,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -6541,6 +6541,7 @@ public boolean drawChild(Canvas canvas, View child, long drawingTime) {
                              canvas.translate(dp(24) * getSideMenuAlpha(), 0f);
                          }
                          imageReceiver.draw(canvas);

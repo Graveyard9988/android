@@ -1,17 +1,5 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Tue, 3 Nov 2026 18:33:11 +0400
-Subject: build patched wallet-engine from source
-
----
- TMessagesProj/build.gradle                    | 24 +++++++++++++++++++
- TMessagesProj/jni/CMakeLists.txt              |  4 ++--
- .../jni/prebuild/build_wallet_engine.sh       | 20 ++++++++++++----
- TMessagesProj/jni/prebuild/common.sh          | 16 +++++++++----
- 4 files changed, 53 insertions(+), 11 deletions(-)
-
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index 0000000..0000000 100644
+index 672f17de17..fefed831d7 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
 @@ -192,6 +192,29 @@ def preprocessInuSources = tasks.register('preprocessInuSources') {
@@ -53,7 +41,7 @@ index 0000000..0000000 100644
                  if (!rootProject.ext.inuPluginless) {
                      arguments += ['-DINU_EXPORT_SQLITE=ON']
 diff --git a/TMessagesProj/jni/CMakeLists.txt b/TMessagesProj/jni/CMakeLists.txt
-index 0000000..0000000 100644
+index 079ab67c04..69948fcdd8 100644
 --- a/TMessagesProj/jni/CMakeLists.txt
 +++ b/TMessagesProj/jni/CMakeLists.txt
 @@ -154,10 +154,10 @@ set_target_properties(tlottie PROPERTIES
@@ -70,10 +58,10 @@ index 0000000..0000000 100644
  add_library(wallet_engine_cpp STATIC
          ${WALLET_ENGINE_INCLUDE_DIR}/wallet_engine.cpp
 diff --git a/TMessagesProj/jni/prebuild/build_wallet_engine.sh b/TMessagesProj/jni/prebuild/build_wallet_engine.sh
-index 0000000..0000000 100755
+index c29899893c..801d73ce97 100755
 --- a/TMessagesProj/jni/prebuild/build_wallet_engine.sh
 +++ b/TMessagesProj/jni/prebuild/build_wallet_engine.sh
-@@ -80,6 +80,7 @@ export CARGO_ENCODED_RUSTFLAGS
+@@ -80,6 +80,7 @@ rust_target_for_abi() {
  case "$host_os" in
      Darwin) host_library=libgram_wallet.dylib ;;
      Linux) host_library=libgram_wallet.so ;;
@@ -81,7 +69,7 @@ index 0000000..0000000 100755
  esac
  echo "Generating Wallet Engine C++ bindings with $(rustc --version)"
  cargo rustc --manifest-path "$ADAPTER_DIR/Cargo.toml" \
-@@ -102,8 +103,17 @@ for abi in $ABIS; do
+@@ -102,8 +103,17 @@ rust_target_for_abi() {
          armeabi-v7a) clang_prefix=armv7a-linux-androideabi ;;
          *) clang_prefix="$target" ;;
      esac
@@ -101,7 +89,7 @@ index 0000000..0000000 100755
          echo "ERROR: Android compiler not found: $linker" >&2
          exit 1
      fi
-@@ -112,9 +122,9 @@ for abi in $ABIS; do
+@@ -112,9 +122,9 @@ rust_target_for_abi() {
  
      echo "Building Wallet Engine: $abi (API $API)"
      env "CARGO_TARGET_${target_key}_LINKER=$linker" \
@@ -115,10 +103,10 @@ index 0000000..0000000 100755
          --target-dir "$BUILD_DIR/android" --locked --release --lib \
          --target "$target" --crate-type staticlib
 diff --git a/TMessagesProj/jni/prebuild/common.sh b/TMessagesProj/jni/prebuild/common.sh
-index 0000000..0000000 100755
+index ca896b2107..30cf400e7e 100755
 --- a/TMessagesProj/jni/prebuild/common.sh
 +++ b/TMessagesProj/jni/prebuild/common.sh
-@@ -24,6 +24,10 @@ case "$host_os" in
+@@ -24,6 +24,10 @@
      Linux)
          DEFAULT_ANDROID_SDK_ROOT="$HOME/Android/Sdk"
          ;;
@@ -129,7 +117,7 @@ index 0000000..0000000 100755
      *)
          echo "ERROR: unsupported host OS: $host_os" >&2
          return 1 2>/dev/null || exit 1
-@@ -63,6 +67,9 @@ case "$host_os" in
+@@ -63,6 +67,9 @@
                  ;;
          esac
          ;;

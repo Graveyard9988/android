@@ -1,14 +1,5 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Tue, 5 May 2026 14:46:16 +0200
-Subject: "create as supergroup" toggle when creating a group
-
----
- .../telegram/ui/GroupCreateFinalActivity.java | 26 +++++++++++++++++--
- 1 file changed, 24 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/GroupCreateFinalActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/GroupCreateFinalActivity.java
-index 0000000..0000000 100644
+index bc9141ace5..ba1ae1804b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/GroupCreateFinalActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/GroupCreateFinalActivity.java
 @@ -110,6 +110,7 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
@@ -19,7 +10,7 @@ index 0000000..0000000 100644
  
      private RLottieDrawable cameraDrawable;
      
-@@ -626,6 +627,14 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
+@@ -626,6 +627,14 @@ public void onScrollStateChanged(RecyclerView recyclerView, int newState) {
                  });
                  presentFragment(fragment);
              }
@@ -34,7 +25,7 @@ index 0000000..0000000 100644
              if (view instanceof TextCell && chatType != ChatObject.CHAT_TYPE_FORUM) {
                  if (popupWindow != null && popupWindow.isShowing()) {
                      return;
-@@ -684,7 +693,7 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
+@@ -684,7 +693,7 @@ public void setAutoDeleteHistory(int time, int action) {
                  createAfterUpload = true;
              } else {
                  showEditDoneProgress(true);
@@ -43,7 +34,7 @@ index 0000000..0000000 100644
              }
          });
  
-@@ -723,7 +732,7 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
+@@ -723,7 +732,7 @@ public void didUploadPhoto(final TLRPC.InputFile photo, final TLRPC.InputFile vi
                      if (delegate != null) {
                          delegate.didStartChatCreation();
                      }
@@ -52,7 +43,7 @@ index 0000000..0000000 100644
                  }
                  showAvatarProgress(false, true);
                  avatarEditor.setImageDrawable(null);
-@@ -904,6 +913,7 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
+@@ -904,6 +913,7 @@ public class GroupCreateAdapter extends RecyclerListView.SelectionAdapter {
          private final static int VIEW_TYPE_TEXT_INFO_CELL = 5;
          private final static int VIEW_TYPE_TOPICS = 6;
          private final static int VIEW_TYPE_LAST_EMPTY_VIEW = 7;
@@ -60,7 +51,7 @@ index 0000000..0000000 100644
  
          ArrayList<InnerItem> items = new ArrayList<>();
  
-@@ -919,6 +929,9 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
+@@ -919,6 +929,9 @@ public void notifyDataSetChanged() {
                  items.add(new InnerItem(VIEW_TYPE_TOPICS));
                  items.add(new InnerItem(VIEW_TYPE_TEXT_INFO_CELL, getString(R.string.ForumToggleDescription)));
              } else {
@@ -70,7 +61,7 @@ index 0000000..0000000 100644
                  items.add(new InnerItem(VIEW_TYPE_AUTO_DELETE));
                  items.add(new InnerItem(VIEW_TYPE_TEXT_INFO_CELL, getString(R.string.GroupCreateAutodeleteDescription)));
              }
-@@ -946,6 +959,7 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
+@@ -946,6 +959,7 @@ public int getItemCount() {
  
          @Override
          public boolean isEnabled(RecyclerView.ViewHolder holder) {
@@ -78,7 +69,7 @@ index 0000000..0000000 100644
              return holder.getItemViewType() == VIEW_TYPE_TEXT_SETTINGS || holder.getItemViewType() == VIEW_TYPE_AUTO_DELETE || holder.getItemViewType() == VIEW_TYPE_TOPICS && canToggleTopics;
          }
  
-@@ -982,6 +996,9 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
+@@ -982,6 +996,9 @@ public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType
                      view = new View(context);
                      view.setTag(RecyclerListView.TAG_NOT_SECTION);
                      break;
@@ -88,7 +79,7 @@ index 0000000..0000000 100644
              }
              return new RecyclerListView.Holder(view);
          }
-@@ -1031,6 +1048,11 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
+@@ -1031,6 +1048,11 @@ public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
                      TextInfoPrivacyCell textInfoPrivacyCell = (TextInfoPrivacyCell) holder.itemView;
                      textInfoPrivacyCell.setText(items.get(position).string);
                      break;

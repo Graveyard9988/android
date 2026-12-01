@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Sun, 25 Oct 2026 17:41:02 +0400
-Subject: fix text overflowing bubble with audio link preview above text
-
----
- .../src/main/java/org/telegram/ui/Cells/ChatMessageCell.java  | 4 ++--
- 1 file changed, 2 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 0000000..0000000 100644
+index dc49df5097..4d6de04f45 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -7962,7 +7962,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -7962,7 +7962,7 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
                              if (MessageObject.isVoiceDocument(document)) {
                                  createDocumentLayout(backgroundWidth - dp(10), messageObject);
                                  mediaOffsetY = (linkPreviewAbove ? 0 : currentMessageObject.textHeight(transitionParams)) + dp(8) + linkPreviewHeight;
@@ -20,7 +11,7 @@ index 0000000..0000000 100644
                                  linkPreviewHeight += dp(44 + (hasLinkPreview ? 4 : 0));
  
                                  maxWidth = maxWidth - dp(86);
-@@ -7975,7 +7975,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -7975,7 +7975,7 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
                              } else if (MessageObject.isMusicDocument(document)) {
                                  int durationWidth = createDocumentLayout(backgroundWidth - dp(10), messageObject);
                                  mediaOffsetY = (linkPreviewAbove ? 0 : currentMessageObject.textHeight(transitionParams)) + dp(8) + linkPreviewHeight;

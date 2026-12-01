@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 10 Nov 2026 00:59:40 +0200
-Subject: Keep voice and round video messages from starting while the phone is locked.
-
----
- .../src/main/java/org/telegram/messenger/MediaController.java   | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 0000000..0000000 100644
+index 9f4f4b5148..1d671a13b1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -3801,7 +3801,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -3801,7 +3801,7 @@ public boolean inu_prepareMessage(final MessageObject messageObject) {
      }
  
      public boolean playMessage(final MessageObject messageObject, boolean silent) {

@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Thu, 9 Apr 2026 06:16:26 +0300
-Subject: show all recent stickers
-
----
- .../main/java/org/telegram/messenger/MediaDataController.java  | 3 ++-
- 1 file changed, 2 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-index 0000000..0000000 100644
+index 26620bdfdf..bd42b9cb75 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-@@ -918,7 +918,8 @@ public class MediaDataController extends BaseController {
+@@ -918,7 +918,8 @@ public ArrayList<TLRPC.Document> getRecentStickers(int type, boolean firstEmpty)
          if (type == TYPE_PREMIUM_STICKERS) {
              return new ArrayList<>(recentStickers[type]);
          }

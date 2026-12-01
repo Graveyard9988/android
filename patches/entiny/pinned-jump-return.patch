@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 17 Nov 2026 22:30:33 +0200
-Subject: Optional return to the reading position after jumping to a pinned message.
-
----
- .../src/main/java/org/telegram/ui/ChatActivity.java    | 10 +++++-----
- 1 file changed, 5 insertions(+), 5 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index c87d4d0652..6f44631537 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -496,7 +496,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -496,7 +496,7 @@ protected WindowInsetsCompat filterInsets(@Nullable WindowInsetsCompat insets) {
      private ChatListViewPaddingsAnimator chatListViewPaddingsAnimator;
      public ChatListRecyclerView chatListView;
      private ChatListItemAnimator chatListItemAnimator;
@@ -20,7 +11,7 @@ index 0000000..0000000 100644
      public ChatActivityAdapter chatAdapter;
      public UnreadCounterTextView bottomOverlayChatText;
      private boolean bottomOverlayLinks;
-@@ -947,7 +947,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -947,7 +947,7 @@ void setClearingHistory(long threadId, boolean isClearingHistory) {
      private int[] minDate = new int[2];
      private boolean[] endReached = new boolean[2];
      private boolean[] cacheEndReached = new boolean[2];
@@ -29,7 +20,7 @@ index 0000000..0000000 100644
      private boolean hideForwardEndReached;
      private boolean loading = true;
      private boolean firstLoading = true;
-@@ -12411,7 +12411,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -12413,7 +12413,7 @@ protected boolean drawChild(Canvas canvas, View child, long drawingTime) {
                  if (!forceScrollToFirst) {
                      forceNextPinnedMessageId = -forceNextPinnedMessageId;
                  }
@@ -38,7 +29,7 @@ index 0000000..0000000 100644
                  updateMessagesVisiblePart(false);
              }
          });
-@@ -12661,7 +12661,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -12663,7 +12663,7 @@ private void openPinnedMessagesList(boolean preview) {
          fragment.chatActivityDelegate = new ChatActivityDelegate() {
              @Override
              public void openReplyMessage(int mid) {
@@ -47,7 +38,7 @@ index 0000000..0000000 100644
              }
  
              @Override
-@@ -39749,7 +39749,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -39791,7 +39791,7 @@ public class ChatActivityAdapter extends RecyclerAnimationScrollHelper.Animatabl
          private int botForumStartThreadRow = -5;
  
          public int messagesStartRow;

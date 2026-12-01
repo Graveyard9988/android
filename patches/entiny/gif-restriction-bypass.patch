@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sat, 29 Aug 2026 10:37:17 +0300
-Subject: Bypass GIF-only chat restrictions by sending as video
-
----
- .../main/java/org/telegram/messenger/SendMessagesHelper.java | 5 +++++
- 1 file changed, 5 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 0000000..0000000 100644
+index 90c4c3bf20..9739f87fe4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -2080,6 +2080,11 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -2080,6 +2080,11 @@ public void sendSticker(TLRPC.Document document, String query, long peer, CharSe
          if (document == null) {
              return;
          }

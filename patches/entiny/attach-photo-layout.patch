@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 9 Nov 2026 23:03:02 +0200
-Subject: Attach photo layout: square camera and preview caption reorder.
-
----
- .../ChatAttachAlertPhotoLayout.java           | 54 ++++++++++++++-----
- 1 file changed, 40 insertions(+), 14 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-index 0000000..0000000 100644
+index cc83590b7d..c73ef900d4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-@@ -1236,6 +1236,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -1236,6 +1236,7 @@ protected void onLayout(boolean changed, int left, int top, int right, int botto
  
          counterTextView = new TextView(context);
          counterTextView.setBackgroundResource(R.drawable.photos_rounded);
@@ -19,7 +10,7 @@ index 0000000..0000000 100644
          counterTextView.setVisibility(View.GONE);
          counterTextView.setTextColor(0xffffffff);
          counterTextView.setGravity(Gravity.CENTER);
-@@ -2511,7 +2512,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -2511,7 +2512,7 @@ private void openCamera(boolean animated) {
          cameraPanel.setTag(null);
          animateCameraValues[0] = 0;
          animateCameraValues[1] = itemSize;
@@ -28,7 +19,7 @@ index 0000000..0000000 100644
          additionCloseCameraY = 0;
          cameraExpanded = true;
          if (cameraView != null) {
-@@ -2892,7 +2893,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -2892,7 +2893,7 @@ public void closeCamera(boolean animated) {
          }
          if (inu_cameraOutsideGrid) animated = false;
          animateCameraValues[1] = itemSize;
@@ -37,7 +28,7 @@ index 0000000..0000000 100644
          if (zoomControlHideRunnable != null) {
              AndroidUtilities.cancelRunOnUIThread(zoomControlHideRunnable);
              zoomControlHideRunnable = null;
-@@ -3184,7 +3185,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -3184,7 +3185,7 @@ private void applyCameraViewPosition() {
                  // cameraView.setTranslationY(cameraViewLocation[1] + currentPanTranslationY);
              }
              int finalWidth = itemSize;
@@ -46,7 +37,7 @@ index 0000000..0000000 100644
  
              LayoutParams layoutParams;
              if (!cameraOpened) {
-@@ -3215,10 +3216,24 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -3215,10 +3216,24 @@ public ArrayList<Object> getSelectedPhotosOrder() {
      }
  
      public void updateSelected(HashMap<Object, Object> newSelectedPhotos, ArrayList<Object> newPhotosOrder, boolean updateLayout) {
@@ -71,7 +62,7 @@ index 0000000..0000000 100644
          if (updateLayout) {
              updatePhotosCounter(false);
              updateCheckedPhotoIndices();
-@@ -3630,23 +3645,34 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -3630,23 +3645,34 @@ private void updateStarsItem() {
  
      @Override
      public void applyCaption(CharSequence text) {
@@ -113,7 +104,7 @@ index 0000000..0000000 100644
                      o = photoEntry1;
                  }
                  selectedPhotos.put(key, o);
-@@ -4666,7 +4692,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -4666,7 +4692,7 @@ public int getItemCount() {
              }
              photosEndRow = count;
  
@@ -122,7 +113,7 @@ index 0000000..0000000 100644
                  hasCameraSpaceRow = true;
                  count++;
              }
-@@ -4826,7 +4852,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -4826,7 +4852,7 @@ private void draw(@Nullable Canvas c, @NonNull RecyclerView parent, @Nullable IB
              if (viewHolder != null) {
                  top = viewHolder.itemView.getTop();
              } else {
@@ -131,7 +122,7 @@ index 0000000..0000000 100644
                  if (viewHolder != null) {
                      top = viewHolder.itemView.getTop() - dp(GAP) - itemSize;
                  } else {
-@@ -4839,7 +4865,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -4839,7 +4865,7 @@ private void draw(@Nullable Canvas c, @NonNull RecyclerView parent, @Nullable IB
  
              final int left = viewHolder.itemView.getLeft();
              final int right = left + itemSize;
@@ -140,7 +131,7 @@ index 0000000..0000000 100644
  
              if (builder != null) {
                  builder.add(left);
-@@ -4910,7 +4936,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -4910,7 +4936,7 @@ public void updateBitmap() {
              if (bitmap != null) {
                  placeholderDrawable = new BitmapDrawable(getContext().getResources(), bitmap);
              } else {

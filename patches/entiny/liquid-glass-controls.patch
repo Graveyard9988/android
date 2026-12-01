@@ -1,19 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Thu, 24 Sep 2026 19:31:51 +0300
-Subject: Add angle and intensity controls for the Liquid Glass refraction effect
-
----
- .../telegram/ui/Components/blur3/LiquidGlassEffect.java  | 9 +++++++--
- .../src/main/res/raw/liquid_glass_arrow_shader.agsl      | 6 +++++-
- TMessagesProj/src/main/res/raw/liquid_glass_shader.agsl  | 6 +++++-
- 3 files changed, 17 insertions(+), 4 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/LiquidGlassEffect.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/LiquidGlassEffect.java
-index 0000000..0000000 100644
+index 9c4e51298b..7c90301183 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/LiquidGlassEffect.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/LiquidGlassEffect.java
-@@ -42,6 +42,7 @@ public class LiquidGlassEffect {
+@@ -42,6 +42,7 @@ public LiquidGlassEffect(RenderNode node) {
      private float radiusLeftBottom;
      private float thickness;
      private float intensity;
@@ -21,7 +10,7 @@ index 0000000..0000000 100644
      private float index;
      private int foregroundColor;
  
-@@ -102,6 +103,8 @@ public class LiquidGlassEffect {
+@@ -102,6 +103,8 @@ public void update(
              radiusRightBottom = height * (1.0f - a);
          }
  
@@ -30,7 +19,7 @@ index 0000000..0000000 100644
          if (
              this.downsample != downsample ||
              Math.abs(this.width - width) > 0.1f ||
-@@ -111,7 +114,8 @@ public class LiquidGlassEffect {
+@@ -111,7 +114,8 @@ public void update(
              Math.abs(this.radiusRightBottom - radiusRightBottom) > 0.1f ||
              Math.abs(this.radiusLeftBottom - radiusLeftBottom) > 0.1f ||
              Math.abs(this.thickness - thickness) > 0.1f ||
@@ -40,7 +29,7 @@ index 0000000..0000000 100644
              Math.abs(this.index - index) > 0.1f ||
              this.foregroundColor != foregroundColor ||
              arrowChanged
-@@ -145,7 +149,8 @@ public class LiquidGlassEffect {
+@@ -145,7 +149,8 @@ public void update(
              shader.setFloatUniform("size", width / 2 * scale, height / 2 * scale);
              shader.setFloatUniform("radius", radiusRightBottom * scale, radiusRightTop * scale, radiusLeftBottom * scale, radiusLeftTop * scale);
              shader.setFloatUniform("thickness", thickness * scale);
@@ -51,10 +40,10 @@ index 0000000..0000000 100644
              shader.setFloatUniform("foreground_color_premultiplied", r, g, b, a);
              if (shader == arrowShader) {
 diff --git a/TMessagesProj/src/main/res/raw/liquid_glass_arrow_shader.agsl b/TMessagesProj/src/main/res/raw/liquid_glass_arrow_shader.agsl
-index 0000000..0000000 100644
+index 750247167b..23476fc46a 100644
 --- a/TMessagesProj/src/main/res/raw/liquid_glass_arrow_shader.agsl
 +++ b/TMessagesProj/src/main/res/raw/liquid_glass_arrow_shader.agsl
-@@ -7,6 +7,7 @@ uniform float4 radius;
+@@ -7,6 +7,7 @@ uniform float thickness;
  uniform float thickness;
  uniform float refract_index;
  uniform float refract_intensity;
@@ -75,10 +64,10 @@ index 0000000..0000000 100644
    half3 refract_vec = refract(half3(0.0, 0.0, -1.0), normal, 1.0 / refract_index);
    half h = sd < -thickness ? thickness : sqrt(sd * (-2.0 * thickness - sd));
 diff --git a/TMessagesProj/src/main/res/raw/liquid_glass_shader.agsl b/TMessagesProj/src/main/res/raw/liquid_glass_shader.agsl
-index 0000000..0000000 100644
+index dbcbdf7288..aee35c5c89 100644
 --- a/TMessagesProj/src/main/res/raw/liquid_glass_shader.agsl
 +++ b/TMessagesProj/src/main/res/raw/liquid_glass_shader.agsl
-@@ -6,6 +6,7 @@ uniform float4 radius;
+@@ -6,6 +6,7 @@ uniform float thickness;
  uniform float thickness;
  uniform float refract_index;
  uniform float refract_intensity;

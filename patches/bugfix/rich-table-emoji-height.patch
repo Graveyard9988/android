@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Sun, 25 Oct 2026 22:28:12 +0400
-Subject: fix emoji-only table cells stretching row height to column width
-
----
- .../main/java/org/telegram/ui/Components/TableLayout.java  | 7 +++++--
- 1 file changed, 5 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/TableLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/TableLayout.java
-index 0000000..0000000 100644
+index 6bf5a5ff47..7fd1c8ba80 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/TableLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/TableLayout.java
-@@ -527,6 +527,8 @@ public class TableLayout extends View {
+@@ -527,6 +527,8 @@ private void updateRenderRowGeometry() {
              return;
          }
  
@@ -20,7 +11,7 @@ index 0000000..0000000 100644
          final int rowCount = naturalRowLocations.length - 1;
          final int[] rowHeights = new int[rowCount];
          for (int row = 0; row < rowCount; row++) {
-@@ -549,7 +551,8 @@ public class TableLayout extends View {
+@@ -549,7 +551,8 @@ private void updateRenderRowGeometry() {
              for (int row = start; row < end; row++) {
                  currentHeight += rowHeights[row];
              }
@@ -30,7 +21,7 @@ index 0000000..0000000 100644
              for (int row = start; row < end && deficit > 0; row++) {
                  final int rowsLeft = end - row;
                  final int extra = (deficit + rowsLeft - 1) / rowsLeft;
-@@ -1110,7 +1113,7 @@ public class TableLayout extends View {
+@@ -1110,7 +1113,7 @@ private void measureChildrenWithMargins(int widthSpec, int heightSpec, boolean f
                      if (horizontal) {
                          final int emojiCount = c.textLayout != null ? c.textLayout.getEmojiOnlyCount() : 0;
                          if (emojiCount > 0) {

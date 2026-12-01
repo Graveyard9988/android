@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Wed, 4 Nov 2026 19:27:37 +0400
-Subject: fix drawings on HD photos shrinking into a corner on low-end devices
-
----
- .../src/main/java/org/telegram/messenger/MediaController.java    | 1 +
- 1 file changed, 1 insertion(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 0000000..0000000 100644
+index e50aae090b..045bd7f508 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -917,6 +917,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -917,6 +917,7 @@ public void rebuildPhoto(boolean highQuality) {
                      final Paint bitmapPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
                      final Bitmap resultBitmap = Bitmap.createBitmap(b.getWidth(), b.getHeight(), Bitmap.Config.ARGB_8888);
                      final Canvas canvas = new Canvas(resultBitmap);

@@ -1,20 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Thu, 12 Nov 2026 16:19:40 +0200
-Subject: Fix chat list avatar tap, pins drag, empty menu button, glass tint and blur
-
----
- .../telegram/ui/Adapters/DialogsAdapter.java  |  3 +-
- .../DownscaleScrollableNoiseSuppressor.java   |  2 ++
- .../drawable/BlurredBackgroundDrawable.java   |  2 +-
- .../java/org/telegram/ui/DialogsActivity.java | 34 ++++++++++++++++++-
- 4 files changed, 38 insertions(+), 3 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
-index 0000000..0000000 100644
+index a7206a9583..6d996d1fb1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
-@@ -1266,7 +1266,8 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
+@@ -1266,7 +1266,8 @@ public void moveDialogs(RecyclerListView recyclerView, int fromPosition, int toP
          int toIndex = fixPosition(toPosition);
          TLRPC.Dialog fromDialog = dialogs.get(fromIndex);
          TLRPC.Dialog toDialog = dialogs.get(toIndex);
@@ -25,10 +13,10 @@ index 0000000..0000000 100644
              int idx1 = filter.pinnedDialogs.get(fromDialog.id);
              int idx2 = filter.pinnedDialogs.get(toDialog.id);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/DownscaleScrollableNoiseSuppressor.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/DownscaleScrollableNoiseSuppressor.java
-index 0000000..0000000 100644
+index 6b32179d49..a671d89678 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/DownscaleScrollableNoiseSuppressor.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/DownscaleScrollableNoiseSuppressor.java
-@@ -149,6 +149,7 @@ public class DownscaleScrollableNoiseSuppressor {
+@@ -149,6 +149,7 @@ public void setPrimaryEffect(RenderEffect renderEffect) {
          }
  
          public void setPrimaryEffectBlur(float radius) {
@@ -36,7 +24,7 @@ index 0000000..0000000 100644
              final float downsampledRadiusX = downscaleRadius(radius, scaleX);
              final float downsampledRadiusY = downscaleRadius(radius, scaleY);
              setPrimaryEffect(RenderEffect.createBlurEffect(
-@@ -159,6 +160,7 @@ public class DownscaleScrollableNoiseSuppressor {
+@@ -159,6 +160,7 @@ public void setPrimaryEffectBlur(float radius) {
          }
  
          public void setPrimaryEffectBlur(float radius, RenderEffect secondEffect) {
@@ -45,10 +33,10 @@ index 0000000..0000000 100644
              final float downsampledRadiusY = downscaleRadius(radius, scaleY);
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/BlurredBackgroundDrawable.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/BlurredBackgroundDrawable.java
-index 0000000..0000000 100644
+index 0116170d4c..6387f5a762 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/BlurredBackgroundDrawable.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/BlurredBackgroundDrawable.java
-@@ -1288,7 +1288,7 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
+@@ -1288,7 +1288,7 @@ void record() {
                      thickness,
                      boundProps.liquidIntensity,
                      boundProps.liquidIndex,
@@ -58,10 +46,10 @@ index 0000000..0000000 100644
                      downsample
                  );
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 0000000..0000000 100644
+index 47ca8faf86..e3e707ecf8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -2586,6 +2586,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2586,6 +2586,9 @@ public boolean onMove(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.
              if (dialog == null || !isDialogPinned(dialog) || DialogObject.isFolderDialogId(dialogId)) {
                  return false;
              }
@@ -71,7 +59,7 @@ index 0000000..0000000 100644
              int fromIndex = source.getAdapterPosition();
              int toIndex = target.getAdapterPosition();
              if (parentPage.listView.getItemAnimator() == null) {
-@@ -4570,6 +4573,17 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -4570,6 +4573,17 @@ public void didFailChatCreation() {
                              dialogCell.avatarImage.getImageX(), dialogCell.avatarImage.getImageY(),
                              dialogCell.avatarImage.getImageX2(), dialogCell.avatarImage.getImageY2()
                      );
@@ -89,7 +77,7 @@ index 0000000..0000000 100644
                  }
                  onItemClick(view, position, viewPage.dialogsAdapter, x, y);
              });
-@@ -7317,6 +7331,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7317,6 +7331,7 @@ public void finishFragment() {
      @Override
      public void onResume() {
          super.onResume();
@@ -97,7 +85,7 @@ index 0000000..0000000 100644
          if (desu.inugram.helpers.security.ArchiveLockHelper.shouldGate(this, folderId)) {
              if (fragmentView != null) {
                  fragmentView.setAlpha(0f);
-@@ -14572,10 +14587,27 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14574,10 +14589,27 @@ private void checkUi_itemOptionsVisibility() {
          final float factor1 = 1f - animatorSearchVisible.getFloatValue();
          final float factor2 = 1f - getRightSlidingProgress();
          final float factor3 = 1f - animatorDoneButtonVisible.getFloatValue();

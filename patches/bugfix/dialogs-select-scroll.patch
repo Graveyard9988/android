@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Sun, 22 Nov 2026 01:14:48 +0400
-Subject: fix dialogs list not scrolling when dragging right after long-tap select
-
----
- .../java/org/telegram/ui/Components/RecyclerListView.java   | 6 +++++-
- .../src/main/java/org/telegram/ui/DialogsActivity.java      | 5 +++++
- 2 files changed, 10 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java
-index 0000000..0000000 100644
+index 0d7df07d89..04781f6bea 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java
-@@ -278,6 +278,10 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
+@@ -278,6 +278,10 @@ default void onMove(float dx, float dy) {
  
          default void onLongClickRelease() {
          }
@@ -23,7 +13,7 @@ index 0000000..0000000 100644
      }
  
      public interface OnInterceptTouchListener {
-@@ -2686,7 +2690,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
+@@ -2686,7 +2690,7 @@ public void stopScroll() {
  
      @Override
      public boolean dispatchNestedPreScroll(int dx, int dy, int[] consumed, int[] offsetInWindow, int type) {
@@ -33,10 +23,10 @@ index 0000000..0000000 100644
                  onItemLongClickListenerExtended.onMove(dx, dy);
              }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 0000000..0000000 100644
+index 0f94fc1906..a734917d0e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -4627,6 +4627,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -4627,6 +4627,11 @@ public void onLongClickRelease() {
                          finishPreviewFragment();
                      }
                  }

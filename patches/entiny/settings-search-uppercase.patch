@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Wed, 9 Sep 2026 16:16:55 +0300
-Subject: Fix settings search finding nothing for a capitalised query
-
----
- .../src/main/java/org/telegram/ui/SettingsActivity.java         | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index 0000000..0000000 100644
+index 285ca2bd78..e6e04cd51f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -308,7 +308,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -308,7 +308,7 @@ public void onSearchExpand() {
  
              @Override
              public void onTextChanged(EditText editText) {

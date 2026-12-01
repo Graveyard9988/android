@@ -1,0 +1,358 @@
+diff --git a/TMessagesProj/google-services.json b/TMessagesProj/google-services.json
+deleted file mode 100644
+index 640e841b2d2e2a72fe79193ea0130161fb291b2a..0000000000000000000000000000000000000000
+--- a/TMessagesProj/google-services.json
++++ /dev/null
+@@ -1,98 +0,0 @@
+-{
+-  "project_info": {
+-    "project_number": "760348033671",
+-    "firebase_url": "https://tmessages2.firebaseio.com",
+-    "project_id": "tmessages2",
+-    "storage_bucket": "tmessages2.appspot.com"
+-  },
+-  "client": [
+-    {
+-      "client_info": {
+-        "mobilesdk_app_id": "1:760348033671:android:f6afd7b67eae3860",
+-        "android_client_info": {
+-          "package_name": "org.telegram.messenger"
+-        }
+-      },
+-      "oauth_client": [
+-        {
+-          "client_id": "760348033671-2hh8ebmuflsnjoc0kldkfells9rhtfni.apps.googleusercontent.com",
+-          "client_type": 3
+-        }
+-      ],
+-      "api_key": [
+-        {
+-          "current_key": "AIzaSyA-t0jLPjUt2FxrA8VPK2EiYHcYcboIR6k"
+-        }
+-      ],
+-      "services": {
+-        "appinvite_service": {
+-          "other_platform_oauth_client": [
+-            {
+-              "client_id": "760348033671-2hh8ebmuflsnjoc0kldkfells9rhtfni.apps.googleusercontent.com",
+-              "client_type": 3
+-            }
+-          ]
+-        }
+-      }
+-    },
+-    {
+-      "client_info": {
+-        "mobilesdk_app_id": "1:760348033671:android:dc022572c167a16c",
+-        "android_client_info": {
+-          "package_name": "org.telegram.messenger.beta"
+-        }
+-      },
+-      "oauth_client": [
+-        {
+-          "client_id": "760348033671-2hh8ebmuflsnjoc0kldkfells9rhtfni.apps.googleusercontent.com",
+-          "client_type": 3
+-        }
+-      ],
+-      "api_key": [
+-        {
+-          "current_key": "AIzaSyA-t0jLPjUt2FxrA8VPK2EiYHcYcboIR6k"
+-        }
+-      ],
+-      "services": {
+-        "appinvite_service": {
+-          "other_platform_oauth_client": [
+-            {
+-              "client_id": "760348033671-2hh8ebmuflsnjoc0kldkfells9rhtfni.apps.googleusercontent.com",
+-              "client_type": 3
+-            }
+-          ]
+-        }
+-      }
+-    },
+-    {
+-      "client_info": {
+-        "mobilesdk_app_id": "1:760348033671:android:7396e651423888c3f66e22",
+-        "android_client_info": {
+-          "package_name": "org.telegram.messenger.web"
+-        }
+-      },
+-      "oauth_client": [
+-        {
+-          "client_id": "760348033671-2hh8ebmuflsnjoc0kldkfells9rhtfni.apps.googleusercontent.com",
+-          "client_type": 3
+-        }
+-      ],
+-      "api_key": [
+-        {
+-          "current_key": "AIzaSyA-t0jLPjUt2FxrA8VPK2EiYHcYcboIR6k"
+-        }
+-      ],
+-      "services": {
+-        "appinvite_service": {
+-          "other_platform_oauth_client": [
+-            {
+-              "client_id": "760348033671-2hh8ebmuflsnjoc0kldkfells9rhtfni.apps.googleusercontent.com",
+-              "client_type": 3
+-            }
+-          ]
+-        }
+-      }
+-    }
+-  ],
+-  "configuration_version": "1"
+-}
+\ No newline at end of file
+diff --git a/TMessagesProj/src/main/res/drawable/icplaceholder.jpg b/TMessagesProj/src/main/res/drawable/icplaceholder.jpg
+deleted file mode 100644
+index 579c21a8f2eb8c9bce93154a5ca9c22ae0eaac91..0000000000000000000000000000000000000000
+GIT binary patch
+literal 0
+HcmV?d00001
+
+literal 3078
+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
+
+diff --git a/TMessagesProj/src/main/res/mipmap-anydpi-v26/ic_launcher.xml b/TMessagesProj/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+deleted file mode 100644
+index 5a996b470104c6adb98e56fce38b82aee63f5743..0000000000000000000000000000000000000000
+--- a/TMessagesProj/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
++++ /dev/null
+@@ -1,6 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+-    <background android:drawable="@drawable/icon_background" />
+-    <foreground android:drawable="@mipmap/icon_foreground" />
+-    <monochrome android:drawable="@drawable/icon_plane" />
+-</adaptive-icon>
+\ No newline at end of file
+diff --git a/TMessagesProj/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml b/TMessagesProj/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+deleted file mode 100644
+index 527bf8f90b385c52bcbaffa494677946a999b31a..0000000000000000000000000000000000000000
+--- a/TMessagesProj/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
++++ /dev/null
+@@ -1,6 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+-    <background android:drawable="@drawable/icon_background_round" />
+-    <foreground android:drawable="@mipmap/icon_foreground_round" />
+-    <monochrome android:drawable="@drawable/icon_plane" />
+-</adaptive-icon>
+diff --git a/TMessagesProj/src/main/res/values-night/styles.xml b/TMessagesProj/src/main/res/values-night/styles.xml
+deleted file mode 100644
+index e5a85d925bf016bba0dc51fd5d90af8f3944bddc..0000000000000000000000000000000000000000
+--- a/TMessagesProj/src/main/res/values-night/styles.xml
++++ /dev/null
+@@ -1,37 +0,0 @@
+-<!--
+-  ~ This is the source code of Telegram for Android v. 5.x.x.
+-  ~ It is licensed under GNU GPL v. 2 or later.
+-  ~ You should have received a copy of the license in this archive (see LICENSE).
+-  ~
+-  ~ Copyright Nikolai Kudashov, 2013-2018.
+-  -->
+-
+-<resources
+-    xmlns:android="http://schemas.android.com/apk/res/android">
+-
+-    <!--THEMES-->
+-
+-    <style name="Theme.TMessages.Start" parent="Theme.AppCompat.DayNight">
+-        <item name="android:windowActionBar">false</item>
+-        <item name="android:windowNoTitle">true</item>
+-        <item name="android:actionBarStyle">@style/ActionBar.Transparent.TMessages.Start</item>
+-        <item name="android:colorBackground">#1f2732</item>
+-        <item name="android:windowBackground">#1f2732</item>
+-        <item name="android:windowContentOverlay">@null</item>
+-        <item name="android:colorPrimaryDark">#1c242e</item>
+-        <item name="android:colorPrimary">#232d3a</item>
+-        <item name="android:navigationBarColor">#000000</item>
+-        <item name="android:forceDarkAllowed">false</item>
+-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/tg_splash_320</item>
+-        <item name="android:windowSplashScreenAnimationDuration">@integer/splash_screen_duration</item>
+-        <item name="android:windowSplashScreenBackground">#1f2732</item>
+-    </style>
+-
+-    <style name="ActionBar.Transparent.TMessages.Start" parent="android:style/Widget.Material.Light.ActionBar">
+-        <item name="android:background">#ff232d3a</item>
+-        <item name="android:textColor">#ffffff</item>
+-        <item name="android:logo">@drawable/transparent</item>
+-        <item name="android:title">""</item>
+-    </style>
+-
+-</resources>
+diff --git a/TMessagesProj/src/main/res/xml/provider_paths.xml b/TMessagesProj/src/main/res/xml/provider_paths.xml
+deleted file mode 100644
+index 4bb92699094f22af4a504e2e53ecf512ac7750af..0000000000000000000000000000000000000000
+--- a/TMessagesProj/src/main/res/xml/provider_paths.xml
++++ /dev/null
+@@ -1,7 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<paths>
+-    <external-path name="media" path="."/>
+-    <files-path name="logs" path="/logs/"/>
+-    <files-path name="cache" path="/cache/"/>
+-    <root-path name="external_files" path="/storage/" />
+-</paths>
+\ No newline at end of file
+diff --git a/TMessagesProj_App/google-services.json b/TMessagesProj_App/google-services.json
+deleted file mode 100644
+index 640e841b2d2e2a72fe79193ea0130161fb291b2a..0000000000000000000000000000000000000000
+--- a/TMessagesProj_App/google-services.json
++++ /dev/null
+@@ -1,98 +0,0 @@
+-{
+-  "project_info": {
+-    "project_number": "760348033671",
+-    "firebase_url": "https://tmessages2.firebaseio.com",
+-    "project_id": "tmessages2",
+-    "storage_bucket": "tmessages2.appspot.com"
+-  },
+-  "client": [
+-    {
+-      "client_info": {
+-        "mobilesdk_app_id": "1:760348033671:android:f6afd7b67eae3860",
+-        "android_client_info": {
+-          "package_name": "org.telegram.messenger"
+-        }
+-      },
+-      "oauth_client": [
+-        {
+-          "client_id": "760348033671-2hh8ebmuflsnjoc0kldkfells9rhtfni.apps.googleusercontent.com",
+-          "client_type": 3
+-        }
+-      ],
+-      "api_key": [
+-        {
+-          "current_key": "AIzaSyA-t0jLPjUt2FxrA8VPK2EiYHcYcboIR6k"
+-        }
+-      ],
+-      "services": {
+-        "appinvite_service": {
+-          "other_platform_oauth_client": [
+-            {
+-              "client_id": "760348033671-2hh8ebmuflsnjoc0kldkfells9rhtfni.apps.googleusercontent.com",
+-              "client_type": 3
+-            }
+-          ]
+-        }
+-      }
+-    },
+-    {
+-      "client_info": {
+-        "mobilesdk_app_id": "1:760348033671:android:dc022572c167a16c",
+-        "android_client_info": {
+-          "package_name": "org.telegram.messenger.beta"
+-        }
+-      },
+-      "oauth_client": [
+-        {
+-          "client_id": "760348033671-2hh8ebmuflsnjoc0kldkfells9rhtfni.apps.googleusercontent.com",
+-          "client_type": 3
+-        }
+-      ],
+-      "api_key": [
+-        {
+-          "current_key": "AIzaSyA-t0jLPjUt2FxrA8VPK2EiYHcYcboIR6k"
+-        }
+-      ],
+-      "services": {
+-        "appinvite_service": {
+-          "other_platform_oauth_client": [
+-            {
+-              "client_id": "760348033671-2hh8ebmuflsnjoc0kldkfells9rhtfni.apps.googleusercontent.com",
+-              "client_type": 3
+-            }
+-          ]
+-        }
+-      }
+-    },
+-    {
+-      "client_info": {
+-        "mobilesdk_app_id": "1:760348033671:android:7396e651423888c3f66e22",
+-        "android_client_info": {
+-          "package_name": "org.telegram.messenger.web"
+-        }
+-      },
+-      "oauth_client": [
+-        {
+-          "client_id": "760348033671-2hh8ebmuflsnjoc0kldkfells9rhtfni.apps.googleusercontent.com",
+-          "client_type": 3
+-        }
+-      ],
+-      "api_key": [
+-        {
+-          "current_key": "AIzaSyA-t0jLPjUt2FxrA8VPK2EiYHcYcboIR6k"
+-        }
+-      ],
+-      "services": {
+-        "appinvite_service": {
+-          "other_platform_oauth_client": [
+-            {
+-              "client_id": "760348033671-2hh8ebmuflsnjoc0kldkfells9rhtfni.apps.googleusercontent.com",
+-              "client_type": 3
+-            }
+-          ]
+-        }
+-      }
+-    }
+-  ],
+-  "configuration_version": "1"
+-}
+\ No newline at end of file

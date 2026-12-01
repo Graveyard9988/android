@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sat, 31 Oct 2026 00:25:27 +0200
-Subject: crash opening a new-bot link after the chat closed
-
----
- TMessagesProj/src/main/java/org/telegram/ui/LinkManager.java | 3 ++-
- 1 file changed, 2 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LinkManager.java b/TMessagesProj/src/main/java/org/telegram/ui/LinkManager.java
-index 0000000..0000000 100644
+index f0b56d3cb9..5991f1ccd6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LinkManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LinkManager.java
-@@ -1387,10 +1387,11 @@ public class LinkManager {
+@@ -1387,10 +1387,11 @@ private boolean handleNewBot(String managerUsername, String username, String tit
          final BaseFragment fragment = LaunchActivity.getSafeLastFragment();
          if (fragment == null || fragment.getContext() == null) return true;
  

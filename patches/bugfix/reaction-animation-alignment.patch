@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Fri, 24 Jul 2026 18:13:42 +0400
-Subject: fix reaction alignment after move animation
-
----
- .../Reactions/ReactionsEffectOverlay.java     | 41 +++++++++++++++++--
- .../Reactions/ReactionsLayoutInBubble.java    |  2 +-
- 2 files changed, 39 insertions(+), 4 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsEffectOverlay.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsEffectOverlay.java
-index 0000000..0000000 100644
+index cd5f5fe632..91d69787aa 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsEffectOverlay.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsEffectOverlay.java
-@@ -41,6 +41,7 @@ import org.telegram.ui.Components.conference.message.GroupCallMessageCell;
+@@ -41,6 +41,7 @@ public class ReactionsEffectOverlay {
  import org.telegram.ui.SelectAnimatedEmojiDialog;
  
  import java.util.ArrayList;
@@ -31,7 +21,7 @@ index 0000000..0000000 100644
      public boolean started;
      private ReactionsContainerLayout.ReactionHolderView holderView = null;
      private SelectAnimatedEmojiDialog.ImageViewEmoji holderView2 = null;
-@@ -235,11 +240,15 @@ public class ReactionsEffectOverlay {
+@@ -235,11 +240,15 @@ public ReactionsEffectOverlay(Context context, BaseFragment fragment, ReactionsC
              fromX = loc[0] + holderView.loopImageView.getX();
              fromY = loc[1] + holderView.loopImageView.getY();
              fromHeight = holderView.loopImageView.getWidth() * holderView.getScaleX();
@@ -47,7 +37,7 @@ index 0000000..0000000 100644
          } else if (cell != null) {
              ((View) cell.getParent()).getLocationInWindow(loc);
              fromX = loc[0] + x;
-@@ -332,9 +341,6 @@ public class ReactionsEffectOverlay {
+@@ -332,9 +341,6 @@ protected void dispatchDraw(Canvas canvas) {
                      if (drawingCell instanceof ChatMessageCell) {
                          ChatMessageCell messageCell = (ChatMessageCell) drawingCell;
                          reactionButton = messageCell.getReactionButton(reaction);
@@ -57,7 +47,7 @@ index 0000000..0000000 100644
                          toY += messageCell.getPaddingTop();
                      } else if (drawingCell instanceof ChatActionCell) {
                          reactionButton = ((ChatActionCell) drawingCell).getReactionButton(reaction);
-@@ -346,6 +352,9 @@ public class ReactionsEffectOverlay {
+@@ -346,6 +352,9 @@ protected void dispatchDraw(Canvas canvas) {
                      if (reactionButton != null) {
                          toX += reactionButton.drawingImageRect.left;
                          toY += reactionButton.drawingImageRect.top;
@@ -67,7 +57,7 @@ index 0000000..0000000 100644
                      }
                      if (chatActivity != null) {
                          toY += chatActivity.drawingChatListViewYoffset;
-@@ -358,6 +367,9 @@ public class ReactionsEffectOverlay {
+@@ -358,6 +367,9 @@ protected void dispatchDraw(Canvas canvas) {
                  } else {
                      toX = lastDrawnToX;
                      toY = lastDrawnToY;
@@ -77,7 +67,7 @@ index 0000000..0000000 100644
                  }
  
                  if (fragment != null && fragment.getParentActivity() != null && fragment.getFragmentView() != null && fragment.getFragmentView().getParent() != null && fragment.getFragmentView().getVisibility() == View.VISIBLE && fragment.getFragmentView() != null) {
-@@ -450,6 +462,18 @@ public class ReactionsEffectOverlay {
+@@ -450,6 +462,18 @@ protected void dispatchDraw(Canvas canvas) {
                  container.setScaleX(scale);
                  container.setScaleY(scale);
  
@@ -96,7 +86,7 @@ index 0000000..0000000 100644
                  super.dispatchDraw(canvas);
  
                  if ((animationType == SHORT_ANIMATION || emojiImageView.wasPlaying) && animateInProgress != 1f) {
-@@ -878,6 +902,17 @@ public class ReactionsEffectOverlay {
+@@ -878,6 +902,17 @@ public static boolean isPlaying(int messageId, long groupId, ReactionsLayoutInBu
      }
  
  
@@ -115,10 +105,10 @@ index 0000000..0000000 100644
  
          public AnimationView(Context context) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java
-index 0000000..0000000 100644
+index edc6f49c05..844bfdc667 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java
-@@ -1022,7 +1022,7 @@ public class ReactionsLayoutInBubble {
+@@ -1022,7 +1022,7 @@ public void draw(Canvas canvas, float x, float y, float progress, float alpha, b
              ImageReceiver imageReceiver = animatedEmojiDrawable != null ? animatedEmojiDrawable.getImageReceiver() : this.imageReceiver;
              if (isSmall && imageReceiver != null) {
                  imageReceiver.setAlpha(alpha);

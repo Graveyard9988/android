@@ -1,19 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Thu, 15 Oct 2026 16:44:14 +0300
-Subject: hide reactions
-
----
- .../src/main/java/org/telegram/ui/Cells/DialogCell.java      | 2 +-
- .../src/main/java/org/telegram/ui/ChatActivity.java          | 5 ++---
- .../ui/Components/Reactions/ReactionsLayoutInBubble.java     | 2 +-
- 3 files changed, 4 insertions(+), 5 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 0000000..0000000 100644
+index e0bb224535..e28422c45e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -2195,7 +2195,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -2195,7 +2195,7 @@ public void buildLayout() {
                      } else {
                          drawMention = false;
                      }
@@ -23,10 +12,10 @@ index 0000000..0000000 100644
                  }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 16d31fc651..00c683525e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -1991,7 +1991,6 @@ public class ChatActivity extends BaseFragment implements
+@@ -1991,7 +1991,6 @@ public boolean hasDoubleTap(View view, int position) {
              if (hasDoubleTap != null) {
                  return hasDoubleTap;
              }
@@ -34,7 +23,7 @@ index 0000000..0000000 100644
              // A double tap over a widget is the widget's (dblclick, docs/sdk-v1.md §5.5): the reaction is outside it.
              if (view instanceof ChatMessageCell && ((ChatMessageCell) view).isWidgetPress()) return false;
              String reactionStringSetting = getMediaDataController().getDoubleTapReaction();
-@@ -2020,7 +2019,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -2020,7 +2019,7 @@ public boolean hasDoubleTap(View view, int position) {
          @Override
          public void onDoubleTap(View view, int position, float x, float y) {
              if (desu.inugram.helpers.chat.DoubleTapActionHelper.onDoubleTap(ChatActivity.this, view, x, y)) return;
@@ -43,7 +32,7 @@ index 0000000..0000000 100644
                  return;
              }
              MessageObject messageObject;
-@@ -32670,7 +32669,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -32670,7 +32669,7 @@ public void setAutoDeleteHistory(int time, int action) {
              final boolean isEphemeral = message != null && message.isEphemeral();
              final boolean isReactionsViewAvailable = !isEphemeral && !suggestEdit && !isSecretChat() && !isInScheduleMode() && currentUser == null && primaryMessage.hasReactions() && (!ChatObject.isChannel(currentChat) || currentChat.megagroup) && !ChatObject.isMonoForum(currentChat) && !availableReacts.isEmpty() && primaryMessage.messageOwner.reactions.can_see_list && !primaryMessage.isSecretMedia();
              final boolean isReactionsAvailable;
@@ -53,10 +42,10 @@ index 0000000..0000000 100644
              } else if (message.isForwardedChannelPost()) {
                  TLRPC.ChatFull chatInfo = getMessagesController().getChatFull(-message.getFromChatId());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java
-index 0000000..0000000 100644
+index 92d50df0c8..a70e999121 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java
-@@ -172,7 +172,7 @@ public class ReactionsLayoutInBubble {
+@@ -172,7 +172,7 @@ public void setMessage(MessageObject messageObject, boolean isSmall, boolean isT
          hasUnreadReactions = false;
          hasPaidReaction = false;
          reactionButtons.clear();

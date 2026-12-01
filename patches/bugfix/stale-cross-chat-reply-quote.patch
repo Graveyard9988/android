@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Mon, 31 Aug 2026 19:46:01 +0400
-Subject: fix stale quote leaking into reply-in-another-chat via swipe
-
----
- .../src/main/java/org/telegram/ui/ChatActivity.java         | 6 +++++-
- 1 file changed, 5 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 91e6b9d4bb..a6d1bb5996 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -3559,6 +3559,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -3559,6 +3559,7 @@ protected void onQuoteClick(MessageObject messageObject, int start, int end, Cha
                  if (chatActivity.chatActivityEnterView == null || chatActivity.chatActivityEnterView.getVisibility() != View.VISIBLE) {
                      chatActivity.replyingQuote = quote;
                      chatActivity.replyingMessageObject = messageObject;
@@ -19,7 +10,7 @@ index 0000000..0000000 100644
                      chatActivity.forbidForwardingWithDismiss = false;
                      chatActivity.messagePreviewParams = new MessagePreviewParams(chatActivity.currentEncryptedChat != null, chatActivity.isPeerNoForwards(), ChatObject.isMonoForum(chatActivity.currentChat));
                      chatActivity.messagePreviewParams.updateReply(chatActivity.replyingMessageObject, chatActivity.getGroup(messageObject.getGroupId()), chatActivity.getDialogId(), chatActivity.replyingQuote);
-@@ -5170,6 +5171,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -5170,6 +5171,8 @@ private void processTouchEvent(MotionEvent e) {
                                  }
                              }
                              replyingMessageObject = message;
@@ -28,7 +19,7 @@ index 0000000..0000000 100644
                              Bundle args = new Bundle();
                              args.putBoolean("onlySelect", true);
                              args.putInt("dialogsType", DialogsActivity.DIALOGS_TYPE_FORWARD);
-@@ -31283,7 +31286,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -31283,7 +31286,7 @@ public void saveDraft() {
          CharSequence draftMessage = null;
          MessageObject replyMessage = null;
          boolean searchWebpage = true;
@@ -37,7 +28,7 @@ index 0000000..0000000 100644
              replyMessage = replyingMessageObject;
              draftMessage = AndroidUtilities.getTrimmedString(chatActivityEnterView.getDraftMessage());
              searchWebpage = chatActivityEnterView.isMessageWebPageSearchEnabled();
-@@ -34987,6 +34990,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -34987,6 +34990,7 @@ public void processSelectedOption(int option) {
                      }
                      replyingMessageObject = messageObject;
                      replyingQuote = null;

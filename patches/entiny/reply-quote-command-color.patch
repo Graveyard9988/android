@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Fri, 16 Oct 2026 23:48:14 +0300
-Subject: bot command color in reply quotes
-
----
- .../src/main/java/org/telegram/ui/Cells/ChatMessageCell.java | 5 +++++
- 1 file changed, 5 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 0000000..0000000 100644
+index 52cfd7a688..8e17b39da7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -16894,6 +16894,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -16894,6 +16894,11 @@ public void updateDrawState(TextPaint tp) {
                                  sb.removeSpan(span);
                              }
                          }

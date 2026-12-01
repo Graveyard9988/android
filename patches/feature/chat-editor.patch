@@ -1,21 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Wed, 29 Apr 2026 01:08:23 +0300
-Subject: chat editor improvements: - make it available for everyone (as a read-only view) - split media restrictions for stickers/gifs/games/inline
-
----
- .../org/telegram/ui/ChatEditActivity.java     | 40 +++++++--
- .../telegram/ui/ChatRightsEditActivity.java   | 49 ++++++++--
- .../org/telegram/ui/ChatUsersActivity.java    | 90 ++++++++++++++-----
- .../ui/Components/SlideChooseView.java        |  3 +
- .../java/org/telegram/ui/ProfileActivity.java |  2 +-
- 5 files changed, 148 insertions(+), 36 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatEditActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatEditActivity.java
-index 0000000..0000000 100644
+index e38ea60c66..177fa57cc0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatEditActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatEditActivity.java
-@@ -773,7 +773,7 @@ public class ChatEditActivity extends BaseFragment implements ImageUpdater.Image
+@@ -773,7 +773,7 @@ protected void onDraw(Canvas canvas) {
          } else {
              nameTextView.setHint(getString("GroupName", R.string.GroupName));
          }
@@ -24,7 +11,7 @@ index 0000000..0000000 100644
          nameTextView.setFocusable(nameTextView.isEnabled());
          nameTextView.getEditText().addTextChangedListener(new TextWatcher() {
              @Override
-@@ -1391,7 +1391,7 @@ public class ChatEditActivity extends BaseFragment implements ImageUpdater.Image
+@@ -1391,7 +1391,7 @@ public void afterTextChanged(Editable editable) {
          }
  
          if (currentChat != null) {
@@ -33,7 +20,7 @@ index 0000000..0000000 100644
                  infoContainer.setVisibility(View.GONE);
                  settingsTopSectionCell.setVisibility(View.GONE);
              }
-@@ -2063,8 +2063,8 @@ public class ChatEditActivity extends BaseFragment implements ImageUpdater.Image
+@@ -2063,8 +2063,8 @@ private boolean checkDiscard(boolean invoked) {
      }
  
      private int getAdminCount() {
@@ -44,7 +31,7 @@ index 0000000..0000000 100644
          }
          int count = 0;
          for (int a = 0, N = info.participants.participants.size(); a < N; a++) {
-@@ -2073,10 +2073,32 @@ public class ChatEditActivity extends BaseFragment implements ImageUpdater.Image
+@@ -2073,10 +2073,32 @@ private int getAdminCount() {
                      chatParticipant instanceof TLRPC.TL_chatParticipantCreator) {
                  count++;
              }
@@ -77,7 +64,7 @@ index 0000000..0000000 100644
      private void processDone() {
          if (donePressed || nameTextView == null) {
              return;
-@@ -2429,7 +2451,7 @@ public class ChatEditActivity extends BaseFragment implements ImageUpdater.Image
+@@ -2429,7 +2451,7 @@ private void updateFields(boolean updateChat, boolean animated) {
                          blockCell.setTextAndValueAndIcon(getString(R.string.ChannelBlacklist), String.format("%d", Math.max(info.banned_count, info.kicked_count)), R.drawable.msg_user_remove, logCell != null && logCell.getVisibility() == View.VISIBLE);
                      } else {
                          int count = 0;
@@ -86,7 +73,7 @@ index 0000000..0000000 100644
                          if (currentChat.default_banned_rights != null) {
                              if (!currentChat.default_banned_rights.send_plain) {
                                  count++;
-@@ -2459,7 +2481,11 @@ public class ChatEditActivity extends BaseFragment implements ImageUpdater.Image
+@@ -2459,7 +2481,11 @@ private void updateFields(boolean updateChat, boolean animated) {
                          memberRequestsCell.setTextAndValueAndIcon(getString("MemberRequests", R.string.MemberRequests), String.format("%d", info.requests_pending), R.drawable.msg_requests, logCell != null && logCell.getVisibility() == View.VISIBLE);
                      }
                  }
@@ -99,7 +86,7 @@ index 0000000..0000000 100644
              } else {
                  if (isChannel && !ChatObject.isCommunity(currentChat)) {
                      membersCell.setTextAndIcon(getString("ChannelSubscribers", R.string.ChannelSubscribers), R.drawable.msg_groups, true);
-@@ -2494,6 +2520,8 @@ public class ChatEditActivity extends BaseFragment implements ImageUpdater.Image
+@@ -2494,6 +2520,8 @@ private void updateFields(boolean updateChat, boolean animated) {
          if (suggestedCell != null) {
              updateSuggestedCell(animated);
          }
@@ -109,7 +96,7 @@ index 0000000..0000000 100644
  
      public void updateColorCell() {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatRightsEditActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatRightsEditActivity.java
-index 0000000..0000000 100644
+index 94100190f7..0bd42890c4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatRightsEditActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatRightsEditActivity.java
 @@ -174,6 +174,9 @@ public class ChatRightsEditActivity extends BaseFragment implements Notification
@@ -122,7 +109,7 @@ index 0000000..0000000 100644
      private int sendPollsRow;
      private int embedLinksRow;
      private int startVoiceChatRow;
-@@ -654,7 +657,7 @@ public class ChatRightsEditActivity extends BaseFragment implements Notification
+@@ -654,7 +657,7 @@ public void onScrollStateChanged(RecyclerView recyclerView, int newState) {
          listView.setSectionsDrawBackground(true);
  
          listView.setOnItemClickListener((view, position) -> {
@@ -131,7 +118,7 @@ index 0000000..0000000 100644
                  return;
              }
              if (position == sendMediaRow) {
-@@ -922,7 +925,13 @@ public class ChatRightsEditActivity extends BaseFragment implements Notification
+@@ -922,7 +925,13 @@ public void onScrollStateChanged(RecyclerView recyclerView, int newState) {
                      } else if (position == sendVoiceRow) {
                          value = bannedRights.send_voices = !bannedRights.send_voices;
                      } else if (position == sendStickersRow) {
@@ -146,7 +133,7 @@ index 0000000..0000000 100644
                      } else if (position == embedLinksRow) {
                          if (bannedRights.send_plain || defaultBannedRights.send_plain) {
                              View senMessagesView = linearLayoutManager.findViewByPosition(sendMessagesRow);
-@@ -1370,6 +1379,9 @@ public class ChatRightsEditActivity extends BaseFragment implements Notification
+@@ -1370,6 +1379,9 @@ private void updateRows(boolean update) {
          sendVoiceRow = -1;
          sendRoundRow = -1;
          sendStickersRow = -1;
@@ -156,7 +143,7 @@ index 0000000..0000000 100644
          sendPollsRow = -1;
          embedLinksRow = -1;
          startVoiceChatRow = -1;
-@@ -1456,6 +1468,9 @@ public class ChatRightsEditActivity extends BaseFragment implements Notification
+@@ -1456,6 +1468,9 @@ private void updateRows(boolean update) {
                  sendVoiceRow = rowCount++;
                  sendRoundRow = rowCount++;
                  sendStickersRow = rowCount++;
@@ -166,7 +153,7 @@ index 0000000..0000000 100644
                  sendPollsRow = rowCount++;
                  embedLinksRow = rowCount++;
                  sendReactionsRow = rowCount++;
-@@ -1834,6 +1849,9 @@ public class ChatRightsEditActivity extends BaseFragment implements Notification
+@@ -1834,6 +1849,9 @@ public long getItemId(int position) {
                  if (position == guardBotInfoRow) return 48;
                  if (position == manageLinkedPeersRow) return 49;
                  if (position == manageWelcomeRow) return 50;
@@ -176,7 +163,7 @@ index 0000000..0000000 100644
                  return 0;
              } else {
                  return super.getItemId(position);
-@@ -1847,7 +1865,7 @@ public class ChatRightsEditActivity extends BaseFragment implements Notification
+@@ -1847,7 +1865,7 @@ public boolean isEnabled(RecyclerView.ViewHolder holder) {
                  return true;
              }
              if (!canEdit) {
@@ -185,7 +172,7 @@ index 0000000..0000000 100644
              }
              if ((currentType == TYPE_ADMIN || currentType == TYPE_ADD_BOT) && type == VIEW_TYPE_SWITCH_CELL) {
                  int position = holder.getAdapterPosition();
-@@ -2011,8 +2029,17 @@ public class ChatRightsEditActivity extends BaseFragment implements Notification
+@@ -2011,8 +2029,17 @@ public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
                      boolean animated = checkBoxCell.getTag() != null && (Integer) checkBoxCell.getTag() == position;
                      checkBoxCell.setTag(position);
                      if (position == sendStickersRow) {
@@ -204,7 +191,7 @@ index 0000000..0000000 100644
                      } else if (position == embedLinksRow) {
                          checkBoxCell.setText(LocaleController.getString(R.string.UserRestrictionsEmbedLinks), "", !bannedRights.embed_links && !defaultBannedRights.embed_links && !bannedRights.send_plain && !defaultBannedRights.send_plain, true, animated);
                          checkBoxCell.setIcon(defaultBannedRights.embed_links ? R.drawable.permission_locked : 0);
-@@ -2124,7 +2151,7 @@ public class ChatRightsEditActivity extends BaseFragment implements Notification
+@@ -2124,7 +2151,7 @@ public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
                      if (position == sendMediaRow) {
                          int sentMediaCount = getSendMediaSelectedCount();
                          checkCell.setTextAndCheck(LocaleController.getString(R.string.UserRestrictionsSendMedia), sentMediaCount > 0, true, true);
@@ -213,7 +200,7 @@ index 0000000..0000000 100644
                              if (!checkCell.isEnabled()) return;
                              if (allDefaultMediaBanned()) {
                                  new AlertDialog.Builder(getParentActivity())
-@@ -2424,6 +2451,15 @@ public class ChatRightsEditActivity extends BaseFragment implements Notification
+@@ -2424,6 +2451,15 @@ private int getSendMediaSelectedCount() {
          if (!bannedRights.send_stickers && !defaultBannedRights.send_stickers) {
              i++;
          }
@@ -229,7 +216,7 @@ index 0000000..0000000 100644
          if (!bannedRights.send_audios && !defaultBannedRights.send_audios) {
              i++;
          }
-@@ -2492,13 +2528,14 @@ public class ChatRightsEditActivity extends BaseFragment implements Notification
+@@ -2492,13 +2528,14 @@ private void setChannelStoriesEnabled(boolean enabled) {
  
      private boolean allDefaultMediaBanned() {
          return defaultBannedRights.send_photos && defaultBannedRights.send_videos && defaultBannedRights.send_stickers
@@ -246,7 +233,7 @@ index 0000000..0000000 100644
              position == sendMusicRow || position == sendRoundRow || position == sendVoiceRow || position == sendReactionsRow ||
              position == channelPostMessagesRow || position == channelEditMessagesRow || position == channelDeleteMessagesRow ||
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatUsersActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatUsersActivity.java
-index 0000000..0000000 100644
+index 537a992e54..4ebd7e9352 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatUsersActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatUsersActivity.java
 @@ -144,6 +144,9 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
@@ -259,7 +246,7 @@ index 0000000..0000000 100644
      private int sendMediaMusicRow;
      private int sendMediaFilesRow;
      private int sendMediaVoiceMessagesRow;
-@@ -390,6 +393,9 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+@@ -390,6 +393,9 @@ private void updateRows() {
          sendMediaPhotosRow = -1;
          sendMediaVideosRow = -1;
          sendMediaStickerGifsRow = -1;
@@ -269,7 +256,7 @@ index 0000000..0000000 100644
          sendMediaMusicRow = -1;
          sendMediaFilesRow = -1;
          sendMediaVoiceMessagesRow = -1;
-@@ -412,6 +418,9 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+@@ -412,6 +418,9 @@ private void updateRows() {
                      sendMediaPhotosRow = rowCount++;
                      sendMediaVideosRow = rowCount++;
                      sendMediaStickerGifsRow = rowCount++;
@@ -279,7 +266,7 @@ index 0000000..0000000 100644
                      sendMediaMusicRow = rowCount++;
                      sendMediaFilesRow = rowCount++;
                      sendMediaVoiceMessagesRow = rowCount++;
-@@ -454,7 +463,7 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+@@ -454,7 +463,7 @@ private void updateRows() {
                  }
              }
  
@@ -288,7 +275,7 @@ index 0000000..0000000 100644
                  if (participantsDivider2Row == -1) {
                      participantsDivider2Row = rowCount++;
                  }
-@@ -474,7 +483,7 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+@@ -474,7 +483,7 @@ private void updateRows() {
                  dontRestrictBoostersInfoRow = rowCount++;
              }
  
@@ -297,7 +284,7 @@ index 0000000..0000000 100644
                  if (participantsDivider2Row == -1) {
                      participantsDivider2Row = rowCount++;
                  }
-@@ -867,12 +876,19 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+@@ -867,12 +876,19 @@ protected void onChangeAnimationUpdate(RecyclerView.ViewHolder holder) {
              } else if (listAdapter) {
                  if (isExpandableSendMediaRow(position)) {
                      CheckBoxCell checkBoxCell = (CheckBoxCell) view;
@@ -318,7 +305,7 @@ index 0000000..0000000 100644
                      } else if (position == sendMediaMusicRow) {
                          defaultBannedRights.send_audios = !defaultBannedRights.send_audios;
                      } else if (position == sendMediaFilesRow) {
-@@ -1063,7 +1079,8 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+@@ -1063,7 +1079,8 @@ public void needAddBot(TLRPC.User user) {
                      return;
                  } else if (position == antiSpamRow) {
                      final TextCell textCell = (TextCell) view;
@@ -328,7 +315,7 @@ index 0000000..0000000 100644
                          BulletinFactory.of(this).createSimpleBulletin(R.raw.msg_antispam, AndroidUtilities.replaceTags(LocaleController.formatPluralString("ChannelAntiSpamForbidden", getMessagesController().telegramAntispamGroupSizeMin))).show();
                      } else if (info != null && ChatObject.canUserDoAdminAction(currentChat, ChatObject.ACTION_DELETE_MESSAGES) && !antiSpamToggleLoading) {
                          antiSpamToggleLoading = true;
-@@ -1071,7 +1088,7 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+@@ -1071,7 +1088,7 @@ public void needAddBot(TLRPC.User user) {
                          TLRPC.TL_channels_toggleAntiSpam req = new TLRPC.TL_channels_toggleAntiSpam();
                          req.channel = getMessagesController().getInputChannel(chatId);
                          textCell.setChecked(req.enabled = (info.antispam = !info.antispam));
@@ -337,7 +324,7 @@ index 0000000..0000000 100644
                          getConnectionsManager().sendRequest(req, (res, err) -> {
                              if (res != null) {
                                  getMessagesController().processUpdates((TLRPC.Updates) res, false);
-@@ -1083,7 +1100,7 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+@@ -1083,7 +1100,7 @@ public void needAddBot(TLRPC.User user) {
                                          return;
                                      }
                                      textCell.setChecked(info.antispam = wasAntispam);
@@ -346,7 +333,7 @@ index 0000000..0000000 100644
                                      BulletinFactory.of(ChatUsersActivity.this).createSimpleBulletin(R.raw.error, getString("UnknownError", R.string.UnknownError)).show();
                                  });
                              }
-@@ -1189,6 +1206,14 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+@@ -1189,6 +1206,14 @@ protected void onCancel() {
                      return;
                  } else if (position > permissionsSectionRow && position <= Math.max(manageTopicsRow, changeInfoRow) || position == manageLinkedPeersRow) {
                      TextCheckCell2 checkCell = (TextCheckCell2) view;
@@ -361,7 +348,7 @@ index 0000000..0000000 100644
                      if (!checkCell.isEnabled()) {
                          return;
                      }
-@@ -1202,14 +1227,6 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+@@ -1202,14 +1227,6 @@ protected void onCancel() {
                          }
                          return;
                      }
@@ -376,7 +363,7 @@ index 0000000..0000000 100644
                      checkCell.setChecked(!checkCell.isChecked());
                      if (position == changeInfoRow) {
                          defaultBannedRights.change_info = !defaultBannedRights.change_info;
-@@ -1867,6 +1884,7 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+@@ -1867,6 +1884,7 @@ private boolean createMenuForParticipant(final TLObject participant, boolean res
          TLRPC.TL_chatBannedRights bannedRights;
          TLRPC.TL_chatAdminRights adminRights;
          String rank;
@@ -384,7 +371,7 @@ index 0000000..0000000 100644
          if (participant instanceof TLRPC.ChannelParticipant) {
              TLRPC.ChannelParticipant channelParticipant = (TLRPC.ChannelParticipant) participant;
              peerId = MessageObject.getPeerId(channelParticipant.peer);
-@@ -1875,6 +1893,7 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+@@ -1875,6 +1893,7 @@ private boolean createMenuForParticipant(final TLObject participant, boolean res
              adminRights = channelParticipant.admin_rights;
              date = channelParticipant.date;
              rank = channelParticipant.rank;
@@ -392,7 +379,7 @@ index 0000000..0000000 100644
          } else if (participant instanceof TLRPC.ChatParticipant) {
              TLRPC.ChatParticipant chatParticipant = (TLRPC.ChatParticipant) participant;
              peerId = chatParticipant.user_id;
-@@ -1883,6 +1902,7 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+@@ -1883,6 +1902,7 @@ private boolean createMenuForParticipant(final TLObject participant, boolean res
              bannedRights = null;
              adminRights = null;
              rank = "";
@@ -400,7 +387,7 @@ index 0000000..0000000 100644
          } else {
              peerId = 0;
              canEdit = false;
-@@ -1890,6 +1910,7 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+@@ -1890,6 +1910,7 @@ private boolean createMenuForParticipant(final TLObject participant, boolean res
              adminRights = null;
              date = 0;
              rank = null;
@@ -408,7 +395,7 @@ index 0000000..0000000 100644
          }
          if (peerId == 0 || peerId == getUserConfig().getClientUserId()) {
              return false;
-@@ -1906,14 +1927,14 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+@@ -1906,14 +1927,14 @@ private boolean createMenuForParticipant(final TLObject participant, boolean res
              }
  
              boolean result = allowSetAdmin || (ChatObject.canBlockUsers(currentChat) && canEditAdmin);
@@ -425,7 +412,7 @@ index 0000000..0000000 100644
                  .setScrimViewBackground(listView.getClipBackground(view))
                  .addIf(allowSetAdmin, R.drawable.msg_admins, editingAdmin ? getString(R.string.EditAdminRights) : getString(R.string.SetAsAdmin), () -> openRightsFor.run(0))
                  .addIf(canChangePermission, R.drawable.msg_permissions, getString("ChangePermissions", R.string.ChangePermissions), () -> {
-@@ -1937,8 +1958,12 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+@@ -1937,8 +1958,12 @@ private boolean createMenuForParticipant(final TLObject participant, boolean res
                          BulletinFactory.createRemoveFromChatBulletin(this, user, currentChat.title).show();
                      }
                  })
@@ -440,7 +427,7 @@ index 0000000..0000000 100644
          } else {
  
              ItemOptions options = ItemOptions.makeOptions(this, view);
-@@ -2143,6 +2168,7 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+@@ -2143,6 +2168,7 @@ private String formatSeconds(int seconds) {
  
      private boolean checkDiscard(boolean invoked) {
          if (transfer) return true;
@@ -448,7 +435,7 @@ index 0000000..0000000 100644
          String newBannedRights = ChatObject.getBannedRightsString(defaultBannedRights);
          if (!newBannedRights.equals(initialBannedRights) || initialSlowmode != selectedSlowmode || hasNotRestrictBoostersChanges() || signatures != initialSignatures || (signatures && profiles) != initialProfiles) {
              if (invoked) {
-@@ -3287,7 +3313,7 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+@@ -3287,7 +3313,7 @@ public boolean isEnabled(RecyclerView.ViewHolder holder) {
                  }
              }
              if (viewType == VIEW_TYPE_INNER_CHECK) {
@@ -457,7 +444,7 @@ index 0000000..0000000 100644
              }
              return false;
          }
-@@ -3384,6 +3410,7 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+@@ -3384,6 +3410,7 @@ public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType
                              LocaleController.formatString(R.string.SlowmodeMinutes, 15),
                              LocaleController.formatString(R.string.SlowmodeHours, 1)
                      );
@@ -465,7 +452,7 @@ index 0000000..0000000 100644
                      chooseView.setCallback(which -> {
                          if (info == null) {
                              return;
-@@ -3443,10 +3470,10 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+@@ -3443,10 +3470,10 @@ public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
                      boolean showJoined = false;
                      if (position >= participantsStartRow && position < participantsEndRow) {
                          lastRow = participantsEndRow;
@@ -478,7 +465,7 @@ index 0000000..0000000 100644
                      } else {
                          lastRow = botEndRow;
                      }
-@@ -3682,9 +3709,10 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+@@ -3682,9 +3709,10 @@ public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
                      } else if (position == sendMediaRow) {
                          int sentMediaCount = getSendMediaSelectedCount();
                          checkCell.setTextAndCheck(getString("UserRestrictionsSendMedia", R.string.UserRestrictionsSendMedia), sentMediaCount > 0, true, animated);
@@ -490,7 +477,7 @@ index 0000000..0000000 100644
                                  boolean checked = !checkCell.isChecked();
                                  checkCell.setChecked(checked);
                                  setSendMediaEnabled(checked);
-@@ -3765,7 +3793,13 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+@@ -3765,7 +3793,13 @@ public void run() {
                      } else if (position == sendMediaVideosRow) {
                          checkBoxCell.setText(getString("SendMediaPermissionVideos", R.string.SendMediaPermissionVideos), "", !defaultBannedRights.send_videos, true, animated);
                      } else if (position == sendMediaStickerGifsRow) {
@@ -505,7 +492,7 @@ index 0000000..0000000 100644
                      } else if (position == sendMediaMusicRow) {
                          checkBoxCell.setText(getString("SendMediaPermissionMusic", R.string.SendMediaPermissionMusic), "", !defaultBannedRights.send_audios, true, animated);
                      } else if (position == sendMediaFilesRow) {
-@@ -3894,6 +3928,7 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+@@ -3894,6 +3928,7 @@ private void setSendMediaEnabled(boolean enabled) {
  
      private boolean isExpandableSendMediaRow(int position) {
          return position == sendMediaPhotosRow || position == sendMediaVideosRow || position == sendMediaStickerGifsRow ||
@@ -513,7 +500,7 @@ index 0000000..0000000 100644
                  position == sendMediaMusicRow || position == sendMediaFilesRow || position == sendMediaVoiceMessagesRow ||
                  position == sendReactionsRow ||
                  position == sendMediaVideoMessagesRow || position == sendMediaEmbededLinksRow || position == sendPollsRow;
-@@ -4071,6 +4106,15 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+@@ -4071,6 +4106,15 @@ public static int getSendMediaSelectedCount(TLRPC.TL_chatBannedRights bannedRigh
          if (!bannedRights.send_stickers) {
              i++;
          }
@@ -530,7 +517,7 @@ index 0000000..0000000 100644
              i++;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SlideChooseView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SlideChooseView.java
-index 0000000..0000000 100644
+index 9ab2fdaca3..604be82195 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SlideChooseView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SlideChooseView.java
 @@ -57,6 +57,8 @@ public class SlideChooseView extends View {
@@ -542,7 +529,7 @@ index 0000000..0000000 100644
      public SlideChooseView(Context context) {
          this(context, null);
      }
-@@ -138,6 +140,7 @@ public class SlideChooseView extends View {
+@@ -138,6 +140,7 @@ public void setDashedFrom(int from) {
  
      @Override
      public boolean onTouchEvent(MotionEvent event) {
@@ -551,10 +538,10 @@ index 0000000..0000000 100644
          float y = event.getY();
          float indexTouch = MathUtils.clamp((x - sideSide + circleSize / 2f) / (lineSize + gapSize * 2 + circleSize), 0, optionsStr.length - 1);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 0000000..0000000 100644
+index 7faa5d7435..7fd96298ba 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -12531,7 +12531,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12531,7 +12531,7 @@ private void createActionBarMenu(boolean animated) {
                          editItemVisible = true;
                      }
                  } else {

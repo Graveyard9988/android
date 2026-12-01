@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Mon, 31 Aug 2026 19:21:50 +0400
-Subject: fix blank cells in shared media grid after opening a photo
-
----
- .../ui/Cells/SharedPhotoVideoCell2.java       |  8 ++++
- .../java/org/telegram/ui/PhotoViewer.java     | 37 ++++++++++++++++++-
- 2 files changed, 43 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedPhotoVideoCell2.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedPhotoVideoCell2.java
-index 0000000..0000000 100644
+index 0705f43ea2..a68b4919b7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedPhotoVideoCell2.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedPhotoVideoCell2.java
-@@ -265,6 +265,7 @@ public class SharedPhotoVideoCell2 extends FrameLayout {
+@@ -265,6 +265,7 @@ private void setMessageObject(MessageObject messageObject, int parentColumnsCoun
          }
  
          int oldParentColumnsCount = currentParentColumnsCount;
@@ -20,7 +10,7 @@ index 0000000..0000000 100644
          currentParentColumnsCount = parentColumnsCount;
          if (currentMessageObject == null && messageObject == null) {
              return;
-@@ -283,6 +284,13 @@ public class SharedPhotoVideoCell2 extends FrameLayout {
+@@ -283,6 +284,13 @@ private void setMessageObject(MessageObject messageObject, int parentColumnsCoun
              return;
          }
          currentMessageObject = messageObject;
@@ -35,10 +25,10 @@ index 0000000..0000000 100644
          isStoryUploading = currentMessageObject != null && currentMessageObject.uploadingStory != null;
          updateSpoilers2();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 0000000..0000000 100644
+index 43544200db..3abe09b873 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -2036,6 +2036,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -2036,6 +2036,7 @@ protected boolean setImageBitmapByKey(Drawable drawable, String key, int type, b
      private boolean currentVideoFinishedLoading;
      private TL_iv.PageBlock currentPageBlock;
      private ImageReceiver.BitmapHolder currentThumb;
@@ -46,7 +36,7 @@ index 0000000..0000000 100644
      private boolean ignoreDidSetImage;
      private boolean dontAutoPlay;
      boolean fromCamera;
-@@ -2732,6 +2733,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -2732,6 +2733,7 @@ public void onDraw(Canvas canvas) {
  
      public static class PlaceProviderObject {
          public ImageReceiver imageReceiver;
@@ -54,7 +44,7 @@ index 0000000..0000000 100644
          public int viewX;
          public int viewY;
          public int viewY2;
-@@ -16090,6 +16092,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -16090,6 +16092,7 @@ private void setImageIndex(int index, boolean init, boolean animateCaption, bool
                  currentPlaceObject.imageReceiver.setVisible(false, true);
              } else {
                  hideAfterAnimation = currentPlaceObject;
@@ -62,7 +52,7 @@ index 0000000..0000000 100644
              }
          }
  
-@@ -18005,7 +18008,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18005,7 +18008,7 @@ public boolean onPreDraw() {
                          if (showAfterAnimation != null) {
                              showAfterAnimation.imageReceiver.setVisible(true, true);
                          }
@@ -71,7 +61,7 @@ index 0000000..0000000 100644
                              hideAfterAnimation.imageReceiver.setVisible(false, true);
                          }
                          if (photos != null && sendPhotoType != 3 && sendPhotoType != SELECT_TYPE_AVATAR) {
-@@ -18085,9 +18088,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18085,9 +18088,11 @@ public void onAnimationEnd(Animator animation) {
                              photoCropView.setAlpha(1.0f);
                          }
                      }
@@ -84,7 +74,7 @@ index 0000000..0000000 100644
                              object.imageReceiver.setVisible(false, true);
                          }
                      };
-@@ -18840,6 +18845,21 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18840,6 +18845,21 @@ public void onAnimationEnd(Animator animation) {
          }
      }
  
@@ -106,7 +96,7 @@ index 0000000..0000000 100644
      private ClippingImageView[] getAnimatingImageViews(PlaceProviderObject object) {
          final boolean hasSecondAnimatingImageView = !AndroidUtilities.isTablet() && object != null && object.animatingImageView != null;
          final ClippingImageView[] animatingImageViews = new ClippingImageView[1 + (hasSecondAnimatingImageView ? 1 : 0)];
-@@ -18995,6 +19015,19 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18995,6 +19015,19 @@ private void onPhotoClosed(PlaceProviderObject object) {
          shownControlsByEnd = false;
          videoCutStart = 0;
          videoCutEnd = 1f;

@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sun, 30 Aug 2026 12:16:10 +0300
-Subject: Add a toggle to hide the channel share button
-
----
- .../src/main/java/org/telegram/ui/Cells/ChatMessageCell.java     | 1 +
- 1 file changed, 1 insertion(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 0000000..0000000 100644
+index cb6cdaf21d..789fbc8b14 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -15906,6 +15906,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -15906,6 +15906,7 @@ boolean isOpenChatByShare(MessageObject messageObject) {
      }
  
      protected boolean checkNeedDrawShareButton(MessageObject messageObject) {

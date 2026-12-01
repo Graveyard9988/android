@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sat, 29 Aug 2026 15:21:13 +0300
-Subject: Add an iOS-style wide bottom navigation bar
-
----
- .../src/main/java/org/telegram/ui/MainTabsActivity.java     | 6 ++++--
- 1 file changed, 4 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 0000000..0000000 100644
+index e1e98ed494..c722097f0d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -345,10 +345,11 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -345,10 +345,11 @@ public View createView(Context context) {
          tabsView = new MainTabsLayout(context, resourceProvider);
          tabsView.setClipChildren(false);
          final int paddingH = dp(mainTabsMargin + 4);
@@ -24,7 +15,7 @@ index 0000000..0000000 100644
  
          tabs = new GlassTabView[5];
          tabs[INDEX_CHATS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CHATS, R.string.MainTabsChats);
-@@ -996,7 +997,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -996,7 +997,8 @@ protected WindowInsetsCompat onApplyWindowInsets(@NonNull View v, @NonNull Windo
          }
  
          if (!M3MainTabsHelper.applyTabsInsets(tabsViewWrapper, tabsView, systemInsets.left, systemInsets.right, navigationBarHeight)) {

@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Tue, 28 Apr 2026 14:55:58 +0300
-Subject: cusomizable static pinned reactions for the reaction bar
-
----
- .../org/telegram/ui/Components/ReactionsContainerLayout.java   | 3 +++
- 1 file changed, 3 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsContainerLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsContainerLayout.java
-index 0000000..0000000 100644
+index 0a63b019be..b4afcd0571 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsContainerLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsContainerLayout.java
-@@ -1224,6 +1224,9 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
+@@ -1224,6 +1224,9 @@ public void setMessage(MessageObject message, TLRPC.ChatFull chatFull, boolean a
              fillRecentReactionsList(visibleReactions);
          }
          filterReactions(visibleReactions);

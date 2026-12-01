@@ -1,20 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Fri, 16 Oct 2026 02:10:40 +0200
-Subject: fix pinning chats found in search
-
----
- .../messenger/MessagesController.java         | 85 ++++++++++++++++++-
- .../telegram/messenger/MessagesStorage.java   | 27 ++++++
- .../ui/Adapters/DialogsSearchAdapter.java     | 12 +--
- .../java/org/telegram/ui/DialogsActivity.java | 10 +++
- 4 files changed, 122 insertions(+), 12 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 0000000..0000000 100644
+index 214b482297..5164fff9bf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -295,6 +295,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -295,6 +295,7 @@ public ChatlistUpdatesStat(TL_chatlists.TL_chatlists_chatlistUpdates value) {
  
      private LongSparseArray<Boolean> gettingUnknownChannels = new LongSparseArray<>();
      private LongSparseArray<Boolean> gettingUnknownDialogs = new LongSparseArray<>();
@@ -22,7 +10,7 @@ index 0000000..0000000 100644
      private LongSparseArray<Boolean> checkingLastMessagesDialogs = new LongSparseArray<>();
  
      private ArrayList<TLRPC.Updates> updatesQueueSeq = new ArrayList<>();
-@@ -13177,6 +13178,85 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -13177,6 +13178,85 @@ protected void loadUnknownDialog(final TLRPC.InputPeer peer, long taskId) {
          });
      }
  
@@ -108,7 +96,7 @@ index 0000000..0000000 100644
      private void fetchFolderInLoadedPinnedDialogs(TLRPC.TL_messages_peerDialogs res) {
          for (int a = 0, N = res.dialogs.size(); a < N; a++) {
              TLRPC.Dialog dialog = res.dialogs.get(a);
-@@ -17772,6 +17852,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -17772,6 +17852,9 @@ public boolean pinDialog(long dialogId, boolean pin, TLRPC.InputPeer peer, long 
              }
          }
          getMessagesStorage().setDialogPinned(dialogId, dialog.pinnedNum);
@@ -118,7 +106,7 @@ index 0000000..0000000 100644
          return true;
      }
  
-@@ -23006,7 +23089,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -23006,7 +23089,7 @@ public void sortDialogs(LongSparseArray<TLRPC.Chat> chatsDict) {
                          }
                      }
                      if (maxDate > Integer.MIN_VALUE) {
@@ -128,10 +116,10 @@ index 0000000..0000000 100644
                          }
                      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 0000000..0000000 100644
+index 55820e1554..358067e8db 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -18529,6 +18529,33 @@ public class MessagesStorage extends BaseController {
+@@ -18529,6 +18529,33 @@ public void resetAllUnreadCounters(boolean muted) {
          });
      }
  
@@ -166,10 +154,10 @@ index 0000000..0000000 100644
          storageQueue.postRunnable(() -> {
              SQLitePreparedStatement state = null;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java
-index 0000000..0000000 100644
+index da8c181fc2..eaee5eb4fd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java
-@@ -1043,17 +1043,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+@@ -1043,17 +1043,7 @@ private void updateSearchResults(final ArrayList<Object> result, final ArrayList
                          long finalDialogId = dialogId;
                          MessagesStorage.getInstance(currentAccount).getDialogFolderId(dialogId, param -> {
                              if (param != -1) {
@@ -189,10 +177,10 @@ index 0000000..0000000 100644
                          });
                      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 0000000..0000000 100644
+index 4d3b8fe2d1..de5565e4d8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -10174,6 +10174,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10176,6 +10176,9 @@ private void pinDialog(long selectedDialog, boolean pin, MessagesController.Dial
          if (filter != null) {
              if (pin) {
                  filter.pinnedDialogs.put(selectedDialog, minPinnedNum);
@@ -202,7 +190,7 @@ index 0000000..0000000 100644
              } else {
                  filter.pinnedDialogs.delete(selectedDialog);
              }
-@@ -10508,6 +10511,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10510,6 +10513,13 @@ private boolean validateSlowModeDialog(long dialogId) {
  
      private void showOrUpdateActionMode(long dialogId, View cell) {
          addOrRemoveSelectedDialog(dialogId, cell);

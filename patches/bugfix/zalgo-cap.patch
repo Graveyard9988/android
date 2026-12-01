@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Mon, 23 Nov 2026 03:39:25 +0400
-Subject: cap combining marks at 2 per character like desktop
-
----
- .../main/java/org/telegram/messenger/MessageObject.java   | 8 ++------
- 1 file changed, 2 insertions(+), 6 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 0000000..0000000 100644
+index e52a02fb3e..d38e857f30 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -6402,11 +6402,7 @@ public class MessageObject {
+@@ -6402,11 +6402,7 @@ private void updateMessageText(AbstractMap<Long, TLRPC.User> users, AbstractMap<
              } else {
                  if (messageOwner.message != null) {
                      try {
@@ -24,7 +15,7 @@ index 0000000..0000000 100644
                      } catch (Throwable e) {
                          messageText = messageOwner.message;
                      }
-@@ -7999,7 +7995,7 @@ public class MessageObject {
+@@ -7999,7 +7995,7 @@ public void generateCaption() {
              captionTranslated = false;
          }
          if (!isMediaEmpty() && !(getMedia(messageOwner) instanceof TLRPC.TL_messageMediaGame) && !TextUtils.isEmpty(text)) {

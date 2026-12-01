@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Wed, 28 Oct 2026 23:47:32 +0200
-Subject: emoji suggestion bar crash
-
----
- .../java/org/telegram/ui/Components/SuggestEmojiView.java  | 7 ++++++-
- 1 file changed, 6 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SuggestEmojiView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SuggestEmojiView.java
-index 0000000..0000000 100644
+index d0667e1163..00e9d7b6be 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SuggestEmojiView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SuggestEmojiView.java
-@@ -587,6 +587,9 @@ public class SuggestEmojiView extends FrameLayout implements NotificationCenter.
+@@ -587,6 +587,9 @@ private void searchKeywords(String query) {
                          keywordResults = null;
                          clear = true;
                          forceClose();
@@ -21,7 +12,7 @@ index 0000000..0000000 100644
                      }
                  }, SharedConfig.suggestAnimatedEmoji && UserConfig.getInstance(currentAccount).isPremium());
  //            };
-@@ -825,7 +828,9 @@ public class SuggestEmojiView extends FrameLayout implements NotificationCenter.
+@@ -825,7 +828,9 @@ private void drawContainerBegin(Canvas canvas) {
          if (listView.getPaddingLeft() != listViewPaddingLeft) {
              int dx = listView.getPaddingLeft() - listViewPaddingLeft;
              listView.setPadding(listViewPaddingLeft, 0, 0, 0);

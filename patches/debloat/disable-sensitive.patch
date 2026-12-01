@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Fri, 10 Apr 2026 02:42:11 +0300
-Subject: disable local sensitive filtering
-
----
- .../src/main/java/org/telegram/messenger/MessageObject.java     | 1 +
- .../main/java/org/telegram/messenger/MessagesController.java    | 2 ++
- 2 files changed, 3 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 0000000..0000000 100644
+index 5129e51ae1..2eb7b2fd8c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -657,6 +657,7 @@ public class MessageObject {
+@@ -657,6 +657,7 @@ public boolean hasMediaSpoilers() {
  
      public Boolean isSensitiveCached;
      public boolean isSensitive() {
@@ -21,10 +11,10 @@ index 0000000..0000000 100644
          if (messageOwner == null) return false;
          if (!canBeSensitive()) return false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 0000000..0000000 100644
+index f6c9c11e32..d90c839cce 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -22971,6 +22971,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -22971,6 +22971,7 @@ private void addDialogToItsFolder(int index, TLRPC.Dialog dialog) {
      }
  
      public String getRestrictionReason(ArrayList<TLRPC.RestrictionReason> reasons) {
@@ -32,7 +22,7 @@ index 0000000..0000000 100644
          if (reasons.isEmpty()) {
              return null;
          }
-@@ -22990,6 +22991,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -22990,6 +22991,7 @@ public String getRestrictionReason(ArrayList<TLRPC.RestrictionReason> reasons) {
      }
  
      public boolean isSensitive(ArrayList<TLRPC.RestrictionReason> reasons) {

@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Thu, 22 Oct 2026 00:39:47 +0300
-Subject: translate on send
-
----
- .../java/org/telegram/ui/Components/ChatActivityEnterView.java | 3 +++
- 1 file changed, 3 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 0000000..0000000 100644
+index 74b232f0b9..9a5f863215 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -11203,6 +11203,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -11203,6 +11203,9 @@ protected boolean sendMessageInternal(boolean notify, int scheduleDate, int sche
                  return;
              }
              CharSequence message = messageEditText == null ? "" : messageEditText.getTextToUse();

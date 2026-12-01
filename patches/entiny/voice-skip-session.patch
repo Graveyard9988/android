@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sat, 14 Nov 2026 14:48:21 +0200
-Subject: Optional next and previous controls for voice messages in the media session.
-
----
- .../java/org/telegram/messenger/MusicPlayerService.java     | 6 ++++--
- 1 file changed, 4 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MusicPlayerService.java b/TMessagesProj/src/main/java/org/telegram/messenger/MusicPlayerService.java
-index 0000000..0000000 100644
+index e80bc44ab5..49fad49713 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MusicPlayerService.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MusicPlayerService.java
-@@ -136,7 +136,7 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
+@@ -136,7 +136,7 @@ public void onPause() {
                  @Override
                  public void onSkipToNext() {
                      MessageObject playingMessageObject = MediaController.getInstance().getPlayingMessageObject();
@@ -20,7 +11,7 @@ index 0000000..0000000 100644
                          MediaController.getInstance().playNextMessage();
                      }
                  }
-@@ -144,7 +144,7 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
+@@ -144,7 +144,7 @@ public void onSkipToNext() {
                  @Override
                  public void onSkipToPrevious() {
                      MessageObject playingMessageObject = MediaController.getInstance().getPlayingMessageObject();
@@ -29,7 +20,7 @@ index 0000000..0000000 100644
                          MediaController.getInstance().playPreviousMessage();
                      }
                  }
-@@ -489,6 +489,7 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
+@@ -489,6 +489,7 @@ private void createNotification(MessageObject messageObject, boolean forBitmap) 
                  }
              } else {
                  long actions = PlaybackStateCompat.ACTION_PLAY_PAUSE | PlaybackStateCompat.ACTION_PLAY | PlaybackStateCompat.ACTION_PAUSE | PlaybackStateCompat.ACTION_SEEK_TO | PlaybackStateCompat.ACTION_SET_REPEAT_MODE | PlaybackStateCompat.ACTION_SET_SHUFFLE_MODE;
@@ -37,7 +28,7 @@ index 0000000..0000000 100644
                  if (messageObject.isMusic()) {
                      actions |= PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS | PlaybackStateCompat.ACTION_SKIP_TO_NEXT;
                  }
-@@ -732,6 +733,7 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
+@@ -732,6 +733,7 @@ private void updatePlaybackState(long seekTo) {
          } else {
              long actions = PlaybackStateCompat.ACTION_PLAY_PAUSE | PlaybackStateCompat.ACTION_PLAY | PlaybackStateCompat.ACTION_PAUSE | PlaybackStateCompat.ACTION_SEEK_TO | PlaybackStateCompat.ACTION_SET_REPEAT_MODE | PlaybackStateCompat.ACTION_SET_SHUFFLE_MODE;
              MessageObject messageObject = MediaController.getInstance().getPlayingMessageObject();

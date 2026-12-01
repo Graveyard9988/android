@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Fri, 14 Aug 2026 22:51:49 +0300
-Subject: Free AI Voice-to-Text transcription without Telegram Premium
-
----
- .../telegram/ui/Cells/ChatMessageCell.java    |  2 ++
- .../ui/Components/TranscribeButton.java       | 33 +++++++++++++++----
- 2 files changed, 29 insertions(+), 6 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 0000000..0000000 100644
+index e94baca7bf..263947d033 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -11214,6 +11214,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -11214,6 +11214,8 @@ private void updateWaveform() {
              (
                  UserConfig.getInstance(currentAccount).isPremium()
                  ||
@@ -22,7 +12,7 @@ index 0000000..0000000 100644
                  ||
                  TranscribeButton.useLocal(currentMessageObject) // [DICTATION]
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/TranscribeButton.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/TranscribeButton.java
-index 0000000..0000000 100644
+index 2c29a4a7aa..88bc230f40 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/TranscribeButton.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/TranscribeButton.java
 @@ -76,7 +76,6 @@ public class TranscribeButton {
@@ -33,7 +23,7 @@ index 0000000..0000000 100644
      private boolean isOpen, shouldBeOpen;
  
      public TranscribeButton(ChatMessageCell parent, SeekBarWaveform seekBar) {
-@@ -112,12 +111,24 @@ public class TranscribeButton {
+@@ -112,12 +111,24 @@ public TranscribeButton(ChatMessageCell parent, SeekBarWaveform seekBar) {
  
          this.isOpen = false;
          this.shouldBeOpen = false;
@@ -59,7 +49,7 @@ index 0000000..0000000 100644
      public void setLock(boolean drawLock, boolean animated) {
          if (this.drawLock != drawLock && parent != null) {
              parent.invalidate();
-@@ -209,7 +220,7 @@ public class TranscribeButton {
+@@ -209,7 +220,7 @@ public void onTap() {
          boolean processClick, toOpen = !shouldBeOpen;
          if (!shouldBeOpen) {
              processClick = !loading;
@@ -68,7 +58,7 @@ index 0000000..0000000 100644
                  setLoading(true, true);
              }
          } else {
-@@ -223,7 +234,7 @@ public class TranscribeButton {
+@@ -223,7 +234,7 @@ public void onTap() {
          }
          pressed = false;
          if (processClick) {
@@ -77,7 +67,7 @@ index 0000000..0000000 100644
                  if (canTranscribeTrial(parent.getMessageObject()) || useLocal(parent.getMessageObject()) || parent.getMessageObject() != null && parent.getMessageObject().messageOwner != null && !TextUtils.isEmpty(parent.getMessageObject().messageOwner.voiceTranscription)) {
                      transcribePressed(parent.getMessageObject(), toOpen, parent.getDelegate());
                  } else {
-@@ -249,7 +260,7 @@ public class TranscribeButton {
+@@ -249,7 +260,7 @@ public void drawGradientBackground(Canvas canvas, Rect bounds, float alpha) {
      }
  
      public void setColor(int color, int grayColor, boolean isOut, float bgBack) {
@@ -86,7 +76,7 @@ index 0000000..0000000 100644
  //        if (disabled) {
  //            color = ColorUtils.blendARGB(color, grayColor, isOut ? .6f : .8f);
  //            color = ColorUtils.setAlphaComponent(color, (int) (Color.alpha(color) * .6f));
-@@ -660,6 +671,9 @@ public class TranscribeButton {
+@@ -660,6 +671,9 @@ public static void resetVideoTranscriptionsOpen() {
      }
  
      public static boolean isTranscribing(MessageObject messageObject) {
@@ -96,7 +86,7 @@ index 0000000..0000000 100644
          return (
              (transcribeOperationsByDialogPosition != null && (transcribeOperationsByDialogPosition.containsValue(messageObject) || transcribeOperationsByDialogPosition.containsKey((Integer) reqInfoHash(messageObject)))) ||
              (transcribeOperationsById != null && messageObject != null && messageObject.messageOwner != null && transcribeOperationsById.containsKey(messageObject.messageOwner.voiceTranscriptionId))
-@@ -683,7 +697,7 @@ public class TranscribeButton {
+@@ -683,7 +697,7 @@ private static void transcribePressed(MessageObject messageObject, boolean open,
                  AndroidUtilities.runOnUIThread(() -> {
                      NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.voiceTranscriptionUpdate, messageObject, null, null, (Boolean) true, (Boolean) true);
                  });
@@ -105,7 +95,7 @@ index 0000000..0000000 100644
                  // [DICTATION] the model isn't here and won't download by itself (auto-download off for this network):
                  // nothing would transcribe — the speech settings instead, where it's downloaded by hand
                  final org.telegram.ui.Dictation.DictationAsr.Route route = org.telegram.ui.Dictation.DictationAsr.route(
-@@ -694,6 +708,10 @@ public class TranscribeButton {
+@@ -694,6 +708,10 @@ private static void transcribePressed(MessageObject messageObject, boolean open,
                      transcribeLocally(messageObject);
                  }
              } else {
@@ -116,7 +106,7 @@ index 0000000..0000000 100644
                  if (BuildVars.LOGS_ENABLED) {
                      FileLog.d("sending Transcription request, msg_id=" + messageId + " dialog_id=" + dialogId);
                  }
-@@ -1054,6 +1072,9 @@ public class TranscribeButton {
+@@ -1054,6 +1072,9 @@ public static int getTranscribeTrialCount(int currentAccount) {
      }
  
      public static boolean showTranscribeLock(MessageObject messageObject) {

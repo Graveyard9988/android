@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Tue, 17 Nov 2026 22:28:32 +0200
-Subject: fix animated sticker stream hanging forever when download finishes during read
-
----
- .../messenger/AnimatedFileDrawableStream.java | 21 ++++++++++---------
- 1 file changed, 11 insertions(+), 10 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AnimatedFileDrawableStream.java b/TMessagesProj/src/main/java/org/telegram/messenger/AnimatedFileDrawableStream.java
-index 0000000..0000000 100644
+index 8e64f95374..5a52b2af7b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AnimatedFileDrawableStream.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AnimatedFileDrawableStream.java
-@@ -10,7 +10,7 @@ import java.util.concurrent.CountDownLatch;
+@@ -10,7 +10,7 @@ public class AnimatedFileDrawableStream implements FileLoadOperationStream {
  public class AnimatedFileDrawableStream implements FileLoadOperationStream {
  
      private FileLoadOperation loadOperation;
@@ -20,7 +11,7 @@ index 0000000..0000000 100644
      private TLRPC.Document document;
      private ImageLocation location;
      private Object parentObject;
-@@ -62,6 +62,8 @@ public class AnimatedFileDrawableStream implements FileLoadOperationStream {
+@@ -62,6 +62,8 @@ public int read(int offset, int readLength) {
              long availableLength = 0;
              try {
                  while (availableLength == 0) {
@@ -29,7 +20,7 @@ index 0000000..0000000 100644
                      long[] result = loadOperation.getDownloadedLengthFromOffset(offset, readLength);
                      availableLength = result[0];
                      if (!finishedLoadingFile && result[1] != 0) {
-@@ -75,7 +77,6 @@ public class AnimatedFileDrawableStream implements FileLoadOperationStream {
+@@ -75,7 +77,6 @@ public int read(int offset, int readLength) {
                                  return 0;
                              }
                          }
@@ -37,7 +28,7 @@ index 0000000..0000000 100644
                          if (loadOperation.isPaused() || lastOffset != offset || preview) {
                              FileLoadOperation loadOperation = FileLoader.getInstance(currentAccount).loadStreamFile(this, document, location, parentObject, offset, preview, loadingPriority);
                              if (this.loadOperation != loadOperation) {
-@@ -94,16 +95,16 @@ public class AnimatedFileDrawableStream implements FileLoadOperationStream {
+@@ -94,16 +95,16 @@ public int read(int offset, int readLength) {
                          if (!preview) {
                              FileLoader.getInstance(currentAccount).setLoadingVideo(document, false, true);
                          }
@@ -59,7 +50,7 @@ index 0000000..0000000 100644
              }
              return (int) availableLength;
          }
-@@ -177,9 +178,9 @@ public class AnimatedFileDrawableStream implements FileLoadOperationStream {
+@@ -177,9 +178,9 @@ public boolean isWaitingForLoad() {
  
      @Override
      public void newDataAvailable() {

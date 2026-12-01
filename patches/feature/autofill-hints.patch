@@ -1,20 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Fri, 10 Apr 2026 03:26:07 +0300
-Subject: add password autofill hints for password managers
-
----
- .../java/org/telegram/ui/Components/EditTextBoldCursor.java     | 1 +
- TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java  | 2 ++
- .../main/java/org/telegram/ui/TwoStepVerificationActivity.java  | 1 +
- .../java/org/telegram/ui/TwoStepVerificationSetupActivity.java  | 2 ++
- 4 files changed, 6 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextBoldCursor.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextBoldCursor.java
-index 0000000..0000000 100644
+index b7d4a04dcb..8fa6f1c816 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextBoldCursor.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextBoldCursor.java
-@@ -326,6 +326,7 @@ public class EditTextBoldCursor extends EditTextEffects {
+@@ -326,6 +326,7 @@ public void draw(Canvas canvas) {
      @TargetApi(Build.VERSION_CODES.O)
      @Override
      public int getAutofillType() {
@@ -23,10 +11,10 @@ index 0000000..0000000 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-index 0000000..0000000 100644
+index 6d505a79ad..ee61f9b615 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-@@ -5343,6 +5343,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -5343,6 +5343,7 @@ public LoginActivityPasswordView(Context context) {
              codeField.setTypeface(Typeface.DEFAULT);
              codeField.setGravity(LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT);
              codeField.setOnFocusChangeListener((v, hasFocus) -> outlineCodeField.animateSelection(hasFocus ? 1f : 0f));
@@ -34,7 +22,7 @@ index 0000000..0000000 100644
              outlineCodeField.attachEditText(codeField);
              outlineCodeField.addView(codeField, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP));
              codeField.setOnEditorActionListener((textView, i, keyEvent) -> {
-@@ -7176,6 +7177,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -7176,6 +7177,7 @@ public LoginActivityNewPasswordView(Context context, int stage) {
                  codeField[a].setPadding(padding, padding, padding, padding);
                  if (stage == 0) {
                      codeField[a].setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
@@ -43,10 +31,10 @@ index 0000000..0000000 100644
                  }
                  codeField[a].setTypeface(Typeface.DEFAULT);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/TwoStepVerificationActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/TwoStepVerificationActivity.java
-index 0000000..0000000 100644
+index f4eb668625..1666ac2940 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/TwoStepVerificationActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/TwoStepVerificationActivity.java
-@@ -274,6 +274,7 @@ public class TwoStepVerificationActivity extends BaseFragment implements Notific
+@@ -274,6 +274,7 @@ public void onItemClick(int id) {
          passwordEditText.setBackground(null);
          passwordEditText.setSingleLine(true);
          passwordEditText.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
@@ -55,10 +43,10 @@ index 0000000..0000000 100644
          passwordEditText.setTypeface(Typeface.DEFAULT);
          ThemeBind.cursorColor(passwordEditText, Theme.key_windowBackgroundWhiteInputFieldActivated);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/TwoStepVerificationSetupActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/TwoStepVerificationSetupActivity.java
-index 0000000..0000000 100644
+index 2eda12b48c..0a6b47b9e3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/TwoStepVerificationSetupActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/TwoStepVerificationSetupActivity.java
-@@ -993,6 +993,7 @@ public class TwoStepVerificationSetupActivity extends BaseFragment {
+@@ -993,6 +993,7 @@ protected void onDraw(Canvas canvas) {
                  editTextFirstRow.setContentDescription(LocaleController.getString(R.string.LoginPassword));
                  editTextFirstRow.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
                  editTextFirstRow.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
@@ -66,7 +54,7 @@ index 0000000..0000000 100644
                  editTextFirstRow.setTransformationMethod(PasswordTransformationMethod.getInstance());
                  editTextFirstRow.setTypeface(Typeface.DEFAULT);
  
-@@ -1019,6 +1020,7 @@ public class TwoStepVerificationSetupActivity extends BaseFragment {
+@@ -1019,6 +1020,7 @@ protected void onDraw(Canvas canvas) {
                  editTextFirstRow.setContentDescription(LocaleController.getString(currentType == TYPE_CREATE_PASSWORD_STEP_1 ? R.string.EnterPassword : R.string.ReEnterPassword));
                  editTextFirstRow.setImeOptions(EditorInfo.IME_ACTION_NEXT | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
                  editTextFirstRow.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);

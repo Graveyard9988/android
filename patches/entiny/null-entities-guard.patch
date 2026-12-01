@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 14 Sep 2026 11:22:54 +0300
-Subject: Guard against messages without a formatting list
-
----
- .../src/main/java/org/telegram/messenger/MessageObject.java    | 3 ++-
- .../main/java/org/telegram/messenger/SendMessagesHelper.java   | 2 +-
- 2 files changed, 3 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 0000000..0000000 100644
+index 7c12f34dd0..656550d552 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -8938,7 +8938,8 @@ public class MessageObject {
+@@ -8938,7 +8938,8 @@ private boolean applyEntities() {
          if (messageOwner.send_state != MESSAGE_SEND_STATE_SENT) {
              hasEntities = false;
          } else {
@@ -23,10 +13,10 @@ index 0000000..0000000 100644
  
          boolean useManualParse = !hasEntities && (
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 0000000..0000000 100644
+index 1261b91124..31e514eff0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -2617,7 +2617,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -2617,7 +2617,7 @@ public int sendMessage(
                          newMsg.flags &=~ 64;
                      }
                  }

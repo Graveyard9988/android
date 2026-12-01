@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 1 Sep 2026 00:11:02 +0300
-Subject: [*] TextCell layout fixes
-
----
- .../java/org/telegram/ui/Cells/TextCell.java  | 47 ++++++++++++-------
- 1 file changed, 31 insertions(+), 16 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java
-index 0000000..0000000 100644
+index 8287860d3d..a7fc692f08 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java
-@@ -194,18 +194,26 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
+@@ -194,18 +194,26 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
          }
          lastWidth = width;
  
@@ -44,7 +35,7 @@ index 0000000..0000000 100644
          }
          if (imageView.getVisibility() == VISIBLE) {
              if (!forceStockColorfulIcon && desu.inugram.helpers.theme.M3SectionsHelper.isCircleIconsEnabled()) {
-@@ -231,9 +239,6 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
+@@ -231,9 +239,6 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
                  imageView.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(height, MeasureSpec.AT_MOST));
              }
          }
@@ -54,7 +45,7 @@ index 0000000..0000000 100644
          if (checkBox != null) {
              checkBox.measure(MeasureSpec.makeMeasureSpec(dp(37), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(dp(desu.inugram.InuConfig.MATERIAL3_SWITCHES.getValue() ? 24 : 20), MeasureSpec.EXACTLY));
          }
-@@ -279,12 +284,25 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
+@@ -279,12 +284,25 @@ protected void onLayout(boolean changed, int left, int top, int right, int botto
          int width = right - left;
  
          int viewTop = (height - Math.max(valueSpoilersTextView.getTextHeight(), valueTextView.getTextHeight())) / 2 + 1;
@@ -84,7 +75,7 @@ index 0000000..0000000 100644
          valueSpoilersTextView.layout(viewLeft, viewTop, viewLeft + valueSpoilersTextView.getMeasuredWidth(), viewTop + valueSpoilersTextView.getMeasuredHeight());
  
          if (LocaleController.isRTL) {
-@@ -300,9 +318,6 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
+@@ -300,9 +318,6 @@ protected void onLayout(boolean changed, int left, int top, int right, int botto
              subtitleView.layout(viewLeft, viewTop, viewLeft + subtitleView.getMeasuredWidth(), viewTop + subtitleView.getMeasuredHeight());
          } else {
              viewTop = (height - textView.getTextHeight()) / 2 + dp(1);

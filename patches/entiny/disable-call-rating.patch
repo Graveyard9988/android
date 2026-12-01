@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Wed, 2 Sep 2026 10:11:07 +0300
-Subject: Allow disabling the post-call rating prompt
-
----
- .../main/java/org/telegram/messenger/voip/VoIPService.java  | 3 +++
- .../src/main/java/org/telegram/ui/VoIPFragment.java         | 6 ++++--
- 2 files changed, 7 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
-index 0000000..0000000 100755
+index 7d801ebacf..ad4269b9e8 100755
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
-@@ -1968,6 +1968,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+@@ -1968,6 +1968,9 @@ public void onCallUpdated(TL_phone.PhoneCall phoneCall) {
  	}
  
  	private void startRatingActivity() {
@@ -23,10 +13,10 @@ index 0000000..0000000 100755
  			PendingIntent.getActivity(VoIPService.this, 0, new Intent(VoIPService.this, VoIPFeedbackActivity.class)
  					.putExtra("call_id", privateCall.id)
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java b/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java
-index 0000000..0000000 100644
+index 1ae334f110..dc28adbe64 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java
-@@ -1882,8 +1882,10 @@ public class VoIPFragment implements
+@@ -1882,8 +1882,10 @@ private void updateViewState() {
                          }, false);
                      }
  

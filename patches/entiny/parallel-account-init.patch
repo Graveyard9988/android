@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sat, 12 Sep 2026 13:37:57 +0300
-Subject: Parallelize secondary-account init on cold start
-
----
- .../telegram/messenger/ApplicationLoader.java | 39 +++++++++++++------
- .../telegram/tgnet/ConnectionsManager.java    |  8 +++-
- 2 files changed, 34 insertions(+), 13 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-index 0000000..0000000 100644
+index 394f7c55fb..40f08a3920 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-@@ -253,18 +253,18 @@ public class ApplicationLoader extends Application {
+@@ -253,18 +253,18 @@ public void onReceive(Context context, Intent intent) {
  
          SharedConfig.loadConfig();
          SharedPrefsHelper.init(applicationContext);
@@ -43,7 +33,7 @@ index 0000000..0000000 100644
              }
          }
  
-@@ -292,6 +292,21 @@ public class ApplicationLoader extends Application {
+@@ -292,6 +292,21 @@ public void onReceive(Context context, Intent intent) {
          }
      }
  
@@ -66,10 +56,10 @@ index 0000000..0000000 100644
          super();
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index 0000000..0000000 100644
+index 24de6a942c..0d946238ab 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -217,10 +217,16 @@ public class ConnectionsManager extends BaseController {
+@@ -217,10 +217,16 @@ public String getAddress() {
      private static int lastClassGuid = 1;
      
      private static final ConnectionsManager[] Instance = new ConnectionsManager[UserConfig.MAX_ACCOUNT_COUNT];

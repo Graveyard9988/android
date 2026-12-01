@@ -1,23 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Wed, 29 Apr 2026 17:59:48 +0300
-Subject: option to disable scrim blur throughout the app
-
----
- .../telegram/messenger/AndroidUtilities.java    |  7 +++++++
- .../ui/Components/BlurBehindDrawable.java       | 15 +++++++++++++++
- .../telegram/ui/Components/ScrimOptions.java    | 10 +++++++++-
- .../org/telegram/ui/ContentPreviewViewer.java   |  4 ++--
- .../java/org/telegram/ui/DialogsActivity.java   | 12 +++++++++++-
- .../org/telegram/ui/MessageSendPreview.java     | 17 ++++++++++++++---
- .../java/org/telegram/ui/TopicsFragment.java    | 12 ++++++++++++
- 7 files changed, 70 insertions(+), 7 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-index 0000000..0000000 100644
+index f25e729539..121d7d05ec 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-@@ -6103,6 +6103,13 @@ public class AndroidUtilities {
+@@ -6103,6 +6103,13 @@ public static void makeGlobalBlurBitmap(Utilities.Callback<Bitmap> onBitmapDone,
              return;
          }
  
@@ -32,10 +17,10 @@ index 0000000..0000000 100644
  
          if (views == null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/BlurBehindDrawable.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/BlurBehindDrawable.java
-index 0000000..0000000 100644
+index 6345c634d6..572e83cbce 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/BlurBehindDrawable.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/BlurBehindDrawable.java
-@@ -73,6 +73,21 @@ public class BlurBehindDrawable {
+@@ -73,6 +73,21 @@ public void draw(Canvas canvas) {
          if (parentView == null || parentView.getMeasuredHeight() == 0 && parentView.getMeasuredWidth() == 0) {
              return;
          }
@@ -58,10 +43,10 @@ index 0000000..0000000 100644
              generateBlurredBitmaps();
              invalidate = false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrimOptions.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrimOptions.java
-index 0000000..0000000 100644
+index 6b91a8bc51..c9144b4e72 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrimOptions.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrimOptions.java
-@@ -347,6 +347,14 @@ public class ScrimOptions extends Dialog {
+@@ -347,6 +347,14 @@ private void prepareBlur(View withoutView) {
      }
  
      public static void makeGlobalBlurBitmaps(Utilities.Callback2<Bitmap, Bitmap> bitmaps) {
@@ -76,7 +61,7 @@ index 0000000..0000000 100644
          AndroidUtilities.makeGlobalBlurBitmap(bitmap -> {
              final ColorMatrix colorMatrixBg = new ColorMatrix();
              AndroidUtilities.adjustSaturationColorMatrix(colorMatrixBg, Theme.isCurrentThemeDark() ? .04f : +.25f);
-@@ -368,7 +376,7 @@ public class ScrimOptions extends Dialog {
+@@ -368,7 +376,7 @@ public static void makeGlobalBlurBitmaps(Utilities.Callback2<Bitmap, Bitmap> bit
      }
  
      public static void makeGlobalBlurBitmaps(View cutToContainer, Utilities.Callback2<Bitmap, Bitmap> bitmaps) {
@@ -86,10 +71,10 @@ index 0000000..0000000 100644
              return;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.java
-index 0000000..0000000 100644
+index 836a2b9422..4eb506d090 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.java
-@@ -2055,7 +2055,7 @@ public class ContentPreviewViewer {
+@@ -2055,7 +2055,7 @@ private void onDraw(Canvas canvas) {
                  containerView.invalidate();
              }
  
@@ -98,7 +83,7 @@ index 0000000..0000000 100644
                  paint.setAlpha((int) (blurProgress * 255));
                  if (paint.getAlpha() != 255) {
                      canvas.drawColor(Theme.multAlpha(Theme.getColor(Theme.key_windowBackgroundGray, resourcesProvider), blurProgress));
-@@ -2064,7 +2064,7 @@ public class ContentPreviewViewer {
+@@ -2064,7 +2064,7 @@ private void onDraw(Canvas canvas) {
              }
          }
  
@@ -108,10 +93,10 @@ index 0000000..0000000 100644
          backgroundDrawable.draw(canvas);
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 0000000..0000000 100644
+index aa5067892d..c29531d026 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -9045,6 +9045,16 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9045,6 +9045,16 @@ private void prepareBlurBitmap() {
          if (blurredView == null) {
              return;
          }
@@ -128,7 +113,7 @@ index 0000000..0000000 100644
          int w = (int) (fragmentView.getMeasuredWidth() / 9.0f);
          int h = (int) (fragmentView.getMeasuredHeight() / 9.0f);
          Bitmap bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-@@ -14599,7 +14609,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14599,7 +14609,7 @@ private void cellDelegateThemeColors() {
                          searchTabsAndFiltersLayout.updateColors();
                      }
                      if (blurredView != null) {
@@ -138,10 +123,10 @@ index 0000000..0000000 100644
                              if (blurredView.getForeground() instanceof ColorDrawable) {
                                  if (((ColorDrawable) blurredView.getForeground()).getColor() != blurredColor) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MessageSendPreview.java b/TMessagesProj/src/main/java/org/telegram/ui/MessageSendPreview.java
-index 0000000..0000000 100644
+index fb8f6a2698..66c114f15c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MessageSendPreview.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MessageSendPreview.java
-@@ -1174,7 +1174,9 @@ public class MessageSendPreview extends Dialog implements NotificationCenter.Not
+@@ -1174,7 +1174,9 @@ protected void onCreate(Bundle savedInstanceState) {
                  WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS |
                  WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION |
                  WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS;
@@ -152,7 +137,7 @@ index 0000000..0000000 100644
          params.flags |= WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
          window.setAttributes(params);
  
-@@ -1751,6 +1753,15 @@ public class MessageSendPreview extends Dialog implements NotificationCenter.Not
+@@ -1751,6 +1753,15 @@ public void dismissInstant() {
          if (dismissing) return;
          dismissing = true;
  
@@ -168,7 +153,7 @@ index 0000000..0000000 100644
          SpoilerEffect2.pause(SpoilerEffect2.TYPE_DEFAULT, false);
          if (spoilerEffect2 != null) {
              spoilerEffect2.detach(windowView);
-@@ -1829,7 +1840,7 @@ public class MessageSendPreview extends Dialog implements NotificationCenter.Not
+@@ -1829,7 +1840,7 @@ public void onAnimationEnd(Animator animation) {
                      closing = false;
                  }
                  if (editText != null) {
@@ -177,7 +162,7 @@ index 0000000..0000000 100644
                  }
                  if (textSource != null && !open) {
                      textSource.setTextHidden(false);
-@@ -1838,7 +1849,7 @@ public class MessageSendPreview extends Dialog implements NotificationCenter.Not
+@@ -1838,7 +1849,7 @@ public void onAnimationEnd(Animator animation) {
                      destCell.setVisibility(View.VISIBLE);
                  }
                  if (!sent) {
@@ -187,10 +172,10 @@ index 0000000..0000000 100644
                  if (!open && sendButton != null) {
                      sendButton.setAlpha(0f);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java b/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
-index 0000000..0000000 100644
+index 03461e209d..c89b585880 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
-@@ -4063,6 +4063,18 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
+@@ -4063,6 +4063,18 @@ private void prepareBlurBitmap() {
          if (blurredView == null || parentLayout == null) {
              return;
          }

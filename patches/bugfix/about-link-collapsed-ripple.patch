@@ -1,15 +1,5 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Sat, 28 Nov 2026 09:06:07 +0400
-Subject: Fix link highlight position in collapsed profile description
-
----
- .../org/telegram/ui/Cells/AboutLinkCell.java  | 19 ++++++++++---------
- .../ui/Components/LinkSpanDrawable.java       |  6 +++++-
- 2 files changed, 15 insertions(+), 10 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/AboutLinkCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/AboutLinkCell.java
-index 0000000..0000000 100644
+index 56aa7f9220..ae2bd08ea6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/AboutLinkCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/AboutLinkCell.java
 @@ -82,7 +82,7 @@ public class AboutLinkCell extends FrameLayout implements Theme.Colorable {
@@ -21,7 +11,7 @@ index 0000000..0000000 100644
      private Layout pressedLinkLayout;
      private LinkSpanDrawable.LinkCollector links;
      private Point urlPathOffset = new Point();
-@@ -234,13 +234,12 @@ public class AboutLinkCell extends FrameLayout implements Theme.Colorable {
+@@ -234,13 +234,12 @@ public boolean onTouchEvent(MotionEvent event) {
                      LinkSpanDrawable link = hitLink(x, y);
                      if (link != null) {
                          result = true;
@@ -36,7 +26,7 @@ index 0000000..0000000 100644
                      } catch (Exception e) {
                          FileLog.e(e);
                      }
-@@ -420,6 +419,7 @@ public class AboutLinkCell extends FrameLayout implements Theme.Colorable {
+@@ -420,6 +419,7 @@ public void run() {
                  } catch (Exception ignore) {}
  
                  final Layout layout = pressedLinkLayout;
@@ -44,7 +34,7 @@ index 0000000..0000000 100644
                  final float yOffset = pressedLinkYOffset;
  
                  if (getContext() != null) {
-@@ -428,7 +428,7 @@ public class AboutLinkCell extends FrameLayout implements Theme.Colorable {
+@@ -428,7 +428,7 @@ public void run() {
                      builder.setTitle(url);
                      builder.setItems(new CharSequence[]{LocaleController.getString(R.string.Open), LocaleController.getString(R.string.Copy)}, (dialog, which) -> {
                          if (which == 0) {
@@ -53,7 +43,7 @@ index 0000000..0000000 100644
                          } else if (which == 1) {
                              AndroidUtilities.addToClipboard(url);
                              if (AndroidUtilities.shouldShowClipboardToast()) {
-@@ -490,12 +490,13 @@ public class AboutLinkCell extends FrameLayout implements Theme.Colorable {
+@@ -490,12 +490,13 @@ private LinkSpanDrawable checkTouchTextLayout(StaticLayout textLayout, int textX
                  Spannable buffer = (Spannable) textLayout.getText();
                  ClickableSpan[] link = buffer.getSpans(off, off, ClickableSpan.class);
                  if (link.length != 0 && !AndroidUtilities.isAccessibilityScreenReaderEnabled()) {
@@ -69,7 +59,7 @@ index 0000000..0000000 100644
                      textLayout.getSelectionPath(start, end, path);
                      return linkDrawable;
                  }
-@@ -506,7 +507,7 @@ public class AboutLinkCell extends FrameLayout implements Theme.Colorable {
+@@ -506,7 +507,7 @@ private LinkSpanDrawable checkTouchTextLayout(StaticLayout textLayout, int textX
          return null;
      }
  
@@ -78,7 +68,7 @@ index 0000000..0000000 100644
          if (currentProgress != null) {
              currentProgress.cancel();
              currentProgress = null;
-@@ -519,7 +520,7 @@ public class AboutLinkCell extends FrameLayout implements Theme.Colorable {
+@@ -519,7 +520,7 @@ public void init() {
                  if (currentLoading != null) {
                      links.removeLoading(currentLoading, true);
                  }
@@ -87,7 +77,7 @@ index 0000000..0000000 100644
                  final int color = processColor(Theme.getColor(Theme.key_chat_linkSelectBackground, resourcesProvider));
                  thisLoading.setColors(
                      Theme.multAlpha(color, .8f),
-@@ -834,7 +835,7 @@ public class AboutLinkCell extends FrameLayout implements Theme.Colorable {
+@@ -834,7 +835,7 @@ private CharSequence buildAccessibilityText() {
              sb.setSpan(new ClickableSpan() {
                  @Override
                  public void onClick(View widget) {
@@ -97,10 +87,10 @@ index 0000000..0000000 100644
              }, start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/LinkSpanDrawable.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/LinkSpanDrawable.java
-index 0000000..0000000 100644
+index 0c82a87169..ac85cf54d4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/LinkSpanDrawable.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/LinkSpanDrawable.java
-@@ -282,6 +282,10 @@ public class LinkSpanDrawable<S extends CharacterStyle> {
+@@ -282,6 +282,10 @@ public static LoadingDrawable makeLoading(Layout layout, CharacterStyle span) {
          }
  
          public static LoadingDrawable makeLoading(Layout layout, CharacterStyle span, float yOffset) {
@@ -111,7 +101,7 @@ index 0000000..0000000 100644
              if (layout == null || span == null || !(layout.getText() instanceof Spanned)) {
                  return null;
              }
-@@ -289,7 +293,7 @@ public class LinkSpanDrawable<S extends CharacterStyle> {
+@@ -289,7 +293,7 @@ public static LoadingDrawable inu_makeLoading(Layout layout, CharacterStyle span
              LinkPath path = new LinkPath(true);
              int start = spanned.getSpanStart(span);
              int end = spanned.getSpanEnd(span);

@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sat, 21 Nov 2026 11:22:42 +0200
-Subject: Add the optional websocket tunnel and leak guard hooks in the connections manager, both behind toggles.
-
----
- .../main/java/org/telegram/tgnet/ConnectionsManager.java  | 8 ++++++++
- 1 file changed, 8 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index 0000000..0000000 100644
+index 7b30c7e3ac..cf23fe45b2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -462,6 +462,7 @@ public class ConnectionsManager extends BaseController {
+@@ -462,6 +462,7 @@ public void sendRequestInternal(TLObject object, RequestDelegate onComplete, Req
              return;
          }
          desu.inugram.helpers.feed.FeedRequestNormalizer.normalize(currentAccount, object);
@@ -19,7 +10,7 @@ index 0000000..0000000 100644
          try {
              NativeByteBuffer buffer = new NativeByteBuffer(object.getObjectSize());
              object.serializeToStream(buffer);
-@@ -739,6 +740,9 @@ public class ConnectionsManager extends BaseController {
+@@ -739,6 +740,9 @@ public void init(int version, int layer, int apiId, String deviceModel, String s
                          proxySettings.getUser(), proxySettings.getPassword(), proxySettings.getSecret());
              }
          }
@@ -29,7 +20,7 @@ index 0000000..0000000 100644
          String installer = "";
          try {
              Context context = ApplicationLoader.applicationContext;
-@@ -1041,6 +1045,10 @@ public class ConnectionsManager extends BaseController {
+@@ -1041,6 +1045,10 @@ public static void onInternalPushReceived(final int currentAccount) {
      }
  
      public static void setProxySettings(boolean enabled, ProxySettings settings) {

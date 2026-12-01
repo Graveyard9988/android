@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 2 Nov 2026 15:19:44 +0200
-Subject: play videos in original quality behind a toggle
-
----
- .../src/main/java/org/telegram/ui/Cells/ChatMessageCell.java    | 1 +
- TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java    | 2 +-
- 2 files changed, 2 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 0000000..0000000 100644
+index ff600b27b4..37750351e8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -9730,6 +9730,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -9730,6 +9730,7 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
                          if (messageObject.hasVideoQualities() && messageObject.thumbQuality != null) {
                              document = messageObject.thumbQuality.document;
                          }
@@ -21,10 +11,10 @@ index 0000000..0000000 100644
                          final String filter = currentMessageObject.isLivePhoto() ? ImageLoader.AUTOPLAY_FILTER_NONLOOP : ImageLoader.AUTOPLAY_FILTER;
                          if (currentMessageObject.videoEditedInfo != null && currentMessageObject.videoEditedInfo.canAutoPlaySourceVideo() && document != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 0000000..0000000 100644
+index eb5a907d83..e8137cba20 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -10887,7 +10887,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -10887,7 +10887,7 @@ public void onSurfaceTextureUpdated(SurfaceTexture surfaceTexture) {
  
              videoPlayer.inu_setMediaDurationMs(currentMessageObject != null ? (long) (currentMessageObject.getDuration() * 1000) : 0);
              if (videoUrises != null) {

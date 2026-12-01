@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sun, 26 Jul 2026 01:27:04 +0300
-Subject: allow saving any story to gallery without premium requirement
-
----
- .../telegram/ui/Stories/PeerStoriesView.java  | 19 +++++++++++++++++--
- 1 file changed, 17 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
-index 0000000..0000000 100644
+index b980cc24f7..150157cc7d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
-@@ -791,6 +791,9 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
+@@ -791,6 +791,9 @@ private void drawLines(Canvas canvas) {
              private void drawLines(Canvas canvas) {
                  if (imageReceiver.hasNotThumb() || (currentStory.isVideo && playerSharedScope.firstFrameRendered || currentStory.isLive && playerSharedScope.firstFrameRendered)) {
                      currentStory.checkSendView();
@@ -21,7 +12,7 @@ index 0000000..0000000 100644
                  }
  
                  float timeProgress = 0;
-@@ -2069,8 +2072,8 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
+@@ -2069,8 +2072,8 @@ protected void onCreate(ActionBarPopupWindow.ActionBarPopupWindowLayout popupLay
                              createQualityItem(popupLayout);
                          }
  
@@ -32,7 +23,7 @@ index 0000000..0000000 100644
                                  ActionBarMenuItem.addItem(popupLayout, R.drawable.msg_gallery, getString(R.string.SaveToGallery), false, resourcesProvider).setOnClickListener(v -> {
                                      saveToGallery();
                                      if (popupMenu != null) {
-@@ -3748,6 +3751,15 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
+@@ -3748,6 +3751,15 @@ private void saveToGallery() {
              MediaController.saveFile(f.toString(), getContext(), isVideo ? 1 : 0, null, null, uri -> {
                  BulletinFactory.createSaveToGalleryBulletin(storyContainer, isVideo, resourcesProvider).show();
              });
@@ -48,7 +39,7 @@ index 0000000..0000000 100644
          } else {
              showDownloadAlert();
          }
-@@ -7149,6 +7161,9 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
+@@ -7149,6 +7161,9 @@ public File getPath() {
                              return file;
                          }
                      }

@@ -1,20 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sat, 3 Oct 2026 13:15:27 +0300
-Subject: Save selected files from profile media and search
-
----
- .../java/org/telegram/messenger/MediaController.java     | 2 +-
- .../java/org/telegram/ui/Components/SearchViewPager.java | 9 +++++++++
- .../org/telegram/ui/Components/SharedMediaLayout.java    | 9 +++++++++
- .../src/main/java/org/telegram/ui/DialogsActivity.java   | 2 +-
- 4 files changed, 20 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 0000000..0000000 100644
+index 045bd7f508..2f7f6136da 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -6511,7 +6511,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -6511,7 +6511,7 @@ private static String buildMotionPhotoXmp(long videoLength) {
                  "<?xpacket end=\"w\"?>";
      }
  
@@ -24,7 +12,7 @@ index 0000000..0000000 100644
              int selectedType = type;
              ContentValues contentValues = new ContentValues();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchViewPager.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchViewPager.java
-index 0000000..0000000 100644
+index d3937ef581..c386f47d0e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchViewPager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchViewPager.java
 @@ -128,6 +128,7 @@ public class SearchViewPager extends ViewPagerFixed implements FilteredSearchVie
@@ -35,7 +23,7 @@ index 0000000..0000000 100644
  
      private ActionBarMenuItem speedItem;
      private ActionBarMenuItem gotoItem;
-@@ -879,6 +880,9 @@ public class SearchViewPager extends ViewPagerFixed implements FilteredSearchVie
+@@ -879,6 +880,9 @@ private void showActionMode(boolean show) {
              }
              gotoItem = actionMode.addItemWithWidth(gotoItemId, R.drawable.msg_message, AndroidUtilities.dp(54), getString(R.string.AccDescrGoToMessage));
              forwardItem = actionMode.addItemWithWidth(forwardItemId, R.drawable.msg_forward, AndroidUtilities.dp(54), getString(R.string.Forward));
@@ -45,7 +33,7 @@ index 0000000..0000000 100644
              deleteItem = actionMode.addItemWithWidth(deleteItemId, R.drawable.msg_delete, AndroidUtilities.dp(54), getString(R.string.Delete));
          }
          if (selectedMessagesCountTextView != null) {
-@@ -937,6 +941,11 @@ public class SearchViewPager extends ViewPagerFixed implements FilteredSearchVie
+@@ -937,6 +941,11 @@ private boolean isSpeedItemVisible() {
      }
  
      public void onActionBarItemClick(int id) {
@@ -58,10 +46,10 @@ index 0000000..0000000 100644
              if (parent == null || parent.getParentActivity() == null) {
                  return;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index 0000000..0000000 100644
+index 619a0be4fb..f73c2f7d54 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-@@ -1615,6 +1615,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -1615,6 +1615,7 @@ public Period(TLRPC.TL_searchResultPosition calendarPeriod) {
      private SharedMediaPreloader sharedMediaPreloader;
  
      private final static int forward = 100;
@@ -69,7 +57,7 @@ index 0000000..0000000 100644
      private final static int delete = 101;
      private final static int gotochat = 102;
      private final static int pin = 103;
-@@ -2046,6 +2047,9 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -2046,6 +2047,9 @@ public void onLayout(int l, int t, int r, int b) {
              if (!isStoriesView()) {
                  gotoItem = createActionModeItem(context, gotochat, R.drawable.msg_message, getString(R.string.AccDescrGoToMessage));
                  forwardItem = createActionModeItem(context, forward, R.drawable.msg_forward, getString(R.string.Forward));
@@ -79,7 +67,7 @@ index 0000000..0000000 100644
              }
  
              pinItem = createActionModeItem(context, pin, R.drawable.msg_pin, getString(R.string.PinMessage));
-@@ -5042,6 +5046,11 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -5042,6 +5046,11 @@ public void setCommonGroupsCount(int count) {
      }
  
      public void onActionBarItemClick(View v, int id) {
@@ -92,10 +80,10 @@ index 0000000..0000000 100644
              if (isAnyStoryPageType(getSelectedTab()) || getSelectedTab() == TAB_BOT_PREVIEWS) {
                  if (selectedFiles[0] != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 0000000..0000000 100644
+index 3b0599ca6f..79eb278bc2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3969,7 +3969,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3969,7 +3969,7 @@ public void onDeletePressed(int id) {
          actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
              @Override
              public void onItemClick(int id) {

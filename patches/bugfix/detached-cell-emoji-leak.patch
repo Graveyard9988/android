@@ -1,19 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Fri, 23 Oct 2026 14:02:59 +0400
-Subject: fix detached message cells leaking chats through animated emoji
-
----
- .../telegram/ui/Cells/ChatMessageCell.java    | 22 +++++++++++++++++--
- .../telegram/ui/Cells/ChatMessagePoll.java    |  4 +++-
- .../ui/Components/AnimatedEmojiSpan.java      |  3 +--
- 3 files changed, 24 insertions(+), 5 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 0000000..0000000 100644
+index 8e17b39da7..151eda55fd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -993,6 +993,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -993,6 +993,8 @@ public void attach() {
              if (pollButtonDrawable != null) {
                  pollButtonDrawable.attach();
              }
@@ -22,7 +11,7 @@ index 0000000..0000000 100644
          }
  
          public void detach() {
-@@ -1002,6 +1004,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -1002,6 +1004,8 @@ public void detach() {
              if (pollButtonDrawable != null) {
                  pollButtonDrawable.detach();
              }
@@ -31,7 +20,7 @@ index 0000000..0000000 100644
          }
  
          public void destroy() {
-@@ -6143,6 +6147,12 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -6143,6 +6147,12 @@ private void checkImageReceiversAttachState() {
                  }
                  animatedEmojiReplyStack = AnimatedEmojiSpan.update(AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, this, false, animatedEmojiReplyStack, drawCompactReply && compactReplyRow != null ? compactReplyRow.text : replyTextLayout);
                  animatedEmojiDescriptionStack = AnimatedEmojiSpan.update(AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, this, false, animatedEmojiDescriptionStack, descriptionLayout);
@@ -44,7 +33,7 @@ index 0000000..0000000 100644
                  updateAnimatedEmojis();
              } else {
                  radialProgress.onDetachedFromWindow();
-@@ -6176,6 +6186,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -6176,6 +6186,8 @@ private void checkImageReceiversAttachState() {
                  AnimatedEmojiSpan.release(this, animatedEmojiDescriptionStack);
                  AnimatedEmojiSpan.release(this, animatedEmojiReplyStack);
                  AnimatedEmojiSpan.release(this, animatedEmojiStack);
@@ -53,7 +42,7 @@ index 0000000..0000000 100644
              }
          }
  
-@@ -6610,6 +6622,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -6610,6 +6622,8 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
              captionOffsetX = 0;
              currentCaption = null;
              explanationLayout = null;
@@ -62,7 +51,7 @@ index 0000000..0000000 100644
              if (poll != null) {
                  poll.explanationTitleLayout = null;
                  poll.currentExplanation = null;
-@@ -7721,7 +7735,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -7721,7 +7735,9 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
                                  restLines = restLinesCount;
                                  descriptionLayout = generateStaticLayout(text, Theme.chat_replyTextPaint, linkPreviewMaxWidth - (isRTL ? smallImageSide + 2 * smallSideMargin : 0), linkPreviewMaxWidth - smallImageSide - 2 * smallSideMargin, restLinesCount, maxLines);
                              }
@@ -73,7 +62,7 @@ index 0000000..0000000 100644
  
                              int height = descriptionLayout.getLineBottom(descriptionLayout.getLineCount() - 1);
                              linkPreviewHeight += height;
-@@ -16966,7 +16982,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -16966,7 +16982,9 @@ public void updateDrawState(TextPaint tp) {
                          if (hasReplyQuote || getMessageObject().replyMessageObject != null && !getMessageObject().replyMessageObject.isSpoilersRevealed) {
                              SpoilerEffect.addSpoilers(this, replyTextLayout, replyTextOffset, replyTextOffset + (inu_isCustomSpoiler ? replySpoilerTextWidth : replyTextWidth), replySpoilersPool, replySpoilers);
                          }
@@ -85,10 +74,10 @@ index 0000000..0000000 100644
                      if (replyNameWidth > replyTextWidth) {
                          replyNameWidth += dp(11);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessagePoll.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessagePoll.java
-index 0000000..0000000 100644
+index 1a090875c8..150bec0467 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessagePoll.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessagePoll.java
-@@ -217,7 +217,9 @@ class ChatMessagePoll {
+@@ -217,7 +217,9 @@ void setMessageContentIfPoll(final MessageObject messageObject, boolean messageI
                          Theme.chat_replyNamePaint, maxWidth - dp(30), Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
                  cell.explanationLayout = new MessageObject.TextLayoutBlocks(messageObject, currentExplanation, Theme.chat_quoteTextPaint, explanationWidth - dp(11));
                  explanationHeight = cell.explanationLayout.textHeight() + dp(26 + 8 + 3) + (explanationContentHeight > 0 ? explanationContentHeight + dp(8 + 6) : 0);
@@ -100,10 +89,10 @@ index 0000000..0000000 100644
          } else {
              TLRPC.TL_messageMediaToDo media = (TLRPC.TL_messageMediaToDo) m;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedEmojiSpan.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedEmojiSpan.java
-index 0000000..0000000 100644
+index 8c9db9f6e1..be39f8e731 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedEmojiSpan.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedEmojiSpan.java
-@@ -556,7 +556,6 @@ public class AnimatedEmojiSpan extends ReplacementSpan {
+@@ -556,7 +556,6 @@ public static EmojiGroupedSpans update(int cacheType, View view, boolean invalid
      public static EmojiGroupedSpans update(int cacheType, View view, boolean invalidateParent, EmojiGroupedSpans prev, boolean clone, Layout... layouts) {
          if (layouts == null || layouts.length <= 0) {
              if (prev != null) {
@@ -111,7 +100,7 @@ index 0000000..0000000 100644
                  prev.release();
              }
              return null;
-@@ -746,7 +745,7 @@ public class AnimatedEmojiSpan extends ReplacementSpan {
+@@ -746,7 +745,7 @@ public static LongSparseArray<AnimatedEmojiDrawable> update(int cacheType, View 
                      }
                  }
                  if (!found) {

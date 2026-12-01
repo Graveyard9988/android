@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sat, 14 Nov 2026 14:40:44 +0200
-Subject: Optional Open chat and Close buttons in the press-and-hold chat preview menu.
-
----
- .../java/org/telegram/ui/ActionBar/ActionBarLayout.java     | 6 ++++++
- .../src/main/java/org/telegram/ui/DialogsActivity.java      | 2 ++
- 2 files changed, 8 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-index 0000000..0000000 100644
+index bd25e4f89e..4b8f4ea48e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-@@ -2593,6 +2593,12 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -2593,6 +2593,12 @@ public void movePreviewFragment(float dy) {
  
      @Override
      public void expandPreviewFragment() {
@@ -26,10 +16,10 @@ index 0000000..0000000 100644
          inPreviewMode = false;
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 0000000..0000000 100644
+index d7a0fea55d..f73003acda 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -9256,6 +9256,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9256,6 +9256,8 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
              previewMenu[0].addView(deleteItem);
          }
  

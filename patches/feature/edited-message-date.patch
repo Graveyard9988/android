@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Fri, 9 Oct 2026 02:45:43 +0200
-Subject: customizable edit date mode (send date vs edit date)
-
----
- .../main/java/org/telegram/ui/Cells/ChatMessageCell.java    | 6 +++---
- .../org/telegram/ui/Components/MessagePrivateSeenView.java  | 4 ++--
- 2 files changed, 5 insertions(+), 5 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 0000000..0000000 100644
+index b018e46c10..cb6cdaf21d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -15641,13 +15641,13 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -15641,13 +15641,13 @@ public static String timeString(MessageObject current, MessageObject message, bo
          } else if (current.isRepostPreview) {
              return LocaleController.formatSmallDateChat(message.messageOwner.date) + ", " + LocaleController.getInstance().getFormatterDay().format((long) (message.messageOwner.date) * 1000);
          } else if (edited) {
@@ -30,10 +20,10 @@ index 0000000..0000000 100644
                  // A widget keeps its time alone in Saved Messages: the pill over its corner stays short.
                  && !(MessageObject.getMedia(current.messageOwner) instanceof TLRPC.TL_messageMediaWidget)) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePrivateSeenView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePrivateSeenView.java
-index 0000000..0000000 100644
+index 6fd1e6fa8b..df0872a9a3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePrivateSeenView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePrivateSeenView.java
-@@ -90,7 +90,7 @@ public class MessagePrivateSeenView extends FrameLayout {
+@@ -90,7 +90,7 @@ public MessagePrivateSeenView(Context context, int type, @NonNull MessageObject 
          addView(iconView, LayoutHelper.createFrame(24, 24, Gravity.LEFT | Gravity.CENTER_VERTICAL, 11, 0, 0, 0));
          int icon;
          if (type == TYPE_EDIT) {
@@ -42,7 +32,7 @@ index 0000000..0000000 100644
                  R.drawable.outline_message_time_24:
                  R.drawable.menu_edited_stamp;
          } else if (type == TYPE_FORWARD) {
-@@ -137,7 +137,7 @@ public class MessagePrivateSeenView extends FrameLayout {
+@@ -137,7 +137,7 @@ private void request() {
              valueLayout.setAlpha(1f);
              loadingView.setAlpha(0f);
              premiumTextView.setVisibility(View.GONE);

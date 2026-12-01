@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Wed, 7 Oct 2026 12:57:41 +0300
-Subject: Chat keyboard: scroll on typing and quote keyboard.
-
----
- .../src/main/java/org/telegram/ui/ChatActivity.java        | 7 ++++++-
- 1 file changed, 6 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 39b94b46a7..31df3fe07e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -6966,7 +6966,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -6966,7 +6966,7 @@ public void onScrollStateChanged(RecyclerView recyclerView, int newState) {
                          wasManualScroll = true;
                          scrollingChatListView = true;
                      } else if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
@@ -20,7 +11,7 @@ index 0000000..0000000 100644
                              if (isKeyboardVisible()) {
                                  AndroidUtilities.hideKeyboard(getParentActivity().getCurrentFocus());
                              } else if (chatActivityEnterView != null) {
-@@ -36194,6 +36194,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -36194,6 +36194,11 @@ public boolean didSelectDialogs(DialogsActivity fragment, ArrayList<MessagesStor
                              }
                          };
                          chatActivity.showFieldPanelForReplyQuote(replyingMessageObject, replyingQuote);

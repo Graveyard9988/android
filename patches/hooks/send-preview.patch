@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Wed, 2 Sep 2026 05:51:44 +0400
-Subject: hook for fork rows in the send preview sheet
-
----
- .../java/org/telegram/ui/Components/ChatActivityEnterView.java  | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 0000000..0000000 100644
+index c3a584eb76..1230f4df0d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -7389,7 +7389,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -7389,7 +7389,7 @@ public void didSelectDate(boolean notify, int scheduleDate, int scheduleRepeatPe
          }
          messageSendPreview.setItemOptions(options);
  

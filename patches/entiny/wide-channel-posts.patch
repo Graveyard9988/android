@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Thu, 12 Nov 2026 18:05:57 +0200
-Subject: Stretch channel posts, photos and albums to the chat width.
-
----
- .../org/telegram/messenger/MessageObject.java | 24 +++++++++++++++++--
- .../telegram/ui/Cells/ChatMessageCell.java    | 21 +++++++++++++++-
- 2 files changed, 42 insertions(+), 3 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 0000000..0000000 100644
+index bd5bf818fc..e52a02fb3e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -1398,6 +1398,7 @@ public class MessageObject {
+@@ -1398,6 +1398,7 @@ public GroupedMessagePosition getPosition(MessageObject msg) {
          }
  
          private int maxSizeWidth = 800;
@@ -20,7 +10,7 @@ index 0000000..0000000 100644
  
          public final TransitionParams transitionParams = new TransitionParams();
  
-@@ -1440,6 +1441,7 @@ public class MessageObject {
+@@ -1440,6 +1441,7 @@ public void calculate() {
  
              maxSizeWidth = 800;
              int firstSpanAdditionalSize = 200;
@@ -28,7 +18,7 @@ index 0000000..0000000 100644
  
              int count = messages.size();
              if (count == 1) {
-@@ -1549,6 +1551,10 @@ public class MessageObject {
+@@ -1549,6 +1551,10 @@ public void calculate() {
                  maxSizeWidth -= 50;
                  firstSpanAdditionalSize += 50;
              }
@@ -39,7 +29,7 @@ index 0000000..0000000 100644
  
              int minHeight = dp(120);
              int minWidth = (int) (dp(120) / (Math.min(AndroidUtilities.displaySize.x, AndroidUtilities.displaySize.y) / (float) maxSizeWidth));
-@@ -7148,7 +7154,7 @@ public class MessageObject {
+@@ -7148,7 +7154,7 @@ public boolean checkLayout() {
              // A rich message fills its max width, so any change of it must regenerate the layout
              // (e.g. a Fold's inner tablet chat pane is only ~18dp wider than its cover screen).
              final int tolerance = type == TYPE_ARTICLE ? 0 : dp(52);
@@ -48,7 +38,7 @@ index 0000000..0000000 100644
                  layoutCreated = false;
              }
          }
-@@ -8811,7 +8817,7 @@ public class MessageObject {
+@@ -8811,7 +8817,7 @@ public boolean isEmbedVideo() {
          return isEmbedVideoCached = messageOwner != null && messageOwner.media != null && messageOwner.media.webpage != null && !TextUtils.isEmpty(WebPlayerView.getYouTubeVideoId(messageOwner.media.webpage.url));
      }
  
@@ -57,7 +47,7 @@ index 0000000..0000000 100644
          if (preview && parentWidth > 0)
              return parentWidth;
          if (AndroidUtilities.isTablet())
-@@ -8892,6 +8898,7 @@ public class MessageObject {
+@@ -8892,6 +8898,7 @@ public int getMaxMessageTextWidth() {
          if (emojiOnlyCount >= 1 && totalAnimatedEmojiCount <= 100 && (emojiOnlyCount - totalAnimatedEmojiCount) < (SharedConfig.getDevicePerformanceClass() >= SharedConfig.PERFORMANCE_CLASS_HIGH ? 100 : 50) && (hasValidReplyMessageObject() || isForwarded())) {
              maxWidth = Math.min(maxWidth, (int) (generatedWithMinSize * .65f));
          }
@@ -65,7 +55,7 @@ index 0000000..0000000 100644
          return maxWidth;
      }
  
-@@ -9065,6 +9072,7 @@ public class MessageObject {
+@@ -9065,6 +9072,7 @@ public void onWidgetMessageSent(int oldId) {
      }
  
      public void generateLayout(TLRPC.User fromUser) {
@@ -73,7 +63,7 @@ index 0000000..0000000 100644
          if (type == TYPE_ARTICLE) {
              final int maxWidth = getMaxMessageTextWidth();
              if (richLayout == null || messageOwner != null && richLayout.needsUpdate(getDisplayRichMessage(), maxWidth)) {
-@@ -10481,6 +10489,18 @@ public class MessageObject {
+@@ -10481,6 +10489,18 @@ public static boolean isOut(TLRPC.Message message) {
  
      // cached: checked while drawing, and a message doesn't change its dialog
      private byte agentBotDialog; // 0 unknown, 1 no, 2 yes
@@ -93,10 +83,10 @@ index 0000000..0000000 100644
      public boolean isCompactMode() {
          if (SharedConfig.compactMode) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 0000000..0000000 100644
+index 0e94b4508a..2494200615 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -6299,6 +6299,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -6299,6 +6299,7 @@ private void cancelLoading(MessageObject messageObject) {
      public MultiLayoutTypingAnimator botDraftTypingAnimator;
  
      public void setMessageContent(MessageObject messageObject, MessageObject.GroupedMessages groupedMessages, boolean bottomNear, boolean topNear, boolean firstInChat, boolean lastInChatList) {
@@ -104,7 +94,7 @@ index 0000000..0000000 100644
          if (messageObject.checkLayout() || currentPosition != null && lastHeight != AndroidUtilities.displaySize.y) {
              currentMessageObject = null;
          }
-@@ -6526,6 +6527,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -6526,6 +6527,10 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
                  }
                  drawSummarizeButton = false;
              }
@@ -115,7 +105,7 @@ index 0000000..0000000 100644
              hasReplyQuote = false;
              isReplyQuote = false;
              isReplyTaskOrPollOption = false;
-@@ -6977,6 +6982,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -6977,6 +6982,7 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
                      // matches MessageObject#getMaxMessageTextWidth: full chat width minus 16dp on each side
                      maxWidth = getCompactContentWidth();
                  }
@@ -123,7 +113,7 @@ index 0000000..0000000 100644
                  drawName = drawAvatar || hasCompactNameAvatar() || isPinnedChat || isSavedChat && !messageObject.isOutOwner() && (messageObject.getSavedDialogId() < 0 || messageObject.getSavedDialogId() == UserObject.ANONYMOUS) || (messageObject.messageOwner.peer_id != null && messageObject.messageOwner.peer_id.channel_id != 0 && (!messageObject.isOutOwner() || messageObject.isSupergroup())) || messageObject.isImportedForward() && messageObject.messageOwner.fwd_from.from_id == null;
  
                  availableTimeWidth = maxWidth;
-@@ -9207,7 +9213,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -9207,7 +9213,10 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
                          documentAttach = messageObject.getDocument();
                          documentAttachType = DOCUMENT_ATTACH_TYPE_ROUND;
                      } else {
@@ -135,7 +125,7 @@ index 0000000..0000000 100644
                              photoWidth = (int) (AndroidUtilities.getMinTabletSide() * 0.7f);
                          } else {
                              if (
-@@ -9416,6 +9425,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -9416,6 +9425,11 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
                          h = (int) (0.61f * w);
                      }
  
@@ -147,7 +137,7 @@ index 0000000..0000000 100644
                      int widthForCaption = 0;
                      int widthCaptionMin = -1;
                      boolean fixPhotoWidth = false;
-@@ -9992,6 +10006,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -9992,6 +10006,7 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
  
              if ((currentPosition == null || currentMessageObject.isMusic() || currentMessageObject.type == MessageObject.TYPE_PAID_MEDIA || currentMessageObject.isDocument()) && !messageObject.isSponsored() && !messageObject.isAnyKindOfSticker() && addedCaptionHeight == 0 && !messageObject.isExpiredStory() && !messageObject.isUnsupported()) {
                  int addCaptionLayoutWidth = 0;
@@ -155,7 +145,7 @@ index 0000000..0000000 100644
                  int width = backgroundWidth;
                  if ((currentMessageObject.type == MessageObject.TYPE_VOICE || isRoundVideo) && messageObject.isVoiceTranscriptionOpen() && messageObject.getFactCheck() == null) {
                      if (AndroidUtilities.isTablet()) {
-@@ -10198,6 +10213,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -10198,6 +10213,7 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
              }
  
              final int separatorHeight = dp(4 + 4);
@@ -163,7 +153,7 @@ index 0000000..0000000 100644
              if (!messageObject.isRestrictedMessage && !messageObject.isRepostPreview && (currentPosition == null || currentMessagesGroup != null && currentMessagesGroup.isDocuments && currentPosition.last) && (inlineButtons != null) && !messageObject.hasExtendedMedia()) {
                  ensureBotKeyboard().layoutButtons(messageObject, inlineButtons, separatorHeight, drawAvatar);
              } else {
-@@ -11600,6 +11616,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -11600,6 +11616,7 @@ private void calcBackgroundWidth(int maxWidth, int timeMore, int maxChildWidth) 
              // there is no bubble: span exactly the text width so time, labels and reply end 16dp from the edge
              backgroundWidth = maxWidth + dp(31);
          }
@@ -171,7 +161,7 @@ index 0000000..0000000 100644
      }
  
      public boolean setHighlightedText(String text) {
-@@ -24325,6 +24342,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -24325,6 +24342,8 @@ public boolean isCompactMode() {
          return currentMessageObject != null ? currentMessageObject.isCompactMode() : Theme.isCompactMode(resourcesProvider);
      }
  

@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Sat, 4 Jul 2026 22:52:54 +0400
-Subject: properly handle swipes while switching tabs in shared media panel
-
----
- .../ui/Components/SharedMediaLayout.java      | 70 +++++++++++++++++--
- 1 file changed, 66 insertions(+), 4 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index 0000000..0000000 100644
+index a704757e69..e660ac9502 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-@@ -1628,6 +1628,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -1628,6 +1628,7 @@ public Period(TLRPC.TL_searchResultPosition calendarPeriod) {
      private boolean maybeStartTracking;
      private int startedTrackingX;
      private int startedTrackingY;
@@ -19,7 +10,7 @@ index 0000000..0000000 100644
      private VelocityTracker velocityTracker;
  
      protected boolean isActionModeShowed;
-@@ -5487,7 +5488,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -5487,7 +5488,7 @@ private boolean prepareForMoving(MotionEvent ev, boolean forward) {
          maybeStartTracking = false;
          startedTracking = true;
          onTabScroll(true);
@@ -28,7 +19,7 @@ index 0000000..0000000 100644
          setHeaderEnabled(false);
          scrollSlidingTextTabStrip.setEnabled(false);
          mediaPages[1].selectedType = id;
-@@ -5614,11 +5615,57 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -5614,11 +5615,57 @@ public RecyclerListView getCurrentListView() {
  
      private boolean disableScrolling;
  
@@ -87,7 +78,7 @@ index 0000000..0000000 100644
          if (profileActivity.getParentLayout() != null && !profileActivity.getParentLayout().checkTransitionAnimation() && !checkTabsAnimationInProgress() && !isInPinchToZoomTouchMode) {
              if (ev != null) {
                  if (velocityTracker == null) {
-@@ -5631,13 +5678,14 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -5631,13 +5678,14 @@ public boolean onTouchEvent(MotionEvent ev) {
                  }
              }
              if (ev != null && ev.getAction() == MotionEvent.ACTION_DOWN && !startedTracking && !maybeStartTracking && ev.getY() >= pagesTabsTop + dp(48 + 42)) {
@@ -103,7 +94,7 @@ index 0000000..0000000 100644
                  int dy = Math.abs((int) ev.getY() - startedTrackingY);
                  if (startedTracking && (animatingForward && dx > 0 || !animatingForward && dx < 0)) {
                      if (!prepareForMoving(ev, dx < 0)) {
-@@ -5648,6 +5696,10 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -5648,6 +5696,10 @@ public boolean onTouchEvent(MotionEvent ev) {
                          mediaPages[1].setTranslationX(animatingForward ? mediaPages[0].getMeasuredWidth() : -mediaPages[0].getMeasuredWidth());
                          selectTabWithId(mediaPages[1].selectedType, 0);
                          onTabProgress(getTabProgress());
@@ -114,7 +105,7 @@ index 0000000..0000000 100644
                      }
                  }
                  if (maybeStartTracking && !startedTracking) {
-@@ -5713,7 +5765,17 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -5713,7 +5765,17 @@ private void stopScroll(MotionEvent ev) {
          if (startedTracking) {
              float x = mediaPages[0].getX();
              tabsAnimation = new AnimatorSet();

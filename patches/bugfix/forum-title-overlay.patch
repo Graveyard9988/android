@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Mon, 12 Oct 2026 17:24:41 +0200
-Subject: Fix connection title over forum header
-
----
- .../src/main/java/org/telegram/ui/DialogsActivity.java      | 6 ++++++
- 1 file changed, 6 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 0000000..0000000 100644
+index a45f74cd7a..14b547e825 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3193,6 +3193,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3193,6 +3193,9 @@ public void hideActionMode() {
  
      @Override
      public void setTitleOverlayText(String title, int titleId, Runnable action) {
@@ -21,7 +12,7 @@ index 0000000..0000000 100644
          super.setTitleOverlayText(title, titleId, action);
          if (actionBar != null && selectAnimatedEmojiDialog != null && selectAnimatedEmojiDialog.getContentView() instanceof SelectAnimatedEmojiDialog) {
              SimpleTextView textView = actionBar.getTitleTextView();
-@@ -5660,6 +5663,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -5660,6 +5663,9 @@ public void openAnimationFinished(boolean backward) {
                  updateFilterTabs(false, true);
                  checkUi_searchFieldHint();
                  updateDialogsHint();

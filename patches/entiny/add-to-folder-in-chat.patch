@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sat, 21 Nov 2026 22:38:55 +0200
-Subject: Add to folder in the chat three-dot menu, behind a toggle that is off by default.
-
----
- .../src/main/java/org/telegram/ui/ChatActivity.java         | 6 ++++++
- .../org/telegram/ui/Components/FiltersListBottomSheet.java  | 2 +-
- 2 files changed, 7 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index dc2c6081ab..17f91db3f0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -1737,6 +1737,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -1737,6 +1737,7 @@ public void willHidePhotoViewer() {
      private final static int chat_menu_search = -1;
      private final static int chat_menu_options = -2;
      public final static int clear_history = 15;
@@ -20,7 +10,7 @@ index 0000000..0000000 100644
      public final static int delete_chat = 16;
      public final static int share_contact = 17;
      private final static int mute = 18;
-@@ -3983,6 +3984,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -3985,6 +3986,8 @@ public void onItemClick(final int id) {
                              BulletinFactory.of(ChatActivity.this).createDownloadBulletin(isMusic ? BulletinFactory.FileType.AUDIOS : BulletinFactory.FileType.UNKNOWNS, count, themeDelegate).show();
                          }
                      });
@@ -29,7 +19,7 @@ index 0000000..0000000 100644
                  } else if (id == chat_enc_timer) {
                      if (getParentActivity() == null) {
                          return;
-@@ -4611,6 +4614,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -4613,6 +4616,9 @@ public void toggleMute() {
              if (currentUser != null && currentUser.self && getDialogId() != UserObject.VERIFY) {
                  headerItem.lazilyAddSubItem(add_shortcut, R.drawable.msg_home, LocaleController.getString(R.string.AddShortcut));
              }
@@ -40,10 +30,10 @@ index 0000000..0000000 100644
                  clearHistoryItem = headerItem.lazilyAddSubItem(clear_history, R.drawable.msg_clear,
                      LocaleController.getString(UserObject.isBotForum(currentUser) ? R.string.ClearAllHistory : R.string.ClearHistory));
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
-index 0000000..0000000 100644
+index 8275cbbe12..1ee075be50 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
-@@ -89,7 +89,7 @@ public class FiltersListBottomSheet extends BottomSheet implements NotificationC
+@@ -89,7 +89,7 @@ public interface FiltersListBottomSheetDelegate {
      private final BaseFragment fragment;
      private final TLRPC.Dialog inu_dialog;
  

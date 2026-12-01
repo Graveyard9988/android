@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Wed, 17 Jun 2026 18:22:40 +0400
-Subject: fix photo zoom/video progress resetting on message edit
-
----
- TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java | 4 ++--
- 1 file changed, 2 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 0000000..0000000 100644
+index fbb9f522a7..8b36ab26b5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -15759,7 +15759,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -15759,7 +15759,7 @@ private void setImageIndex(int index, boolean init, boolean animateCaption, bool
  
          int prevIndex = currentIndex;
          currentIndex = index;
@@ -20,7 +11,7 @@ index 0000000..0000000 100644
  
          boolean isVideo = false;
          boolean isLivePhoto = false;
-@@ -15780,7 +15780,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -15780,7 +15780,7 @@ private void setImageIndex(int index, boolean init, boolean animateCaption, bool
              }
              MessageObject newMessageObject = imagesArr.get(currentIndex);
              final boolean noforwards = newMessageObject != null && (MessagesController.getInstance(currentAccount).isPeerNoForwards(newMessageObject.getDialogId()) || (newMessageObject.messageOwner != null && newMessageObject.messageOwner.noforwards) || newMessageObject.hasRevealedExtendedMedia());

@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Sat, 17 Oct 2026 22:26:33 +0200
-Subject: fix sqlite picking slow plans on some storage queries
-
----
- .../messenger/MediaDataController.java        |  2 +-
- .../telegram/messenger/MessagesStorage.java   | 23 +++++++++----------
- 2 files changed, 12 insertions(+), 13 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-index 0000000..0000000 100644
+index 88276b628a..c55a389473 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-@@ -5608,7 +5608,7 @@ public class MediaDataController extends BaseController {
+@@ -5608,7 +5608,7 @@ public void increasePeerRaiting(long dialogId) {
              try {
                  int lastTime = 0;
                  int lastMid = 0;
@@ -22,10 +12,10 @@ index 0000000..0000000 100644
                      lastMid = cursor.intValue(0);
                      lastTime = cursor.intValue(1);
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 0000000..0000000 100644
+index f3a7edd7a7..f0d8a67c39 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -4193,7 +4193,7 @@ public class MessagesStorage extends BaseController {
+@@ -4193,7 +4193,7 @@ public void loadUnreadMessages() {
                              if (chat != null && (ChatObject.isNotInChat(chat) || chat.min || chat.migrated_to != null)) {
                                  long did = -chat.id;
                                  database.executeFast("UPDATE dialogs SET unread_count = 0 WHERE did = " + did).stepThis().dispose();
@@ -34,7 +24,7 @@ index 0000000..0000000 100644
                                  chats.remove(a);
                                  a--;
                                  pushDialogs.remove(did);
-@@ -9356,9 +9356,9 @@ public class MessagesStorage extends BaseController {
+@@ -9356,9 +9356,9 @@ public void getUnreadMention(long dialog_id, long topicId, int expectedCount, In
              try {
                  int result;
                  if (topicId != 0) {
@@ -46,7 +36,7 @@ index 0000000..0000000 100644
                  }
                  if (cursor.next() && cursor.intValue(1) == expectedCount) {
                      result = cursor.intValue(0);
-@@ -15343,25 +15343,25 @@ public class MessagesStorage extends BaseController {
+@@ -15343,25 +15343,25 @@ private ArrayList<Long> markMessagesAsDeletedInternal(long dialogId, ArrayList<I
                  for (int i = 0; i < 5; i++) {
                      if (i == 0) {
                          if (dialogId != 0) {
@@ -79,7 +69,7 @@ index 0000000..0000000 100644
                      }
                      TLRPC.TL_messageEmpty emptyMessage = new TLRPC.TL_messageEmpty();
                      NativeByteBuffer data = new NativeByteBuffer(emptyMessage.getObjectSize());
-@@ -15369,9 +15369,8 @@ public class MessagesStorage extends BaseController {
+@@ -15369,9 +15369,8 @@ private ArrayList<Long> markMessagesAsDeletedInternal(long dialogId, ArrayList<I
  
                      state.requery();
                      state.bindByteBuffer(1, data);

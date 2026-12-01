@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Wed, 13 May 2026 18:52:11 +0200
-Subject: Long-tap forward in message menu to forward without sender or caption
-
----
- .../src/main/java/org/telegram/ui/ChatActivity.java        | 7 +++++--
- .../src/main/java/org/telegram/ui/DialogsActivity.java     | 4 ++++
- 2 files changed, 9 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index f256ebe4b2..8fb3c2b026 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -16017,6 +16017,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -16017,6 +16017,7 @@ public void showFieldPanel(boolean show, MessageObject messageObjectToReply, Mes
                      messagePreviewParams.attach(forwardingPreviewView);
                  }
                  messagePreviewParams.updateForward(messageObjectsToForward, dialog_id);
@@ -20,7 +10,7 @@ index 0000000..0000000 100644
                  if (messagePreviewParams.isEmpty() && editingMessageObject == null) {
                      messagePreviewParams = null;
                  }
-@@ -32325,7 +32326,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -32325,7 +32326,7 @@ public void setAutoDeleteHistory(int time, int action) {
              final boolean showSponsorInfo = !suggestEdit && !isEphemeral && selectedObject != null && selectedObject.isSponsored() && (selectedObject.sponsoredInfo != null || selectedObject.sponsoredAdditionalInfo != null || selectedObject.sponsoredUrl != null && !selectedObject.sponsoredUrl.startsWith("https://" + getMessagesController().linkPrefix));
              final boolean isReactionsAvailableFinal = !suggestEdit && isReactionsAvailable;
  
@@ -29,7 +19,7 @@ index 0000000..0000000 100644
              if (isReactionsViewAvailable || showMessageSeen || showSponsorInfo) {
                  flags |= ActionBarPopupWindow.ActionBarPopupWindowLayout.FLAG_USE_SWIPEBACK;
              }
-@@ -34721,6 +34722,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -34721,6 +34722,7 @@ public void processSelectedOption(int option) {
                  break;
              }
              case OPTION_FORWARD: {
@@ -37,7 +27,7 @@ index 0000000..0000000 100644
                  if (getMessagesController().isFrozen()) {
                      AccountFrozenAlert.show(currentAccount);
                      selectedObject = null;
-@@ -35859,8 +35861,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -35859,8 +35861,9 @@ public boolean didSelectDialogs(DialogsActivity fragment, ArrayList<MessagesStor
                          params.suggestionParams = messageSuggestionParams;
                          getSendMessagesHelper().sendMessage(params);
                      }
@@ -49,10 +39,10 @@ index 0000000..0000000 100644
                  createUndoView();
                  if (undoView != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 0000000..0000000 100644
+index f2fd4f7327..9e8fc64f5a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -12300,6 +12300,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -12300,6 +12300,10 @@ private boolean onSendLongClick(View view) {
          final boolean multipleMedia = sharedMediaEntries != null && sharedMediaEntries.size() > 1;
  
          ItemOptions.makeOptions(this, view)

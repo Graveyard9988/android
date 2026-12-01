@@ -1,21 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Sun, 5 Jul 2026 21:15:49 +0400
-Subject: spoilers for web previews (when the link is covered with a spoiler)
-
----
- .../telegram/ui/Cells/ChatMessageCell.java    | 37 +++++++++++--------
- .../ui/Cells/ChatMessageLinkPreview.java      | 14 +++++--
- .../org/telegram/ui/Cells/DialogCell.java     |  7 ++--
- .../java/org/telegram/ui/ChatActivity.java    |  4 +-
- .../Components/spoilers/SpoilerEffect2.java   |  2 +-
- 5 files changed, 39 insertions(+), 25 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 0000000..0000000 100644
+index e0331b5737..c923c98c2c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -1169,12 +1169,12 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -1169,12 +1169,12 @@ public float getLastTouchY() {
      public boolean captionAbove;
      boolean isSmallImage;
      boolean drawImageButton;
@@ -31,7 +18,7 @@ index 0000000..0000000 100644
      private boolean animatingNoSoundPlaying;
      private int animatingNoSound;
      private float animatingNoSoundProgress;
-@@ -1428,7 +1428,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -1428,7 +1428,7 @@ class LoadingDrawableLocation {
      private boolean drawContinueBotTopic;
      int pressedBotButton;
  
@@ -40,7 +27,7 @@ index 0000000..0000000 100644
      private boolean isSpoilerRevealing;
  
      private boolean checkFileLoad;
-@@ -1672,6 +1672,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -1672,6 +1672,7 @@ class LoadingDrawableLocation {
      private float mediaSpoilerRevealMaxRadius;
      private SpoilerEffect2 mediaSpoilerEffect2;
      private Integer mediaSpoilerEffect2Index;
@@ -48,7 +35,7 @@ index 0000000..0000000 100644
  
  //    private Drawable startsAtDrawable;
  //    private Text startsAtText, startsAtTextShorter;
-@@ -3144,7 +3145,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -3144,7 +3145,7 @@ private boolean checkOtherButtonMotionEvent(MotionEvent event) {
                  || hasGamePreview || hasInvoicePreview
              );
          }
@@ -57,7 +44,7 @@ index 0000000..0000000 100644
              return false;
          }
  
-@@ -3651,6 +3652,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -3651,6 +3652,7 @@ public boolean checkSpoilersMotionEvent(MotionEvent event, int n) {
                          block.spoilers.clear();
                      }
                  }
@@ -65,7 +52,7 @@ index 0000000..0000000 100644
                  invalidate();
              }));
              if (explanationLayout != null) {
-@@ -3698,6 +3700,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -3698,6 +3700,7 @@ public boolean checkSpoilersMotionEvent(MotionEvent event, int n) {
                  }
              }
  
@@ -73,7 +60,7 @@ index 0000000..0000000 100644
              spoilerPressed = null;
              return true;
          }
-@@ -5929,6 +5932,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -5929,6 +5932,7 @@ protected void onDetachedFromWindow() {
          if (mediaSpoilerEffect2 != null) {
              mediaSpoilerEffect2.detach(this);
          }
@@ -81,7 +68,7 @@ index 0000000..0000000 100644
          if (channelRecommendationsCell != null) {
              channelRecommendationsCell.onDetachedFromWindow();
          }
-@@ -6071,6 +6075,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -6071,6 +6075,7 @@ protected void onAttachedToWindow() {
                  mediaSpoilerEffect2.attach(this);
              }
          }
@@ -89,7 +76,7 @@ index 0000000..0000000 100644
          if (channelRecommendationsCell != null) {
              channelRecommendationsCell.onAttachedToWindow();
          }
-@@ -6247,7 +6252,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -6247,7 +6252,7 @@ private void cancelLoading(MessageObject messageObject) {
  
      public MultiLayoutTypingAnimator botDraftTypingAnimator;
  
@@ -98,7 +85,7 @@ index 0000000..0000000 100644
          if (messageObject.checkLayout() || currentPosition != null && lastHeight != AndroidUtilities.displaySize.y) {
              currentMessageObject = null;
          }
-@@ -8223,7 +8228,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -8223,7 +8228,7 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
                              } else if (documentAttachType == DOCUMENT_ATTACH_TYPE_VIDEO) {
                                  photoImage.setNeedsQualityThumb(true);
                                  photoImage.setShouldGenerateQualityThumb(true);
@@ -107,7 +94,7 @@ index 0000000..0000000 100644
                                      (currentMessageObject.mediaExists || currentMessageObject.attachPathExists) ||
                                      messageObject.canStreamVideo() && DownloadController.getInstance(currentAccount).canDownloadMedia(currentMessageObject)
                                  )) {
-@@ -8253,7 +8258,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -8253,7 +8258,7 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
                                      autoDownload = false;
                                  }
                                  String filter = currentPhotoObject instanceof TLRPC.TL_photoStrippedSize || "s".equals(currentPhotoObject.type) ? currentPhotoFilterThumb : currentPhotoFilter;
@@ -116,7 +103,7 @@ index 0000000..0000000 100644
                                      autoPlayingMedia = true;
                                      TLRPC.VideoSize videoSize = MessageObject.getDocumentVideoThumb(document);
                                      if (!messageObject.mediaExists && videoSize != null && (currentPhotoObject == null || currentPhotoObjectThumb == null)) {
-@@ -10434,7 +10439,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -10434,7 +10439,7 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
              }
              oldPollButtons.clear();
  
@@ -125,7 +112,7 @@ index 0000000..0000000 100644
                  mediaSpoilerEffect = null;
              }
              if (unlockSpoilerEffect != null && unlockLayout == null) {
-@@ -10514,6 +10519,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -10514,6 +10519,8 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
  
          highlightCaptionToSetStart = highlightCaptionToSetEnd = -1;
  
@@ -134,7 +121,7 @@ index 0000000..0000000 100644
          updateFlagSecure();
      }
  
-@@ -13057,7 +13064,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -13057,7 +13064,7 @@ public void drawContent(Canvas canvas, boolean preview) {
              }
          }
          if (documentAttachType == DOCUMENT_ATTACH_TYPE_GIF && !isCompactMode()) {
@@ -143,7 +130,7 @@ index 0000000..0000000 100644
                  int oldAlpha = ((BitmapDrawable) Theme.chat_msgMediaMenuDrawable).getPaint().getAlpha();
                  Theme.chat_msgMediaMenuDrawable.setAlpha((int) (oldAlpha * controlsAlpha));
                  setDrawableBounds(Theme.chat_msgMediaMenuDrawable, otherX = (int) (photoImage.getImageX() + photoImage.getImageWidth() - dp(14)), otherY = (int) (photoImage.getImageY() + dp(8.1f)));
-@@ -15280,7 +15287,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -15280,7 +15287,7 @@ public void onSuccessDownload(String fileName) {
              } else {
                  radialProgress.setProgress(1, true);
              }
@@ -152,7 +139,7 @@ index 0000000..0000000 100644
                  if (documentAttachType == DOCUMENT_ATTACH_TYPE_ROUND) {
                      photoImage.setImage(ImageLocation.getForDocument(documentAttach), ImageLoader.AUTOPLAY_FILTER, ImageLocation.getForObject(currentPhotoObject, photoParentObject), currentPhotoObject instanceof TLRPC.TL_photoStrippedSize || currentPhotoObject != null && "s".equals(currentPhotoObject.type) ? currentPhotoFilterThumb : currentPhotoFilter, ImageLocation.getForObject(currentPhotoObjectThumb, photoParentObject), currentPhotoFilterThumb, currentPhotoObjectThumbStripped, documentAttach.size, null, currentMessageObject, 0);
                      photoImage.setAllowStartAnimation(true);
-@@ -16478,7 +16485,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -16478,7 +16485,7 @@ void setMessageObjectInternal(MessageObject messageObject) {
                      ImageLocation photoImageLocation = null;
                      Drawable photoImageThumb = null;
                      if (messageObject.replyMessageObject != null) {
@@ -161,7 +148,7 @@ index 0000000..0000000 100644
                          photoSize = FileLoader.getClosestPhotoSizeWithSize(messageObject.replyMessageObject.photoThumbs2, 320);
                          thumbPhotoSize = FileLoader.getClosestPhotoSizeWithSize(messageObject.replyMessageObject.photoThumbs2, 40);
                          photoObject = messageObject.replyMessageObject.photoThumbsObject2;
-@@ -17564,7 +17571,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -17564,7 +17571,7 @@ public void drawInternal(Canvas canvas) {
              drawNamesLayout(canvas, 1f);
          }
  
@@ -170,7 +157,7 @@ index 0000000..0000000 100644
              drawOverlays(canvas);
          }
          if ((drawTime || !mediaBackground) && !forceNotDrawTime && !transitionParams.animateBackgroundBoundsInner && !(enterTransitionInProgress && !currentMessageObject.isVoice()) && (!currentMessageObject.isQuickReply() || currentMessageObject.isSendError())) {
-@@ -20159,7 +20166,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -20159,7 +20166,7 @@ public void drawNamesLayout(Canvas canvas, float alpha) {
                      replyImageReceiver.setImageCoords(replySelectorRect.left + dp(8), replySelectorRect.top + dp((isReplyQuote && replyTextLayout != null && replyTextLayout.getLineCount() <= 1 ? 2 : 0) + 5), replyImageSz, replyImageSz);
                      replyImageReceiver.draw(canvas);
  
@@ -179,7 +166,7 @@ index 0000000..0000000 100644
                          int[] rad = replyImageReceiver.getRoundRadius();
                          mediaSpoilerRadii[0] = mediaSpoilerRadii[1] = rad[0];
                          mediaSpoilerRadii[2] = mediaSpoilerRadii[3] = rad[1];
-@@ -21531,7 +21538,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -21531,7 +21538,7 @@ public void drawTime(Canvas canvas, float alpha, boolean fromParent) {
              }
          }
  
@@ -189,10 +176,10 @@ index 0000000..0000000 100644
          }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageLinkPreview.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageLinkPreview.java
-index 0000000..0000000 100644
+index 5dd4f7a305..694f4ec75f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageLinkPreview.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageLinkPreview.java
-@@ -176,6 +176,8 @@ class ChatMessageLinkPreview {
+@@ -176,6 +176,8 @@ void drawPreview(Canvas canvas, float alpha) {
                  .offsetEmoji(0, drawPhotoImageBefore ? (1f - cell.isSmallImage()) * (dp(18) + cell.photoImage.getImageHeight() + (cell.siteNameLayout != null ? cell.siteNameLayout.getLineBottom(cell.siteNameLayout.getLineCount() - 1) : 0)) : 0)
                  .drawBackground(canvas, AndroidUtilities.rectTmp, rad, rad, rad, alpha);
  
@@ -201,7 +188,7 @@ index 0000000..0000000 100644
              int rippleColor = cell.linkLine.getBackgroundColor();
              if (selector == null) {
                  selector = Theme.createRadSelectorDrawable(cell.linkPreviewSelectorColor = rippleColor, 0, 0);
-@@ -809,6 +811,8 @@ class ChatMessageLinkPreview {
+@@ -809,6 +811,8 @@ void drawPreview(Canvas canvas, float alpha) {
              }
          }
  
@@ -210,7 +197,7 @@ index 0000000..0000000 100644
          canvas.restoreToCount(restoreCount);
      }
  
-@@ -821,7 +825,8 @@ class ChatMessageLinkPreview {
+@@ -821,7 +825,8 @@ boolean checkMotionEvent(MotionEvent event) {
  
          if (x >= cell.unmovedTextX && x <= cell.unmovedTextX + cell.backgroundWidth - dp(14) && y >= cell.linkPreviewY && y <= cell.linkPreviewY + cell.linkPreviewHeight + dp(8 + (cell.drawInstantView ? 46 : 0))) {
              if (event.getAction() == MotionEvent.ACTION_DOWN) {
@@ -220,7 +207,7 @@ index 0000000..0000000 100644
                      try {
                          int checkX = x - (cell.unmovedTextX + dp(10) + cell.descriptionX);
                          int checkY = y - cell.descriptionY;
-@@ -867,7 +872,7 @@ class ChatMessageLinkPreview {
+@@ -867,7 +872,7 @@ boolean checkMotionEvent(MotionEvent event) {
                  if (cell.pressedLink == null) {
                      int side = dp(48);
                      boolean area2 = false;
@@ -229,7 +216,7 @@ index 0000000..0000000 100644
                          int offset = dp(27);
                          area2 = x >= cell.buttonX + offset && x <= cell.buttonX + offset + side && y >= cell.buttonY + offset && y <= cell.buttonY + offset + side;
                      }
-@@ -875,11 +880,11 @@ class ChatMessageLinkPreview {
+@@ -875,11 +880,11 @@ boolean checkMotionEvent(MotionEvent event) {
                          cell.miniButtonPressed = 1;
                          cell.invalidate();
                          return true;
@@ -243,7 +230,7 @@ index 0000000..0000000 100644
                          cell.buttonPressed = 1;
                          cell.invalidate();
                          if (cell.currentMessageObject.sponsoredMedia != null && (MessageObject.isGifDocument(cell.currentMessageObject.sponsoredMedia.document) || cell.currentMessageObject.sponsoredMedia.photo != null)) {
-@@ -927,6 +932,7 @@ class ChatMessageLinkPreview {
+@@ -927,6 +932,7 @@ boolean checkMotionEvent(MotionEvent event) {
                  }
              } else if (event.getAction() == MotionEvent.ACTION_UP) {
                  if (cell.instantPressed) {
@@ -252,10 +239,10 @@ index 0000000..0000000 100644
                          if (!MediaController.getInstance().isPlayingMessage(cell.currentMessageObject) || MediaController.getInstance().isMessagePaused()) {
                              cell.delegate.needPlayMessage(cell, cell.currentMessageObject, false);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 0000000..0000000 100644
+index c21059cb91..75fbc90fb5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -5841,10 +5841,11 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -5841,10 +5841,11 @@ private void setThumb(int index, MessageObject message) {
              hasVideoThumb = hasVideoThumb || (message.isVideo() || message.isRoundVideo());
              if (thumbsCount < 3) {
                  thumbsCount++;
@@ -271,10 +258,10 @@ index 0000000..0000000 100644
                  thumbImage[index].setRoundRadius(message.isRoundVideo() ? dp(18) : dp(2));
                  needEmoji = false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 3b68e21614..53bbe048ff 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -16383,7 +16383,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -16383,7 +16383,7 @@ public void showFieldPanel(boolean show, MessageObject messageObjectToReply, Mes
                  replyImageLocation = photoSize;
                  replyImageThumbLocation = thumbPhotoSize;
                  replyImageLocationObject = photoSizeObject;
@@ -283,7 +270,7 @@ index 0000000..0000000 100644
                  replyLayout.current().hasSpoiler = hasSpoiler;
                  replyImageView.setImage(ImageLocation.getForObject(replyImageLocation, photoSizeObject), hasSpoiler ? "5_5_b" : "50_50", ImageLocation.getForObject(thumbPhotoSize, photoSizeObject), hasSpoiler ? "5_5_b" : "50_50_b", null, size, cacheType, thumbMediaMessageObject);
                  replyImageView.setVisibility(View.VISIBLE);
-@@ -29716,7 +29716,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -29716,7 +29716,7 @@ private void updatePinnedMessageView(boolean animated, int animateToNext) {
                      } else {
                          pinnedMessageImageView[1].setRoundRadius(AndroidUtilities.dp(2));
                      }
@@ -293,10 +280,10 @@ index 0000000..0000000 100644
                      pinnedImageCacheType = cacheType;
                      pinnedImageLocation = photoSize;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilerEffect2.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilerEffect2.java
-index 0000000..0000000 100644
+index 1ce51ab36d..efd16a36cb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilerEffect2.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilerEffect2.java
-@@ -129,7 +129,7 @@ public class SpoilerEffect2 {
+@@ -129,7 +129,7 @@ protected boolean drawChild(@NonNull Canvas canvas, View child, long drawingTime
      private final ViewGroup textureViewContainer;
      private final TextureView textureView;
      private SpoilerThread thread;

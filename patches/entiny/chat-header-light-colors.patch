@@ -1,21 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 28 Sep 2026 00:39:21 +0300
-Subject: readable chat header colors on light wallpapers
-
----
- .../org/telegram/ui/ActionBar/ActionBar.java  | 58 ++++++++-------
- .../telegram/ui/ActionBar/SimpleTextView.java |  2 +-
- .../java/org/telegram/ui/ChatActivity.java    | 45 ++++++------
- .../ui/Components/ChatAvatarContainer.java    | 71 ++++++++++++-------
- .../ui/Stories/DialogStoriesCell.java         | 15 ++--
- 5 files changed, 106 insertions(+), 85 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-index 0000000..0000000 100644
+index ba50a40147..399ad2a0b9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-@@ -230,11 +230,11 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -230,11 +230,11 @@ public void setChatAvatarContainer(ChatAvatarContainer chatAvatarContainer) {
      private final FactorAnimator inu_animatorPillWidth = new FactorAnimator(0, this, CubicBezierInterpolator.EASE_OUT_QUINT, 320);
  
      private static final int INU_PILL_TEXT_PADDING_DP = 22;
@@ -28,7 +15,7 @@ index 0000000..0000000 100644
      private int inu_pillAvatarRoom() {
          return chatAvatarContainer != null ? chatAvatarContainer.inu_getPillAvatarRoom() : 0;
      }
-@@ -250,21 +250,20 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -250,21 +250,20 @@ public int inu_getStaticAvatarLeft() {
      }
  
      public int inu_getPillTextInsetLeft() {
@@ -58,7 +45,7 @@ index 0000000..0000000 100644
      }
  
      public void setupGlass(BlurredBackgroundDrawableViewFactory factory, BlurredBackgroundColorProvider colorProvider) {
-@@ -792,15 +791,15 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -792,15 +791,15 @@ private void syncInuCenteredGravities() {
          if (titleTextView != null) {
              for (int a = 0; a < titleTextView.length; a++) {
                  if (titleTextView[a] != null) {
@@ -77,7 +64,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -2258,7 +2257,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -2258,7 +2257,7 @@ public boolean dispatchTouchEvent(MotionEvent ev) {
                      contains |= glassDrawableMenu != null && glassDrawableMenu.getBounds().contains(x, y);
                  }
  
@@ -86,7 +73,7 @@ index 0000000..0000000 100644
                      return false;
                  }
              }
-@@ -2656,21 +2655,19 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -2656,21 +2655,19 @@ public void updateGlassBounds(int width, int height, boolean allowRequestLayout)
              if (chatAvatarContainer.getTranslationX() != 0) {
                  chatAvatarContainer.setTranslationX(0);
              }
@@ -115,7 +102,7 @@ index 0000000..0000000 100644
              target = Math.min(target, roomRight - Math.max(roomLeft, leftLimit));
  
              // entiny: snap on the first pass so the header doesn't unfold from nothing on chat open; animate afterwards.
-@@ -2770,6 +2767,14 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -2770,6 +2767,14 @@ private boolean inu_needsUpdateGlassBounds() {
                  || (animatorAvatarContainerHasAvatar != null && animatorAvatarContainerHasAvatar.isAnimating());
      }
  
@@ -130,7 +117,7 @@ index 0000000..0000000 100644
      @Override
      protected void dispatchDraw(Canvas canvas) {
          if (inu_needsUpdateGlassBounds()) {
-@@ -2818,7 +2823,12 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -2818,7 +2823,12 @@ protected void dispatchDraw(Canvas canvas) {
          final int t = getHeight() - extraHeight - (getCurrentActionBarHeight() + s) / 2 - p;
          final int b = t + s + p * 2;
  
@@ -145,10 +132,10 @@ index 0000000..0000000 100644
                  int titleWidth = (int) Math.ceil(titleTextView[0].getTextWidth()) + p * 2 + dp(48);
                  int titleLeft = (getWidth() - titleWidth) / 2 + Math.round(titleTextView[0].getTranslationX());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java
-index 0000000..0000000 100644
+index 49592a5265..6ddb15077e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java
-@@ -249,7 +249,7 @@ public class SimpleTextView extends View implements Drawable.Callback {
+@@ -249,7 +249,7 @@ public void setEllipsizeByGradient(int value) {
      }
  
      public void setEllipsizeByGradient(boolean value, Boolean forceLeft) {
@@ -158,10 +145,10 @@ index 0000000..0000000 100644
          }
          ellipsizeByGradient = value;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index f1be61a4d2..63cb1bccdd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -4422,19 +4422,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -4424,19 +4424,9 @@ public void onHideSubMenu() {
                          }
                          return;
                      }
@@ -177,13 +164,14 @@ index 0000000..0000000 100644
 -                    inu_headerItem.setShowSubmenuByMove(false);
 -                    inu_headerItem.toggleSubMenu();
 -                    return true;
+-                });
 +                    avatarContainer.inu_onAvatarTap();
-                 });
++                });
 +                headerItem.setOnLongClickListener(v -> avatarContainer.inu_onAvatarHold());
                  inu_updateMenuSlotAvatar();
              }
  
-@@ -18560,6 +18550,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -18562,6 +18552,9 @@ public void onUpdateBackgroundDrawable(Drawable drawable) {
              }
              invalidateAllGlassAttachedViews();
              checkSystemBarColors();
@@ -193,7 +181,7 @@ index 0000000..0000000 100644
          }
  
          int inputFieldHeight = 0;
-@@ -45177,22 +45170,26 @@ public class ChatActivity extends BaseFragment implements
+@@ -45220,22 +45213,26 @@ public int getColor(int key) {
                      return compactColor;
                  }
              }
@@ -233,10 +221,10 @@ index 0000000..0000000 100644
  
          @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-index 0000000..0000000 100644
+index c5a59e478e..817c0b13d3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-@@ -271,19 +271,15 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -271,19 +271,15 @@ public boolean onTouchEvent(MotionEvent event) {
              if (chat != null && chat.linked_community_id != 0) {
                  ScaleStateListAnimator.apply(avatarImageView, .05f, 1.2f);
              }
@@ -259,7 +247,7 @@ index 0000000..0000000 100644
          ThemeBind.textColor(titleTextView, Theme.key_actionBarDefaultTitle, resourcesProvider);
          titleTextView.setTextSize(18);
          titleTextView.setTypeface(AndroidUtilities.bold());
-@@ -686,7 +682,8 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -686,7 +682,8 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
          int width = MeasureSpec.getSize(widthMeasureSpec);
          boolean centerChatTitle = isCenteredTitle();
          inu_lastMeasureCentered = centerChatTitle;
@@ -269,7 +257,7 @@ index 0000000..0000000 100644
          final int availableWidth;
          if (centerChatTitle && inu_hasPillBand()) {
              // entiny: measure text to the exact pill band so an overlong subtitle ellipsizes at the pill edge, not past it.
-@@ -824,8 +821,8 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -824,8 +821,8 @@ private boolean isCenteredTitle() {
      }
  
      // entiny: gravity is a field, not re-derived per pass -- re-assert it every onMeasure so a centering toggle flipped in the back stack doesn't leave text half-centered.
@@ -280,7 +268,7 @@ index 0000000..0000000 100644
          if (titleTextView != null) {
              titleTextView.setGravity(gravity);
          }
-@@ -839,16 +836,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -839,16 +836,7 @@ private void inu_syncCenteredGravity() {
      }
  
      // entiny: pill width = max(title, subtitle) measured width + each view's own horizontal padding, not SimpleTextView#getTextWidth (stale after a post-measure setText).
@@ -297,7 +285,7 @@ index 0000000..0000000 100644
          float width = 0;
          if (titleTextView != null) {
              width = Math.max(width, titleTextView.getExactWidthIncludeDrawables()
-@@ -864,7 +852,6 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -864,7 +852,6 @@ public float inu_getCenteredTextWidth() {
              width = Math.max(width, animatedSubtitleTextView.getDrawable().getAnimateToWidth()
                      + animatedSubtitleTextView.getPaddingLeft() + animatedSubtitleTextView.getPaddingRight());
          }
@@ -305,7 +293,7 @@ index 0000000..0000000 100644
          return width;
      }
  
-@@ -968,7 +955,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -968,7 +955,7 @@ private int inu_bandRight() {
      }
  
      // entiny: Saved Messages centers like any other chat header now; only non-chat headers (no dialog yet, reply-comments, Replies pseudo-user) stay excluded.
@@ -314,7 +302,7 @@ index 0000000..0000000 100644
          return parentFragment != null
                  && !parentFragment.isReplyChatComment()
                  && parentFragment.getDialogId() != 0
-@@ -996,6 +983,28 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -996,6 +983,28 @@ public boolean inu_isIosMenuSlotAvatar() {
          return isCenteredTitle() && desu.inugram.helpers.InuUtils.chatAvatarInMenuSlot() && hasVisibleAvatar();
      }
  
@@ -343,7 +331,7 @@ index 0000000..0000000 100644
      // entiny: avatar stays at its non-centered (post-back-button) position while title/subtitle center; action bar reserves its room instead.
      public boolean inu_isStaticAvatar() {
          return isCenteredTitle() && desu.inugram.helpers.InuUtils.chatAvatarStatic() && hasVisibleAvatar();
-@@ -1152,7 +1161,6 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -1152,7 +1161,6 @@ public int getLeftPadding() {
  
      public void setRightAvatarPadding(int value) {
          rightAvatarPadding = value;
@@ -351,7 +339,7 @@ index 0000000..0000000 100644
      }
  
      public void setCommunityItemVisible(boolean visible) {
-@@ -1270,7 +1278,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -1270,7 +1278,7 @@ public void setTitle(CharSequence value, boolean scam, boolean fake, boolean ver
          }
          boolean marquee = desu.inugram.InuConfig.CHAT_TITLE_MARQUEE.getValue();
          titleTextView.setScrollNonFitText(marquee);
@@ -360,7 +348,7 @@ index 0000000..0000000 100644
          titleTextView.setRightDrawableOutside(inu_titleRightDrawableOutside(marquee));
          titleTextView.setText(value);
          rightDrawableIsScam = false;
-@@ -2024,7 +2032,12 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -2024,7 +2032,12 @@ public BackupImageView getAvatarImageView() {
      }
  
      private int getThemedColor(int key) {
@@ -374,7 +362,7 @@ index 0000000..0000000 100644
      }
  
      // updateColors runs on every theme frame: reuse the filters while their color is unchanged
-@@ -2042,6 +2055,15 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -2042,6 +2055,15 @@ private PorterDuffColorFilter verifiedBackgroundFilter() {
      /** also called on every theme update (Theme.Colorable) */
      @Override
      public void updateColors() {
@@ -390,7 +378,7 @@ index 0000000..0000000 100644
          if (currentTypingDrawable != null) {
              currentTypingDrawable.setColor(getThemedColor(Theme.key_chat_status));
          }
-@@ -2081,7 +2103,6 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -2081,7 +2103,6 @@ public void setActionBar(ActionBar actionBar) {
      }
  
      private void checkActionBar(boolean animated) {
@@ -399,10 +387,10 @@ index 0000000..0000000 100644
              actionBar.checkAvatarContainerWidth(animated);
              if (desu.inugram.helpers.InuUtils.centerChatTitle()) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/DialogStoriesCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/DialogStoriesCell.java
-index 0000000..0000000 100644
+index ff628e4a1b..6c18e722f8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/DialogStoriesCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/DialogStoriesCell.java
-@@ -30,7 +30,7 @@ import android.text.Spanned;
+@@ -30,7 +30,7 @@
  import android.text.TextUtils;
  import android.text.style.ClickableSpan;
  import android.view.Gravity;
@@ -411,7 +399,7 @@ index 0000000..0000000 100644
  import android.view.MotionEvent;
  import android.view.View;
  import android.view.ViewGroup;
-@@ -942,16 +942,9 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
+@@ -942,16 +942,9 @@ protected void dispatchDraw(Canvas canvas) {
              titleView.setTranslationY(bottomY - barOffset + dp(14) - offset + dp(FAKE_TOP_PADDING) - dp(6) * subtitleOverlayContainer.getTotalVisibility());
              int cellWidth = dp(72);
              lastViewRight += -cellWidth + getAvatarRight(cellWidth, collapsedProgress) + dp(12);

@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sun, 27 Sep 2026 21:50:04 +0300
-Subject: slow animated previews in chats
-
----
- .../org/telegram/ui/Components/AnimatedFileDrawable.java  | 8 ++++++--
- 1 file changed, 6 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFileDrawable.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFileDrawable.java
-index 0000000..0000000 100644
+index ecf5e46b2d..244e9ee45b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFileDrawable.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFileDrawable.java
-@@ -1310,7 +1310,9 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
+@@ -1310,7 +1310,9 @@ public void updateCurrentFrame(long now, boolean b) {
  
      @UiThread
      private void updateCurrentFrameInternal(long now, boolean updateInBackground) {
@@ -22,7 +13,7 @@ index 0000000..0000000 100644
              || !isRunning && decodeSingleFrame;
  
          if (isRunning) {
-@@ -1334,7 +1336,9 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
+@@ -1334,7 +1336,9 @@ private void swapBuffers(long now) {
          renderingBuffer = nextRenderingBuffer;
          nextRenderingBuffer = nextRenderingBuffer2;
          nextRenderingBuffer2 = null;

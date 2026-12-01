@@ -1,19 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: flexagoon <code@fxgn.dev>
-Date: Fri, 15 May 2026 21:26:00 +0200
-Subject: Fix emoji-only message size in search results
-
----
- .../java/org/telegram/messenger/HashtagSearchController.java  | 2 +-
- .../main/java/org/telegram/messenger/MediaDataController.java | 2 +-
- .../src/main/java/org/telegram/messenger/MessagesStorage.java | 4 ++--
- 3 files changed, 4 insertions(+), 4 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/HashtagSearchController.java b/TMessagesProj/src/main/java/org/telegram/messenger/HashtagSearchController.java
-index 0000000..0000000 100644
+index fa1e1ac8f2..0f4fb1d5ad 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/HashtagSearchController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/HashtagSearchController.java
-@@ -238,7 +238,7 @@ public class HashtagSearchController {
+@@ -238,7 +238,7 @@ public void searchHashtag(String _query, int guid, int searchType, int loadIndex
                  TLRPC.messages_Messages messages = (TLRPC.messages_Messages) res;
                  ArrayList<MessageObject> messageObjects = new ArrayList<>();
                  for (TLRPC.Message msg : messages.messages) {
@@ -23,10 +12,10 @@ index 0000000..0000000 100644
                          obj.isPrimaryGroupMessage = true;
                      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-index 0000000..0000000 100644
+index a1a2edaf74..0eb7e1bdb2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-@@ -4056,7 +4056,7 @@ public class MediaDataController extends BaseController {
+@@ -4056,7 +4056,7 @@ public void searchMessagesInChat(String query, long dialogId, long mergeDialogId
                  int N = Math.min(res.messages.size(), req.limit - 1);
                  for (int a = 0; a < N; a++) {
                      TLRPC.Message message = res.messages.get(a);
@@ -36,10 +25,10 @@ index 0000000..0000000 100644
                          messageObject.isPrimaryGroupMessage = true;
                      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 0000000..0000000 100644
+index 54f8a99ba8..88d6305809 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -5399,7 +5399,7 @@ public class MessagesStorage extends BaseController {
+@@ -5399,7 +5399,7 @@ public void searchSavedByTag(TLRPC.Reaction tag, long topic_id, String query, in
                              groupmessage.readAttachPath(data, selfId);
                              data.reuse();
                              addUsersAndChatsFromMessage(groupmessage, usersToLoad, chatsToLoad, animatedEmojiToLoad);
@@ -48,7 +37,7 @@ index 0000000..0000000 100644
                              if (groupmessage.reactions != null) {
                                  messageObject.isPrimaryGroupMessage = true;
                              }
-@@ -5428,7 +5428,7 @@ public class MessagesStorage extends BaseController {
+@@ -5428,7 +5428,7 @@ public void searchSavedByTag(TLRPC.Reaction tag, long topic_id, String query, in
                                      }
                                  }
                              }

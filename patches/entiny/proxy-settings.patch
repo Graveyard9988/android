@@ -1,20 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Fri, 20 Nov 2026 23:57:57 +0200
-Subject: Add the optional proxy toolkit: list tools, connect choice, link alert and stronger rotation, all behind toggles.
-
----
- .../telegram/messenger/AndroidUtilities.java  |  1 +
- .../messenger/ProxyRotationController.java    |  9 ++++
- .../org/telegram/ui/ProxyListActivity.java    | 50 ++++++++++++++++++-
- .../telegram/ui/ProxySettingsActivity.java    | 13 +++++
- 4 files changed, 71 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-index 0000000..0000000 100644
+index 3aa926632d..3b52c2d65e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-@@ -4752,6 +4752,7 @@ public class AndroidUtilities {
+@@ -4752,6 +4752,7 @@ public static boolean shouldEnableAnimation() {
      }
  
      public static void showProxyAlert(Activity activity, final ProxySettings settings) {
@@ -23,10 +11,10 @@ index 0000000..0000000 100644
              return;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ProxyRotationController.java b/TMessagesProj/src/main/java/org/telegram/messenger/ProxyRotationController.java
-index 0000000..0000000 100644
+index 4d6f136bd5..d48cadbde2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ProxyRotationController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ProxyRotationController.java
-@@ -64,6 +64,14 @@ public class ProxyRotationController implements NotificationCenter.NotificationC
+@@ -64,6 +64,14 @@ public static void init() {
          INSTANCE.initInternal();
      }
  
@@ -41,7 +29,7 @@ index 0000000..0000000 100644
      @SuppressWarnings("ComparatorCombinators")
      private void switchToAvailable() {
          isCurrentlyChecking = false;
-@@ -114,6 +122,7 @@ public class ProxyRotationController implements NotificationCenter.NotificationC
+@@ -114,6 +122,7 @@ private void initInternal() {
  
      @Override
      public void didReceivedNotification(int id, int account, Object... args) {
@@ -50,7 +38,7 @@ index 0000000..0000000 100644
              if (!SharedConfig.isProxyEnabled() || !SharedConfig.proxyRotationEnabled || SharedConfig.proxyList.size() <= 1 || !isCurrentlyChecking) {
                  return;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java
-index 0000000..0000000 100644
+index 31147f8b0e..e3aaaa5e03 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java
 @@ -105,6 +105,9 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
@@ -63,7 +51,7 @@ index 0000000..0000000 100644
  
      private ItemTouchHelper itemTouchHelper;
      private ActionBarMenuItem shareMenuItem;
-@@ -493,6 +496,11 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+@@ -493,6 +496,11 @@ public void onItemClick(int id) {
                  presentFragment(new ProxySettingsActivity());
              } else if (position == inu_importRow) {
                  desu.inugram.helpers.ProxyImportHelper.importFromClipboard(this);
@@ -75,7 +63,7 @@ index 0000000..0000000 100644
              } else if (position == deleteAllRow) {
                  AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
                  builder.setMessage(getString(R.string.DeleteAllProxiesConfirm));
-@@ -528,6 +536,9 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+@@ -528,6 +536,9 @@ public void onItemClick(int id) {
              return false;
          });
  
@@ -85,7 +73,7 @@ index 0000000..0000000 100644
          SimpleActionBarMenu actionMode = simpleActionBar.createActionMode();
  
          shareMenuItem = actionMode.addItemWithWidth(MENU_SHARE, R.drawable.msg_share, AndroidUtilities.dp(54));
-@@ -596,8 +607,17 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+@@ -596,8 +607,17 @@ public void onItemClick(int id) {
                              listAdapter.clearSelected();
                          }
                          break;
@@ -103,7 +91,7 @@ index 0000000..0000000 100644
          });
  
          return fragmentView;
-@@ -679,17 +699,34 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+@@ -679,17 +699,34 @@ private void updateRows(boolean notify) {
          proxyAddRow = rowCount++;
          inu_importRow = rowCount++;
          proxyShadowRow = rowCount++;
@@ -138,7 +126,7 @@ index 0000000..0000000 100644
      private void checkProxyList() {
          for (int a = 0, count = proxyList.size(); a < count; a++) {
              final SharedConfig.ProxyInfo proxyInfo = proxyList.get(a);
-@@ -864,6 +901,11 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+@@ -864,6 +901,11 @@ public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
                          textCell.setText(getString(R.string.AddProxy), true);
                      } else if (position == inu_importRow) {
                          textCell.setText(getString(R.string.InuProxyImportFromClipboard), deleteAllRow != -1);
@@ -150,7 +138,7 @@ index 0000000..0000000 100644
                      } else if (position == deleteAllRow) {
                          ThemeBind.textColor(textCell.getTextView(), Theme.key_text_RedRegular);
                          textCell.setText(getString(R.string.DeleteAllProxies), false);
-@@ -961,7 +1003,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+@@ -961,7 +1003,7 @@ public void onViewAttachedToWindow(RecyclerView.ViewHolder holder) {
          @Override
          public boolean isEnabled(RecyclerView.ViewHolder holder) {
              int position = holder.getAdapterPosition();
@@ -159,7 +147,7 @@ index 0000000..0000000 100644
          }
  
          @Override
-@@ -1018,6 +1060,10 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+@@ -1018,6 +1060,10 @@ public long getItemId(int position) {
                  return -11;
              } else if (position == inu_importRow) {
                  return -12;
@@ -170,7 +158,7 @@ index 0000000..0000000 100644
              } else if (position >= proxyStartRow && position < proxyEndRow) {
                  return proxyList.get(position - proxyStartRow).hashCode();
              } else {
-@@ -1029,7 +1075,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+@@ -1029,7 +1075,7 @@ public int getItemViewType(int position) {
          public int getItemViewType(int position) {
              if (position == useProxyShadowRow || position == proxyShadowRow) {
                  return VIEW_TYPE_SHADOW;
@@ -180,7 +168,7 @@ index 0000000..0000000 100644
              } else if (position == useProxyRow || position == rotationRow) {
                  return VIEW_TYPE_TEXT_CHECK;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProxySettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProxySettingsActivity.java
-index 0000000..0000000 100644
+index 84ffe29b21..ebd2c071ee 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProxySettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProxySettingsActivity.java
 @@ -114,6 +114,7 @@ public class ProxySettingsActivity extends BaseFragment {
@@ -191,7 +179,7 @@ index 0000000..0000000 100644
  
      private SharedConfig.ProxyInfo currentProxyInfo;
  
-@@ -231,6 +232,13 @@ public class ProxySettingsActivity extends BaseFragment {
+@@ -231,6 +232,13 @@ public void onItemClick(int id) {
                          .setSecret(currentType != ProxySettings.Type.SOCKS5 ? inputFields[FIELD_SECRET].getText().toString() : "")
                          .build();
  
@@ -205,7 +193,7 @@ index 0000000..0000000 100644
                      SharedPreferences preferences = MessagesController.getGlobalMainSettings();
                      SharedPreferences.Editor editor = preferences.edit();
                      boolean enabled;
-@@ -483,6 +491,11 @@ public class ProxySettingsActivity extends BaseFragment {
+@@ -483,6 +491,11 @@ public void afterTextChanged(Editable s) {
              linearLayout2.addView(bottomCells[i], LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
          }
  

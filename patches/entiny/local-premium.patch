@@ -1,21 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sun, 16 Aug 2026 13:59:50 +0300
-Subject: Unlock local premium features and client restrictions
-
----
- .../org/telegram/messenger/MessagesController.java     | 10 ++++++++--
- .../main/java/org/telegram/messenger/UserConfig.java   |  4 ++++
- .../telegram/ui/Components/StatusBadgeComponent.java   |  2 +-
- .../main/java/org/telegram/ui/PeerColorActivity.java   |  4 +++-
- .../main/java/org/telegram/ui/SettingsActivity.java    |  2 +-
- 5 files changed, 17 insertions(+), 5 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 0000000..0000000 100644
+index 6f77979fa9..6a8b104935 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -912,7 +912,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -912,7 +912,7 @@ public int getAboutLimit() {
      }
  
      public int getMaxUserReactionsCount() {
@@ -24,7 +11,7 @@ index 0000000..0000000 100644
      }
  
      public int getChatReactionsCount() {
-@@ -928,10 +928,13 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -928,10 +928,13 @@ public int getChatMaxUniqReactions(long dialogId) {
      }
  
      public boolean isPremiumUser(TLRPC.User currentUser) {
@@ -39,7 +26,7 @@ index 0000000..0000000 100644
          return transcribeButtonPressed >= 2;
      }
  
-@@ -2819,6 +2822,8 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -2819,6 +2822,8 @@ public void updateEmojiStatus(long dialogId, TLRPC.EmojiStatus newStatus, TL_sta
              TLRPC.User user = getUserConfig().getCurrentUser();
              if (user != null) {
                  user.emoji_status = new_emoji_status;
@@ -48,7 +35,7 @@ index 0000000..0000000 100644
                  getNotificationCenter().postNotificationName(NotificationCenter.userEmojiStatusUpdated, user);
              }
          } else {
-@@ -7068,6 +7073,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -7068,6 +7073,7 @@ public boolean putUser(TLRPC.User user, boolean fromCache, boolean force) {
          if (user == null) {
              return false;
          }
@@ -57,10 +44,10 @@ index 0000000..0000000 100644
          TLRPC.User oldUser = users.get(user.id);
          if (oldUser == user && !force) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/UserConfig.java b/TMessagesProj/src/main/java/org/telegram/messenger/UserConfig.java
-index 0000000..0000000 100644
+index d734fb07bd..18a71509f2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/UserConfig.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/UserConfig.java
-@@ -262,6 +262,7 @@ public class UserConfig extends BaseController {
+@@ -262,6 +262,7 @@ public void setCurrentUser(TLRPC.User user) {
      public void setCurrentUser(TLRPC.User user) {
          synchronized (sync) {
              TLRPC.User oldUser = currentUser;
@@ -68,7 +55,7 @@ index 0000000..0000000 100644
              currentUser = user;
              clientUserId = user.id;
              checkPremiumSelf(oldUser, user);
-@@ -573,6 +574,9 @@ public class UserConfig extends BaseController {
+@@ -573,6 +574,9 @@ public void setShowCallsTab(boolean show) {
      }
  
      public boolean isPremium() {
@@ -79,10 +66,10 @@ index 0000000..0000000 100644
          if (user == null) {
              return false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/StatusBadgeComponent.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/StatusBadgeComponent.java
-index 0000000..0000000 100644
+index c3c7917b15..52a795db2b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/StatusBadgeComponent.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/StatusBadgeComponent.java
-@@ -45,7 +45,7 @@ public class StatusBadgeComponent {
+@@ -45,7 +45,7 @@ public Drawable updateDrawable(TLRPC.User user, TLRPC.Chat chat, int colorFilter
          } else if (user != null && DialogObject.getEmojiStatusDocumentId(user.emoji_status) != 0) {
              statusDrawable.set(DialogObject.getEmojiStatusDocumentId(user.emoji_status), animated);
              statusDrawable.setColor(colorFilter);
@@ -92,10 +79,10 @@ index 0000000..0000000 100644
              statusDrawable.setColor(colorFilter);
          } else {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PeerColorActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/PeerColorActivity.java
-index 0000000..0000000 100644
+index ed007799b4..ca05ac87d5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PeerColorActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PeerColorActivity.java
-@@ -2054,6 +2054,8 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
+@@ -2054,6 +2054,8 @@ private void apply() {
                  }
                  getMessagesController().updateEmojiStatus(0, new_emoji_status, gift);
              }
@@ -104,7 +91,7 @@ index 0000000..0000000 100644
              getMessagesController().putUser(me, false);
              getUserConfig().saveConfig(true);
              finishFragment();
-@@ -4207,4 +4209,4 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
+@@ -4207,4 +4209,4 @@ private void invalidateAllGlassAttachedViews() {
              v.invalidate();
          }
      }
@@ -112,10 +99,10 @@ index 0000000..0000000 100644
 \ No newline at end of file
 +}
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index 0000000..0000000 100644
+index 59cfd96ef9..60f57c585e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -1200,7 +1200,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -1200,7 +1200,7 @@ public void set(int account) {
              emojiStatusDrawable.setColor(Theme.getColor(Theme.key_profile_verifiedBackground, resourcesProvider));
              if (emojiStatusId != null) {
                  emojiStatusDrawable.set(emojiStatusId, false);

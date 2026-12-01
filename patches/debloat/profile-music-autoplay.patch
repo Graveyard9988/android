@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Wed, 12 Aug 2026 22:30:08 +0400
-Subject: Dont auto-play music when opening the profile music player
-
----
- .../org/telegram/messenger/MediaController.java  | 16 ++++++++++++++++
- .../java/org/telegram/ui/ProfileActivity.java    | 14 ++++++++++++--
- 2 files changed, 28 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 0000000..0000000 100644
+index 829f2c9fbf..77b89d36c9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -3770,6 +3770,22 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -3770,6 +3770,22 @@ public boolean playMessage(final MessageObject messageObject) {
          return playMessage(messageObject, false);
      }
  
@@ -36,10 +26,10 @@ index 0000000..0000000 100644
          if (messageObject == null) {
              return false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 0000000..0000000 100644
+index c9d95eb462..cd2c274788 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -3903,8 +3903,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -3903,8 +3903,18 @@ public void updateTabs(boolean animated) {
                      MediaController.getInstance().currentSavedMusicList = savedMusicList;
                      MediaController.getInstance().getPlaylist().clear();
                      MediaController.getInstance().getPlaylist().addAll(savedMusicList.list);

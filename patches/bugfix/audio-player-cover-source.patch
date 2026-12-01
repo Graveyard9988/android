@@ -1,19 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Sun, 25 Oct 2026 21:24:55 +0400
-Subject: show embedded audio cover in player playlist, matching the player
-
----
- .../messenger/audioinfo/AudioInfo.java         |  3 +--
- .../org/telegram/ui/Cells/AudioPlayerCell.java | 18 ++++++++++++++++++
- .../ui/Components/AudioPlayerAlert.java        |  2 +-
- 3 files changed, 20 insertions(+), 3 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/audioinfo/AudioInfo.java b/TMessagesProj/src/main/java/org/telegram/messenger/audioinfo/AudioInfo.java
-index 0000000..0000000 100755
+index 9b7c20a557..339173fa18 100755
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/audioinfo/AudioInfo.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/audioinfo/AudioInfo.java
-@@ -147,12 +147,11 @@ public abstract class AudioInfo {
+@@ -147,12 +147,11 @@ public Bitmap getSmallCover() {
      }
  
  	public static AudioInfo getAudioInfo(File file) {
@@ -28,10 +17,10 @@ index 0000000..0000000 100755
                  return new M4AInfo(input);
              } else if (header[0] == 'f' && header[1] == 'L' && header[2] == 'a' && header[3] == 'c') {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/AudioPlayerCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/AudioPlayerCell.java
-index 0000000..0000000 100644
+index ca4c994cc4..ef20962c26 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/AudioPlayerCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/AudioPlayerCell.java
-@@ -34,6 +34,7 @@ import org.telegram.messenger.Emoji;
+@@ -34,6 +34,7 @@
  import org.telegram.messenger.FileLoader;
  import org.telegram.messenger.FileLog;
  import org.telegram.messenger.ImageLoader;
@@ -39,7 +28,7 @@ index 0000000..0000000 100644
  import org.telegram.messenger.LocaleController;
  import org.telegram.messenger.MediaController;
  import org.telegram.messenger.MessageObject;
-@@ -204,6 +205,7 @@ public class AudioPlayerCell extends FrameLayout implements DownloadController.F
+@@ -204,6 +205,7 @@ public void setMessageObject(
                  radialProgress.setImageOverlay(null, null, null);
              }
          }
@@ -47,7 +36,7 @@ index 0000000..0000000 100644
          requestLayout();
          updateButtonState(false, false);
      }
-@@ -489,6 +491,22 @@ public class AudioPlayerCell extends FrameLayout implements DownloadController.F
+@@ -489,6 +491,22 @@ public void onSuccessDownload(String fileName) {
      public void onSuccessDownload(String fileName) {
          radialProgress.setProgress(1, true);
          updateButtonState(false, true);
@@ -71,10 +60,10 @@ index 0000000..0000000 100644
  
      @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
-index 0000000..0000000 100644
+index 849c4f80b6..9519a2f89d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
-@@ -2422,8 +2422,8 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -2422,8 +2422,8 @@ private void updateCover(MessageObject messageObject, boolean animated) {
              TLRPC.Document document = messageObject.getDocument();
              currentFile = FileLoader.getAttachFileName(document);
              currentAudioFinishedLoading = false;

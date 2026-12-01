@@ -10,6 +10,7 @@
     "preview-icons": "bun assets/scripts/preview-icons.ts",
     "generate-tl": "bun assets/scripts/generate-tl.ts",
     "export": "bun assets/scripts/export.ts",
+    "patch": "bun assets/scripts/register-patch.ts",
     "rebase": "bun assets/scripts/rebase.ts",
     "lint-patches": "bun assets/scripts/lint-patches.ts",
     "entinychecker": "bun assets/scripts/entinychecker.ts",
@@ -20,7 +21,6 @@
     "run-debug": "bun assets/scripts/gradle.ts TMessagesProj_App:installDebug && adb shell am start ua.entaytion.entinygram/org.telegram.ui.LaunchActivity",
     "check-plugin-syntax": "for f in src/test/plugins/*.js $(find src/native/src -name '*.js'); do node --check \"$f\" || exit 1; done",
     "typecheck-plugins": "bun run check-plugin-syntax && bun assets/scripts/generate-tl.ts && bun assets/scripts/generate-grants.ts && tsc -p sdk/types/tsconfig.self.json --noEmit && tsc -p src/test/plugins --noEmit",
-    "prepare": "husky",
     "generate-grants": "bun assets/scripts/generate-grants.ts",
     "changelog:release": "bun assets/release/changelog.ts"
   },
@@ -36,7 +36,6 @@
     "@inugram/cli": "workspace:*",
     "@types/node": "^24.6.1",
     "@types/proper-lockfile": "^4.1.4",
-    "husky": "^9.1.7",
     "proper-lockfile": "^4.1.2",
     "tsx": "^4.20.6",
     "typescript": "^5.9.3"

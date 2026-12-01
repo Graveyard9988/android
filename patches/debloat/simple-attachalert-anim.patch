@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Fri, 17 Apr 2026 05:33:20 +0300
-Subject: remove the bouncy animation in ChatAttachAlert
-
----
- .../telegram/ui/Components/ChatAttachAlert.java    | 14 +++++++++++++-
- 1 file changed, 13 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-index 0000000..0000000 100644
+index c3ddffc6e6..e2b7ee3142 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -4688,6 +4688,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
+@@ -4688,6 +4688,7 @@ private void showLayout(AttachAlertLayout layout, long newId, boolean animated) 
              updateDoneItemEnabled();
          };
  
@@ -19,7 +10,7 @@ index 0000000..0000000 100644
          if (!(currentAttachLayout instanceof ChatAttachAlertPhotoLayoutPreview || nextAttachLayout instanceof ChatAttachAlertPhotoLayoutPreview)) {
              if (animated) {
                  AnimatorSet animator = new AnimatorSet();
-@@ -4735,6 +4736,14 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
+@@ -4735,6 +4736,14 @@ public void onAnimationEnd(Animator animation) {
                  ATTACH_ALERT_LAYOUT_TRANSLATION.set(currentAttachLayout, 0f);
                  animator.start();
              } else {
@@ -34,7 +25,7 @@ index 0000000..0000000 100644
                  currentAttachLayout.setAlpha(0.0f);
                  onEnd.run();
                  updateSelectedPosition(0);
-@@ -5377,7 +5386,10 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
+@@ -5377,7 +5386,10 @@ protected boolean onCustomOpenAnimation() {
              appearSpringAnimation.cancel();
          }
          appearSpringAnimation = new SpringAnimation(super.containerView, DynamicAnimation.TRANSLATION_Y, 0);

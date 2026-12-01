@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Fri, 9 Oct 2026 19:17:01 +0200
-Subject: serialize forum type cache access
-
----
- .../src/main/java/org/telegram/messenger/MessagesStorage.java | 4 ++--
- 1 file changed, 2 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 0000000..0000000 100644
+index aad19fb624..d136d592f5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -19590,7 +19590,7 @@ public class MessagesStorage extends BaseController {
+@@ -19590,7 +19590,7 @@ private boolean isMonoForum(long dialogId) {
          return isForum(dialogId, FORUM_TYPE_DIRECT);
      }
  
@@ -20,7 +11,7 @@ index 0000000..0000000 100644
          int value = dialogIsForumTyped.get(dialogId, -1);
          if (value == -1) {
              value = 0;
-@@ -19630,7 +19630,7 @@ public class MessagesStorage extends BaseController {
+@@ -19630,7 +19630,7 @@ private boolean isForum(long dialogId, int type) {
          return (value & type) != 0;
      }
  

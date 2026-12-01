@@ -7,7 +7,6 @@ export const upstreamUrl = 'https://github.com/TelegramMessenger/Telegram-Androi
 export const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 export const worktreeDir = join(rootDir, 'worktree')
 export const patchesDir = join(rootDir, 'patches')
-export const seriesFile = join(rootDir, 'series')
 export const upstreamCommitFile = join(rootDir, 'upstream-commit')
 export const assetsDir = join(rootDir, 'src/res/assets')
 
@@ -71,7 +70,6 @@ export interface ForkSyncFile {
   source: string
   target: string
   directory?: boolean
-  replace?: boolean
   pluginsOnly?: boolean
 }
 
@@ -86,7 +84,7 @@ const locales = ['ru', 'uk', 'ja', 'zh-rCN', 'tr', 'ar', 'fa', 'es', 'it']
 const splashColorDirs = ['values', 'values-night-v31', 'values-v34']
 
 export const forkSyncFiles: ForkSyncFile[] = [
-  res('xml/provider_paths.xml', 'xml', { replace: true }),
+  res('xml/provider_paths.xml', 'xml'),
   // code
   { source: 'src/fork', target: 'TMessagesProj/src/inu/kotlin/desu/inugram', directory: true },
   { source: 'src/fork-app', target: 'TMessagesProj_App/src/main/kotlin/desu/inugram', directory: true },
@@ -119,9 +117,9 @@ export const forkSyncFiles: ForkSyncFile[] = [
   res('values/ids_inu.xml', 'values'),
   res('values/styles_inu.xml', 'values'),
   ...locales.map(iso => res(`values-${iso}/strings_inu.xml`, `values-${iso}`)),
-  res('values-night/styles.xml', 'values-night', { replace: true }),
+  res('values-night/styles.xml', 'values-night'),
   // drawables
-  res('drawable/icplaceholder.jpg', 'drawable', { replace: true }),
+  res('drawable/icplaceholder.jpg', 'drawable'),
   res('drawable/sticker.webp', 'drawable'),
   res('drawable-xxhdpi/*', 'drawable-xxhdpi'),
   res('drawable/solar/*', 'drawable'),
@@ -132,12 +130,12 @@ export const forkSyncFiles: ForkSyncFile[] = [
   res('raw/*', 'raw'),
   // launcher icons, produced by `bun run generate-icons`
   res('launcher/generated/drawable/*', 'drawable'),
-  res('launcher/generated/mipmap/*', 'mipmap-anydpi-v26', { replace: true }),
+  res('launcher/generated/mipmap/*', 'mipmap-anydpi-v26'),
   res('launcher/concepts/webp/*', 'drawable-nodpi'),
-  res('launcher/concepts/generated/mipmap/*', 'mipmap-anydpi-v26', { replace: true }),
-  { source: 'src/res/launcher/generated/mipmap-debug/*', target: 'TMessagesProj_App/src/debug/res/mipmap-anydpi-v26', replace: true },
-  { source: 'src/google-services.json', target: 'TMessagesProj', replace: true },
-  { source: 'src/google-services.json', target: 'TMessagesProj_App', replace: true },
+  res('launcher/concepts/generated/mipmap/*', 'mipmap-anydpi-v26'),
+  { source: 'src/res/launcher/generated/mipmap-debug/*', target: 'TMessagesProj_App/src/debug/res/mipmap-anydpi-v26' },
+  { source: 'src/google-services.json', target: 'TMessagesProj' },
+  { source: 'src/google-services.json', target: 'TMessagesProj_App' },
 ]
 
 export interface IconSet {

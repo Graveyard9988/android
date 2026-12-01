@@ -1,19 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sat, 22 Aug 2026 21:28:38 +0300
-Subject: Add auto-reveal spoilers option (show text spoilers without tapping)
-
----
- .../main/java/org/telegram/messenger/MessageObject.java   | 8 ++++++++
- .../telegram/ui/Components/spoilers/SpoilerEffect.java    | 6 ++++++
- .../telegram/ui/Components/spoilers/SpoilersTextView.java | 2 +-
- 3 files changed, 15 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 0000000..0000000 100644
+index 516b61186f..29a083c36b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -653,6 +653,14 @@ public class MessageObject {
+@@ -653,6 +653,14 @@ public int getEmojiOnlyCount() {
      }
  
      public boolean hasMediaSpoilers() {
@@ -29,10 +18,10 @@ index 0000000..0000000 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilerEffect.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilerEffect.java
-index 0000000..0000000 100644
+index 1a9e84978e..beeb8b4db8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilerEffect.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilerEffect.java
-@@ -643,12 +643,18 @@ public class SpoilerEffect extends Drawable {
+@@ -643,12 +643,18 @@ public static void addSpoilers(TextView tv, @Nullable Stack<SpoilerEffect> spoil
       * @param spoilers     Spoilers list to populate
       */
      public static void addSpoilers(@Nullable View v, Layout textLayout, @Nullable Stack<SpoilerEffect> spoilersPool, List<SpoilerEffect> spoilers) {
@@ -52,10 +41,10 @@ index 0000000..0000000 100644
              addSpoilers(v, textLayout, left, right, (Spanned) textLayout.getText(), spoilersPool, spoilers, null);
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilersTextView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilersTextView.java
-index 0000000..0000000 100644
+index 27260a36ec..4b4c6593dc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilersTextView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilersTextView.java
-@@ -217,7 +217,7 @@ public class SpoilersTextView extends TextView implements TextSelectionHelper.Si
+@@ -217,7 +217,7 @@ public void setText(CharSequence text, BufferType type) {
          revealGeneration++;
          revealPending = false;
          revealInProgress = false;

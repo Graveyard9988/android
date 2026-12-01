@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Wed, 26 Aug 2026 21:05:44 +0400
-Subject: prevent connection status title from getting stuck
-
----
- .../java/org/telegram/ui/ActionBar/ActionBar.java | 15 +++++++++++++++
- 1 file changed, 15 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-index 0000000..0000000 100644
+index f38389ea1a..7350f5dc51 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-@@ -1944,8 +1944,23 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -1944,8 +1944,23 @@ public void setTitleOverlayText(String title, int titleId, Runnable action) {
              requestLayout();
              centerScale = true;
              animator.setDuration(220).setListener(new AnimatorListenerAdapter() {

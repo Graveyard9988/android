@@ -1,18 +1,328 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: xmogdemaybe <xmogdelegenda@gmail.com>
-Date: Thu, 5 Nov 2026 01:18:01 +0400
-Subject: Add 512p round video output resolution
-
----
- .../utils/recorder/round/RoundVideoCameraController.java      | 4 ++++
- .../org/telegram/utils/recorder/round/RoundVideoSession.java  | 3 ++-
- 2 files changed, 6 insertions(+), 1 deletion(-)
-
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
+index 425f00e520..4019f1b35f 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
+@@ -31,7 +31,6 @@
+ 
+ import androidx.annotation.NonNull;
+ 
+-import desu.inugram.helpers.chat.ExposureLevelButtonsView;
+ import desu.inugram.helpers.chat.RoundRecorderHelper;
+ import desu.inugram.helpers.chat.VoiceRecorderHelper;
+ import org.telegram.messenger.AndroidUtilities;
+@@ -63,7 +62,6 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+ public final class InstantCameraView2 extends InstantCameraViewBase {
+ 
+     private static final long MINIMUM_DURATION_MS = 800L;
+-    private static final float ZOOM_GESTURE_EFFORT = 1.5f;
+     private static final int SWITCH_PREVIEW_BITMAP_SIZE = 180;
+     private static final long UI_FRAME_FALLBACK_DELAY_NS = 70_000_000L;
+     private static final long CAMERA_FLIP_MINIMUM_DURATION_MS = 580L;
+@@ -103,7 +101,6 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+     /** The host destroyed the view while a send was finishing; the session completes detached. */
+     private boolean sendDetached;
+     private AnimatorSet visibilityAnimator;
+-    private ValueAnimator zoomResetAnimator;
+     private ValueAnimator cameraFlipAnimator;
+     private RLottieDrawable switchCameraDrawable;
+     private RLottieDrawable flashOnDrawable;
+@@ -128,15 +125,13 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+     private float panTranslationY;
+     private float animationTranslationY;
+     private float pinchStartDistance;
+-    private float zoomProgress;
+     private int zoomPointerId1 = -1;
+     private int zoomPointerId2 = -1;
+ 
+     private boolean pinchZoomActive;
+-    private ZoomControlView inu_zoomSlider;
+-    private ExposureLevelButtonsView inu_exposureButtons;
++    private desu.inugram.helpers.chat.RoundCameraControls inu_controls;
+     private FlashViews.ImageViewInvertable inu_aeButton;
+-    private float inu_pinchStartT;
++
+     private boolean heavyOperationsStopped;
+     private float previousWindowBrightness = Float.NaN;
+     private int textureViewSize;
+@@ -252,8 +247,6 @@ public void getOutline(View target, Outline outline) {
+                 0
+         ));
+ 
+-        inu_zoomSlider = RoundRecorderHelper.attachZoomSlider(this, t -> inu_setZoomT(t));
+-
+         switchCameraButton = new FlashViews.ImageViewInvertable(context);
+         switchCameraButton.setScaleType(ImageView.ScaleType.CENTER);
+         switchCameraButton.setContentDescription(
+@@ -267,13 +260,7 @@ public void getOutline(View target, Outline outline) {
+         buttonsLayout.addView(flashButton, LayoutHelper.createLinear(44, 44));
+         flashButton.setOnClickListener(view -> toggleFlash());
+ 
+-        inu_exposureButtons = RoundRecorderHelper.attachExposureButtons(this, ev -> {
+-            if (session == null) return;
+-            if (session.setExposureEv(ev)) {
+-                RoundRecorderHelper.rememberExposure(session, ev);
+-            }
+-            if (inu_exposureButtons != null) inu_exposureButtons.setActiveLevel(ev);
+-        });
++        inu_controls = new desu.inugram.helpers.chat.RoundCameraControls(this, resourcesProvider, () -> session);
+         inu_aeButton = RoundRecorderHelper.attachRoundAeLockButton(buttonsLayout, () -> session);
+ 
+         buttonIconSize = dp(isNewDesign ? 24 : 28);
+@@ -314,6 +301,7 @@ public void setButtonsBackground(
+         drawable.setPadding(dp(6));
+         drawable.setRadius(dp(21));
+         buttonsLayout.setBackground(drawable);
++        if (inu_controls != null) inu_controls.applyGlass(factory, colorProvider);
+     }
+ 
+     @Override
+@@ -349,7 +337,7 @@ public void destroy(boolean async) {
+     public void destroy(boolean async) {
+         setRecordingUiFrameClockActive(false);
+         cancelCameraFlipAnimation();
+-        if (zoomResetAnimator != null) zoomResetAnimator.cancel();
++        if (inu_controls != null) inu_controls.release();
+         if (session != null && isSendFinishing()) {
+             // The output is still being produced: the session keeps finishing on its own and
+             // the message is sent from onCompleted, so neither the session nor the upload goes.
+@@ -781,15 +769,11 @@ public void onStateChanged(@NonNull RoundVideoSession.StateInfo info) {
+             if (info.isPreviewPlaying() && getWindowVisibility() != VISIBLE) {
+                 AndroidUtilities.runOnUIThread(InstantCameraView2.this::pauseForHiddenWindow);
+             }
+-            zoomProgress = info.getZoomProgress();
+-            inu_syncZoomSlider();
+-            RoundRecorderHelper.setSliderVisible(inu_zoomSlider, info.getState() == RoundVideoSession.State.RECORDING);
+             boolean inu_recording = info.getState() == RoundVideoSession.State.RECORDING;
++            if (inu_controls != null) inu_controls.onState(info, previous);
+             if (inu_recording && previous != RoundVideoSession.State.RECORDING) {
+-                RoundRecorderHelper.syncExposureButtons(inu_exposureButtons, session);
+                 RoundRecorderHelper.syncAeButton(inu_aeButton, session);
+             }
+-            RoundRecorderHelper.setExposureButtonsVisible(inu_exposureButtons, inu_recording);
+         }
+ 
+         @Override
+@@ -801,13 +785,13 @@ public void onCameraCapabilitiesChanged(
+                 SharedSettings.roundVideoLastCamera.set(cameraCapabilities.getActiveFacing());
+             }
+             updateButtons();
+-            inu_syncZoomSlider();
+-            RoundRecorderHelper.syncExposureButtons(inu_exposureButtons, session);
++            if (inu_controls != null) inu_controls.onCapabilities(cameraCapabilities);
+             RoundRecorderHelper.syncAeButton(inu_aeButton, session);
+         }
+ 
+         @Override
+         public void onCameraSwitchStarted(@NonNull RoundVideoSession.CameraFacing facing) {
++            if (inu_controls != null) inu_controls.onSwitchStarted();
+             startCameraFlipAnimation(facing);
+         }
+ 
+@@ -816,6 +800,7 @@ public void onCameraSwitchCompleted(@NonNull RoundVideoSession.CameraFacing faci
+             cameraFlipSessionReady = true;
+             FileLog.d("RoundVideo camera flip session ready: facing=" + facing
+                     + ", elapsedMs=" + getCameraFlipElapsedMs());
++            if (inu_controls != null) inu_controls.onSwitchCompleted();
+             maybeFinishCameraFlip();
+         }
+ 
+@@ -1092,7 +1077,6 @@ private boolean handleZoomTouch(View view, MotionEvent event) {
+             return false;
+         }
+         if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+-            if (zoomResetAnimator != null) zoomResetAnimator.cancel();
+             pinchZoomActive = false;
+             zoomPointerId1 = event.getPointerId(0);
+             zoomPointerId2 = -1;
+@@ -1108,7 +1092,7 @@ private boolean handleZoomTouch(View view, MotionEvent event) {
+             zoomPointerId2 = event.getPointerId(1);
+             pinchStartDistance = pointerDistance(event, 0, 1);
+             pinchZoomActive = pinchStartDistance > 0f;
+-            inu_pinchStartT = RoundRecorderHelper.zoomProgressToT(zoomProgress, inu_getMaximumZoomRatio());
++            if (inu_controls != null) inu_controls.pinchStart(pinchStartDistance);
+             return true;
+         }
+         if (event.getActionMasked() == MotionEvent.ACTION_MOVE && pinchZoomActive) {
+@@ -1118,8 +1102,7 @@ private boolean handleZoomTouch(View view, MotionEvent event) {
+                 finishZoomGesture();
+                 return true;
+             }
+-            float scale = pointerDistance(event, index1, index2) / pinchStartDistance;
+-            inu_setZoomT(inu_pinchStartT + RoundRecorderHelper.pinchDeltaT(scale));
++            if (inu_controls != null) inu_controls.pinchMove(pointerDistance(event, index1, index2));
+             return true;
+         }
+         if (event.getActionMasked() == MotionEvent.ACTION_POINTER_UP && pinchZoomActive) {
+@@ -1134,6 +1117,10 @@ private boolean handleZoomTouch(View view, MotionEvent event) {
+             finishZoomGesture();
+             return true;
+         }
++        if (event.getActionMasked() == MotionEvent.ACTION_UP
++                && stateInfo.getState() == RoundVideoSession.State.RECORDING) {
++            if (inu_controls != null) inu_controls.onTap();
++        }
+         return true;
+     }
+ 
+@@ -1147,39 +1134,9 @@ private void finishZoomGesture() {
+     private void finishZoomGesture() {
+         if (!pinchZoomActive) return;
+         pinchZoomActive = false;
++        if (inu_controls != null) inu_controls.pinchEnd();
+         zoomPointerId1 = -1;
+         zoomPointerId2 = -1;
+-        if (desu.inugram.InuConfig.ROUND_RECORDER_KEEP_ZOOM.getValue()) return;
+-        animateZoomReset();
+-    }
+-
+-    private float inu_getMaximumZoomRatio() {
+-        return capabilities == null ? 1f : capabilities.getMaximumZoomRatio();
+-    }
+-
+-    private void inu_setZoomT(float t) {
+-        if (session == null) return;
+-        float progress = RoundRecorderHelper.zoomTToProgress(t, inu_getMaximumZoomRatio());
+-        if (session.setZoom(progress)) zoomProgress = progress;
+-        inu_syncZoomSlider();
+-    }
+-
+-    private void inu_syncZoomSlider() {
+-        if (inu_zoomSlider == null) return;
+-        inu_zoomSlider.setZoom(RoundRecorderHelper.zoomProgressToT(zoomProgress, inu_getMaximumZoomRatio()), false);
+-    }
+-
+-    private void animateZoomReset() {
+-        if (session == null) return;
+-        if (zoomResetAnimator != null) zoomResetAnimator.cancel();
+-        zoomResetAnimator = ValueAnimator.ofFloat(zoomProgress, 0f);
+-        zoomResetAnimator.setDuration(350L);
+-        zoomResetAnimator.addUpdateListener(animation -> {
+-            zoomProgress = (float) animation.getAnimatedValue();
+-            if (session != null) session.setZoom(zoomProgress);
+-            inu_syncZoomSlider();
+-        });
+-        zoomResetAnimator.start();
+     }
+ 
+     private void setScreenFlashEnabled(boolean enabled) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
-index 0000000..0000000 100644
+index 29f55b5b6a..d1ea4f08c1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
-@@ -2895,6 +2895,10 @@ final class RoundVideoCameraController {
+@@ -137,7 +137,8 @@ private static final class CameraSelection {
+     private static final int MAXIMUM_SOURCE_SHORT_SIDE = 1088;
+     private static final int MAXIMUM_SOURCE_LONG_SIDE = 1920;
+     private static final int MAXIMUM_CROP_OVERSIZE_PERCENT = 15;
+-    private static final float MAXIMUM_UI_ZOOM_RATIO = 4f;
++    private static final float MAXIMUM_UI_ZOOM_RATIO = 20f;
++    private static final float MINIMUM_UI_ZOOM_RATIO = 0.5f;
+     private static final long FRAME_METRICS_PERIOD_NS = 5_000_000_000L;
+     private static final long FRAME_GAP_WARNING_NS = 50_000_000L;
+     private static final long FRAME_GAP_SEVERE_NS = 100_000_000L;
+@@ -186,6 +187,9 @@ private static final class CameraSelection {
+     private long timelineOffsetUs;
+     private volatile float zoomProgress;
+     private float maximumZoomRatio = 1f;
++    // entiny: zoom-ratio API для слайдера зуму; нижче 1 — ультраширик через CONTROL_ZOOM_RATIO_RANGE
++    private volatile float minimumZoomRatio = 1f;
++    private volatile float requestedZoomRatio = Float.NaN;
+     private boolean torchEnabled;
+     private volatile float requestedExposureEv;
+     private volatile boolean aeLocked = desu.inugram.InuConfig.ROUND_RECORDER_LOCK_EXPOSURE.getValue();
+@@ -353,11 +357,30 @@ boolean setCameraFacing(@NonNull RoundVideoSession.CameraFacing facing) {
+ 
+     boolean setZoom(float progress) {
+         zoomProgress = clamp(progress, 0f, 1f);
+-        Handler handler = cameraHandler;
+-        if (!active || handler == null) return false;
+-        handler.removeCallbacks(applyZoomRunnable);
+-        handler.post(applyZoomRunnable);
+-        return true;
++        requestedZoomRatio = Float.NaN;
++        Handler handler = cameraHandler;
++        if (!active || handler == null) return false;
++        handler.removeCallbacks(applyZoomRunnable);
++        handler.post(applyZoomRunnable);
++        return true;
++    }
++
++    boolean setZoomRatio(float ratio) {
++        requestedZoomRatio = clamp(ratio, minimumZoomRatio, maximumZoomRatio);
++        Handler handler = cameraHandler;
++        if (!active || handler == null) return false;
++        handler.removeCallbacks(applyZoomRunnable);
++        handler.post(applyZoomRunnable);
++        return true;
++    }
++
++    float getZoomRatio() {
++        if (!Float.isNaN(requestedZoomRatio)) return requestedZoomRatio;
++        return 1f + zoomProgress * (maximumZoomRatio - 1f);
++    }
++
++    float getMinimumZoomRatio() {
++        return minimumZoomRatio;
+     }
+ 
+     boolean setTorchEnabled(boolean enabled) {
+@@ -607,7 +630,7 @@ private void ensureThread() {
+      * concurrently, so the first zoom ends dual-active and is applied once the standby closed.
+      */
+     private void applyZoomRequest() {
+-        if (dualActiveMode && zoomProgress > 0f) {
++        if (dualActiveMode && (zoomProgress > 0f || getZoomRatio() != 1f)) {
+             if (!active || switchingCamera || captureSession == null
+                     || !activeDualSessionConfigured) {
+                 return;
+@@ -868,6 +891,7 @@ private void switchCameraIfNeeded(@NonNull RoundVideoSession.CameraFacing facing
+         torchEnabled = false;
+         torchVerificationPending = false;
+         zoomProgress = 0f;
++        requestedZoomRatio = Float.NaN;
+         callback.onCameraSwitchStarted(facing);
+         cameraSwitchStartedNs = SystemClock.elapsedRealtimeNanos();
+         diagnostics.log("camera device switch started: from=" + activeFacing + ", to=" + facing);
+@@ -1937,7 +1961,7 @@ private void resetPreviewFrameMetrics() {
+ 
+     private void applyZoom(@NonNull CaptureRequest.Builder builder) {
+         // Zoom is applied only after dual-active ended, see applyZoomRequest().
+-        float ratio = dualActiveMode ? 1f : 1f + zoomProgress * (maximumZoomRatio - 1f);
++        float ratio = dualActiveMode ? 1f : getZoomRatio();
+         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+             Range<Float> range = characteristics == null
+                     ? null
+@@ -2104,6 +2128,7 @@ private void selectCameraAndSizes(@NonNull RoundVideoSession.CameraFacing facing
+         sourceCropSize = pair.cropSize;
+         activeCameraResolution = pair.cameraResolution;
+         maximumZoomRatio = readMaximumZoomRatio(selectedCharacteristics);
++        minimumZoomRatio = readMinimumZoomRatio(selectedCharacteristics);
+         long recordingMinFrameDurationNs = getMinimumFrameDurationNs(
+                 selectedCharacteristics,
+                 recordingSize
+@@ -2169,6 +2194,7 @@ private void applySelection(@NonNull CameraSelection selection) {
+         activeFpsRange = selection.fpsRange;
+         regularFallbackPair = selection.regularFallbackPair;
+         maximumZoomRatio = selection.maximumZoomRatio;
++        minimumZoomRatio = readMinimumZoomRatio(selection.characteristics);
+         frameRateFallbackAttempted = false;
+         resetCaptureFpsMeasurement();
+     }
+@@ -2291,6 +2317,14 @@ private float readMaximumZoomRatio(@NonNull CameraCharacteristics cameraCharacte
+         return clamp(maximum, 1f, MAXIMUM_UI_ZOOM_RATIO);
+     }
+ 
++    private float readMinimumZoomRatio(@NonNull CameraCharacteristics cameraCharacteristics) {
++        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
++            Range<Float> range = cameraCharacteristics.get(CameraCharacteristics.CONTROL_ZOOM_RATIO_RANGE);
++            if (range != null) return clamp(range.getLower(), MINIMUM_UI_ZOOM_RATIO, 1f);
++        }
++        return 1f;
++    }
++
+     private boolean isTorchAvailable() {
+         return activeFacing == RoundVideoSession.CameraFacing.BACK
+                 && characteristics != null
+@@ -2895,6 +2929,10 @@ private static int getSourceCropSize(
              return outputResolution.getSize();
          }
          if (outputResolution == RoundVideoSession.OutputResolution.P720) return 720;
@@ -24,10 +334,10 @@ index 0000000..0000000 100644
              return cameraResolution == RoundVideoSession.CameraResolution.HIGH ? 1080 : 960;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoSession.java b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoSession.java
-index 0000000..0000000 100644
+index 5be0c9e8d7..37de91a52e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoSession.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoSession.java
-@@ -40,7 +40,8 @@ public final class RoundVideoSession {
+@@ -40,7 +40,8 @@ public enum OutputResolution {
          P480(480),
          /** 360 x 360 output. */
          P360(360),
@@ -36,4 +346,78 @@ index 0000000..0000000 100644
 +        P512(512);
  
          private final int size;
+ 
+@@ -408,6 +409,8 @@ public static final class CameraCapabilities {
+         private final FrameRate activeFrameRate;
+         private final FlashType flashType;
+         private final float maximumZoomRatio;
++        // entiny: нижняя граница zoom-ratio (CONTROL_ZOOM_RATIO_RANGE) — ниже 1 означает ультраширик
++        private final float minimumZoomRatio;
+ 
+         private CameraCapabilities(
+                 CameraFacing requestedFacing,
+@@ -417,7 +420,8 @@ private CameraCapabilities(
+                 FrameRate requestedFrameRate,
+                 FrameRate activeFrameRate,
+                 FlashType flashType,
+-                float maximumZoomRatio
++                float maximumZoomRatio,
++                float minimumZoomRatio
+         ) {
+             this.requestedFacing = requestedFacing;
+             this.activeFacing = activeFacing;
+@@ -427,6 +431,7 @@ private CameraCapabilities(
+             this.activeFrameRate = activeFrameRate;
+             this.flashType = flashType;
+             this.maximumZoomRatio = maximumZoomRatio;
++            this.minimumZoomRatio = minimumZoomRatio;
+         }
+ 
+         /** Returns the camera requested for the current or next segment. */
+@@ -453,6 +458,9 @@ private CameraCapabilities(
+         /** Returns the maximum zoom ratio exposed by the normalized zoom control. */
+         public float getMaximumZoomRatio() { return maximumZoomRatio; }
+ 
++        /** Returns the minimum zoom ratio exposed by the zoom-ratio control. */
++        public float getMinimumZoomRatio() { return minimumZoomRatio; }
++
+         /** Returns whether the configured camera supports zoom. */
+         public boolean isZoomSupported() { return maximumZoomRatio > 1f; }
+     }
+@@ -756,6 +764,26 @@ public boolean setZoom(float progress) {
+         return cameraController.setZoom(zoomProgress);
+     }
+ 
++    // entiny: zoom-ratio API для слайдера зуму; ratio нижче 1 потрапляє в ультраширик, якщо камера дозволяє
++
++    /** Applies an absolute zoom ratio clamped to the camera's zoom-ratio range. */
++    @MainThread
++    public boolean setZoomRatio(float ratio) {
++        requireMainThread();
++        if (state != State.RECORDING || cameraSwitching) return false;
++        return cameraController.setZoomRatio(ratio);
++    }
++
++    /** Returns the zoom ratio currently requested from the camera. */
++    public float getZoomRatio() {
++        return cameraController.getZoomRatio();
++    }
++
++    /** Returns the minimum zoom ratio exposed by the zoom-ratio control. */
++    public float getMinimumZoomRatio() {
++        return cameraController.getMinimumZoomRatio();
++    }
++
+     /** Enables the rear torch or requests front-camera screen flash. */
+     @MainThread
+     public boolean setFlashEnabled(boolean enabled) {
+@@ -1479,7 +1507,8 @@ private void notifyCapabilities() {
+                 requestedFrameRate,
+                 activeFrameRate,
+                 flashType,
+-                maximumZoomRatio
++                maximumZoomRatio,
++                cameraController.getMinimumZoomRatio()
+         ));
+     }
  

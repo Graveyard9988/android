@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Wed, 24 Jun 2026 20:44:34 +0400
-Subject: fix 12.8 issue where spoilers blink when scrolling
-
----
- .../spoilers/SpoilerEffectBitmapFactory.java    | 17 +++++++++++++++--
- 1 file changed, 15 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilerEffectBitmapFactory.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilerEffectBitmapFactory.java
-index 0000000..0000000 100644
+index 573deff67a..1c0c96d880 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilerEffectBitmapFactory.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilerEffectBitmapFactory.java
-@@ -5,6 +5,8 @@ import android.graphics.BitmapShader;
+@@ -5,6 +5,8 @@
  import android.graphics.Canvas;
  import android.graphics.Color;
  import android.graphics.Paint;
@@ -20,7 +11,7 @@ index 0000000..0000000 100644
  import android.graphics.Rect;
  import android.graphics.Shader;
  import android.os.Process;
-@@ -40,6 +42,7 @@ public class SpoilerEffectBitmapFactory {
+@@ -40,6 +42,7 @@ public static SpoilerEffectBitmapFactory getInstance() {
      private Bitmap backgroundBitmap;
      private Canvas backgroundCanvas;
      private Paint shaderPaint;
@@ -28,7 +19,7 @@ index 0000000..0000000 100644
      private long lastUpdateTime;
      private ArrayList<SpoilerEffect> shaderSpoilerEffects;
      private boolean isRunning;
-@@ -55,6 +58,7 @@ public class SpoilerEffectBitmapFactory {
+@@ -55,6 +58,7 @@ private SpoilerEffectBitmapFactory() {
          for (int a = 0; a < buffers.length; a++) {
              buffers[a] = new PointsBuffer();
          }
@@ -36,7 +27,7 @@ index 0000000..0000000 100644
      }
  
      Paint getPaint() {
-@@ -155,10 +159,19 @@ public class SpoilerEffectBitmapFactory {
+@@ -155,10 +159,19 @@ private void checkUpdateImpl() {
                  if (backgroundBitmap == null) {
                      backgroundBitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ALPHA_8);
                      backgroundCanvas = new Canvas(backgroundBitmap);

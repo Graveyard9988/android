@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sun, 18 Oct 2026 15:34:45 +0300
-Subject: fix media lost after restart when saved to public dir
-
----
- .../org/telegram/messenger/FileLoader.java    | 49 ++++++++++++++++++-
- .../org/telegram/messenger/MessageObject.java |  3 ++
- 2 files changed, 51 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
-index 0000000..0000000 100644
+index 7f6bd4f581..f902845f53 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
-@@ -261,6 +261,36 @@ public class FileLoader extends BaseController {
+@@ -261,6 +261,36 @@ public static File checkDirectory(int type) {
          return mediaDirs.get(type);
      }
  
@@ -49,7 +39,7 @@ index 0000000..0000000 100644
      public static File getDirectory(int type) {
          File dir = mediaDirs.get(type);
          if (dir == null && type != FileLoader.MEDIA_DIR_CACHE) {
-@@ -778,9 +808,15 @@ public class FileLoader extends BaseController {
+@@ -778,9 +808,15 @@ public File getLocalFile(ImageLocation imageLocation) {
          f = new File(getDirectory(MEDIA_DIR_IMAGE), fileName);
          if (f.exists()) return f;
  
@@ -65,7 +55,7 @@ index 0000000..0000000 100644
          f = new File(getDirectory(MEDIA_DIR_FILES), fileName);
          if (f.exists()) return f;
  
-@@ -972,6 +1008,16 @@ public class FileLoader extends BaseController {
+@@ -972,6 +1008,16 @@ private FileLoadOperation loadFileInternal(final TLRPC.Document document, final 
                          }
                      }
  
@@ -82,7 +72,7 @@ index 0000000..0000000 100644
                      if (saveCustomPath) {
                          operation.pathSaveData = new FilePathDatabase.PathData(documentId, dcId, type);
                      }
-@@ -1458,7 +1504,8 @@ public class FileLoader extends BaseController {
+@@ -1458,7 +1504,8 @@ public File getPathToAttach(TLObject attach, String size, String ext, boolean fo
                  return new File(path);
              }
          }
@@ -93,10 +83,10 @@ index 0000000..0000000 100644
  
      public FilePathDatabase getFileDatabase() {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 0000000..0000000 100644
+index a3088f659c..95f73fcfde 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -12399,6 +12399,9 @@ public class MessageObject {
+@@ -12399,6 +12399,9 @@ public void checkMediaExistance(boolean useFileDatabaseQueue) {
                  if (!mediaExists) {
                      mediaExists = file.exists();
                  }

@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Thu, 24 Sep 2026 19:36:35 +0300
-Subject: Add a toggle to match the chat input text size to the message font size
-
----
- .../java/org/telegram/ui/Components/ChatActivityEnterView.java  | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 0000000..0000000 100644
+index 2c9666bd99..62f4ee2e9a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -8158,7 +8158,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8158,7 +8158,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
          updateFieldHint(false);
          messageEditText.setSingleLine(false);
          messageEditText.setMaxLines(desu.inugram.InuConfig.CHAT_INPUT_MAX_LINES.getValue());

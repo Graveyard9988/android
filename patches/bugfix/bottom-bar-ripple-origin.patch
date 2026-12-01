@@ -1,21 +1,11 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Tue, 10 Nov 2026 22:09:57 +0400
-Subject: fix chat bottom bar button ripple starting off-center instead of at the touch point
-
----
- .../telegram/ui/Components/UnreadCounterTextView.java  | 10 +++++++++-
- 1 file changed, 9 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/UnreadCounterTextView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/UnreadCounterTextView.java
-index 0000000..0000000 100644
+index 9efb37f136..307172d231 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/UnreadCounterTextView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/UnreadCounterTextView.java
-@@ -121,6 +121,14 @@ public class UnreadCounterTextView extends View {
-         }
+@@ -122,6 +122,14 @@ protected void drawableStateChanged() {
      }
  
-+    @Override
+     @Override
 +    public void drawableHotspotChanged(float x, float y) {
 +        super.drawableHotspotChanged(x, y);
 +        if (selectableBackground != null) {
@@ -23,10 +13,11 @@ index 0000000..0000000 100644
 +        }
 +    }
 +
-     @Override
++    @Override
      public boolean verifyDrawable(Drawable drawable) {
          if (selectableBackground != null) {
-@@ -190,7 +198,7 @@ public class UnreadCounterTextView extends View {
+             return selectableBackground == drawable || super.verifyDrawable(drawable);
+@@ -190,7 +198,7 @@ protected void onDraw(Canvas canvas) {
                  selectableBackground.setCallback(this);
              }
              int start = (getLeft() + x) <= 0 ? x - AndroidUtilities.dp(20) : x;

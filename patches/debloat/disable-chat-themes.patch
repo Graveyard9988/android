@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Sun, 19 Apr 2026 10:05:04 +0300
-Subject: disable per-chat backgrounds and themes
-
----
- .../java/org/telegram/messenger/ChatThemeController.java     | 2 ++
- .../src/main/java/org/telegram/ui/ChatActivity.java          | 5 +++++
- 2 files changed, 7 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ChatThemeController.java b/TMessagesProj/src/main/java/org/telegram/messenger/ChatThemeController.java
-index 0000000..0000000 100644
+index 62b4a630ec..0823cc72c8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ChatThemeController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ChatThemeController.java
-@@ -327,6 +327,7 @@ public class ChatThemeController extends BaseController {
+@@ -327,6 +327,7 @@ private void setDialogTheme(final long dialogId, final @Nullable ThemeKey themeK
      }
  
      public EmojiThemes getDialogTheme(long dialogId) {
@@ -20,7 +10,7 @@ index 0000000..0000000 100644
          ThemeKey themeKey = dialogEmoticonsMap.get(dialogId);
          if (themeKey == null) {
              themeKey = ThemeKey.fromSavedString(getEmojiSharedPreferences().getString("chatTheme_" + currentAccount + "_" + dialogId, null));
-@@ -369,6 +370,7 @@ public class ChatThemeController extends BaseController {
+@@ -369,6 +370,7 @@ public void saveChatWallpaper(long dialogId, TLRPC.WallPaper wallPaper) {
      }
  
      public TLRPC.WallPaper getDialogWallpaper(long dialogId) {
@@ -29,10 +19,10 @@ index 0000000..0000000 100644
              TLRPC.UserFull userFull = getMessagesController().getUserFull(dialogId);
              if (userFull != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 8fc1419103..b0f092eff8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -44216,6 +44216,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -44216,6 +44216,11 @@ private void setChatThemeEmoticon(final TLRPC.ChatTheme theme) {
          if (themeDelegate == null || parentThemeDelegate != null) {
              return;
          }

@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Thu, 8 Oct 2026 20:37:48 +0300
-Subject: Contact changes and user info saver.
-
----
- .../java/org/telegram/messenger/MessagesController.java    | 7 +++++--
- 1 file changed, 5 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 0000000..0000000 100644
+index 850f65db22..c65c1cdb5d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -7085,6 +7085,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -7085,6 +7085,7 @@ public boolean putUser(TLRPC.User user, boolean fromCache, boolean force) {
          desu.inugram.helpers.profile.LocalNameHelper.applyTo(user, currentAccount);
          fromCache = fromCache && user.id / 1000 != 333 && user.id != 777000;
          TLRPC.User oldUser = users.get(user.id);
@@ -19,7 +10,7 @@ index 0000000..0000000 100644
          if (oldUser == user && !force) {
              return false;
          }
-@@ -8097,6 +8098,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -8097,6 +8098,7 @@ public void loadFullUser(final TLRPC.User user, int classGuid, boolean force, Ut
                          }
                      }
                      desu.inugram.helpers.profile.LocalNameHelper.applyTo(userFull, currentAccount);
@@ -27,7 +18,7 @@ index 0000000..0000000 100644
                      fullUsers.put(user.id, userFull);
                      final boolean contactBlockedChanged = syncUserContactBlocked(user.id, userFull);
                      getTranslateController().updateDialogFull(user.id);
-@@ -8370,6 +8372,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -8370,6 +8372,7 @@ private void savePeerSettings(long dialogId, TLRPC.PeerSettings settings, boolea
              settings.business_bot_manage_url = "https://telegram.org/";
          }
          editor.apply();
@@ -35,7 +26,7 @@ index 0000000..0000000 100644
          userPeerSettings.put(dialogId, settings);
          getNotificationCenter().postNotificationName(NotificationCenter.peerSettingsDidLoad, dialogId);
      }
-@@ -8423,9 +8426,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -8423,9 +8426,9 @@ public TLRPC.PeerSettings getPeerSettings(long dialogId) {
      public TLRPC.PeerSettings getPeerSettings(long dialogId) {
          TLRPC.UserFull userFull = getUserFull(dialogId);
          if (userFull != null && userFull.settings != null) {

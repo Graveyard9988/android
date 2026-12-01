@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Fri, 29 May 2026 05:01:30 +0400
-Subject: keep search in peer selection screen (GroupCreateActivity)
-
----
- .../src/main/java/org/telegram/ui/GroupCreateActivity.java    | 4 +---
- 1 file changed, 1 insertion(+), 3 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/GroupCreateActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/GroupCreateActivity.java
-index 0000000..0000000 100644
+index c5742d4325..0f64f5865b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/GroupCreateActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/GroupCreateActivity.java
-@@ -628,15 +628,13 @@ public class GroupCreateActivity extends BaseFragment implements NotificationCen
+@@ -628,15 +628,13 @@ public void afterTextChanged(Editable editable) {
                      spansContainer.addSpan(span);
                      span.setOnClickListener(GroupCreateActivity.this);
                  }

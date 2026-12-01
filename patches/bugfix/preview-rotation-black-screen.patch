@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Mon, 3 Aug 2026 13:46:59 +0400
-Subject: Fix black screen when rotating the screen with a chat preview open
-
----
- .../org/telegram/ui/ActionBar/ActionBarLayout.java     | 10 ++++++++--
- 1 file changed, 8 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-index 0000000..0000000 100644
+index 753886efbe..2577c18dfe 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-@@ -320,8 +320,12 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -320,8 +320,12 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
              int width = MeasureSpec.getSize(widthMeasureSpec);
              int height = MeasureSpec.getSize(heightMeasureSpec);
              boolean isPortrait = height > width;
@@ -26,7 +17,7 @@ index 0000000..0000000 100644
              }
              wasPortrait = isPortrait;
  
-@@ -586,6 +590,8 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -586,6 +590,8 @@ public boolean allowSwipe() {
      private boolean previewOpenAnimationInProgress;
      private ColorDrawable previewBackgroundDrawable;
  

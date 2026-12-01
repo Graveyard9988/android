@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Thu, 9 Apr 2026 03:23:55 +0300
-Subject: settings ui
-
----
- .../main/java/org/telegram/ui/ProfileActivity.java    |  4 ++--
- .../main/java/org/telegram/ui/SettingsActivity.java   | 11 ++++++++++-
- 2 files changed, 12 insertions(+), 3 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 0000000..0000000 100644
+index 243c319a6b..523ce5035c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -14776,7 +14776,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -14776,7 +14776,7 @@ private void updateSearchArray() {
          private static SearchResult[] onCreateSearchArray(final BaseFragment f) {
              final int currentAccount = f.getCurrentAccount();
              final Theme.ResourcesProvider resourcesProvider = f.getResourceProvider();
@@ -21,7 +11,7 @@ index 0000000..0000000 100644
                      new SearchResult(500, getString(R.string.EditName), 0, () -> f.presentFragment(new ChangeNameActivity(resourcesProvider))),
                      new SearchResult(501, getString(R.string.ChangePhoneNumber), 0, () -> f.presentFragment(new ActionIntroActivity(ActionIntroActivity.ACTION_TYPE_CHANGE_PHONE_NUMBER))).withLink("tg://settings/edit/change-number"),
                      new SearchResult(502, getString(R.string.AddAnotherAccount), 0, () -> {
-@@ -15038,7 +15038,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -15038,7 +15038,7 @@ private void updateSearchArray() {
                      new SearchResult(402, getString(R.string.AskAQuestion), getString(R.string.SettingsHelp), R.drawable.msg2_help, () -> f.showDialog(AlertsCreator.createSupportAlert(f, null))).withLink("tg://settings/ask-question"),
                      new SearchResult(403, getString(R.string.TelegramFAQ), getString(R.string.SettingsHelp), R.drawable.msg2_help, () -> Browser.openUrl(f.getParentActivity(), getString(R.string.TelegramFaqUrl))).withLink("tg://settings/faq"),
                      new SearchResult(404, getString(R.string.PrivacyPolicy), getString(R.string.SettingsHelp), R.drawable.msg2_help, () -> Browser.openUrl(f.getParentActivity(), getString(R.string.PrivacyPolicyUrl))).withLink("tg://settings/privacy-policy"),
@@ -31,10 +21,10 @@ index 0000000..0000000 100644
  
          private static boolean isPremiumFeatureAvailable(int currentAccount, int feature) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index 0000000..0000000 100644
+index dd4fc82f0f..dddb315afe 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -788,6 +788,11 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -788,6 +788,11 @@ private void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
              items.add(UItem.asShadow(null));
          }
  
@@ -46,7 +36,7 @@ index 0000000..0000000 100644
          final boolean walletAbove = getConnectionsManager().getCurrentTime() - 1791538462 < 4 * 7 * 24 * 60 * 60;
          if (walletAbove && getMessagesController().config.walletAvailable.get()) {
              final GramWallet wallet = GramWallet.getInstance(currentAccount);
-@@ -850,7 +855,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -850,7 +855,7 @@ private void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
              items.add(SettingCell.Factory.of(27, 0xFF3D8BEB, 0xFF2A6FD9, 0, getString(R.string.HeaderSettings)));
          }
  
@@ -55,7 +45,7 @@ index 0000000..0000000 100644
              items.add(UItem.asShadow(null));
              items.add(UItem.asHeader(getString(R.string.SettingsDebug)));
              items.add(SettingCell.Factory.of(20, 0xFF55CA47, 0xFF27B434, 0, getString(R.string.DebugSendLogs)));
-@@ -1003,6 +1008,10 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -1003,6 +1008,10 @@ private void onClick(UItem item, View view, int position, float x, float y) {
                  presentFragment(new HeaderSettingsActivity());
                  break;
              }

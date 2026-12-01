@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 1 Sep 2026 00:11:13 +0300
-Subject: Keep swipeback submenu pages transparent over a live blur3 popup background
-
----
- .../telegram/ui/ActionBar/ActionBarPopupWindow.java    | 10 ++++++++--
- .../telegram/ui/Components/PopupSwipeBackLayout.java   |  8 +++++++-
- 2 files changed, 15 insertions(+), 3 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
-index 0000000..0000000 100644
+index 5549499293..67d201a54e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
-@@ -550,8 +550,14 @@ public class ActionBarPopupWindow extends PopupWindow {
+@@ -550,8 +550,14 @@ protected void dispatchDraw(Canvas canvas) {
                          AndroidUtilities.rectTmp2.bottom -= bgPaddings.bottom;
                          canvas.clipRect(AndroidUtilities.rectTmp2);
                      }
@@ -30,10 +20,10 @@ index 0000000..0000000 100644
                          AndroidUtilities.rectTmp.inset(dp(8), dp(8));
                          if (path == null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/PopupSwipeBackLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/PopupSwipeBackLayout.java
-index 0000000..0000000 100644
+index 004578d2b1..c67b208fc3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/PopupSwipeBackLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/PopupSwipeBackLayout.java
-@@ -28,6 +28,7 @@ import org.telegram.messenger.UserConfig;
+@@ -28,6 +28,7 @@
  import org.telegram.ui.ActionBar.ActionBarMenuSlider;
  import org.telegram.ui.ActionBar.ActionBarPopupWindow;
  import org.telegram.ui.ActionBar.Theme;
@@ -41,7 +31,7 @@ index 0000000..0000000 100644
  
  import java.util.ArrayList;
  
-@@ -154,10 +155,15 @@ public class PopupSwipeBackLayout extends FrameLayout {
+@@ -154,10 +155,15 @@ public void setForegroundOnGlass(boolean onGlass) {
          }
      }
  

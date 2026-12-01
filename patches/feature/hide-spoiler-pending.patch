@@ -1,21 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Fri, 10 Apr 2026 04:00:25 +0300
-Subject: add "hide with spoiler" action to toggle spoiler inside photo viewer
-
----
- .../telegram/messenger/SendMessagesHelper.java    |  6 ++++--
- .../main/java/org/telegram/ui/ChatActivity.java   |  1 +
- .../ui/Components/ChatActivityEnterView.java      |  3 ++-
- .../ui/Components/ChatAttachAlertPhotoLayout.java | 14 ++++++++++----
- .../main/java/org/telegram/ui/PhotoViewer.java    | 15 ++++++++++++++-
- 5 files changed, 31 insertions(+), 8 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 0000000..0000000 100644
+index 55452d3d69..b396cc12e8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -2073,10 +2073,10 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -2073,10 +2073,10 @@ public void sendSticker(TLRPC.Document document, String query, long peer, Messag
      }
  
      public void sendSticker(TLRPC.Document document, String query, long peer, CharSequence caption, VideoEditedInfo videoEditedInfo, MessageObject replyToMsg, MessageObject replyToTopMsg, TL_stories.StoryItem storyItem, ChatActivity.ReplyQuote quote, MessageObject.SendAnimationData sendAnimationData, boolean notify, int scheduleDate, int scheduleRepeatPeriod, boolean updateStickersOrder, Object parentObject, SendMessageChatArguments sendMessageChatArguments, long stars, long monoForumPeerId, MessageSuggestionParams suggestionParams) {
@@ -28,7 +15,7 @@ index 0000000..0000000 100644
          if (document == null) {
              return;
          }
-@@ -2199,6 +2199,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -2199,6 +2199,7 @@ public void sendSticker(TLRPC.Document document, String query, long peer, CharSe
                      sendMessageParams.suggestionParams = suggestionParams;
                      sendMessageParams.caption = caption != null ? caption.toString() : null;
                      sendMessageParams.invert_media = invertMedia;
@@ -36,7 +23,7 @@ index 0000000..0000000 100644
                      sendMessage(sendMessageParams);
                  });
              });
-@@ -2218,6 +2219,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -2218,6 +2219,7 @@ public void sendSticker(TLRPC.Document document, String query, long peer, CharSe
              sendMessageParams.monoForumPeer = monoForumPeerId;
              sendMessageParams.suggestionParams = suggestionParams;
              sendMessageParams.invert_media = invertMedia;
@@ -45,10 +32,10 @@ index 0000000..0000000 100644
          }
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index e6719a7b0c..8fc1419103 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -20785,6 +20785,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -20785,6 +20785,7 @@ private void sendPhotosGroup(ArrayList<MediaController.PhotoEntry> entries, bool
                  info.entities = entry.entities;
                  info.masks = entry.stickers;
                  info.ttl = entry.ttl;
@@ -57,10 +44,10 @@ index 0000000..0000000 100644
                  info.canDeleteAfter = entry.canDeleteAfter;
                  info.highQuality = entry.isHighQuality();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 0000000..0000000 100644
+index 0c66b7d41e..4405f84f9f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -7849,6 +7849,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -7849,6 +7849,7 @@ public void sendButtonPressed(int index, VideoEditedInfo videoEditedInfo, boolea
                      info.entities = photoEntry.entities;
                      info.masks = photoEntry.stickers;
                      info.ttl = photoEntry.ttl;
@@ -68,7 +55,7 @@ index 0000000..0000000 100644
                      info.videoEditedInfo = videoEditedInfo;
                      info.canDeleteAfter = true;
                      photos.add(info);
-@@ -16207,7 +16208,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -16207,7 +16208,7 @@ public void onGifSelected(View view, Object gif, String query, Object parent, bo
  
                                      SendMessagesHelper.prepareSendingMedia(AccountInstance.getInstance(currentAccount), photos, dialog_id, replyingMessageObject, getThreadMessage(), null, replyingQuote, false, false, editingMessageObject, notify, scheduleDate, scheduleRepeatPeriod, 0, false, null, parentFragment != null ? parentFragment.getMessageChatSendParams() : null, effectId, invertMedia, stars, getSendMonoForumPeerId(),  getSendMessageSuggestionParams());
                                  } else {
@@ -78,7 +65,7 @@ index 0000000..0000000 100644
                                      if (DialogObject.isEncryptedDialog(dialog_id)) {
                                          accountInstance.getMessagesController().saveGif(parent, document);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-index 0000000..0000000 100644
+index 16662caf95..b9ec666a74 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
 @@ -242,6 +242,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
@@ -89,19 +76,19 @@ index 0000000..0000000 100644
  
      private ActionBarMenuSubItem spoilerItem;
      private ActionBarMenuSubItem compressItem;
-@@ -259,6 +260,11 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
-     }
+@@ -260,6 +261,11 @@ public void updateAvatarPicker() {
  
      private class BasePhotoProvider extends PhotoViewer.EmptyPhotoViewerProvider {
-+        @Override
+         @Override
 +        public void inu_spoilerToggled() {
 +            onMenuItemClick(inu_spoiler_toggle);
 +        }
 +
-         @Override
++        @Override
          public boolean isPhotoChecked(int index) {
              MediaController.PhotoEntry photoEntry = getPhotoEntryAtPosition(index);
-@@ -3290,7 +3296,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+             return photoEntry != null && selectedPhotos.containsKey(photoEntry.imageId);
+@@ -3290,7 +3296,7 @@ public void onMenuItemClick(int id) {
                      parentAlert.delegate.didPressedButton(4, true, true, 0, 0, 0, parentAlert.isCaptionAbove(), false, payStars);
                  });
              }
@@ -110,7 +97,7 @@ index 0000000..0000000 100644
              if (parentAlert.getPhotoPreviewLayout() != null) {
                  parentAlert.getPhotoPreviewLayout().startMediaCrossfade();
              }
-@@ -3303,7 +3309,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -3303,7 +3309,7 @@ public void onMenuItemClick(int id) {
                      break;
                  }
              }
@@ -119,7 +106,7 @@ index 0000000..0000000 100644
              boolean finalSpoilersEnabled = spoilersEnabled;
              AndroidUtilities.runOnUIThread(()-> {
                  spoilerItem.setText(LocaleController.getString(finalSpoilersEnabled ? R.string.DisablePhotoSpoiler : R.string.EnablePhotoSpoiler));
-@@ -3329,7 +3335,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -3329,7 +3335,7 @@ public void onMenuItemClick(int id) {
              for (HashMap.Entry<Object, Object> entry : selectedPhotos.entrySet()) {
                  if (entry.getValue() instanceof MediaController.PhotoEntry) {
                      MediaController.PhotoEntry photoEntry = (MediaController.PhotoEntry) entry.getValue();
@@ -128,7 +115,7 @@ index 0000000..0000000 100644
                      photoEntry.isChatPreviewSpoilerRevealed = false;
                      photoEntry.isAttachSpoilerRevealed = false;
                      selectedIds.add(photoEntry.imageId);
-@@ -3339,7 +3345,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -3339,7 +3345,7 @@ public void onMenuItemClick(int id) {
              gridView.forAllChild(view -> {
                  if (view instanceof PhotoAttachPhotoCell) {
                      MediaController.PhotoEntry entry = ((PhotoAttachPhotoCell) view).getPhotoEntry();
@@ -138,10 +125,10 @@ index 0000000..0000000 100644
              });
              if (parentAlert.getCurrentAttachLayout() != this) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 0000000..0000000 100644
+index cb34dc9df3..56e69a0f91 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -2940,6 +2940,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -2940,6 +2940,7 @@ public void onClose() {
      }
  
      public interface PhotoViewerProvider {
@@ -149,7 +136,7 @@ index 0000000..0000000 100644
          PlaceProviderObject getPlaceForPhoto(MessageObject messageObject, TLRPC.FileLocation fileLocation, int index, boolean needPreview, boolean closing);
          ImageReceiver.BitmapHolder getThumbForPhoto(MessageObject messageObject, TLRPC.FileLocation fileLocation, int index);
          void willSwitchFromPhoto(MessageObject messageObject, TLRPC.FileLocation fileLocation, int index);
-@@ -7426,6 +7427,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -7426,6 +7427,9 @@ public int getFillColor() {
                  return false;
              }
  
@@ -159,7 +146,7 @@ index 0000000..0000000 100644
              final boolean canEdit = placeProvider != null && placeProvider.canEdit(currentIndex);
              final boolean canReplace = placeProvider != null && placeProvider.canReplace(currentIndex);
              final boolean userIsSelf = UserObject.isUserSelf(user);
-@@ -7452,13 +7456,22 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -7452,13 +7456,22 @@ public int getFillColor() {
              final boolean showSchedule = !canEdit && canScheduleMessage && !hasTtl;
              final boolean showWithoutSound = !(canEdit && canReplace) && !userIsSelf;
              final boolean multipleSelected = placeProvider != null && placeProvider.getSelectedCount() > 1;

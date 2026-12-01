@@ -1,42 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Sun, 19 Apr 2026 05:33:38 +0300
-Subject: added some missing Emoji.replaceEmoji calls in various places
-
----
- .../ui/ActionBar/ActionBarMenuItem.java       | 16 ++++++++++-
- .../telegram/ui/Cells/AudioPlayerCell.java    |  5 +++-
- .../org/telegram/ui/Cells/ChatActionCell.java |  2 ++
- .../org/telegram/ui/Cells/DialogCell.java     |  1 +
- .../ui/Cells/GroupCallInvitedCell.java        |  5 +++-
- .../telegram/ui/Cells/GroupCallUserCell.java  |  5 +++-
- .../telegram/ui/Cells/ManageChatUserCell.java |  3 +-
- .../telegram/ui/Cells/MemberRequestCell.java  |  9 ++++--
- .../org/telegram/ui/Cells/MentionCell.java    |  2 ++
- .../org/telegram/ui/Cells/SharedLinkCell.java |  6 +++-
- .../ui/Cells/SharingLiveLocationCell.java     |  2 +-
- .../telegram/ui/ChannelAdminLogActivity.java  |  3 +-
- .../java/org/telegram/ui/ChatActivity.java    | 28 +++++++++++--------
- .../ui/Components/AudioPlayerAlert.java       |  3 ++
- .../telegram/ui/Components/EditTextEmoji.java |  2 +-
- .../telegram/ui/Components/ItemOptions.java   | 13 +++++----
- .../ui/Components/MessagePreviewView.java     |  4 ++-
- .../ui/Components/SenderSelectPopup.java      | 12 +++++---
- .../org/telegram/ui/LocationActivity.java     |  4 ++-
- .../org/telegram/ui/MainTabsActivity.java     |  3 +-
- .../org/telegram/ui/MessageAuthorView.java    |  4 ++-
- .../java/org/telegram/ui/MessageSeenView.java |  7 +++--
- .../java/org/telegram/ui/PhotoViewer.java     |  1 +
- .../org/telegram/ui/SettingsActivity.java     |  6 ++--
- .../recorder/CaptionContainerView.java        | 13 +++++++++
- .../java/org/telegram/ui/iv/RichEditText.java |  5 +++-
- 26 files changed, 124 insertions(+), 40 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
-index 0000000..0000000 100644
+index 5d3b93bdec..5ec969c934 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
-@@ -28,6 +28,7 @@ import android.text.Editable;
+@@ -28,6 +28,7 @@
  import android.text.TextUtils;
  import android.text.TextWatcher;
  import android.text.method.LinkMovementMethod;
@@ -44,7 +10,7 @@ index 0000000..0000000 100644
  import android.transition.ChangeBounds;
  import android.transition.Transition;
  import android.transition.TransitionManager;
-@@ -66,6 +67,7 @@ import androidx.core.view.WindowInsetsCompat;
+@@ -66,6 +67,7 @@
  import org.telegram.messenger.AndroidUtilities;
  import org.telegram.messenger.AnimationNotificationsLocker;
  import org.telegram.messenger.ChatObject;
@@ -52,7 +18,7 @@ index 0000000..0000000 100644
  import org.telegram.messenger.LocaleController;
  import org.telegram.messenger.R;
  import org.telegram.messenger.UserConfig;
-@@ -1738,6 +1740,8 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -1738,6 +1740,8 @@ public boolean onActionItemClicked(ActionMode mode, MenuItem item) {
                  return false;
              });
              searchField.addTextChangedListener(new TextWatcher() {
@@ -61,7 +27,7 @@ index 0000000..0000000 100644
                  @Override
                  public void beforeTextChanged(CharSequence s, int start, int count, int after) {
  
-@@ -1759,11 +1763,21 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -1759,11 +1763,21 @@ public void onTextChanged(CharSequence s, int start, int before, int count) {
                              onFiltersChanged();
                          }
                      }
@@ -85,10 +51,10 @@ index 0000000..0000000 100644
              });
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/AudioPlayerCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/AudioPlayerCell.java
-index 0000000..0000000 100644
+index 1e6d975f50..ca4c994cc4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/AudioPlayerCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/AudioPlayerCell.java
-@@ -30,12 +30,14 @@ import android.widget.ImageView;
+@@ -30,12 +30,14 @@
  
  import org.telegram.messenger.AndroidUtilities;
  import org.telegram.messenger.DownloadController;
@@ -103,7 +69,7 @@ index 0000000..0000000 100644
  import org.telegram.messenger.R;
  import org.telegram.messenger.SharedConfig;
  import org.telegram.messenger.UserConfig;
-@@ -106,6 +108,7 @@ public class AudioPlayerCell extends FrameLayout implements DownloadController.F
+@@ -106,6 +108,7 @@ public AudioPlayerCell(Context context, int viewType, Theme.ResourcesProvider re
          this.setWillNotDraw(false);
          this.resourcesProvider = resourcesProvider;
          this.viewType = viewType;
@@ -111,7 +77,7 @@ index 0000000..0000000 100644
  
          optionsButton = new ImageView(context);
          optionsButton.setScaleType(ImageView.ScaleType.CENTER);
-@@ -157,7 +160,7 @@ public class AudioPlayerCell extends FrameLayout implements DownloadController.F
+@@ -157,7 +160,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
              CharSequence authorFinal = TextUtils.ellipsize(author, Theme.chat_contextResult_descriptionTextPaint, maxWidth, TextUtils.TruncateAt.END);
              CharSequence authorFinalH = AndroidUtilities.highlightText(authorFinal, currentMessageObject.highlightedWords, resourcesProvider);
              if (authorFinalH == null) authorFinalH = authorFinal;
@@ -121,10 +87,10 @@ index 0000000..0000000 100644
          } catch (Exception e) {
              FileLog.e(e);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
-index 0000000..0000000 100644
+index 72c8bd8593..0418d389e2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
-@@ -1900,6 +1900,8 @@ public class ChatActionCell extends BaseCell implements DownloadController.FileD
+@@ -1900,6 +1900,8 @@ private void createLayout(CharSequence text, int width) {
  
              text = Emoji.replaceEmoji(text, paint.getFontMetricsInt(), false, null,
                  DynamicDrawableSpan.ALIGN_BOTTOM, 0.85f, 0);
@@ -134,10 +100,10 @@ index 0000000..0000000 100644
  
          textLayout = new StaticLayout(text, paint, maxWidth,
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 0000000..0000000 100644
+index 0e2dc9e27c..c07a4e56d5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -2741,6 +2741,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -2741,6 +2741,7 @@ public void buildLayout() {
              }
          } else if ((useForceThreeLines || SharedConfig.useThreeLinesLayout) && !hasTags() && messageNameString != null && (currentDialogFolderId == 0 || currentDialogFolderDialogsCount == 1)) {
              try {
@@ -146,10 +112,10 @@ index 0000000..0000000 100644
                      CharSequence s = AndroidUtilities.highlightText(messageNameString, message.highlightedWords, resourcesProvider);
                      if (s != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/GroupCallInvitedCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/GroupCallInvitedCell.java
-index 0000000..0000000 100644
+index 339251c2f1..d8f9c9a162 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/GroupCallInvitedCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/GroupCallInvitedCell.java
-@@ -11,8 +11,10 @@ import android.widget.FrameLayout;
+@@ -11,8 +11,10 @@
  import android.widget.ImageView;
  
  import org.telegram.messenger.AndroidUtilities;
@@ -160,7 +126,7 @@ index 0000000..0000000 100644
  import org.telegram.messenger.R;
  import org.telegram.messenger.UserObject;
  import org.telegram.tgnet.TLRPC;
-@@ -54,6 +56,7 @@ public class GroupCallInvitedCell extends FrameLayout implements Theme.Colorable
+@@ -54,6 +56,7 @@ public GroupCallInvitedCell(Context context) {
          addView(avatarImageView, LayoutHelper.createFrame(46, 46, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP, LocaleController.isRTL ? 0 : 11, 6, LocaleController.isRTL ? 11 : 0, 0));
  
          nameTextView = new SimpleTextView(context);
@@ -168,7 +134,7 @@ index 0000000..0000000 100644
          ThemeBind.textColor(nameTextView, Theme.key_voipgroup_nameText);
          nameTextView.setTypeface(AndroidUtilities.bold());
          nameTextView.setTextSize(16);
-@@ -92,7 +95,7 @@ public class GroupCallInvitedCell extends FrameLayout implements Theme.Colorable
+@@ -92,7 +95,7 @@ public void setData(int account, Long uid, boolean calling, boolean isShadyJoin,
              avatarDrawable.setInfo(currentUser);
          }
  
@@ -178,10 +144,10 @@ index 0000000..0000000 100644
          avatarImageView.setForUserOrChat(currentUser, avatarDrawable);
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/GroupCallUserCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/GroupCallUserCell.java
-index 0000000..0000000 100644
+index facd771e5f..c0ccb0c004 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/GroupCallUserCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/GroupCallUserCell.java
-@@ -31,10 +31,12 @@ import org.telegram.messenger.AccountInstance;
+@@ -31,10 +31,12 @@
  import org.telegram.messenger.AndroidUtilities;
  import org.telegram.messenger.ChatObject;
  import org.telegram.messenger.DialogObject;
@@ -194,7 +160,7 @@ index 0000000..0000000 100644
  import org.telegram.messenger.R;
  import org.telegram.messenger.UserObject;
  import org.telegram.messenger.Utilities;
-@@ -292,6 +294,7 @@ public class GroupCallUserCell extends FrameLayout implements Theme.Colorable {
+@@ -292,6 +294,7 @@ protected void onDraw(Canvas canvas) {
          AndroidUtilities.updateViewVisibilityAnimated(avatarProgressView, false, 1f, false);
  
          nameTextView = new SimpleTextView(context);
@@ -202,7 +168,7 @@ index 0000000..0000000 100644
          ThemeBind.textColor(nameTextView, Theme.key_voipgroup_nameText);
          nameTextView.setTypeface(AndroidUtilities.bold());
          nameTextView.setTextSize(16);
-@@ -479,7 +482,7 @@ public class GroupCallUserCell extends FrameLayout implements Theme.Colorable {
+@@ -479,7 +482,7 @@ public void setData(AccountInstance account, TLRPC.GroupCallParticipant groupCal
              currentChat = null;
              avatarDrawable.setInfo(accountInstance.getCurrentAccount(), currentUser);
  
@@ -212,10 +178,10 @@ index 0000000..0000000 100644
              if (currentUser != null && currentUser.verified) {
                  rightDrawable.set(verifiedDrawable = (verifiedDrawable == null ? new VerifiedDrawable(getContext()) : verifiedDrawable), animated);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ManageChatUserCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ManageChatUserCell.java
-index 0000000..0000000 100644
+index e53087163d..d2e70f19ee 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ManageChatUserCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ManageChatUserCell.java
-@@ -118,6 +118,7 @@ public class ManageChatUserCell extends FrameLayout implements Theme.Colorable {
+@@ -118,6 +118,7 @@ protected void onDraw(Canvas canvas) {
          statusTextView.setTextSize(14);
          statusTextView.setGravity((LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP);
          addView(statusTextView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 20, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP, LocaleController.isRTL ? 28 : (68 + namePadding), 34.5f, LocaleController.isRTL ? (68 + namePadding) : 28, 0));
@@ -223,7 +189,7 @@ index 0000000..0000000 100644
  
          if (needOption) {
              optionsButton = new ImageView(context);
-@@ -174,7 +175,7 @@ public class ManageChatUserCell extends FrameLayout implements Theme.Colorable {
+@@ -174,7 +175,7 @@ public void setData(Object object, CharSequence name, CharSequence status, boole
              avatarImageView.setImageDrawable(null);
              return;
          }
@@ -233,10 +199,10 @@ index 0000000..0000000 100644
          currentObject = object;
          if (optionsButton != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/MemberRequestCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/MemberRequestCell.java
-index 0000000..0000000 100644
+index 3b5f83c507..f68a87ccfe 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/MemberRequestCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/MemberRequestCell.java
-@@ -12,7 +12,9 @@ import android.widget.TextView;
+@@ -12,7 +12,9 @@
  import androidx.annotation.NonNull;
  
  import org.telegram.messenger.AndroidUtilities;
@@ -246,7 +212,7 @@ index 0000000..0000000 100644
  import org.telegram.messenger.R;
  import org.telegram.messenger.UserObject;
  import org.telegram.tgnet.TLRPC;
-@@ -39,6 +41,9 @@ public class MemberRequestCell extends FrameLayout {
+@@ -39,6 +41,9 @@ public MemberRequestCell(@NonNull Context context, OnClickListener clickListener
          avatarImageView.setRoundRadius(AndroidUtilities.dp(23));
          addView(avatarImageView, LayoutHelper.createFrame(46, 46, LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT, 12, 8, 12, 0));
  
@@ -256,7 +222,7 @@ index 0000000..0000000 100644
          nameTextView.setGravity(LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT);
          nameTextView.setMaxLines(1);
          ThemeBind.textColor(nameTextView, Theme.key_windowBackgroundWhiteBlackText);
-@@ -99,7 +104,7 @@ public class MemberRequestCell extends FrameLayout {
+@@ -99,7 +104,7 @@ public void setData(LongSparseArray<TLRPC.User> users, TLRPC.TL_chatInviteImport
          TLRPC.User user = users.get(importer.user_id);
          avatarDrawable.setInfo(user);
          avatarImageView.setForUserOrChat(user, avatarDrawable);
@@ -265,7 +231,7 @@ index 0000000..0000000 100644
          String dateText = LocaleController.formatDateAudio(importer.date, false);
          if (importer.via_chatlist) {
              statusTextView.setText(LocaleController.getString(R.string.JoinedViaFolder));
-@@ -108,7 +113,7 @@ public class MemberRequestCell extends FrameLayout {
+@@ -108,7 +113,7 @@ public void setData(LongSparseArray<TLRPC.User> users, TLRPC.TL_chatInviteImport
          } else {
              TLRPC.User approvedByUser = users.get(importer.approved_by);
              if (approvedByUser != null) {
@@ -275,10 +241,10 @@ index 0000000..0000000 100644
                  statusTextView.setText("");
              }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/MentionCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/MentionCell.java
-index 0000000..0000000 100644
+index 01578fbaf2..58ab2195c7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/MentionCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/MentionCell.java
-@@ -24,6 +24,7 @@ import android.widget.TextView;
+@@ -24,6 +24,7 @@
  import org.telegram.messenger.ChatObject;
  import org.telegram.messenger.Emoji;
  import org.telegram.messenger.MediaDataController;
@@ -286,7 +252,7 @@ index 0000000..0000000 100644
  import org.telegram.messenger.R;
  import org.telegram.messenger.UserConfig;
  import org.telegram.messenger.UserObject;
-@@ -66,6 +67,7 @@ public class MentionCell extends LinearLayout {
+@@ -66,6 +67,7 @@ public void setText(CharSequence text, BufferType type) {
                  super.setText(text, type);
              }
          };
@@ -295,10 +261,10 @@ index 0000000..0000000 100644
          nameTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
          nameTextView.setSingleLine(true);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedLinkCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedLinkCell.java
-index 0000000..0000000 100644
+index 0ad1e0bf2a..f0a673f1e9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedLinkCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedLinkCell.java
-@@ -42,6 +42,7 @@ import org.telegram.messenger.ImageReceiver;
+@@ -42,6 +42,7 @@
  import org.telegram.messenger.LocaleController;
  import org.telegram.messenger.MediaDataController;
  import org.telegram.messenger.MessageObject;
@@ -306,7 +272,7 @@ index 0000000..0000000 100644
  import org.telegram.messenger.RichMessageLayout;
  import org.telegram.tgnet.TLRPC;
  import org.telegram.tgnet.tl.TL_iv;
-@@ -211,6 +212,7 @@ public class SharedLinkCell extends FrameLayout implements Theme.Colorable {
+@@ -211,6 +212,7 @@ public SharedLinkCell(Context context, int viewType, Theme.ResourcesProvider res
          this.resourcesProvider = resourcesProvider;
          this.viewType = viewType;
          setFocusable(true);
@@ -314,7 +280,7 @@ index 0000000..0000000 100644
  
          titleTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
          titleTextPaint.setTypeface(AndroidUtilities.bold());
-@@ -466,7 +468,7 @@ public class SharedLinkCell extends FrameLayout implements Theme.Colorable {
+@@ -466,7 +468,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
  
          if (title != null) {
              try {
@@ -323,7 +289,7 @@ index 0000000..0000000 100644
                  CharSequence titleH = AndroidUtilities.highlightText(titleFinal, message.highlightedWords, null);
                  if (titleH != null) {
                      titleFinal = titleH;
-@@ -491,6 +493,7 @@ public class SharedLinkCell extends FrameLayout implements Theme.Colorable {
+@@ -491,6 +493,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
  
          if (description != null) {
              try {
@@ -331,7 +297,7 @@ index 0000000..0000000 100644
                  descriptionLayout = ChatMessageCell.generateStaticLayout(description, descriptionTextPaint, maxWidth, maxWidth, 0, desctiptionLines);
                  if (descriptionLayout.getLineCount() > 0) {
                      description2Y = descriptionY + descriptionLayout.getLineBottom(descriptionLayout.getLineCount() - 1) + dp(5);
-@@ -506,6 +509,7 @@ public class SharedLinkCell extends FrameLayout implements Theme.Colorable {
+@@ -506,6 +509,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
  
          if (description2 != null) {
              try {
@@ -340,10 +306,10 @@ index 0000000..0000000 100644
                  if (descriptionLayout != null) {
                      description2Y += dp(10);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharingLiveLocationCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharingLiveLocationCell.java
-index 0000000..0000000 100644
+index 3c6c41daa1..a905ab41e7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharingLiveLocationCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharingLiveLocationCell.java
-@@ -341,7 +341,7 @@ public class SharingLiveLocationCell extends FrameLayout implements Theme.Colora
+@@ -341,7 +341,7 @@ public void setDialog(MessageObject messageObject, Location userLocation, boolea
              combinedDrawable.setIconSize(dp(24), dp(24));
              avatarImageView.setImageDrawable(combinedDrawable);
          }
@@ -353,10 +319,10 @@ index 0000000..0000000 100644
          location.setLatitude(messageObject.messageOwner.media.geo.lat);
          location.setLongitude(messageObject.messageOwner.media.geo._long);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChannelAdminLogActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChannelAdminLogActivity.java
-index 0000000..0000000 100644
+index c16c60fc04..8753482345 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChannelAdminLogActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChannelAdminLogActivity.java
-@@ -83,6 +83,7 @@ import org.telegram.messenger.BuildVars;
+@@ -83,6 +83,7 @@
  import org.telegram.messenger.ChatObject;
  import org.telegram.messenger.ContactsController;
  import org.telegram.messenger.DialogObject;
@@ -364,7 +330,7 @@ index 0000000..0000000 100644
  import org.telegram.messenger.FileLoader;
  import org.telegram.messenger.FileLog;
  import org.telegram.messenger.ImageLocation;
-@@ -789,7 +790,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
+@@ -789,7 +790,7 @@ private MessageObject actionMessagesDeletedBy(long eventId, long user_id, ArrayL
              ssb.append(" S");
              ssb.setSpan(new ColoredImageSpan(drawable), ssb.length() - 1, ssb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
          }
@@ -374,10 +340,10 @@ index 0000000..0000000 100644
          if (lastMessage != null) {
              if (!stableIdByEventExpand.containsKey(lastMessage.eventId))
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 9c82666e6f..47ec6b305d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -11853,7 +11853,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -11853,7 +11853,7 @@ private void searchUserMessages(TLRPC.User user, TLRPC.Chat chat) {
          String from = LocaleController.getString(R.string.SearchFrom);
          Spannable spannable = new SpannableString(from + " " + name);
          spannable.setSpan(new ForegroundColorSpanThemable(Theme.key_actionBarDefaultSubtitle, getResourceProvider()), from.length() + 1, spannable.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -386,7 +352,7 @@ index 0000000..0000000 100644
          mentionContainer.getAdapter().searchUsernameOrHashtag(null, 0, null, false, true);
          searchItem.setSearchFieldHint(null);
          searchItem.clearSearchText();
-@@ -16168,11 +16168,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -16168,11 +16168,11 @@ public void showFieldPanel(boolean show, MessageObject messageObjectToReply, Mes
                              }
                          }
                          if (userNamesCount == 1) {
@@ -400,7 +366,7 @@ index 0000000..0000000 100644
                      }
                  }
                  replyObjectHintTextView.setText(LocaleController.getString(R.string.TapForForwardingOptions));
-@@ -16204,20 +16204,20 @@ public class ChatActivity extends BaseFragment implements
+@@ -16204,20 +16204,20 @@ public void showFieldPanel(boolean show, MessageObject messageObjectToReply, Mes
                      replyObjectTextView.setText(pendingLinkSearchString);
                  } else {
                      if (webPage.site_name != null) {
@@ -427,7 +393,7 @@ index 0000000..0000000 100644
                      }
                      chatActivityEnterView.setWebPage(webPage, true);
                  }
-@@ -22948,6 +22948,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -22948,6 +22948,10 @@ private void didReceivedNotification2(int id, int account, final Object... args)
              if (chatListView != null) {
                  chatListView.invalidateViews();
              }
@@ -438,7 +404,7 @@ index 0000000..0000000 100644
              if (alertTextView != null) {
                  alertTextView.invalidate();
              }
-@@ -29754,6 +29758,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -29754,6 +29758,7 @@ private void updatePinnedMessageView(boolean animated, int animateToNext) {
                  pinnedMessageObject.updateTranslation(false);
                  if (pinnedMessageObject.type == MessageObject.TYPE_MUSIC) {
                      pinnedText = String.format("%s - %s", pinnedMessageObject.getMusicAuthor(), pinnedMessageObject.getMusicTitle());
@@ -446,7 +412,7 @@ index 0000000..0000000 100644
                  } else if (pinnedMessageObject.type == MessageObject.TYPE_POLL) {
                      if (pinnedMessageObject.messageOwner.media instanceof TLRPC.TL_messageMediaPoll) {
                          TLRPC.TL_messageMediaPoll poll = (TLRPC.TL_messageMediaPoll) pinnedMessageObject.messageOwner.media;
-@@ -41737,15 +41742,16 @@ public class ChatActivity extends BaseFragment implements
+@@ -41737,15 +41742,16 @@ protected void dispatchDraw(Canvas canvas) {
                  userButton.addView(imageView, LayoutHelper.createFrame(34, 34, Gravity.LEFT | Gravity.CENTER_VERTICAL, 13, 0, 0, 0));
  
                  final TextView titleText = new TextView(getContext());
@@ -466,10 +432,10 @@ index 0000000..0000000 100644
                  userButton.addView(titleText, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.FILL_HORIZONTAL | Gravity.TOP, 59, 6, 16, 0));
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
-index 0000000..0000000 100644
+index 8c58fe377f..1c75a65510 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
-@@ -76,6 +76,7 @@ import org.telegram.messenger.BuildVars;
+@@ -76,6 +76,7 @@
  import org.telegram.messenger.ContactsController;
  import org.telegram.messenger.DialogObject;
  import org.telegram.messenger.DownloadController;
@@ -477,7 +443,7 @@ index 0000000..0000000 100644
  import org.telegram.messenger.FileLoader;
  import org.telegram.messenger.FileLog;
  import org.telegram.messenger.FileRefController;
-@@ -3337,6 +3338,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -3337,6 +3338,7 @@ public ClippingTextViewSwitcher(@NonNull Context context) {
                      textViews[i].setAlpha(0f);
                      textViews[i].setVisibility(GONE);
                  }
@@ -485,7 +451,7 @@ index 0000000..0000000 100644
                  addView(textViews[i], LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.MATCH_PARENT));
              }
              gradientMatrix = new Matrix();
-@@ -3440,6 +3442,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -3440,6 +3442,7 @@ public void setText(CharSequence text) {
          }
  
          public void setText(CharSequence text, boolean animated) {
@@ -494,7 +460,7 @@ index 0000000..0000000 100644
  
              if (TextUtils.isEmpty(currentText) || !animated) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextEmoji.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextEmoji.java
-index 0000000..0000000 100644
+index 2ab90824c5..46c5a3c9ca 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextEmoji.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextEmoji.java
 @@ -75,7 +75,7 @@ public class EditTextEmoji extends FrameLayout implements NotificationCenter.Not
@@ -507,10 +473,10 @@ index 0000000..0000000 100644
      public boolean includeNavigationBar;
      AdjustPanLayoutHelper adjustPanLayoutHelper;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
-index 0000000..0000000 100644
+index b07ee36722..c41b6e9aa2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
-@@ -658,13 +658,14 @@ public class ItemOptions {
+@@ -658,13 +658,14 @@ public ItemOptions addChat(TLObject obj, boolean checked, Runnable onClickListen
  
          ActionBarMenuSubItem subItem = new ActionBarMenuSubItem(context, false, false, resourcesProvider);
          subItem.setPadding(dp(18), 0, dp(18), 0);
@@ -527,7 +493,7 @@ index 0000000..0000000 100644
              if (user.id == UserConfig.getInstance(UserConfig.selectedAccount).getClientUserId()) {
                  subItem.setSubtext(getString(R.string.VoipGroupPersonalAccount));
              } else if (UserObject.isBot(user)) {
-@@ -735,7 +736,8 @@ public class ItemOptions {
+@@ -735,7 +736,8 @@ public ItemOptions addAccount(int account, boolean checked, Runnable onClickList
  
          ActionBarMenuSubItem subItem = new ActionBarMenuSubItem(context, false, false, resourcesProvider);
          subItem.setPadding(dp(18), 0, dp(18), 0);
@@ -537,7 +503,7 @@ index 0000000..0000000 100644
  
          subItem.setClipToPadding(false);
          subItem.textView.setPadding(subItem.checkViewLeft ? (subItem.checkView != null ? dp(43) : 0) : dp(43), 0, subItem.checkViewLeft ? dp(43) : (subItem.checkView != null ? dp(43) : 0), 0);
-@@ -1004,15 +1006,16 @@ public class ItemOptions {
+@@ -1004,15 +1006,16 @@ public ItemOptions addProfile(TLObject obj, CharSequence subtitle, Runnable onCl
          userButton.addView(imageView, LayoutHelper.createFrame(34, 34, Gravity.LEFT | Gravity.CENTER_VERTICAL, 13, 0, 0, 0));
  
          final TextView titleText = new TextView(context);
@@ -557,10 +523,10 @@ index 0000000..0000000 100644
          userButton.addView(titleText, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.FILL_HORIZONTAL | Gravity.TOP, 59, 6, 16, 0));
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePreviewView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePreviewView.java
-index 0000000..0000000 100644
+index fb91d886d0..34f805a24b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePreviewView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePreviewView.java
-@@ -47,6 +47,7 @@ import org.telegram.messenger.BuildVars;
+@@ -47,6 +47,7 @@
  import org.telegram.messenger.ChatMessageSharedResources;
  import org.telegram.messenger.ChatObject;
  import org.telegram.messenger.ContactsController;
@@ -568,7 +534,7 @@ index 0000000..0000000 100644
  import org.telegram.messenger.FileLog;
  import org.telegram.messenger.MessagePreviewParams;
  import org.telegram.messenger.LocaleController;
-@@ -2303,6 +2304,7 @@ public class MessagePreviewView extends FrameLayout {
+@@ -2303,6 +2304,7 @@ public ActionBar(Context context, Theme.ResourcesProvider resourcesProvider) {
              subtitle.setEllipsizeByGradient(!LocaleController.isRTL);
              subtitle.setCallback(this);
              subtitle.setOverrideFullWidth(AndroidUtilities.displaySize.x);
@@ -576,7 +542,7 @@ index 0000000..0000000 100644
          }
  
          public void setAnimationForward(boolean forward) {
-@@ -2315,7 +2317,7 @@ public class MessagePreviewView extends FrameLayout {
+@@ -2315,7 +2317,7 @@ public void setTitle(CharSequence text, boolean animated) {
          }
  
          public void setSubtitle(CharSequence text, boolean animated) {
@@ -586,10 +552,10 @@ index 0000000..0000000 100644
  
          @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SenderSelectPopup.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SenderSelectPopup.java
-index 0000000..0000000 100644
+index a1212aaca0..b6883d4878 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SenderSelectPopup.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SenderSelectPopup.java
-@@ -12,7 +12,7 @@ import android.graphics.Typeface;
+@@ -12,7 +12,7 @@
  import android.graphics.drawable.Drawable;
  import android.os.Build;
  import android.text.Spannable;
@@ -598,7 +564,7 @@ index 0000000..0000000 100644
  import android.text.TextUtils;
  import android.util.TypedValue;
  import android.view.Gravity;
-@@ -37,8 +37,10 @@ import androidx.recyclerview.widget.RecyclerView;
+@@ -37,8 +37,10 @@
  
  import org.telegram.messenger.AndroidUtilities;
  import org.telegram.messenger.ChatObject;
@@ -609,7 +575,7 @@ index 0000000..0000000 100644
  import org.telegram.messenger.R;
  import org.telegram.messenger.UserConfig;
  import org.telegram.messenger.UserObject;
-@@ -185,7 +187,8 @@ public class SenderSelectPopup extends ActionBarPopupWindow {
+@@ -185,7 +187,8 @@ public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int positi
                      TLRPC.Chat chat = messagesController.getChat(-peerId);
                      if (chat != null) {
                          if (peerObj.premium_required) {
@@ -619,7 +585,7 @@ index 0000000..0000000 100644
                              ColoredImageSpan span = new ColoredImageSpan(R.drawable.msg_mini_premiumlock);
                              span.setTopOffset(1);
                              span.setSize(AndroidUtilities.dp(14));
-@@ -196,7 +199,7 @@ public class SenderSelectPopup extends ActionBarPopupWindow {
+@@ -196,7 +199,7 @@ public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int positi
                              senderView.title.setText(str);
                          } else {
                              senderView.title.setEllipsize(TextUtils.TruncateAt.END);
@@ -628,7 +594,7 @@ index 0000000..0000000 100644
                          }
                          senderView.subtitle.setText(LocaleController.formatPluralString(ChatObject.isChannel(chat) && !chat.megagroup ? "Subscribers" : "Members", chat.participants_count));
                          senderView.avatar.setAvatar(chat);
-@@ -205,7 +208,7 @@ public class SenderSelectPopup extends ActionBarPopupWindow {
+@@ -205,7 +208,7 @@ public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int positi
                  } else {
                      TLRPC.User user = messagesController.getUser(peerId);
                      if (user != null) {
@@ -637,7 +603,7 @@ index 0000000..0000000 100644
                          senderView.subtitle.setText(LocaleController.getString(R.string.VoipGroupPersonalAccount));
                          senderView.avatar.setAvatar(user);
                      }
-@@ -531,6 +534,7 @@ public class SenderSelectPopup extends ActionBarPopupWindow {
+@@ -531,6 +534,7 @@ public SenderView(Context context, Theme.ResourcesProvider resourcesProvider) {
              addView(textRow, LayoutHelper.createLinear(0, LayoutHelper.MATCH_PARENT, 1f, 12, 0, 0, 0));
  
              title = new TextView(context);
@@ -646,10 +612,10 @@ index 0000000..0000000 100644
              title.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
              title.setTag(this.title);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LocationActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LocationActivity.java
-index 0000000..0000000 100644
+index e03aae0d6e..f905100fb7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LocationActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LocationActivity.java
-@@ -72,6 +72,7 @@ import org.telegram.messenger.ApplicationLoader;
+@@ -72,6 +72,7 @@
  import org.telegram.messenger.BuildVars;
  import org.telegram.messenger.ChatObject;
  import org.telegram.messenger.DialogObject;
@@ -657,7 +623,7 @@ index 0000000..0000000 100644
  import org.telegram.messenger.FileLog;
  import org.telegram.messenger.IMapsProvider;
  import org.telegram.messenger.ImageReceiver;
-@@ -726,6 +727,7 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
+@@ -726,6 +727,7 @@ public void onTextChanged(EditText editText) {
          }
  
          hintView = new HintView2(context, HintView2.DIRECTION_TOP);
@@ -665,7 +631,7 @@ index 0000000..0000000 100644
          hintView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
          hintView.setDuration(4000);
          // the arrow at the centre of the proximity button, the hint under its glass
-@@ -2255,7 +2257,7 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
+@@ -2255,7 +2257,7 @@ private void maybeShowProximityHint() {
              preferences.edit().putInt("proximityhint", ++val).commit();
              if (DialogObject.isUserDialog(dialogId)) {
                  TLRPC.User user = getMessagesController().getUser(dialogId);
@@ -675,10 +641,10 @@ index 0000000..0000000 100644
                  hintView.setText(getString(R.string.ProximityTooltioGroup));
              }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 0000000..0000000 100644
+index b03d78c52c..a738f8a275 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -776,9 +776,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -776,9 +776,10 @@ protected void dispatchDraw(@NonNull Canvas canvas) {
          final TextView textView = new TextView(getContext());
          textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
          ThemeBind.textColor(textView, Theme.key_dialogTextBlack, getResourceProvider());
@@ -691,10 +657,10 @@ index 0000000..0000000 100644
  
          return btn;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MessageAuthorView.java b/TMessagesProj/src/main/java/org/telegram/ui/MessageAuthorView.java
-index 0000000..0000000 100644
+index 7f8b6ac1f9..945cc7925a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MessageAuthorView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MessageAuthorView.java
-@@ -31,6 +31,7 @@ import org.telegram.messenger.ImageLocation;
+@@ -31,6 +31,7 @@
  import org.telegram.messenger.LocaleController;
  import org.telegram.messenger.MessageObject;
  import org.telegram.messenger.MessagesController;
@@ -702,7 +668,7 @@ index 0000000..0000000 100644
  import org.telegram.messenger.NotificationCenter;
  import org.telegram.messenger.R;
  import org.telegram.messenger.UserConfig;
-@@ -77,6 +78,7 @@ public class MessageAuthorView extends FrameLayout implements Theme.Colorable {
+@@ -77,6 +78,7 @@ public MessageAuthorView(@NonNull Context context, int currentAccount, MessageOb
          addView(flickerLoadingView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.MATCH_PARENT));
  
          titleView = new LinkSpanDrawable.LinksTextView(context);
@@ -710,7 +676,7 @@ index 0000000..0000000 100644
          titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
          titleView.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
          ThemeBind.textColor(titleView, Theme.key_actionBarDefaultSubmenuItem);
-@@ -142,7 +144,7 @@ public class MessageAuthorView extends FrameLayout implements Theme.Colorable {
+@@ -142,7 +144,7 @@ private void updateView() {
          setEnabled(user != null);
          if (user != null) {
              final long userId = user.id;
@@ -720,10 +686,10 @@ index 0000000..0000000 100644
          titleView.animate().alpha(1f).setDuration(220).start();
          flickerLoadingView.animate().alpha(0f).setDuration(220).setListener(new HideViewAfterAnimation(flickerLoadingView)).start();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MessageSeenView.java b/TMessagesProj/src/main/java/org/telegram/ui/MessageSeenView.java
-index 0000000..0000000 100644
+index f3ced4afb5..a565ccd029 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MessageSeenView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MessageSeenView.java
-@@ -25,6 +25,7 @@ import androidx.recyclerview.widget.RecyclerView;
+@@ -25,6 +25,7 @@
  import org.telegram.messenger.AndroidUtilities;
  import org.telegram.messenger.ChatObject;
  import org.telegram.messenger.ContactsController;
@@ -731,7 +697,7 @@ index 0000000..0000000 100644
  import org.telegram.messenger.ImageLocation;
  import org.telegram.messenger.LocaleController;
  import org.telegram.messenger.MessageObject;
-@@ -81,6 +82,7 @@ public class MessageSeenView extends FrameLayout implements Theme.Colorable {
+@@ -81,6 +82,7 @@ public MessageSeenView(@NonNull Context context, int currentAccount, MessageObje
          titleView.setTextSize(16);
          titleView.setEllipsizeByGradient(true);
          titleView.setRightPadding(AndroidUtilities.dp(62));
@@ -739,7 +705,7 @@ index 0000000..0000000 100644
  
          addView(titleView, LayoutHelper.createFrame(0, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.CENTER_VERTICAL, 40, 0, 0, 0));
  
-@@ -272,7 +274,7 @@ public class MessageSeenView extends FrameLayout implements Theme.Colorable {
+@@ -272,7 +274,7 @@ private void updateView() {
  
          avatarsImageView.commitTransition(false);
          if (peerIds.size() == 1 && users.get(0) != null) {
@@ -748,7 +714,7 @@ index 0000000..0000000 100644
          } else {
              if (peerIds.size() == 0) {
                  titleView.setText(LocaleController.getString(R.string.NobodyViewed));
-@@ -401,6 +403,7 @@ public class MessageSeenView extends FrameLayout implements Theme.Colorable {
+@@ -401,6 +403,7 @@ public UserCell(Context context) {
              nameView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
              ThemeBind.textColor(nameView, Theme.key_actionBarDefaultSubmenuItem);
              nameView.setGravity(LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT);
@@ -756,7 +722,7 @@ index 0000000..0000000 100644
  
              statusBadgeComponent = new StatusBadgeComponent(this);
              nameView.setDrawablePadding(AndroidUtilities.dp(3));
-@@ -441,7 +444,7 @@ public class MessageSeenView extends FrameLayout implements Theme.Colorable {
+@@ -441,7 +444,7 @@ public void setUser(TLObject object, int date, boolean isVote) {
                  avatarDrawable.setInfo(currentAccount, object);
                  ImageLocation imageLocation = ImageLocation.getForUserOrChat(currentAccount, object, ImageLocation.TYPE_SMALL);
                  avatarImageView.setImage(imageLocation, "50_50", avatarDrawable, object);
@@ -766,10 +732,10 @@ index 0000000..0000000 100644
  
              if (date <= 0) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 0000000..0000000 100644
+index 2208cb0bb4..abcd4f38fe 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -15287,6 +15287,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -15287,6 +15287,7 @@ private void setIsAboutToSwitchToIndex(int index, boolean init, boolean animated
              navigationBar.setBackgroundColor(fancyShadows ? (sendPhotoType == SELECT_TYPE_STICKER ? 0x66000000 : 0) : (sendPhotoType == SELECT_TYPE_STICKER ? 0xFF000000 : 0x7f000000));
          }
          if (title != null) {
@@ -778,10 +744,10 @@ index 0000000..0000000 100644
                  if (wasIndex == index) {
                      actionBarContainer.setTitleAnimated(title, true, true);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index 0000000..0000000 100644
+index 36d33082fa..31036a15ac 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -451,6 +451,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -451,6 +451,7 @@ protected void onDraw(Canvas canvas) {
          titleView.setGravity(Gravity.CENTER);
          titleView.setSingleLine();
          titleView.setEllipsize(TextUtils.TruncateAt.END);
@@ -789,7 +755,7 @@ index 0000000..0000000 100644
          topView.addView(titleView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 16, 138.333f - 12, 16, 0));
  
          subtitleView = new TextView(context);
-@@ -531,7 +532,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -531,7 +532,7 @@ public void setInfo(TLRPC.User user) {
  
          avatarDrawable.setInfo(user);
          avatarView.setForUserOrChat(user, avatarDrawable);
@@ -798,7 +764,7 @@ index 0000000..0000000 100644
          final StringBuilder sb = new StringBuilder();
          if (user != null) {
              sb.append(PhoneFormat.getInstance().format("+" + user.phone));
-@@ -1100,6 +1101,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -1100,6 +1101,7 @@ public AccountCell(Context context, Theme.ResourcesProvider resourcesProvider) {
              textView = new SimpleTextView(context);
              textView.setTextSize(15);
              textView.setTypeface(AndroidUtilities.bold());
@@ -806,7 +772,7 @@ index 0000000..0000000 100644
              ThemeBind.textColor(textView, Theme.key_windowBackgroundWhiteBlackText, resourcesProvider);
  
              botDrawable = new AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable(textView, dp(24), AnimatedEmojiDrawable.CACHE_TYPE_EMOJI_STATUS);
-@@ -1190,7 +1192,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -1190,7 +1192,7 @@ public void set(int account) {
              avatarDrawable.setInfo(account, user);
              avatarView.getImageReceiver().setCurrentAccount(account);
              avatarView.setForUserOrChat(user, avatarDrawable);
@@ -816,10 +782,10 @@ index 0000000..0000000 100644
              botDrawable.setCurrentAccount(account);
              emojiStatusDrawable.setCurrentAccount(account);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/CaptionContainerView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/CaptionContainerView.java
-index 0000000..0000000 100644
+index d7a0c740f6..692344f90e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/CaptionContainerView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/CaptionContainerView.java
-@@ -33,6 +33,7 @@ import android.text.Editable;
+@@ -33,6 +33,7 @@
  import android.text.SpannableStringBuilder;
  import android.text.TextPaint;
  import android.text.TextWatcher;
@@ -827,7 +793,7 @@ index 0000000..0000000 100644
  import android.view.Gravity;
  import android.view.MotionEvent;
  import android.view.RoundedCorner;
-@@ -347,6 +348,9 @@ public class CaptionContainerView extends FrameLayout {
+@@ -347,6 +348,9 @@ public void onTextChanged(CharSequence text, int start, int before, int count) {
                  if (editText.getEditText().suppressOnTextChanged) {
                      return;
                  }
@@ -837,7 +803,7 @@ index 0000000..0000000 100644
                  if (mentionContainer == null) {
                      createMentionsContainer();
                  }
-@@ -358,9 +362,18 @@ public class CaptionContainerView extends FrameLayout {
+@@ -358,9 +362,18 @@ public void onTextChanged(CharSequence text, int start, int before, int count) {
  
              private int lastLength;
              private boolean lastOverLimit;
@@ -857,10 +823,10 @@ index 0000000..0000000 100644
                  String limitText = null;
                  final int limit = getCaptionLimit();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/iv/RichEditText.java b/TMessagesProj/src/main/java/org/telegram/ui/iv/RichEditText.java
-index 0000000..0000000 100644
+index bf1b7c7c81..087c59d4d7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/iv/RichEditText.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/iv/RichEditText.java
-@@ -64,6 +64,7 @@ public class RichEditText extends EditTextCaption implements Theme.Colorable {
+@@ -64,6 +64,7 @@ public interface InlineButtonClickListener {
      private boolean centerEmptyHint;
      private boolean applyingEmptyHint;
      private boolean autoBold;
@@ -868,7 +834,7 @@ index 0000000..0000000 100644
  
      private LinkPath markPath;
      private Paint markPaint;
-@@ -332,10 +333,12 @@ public class RichEditText extends EditTextCaption implements Theme.Colorable {
+@@ -332,10 +333,12 @@ protected void onAttachedToWindow() {
      protected void onAttachedToWindow() {
          super.onAttachedToWindow();
          bindInlineButtons();
@@ -881,7 +847,7 @@ index 0000000..0000000 100644
          AndroidUtilities.cancelRunOnUIThread(inlineButtonLongPressRunnable);
          pressedInlineButton = null;
          inlineButtonLongPressed = false;
-@@ -691,7 +694,7 @@ public class RichEditText extends EditTextCaption implements Theme.Colorable {
+@@ -691,7 +694,7 @@ private void updateLongClickForEmpty() {
      }
  
      @Override

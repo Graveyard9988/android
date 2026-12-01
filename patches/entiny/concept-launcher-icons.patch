@@ -1,16 +1,5 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sun, 6 Sep 2026 00:39:15 +0300
-Subject: launcher icons: concept set, round icon, old alias and splash theme
-
----
- TMessagesProj/src/main/AndroidManifest.xml    | 333 +++++++++++++++++-
- .../ui/Cells/AppIconsSelectorCell.java        |   2 +-
- .../telegram/ui/LauncherIconController.java   |  29 ++
- 3 files changed, 362 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/AndroidManifest.xml b/TMessagesProj/src/main/AndroidManifest.xml
-index 0000000..0000000 100644
+index 544ed44920..7318d98b80 100644
 --- a/TMessagesProj/src/main/AndroidManifest.xml
 +++ b/TMessagesProj/src/main/AndroidManifest.xml
 @@ -137,7 +137,7 @@
@@ -22,12 +11,10 @@ index 0000000..0000000 100644
              android:icon="@mipmap/ic_launcher_old"
              android:roundIcon="@mipmap/ic_launcher_old"
              android:exported="true">
-@@ -183,6 +183,337 @@
-             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
-         </activity-alias>
+@@ -185,6 +185,337 @@
  
-+        <activity-alias
-+            android:enabled="false"
+         <activity-alias
+             android:enabled="false"
 +            android:name="org.telegram.messenger.InuTributeIcon"
 +            android:targetActivity="org.telegram.ui.LaunchActivity"
 +            android:theme="@style/Theme.TMessages.Start.Tribute"
@@ -357,14 +344,16 @@ index 0000000..0000000 100644
 +            </intent-filter>
 +        </activity-alias>
 +
-         <activity-alias
-             android:enabled="false"
++        <activity-alias
++            android:enabled="false"
              android:name="org.telegram.messenger.VintageIcon"
+             android:targetActivity="org.telegram.ui.LaunchActivity"
+             android:icon="@mipmap/icon_6_launcher"
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/AppIconsSelectorCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/AppIconsSelectorCell.java
-index 0000000..0000000 100644
+index 3da3294a13..2df9c2dd0c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/AppIconsSelectorCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/AppIconsSelectorCell.java
-@@ -51,7 +51,7 @@ import java.util.Arrays;
+@@ -51,7 +51,7 @@ public class AppIconsSelectorCell extends RecyclerListView implements Notificati
  import java.util.List;
  
  public class AppIconsSelectorCell extends RecyclerListView implements NotificationCenter.NotificationCenterDelegate {
@@ -374,10 +363,10 @@ index 0000000..0000000 100644
      private List<LauncherIconController.LauncherIcon> availableIcons = new ArrayList<>();
      private LinearLayoutManager linearLayoutManager;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LauncherIconController.java b/TMessagesProj/src/main/java/org/telegram/ui/LauncherIconController.java
-index 0000000..0000000 100644
+index 0b3309d64c..5c890c0ede 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LauncherIconController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LauncherIconController.java
-@@ -31,11 +31,34 @@ public class LauncherIconController {
+@@ -31,11 +31,34 @@ public static void setIcon(LauncherIcon icon) {
              pm.setComponentEnabledSetting(i.getComponentName(ctx), i == icon ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED :
                      PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
          }
@@ -412,7 +401,7 @@ index 0000000..0000000 100644
          STOCK("StockIcon", R.drawable.icon_background_sa, R.mipmap.icon_foreground_sa, R.string.InuAppIconStock),
          VINTAGE("VintageIcon", R.drawable.icon_6_background_sa, R.mipmap.icon_6_foreground_sa, R.string.AppIconVintage),
          AQUA("AquaIcon", R.drawable.icon_4_background_sa, R.mipmap.icon_foreground_sa, R.string.AppIconAqua),
-@@ -49,6 +72,7 @@ public class LauncherIconController {
+@@ -49,6 +72,7 @@ public enum LauncherIcon {
          public final int foreground;
          public final int title;
          public final boolean premium;
@@ -420,7 +409,7 @@ index 0000000..0000000 100644
  
          private ComponentName componentName;
  
-@@ -64,6 +88,11 @@ public class LauncherIconController {
+@@ -64,6 +88,11 @@ public ComponentName getComponentName(Context ctx) {
          }
  
          LauncherIcon(String key, int background, int foreground, int title, boolean premium) {

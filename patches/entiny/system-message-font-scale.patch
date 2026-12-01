@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 9 Nov 2026 15:20:47 +0200
-Subject: Follow Android font scaling for messages
-
----
- .../src/main/java/org/telegram/ui/ActionBar/Theme.java    | 8 ++++----
- 1 file changed, 4 insertions(+), 4 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-index 0000000..0000000 100644
+index a71d011fa6..ba2756f4ad 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-@@ -8238,7 +8238,7 @@ public class Theme {
+@@ -8243,7 +8243,7 @@ public static void createCommonMessageResources() {
              chat_msgTextPaintOneEmoji.setTextSize(dp(28 + 18));
              chat_msgTextPaintTwoEmoji.setTextSize(dp(24 + 14));
              chat_msgTextPaintThreeEmoji.setTextSize(dp(20 + 10));
@@ -20,7 +11,7 @@ index 0000000..0000000 100644
              chat_msgGameTextPaint.setTextSize(dp(14));
              chat_msgBotButtonPaint.setTextSize(dp(15));
              float smallerDp = (2 * SharedConfig.fontSize + 10) / 3f; // 6f + SharedConfig.fontSize / 2f;
-@@ -8252,9 +8252,9 @@ public class Theme {
+@@ -8257,9 +8257,9 @@ public static void createCommonMessageResources() {
              chat_titleLabelTextPaint.setTextSize(dp(smallerDp - 2));
              chat_forwardNamePaint.setTextSize(dp(smallerDp));
              chat_adminPaint.setTextSize(dp(smallerDp - 1));

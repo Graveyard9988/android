@@ -1,16 +1,5 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sat, 3 Oct 2026 21:44:32 +0300
-Subject: Respect the logs toggle and redact sensitive data in logs
-
----
- .../src/main/java/org/telegram/messenger/BuildVars.java    | 2 +-
- .../src/main/java/org/telegram/messenger/FileLog.java      | 7 +++++--
- .../main/java/org/telegram/ui/CacheControlActivity.java    | 3 ++-
- 3 files changed, 8 insertions(+), 4 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java b/TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
-index 0000000..0000000 100644
+index 25b595865b..fe1396d354 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
 @@ -49,7 +49,7 @@ public class BuildVars {
@@ -23,10 +12,10 @@ index 0000000..0000000 100644
                  final Thread.UncaughtExceptionHandler pastHandler = Thread.getDefaultUncaughtExceptionHandler();
                  Thread.setDefaultUncaughtExceptionHandler((thread, exception) -> {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLog.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLog.java
-index 0000000..0000000 100644
+index 7c9a79cd1a..fd76e5703a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLog.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLog.java
-@@ -344,12 +344,12 @@ public class FileLog {
+@@ -344,12 +344,12 @@ private void init() {
              logQueue = new DispatchQueue2("logQueue");
              currentFile.createNewFile();
              FileOutputStream stream = new FileOutputStream(currentFile);
@@ -41,7 +30,7 @@ index 0000000..0000000 100644
              tlStreamWriter.write("-----start log " + date + "-----\n");
              tlStreamWriter.flush();
          } catch (Exception e) {
-@@ -635,6 +635,9 @@ public class FileLog {
+@@ -635,6 +635,9 @@ public static void cleanupLogs() {
                  if (getInstance().tonlibFile != null && file.getAbsolutePath().equals(getInstance().tonlibFile.getAbsolutePath())) {
                      continue;
                  }
@@ -52,10 +41,10 @@ index 0000000..0000000 100644
              }
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java
-index 0000000..0000000 100644
+index 65f8d72e29..f181a8fc7f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java
-@@ -1027,7 +1027,8 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+@@ -1027,7 +1027,8 @@ private void cleanupFoldersInternal(Utilities.Callback2<Float, Boolean> onProgre
              }
              File file;
              if (a == 9) {

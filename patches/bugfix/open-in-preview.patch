@@ -1,19 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Thu, 2 Jul 2026 21:21:37 +0400
-Subject: correctly handle "Open in..." in ChatAttachAlert: open editor before sending + support multi-attach
-
----
- .../main/java/org/telegram/ui/ChatActivity.java   |  3 ++-
- .../telegram/ui/Components/ChatAttachAlert.java   |  2 +-
- .../ui/Components/ChatAttachAlertPhotoLayout.java | 15 ++++++++++++---
- 3 files changed, 15 insertions(+), 5 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 972ed3bcbf..3b68e21614 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -13201,7 +13201,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -13201,7 +13201,7 @@ public void processInlineBotContextPM(TLRPC.TL_inlineBotSwitchPM object) {
          }
      }
  
@@ -22,7 +11,7 @@ index 0000000..0000000 100644
          if (getParentActivity() == null || getContext() == null) {
              return;
          }
-@@ -21452,6 +21452,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -21452,6 +21452,7 @@ public void onActivityResultFragment(int requestCode, int resultCode, Intent dat
                  ((ChatAttachAlertRichLayout) chatAttachAlert.getCurrentAttachLayout()).onExternalDocumentPicked(data);
                  return;
              } else if (requestCode == 1) {
@@ -31,10 +20,10 @@ index 0000000..0000000 100644
                      showAttachmentError();
                      return;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-index 0000000..0000000 100644
+index 84f952333c..06b4863a65 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -1148,7 +1148,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
+@@ -1148,7 +1148,7 @@ protected void setBlur3Capture(RecyclerListView iBlur3Capture) {
  
      public boolean restrictEphemeralMessageTypes;
  
@@ -44,7 +33,7 @@ index 0000000..0000000 100644
      protected boolean openWithFrontFaceCamera;
      private float captionEditTextTopOffset;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-index 0000000..0000000 100644
+index feb187c494..0d0b1dc333 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
 @@ -186,8 +186,9 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
@@ -59,7 +48,7 @@ index 0000000..0000000 100644
      public static HashMap<Object, Object> selectedPhotos = new HashMap<>();
      public static ArrayList<Object> selectedPhotosOrder = new ArrayList<>();
      public static int lastImageId = -1;
-@@ -2067,7 +2068,9 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -2067,7 +2068,9 @@ private void resetRecordState() {
          AndroidUtilities.unlockOrientation(AndroidUtilities.findActivity(getContext()));
      }
  
@@ -70,7 +59,7 @@ index 0000000..0000000 100644
          if (entry != null) {
              cameraPhotos.add(entry);
              selectedPhotos.put(entry.imageId, entry);
-@@ -2132,6 +2135,9 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -2132,6 +2135,9 @@ public void openPhotoViewer(MediaController.PhotoEntry entry, final boolean same
              arrayList = getAllPhotosArray();
              index = cameraPhotos.size() - 1;
          }
@@ -80,7 +69,7 @@ index 0000000..0000000 100644
          if (parentAlert.getAvatarFor() != null && entry != null) {
              parentAlert.getAvatarFor().isVideo = entry.isVideo;
          }
-@@ -3404,6 +3410,9 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -3404,6 +3410,9 @@ public void onMenuItemClick(int id) {
                  parentAlert.getPhotoPreviewLayout().invalidateGroupsView();
              }
          } else if (id == open_in) {

@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Wed, 14 Oct 2026 02:44:14 +0200
-Subject: add Open Profile to join request preview menu
-
----
- .../ui/Delegates/MemberRequestsDelegate.java    | 17 +++++++++++++++++
- 1 file changed, 17 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Delegates/MemberRequestsDelegate.java b/TMessagesProj/src/main/java/org/telegram/ui/Delegates/MemberRequestsDelegate.java
-index 0000000..0000000 100644
+index a5e7d87216..39fc85ca9c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Delegates/MemberRequestsDelegate.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Delegates/MemberRequestsDelegate.java
-@@ -814,6 +814,23 @@ public class MemberRequestsDelegate implements MemberRequestCell.OnClickListener
+@@ -814,6 +814,23 @@ protected void onDraw(Canvas canvas) {
              });
              popupLayout.addView(sendMsgCell);
  

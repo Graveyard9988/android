@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Fri, 10 Apr 2026 04:54:18 +0300
-Subject: hide paid reactions upsell (particles, not showing when empty, reactions menu gradient)
-
----
- .../ui/Components/Reactions/ReactionsLayoutInBubble.java      | 2 +-
- .../org/telegram/ui/Components/ReactionsContainerLayout.java  | 4 ++--
- 2 files changed, 3 insertions(+), 3 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java
-index 0000000..0000000 100644
+index 43fd6128ae..4b81da5767 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java
-@@ -209,7 +209,7 @@ public class ReactionsLayoutInBubble {
+@@ -209,7 +209,7 @@ public void setMessage(MessageObject messageObject, boolean isSmall, boolean isT
                              }
                          }
                      }
@@ -22,10 +12,10 @@ index 0000000..0000000 100644
                      }
                  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsContainerLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsContainerLayout.java
-index 0000000..0000000 100644
+index ee832dc7da..1b10fee341 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsContainerLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsContainerLayout.java
-@@ -746,7 +746,7 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
+@@ -746,7 +746,7 @@ protected void dispatchDraw(Canvas canvas) {
                  }
              }
  
@@ -34,7 +24,7 @@ index 0000000..0000000 100644
                  boolean isStarSelected = false;
                  for (ReactionsLayoutInBubble.VisibleReaction r : selectedReactions) {
                      if (r.isStar) {
-@@ -2327,7 +2327,7 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
+@@ -2327,7 +2327,7 @@ protected void dispatchDraw(Canvas canvas) {
                      loopImageView.animatedEmojiDrawable.getImageReceiver().setRoundRadius(selected ? dp(6) : 0);
                  }
              }

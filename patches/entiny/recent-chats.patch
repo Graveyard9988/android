@@ -1,19 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 15 Sep 2026 19:11:26 +0300
-Subject: entiny(dialogs): add a Recent Chats quick-switcher
-
----
- .../java/org/telegram/messenger/MediaDataController.java   | 2 +-
- .../src/main/java/org/telegram/ui/ChatActivity.java        | 5 +++++
- .../src/main/java/org/telegram/ui/DialogsActivity.java     | 7 ++++++-
- 3 files changed, 12 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-index 0000000..0000000 100644
+index a488a7fd23..78e5ba0bd2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-@@ -5015,7 +5015,7 @@ public class MediaDataController extends BaseController {
+@@ -5015,7 +5015,7 @@ public void buildShortcuts() {
              maxShortcuts = 5;
          }
          ArrayList<TLRPC.TL_topPeer> hintsFinal = new ArrayList<>();
@@ -23,10 +12,10 @@ index 0000000..0000000 100644
                  hintsFinal.add(hints.get(a));
                  if (hintsFinal.size() == maxShortcuts - 2) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 18e83b4966..2ff8fc9369 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -9061,6 +9061,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -9061,6 +9061,10 @@ public void onAllEffectsEnd() {
              FileLog.d("InuRx[" + classGuid + "] init did=" + dialog_id + " topic=" + getTopicId() + " reactions=" + reactionsMentionCount);
          }
  
@@ -37,7 +26,7 @@ index 0000000..0000000 100644
          if (getDialogId() == getUserConfig().getClientUserId() && chatMode != MODE_SAVED) {
              savedMessagesHint = new HintView2(context, HintView2.DIRECTION_TOP);
              savedMessagesHint.setMultilineText(true);
-@@ -9204,6 +9208,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -9204,6 +9208,7 @@ protected void onShownUpdate(boolean finish) {
              });
          }
  
@@ -46,10 +35,10 @@ index 0000000..0000000 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 0000000..0000000 100644
+index 46fbea0548..f36cc47c7c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -2133,12 +2133,16 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2133,12 +2133,16 @@ protected void onMeasure(int widthSpec, int heightSpec) {
                  additionalPadding += h;
              }
  
@@ -67,7 +56,7 @@ index 0000000..0000000 100644
              if (t != topPadding || b != getPaddingBottom()) {
                  setTopGlowOffset(t);
                  setPadding(0, t, 0, b);
-@@ -5752,6 +5756,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -5752,6 +5756,7 @@ void setOpenProgress(float progress) {
          glassEngine.setPositionsMerger(new GlassPositionsMerger(Float.POSITIVE_INFINITY, dp(48)));
  
          ViewCompat.setOnApplyWindowInsetsListener(fragmentView, this::onApplyWindowInsets);

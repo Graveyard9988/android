@@ -1,21 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Mon, 11 May 2026 17:40:37 +0200
-Subject: tweaks for the forwarded header: show time + compact one-line mode
-
----
- .../telegram/messenger/SendMessagesHelper.java |  3 +++
- .../ChatMessageAccessibilityNodeProvider.java  |  1 +
- .../org/telegram/ui/Cells/ChatMessageCell.java | 18 ++++++++++--------
- .../ui/Components/ForwardBackground.java       |  8 ++++----
- .../org/telegram/ui/Components/HintView.java   |  1 +
- 5 files changed, 19 insertions(+), 12 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 0000000..0000000 100644
+index b396cc12e8..20aa6baaa7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -2433,6 +2433,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -2433,6 +2433,9 @@ public int sendMessage(
                      } else if (!forwardFromSaved) { //if (!toMyself || !msgObj.isOutOwner())
                          long fromId = msgObj.getFromChatId();
                          newMsg.fwd_from = new TLRPC.TL_messageFwdHeader();
@@ -26,10 +13,10 @@ index 0000000..0000000 100644
                          newMsg.fwd_from.flags |= 4;
                          if (msgObj.isFromUser()) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageAccessibilityNodeProvider.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageAccessibilityNodeProvider.java
-index 0000000..0000000 100644
+index 6130d33288..931bbdba81 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageAccessibilityNodeProvider.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageAccessibilityNodeProvider.java
-@@ -834,6 +834,7 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
+@@ -834,6 +834,7 @@ public void onClick(View view) {
              } else if (virtualViewId == FORWARD) {
                  info.setEnabled(true);
                  StringBuilder sb = new StringBuilder();
@@ -38,10 +25,10 @@ index 0000000..0000000 100644
                      for (int a = 0; a < 2; a++) {
                          sb.append(cell.forwardedNameLayout[a].getText());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 0000000..0000000 100644
+index b3add6712c..5bcad5dde2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -16372,7 +16372,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -16372,7 +16372,7 @@ void setMessageObjectInternal(MessageObject messageObject) {
                      if (verified) {
                          stringBuilder.setSpan(getForwardVerifiedSpan(), verifiedIndex, verifiedIndex + 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
                      }
@@ -50,7 +37,7 @@ index 0000000..0000000 100644
                      if (currentForwardName == null || messageObject.messageOwner.fwd_from.from_id != null) {
                          stringBuilder.setSpan(new TypefaceSpan(AndroidUtilities.bold()), 0, stringBuilder.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
                      }
-@@ -16382,15 +16382,17 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -16382,15 +16382,17 @@ void setMessageObjectInternal(MessageObject messageObject) {
                      lastLine = Emoji.replaceEmoji(lastLine, Theme.chat_forwardNamePaint.getFontMetricsInt(), false);
                  } catch (Exception ignore) {
                  }
@@ -70,7 +57,7 @@ index 0000000..0000000 100644
                      forwardedNameWidth = Math.max((int) Math.ceil(forwardedNameLayout[0].getLineWidth(0)), (int) Math.ceil(forwardedNameLayout[1].getLineWidth(0)));
                      if (hasPsaHint) {
                          forwardedNameWidth += dp(36);
-@@ -16398,7 +16400,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -16398,7 +16400,7 @@ void setMessageObjectInternal(MessageObject messageObject) {
                      forwardNameOffsetX[0] = forwardedNameLayout[0].getLineLeft(0);
                      forwardNameOffsetX[1] = forwardedNameLayout[1].getLineLeft(0);
                      if (isSideMenued && !drawBackground || messageObject.type != MessageObject.TYPE_ROUND_VIDEO && !messageObject.isAnyKindOfSticker() || messageObject.type == MessageObject.TYPE_EMOJIS) {
@@ -79,7 +66,7 @@ index 0000000..0000000 100644
                          if (messageObject.type == MessageObject.TYPE_EMOJIS) {
                              namesOffset += dp(8);
                          }
-@@ -17497,7 +17499,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -17497,7 +17499,7 @@ public void drawInternal(Canvas canvas) {
                      replyStartX = backgroundDrawableLeft + backgroundDrawableRight + dp(17);
                  }
                  if (drawForwardedName) {
@@ -88,7 +75,7 @@ index 0000000..0000000 100644
                      replyStartY = forwardNameY + forwardHeight + dp(6);
                  } else {
                      replyStartY = dp(12);
-@@ -17518,7 +17520,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -17518,7 +17520,7 @@ public void drawInternal(Canvas canvas) {
                  if (currentMessageObject.type == MessageObject.TYPE_EMOJIS) {
                      replyStartX -= dp(7);
                  }
@@ -97,7 +84,7 @@ index 0000000..0000000 100644
                  replyStartY = dp(12) + (int) (drawNameLayout && nameLayout != null ? getNameHeightAnimated() + dp(1) : 0) + (drawForwardedName && forwardedNameLayout[0] != null ? dp(4) + forwardHeight : 0);
              }
              replyStartY += dp(.66f);
-@@ -19732,7 +19734,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -19732,7 +19734,7 @@ public void drawNamesLayout(Canvas canvas, float alpha) {
                      forwardNameXLocal -= dp(78) * (isPlayingRound ? transitionParams.animateChangeProgress : (1f - transitionParams.animateChangeProgress));
                  }
                  forwardNameY = dp(12);
@@ -106,7 +93,7 @@ index 0000000..0000000 100644
  
                  int backWidth = forwardedNameWidthLocal + dp(14);
                  if (hasReply) {
-@@ -19791,7 +19793,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -19791,7 +19793,7 @@ public void drawNamesLayout(Canvas canvas, float alpha) {
                  if (!drawNameLayout && currentMessageObject.type == MessageObject.TYPE_TEXT && !drawPinnedTop) {
                      forwardNameY += dp(2);
                  }
@@ -116,10 +103,10 @@ index 0000000..0000000 100644
                  if (currentMessageObject.isOutOwner()) {
                      Theme.chat_forwardNamePaint.setColor(getThemedColor(hasPsaHint ? Theme.key_chat_outPsaNameText : Theme.key_chat_outForwardedNameText));
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ForwardBackground.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ForwardBackground.java
-index 0000000..0000000 100644
+index dff7d2b91a..8c8c0f7f46 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ForwardBackground.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ForwardBackground.java
-@@ -31,8 +31,8 @@ public class ForwardBackground {
+@@ -31,8 +31,8 @@ public ForwardBackground(View view) {
      private int rippleDrawableColor;
      private Drawable rippleDrawable;
  
@@ -130,7 +117,7 @@ index 0000000..0000000 100644
  
          float pinnedR = Math.max(0, Math.min(6, SharedConfig.bubbleRadius) - 1);
          float R = Math.min(9, SharedConfig.bubbleRadius);
-@@ -41,10 +41,10 @@ public class ForwardBackground {
+@@ -41,10 +41,10 @@ public void set(StaticLayout[] layout, boolean topLeftRad, boolean singleLine) {
          float pad = 4 + R / 9f * 2.66f;
          float l = -dp(pad);
          float t = -dp(3);
@@ -144,10 +131,10 @@ index 0000000..0000000 100644
          float D;
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/HintView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/HintView.java
-index 0000000..0000000 100644
+index 8948bf79f1..a2fa5b6fdd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/HintView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/HintView.java
-@@ -250,6 +250,7 @@ public class HintView extends FrameLayout {
+@@ -250,6 +250,7 @@ public boolean showForMessageCell(ChatMessageCell cell, Object object, int x, in
                  top += (cell.getMeasuredHeight() - Math.max(0, cell.getBottom() - parentView.getMeasuredHeight()) - AndroidUtilities.dp(50));
              } else {
                  top += AndroidUtilities.dp(22);

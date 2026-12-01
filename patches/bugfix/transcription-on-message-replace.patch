@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Wed, 14 Oct 2026 01:39:11 +0200
-Subject: keep voice transcription when message object is replaced
-
----
- .../src/main/java/org/telegram/ui/ChatActivity.java      | 9 +++++++++
- 1 file changed, 9 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 77f2ff39eb..a0f8e75a10 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -28210,6 +28210,15 @@ public class ChatActivity extends BaseFragment implements
+@@ -28210,6 +28210,15 @@ private void replaceMessageObjects(ArrayList<MessageObject> messageObjects, int 
                          messageObject.messageOwner.attachPath = old.messageOwner.attachPath;
                          messageObject.attachPathExists = old.attachPathExists;
                          messageObject.mediaExists = old.mediaExists;

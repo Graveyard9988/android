@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Thu, 24 Sep 2026 09:00:50 +0300
-Subject: don't crash saving a new contact on cloud-default devices
-
----
- .../java/org/telegram/ui/NewContactBottomSheet.java  | 12 +++++++-----
- 1 file changed, 7 insertions(+), 5 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewContactBottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/NewContactBottomSheet.java
-index 0000000..0000000 100644
+index feb764885c..239059997a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/NewContactBottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/NewContactBottomSheet.java
-@@ -1340,10 +1340,8 @@ public class NewContactBottomSheet extends BottomSheet implements AdapterView.On
+@@ -1340,10 +1340,8 @@ public static boolean saveContact(
          if (into != null) {
              builder.withValue(ContactsContract.RawContacts.ACCOUNT_TYPE, into.type);
              builder.withValue(ContactsContract.RawContacts.ACCOUNT_NAME, into.name);
@@ -23,7 +14,7 @@ index 0000000..0000000 100644
  
          ops.add(builder.build());
  
-@@ -1355,7 +1353,7 @@ public class NewContactBottomSheet extends BottomSheet implements AdapterView.On
+@@ -1355,7 +1353,7 @@ public static boolean saveContact(
              op = op.withValue(ContactsContract.CommonDataKinds.StructuredName.GIVEN_NAME, firstName);
          }
          if (!TextUtils.isEmpty(lastName)) {
@@ -32,7 +23,7 @@ index 0000000..0000000 100644
          }
          ops.add(op.build());
  
-@@ -1383,8 +1381,12 @@ public class NewContactBottomSheet extends BottomSheet implements AdapterView.On
+@@ -1383,8 +1381,12 @@ public static boolean saveContact(
              final ContentResolver resolver = context.getContentResolver();
              resolver.applyBatch(ContactsContract.AUTHORITY, ops);
              return true;

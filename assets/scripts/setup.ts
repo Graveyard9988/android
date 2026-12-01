@@ -1,9 +1,11 @@
+import { spawnSync } from 'node:child_process'
 import fs from 'node:fs/promises'
 import { join } from 'node:path'
-import { $ } from 'zx'
-import { worktreeDir as defaultWorktreeDir, ICON_SETS, loadIconPack, patchesDir, rootDir } from './config.js'
+import { worktreeDir as stackWorktreeDir, ICON_SETS, loadIconPack, rootDir } from './config.js'
 import { generateGrants } from './generate-grants.js'
 import { generateTl } from './generate-tl.js'
+import { importPatchCommits, setupPatchStack } from './import-patches.js'
+import { applyPatch, git, jj, readManifest } from './patch-stack.js'
 import {
   applySubmodulePatches,
   cd,
@@ -12,102 +14,52 @@ import {
   ensureDir,
   ensureGitExclude,
   ensureUpstreamRemote,
-  getAllPatchNames,
-  getAppliedPatchNames,
   hasGitRepo,
-  hasLocalBranch,
-  hasStgitStack,
   linkForkSource,
-  patchNameFromSeriesEntry,
   prepareVendoredCrates,
   readPinnedUpstreamCommit,
-  readSeries,
   step,
   success,
   syncSubmodules,
 } from './lib.js'
 import { svgBodyToVectorDrawable } from './svg-to-vector.js'
 
-const BRANCH = 'inugram'
 const args = process.argv.slice(2)
 const force = args.includes('--force')
 const ci = args.includes('--ci')
 const noSubmodules = args.includes('--no-submodules')
 const pluginless = args.includes('--pluginless')
-const worktreeDir = pluginless ? join(rootDir, 'worktree-pluginless') : defaultWorktreeDir
+const worktreeDir = pluginless ? join(rootDir, 'worktree-pluginless') : stackWorktreeDir
 const excludedSubmodules = pluginless ? ['TMessagesProj_App/jni/lsplant'] : []
 
-const seriesPath = (entry: string) => join(patchesDir, entry).replaceAll('\\', '/')
-
-function sameOrder(actual: string[], expected: string[]) {
-  return actual.length === expected.length && actual.every((value, index) => value === expected[index])
-}
-
-async function ensureWorktree(commit: string) {
-  if (!hasGitRepo(worktreeDir)) {
-    await cloneUpstream(worktreeDir, commit)
-    return
-  }
-  step(`Reusing existing checkout in ${worktreeDir}`)
-  await configureGitLineEndings(worktreeDir)
-  await ensureUpstreamRemote(worktreeDir)
-}
-
-async function ensureBranch(commit: string) {
-  const repo = cd(worktreeDir)
-  const existed = await hasLocalBranch(worktreeDir, BRANCH)
-
-  if (existed) {
-    step(`Checking out ${BRANCH}`)
-    await repo`git checkout ${BRANCH}`
-  } else {
-    step(`Creating local work branch at ${commit}`)
-    await repo`git checkout -B ${BRANCH} ${commit}`
-  }
-
-  return existed
-}
-
-async function assertCleanWorktree(action: string) {
-  const repo = cd(worktreeDir)
-  const dirty = (await repo`git status --porcelain`).stdout.trim()
-  if (dirty) {
-    throw new Error(`Refusing to ${action}: worktree is dirty: ${dirty}`)
-  }
-}
-
-async function ensureStgitStack(commit: string, branchExisted: boolean, force: boolean) {
-  const repo = cd(worktreeDir)
-  await repo`git config stgit.namelength 120`
-  await repo`git config commit.gpgsign false`
-  await repo`git config tag.gpgsign false`
-  // stg checks the worktree on every op; scanning every submodule for dirty content dominates that
-  await repo`git config diff.ignoreSubmodules dirty`
-  await repo`git config core.untrackedCache true`
-
-  if (await hasStgitStack(worktreeDir, BRANCH)) {
-    step('Stgit stack already initialized')
-    // reconcile metadata in case the branch was moved by a plain git op
-    if (force) await repo`stg repair`
-    return
-  }
-
-  if (branchExisted) {
-    const head = (await repo`git rev-parse HEAD`).stdout.trim()
-    if (head !== commit) {
-      if (!force) {
-        throw new Error(
-          `Branch ${BRANCH} exists without StGit metadata and is not at ${commit} (re-run with --force to reset it)`,
-        )
-      }
-      await assertCleanWorktree(`reset ${BRANCH}`)
-      step(`Resetting ${BRANCH} to ${commit}`)
-      await repo`git reset --hard ${commit}`
+async function preparePluginlessCheckout(source: string, target: string, tip: string) {
+  const marker = join(target, '.git', 'entiny-build-checkout')
+  const marked = await fs.stat(marker).then(() => true, () => false)
+  if (!marked) {
+    if (await fs.stat(target).then(() => true, () => false)) {
+      throw new Error('Build checkout already exists without a setup marker: ' + target)
     }
+    git(rootDir, 'clone', '--shared', '--no-checkout', '-c', 'core.autocrlf=false', '-c', 'core.eol=lf',
+      '-c', 'core.longpaths=true', '--', source, target)
+    git(target, 'checkout', '--detach', tip)
+    await fs.writeFile(marker, '')
+    return
   }
+  const dirty = git(target, 'status', '--porcelain', '--ignore-submodules=all')
+  const staged = git(target, 'diff', '--cached', '--name-only', '--ignore-submodules=none')
+  if (dirty || staged) throw new Error('Build checkout has local edits:\n' + (dirty || staged))
+  if (git(target, 'rev-parse', 'HEAD') === tip) return
+  git(target, 'checkout', '--detach', tip)
+}
 
-  step('Initializing stgit')
-  await repo`stg init`
+async function ensureStackWorktree(commit: string) {
+  if (!hasGitRepo(stackWorktreeDir)) {
+    await cloneUpstream(stackWorktreeDir, commit)
+    return
+  }
+  step(`Reusing stack in ${stackWorktreeDir}`)
+  await configureGitLineEndings(stackWorktreeDir)
+  await ensureUpstreamRemote(stackWorktreeDir)
 }
 
 async function generateIconDrawables(repoDir: string) {
@@ -161,105 +113,34 @@ async function ensureAdGuardFilter() {
   await fs.writeFile(target, await res.text())
 }
 
-async function importSeries(seriesEntries: string[]) {
-  const repo = cd(worktreeDir)
-  await repo`git config core.autocrlf false`
-  for (const entry of seriesEntries) {
-    const patchName = patchNameFromSeriesEntry(entry)
-    step(`Importing ${entry} as ${patchName}`)
-    await repo`stg import --3way -n ${patchName} ${seriesPath(entry)}`
-  }
-}
-
-function isPrefix(prefix: string[], full: string[]) {
-  return prefix.length <= full.length && prefix.every((name, i) => name === full[i])
-}
-
-async function isStackOnCommit(commit: string) {
-  const base = (await cd(worktreeDir)`stg id {base}`).stdout.trim()
-  return base.startsWith(commit)
-}
-
-async function ensurePatches(expected: string[], seriesEntries: string[], commit: string) {
-  const repo = cd(worktreeDir)
-  const existing = await getAllPatchNames(worktreeDir)
-  if (!await isStackOnCommit(commit)) {
-    throw new Error(`Stack base is not the pinned upstream ${commit} (use --force to reset)`)
-  }
-
-  if (existing.length === 0) {
-    await importSeries(seriesEntries)
-  } else if (sameOrder(existing, expected)) {
-    // up to date
-  } else if (isPrefix(existing, expected)) {
-    const applied = await getAppliedPatchNames(worktreeDir)
-    if (!sameOrder(applied, existing)) {
-      step('Pushing existing patches before import')
-      await repo`stg push -a`
-    }
-    await importSeries(seriesEntries.slice(existing.length))
-  } else {
-    throw new Error('Existing StGit stack diverges from series (use --force to reset)')
-  }
-
-  const applied = await getAppliedPatchNames(worktreeDir)
-  if (!sameOrder(applied, expected)) {
-    step('Pushing remaining patches')
-    await repo`stg push -a`
-  }
-}
-
-async function forceReimportPatches(seriesEntries: string[], commit: string) {
-  const repo = cd(worktreeDir)
-
-  await assertCleanWorktree('force-reimport')
-
-  const existing = await getAllPatchNames(worktreeDir)
-  const applied = await getAppliedPatchNames(worktreeDir)
-
-  if (applied.length > 0) {
-    step(`Popping ${existing.length} patch(es)`)
-    await repo`stg pop -a`
-  }
-  for (const name of existing.reverse()) {
-    step(`Deleting ${name}`)
-    await repo`stg delete ${name}`
-  }
-
-  if (!await isStackOnCommit(commit)) {
-    const known = await $({ cwd: worktreeDir, nothrow: true })`git cat-file -e ${commit}^{commit}`
-    if (known.exitCode !== 0) {
-      step(`Fetching upstream ${commit}`)
-      await repo`git fetch upstream ${commit}`
-    }
-    step(`Moving stack base to ${commit}`)
-    await repo`stg rebase ${commit}`
-  }
-
-  await importSeries(seriesEntries)
-}
-
 const commit = await readPinnedUpstreamCommit()
-const seriesEntries = (await readSeries()).filter(entry => !pluginless || entry !== 'feature/plugins.patch')
+const patches = await readManifest()
+
 
 if (ci) {
-  if (hasGitRepo(worktreeDir)) {
-    throw new Error(`--ci needs a fresh worktree (${worktreeDir} already exists)`)
-  }
+  if (hasGitRepo(worktreeDir)) throw new Error('--ci needs a fresh worktree: ' + worktreeDir)
   await cloneUpstream(worktreeDir, commit, true)
-  const repo = cd(worktreeDir)
-  for (const entry of seriesEntries) {
-    step(`Applying ${entry}`)
-    await repo`git apply --index --allow-empty ${seriesPath(entry)}`
+  for (const entry of patches.keys()) {
+    if (pluginless && entry === 'feature/plugins.patch') continue
+    step('Applying ' + entry)
+    await applyPatch(worktreeDir, entry)
   }
 } else {
-  await ensureWorktree(commit)
-  const branchExisted = await ensureBranch(commit)
-  await ensureStgitStack(commit, branchExisted, force)
-  if (force) {
-    await forceReimportPatches(seriesEntries, commit)
-  } else {
-    await ensurePatches(seriesEntries.map(patchNameFromSeriesEntry), seriesEntries, commit)
+  await ensureStackWorktree(commit)
+  const known = spawnSync('git', ['cat-file', '-e', commit + '^{commit}'], { cwd: stackWorktreeDir })
+  if (known.error) throw known.error
+  if (known.status !== 0) {
+    const repo = cd(stackWorktreeDir)
+    await repo`git fetch upstream ${commit}`
+  }
+  await setupPatchStack(stackWorktreeDir, commit, patches, force)
+  if (jj(stackWorktreeDir, '--ignore-working-copy', 'log', '-r', 'conflicts() & (::inugram | @)', '--count') !== '0') {
+    throw new Error('Resolve Jujutsu stack conflicts before preparing the workspace')
+  }
+  if (pluginless) {
+    patches.delete('feature/plugins.patch')
+    const tip = (await importPatchCommits(stackWorktreeDir, commit, patches)).at(-1) ?? commit
+    await preparePluginlessCheckout(stackWorktreeDir, worktreeDir, tip)
   }
 }
 

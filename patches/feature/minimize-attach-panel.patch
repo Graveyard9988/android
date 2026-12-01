@@ -1,19 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Mon, 31 Aug 2026 22:47:32 +0400
-Subject: allow minimizing the attach panel without discarding the selection
-
----
- .../java/org/telegram/ui/ChatActivity.java    |  8 +++--
- .../ui/Components/ChatActivityEnterView.java  |  7 ++++
- .../ui/Components/ChatAttachAlert.java        | 34 +++++++++++++++++--
- 3 files changed, 44 insertions(+), 5 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index a6d1bb5996..3732af22f1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -14297,8 +14297,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -14297,8 +14297,11 @@ private void openAttachMenu() {
              chatAttachAlert.setMaxSelectedPhotos(-1, true);
          }
          chatAttachAlert.enableDefaultMode();
@@ -27,7 +16,7 @@ index 0000000..0000000 100644
          chatAttachAlert.parentThemeDelegate = themeDelegate;
          showDialog(chatAttachAlert);
      }
-@@ -31096,6 +31099,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -31096,6 +31099,7 @@ public void onResume() {
      public void onResume() {
          super.onResume();
          checkShowBlur(false);
@@ -36,10 +25,10 @@ index 0000000..0000000 100644
          if (wasPaused && currentUser != null && currentUser.bot && chatMode == MODE_DEFAULT) {
              // the chat was kept open (back stack, app in background): the bot's description is not pushed by the server
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 0000000..0000000 100644
+index c737f10169..d5a522371a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -733,6 +733,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -733,6 +733,7 @@ public boolean getSendRestInWindow(float[] out) {
      private LinearLayout attachLayout;
      private ViewPropertyAnimator attachButtonAnimator;
      private ImageView attachButton;
@@ -47,7 +36,7 @@ index 0000000..0000000 100644
      private AiButtonDrawable aiButtonIcon;
      private ImageView aiButton;
      private ImageView richButton;
-@@ -4032,6 +4033,12 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -4032,6 +4033,12 @@ public void draw(@NonNull Canvas canvas) {
                      }
                      super.draw(canvas);
                  }
@@ -61,10 +50,10 @@ index 0000000..0000000 100644
              attachButton.setScaleType(ImageView.ScaleType.CENTER);
              ThemeBind.colorFilter(attachButton, Theme.key_glass_defaultIcon, resourcesProvider, PorterDuff.Mode.MULTIPLY);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-index 0000000..0000000 100644
+index f532819441..644d4acafe 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -6164,6 +6164,8 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
+@@ -6164,6 +6164,8 @@ public void setEmojiViewDelegate(EmojiView.EmojiViewDelegate delegate) {
      }
  
      public void init() {
@@ -73,7 +62,7 @@ index 0000000..0000000 100644
          writeButton.setEffect(effectId = 0);
          botButtonWasVisible = false;
          botButtonProgressWasVisible = false;
-@@ -7101,6 +7103,24 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
+@@ -7101,6 +7103,24 @@ protected void onDismissWithTouchOutside() {
  
      private boolean confirmationAlertShown = false;
      protected boolean allowPassConfirmationAlert = false;
@@ -98,7 +87,7 @@ index 0000000..0000000 100644
  
      public void dismiss(boolean passConfirmationAlert) {
          if (passConfirmationAlert) {
-@@ -7131,7 +7151,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
+@@ -7131,7 +7151,7 @@ public void dismiss() {
                  return;
              }
              confirmationAlertShown = true;
@@ -107,7 +96,7 @@ index 0000000..0000000 100644
                  new AlertDialog.Builder(baseFragment.getParentActivity(), resourcesProvider)
                      .setTitle(getString(R.string.DiscardSelectionAlertTitle))
                      .setMessage(getString(R.string.DiscardSelectionAlertMessage))
-@@ -7151,8 +7171,16 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
+@@ -7151,8 +7171,16 @@ public void dismiss() {
                      })
                      .setOnPreDismissListener(di -> {
                          confirmationAlertShown = false;

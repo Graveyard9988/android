@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Thu, 26 Nov 2026 20:27:47 +0200
-Subject: Hides the camera preview, record button and attach tabs from the attach menu.
-
----
- .../ui/Components/ChatAttachAlert.java        | 64 ++++++++++---------
- .../ChatAttachAlertPhotoLayout.java           |  3 +-
- 2 files changed, 36 insertions(+), 31 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-index 0000000..0000000 100644
+index 355a713a56..3276ec026b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -6730,6 +6730,10 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
+@@ -6730,6 +6730,10 @@ private class ButtonsAdapter extends RecyclerListView.SelectionAdapter {
          private int linksButton;
          private int richButton;
          private int buttonsCount;
@@ -23,7 +13,7 @@ index 0000000..0000000 100644
  
          public ButtonsAdapter(Context context) {
              mContext = context;
-@@ -6875,80 +6879,80 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
+@@ -6875,80 +6879,80 @@ public void notifyDataSetChanged() {
              moneyButton = -1;
  
              if (isPollAttach) {
@@ -135,10 +125,10 @@ index 0000000..0000000 100644
  
                  if ((photosEnabled || videosEnabled) && !paidUser && (chat == null || !ChatObject.isMonoForum(chat))) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-index 0000000..0000000 100644
+index 6da4d89a62..ee25a5a95a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-@@ -835,7 +835,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -835,7 +835,7 @@ protected void onLayout(boolean changed, int l, int t, int r, int b) {
          gridView.getFastScroll().setAlpha(0f);
          gridView.getFastScroll().usePadding = false;
          gridView.getFastScroll().topOffset = ActionBar.getCurrentActionBarHeight(); // + AndroidUtilities.statusBarHeight;
@@ -147,7 +137,7 @@ index 0000000..0000000 100644
          gridView.addItemDecoration(cameraViewItemDecoration = new CameraViewItemDecoration(gridView));
          adapter.createCache();
          gridView.setClipToPadding(false);
-@@ -1269,6 +1269,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -1269,6 +1269,7 @@ protected void onLayout(boolean changed, int left, int top, int right, int botto
  
          shutterButton = new ShutterButton(context);
          cameraPanel.addView(shutterButton, LayoutHelper.createFrame(84, 84, Gravity.CENTER));

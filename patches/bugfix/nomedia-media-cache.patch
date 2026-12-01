@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Mon, 31 Aug 2026 06:40:06 +0400
-Subject: hide media cache from system gallery
-
----
- .../src/main/java/org/telegram/messenger/ImageLoader.java   | 6 ++++++
- 1 file changed, 6 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
-index 0000000..0000000 100644
+index cffb432f69..224f807aeb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
-@@ -2542,6 +2542,9 @@ public class ImageLoader {
+@@ -2542,6 +2542,9 @@ public SparseArray<File> createMediaPaths() {
                          File imagePath = new File(telegramPath, "Telegram Images");
                          imagePath.mkdir();
                          if (imagePath.isDirectory() && canMoveFiles(cachePath, imagePath, FileLoader.MEDIA_DIR_IMAGE)) {
@@ -21,7 +12,7 @@ index 0000000..0000000 100644
                              mediaDirs.put(FileLoader.MEDIA_DIR_IMAGE, imagePath);
                              if (BuildVars.LOGS_ENABLED) {
                                  FileLog.d("image path = " + imagePath);
-@@ -2555,6 +2558,9 @@ public class ImageLoader {
+@@ -2555,6 +2558,9 @@ public SparseArray<File> createMediaPaths() {
                          File videoPath = new File(telegramPath, "Telegram Video");
                          videoPath.mkdir();
                          if (videoPath.isDirectory() && canMoveFiles(cachePath, videoPath, FileLoader.MEDIA_DIR_VIDEO)) {

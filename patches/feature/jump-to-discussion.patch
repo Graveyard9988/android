@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Mon, 13 Apr 2026 01:39:15 +0300
-Subject: a button to jump from comments to discussion group
-
----
- .../src/main/java/org/telegram/ui/ChatActivity.java          | 5 +++++
- 1 file changed, 5 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 283ed8dc32..b628c56e65 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -4253,6 +4253,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -4253,6 +4253,11 @@ protected void openSearch() {
              searchItemVisible = false;
          }
  

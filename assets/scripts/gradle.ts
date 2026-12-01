@@ -9,6 +9,7 @@ import { step } from './lib.js'
 const args = process.argv.slice(2)
 
 const cwd = worktreeDir
+if (!existsSync(join(cwd, 'inu-build.properties'))) throw new Error('Run bun run setup to prepare worktree first')
 mkdirSync(join(cwd, '.gradle'), { recursive: true })
 
 // a gradle daemon runs one build at a time: waiting inside the build would spawn a cold daemon

@@ -1,22 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Mon, 18 May 2026 21:24:46 +0400
-Subject: strip tracking parameters from urls
-
----
- .../messenger/SendMessagesHelper.java         |  7 +++++
- .../telegram/messenger/browser/Browser.java   |  8 +++++
- .../java/org/telegram/ui/ChatActivity.java    |  3 ++
- .../ui/Components/ChatActivityEnterView.java  |  7 +++++
- .../ui/Components/EditTextCaption.java        | 29 ++++++++++++++++---
- .../java/org/telegram/ui/LaunchActivity.java  |  2 +-
- 6 files changed, 51 insertions(+), 5 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 0000000..0000000 100644
+index 95ffa07e41..38f321ad79 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -4445,6 +4445,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -4445,6 +4445,7 @@ public void sendGame(TLRPC.InputPeer peer, TLRPC.TL_inputMediaGame game, long ra
      }
  
      public void sendMessage(SendMessageParams sendMessageParams) {
@@ -24,7 +10,7 @@ index 0000000..0000000 100644
          final SendMessageChatArguments sendMessageChatArguments = sendMessageParams.sendMessageChatArguments != null ?
                  sendMessageParams.sendMessageChatArguments : SendMessageChatArguments.EMPTY;
          String message = sendMessageParams.message;
-@@ -7742,6 +7743,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -7742,6 +7743,9 @@ protected void performSendMessageRequestMulti(final TLObject request, final Arra
          for (int a = 0, size = msgObjs.size(); a < size; a++) {
              putToSendingMessages(msgObjs.get(a).messageOwner, scheduled);
          }
@@ -34,7 +20,7 @@ index 0000000..0000000 100644
          if (!StarsController.getInstance(currentAccount).beforeSendingFinalRequest(request, msgObjs, () -> performSendMessageRequestMulti(request, msgObjs, originalPaths, parentObjects, delayedMessage, scheduled))) {
              return;
          }
-@@ -8133,6 +8137,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -8133,6 +8137,9 @@ protected void performSendMessageRequest(final TLObject req, final MessageObject
          }
          final TLRPC.Message newMsgObj = msgObj.messageOwner;
          putToSendingMessages(newMsgObj, scheduled);
@@ -45,10 +31,10 @@ index 0000000..0000000 100644
              return;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/browser/Browser.java b/TMessagesProj/src/main/java/org/telegram/messenger/browser/Browser.java
-index 0000000..0000000 100644
+index 3f2f990fbb..a11e1ad289 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/browser/Browser.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/browser/Browser.java
-@@ -363,12 +363,20 @@ public class Browser {
+@@ -363,12 +363,20 @@ public static void openUrl(final Context context, Uri uri, boolean _allowCustom,
      }
  
      public static void openUrl(final Context context, Uri uri, boolean _allowCustom, boolean tryTelegraph, boolean forceNotInternalForApps, Progress inCaseLoading, String browser, boolean allowIntent, boolean allowInAppBrowser, boolean forceRequest, boolean keepWebAuthTokens) {
@@ -70,10 +56,10 @@ index 0000000..0000000 100644
          boolean[] forceBrowser = new boolean[]{false};
          boolean internalUri = isInternalUri(uri, forceBrowser);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index a4dd66cd85..16028b0d0a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -14838,6 +14838,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -14838,6 +14838,9 @@ public void searchLinks(final CharSequence charSequence, final boolean force) {
      }
  
      public void searchLinks(final CharSequence charSequence, final boolean force, final boolean inu_force) {
@@ -84,10 +70,10 @@ index 0000000..0000000 100644
              return;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 0000000..0000000 100644
+index 8201d29454..f563306b0d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -8117,6 +8117,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8117,6 +8117,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
              messageEditText.setLocalePreferredLineHeightForMinimumUsed(false);
          }
@@ -95,7 +81,7 @@ index 0000000..0000000 100644
          messageEditText.setDelegate(() -> {
              messageEditText.invalidateEffects();
              if (delegate != null) {
-@@ -11169,6 +11170,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -11169,6 +11170,9 @@ protected boolean sendMessageInternal(boolean notify, int scheduleDate, int sche
                  sendRichDraft(notify, scheduleDate, scheduleRepeatPeriod, payStars);
                  return;
              }
@@ -105,7 +91,7 @@ index 0000000..0000000 100644
              CharSequence message = messageEditText == null ? "" : messageEditText.getTextToUse();
              if (parentFragment != null) {
                  TLRPC.Chat chat = parentFragment.getCurrentChat();
-@@ -11431,6 +11435,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -11431,6 +11435,9 @@ public void doneEditingMessage() {
          if (editingMessageObject == null) {
              return;
          }
@@ -116,7 +102,7 @@ index 0000000..0000000 100644
          if (editingMessageObject.needResendWhenEdit() && !ChatObject.canManageMonoForum(currentAccount, editingMessageObject.getDialogId())) {
              final MessageSuggestionParams params = parentFragment != null && parentFragment.messageSuggestionParams != null ?
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextCaption.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextCaption.java
-index 0000000..0000000 100644
+index bda83c8f52..885fa6b52a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextCaption.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextCaption.java
 @@ -76,6 +76,7 @@ public class EditTextCaption extends EditTextBoldCursor implements FloatingToolb
@@ -127,7 +113,7 @@ index 0000000..0000000 100644
      private int selectionStart = -1;
      private int selectionEnd = -1;
      private boolean allowTextEntitiesIntersection;
-@@ -137,7 +138,7 @@ public class EditTextCaption extends EditTextBoldCursor implements FloatingToolb
+@@ -137,7 +138,7 @@ public void setDelegate(EditTextCaptionDelegate editTextCaptionDelegate) {
          delegate = editTextCaptionDelegate;
      }
  
@@ -136,7 +122,7 @@ index 0000000..0000000 100644
          if (delegate != null) {
              delegate.onSpansChanged();
          }
-@@ -353,7 +354,7 @@ public class EditTextCaption extends EditTextBoldCursor implements FloatingToolb
+@@ -353,7 +354,7 @@ public void makeSelectedUrl(Runnable onApplied) {
                      }
                  }
                  try {
@@ -145,7 +131,7 @@ index 0000000..0000000 100644
                  } catch (Exception ignore) {}
                  if (delegate != null) {
                      delegate.onSpansChanged();
-@@ -395,6 +396,17 @@ public class EditTextCaption extends EditTextBoldCursor implements FloatingToolb
+@@ -395,6 +396,17 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
              protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
                  super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(64), MeasureSpec.EXACTLY));
              }
@@ -163,7 +149,7 @@ index 0000000..0000000 100644
          };
          final String def = initial == null ? "" : initial;
          editText.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
-@@ -447,7 +459,7 @@ public class EditTextCaption extends EditTextBoldCursor implements FloatingToolb
+@@ -447,7 +459,7 @@ public android.view.inputmethod.InputConnection onCreateInputConnection(android.
                  FileLog.e(e);
              }
              if (text != null) {
@@ -172,7 +158,7 @@ index 0000000..0000000 100644
                  editText.setSelection(0, editText.getText().length());
              }
              checkPaste.run();
-@@ -472,7 +484,7 @@ public class EditTextCaption extends EditTextBoldCursor implements FloatingToolb
+@@ -472,7 +484,7 @@ public void afterTextChanged(Editable s) {
                  FileLog.e(e);
              }
              if (text != null) {
@@ -181,7 +167,7 @@ index 0000000..0000000 100644
                  editText.setSelection(0, editText.getText().length());
              }
          }
-@@ -961,6 +973,7 @@ public class EditTextCaption extends EditTextBoldCursor implements FloatingToolb
+@@ -961,6 +973,7 @@ protected void onDraw(Canvas canvas) {
          canvas.save();
          canvas.translate(0, offsetY);
          super.onDraw(canvas);
@@ -189,7 +175,7 @@ index 0000000..0000000 100644
          try {
              if (captionLayout != null && userNameLength == length()) {
                  Paint paint = getPaint();
-@@ -1036,6 +1049,7 @@ public class EditTextCaption extends EditTextBoldCursor implements FloatingToolb
+@@ -1036,6 +1049,7 @@ public boolean onTextContextMenuItem(int id) {
                      String html = clipData.getItemAt(0).getHtmlText();
                      SpannableStringBuilder pasted = new SpannableStringBuilder(CopyUtilities.fromHTML(html));
                      Emoji.replaceEmoji(pasted, getPaint().getFontMetricsInt(), false, null);
@@ -197,7 +183,7 @@ index 0000000..0000000 100644
                      AnimatedEmojiSpan[] spans = pasted.getSpans(0, pasted.length(), AnimatedEmojiSpan.class);
                      if (spans != null) {
                          for (int k = 0; k < spans.length; ++k) {
-@@ -1054,6 +1068,7 @@ public class EditTextCaption extends EditTextBoldCursor implements FloatingToolb
+@@ -1054,6 +1068,7 @@ public boolean onTextContextMenuItem(int id) {
                      } else {
                          QuoteSpan.normalizeQuotes(pasted);
                      }
@@ -205,7 +191,7 @@ index 0000000..0000000 100644
                      setText(getText().replace(start, end, pasted));
                      setSelection(start + pasted.length(), start + pasted.length());
                      return true;
-@@ -1061,6 +1076,7 @@ public class EditTextCaption extends EditTextBoldCursor implements FloatingToolb
+@@ -1061,6 +1076,7 @@ public boolean onTextContextMenuItem(int id) {
                      FileLog.e(e);
                  }
              }
@@ -213,7 +199,7 @@ index 0000000..0000000 100644
          } else if (id == android.R.id.copy) {
              int start = Math.max(0, getSelectionStart());
              int end = Math.min(getText().length(), getSelectionEnd());
-@@ -1093,4 +1109,9 @@ public class EditTextCaption extends EditTextBoldCursor implements FloatingToolb
+@@ -1093,4 +1109,9 @@ public boolean onTextContextMenuItem(int id) {
          }
          return super.onTextContextMenuItem(id);
      }
@@ -224,10 +210,10 @@ index 0000000..0000000 100644
 +    }
  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index 0000000..0000000 100644
+index 968d955884..51ec2f2e1f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -1745,7 +1745,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -1745,7 +1745,7 @@ private boolean handleIntent(Intent intent, boolean isNew, boolean restore, bool
                              if ((text.startsWith("http://") || text.startsWith("https://")) && !TextUtils.isEmpty(subject)) {
                                  text = subject + "\n" + text;
                              }

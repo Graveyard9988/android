@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Mon, 13 Apr 2026 02:30:05 +0300
-Subject: hide default random greeting suggestion + make the custom intro sticker non-clickable
-
----
- .../src/main/java/org/telegram/ui/ChatActivity.java         | 6 +++++-
- 1 file changed, 5 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index b628c56e65..dc3dbafcc5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -33716,7 +33716,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -33716,7 +33716,7 @@ private void createEmptyView(boolean recreate) {
              businessLinksEmptyView = new BusinessLinksEmptyView(getContext(), this, businessLink, getResourceProvider());
              businessLinksEmptyView.setBackground(Theme.createServiceDrawable(AndroidUtilities.dp(24), businessLinksEmptyView, contentView, getThemedPaint(Theme.key_paint_chatActionBackground)));
              emptyViewContainer.addView(businessLinksEmptyView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER));
@@ -20,7 +11,7 @@ index 0000000..0000000 100644
              greetingsViewContainer = new ChatGreetingsView(getContext(), currentUser, currentAccount, preloadedGreetingsSticker, themeDelegate) {
                  @Override
                  protected void onLayout(boolean changed, int l, int t, int r, int b) {
-@@ -33726,6 +33726,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -33726,6 +33726,7 @@ protected void onLayout(boolean changed, int l, int t, int r, int b) {
              };
              updateGreetingLock();
              greetingsViewContainer.setListener((sticker) -> {
@@ -28,7 +19,7 @@ index 0000000..0000000 100644
                  animatingDocuments.put(sticker, 0);
                  SendMessagesHelper.getInstance(currentAccount).sendSticker(sticker, null, dialog_id, null, null, null, replyingQuote, null, true, 0, 0, false, null, getMessageChatSendParams(), 0, getSendMonoForumPeerId(), getSendMessageSuggestionParams());
              });
-@@ -33764,6 +33765,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -33764,6 +33765,8 @@ protected void onLayout(boolean changed, int l, int t, int r, int b) {
                      emptyMessage = LocaleController.getString(R.string.GotAQuestion);
                  } else if (chatMode != MODE_SUGGESTIONS && (currentUser == null || currentUser.self || currentUser.deleted || userBlocked)) {
                      emptyMessage = LocaleController.getString(R.string.NoMessages);
@@ -37,7 +28,7 @@ index 0000000..0000000 100644
                  }
                  if (emptyMessage == null) {
                      greetingsViewContainer = new ChatGreetingsView(getContext(), currentUser, currentAccount, preloadedGreetingsSticker, themeDelegate) {
-@@ -33775,6 +33778,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -33775,6 +33778,7 @@ protected void onLayout(boolean changed, int l, int t, int r, int b) {
                      };
                      updateGreetingLock();
                      greetingsViewContainer.setListener((sticker) -> {

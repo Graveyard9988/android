@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 15 Sep 2026 19:03:02 +0300
-Subject: entiny(chat): skip the confirm popup on long-press mark-reactions-read
-
----
- .../src/main/java/org/telegram/ui/ChatActivity.java  | 12 ++++++++++++
- 1 file changed, 12 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 9fc1cefffb..18e83b4966 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -48397,6 +48397,18 @@ public class ChatActivity extends BaseFragment implements
+@@ -48397,6 +48397,18 @@ private boolean onSideControlButtonOnLongClick(int buttonId, View view) {
                  }
              };
          } else if (buttonId == ChatActivitySideControlsButtonsLayout.BUTTON_REACTIONS) {

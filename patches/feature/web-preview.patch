@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Sun, 12 Apr 2026 21:03:46 +0300
-Subject: replacements for web previews + menu option to refetch web preview in message input
-
----
- .../java/org/telegram/ui/ChatActivity.java    | 41 ++++++++++++++++++-
- .../ui/Components/ChatActivityEnterView.java  |  3 +-
- 2 files changed, 42 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 210a280f8b..283ed8dc32 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -14742,7 +14742,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -14742,7 +14742,11 @@ public void checkEditLinkRemoved(final CharSequence charSequence) {
      }
  
      public void searchLinks(final CharSequence charSequence, final boolean force) {
@@ -25,7 +15,7 @@ index 0000000..0000000 100644
              return;
          }
          if (currentChat != null && !ChatObject.canSendEmbed(currentChat)) {
-@@ -14757,6 +14761,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -14757,6 +14761,12 @@ public void searchLinks(final CharSequence charSequence, final boolean force, fi
              return;
          }
          checkEditLinkRemoved(charSequence);
@@ -38,7 +28,7 @@ index 0000000..0000000 100644
          if (force && foundWebPage != null && !(foundWebPage instanceof TLRPC.TL_webPagePending)) {
              if (foundWebPage.url != null) {
                  int index = TextUtils.indexOf(charSequence, foundWebPage.url);
-@@ -14885,6 +14895,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -14885,6 +14895,7 @@ public void searchLinks(final CharSequence charSequence, final boolean force, fi
              } else {
                  req.message = textToCheck.toString();
              }
@@ -46,7 +36,7 @@ index 0000000..0000000 100644
              if (foundWebPage != null && req.message.equals(foundWebPage.displayedText)) {
                  return;
              }
-@@ -14930,6 +14941,34 @@ public class ChatActivity extends BaseFragment implements
+@@ -14930,6 +14941,34 @@ public void searchLinks(final CharSequence charSequence, final boolean force, fi
  
      private HashMap<String, TLRPC.WebPage> lastLinkPreviewResults;
  
@@ -82,10 +72,10 @@ index 0000000..0000000 100644
          if (lastLinkPreviewResults == null) {
              lastLinkPreviewResults = new HashMap<>();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 0000000..0000000 100644
+index 7229674370..0c66b7d41e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -13734,6 +13734,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -13734,6 +13734,7 @@ public void setEditingMessageObject(MessageObject messageObject, MessageObject.G
              }
  
              doneButton.setOnLongClickListener(v -> {
@@ -93,7 +83,7 @@ index 0000000..0000000 100644
                  if (messageObject.isMediaEmpty()) return false;
                  if (messageEditText == null || TextUtils.isEmpty(messageEditText.getTextToUse())) return false;
                  if (groupedMessages != null && (!groupedMessages.hasCaption || groupedMessages.isDocuments)) return false;
-@@ -13827,7 +13828,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -13827,7 +13828,7 @@ R.raw.position_above, getString(R.string.CaptionBelow),
                  draftMessage = messageEditText != null && messageEditText.length() > 0 ? messageEditText.getText() : null;
                  draftSearchWebpage = messageWebPageSearch;
              }

@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Thu, 20 Aug 2026 00:00:00 +0300
-Subject: Allow opening user profile by numeric ID from message numbers
-
----
- .../src/main/java/org/telegram/ui/ChatActivity.java        | 7 +++++++
- 1 file changed, 7 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 8668a239fc..6b1f5453b4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -46165,6 +46165,13 @@ public class ChatActivity extends BaseFragment implements
+@@ -46165,6 +46165,13 @@ public void didPressPhoneNumber(ChatMessageCell cell, CharacterStyle link, Strin
                      AndroidUtilities.addToClipboard(phone);
                      BulletinFactory.of(this).createCopyBulletin(LocaleController.getString(R.string.PhoneCopied)).show();
                  });

@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Wed, 6 May 2026 15:34:00 +0200
-Subject: customizable dialogs list pull down action
-
----
- .../telegram/ui/Adapters/DialogsAdapter.java  |  2 +-
- .../java/org/telegram/ui/DialogsActivity.java | 44 ++++++++++++++++++-
- 2 files changed, 44 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
-index 0000000..0000000 100644
+index daa2b58b0b..785c81ef35 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
-@@ -1518,7 +1518,7 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
+@@ -1518,7 +1518,7 @@ public LastEmptyView(Context context) {
  
          protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
              int size = itemInternals.size();
@@ -22,10 +12,10 @@ index 0000000..0000000 100644
              int height;
              int blurOffset = 0;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 0000000..0000000 100644
+index 29b9b9aa7c..f2fd4f7327 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -2285,6 +2285,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2285,6 +2285,9 @@ public boolean onTouchEvent(MotionEvent e) {
                  }
              }
              boolean result = super.onTouchEvent(e);
@@ -35,7 +25,7 @@ index 0000000..0000000 100644
              if (parentPage.dialogsType == DIALOGS_TYPE_DEFAULT && (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) && parentPage.archivePullViewState == ARCHIVE_ITEM_STATE_HIDDEN && hasHiddenArchive()) {
                  LinearLayoutManager layoutManager = (LinearLayoutManager) getLayoutManager();
                  int currentPosition = layoutManager.findFirstVisibleItemPosition();
-@@ -2300,6 +2303,23 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2300,6 +2303,23 @@ public boolean onTouchEvent(MotionEvent e) {
                              disableActionBarScrolling = true;
                              smoothScrollBy(0, diff, CubicBezierInterpolator.EASE_OUT_QUINT);
                              parentPage.archivePullViewState = ARCHIVE_ITEM_STATE_HIDDEN;
@@ -59,7 +49,7 @@ index 0000000..0000000 100644
                          } else {
                              if (parentPage.archivePullViewState != ARCHIVE_ITEM_STATE_SHOWED) {
                                  if (getViewOffset() == 0) {
-@@ -4185,7 +4205,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -4185,7 +4205,7 @@ public int scrollVerticallyBy(int dy, RecyclerView.Recycler recycler, RecyclerVi
                      if (hasStories && !rightSlidingDialogContainer.hasFragment() && !fixScrollYAfterArchiveOpened) {
                          pTop -= dp(DialogStoriesCell.HEIGHT_IN_DP);
                      }
@@ -68,7 +58,7 @@ index 0000000..0000000 100644
                      if ((hasHiddenArchive || (hasStories && !rightSlidingDialogContainer.hasFragment())) && dy < 0) {
                          viewPage.listView.setOverScrollMode(View.OVER_SCROLL_ALWAYS);
                          int currentPosition = viewPage.layoutManager.findFirstVisibleItemPosition();
-@@ -4330,6 +4350,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -4330,6 +4350,12 @@ public int scrollVerticallyBy(int dy, RecyclerView.Recycler recycler, RecyclerVi
                          return usedDy;
                      }
  
@@ -81,7 +71,7 @@ index 0000000..0000000 100644
                      int scrolled = super.scrollVerticallyBy(measuredDy, recycler, state);
                      if (scrolled == 0 && dy < 0 && isDragging && !rightSlidingDialogContainer.hasFragment() && hasStories && progressToActionMode == 0) {
                          float newOverScroll = storiesOverscroll - dy * dialogStoriesCell.getOverScrollCoef();
-@@ -4606,6 +4632,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -4606,6 +4632,9 @@ public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
              });
  
              viewPage.archivePullViewState = SharedConfig.archiveHidden ? ARCHIVE_ITEM_STATE_HIDDEN : ARCHIVE_ITEM_STATE_PINNED;
@@ -91,7 +81,7 @@ index 0000000..0000000 100644
              if (viewPage.pullForegroundDrawable == null && folderId == 0 && communityId == 0) {
                  viewPage.pullForegroundDrawable = new PullForegroundDrawable(LocaleController.getString(R.string.AccSwipeForArchive), LocaleController.getString(R.string.AccReleaseForArchive)) {
                      @Override
-@@ -8995,9 +9024,16 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -8995,9 +9024,16 @@ private void updateStoriesPosting() {
      }
  
      public boolean hasHiddenArchive() {
@@ -108,7 +98,7 @@ index 0000000..0000000 100644
      private boolean waitingForDialogsAnimationEnd(ViewPage viewPage) {
          return viewPage.dialogsItemAnimator.isRunning();
      }
-@@ -11275,8 +11311,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -11275,8 +11311,14 @@ public ArrayList<TLRPC.Dialog> getDialogsArray(int currentAccount, int dialogsTy
          MessagesController messagesController = AccountInstance.getInstance(currentAccount).getMessagesController();
          if (dialogsType == DIALOGS_TYPE_DEFAULT) {
              if (folderId == 0 && isAllChatsUnreadOnlyList()) {

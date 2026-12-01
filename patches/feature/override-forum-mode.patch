@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Wed, 12 Aug 2026 22:55:15 +0400
-Subject: local overrides for forum topics view
-
----
- .../src/main/java/org/telegram/messenger/ChatObject.java  | 8 ++++++++
- .../main/java/org/telegram/messenger/MessagesStorage.java | 4 ++--
- 2 files changed, 10 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ChatObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/ChatObject.java
-index 0000000..0000000 100644
+index 09e79dd0b1..2675e7bc1d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ChatObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ChatObject.java
-@@ -2629,11 +2629,19 @@ public class ChatObject {
+@@ -2629,11 +2629,19 @@ public static TL_account.RequirementToContact getRequirementToContact(TLRPC.Chat
      }
  
      public static boolean areTabsEnabled(TLRPC.Chat chat) {
@@ -33,10 +23,10 @@ index 0000000..0000000 100644
      }
  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 0000000..0000000 100644
+index 261d297766..257b596cbc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -19517,7 +19517,7 @@ public class MessagesStorage extends BaseController {
+@@ -19517,7 +19517,7 @@ private int getForumTypeFlags(long dialogId) {
                  TLRPC.Chat chat = getChat(-dialogId);
                  if (chat != null && chat.forum) {
                      value |= FORUM_TYPE_CHAT;
@@ -45,7 +35,7 @@ index 0000000..0000000 100644
                          value |= FORUM_TYPE_CHAT_TABS;
                      }
                  }
-@@ -19549,7 +19549,7 @@ public class MessagesStorage extends BaseController {
+@@ -19549,7 +19549,7 @@ private boolean isForum(long dialogId, int type) {
          return (value & type) != 0;
      }
  

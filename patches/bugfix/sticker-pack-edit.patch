@@ -1,20 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Nika Krasnova <nika@nikableh.moe>
-Date: Sun, 11 Oct 2026 13:45:13 +0200
-Subject: Fix ignored taps on sticker pack Edit buttons
-
-Keep the header's pressed-state reset from cancelling nested button
-clicks before ACTION_UP. Clear the Create button's long-press listener
-when a recycled header is rebound to Edit.
----
- .../main/java/org/telegram/ui/Cells/StickerSetNameCell.java | 6 ++++++
- 1 file changed, 6 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/StickerSetNameCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/StickerSetNameCell.java
-index 0000000..0000000 100644
+index 86739d23e9..ec76d4ddcf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/StickerSetNameCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/StickerSetNameCell.java
-@@ -205,6 +205,8 @@ public class StickerSetNameCell extends FrameLayout {
+@@ -205,6 +205,8 @@ public void setEdit(View.OnClickListener whenClickedEdit) {
          editView.setVisibility(View.VISIBLE);
          editView.setText(LocaleController.getString(R.string.EditPack));
          editView.setOnClickListener(whenClickedEdit);
@@ -23,14 +11,14 @@ index 0000000..0000000 100644
      }
  
      public void setCreate(View.OnClickListener whenClickedEdit, View.OnLongClickListener whenLongClickedEdit) {
-@@ -233,6 +235,10 @@ public class StickerSetNameCell extends FrameLayout {
-         buttonView.setOnClickListener(onIconClickListener);
+@@ -234,6 +236,10 @@ public void setOnIconClickListener(OnClickListener onIconClickListener) {
      }
  
-+    @Override
+     @Override
 +    protected void dispatchSetPressed(boolean pressed) {
 +    }
 +
-     @Override
++    @Override
      public void invalidate() {
          textView.invalidate();
+         super.invalidate();

@@ -1,21 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Nika Krasnova <nika@nikableh.moe>
-Date: Sat, 3 Oct 2026 23:47:30 +0200
-Subject: Preserve image quality across sticker cutout edits
-
----
- .../ui/Components/Paint/Painting.java         | 10 ++++-
- .../ui/Components/Paint/ShaderSet.java        | 39 ++++++++++++-------
- .../Components/Paint/Views/MaskPaintView.java |  6 +++
- .../Paint/Views/StickerMakerView.java         |  6 +++
- .../java/org/telegram/ui/PhotoViewer.java     |  3 ++
- 5 files changed, 48 insertions(+), 16 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Painting.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Painting.java
-index 0000000..0000000 100644
+index 0747177f2a..68b2344a33 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Painting.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Painting.java
-@@ -547,7 +547,8 @@ public class Painting {
+@@ -547,7 +547,8 @@ private Slice commitPathInternal(final Path path, final int color, RectF bounds)
  
              GLES20.glViewport(0, 0, (int) size.width, (int) size.height);
  
@@ -25,7 +12,7 @@ index 0000000..0000000 100644
              if (shader == null) {
                  return null;
              }
-@@ -566,6 +567,13 @@ public class Painting {
+@@ -566,6 +567,13 @@ private Slice commitPathInternal(final Path path, final int color, RectF bounds)
              GLES20.glActiveTexture(GLES20.GL_TEXTURE1);
              GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, getPaintTexture());
  
@@ -40,7 +27,7 @@ index 0000000..0000000 100644
              if (brush instanceof Brush.Blurer) {
                  GLES20.glUniform1i(shader.getUniform("blured"), 2);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/ShaderSet.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/ShaderSet.java
-index 0000000..0000000 100644
+index e2de81b3e4..1ff746a3e4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/ShaderSet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/ShaderSet.java
 @@ -59,15 +59,22 @@ public class ShaderSet {
@@ -107,7 +94,7 @@ index 0000000..0000000 100644
          "}";
  //
  //
-@@ -418,6 +425,7 @@ public class ShaderSet {
+@@ -418,6 +425,7 @@ private static Map<String, Map<String, Object>> createMap() {
          shader.put(ATTRIBUTES, new String[]{"inPosition", "inTexcoord"});
          shader.put(UNIFORMS, new String[]{"mvpMatrix", "otexture", "texture", "mask", "color", "preview"});
          result.put("blitWithMask_masking", Collections.unmodifiableMap(shader));
@@ -115,7 +102,7 @@ index 0000000..0000000 100644
  
          shader = new HashMap<>();
          shader.put(VERTEX, PAINT_BLIT_VSH);
-@@ -484,6 +492,7 @@ public class ShaderSet {
+@@ -484,6 +492,7 @@ private static Map<String, Map<String, Object>> createMap() {
          shader.put(ATTRIBUTES, new String[]{"inPosition", "inTexcoord"});
          shader.put(UNIFORMS, new String[]{"mvpMatrix", "texture", "otexture", "preview", "mask", "color"});
          result.put("blitWithMaskEraser_masking", Collections.unmodifiableMap(shader));
@@ -124,7 +111,7 @@ index 0000000..0000000 100644
          shader = new HashMap<>();
          shader.put(VERTEX, PAINT_BLIT_VSH);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/MaskPaintView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/MaskPaintView.java
-index 0000000..0000000 100644
+index a1e43a3070..e01038e5bf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/MaskPaintView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/MaskPaintView.java
 @@ -49,6 +49,7 @@ public class MaskPaintView extends FrameLayout {
@@ -135,7 +122,7 @@ index 0000000..0000000 100644
  
      private boolean inBubbleMode;
  
-@@ -103,6 +104,7 @@ public class MaskPaintView extends FrameLayout {
+@@ -103,6 +104,7 @@ public void onBeganDrawing() {
  
              @Override
              public void onFinishedDrawing(boolean moved) {
@@ -143,7 +130,7 @@ index 0000000..0000000 100644
                  undoStore.getDelegate().historyChanged();
                  weightChooserView.setViewHidden(false);
                  onDrawn();
-@@ -174,6 +176,10 @@ public class MaskPaintView extends FrameLayout {
+@@ -174,6 +176,10 @@ protected void onRenderViewAlphaUpdate(ValueAnimator animation) {
  
      }
  
@@ -155,10 +142,10 @@ index 0000000..0000000 100644
          return undoStore.canUndo();
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/StickerMakerView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/StickerMakerView.java
-index 0000000..0000000 100644
+index beb72ef62c..49adf4c909 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/StickerMakerView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/StickerMakerView.java
-@@ -788,6 +788,12 @@ public class StickerMakerView extends FrameLayout implements NotificationCenter.
+@@ -788,6 +788,12 @@ private Bitmap createSmoothEdgesSegmentedImage(int x, int y, Bitmap inputBitmap,
          if (inputBitmap == null || inputBitmap.isRecycled() || srcBitmap == null || srcBitmap.isRecycled()) {
              return null;
          }
@@ -172,10 +159,10 @@ index 0000000..0000000 100644
          Bitmap bluredBitmap = Bitmap.createBitmap(srcBitmap.getWidth(), srcBitmap.getHeight(), Bitmap.Config.ARGB_8888);
          Canvas canvas = new Canvas(bluredBitmap);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 0000000..0000000 100644
+index 874a385b8f..cc0c09c7ab 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -11624,6 +11624,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -11624,6 +11624,9 @@ private boolean applyCurrentEditMode() {
  
              photoPaintView.onCleanupEntities();
          } else if (currentEditMode == EDIT_MODE_STICKER_MASK) {

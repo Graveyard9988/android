@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Thu, 13 Aug 2026 03:14:21 +0400
-Subject: Fix out-of-bubble panel tint jumping when the keyboard opens
-
----
- .../src/main/java/org/telegram/ui/ChatActivity.java         | 6 +++---
- 1 file changed, 3 insertions(+), 3 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 7f7252e0ad..87657954e5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -5839,7 +5839,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -5839,7 +5839,7 @@ protected void drawChatBackgroundElements(Canvas canvas, RectF positionF) {
                                              backgroundPaint = Theme.chat_replyLinePaint;
                                              backgroundPaint.setColor(getThemedColor(Theme.key_chat_selectedBackground));
                                          } else {
@@ -20,7 +11,7 @@ index 0000000..0000000 100644
                                              int backgroundHeight = contentView.getBackgroundSizeY();
                                              if (themeDelegate != null) {
                                                  themeDelegate.applyServiceShaderMatrix(getMeasuredWidth(), backgroundHeight, cell.getX(), viewTop);
-@@ -5891,7 +5891,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -5891,7 +5891,7 @@ protected void drawChatBackgroundElements(Canvas canvas, RectF positionF) {
                                      Paint selectedBackgroundPaint = getThemedPaint(Theme.key_paint_chatMessageBackgroundSelected);
                                      if (themeDelegate != null && !themeDelegate.isDark && selectedBackgroundPaint != null) {
                                          backgroundDrawable.setCustomPaint(selectedBackgroundPaint);
@@ -29,7 +20,7 @@ index 0000000..0000000 100644
                                          int backgroundHeight = contentView.getBackgroundSizeY();
                                          if (themeDelegate != null) {
                                              themeDelegate.applyServiceShaderMatrix(getMeasuredWidth(), backgroundHeight, cell.getX(), viewTop);
-@@ -16940,7 +16940,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -16940,7 +16940,7 @@ public void updateMessagesVisiblePart(boolean inLayout) {
                      viewBottom - viewTop,
                      recyclerChatViewHeight,
                      0,

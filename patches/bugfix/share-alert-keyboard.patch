@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Fri, 13 Nov 2026 04:01:07 +0400
-Subject: share alert: fix emoji panel stuck after switching to keyboard, caption lagging behind keyboard, chat behind moving with keyboard
-
----
- .../src/main/java/org/telegram/ui/ChatActivity.java  | 10 ++++++++--
- .../java/org/telegram/ui/Components/ShareAlert.java  | 12 ++++++++++--
- 2 files changed, 18 insertions(+), 4 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 7aa78a8aac..ff538370fb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -9394,8 +9394,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -9396,8 +9396,8 @@ public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newStat
  
      @Nullable
      private WindowInsetsCompat getChatWindowInsets(@Nullable WindowInsetsCompat insets) {
@@ -23,7 +13,7 @@ index 0000000..0000000 100644
              // The attachment sheet owns this IME; it must not move the chat behind it.
              return new WindowInsetsCompat.Builder(insets)
                  .setInsets(WindowInsetsCompat.Type.ime(), Insets.NONE)
-@@ -9405,6 +9405,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -9407,6 +9407,12 @@ private WindowInsetsCompat getChatWindowInsets(@Nullable WindowInsetsCompat inse
          return insets;
      }
  
@@ -37,10 +27,10 @@ index 0000000..0000000 100644
      private WindowInsetsCompat onApplyWindowInsets(@NonNull View v, @NonNull WindowInsetsCompat insets) {
          insets = getChatWindowInsets(insets);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
-index 0000000..0000000 100644
+index 04ffe921b7..fc304f8995 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
-@@ -531,7 +531,15 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -531,7 +531,15 @@ public void onOpenAnimationEnd() {
  
  
              {
@@ -57,7 +47,7 @@ index 0000000..0000000 100644
  
                      @Override
                      protected void onTransitionStart(boolean keyboardVisible, int contentHeight) {
-@@ -757,7 +765,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -757,7 +765,7 @@ private void onMeasureInternal(int widthMeasureSpec, int heightMeasureSpec) {
                          pickerBottomLayout.setVisibility(visibility);
                      }
                  } else {

@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Wed, 30 Sep 2026 16:27:38 +0300
-Subject: device spoof
-
----
- .../main/java/org/telegram/tgnet/ConnectionsManager.java    | 6 ++++++
- 1 file changed, 6 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index 0000000..0000000 100644
+index 9e5ca84eae..8bc43bf06d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -724,6 +724,11 @@ public class ConnectionsManager extends BaseController {
+@@ -724,6 +724,11 @@ public void setPushConnectionEnabled(boolean value) {
      }
  
      public void init(int version, int layer, int apiId, String deviceModel, String systemVersion, String appVersion, String langCode, String systemLangCode, String configPath, String logPath, String regId, String cFingerprint, int timezoneOffset, long userId, boolean userPremium, boolean enablePushConnection) {
@@ -23,7 +14,7 @@ index 0000000..0000000 100644
          final SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE);
          final ProxySettings proxySettings = ProxySettings.fromSharedPreferences(preferences);
          if (preferences.getBoolean("proxy_enabled", false) && proxySettings.isValid()) {
-@@ -766,6 +771,7 @@ public class ConnectionsManager extends BaseController {
+@@ -766,6 +771,7 @@ public void init(int version, int layer, int apiId, String deviceModel, String s
              packageId = "";
          }
  

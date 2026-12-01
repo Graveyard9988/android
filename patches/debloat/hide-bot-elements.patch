@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Sat, 11 Apr 2026 03:30:55 +0300
-Subject: hide bot commands menu button and webview button
-
----
- .../src/main/java/org/telegram/ui/Cells/DialogCell.java  | 2 +-
- .../telegram/ui/Components/ChatActivityEnterView.java    | 9 ++++++---
- 2 files changed, 7 insertions(+), 4 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 0000000..0000000 100644
+index 698bf4d5d0..315d602f14 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -2650,7 +2650,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -2650,7 +2650,7 @@ public void buildLayout() {
                      messageNameLeft += w;
                  }
              }
@@ -22,7 +12,7 @@ index 0000000..0000000 100644
              int buttonWidth = (int) (dp(2 * 13) + openButtonText.getCurrentWidth()), p = dp(13);
              messageWidth -= buttonWidth;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 0000000..0000000 100644
+index 1caaa89717..c3a584eb76 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 @@ -8,6 +8,8 @@
@@ -34,7 +24,7 @@ index 0000000..0000000 100644
  import static org.telegram.messenger.AndroidUtilities.dp;
  import static org.telegram.messenger.AndroidUtilities.dpf2;
  import static org.telegram.messenger.AndroidUtilities.lerp;
-@@ -15202,7 +15204,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -15202,7 +15204,7 @@ public boolean onBotWebViewBackPressed() {
      }
  
      public boolean hasBotWebView() {
@@ -43,7 +33,7 @@ index 0000000..0000000 100644
      }
  
      private void updateBotButton(boolean animated) {
-@@ -15213,7 +15215,8 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -15213,7 +15215,8 @@ private void updateBotButton(boolean animated) {
              animated = false;
          }
          boolean hasBotWebView = hasBotWebView();
@@ -53,7 +43,7 @@ index 0000000..0000000 100644
          boolean wasVisible = botButton != null && botButton.getVisibility() == VISIBLE;
          if (hasBotWebView || hasBotCommands || hasQuickReplies || botReplyMarkup != null) {
              if (botReplyMarkup != null) {
-@@ -15231,7 +15234,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -15231,7 +15234,7 @@ private void updateBotButton(boolean animated) {
                      botButton.setContentDescription(getString("AccDescrBotKeyboard", R.string.AccDescrBotKeyboard));
                  }
              } else {

@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Fri, 23 Oct 2026 14:04:40 +0400
-Subject: fix instant view sheets never unregistering observers
-
----
- .../src/main/java/org/telegram/ui/ArticleViewer.java     | 9 +++++++++
- 1 file changed, 9 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
-index 0000000..0000000 100644
+index a34831af00..8bee16b97e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
-@@ -16054,6 +16054,15 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+@@ -16054,6 +16054,15 @@ public void dismiss(boolean tabs) {
          @Override
          public void release() {
              released = true;

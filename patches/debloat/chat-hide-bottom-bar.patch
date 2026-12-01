@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Fri, 10 Apr 2026 01:21:49 +0300
-Subject: disable channel bottom bar (mute and join buttons)
-
----
- .../java/org/telegram/ui/ChatActivity.java    | 36 ++++++++++++++-----
- .../chat/ChatInputViewsContainer.java         |  4 ++-
- 2 files changed, 30 insertions(+), 10 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 6de36376e1..88ed2f616d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -4246,6 +4246,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -4246,6 +4246,10 @@ protected void openSearch() {
              menu.addItem(edit_quick_reply, R.drawable.group_edit).setContentDescription(LocaleController.getString(R.string.Edit));
          }
  
@@ -23,7 +13,7 @@ index 0000000..0000000 100644
          if (UserObject.isBotForumWithEditableTopics(currentUser) && chatMode == 0) {
              topicCreateItem = menu.addItem(chat_menu_topic_create, R.drawable.menu_topic_add_30);
          }
-@@ -4413,7 +4417,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -4413,7 +4417,7 @@ public void toggleMute() {
              }
              if (currentChat != null) {
                  headerItem.lazilyAddSubItem(open_direct, R.drawable.msg_markunread, getString(R.string.ChannelOpenDirect));
@@ -32,7 +22,7 @@ index 0000000..0000000 100644
              }
              if (currentUser != null && chatMode != MODE_SAVED) {
                  headerItem.lazilyAddSubItem(call, R.drawable.msg_callback, LocaleController.getString(R.string.Call));
-@@ -5396,7 +5400,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -5396,7 +5400,7 @@ public void draw(Canvas canvas) {
                      updateSkeletonColors();
                      updateSkeletonGradient();
  
@@ -41,7 +31,7 @@ index 0000000..0000000 100644
                      int j = 0;
  
                      int childMaxTop = Integer.MAX_VALUE;
-@@ -8510,6 +8514,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -8510,6 +8514,7 @@ public void setVisibility(int visibility) {
              }
          });
          bottomChannelButtonsLayout.setButtonOnFullyVisibleListener(ChatActivityChannelButtonsLayout.BUTTON_GIFT, (v, id, firstTime) -> {
@@ -49,7 +39,7 @@ index 0000000..0000000 100644
              if (bottomGiftHintView == null && firstTime && (bottomSuggestHintView == null || !bottomSuggestHintView.shown()) && HintsController.Hint.ChannelGiftHint.show()) {
                  AndroidUtilities.runOnUIThread(() -> {
                      if (getContext() == null) return;
-@@ -8530,6 +8535,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -8530,6 +8535,7 @@ public void setVisibility(int visibility) {
              }
          });
          bottomChannelButtonsLayout.setButtonOnFullyVisibleListener(ChatActivityChannelButtonsLayout.BUTTON_DIRECT, (v, id, firstTime) -> {
@@ -57,7 +47,7 @@ index 0000000..0000000 100644
              if (bottomSuggestHintView == null && firstTime && HintsController.Hint.ChannelSuggestHint.show()) {
                  AndroidUtilities.runOnUIThread(() -> {
                      if (getContext() == null) return;
-@@ -18682,7 +18688,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -18682,7 +18688,7 @@ private void drawChildElement(Canvas canvas, float listTop, ChatMessageCell cell
              float canvasOffsetX = chatListView.getLeft() + cell.getX();
              float canvasOffsetY = chatListView.getY() + cell.getY() + cell.getPaddingTop();
              float alpha = cell.shouldDrawAlphaLayer() ? cell.getAlpha() : 1f;
@@ -66,7 +56,7 @@ index 0000000..0000000 100644
              canvas.translate(canvasOffsetX, canvasOffsetY);
              cell.setInvalidatesParent(true);
              if (type == 0) {
-@@ -18907,6 +18913,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -18907,6 +18913,7 @@ protected void dispatchDraw(Canvas canvas) {
                                      - inputIslandHeightCurrent
                                      - dp(NonIslandHelper.chatElements() ? 0 : 9)
                                      - (mentionContainer != null ? mentionContainer.clipBottom() : 0);
@@ -74,7 +64,7 @@ index 0000000..0000000 100644
  
                              canvas.clipRect(0, listTop + (mentionContainer != null ? mentionContainer.clipTop() : 0), getMeasuredWidth(), viewClipBottom2);
                              canvas.translate(0, chatListView.getY());
-@@ -18927,6 +18934,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -18927,6 +18934,7 @@ protected void dispatchDraw(Canvas canvas) {
                              - inputIslandHeightCurrent
                              - getTopicTabsSideSize(TopicsTabsView.Position.BOTTOM)
                              - dp(NonIslandHelper.chatElements() ? 0 : 9);
@@ -82,7 +72,7 @@ index 0000000..0000000 100644
  
                          float clipTop = 0, clipBottom = 0;
                          if (mentionContainer != null) {
-@@ -21061,6 +21069,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -21061,6 +21069,9 @@ private PhotoViewer.PlaceProviderObject getPlaceForPhoto(MessageObject messageOb
                      + windowInsetsStateHolder.getAnimatedMaxBottomInset()
                      + getTopicTabsSideSize(TopicsTabsView.Position.BOTTOM)
                      + inputIslandHeightCurrent);
@@ -92,7 +82,7 @@ index 0000000..0000000 100644
                  return object;
              }
          }
-@@ -21265,10 +21276,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -21265,10 +21276,9 @@ public PhotoViewer.PlaceProviderObject getPlaceForPhoto(MessageObject messageObj
                  object.radius = imageReceiver.getRoundRadius(true);
                  object.clipTopAddition = (int) (chatListViewPaddingTop - chatListViewPaddingVisibleOffset - AndroidUtilities.dp(4));
                  object.clipBottomAddition = (int) (blurredViewBottomOffset
@@ -105,7 +95,7 @@ index 0000000..0000000 100644
                  return object;
              }
              return null;
-@@ -23068,7 +23078,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -23068,7 +23078,7 @@ private void didReceivedNotification2(int id, int account, final Object... args)
                  updateTopPanel(true);
              }
              if (headerItem != null) {
@@ -114,7 +104,7 @@ index 0000000..0000000 100644
              }
          } else if (id == NotificationCenter.didReceiveNewMessages) {
              FileLog.d("ChatActivity didReceiveNewMessages start");
-@@ -28812,7 +28822,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -28812,7 +28822,10 @@ public void updateBottomOverlay(boolean animated) {
  
          boolean accentTextButton = false;
          boolean forceVisible = false;
@@ -126,7 +116,7 @@ index 0000000..0000000 100644
          boolean showGiftButton = false;
          boolean showSuggestButton = false;
          boolean showSearchButton = chatMode == MODE_DEFAULT && ChatObject.isChannelOrGiga(currentChat);
-@@ -28900,6 +28913,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -28900,6 +28913,11 @@ public void updateBottomOverlay(boolean animated) {
                  bottomOverlayChatText.setTag(null);
                  bottomOverlayChatText.setText(LocaleController.getString(R.string.HidePinnedMessagesNoCaps));
              }
@@ -138,7 +128,7 @@ index 0000000..0000000 100644
              showBottomOverlayProgress(false, false);
          } else if (currentUser != null && currentUser.id == UserObject.VERIFY) {
              if (!getMessagesController().isDialogMuted(dialog_id, getTopicId())) {
-@@ -47597,7 +47615,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -47597,7 +47615,7 @@ private float calculateInputIslandHeight(boolean target) {
              pollAddVisibility = animatorPollAddAnswerVisibility.getFloatValue();
          }
  
@@ -148,10 +138,10 @@ index 0000000..0000000 100644
          } else {
              return lerp(defaultIslandHeight, enterViewIslandHeight, enterViewFactor) * visibility;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/ChatInputViewsContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/ChatInputViewsContainer.java
-index 0000000..0000000 100644
+index c5672b6fd6..cfd84fa277 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/ChatInputViewsContainer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/ChatInputViewsContainer.java
-@@ -290,7 +290,9 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
+@@ -290,7 +290,9 @@ protected void dispatchDraw(@NonNull Canvas canvas) {
          );
          tmpRect.inset(0, -dp(7));
          tmpRect.offset(0, blurTop + (int) bubbleInputTranlationY);

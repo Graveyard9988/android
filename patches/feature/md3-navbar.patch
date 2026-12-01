@@ -1,19 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Tue, 25 Aug 2026 17:51:51 +0400
-Subject: md3-styled bottom navigation bar
-
----
- .../ui/Components/glass/GlassTabView.java     | 35 +++++++++++++++----
- .../org/telegram/ui/MainTabsActivity.java     | 24 ++++++++-----
- .../java/org/telegram/ui/MainTabsLayout.java  | 15 +++++++-
- 3 files changed, 58 insertions(+), 16 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
-index 0000000..0000000 100644
+index b40184e323..f710c6a9fd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
-@@ -48,6 +48,8 @@ import org.telegram.ui.Components.RLottieImageView;
+@@ -48,6 +48,8 @@
  import org.telegram.ui.Components.ScaleStateListAnimator;
  import org.telegram.ui.MainTabsLayout;
  
@@ -30,7 +19,7 @@ index 0000000..0000000 100644
  
      private TabAnimation tabAnimation;
      private TLRPC.TL_attachMenuBot tabAnimationBot;
-@@ -152,7 +155,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+@@ -152,7 +155,7 @@ protected void dispatchDraw(@NonNull Canvas canvas) {
      protected void dispatchDraw(@NonNull Canvas canvas) {
          final float viewWidth = hasVisualWidth ? visualWidth : getWidth();
          final float selectedFactor = hasGestureSelectedOverride ? gestureSelectedOverride : isSelectedAnimator.getFloatValue();
@@ -39,7 +28,7 @@ index 0000000..0000000 100644
              final float alpha = AnimatorUtils.DECELERATE_INTERPOLATOR.getInterpolation(selectedFactor);
  
              paintCounterBackground.setColor(Theme.multAlpha(colorSelected, 0.09f * alpha));
-@@ -165,6 +168,10 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+@@ -165,6 +168,10 @@ protected void dispatchDraw(@NonNull Canvas canvas) {
              canvas.restore();
          }
  
@@ -50,7 +39,7 @@ index 0000000..0000000 100644
          final float hasCounter = (usePremiumCounter ? 1f : isHasCounterAnimator.getFloatValue()) * attachScale;
          final boolean saveLayer = hasCounter > 0;
          if (saveLayer) {
-@@ -177,8 +184,8 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+@@ -177,8 +184,8 @@ protected void dispatchDraw(@NonNull Canvas canvas) {
              canvas.save();
  
              final float gap = dpf2(1.33f);
@@ -61,7 +50,7 @@ index 0000000..0000000 100644
              final float height = dpf2(16);
              final float width = Math.max(height, counter.getCurrentWidth() + dp(8));
              final float rOuter = dpf2(9.333f);
-@@ -235,7 +242,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+@@ -235,7 +242,7 @@ public void setSelected(boolean selected, boolean animated) {
          isSelectedAnimator.setValue(selected, animated);
          checkPlayAnimation(animated);
  
@@ -70,7 +59,7 @@ index 0000000..0000000 100644
      }
  
      public boolean isTabSelected() {
-@@ -287,6 +294,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+@@ -287,6 +294,7 @@ public void updateColorsLottie() {
          colorSelected = Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider);
          colorSelectedText = Theme.getColor(Theme.key_glass_tabSelectedText, resourcesProvider);
          applyColors();
@@ -78,7 +67,7 @@ index 0000000..0000000 100644
          invalidate();
      }
  
-@@ -703,6 +711,20 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+@@ -703,6 +711,20 @@ public void onPreBind() {
  
      }
  
@@ -99,7 +88,7 @@ index 0000000..0000000 100644
      public void setMainTabsCompact(boolean compact) {
          if (textView.getVisibility() == (compact ? GONE : VISIBLE)) {
              return;
-@@ -717,9 +739,10 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+@@ -717,9 +739,10 @@ public void setMainTabsCompact(boolean compact) {
          }
  
          if (backupImageView != null) {
@@ -113,10 +102,10 @@ index 0000000..0000000 100644
              imageView.setLayoutParams(compact ?
                  LayoutHelper.createFrame(24, 24, Gravity.CENTER) :
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 0000000..0000000 100644
+index 7d4b05f7ac..e1e98ed494 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -91,6 +91,7 @@ import java.util.HashSet;
+@@ -91,6 +91,7 @@
  import java.util.Collections;
  
  import desu.inugram.helpers.dialogs.MainTabsHelper;
@@ -124,7 +113,7 @@ index 0000000..0000000 100644
  import me.vkryl.android.animator.BoolAnimator;
  import me.vkryl.android.animator.FactorAnimator;
  
-@@ -347,6 +348,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -347,6 +348,7 @@ public View createView(Context context) {
          final int paddingV = dp(mainTabsMargin + 4);
          tabsView.setPadding(paddingH, paddingV, paddingH, paddingV);
          tabsView.setMaxWidth(dp(tabsViewWidth));
@@ -132,7 +121,7 @@ index 0000000..0000000 100644
  
          tabs = new GlassTabView[5];
          tabs[INDEX_CHATS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CHATS, R.string.MainTabsChats);
-@@ -364,6 +366,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -364,6 +366,7 @@ public View createView(Context context) {
          tabsView.addTabToIgnoreClick(tabs[INDEX_PROFILE]);
          tabsView.addTabToIgnoreClick(tabs[INDEX_CALLS]);
          for (GlassTabView tab : tabs) {
@@ -140,7 +129,7 @@ index 0000000..0000000 100644
              tab.setMainTabsCompact(compact || !MainTabsHelper.getShowTitles());
          }
  
-@@ -414,6 +417,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -414,6 +417,7 @@ public View createView(Context context) {
          tabsViewBackground = iBlur3FactoryGlass.create(tabsView, BlurredBackgroundProviderImpl.mainTabs(resourceProvider));
          tabsViewBackground.setRadius(dp(MainTabsHelper.getMainTabsHeight() / 2f));
          tabsViewBackground.setPadding(dp(mainTabsMargin - 0.334f));
@@ -148,7 +137,7 @@ index 0000000..0000000 100644
          tabsView.setBackground(tabsViewBackground);
  
          BlurredBackgroundDrawableViewFactory iBlur3FactoryFade = new BlurredBackgroundDrawableViewFactory(iBlur3SourceColor);
-@@ -436,6 +440,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -436,6 +440,7 @@ public boolean onTouchEvent(android.view.MotionEvent event) {
          tabsViewWrapper.setOnClickListener(v -> {});
          tabsViewWrapper.addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, MainTabsHelper.getMainTabsHeightWithMargins(), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
          tabsViewWrapper.setClipToPadding(false);
@@ -156,7 +145,7 @@ index 0000000..0000000 100644
          contentView.addView(tabsViewWrapper, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
  
          updateLayoutWrapper = new UpdateLayoutWrapper(context);
-@@ -479,8 +484,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -479,8 +484,7 @@ public boolean openContactsSelector(View anchor) {
          o.setBlur(true);
          o.translate(0, -dp(4));
          o.setGravity(Gravity.LEFT);
@@ -166,7 +155,7 @@ index 0000000..0000000 100644
          o.setScrimViewBackground(bg);
          o.show();
          return true;
-@@ -492,8 +496,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -492,8 +496,7 @@ public boolean openCallsSelector(View anchor) {
          o.add(R.drawable.menu_call_create, getString(R.string.GroupCallCreate2), () -> CallLogActivity.openCreateCall(this));
          o.setBlur(true);
          o.translate(0, -dp(4));
@@ -176,7 +165,7 @@ index 0000000..0000000 100644
          o.setScrimViewBackground(bg);
          o.show();
          return true;
-@@ -552,8 +555,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -552,8 +555,7 @@ private boolean openFoldersSelector(View anchor) {
  //        o.setBlur(true);
          o.translate(-dp(8), -dp(4));
          o.setMaxHeight(dp(400));
@@ -186,7 +175,7 @@ index 0000000..0000000 100644
          o.setScrimViewBackground(bg);
          o.setGravity(Gravity.LEFT);
          o.show();
-@@ -699,8 +701,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -699,8 +701,7 @@ public ItemOptions openAccountSelector(View button) {
  
          o.setBlur(true);
          o.translate(0, -dp(4));
@@ -196,7 +185,7 @@ index 0000000..0000000 100644
          o.setScrimViewBackground(bg);
  
          HintsController.Hint.AccountSwitchHint.doNotShowAgain();
-@@ -994,7 +995,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -994,7 +995,9 @@ protected WindowInsetsCompat onApplyWindowInsets(@NonNull View v, @NonNull Windo
              }
          }
  
@@ -207,7 +196,7 @@ index 0000000..0000000 100644
  
          final WindowInsetsCompat consumed = isUpdateLayoutVisible ?
              insets.inset(0, 0, 0, navigationBarHeight) : insets;
-@@ -1314,6 +1317,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -1314,6 +1317,9 @@ private void blur3_updateColors() {
          if (tabsView != null) {
              tabsView.invalidate();
          }
@@ -218,10 +207,10 @@ index 0000000..0000000 100644
              for (GlassTabView tabView : tabs) {
                  tabView.updateColorsLottie();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java
-index 0000000..0000000 100644
+index a08be66611..93df5bbf54 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java
-@@ -58,6 +58,7 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
+@@ -58,6 +58,7 @@ public MainTabsLayout(Context context, Theme.ResourcesProvider resourcesProvider
      private static final int[] PASS_PADDINGS_DP = {16, 8, 4};
  
      private int maxWidthPx;
@@ -229,7 +218,7 @@ index 0000000..0000000 100644
  
      public void setMaxWidth(int maxWidthPx) {
          if (this.maxWidthPx != maxWidthPx) {
-@@ -143,6 +144,18 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
+@@ -143,6 +144,18 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
              }
          }
  
@@ -248,7 +237,7 @@ index 0000000..0000000 100644
          int l = 0;
          for (int a = 0, N = getChildCount(); a < N; a++) {
              if (!isViewVisible(getChildAt(a))) {
-@@ -463,7 +476,7 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
+@@ -463,7 +476,7 @@ public void onClickAt(View view, float x, float y) {
  
          @Override
          public boolean needLongPress(float x, float y) {

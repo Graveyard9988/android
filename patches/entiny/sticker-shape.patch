@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 16 Nov 2026 01:20:16 +0200
-Subject: Crops stickers in chat to a rounded or message-bubble shape when sticker shape is set.
-
----
- .../src/main/java/org/telegram/ui/Cells/ChatMessageCell.java    | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 0000000..0000000 100644
+index 0d5e9c8003..8b7d636024 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -9170,7 +9170,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -9170,7 +9170,7 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
                      availableTimeWidth = photoWidth - dp(14);
                      backgroundWidth = photoWidth + dp(12);
  

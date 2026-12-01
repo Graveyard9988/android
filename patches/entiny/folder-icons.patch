@@ -1,14 +1,5 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sun, 20 Sep 2026 23:05:51 +0300
-Subject:
-
----
- .../org/telegram/ui/FilterCreateActivity.java | 19 +++++++++++++++++++
- 1 file changed, 19 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
-index 0000000..0000000 100644
+index 6803f9a6d6..ace4aa9319 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
 @@ -132,6 +132,7 @@ public class FilterCreateActivity extends BaseFragment {
@@ -19,7 +10,7 @@ index 0000000..0000000 100644
      private ArrayList<Long> newAlwaysShow;
      private ArrayList<Long> newNeverShow;
      private LongSparseIntArray newPinned;
-@@ -223,6 +224,7 @@ public class FilterCreateActivity extends BaseFragment {
+@@ -223,6 +224,7 @@ public FilterCreateActivity(MessagesController.DialogFilter dialogFilter, ArrayL
          AnimatedEmojiDrawable.toggleAnimations(currentAccount, newFilterAnimations);
          newFilterFlags = filter.flags;
          newFilterColor = filter.color;
@@ -27,7 +18,7 @@ index 0000000..0000000 100644
          newAlwaysShow = new ArrayList<>(filter.alwaysShow);
          if (alwaysShow != null) {
              newAlwaysShow.addAll(alwaysShow);
-@@ -376,6 +378,19 @@ public class FilterCreateActivity extends BaseFragment {
+@@ -376,6 +378,19 @@ private void updateRows(boolean animated) {
              items.add(ItemInner.asShadow(LocaleController.getString(R.string.FilterExcludeInfo)));
          }
  
@@ -47,7 +38,7 @@ index 0000000..0000000 100644
          if (getMessagesController().folderTags || !getUserConfig().isPremium()) {
              items.add(new ItemInner(VIEW_TYPE_HEADER_COLOR_PREVIEW, false));
              items.add(new ItemInner(VIEW_TYPE_COLOR, false));
-@@ -1176,6 +1191,7 @@ public class FilterCreateActivity extends BaseFragment {
+@@ -1176,6 +1191,7 @@ private static void processAddFilter(MessagesController.DialogFilter filter, int
              fragment.getMessagesController().onFilterUpdate(filter);
          }
          fragment.getMessagesStorage().saveDialogFilter(filter, atBegin, true);
@@ -55,7 +46,7 @@ index 0000000..0000000 100644
          if (atBegin) {
              TLRPC.TL_messages_updateDialogFiltersOrder req = new TLRPC.TL_messages_updateDialogFiltersOrder();
              ArrayList<MessagesController.DialogFilter> filters = fragment.getMessagesController().getDialogFilters();
-@@ -1338,6 +1354,9 @@ public class FilterCreateActivity extends BaseFragment {
+@@ -1338,6 +1354,9 @@ private boolean hasChanges() {
          if (filter.color != newFilterColor) {
              hasUserChanged = true;
          }

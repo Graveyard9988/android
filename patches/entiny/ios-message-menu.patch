@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Wed, 28 Oct 2026 22:35:59 +0200
-Subject: Show the message menu as an iOS-style card over a blurred chat, keep its actions reachable in short windows and fade it on close.
-
----
- .../ui/ActionBar/ActionBarPopupWindow.java    |  7 +--
- .../java/org/telegram/ui/ChatActivity.java    | 54 ++++++++++++++++---
- 2 files changed, 51 insertions(+), 10 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
-index 0000000..0000000 100644
+index 67d201a54e..1b1afee2fb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
-@@ -476,11 +476,13 @@ public class ActionBarPopupWindow extends PopupWindow {
+@@ -476,11 +476,13 @@ protected void dispatchDraw(Canvas canvas) {
                  setTranslationY(getMeasuredHeight() * (1f - backScaleY));
              }
              if (backgroundDrawable != null) {
@@ -27,7 +17,7 @@ index 0000000..0000000 100644
                          hasGap = true;
                          break;
                      }
-@@ -499,7 +501,6 @@ public class ActionBarPopupWindow extends PopupWindow {
+@@ -499,7 +501,6 @@ protected void dispatchDraw(Canvas canvas) {
                          canvas.clipRect(0, bgPaddings.top, getMeasuredWidth(), getMeasuredHeight());
                      }
                      backgroundDrawable.setAlpha(applyAlpha ? backAlpha : 255);
@@ -35,7 +25,7 @@ index 0000000..0000000 100644
                      if (shownFromBottom && !inu_pinning) {
                          final int height = getMeasuredHeight();
                          AndroidUtilities.rectTmp2.set(0, (int) (height * (1.0f - backScaleY)), (int) (getMeasuredWidth() * backScaleX), height);
-@@ -1166,4 +1167,4 @@ public class ActionBarPopupWindow extends PopupWindow {
+@@ -1166,4 +1167,4 @@ protected void onDraw(Canvas canvas) {
              }
          }
      }
@@ -43,10 +33,10 @@ index 0000000..0000000 100644
 \ No newline at end of file
 +}
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 033084ee9b..314e8759b9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -1067,6 +1067,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -1067,6 +1067,9 @@ public int getColor(int key) {
  
      private final GlassSourceBitmap scrimBlur3SourceBitmap = new GlassSourceBitmap();
      private BlurredBackgroundDrawableViewFactory scrimBlur3Factory = new BlurredBackgroundDrawableViewFactory(scrimBlur3SourceBitmap);
@@ -56,7 +46,23 @@ index 0000000..0000000 100644
      private Bitmap scrimBlurBitmap;
      private BitmapShader scrimBlurBitmapShader;
      private Paint scrimBlurBitmapPaint;
-@@ -11540,6 +11543,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -1765,6 +1768,7 @@ public boolean onItemClick(View view, int position, float x, float y) {
+                 return false;
+             }
+             wasManualScroll = true;
++            if (inu_openMenuByLongPress(view, x, y)) return true;
+             boolean result = true;
+             boolean showMenu = true;
+             if (view instanceof ChatActionCell) {
+@@ -1981,6 +1985,7 @@ public void onItemClick(View view, int position, float x, float y) {
+                     return;
+                 }
+             }
++            if (view instanceof ChatMessageCell && !desu.inugram.helpers.chat.MessageMenuGestureHelper.opensOnTap(((ChatMessageCell) view).getMessageObject())) return;
+             createMenu(view, true, false, x, y, false);
+         }
+ 
+@@ -11540,6 +11545,9 @@ public void onAnimationEnd(Animator animation) {
                      if (cell != null) {
                          cell.invalidate();
                      }
@@ -66,7 +72,15 @@ index 0000000..0000000 100644
                      setScrimView(null);
                      scrimViewTask = null;
                      scrimViewReaction = null;
-@@ -19042,6 +19048,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -18610,6 +18618,7 @@ public boolean dispatchTouchEvent(MotionEvent ev) {
+             if (messageMetricsView != null) {
+                 messageMetricsView.setIsUserActive();
+             }
++            if (inu_menuGesture.dispatch(this, ev, scrimPopupWindow, cancel -> super.dispatchTouchEvent(cancel))) return true;
+ 
+             float expandY;
+             if (AndroidUtilities.isInMultiwindow || isInBubbleMode()) {
+@@ -19042,6 +19051,11 @@ protected void dispatchDraw(Canvas canvas) {
                      }
                  } else {
                      float listTop = chatListView.getY() + chatListViewPaddingTop - chatListViewPaddingVisibleOffset - AndroidUtilities.dp(4);
@@ -78,7 +92,7 @@ index 0000000..0000000 100644
                      MessageObject.GroupedMessages scrimGroup;
                      if (scrimView instanceof ChatMessageCell) {
                          scrimGroup = ((ChatMessageCell) scrimView).getCurrentMessagesGroup();
-@@ -19140,6 +19151,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -19140,6 +19154,10 @@ protected void dispatchDraw(Canvas canvas) {
                          }
                          viewClipTop += clipTop;
                          viewClipBottom -= clipBottom;
@@ -89,7 +103,7 @@ index 0000000..0000000 100644
  
                          if (cell == null || !cell.getTransitionParams().animateBackgroundBoundsInner) {
                              viewClipLeft = Math.max(viewClipLeft, chatListView.getLeft() + child.getX());
-@@ -19344,6 +19359,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -19344,6 +19362,7 @@ protected void dispatchDraw(Canvas canvas) {
                          }
                          drawReactionsAfter.clear();
                      }
@@ -97,16 +111,75 @@ index 0000000..0000000 100644
                  }
  
                  if (scrimViewReaction == null && scrimViewAlpha < 1f) {
-@@ -32796,7 +32812,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -32393,6 +32412,43 @@ private boolean createMenu(View v, boolean single, boolean listView, float x, fl
+         return createMenu(v, single, listView, x, y, searchGroup, longpress, false);
+     }
  
-             popupLayout.setBackground(scrimBlur3Factory.create(popupLayout, true)
++    private final desu.inugram.helpers.chat.MessageMenuGestureHelper.Session inu_menuGesture = new desu.inugram.helpers.chat.MessageMenuGestureHelper.Session();
++    private boolean inu_selectingFromMenu;
++
++    private boolean inu_openMenuByLongPress(View view, float x, float y) {
++        if (!desu.inugram.helpers.chat.MessageMenuGestureHelper.opensOnLongPress() || !(view instanceof ChatMessageCell) || actionBar.isActionModeShowed() || isReport() || inPreviewMode || isInsideContainer || hasTextSelection()) {
++            return false;
++        }
++        if (!createMenu(view, true, false, x, y, true) || scrimPopupWindow == null) {
++            return false;
++        }
++        inu_menuGesture.arm();
++        return true;
++    }
++
++    public boolean inu_canSelectMessage(MessageObject message) {
++        final int type = getMessageType(message);
++        return type >= 2 && type != 20 && !isReport() && !message.isSponsored() && !message.isEphemeral()
++            && message.type != MessageObject.TYPE_JOINED_CHANNEL
++            && (threadMessageObjects == null || !threadMessageObjects.contains(message) || isThreadChat());
++    }
++
++    public void inu_selectMessage(MessageObject message) {
++        AndroidUtilities.runOnUIThread(() -> {
++            if (chatListView == null) return;
++            for (int a = 0; a < chatListView.getChildCount(); a++) {
++                View child = chatListView.getChildAt(a);
++                if (!(child instanceof ChatMessageCell)) continue;
++                MessageObject cellMessage = ((ChatMessageCell) child).getMessageObject();
++                if (cellMessage == null || cellMessage.getId() != message.getId() || cellMessage.getDialogId() != message.getDialogId()) continue;
++                inu_selectingFromMenu = true;
++                createMenu(child, false, true, 0, 0, false);
++                inu_selectingFromMenu = false;
++                return;
++            }
++        });
++    }
++
+     private boolean inu_needExpandReactions = false;
+     public boolean inu_createMenuExpanded(View v, float x, float y) {
+         inu_needExpandReactions = true;
+@@ -32607,7 +32663,7 @@ private boolean createMenu(View v, boolean single, boolean listView, float x, fl
+ 
+         // an on-chain offer's card has its Decline in this menu: a long press opens it too, not the selection mode
+         final boolean onchainOfferCard = message.messageOwner != null && message.messageOwner.action instanceof TLRPC.TL_messageActionStarGiftOnchainOffer;
+-        if (single || (type < 2 || type == 20) && !(longpress && message != null && message.isSendError()) || onchainOfferCard) {
++        if (!inu_selectingFromMenu && (single || (type < 2 || type == 20) && !(longpress && message != null && message.isSendError()) || onchainOfferCard)) {
+             if (getParentActivity() == null) {
+                 return false;
+             }
+@@ -32794,10 +32850,11 @@ public void setAutoDeleteHistory(int time, int action) {
+ 
+             updateScrimSourceBitmap();
+ 
+-            popupLayout.setBackground(scrimBlur3Factory.create(popupLayout, true)
++            final BlurredBackgroundDrawable inu_messageMenuBackground = scrimBlur3Factory.create(popupLayout, true)
                  .setColorProvider(BlurredBackgroundProviderImpl.messageMenuBackground(resourceProvider))
 -                .setRadius(dp(12))
+-                .setPadding(dp(8)));
 +                .setRadius(dp(InuConfig.IOS_MESSAGE_MENU.getValue() ? 24 : 12))
-                 .setPadding(dp(8)));
++                .setPadding(dp(8));
++            popupLayout.setBackground(inu_messageMenuBackground);
  
              boolean addGap = false;
-@@ -33971,7 +33987,19 @@ public class ChatActivity extends BaseFragment implements
+ 
+@@ -33971,7 +34028,20 @@ public void dismiss() {
              if (reactionsLayout != null) {
                  reactionsLayout.setParentLayout(scrimPopupContainerLayout);
              }
@@ -117,6 +190,7 @@ index 0000000..0000000 100644
 +                    ? desu.inugram.helpers.chat.MessageMenuPreviewHelper.create(contentView.getContext(), (ChatMessageCell) v, scrimPopupContainerLayout, reactionsLayout, chatListView.getWidth(), inu_menuBottom - inu_menuTop, this::closeMenu)
 +                    : null;
 +            if (inu_column != null) {
++                inu_messageMenuBackground.setColorProvider(BlurredBackgroundProviderImpl.inu_messageMenuBackground(resourceProvider, true));
 +                inu_column.onChanged = () -> {
 +                    inu_menuShift = inu_column.shift;
 +                    inu_menuClipTop = inu_column.clipTop;
@@ -127,7 +201,7 @@ index 0000000..0000000 100644
                  @Override
                  public void dismiss() {
                      super.dismiss();
-@@ -33998,7 +34026,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -33998,7 +34068,8 @@ public void dismiss() {
  
                  @Override
                  public void dismiss(boolean animated) {
@@ -137,7 +211,7 @@ index 0000000..0000000 100644
                      if (finalReactionsLayout1 != null) {
                          finalReactionsLayout1.dismissParent(animated);
                      }
-@@ -34062,7 +34091,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -34062,7 +34133,7 @@ public void dismiss(boolean animated) {
              } else {
                  popupY = inBubbleMode ? 0 : AndroidUtilities.statusBarHeight;
              }
@@ -146,7 +220,7 @@ index 0000000..0000000 100644
                  popupY = ChatHelper.reserveMenuRoomAbove(scrimPopupContainerLayout, popupY);
              }
              final int finalPopupX = scrimPopupX = popupX;
-@@ -34073,10 +34102,21 @@ public class ChatActivity extends BaseFragment implements
+@@ -34073,10 +34144,21 @@ public void dismiss(boolean animated) {
                  if (scrimPopupWindow == null || fragmentView == null || scrimPopupWindow.isShowing() || !AndroidUtilities.isActivityRunning(getParentActivity())) {
                      return;
                  }
@@ -170,7 +244,7 @@ index 0000000..0000000 100644
                  }
                  AndroidUtilities.runOnUIThread(() -> {
                      if (scrimPopupWindowItems != null && scrimPopupWindowItems.length > 0 && scrimPopupWindowItems[0] != null) {
-@@ -34094,7 +34134,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -34094,7 +34176,7 @@ public void dismiss(boolean animated) {
              }
              chatListView.stopScroll();
              chatLayoutManager.setCanScrollVertically(false);
@@ -179,3 +253,44 @@ index 0000000..0000000 100644
              hideHints(false);
              if (topUndoView != null) {
                  topUndoView.hide(true, 1);
+@@ -42493,6 +42575,7 @@ public void didPressCancelSendButton(ChatMessageCell cell) {
+ 
+         @Override
+         public void didLongPress(ChatMessageCell cell, float x, float y) {
++            if (inu_openMenuByLongPress(cell, x, y)) return;
+             createMenu(cell, false, false, x, y, false);
+             startMultiselect(chatListView.getChildAdapterPosition(cell));
+         }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
+index 2f44b72cf5..f951beea91 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
+@@ -2166,7 +2166,7 @@ private void cancelHover() {
+         }
+     }
+ 
+-    private static View findItemAt(View root, int rawX, int rawY) {
++    public static View findItemAt(View root, int rawX, int rawY) {
+         if (root == null || root.getVisibility() != View.VISIBLE) return null;
+         int[] loc = new int[2];
+         root.getLocationOnScreen(loc);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/color/impl/BlurredBackgroundProviderImpl.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/color/impl/BlurredBackgroundProviderImpl.java
+index 317f0e01b4..c00069ea55 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/color/impl/BlurredBackgroundProviderImpl.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/color/impl/BlurredBackgroundProviderImpl.java
+@@ -100,8 +100,15 @@ public static BlurredBackgroundProvider messageMenuReactionsBackground(Theme.Res
+     }
+ 
+     public static BlurredBackgroundProvider messageMenuBackground(Theme.ResourcesProvider resourcesProvider) {
++        return inu_messageMenuBackground(resourcesProvider, false);
++    }
++
++    public static BlurredBackgroundProvider inu_messageMenuBackground(Theme.ResourcesProvider resourcesProvider, boolean dense) {
+         return new BlurredBackgroundProviderBuilder(resourcesProvider)
+                 .setBackgroundColor((r, isDark) -> {
++                    if (dense && LiteMode.isEnabled(LiteMode.FLAG_CHAT_BLUR)) {
++                        return Theme.multAlpha(Theme.getColor(Theme.key_actionBarDefaultSubmenuBackground, r), isDark ? 0.94f : 0.92f);
++                    }
+                     if (!LiteMode.isEnabled(LiteMode.FLAG_CHAT_BLUR)) {
+                         return Theme.getColor(Theme.key_actionBarDefaultSubmenuBackground);
+                     }

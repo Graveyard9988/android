@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 28 Sep 2026 13:42:05 +0300
-Subject: clear removed shared captions
-
----
- .../src/main/java/org/telegram/ui/LaunchActivity.java      | 7 +++++--
- 1 file changed, 5 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index 0000000..0000000 100644
+index b700966843..5ab8897b3b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -6564,11 +6564,14 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -6564,11 +6564,14 @@ public boolean didSelectDialogs(DialogsActivity dialogsFragment, ArrayList<Messa
                  });
                  mainFragmentsStack.get(mainFragmentsStack.size() - 1).showDialog(alert);
              } else {

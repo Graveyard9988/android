@@ -1,15 +1,5 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 30 Nov 2026 14:35:36 +0200
-Subject: Stop the profile name marquee once the name fits again, and fade the scrolling name next to a pinned badge instead of cutting it.
-
----
- .../org/telegram/ui/ActionBar/SimpleTextView.java    | 12 +++++++++++-
- .../main/java/org/telegram/ui/ProfileActivity.java   |  1 +
- 2 files changed, 12 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java
-index 0000000..0000000 100644
+index c0c5263ee4..0cf449af30 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java
 @@ -83,6 +83,7 @@ public class SimpleTextView extends View implements Drawable.Callback {
@@ -20,7 +10,7 @@ index 0000000..0000000 100644
      private float scrollingOffset;
      private long lastUpdateTime;
      private int currentScrollDelay;
-@@ -385,6 +386,10 @@ public class SimpleTextView extends View implements Drawable.Callback {
+@@ -385,6 +386,10 @@ private void calcOffset(int width) {
                  }
              }
              textDoesNotFit = textWidth + rightDrawableWidth > (width - paddingRight);
@@ -31,7 +21,7 @@ index 0000000..0000000 100644
              inu_rtlTruncated = ellipsizeByGradient && !scrollNonFitText && textDoesNotFit && layout.getParagraphDirection(0) == Layout.DIR_RIGHT_TO_LEFT && (gravity & Gravity.HORIZONTAL_GRAVITY_MASK) == Gravity.LEFT;
              if (inu_rtlTruncated) {
                  offsetX -= textWidth + rightDrawableWidth - (width - paddingRight);
-@@ -1111,7 +1116,12 @@ public class SimpleTextView extends View implements Drawable.Callback {
+@@ -1111,7 +1116,12 @@ protected void onDraw(Canvas canvas) {
                  } else {
                      fadePaint.setAlpha(255);
                  }
@@ -46,10 +36,10 @@ index 0000000..0000000 100644
                  canvas.translate(getMaxTextWidth() - paddingRight - dp(6), 0);
                  canvas.drawRect(0, 0, 0 + dp(6), getMeasuredHeight(), fadePaintBack);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 0000000..0000000 100644
+index 1c8d5d93fa..7042d7e223 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -5651,6 +5651,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -5651,6 +5651,7 @@ protected void onDraw(Canvas canvas) {
          nameTextView.setPivotX(0);
          nameTextView.setPivotY(0);
          nameTextView.setScrollNonFitText(true);

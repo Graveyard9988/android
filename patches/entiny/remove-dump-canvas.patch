@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sun, 23 Aug 2026 22:32:39 +0300
-Subject: Remove the debug-only "Dump Canvas" menu entries
-
----
- .../src/main/java/org/telegram/ui/ChatActivity.java         | 6 ------
- .../src/main/java/org/telegram/ui/MainTabsActivity.java     | 1 -
- 2 files changed, 7 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 6b1f5453b4..29f57e0b96 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -4086,8 +4086,6 @@ public class ChatActivity extends BaseFragment implements
+@@ -4086,8 +4086,6 @@ public void run(boolean revoke) {
                      openTopicsPanel();
                  } else if (id == chat_menu_topic_create) {
                      presentFragment(TopicCreateFragment.create(-dialog_id, 0).setOpenInChatActivity(ChatActivity.this));
@@ -21,7 +11,7 @@ index 0000000..0000000 100644
                  } else if (id == 889) {
                      sendDebugRichMessage();
                  }
-@@ -4570,10 +4568,6 @@ public class ChatActivity extends BaseFragment implements
+@@ -4570,10 +4568,6 @@ public void toggleMute() {
              }
          }
  
@@ -33,10 +23,10 @@ index 0000000..0000000 100644
          selectedMessagesCountTextView = null;
          checkActionBarMenu(false);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 0000000..0000000 100644
+index 2bb69ae801..7d4b05f7ac 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -678,7 +678,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -678,7 +678,6 @@ public ItemOptions openAccountSelector(View button) {
          }
  
          if (BuildConfig.DEBUG_PRIVATE_VERSION) {

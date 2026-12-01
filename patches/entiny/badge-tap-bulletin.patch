@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Wed, 9 Sep 2026 16:22:18 +0300
-Subject: Show an info bulletin when tapping a dev badge in a profile
-
----
- .../main/java/org/telegram/ui/ProfileActivity.java | 14 ++++++++++++++
- 1 file changed, 14 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 0000000..0000000 100644
+index 6ec60cf147..5dd42f4fb5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -12066,8 +12066,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12066,8 +12066,15 @@ private void updateProfileData(boolean reload) {
                  if (leftIcon == null && currentEncryptedChat == null && user.bot_verification_icon != 0) {
                      nameTextView.setLeftDrawableOutside(true);
                      leftIcon = getBotVerificationDrawable(user.bot_verification_icon, false);
@@ -27,7 +18,7 @@ index 0000000..0000000 100644
                  }
                  nameTextView.setLeftDrawable(leftIcon);
                  if (rightIconIsStatus || rightIconIsPremium) {
-@@ -12340,8 +12347,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12340,8 +12347,15 @@ private void updateProfileData(boolean reload) {
                  if (chat.bot_verification_icon != 0) {
                      nameTextView.setLeftDrawableOutside(true);
                      nameTextView.setLeftDrawable(getBotVerificationDrawable(chat.bot_verification_icon, false));

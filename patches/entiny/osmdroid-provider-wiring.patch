@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sat, 5 Sep 2026 23:02:00 +0300
-Subject: Actually select the osmdroid maps provider when InuConfig.MAP_PROVIDER is set to OSM_LITE
-
----
- .../java/org/telegram/messenger/ApplicationLoader.java   | 5 +++++
- .../org/telegram/messenger/ApplicationLoaderImpl.java    | 9 +++++++++
- 2 files changed, 14 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-index 0000000..0000000 100644
+index b696506b41..394f7c55fb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-@@ -102,6 +102,11 @@ public class ApplicationLoader extends Application {
+@@ -102,6 +102,11 @@ public static IMapsProvider getMapsProvider() {
          return mapsProvider;
      }
  
@@ -25,10 +15,10 @@ index 0000000..0000000 100644
          return new GoogleMapsProvider();
      }
 diff --git a/TMessagesProj_App/src/main/java/org/telegram/messenger/ApplicationLoaderImpl.java b/TMessagesProj_App/src/main/java/org/telegram/messenger/ApplicationLoaderImpl.java
-index 0000000..0000000 100644
+index 7b80edfd4a..9d25927c11 100644
 --- a/TMessagesProj_App/src/main/java/org/telegram/messenger/ApplicationLoaderImpl.java
 +++ b/TMessagesProj_App/src/main/java/org/telegram/messenger/ApplicationLoaderImpl.java
-@@ -7,4 +7,13 @@ public class ApplicationLoaderImpl extends ApplicationLoader {
+@@ -7,4 +7,13 @@ protected String onGetApplicationId() {
      protected String onGetApplicationId() {
          return BuildConfig.APPLICATION_ID;
      }

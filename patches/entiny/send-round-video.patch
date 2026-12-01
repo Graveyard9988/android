@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Wed, 21 Oct 2026 12:24:57 +0300
-Subject: Add option to send any gallery video as a round video note
-
----
- .../messenger/SendMessagesHelper.java         |   9 ++
- .../java/org/telegram/ui/PhotoViewer.java     | 123 +++++++++++++-----
- 2 files changed, 103 insertions(+), 29 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 0000000..0000000 100644
+index 688a8c7ac2..90c4c3bf20 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -10952,6 +10952,15 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -10952,6 +10952,15 @@ public static void prepareSendingMedia(AccountInstance accountInstance, ArrayLis
          if (media.isEmpty()) {
              return;
          }
@@ -29,7 +19,7 @@ index 0000000..0000000 100644
              if (media.get(a).ttl > 0) {
                  groupMedia = false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 0000000..0000000 100644
+index 45dd59dae0..43544200db 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 @@ -365,6 +365,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
@@ -40,7 +30,7 @@ index 0000000..0000000 100644
  
      private boolean isUnalivePhoto() {
          if (sendPhotoType == SELECT_TYPE_STICKER) return true;
-@@ -7466,11 +7467,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -7466,11 +7467,13 @@ public int getFillColor() {
              final boolean showSendAsFile = !canEdit && !captionEdit.hasTimer() && (placeProvider == null || placeProvider.canSendAsFile()) && !hasVideoEditsLostAsDocument();
              final boolean showSchedule = !canEdit && canScheduleMessage && !hasTtl;
              final boolean showWithoutSound = !(canEdit && canReplace) && !userIsSelf;
@@ -54,7 +44,7 @@ index 0000000..0000000 100644
                  .addIf(canReplace, R.drawable.msg_send, getString(R.string.SendAsNewPhoto), () -> sendPressed(true, 0, 0))
                  .addIf(canReplace, R.drawable.msg_replace, getString(R.string.ReplacePhoto), this::replacePressed)
                  .addIf(showSchedule, R.drawable.msg_calendar2, getString(userIsSelf ? R.string.SetReminder : R.string.ScheduleMessage), this::showScheduleDatePickerDialog)
-@@ -8028,6 +8031,53 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -8028,6 +8031,53 @@ private void replacePressed() {
          sendPressed(false, 0, 0, true, false, false);
      }
  
@@ -108,7 +98,7 @@ index 0000000..0000000 100644
      private void sendPressed(boolean notify, int scheduleDate, int scheduleRepeatPeriod, boolean replace, boolean forceDocument, boolean confirmed) {
          if (isCaptionOpen()) {
              return;
-@@ -9926,36 +9976,46 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -9926,36 +9976,46 @@ private VideoEditedInfo getCurrentVideoEditedInfo() {
              videoEditedInfo.resultHeight = resultHeight;
              videoEditedInfo.bitrate = muteVideo || sendPhotoType == SELECT_TYPE_AVATAR ? -1 : bitrate;
          }
@@ -128,6 +118,20 @@ index 0000000..0000000 100644
 -            if (sendPhotoType == SELECT_TYPE_AVATAR) {
 -                if (videoEditedInfo.cropState.transformWidth > 800) {
 -                    videoEditedInfo.cropState.transformWidth = 800;
+-                }
+-                if (videoEditedInfo.cropState.transformHeight > 800) {
+-                    videoEditedInfo.cropState.transformHeight = 800;
+-                }
+-                videoEditedInfo.cropState.transformWidth = videoEditedInfo.cropState.transformHeight = Math.min(videoEditedInfo.cropState.transformWidth, videoEditedInfo.cropState.transformHeight);
+-            }
+-            if (BuildVars.LOGS_ENABLED) {
+-                FileLog.d("original transformed w = " + videoEditedInfo.cropState.transformWidth + " h = " + videoEditedInfo.cropState.transformHeight + " r = " + videoEditedInfo.rotationValue);
+-            }
+-            int[] fixedSize = fixVideoWidthHeight(videoEditedInfo.cropState.transformWidth, videoEditedInfo.cropState.transformHeight);
+-            videoEditedInfo.cropState.transformWidth = fixedSize[0];
+-            videoEditedInfo.cropState.transformHeight = fixedSize[1];
+-            if (BuildVars.LOGS_ENABLED) {
+-                FileLog.d("fixed transformed w = " + videoEditedInfo.cropState.transformWidth + " h = " + videoEditedInfo.cropState.transformHeight);
 +        if (inu_sendAsRoundVideo) {
 +            // Built directly from originalWidth/originalHeight rather than editState.cropState:
 +            // the interactive-crop path below only gets applied for sendPhotoType == AVATAR (see
@@ -158,9 +162,7 @@ index 0000000..0000000 100644
 +                        videoEditedInfo.cropState.transformHeight = 800;
 +                    }
 +                    videoEditedInfo.cropState.transformWidth = videoEditedInfo.cropState.transformHeight = Math.min(videoEditedInfo.cropState.transformWidth, videoEditedInfo.cropState.transformHeight);
-                 }
--                if (videoEditedInfo.cropState.transformHeight > 800) {
--                    videoEditedInfo.cropState.transformHeight = 800;
++                }
 +                if (BuildVars.LOGS_ENABLED) {
 +                    FileLog.d("original transformed w = " + videoEditedInfo.cropState.transformWidth + " h = " + videoEditedInfo.cropState.transformHeight + " r = " + videoEditedInfo.rotationValue);
 +                }
@@ -169,21 +171,11 @@ index 0000000..0000000 100644
 +                videoEditedInfo.cropState.transformHeight = fixedSize[1];
 +                if (BuildVars.LOGS_ENABLED) {
 +                    FileLog.d("fixed transformed w = " + videoEditedInfo.cropState.transformWidth + " h = " + videoEditedInfo.cropState.transformHeight);
-                 }
--                videoEditedInfo.cropState.transformWidth = videoEditedInfo.cropState.transformHeight = Math.min(videoEditedInfo.cropState.transformWidth, videoEditedInfo.cropState.transformHeight);
--            }
--            if (BuildVars.LOGS_ENABLED) {
--                FileLog.d("original transformed w = " + videoEditedInfo.cropState.transformWidth + " h = " + videoEditedInfo.cropState.transformHeight + " r = " + videoEditedInfo.rotationValue);
--            }
--            int[] fixedSize = fixVideoWidthHeight(videoEditedInfo.cropState.transformWidth, videoEditedInfo.cropState.transformHeight);
--            videoEditedInfo.cropState.transformWidth = fixedSize[0];
--            videoEditedInfo.cropState.transformHeight = fixedSize[1];
--            if (BuildVars.LOGS_ENABLED) {
--                FileLog.d("fixed transformed w = " + videoEditedInfo.cropState.transformWidth + " h = " + videoEditedInfo.cropState.transformHeight);
++                }
              }
          }
          if (sendPhotoType == SELECT_TYPE_AVATAR) {
-@@ -9963,6 +10023,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -9963,6 +10023,7 @@ private VideoEditedInfo getCurrentVideoEditedInfo() {
              videoEditedInfo.originalBitrate = originalBitrate;
          }
          videoEditedInfo.muted = muteVideo || sendPhotoType == SELECT_TYPE_AVATAR;
@@ -191,7 +183,7 @@ index 0000000..0000000 100644
          return videoEditedInfo;
      }
  
-@@ -11562,7 +11623,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -11562,7 +11623,7 @@ private boolean applyCurrentEditMode() {
              entry.imagePath = null;
          }
  
@@ -200,7 +192,7 @@ index 0000000..0000000 100644
              editState.cropState = entry.cropState;
              editState.croppedPaintPath = entry.croppedPaintPath;
              editState.croppedMediaEntities = entry.croppedMediaEntities;
-@@ -14177,6 +14238,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -14177,6 +14238,7 @@ private void onPhotoShow(final MessageObject messageObject, final TLRPC.FileLoca
          topCaptionEdit.setTimerVisible(false, false);
          rotateItem.setVisibility(View.GONE);
          mirrorItem.setVisibility(View.GONE);
@@ -208,7 +200,7 @@ index 0000000..0000000 100644
  
          pickerView.getLayoutParams().height = LayoutHelper.WRAP_CONTENT;
          docInfoTextView.setVisibility(View.GONE);
-@@ -15105,6 +15167,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -15105,6 +15167,7 @@ private void setIsAboutToSwitchToIndex(int index, boolean init, boolean animated
                              rotateItem.setTag(null);
                              mirrorItem.setVisibility(View.GONE);
                              mirrorItem.setTag(null);
@@ -216,7 +208,7 @@ index 0000000..0000000 100644
                              AndroidUtilities.updateViewVisibilityAnimated(muteButton, false, 1f, animated);
                              AndroidUtilities.updateViewVisibilityAnimated(livePhotoButton, false, 1f, animated);
                              AndroidUtilities.updateViewVisibilityAnimated(editCoverButton, false, 1f, animated);
-@@ -15139,6 +15202,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -15139,6 +15202,7 @@ private void setIsAboutToSwitchToIndex(int index, boolean init, boolean animated
                                  rotateItem.setTag(1);
                                  mirrorItem.setVisibility(View.VISIBLE);
                                  mirrorItem.setTag(1);
@@ -224,7 +216,7 @@ index 0000000..0000000 100644
                                  AndroidUtilities.updateViewVisibilityAnimated(muteButton, false, 1f, animated);
                                  AndroidUtilities.updateViewVisibilityAnimated(livePhotoButton, false, 1f, animated);
                                  AndroidUtilities.updateViewVisibilityAnimated(editCoverButton, false, 1f, animated);
-@@ -15158,6 +15222,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -15158,6 +15222,7 @@ private void setIsAboutToSwitchToIndex(int index, boolean init, boolean animated
                  } else {
                      showVideoTimeline(false, animated);
                      videoAvatarTooltip.setVisibility(View.GONE);

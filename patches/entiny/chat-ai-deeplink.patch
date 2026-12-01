@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 3 Aug 2026 18:05:26 +0300
-Subject: Handle tg://settings deeplinks in chat messages and enlarge the AI star drawable
-
----
- .../src/main/java/org/telegram/ui/ChatActivity.java      | 9 +++++++++
- 1 file changed, 9 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index fcac9693eb..2222ffdd14 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -38030,6 +38030,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -38030,6 +38030,10 @@ private void applyFullRichMessageLocally(ChatMessageCell cell, MessageObject mes
      }
  
      private void processExternalUrl(int type, String url, CharacterStyle span, ChatMessageCell cell, boolean forceAlert, boolean forceNoIV) {
@@ -22,7 +13,7 @@ index 0000000..0000000 100644
          try {
              String host = AndroidUtilities.getHostAuthority(url);
              if ((currentEncryptedChat == null || getMessagesController().secretWebpagePreview == 1) && getMessagesController().authDomains.contains(host)) {
-@@ -43833,6 +43837,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -43833,6 +43837,11 @@ private boolean openLinkInternally(String urlFinal, ChatMessageCell cell, Charac
      }
  
      private boolean openLinkInternally(String urlFinal, ChatMessageCell cell, CharacterStyle span, int fromMessageId, int fromMessageProgressType) {

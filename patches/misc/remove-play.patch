@@ -1,21 +1,5 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Tue, 21 Apr 2026 08:54:19 +0300
-Subject: remove play services stuff only available for official apps
-
----
- TMessagesProj/build.gradle                    |   4 -
- .../telegram/messenger/CaptchaController.java |  95 ----
- ...FirebasePhoneNumberVerificationHelper.java | 372 ------------
- .../messenger/MessagesController.java         |  12 -
- .../telegram/tgnet/ConnectionsManager.java    |  43 +-
- .../java/org/telegram/ui/LoginActivity.java   | 528 +-----------------
- 6 files changed, 14 insertions(+), 1040 deletions(-)
- delete mode 100644 TMessagesProj/src/main/java/org/telegram/messenger/CaptchaController.java
- delete mode 100644 TMessagesProj/src/main/java/org/telegram/messenger/FirebasePhoneNumberVerificationHelper.java
-
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index 0000000..0000000 100644
+index a6a212ea69..a3d9deee6d 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
 @@ -77,8 +77,6 @@ dependencies {
@@ -45,10 +29,10 @@ index 0000000..0000000 100644
  def inuSourceDir = file('src/inu/kotlin')
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/CaptchaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/CaptchaController.java
 deleted file mode 100644
-index 0000000..0000000
+index 18358bcad8..0000000000
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/CaptchaController.java
 +++ /dev/null
-@@ -1,95 +0,0 @@
+@@ -1,95 +0,0 @@ public class CaptchaController {
 -package org.telegram.messenger;
 -
 -import android.app.Activity;
@@ -146,10 +130,10 @@ index 0000000..0000000
 -}
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FirebasePhoneNumberVerificationHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/FirebasePhoneNumberVerificationHelper.java
 deleted file mode 100644
-index 0000000..0000000
+index 0fc50c74dc..0000000000
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FirebasePhoneNumberVerificationHelper.java
 +++ /dev/null
-@@ -1,372 +0,0 @@
+@@ -1,372 +0,0 @@ public class FirebasePhoneNumberVerificationHelper {
 -package org.telegram.messenger;
 -
 -import android.Manifest;
@@ -523,10 +507,10 @@ index 0000000..0000000
 -    }
 -}
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 0000000..0000000 100644
+index 053a168efe..f6c9c11e32 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -2037,7 +2037,6 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -2037,7 +2037,6 @@ public MessagesController(int num) {
              }
          }
          scheduleTranscriptionUpdate();
@@ -534,7 +518,7 @@ index 0000000..0000000 100644
          if (mainPreferences.contains("dcDomainName2")) {
              dcDomainName = mainPreferences.getString("dcDomainName2", "apv3.stel.com");
          } else {
-@@ -3016,17 +3015,6 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -3016,17 +3015,6 @@ private void applyAppConfig(TLRPC.TL_jsonObject object) {
                      }
                      break;
                  }
@@ -553,10 +537,10 @@ index 0000000..0000000 100644
                      if (value.value instanceof TLRPC.TL_jsonArray) {
                          TLRPC.TL_jsonArray arr = (TLRPC.TL_jsonArray) value.value;
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index 0000000..0000000 100644
+index d2d1105e6b..96a24a3aec 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -18,11 +18,6 @@ import androidx.annotation.Nullable;
+@@ -18,11 +18,6 @@
  import androidx.annotation.OptIn;
  import androidx.media3.common.util.UnstableApi;
  import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter;
@@ -568,7 +552,7 @@ index 0000000..0000000 100644
  
  import org.json.JSONArray;
  import org.json.JSONObject;
-@@ -31,7 +26,6 @@ import org.telegram.messenger.AndroidUtilities;
+@@ -31,7 +26,6 @@
  import org.telegram.messenger.ApplicationLoader;
  import org.telegram.messenger.BaseController;
  import org.telegram.messenger.BuildVars;
@@ -576,7 +560,7 @@ index 0000000..0000000 100644
  import org.telegram.messenger.EmuDetector;
  import org.telegram.messenger.FileLoadOperation;
  import org.telegram.messenger.FileLoader;
-@@ -1545,45 +1539,14 @@ public class ConnectionsManager extends BaseController {
+@@ -1545,45 +1539,14 @@ public static void onPremiumFloodWait(final int currentAccount, final int reques
      @Keep
      public static void onIntegrityCheckClassic(final int currentAccount, final int requestToken, final String project, final String nonce) {
          AndroidUtilities.runOnUIThread(() -> {
@@ -626,10 +610,10 @@ index 0000000..0000000 100644
  
      public static native byte[] nativeTestGenerateClientHello(String domain);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-index 0000000..0000000 100644
+index 9f02676650..aff06d07ec 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-@@ -104,21 +104,7 @@ import com.android.billingclient.api.BillingFlowParams;
+@@ -104,21 +104,7 @@
  import com.android.billingclient.api.ProductDetails;
  import com.android.billingclient.api.Purchase;
  import com.android.billingclient.api.QueryProductDetailsParams;
@@ -646,13 +630,12 @@ index 0000000..0000000 100644
 -import com.google.android.play.core.integrity.IntegrityTokenRequest;
 -import com.google.android.play.core.integrity.IntegrityTokenResponse;
 -import com.google.firebase.pnv.VerificationSupportResult;
--
+ 
 -import org.json.JSONException;
-+
  import org.json.JSONObject;
  import org.telegram.PhoneFormat.PhoneFormat;
  import org.telegram.messenger.AccountInstance;
-@@ -132,7 +118,6 @@ import org.telegram.messenger.CallReceiver;
+@@ -132,7 +118,6 @@
  import org.telegram.messenger.ContactsController;
  import org.telegram.messenger.Emoji;
  import org.telegram.messenger.FileLog;
@@ -669,7 +652,7 @@ index 0000000..0000000 100644
      private static class ProgressView extends View implements Theme.Colorable {
  
          private final Path path = new Path();
-@@ -1752,7 +1735,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -1752,7 +1735,6 @@ private void resendCodeFromSafetyNet(Bundle params, TLRPC.auth_SentCode res, Str
                              .setTitle(getString(R.string.RestorePasswordNoEmailTitle))
                              .setMessage(getString(R.string.SafetyNetErrorOccurred))
                              .setPositiveButton(getString(R.string.OK), (dialog, which) -> {
@@ -677,7 +660,7 @@ index 0000000..0000000 100644
                                  if (currentViewNum != VIEW_PHONE_INPUT) {
                                      setPage(VIEW_PHONE_INPUT, true, null, true);
                                  }
-@@ -1808,118 +1790,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -1808,118 +1790,8 @@ private void fillNextCodeParams(Bundle params, TLRPC.auth_SentCode res, boolean 
              return;
          }
          if (res.type instanceof TLRPC.TL_auth_sentCodeTypeFirebaseSms && !res.type.verifiedFirebase && !isRequestingFirebaseSms) {
@@ -798,7 +781,7 @@ index 0000000..0000000 100644
              return;
          }
  
-@@ -3120,10 +2992,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -3120,10 +2992,8 @@ private void onConfirm(PhoneNumberConfirmView confirmView) {
              TLRPC.TL_codeSettings settings = new TLRPC.TL_codeSettings();
              settings.allow_flashcall = simcardAvailable && allowCall && allowCancelCall && allowReadCallLog;
              settings.allow_missed_call = simcardAvailable && allowCall;
@@ -811,7 +794,7 @@ index 0000000..0000000 100644
  
              ArrayList<TLRPC.TL_auth_authorization> loginTokens = AuthTokensHelper.getSavedLogInTokens();
              if (loginTokens != null) {
-@@ -3434,7 +3304,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -3434,7 +3304,7 @@ public void onShow() {
                      }
                  }
                  if (activityMode == MODE_LOGIN) {
@@ -820,7 +803,7 @@ index 0000000..0000000 100644
                  }
              }, SHOW_DELAY);
          }
-@@ -3446,176 +3316,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -3446,176 +3316,6 @@ public void onDestroyActivity() {
                  cancelRequestingPasskey.run();
                  cancelRequestingPasskey = null;
              }
@@ -997,7 +980,7 @@ index 0000000..0000000 100644
          }
  
          private boolean requestedPasskey = false;
-@@ -3724,14 +3424,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -3724,14 +3424,6 @@ public void didReceivedNotification(int id, int account, Object... args) {
          public void didReceivedNotification(int id, int account, Object... args) {
              if (id == NotificationCenter.emojiLoaded) {
                  countryButton.getCurrentView().invalidate();
@@ -1012,7 +995,7 @@ index 0000000..0000000 100644
              }
          }
      }
-@@ -6168,8 +5860,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -6168,8 +5860,6 @@ public class LoginActivitySetupEmail extends SlideView {
  
          private TextView titleView;
          private TextView subtitleView;
@@ -1021,7 +1004,7 @@ index 0000000..0000000 100644
          private RLottieImageView inboxImageView;
  
          private Bundle currentParams;
-@@ -6178,8 +5868,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -6178,8 +5868,6 @@ public class LoginActivitySetupEmail extends SlideView {
          private String phone, emailPhone;
          private String requestPhone, phoneHash;
  
@@ -1030,7 +1013,7 @@ index 0000000..0000000 100644
          public LoginActivitySetupEmail(Context context) {
              super(context);
  
-@@ -6235,72 +5923,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -6235,72 +5923,8 @@ public LoginActivitySetupEmail(Context context) {
  
              addView(emailOutlineView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 58, 16, 24, 16, 0));
  
@@ -1103,7 +1086,7 @@ index 0000000..0000000 100644
          }
  
          @Override
-@@ -6309,8 +5933,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -6309,8 +5933,6 @@ public void updateColors() {
              subtitleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText6));
              subtitleView.setLinkTextColor(Theme.getColor(Theme.key_chat_messageLinkIn));
              emailField.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
@@ -1112,7 +1095,7 @@ index 0000000..0000000 100644
  
              emailOutlineView.invalidate();
          }
-@@ -6337,10 +5959,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -6337,10 +5959,6 @@ public void setParams(Bundle params, boolean restore) {
              requestPhone = currentParams.getString("phoneFormated");
              phoneHash = currentParams.getString("phoneHash");
  
@@ -1123,7 +1106,7 @@ index 0000000..0000000 100644
              showKeyboard(emailField);
              emailField.requestFocus();
          }
-@@ -6367,7 +5985,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -6367,7 +5985,7 @@ public void onNextPressed(String code) {
                  return;
              }
  
@@ -1132,7 +1115,7 @@ index 0000000..0000000 100644
              Bundle params = new Bundle();
              params.putString("phone", phone);
              params.putString("ephone", emailPhone);
-@@ -6376,44 +5994,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -6376,44 +5994,6 @@ public void onNextPressed(String code) {
              params.putString("email", email);
              params.putBoolean("setup", true);
  
@@ -1177,7 +1160,7 @@ index 0000000..0000000 100644
              if (TextUtils.isEmpty(email)) {
                  onPasscodeError(false);
                  return;
-@@ -6501,21 +6081,17 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -6501,21 +6081,17 @@ public class LoginActivityEmailCodeView extends SlideView {
          private CodeFieldContainer codeFieldContainer;
          private TextView titleView;
          private TextView confirmTextView;
@@ -1199,7 +1182,7 @@ index 0000000..0000000 100644
          private int resetAvailablePeriod, resetPendingDate;
          private String phone, emailPhone, email;
          private String requestPhone, phoneHash;
-@@ -6581,61 +6157,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -6581,61 +6157,6 @@ protected void processNextPressed() {
  
              addView(codeFieldContainer, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 42, Gravity.CENTER_HORIZONTAL, 0, setup ? 48 : 32, 0, 0));
  
@@ -1261,7 +1244,7 @@ index 0000000..0000000 100644
              cantAccessEmailFrameLayout = new FrameLayout(context);
              AndroidUtilities.updateViewVisibilityAnimated(cantAccessEmailFrameLayout, activityMode != MODE_CHANGE_LOGIN_EMAIL && !isSetup, 1f, false);
  
-@@ -6749,9 +6270,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -6749,9 +6270,6 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
              });
              AndroidUtilities.updateViewVisibilityAnimated(resendCodeView, false, 1f, false);
  
@@ -1271,7 +1254,7 @@ index 0000000..0000000 100644
              errorViewSwitcher = new ViewSwitcher(context) {
                  @Override
                  protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-@@ -6784,8 +6302,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -6784,8 +6302,6 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
              } else {
                  bottomContainer.addView(errorViewSwitcher, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP));
                  bottomContainer.addView(cantAccessEmailFrameLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP));
@@ -1280,7 +1263,7 @@ index 0000000..0000000 100644
              }
              addView(bottomContainer, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 0, 1f));
          }
-@@ -6835,8 +6351,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -6835,8 +6351,6 @@ public void updateColors() {
          public void updateColors() {
              titleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
              confirmTextView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText6));
@@ -1289,7 +1272,7 @@ index 0000000..0000000 100644
              resendCodeView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText4));
              cantAccessEmailView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText4));
              emailResetInView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText6));
-@@ -6855,11 +6369,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -6855,11 +6369,6 @@ private void showResendCodeView(boolean show) {
          private void showResendCodeView(boolean show) {
              AndroidUtilities.updateViewVisibilityAnimated(resendCodeView, show);
              AndroidUtilities.updateViewVisibilityAnimated(cantAccessEmailFrameLayout, !show && activityMode != MODE_CHANGE_LOGIN_EMAIL && !isSetup);
@@ -1301,7 +1284,7 @@ index 0000000..0000000 100644
          }
  
          @Override
-@@ -6952,10 +6461,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -6952,10 +6461,6 @@ public void afterTextChanged(Editable s) {}
                  confirmTextView.setText(AndroidUtilities.formatSpannable(getString(R.string.CheckYourEmailSubtitle), confirmText));
              }
  
@@ -1312,7 +1295,7 @@ index 0000000..0000000 100644
              showKeyboard(codeFieldContainer.codeField[0]);
              codeFieldContainer.requestFocus();
  
-@@ -7090,7 +6595,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -7090,7 +6595,7 @@ public void onNextPressed(String code) {
              }
  
              code = codeFieldContainer.getCode();
@@ -1321,7 +1304,7 @@ index 0000000..0000000 100644
                  onPasscodeError(false);
                  return;
              }
-@@ -7119,15 +6624,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -7119,15 +6624,9 @@ public void onNextPressed(String code) {
                  TLRPC.TL_auth_signIn request = new TLRPC.TL_auth_signIn();
                  request.phone_number = requestPhone;
                  request.phone_code_hash = phoneHash;
@@ -1340,7 +1323,7 @@ index 0000000..0000000 100644
                  request.flags |= 2;
                  req = request;
              }
-@@ -7234,15 +6733,10 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -7234,15 +6733,10 @@ public void onNextPressed(String code) {
                          }
                      }
                  }

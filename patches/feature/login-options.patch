@@ -1,16 +1,5 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Tue, 5 May 2026 17:49:44 +0200
-Subject: support patch for passkey and qr login
-
----
- TMessagesProj/src/main/AndroidManifest.xml    |  4 ++++
- .../messenger/MessagesController.java         |  1 +
- .../messenger/PasskeysController.java         | 22 +++++++++++++++----
- 3 files changed, 23 insertions(+), 4 deletions(-)
-
 diff --git a/TMessagesProj/src/main/AndroidManifest.xml b/TMessagesProj/src/main/AndroidManifest.xml
-index 0000000..0000000 100644
+index b7d2d99484..08106dc2ae 100644
 --- a/TMessagesProj/src/main/AndroidManifest.xml
 +++ b/TMessagesProj/src/main/AndroidManifest.xml
 @@ -20,6 +20,7 @@
@@ -32,10 +21,10 @@ index 0000000..0000000 100644
              <intent-filter android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:priority="1">
                  <action android:name="android.intent.action.VIEW"/>
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 0000000..0000000 100644
+index 9768f79d8b..5e1a112c01 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -18799,6 +18799,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -18799,6 +18799,7 @@ public boolean processUpdateArray(ArrayList<TLRPC.Update> updates, ArrayList<TLR
              if (BuildVars.LOGS_ENABLED && baseUpdate != null) {
                  FileLog.d("process update " + baseUpdate.getClass().getSimpleName());
              }
@@ -44,10 +33,10 @@ index 0000000..0000000 100644
                  TLRPC.Message message;
                  if (baseUpdate instanceof TL_update.TL_updateNewMessage) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/PasskeysController.java b/TMessagesProj/src/main/java/org/telegram/messenger/PasskeysController.java
-index 0000000..0000000 100644
+index 43eafc5e79..b6d8667bef 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/PasskeysController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/PasskeysController.java
-@@ -21,6 +21,7 @@ import androidx.credentials.exceptions.GetCredentialException;
+@@ -21,6 +21,7 @@
  import androidx.credentials.exceptions.GetCredentialInterruptedException;
  import androidx.credentials.exceptions.NoCredentialException;
  
@@ -55,7 +44,7 @@ index 0000000..0000000 100644
  import org.json.JSONObject;
  import org.telegram.tgnet.ConnectionsManager;
  import org.telegram.tgnet.TLObject;
-@@ -56,10 +57,16 @@ public class PasskeysController {
+@@ -56,10 +57,16 @@ public static void create(Context context, int currentAccount, Utilities.Callbac
                  }
  
                  final String requestJson;
@@ -72,7 +61,7 @@ index 0000000..0000000 100644
                  } catch (Exception e) {
                      FileLog.e(e);
                      done.run(null, e.getMessage());
-@@ -67,7 +74,7 @@ public class PasskeysController {
+@@ -67,7 +74,7 @@ public static void create(Context context, int currentAccount, Utilities.Callbac
                  }
  
                  final CreatePublicKeyCredentialRequest credentialRequest =
@@ -81,7 +70,7 @@ index 0000000..0000000 100644
  
                  try {
                      credentialManager.createCredential(context, credentialRequest, ktxCallback((res2, err2) -> {
-@@ -102,7 +109,7 @@ public class PasskeysController {
+@@ -102,7 +109,7 @@ public static void create(Context context, int currentAccount, Utilities.Callbac
                              final JSONObject response = json.getJSONObject("response");
                              final TL_account.inputPasskeyResponseRegister passkeyResponse = new TL_account.inputPasskeyResponseRegister();
                              passkeyResponse.client_data = new TLRPC.TL_dataJSON();
@@ -90,7 +79,7 @@ index 0000000..0000000 100644
                              passkeyResponse.attestation_object = Base64.decode(response.getString("attestationObject"), Base64.URL_SAFE);
  
                              FileLog.d("AAGUID: " + bytesToHex(Arrays.copyOfRange(passkeyResponse.attestation_object, 67, 67 + 16)));
-@@ -164,20 +171,27 @@ public class PasskeysController {
+@@ -164,20 +171,27 @@ public static Runnable login(Context context, int currentAccount, boolean clicke
              }
  
              final String requestJson;
@@ -119,7 +108,7 @@ index 0000000..0000000 100644
                      .build();
  
              try {
-@@ -203,7 +217,7 @@ public class PasskeysController {
+@@ -203,7 +217,7 @@ public void onResult(GetCredentialResponse res2) {
                              final JSONObject response = json.getJSONObject("response");
                              final TL_account.inputPasskeyResponseLogin passkeyResponse = new TL_account.inputPasskeyResponseLogin();
                              passkeyResponse.client_data = new TLRPC.TL_dataJSON();

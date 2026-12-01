@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Tue, 6 Oct 2026 16:12:49 +0400
-Subject: don't wait for keyboard to hide before screen transitions
-
----
- .../ui/ActionBar/ActionBarLayout.java         | 83 ++-----------------
- 1 file changed, 9 insertions(+), 74 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-index 0000000..0000000 100644
+index 14bd576b5c..6a6003a0c5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-@@ -406,11 +406,6 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -406,11 +406,6 @@ protected void onLayout(boolean changed, int l, int t, int r, int b) {
              getWindowVisibleDisplayFrame(rect);
              int usableViewHeight = rootView.getHeight() - (rect.top != 0 ? AndroidUtilities.statusBarHeight : 0) - AndroidUtilities.getViewInset(rootView);
              isKeyboardVisible = usableViewHeight - (rect.bottom - rect.top) > 0;
@@ -23,7 +14,7 @@ index 0000000..0000000 100644
          }
  
          @Override
-@@ -583,7 +578,6 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -583,7 +578,6 @@ public boolean allowSwipe() {
      private static Drawable layerShadowDrawable;
      private static Paint scrimPaint;
  
@@ -31,7 +22,7 @@ index 0000000..0000000 100644
      private Runnable delayedOpenAnimationRunnable;
  
      private boolean inBubbleMode;
-@@ -796,7 +790,6 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -796,7 +790,6 @@ private void clearAnimatedThemeKeys() {
      private List<BaseFragment> fragmentsStack;
      private List<BackButtonMenu.PulledDialog> pulledDialogs;
      private Rect rect = new Rect();
@@ -39,7 +30,7 @@ index 0000000..0000000 100644
      private Runnable onFragmentStackChangedListener;
  
      private int overrideWidthOffset = -1;
-@@ -1845,10 +1838,6 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -1845,10 +1838,6 @@ private void onAnimationEndCheck(boolean byCheck) {
      private void onAnimationEndCheck(boolean byCheck) {
          onCloseAnimationEnd();
          onOpenAnimationEnd();
@@ -50,7 +41,7 @@ index 0000000..0000000 100644
          if (currentAnimation != null) {
              if (byCheck) {
                  currentAnimation.cancel();
-@@ -2065,8 +2054,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -2065,8 +2054,7 @@ public void run() {
  
      @Override
      public void resumeDelayedFragmentAnimation() {
@@ -60,7 +51,7 @@ index 0000000..0000000 100644
              return;
          }
          AndroidUtilities.cancelRunOnUIThread(delayedOpenAnimationRunnable);
-@@ -2360,7 +2348,6 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -2360,7 +2348,6 @@ public void onAnimationEnd(Animator animation) {
                      fragment.onTransitionAnimationStart(true, false);
                  }
  
@@ -68,7 +59,7 @@ index 0000000..0000000 100644
                  oldFragment = currentFragment;
                  newFragment = fragment;
                  AnimatorSet animation = null;
-@@ -2378,51 +2365,10 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -2378,51 +2365,10 @@ public void onAnimationEnd(Animator animation) {
                          containerView.setScaleX(1.0f);
                          containerView.setScaleY(1.0f);
                      }
@@ -124,7 +115,7 @@ index 0000000..0000000 100644
                          delayedOpenAnimationRunnable = new Runnable() {
                              @Override
                              public void run() {
-@@ -2430,6 +2376,9 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -2430,6 +2376,9 @@ public void run() {
                                      return;
                                  }
                                  delayedOpenAnimationRunnable = null;
@@ -134,7 +125,7 @@ index 0000000..0000000 100644
                                  fragment.onTransitionAnimationStart(true, false);
                                  startLayoutAnimation(true, true, preview);
                              }
-@@ -2821,21 +2770,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -2821,21 +2770,7 @@ public void closeLastFragment(boolean animated, boolean forceNoAnimation) {
                      animation = currentFragment.onCustomTransitionAnimation(false, () -> onAnimationEndCheck(false));
                  }
                  if (animation == null) {

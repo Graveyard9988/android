@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 21 Sep 2026 13:47:44 +0300
-Subject: Chat media: burn voice and round messages, refresh expired media.
-
----
- TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 82a44b6a46..9fc1cefffb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -16587,7 +16587,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -16587,7 +16587,7 @@ public Runnable sendSecretMessageRead(MessageObject messageObject, boolean readN
      }
  
      public Runnable sendSecretMediaDelete(MessageObject messageObject) {

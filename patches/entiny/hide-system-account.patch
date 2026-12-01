@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Mon, 23 Nov 2026 07:52:44 +0000
-Subject: Add a switch that hides entinyGram from the system accounts list. It removes the system account and stops creating it, so contacts are not synced to the phone book while it is on.
-
----
- .../org/telegram/messenger/ContactsController.java     | 10 +++++++---
- TMessagesProj/src/main/res/xml/auth.xml                |  4 ++--
- 2 files changed, 9 insertions(+), 5 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ContactsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/ContactsController.java
-index 0000000..0000000 100644
+index 181344d480..0090206d44 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ContactsController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ContactsController.java
-@@ -390,6 +390,10 @@ public class ContactsController extends BaseController {
+@@ -390,6 +390,10 @@ public void checkAppAccount() {
          systemAccount = null;
          Utilities.globalQueue.postRunnable(() -> {
              AccountManager am = AccountManager.get(ApplicationLoader.applicationContext);
@@ -23,7 +13,7 @@ index 0000000..0000000 100644
              try {
                  Account[] accounts = am.getAccountsByType("ua.entaytion.entinygram");
                  for (int a = 0; a < accounts.length; a++) {
-@@ -532,7 +536,7 @@ public class ContactsController extends BaseController {
+@@ -532,7 +536,7 @@ public void deleteAllContacts(final Runnable runnable) {
                      }
                      try {
                          systemAccount = new Account("" + getUserConfig().getClientUserId(), "ua.entaytion.entinygram");
@@ -32,7 +22,7 @@ index 0000000..0000000 100644
                      } catch (Exception ignore) {
  
                      }
-@@ -2953,7 +2957,7 @@ public class ContactsController extends BaseController {
+@@ -2953,7 +2957,7 @@ public void setPrivacyRules(ArrayList<TLRPC.PrivacyRule> rules, int type) {
      }
  
      public void createOrUpdateConnectionServiceContact(long id, String firstName, String lastName) {
@@ -41,7 +31,7 @@ index 0000000..0000000 100644
              return;
          }
          try {
-@@ -3045,7 +3049,7 @@ public class ContactsController extends BaseController {
+@@ -3045,7 +3049,7 @@ public void createOrUpdateConnectionServiceContact(long id, String firstName, St
      }
  
      public void deleteConnectionServiceContact() {
@@ -51,7 +41,7 @@ index 0000000..0000000 100644
          try {
              ContentResolver resolver = ApplicationLoader.applicationContext.getContentResolver();
 diff --git a/TMessagesProj/src/main/res/xml/auth.xml b/TMessagesProj/src/main/res/xml/auth.xml
-index 0000000..0000000 100644
+index c27a01b454..f142a7c255 100644
 --- a/TMessagesProj/src/main/res/xml/auth.xml
 +++ b/TMessagesProj/src/main/res/xml/auth.xml
 @@ -2,7 +2,7 @@

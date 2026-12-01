@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Thu, 20 Aug 2026 01:29:27 +0300
-Subject: Don't notify the other side when you screenshot a secret chat
-
----
- .../src/main/java/org/telegram/messenger/MediaController.java | 4 +++-
- 1 file changed, 3 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 0000000..0000000 100644
+index 576b9ce964..829f2c9fbf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -1941,7 +1941,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -1941,7 +1941,9 @@ private void checkScreenshots(ArrayList<Long> dates) {
          }
          if (send) {
              if (lastSecretChat != null) {

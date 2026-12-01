@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 21 Sep 2026 12:52:34 +0300
-Subject: burn once-view media after saving a copy
-
----
- .../main/java/org/telegram/messenger/MessagesController.java | 3 +++
- .../src/main/java/org/telegram/ui/ChatActivity.java          | 5 ++++-
- 2 files changed, 7 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 0000000..0000000 100644
+index 5bd93df0f8..877479629a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -14777,6 +14777,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -14777,6 +14777,9 @@ public void markMessageContentAsRead(MessageObject messageObject) {
          if (messageObject.scheduled) {
              return;
          }
@@ -23,10 +13,10 @@ index 0000000..0000000 100644
          if (desu.inugram.helpers.DebugLogUtils.isEnabled()) {
              FileLog.d("InuMn mark content read did=" + messageObject.getDialogId() + " mid=" + messageObject.getId() + " mentioned=" + messageObject.messageOwner.mentioned + " from " + desu.inugram.helpers.DebugLogUtils.getCaller());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 9f9a2c977e..e71ec756a9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -16579,6 +16579,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -16579,6 +16579,9 @@ public Runnable sendSecretMessageRead(MessageObject messageObject, boolean readN
          if (messageObject == null || messageObject.isOut() || !messageObject.isSecretMedia() || messageObject.messageOwner.destroyTime != 0 || messageObject.messageOwner.ttl <= 0) {
              return null;
          }
@@ -36,7 +26,7 @@ index 0000000..0000000 100644
          if (desu.inugram.helpers.security.SelfDestructHelper.shouldAllowMediaViewRead(dialog_id, messageObject)) {
              desu.inugram.helpers.security.GhostHelper.allowReadContents(messageObject.getId());
          }
-@@ -16612,7 +16615,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -16612,7 +16615,7 @@ public Runnable sendSecretMediaDelete(MessageObject messageObject) {
              return null;
          }
          if (desu.inugram.helpers.security.SelfDestructHelper.shouldPreserveMedia(dialog_id)) {

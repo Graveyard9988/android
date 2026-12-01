@@ -1,17 +1,5 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Sat, 24 Oct 2026 20:35:39 +0400
-Subject: check incoming msg_ids like tdlib so requests don't hang after reconnect
-
----
- TMessagesProj/jni/tgnet/ConnectionSession.cpp | 49 +++++++++--
- TMessagesProj/jni/tgnet/ConnectionSession.h   | 20 ++++-
- .../jni/tgnet/ConnectionsManager.cpp          | 84 +++++++++----------
- TMessagesProj/jni/tgnet/ConnectionsManager.h  |  2 +
- 4 files changed, 103 insertions(+), 52 deletions(-)
-
 diff --git a/TMessagesProj/jni/tgnet/ConnectionSession.cpp b/TMessagesProj/jni/tgnet/ConnectionSession.cpp
-index 0000000..0000000 100644
+index d0958c7fac..3af7bd0773 100644
 --- a/TMessagesProj/jni/tgnet/ConnectionSession.cpp
 +++ b/TMessagesProj/jni/tgnet/ConnectionSession.cpp
 @@ -19,6 +19,8 @@ ConnectionSession::ConnectionSession(int32_t instance) {
@@ -86,7 +74,7 @@ index 0000000..0000000 100644
  
  bool ConnectionSession::hasMessagesToConfirm() {
 diff --git a/TMessagesProj/jni/tgnet/ConnectionSession.h b/TMessagesProj/jni/tgnet/ConnectionSession.h
-index 0000000..0000000 100644
+index 6c3c7333a6..d62561dad7 100644
 --- a/TMessagesProj/jni/tgnet/ConnectionSession.h
 +++ b/TMessagesProj/jni/tgnet/ConnectionSession.h
 @@ -13,6 +13,18 @@
@@ -108,7 +96,7 @@ index 0000000..0000000 100644
  class ConnectionSession {
  
  public:
-@@ -24,6 +36,8 @@ public:
+@@ -24,6 +36,8 @@
      uint32_t generateMessageSeqNo(bool increment);
      int32_t isMessageIdProcessed(int64_t messageId);
      void addProcessedMessageId(int64_t messageId);
@@ -117,7 +105,7 @@ index 0000000..0000000 100644
      bool hasMessagesToConfirm();
      void addMessageToConfirm(int64_t messageId);
      NetworkMessage *generateConfirmationRequest();
-@@ -34,9 +48,11 @@ private:
+@@ -34,9 +48,11 @@
      int32_t instanceNum;
      int64_t sessionId;
      uint32_t nextSeqNo = 0;
@@ -132,7 +120,7 @@ index 0000000..0000000 100644
      std::vector<int64_t> processedSessionChanges;
  };
 diff --git a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp b/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
-index 0000000..0000000 100644
+index 45f7f1ed67..5d19a1854d 100644
 --- a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
 +++ b/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
 @@ -960,6 +960,9 @@ void ConnectionsManager::onConnectionDataReceived(Connection *connection, Native
@@ -290,10 +278,10 @@ index 0000000..0000000 100644
      if (usePushConnection && (currentUserId == 0 || !usePushConnection)) {
          return;
 diff --git a/TMessagesProj/jni/tgnet/ConnectionsManager.h b/TMessagesProj/jni/tgnet/ConnectionsManager.h
-index 0000000..0000000 100644
+index 8ab34753af..eeb6364466 100644
 --- a/TMessagesProj/jni/tgnet/ConnectionsManager.h
 +++ b/TMessagesProj/jni/tgnet/ConnectionsManager.h
-@@ -99,6 +99,8 @@ private:
+@@ -99,6 +99,8 @@
      void select();
      void wakeup();
      void processServerResponse(TLObject *message, int64_t messageId, int32_t messageSeqNo, int64_t messageSalt, Connection *connection, int64_t innerMsgId, int64_t containerMessageId);

@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 14 Sep 2026 10:02:42 +0300
-Subject: Allow displaying GIFs as compact 120dp thumbnails
-
----
- .../src/main/java/org/telegram/ui/Cells/ChatMessageCell.java   | 3 +++
- 1 file changed, 3 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 0000000..0000000 100644
+index 789fbc8b14..d711b1e98b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -9303,6 +9303,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -9303,6 +9303,9 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
                      if (w == 0 || h == 0) {
                          w = h = dp(150);
                      }

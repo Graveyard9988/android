@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Wed, 4 Nov 2026 12:49:36 +0200
-Subject: Material 3 sections in dialogs
-
----
- .../src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java | 1 +
- .../src/main/java/org/telegram/ui/DialogsActivity.java         | 3 ++-
- 2 files changed, 3 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
-index 0000000..0000000 100644
+index ddb068973f..a7206a9583 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
-@@ -1237,6 +1237,7 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
+@@ -1237,6 +1237,7 @@ public void onBindViewHolder(RecyclerView.ViewHolder holder, int i) {
                  break;
              }
          }
@@ -21,10 +11,10 @@ index 0000000..0000000 100644
              holder.itemView.setAlpha(1f);
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 0000000..0000000 100644
+index 449df6e9b5..77f76adf1a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -2046,7 +2046,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2046,7 +2046,7 @@ protected void dispatchDraw(Canvas canvas) {
                              canvas.save();
                          }
                          canvas.translate(view.getX(), view.getY());
@@ -33,7 +23,7 @@ index 0000000..0000000 100644
                          view.draw(canvas);
                          canvas.restore();
                      }
-@@ -4187,6 +4187,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -4187,6 +4187,7 @@ public void onItemClick(int id) {
              viewPage.listView.setAnimateEmptyView(true, RecyclerListView.EMPTY_VIEW_ANIMATION_TYPE_ALPHA);
              viewPage.listView.setClipToPadding(false);
              viewPage.listView.setPivotY(0);

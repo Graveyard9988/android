@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 2 Nov 2026 15:34:08 +0200
-Subject: add a sleep timer to the music player
-
----
- .../main/java/org/telegram/messenger/MediaController.java | 4 ++++
- .../java/org/telegram/ui/Components/AudioPlayerAlert.java | 8 ++++++++
- 2 files changed, 12 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 0000000..0000000 100644
+index 0d0d5f6f7d..d232b705ca 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -4058,6 +4058,10 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -4058,6 +4058,10 @@ public void onStateChanged(boolean playWhenReady, int playbackState) {
                          if (playbackState == ExoPlayer.STATE_ENDED || (playbackState == ExoPlayer.STATE_IDLE || playbackState == ExoPlayer.STATE_BUFFERING) && playWhenReady && messageObject.audioProgress >= 0.999f) {
                              messageObject.audioProgress = 1f;
                              NotificationCenter.getInstance(messageObject.currentAccount).postNotificationName(NotificationCenter.messagePlayingProgressDidChanged, messageObject.getId(), 0);
@@ -24,10 +14,10 @@ index 0000000..0000000 100644
                              if (!restored) {
                                  if (!playlist.isEmpty() && (playlist.size() > 1 || !messageObject.isVoice())) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
-index 0000000..0000000 100644
+index 9519a2f89d..2753bc4170 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
-@@ -129,6 +129,9 @@ import java.util.ArrayList;
+@@ -129,6 +129,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
  import java.util.HashSet;
  import java.util.List;
  
@@ -37,7 +27,7 @@ index 0000000..0000000 100644
  public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.NotificationCenterDelegate, DownloadController.FileDownloadProgressListener {
  
      public static AudioPlayerAlert instance;
-@@ -2951,6 +2954,11 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -2951,6 +2954,11 @@ private void showMenuOptions(View v) {
              o.dismiss();
              onSubItemClick(7);
          });

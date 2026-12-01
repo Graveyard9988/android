@@ -1,20 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Thu, 19 Nov 2026 17:26:08 +0200
-Subject: Apply the chosen action button style to the send button, the voice button and the rich editor send button.
-
----
- .../ui/Components/ChatActivityEnterView.java  | 31 ++++++++++++++++---
- .../org/telegram/ui/MessageSendPreview.java   |  4 +++
- .../java/org/telegram/ui/iv/RichEditor.java   |  2 +-
- .../org/telegram/ui/iv/RichEditorToolbar.java |  2 +-
- 4 files changed, 32 insertions(+), 7 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 0000000..0000000 100644
+index 74ae800fb4..c1e2c418bc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -4658,7 +4658,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -4658,7 +4658,7 @@ protected void dispatchDraw(@NonNull Canvas canvas) {
                          desu.inugram.helpers.chat.IosInputGlass.drawCorner(canvas, inu_glass.voice, getMeasuredWidth(), getMeasuredHeight(), DEFAULT_HEIGHT, s * audioVideoSendButton.getAlpha(), audioVideoSendButton.getScaleX());
                      } else {
                          final float r = dpf2(19);
@@ -23,7 +11,7 @@ index 0000000..0000000 100644
                          final float margin = dpf2(3);
                          final float height = dpf2(38);
                          final float width = dpf2(38);
-@@ -14711,7 +14711,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -14711,7 +14711,7 @@ private int inu_audioVideoIconColor() {
          if (!isIosInputAppearance() && (audioVideoButtonContainerForbidden || desu.inugram.helpers.theme.NonIslandHelper.chatElements())) {
              return getThemedColor(Theme.key_glass_defaultIcon);
          }
@@ -32,7 +20,7 @@ index 0000000..0000000 100644
      }
  
      private void updateAudioVideoSendButtonColor() {
-@@ -19993,10 +19993,29 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -19993,10 +19993,29 @@ public boolean onTouchEvent(MotionEvent event) {
  
          private int drawableColor, inactiveDrawableColor, drawableInverseColor;
  
@@ -64,7 +52,7 @@ index 0000000..0000000 100644
              if (color != drawableColor || c != inactiveDrawableColor || inverseColor != drawableInverseColor) {
                  drawableColor = color;
                  inactiveDrawableColor = c;
-@@ -20005,7 +20024,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -20005,7 +20024,9 @@ public void updateColors() {
                  inactiveDrawable.setColorFilter(new PorterDuffColorFilter(Color.argb(0xb4, Color.red(c), Color.green(c), Color.blue(c)), PorterDuff.Mode.SRC_IN));
                  drawableInverse.setColorFilter(new PorterDuffColorFilter(inverseColor, PorterDuff.Mode.SRC_IN));
              }
@@ -76,10 +64,10 @@ index 0000000..0000000 100644
              } else if (shouldDrawBackground()) {
                  backgroundPaint.setColor(getFillColor());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MessageSendPreview.java b/TMessagesProj/src/main/java/org/telegram/ui/MessageSendPreview.java
-index 0000000..0000000 100644
+index 5c7f172c50..d98d84b4a4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MessageSendPreview.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MessageSendPreview.java
-@@ -1321,6 +1321,10 @@ public class MessageSendPreview extends Dialog implements NotificationCenter.Not
+@@ -1321,6 +1321,10 @@ public boolean shouldDrawInternalCircle() {
                  return anchorSendButton.shouldDrawInternalCircle() || anchorSendButton.getActionBubbleColorProvider() == null;
              }
              @Override
@@ -91,10 +79,10 @@ index 0000000..0000000 100644
                  return sendButton.getFillColor();
              }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/iv/RichEditor.java b/TMessagesProj/src/main/java/org/telegram/ui/iv/RichEditor.java
-index 0000000..0000000 100644
+index d867bf25b8..0ddad8d088 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/iv/RichEditor.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/iv/RichEditor.java
-@@ -1001,7 +1001,7 @@ public class RichEditor extends BaseFragment implements NotificationCenter.Notif
+@@ -1001,7 +1001,7 @@ public boolean shouldDrawInternalCircle() {
                  return !desu.inugram.helpers.chat.IosInputHelper.isAppearance();
              }
          };
@@ -104,10 +92,10 @@ index 0000000..0000000 100644
          bottomPanel.addView(sendButton, LayoutHelper.createLinear(44, 44, 0, Gravity.RIGHT, 8, 0, 0, 0));
          sendButton.setContentDescription(getString(R.string.Send));
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/iv/RichEditorToolbar.java b/TMessagesProj/src/main/java/org/telegram/ui/iv/RichEditorToolbar.java
-index 0000000..0000000 100644
+index ff6027eed8..ec56ff26e6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/iv/RichEditorToolbar.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/iv/RichEditorToolbar.java
-@@ -418,7 +418,7 @@ public class RichEditorToolbar extends FrameLayout implements Theme.Colorable {
+@@ -418,7 +418,7 @@ public boolean shouldDrawInternalCircle() {
                  return !desu.inugram.helpers.chat.IosInputHelper.isAppearance();
              }
          };

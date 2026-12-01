@@ -1,15 +1,5 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Fri, 29 May 2026 02:57:41 +0400
-Subject: show linked channel in discussion group profile similar to personal channel
-
----
- .../telegram/ui/Cells/ProfileChannelCell.java | 25 +++++++---
- .../java/org/telegram/ui/ProfileActivity.java | 49 +++++++++++++++++--
- 2 files changed, 63 insertions(+), 11 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileChannelCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileChannelCell.java
-index 0000000..0000000 100644
+index 8fac469265..22494d2c86 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileChannelCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileChannelCell.java
 @@ -48,7 +48,7 @@ public class ProfileChannelCell extends FrameLayout implements Theme.Colorable {
@@ -21,7 +11,7 @@ index 0000000..0000000 100644
      private final AnimatedTextView subscribersView;
  
      public final DialogCell dialogCell;
-@@ -341,12 +341,23 @@ public class ProfileChannelCell extends FrameLayout implements Theme.Colorable {
+@@ -341,12 +341,23 @@ public void fetch(long channel_id, int message_id) {
                          }
                      }
  
@@ -52,10 +42,10 @@ index 0000000..0000000 100644
                      ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, err) -> AndroidUtilities.runOnUIThread(() -> {
                          if (response instanceof TLRPC.messages_Messages) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 0000000..0000000 100644
+index 2b8d8e4292..4c5bd97e89 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -4670,9 +4670,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -4670,9 +4670,12 @@ public int scrollVerticallyBy(int dy, RecyclerView.Recycler recycler, RecyclerVi
              } else if (position == bizLocationRow) {
                  openLocation(false);
              } else if (position == channelRow) {
@@ -70,7 +60,7 @@ index 0000000..0000000 100644
                  presentFragment(new ChatActivity(args));
              } else if (position == birthdayRow) {
                  if (birthdayEffect != null && birthdayEffect.start()) {
-@@ -9550,6 +9553,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9550,6 +9553,7 @@ public void didReceivedNotification(int id, int account, final Object... args) {
                      getMediaDataController().getMediaCount(mergeDialogId, topicId, MediaDataController.MEDIA_PHOTOVIDEO, classGuid, true);
                  }
                  fetchUsersFromChannelInfo();
@@ -78,7 +68,7 @@ index 0000000..0000000 100644
                  if (avatarsViewPager != null && !isTopic) {
                      avatarsViewPager.setChatInfo(chatInfo);
                  }
-@@ -10821,6 +10825,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10821,6 +10825,7 @@ public void setChatInfo(TLRPC.ChatFull value) {
              avatarImage.setHasStories(needInsetForStories());
          }
          fetchUsersFromChannelInfo();
@@ -86,7 +76,7 @@ index 0000000..0000000 100644
          if (chatId != 0) {
              boolean gift = !BuildVars.IS_BILLING_UNAVAILABLE && !getMessagesController().premiumPurchaseBlocked() && chatInfo != null && chatInfo.stargifts_available;
              otherItem.setSubItemShown(gift_premium, gift);
-@@ -10830,6 +10835,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10830,6 +10835,15 @@ public void setChatInfo(TLRPC.ChatFull value) {
          }
      }
  
@@ -102,7 +92,7 @@ index 0000000..0000000 100644
      private boolean needInsetForStories() {
          return getMessagesController().getStoriesController().hasStories(getDialogId()) && !isTopic;
      }
-@@ -11347,6 +11361,26 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11347,6 +11361,26 @@ private void updateRowsIds() {
                  sharedMediaRow = rowCount++;
              }
          } else if (chatId != 0) {
@@ -129,7 +119,7 @@ index 0000000..0000000 100644
              if (chatInfo != null && (!TextUtils.isEmpty(chatInfo.about) || chatInfo.location instanceof TLRPC.TL_channelLocation) || ChatObject.isPublic(currentChat)) {
                  if (emptyRow < 0 && emptyRow2 < 0) {
                      if (hasMusic || hasBalance || peerColor != null || actionsView == null) {
-@@ -14524,8 +14558,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -14524,8 +14558,15 @@ public void updateDrawState(@NonNull TextPaint ds) {
                      hoursCell.set(userInfo != null ? userInfo.business_work_hours : null, hoursExpanded, hoursShownMine, notificationsDividerRow < 0 && !myProfile || bizLocationRow >= 0);
                      break;
                  case VIEW_TYPE_CHANNEL:

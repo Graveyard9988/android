@@ -1,20 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Thu, 20 Aug 2026 00:00:00 +0300
-Subject: Allow folders to include more chats than Telegram's server-side
-
----
- .../messenger/MessagesController.java         |  3 ++
- .../java/org/telegram/ui/DialogsActivity.java | 15 +++++++--
- .../org/telegram/ui/FilterCreateActivity.java | 32 ++++++++++++++++++-
- .../org/telegram/ui/UsersSelectActivity.java  |  2 +-
- 4 files changed, 48 insertions(+), 4 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 0000000..0000000 100644
+index ac84f032fb..de29df0ca1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -1333,6 +1333,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -1333,6 +1333,9 @@ public boolean includesDialog(AccountInstance accountInstance, long dialogId, TL
              if (alwaysShow.contains(dialogId)) {
                  return true;
              }
@@ -25,10 +13,10 @@ index 0000000..0000000 100644
                  return false;
              }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 0000000..0000000 100644
+index 4392530818..d353652d33 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3955,7 +3955,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3955,7 +3955,9 @@ public void onItemClick(int id) {
                      FiltersListBottomSheet sheet = new FiltersListBottomSheet(DialogsActivity.this, selectedDialogs);
                      sheet.setDelegate((filter, checked) -> {
                          ArrayList<Long> alwaysShow = FiltersListBottomSheet.getDialogsCount(DialogsActivity.this, filter, selectedDialogs, true, false);
@@ -39,7 +27,7 @@ index 0000000..0000000 100644
                              int currentCount;
                              if (filter != null) {
                                  currentCount = filter.alwaysShow.size();
-@@ -3973,6 +3975,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3973,6 +3975,7 @@ public void onItemClick(int id) {
                                  for (int a = 0; a < selectedDialogs.size(); a++) {
                                      filter.neverShow.add(selectedDialogs.get(a));
                                      filter.alwaysShow.remove(selectedDialogs.get(a));
@@ -47,7 +35,7 @@ index 0000000..0000000 100644
                                  }
                                  FilterCreateActivity.saveFilterToServer(filter, filter.flags, filter.name, filter.entities, filter.title_noanimate, filter.color, filter.alwaysShow, filter.neverShow, filter.pinnedDialogs, false, false, true, true, false, DialogsActivity.this, null);
                                  long did;
-@@ -3990,7 +3993,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3990,7 +3993,14 @@ public void onItemClick(int id) {
                                      for (int a = 0; a < alwaysShow.size(); a++) {
                                          filter.neverShow.remove(alwaysShow.get(a));
                                      }
@@ -63,7 +51,7 @@ index 0000000..0000000 100644
                                      FilterCreateActivity.saveFilterToServer(filter, filter.flags, filter.name, filter.entities, filter.title_noanimate, filter.color, filter.alwaysShow, filter.neverShow, filter.pinnedDialogs, false, false, true, true, false, DialogsActivity.this, null);
                                  }
                                  long did;
-@@ -4030,6 +4040,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -4030,6 +4040,7 @@ public void onItemClick(int id) {
                              Long did = neverShow.get(a);
                              filter.alwaysShow.remove(did);
                              filter.pinnedDialogs.delete(did);
@@ -72,10 +60,10 @@ index 0000000..0000000 100644
                          if (filter.isChatlist()) {
                              filter.neverShow.clear();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
-index 0000000..0000000 100644
+index a61eeda051..65a34ae701 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
-@@ -330,6 +330,11 @@ public class FilterCreateActivity extends BaseFragment {
+@@ -330,6 +330,11 @@ private void updateRows(boolean animated) {
                  );
              }
          }
@@ -87,7 +75,7 @@ index 0000000..0000000 100644
          items.add(ItemInner.asShadow(LocaleController.getString(R.string.FilterIncludeInfo)));
          if (!filter.isChatlist()) {
              items.add(ItemInner.asHeader(LocaleController.getString(R.string.FilterExclude)));
-@@ -879,7 +884,13 @@ public class FilterCreateActivity extends BaseFragment {
+@@ -879,7 +884,13 @@ private void onUpdate(boolean include, ArrayList<Long> prev, ArrayList<Long> nex
      }
  
      private void selectChatsFor(boolean include) {
@@ -102,7 +90,7 @@ index 0000000..0000000 100644
          UsersSelectActivity fragment = new UsersSelectActivity(include, arrayList, newFilterFlags);
          fragment.noChatTypes = filter.isChatlist();
          fragment.setDelegate((ids, flags) -> {
-@@ -890,6 +901,22 @@ public class FilterCreateActivity extends BaseFragment {
+@@ -890,6 +901,22 @@ private void selectChatsFor(boolean include) {
                  for (int a = 0; a < newAlwaysShow.size(); a++) {
                      newNeverShow.remove(newAlwaysShow.get(a));
                  }
@@ -125,7 +113,7 @@ index 0000000..0000000 100644
                  ArrayList<Long> toRemove = new ArrayList<>();
                  for (int a = 0, N = newPinned.size(); a < N; a++) {
                      Long did = newPinned.keyAt(a);
-@@ -1038,6 +1065,9 @@ public class FilterCreateActivity extends BaseFragment {
+@@ -1038,6 +1065,9 @@ private void showRemoveAlert(ItemInner item, CharSequence name, Object object, b
                  newFilterFlags &=~ item.flags;
              } else {
                  (include ? newAlwaysShow : newNeverShow).remove((Long) item.did);
@@ -136,10 +124,10 @@ index 0000000..0000000 100644
              fillFilterName();
              updateRows();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/UsersSelectActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/UsersSelectActivity.java
-index 0000000..0000000 100644
+index 4d24d93986..10ca0bc3fd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/UsersSelectActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/UsersSelectActivity.java
-@@ -786,7 +786,7 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
+@@ -786,7 +786,7 @@ public void setVisibility(int visibility) {
                      GroupCreateSpan span = selectedContacts.get(id);
                      spansContainer.removeSpan(span);
                  } else {

@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Sun, 25 Oct 2026 17:16:14 +0400
-Subject: fix interrupted downloads resuming with unfilled gaps
-
----
- .../java/org/telegram/messenger/FileLoadOperation.java     | 7 +++++--
- 1 file changed, 5 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
-index 0000000..0000000 100644
+index ae07b3f0f4..91e60e9090 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
-@@ -1185,6 +1185,7 @@ public class FileLoadOperation {
+@@ -1185,6 +1185,7 @@ public boolean start(final FileLoadOperationStream stream, final long streamOffs
                  }
              }
  
@@ -19,7 +10,7 @@ index 0000000..0000000 100644
              if (fileNameParts != null) {
                  cacheFileParts = new File(tempPath, fileNameParts);
                  if (!cacheFileTemp.exists()) {
-@@ -1203,6 +1204,7 @@ public class FileLoadOperation {
+@@ -1203,6 +1204,7 @@ public boolean start(final FileLoadOperationStream stream, final long streamOffs
                                  notLoadedBytesRanges.add(new Range(start, end));
                                  notRequestedBytesRanges.add(new Range(start, end));
                              }
@@ -27,7 +18,7 @@ index 0000000..0000000 100644
                          }
                      }
                  } catch (Exception e) {
-@@ -1227,8 +1229,9 @@ public class FileLoadOperation {
+@@ -1227,8 +1229,9 @@ public boolean start(final FileLoadOperationStream stream, final long streamOffs
                          requestedBytesCount = downloadedBytes = floorDiv(cacheFileTemp.length(), currentDownloadChunkSize) * currentDownloadChunkSize;
                      }
                      if (notLoadedBytesRanges != null && notLoadedBytesRanges.isEmpty()) {

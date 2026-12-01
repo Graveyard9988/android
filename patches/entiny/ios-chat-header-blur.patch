@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Thu, 19 Nov 2026 16:58:36 +0200
-Subject: Fade the shared chat blur beneath the iOS header.
-
----
- .../java/org/telegram/ui/ChatActivity.java    |  4 ++
- .../chat/layouts/ChatActivityFadeView.java    | 70 ++++++++++++++++++-
- 2 files changed, 73 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 4970a7163b..e80200b802 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -7292,6 +7292,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -7294,6 +7294,10 @@ public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
          chatActivityFadeView = new ChatActivityFadeView(context);
          chatActivityFadeView.setResourcesProvider(themeDelegate);
          chatActivityFadeView.setup(navbarContentDrawableFactory);
@@ -24,10 +14,10 @@ index 0000000..0000000 100644
          chatActivityFadeView.setFadeHeightBottom(dp(48));
          contentView.addView(chatActivityFadeView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivityFadeView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivityFadeView.java
-index 0000000..0000000 100644
+index 37c6808bc9..2458a05ba4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivityFadeView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivityFadeView.java
-@@ -7,6 +7,7 @@ import android.graphics.Canvas;
+@@ -7,6 +7,7 @@
  import android.graphics.Color;
  import android.graphics.LinearGradient;
  import android.graphics.Paint;
@@ -35,7 +25,7 @@ index 0000000..0000000 100644
  import android.graphics.Shader;
  import android.view.View;
  
-@@ -19,11 +20,19 @@ import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
+@@ -19,11 +20,19 @@ public class ChatActivityFadeView extends View implements Theme.Colorable {
  import org.telegram.ui.Components.blur3.BlurredBackgroundWithFadeDrawable;
  import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundColorProvider;
  import org.telegram.utils.glass.source.GlassSourceColor;
@@ -55,7 +45,7 @@ index 0000000..0000000 100644
      private int fadeZoneTop, fadeZoneBottom;
  
      public ChatActivityFadeView(Context context) {
-@@ -74,6 +83,53 @@ public class ChatActivityFadeView extends View implements Theme.Colorable {
+@@ -74,6 +83,53 @@ public void inu_setFadeHeightBottom(int height, boolean opacity) {
          fadeDrawableBottom.setFadeHeight(height, opacity);
      }
  
@@ -109,7 +99,7 @@ index 0000000..0000000 100644
      @Override
      protected void onSizeChanged(int w, int h, int oldw, int oldh) {
          super.onSizeChanged(w, h, oldw, oldh);
-@@ -99,12 +155,17 @@ public class ChatActivityFadeView extends View implements Theme.Colorable {
+@@ -99,12 +155,17 @@ public void setFadeTopAlpha(int alpha) {
      public void setFadeTopAlpha(int alpha) {
          if (fadeDrawableTop.getAlpha() != alpha) {
              fadeDrawableTop.setAlpha(alpha);
@@ -127,7 +117,7 @@ index 0000000..0000000 100644
          fadeDrawableBottom.setBounds(0, getMeasuredHeight() - fadeZoneBottom, getMeasuredWidth(), getMeasuredHeight());
          overlayShaderTop = overlayShaderBottom = null;
      }
-@@ -168,12 +229,19 @@ public class ChatActivityFadeView extends View implements Theme.Colorable {
+@@ -168,12 +229,19 @@ public void setIgnoreFastWay(boolean ignoreFastWay) {
  
      @Override
      protected void onDraw(@NonNull Canvas canvas) {

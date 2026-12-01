@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Mon, 12 Oct 2026 03:11:40 +0200
-Subject: download missing notification avatars and update the notification once loaded
-
----
- .../messenger/NotificationsController.java    | 35 +++++++++++++++----
- 1 file changed, 28 insertions(+), 7 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-index 0000000..0000000 100644
+index 5ec0e7dd66..8fc6ff30ee 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-@@ -71,6 +71,7 @@ import org.telegram.messenger.utils.tlutils.TLKeyboardHelper;
+@@ -71,6 +71,7 @@
  import org.telegram.messenger.utils.tlutils.TlUtils;
  import org.telegram.messenger.voip.VoIPGroupNotification;
  import org.telegram.tgnet.ConnectionsManager;
@@ -27,7 +18,7 @@ index 0000000..0000000 100644
      public final ArrayList<MessageObject> popupMessages = new ArrayList<>();
      public ArrayList<MessageObject> popupReplyMessages = new ArrayList<>();
      private final HashSet<Long> openedInBubbleDialogs = new HashSet<>();
-@@ -256,6 +258,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -256,6 +258,7 @@ public NotificationsController(int instance) {
  
          AndroidUtilities.runOnUIThread(() -> {
              getNotificationCenter().addObserver(this, NotificationCenter.fileLoaded);
@@ -35,7 +26,7 @@ index 0000000..0000000 100644
          });
      }
  
-@@ -3491,8 +3494,14 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -3491,8 +3494,14 @@ public void didReceivedNotification(int id, int account, Object... args) {
              notificationsQueue.postRunnable(() -> {
                  if (pendingVoiceLoads.remove(path)) {
                      showOrUpdateNotification(true);
@@ -50,7 +41,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -4897,7 +4906,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -4897,7 +4906,7 @@ private void showOrUpdateNotification(boolean notifyAboutLast) {
                      mBuilder.setLargeIcon(img.getBitmap());
                  } else {
                      try {
@@ -59,7 +50,7 @@ index 0000000..0000000 100644
                          if (file.exists()) {
                              float scaleFactor = 160.0f / AndroidUtilities.dp(50);
                              BitmapFactory.Options options = new BitmapFactory.Options();
-@@ -5381,7 +5390,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -5381,7 +5390,7 @@ void call() {
              }
  
              if (photoPath != null) {
@@ -68,7 +59,7 @@ index 0000000..0000000 100644
                  if (Build.VERSION.SDK_INT < 28) {
                      BitmapDrawable img = ImageLoader.getInstance().getImageFromMemory(photoPath, null, "50_50");
                      if (img != null) {
-@@ -5474,7 +5483,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -5474,7 +5483,7 @@ void call() {
                  try {
                      if (sender != null && sender.photo != null && sender.photo.photo_small != null && sender.photo.photo_small.volume_id != 0 && sender.photo.photo_small.local_id != 0) {
                          Person.Builder personBuilder = new Person.Builder().setName(LocaleController.getString(R.string.FromYou));
@@ -77,7 +68,7 @@ index 0000000..0000000 100644
                          loadRoundAvatar(getUserConfig().getClientUserId(), avatar, personBuilder);
                          selfPerson = personBuilder.build();
                          personCache.put(selfUserId, selfPerson);
-@@ -5627,7 +5636,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -5627,7 +5636,7 @@ void call() {
                                      }
                                  }
                                  if (sender != null && sender.photo != null && sender.photo.photo_small != null && sender.photo.photo_small.volume_id != 0 && sender.photo.photo_small.local_id != 0) {
@@ -86,7 +77,7 @@ index 0000000..0000000 100644
                                  }
                                  desu.inugram.helpers.NotificationDebugHelper.onAvatarResolved(currentAccount, dialogId, "sender" + fromId, sender, avatar);
                              }
-@@ -5635,12 +5644,12 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -5635,12 +5644,12 @@ void call() {
                                  if (uid >= 0) {
                                      TLRPC.User sender = getMessagesController().getUser(uid);
                                      if (sender != null && sender.photo != null && sender.photo.photo_small != null && sender.photo.photo_small.volume_id != 0 && sender.photo.photo_small.local_id != 0) {
@@ -101,7 +92,7 @@ index 0000000..0000000 100644
                                      }
                                  }
                              }
-@@ -6083,7 +6092,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -6083,7 +6092,7 @@ private Pair<Integer, Boolean> parseStoryPushes(ArrayList<String> names, ArrayLi
              if (user1 != null) {
                  username = UserObject.getUserName(user1);
                  if (user1 != null && user1.photo != null && user1.photo.photo_small != null && user1.photo.photo_small.volume_id != 0 && user1.photo.photo_small.local_id != 0) {
@@ -110,7 +101,7 @@ index 0000000..0000000 100644
                      if (!file.exists()) {
                          file = null;
                          if (user1.photo.photo_big != null) {
-@@ -6118,6 +6127,18 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -6118,6 +6127,18 @@ private Pair<Integer, Boolean> parseStoryPushes(ArrayList<String> names, ArrayLi
          return new Pair<>(storiesCount, hidden);
      }
  

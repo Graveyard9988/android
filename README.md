@@ -4,7 +4,7 @@
 
 # entinyGram
 
-an independent StGit patchset on top of official Telegram and Inugram.
+an independent Jujutsu patchset on top of official Telegram and Inugram.
 
 [download](https://github.com/entinyGram/android/releases) · [website](https://entaytion.is-a.dev/entinygram) · [channel](https://t.me/entinyGram) · [donate](https://entaytion.is-a.dev/donate)
 
@@ -40,6 +40,8 @@ cd entinyGram
 bun install
 bun run setup
 ```
+
+Install Git, Bun, and Jujutsu before running local setup. Edit stock patches in `worktree/`. Local setup links resources and prepares submodules in the same directory. Local Gradle builds include uncommitted stock edits. Finish the build before switching or rebasing the shared workspace. The [patch workflow](docs/skills/patches/SKILL.md) describes how to edit the stack and regenerate the ordered manifest and diffs.
 
 ## credits
 

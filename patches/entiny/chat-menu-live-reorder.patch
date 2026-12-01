@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Wed, 9 Sep 2026 17:40:19 +0300
-Subject: Re-apply the chat menu order without reopening the chat
-
----
- .../ui/ActionBar/ActionBarMenuItem.java       | 28 +++++++++++++++++++
- 1 file changed, 28 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
-index 0000000..0000000 100644
+index 7bfef05acf..e721cad9bc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
-@@ -923,6 +923,9 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -923,6 +923,9 @@ public void toggleSubMenu(View topView, View fromView) {
          }
          if (popupWindow == null || !popupWindow.isShowing()) {
              layoutLazyItems();
@@ -21,7 +12,7 @@ index 0000000..0000000 100644
          }
          if (popupLayout == null || parentMenu != null && parentMenu.isActionMode && parentMenu.parentActionBar != null && !parentMenu.parentActionBar.isActionModeShowed()) {
              return;
-@@ -2626,6 +2629,7 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -2626,6 +2629,7 @@ public ActionBarPopupWindow.GapView addColoredGap(int id) {
      private ArrayList<Item> lazyList;
      private HashMap<Integer, Item> lazyMap;
      public boolean inu_reorderable = false;
@@ -29,7 +20,7 @@ index 0000000..0000000 100644
  
      public static class Item {
          public int viewType;
-@@ -2892,6 +2896,14 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -2892,6 +2896,14 @@ void layoutLazyItems() {
              return;
          }
          if (inu_reorderable) {
@@ -44,7 +35,7 @@ index 0000000..0000000 100644
              desu.inugram.helpers.chat.ChatActionsHelper.reorder(lazyList);
          }
          for (int i = 0; i < lazyList.size(); ++i) {
-@@ -2900,6 +2912,22 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -2900,6 +2912,22 @@ void layoutLazyItems() {
          lazyList.clear();
      }
  

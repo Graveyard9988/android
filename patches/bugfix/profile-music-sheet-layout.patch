@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Wed, 12 Aug 2026 23:17:45 +0400
-Subject: music sheet bugfixes
-
----
- .../ui/Components/AudioPlayerAlert.java       | 66 +++++++++++++++++++
- 1 file changed, 66 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
-index 0000000..0000000 100644
+index beb96d4b15..225f29f584 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
-@@ -316,8 +316,32 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -316,8 +316,32 @@ public AudioPlayerAlert(final Context context, Theme.ResourcesProvider resources
              private int lastMeasturedHeight;
              private int lastMeasturedWidth;
  
@@ -44,7 +35,7 @@ index 0000000..0000000 100644
                  return !isDismissed() && super.onTouchEvent(e);
              }
  
-@@ -349,6 +373,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -349,6 +373,9 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
                  int contentSize = dp(179 + (!isMyList() && !noforwards ? 52 : 0));
                  if (playlist.size() > 1) {
                      contentSize += backgroundPaddingTop + playlist.size() * dp(56);
@@ -54,7 +45,7 @@ index 0000000..0000000 100644
                  }
                  int padding;
                  if (searching || keyboardVisible) {
-@@ -385,6 +412,45 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -385,6 +412,45 @@ protected void onLayout(boolean changed, int left, int top, int right, int botto
  
              @Override
              public boolean onInterceptTouchEvent(MotionEvent ev) {

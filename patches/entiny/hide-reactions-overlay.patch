@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Thu, 1 Oct 2026 13:50:40 +0300
-Subject: Hide the fullscreen reaction overlay
-
----
- .../Components/Reactions/ChatSelectionReactionMenuOverlay.java  | 2 +-
- .../ui/Components/Reactions/ReactionsEffectOverlay.java         | 2 +-
- 2 files changed, 2 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ChatSelectionReactionMenuOverlay.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ChatSelectionReactionMenuOverlay.java
-index 0000000..0000000 100644
+index b8b39505b5..b840d2d17c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ChatSelectionReactionMenuOverlay.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ChatSelectionReactionMenuOverlay.java
-@@ -301,7 +301,7 @@ public class ChatSelectionReactionMenuOverlay extends FrameLayout {
+@@ -301,7 +301,7 @@ private boolean isMessageTypeAllowed(MessageObject obj) {
      private boolean isMessageTypeAllowed(MessageObject obj) {
          if (obj != null && obj.messageOwner != null && obj.messageOwner.rich_message != null) return true;
          return obj != null && !obj.needDrawBluredPreview() && (
@@ -22,10 +12,10 @@ index 0000000..0000000 100644
                  MessageObject.isVideoDocument(obj.getDocument()) ||
                  MessageObject.isGifDocument(obj.getDocument())
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsEffectOverlay.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsEffectOverlay.java
-index 0000000..0000000 100644
+index 16f36fac74..db7d9cd75d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsEffectOverlay.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsEffectOverlay.java
-@@ -801,7 +801,7 @@ public class ReactionsEffectOverlay {
+@@ -801,7 +801,7 @@ public static void show(BaseFragment baseFragment, ReactionsContainerLayout reac
              return;
          }
          boolean animationEnabled = MessagesController.getGlobalMainSettings().getBoolean("view_animations", true);

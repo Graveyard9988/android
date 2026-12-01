@@ -1,19 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Tue, 6 Oct 2026 15:45:42 +0400
-Subject: fix crash on tables with oversized spans or rows wider than the first
-
----
- .../telegram/messenger/RichMessageLayout.java   |  9 +--------
- .../java/org/telegram/ui/ArticleViewer.java     | 10 +---------
- .../org/telegram/ui/Components/TableLayout.java | 17 +++++++++++++++++
- 3 files changed, 19 insertions(+), 17 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java b/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
-index 0000000..0000000 100644
+index 31c66d8103..f3cc5126f0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
-@@ -4301,14 +4301,7 @@ public class RichMessageLayout {
+@@ -4301,14 +4301,7 @@ public RichTableBlock(
              }
              tableLayout.setMinimumCellHeight(dp(block.compact ? 18 : 36));
  
@@ -30,10 +19,10 @@ index 0000000..0000000 100644
                  final TL_iv.pageTableRow row = block.rows.get(r);
                  int cols = 0;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
-index 0000000..0000000 100644
+index 8e45489145..a34831af00 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
-@@ -9784,15 +9784,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+@@ -9784,15 +9784,7 @@ public void setBlock(TL_iv.pageBlockTable block) {
              tableLayout.setStriped(currentBlock.striped);
              tableLayout.setRtl(adapter != null && adapter.isRtl);
  
@@ -51,10 +40,10 @@ index 0000000..0000000 100644
              for (int r = 0, size = currentBlock.rows.size(); r < size; r++) {
                  TL_iv.pageTableRow row = currentBlock.rows.get(r);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/TableLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/TableLayout.java
-index 0000000..0000000 100644
+index d75b85de08..6bf5a5ff47 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/TableLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/TableLayout.java
-@@ -413,6 +413,23 @@ public class TableLayout extends View {
+@@ -413,6 +413,23 @@ default void onLayoutChild(CellText text, int x, int y) {}
  
      private ArrayList<Child> childrens = new ArrayList<>();
  

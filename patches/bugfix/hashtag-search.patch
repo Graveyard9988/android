@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Sun, 25 Oct 2026 16:34:07 +0400
-Subject: fix hashtag search layout, preview shifting and reaction long-tap
-
----
- .../main/java/org/telegram/ui/Cells/DialogCell.java | 13 +++++--------
- .../src/main/java/org/telegram/ui/ChatActivity.java |  6 +++---
- 2 files changed, 8 insertions(+), 11 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 0000000..0000000 100644
+index 5394bb046c..d0ddd4fe17 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -2100,9 +2100,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -2100,9 +2100,7 @@ public void buildLayout() {
                                          }
                                          messageString = AndroidUtilities.replaceNewLines(messageString);
                                      }
@@ -23,7 +13,7 @@ index 0000000..0000000 100644
                                      checkMessage = false;
                                      SpannableStringBuilder builder = (SpannableStringBuilder) messageString;
                                      builder.insert(0, " ");
-@@ -3140,14 +3138,13 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -3140,14 +3138,13 @@ private void updateThumbsPosition() {
          }
      }
  
@@ -41,7 +31,7 @@ index 0000000..0000000 100644
      }
  
      int topMessageTopicStartIndex;
-@@ -6076,7 +6073,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -6076,7 +6073,7 @@ public SpannableStringBuilder getMessageStringFormatted(int messageFormatType, S
                  stringBuilder = SpannableStringBuilder.valueOf(mess);
              }
              if (applyThumbs) {
@@ -51,10 +41,10 @@ index 0000000..0000000 100644
          } else if (captionMessage != null && captionMessage.caption != null) {
              MessageObject message = captionMessage;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index 123f61f08c..b266877fbe 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -12769,7 +12769,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -12769,7 +12769,7 @@ private void checkUi_chatListViewPaddings() {
          }
  
          final float paddingBottom;
@@ -63,7 +53,7 @@ index 0000000..0000000 100644
              paddingBottom = AndroidUtilities.navigationBarHeight;
          } else {
              paddingBottom = blurredViewBottomOffset + dp(NonIslandHelper.chatElements() ? 3 : 9 + 7)
-@@ -46947,7 +46947,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -46947,7 +46947,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
                  removeTag.setColorKeys(Theme.key_color_red, Theme.key_color_red);
                  popupLayout.addView(removeTag);
                  scrimPopupContainerLayout.addView(popupLayout);
@@ -72,7 +62,7 @@ index 0000000..0000000 100644
                  final boolean canDeleteReactions = ChatObject.canUserDoAdminAction(currentChat, ChatObject.ACTION_DELETE_MESSAGES)
                      && (reaction.count > 1 || !reaction.chosen);
  
-@@ -48137,7 +48137,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -48137,7 +48137,7 @@ private void checkUi_messagesSearchListPadding() {
              parentChatActivity.checkUi_messagesSearchListPadding();
          }
  

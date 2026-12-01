@@ -1,6 +1,6 @@
 ---
 name: merge
-description: Take changes from upstream inugram into entinyGram with a plain git merge, then rebuild the stgit patch stack and fix what breaks. Use when the user says "merge inugram", "sync upstream", "take from inugram", "updated to inugram", or when inugram has new commits to pull. Not for a new stock Telegram base (that is `rebase`).
+description: Take changes from upstream inugram into entinyGram with a plain git merge, then rebuild the Jujutsu patch stack and fix what breaks. Use when the user says "merge inugram", "sync upstream", "take from inugram", "updated to inugram", or when inugram has new commits to pull. Not for a new stock Telegram base (that is `rebase`).
 ---
 
 # merge
@@ -15,7 +15,7 @@ the difference from `rebase`: `rebase` moves our stack to a newer stock Telegram
 | --- | --- |
 | take upstream by default | inugram's version wins unless one of the cases below applies |
 | keep ours | our `entiny__` patches and overlays (`patches/entiny/`), and features inugram does not have. say which one you keep and why |
-| search before writing | if inugram already has the feature, use theirs. no duplicate toggles, drawables or helpers (`InuConfig`, `src/fork/helpers`, `series`, `patches/hooks/`) |
+| search before writing | if inugram already has the feature, use theirs. no duplicate toggles, drawables or helpers (`InuConfig`, `src/fork/helpers`, `patches.toml`, `patches/hooks/`) |
 | no upstream changelogs | never pull `changelogs/` from upstream. our notes live in `changelogs/<YYYYMMDD>.md` |
 | no upstream FEATURES | never take inugram's `FEATURES.md`. ours lists only entinyGram additions and links to inugram's file for the base |
 | nothing goes upstream | never open issues or PRs to inugram or Telegram |
@@ -71,21 +71,9 @@ XML must still be well-formed. check it after edits.
 
 ## 4. rebuild the patch stack
 
-after the merge, `patches/` and `series` describe the old stack. rebuild it:
+Keep foreign authorship and messages when incorporating upstream patches. An upstream StGit patch carries mail headers. Convert it to the local diff-plus-metadata format in an isolated checkout before combining it with the local stack. See the patches skill for the manifest conventions.
 
-```bash
-bun run setup --force
-```
-
-`setup` re-imports every entry of `series` with `stg import --3way`. `--force` resets the stack, so run it only with a clean worktree. `setup` refuses to run on a stack that diverges from `series`, which is why this step is needed.
-
-when an import fails, the rejected hunks are the work to do:
-
-1. read the failed patch and the hunks `stg` reports as not applied.
-2. apply the hunk by hand onto the new code. upstream often moved context.
-3. create or refresh the patch with index-only staging (`AGENTS.md` section 0.4): `git -C worktree add <path>`, check `git -C worktree diff --cached`, then `stg -C worktree new -r -i` or `stg refresh`. never bare `stg refresh`.
-
-the last merge needed this for `hide-gift-elements` and `ios-input-bar`, which hit a changed `non-island-ui` context. both were ported by hand.
+After reconciling the exported stack, run `bun run setup --force` on a clean checkout to import it. If a hunk fails, inspect the upstream target and apply the intended change in Jujutsu. Register or update its patch path and regenerate the export.
 
 then:
 
@@ -96,7 +84,7 @@ bun run check-translations
 bun run lint-patches
 ```
 
-`export` regenerates `patches/` and `series`. do not hand-edit them. `lint-patches` runs without `SKIP_PATCH_CHECK` once, before any push.
+`export` regenerates `patches/` and `patches.toml`. do not hand-edit them. `lint-patches` runs once, before any push.
 
 ## 5. known traps
 
@@ -106,7 +94,7 @@ bun run lint-patches
 | inugram's `FEATURES.md` in the merge | restore ours (section 2) |
 | upstream "what's new" sheet and settings page | drop them, keep our updater |
 | `NON_ISLAND_SHARED_MEDIA_TABS` | keep it OFF. upstream `SharedMediaLayout.inu_dockOffset()` clips the list bottom |
-| `google-services.json` and `entiny__branding` | run `bun run assets/scripts/apply-branding.ts` right after the merge |
+| `google-services.json` and `entiny__branding` | keep the stock resource deletion patch first and run `bun run setup` to restore the links |
 | API renames (`text2` to `subtext`) | grep `src/fork` for the old name |
 | a new locale | needs all three: `forkSyncFiles` in `assets/scripts/config.ts`, `localeFilters` in `TMessagesProj_App/build.gradle`, and the symlink from `bun run setup` |
 | old config keys from a backup | `ConfigSanitizer` resets broken values. unknown keys stay |

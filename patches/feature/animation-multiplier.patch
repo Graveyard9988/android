@@ -1,19 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Wed, 22 Apr 2026 10:42:47 +0300
-Subject: customizable animation speed multiplier for most animations
-
----
- .../main/java/org/telegram/ui/ActionBar/ActionBarLayout.java   | 2 +-
- .../main/java/org/telegram/ui/Components/AnimatedFloat.java    | 3 ++-
- .../src/main/java/org/telegram/ui/ProfileActivity.java         | 2 +-
- 3 files changed, 4 insertions(+), 3 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-index 0000000..0000000 100644
+index ef7db2279c..bccf5435ff 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-@@ -1944,7 +1944,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -1944,7 +1944,7 @@ public void run() {
                      dt = 18;
                  }
                  lastFrameTime = newTime;
@@ -23,10 +12,10 @@ index 0000000..0000000 100644
                  if (animationProgress > 1.0f) {
                      animationProgress = 1.0f;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFloat.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFloat.java
-index 0000000..0000000 100644
+index 88c193acbe..3415142ae6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFloat.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFloat.java
-@@ -161,10 +161,11 @@ public class AnimatedFloat {
+@@ -161,10 +161,11 @@ public float set(float mustBe, boolean force) {
          return getValue();
      }
  
@@ -40,10 +29,10 @@ index 0000000..0000000 100644
                  if (transitionInterpolator == null) {
                      value = AndroidUtilities.lerp(startValue, targetValue, t);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 0000000..0000000 100644
+index 9b9a6ced41..7ab7d164cf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -8882,7 +8882,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -8882,7 +8882,7 @@ public void onAnimationCancel(Animator animation) {
                          if (!ignoreScrollOnFullExpand && view != null /*&& hasActions*/) {
                              justFullyExpanded = true;
                              final int actionBarHeight = ActionBar.getCurrentActionBarHeight() + (actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0);

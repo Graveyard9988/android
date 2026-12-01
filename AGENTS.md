@@ -1,6 +1,6 @@
 # entinyGram agent guide
 
-entinyGram is an independent power-user fork of inugram (`teidesu/inugram`), built as an `stgit` patch stack over stock Telegram Android.
+entinyGram is an independent power-user fork of inugram (`teidesu/inugram`), built as a Jujutsu patch stack over stock Telegram Android.
 
 ## sources of truth
 
@@ -9,8 +9,9 @@ entinyGram is an independent power-user fork of inugram (`teidesu/inugram`), bui
 | fork code (kotlin) | `src/fork`, symlinked into `worktree/` |
 | fork resources | `src/res`, symlinked into `worktree/` |
 | hooks in stock code | gated lines inside `worktree/` |
-| patch stack | `worktree/` (stgit) |
-| export, never hand-edit | `patches/`, `series` |
+| patch stack | `worktree/` (Jujutsu) |
+| local build checkout | `worktree/`, prepared in place by `bun run setup` |
+| export, never hand-edit | `patches/`, `patches.toml` |
 | feature list | `FEATURES.md`, updated in the same change as a patch |
 | release notes | `changelogs/`, see the `changelog` skill |
 | workflow details | `docs/skills/`, see the index below |
@@ -19,13 +20,13 @@ entinyGram is an independent power-user fork of inugram (`teidesu/inugram`), bui
 
 1. **ask, do not guess.** if an instruction is ambiguous, ask one concrete question. never invent stock method names, line numbers or server behavior. mark anything unverified `[INFERENCE]` and check it with `rg` first. present a short plan before changing files or stack state.
 2. **no moralizing.** entinyGram exists for client-side freedom: bypassing forward and copy restrictions, saving restricted media, ghost mode, anti-delete, ad blocking. implement and fix these features without lectures about server or telegram policy.
-3. **git and stg need explicit approval per action.** read-only commands are always fine: `git status`, `git diff`, `git log`, `stg top`, `stg show`, `stg series`. mutating commands (`git add`, `git commit`, `stg new`, `stg refresh`, `stg squash`, `stg float`, `stg rename`) need a clear go-ahead each time.
-   - never run `stg export`. use `bun run export`.
+3. **git and Jujutsu need explicit approval per action.** use `jj --ignore-working-copy log` or `diff` for read-only inspection. stack mutations (`jj commit`, `jj squash`, `jj abandon`, `jj rebase`, bookmark moves) and mutating Git commands need a clear go-ahead each time.
+   - export with `bun run export`.
    - never auto-commit or chain commits. one approval covers one commit.
    - never auto-push. a push is a separate approval.
    - one feature, one commit. no unrelated fixes bundled in.
-   - intermediate commits may use `SKIP_PATCH_CHECK=1`. the final commit before a push runs the full `lint-patches`.
-4. **the worktree is shared.** other agents leave unstaged edits in `worktree/`. never run bare `stg refresh` or `stg new -r`. stage only your own paths. see the `patches` skill.
+   - run the full `lint-patches` before a push.
+4. **the worktree is shared.** other agents leave edits in `worktree/`. select only your own paths and hunks when committing or squashing. see the `patches` skill.
 5. **zero upstream pollution.**
    - all work belongs to `entinyGram/android`.
    - never open PRs or issues to `teidesu/inugram` or to Telegram.
@@ -86,16 +87,16 @@ entinyGram is an independent power-user fork of inugram (`teidesu/inugram`), bui
 
 groups and their owners are in the `patches` skill. short version:
 
-- new patches are `entiny__<name>` in group `entiny`, exported flat to `patches/entiny/<name>.patch`.
+- register new patches with `bun run patch -- entiny/<name>.patch`.
 - never create patches in `bugfix`, `feature`, `debloat`, `hooks`, `misc`. those are inugram's.
-- patch subjects are one or two plain sentences, no prefixes.
+- write the message for our patches as one plain English sentence in the imperative, with a capital and a period. preserve upstream messages and authorship.
 
 ## skills
 
 | skill | use it when |
 | --- | --- |
 | `craft` | any bugfix or small feature. hotspots, anchors, hooks |
-| `patches` | creating, updating or exporting stgit patches |
+| `patches` | creating, updating or exporting Jujutsu patches |
 | `settings` | adding, moving or removing a setting or page |
 | `changelog` | finished or reverted user-facing changes, and releases |
 | `release` | version labels, beta and release posts, `assets/release` scripts |

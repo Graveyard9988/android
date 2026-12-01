@@ -1,6 +1,6 @@
 ---
 name: rebase
-description: Move the entinyGram stgit patch stack onto a newer upstream Telegram Android release and resolve its conflicts. Use when `bun run rebase` reports conflicts, worktree files show `<<<<<<< current` / `>>>>>>> patched` markers, or the user says "rebase the patchset", "update the base", "fix the rebase conflict", "continue the rebase". Not for editing one patch or for ordinary git merges.
+description: Move the entinyGram Jujutsu patch stack onto a newer upstream Telegram Android release and resolve its conflicts. Use when `bun run rebase` reports conflicts, worktree files show Jujutsu conflict markers markers, or the user says "rebase the patchset", "update the base", "fix the rebase conflict", "continue the rebase". Not for editing one patch or for ordinary git merges.
 ---
 
 # rebase
@@ -9,7 +9,7 @@ the stack is replayed on top of a new stock release. a new release is its own ch
 
 ## 0. what a new release means
 
-a rebase replays every patch in `worktree/` onto the new base. the base is the stock telegram commit printed by `bun run rebase <ref>` (`Rebasing to <sha> (upstream/master)`). note it. `git show <sha>:<path>` shows what stock changed.
+a rebase replays every patch in `worktree/` onto the new base. the base is the stock telegram commit printed by `bun run rebase <ref>` (`Rebasing stack onto <sha>`). note it. `git show <sha>:<path>` shows what stock changed.
 
 a rebase request is end to end: run it, drive every conflict, run the checks in section 7, and run `bun run export` yourself. do not commit or push.
 
@@ -26,10 +26,10 @@ the files our patches touch against the files upstream changed:
 git -C worktree diff --name-only <old-base>..<new-base> > $TMPDIR/up.txt
 ```
 
-name a backup ref before starting, so the stack can be restored:
+record the current Jujutsu operation before starting, so the stack can be recovered:
 
 ```bash
-git -C worktree branch -f stack-before-<version> HEAD
+jj -R worktree --ignore-working-copy op log -n 1
 ```
 
 ## 2. drop fixes that stock now does itself
@@ -45,26 +45,16 @@ keeping an obsolete fix applies a worse variant of stock code.
 
 ## 3. conflict loop
 
-`scripts/status.sh` shows the current patch, its subject, conflicted files and marker lines. `scripts/continue.sh` stages with `git add -f`, runs `stg refresh`, then `stg push -a`, and refuses while markers remain.
+List the earliest conflicting changes with:
 
-| step | action |
-| --- | --- |
-| identify | `docs/scripts/rebase/status.sh`. the patch subject is the intent. anchor the fix to it |
-| read both sides | enough context to see the enclosing loop, method or braces |
-| read the patch | `patches/<group>/<name>.patch` (for `entiny`: `patches/entiny/<name>.patch`). its `+` and `-` lines are the real fork delta. skipping this turns a one-token change into a fake rewrite |
-| resolve | section 4 |
-| verify and continue | `rg -n -a '^(<<<<<<<\|>>>>>>>)' <file>` must be empty, then `docs/scripts/rebase/continue.sh` |
+```bash
+jj -R worktree --ignore-working-copy log -r 'roots(conflicts() & ::inugram)'
+jj -R worktree resolve --list -r <change-id>
+```
 
-explain each conflict before applying it. one line for mechanical ones. for ambiguous or architectural ones, list the options and ask.
+Read the patch message and the exported diff to recover the original intent. From `worktree/`, run `jj edit <change-id>` and resolve the markers in that change. Keep the new stock context and reapply the fork delta where it still belongs. Review `jj diff` and repeat the conflict query. Jujutsu propagates each resolution through descendants.
 
-stgit labels the sides, not branches:
-
-| marker | meaning |
-| --- | --- |
-| `current` | the tree now: new stock plus patches already pushed in this rebase |
-| `patched` | what the patch recorded: old base plus the fork's change. stale context |
-
-usually: keep `current`'s stock, re-apply only the fork's delta.
+Explain each conflict before applying it. Ask for a decision when two incompatible behaviors remain. Once the stack is conflict-free, run `bun run export` to publish the new pinned base, move the workspace back to the stack tip with `jj new inugram`, then run `bun run setup` to restore the resource links and sync its submodules through Git.
 
 ## 4. conflict categories
 
@@ -72,7 +62,7 @@ the one question behind every conflict: does the fork's delta still apply to the
 
 | answer | action |
 | --- | --- |
-| applies as-is | re-apply onto `current` |
+| applies as-is | re-apply onto new stock |
 | its target moved | re-target it |
 | its target is gone | drop it, log to `TODO.md` |
 | incompatible or unclear | ask the user, then log |
@@ -80,14 +70,14 @@ the one question behind every conflict: does the fork's delta still apply to the
 | # | category | fix | how often |
 | --- | --- | --- | --- |
 | 1 | additive: both sides add at the same spot | keep both | most conflicts |
-| 2 | modernization: upstream rewrote the stock line (new signature, new param, dropped SDK guard, new API) | take `current`'s line, re-add only the fork's delta. check the patch so you do not mistake stock context for a fork edit | common |
+| 2 | modernization: upstream rewrote the stock line (new signature, new param, dropped SDK guard, new API) | take new stock's line, re-add only the fork's delta. check the patch so you do not mistake stock context for a fork edit | common |
 | 3 | re-target: upstream moved the code the fork hooked | find the new location, apply the intent there | occasional |
 | 4 | derived value: a literal that depends on counts (e.g. `%d/N`) | count it in the merged code. never pick a side for a number | rare |
 | 5 | upstream removed the target | drop the fork change, `rg` the symbol to find dangling refs | rare |
-| 6 | structural: upstream changed nesting | take `current`'s structure, insert the fork line, trace braces, check variable scope | rare |
+| 6 | structural: upstream changed nesting | take new stock's structure, insert the fork line, trace braces, check variable scope | rare |
 | 7 | architectural: two incompatible approaches | ask the user. if told to drop, log it. often "follow upstream" | rare |
 
-worked example: the maps patch wraps `getString(R.string.Hybrid)` in `if (MapsHelper.isHybridAvailable())`. upstream changed `LocaleController.getString` to `getString`. keep `current`'s call and wrap only that line in the guard.
+worked example: the maps patch wraps `getString(R.string.Hybrid)` in `if (MapsHelper.isHybridAvailable())`. upstream changed `LocaleController.getString` to `getString`. keep new stock's call and wrap only that line in the guard.
 
 do not over-verify: `src/fork` is untouched by the rebase, so its helpers and `InuConfig` items still resolve. verify only what your own edit caused: dangling refs, scope, brace balance, unused imports.
 
@@ -99,16 +89,16 @@ bun run build-debug
 
 run it outside the sandbox.
 
-- **new submodules:** `git -C worktree submodule update --init --recursive --depth 1`. `bun run setup` also does this, but it refuses while the stack diverges from `series`, so run it after the export.
+- **new submodules:** `git -C worktree submodule update --init --recursive --depth 1`. `bun run setup` also updates submodules and requires the stack to match `patches.toml`, so run it after the export.
 - **new gradle subprojects:** upstream may reference a project without `settings.gradle`. add it to the fork's `settings.gradle` (owned by `misc__build-support`): `include ':<name>'` plus `project(':<name>').projectDir = file('...')`.
 - **compile errors:** upstream renamed or moved something. fix the stock patch and the matching `src/fork` Kotlin. the symlink makes `src/fork` the same file in both places.
-- fix build errors in the patch that owns the line: `git -C worktree add -f <file>`, then `stg -C worktree refresh -p <patch>`.
+- fix build errors in the change that owns the line with `jj squash --into <change-id> <path>` from `worktree/`.
 
 do not build a debug apk unless the user asks.
 
 ## 6. smoke test
 
-only when the user asks. walk the basics with all toggles at defaults first: open a chat, the message menu, send text, photo and sticker, the profile, `settings → entinyGram` (every page opens, search finds a setting), the chat list title, the folder tabs. then the areas the rebase touched by hand. adb rules are in `craft`.
+only when the user asks. walk the basics with all toggles at defaults first: open a chat, the message menu, send text, photo and sticker, the profile, `settings в†’ entinyGram` (every page opens, search finds a setting), the chat list title, the folder tabs. then the areas the rebase touched by hand. adb rules are in `craft`.
 
 ## 7. finishing checks
 
@@ -116,9 +106,9 @@ a rebase is not done until every check passes.
 
 | # | check | command or action |
 | --- | --- | --- |
-| 1 | stack applied, no leftovers | `stg series \| rg -c '^-'` (0 unapplied), `git -C worktree diff --name-only --diff-filter=U` (empty), `rg -l -a '^(<<<<<<<\|>>>>>>>)' worktree/TMessagesProj/src/main/java` (empty) |
+| 1 | conflict-free stack | `jj -R worktree --ignore-working-copy log -r "conflicts() & ::inugram" --count` returns zero |
 | 2 | export | `bun run export` (before check 3) |
-| 3 | `patches/` matches the stack | `bun assets/scripts/pre-commit.ts && echo "SYNC OK"`. any output: re-export and investigate. never hand-edit `patches/` |
+| 3 | `patches/` matches the stack | `bun assets/scripts/export.ts --check`. on failure, re-export and investigate. never hand-edit `patches/` |
 | 4 | TL tables | `curl -fsSL https://raw.githubusercontent.com/mtcute/mtcute/refs/heads/master/packages/core/scripts/tl/data/int53-overrides.json -o $TMPDIR/int53-mtcute.json`, then `pnpm run generate-tl $TMPDIR/int53-mtcute.json`. fix every int53 warning in `assets/scripts/data/int53-overrides.json`: re-target renamed fields, drop removed ones, add missing ones in alphabetical order. add any new id or size long |
 | 5 | NotificationCenter typings | compare event names with stock (see `docs/scripts/rebase/`). reread every `postNotificationName` site of a changed event and update `sdk/types/android.notification-center.d.ts`. boolean to `boolean`, integer, long, float, double to `number`, random 64-bit ids to `number \| bigint`, string and character to `string`, `byte[]` to `Uint8Array`, other objects to `JavaObject`, null-passing slots to `\| null`, omitted slots to optional |
 | 6 | plugin chat history options | `rg -o 'public final static int OPTION_\w+' worktree/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java`. classify each option not in `LOCAL_MESSAGE_OPTIONS` or `REAL_MESSAGE_OPTIONS` (`PluginChatHistory`). log the left-out ones to `TODO.md` |
@@ -150,11 +140,10 @@ then hand back. report the new `APP_VERSION_CODE` so the user can name the commi
 
 | symptom | fix |
 | --- | --- |
-| `git -C worktree add` says "paths are ignored" | the worktree's `TMessagesProj/src/main/java` is gitignored though tracked. use `git add -f` |
 | `rg` says "binary file matches" | some stock files have a null byte (`MediaController.java`). use `rg -a` |
-| `stg refresh` says "resolve outstanding conflicts" | the resolved file was not `git add -f`'d |
-| `stg push -a` clears several patches, then stops | expected. the next conflict is the next patch |
-| a stock body reappears inside a patch | the patch carried it as context. take `current`'s body and re-add only the fork lines |
+| a stock body reappears inside a patch | the patch carried it as context. take new stock's body and re-add only the fork lines |
 | build fails in `jni`/native code with odd C++ errors | submodules are at old commits: `git submodule update --init` |
 
 for broad exploration (an upstream refactor across big files, or a 20k-46k line hotspot like `ChatActivity`, `PhotoViewer`, `MediaController`), dispatch an explore or general-purpose subagent with the patch name, the file and lines, and one precise question. resolve it yourself after the report.
+
+If upstream changes a linked stock resource, resolve the first patch by retaining its deletion. Run setup again after returning from a stock revision or changing a submodule pin.

@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sat, 1 Aug 2026 17:52:54 +0300
-Subject: Client-side AI compose with custom endpoints
-
----
- .../telegram/tgnet/ConnectionsManager.java    |  9 ++++++++
- .../ui/Components/ChatActivityEnterView.java  | 21 ++++++++++++++++++-
- 2 files changed, 29 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index 0000000..0000000 100644
+index 96a24a3aec..c714b6accd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -417,6 +417,9 @@ public class ConnectionsManager extends BaseController {
+@@ -417,6 +417,9 @@ private void sendRequestInternal(TLObject object, RequestDelegate onComplete, Re
          if (BuildVars.LOGS_ENABLED) {
              FileLog.d("send request " + object + " with token = " + requestToken);
          }
@@ -22,7 +12,7 @@ index 0000000..0000000 100644
          try {
              NativeByteBuffer buffer = new NativeByteBuffer(object.getObjectSize());
              object.serializeToStream(buffer);
-@@ -609,6 +612,12 @@ public class ConnectionsManager extends BaseController {
+@@ -609,6 +612,12 @@ public void cancelRequest(int token, boolean notifyServer) {
  
      public void cancelRequest(int token, boolean notifyServer, Runnable onCancelled) {
          Utilities.stageQueue.postRunnable(() -> {
@@ -36,10 +26,10 @@ index 0000000..0000000 100644
                  listenCancel(token, () -> {
                      Utilities.stageQueue.postRunnable(onCancelled);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 0000000..0000000 100644
+index f563306b0d..f5fc4e123e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -4061,6 +4061,22 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -4061,6 +4061,22 @@ public void draw(@NonNull Canvas canvas) {
          aiButton.setOnClickListener(v -> {
              MessagesController.getGlobalMainSettings().edit().putInt("aihintshown", 3).apply();
              final long dialogId = parentFragment != null ? parentFragment.getDialogId() : dialog_id;
@@ -62,7 +52,7 @@ index 0000000..0000000 100644
              if (richDraftActive) {
                  if (richDraftMessage == null) return;
                  new AIEditorAlert(getContext(), resourcesProvider)
-@@ -8412,7 +8428,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8412,7 +8428,9 @@ private void showAiButton(boolean show_) {
  
          if (shownAiButton == show) return;
          if (show) {
@@ -73,7 +63,7 @@ index 0000000..0000000 100644
          }
          shownAiButton = show;
          aiButton.setVisibility(View.VISIBLE);
-@@ -8437,6 +8455,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8437,6 +8455,7 @@ private void showAiButton(boolean show_) {
              }
  
              if (

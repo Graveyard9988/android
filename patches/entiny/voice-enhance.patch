@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 24 Nov 2026 23:32:05 +0200
-Subject: Add platform gain and noise suppression effects to the voice recorder behind a toggle.
-
----
- .../org/telegram/utils/recorder/audio/AudioCapture.java     | 6 ++++++
- 1 file changed, 6 insertions(+)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/audio/AudioCapture.java b/TMessagesProj/src/main/java/org/telegram/utils/recorder/audio/AudioCapture.java
-index 0000000..0000000 100644
+index 8a53e6b15b..2a8715c766 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/audio/AudioCapture.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/audio/AudioCapture.java
-@@ -67,6 +67,7 @@ final class AudioCapture {
+@@ -67,6 +67,7 @@ interface Callback {
  
      // Capture thread.
      private AudioRecord audioRecord;
@@ -19,7 +10,7 @@ index 0000000..0000000 100644
      private long capturedSamples;
      private long lastProgressMs;
  
-@@ -153,6 +154,7 @@ final class AudioCapture {
+@@ -153,6 +154,7 @@ private void startCapture() {
              if (audioRecord.getRecordingState() != AudioRecord.RECORDSTATE_RECORDING) {
                  throw new IllegalStateException("Unable to start AudioRecord");
              }
@@ -27,7 +18,7 @@ index 0000000..0000000 100644
              diagnostics.log("AudioRecord started: minBufferBytes=" + minimumBufferSize
                      + ", bufferBytes=" + audioRecordBufferSize
                      + ", sessionId=" + audioRecord.getAudioSessionId());
-@@ -210,6 +212,10 @@ final class AudioCapture {
+@@ -210,6 +212,10 @@ private void stopCapture(@Nullable Exception failure) {
          if (failure != null) {
              diagnostics.error("capture failed", failure);
          }

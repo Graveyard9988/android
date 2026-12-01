@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Tue, 3 Nov 2026 21:18:04 +0400
-Subject: fix status bar icon color when expanding or closing chat preview
-
----
- .../main/java/org/telegram/ui/ActionBar/ActionBarLayout.java  | 4 ++--
- 1 file changed, 2 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-index 0000000..0000000 100644
+index aabd9711fc..7c764bb466 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-@@ -2631,7 +2631,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -2631,7 +2631,7 @@ public void onAnimationEnd(Animator animation) {
          fragment.setInMenuMode(false);
  
          try {
@@ -20,7 +11,7 @@ index 0000000..0000000 100644
          } catch (Exception ignore) {}
      }
  
-@@ -2675,7 +2675,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -2675,7 +2675,7 @@ public void closeLastFragment(boolean animated, boolean forceNoAnimation) {
          }
  
          if (previousFragment != null) {

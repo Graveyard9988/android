@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sat, 24 Oct 2026 21:39:19 +0300
-Subject: Show unread counter on the All chats tab on cold start
-
----
- .../src/main/java/org/telegram/messenger/MessagesStorage.java  | 3 ++-
- .../src/main/java/org/telegram/ui/DialogsActivity.java         | 2 +-
- 2 files changed, 3 insertions(+), 2 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 0000000..0000000 100644
+index f8eae0f869..6369a84c99 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -2989,7 +2989,8 @@ public class MessagesStorage extends BaseController {
+@@ -2989,7 +2989,8 @@ private void calcUnreadCounters(boolean apply) {
                  /*if (BuildVars.DEBUG_VERSION) {
                      FileLog.d("unread chat " + did + " counters = " + unread + " and " + mentions);
                  }*/
@@ -23,10 +13,10 @@ index 0000000..0000000 100644
                      int encryptedChatId = DialogObject.getEncryptedChatId(did);
                      if (!encryptedToLoad.contains(encryptedChatId)) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 0000000..0000000 100644
+index 67459d0ac2..f4bd2ac5bf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3713,7 +3713,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3713,7 +3713,7 @@ public int getTabCounter(int tabId) {
                      if (desu.inugram.InuConfig.FOLDERS_UNREAD_COUNTER_MODE.getValue() == desu.inugram.InuConfig.FoldersUnreadCounterModeItem.HIDE) {
                          return 0;
                      }

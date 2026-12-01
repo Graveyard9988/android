@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Wed, 30 Sep 2026 17:57:13 +0300
-Subject: ai summary inline
-
----
- .../main/java/org/telegram/messenger/TranslateController.java   | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/TranslateController.java b/TMessagesProj/src/main/java/org/telegram/messenger/TranslateController.java
-index 0000000..0000000 100644
+index 2418fb6133..4277db173a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/TranslateController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/TranslateController.java
-@@ -136,7 +136,7 @@ public class TranslateController extends BaseController {
+@@ -136,7 +136,7 @@ public static boolean isSummarizable(MessageObject messageObject) {
          return (
              messageObject != null &&
              messageObject.messageOwner != null &&

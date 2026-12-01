@@ -2,12 +2,8 @@ import fs from 'node:fs/promises'
 import { join } from 'node:path'
 import { chalk } from 'zx'
 import { patchesDir } from './config.js'
-import {
-  patchNameFromSeriesEntry,
-  readSeries,
-  success,
-  warn,
-} from './lib.js'
+import { success, warn } from './lib.js'
+import { readManifest } from './patch-stack.js'
 
 interface ChangedLine {
   file: string
@@ -189,24 +185,16 @@ if (args.size > 0) {
   throw new Error(`Unknown argument: ${[...args][0]}`)
 }
 
-const seriesEntries = await readSeries()
-const patches = seriesEntries.map(patchNameFromSeriesEntry)
+const patches = [...(await readManifest()).keys()]
 const patchContents = await Promise.all(
-  seriesEntries.map(entry => fs.readFile(join(patchesDir, entry), 'utf8')),
+  patches.map(patch => fs.readFile(join(patchesDir, patch), 'utf8')),
 )
 const patchIndexes = new Map(patches.map((patch, index) => [patch, index]))
 
 const structuralFindings: string[] = []
-const seenSeriesEntries = new Set<string>()
-for (let index = 0; index < seriesEntries.length; index++) {
-  const entry = seriesEntries[index]
-  const content = patchContents[index]
-  if (seenSeriesEntries.has(entry)) {
-    structuralFindings.push(`duplicate series entry: ${entry}`)
-  }
-  seenSeriesEntries.add(entry)
-  if (!/^diff --git /m.test(content)) {
-    structuralFindings.push(`empty patch: ${entry}`)
+for (const [index, patch] of patches.entries()) {
+  if (!/^diff --git /m.test(patchContents[index])) {
+    structuralFindings.push(`empty patch: ${patch}`)
   }
 }
 
@@ -314,7 +302,7 @@ const partialOverwrites = [...overwrites.values()]
 
 if (reversions.length === 0 && partialOverwrites.length === 0) {
   success(`No patch overwrites found across ${patches.length} patches`)
-  process.exit(0)
+  process.exit(process.exitCode)
 }
 
 if (reversions.length > 0) {

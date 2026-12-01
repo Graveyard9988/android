@@ -1,14 +1,5 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Mon, 31 Aug 2026 05:05:44 +0400
-Subject: fix channel reaction configuration page - all->off and vice versa
-
----
- .../ChatCustomReactionsEditActivity.java      | 25 ++++++++++++++++---
- 1 file changed, 22 insertions(+), 3 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ChatCustomReactionsEditActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ChatCustomReactionsEditActivity.java
-index 0000000..0000000 100644
+index 49acbb2f65..fb5110db7c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ChatCustomReactionsEditActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ChatCustomReactionsEditActivity.java
 @@ -109,6 +109,7 @@ public class ChatCustomReactionsEditActivity extends BaseFragment implements Not
@@ -19,7 +10,7 @@ index 0000000..0000000 100644
  
      private final int maxReactionsCount = getMessagesController().boostsChannelLevelMax;
      private boolean emojiKeyboardVisible = false;
-@@ -271,7 +272,7 @@ public class ChatCustomReactionsEditActivity extends BaseFragment implements Not
+@@ -271,7 +272,7 @@ protected void onDetachedFromWindow() {
              if (enableReactionsCell.isChecked() && paidCheckCell != null && paidCheckCell.isChecked()) {
                  toggleStarsEnabled();
              }
@@ -28,7 +19,7 @@ index 0000000..0000000 100644
          });
          reactionsInfoCell = new TextInfoPrivacyCell(context, 12, resourceProvider);
          ThemeBind.textColor(reactionsInfoCell.getTextView(), Theme.key_windowBackgroundWhiteGrayText4);
-@@ -523,6 +524,7 @@ public class ChatCustomReactionsEditActivity extends BaseFragment implements Not
+@@ -523,6 +524,7 @@ public void onFactorChangeFinished(int id, float finalFactor, FactorAnimator cal
          initialSelectedEmojis.putAll(selectedEmojisMap);
          initialPaid = paid;
          initialSelectedType = selectedType;
@@ -36,7 +27,7 @@ index 0000000..0000000 100644
  
          fragmentView = rootLayout;
          return rootLayout;
-@@ -835,7 +837,7 @@ public class ChatCustomReactionsEditActivity extends BaseFragment implements Not
+@@ -835,7 +837,7 @@ private boolean checkChangesBeforeExit(boolean invoked) {
          if (boostsStatus != null && boostsStatus.level < selectedCustomReactions) {
              hasChanges = false;
          }
@@ -45,7 +36,7 @@ index 0000000..0000000 100644
              hasChanges = true;
          }
          if (invoked && hasChanges) {
-@@ -856,7 +858,7 @@ public class ChatCustomReactionsEditActivity extends BaseFragment implements Not
+@@ -856,7 +858,7 @@ private void checkMaxCustomReactions(boolean withToast) {
          if (boostsStatus == null) {
              return;
          }
@@ -54,7 +45,7 @@ index 0000000..0000000 100644
              selectedType = SELECT_TYPE_SOME;
          }
          selectedCustomReactions = grabReactions(true).size();
-@@ -873,6 +875,23 @@ public class ChatCustomReactionsEditActivity extends BaseFragment implements Not
+@@ -873,6 +875,23 @@ private void checkMaxCustomReactions(boolean withToast) {
          }
      }
  

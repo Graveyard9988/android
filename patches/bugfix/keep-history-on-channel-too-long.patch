@@ -1,19 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Sun, 18 Oct 2026 00:54:43 +0200
-Subject: keep cached channel history on updateChannelDifferenceTooLong and drop messages missing from loaded history
-
----
- .../telegram/messenger/MediaController.java   |  3 +-
- .../messenger/MessagesController.java         |  3 +
- .../telegram/messenger/MessagesStorage.java   | 60 ++++++++++++++++++-
- 3 files changed, 62 insertions(+), 4 deletions(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 0000000..0000000 100644
+index 9e92b076fb..0872dbcf4b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -2013,7 +2013,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -2013,7 +2013,8 @@ public void didReceivedNotification(int id, int account, Object... args) {
              }
          } else if (id == NotificationCenter.removeAllMessagesFromDialog) {
              long did = (Long) args[0];
@@ -24,10 +13,10 @@ index 0000000..0000000 100644
              }
          } else if (id == NotificationCenter.musicDidLoad) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 0000000..0000000 100644
+index 5164fff9bf..f5e093e9c7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -12140,6 +12140,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12140,6 +12140,9 @@ private void loadMessagesInternal(long dialogId, long mergeDialogId, boolean loa
                          if (res.messages.size() > count) {
                              res.messages.remove(0);
                          }
@@ -38,10 +27,10 @@ index 0000000..0000000 100644
                          if (offset_date != 0 && !res.messages.isEmpty()) {
                              mid = res.messages.get(res.messages.size() - 1).id;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 0000000..0000000 100644
+index 358067e8db..815d717248 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -11935,7 +11935,7 @@ public class MessagesStorage extends BaseController {
+@@ -11935,7 +11935,7 @@ public void overwriteChannel(long channelId, TLRPC.TL_updates_channelDifferenceT
  
                  database.executeFast("DELETE FROM chat_pinned_count WHERE uid = " + did).stepThis().dispose();
                  database.executeFast("DELETE FROM chat_pinned_v2 WHERE uid = " + did).stepThis().dispose();
@@ -50,7 +39,7 @@ index 0000000..0000000 100644
                  database.executeFast("DELETE FROM bot_keyboard WHERE uid = " + did).stepThis().dispose();
                  database.executeFast("DELETE FROM bot_keyboard_topics WHERE uid = " + did).stepThis().dispose();
                  database.executeFast("UPDATE media_counts_v2 SET old = 1 WHERE uid = " + did).stepThis().dispose();
-@@ -11990,6 +11990,59 @@ public class MessagesStorage extends BaseController {
+@@ -11990,6 +11990,59 @@ public void overwriteChannel(long channelId, TLRPC.TL_updates_channelDifferenceT
          });
      }
  
@@ -110,7 +99,7 @@ index 0000000..0000000 100644
      public void putChannelViews(LongSparseArray<SparseIntArray> channelViews, LongSparseArray<SparseIntArray> channelForwards, LongSparseArray<SparseArray<TLRPC.MessageReplies>> channelReplies, boolean addReply) {
          if (isEmpty(channelViews) && isEmpty(channelForwards) && isEmpty(channelReplies)) {
              return;
-@@ -16777,8 +16830,9 @@ public class MessagesStorage extends BaseController {
+@@ -16777,8 +16830,9 @@ public void putMessages(TLRPC.messages_Messages messages, long dialogId, int loa
  
                      if (load_type == LOAD_BACKWARD) {
                          int minId = messages.messages.get(messages.messages.size() - 1).id;

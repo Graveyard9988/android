@@ -1,17 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.pet>
-Date: Sat, 24 Oct 2026 16:32:52 +0400
-Subject: fix personal channel post in profile stuck on an older cached message
-
----
- .../main/java/org/telegram/ui/Cells/ProfileChannelCell.java  | 5 ++++-
- 1 file changed, 4 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileChannelCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileChannelCell.java
-index 0000000..0000000 100644
+index 22494d2c86..6a1b320290 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileChannelCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileChannelCell.java
-@@ -302,6 +302,9 @@ public class ProfileChannelCell extends FrameLayout implements Theme.Colorable {
+@@ -302,6 +302,9 @@ public void fetch(long channel_id, int message_id) {
                          }
                      }
                      cursor.dispose();
@@ -21,7 +12,7 @@ index 0000000..0000000 100644
  
                      if (!messages.isEmpty()) {
                          if (!usersToLoad.isEmpty()) {
-@@ -371,7 +374,7 @@ public class ProfileChannelCell extends FrameLayout implements Theme.Colorable {
+@@ -371,7 +374,7 @@ public void fetch(long channel_id, int message_id) {
  
                              if (!res.messages.isEmpty()) {
                                  messageObjects.clear();

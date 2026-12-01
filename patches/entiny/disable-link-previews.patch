@@ -1,18 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 2 Nov 2026 21:49:27 +0200
-Subject: Disable link previews
-
----
- .../java/org/telegram/messenger/SendMessagesHelper.java   | 8 +++++++-
- .../src/main/java/org/telegram/ui/ChatActivity.java       | 3 +++
- 2 files changed, 10 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 0000000..0000000 100644
+index 673d8b3afe..0a77d95990 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -3650,7 +3650,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -3650,7 +3650,7 @@ public int editMessage(MessageObject messageObject, String message, boolean sear
          if (message != null) {
              req.message = message;
              req.flags |= 2048;
@@ -21,7 +11,7 @@ index 0000000..0000000 100644
          }
          if (messageObject.messageOwner != null && (messageObject.messageOwner.flags & 1073741824) != 0) {
              req.quick_reply_shortcut_id = messageObject.messageOwner.quick_reply_shortcut_id;
-@@ -4540,6 +4540,12 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -4540,6 +4540,12 @@ public void sendMessage(SendMessageParams sendMessageParams) {
          PollSendParams pollSendParams = sendMessageParams.pollSendParams;
          TL_iv.RichMessage richMessage = sendMessageParams.richMessage;
  
@@ -35,10 +25,10 @@ index 0000000..0000000 100644
              peer = -sendMessageChatArguments.welcomeMessageChatId;
              user = null;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0000000..0000000 100644
+index dd18d88446..69908ab4cf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -14982,6 +14982,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -14984,6 +14984,9 @@ public void searchLinks(final CharSequence charSequence, final boolean force) {
      }
  
      public void searchLinks(final CharSequence charSequence, final boolean force, final boolean inu_force) {

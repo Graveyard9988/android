@@ -1,19 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Thu, 9 Apr 2026 16:08:08 +0300
-Subject: toggle minimizing of the sticker creator button in recent stickers
-
----
- .../telegram/messenger/MediaDataController.java |  2 +-
- .../telegram/ui/Cells/StickerSetNameCell.java   |  7 +++++++
- .../org/telegram/ui/Components/EmojiView.java   | 17 +++++++++++++++++
- 3 files changed, 25 insertions(+), 1 deletion(-)
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-index 0000000..0000000 100644
+index bd42b9cb75..d78a9712e5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-@@ -920,7 +920,7 @@ public class MediaDataController extends BaseController {
+@@ -920,7 +920,7 @@ public ArrayList<TLRPC.Document> getRecentStickers(int type, boolean firstEmpty)
          }
          int limit = desu.inugram.InuConfig.SHOW_ALL_RECENT_STICKERS.getValue() ? arrayList.size() : 20;
          ArrayList<TLRPC.Document> result = new ArrayList<>(arrayList.subList(0, Math.min(arrayList.size(), limit)));
@@ -23,10 +12,10 @@ index 0000000..0000000 100644
          }
          return result;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/StickerSetNameCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/StickerSetNameCell.java
-index 0000000..0000000 100644
+index 4642573cc4..86739d23e9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/StickerSetNameCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/StickerSetNameCell.java
-@@ -207,6 +207,13 @@ public class StickerSetNameCell extends FrameLayout {
+@@ -207,6 +207,13 @@ public void setEdit(View.OnClickListener whenClickedEdit) {
          editView.setOnClickListener(whenClickedEdit);
      }
  
@@ -41,10 +30,10 @@ index 0000000..0000000 100644
          textView.setOnClickListener(listener);
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java
-index 0000000..0000000 100644
+index e820d96a52..05894a8f89 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java
-@@ -165,6 +165,7 @@ import java.util.List;
+@@ -165,6 +165,7 @@
  import java.util.Map;
  import java.util.Objects;
  
@@ -52,7 +41,7 @@ index 0000000..0000000 100644
  import me.vkryl.android.animator.BoolAnimator;
  import me.vkryl.android.animator.FactorAnimator;
  import me.vkryl.core.BitwiseUtils;
-@@ -7067,6 +7068,11 @@ public class EmojiView extends FrameLayout implements
+@@ -7067,6 +7068,11 @@ public void getItemOffsets(@NonNull Rect outRect, @NonNull View view, @NonNull R
                              ((ChatActivity) fragment).openAttachMenuForCreatingSticker();
                          }
                      });
@@ -64,7 +53,7 @@ index 0000000..0000000 100644
  
                      final ImageView icon = new ImageView(context);
                      icon.setImageResource(R.drawable.menu_sticker_add);
-@@ -7161,6 +7167,17 @@ public class EmojiView extends FrameLayout implements
+@@ -7161,6 +7167,17 @@ public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
                              }
                          } else if (object == recentStickers) {
                              cell.setText(getString(R.string.RecentStickers), R.drawable.msg_close, getString(R.string.ClearRecentStickersAlertTitle));

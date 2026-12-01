@@ -88,7 +88,7 @@ export function commitLine(c: Commit): string | null {
   const m = first.match(/^\[([a-z-]+)\]\s*(.+)$/i)
   if (m && SERVICE_AREAS.has(m[1].toLowerCase())) return null
   const subject = (m ? m[2] : first).trim()
-  if (!subject || /^(?:crowdin|export patches|export stgit|update series|temp(?:orary)? debug|debug)/i.test(subject)) return null
+  if (!subject || /^(?:crowdin|export patches|export stgit|temp(?:orary)? debug|debug)/i.test(subject)) return null
   return subject.charAt(0).toUpperCase() + subject.slice(1)
 }
 
