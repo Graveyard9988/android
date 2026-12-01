@@ -110,6 +110,7 @@ entinygram is built on top of [inugram](https://github.com/teidesu/inugram). for
 
 - **no forward limit** — "forward all messages" in the chat menu sends the whole chat or topic in batches of 100, oldest first, to any chats you pick. chats and shared media get "select all" in the selection menu for everything already loaded (up to 100 messages in a chat). idea and credit: [@zwylair](https://t.me/zwylair) and his NoForwardLimit plugin
 - **round videos** — send from the gallery, zoom slider with presets, pinch zoom, exposure with AE lock, up to 720p with 60 fps and video bitrate up to 2 Mbps or an auto mode that keeps a full minute under the round size limit. 512p stays round, 720p is sent as regular video
+- **no-quote forward in the selection bar** — a button beside forward sends the selected messages without the sender's name, including to several chats, saved messages or on a schedule; it can be hidden in chat settings - *ported from [Novagram](https://github.com/Novagramorg/android) (@azadevs)*
 - **send as sticker** — long-press send on photos to send 512 px stickers
 - **confirm before sending** voice, video messages, stickers and gifs, keep screen on while recording
 - **voice enhance** — automatic gain on recorded voice messages, with platform noise suppression when rnnoise is off

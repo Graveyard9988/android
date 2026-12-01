@@ -2238,6 +2238,9 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     val SELECTION_BOTTOM_NO_QUOTE = BoolItem("selection_bottom_no_quote", false)
 
     @JvmField
+    val SELECTION_TOP_NO_QUOTE = BoolItem("selection_top_no_quote", true)
+
+    @JvmField
     val FEED_ENABLED = BoolItem("feed_enabled", false)
 
     @JvmField

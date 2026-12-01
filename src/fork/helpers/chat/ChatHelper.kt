@@ -2419,6 +2419,13 @@ object ChatHelper {
         pendingHideCaption = false
     }
 
+    /** every selection forward resets the flags right before the picker opens, so a cancelled No-Quote pick can't leak into a later plain forward */
+    @JvmStatic
+    fun prepareForward(hideAuthor: Boolean) {
+        clearForwardFlags()
+        pendingHideAuthor = hideAuthor
+    }
+
     @JvmStatic
     fun applyForwardOptionsToPreview(params: MessagePreviewParams?) {
         if (params == null) return

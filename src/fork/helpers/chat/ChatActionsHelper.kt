@@ -82,6 +82,7 @@ object ChatActionsHelper {
     const val ACTION_SEL_FORWARD_NO_QUOTE = 1507
     const val ACTION_SEL_DOWNLOADS = 1508
     const val ACTION_SEL_SELECT_ALL = 1509
+    const val ACTION_NO_QUOTE_FORWARD = 1510
     private const val SELECT_ALL_LIMIT = 100
     private const val SELECTION_RENDER_DEBOUNCE_MS = 32L
 
@@ -640,6 +641,7 @@ object ChatActionsHelper {
             ChatMenuConfig.Item.GHOST_MODE.id -> GhostHelper.showChatOverridesDialog(activity, activity.currentAccount, activity.dialogId)
 
             ACTION_SELECT_RANGE -> fillSelectionGaps(activity)
+            ACTION_NO_QUOTE_FORWARD -> forwardSelectionNoQuote(activity)
             ACTION_SEL_SELECT_ALL -> selectAllLoaded(activity)
             ACTION_SEL_SAVE, ACTION_SEL_FORWARD_NO_QUOTE, ACTION_SEL_GALLERY, ACTION_SEL_DOWNLOADS ->
                 return selectionMenus[activity]?.let { handleSelectionClick(it, id) } ?: false
@@ -858,6 +860,34 @@ object ChatActionsHelper {
         activity.actionModeViews.add(overflow)
     }
 
+    /** No-Quote forward right after Forward in the selection bar; absent wherever stock has no Forward (saved messages, secret chats) */
+    @JvmStatic
+    fun addNoQuoteForwardItem(activity: ChatActivity, actionMode: ActionBarMenu, forwardId: Int) {
+        val forward = actionMode.getItem(forwardId) ?: return
+        val item = actionMode.addItemWithWidth(
+            ACTION_NO_QUOTE_FORWARD,
+            R.drawable.msg_share,
+            AndroidUtilities.dp(48f),
+            LocaleController.getString(R.string.InuForwardNoQuote),
+        )
+        actionMode.removeView(item)
+        actionMode.addView(item, actionMode.indexOfChild(forward) + 1)
+        item.visibility = if (InuConfig.SELECTION_TOP_NO_QUOTE.value) View.VISIBLE else View.GONE
+        activity.actionModeViews.add(item)
+    }
+
+    /** keeps the top No-Quote button in lockstep with stock Forward: same enabled state, dimmed together, hidden together */
+    @JvmStatic
+    fun syncNoQuoteForwardItem(activity: ChatActivity, enabled: Boolean, fullAlpha: Boolean, forwardVisible: Boolean) {
+        val item = activity.actionBar?.createActionMode()?.getItem(ACTION_NO_QUOTE_FORWARD) ?: return
+        item.isEnabled = enabled
+        item.alpha = if (fullAlpha) 1f else 0.5f
+        item.visibility = if (forwardVisible && InuConfig.SELECTION_TOP_NO_QUOTE.value) View.VISIBLE else View.GONE
+    }
+
+    private fun isNoQuoteForwardItemShown(activity: ChatActivity): Boolean =
+        activity.actionBar?.createActionMode()?.getItem(ACTION_NO_QUOTE_FORWARD)?.visibility == View.VISIBLE
+
     @JvmStatic
     fun createSharedMediaMenu(
         layout: SharedMediaLayout,
@@ -1045,7 +1075,8 @@ object ChatActionsHelper {
         val canSaveToGallery = hasMedia && canForward
         val canSaveToDownloads = hasFiles && canForward
         overflow.setSubItemShown(ACTION_SEL_SAVE, canSave)
-        overflow.setSubItemShown(ACTION_SEL_FORWARD_NO_QUOTE, canForward)
+        // the top-bar button already offers it, no need for a second copy in the overflow
+        overflow.setSubItemShown(ACTION_SEL_FORWARD_NO_QUOTE, canForward && !(chat != null && isNoQuoteForwardItemShown(chat)))
         overflow.setSubItemShown(ACTION_SEL_GALLERY, canSaveToGallery)
         overflow.setSubItemShown(ACTION_SEL_DOWNLOADS, canSaveToDownloads)
         if (chat != null) {
@@ -1169,9 +1200,7 @@ object ChatActionsHelper {
 
     @JvmStatic
     fun forwardSelectionNoQuote(activity: ChatActivity) {
-        ChatHelper.clearForwardFlags()
-        activity.openForward(true)
-        ChatHelper.pendingHideAuthor = true
+        activity.openForward(true, true)
     }
 
     private fun translateSelection(activity: ChatActivity) {

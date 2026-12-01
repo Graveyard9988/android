@@ -1,0 +1,48 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: entinyGram <entinygram@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 03:50:00 +0330
+Subject: No-Quote forward button next to Forward in the selection bar
+
+---
+ .../main/java/org/telegram/ui/ChatActivity.java | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -11187,6 +11187,7 @@ public class ChatActivity extends BaseFragment implements
+             actionModeViews.add(actionMode.addItemWithWidth(delete, R.drawable.msg_delete, dp(48), LocaleController.getString(R.string.Delete)));
+         }
+         ChatActionsHelper.addActionModeItems(this, actionMode, edit);
++        ChatActionsHelper.addNoQuoteForwardItem(this, actionMode, forward);
+         actionMode.setItemVisibility(edit, canEditMessagesCount == 1 && selectedMessagesIds[0].size() + selectedMessagesIds[1].size() == 1 ? View.VISIBLE : View.GONE);
+         actionMode.setItemVisibility(copy, (desu.inugram.helpers.restrictions.RestrictedFeaturesHelper.copyAllowed() || !isPeerNoForwards()) && selectedMessagesCanCopyIds[0].size() + selectedMessagesCanCopyIds[1].size() != 0 ? View.VISIBLE : View.GONE);
+         actionMode.setItemVisibility(star, selectedMessagesCanStarIds[0].size() + selectedMessagesCanStarIds[1].size() != 0 ? View.VISIBLE : View.GONE);
+@@ -13226,6 +13227,10 @@ public class ChatActivity extends BaseFragment implements
+     }
+ 
+     public void openForward(boolean fromActionBar) {
++        openForward(fromActionBar, false);
++    }
++
++    public void openForward(boolean fromActionBar, boolean hideAuthor) {
+         if (isPeerNoForwards() || hasSelectedNoforwardsMessage()) {
+             // We should update text if user changed locale without re-opening chat activity
+             String str;
+@@ -13290,6 +13295,7 @@ public class ChatActivity extends BaseFragment implements
+         if (selectionReactionsOverlay != null && selectionReactionsOverlay.isVisible()) {
+             selectionReactionsOverlay.setHiddenByScroll(true);
+         }
++        ChatHelper.prepareForward(hideAuthor);
+         Bundle args = new Bundle();
+         args.putBoolean("onlySelect", true);
+         args.putInt("dialogsType", DialogsActivity.DIALOGS_TYPE_FORWARD);
+@@ -20795,6 +20801,7 @@ public class ChatActivity extends BaseFragment implements
+                 if (forwardItem != null) {
+                     forwardItem.setVisibility(hasSendError ? View.GONE : View.VISIBLE);
+                 }
++                ChatActionsHelper.syncNoQuoteForwardItem(this, cantForwardMessagesCount == 0 || noforwards, cantForwardMessagesCount == 0, forwardItem != null && !hasSendError);
+                 if (saveItem != null) {
+                     saveItem.setVisibility(((canSaveMusicCount > 0 && canSaveDocumentsCount == 0) || (canSaveMusicCount == 0 && canSaveDocumentsCount > 0)) && cantSaveMessagesCount == 0 ? View.VISIBLE : View.GONE);
+                     saveItem.setContentDescription(canSaveMusicCount > 0 ? LocaleController.getString(R.string.SaveToMusic) : LocaleController.getString(R.string.SaveToDownloads));
