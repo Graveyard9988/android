@@ -246,8 +246,7 @@
     <string name="InuAutoSaveStoriesInfo">هر استوری‌ای را که باز می‌کنید یک‌بار در گالری ذخیره می‌کند. استوری‌های خودتان رد می‌شوند.</string>
     <string name="InuAutoTranslateAll">ترجمه خودکار هر گفتگو</string>
     <string name="InuAutoTranslateAllInfo">ترجمه گفتگو به‌طور پیش‌فرض همه‌جا روشن شود؛ خاموش کردن برای هر گفتگو به‌خاطر سپرده می‌شود.</string>
-    <string name="InuAutoUpdateCheck">بررسی به‌روزرسانی</string>
-    <string name="InuAutoUpdateCheckInfo">کانال CI برنامه entinyGram را به‌طور دوره‌ای برای نسخه‌های جدید بررسی می‌کند و دانلود را پیشنهاد می‌دهد.</string>
+    <string name="InuAutoUpdateCheck">بررسی خودکار به‌روزرسانی‌ها</string>
     <string name="InuAvailableFonts">فونت‌های موجود</string>
     <string name="InuAvatarCorners">گوشه‌های آواتار</string>
     <string name="InuAvatarCornersLeft">تیز</string>
@@ -340,7 +339,6 @@
     <string name="InuBottomTabsHideProfileAvatar">استفاده از نماد به جای تصویر نمایه</string>
     <string name="InuBottomTabsOrder">ترتیب زبانه‌ها</string>
     <string name="InuBottomTabsOrderInfo">دستگیره‌ها را بکشید تا ترتیب تغییر کند. زبانهٔ گفتگوها همیشه در دسترس است.</string>
-    <string name="InuBottomTabsPreviewEmpty">گفتگوهای شما اینجا نمایش داده می‌شوند</string>
     <string name="InuBottomTabsStyle">سبک نوار پیمایش</string>
     <string name="InuBottomTabsWidth">پهنای نوار شناور</string>
     <string name="InuBottomTabsWidthStandard">استاندارد</string>
@@ -578,7 +576,9 @@
     <string name="InuDeleteForBothMessages">پیام‌ها</string>
     <string name="InuDeleteMyMessages">حذف پیام‌های من</string>
     <string name="InuDeleteMyMessagesConfirm">هر پیامی که در این گفتگو فرستاده‌اید برای همه حذف می‌شود. قابل بازگشت نیست.</string>
-    <string name="InuDeleteMyMessagesDone">%1$d پیام شما حذف شد</string>
+    <plurals name="InuDeleteOwnMessagesDone">
+        <item quantity="other">%1$d پیام شما حذف شد</item>
+    </plurals>
     <string name="InuDeleteMyMessagesStarted">در حال حذف پیام‌های شما…</string>
     <string name="InuDeleteMyMessagesTitle">پیام‌های من حذف شوند؟</string>
     <string name="InuDeleteMyReactions">حذف واکنش‌های من</string>
@@ -2388,7 +2388,6 @@
     <string name="InuUpdateNotificationChannel">به‌روزرسانی‌های برنامه</string>
     <string name="InuUpdates">به‌روزرسانی‌ها</string>
     <string name="InuUpdatesIncludeBeta">دریافت به‌روزرسانی‌های آزمایشی</string>
-    <string name="InuUpdatesIncludeBetaInfo">نسخه‌های پیش‌انتشار/آزمایشی را هم پیشنهاد بده. این‌ها نسخه‌های آزمایشی هستند و نیازی نیست برای همه فعال شوند؛ ممکن است با به‌روزرسانی‌های مکرر مزاحم شوند.</string>
     <string name="InuUserProfile">نمایه کاربر</string>
     <string name="InuUseSystemEmoji">استفاده از ایموجی سیستم</string>
     <string name="InuUseSystemEmojiInfo">ایموجی‌ها را به‌جای مجموعه تلگرام با فونت سیستم می‌کشد. برای اعمال در همه جا برنامه را دوباره راه‌اندازی کنید.</string>
@@ -2469,11 +2468,12 @@
     <string name="InuSlopMovedToPlugin">این قابلیت به‌صورت افزونهٔ رسمی entinyGram در دسترس است.</string>
     <string name="InuSlopPluginless">برای نصب افزونهٔ رسمی entinyGram، به نسخهٔ دارای پشتیبانی از افزونه بروید.</string>
     <string name="InuSlopOpenPlugin">باز کردن افزونه</string>
-    <string name="InuUpdateCheckNow">بررسی به‌روزرسانی‌ها</string>
+    <string name="InuUpdateCheckNow">اکنون بررسی کن</string>
+    <string name="InuUpdateLastChecked">آخرین بررسی: %1$s</string>
     <string name="InuUpdateCurrent">به‌روزرسانی در دسترس نیست</string>
     <string name="InuUpdateCheckFailed">بررسی به‌روزرسانی‌ها ممکن نبود</string>
-    <string name="InuBuildPluginless">نسخهٔ فعلی: بدون افزونه</string>
-    <string name="InuBuildFull">نسخهٔ فعلی: با پشتیبانی از افزونه</string>
+    <string name="InuBuildPluginless">از نسخهٔ بدون افزونه استفاده می‌کنید. **رفتن به نسخهٔ کامل >**</string>
+    <string name="InuBuildFull">از نسخهٔ کامل استفاده می‌کنید. **رفتن به نسخهٔ بدون افزونه >**</string>
     <string name="InuSwitchToFull">رفتن به نسخهٔ دارای افزونه</string>
     <string name="InuSwitchToPluginless">رفتن به نسخهٔ بدون افزونه</string>
     <string name="InuSwitchPreparing">در حال یافتن نسخهٔ دیگر…</string>

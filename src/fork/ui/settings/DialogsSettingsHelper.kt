@@ -9,6 +9,7 @@ import desu.inugram.helpers.dialogs.DialogsFabHelper
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessagesStorage
+import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
 import org.telegram.ui.ActionBar.AlertDialog
@@ -22,9 +23,7 @@ object DialogsSettingsHelper {
     fun filterPreview(page: SchemaPageActivity): FilterTabsPreviewCell? = page.peek(KEY_FILTER_PREVIEW)
 
     fun filterPreviewItem(page: SchemaPageActivity, id: Int): UItem {
-        val existing = filterPreview(page)
-        val cell = existing ?: page.remember(KEY_FILTER_PREVIEW) { FilterTabsPreviewCell(page.context) }
-        if (existing != null) cell.refresh()
+        val cell = page.remember(KEY_FILTER_PREVIEW) { FilterTabsPreviewCell(page.context) }
         return UItem.asCustom(id, cell)
     }
 
@@ -59,13 +58,16 @@ object DialogsSettingsHelper {
                 else -> 0
             },
         ) { which ->
-            InuConfig.FOLDERS_DISPLAY_MODE.value = when (which) {
+            val mode = when (which) {
                 1 -> InuConfig.FoldersDisplayModeItem.ICONS_ONLY
                 2 -> InuConfig.FoldersDisplayModeItem.TITLES_AND_ICONS
                 else -> InuConfig.FoldersDisplayModeItem.TITLES
             }
-            filterPreview(page)?.refresh()
-            page.rebuildAll()
+            if (InuConfig.FOLDERS_DISPLAY_MODE.value == mode) return@show
+            InuConfig.FOLDERS_DISPLAY_MODE.value = mode
+            filterPreview(page)?.refresh(animated = true)
+            page.refresh()
+            page.notifyAllAccounts(NotificationCenter.dialogFiltersUpdated)
         }
     }
 

@@ -6,6 +6,7 @@ import android.graphics.PorterDuff
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.text.TextUtils
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -49,6 +50,7 @@ class AdditionalSettingsActivity : SettingsPageActivity(), NotificationCenter.No
 
     private var updateLayout: IUpdateLayout? = null
     private var updateWrapper: UpdateLayoutWrapper? = null
+    private var checkingUpdates = false
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         items.add(UItem.asCustomShadow(InuSettingsHeader(context)))
@@ -82,32 +84,16 @@ class AdditionalSettingsActivity : SettingsPageActivity(), NotificationCenter.No
         items.add(UItem.asShadow(null))
 
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuUpdates)))
-        items.add(
-            mkTwoLineCheckItem(
-                TOGGLE_AUTO_UPDATE_CHECK,
-                R.string.InuAutoUpdateCheck,
-                R.string.InuAutoUpdateCheckInfo,
-                InuConfig.UPDATES_ENABLED.value,
-            )
-        )
+        items.add(UItem.asCheck(
+            TOGGLE_AUTO_UPDATE_CHECK, LocaleController.getString(R.string.InuAutoUpdateCheck),
+        ).setChecked(InuConfig.UPDATES_ENABLED.value))
         if (InuConfig.UPDATES_ENABLED.value) {
-            items.add(
-                mkTwoLineCheckItem(
-                    TOGGLE_UPDATES_INCLUDE_BETA,
-                    R.string.InuUpdatesIncludeBeta,
-                    R.string.InuUpdatesIncludeBetaInfo,
-                    InuConfig.UPDATES_INCLUDE_BETA.value,
-                )
-            )
+            items.add(UItem.asCheck(
+                TOGGLE_UPDATES_INCLUDE_BETA, LocaleController.getString(R.string.InuUpdatesIncludeBeta),
+            ).setChecked(InuConfig.UPDATES_INCLUDE_BETA.value))
         }
         items.add(UItem.asButton(BUTTON_CHECK_UPDATES, LocaleController.getString(R.string.InuUpdateCheckNow)))
-        if (BuildConfig.INU_BUILD_TYPE != "debug") {
-            val switchLabel = if (BuildConfig.INU_PLUGINLESS) R.string.InuSwitchToFull else R.string.InuSwitchToPluginless
-            val currentBuild = if (BuildConfig.INU_PLUGINLESS) R.string.InuBuildPluginless else R.string.InuBuildFull
-            items.add(mkSubPageButton(BUTTON_SWITCH_BUILD, LocaleController.getString(switchLabel)))
-            items.add(UItem.asShadow(LocaleController.getString(currentBuild)))
-        }
-        items.add(UItem.asShadow(null))
+        items.add(UItem.asShadow(updateInfoLabel()))
 
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuLogs)))
         items.add(
@@ -172,17 +158,69 @@ class AdditionalSettingsActivity : SettingsPageActivity(), NotificationCenter.No
 
     override fun getListExtraBottomPadding(): Int = if (SharedConfig.isAppUpdateAvailable()) dp(44f) else 0
 
+    private fun updateInfoLabel(): CharSequence {
+        val checkedAt = InuConfig.UPDATE_LAST_CHECK_MS.value
+        val status = when {
+            checkingUpdates -> LocaleController.getString(R.string.Checking)
+            checkedAt == 0L -> LocaleController.getString(R.string.MessageScheduledRepeatOptionNever)
+            else -> LocaleController.formatDateTime(checkedAt / 1000, true)
+        }
+        val lastChecked = LocaleController.formatString(R.string.InuUpdateLastChecked, status)
+        if (BuildConfig.INU_BUILD_TYPE == "debug") return lastChecked
+        val build = LocaleController.getString(
+            if (BuildConfig.INU_PLUGINLESS) R.string.InuBuildPluginless else R.string.InuBuildFull,
+        )
+        return TextUtils.concat(
+            AndroidUtilities.replaceArrows(AndroidUtilities.replaceSingleTag(build) { confirmBuildSwitch() }, true),
+            "\n",
+            lastChecked,
+        )
+    }
+
+    private fun checkUpdates() {
+        if (checkingUpdates) return
+        checkingUpdates = true
+        listView?.adapter?.update(true)
+        UpdateHelper.check(manual = true) { result ->
+            AndroidUtilities.runOnUIThread {
+                checkingUpdates = false
+                listView?.adapter?.update(true)
+                if (parentActivity == null) return@runOnUIThread
+                when (result) {
+                    is UpdateHelper.CheckResult.Updated -> UpdateHelper.revealPendingUpdate()
+                    UpdateHelper.CheckResult.UpToDate -> BulletinFactory.of(this).createSimpleBulletin(
+                        R.raw.chats_infotip, LocaleController.getString(R.string.InuUpdateCurrent),
+                    ).show()
+                    is UpdateHelper.CheckResult.Error -> BulletinFactory.of(this).createErrorBulletin(
+                        LocaleController.getString(R.string.InuUpdateCheckFailed),
+                    ).show()
+                }
+            }
+        }
+    }
+
+    private fun confirmBuildSwitch() {
+        val title = if (BuildConfig.INU_PLUGINLESS) R.string.InuSwitchToFull else R.string.InuSwitchToPluginless
+        showDialog(AlertDialog.Builder(context ?: return)
+            .setTitle(LocaleController.getString(title))
+            .setPositiveButton(LocaleController.getString(R.string.OK)) { _, _ -> BuildVariantSwitch.start(this) }
+            .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+            .create())
+    }
+
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         when (item.id) {
             TOGGLE_AUTO_UPDATE_CHECK -> {
                 val new = InuConfig.UPDATES_ENABLED.toggle()
-                view.updateSettingsCheck(new)
+                item.checked = new
+                (view as? TextCheckCell)?.isChecked = new
                 listView?.adapter?.update(true)
             }
 
             TOGGLE_UPDATES_INCLUDE_BETA -> {
                 val new = InuConfig.UPDATES_INCLUDE_BETA.toggle()
-                view.updateSettingsCheck(new)
+                item.checked = new
+                (view as? TextCheckCell)?.isChecked = new
             }
 
             TOGGLE_HIDE_DEV_BADGES -> {
@@ -218,27 +256,7 @@ class AdditionalSettingsActivity : SettingsPageActivity(), NotificationCenter.No
                 ).show()
             }
 
-            BUTTON_CHECK_UPDATES -> UpdateHelper.check(manual = true) { result ->
-                if (parentActivity != null) {
-                    when (result) {
-                        is UpdateHelper.CheckResult.Updated -> UpdateHelper.revealPendingUpdate()
-                        UpdateHelper.CheckResult.UpToDate -> BulletinFactory.of(this).createSimpleBulletin(
-                            R.raw.chats_infotip, LocaleController.getString(R.string.InuUpdateCurrent)
-                        ).show()
-                        is UpdateHelper.CheckResult.Error -> BulletinFactory.of(this).createErrorBulletin(
-                            LocaleController.getString(R.string.InuUpdateCheckFailed)
-                        ).show()
-                    }
-                }
-            }
-            BUTTON_SWITCH_BUILD -> {
-                val title = if (BuildConfig.INU_PLUGINLESS) R.string.InuSwitchToFull else R.string.InuSwitchToPluginless
-                showDialog(AlertDialog.Builder(context ?: return)
-                    .setTitle(LocaleController.getString(title))
-                    .setPositiveButton(LocaleController.getString(R.string.OK)) { _, _ -> BuildVariantSwitch.start(this) }
-                    .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
-                    .create())
-            }
+            BUTTON_CHECK_UPDATES -> checkUpdates()
             BUTTON_DONATE -> presentFragment(DonateActivity())
 
             BUTTON_CHANNEL_LINK -> Browser.openUrl(context ?: return, "https://t.me/entinyGram")
@@ -504,7 +522,6 @@ class AdditionalSettingsActivity : SettingsPageActivity(), NotificationCenter.No
         private val TOGGLE_LOGS_ENABLED = InuUtils.generateId()
         private val TOGGLE_LOGS_REDACT = InuUtils.generateId()
         private val BUTTON_CHECK_UPDATES = InuUtils.generateId()
-        private val BUTTON_SWITCH_BUILD = InuUtils.generateId()
         private val BUTTON_DONATE = InuUtils.generateId()
         private val BUTTON_CHANNEL_LINK = InuUtils.generateId()
         private val BUTTON_GITHUB = InuUtils.generateId()
@@ -528,7 +545,8 @@ class AdditionalSettingsActivity : SettingsPageActivity(), NotificationCenter.No
                 SearchRegistry.Entry("hide-dev-badges", R.string.InuHideDevBadges, TOGGLE_HIDE_DEV_BADGES),
                 SearchRegistry.Entry("check-updates", R.string.InuUpdateCheckNow, BUTTON_CHECK_UPDATES),
                 SearchRegistry.Entry("auto-update-check", R.string.InuAutoUpdateCheck, TOGGLE_AUTO_UPDATE_CHECK),
-                SearchRegistry.Entry("updates-include-beta", R.string.InuUpdatesIncludeBeta, TOGGLE_UPDATES_INCLUDE_BETA),
+                SearchRegistry.Entry("updates-include-beta", R.string.InuUpdatesIncludeBeta, TOGGLE_UPDATES_INCLUDE_BETA,
+                    visible = { InuConfig.UPDATES_ENABLED.value }),
                 SearchRegistry.Entry("settings-web-links", R.string.InuSettingsWebLinks, TOGGLE_SETTINGS_WEB_LINKS),
             ),
         )

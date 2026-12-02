@@ -8,8 +8,9 @@ import android.view.Gravity
 import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
-import androidx.recyclerview.widget.RecyclerView
 import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
+import desu.inugram.helpers.theme.M3SectionsHelper
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
@@ -32,13 +33,18 @@ class TwoLineEntryCell(context: Context) : LinearLayout(context) {
         // entiny: factory views get wrap_content from RecyclerView otherwise, which shrinks rows with short descriptions
         layoutParams = RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT)
         gravity = Gravity.CENTER_VERTICAL
-        setPadding(dp(22f), dp(10f), dp(18f), dp(10f))
+        layoutDirection = if (LocaleController.isRTL) LAYOUT_DIRECTION_RTL else LAYOUT_DIRECTION_LTR
+        setPaddingRelative(dp(21f), dp(10f), dp(23f), dp(10f))
         icon.setColorFilter(Theme.getColor(Theme.key_windowBackgroundWhiteGrayIcon))
-        addView(icon, LayoutHelper.createLinear(24, 24, 0f, 0f, 18f, 0f))
+        addView(icon, LayoutHelper.createLinear(24, 24).apply {
+            marginEnd = dp(if (M3SectionsHelper.isEnabled()) 15f else 26f)
+        })
         val texts = LinearLayout(context).apply { orientation = VERTICAL }
         title.textSize = 16f
+        title.gravity = Gravity.START
         title.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText))
         subtitle.textSize = 14f
+        subtitle.gravity = Gravity.START
         subtitle.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText))
         subtitle.maxLines = 2
         subtitle.ellipsize = TextUtils.TruncateAt.END
@@ -49,7 +55,9 @@ class TwoLineEntryCell(context: Context) : LinearLayout(context) {
         chevron.scaleX = if (LocaleController.isRTL) -1f else 1f // plain bitmap, never auto-mirrored
         chevron.colorFilter = PorterDuffColorFilter(Theme.getColor(Theme.key_windowBackgroundWhiteGrayIcon), PorterDuff.Mode.MULTIPLY)
         chevron.visibility = GONE
-        addView(chevron, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, 8f, 0f, 0f, 0f))
+        addView(chevron, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT).apply {
+            marginStart = dp(8f)
+        })
     }
 
     fun set(iconRes: Int, titleText: CharSequence?, subtitleText: CharSequence?, showChevron: Boolean) {

@@ -12,7 +12,6 @@ import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.Theme
-import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 
@@ -303,11 +302,7 @@ class SchemaPageActivity(val schema: Schema = Schemas.CHATS) : SettingsPageActiv
     private fun addRow(items: ArrayList<UItem>, adapter: UniversalAdapter, row: Row) {
         when (row) {
             is Row.Toggle -> items.add(
-                if (row.infoRes != 0 || row.experimental) {
-                    mkTwoLineCheckItem(row.id, row.titleRes, row.infoRes, row.item.value, row.experimental, slug = row.item.key.replace('_', '-'))
-                } else {
-                    UItem.asCheck(row.id, SettingsBadge.title(LocaleController.getString(row.titleRes), slug = row.item.key.replace('_', '-'))).setChecked(row.item.value)
-                }
+                mkTwoLineCheckItem(row.id, row.titleRes, row.infoRes, row.item.value, row.experimental, slug = row.item.key.replace('_', '-'))
             )
 
             is Row.Choice -> items.add(
@@ -393,8 +388,8 @@ class SchemaPageActivity(val schema: Schema = Schemas.CHATS) : SettingsPageActiv
         when (row) {
             is Row.Toggle -> {
                 val new = row.item.toggle()
+                item.checked = new
                 view.updateSettingsCheck(new)
-                (view as? TextCheckCell)?.isChecked = new
                 row.onChange?.invoke(this, new)
             }
 

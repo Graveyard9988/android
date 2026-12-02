@@ -247,8 +247,7 @@
     <string name="InuAutoSaveStoriesInfo">Guarda cada historia que abras en la galería automáticamente.</string>
     <string name="InuAutoTranslateAll">Traducir automáticamente todos los chats</string>
     <string name="InuAutoTranslateAllInfo">Activa la traducción de chats en todas partes por defecto; se recuerda el desactivado por chat.</string>
-    <string name="InuAutoUpdateCheck">Buscar actualizaciones</string>
-    <string name="InuAutoUpdateCheckInfo">Buscar periódicamente nuevas versiones en el canal CI de entinyGram y ofrecer descargarlas.</string>
+    <string name="InuAutoUpdateCheck">Buscar actualizaciones automáticamente</string>
     <string name="InuAvailableFonts">Fuentes disponibles</string>
     <string name="InuAvatarCorners">Esquinas de avatares</string>
     <string name="InuAvatarCornersLeft">Afiladas</string>
@@ -343,7 +342,6 @@ Esta acción no se puede deshacer.</string>
     <string name="InuBottomTabsHideProfileAvatar">Usar un icono en lugar de la foto de perfil</string>
     <string name="InuBottomTabsOrder">Orden de las pestañas</string>
     <string name="InuBottomTabsOrderInfo">Arrastra los controles para cambiar el orden. La pestaña Chats siempre está disponible.</string>
-    <string name="InuBottomTabsPreviewEmpty">Tus chats aparecerán aquí</string>
     <string name="InuBottomTabsStyle">Estilo de la barra de navegación</string>
     <string name="InuBottomTabsWidth">Ancho de la cápsula</string>
     <string name="InuBottomTabsWidthStandard">Estándar</string>
@@ -581,7 +579,10 @@ Esta acción no se puede deshacer.</string>
     <string name="InuDeleteForBothMessages">Mensajes</string>
     <string name="InuDeleteMyMessages">Eliminar mis mensajes</string>
     <string name="InuDeleteMyMessagesConfirm">Todos los mensajes que enviaste en este chat se eliminarán para todos. Esta acción no se puede deshacer.</string>
-    <string name="InuDeleteMyMessagesDone">Se eliminaron %1$d de tus mensajes</string>
+    <plurals name="InuDeleteOwnMessagesDone">
+        <item quantity="one">Se eliminó %1$d de tus mensajes</item>
+        <item quantity="other">Se eliminaron %1$d de tus mensajes</item>
+    </plurals>
     <string name="InuDeleteMyMessagesStarted">Eliminando tus mensajes…</string>
     <string name="InuDeleteMyMessagesTitle">¿Eliminar mis mensajes?</string>
     <string name="InuDeleteMyReactions">Eliminar mis reacciones</string>
@@ -2410,7 +2411,6 @@ Aunque los concedas, un plugin todavía puede:</string>
     <string name="InuUpdateNotificationChannel">Actualizaciones de la app</string>
     <string name="InuUpdates">Actualizaciones</string>
     <string name="InuUpdatesIncludeBeta">Recibir actualizaciones beta</string>
-    <string name="InuUpdatesIncludeBetaInfo">Ofrece también compilaciones preliminares/beta. Son versiones de prueba, no hace falta activarlas para todos: pueden avisar con actualizaciones frecuentes.</string>
     <string name="InuUserProfile">Perfil de usuario</string>
     <string name="InuUseSystemEmoji">Usar emoji del sistema</string>
     <string name="InuUseSystemEmojiInfo">Dibuja los emoji con la fuente del sistema en lugar del conjunto de Telegram. Reinicia la app para aplicarlo en todas partes.</string>
@@ -2491,11 +2491,12 @@ Aunque los concedas, un plugin todavía puede:</string>
     <string name="InuSlopMovedToPlugin">Esta función está disponible como complemento oficial de entinyGram.</string>
     <string name="InuSlopPluginless">Cambia a la versión con complementos para instalar el complemento oficial de entinyGram.</string>
     <string name="InuSlopOpenPlugin">Abrir complemento</string>
-    <string name="InuUpdateCheckNow">Buscar actualizaciones</string>
+    <string name="InuUpdateCheckNow">Buscar ahora</string>
+    <string name="InuUpdateLastChecked">Última comprobación: %1$s</string>
     <string name="InuUpdateCurrent">No hay actualizaciones</string>
     <string name="InuUpdateCheckFailed">No se pudieron buscar actualizaciones</string>
-    <string name="InuBuildPluginless">Versión actual: sin complementos</string>
-    <string name="InuBuildFull">Versión actual: con complementos</string>
+    <string name="InuBuildPluginless">Usas la versión sin complementos. **Cambiar a la versión completa >**</string>
+    <string name="InuBuildFull">Usas la versión completa. **Cambiar a la versión sin complementos >**</string>
     <string name="InuSwitchToFull">Cambiar a la versión con complementos</string>
     <string name="InuSwitchToPluginless">Cambiar a la versión sin complementos</string>
     <string name="InuSwitchPreparing">Buscando la otra versión…</string>

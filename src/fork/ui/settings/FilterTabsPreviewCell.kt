@@ -12,6 +12,7 @@ import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
+import org.telegram.messenger.SharedConfig
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.Utilities
 import org.telegram.ui.ActionBar.Theme
@@ -33,7 +34,7 @@ class FilterTabsPreviewCell(context: Context) : FrameLayout(context), Notificati
     init {
         setWillNotDraw(false)
 
-        filterTabsView = FilterTabsView(context, null).apply {
+        filterTabsView = FilterTabsView(context, null, true).apply {
             setPadding(0, AndroidUtilities.dp(7f), 0, AndroidUtilities.dp(7f))
             setColors(
                 Theme.key_actionBarTabLine,
@@ -93,10 +94,8 @@ class FilterTabsPreviewCell(context: Context) : FrameLayout(context), Notificati
 
     override fun onInterceptTouchEvent(ev: MotionEvent?): Boolean = true
 
-    fun refresh() {
-        (filterTabsView.layoutParams as? FrameLayout.LayoutParams)?.height = AndroidUtilities.dp(50f)
-        filterTabsView.requestLayout()
-        selectInitialTab(updateTabs(false))
+    fun refresh(animated: Boolean = false) {
+        selectInitialTab(updateTabs(animated && isAttachedToWindow && SharedConfig.animationsEnabled()))
         refreshVisuals()
     }
 

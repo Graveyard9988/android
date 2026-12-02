@@ -246,8 +246,7 @@
     <string name="InuAutoSaveStoriesInfo">Зберігає в галерею кожну історію, яку ви відкриваєте, один раз. Власні історії пропускаються.</string>
     <string name="InuAutoTranslateAll">Автоперекладати всі чати</string>
     <string name="InuAutoTranslateAllInfo">Вмикає переклад чатів усюди за замовчуванням; вимкнення в конкретному чаті запам’ятається.</string>
-    <string name="InuAutoUpdateCheck">Перевіряти оновлення</string>
-    <string name="InuAutoUpdateCheckInfo">Періодично перевіряти канал entinyGram CI на наявність нових релізів і пропонувати їх завантаження.</string>
+    <string name="InuAutoUpdateCheck">Автоматично перевіряти оновлення</string>
     <string name="InuAvailableFonts">Доступні шрифти</string>
     <string name="InuAvatarCorners">Скруглення аватарок</string>
     <string name="InuAvatarCornersLeft">Прямі</string>
@@ -340,7 +339,6 @@
     <string name="InuBottomTabsHideProfileAvatar">Показувати іконку замість аватара профілю</string>
     <string name="InuBottomTabsOrder">Порядок вкладок</string>
     <string name="InuBottomTabsOrderInfo">Перетягуйте вкладки за ручки. Вкладка «Чати» завжди доступна.</string>
-    <string name="InuBottomTabsPreviewEmpty">Тут з’являться ваші чати</string>
     <string name="InuBottomTabsStyle">Стиль нижньої панелі</string>
     <string name="InuBottomTabsWidth">Ширина капсули</string>
     <string name="InuBottomTabsWidthStandard">Стандартна</string>
@@ -578,7 +576,12 @@
     <string name="InuDeleteForBothMessages">Повідомлення</string>
     <string name="InuDeleteMyMessages">Видалити мої повідомлення</string>
     <string name="InuDeleteMyMessagesConfirm">Усі повідомлення, які ти надіслав(-ла) у цьому чаті, будуть видалені для всіх. Це не можна скасувати.</string>
-    <string name="InuDeleteMyMessagesDone">Видалено %1$d твоїх повідомлень</string>
+    <plurals name="InuDeleteOwnMessagesDone">
+        <item quantity="one">Видалено %d повідомлення</item>
+        <item quantity="few">Видалено %d повідомлення</item>
+        <item quantity="many">Видалено %d повідомлень</item>
+        <item quantity="other">Видалено %d повідомлень</item>
+    </plurals>
     <string name="InuDeleteMyMessagesStarted">Видалення твоїх повідомлень…</string>
     <string name="InuDeleteMyMessagesTitle">Видалити мої повідомлення?</string>
     <string name="InuDeleteMyReactions">Видалити мої реакції</string>
@@ -2402,7 +2405,6 @@
     <string name="InuUpdateNotificationChannel">Оновлення додатка</string>
     <string name="InuUpdates">Оновлення</string>
     <string name="InuUpdatesIncludeBeta">Отримувати бета-оновлення</string>
-    <string name="InuUpdatesIncludeBetaInfo">Також пропонувати pre-release та бета-збірки. Це тестові збірки, вмикати їх усім не потрібно: вони можуть набридати частими оновленнями.</string>
     <string name="InuUserProfile">Профіль користувача</string>
     <string name="InuUseSystemEmoji">Системні емодзі</string>
     <string name="InuUseSystemEmojiInfo">Малює емодзі системним шрифтом замість набору Telegram. Щоб застосувалось усюди, перезапустіть застосунок.</string>
@@ -2483,11 +2485,12 @@
     <string name="InuSlopMovedToPlugin">Ця функція доступна як офіційний плагін entinyGram.</string>
     <string name="InuSlopPluginless">Перейдіть на збірку з плагінами, щоб установити офіційний плагін entinyGram.</string>
     <string name="InuSlopOpenPlugin">Відкрити плагін</string>
-    <string name="InuUpdateCheckNow">Перевірити оновлення</string>
+    <string name="InuUpdateCheckNow">Перевірити зараз</string>
+    <string name="InuUpdateLastChecked">Остання перевірка: %1$s</string>
     <string name="InuUpdateCurrent">Оновлень немає</string>
     <string name="InuUpdateCheckFailed">Не вдалося перевірити оновлення</string>
-    <string name="InuBuildPluginless">Поточна збірка: без плагінів</string>
-    <string name="InuBuildFull">Поточна збірка: з плагінами</string>
+    <string name="InuBuildPluginless">Ви використовуєте збірку без плагінів. **Перейти на повну збірку >**</string>
+    <string name="InuBuildFull">Ви використовуєте повну збірку. **Перейти на збірку без плагінів >**</string>
     <string name="InuSwitchToFull">Перейти на збірку з плагінами</string>
     <string name="InuSwitchToPluginless">Перейти на збірку без плагінів</string>
     <string name="InuSwitchPreparing">Пошук іншої збірки…</string>

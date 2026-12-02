@@ -1,5 +1,6 @@
 package desu.inugram.helpers.chat
 
+import desu.inugram.helpers.LocaleHelper
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.R
@@ -74,7 +75,7 @@ object SelfMessageWipeHelper {
             BulletinFactory.of(fragment)
                 .createSimpleBulletin(
                     R.raw.ic_delete,
-                    LocaleController.formatString(R.string.InuDeleteMyMessagesDone, count),
+                    LocaleHelper.formatPluralString(R.plurals.InuDeleteOwnMessagesDone, count),
                 )
                 .show()
         }

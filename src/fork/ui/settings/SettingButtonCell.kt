@@ -14,7 +14,7 @@ class SettingButtonCell(
     context: Context,
     needsCheckBox: Boolean,
     private val resourcesProvider: Theme.ResourcesProvider?,
-) : TextCell(context, 23, false, needsCheckBox, resourcesProvider) {
+) : TextCell(context, 20, false, needsCheckBox, resourcesProvider) {
     private var multiline = false
     private var split = false
 

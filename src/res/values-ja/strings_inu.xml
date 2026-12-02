@@ -246,8 +246,7 @@
     <string name="InuAutoSaveStoriesInfo">開いたストーリーを1回だけギャラリーに保存します。自分のストーリーは対象外です。</string>
     <string name="InuAutoTranslateAll">すべてのチャットを自動翻訳</string>
     <string name="InuAutoTranslateAllInfo">すべてのチャットで翻訳を既定でオンにします。チャット単位のオフは記憶されます。</string>
-    <string name="InuAutoUpdateCheck">アップデートを確認</string>
-    <string name="InuAutoUpdateCheckInfo">entinyGram CI チャンネルを定期的に確認し、新しいリリースがあればダウンロードを提案します。</string>
+    <string name="InuAutoUpdateCheck">更新を自動で確認</string>
     <string name="InuAvailableFonts">利用可能なフォント</string>
     <string name="InuAvatarCorners">アバターの角丸</string>
     <string name="InuAvatarCornersLeft">直線</string>
@@ -338,7 +337,6 @@
     <string name="InuBottomTabsHideProfileAvatar">プロフィール画像の代わりにアイコンを表示</string>
     <string name="InuBottomTabsOrder">タブの並び順</string>
     <string name="InuBottomTabsOrderInfo">ハンドルをドラッグして並べ替えます。チャットタブは常に表示されます。</string>
-    <string name="InuBottomTabsPreviewEmpty">ここにチャットが表示されます</string>
     <string name="InuBottomTabsStyle">ナビゲーションバーのスタイル</string>
     <string name="InuBottomTabsWidth">カプセルの幅</string>
     <string name="InuBottomTabsWidthStandard">標準</string>
@@ -576,7 +574,10 @@
     <string name="InuDeleteForBothMessages">メッセージ</string>
     <string name="InuDeleteMyMessages">自分のメッセージを削除</string>
     <string name="InuDeleteMyMessagesConfirm">このチャットで送信したすべてのメッセージが全員に対して削除されます。元に戻せません。</string>
-    <string name="InuDeleteMyMessagesDone">%1$d件のメッセージを削除しました</string>
+    <plurals name="InuDeleteOwnMessagesDone">
+        <item quantity="one">%d 件のメッセージを削除しました</item>
+        <item quantity="other">%d 件のメッセージを削除しました</item>
+    </plurals>
     <string name="InuDeleteMyMessagesStarted">メッセージを削除しています…</string>
     <string name="InuDeleteMyMessagesTitle">自分のメッセージを削除しますか？</string>
     <string name="InuDeleteMyReactions">自分のリアクションを削除</string>
@@ -2376,7 +2377,6 @@
     <string name="InuUpdateNotificationChannel">アプリのアップデート</string>
     <string name="InuUpdates">アップデート</string>
     <string name="InuUpdatesIncludeBeta">ベータ版アップデートを受け取る</string>
-    <string name="InuUpdatesIncludeBetaInfo">プレリリース版・ベータ版も提供します。テスト用ビルドのため、全員が有効にする必要はありません。頻繁な更新通知が煩わしい場合があります。</string>
     <string name="InuUserProfile">ユーザープロフィール</string>
     <string name="InuUseSystemEmoji">システム絵文字を使う</string>
     <string name="InuUseSystemEmojiInfo">Telegramのセットではなくシステムフォントで絵文字を描画します。すべてに反映するにはアプリを再起動してください。</string>
@@ -2457,11 +2457,12 @@
     <string name="InuSlopMovedToPlugin">この機能は entinyGram の公式プラグインとして利用できます。</string>
     <string name="InuSlopPluginless">entinyGram の公式プラグインをインストールするには、プラグイン対応版に切り替えてください。</string>
     <string name="InuSlopOpenPlugin">プラグインを開く</string>
-    <string name="InuUpdateCheckNow">更新を確認</string>
+    <string name="InuUpdateCheckNow">今すぐ確認</string>
+    <string name="InuUpdateLastChecked">最終確認：%1$s</string>
     <string name="InuUpdateCurrent">利用可能な更新はありません</string>
     <string name="InuUpdateCheckFailed">更新を確認できませんでした</string>
-    <string name="InuBuildPluginless">現在のビルド：プラグイン非対応</string>
-    <string name="InuBuildFull">現在のビルド：プラグイン対応</string>
+    <string name="InuBuildPluginless">プラグイン非対応版を使用しています。**完全版に切り替える >**</string>
+    <string name="InuBuildFull">完全版を使用しています。**プラグイン非対応版に切り替える >**</string>
     <string name="InuSwitchToFull">プラグイン対応版に切り替える</string>
     <string name="InuSwitchToPluginless">プラグイン非対応版に切り替える</string>
     <string name="InuSwitchPreparing">別のビルドを検索中…</string>

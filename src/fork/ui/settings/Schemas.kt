@@ -809,6 +809,7 @@ object Schemas {
         section {
             custom(
                 null, R.string.InuBottomTabs,
+                visible = { !InuConfig.BOTTOM_TABS_HIDE.value },
                 build = BottomTabsSettings::previewItem,
             )
             toggle(

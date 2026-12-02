@@ -246,8 +246,7 @@
     <string name="InuAutoSaveStoriesInfo">Açtığınız her hikayeyi galeriye bir kez kaydeder. Kendi hikayeleriniz atlanır.</string>
     <string name="InuAutoTranslateAll">Tüm sohbetleri otomatik çevir</string>
     <string name="InuAutoTranslateAllInfo">Sohbet çevirisini varsayılan olarak her yerde açar; sohbete özel kapatmalar hatırlanır.</string>
-    <string name="InuAutoUpdateCheck">Güncellemeleri kontrol et</string>
-    <string name="InuAutoUpdateCheckInfo">Yeni sürümler için periyodik olarak entinyGram CI kanalını kontrol edin ve indirme teklifi alın.</string>
+    <string name="InuAutoUpdateCheck">Güncellemeleri otomatik denetle</string>
     <string name="InuAvailableFonts">Kullanılabilir yazı tipleri</string>
     <string name="InuAvatarCorners">Profil fotoğrafı köşeleri</string>
     <string name="InuAvatarCornersLeft">Keskin</string>
@@ -338,7 +337,6 @@
     <string name="InuBottomTabsHideProfileAvatar">Profil fotoğrafı yerine simge kullan</string>
     <string name="InuBottomTabsOrder">Sekme sırası</string>
     <string name="InuBottomTabsOrderInfo">Sıralamak için tutamaçları sürükleyin. Sohbetler sekmesi her zaman kullanılabilir.</string>
-    <string name="InuBottomTabsPreviewEmpty">Sohbetleriniz burada görünür</string>
     <string name="InuBottomTabsStyle">Gezinme çubuğu stili</string>
     <string name="InuBottomTabsWidth">Kapsül genişliği</string>
     <string name="InuBottomTabsWidthStandard">Normal</string>
@@ -576,7 +574,10 @@
     <string name="InuDeleteForBothMessages">Mesajlar</string>
     <string name="InuDeleteMyMessages">Mesajlarımı sil</string>
     <string name="InuDeleteMyMessagesConfirm">Bu sohbette gönderdiğin tüm mesajlar herkes için silinecek. Bu işlem geri alınamaz.</string>
-    <string name="InuDeleteMyMessagesDone">%1$d mesajın silindi</string>
+    <plurals name="InuDeleteOwnMessagesDone">
+        <item quantity="one">%d mesaj silindi</item>
+        <item quantity="other">%d mesaj silindi</item>
+    </plurals>
     <string name="InuDeleteMyMessagesStarted">Mesajların siliniyor…</string>
     <string name="InuDeleteMyMessagesTitle">Mesajlarım silinsin mi?</string>
     <string name="InuDeleteMyReactions">Tepkilerimi sil</string>
@@ -2385,7 +2386,6 @@
     <string name="InuUpdateNotificationChannel">Uygulama güncellemeleri</string>
     <string name="InuUpdates">Güncellemeler</string>
     <string name="InuUpdatesIncludeBeta">Beta güncellemelerini al</string>
-    <string name="InuUpdatesIncludeBetaInfo">Ayrıca ön sürüm/beta yapıları da sunulur. Bunlar test yapılarıdır, herkesin etkinleştirmesi gerekmez; sık güncelleme ile rahatsız edebilir.</string>
     <string name="InuUserProfile">Kullanıcı profili</string>
     <string name="InuUseSystemEmoji">Sistem emojilerini kullan</string>
     <string name="InuUseSystemEmojiInfo">Emojileri Telegram setiyle değil sistem yazı tipiyle çizer. Her yerde uygulanması için uygulamayı yeniden başlatın.</string>
@@ -2466,11 +2466,12 @@
     <string name="InuSlopMovedToPlugin">Bu özellik resmî bir entinyGram eklentisi olarak kullanılabilir.</string>
     <string name="InuSlopPluginless">Resmî entinyGram eklentisini yüklemek için eklenti destekli sürüme geçin.</string>
     <string name="InuSlopOpenPlugin">Eklentiyi aç</string>
-    <string name="InuUpdateCheckNow">Güncellemeleri denetle</string>
+    <string name="InuUpdateCheckNow">Şimdi denetle</string>
+    <string name="InuUpdateLastChecked">Son denetim: %1$s</string>
     <string name="InuUpdateCurrent">Güncelleme yok</string>
     <string name="InuUpdateCheckFailed">Güncellemeler denetlenemedi</string>
-    <string name="InuBuildPluginless">Mevcut sürüm: eklentisiz</string>
-    <string name="InuBuildFull">Mevcut sürüm: eklenti destekli</string>
+    <string name="InuBuildPluginless">Eklentisiz sürümü kullanıyorsunuz. **Tam sürüme geç >**</string>
+    <string name="InuBuildFull">Tam sürümü kullanıyorsunuz. **Eklentisiz sürüme geç >**</string>
     <string name="InuSwitchToFull">Eklenti destekli sürüme geç</string>
     <string name="InuSwitchToPluginless">Eklentisiz sürüme geç</string>
     <string name="InuSwitchPreparing">Diğer sürüm aranıyor…</string>

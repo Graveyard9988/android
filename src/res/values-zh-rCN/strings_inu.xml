@@ -246,8 +246,7 @@
     <string name="InuAutoSaveStoriesInfo">将您打开的每个故事保存到相册一次，自己的故事除外。</string>
     <string name="InuAutoTranslateAll">自动翻译所有对话</string>
     <string name="InuAutoTranslateAllInfo">默认在所有聊天开启翻译；单个聊天的关闭会被记住。</string>
-    <string name="InuAutoUpdateCheck">检查更新</string>
-    <string name="InuAutoUpdateCheckInfo">定期检查 entinyGram CI 频道的新版本并提示下载。</string>
+    <string name="InuAutoUpdateCheck">自动检查更新</string>
     <string name="InuAvailableFonts">可用字体</string>
     <string name="InuAvatarCorners">头像圆角</string>
     <string name="InuAvatarCornersLeft">直角</string>
@@ -338,7 +337,6 @@
     <string name="InuBottomTabsHideProfileAvatar">用图标代替个人头像</string>
     <string name="InuBottomTabsOrder">标签页顺序</string>
     <string name="InuBottomTabsOrderInfo">拖动手柄可调整顺序。聊天标签页始终可用。</string>
-    <string name="InuBottomTabsPreviewEmpty">您的聊天将显示在这里</string>
     <string name="InuBottomTabsStyle">导航栏样式</string>
     <string name="InuBottomTabsWidth">胶囊宽度</string>
     <string name="InuBottomTabsWidthStandard">标准</string>
@@ -576,7 +574,10 @@
     <string name="InuDeleteForBothMessages">消息</string>
     <string name="InuDeleteMyMessages">删除我的消息</string>
     <string name="InuDeleteMyMessagesConfirm">你在此聊天中发送的所有消息都将为所有人删除。此操作无法撤销。</string>
-    <string name="InuDeleteMyMessagesDone">已删除 %1$d 条你的消息</string>
+    <plurals name="InuDeleteOwnMessagesDone">
+        <item quantity="one">已删除 %d 条消息</item>
+        <item quantity="other">已删除 %d 条消息</item>
+    </plurals>
     <string name="InuDeleteMyMessagesStarted">正在删除你的消息…</string>
     <string name="InuDeleteMyMessagesTitle">删除我的消息？</string>
     <string name="InuDeleteMyReactions">删除我的回应</string>
@@ -2376,7 +2377,6 @@
     <string name="InuUpdateNotificationChannel">应用更新</string>
     <string name="InuUpdates">更新</string>
     <string name="InuUpdatesIncludeBeta">接收测试版更新</string>
-    <string name="InuUpdatesIncludeBetaInfo">同时提供预发布/测试版构建。这些是测试构建，无需所有人开启，可能会频繁提示更新。</string>
     <string name="InuUserProfile">用户资料</string>
     <string name="InuUseSystemEmoji">使用系统表情</string>
     <string name="InuUseSystemEmojiInfo">用系统字体而非 Telegram 表情集绘制表情。重启应用后全局生效。</string>
@@ -2457,11 +2457,12 @@
     <string name="InuSlopMovedToPlugin">此功能可以通过 entinyGram 官方插件使用。</string>
     <string name="InuSlopPluginless">切换到支持插件的版本，即可安装 entinyGram 官方插件。</string>
     <string name="InuSlopOpenPlugin">打开插件</string>
-    <string name="InuUpdateCheckNow">检查更新</string>
+    <string name="InuUpdateCheckNow">立即检查</string>
+    <string name="InuUpdateLastChecked">上次检查：%1$s</string>
     <string name="InuUpdateCurrent">没有可用更新</string>
     <string name="InuUpdateCheckFailed">无法检查更新</string>
-    <string name="InuBuildPluginless">当前版本：不支持插件</string>
-    <string name="InuBuildFull">当前版本：支持插件</string>
+    <string name="InuBuildPluginless">您正在使用不支持插件的版本。**切换到完整版 >**</string>
+    <string name="InuBuildFull">您正在使用完整版。**切换到不支持插件的版本 >**</string>
     <string name="InuSwitchToFull">切换到支持插件的版本</string>
     <string name="InuSwitchToPluginless">切换到不支持插件的版本</string>
     <string name="InuSwitchPreparing">正在查找另一版本…</string>

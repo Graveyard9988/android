@@ -246,8 +246,7 @@
     <string name="InuAutoSaveStoriesInfo">يحفظ كل قصة تفتحها في المعرض، مرة واحدة. تُتخطى قصصك.</string>
     <string name="InuAutoTranslateAll">ترجمة كل محادثة تلقائياً</string>
     <string name="InuAutoTranslateAllInfo">تفعيل ترجمة المحادثات في كل مكان افتراضياً؛ يُحفظ إيقافها لكل محادثة.</string>
-    <string name="InuAutoUpdateCheck">التحقق من التحديثات</string>
-    <string name="InuAutoUpdateCheckInfo">التحقق دورياً من قناة entinyGram CI بحثاً عن إصدارات جديدة واقتراح تنزيلها.</string>
+    <string name="InuAutoUpdateCheck">التحقق تلقائيًا من التحديثات</string>
     <string name="InuAvailableFonts">الخطوط المتاحة</string>
     <string name="InuAvatarCorners">زوايا الصور الرمزية</string>
     <string name="InuAvatarCornersLeft">حادة</string>
@@ -342,7 +341,6 @@
     <string name="InuBottomTabsHideProfileAvatar">استخدام أيقونة بدلاً من صورة الملف الشخصي</string>
     <string name="InuBottomTabsOrder">ترتيب علامات التبويب</string>
     <string name="InuBottomTabsOrderInfo">اسحب المقابض لتغيير الترتيب. تبقى علامة تبويب المحادثات متاحة دائمًا.</string>
-    <string name="InuBottomTabsPreviewEmpty">ستظهر محادثاتك هنا</string>
     <string name="InuBottomTabsStyle">نمط شريط التنقل</string>
     <string name="InuBottomTabsWidth">عرض الشريط العائم</string>
     <string name="InuBottomTabsWidthStandard">قياسي</string>
@@ -580,7 +578,9 @@
     <string name="InuDeleteForBothMessages">الرسائل</string>
     <string name="InuDeleteMyMessages">حذف رسائلي</string>
     <string name="InuDeleteMyMessagesConfirm">ستُحذف كل رسالة أرسلتها في هذه المحادثة للجميع. لا يمكن التراجع عن هذا.</string>
-    <string name="InuDeleteMyMessagesDone">تم حذف %1$d من رسائلك</string>
+    <plurals name="InuDeleteOwnMessagesDone">
+        <item quantity="other">تم حذف %1$d من رسائلك</item>
+    </plurals>
     <string name="InuDeleteMyMessagesStarted">جارٍ حذف رسائلك…</string>
     <string name="InuDeleteMyMessagesTitle">حذف رسائلي؟</string>
     <string name="InuDeleteMyReactions">حذف تفاعلاتي</string>
@@ -2399,7 +2399,6 @@
     <string name="InuUpdateNotificationChannel">تحديثات التطبيق</string>
     <string name="InuUpdates">التحديثات</string>
     <string name="InuUpdatesIncludeBeta">التقاط التحديثات التجريبية</string>
-    <string name="InuUpdatesIncludeBetaInfo">اقتراح الإصدارات التجريبية أيضاً. هذه إصدارات اختبار ولا داعي لتفعيلها للجميع، فقد تزعجك بتحديثات متكررة.</string>
     <string name="InuUserProfile">ملف المستخدم</string>
     <string name="InuUseSystemEmoji">استخدام رموز النظام التعبيرية</string>
     <string name="InuUseSystemEmojiInfo">يرسم الرموز التعبيرية بخط النظام بدل مجموعة Telegram. أعد تشغيل التطبيق لتطبيق ذلك في كل مكان.</string>
@@ -2480,11 +2479,12 @@
     <string name="InuSlopMovedToPlugin">تتوفر هذه الميزة كإضافة رسمية من entinyGram.</string>
     <string name="InuSlopPluginless">انتقل إلى إصدار يدعم الإضافات لتثبيت إضافة entinyGram الرسمية.</string>
     <string name="InuSlopOpenPlugin">فتح الإضافة</string>
-    <string name="InuUpdateCheckNow">التحقق من التحديثات</string>
+    <string name="InuUpdateCheckNow">التحقق الآن</string>
+    <string name="InuUpdateLastChecked">آخر تحقق: %1$s</string>
     <string name="InuUpdateCurrent">لا توجد تحديثات متاحة</string>
     <string name="InuUpdateCheckFailed">تعذّر التحقق من التحديثات</string>
-    <string name="InuBuildPluginless">الإصدار الحالي: بدون إضافات</string>
-    <string name="InuBuildFull">الإصدار الحالي: يدعم الإضافات</string>
+    <string name="InuBuildPluginless">تستخدم الإصدار بدون إضافات. **الانتقال إلى الإصدار الكامل >**</string>
+    <string name="InuBuildFull">تستخدم الإصدار الكامل. **الانتقال إلى الإصدار بدون إضافات >**</string>
     <string name="InuSwitchToFull">الانتقال إلى الإصدار الذي يدعم الإضافات</string>
     <string name="InuSwitchToPluginless">الانتقال إلى الإصدار بدون إضافات</string>
     <string name="InuSwitchPreparing">جارٍ البحث عن الإصدار الآخر…</string>

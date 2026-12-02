@@ -247,8 +247,7 @@
     <string name="InuAutoSaveStoriesInfo">Saves every story you open to the gallery, once. Your own stories are skipped.</string>
     <string name="InuAutoTranslateAll">Auto-translate every chat</string>
     <string name="InuAutoTranslateAllInfo">Turn chat translation on everywhere by default; per-chat off is remembered.</string>
-    <string name="InuAutoUpdateCheck">Check for updates</string>
-    <string name="InuAutoUpdateCheckInfo">Periodically check the entinyGram CI channel for new releases and offer to download them.</string>
+    <string name="InuAutoUpdateCheck">Automatically check for updates</string>
     <string name="InuAvailableFonts">Available fonts</string>
     <string name="InuAvatarCorners">Avatar corners</string>
     <string name="InuAvatarCornersLeft">Sharp</string>
@@ -339,7 +338,6 @@
     <string name="InuBottomTabsHideProfileAvatar">Use an icon instead of the profile avatar</string>
     <string name="InuBottomTabsOrder">Tab order</string>
     <string name="InuBottomTabsOrderInfo">Drag the handles to reorder tabs. Chats always stays available.</string>
-    <string name="InuBottomTabsPreviewEmpty">Your chats will appear here</string>
     <string name="InuBottomTabsStyle">Navigation bar style</string>
     <string name="InuBottomTabsStyleTelegram" translatable="false">Telegram</string>
     <string name="InuBottomTabsWidth">Capsule width</string>
@@ -579,7 +577,10 @@
     <string name="InuDeleteForBothMessages">Messages</string>
     <string name="InuDeleteMyMessages">Delete my messages</string>
     <string name="InuDeleteMyMessagesConfirm">Every message you sent in this chat will be deleted for everyone. This can\'t be undone.</string>
-    <string name="InuDeleteMyMessagesDone">Deleted %1$d of your messages</string>
+    <plurals name="InuDeleteOwnMessagesDone">
+        <item quantity="one">%d message deleted</item>
+        <item quantity="other">%d messages deleted</item>
+    </plurals>
     <string name="InuDeleteMyMessagesStarted">Deleting your messages…</string>
     <string name="InuDeleteMyMessagesTitle">Delete my messages?</string>
     <string name="InuDeleteMyReactions">Delete my reactions</string>
@@ -2388,7 +2389,6 @@
     <string name="InuUpdateNotificationChannel">App updates</string>
     <string name="InuUpdates">Updates</string>
     <string name="InuUpdatesIncludeBeta">Catch beta updates</string>
-    <string name="InuUpdatesIncludeBetaInfo">Also offer pre-release/beta builds. These are test builds, no need to enable them for everyone: they may nag with frequent updates.</string>
     <string name="InuUserProfile">User profile</string>
     <string name="InuUseSystemEmoji">Use system emoji</string>
     <string name="InuUseSystemEmojiInfo">Draws emoji with the system font instead of the Telegram set. Restart the app to apply it everywhere.</string>
@@ -2469,11 +2469,12 @@
     <string name="InuSlopMovedToPlugin">This feature is available as an official entinyGram plugin.</string>
     <string name="InuSlopPluginless">Switch to the build with plugins to install the official entinyGram plugin.</string>
     <string name="InuSlopOpenPlugin">Open plugin</string>
-    <string name="InuUpdateCheckNow">Check for updates</string>
+    <string name="InuUpdateCheckNow">Check now</string>
+    <string name="InuUpdateLastChecked">Last checked: %1$s</string>
     <string name="InuUpdateCurrent">No updates available</string>
     <string name="InuUpdateCheckFailed">Could not check for updates</string>
-    <string name="InuBuildPluginless">Current build: without plugins</string>
-    <string name="InuBuildFull">Current build: with plugins</string>
+    <string name="InuBuildPluginless">You are using the build without plugins. **Switch to the full build >**</string>
+    <string name="InuBuildFull">You are using the full build. **Switch to the build without plugins >**</string>
     <string name="InuSwitchToFull">Switch to the build with plugins</string>
     <string name="InuSwitchToPluginless">Switch to the build without plugins</string>
     <string name="InuSwitchPreparing">Looking for the other build…</string>
