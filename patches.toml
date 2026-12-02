@@ -3624,3 +3624,8 @@ message = "Read folder limits from the Telegram account configuration."
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-02T13:08:03+02:00"
 message = "Update Android build configuration and link Rust against bundled SQLite."
+
+[patches."entiny/feed-reports-account-init.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-02T13:10:38+02:00"
+message = "Resume feed reports when initializing an account."

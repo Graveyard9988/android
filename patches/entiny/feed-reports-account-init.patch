@@ -1,0 +1,20 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
+index 2130a2ce2d..444e10f241 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
+@@ -292,7 +292,6 @@ public void onBlockedStatusChanged(@NonNull Network network, boolean blocked) {
+             try {
+                 thread.join();
+             } catch (InterruptedException ignore) {
+-                FeedReports.resume(a);
+             }
+         }
+ 
+@@ -337,6 +336,7 @@ private static void initAccount(int a) {
+         if (user != null) {
+             MessagesController.getInstance(a).putUser(user, true);
+             SendMessagesHelper.getInstance(a).checkUnsentMessages();
++            FeedReports.resume(a);
+         }
+     }
+ 
