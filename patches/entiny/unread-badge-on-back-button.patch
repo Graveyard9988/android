@@ -98,7 +98,7 @@ index d359213fa6..cd3e175f07 100644
          float endYDiff = AndroidUtilities.dp(AndroidUtilities.lerp(7f, 8f, rotation)) - (paint.getStrokeWidth() / 4f) * (1f - rotation);
          float startXDiff = AndroidUtilities.dp(AndroidUtilities.lerp(-7f - 0.25f, 0f, rotation));
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index ab3b839c4b..6184176757 100644
+index 2b8edd4a44..dd239b532d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -2986,6 +2986,7 @@ public boolean onFragmentCreate() {
@@ -117,7 +117,7 @@ index ab3b839c4b..6184176757 100644
  
          actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
              @Override
-@@ -22337,6 +22339,8 @@ public void didReceivedNotification(int id, int account, final Object... args) {
+@@ -22336,6 +22338,8 @@ public void didReceivedNotification(int id, int account, final Object... args) {
      public void didReceivedNotification(int id, int account, final Object... args) {
          if (id == NotificationCenter.messagesDidLoad) {
              didReceivedNotification_messagesDidLoad(id, account, args);

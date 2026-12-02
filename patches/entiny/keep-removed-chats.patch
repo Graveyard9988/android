@@ -76,10 +76,10 @@ index 80f7e2e292..34c81ca07e 100644
                              }
                          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 05d0cc16d2..a09dfcd8c5 100644
+index 1cd5b88316..ac66bb109e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -24870,6 +24870,7 @@ private void didReceivedNotification4(int id, int account, final Object... args)
+@@ -24869,6 +24869,7 @@ private void didReceivedNotification4(int id, int account, final Object... args)
          } else if (id == NotificationCenter.chatInfoCantLoad) {
              long chatId = (Long) args[0];
              if (currentChat != null && currentChat.id == chatId) {

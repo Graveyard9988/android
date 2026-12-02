@@ -145,7 +145,7 @@ index 49592a5265..6ddb15077e 100644
          }
          ellipsizeByGradient = value;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 27bc5aefc9..ab3b839c4b 100644
+index d574e2ba11..2b8edd4a44 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -4489,19 +4489,9 @@ public void onHideSubMenu() {
@@ -171,7 +171,7 @@ index 27bc5aefc9..ab3b839c4b 100644
                  inu_updateMenuSlotAvatar();
              }
  
-@@ -18911,6 +18901,9 @@ public void onUpdateBackgroundDrawable(Drawable drawable) {
+@@ -18910,6 +18900,9 @@ public void onUpdateBackgroundDrawable(Drawable drawable) {
              }
              invalidateAllGlassAttachedViews();
              checkSystemBarColors();
@@ -181,7 +181,7 @@ index 27bc5aefc9..ab3b839c4b 100644
          }
  
          int inputFieldHeight = 0;
-@@ -45799,22 +45792,26 @@ public int getColor(int key) {
+@@ -45798,22 +45791,26 @@ public int getColor(int key) {
                      return compactColor;
                  }
              }

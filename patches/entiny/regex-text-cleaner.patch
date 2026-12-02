@@ -83,10 +83,10 @@ index c2e3c74649..59ee154566 100644
              return null;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 997d31d6e9..ee83e8f80a 100644
+index d78d214f0f..f1b45e5ccb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -6294,7 +6294,7 @@ public SpannableStringBuilder getMessageStringFormatted(int messageFormatType, S
+@@ -6289,7 +6289,7 @@ public SpannableStringBuilder getMessageStringFormatted(int messageFormatType, S
                  }
              }
          } else if (message.messageOwner.message != null) {

@@ -158,6 +158,7 @@ class MarketActivity(private val openSlug: String? = null, private val officialO
     private fun str(res: Int): String = LocaleController.getString(res)
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
+        val context = context ?: return
         val all = if (officialOnly) MarketStore.entries.filter { it.official } else MarketStore.entries
         val updates = all.filter { MarketStore.hasUpdate(it) }
         val installed = all.filter { MarketStore.installed(it) != null } + localEntries(all).filter { !officialOnly || it.official }
@@ -279,7 +280,7 @@ class MarketActivity(private val openSlug: String? = null, private val officialO
         val ids = known.map { it.id }.toSet()
         return PluginManager.plugins().mapNotNull { plugin ->
             val id = plugin.manifest.id ?: return@mapNotNull null
-            if (id in ids) null else MarketEntry(
+            if (id in ids || !MarketStore.isListed(id)) null else MarketEntry(
                 id = id,
                 manifest = plugin.manifest,
                 tags = MarketTags.fromHeader(plugin.manifest.raw["entiny-tags"]),

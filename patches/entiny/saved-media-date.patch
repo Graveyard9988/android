@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index c429ec97fc..77ac3122d0 100644
+index c2389a0556..d0432f7487 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -35456,7 +35456,7 @@ public static void inu_saveMessageToGallery(int currentAccount, Activity parentA
+@@ -35455,7 +35455,7 @@ public static void inu_saveMessageToGallery(int currentAccount, Activity parentA
                  return;
              }
          }
@@ -11,7 +11,7 @@ index c429ec97fc..77ac3122d0 100644
      }
  
      public void processSelectedOption(int option) {
-@@ -35760,7 +35760,7 @@ public void processSelectedOption(int option) {
+@@ -35759,7 +35759,7 @@ public void processSelectedOption(int option) {
                          break;
                      }
                  }
@@ -20,7 +20,7 @@ index c429ec97fc..77ac3122d0 100644
                  BulletinFactory.createSaveToGalleryBulletin(this, selectedObject.isVideo() && !selectedObject.isLivePhoto(), selectedObject.isLivePhoto(), themeDelegate).show();
                  break;
              }
-@@ -35908,7 +35908,7 @@ public void processSelectedOption(int option) {
+@@ -35907,7 +35907,7 @@ public void processSelectedOption(int option) {
                              path = f.getPath();
                          }
                      }

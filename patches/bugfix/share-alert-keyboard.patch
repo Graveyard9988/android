@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 780129221c..b4eb5ced8a 100644
+index 908c128247..6479f3db7f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -9493,8 +9493,8 @@ public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newStat
+@@ -9492,8 +9492,8 @@ public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newStat
  
      @Nullable
      private WindowInsetsCompat getChatWindowInsets(@Nullable WindowInsetsCompat insets) {
@@ -13,7 +13,7 @@ index 780129221c..b4eb5ced8a 100644
              // The attachment sheet owns this IME; it must not move the chat behind it.
              return new WindowInsetsCompat.Builder(insets)
                  .setInsets(WindowInsetsCompat.Type.ime(), Insets.NONE)
-@@ -9504,6 +9504,12 @@ private WindowInsetsCompat getChatWindowInsets(@Nullable WindowInsetsCompat inse
+@@ -9503,6 +9503,12 @@ private WindowInsetsCompat getChatWindowInsets(@Nullable WindowInsetsCompat inse
          return insets;
      }
  

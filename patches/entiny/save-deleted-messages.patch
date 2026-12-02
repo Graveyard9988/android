@@ -265,10 +265,10 @@ index a41b768c92..98dbebc3ab 100644
              invalidate();
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 88303296b3..19d9b392f3 100644
+index 0f4840e39f..a8ee11e2cd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -24054,6 +24054,19 @@ private void didReceivedNotification3(int id, int account, final Object... args)
+@@ -24053,6 +24053,19 @@ private void didReceivedNotification3(int id, int account, final Object... args)
              ArrayList<Integer> sentMessages = null;
              if (args.length > 6) sentMessages = (ArrayList<Integer>) args[6];
              boolean movedToScheduled = args.length > 4 && (boolean) args[4] || sentMessages != null && !sentMessages.isEmpty();

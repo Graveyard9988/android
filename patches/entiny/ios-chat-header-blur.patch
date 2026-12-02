@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index e9b71cde69..fa946d1a2f 100644
+index ac67fb6294..e8cd87f47b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -7371,6 +7371,10 @@ public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
+@@ -7370,6 +7370,10 @@ public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
          chatActivityFadeView = new ChatActivityFadeView(context);
          chatActivityFadeView.setResourcesProvider(themeDelegate);
          chatActivityFadeView.setup(navbarContentDrawableFactory);

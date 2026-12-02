@@ -728,7 +728,7 @@ index fd222720ed..49592a5265 100644
          return super.onTouchEvent(event) || maybeClick || maybeClick2;
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 7134dd18d2..27bc5aefc9 100644
+index e8c2a8bf97..d574e2ba11 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -4283,6 +4283,16 @@ protected boolean onAvatarClick() {
@@ -811,7 +811,7 @@ index 7134dd18d2..27bc5aefc9 100644
          chatInputViewsContainer = new ChatInputViewsContainer(context);
          chatInputViewsContainer.setClipChildren(false);
          chatInputViewsContainer.setWindowInsetsProvider(windowInsetsStateHolder);
-@@ -32005,10 +32055,45 @@ public void setInPreviewMode(boolean value) {
+@@ -32004,10 +32054,45 @@ public void setInPreviewMode(boolean value) {
  
      Bulletin.Delegate bulletinDelegate;
  

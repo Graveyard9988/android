@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 62aab83b26..7134dd18d2 100644
+index efa851d9a9..e8c2a8bf97 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -29566,6 +29566,9 @@ public void onTransitionAnimationEnd(boolean isOpen, boolean backward) {
+@@ -29565,6 +29565,9 @@ public void onTransitionAnimationEnd(boolean isOpen, boolean backward) {
      }
  
      private void checkGroupEmojiPackHint() {
@@ -12,7 +12,7 @@ index 62aab83b26..7134dd18d2 100644
          if (groupEmojiPackHint == null && ChatObject.isMegagroup(currentChat)) {
              final TLRPC.ChatFull chatFull = getMessagesController().getChatFull(currentChat.id);
              if (chatFull == null || chatActivityEnterView == null || getContext() == null) {
-@@ -30236,6 +30239,10 @@ public void onAnimationEnd(Animator animation) {
+@@ -30235,6 +30238,10 @@ public void onAnimationEnd(Animator animation) {
  
          bottomOverlayChatText.setTextColorKey(accentTextButton ? (NonIslandHelper.chatElements() ? Theme.key_featuredStickers_addButton : Theme.key_featuredStickers_buttonText) : Theme.key_glass_defaultText);
  

@@ -108,10 +108,10 @@ index 7262088ee2..35679aec6b 100644
                      animatingLoadingProgressProgress = 0f;
                  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0ef0307f5d..6302981944 100644
+index 3e1d04a51a..722a9e6c5c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -24911,11 +24911,26 @@ private void didReceivedNotification4(int id, int account, final Object... args)
+@@ -24910,11 +24910,26 @@ private void didReceivedNotification4(int id, int account, final Object... args)
          } else if (id == NotificationCenter.fileNewChunkAvailable) {
              MessageObject messageObject = (MessageObject) args[0];
              long finalSize = (Long) args[3];

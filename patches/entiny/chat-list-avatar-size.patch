@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 9d3c00a652..412627706d 100644
+index 39d3108f01..6a093e989a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -2583,7 +2583,8 @@ public void buildLayout() {
+@@ -2580,7 +2580,8 @@ public void buildLayout() {
                  avatarLeft = dp(avatarStart);
                  thumbLeft = avatarLeft + dp(56 + 13);
              }
@@ -12,7 +12,7 @@ index 9d3c00a652..412627706d 100644
              for (int i = 0; i < thumbImage.length; ++i) {
                  thumbImage[i].setImageCoords(thumbLeft + (thumbSize + 2) * i, avatarTop + dp(31) + (twoLinesForName ? dp(20) : 0) - (!(useForceThreeLines || SharedConfig.useThreeLinesLayout) && tags != null && !tags.isEmpty() ? dp(9) : 0), dp(18), dp(18));
              }
-@@ -2606,7 +2607,8 @@ public void buildLayout() {
+@@ -2603,7 +2604,8 @@ public void buildLayout() {
                  avatarLeft = dp(avatarStart);
                  thumbLeft = avatarLeft + dp(56 + 11);
              }
@@ -22,7 +22,7 @@ index 9d3c00a652..412627706d 100644
              for (int i = 0; i < thumbImage.length; ++i) {
                  thumbImage[i].setImageCoords(thumbLeft + (thumbSize + 2) * i, avatarTop + dp(30) + (twoLinesForName ? dp(20) : 0) - (!(useForceThreeLines || SharedConfig.useThreeLinesLayout) && tags != null && !tags.isEmpty() ? dp(9) : 0), dp(thumbSize), dp(thumbSize));
              }
-@@ -3887,7 +3889,7 @@ public void onAnimationEnd(Animator animation) {
+@@ -3884,7 +3886,7 @@ public void onAnimationEnd(Animator animation) {
                  avatarRadius = dp(28);
              }
  

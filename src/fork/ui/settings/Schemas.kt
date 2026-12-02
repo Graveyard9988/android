@@ -67,7 +67,6 @@ object Schemas {
         "allow-screenshots" to listOf("disable-flag-secure"),
         "anticensor-ws-tunnel" to listOf("ws-tunnel"),
         "blocked-messages-hide-replies" to listOf("blocked-messages-replies"),
-        "chat-presence-dots" to listOf("chat-online-dots"),
         "confirm-before-sending" to listOf("confirm-send-sticker", "confirm-send-gif"),
         "disable-call-proximity" to listOf("call-proximity"),
         "dialogs-fab-hide-on-scroll" to listOf("dialogs-fab-offset-for-bottom-bar"),
@@ -82,7 +81,7 @@ object Schemas {
         "hide-bottom-bar-non-joined" to listOf("hide-join-bar"),
         "hide-reactions-entry" to listOf("hide-reaction-entry"),
         "mention-separator-for-bots" to listOf("mention-separator-bots"),
-        "presence-color-dots" to listOf("online-dots"),
+        "show-online-indicator" to listOf("presence-color-dots", "online-dots", "chat-presence-dots", "chat-online-dots"),
         "recent-chats-enabled" to listOf("recent-chats-open", "recent-chats-toggle"),
         "save-read-time" to listOf("save-last-seen"),
         "strip-tracking-params-on-paste" to listOf("strip-tracking-params-paste"),
@@ -990,14 +989,6 @@ object Schemas {
         }
         section(R.string.InuOnlineDotsSection) {
             toggle(InuConfig.SHOW_ONLINE_INDICATOR, R.string.InuShowOnlineIndicator, R.string.InuShowOnlineIndicatorInfo)
-            toggle(
-                InuConfig.PRESENCE_COLOR_DOTS, R.string.InuOnlineDots, R.string.InuOnlineDotsInfo,
-                visible = { InuConfig.SHOW_ONLINE_INDICATOR.value },
-            )
-            toggle(
-                InuConfig.CHAT_PRESENCE_DOTS, R.string.InuChatOnlineDots, R.string.InuChatOnlineDotsInfo,
-                visible = { InuConfig.SHOW_ONLINE_INDICATOR.value && InuConfig.PRESENCE_COLOR_DOTS.value },
-            )
         }
         section(R.string.InuMutualContactSection) {
             toggle(InuConfig.SHOW_MUTUAL_CONTACT_ICON, R.string.InuShowMutualContactIcon, R.string.InuShowMutualContactIconInfo)

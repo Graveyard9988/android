@@ -151,9 +151,20 @@ object PluginDevServer {
                     return@postRunnable
                 }
                 PluginGuard.scan(context, candidate) { scan ->
-                    results.add(runCatching { installOne(file, scan.approve(false)) }.getOrElse {
-                        failFile(file, "entiny scanner: ${scan.decision()} · install through the app to review findings")
-                    })
+                    val result = if (!InuConfig.PLUGINS_DEV_MODE.value) {
+                        failFile(file, "developer mode is off")
+                    } else {
+                        runCatching {
+                            val approved = scan.approveDevInstall()
+                            if (scan.decision() == PluginGuard.Decision.INCOMPLETE) {
+                                PluginLog.HOST.w("dev", "Installing ${file.name} with an incomplete scan")
+                            }
+                            installOne(file, approved)
+                        }.getOrElse {
+                            failFile(file, "entiny scanner: ${scan.decision()} · install through the app to review findings")
+                        }
+                    }
+                    results.add(result)
                     next()
                 }
             }

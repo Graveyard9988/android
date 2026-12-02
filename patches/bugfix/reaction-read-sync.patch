@@ -861,7 +861,7 @@ index 05886bbd33..ac82fd75ac 100644
                  getMessagesController().processUpdates((TLRPC.Updates) response, false);
                  if (callback != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 6184176757..3a8d381180 100644
+index dd239b532d..5b719cee71 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -547,6 +547,7 @@ protected WindowInsetsCompat filterInsets(@Nullable WindowInsetsCompat insets) {
@@ -872,7 +872,7 @@ index 6184176757..3a8d381180 100644
      private int pollVotesMentionCount;
      public Bulletin messageSeenPrivacyBulletin;
      TextView webBotTitle;
-@@ -6772,6 +6773,7 @@ public void onAnimationStart() {
+@@ -6771,6 +6772,7 @@ public void onAnimationStart() {
                  @Override
                  protected void onAllAnimationsDone() {
                      super.onAllAnimationsDone();
@@ -880,7 +880,7 @@ index 6184176757..3a8d381180 100644
                      if (finishRunnable != null) {
                          AndroidUtilities.cancelRunOnUIThread(finishRunnable);
                          finishRunnable = null;
-@@ -11565,6 +11567,43 @@ public ActionBarMenuItem getHeaderItem() {
+@@ -11564,6 +11566,43 @@ public ActionBarMenuItem getHeaderItem() {
          return headerItem;
      }
  
@@ -924,7 +924,7 @@ index 6184176757..3a8d381180 100644
      private void playReactionAnimation(Integer messageId) {
          if (fragmentView == null) {
              return;
-@@ -17427,25 +17466,7 @@ public void updateMessagesVisiblePart(boolean inLayout) {
+@@ -17426,25 +17465,7 @@ public void updateMessagesVisiblePart(boolean inLayout) {
                      updatePollVotesMentionButton(true);
                  }
                  if (messageObject != null && fragmentOpened && openAnimationEnded && !inPreviewMode && (chatListItemAnimator == null || !chatListItemAnimator.isRunning()) && messageCell.checkUnreadReactions(clipTop, chatListView.getMeasuredHeight() - blurredViewBottomOffset)) {
@@ -951,7 +951,7 @@ index 6184176757..3a8d381180 100644
                  }
                  desu.inugram.helpers.chat.ReactionDebugHelper.checkStaleUnread(messageCell, reactionsMentionCount);
                  getDownloadController().checkUnviewedDownloads(messageCell.getId(), dialog_id);
-@@ -17463,24 +17484,7 @@ public void updateMessagesVisiblePart(boolean inLayout) {
+@@ -17462,24 +17483,7 @@ public void updateMessagesVisiblePart(boolean inLayout) {
                  }
                  hasTopicSeparator = cell.topicSeparator != null;
                  if (messageObject != null && fragmentOpened && openAnimationEnded && !inPreviewMode && (chatListItemAnimator == null || !chatListItemAnimator.isRunning()) && cell.checkUnreadReactions(clipTop, chatListView.getMeasuredHeight() - blurredViewBottomOffset)) {
@@ -977,7 +977,7 @@ index 6184176757..3a8d381180 100644
                  }
                  cell.setVisiblePart(visibleTop, visibleBackgroundHeight);
                  if (fragmentOpened && openAnimationEnded && !paused
-@@ -25101,6 +25105,7 @@ private void didReceivedNotification5(int id, int account, final Object... args)
+@@ -25100,6 +25104,7 @@ private void didReceivedNotification5(int id, int account, final Object... args)
              long did = (Long) args[0];
              doOnIdle(() -> {
                  int msgId = (Integer) args[1];
@@ -985,7 +985,7 @@ index 6184176757..3a8d381180 100644
                  if (filteredMessagesDict != null) {
                      MessageObject messageObject = filteredMessagesDict.get(msgId);
                      if (messageObject != null) {
-@@ -25118,6 +25123,10 @@ private void didReceivedNotification5(int id, int account, final Object... args)
+@@ -25117,6 +25122,10 @@ private void didReceivedNotification5(int id, int account, final Object... args)
                      messageObject.forceUpdate = true;
                      messageObject.reactionsChanged = true;
                      updateMessageAnimated(messageObject, true);
@@ -996,7 +996,7 @@ index 6184176757..3a8d381180 100644
                  }
              });
          } else if (id == NotificationCenter.savedReactionTagsUpdate) {
-@@ -26203,32 +26212,34 @@ private void didReceivedNotification7(int id, int account, final Object... args)
+@@ -26202,32 +26211,34 @@ private void didReceivedNotification7(int id, int account, final Object... args)
              long topicId = (long) args[1];
              if (dialogId == dialog_id && ((!isTopic && (!ChatObject.isMonoForum(currentChat) || getTopicId() == 0)) || topicId == getTopicId())) {
                  reactionsMentionCount = (int) args[2];
@@ -1052,7 +1052,7 @@ index 6184176757..3a8d381180 100644
                  }
                  updateReactionsMentionButton(true);
              }
-@@ -49288,18 +49299,33 @@ private void onSideControlButtonOnClick(int buttonId, View v) {
+@@ -49287,18 +49298,33 @@ private void onSideControlButtonOnClick(int buttonId, View v) {
              loadLastUnreadMention();
          } else if (buttonId == ChatActivitySideControlsButtonsLayout.BUTTON_REACTIONS) {
              if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {

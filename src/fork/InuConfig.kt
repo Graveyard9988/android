@@ -1099,12 +1099,6 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     val SHOW_ONLINE_INDICATOR = BoolItem("show_online_indicator", true)
 
     @JvmField
-    val PRESENCE_COLOR_DOTS = BoolItem("presence_color_dots", false)
-
-    @JvmField
-    val CHAT_PRESENCE_DOTS = BoolItem("chat_presence_dots", false)
-
-    @JvmField
     val FOLDER_TABS_AT_BOTTOM = BoolItem("folder_tabs_at_bottom", false)
 
     @JvmField

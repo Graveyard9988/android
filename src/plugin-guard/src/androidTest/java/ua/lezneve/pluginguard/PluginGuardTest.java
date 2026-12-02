@@ -32,11 +32,13 @@ public class PluginGuardTest {
         assertNotNull(r.reportJson());assertEquals(PluginGuard.Decision.INCOMPLETE,r.decision());
         try{r.approve(false);fail("unacknowledged incomplete report was approved");}catch(IllegalStateException expected){}
         assertNotNull(r.approve(true).inuSource());
+        assertArrayEquals(r.approve(true).bytes(), r.approveDevInstall().bytes());
     }
     @Test public void reviewRequiresAcknowledgment()throws Exception {
         PluginGuard.Result r=scan(PluginGuard.Candidate.fromInuSource("fetch('https://example.org');"));
         assertEquals(r.error(),PluginGuard.Decision.REVIEW,r.decision());
         try{r.approve(false);fail("unacknowledged review was approved");}catch(IllegalStateException expected){}
+        try{r.approveDevInstall();fail("developer install approved an unacknowledged review");}catch(IllegalStateException expected){}
         assertEquals("fetch('https://example.org');",r.approve(true).inuSource());
     }
     @Test public void largerThanBinderTransaction()throws Exception {

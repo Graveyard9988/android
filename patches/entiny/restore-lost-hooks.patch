@@ -11,10 +11,10 @@ index 9206ca35cf..42ac4e94a1 100644
                      TLRPC.User user = getUser(update.peer.user_id);
                      if (user != null && user.status != null && user.status.expires <= 0 && Math.abs(getConnectionsManager().getCurrentTime() - date) < 30) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 6302981944..780129221c 100644
+index 722a9e6c5c..908c128247 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -25383,7 +25383,7 @@ private void didReceivedNotification5(int id, int account, final Object... args)
+@@ -25382,7 +25382,7 @@ private void didReceivedNotification5(int id, int account, final Object... args)
                          }
                      }
                  }
@@ -23,7 +23,7 @@ index 6302981944..780129221c 100644
                      existMessageObject.setType();
                      if (chatAdapter != null) {
                          chatAdapter.updateRowWithMessageObject(existMessageObject, false, false);
-@@ -30792,7 +30792,7 @@ private void updatePinnedMessageView(boolean animated, int animateToNext) {
+@@ -30791,7 +30791,7 @@ private void updatePinnedMessageView(boolean animated, int animateToNext) {
          String callLink = callLink(pinnedMessageObject);
          pinnedMessageButtonShown = botButton != null || !TextUtils.isEmpty(callLink);
          SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);

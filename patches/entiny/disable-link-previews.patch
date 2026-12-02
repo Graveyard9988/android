@@ -25,10 +25,10 @@ index 1e704210c0..998eca0b1e 100644
              peer = -sendMessageChatArguments.welcomeMessageChatId;
              user = null;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index c7d67a8550..8cdbce90db 100644
+index ec46061640..82a6dbd2b9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -15118,6 +15118,9 @@ public void searchLinks(final CharSequence charSequence, final boolean force) {
+@@ -15117,6 +15117,9 @@ public void searchLinks(final CharSequence charSequence, final boolean force) {
      }
  
      public void searchLinks(final CharSequence charSequence, final boolean force, final boolean inu_force) {

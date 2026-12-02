@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 720fb24d8a..88303296b3 100644
+index 25ecdd56e9..0f4840e39f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -29975,9 +29975,6 @@ public void updateBottomOverlay(boolean animated) {
+@@ -29974,9 +29974,6 @@ public void updateBottomOverlay(boolean animated) {
              bottomChannelButtonsLayout.setVisibility(View.INVISIBLE);
              chatActivityEnterView.setFieldFocused(false);
              chatActivityEnterView.setVisibility(View.INVISIBLE);
@@ -12,7 +12,7 @@ index 720fb24d8a..88303296b3 100644
          } else if (searchItem != null && searchItemVisible) {
              createSearchContainer();
              if (searchContainer == null) {
-@@ -30069,7 +30066,10 @@ public void onAnimationEnd(Animator animation) {
+@@ -30068,7 +30065,10 @@ public void onAnimationEnd(Animator animation) {
                      muteItemGap.setVisibility(View.VISIBLE);
                  }
              }

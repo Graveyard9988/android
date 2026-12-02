@@ -20,7 +20,9 @@ object MarketCatalog {
 
     // entiny: blocking, call off the ui thread; falls back to the last cached answer
     fun load(): List<MarketEntry>? {
-        val fresh = runCatching { download(CATALOG_URL, MAX_BYTES).toString(Charsets.UTF_8) }
+        val fresh = runCatching {
+            download("$CATALOG_URL?t=${System.currentTimeMillis()}", MAX_BYTES).toString(Charsets.UTF_8)
+        }
             .onFailure { PluginLog.HOST.w("market", "catalog download failed: ${it.message}") }
             .getOrNull()
         if (fresh != null) {

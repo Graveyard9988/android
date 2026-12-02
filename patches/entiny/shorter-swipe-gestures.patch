@@ -12,10 +12,10 @@ index 6a6003a0c5..aabd9711fc 100644
                      } else {
                          maybeStartTracking = false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 954ccf4634..df65db1fcb 100644
+index 338e6cffbf..204b9b8e29 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -3901,7 +3901,7 @@ public void setTranslationX(float value) {
+@@ -3898,7 +3898,7 @@ public void setTranslationX(float value) {
          }
          if (isSliding && !swipeCanceled) {
              boolean prevValue = drawRevealBackground;
@@ -25,7 +25,7 @@ index 954ccf4634..df65db1fcb 100644
                  try {
                      performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 1000ef11f2..c7d67a8550 100644
+index 505fb47628..ec46061640 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -4786,6 +4786,7 @@ public void toggleMute() {

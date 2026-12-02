@@ -11,6 +11,8 @@ import java.text.Collator
 
 // entiny: ui thread only, listeners included; the catalog wins over a channel post with the same id
 object MarketStore {
+    fun isListed(id: String): Boolean = id != "entinygram.sdk"
+
     enum class State { IDLE, LOADING, READY, FAILED }
 
     var state = State.IDLE
@@ -43,7 +45,7 @@ object MarketStore {
             val known = official.map { it.id }.toSet()
             val merged = official.filter { PluginManager.incompatibility(it.manifest, checkDependencies = false) == null } +
                 posts.orEmpty().filter { it.id !in known }
-            entries = merged
+            entries = merged.filter { isListed(it.id) }
             state = if (catalog == null && posts == null) State.FAILED else State.READY
             notifyListeners()
         }

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 3a9a45f59a..e893ee5ebb 100644
+index 63b81d4f6d..175761c18b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -24237,6 +24237,29 @@ private void didReceivedNotification3(int id, int account, final Object... args)
+@@ -24236,6 +24236,29 @@ private void didReceivedNotification3(int id, int account, final Object... args)
                  if (currentEncryptedChat == null && chatMode != MODE_QUICK_REPLIES) {
                      getMediaDataController().loadReplyMessagesForMessages(messArr, dialog_id, chatMode, 0, null, classGuid, null);
                  }

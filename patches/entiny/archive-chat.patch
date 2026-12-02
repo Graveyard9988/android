@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index f107934f44..9df9920e8b 100644
+index 3918ebdd57..1bdeb55792 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -723,6 +723,7 @@ public ArrayList<MessageObject> getFilteredMessages() {
@@ -75,7 +75,7 @@ index f107934f44..9df9920e8b 100644
          } else if (isComments) {
              actionBar.setChatAvatarContainer(avatarContainer);
              actionBar.setForcedMenuMinWidth(dp(46));
-@@ -8943,7 +8967,9 @@ protected Theme.ResourcesProvider getResourceProvider() {
+@@ -8942,7 +8966,9 @@ protected Theme.ResourcesProvider getResourceProvider() {
              if (getParentActivity() == null || pullingDownOffset != 0) {
                  return;
              }
@@ -86,7 +86,7 @@ index f107934f44..9df9920e8b 100644
                  Bundle args = new Bundle();
                  long dialogId = getSavedDialogId();
                  if (dialogId >= 0) {
-@@ -15060,6 +15086,14 @@ private void checkScrollForLoad(boolean scroll) {
+@@ -15059,6 +15085,14 @@ private void checkScrollForLoad(boolean scroll) {
              return;
          }
  
@@ -101,7 +101,7 @@ index f107934f44..9df9920e8b 100644
          AndroidUtilities.runOnUIThread(() -> {
              if (totalItemCount - firstVisibleItemFinal - visibleItemCountFinal <= checkLoadCount && !loading) {
                  if (!endReached[0]) {
-@@ -17193,6 +17227,12 @@ public void scrollToLastMessage(boolean skipSponsored, boolean top, Runnable inC
+@@ -17192,6 +17226,12 @@ public void scrollToLastMessage(boolean skipSponsored, boolean top, Runnable inC
              fakePostponedScroll = false;
              postponedScrollMessageId = 0;
              postponedScrollIsCanceled = false;
@@ -114,7 +114,7 @@ index f107934f44..9df9920e8b 100644
              waitingForLoad.clear();
  
              waitingForLoad.add(lastLoadIndex);
-@@ -17670,7 +17710,7 @@ public void updateMessagesVisiblePart(boolean inLayout) {
+@@ -17669,7 +17709,7 @@ public void updateMessagesVisiblePart(boolean inLayout) {
                          maxUnreadDate = Math.max(maxUnreadDate, messageObject.messageOwner.date);
                      }
                  }
@@ -123,7 +123,7 @@ index f107934f44..9df9920e8b 100644
                      pollsToCheck.add(messageObject);
                  }
              }
-@@ -18682,6 +18722,9 @@ public void scrollToMessageId(int id, int fromMessageId, boolean select, int loa
+@@ -18681,6 +18721,9 @@ public void scrollToMessageId(int id, int fromMessageId, boolean select, int loa
              query = true;
          }
  
@@ -133,7 +133,7 @@ index f107934f44..9df9920e8b 100644
          if (query) {
              if (isThreadChat() && id == threadMessageId) {
                  scrollToThreadMessage = true;
-@@ -20726,7 +20769,7 @@ private void checkActionBarMenu(boolean animated) {
+@@ -20725,7 +20768,7 @@ private void checkActionBarMenu(boolean animated) {
              if (avatarContainer != null) {
                  avatarContainer.hideTimeItem(animated);
              }
@@ -142,7 +142,7 @@ index f107934f44..9df9920e8b 100644
              if (timeItem2 != null) {
                  timeItem2.setVisibility(View.GONE);
              }
-@@ -21016,6 +21059,13 @@ public void addToSelectedMessages(MessageObject messageObject, boolean outside, 
+@@ -21015,6 +21058,13 @@ public void addToSelectedMessages(MessageObject messageObject, boolean outside, 
                  }
              }
          }
@@ -156,7 +156,7 @@ index f107934f44..9df9920e8b 100644
          if (last && actionBar.isActionModeShowed() && !isReport()) {
              int selectedCount = selectedMessagesIds[0].size() + selectedMessagesIds[1].size();
              if (selectedCount == 0) {
-@@ -21404,6 +21454,8 @@ public void updateTitle(boolean animated) {
+@@ -21403,6 +21453,8 @@ public void updateTitle(boolean animated) {
              avatarContainer.setTitle(LocaleController.getString(R.string.RepliesTitle));
          } else if (UserObject.isAnonymous(currentUser)) {
              avatarContainer.setTitle(LocaleController.getString(R.string.AnonymousForward));
@@ -165,7 +165,7 @@ index f107934f44..9df9920e8b 100644
          } else if (chatMode == MODE_SCHEDULED) {
              if (UserObject.isUserSelf(currentUser)) {
                  avatarContainer.setTitle(LocaleController.getString(R.string.Reminders));
-@@ -22736,6 +22788,11 @@ private void didReceivedNotification_messagesDidLoad(int id, int account, final 
+@@ -22735,6 +22787,11 @@ private void didReceivedNotification_messagesDidLoad(int id, int account, final 
                      startLoadFromMessageId = startLoadFrom;
                      needSelectFromMessageId = needSelect;
                  }
@@ -177,7 +177,7 @@ index f107934f44..9df9920e8b 100644
              }
          }
  
-@@ -24011,6 +24068,9 @@ private void didReceivedNotification2(int id, int account, final Object... args)
+@@ -24010,6 +24067,9 @@ private void didReceivedNotification2(int id, int account, final Object... args)
                  headerItem.setSubItemShown(open_direct, ChatObject.isChannel(currentChat) && !ChatObject.isMonoForum(currentChat) && currentChat.linked_monoforum_id != 0 && (ChatObject.canManageMonoForum(currentAccount, -currentChat.linked_monoforum_id) || ChatHelper.shouldForceHideBottomBar(this)));
              }
          } else if (id == NotificationCenter.didReceiveNewMessages) {
@@ -187,7 +187,7 @@ index f107934f44..9df9920e8b 100644
              FileLog.d("ChatActivity didReceiveNewMessages start");
              long did = (Long) args[0];
              ArrayList<MessageObject> arr = (ArrayList<MessageObject>) args[1];
-@@ -30149,6 +30209,10 @@ public void updateBottomOverlay(boolean animated) {
+@@ -30148,6 +30208,10 @@ public void updateBottomOverlay(boolean animated) {
              if (chatActivityEnterView != null) {
                  chatActivityEnterView.hidePopup(false);
              }
@@ -198,7 +198,7 @@ index f107934f44..9df9920e8b 100644
          } else if (chatMode == MODE_SAVED && getSavedDialogId() != getUserConfig().getClientUserId()) {
              if (getSavedDialogId() == UserObject.ANONYMOUS) {
                  forceNoBottom = true;
-@@ -30437,6 +30501,23 @@ public void onAnimationEnd(Animator animation) {
+@@ -30436,6 +30500,23 @@ public void onAnimationEnd(Animator animation) {
              } else if (isInsideContainer || forceNoBottom) {
                  bottomChannelButtonsLayout.setVisibility(View.GONE);
                  chatActivityEnterView.setVisibility(View.GONE);
@@ -222,7 +222,7 @@ index f107934f44..9df9920e8b 100644
              } else if (isReport()) {
                  bottomChannelButtonsLayout.setVisibility(View.VISIBLE);
                  chatActivityEnterView.setVisibility(View.INVISIBLE);
-@@ -35474,6 +35555,9 @@ public void selectReaction(View cell, MessageObject primaryMessage, ReactionsCon
+@@ -35473,6 +35554,9 @@ public void selectReaction(View cell, MessageObject primaryMessage, ReactionsCon
              AccountFrozenAlert.show(currentAccount);
              return;
          }
@@ -232,7 +232,7 @@ index f107934f44..9df9920e8b 100644
          if (visibleReaction != null && visibleReaction.isStar) {
              closeMenu();
              if (cell == null) {
-@@ -38791,6 +38875,15 @@ public boolean isInBotForumMode() {
+@@ -38790,6 +38874,15 @@ public boolean isInBotForumMode() {
          return UserObject.isBotForum(currentUser);
      }
  
@@ -248,7 +248,7 @@ index f107934f44..9df9920e8b 100644
      public MessageObject getThreadMessage() {
          return threadMessageObject;
      }
-@@ -40959,6 +41052,7 @@ public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
+@@ -40958,6 +41051,7 @@ public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
                      messageCell.setSponsoredMessageVisible(true, false);
                      messageCell.isBotForum = UserObject.isBotForum(currentUser);
                      messageCell.isReportChat = isReport();

@@ -108,6 +108,13 @@ public final class PluginGuard {
             }
             return new Approved(candidate);
         }
+
+        public Approved approveDevInstall() {
+            if (candidate.engine == Engine.INU && decision == Decision.INCOMPLETE) {
+                return new Approved(candidate);
+            }
+            return approve(false);
+        }
     }
 
     public static final class Approved {

@@ -1,16 +1,14 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index cb2802c3a7..6a55e36527 100644
+index 187078ba33..7f7d534c71 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -6722,8 +6722,10 @@ public boolean drawChild(Canvas canvas, View child, long drawingTime) {
+@@ -6722,7 +6722,9 @@ public boolean drawChild(Canvas canvas, View child, long drawingTime) {
                              canvas.scale(1f - getSideMenuAlpha(), 1f - getSideMenuAlpha(), imageReceiver.getImageX2(), imageReceiver.getImageY2());
                              canvas.translate(dp(24) * getSideMenuAlpha(), 0f);
                          }
 -                        imageReceiver.draw(canvas);
--                        desu.inugram.helpers.chat.ChatAvatarPresenceHelper.draw(canvas, imageReceiver, mcell);
 +                        if (updateVisibility) {
 +                            imageReceiver.draw(canvas);
-+                            desu.inugram.helpers.chat.ChatAvatarPresenceHelper.draw(canvas, imageReceiver, mcell);
 +                        }
                          canvas.restore();
  

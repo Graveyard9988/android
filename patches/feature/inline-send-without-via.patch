@@ -20,7 +20,7 @@ index 95663960b5..af7f2410f3 100644
                          notifyDataSetChanged();
                          delegate.needChangePanelVisibility(true);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index aa188a2554..0dfc92cf72 100644
+index 047fdb4fde..1f996ed8f8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -386,6 +386,7 @@
@@ -55,7 +55,7 @@ index aa188a2554..0dfc92cf72 100644
          }
      };
  
-@@ -7679,6 +7695,9 @@ public long getDialogId() {
+@@ -7678,6 +7694,9 @@ public long getDialogId() {
                      return;
                  }
                  TLRPC.BotInlineResult result = (TLRPC.BotInlineResult) object;
@@ -65,7 +65,7 @@ index aa188a2554..0dfc92cf72 100644
                  if (currentEncryptedChat != null) {
                      int error = 0;
                      if (result.send_message instanceof TLRPC.TL_botInlineMessageMediaAuto && "game".equals(result.type)) {
-@@ -7763,6 +7782,10 @@ public long getDialogId() {
+@@ -7762,6 +7781,10 @@ public long getDialogId() {
                  int len = mentionContainer.getAdapter().getResultLength();
                  return ChatHelper.maybeHandleMentionLongTap(this, chatActivityEnterView, (TLRPC.User) object, start, len);
              }
@@ -76,7 +76,7 @@ index aa188a2554..0dfc92cf72 100644
              if (!mentionContainer.getAdapter().isLongClickEnabled()) {
                  return false;
              }
-@@ -13294,7 +13317,24 @@ public void onAnimationCancel(Animator animation) {
+@@ -13293,7 +13316,24 @@ public void onAnimationCancel(Animator animation) {
          }
      }
  
@@ -101,7 +101,7 @@ index aa188a2554..0dfc92cf72 100644
          if (mentionContainer == null) {
              return;
          }
-@@ -13304,6 +13344,10 @@ private void inu_sendBotInlineResult(TLRPC.BotInlineResult result, boolean notif
+@@ -13303,6 +13343,10 @@ private void inu_sendBotInlineResult(TLRPC.BotInlineResult result, boolean notif
          params.put("query_id", "" + result.query_id);
          params.put("bot", "" + uid);
          params.put("bot_name", mentionContainer.getAdapter().getContextBotName());

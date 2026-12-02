@@ -210,7 +210,7 @@ index ea99da46ac..371ba83bbe 100644
                      username = null;
                      savedMessages = true;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 36ea0efafe..997d31d6e9 100644
+index 450ae299a8..d78d214f0f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 @@ -244,6 +244,11 @@ public boolean onAvatarClick(View view, long dialogId) {
@@ -268,7 +268,7 @@ index 36ea0efafe..997d31d6e9 100644
      private CustomDialog customDialog;
      private long currentDialogId;
      private String customMessage;
-@@ -994,6 +1035,9 @@ protected void onDetachedFromWindow() {
+@@ -991,6 +1032,9 @@ protected void onDetachedFromWindow() {
          for (int i = 0; i < thumbImage.length; ++i) {
              thumbImage[i].onDetachedFromWindow();
          }
@@ -278,7 +278,7 @@ index 36ea0efafe..997d31d6e9 100644
          if (translationDrawable != null) {
              translationDrawable.stop();
              translationDrawable.setProgress(0.0f);
-@@ -1025,6 +1069,9 @@ protected void onAttachedToWindow() {
+@@ -1022,6 +1066,9 @@ protected void onAttachedToWindow() {
          for (int i = 0; i < thumbImage.length; ++i) {
              thumbImage[i].onAttachedToWindow();
          }
@@ -288,7 +288,7 @@ index 36ea0efafe..997d31d6e9 100644
          resetPinnedArchiveState();
          animatedEmojiStack = AnimatedEmojiSpan.update(AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, this, animatedEmojiStack, messageLayout);
          animatedEmojiStack2 = AnimatedEmojiSpan.update(AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, this, animatedEmojiStack2, messageNameLayout);
-@@ -1494,7 +1541,7 @@ public void buildLayout() {
+@@ -1491,7 +1538,7 @@ public void buildLayout() {
                  }
              }
  
@@ -297,7 +297,7 @@ index 36ea0efafe..997d31d6e9 100644
  
              if (customDialog.unread_count != 0) {
                  drawCount = true;
-@@ -3293,6 +3340,9 @@ public void animateArchiveAvatar() {
+@@ -3290,6 +3337,9 @@ public void animateArchiveAvatar() {
      }
  
      public void setChecked(boolean checked, boolean animated) {
@@ -307,7 +307,7 @@ index 36ea0efafe..997d31d6e9 100644
          if (checkBox == null && !checked) {
              return;
          }
-@@ -3368,6 +3418,9 @@ public boolean update(int mask, boolean animated) {
+@@ -3365,6 +3415,9 @@ public boolean update(int mask, boolean animated) {
              } else {
                  avatarImage.setImage(null, "50_50", avatarDrawable, null, 0);
              }
@@ -317,7 +317,7 @@ index 36ea0efafe..997d31d6e9 100644
  
              for (int i = 0; i < thumbImage.length; ++i) {
                  thumbImage[i].setImageBitmap((BitmapDrawable) null);
-@@ -3458,6 +3511,9 @@ public boolean update(int mask, boolean animated) {
+@@ -3455,6 +3508,9 @@ public boolean update(int mask, boolean animated) {
              if (dialogsType == DialogsActivity.DIALOGS_TYPE_ADD_USERS_TO) {
                  drawPin = false;
              }
@@ -327,7 +327,7 @@ index 36ea0efafe..997d31d6e9 100644
  
              if (tags != null) {
                  final boolean tagsWereEmpty = tags.isEmpty();
-@@ -4908,6 +4964,12 @@ protected void onDraw(Canvas canvas) {
+@@ -4905,6 +4961,12 @@ protected void onDraw(Canvas canvas) {
                  DrawableUtils.drawCommunityCardDrawable(canvas, Theme.dialogs_communityCardsDrawable,
                      avatarImage.getCenterX(), avatarImage.getCenterY(), dp(48));
                  avatarImage.draw(canvas);

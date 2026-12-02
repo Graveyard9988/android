@@ -70,10 +70,10 @@ index 64013a903e..3e33c6172f 100644
          if (messageObject.messageOwner.isThreadMessage && messageObject.messageOwner.fwd_from != null) {
              req.peer = getMessagesController().getInputPeer(messageObject.getFromChatId());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index fa946d1a2f..3fbf8db825 100644
+index e8cd87f47b..011992b30b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -25355,7 +25355,7 @@ private void didReceivedNotification5(int id, int account, final Object... args)
+@@ -25354,7 +25354,7 @@ private void didReceivedNotification5(int id, int account, final Object... args)
                  if (!isFeedSearch() && filteredMessagesDict != null) {
                      MessageObject messageObject = filteredMessagesDict.get(msgId);
                      if (messageObject != null) {
@@ -82,7 +82,7 @@ index fa946d1a2f..3fbf8db825 100644
                          messageObject.forceUpdate = true;
                          messageObject.reactionsChanged = true;
                      }
-@@ -25365,7 +25365,7 @@ private void didReceivedNotification5(int id, int account, final Object... args)
+@@ -25364,7 +25364,7 @@ private void didReceivedNotification5(int id, int account, final Object... args)
                      FileLog.d("InuRx[" + classGuid + "] apply reactions did=" + did + " mid=" + msgId + " found=" + (messageObject != null) + " old=" + (messageObject == null ? null : desu.inugram.helpers.chat.ReactionDebugHelper.describe(messageObject.messageOwner.reactions)) + " new=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe((TLRPC.TL_messageReactions) args[2]));
                  }
                  if (messageObject != null) {
@@ -91,7 +91,7 @@ index fa946d1a2f..3fbf8db825 100644
                      updateChangedMessageObject(messageObject, true);
                      invalidateMessagesVisiblePart();
                      if (did == dialog_id) {
-@@ -35533,7 +35533,7 @@ protected void onLayout(boolean changed, int l, int t, int r, int b) {
+@@ -35532,7 +35532,7 @@ protected void onLayout(boolean changed, int l, int t, int r, int b) {
      Runnable updateReactionRunnable;
  
      private void showMultipleReactionsPromo(View cell, ReactionsLayoutInBubble.VisibleReaction visibleReaction, int currentChosenReactions) {
