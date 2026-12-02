@@ -54,12 +54,12 @@ object LocalReactionsHelper {
     @JvmStatic
     fun maxCount(controller: MessagesController, base: Int): Int {
         if (!InuConfig.LOCAL_REACTIONS.value) return base
-        return maxOf(base, controller.reactionsUserMaxPremium)
+        return maxOf(base, controller.config.reactionsUserMaxPremium.get())
     }
 
     private fun serverMax(account: Int): Int {
         val controller = MessagesController.getInstance(account)
-        return if (LocalPremiumHelper.isRealPremium(account)) controller.reactionsUserMaxPremium else controller.reactionsUserMaxDefault
+        return if (LocalPremiumHelper.isRealPremium(account)) controller.config.reactionsUserMaxPremium.get() else controller.config.reactionsUserMaxDefault.get()
     }
 
     @JvmStatic
