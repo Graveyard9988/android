@@ -2,6 +2,7 @@
 
 ## moved to plugins
 
+- **blocked avatars** ? moved to the [blocked avatars plugin](https://github.com/entinyGram/plugins/tree/main/plugins/features/blocked-avatars)
 - **colored online dots** — moved to the [colored online dots plugin](https://github.com/entinyGram/plugins/tree/main/plugins/features/presence-dots)
 - **custom edited and deleted marks** — moved to the [custom marks plugin](https://github.com/entinyGram/plugins/tree/main/plugins/features/custom-marks)
 

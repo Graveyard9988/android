@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java b/TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java
-index 1e5afbc97b..9ae4fa6a0d 100644
+index 38641358ef..dd514b20f2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java
-@@ -458,7 +458,7 @@ public void setForUserOrChat(TLObject object, Drawable avatarDrawable, Object pa
+@@ -453,7 +453,7 @@ public void setForUserOrChat(TLObject object, Drawable avatarDrawable, Object pa
                          }
                      }
                  }
@@ -11,7 +11,7 @@ index 1e5afbc97b..9ae4fa6a0d 100644
                      final TLRPC.UserFull userFull = MessagesController.getInstance(currentAccount).getUserFull(user.id);
                      if (userFull == null) {
                          MessagesController.getInstance(currentAccount).loadFullUser(user, currentGuid, false);
-@@ -510,6 +510,9 @@ public void setForUserOrChat(TLObject object, Drawable avatarDrawable, Object pa
+@@ -505,6 +505,9 @@ public void setForUserOrChat(TLObject object, Drawable avatarDrawable, Object pa
                  setImage(videoLocation, "avatar", location, filter, null, null, strippedBitmap, 0, null, parentObject, 0);
                  animatedFileDrawableRepeatMaxCount = 3;
              } else {

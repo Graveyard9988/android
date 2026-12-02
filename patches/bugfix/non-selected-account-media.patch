@@ -25,10 +25,10 @@ index f902845f53..2c5c08ce85 100644
                  return new File(path);
              }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java b/TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java
-index 9ae4fa6a0d..100207087e 100644
+index dd514b20f2..d339dc1653 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java
-@@ -582,6 +582,9 @@ public void setImage(ImageLocation fileLocation, String fileFilter, ImageLocatio
+@@ -577,6 +577,9 @@ public void setImage(ImageLocation fileLocation, String fileFilter, ImageLocatio
      }
  
      public void setImage(ImageLocation mediaLocation, String mediaFilter, ImageLocation imageLocation, String imageFilter, ImageLocation thumbLocation, String thumbFilter, Drawable thumb, long size, String ext, Object parentObject, int cacheType) {

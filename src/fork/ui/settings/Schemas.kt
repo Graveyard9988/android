@@ -67,6 +67,9 @@ object Schemas {
         "allow-screenshots" to listOf("disable-flag-secure"),
         "anticensor-ws-tunnel" to listOf("ws-tunnel"),
         "blocked-messages-hide-replies" to listOf("blocked-messages-replies"),
+        "clown-avatar-blocked" to listOf("blocked-avatars"),
+        "clown-avatar-blocked-me" to listOf("blocked-avatars"),
+        "clown-avatar-emoji" to listOf("blocked-avatars"),
         "confirm-before-sending" to listOf("confirm-send-sticker", "confirm-send-gif"),
         "disable-call-proximity" to listOf("call-proximity"),
         "dialogs-fab-hide-on-scroll" to listOf("dialogs-fab-offset-for-bottom-bar"),
@@ -346,15 +349,6 @@ object Schemas {
                 InuConfig.BLOCKED_MESSAGES_HIDE_REPLIES, R.string.InuBlockedMessagesHideReplies, R.string.InuBlockedMessagesHideRepliesInfo,
                 visible = { BlockedMessagesHelper.isEnabled() },
                 onChange = { page, _ -> BlockedMessagesHelper.notifyChanged(page.currentAccount) },
-            )
-        }
-        section(R.string.InuClownAvatarsSection) {
-            toggle(InuConfig.CLOWN_AVATAR_BLOCKED, R.string.InuClownAvatarBlocked, R.string.InuClownAvatarBlockedInfo)
-            toggle(InuConfig.CLOWN_AVATAR_BLOCKED_ME, R.string.InuClownAvatarBlockedMe, R.string.InuClownAvatarBlockedMeInfo)
-            choice(
-                InuConfig.CLOWN_AVATAR_EMOJI, R.string.InuClownAvatarEmoji,
-                listOf(R.string.InuClownAvatarEmojiClown, R.string.InuClownAvatarEmojiPoop, R.string.InuClownAvatarEmojiSkull),
-                onChange = { page -> page.refresh() },
             )
         }
         section(R.string.InuForwardAndReplies) {
@@ -1394,6 +1388,7 @@ object Schemas {
         }
         section(R.string.InuAiFeatures) {
             movedToPlugin("colored-online-dots", R.string.InuSlopOnlineDots, "presence-dots")
+            movedToPlugin("blocked-avatars", R.string.InuSlopBlockedAvatars, "blocked-avatars")
         }
     }
 

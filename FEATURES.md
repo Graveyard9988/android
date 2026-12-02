@@ -85,7 +85,6 @@ entinygram is built on top of [inugram](https://github.com/teidesu/inugram). for
 - **feed** — all subscribed channels in one chat-style timeline with folder filter, custom per-account categories, optional wide posts and unread tab counter, newest on top, and a switch to Telegram News, off by default - *categories and feed controls inspired by [exteraGram](https://github.com/exteraSquad/exteraGram)*
 - **material 3 music player** — full-screen player with cover-based colors, wavy seek bar, queue, synced lyrics and mini player
 - **online dots** — hide the standard online indicator
-- **clown avatars** — blocked users show 🤡 (or 💩 / 💀). users who blocked you are guessed from a missing photo and last seen, so it can be wrong
 - **messages appearance** — hide reply background, custom reply colors, show spoilers directly, forum topics as material 3 cards, snowflakes over the chat
 - **wide channel posts** — posts and albums stretch to chat width with adjustable side padding - *inspired by [exteraless](https://github.com/exteraless/exteraless)*
 - **tablet mode** — force tablet layout on or off, or follow screen size
