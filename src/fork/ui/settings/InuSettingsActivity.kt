@@ -91,11 +91,11 @@ class InuSettingsActivity : SettingsPageActivity() {
         items.add(mkSubPageButton(CAT_PROFILE_ACCOUNTS, R.drawable.entiny_profile_accounts, LocaleController.getString(R.string.InuProfileAndAccounts)))
         items.add(mkSubPageButton(CAT_PRIVACY, R.drawable.entiny_privacy, LocaleController.getString(R.string.InuPrivacyAndFreedom)))
         items.add(mkSubPageButton(CAT_RESTRICTED, R.drawable.entiny_ghost, LocaleController.getString(R.string.InuRestrictedFeatures)))
-        items.add(mkSubPageButton(CAT_SLOP, R.drawable.entiny_sparkles, LocaleController.getString(R.string.InuSlopFeatures)))
         items.add(mkSubPageButton(CAT_ANNOYANCES, R.drawable.entiny_hide_clutter, LocaleController.getString(R.string.InuAnnoyances)))
         items.add(mkSubPageButton(CAT_NETWORK, R.drawable.entiny_network_notifications, LocaleController.getString(R.string.InuNetworkAndNotifications)))
         items.add(mkSubPageButton(CAT_PROXY, R.drawable.entiny_proxy, SettingsBadge.title(LocaleController.getString(R.string.InuProxyPage), experimental = true)))
         items.add(mkSubPageButton(BUTTON_AI, R.drawable.entiny_ai_translation, LocaleController.getString(R.string.InuAiAndTranslator)))
+        items.add(mkSubPageButton(CAT_SLOP, R.drawable.entiny_ai_slop, LocaleController.getString(R.string.InuSlopFeatures)))
         items.add(UItem.asShadow(null))
 
         items.add(mkSubPageButton(CAT_SYSTEM, R.drawable.entiny_app_controls, LocaleController.getString(R.string.InuRootSystem)))

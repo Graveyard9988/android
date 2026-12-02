@@ -25,6 +25,9 @@ import org.telegram.messenger.FileLog
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
+import org.telegram.messenger.BuildConfig
+import desu.inugram.helpers.update.BuildVariantSwitch
+import desu.inugram.helpers.update.UpdateHelper
 import org.telegram.messenger.SharedConfig
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.browser.Browser
@@ -97,6 +100,13 @@ class AdditionalSettingsActivity : SettingsPageActivity(), NotificationCenter.No
                     InuConfig.UPDATES_INCLUDE_BETA.value,
                 )
             )
+        }
+        items.add(UItem.asButton(BUTTON_CHECK_UPDATES, LocaleController.getString(R.string.InuUpdateCheckNow)))
+        if (BuildConfig.INU_BUILD_TYPE != "debug") {
+            val switchLabel = if (BuildConfig.INU_PLUGINLESS) R.string.InuSwitchToFull else R.string.InuSwitchToPluginless
+            val currentBuild = if (BuildConfig.INU_PLUGINLESS) R.string.InuBuildPluginless else R.string.InuBuildFull
+            items.add(mkSubPageButton(BUTTON_SWITCH_BUILD, LocaleController.getString(switchLabel)))
+            items.add(UItem.asShadow(LocaleController.getString(currentBuild)))
         }
         items.add(UItem.asShadow(null))
 
@@ -209,6 +219,27 @@ class AdditionalSettingsActivity : SettingsPageActivity(), NotificationCenter.No
                 ).show()
             }
 
+            BUTTON_CHECK_UPDATES -> UpdateHelper.check(manual = true) { result ->
+                if (parentActivity != null) {
+                    when (result) {
+                        is UpdateHelper.CheckResult.Updated -> UpdateHelper.revealPendingUpdate()
+                        UpdateHelper.CheckResult.UpToDate -> BulletinFactory.of(this).createSimpleBulletin(
+                            R.raw.chats_infotip, LocaleController.getString(R.string.InuUpdateCurrent)
+                        ).show()
+                        is UpdateHelper.CheckResult.Error -> BulletinFactory.of(this).createErrorBulletin(
+                            LocaleController.getString(R.string.InuUpdateCheckFailed)
+                        ).show()
+                    }
+                }
+            }
+            BUTTON_SWITCH_BUILD -> {
+                val title = if (BuildConfig.INU_PLUGINLESS) R.string.InuSwitchToFull else R.string.InuSwitchToPluginless
+                showDialog(AlertDialog.Builder(context ?: return)
+                    .setTitle(LocaleController.getString(title))
+                    .setPositiveButton(LocaleController.getString(R.string.OK)) { _, _ -> BuildVariantSwitch.start(this) }
+                    .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+                    .create())
+            }
             BUTTON_DONATE -> presentFragment(DonateActivity())
 
             BUTTON_CHANNEL_LINK -> Browser.openUrl(context ?: return, "https://t.me/entinyGram")
@@ -473,6 +504,8 @@ class AdditionalSettingsActivity : SettingsPageActivity(), NotificationCenter.No
         private val TOGGLE_HIDE_DEV_BADGES = InuUtils.generateId()
         private val TOGGLE_LOGS_ENABLED = InuUtils.generateId()
         private val TOGGLE_LOGS_REDACT = InuUtils.generateId()
+        private val BUTTON_CHECK_UPDATES = InuUtils.generateId()
+        private val BUTTON_SWITCH_BUILD = InuUtils.generateId()
         private val BUTTON_DONATE = InuUtils.generateId()
         private val BUTTON_CHANNEL_LINK = InuUtils.generateId()
         private val BUTTON_GITHUB = InuUtils.generateId()
@@ -494,6 +527,7 @@ class AdditionalSettingsActivity : SettingsPageActivity(), NotificationCenter.No
                 SearchRegistry.Entry("logs-redact", R.string.InuLogsRedact, TOGGLE_LOGS_REDACT),
                 SearchRegistry.Entry("additional-donate", R.string.InuDonateRow, BUTTON_DONATE),
                 SearchRegistry.Entry("hide-dev-badges", R.string.InuHideDevBadges, TOGGLE_HIDE_DEV_BADGES),
+                SearchRegistry.Entry("check-updates", R.string.InuUpdateCheckNow, BUTTON_CHECK_UPDATES),
                 SearchRegistry.Entry("auto-update-check", R.string.InuAutoUpdateCheck, TOGGLE_AUTO_UPDATE_CHECK),
                 SearchRegistry.Entry("updates-include-beta", R.string.InuUpdatesIncludeBeta, TOGGLE_UPDATES_INCLUDE_BETA),
                 SearchRegistry.Entry("settings-web-links", R.string.InuSettingsWebLinks, TOGGLE_SETTINGS_WEB_LINKS),

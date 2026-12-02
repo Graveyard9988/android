@@ -82,7 +82,7 @@ entinygram is built on top of [inugram](https://github.com/teidesu/inugram). for
 - **system folders** — administrator, bots, unread, groups and channels tabs in the folder bar, each switchable on this device
 - **pill stack** — interactive status pills in the chats search bar
 - **recent chats** — popup, side panel or full page with tabs, search and a history limit
-- **feed** — all subscribed channels in one chat-style timeline with folder filter, custom per-account categories, optional wide posts and unread tab counter, newest on top, off by default - *categories and feed controls inspired by [exteraGram](https://github.com/exteraSquad/exteraGram)*
+- **feed** — all subscribed channels in one chat-style timeline with folder filter, custom per-account categories, optional wide posts and unread tab counter, newest on top, and a switch to Telegram News, off by default - *categories and feed controls inspired by [exteraGram](https://github.com/exteraSquad/exteraGram)*
 - **material 3 music player** — full-screen player with cover-based colors, wavy seek bar, queue, synced lyrics and mini player
 - **online dots** — hide the standard online indicator
 - **clown avatars** — blocked users show 🤡 (or 💩 / 💀). users who blocked you are guessed from a missing photo and last seen, so it can be wrong
@@ -139,8 +139,10 @@ entinygram is built on top of [inugram](https://github.com/teidesu/inugram). for
 
 ### chat list & folders
 
+- **Restricted Features** includes on-device speech recognition without Premium.
 - **message appearance** lets you hide the standard online dot and preview the change on the forwarded message.
-- **Slop Features** switches the feed between entinyGram channels and Telegram News and enables on-device speech recognition without Premium.
+- **Slop Features** lists retired features such as colored online dots and links to their replacements when available.
+- **updates** can be checked manually in About, which also lets you switch between builds with and without plugins.
 - **chat list sections** — rounded material 3 cards with adjustable side margins, separate pinned chats - *inspired by Modular Sections (@RnPlugins)*
 - **local folders** once the server limit is reached, folder icon picker, the list opens on the folder you used last
 - **add to folder from any folder** — the chat selection menu offers "add to folder" inside folders too, so a chat moves between folders without the All chats tab; off by default

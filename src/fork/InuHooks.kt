@@ -166,22 +166,12 @@ object InuHooks {
         desu.inugram.helpers.dialogs.HiddenDialogsHelper.unhide(account, message.dialogId)
     }
 
-    private fun systemAnimatorScale(): Float = try {
-        android.provider.Settings.Global.getFloat(
-            ApplicationLoader.applicationContext.contentResolver,
-            android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
-            1f
-        )
-    } catch (_: Throwable) {
-        1f
-    }
-
     @JvmStatic
     fun syncAnimationSpeed() {
         try {
             Class.forName("android.animation.ValueAnimator")
                 .getMethod("setDurationScale", Float::class.javaPrimitiveType)
-                .invoke(null, systemAnimatorScale() / InuConfig.ANIMATION_SPEED.value)
+                .invoke(null, 1f / InuConfig.ANIMATION_SPEED.value)
         } catch (_: Throwable) {
         }
         AnimatedFloat.inu_multiplier = InuConfig.ANIMATION_SPEED.value

@@ -47,6 +47,12 @@ import org.telegram.messenger.MediaDataController
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
+import org.telegram.messenger.BuildConfig
+import desu.inugram.helpers.update.BuildVariantSwitch
+// #if PLUGINS
+import desu.inugram.helpers.plugins.PluginManager
+import desu.inugram.helpers.plugins.ui.PluginUi
+// #endif
 import org.telegram.utils.twidget.WidgetMedia
 import org.telegram.messenger.SharedConfig
 import org.telegram.messenger.UserConfig
@@ -592,6 +598,9 @@ object Schemas {
             link(R.string.InuAntiDeletion, R.drawable.entiny_saved_messages, slug = "anti-deletion-open") { AntiDeletionSettingsActivity() }
             link(R.string.InuDeviceSpoof, R.drawable.entiny_device_spoof, slug = "device-spoof-open") { DeviceSpoofSettingsActivity() }
             link(R.string.InuTypingSpoof, R.drawable.entiny_typing_status, slug = "typing-spoof-open") { TypingSpoofQuickListSettingsActivity() }
+        }
+        section {
+            toggle(InuConfig.ENABLE_LOCAL_SPEECH_TO_TEXT, R.string.SpeechToTextOnDevice2)
         }
         section(R.string.InuContentProtectionBypass) {
             toggle(InuConfig.SAVE_ANY_STORY, R.string.InuSaveAnyStory, R.string.InuSaveAnyStoryInfo)
@@ -1368,11 +1377,40 @@ object Schemas {
         }
     }
 
-    val SLOP = schema("slop-features", R.string.InuSlopFeatures, R.drawable.entiny_sparkles) {
+    val SLOP = schema("slop-features", R.string.InuSlopFeatures, R.drawable.entiny_ai_slop) {
         notice(R.string.InuSlopFeaturesInfo)
         section {
-            toggle(InuConfig.USE_TELEGRAM_FEED, R.string.InuUseTelegramFeed, R.string.InuUseTelegramFeedInfo, onChange = { page, _ -> page.showRestart() })
-            toggle(InuConfig.ENABLE_LOCAL_SPEECH_TO_TEXT, R.string.SpeechToTextOnDevice2)
+            custom("colored-online-dots", R.string.InuSlopOnlineDots,
+                build = { page, id -> page.mkSubPageButton(id, LocaleController.getString(R.string.InuSlopOnlineDots)) },
+                click = { page, _ ->
+                    val context = page.parentActivity ?: return@custom
+                    // #if PLUGINS
+                    val plugin = PluginManager.plugins().firstOrNull { it.manifest.declaredId == "entinygram.presence-dots" }
+                    if (plugin != null) {
+                        if (plugin.settingsPageId != null) PluginUi.openRegisteredSettings(plugin)
+                        else page.presentFragment(PluginInfoActivity(plugin))
+                        return@custom
+                    }
+                    // #endif
+                    val dialog = AlertDialog.Builder(context, page.resourceProvider)
+                        .setTitle(LocaleController.getString(R.string.InuSlopOnlineDots))
+                        .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+                    if (BuildConfig.INU_PLUGINLESS) {
+                        dialog.setMessage(LocaleController.getString(R.string.InuSlopOnlineDotsPluginless))
+                            .setPositiveButton(LocaleController.getString(R.string.InuSwitchToFull)) { _, _ ->
+                                BuildVariantSwitch.start(page)
+                            }
+                    } else {
+                        dialog.setMessage(LocaleController.getString(R.string.InuSlopOnlineDotsMoved))
+                            .setPositiveButton(LocaleController.getString(R.string.InuSlopOpenPlugin)) { _, _ ->
+                                // #if PLUGINS
+                                page.presentFragment(MarketActivity("presence-dots", officialOnly = true))
+                                // #endif
+                            }
+                    }
+                    page.showDialog(dialog.create())
+                },
+            )
         }
     }
 

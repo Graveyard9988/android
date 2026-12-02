@@ -51,7 +51,7 @@ class FeedExcludedChannelsSettingsActivity : SettingsPageActivity(), Notificatio
                 otherItem?.visibility = View.GONE
             } else {
                 query = null
-                otherItem?.visibility = View.VISIBLE
+                updateOverflowVisibility()
                 listView?.adapter?.update(true)
             }
         }) {
@@ -62,6 +62,7 @@ class FeedExcludedChannelsSettingsActivity : SettingsPageActivity(), Notificatio
             it.addSubItem(MENU_SELECT_ALL, R.drawable.msg_select, LocaleController.getString(R.string.SelectAll))
             it.addSubItem(MENU_DESELECT_ALL, R.drawable.msg_cancel, LocaleController.getString(R.string.DeselectAll))
         }
+        updateOverflowVisibility()
         listView.allowReorder(true)
         listView.listenReorder { _, items ->
             val ids = items.mapNotNull { (it.`object` as? FeedCategories.Category)?.id }
@@ -73,6 +74,7 @@ class FeedExcludedChannelsSettingsActivity : SettingsPageActivity(), Notificatio
 
     override fun onResume() {
         super.onResume()
+        updateOverflowVisibility()
         listView?.adapter?.update(true)
     }
 
@@ -106,6 +108,10 @@ class FeedExcludedChannelsSettingsActivity : SettingsPageActivity(), Notificatio
         }
     }
 
+    private fun updateOverflowVisibility() {
+        otherItem?.visibility = if (!searching && FeedHelper.isEnabled() && !InuConfig.USE_TELEGRAM_FEED.value) View.VISIBLE else View.GONE
+    }
+
     private fun setAllExcluded(excluded: Boolean) {
         val config = FeedConfig.getInstance(currentAccount)
         if (excluded) config.excludeAll(channels.map { -it.id }) else InuConfig.FEED_EXCLUDED_CHANNELS.value = emptySet()
@@ -126,6 +132,13 @@ class FeedExcludedChannelsSettingsActivity : SettingsPageActivity(), Notificatio
             if (!FeedHelper.isEnabled()) {
                 return
             }
+            items.add(mkTwoLineCheckItem(
+                TOGGLE_TELEGRAM_FEED, R.string.InuUseTelegramFeed, R.string.InuUseTelegramFeedInfo,
+                InuConfig.USE_TELEGRAM_FEED.value,
+            ))
+            if (InuConfig.USE_TELEGRAM_FEED.value) {
+                return
+            }
             items.add(mkTwoLineCheckItem(TOGGLE_WIDE_POSTS, R.string.InuFeedWidePosts, R.string.InuFeedWidePostsInfo, InuConfig.FEED_WIDE_POSTS.value))
             items.add(UItem.asCheck(TOGGLE_UNREAD_COUNTER, LocaleController.getString(R.string.InuFeedUnreadCounter)).setChecked(InuConfig.FEED_UNREAD_COUNTER.value))
             items.add(UItem.asCheck(TOGGLE_INCLUDE_ARCHIVED, LocaleController.getString(R.string.InuFeedIncludeArchived)).setChecked(InuConfig.FEED_INCLUDE_ARCHIVED.value))
@@ -143,7 +156,7 @@ class FeedExcludedChannelsSettingsActivity : SettingsPageActivity(), Notificatio
             adapter.reorderSectionEnd()
             items.add(UItem.asButton(CREATE_CATEGORY, R.drawable.msg_add, LocaleController.getString(R.string.InuFeedCategoryCreate)))
             items.add(UItem.asShadow(LocaleController.getString(R.string.InuFeedCategoriesInfo)))
-        } else if (!FeedHelper.isEnabled()) {
+        } else if (!FeedHelper.isEnabled() || InuConfig.USE_TELEGRAM_FEED.value) {
             return
         }
 
@@ -184,6 +197,12 @@ class FeedExcludedChannelsSettingsActivity : SettingsPageActivity(), Notificatio
                 presentFragment(FeedCategoryEditActivity(created.id))
                 true
             }
+            item.id == TOGGLE_TELEGRAM_FEED -> {
+                InuConfig.USE_TELEGRAM_FEED.value = !InuConfig.USE_TELEGRAM_FEED.value
+                updateOverflowVisibility()
+                listView?.adapter?.update(true)
+                showRestartBulletin()
+            }
             item.id == TOGGLE_WIDE_POSTS -> {
                 InuConfig.FEED_WIDE_POSTS.value = !InuConfig.FEED_WIDE_POSTS.value
                 WidePostLayout.invalidate()
@@ -196,6 +215,7 @@ class FeedExcludedChannelsSettingsActivity : SettingsPageActivity(), Notificatio
             item.id == TOGGLE_FEED_ENABLED -> {
                 val new = !FeedHelper.isEnabled()
                 FeedHelper.setEnabled(new)
+                updateOverflowVisibility()
                 (view as? TextCheckCell)?.apply {
                     setChecked(new)
                     setBackgroundColorAnimated(
@@ -241,6 +261,7 @@ class FeedExcludedChannelsSettingsActivity : SettingsPageActivity(), Notificatio
         private const val MENU_DESELECT_ALL = 2
         private const val MENU_OTHER = 3
 
+        private val TOGGLE_TELEGRAM_FEED = InuUtils.generateId()
         private val TOGGLE_FEED_ENABLED = InuUtils.generateId()
         private val TOGGLE_INCLUDE_ARCHIVED = InuUtils.generateId()
         private val TOGGLE_NEWEST_ON_TOP = InuUtils.generateId()
@@ -253,6 +274,7 @@ class FeedExcludedChannelsSettingsActivity : SettingsPageActivity(), Notificatio
             iconRes = R.drawable.msg_channel,
             factory = ::FeedExcludedChannelsSettingsActivity,
             entries = listOf(
+                SearchRegistry.Entry("use-telegram-feed", R.string.InuUseTelegramFeed, TOGGLE_TELEGRAM_FEED),
                 SearchRegistry.Entry("feed-wide-posts", R.string.InuFeedWidePosts, TOGGLE_WIDE_POSTS),
                 SearchRegistry.Entry("feed-unread-counter", R.string.InuFeedUnreadCounter, TOGGLE_UNREAD_COUNTER),
                 SearchRegistry.Entry("feed-categories", R.string.InuFeedCategories, CREATE_CATEGORY),

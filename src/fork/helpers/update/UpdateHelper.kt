@@ -34,12 +34,10 @@ object UpdateHelper {
     private const val INFLIGHT_TIMEOUT_MS = 60L * 1000
     private const val RESOLVE_BACKOFF_MS = 30L * 60 * 1000
 
-    // pluginless is the default APK name; plugins builds are "-plugins-" so each variant only sees its own
-    private val APK_RE = if (BuildConfig.INU_PLUGINLESS) {
-        Regex("^entinygram(?:-beta)?-arm64-(.+)-(\\d+)\\.apk$")
-    } else {
-        Regex("^entinygram(?:-beta)?-plugins-arm64-(.+)-(\\d+)\\.apk$")
-    }
+    private val apkNames = mapOf(
+        false to Regex("^entinygram(?:-beta)?-(arm64|armeabi-v7a)-(.+)-(\\d+)\\.apk$"),
+        true to Regex("^entinygram(?:-beta)?-plugins-(arm64|armeabi-v7a)-(.+)-(\\d+)\\.apk$"),
+    )
 
     @Volatile
     private var resolvedChannelId: Long? = null
@@ -281,9 +279,11 @@ object UpdateHelper {
         return file?.takeIf { it.exists() }
     }
 
-    fun check(callback: ((CheckResult) -> Unit)?) {
+    fun check(callback: ((CheckResult) -> Unit)?) = check(manual = false, callback = callback)
+
+    fun check(manual: Boolean, callback: ((CheckResult) -> Unit)?) {
         val account = UserConfig.selectedAccount
-        if (!InuConfig.UPDATES_ENABLED.value) {
+        if (!manual && !InuConfig.UPDATES_ENABLED.value) {
             callback?.invoke(CheckResult.Error("updates are disabled"))
             return
         }
@@ -315,6 +315,42 @@ object UpdateHelper {
             lastResolveFailureMs = 0L
             resolvedChannelId = -peerId
             performSearch(account, peerId, callback)
+        }
+    }
+
+    data class VariantApk(val message: TLRPC.Message, val document: TLRPC.Document)
+
+    fun findOtherVariant(account: Int, callback: (VariantApk?) -> Unit) {
+        if (BuildConfig.INU_BUILD_TYPE == "debug" || !UserConfig.getInstance(account).isClientActivated) {
+            callback(null)
+            return
+        }
+        val plugins = BuildConfig.INU_PLUGINLESS
+        val abi = if ("arm64-v8a" in Build.SUPPORTED_64_BIT_ABIS) "arm64" else "armeabi-v7a"
+        MessagesController.getInstance(account).userNameResolver.resolve(USERNAME) { peerId ->
+            AndroidUtilities.runOnUIThread {
+                if (peerId == null || peerId >= 0L) {
+                    callback(null)
+                    return@runOnUIThread
+                }
+                resolvedChannelId = -peerId
+                searchByTag(account, peerId, "#release", plugins = plugins, abi = abi) { releases, _ ->
+                    val finish: (List<TLRPC.Message>) -> Unit = { messages ->
+                        val best = messages.mapNotNull { message ->
+                            extractApkInfo(message, plugins, abi)?.let { message to it }
+                        }.maxByOrNull { it.second.verCode }
+                        callback(best?.takeIf { it.second.verCode >= currentVersionCode() }
+                            ?.let { VariantApk(it.first, it.second.document) })
+                    }
+                    if (InuConfig.UPDATES_INCLUDE_BETA.value || BuildVars.isBetaApp()) {
+                        searchByTag(account, peerId, "#prerelease", plugins = plugins, abi = abi) { betas, _ ->
+                            finish(releases + betas)
+                        }
+                    } else {
+                        finish(releases)
+                    }
+                }
+            }
         }
     }
 
@@ -354,6 +390,8 @@ object UpdateHelper {
         account: Int,
         peerId: Long,
         tag: String,
+        plugins: Boolean = !BuildConfig.INU_PLUGINLESS,
+        abi: String = "arm64",
         callback: (List<TLRPC.Message>, String?) -> Unit,
     ) {
         val mc = MessagesController.getInstance(account)
@@ -372,7 +410,7 @@ object UpdateHelper {
                 }
                 val messages = resp.messages.filter { it.rich_message != null || it.media is TLRPC.TL_messageMediaDocument }
                 // entiny: in multi-APK albums only one file holds the caption; fetch sibling files (-3..3) so pluginless/plugins both match
-                val albumHeads = messages.filter { it.grouped_id != 0L && extractApkInfo(it) == null }
+                val albumHeads = messages.filter { it.grouped_id != 0L && extractApkInfo(it, plugins, abi) == null }
                 if (albumHeads.isEmpty() || peerId >= 0L) {
                     done(messages)
                     return@runOnUIThread
@@ -752,26 +790,25 @@ object UpdateHelper {
     @Suppress("DEPRECATION")
     private fun currentVersionCode(): Int = packageInfo.versionCode
 
-    private fun extractApkInfo(msg: TLRPC.Message): ApkInfo? {
-        msg.rich_message?.let { return extractRichApkInfo(it) }
-        val media = msg.media as? TLRPC.TL_messageMediaDocument ?: return null
-        val doc = media.document ?: return null
-        val nameAttr = doc.attributes.filterIsInstance<TLRPC.TL_documentAttributeFilename>().firstOrNull()
-            ?: return null
-        val match = APK_RE.matchEntire(nameAttr.file_name) ?: return null
-        val appVerName = match.groupValues[1]
-        val verCode = match.groupValues[2].toIntOrNull() ?: return null
-        return ApkInfo(verCode, appVerName, doc)
-    }
-
-    private fun extractRichApkInfo(rich: TL_iv.RichMessage): ApkInfo? {
-        for (doc in rich.documents.orEmpty()) {
-            val name = doc?.let { FileLoader.getDocumentFileName(it) } ?: continue
-            val match = APK_RE.matchEntire(name) ?: continue
-            val verCode = match.groupValues[2].toIntOrNull() ?: continue
-            return ApkInfo(verCode, match.groupValues[1], doc)
+    private fun extractApkInfo(
+        msg: TLRPC.Message,
+        plugins: Boolean = !BuildConfig.INU_PLUGINLESS,
+        abi: String = "arm64",
+    ): ApkInfo? {
+        val apkName = apkNames.getValue(plugins)
+        fun match(doc: TLRPC.Document): ApkInfo? {
+            val filename = FileLoader.getDocumentFileName(doc) ?: return null
+            val result = apkName.matchEntire(filename) ?: return null
+            val (documentAbi, versionName, versionCode) = result.destructured
+            if (documentAbi != abi) return null
+            return ApkInfo(versionCode.toIntOrNull() ?: return null, versionName, doc)
         }
-        return null
+
+        msg.rich_message?.let { rich ->
+            return rich.documents.orEmpty().firstNotNullOfOrNull { it?.let(::match) }
+        }
+        val media = msg.media as? TLRPC.TL_messageMediaDocument ?: return null
+        return media.document?.let(::match)
     }
 
     sealed class CheckResult {

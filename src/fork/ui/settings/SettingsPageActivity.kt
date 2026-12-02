@@ -276,7 +276,7 @@ abstract class SettingsPageActivity : UniversalFragment() {
         }
     }
 
-    protected fun mkSubPageButton(id: Int, text: CharSequence): UItem {
+    internal fun mkSubPageButton(id: Int, text: CharSequence): UItem {
         return UItem.asButton(id, text).also {
             it.bind = Utilities.Callback { view ->
                 val cell = view as? TextCell ?: return@Callback
