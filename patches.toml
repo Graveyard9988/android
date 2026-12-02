@@ -3619,3 +3619,8 @@ message = "Integrate the isolated plugin scanner into Android builds."
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-01T22:17:55+02:00"
 message = "Read folder limits from the Telegram account configuration."
+
+[patches."entiny/android-build-compat.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-02T13:08:03+02:00"
+message = "Update Android build configuration and link Rust against bundled SQLite."

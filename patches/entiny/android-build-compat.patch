@@ -1,0 +1,126 @@
+diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
+index 7cc2738eaa..67660b0f10 100644
+--- a/TMessagesProj/build.gradle
++++ b/TMessagesProj/build.gradle
+@@ -212,7 +212,7 @@ def buildInuWalletEngine = tasks.register('buildInuWalletEngine', Exec) {
+     outputs.cacheIf { true }
+     def userHome = System.getProperty('user.home')
+     environment 'PATH', [System.getenv('CARGO_HOME') ? "${System.getenv('CARGO_HOME')}/bin" : null, "$userHome/.cargo/bin", System.getenv('PATH')].findAll { it }.join(File.pathSeparator)
+-    environment 'ANDROID_NDK_HOME', android.ndkDirectory.absolutePath
++    environment 'ANDROID_NDK_HOME', androidComponents.sdkComponents.ndkDirectory.get().asFile.absolutePath
+     environment 'ABIS', abis
+     environment 'LIB_DIR', new File(inuWalletEngineDir, 'lib').absolutePath
+     environment 'INCLUDE_DIR', new File(inuWalletEngineDir, 'include').absolutePath
+@@ -230,7 +230,7 @@ android {
+ 
+     sourceSets.main.jniLibs.srcDirs = ['./jni/']
+     sourceSets.androidTest.kotlin.srcDirs += ['src/androidTest/kotlin']
+-    sourceSets.main.kotlin.srcDir inuGeneratedSources
++    sourceSets.main.kotlin.srcDir inuGeneratedSources.get().asFile
+     if (rootProject.ext.inuPluginless) {
+         sourceSets.androidTest.kotlin.setSrcDirs([])
+         sourceSets.androidTest.assets.setSrcDirs([])
+@@ -287,9 +287,6 @@ android {
+                 arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-26' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
+                 arguments += ["-DINU_WALLET_ENGINE_DIR=${inuWalletEngineDir.absolutePath.replace(File.separator, '/')}"]
+                 targets 'tmessages.49', 'twidget'
+-                if (!rootProject.ext.inuPluginless) {
+-                    arguments += ['-DINU_EXPORT_SQLITE=ON']
+-                }
+                 if (rootProject.ext.ccachePath) {
+                     arguments += ["-DCMAKE_C_COMPILER_LAUNCHER=${rootProject.ext.ccachePath}", "-DCMAKE_CXX_COMPILER_LAUNCHER=${rootProject.ext.ccachePath}"]
+                 }
+diff --git a/TMessagesProj/jni/CMakeLists.txt b/TMessagesProj/jni/CMakeLists.txt
+index 97eab51e0b..12875c75ec 100644
+--- a/TMessagesProj/jni/CMakeLists.txt
++++ b/TMessagesProj/jni/CMakeLists.txt
+@@ -196,9 +196,6 @@ set_property(TARGET sqlite PROPERTY INTERFACE_COMPILE_OPTIONS
+         -fno-strict-aliasing -Oz)
+ set_property(TARGET sqlite PROPERTY INTERFACE_COMPILE_DEFINITIONS
+         NULL=0 SOCKLEN_T=socklen_t LOCALE_NOT_USED ANDROID_NDK DISABLE_IMPORTGL AVOID_TABLES ANDROID_TILE_BASED_DECODE HAVE_STRCHRNUL=0 ANDROID_ARMV6_IDCT)
+-if(INU_EXPORT_SQLITE)
+-    target_compile_options(sqlite PRIVATE -fvisibility=default)
+-endif()
+ 
+ #breakpad
+ add_library(breakpad STATIC
+diff --git a/TMessagesProj/jni/exports.map b/TMessagesProj/jni/exports.map
+index fb1a4e8f6e..77964c7ba2 100644
+--- a/TMessagesProj/jni/exports.map
++++ b/TMessagesProj/jni/exports.map
+@@ -3,7 +3,6 @@
+     Java_*;        # all JNI functions resolved by name
+     JNI_OnLoad;
+     JNI_OnUnload;
+-    sqlite3_*;     # only when built with INU_EXPORT_SQLITE, hidden otherwise
+   local:
+     *;             # hide everything else (FFmpeg, libyuv, webrtc, ...)
+ };
+\ No newline at end of file
+diff --git a/TMessagesProj_App/build.gradle b/TMessagesProj_App/build.gradle
+index 283cc45821..c552a701cf 100644
+--- a/TMessagesProj_App/build.gradle
++++ b/TMessagesProj_App/build.gradle
+@@ -227,19 +227,8 @@ inuNativeProfiles.each { buildType, cargoProfile ->
+ inuNativeProfiles.each { buildType, cargoProfile ->
+     def taskName = "buildInuNative${buildType.capitalize()}"
+     def outputDir = new File(rustJniLibsDir, buildType)
+-    def stockJniTask = "copy${buildType.capitalize()}JniLibsProjectOnly"
+-    def stockLib = project(':TMessagesProj').file("build/intermediates/library_jni/$buildType/$stockJniTask/jni/${System.getenv('ABI_FILTERS') ?: 'arm64-v8a'}/libtmessages.49.so")
+-    def sqliteLinkDir = file("$buildDir/inuSqliteLink/$buildType")
+     tasks.register(taskName, Exec) {
+-        dependsOn ":TMessagesProj:$stockJniTask"
+         workingDir rustModuleDir
+-        // libsqlite3-sys always links `-lsqlite3`, so a linker script by that name points it at the stock lib
+-        environment 'SQLITE3_LIB_DIR', sqliteLinkDir.absolutePath
+-        environment 'SQLITE3_INCLUDE_DIR', project(':TMessagesProj').file('jni/sqlite').absolutePath
+-        doFirst {
+-            sqliteLinkDir.mkdirs()
+-            new File(sqliteLinkDir, 'libsqlite3.so').text = "INPUT(${stockLib.absolutePath})\n"
+-        }
+         environment 'ANDROID_NDK_HOME', androidComponents.sdkComponents.ndkDirectory.get().asFile.absolutePath
+         environment 'PATH', (cargoPathDirs + [System.getenv('PATH') ?: '']).join(File.pathSeparator)
+         def prebuilt = file("${androidComponents.sdkComponents.ndkDirectory.get().asFile}/toolchains/llvm/prebuilt")
+diff --git a/gradle.properties b/gradle.properties
+index a1e357768b..62007d93f7 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -26,7 +26,6 @@ org.gradle.configureondemand=false
+ org.gradle.configureondemand=false
+ android.useAndroidX=true
+ android.enableJetifier=true
+-android.defaults.buildfeatures.buildconfig=true
+ android.enableR8.fullMode=true
+ android.r8.optimizedResourceShrinking=true
+ android.enableResourceOptimizations=true
+diff --git a/settings.gradle b/settings.gradle
+index aa493afc6e..91c63d6b02 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -1,19 +1,17 @@ pluginManagement {
++pluginManagement {
++    // media3 (TMessagesProj_Modules/media, Telegram's fork) is an included build since 1.11.
++    includeBuild('TMessagesProj_Modules/media/build-logic-settings')
++}
++
+ plugins {
++    id 'gradlebuild.media3-settings-logic'
+     id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+ }
++
+ import java.nio.channels.FileChannel
+ import java.nio.channels.FileLock
+ import java.nio.file.StandardOpenOption
+ 
+-pluginManagement {
+-    // media3 (TMessagesProj_Modules/media, Telegram's fork) is an included build since 1.11.
+-    includeBuild('TMessagesProj_Modules/media/build-logic-settings')
+-}
+-
+-plugins {
+-    id 'gradlebuild.media3-settings-logic'
+-}
+-
+ abstract class InuBuildLock implements BuildService<Params>, AutoCloseable {
+     interface Params extends BuildServiceParameters {
+         Property<String> getLockPath()
