@@ -1,30 +1,46 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-index 2d0af9e628..2130a2ce2d 100644
+index 2d0af9e628..be28f7bf7e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-@@ -234,6 +234,25 @@ public void onReceive(Context context, Intent intent) {
+@@ -61,6 +61,7 @@ public Object getSystemService(String name) {
+     @SuppressLint("StaticFieldLeak")
+     public static volatile Context applicationContext;
+     public static volatile NetworkInfo currentNetworkInfo;
++    private static volatile boolean inu_lastNetworkOnline = true;
+     public static volatile Handler applicationHandler;
+ 
+     private static ConnectivityManager connectivityManager;
+@@ -225,6 +226,8 @@ public void onReceive(Context context, Intent intent) {
+ 
+                     }
+ 
++                    inu_lastNetworkOnline = isNetworkOnline();
++
+                     boolean isSlow = isConnectionSlow();
+                     for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+                         ConnectionsManager.getInstance(a).checkConnection();
+@@ -234,6 +237,24 @@ public void onReceive(Context context, Intent intent) {
              };
              IntentFilter filter = new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION);
              ApplicationLoader.applicationContext.registerReceiver(networkStateReceiver, filter);
-+            // the last CONNECTIVITY_ACTION can arrive before getActiveNetworkInfo reports the network as usable
-+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-+                connectivityManager.registerDefaultNetworkCallback(new ConnectivityManager.NetworkCallback() {
-+                    @Override
-+                    public void onAvailable(@NonNull Network network) {
-+                        AndroidUtilities.runOnUIThread(() -> networkStateReceiver.onReceive(applicationContext, null));
-+                    }
++            // the last CONNECTIVITY_ACTION can arrive before getActiveNetworkInfo reports the network as usable,
++            // e.g. a vpn default network only regains its underlying network after the broadcast
++            connectivityManager.registerDefaultNetworkCallback(new ConnectivityManager.NetworkCallback() {
++                @Override
++                public void onBlockedStatusChanged(@NonNull Network network, boolean blocked) {
++                    AndroidUtilities.runOnUIThread(() -> networkStateReceiver.onReceive(applicationContext, null));
++                }
 +
-+                    @Override
-+                    public void onLost(@NonNull Network network) {
++                // is called when the app default network or the vpn's underlying network changes.
++                // may be called frequently (e.g. for bandwidth estimates on mobile data), so only recheck
++                // when we think we're offline
++                @Override
++                public void onCapabilitiesChanged(@NonNull Network network, @NonNull NetworkCapabilities networkCapabilities) {
++                    if (!inu_lastNetworkOnline) {
 +                        AndroidUtilities.runOnUIThread(() -> networkStateReceiver.onReceive(applicationContext, null));
 +                    }
-+
-+                    @Override
-+                    public void onBlockedStatusChanged(@NonNull Network network, boolean blocked) {
-+                        AndroidUtilities.runOnUIThread(() -> networkStateReceiver.onReceive(applicationContext, null));
-+                    }
-+                });
-+            }
++                }
++            });
          } catch (Exception e) {
              e.printStackTrace();
          }

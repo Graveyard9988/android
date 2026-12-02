@@ -3634,3 +3634,13 @@ message = "Use the dark theme state when drawing recorded audio particles."
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-02T13:12:32+02:00"
 message = "Update account configuration references in disabled code."
+
+[patches."bugfix/compact-sticker-name-status.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-01T22:15:47+04:00"
+message = "fix emoji status and topic chip position on stickers in compact mode"
+
+[patches."debloat/hide-profile-balance.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-01T19:59:31+04:00"
+message = "hide wallet balance chip in profile"

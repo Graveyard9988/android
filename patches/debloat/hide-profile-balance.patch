@@ -1,0 +1,13 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+index 8cc637f88f..ce251bd86c 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+@@ -11223,7 +11223,7 @@ private void updateRowsIds() {
+         balanceDividerRow = -1;
+         hasMusic = false;
+         hasBalance = userId != 0 && userInfo != null && userInfo.wallet_card != null
+-                && (imageUpdater == null || myProfile);
++                && (imageUpdater == null || myProfile) && !desu.inugram.InuConfig.HIDE_PROFILE_BALANCE.getValue();
+ 
+         unblockRow = -1;
+         joinRow = -1;

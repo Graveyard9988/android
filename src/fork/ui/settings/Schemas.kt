@@ -496,6 +496,7 @@ object Schemas {
             toggle(InuConfig.DISABLE_PROFILE_SCROLL_SNAP, R.string.InuDisableProfileScrollSnap)
             toggle(InuConfig.PROFILE_PREFER_MEDIA_TAB, R.string.InuProfilePreferMediaTab)
             toggle(InuConfig.SHOW_PROFILE_GIFT_BUTTON, R.string.InuShowProfileGiftButton)
+            toggle(InuConfig.HIDE_PROFILE_BALANCE, R.string.InuHideProfileBalance)
             choice(
                 InuConfig.PROFILE_ID_MODE, R.string.InuProfileIdMode,
                 listOf(R.string.InuProfileIdModeOff, R.string.InuProfileIdModeTelegram, R.string.InuProfileIdModeBotApi),
