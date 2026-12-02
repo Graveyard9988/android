@@ -137,7 +137,9 @@ class DrawerProfileCell(
         badge = AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable(this, AndroidUtilities.dp(17f))
         nameTextView.setRightDrawableOnClick {
             val user = lastUser ?: return@setRightDrawableOnClick
-            if (MessagesController.getInstance(lastAccount).isPremiumUser(user) || UserObject.getEmojiStatusDocumentId(user) != null) {
+            val account = lastAccount
+            if (account !in 0 until UserConfig.MAX_ACCOUNT_COUNT) return@setRightDrawableOnClick
+            if (MessagesController.getInstance(account).isPremiumUser(user) || UserObject.getEmojiStatusDocumentId(user) != null) {
                 DrawerHelper.showSelectStatusDialog(this, drawerLayoutContainer)
             }
         }
@@ -159,6 +161,9 @@ class DrawerProfileCell(
         super.onAttachedToWindow()
         status.attach()
         badge.attach()
+        if (lastAccount < 0 && lastUser != null) {
+            setUser(UserConfig.getInstance(UserConfig.selectedAccount).currentUser, accountsShown)
+        }
         updateColors()
         NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.emojiLoaded)
         NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.needSetDayNightTheme)

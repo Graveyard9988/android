@@ -29,9 +29,18 @@ object DrawerBackGesture {
 
         private var mode = Mode.NONE
         private var lastProgress = 0f
+        private var deferStockTransition = false
 
         private fun getController(): DrawerSwipeController? =
             activity.drawerLayoutContainer?.inu_drawer
+
+        private fun shouldDeferStockTransition(): Boolean {
+            if (Build.VERSION.SDK_INT != 37 || !Build.MANUFACTURER.equals("samsung", ignoreCase = true) ||
+                InuConfig.PREDICTIVE_BACK_MODE.value != InuConfig.PredictiveBackModeItem.STOCK
+            ) return false
+            val stack = activity.actionBarLayout?.fragmentStack ?: return false
+            return stack.getOrNull(stack.size - 2)?.fragmentView?.isAttachedToWindow == true
+        }
 
         override fun onBackStarted(backEvent: BackEvent) {
             val controller = getController()
@@ -44,12 +53,13 @@ object DrawerBackGesture {
                 else -> Mode.NONE
             }
             lastProgress = 0f
+            deferStockTransition = mode == Mode.NONE && shouldDeferStockTransition()
             if (mode == Mode.NONE) inner.onBackStarted(backEvent)
         }
 
         override fun onBackProgressed(backEvent: BackEvent) {
             if (mode == Mode.NONE) {
-                inner.onBackProgressed(backEvent)
+                if (!deferStockTransition) inner.onBackProgressed(backEvent)
                 return
             }
             val controller = getController() ?: return
@@ -57,7 +67,7 @@ object DrawerBackGesture {
             if (mode == Mode.OPEN) {
                 controller.dragDrawerTo(INTERPOLATOR.getInterpolation(lastProgress) * controller.drawerWidth)
             } else {
-controller.updateBackProgress(
+                controller.updateBackProgress(
                     Material3BackMotion.GESTURE.getInterpolation(lastProgress),
                     backEvent.swipeEdge == BackEvent.EDGE_LEFT,
                 )
