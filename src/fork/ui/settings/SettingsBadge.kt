@@ -42,6 +42,13 @@ object SettingsBadge {
         return pill
     }
 
+    internal fun inlineCount(count: Int, tint: Int): CharSequence {
+        val label = java.text.NumberFormat.getIntegerInstance().format(count)
+        return SpannableString(label).apply {
+            setSpan(PillSpan(label, tint), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+    }
+
     /** "Off" in gray when nothing is enabled, otherwise the count in the accent color */
     private fun state(enabledCount: Int): CharSequence =
         if (enabledCount == 0) {

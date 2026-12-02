@@ -22,7 +22,7 @@ public final class PluginGuard {
 
     public enum Decision { NO_FINDINGS, REVIEW, BLOCK, INCOMPLETE }
 
-    public static final String RULESET = "1.0.0-rc.6";
+    public static final String RULESET = "1.0.0-rc.7";
     public static final int MAX_INPUT = 8 * 1024 * 1024;
     private static final int MAX_REPORT = 16 * 1024 * 1024;
     private static final int MAX_CACHE_ENTRIES = 128;

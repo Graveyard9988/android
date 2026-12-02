@@ -9,7 +9,6 @@ import desu.inugram.core.plugins.PluginAsset
 import desu.inugram.core.plugins.PluginManifest
 import desu.inugram.core.plugins.SourceObfuscation
 import desu.inugram.helpers.InuUtils
-import desu.inugram.helpers.plugins.EntinyScanner
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.LocaleController
@@ -81,9 +80,8 @@ class PluginInstallSheet(
     private var seenEnd = false
     private var scanResult: PluginGuard.Result? = null
     private var scanFinished = false
-    private var scanAcknowledged = false
     private var scanClosed = false
-    private var scanRefresh: (() -> Unit)? = null
+    private var scanCard: android.view.View? = null
 
     init {
         ignoreTouchActionBar = false
@@ -117,13 +115,25 @@ class PluginInstallSheet(
             textColor = Theme.getColor(Theme.key_featuredStickers_buttonText),
             bold = true,
         ) {
-            val approved = approvedScan() ?: return@createSheetButton
+            val result = scanResult ?: return@createSheetButton
+            if (!canInstall()) return@createSheetButton
             if (!seenEnd) {
                 scrollAhead()
                 return@createSheetButton
             }
-            dismiss()
-            onInstall(enableNow, approved)
+            val finish = {
+                completeInstall(result.approve(true), onInstall)
+            }
+            if (result.decision() == Decision.NO_FINDINGS) {
+                finish()
+            } else {
+                AlertDialog.Builder(context)
+                    .setTitle(LocaleController.getString(R.string.InuPluginScanConfirm))
+                    .setMessage(LocaleController.getString(R.string.InuPluginScanConfirmInfo))
+                    .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+                    .setPositiveButton(LocaleController.getString(if (previous != null) R.string.InuPluginUpdate else R.string.InuPluginInstall)) { _, _ -> finish() }
+                    .create().show()
+            }
         }
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -147,11 +157,11 @@ class PluginInstallSheet(
         recyclerListView.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> checkScrolledToEnd() }
 
         fun refreshScan() {
-            install.isEnabled = approvedScan() != null
+            install.isEnabled = canInstall()
             install.alpha = if (install.isEnabled) 1f else 0.45f
+            scanCard = null
             adapter.update(false)
         }
-        scanRefresh = ::refreshScan
         scanFinished = scanCandidate == null
         refreshScan()
         if (scanCandidate != null) {
@@ -170,33 +180,25 @@ class PluginInstallSheet(
         super.dismiss()
     }
 
-    private fun approvedScan(): PluginGuard.Approved? =
-        scanResult?.let { runCatching { it.approve(scanAcknowledged) }.getOrNull() }
+    private fun canInstall(): Boolean =
+        scanResult?.let { it.reportJson() != null && it.decision() != Decision.BLOCK } == true
 
     private fun scanLabel(): String = LocaleController.getString(when {
         !scanFinished -> R.string.InuPluginScanPending
         scanResult?.reportJson() == null -> R.string.InuPluginScanFailed
         scanResult?.decision() == Decision.BLOCK -> R.string.InuPluginScanBlocked
-        scanResult?.decision() == Decision.INCOMPLETE -> R.string.InuPluginScanIncomplete
-        scanResult?.decision() == Decision.REVIEW -> R.string.InuPluginScanReview
-        else -> R.string.InuPluginScanClear
+        scanResult?.decision() == Decision.NO_FINDINGS -> R.string.InuPluginScanClear
+        else -> PluginScanSheet.riskLabel(scanResult?.riskLevel()) ?: R.string.InuPluginScanReview
     })
+
+    private fun completeInstall(approved: PluginGuard.Approved, onInstall: (Boolean, PluginGuard.Approved) -> Unit) {
+        dismiss()
+        onInstall(enableNow, approved)
+    }
 
     private fun showScanDetails() {
         if (!scanFinished) return
-        val result = scanResult
-        val details = result?.let(EntinyScanner::details).orEmpty()
-        val dialog = AlertDialog.Builder(context)
-            .setTitle(scanLabel())
-            .setMessage(details.ifEmpty { result?.error() ?: scanLabel() })
-            .setNegativeButton(LocaleController.getString(R.string.Close), null)
-        if (result?.reportJson() != null && result.decision() in listOf(Decision.REVIEW, Decision.INCOMPLETE)) {
-            dialog.setPositiveButton(LocaleController.getString(R.string.InuPluginScanAcknowledge)) { _, _ ->
-                scanAcknowledged = true
-                scanRefresh?.invoke()
-            }
-        }
-        dialog.create().show()
+        PluginScanSheet.show(context, resourcesProvider, scanResult, content?.source.orEmpty())
     }
 
     /**
@@ -255,7 +257,14 @@ class PluginInstallSheet(
         items.add(UItem.asCustom(HEADER, headerView))
         val description = manifest.description(LocaleController.getInstance().currentLocaleInfo?.langCode)
         items.add(UItem.asShadow(description?.let { formatPluginDescription(it, openUsername) }))
-        items.add(UItem.asButton(BUTTON_SCAN, R.drawable.entiny_code, scanLabel()))
+        val status = scanCard ?: PluginScanSheet.statusCard(
+            context, resourcesProvider, scanLabel(), scanFinished,
+            scanResult?.takeIf { it.reportJson() != null }?.decision(),
+            ::showScanDetails,
+        ).also {
+            scanCard = it
+        }
+        items.add(UItem.asCustom(BUTTON_SCAN, status))
 
         content.obfuscation?.let { kind ->
             val banner = obfuscationBanner ?: WarningBanner(context).also { banner ->
@@ -375,7 +384,6 @@ class PluginInstallSheet(
         val content = this.content ?: return
         val item = adapter.getItem(position) ?: return
         when (item.id) {
-            BUTTON_SCAN -> showScanDetails()
             BUTTON_ASSETS -> PluginAssetsSheet(context, content.source, content.assets).show()
             BUTTON_SOURCE -> PluginTextSheet.createForSource(context, content.manifest.name, content.source).show()
             // nothing here moves what is already on screen: the rows land below the fold, where

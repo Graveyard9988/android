@@ -107,6 +107,46 @@ fn kids(n: Node<'_>) -> Vec<Node<'_>> {
 fn args(n: Node<'_>) -> Vec<Node<'_>> {
     field(n, "arguments").map(kids).unwrap_or_default()
 }
+fn constant_return_function(n: Node<'_>) -> bool {
+    if !matches!(
+        n.kind(),
+        "function_definition" | "function_declaration" | "function_expression" | "arrow_function"
+    ) || field(n, "return_type").is_some()
+    {
+        return false;
+    }
+    let plain_params = if let Some(p) = field(n, "parameters") {
+        kids(p).iter().all(|arg| arg.kind() == "identifier")
+    } else {
+        field(n, "parameter").is_some_and(|p| p.kind() == "identifier")
+    };
+    if !plain_params {
+        return false;
+    }
+    let Some(body) = field(n, "body") else {
+        return false;
+    };
+    let expression = if matches!(body.kind(), "block" | "statement_block") {
+        let statements = kids(body);
+        let [ret] = statements.as_slice() else {
+            return false;
+        };
+        if ret.kind() != "return_statement" || ret.named_child_count() != 1 {
+            return false;
+        }
+        ret.named_child(0)
+    } else if n.kind() == "arrow_function" {
+        Some(body)
+    } else {
+        None
+    };
+    expression.is_some_and(|expr| {
+        matches!(
+            expr.kind(),
+            "true" | "false" | "none" | "null" | "number" | "integer" | "float"
+        )
+    })
+}
 fn literal(s: &str) -> Option<String> {
     crate::deobfuscate::parse_string_literal(s)
 }
@@ -1097,7 +1137,8 @@ impl Walker<'_, '_> {
                 | "arrow_function"
                 | "lambda"
                 | "method_definition"
-        ) {
+        ) && !constant_return_function(n)
+        {
             self.r.limit("interprocedural_flow_not_resolved");
         }
         if k == "comment" {

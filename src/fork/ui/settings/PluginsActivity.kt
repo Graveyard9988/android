@@ -214,6 +214,7 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
         // md3 draws a header as its own detached row, so the card already ends there; the classic
         // style needs the gap spelled out, or the engine toggle and the list read as one block
         val classic = !M3SectionsHelper.isEnabled()
+        reorderSectionId = -1
         if (plugins.isEmpty()) {
             items.add(UItem.asShadow(LocaleController.getString(R.string.InuPluginsEmpty)))
         } else {

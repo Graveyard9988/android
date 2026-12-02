@@ -230,13 +230,13 @@ class PluginTextSheet private constructor(
         private const val CHUNK_LINES = 40
         private const val MAX_LINE_LENGTH = 1000
 
-        fun createForSource(context: Context, pluginName: String, source: String) = PluginTextSheet(
+        fun createForSource(context: Context, pluginName: String, source: String, language: String = "javascript") = PluginTextSheet(
             context,
             LocaleController.getString(R.string.InuPluginSourceTitle),
             "$pluginName · ${AndroidUtilities.formatFileSize(source.toByteArray().size.toLong())}",
             source,
             collapseSourceBlobs(source),
-            "javascript",
+            language,
             false,
         )
 

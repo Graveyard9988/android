@@ -1,8 +1,8 @@
 # entiny scanner
 
-The Android library wraps Plugin Analyzer `1.0.0-rc.6` from the supplied
-`plugin-analyzer-v1.0.0-rc.1` directory. The Rust analyzer and its JNI crate
-are under `analyzer/`. The APK packages the supplied NDK r29 binaries for
+The Android library wraps Plugin Analyzer `1.0.0-rc.7`, based on the supplied
+`1.0.0-rc.6` sources. The Rust analyzer and its JNI crate
+are under `analyzer/`. The APK packages NDK r29 binaries for
 arm64-v8a, armeabi-v7a, and x86_64. Their ELF load segments are 16 KiB aligned.
 
 The analyzer runs offline in the isolated `:plugin_analyzer` service.
