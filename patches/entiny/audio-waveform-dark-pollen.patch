@@ -1,0 +1,13 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecordedAudioPlayerView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecordedAudioPlayerView.java
+index 91bb35c95d..83dbb4980f 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecordedAudioPlayerView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecordedAudioPlayerView.java
+@@ -907,7 +907,7 @@ private void drawInNew(Canvas canvas, RectF rect, float progress) {
+         for (int b = 0; b < DUST_BUCKETS; b++) {
+             if (dustBucketN[b] == 0) continue;
+             final float ba = (b + 0.5f) / DUST_BUCKETS * 0.6f;
+-            if (darkPollen) {
++            if (dark) {
+                 // [DUST-PLAIN-BLUE] Night (as in Anim): the steady cut-range pollen = plain solid grains in the area's tones
+                 // (no glow, no near-white core); the same buckets / alphas / grain size as the old core
+                 final int[] tn = Stardust.tonesOf(accent, true); // [DUST-THEME]
