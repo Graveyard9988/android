@@ -34,7 +34,7 @@ object ChatFolderHelper {
             val unlimited = InuConfig.UNLIMITED_FOLDER_CHATS.value
             if (!checked && !unlimited) {
                 val total = filter.alwaysShow.size + dialogs.size
-                if (total > controller.dialogFiltersChatsLimitDefault && !chat.userConfig.isPremium || total > controller.dialogFiltersChatsLimitPremium) {
+                if (total > controller.config.dialogFiltersChatsLimitDefault.get() && !chat.userConfig.isPremium || total > controller.config.dialogFiltersChatsLimitPremium.get()) {
                     chat.showDialog(LimitReachedBottomSheet(chat, activity, LimitReachedBottomSheet.TYPE_CHATS_IN_FOLDER, account, null))
                     return@setDelegate
                 }

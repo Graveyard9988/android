@@ -1,0 +1,50 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
+index 3d113d0152..8930696749 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
+@@ -425,7 +425,7 @@ public MessagesController.DialogFilter getItem(int position) {
+         @Override
+         public int getItemCount() {
+             int count = dialogFilters.size();
+-            if (desu.inugram.InuConfig.LOCAL_FOLDERS.getValue() || fragment.getMessagesController().getDialogFilters().size() < fragment.getMessagesController().dialogFiltersLimitPremium) {
++            if (desu.inugram.InuConfig.LOCAL_FOLDERS.getValue() || fragment.getMessagesController().getDialogFilters().size() < fragment.getMessagesController().config.dialogFiltersLimitPremium.get()) {
+                 count++;
+             }
+             return count;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+index 0563c88dff..757894a766 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+@@ -9220,7 +9220,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+             }
+             int maxPinnedCount;
+             if (containsFilter && filter != null) {
+-                maxPinnedCount = getUserConfig().isPremium() ? getMessagesController().dialogFiltersChatsLimitPremium : getMessagesController().dialogFiltersChatsLimitDefault;
++                maxPinnedCount = getUserConfig().isPremium() ? getMessagesController().config.dialogFiltersChatsLimitPremium.get() : getMessagesController().config.dialogFiltersChatsLimitDefault.get();
+             } else if (folderId != 0 || filter != null) {
+                 if (getUserConfig().isPremium()) {
+                     maxPinnedCount = getMessagesController().maxFolderPinnedDialogsCountPremium;
+@@ -9961,7 +9961,7 @@ private void performSelectedDialogsAction(ArrayList<Long> selectedDialogs, int a
+             }
+             int maxPinnedCount;
+             if (containsFilter && filter != null) {
+-                maxPinnedCount = getUserConfig().isPremium() ? getMessagesController().dialogFiltersChatsLimitPremium : getMessagesController().dialogFiltersChatsLimitDefault;
++                maxPinnedCount = getUserConfig().isPremium() ? getMessagesController().config.dialogFiltersChatsLimitPremium.get() : getMessagesController().config.dialogFiltersChatsLimitDefault.get();
+             } else if (folderId != 0 || filter != null) {
+                 if (UserConfig.getInstance(currentAccount).isPremium()) {
+                     maxPinnedCount = getMessagesController().maxFolderPinnedDialogsCountPremium;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
+index fe2fc6ec9d..49fc44e019 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
+@@ -205,8 +205,8 @@ public FilterCreateActivity(MessagesController.DialogFilter dialogFilter, ArrayL
+             if (desu.inugram.InuConfig.LOCAL_FOLDERS.getValue()) {
+                 final int count = getMessagesController().getDialogFilters().size();
+                 boolean serverFull =
+-                    count - 1 >= getMessagesController().dialogFiltersLimitDefault && !getUserConfig().isPremium() ||
+-                    count >= getMessagesController().dialogFiltersLimitPremium;
++                    count - 1 >= getMessagesController().config.dialogFiltersLimitDefault.get() && !getUserConfig().isPremium() ||
++                    count >= getMessagesController().config.dialogFiltersLimitPremium.get();
+                 if (serverFull) {
+                     filter.id = desu.inugram.helpers.dialogs.LocalFoldersHelper.nextLocalFilterId();
+                 }

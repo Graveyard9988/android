@@ -59,10 +59,10 @@ object PinHelper {
         if (!InuConfig.LOCAL_PREMIUM.value || !InuConfig.UNLIMITED_PINNED_CHATS.value) return limit
         val controller = MessagesController.getInstance(account)
         return when {
-            inFilter -> controller.dialogFiltersChatsLimitDefault
+            inFilter -> controller.config.dialogFiltersChatsLimitDefault.get()
             inFolder -> controller.maxFolderPinnedDialogsCountDefault
-            bulk -> controller.dialogFiltersPinnedLimitDefault
-            else -> controller.maxPinnedDialogsCountDefault
+            bulk -> controller.config.dialogFiltersPinnedLimitDefault.get()
+            else -> controller.config.maxPinnedDialogsCountDefault.get()
         }
     }
 
