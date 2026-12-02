@@ -14,6 +14,10 @@ on:
         options:
           - release
           - release+tg
+      release_cover_url:
+        description: 'Public HTTPS image URL for the main Telegram post (stable release+tg only)'
+        required: false
+        type: string
       prerelease:
         description: 'Mark as a pre-release build (CI-channel-only, no GitHub release, adds a pre-release warning to the post)'
         required: false
@@ -538,6 +542,7 @@ jobs:
           GH_VARS_TOKEN:         ${{ secrets.GH_VARS_TOKEN }}
           PRE_RELEASE:           ${{ inputs.prerelease }}
           RICH_POST:             '1'
+          RELEASE_COVER_URL:     ${{ inputs.release_cover_url }}
           GH_TOKEN:              ${{ github.token }}
         run: |
           # Tags for the compare link. The release step is skipped for pre-releases,

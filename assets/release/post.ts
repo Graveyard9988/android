@@ -11,6 +11,7 @@ export interface PostInfo {
   repo: string
   prevTag?: string
   tag?: string
+  hasCover?: boolean
 }
 
 /** The updater (UpdateHelper.kt) searches for these exact tags and clips its dialog to the first blockquote. */
@@ -167,6 +168,7 @@ export function richMainPost(info: PostInfo, notes: Sections, apks: RichApk[], e
   const en = richSections(notes.en, 'en', false)
   return fitRich(cut => [
     richTitle(info),
+    info.hasCover ? '![](tg://photo?id=cover)' : null,
     richHead(MD_DONATE.uk, richDiff(info, 'uk'), `[Усі нові функції на сайті / All new features on the website](${SITE_URL})`),
     extra ? mdEsc(extra) : null,
     richFiles(apks),

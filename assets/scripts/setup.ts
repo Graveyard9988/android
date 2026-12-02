@@ -123,7 +123,7 @@ if (ci) {
   for (const entry of patches.keys()) {
     if (pluginless && entry === 'feature/plugins.patch') continue
     step('Applying ' + entry)
-    await applyPatch(worktreeDir, entry)
+    await applyPatch(worktreeDir, entry, undefined, pluginless)
   }
 } else {
   await ensureStackWorktree(commit)
@@ -139,7 +139,7 @@ if (ci) {
   }
   if (pluginless) {
     patches.delete('feature/plugins.patch')
-    const tip = (await importPatchCommits(stackWorktreeDir, commit, patches)).at(-1) ?? commit
+    const tip = (await importPatchCommits(stackWorktreeDir, commit, patches, true)).at(-1) ?? commit
     await preparePluginlessCheckout(stackWorktreeDir, worktreeDir, tip)
   }
 }

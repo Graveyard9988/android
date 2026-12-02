@@ -67,6 +67,11 @@ async function persistSession(session: string) {
 }
 
 async function publishRich(post: PostInfo, files: string[]) {
+  const coverUrl = ciOnly || post.track === 'beta' ? '' : process.env.RELEASE_COVER_URL?.trim()
+  const cover = coverUrl ? new URL(coverUrl) : undefined
+  if (cover && (cover.protocol !== 'https:' || cover.username || cover.password)) {
+    throw new Error('RELEASE_COVER_URL must be a public HTTPS image URL')
+  }
   const apks = richApks(files)
   const attachments: Record<string, InputRichMessageMedia> = {}
   for (const apk of apks) {
@@ -84,7 +89,8 @@ async function publishRich(post: PostInfo, files: string[]) {
     console.log('CI channel only: skipping the main channel post.')
     return
   }
-  const main = richMainPost(post, { uk: notes.uk, en: notes.en }, apks, process.env.RELEASE_EXTRA?.trim() ?? '')
+  if (cover) attachments.cover = InputMedia.photo(cover.href)
+  const main = richMainPost({ ...post, hasCover: !!cover }, { uk: notes.uk, en: notes.en }, apks, process.env.RELEASE_EXTRA?.trim() ?? '')
   await tg.sendRichMessage(channelMain, { content: { type: 'markdown', content: main, attachments }, uploadCache })
 }
 

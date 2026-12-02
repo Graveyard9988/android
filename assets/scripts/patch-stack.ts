@@ -145,7 +145,19 @@ export function generatePatch(repo: string, backend: string, commit: string) {
   return diff
 }
 
-export async function applyPatch(repo: string, path: string, env?: NodeJS.ProcessEnv) {
+export async function applyPatch(repo: string, path: string, env?: NodeJS.ProcessEnv, pluginless = false) {
   const patch = join(patchesDir, path)
-  command(repo, 'git', ['apply', env ? '--cached' : '--index', '--allow-empty', patch], { env })
+  const args = ['apply', env ? '--cached' : '--index', '--allow-empty']
+  if (pluginless && path === 'entiny/currency-lens.patch') {
+    const input = (await fs.readFile(patch, 'utf8')).replaceAll('\r\n', '\n')
+      .replace(/desu\.inugram\.helpers\.plugins\.telegram\.PluginTextEntities\.apply\(this, text, (addEntitiesToText\(.*\))\);/g,
+        '$1;')
+      .replace(/^ .*PluginTextEntities\.Span.*\n^ .*PluginTextEntities\.Span.*\n^ +if \(span\.url != null\) \{\n/m,
+        '         boolean noforwards = isPeerNoForwards() || (messageObject != null && messageObject.messageOwner != null && desu.inugram.helpers.restrictions.RestrictedFeaturesHelper.noforwards(messageObject.messageOwner));\n' +
+        '         if (url instanceof URLSpanMono) {\n' +
+        '             if (!noforwards || getDialogId() == UserObject.VERIFY) {\n')
+    command(repo, 'git', [...args, '-'], { env, input })
+    return
+  }
+  command(repo, 'git', [...args, patch], { env })
 }

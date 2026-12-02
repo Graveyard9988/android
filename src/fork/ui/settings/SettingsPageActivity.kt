@@ -265,7 +265,18 @@ abstract class SettingsPageActivity : UniversalFragment() {
     ): UItem {
         val text = SettingsBadge.title(LocaleController.getString(textRes), slug = slug, experimental = experimental)
         val subtext = if (infoRes == 0) null else LocaleController.getString(infoRes)
+        // #if PLUGINS
         return CheckCellFactory.of(id, text, subtext, null, checked, null, multiline = subtext != null, split = split)
+        // #else
+        return UItem.asButtonCheck(id, text, subtext).also {
+            it.checked = checked
+            it.bind = Utilities.Callback { view ->
+                if (view !is NotificationsCheckCell) return@Callback
+                view.setTextAndValueAndCheck(text, subtext, checked, 0, subtext != null, view.needDivider)
+                view.setDrawLine(split)
+            }
+        }
+        // #endif
     }
 
     internal fun mkSubPageButton(id: Int, text: CharSequence): UItem {
