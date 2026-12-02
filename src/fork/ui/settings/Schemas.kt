@@ -9,6 +9,8 @@ import desu.inugram.InuHooks
 import desu.inugram.ui.settings.SlopFeatures.movedToPlugin
 import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.icons.IconPackHelper
+import desu.inugram.helpers.pillstack.ExchangeRates
+import desu.inugram.helpers.pillstack.PillCurrencies
 import desu.inugram.ui.settings.fonts.FontsSettingsActivity
 import desu.inugram.helpers.LocalPremiumHelper
 import desu.inugram.helpers.ProxyVpnHelper
@@ -130,6 +132,29 @@ object Schemas {
     private val DOWNLOAD_DIRECTORIES = listOf("entinyGram", "Telegram")
 
     val CHATS = schema("chats-messages", R.string.InuChatsAndMessages, R.drawable.entiny_message_menu) {
+        section {
+            toggle(InuConfig.CURRENCY_LENS, R.string.InuCurrencyLens, R.string.InuCurrencyLensInfo, experimental = true, onChange = { page, _ -> page.refresh() })
+            custom(
+                "currency-lens-target", R.string.InuCurrencyLensTarget,
+                visible = { InuConfig.CURRENCY_LENS.value },
+                build = { _, id ->
+                    UItem.asButton(
+                        id, LocaleController.getString(R.string.InuCurrencyLensTarget),
+                        PillCurrencies.getTargetCurrencyLabel(InuConfig.CURRENCY_LENS_TARGET.value),
+                    )
+                },
+                click = { page, _ ->
+                    fun pick() {
+                        CurrencyPickerActivity.present(page, CurrencyPickerActivity.MODE_TARGET, InuConfig.CURRENCY_LENS_TARGET.value, null) { code ->
+                            InuConfig.CURRENCY_LENS_TARGET.value = code
+                            page.refresh()
+                        }
+                    }
+                    if (ExchangeRates.getCached() != null) pick()
+                    else ExchangeRates.fetch { if (page.parentActivity != null) pick() }
+                },
+            )
+        }
         section(R.string.InuMessageInput) {
             custom(
                 "formatting-popup", R.string.InuFormattingPopup,

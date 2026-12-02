@@ -1427,6 +1427,12 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     val CHAT_INPUT_MAX_LINES = IntItem("chat_input_max_lines", 8)
 
     @JvmField
+    val CURRENCY_LENS = BoolItem("currency_lens", false)
+
+    @JvmField
+    val CURRENCY_LENS_TARGET = StringItem("currency_lens_target", "AUTO")
+
+    @JvmField
     val CHAT_INPUT_TEXT_SIZE = IntItem("chat_input_text_size", 18)
 
     @JvmField

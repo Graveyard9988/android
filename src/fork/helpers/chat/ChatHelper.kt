@@ -193,6 +193,7 @@ object ChatHelper {
     const val OPTION_SAVE_VOICE_TO_DOWNLOADS = 536
     const val OPTION_BOOKMARK = 537
     const val OPTION_SELECT = 538
+    const val OPTION_CONVERT_PRICES = 539
 
 
     private fun getForwardsCount(msg: MessageObject?): Int {
@@ -508,6 +509,11 @@ object ChatHelper {
         noforwards: Boolean,
         allowSendActions: Boolean
     ) {
+        if (CurrencyLens.hasPrices(selectedObject)) {
+            items.add(LocaleController.getString(R.string.InuCurrencyLensPrices))
+            options.add(OPTION_CONVERT_PRICES)
+            icons.add(R.drawable.msg_info)
+        }
         if (allowSendActions && !noforwards && activity.currentChat != null && !ChatObject.isChannelAndNotMegaGroup(activity.currentChat)
             // #if PLUGINS
             || PluginChatHistory.showsInChat(activity, selectedObject)
@@ -1115,6 +1121,12 @@ object ChatHelper {
         if (option >= PluginActions.OPTION_BASE) return dispatchPluginItem(option)
         // #endif
         when (option) {
+            OPTION_CONVERT_PRICES -> {
+                val canCopy = !activity.isPeerNoForwards &&
+                    !RestrictedFeaturesHelper.noforwards(selectedObject.messageOwner)
+                CurrencyLens.showPrices(activity, selectedObject, canCopy)
+                return true
+            }
             OPTION_SAVE -> {
                 val messages = ArrayList<MessageObject>()
                 if (selectedObjectGroup != null) {

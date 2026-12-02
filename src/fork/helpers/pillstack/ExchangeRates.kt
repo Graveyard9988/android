@@ -165,16 +165,16 @@ object ExchangeRates {
         return codes.sorted()
     }
 
-    fun resolveTargetCurrency(selection: String?): String {
+    fun resolveTargetCurrency(selection: String?, account: Int = UserConfig.selectedAccount): String {
         val normalized = PillCurrencies.normalize(selection)
         if (!PillCurrencies.AUTO.equals(normalized, ignoreCase = true)) {
             return if (normalized.isEmpty() || !isSupportedCurrency(normalized)) "USD" else normalized
         }
-        return currencyOfCountry(phoneCountry()) ?: "USD"
+        return currencyOfCountry(phoneCountry(account)) ?: "USD"
     }
 
-    private fun phoneCountry(): String? = try {
-        val user = UserConfig.getInstance(UserConfig.selectedAccount).currentUser
+    private fun phoneCountry(account: Int): String? = try {
+        val user = UserConfig.getInstance(account).currentUser
         val phone = user?.phone
         if (phone.isNullOrEmpty()) null else {
             val stripped = PhoneFormat.stripExceptNumbers(phone)
