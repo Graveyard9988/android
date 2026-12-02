@@ -6,7 +6,6 @@ import desu.inugram.helpers.chat.RegexFilterHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.UItem
@@ -104,7 +103,7 @@ class RegexFilterEditActivity(
                 reversed = !reversed
                 editor?.reversed = reversed
                 persist()
-                (view as? NotificationsCheckCell)?.isChecked = reversed
+                view.updateSettingsCheck(reversed)
             }
 
             BUTTON_SAVE -> saveNew()

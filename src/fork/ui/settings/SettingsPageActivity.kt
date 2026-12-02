@@ -265,15 +265,7 @@ abstract class SettingsPageActivity : UniversalFragment() {
     ): UItem {
         val text = SettingsBadge.title(LocaleController.getString(textRes), slug = slug, experimental = experimental)
         val subtext = if (infoRes == 0) null else LocaleController.getString(infoRes)
-        return UItem.asButtonCheck(id, text, subtext).also {
-            it.checked = checked
-            it.bind = Utilities.Callback { view ->
-                // entiny: read it.checked instead of captured local because DiffUtil treats flipped row as unchanged
-                if (view !is NotificationsCheckCell) return@Callback
-                view.setTextAndValueAndCheck(text, subtext, it.checked, 0, subtext != null, view.needDivider)
-                view.setDrawLine(split)
-            }
-        }
+        return CheckCellFactory.of(id, text, subtext, null, checked, null, multiline = subtext != null, split = split)
     }
 
     internal fun mkSubPageButton(id: Int, text: CharSequence): UItem {
@@ -330,7 +322,6 @@ abstract class SettingsPageActivity : UniversalFragment() {
         infoRes: Int,
         checked: Boolean,
     ): UItem = mkTwoLineCheckItem(id, textRes, infoRes, checked, split = true)
-
 
     override fun onLongClick(item: UItem, view: View, position: Int, x: Float, y: Float): Boolean {
         val opts = ItemOptions.makeOptions(this, view).setLongPressSelectionEnabled(false)
@@ -407,3 +398,14 @@ abstract class SettingsPageActivity : UniversalFragment() {
         }
     }
 }
+
+internal fun View?.updateSettingsCheck(checked: Boolean) {
+    when (this) {
+        is SettingButtonCell -> setChecked(checked)
+        is NotificationsCheckCell -> this.isChecked = checked
+    }
+}
+
+internal fun View.isSettingsSwitchClick(x: Float): Boolean =
+    (this as? SettingButtonCell)?.isOnSwitch(x)
+        ?: if (LocaleController.isRTL) x < AndroidUtilities.dp(76f) else x > measuredWidth - AndroidUtilities.dp(76f)

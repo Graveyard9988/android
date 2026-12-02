@@ -10,7 +10,6 @@ import desu.inugram.helpers.chat.ActionButtonStyle
 import desu.inugram.helpers.theme.GlassGlareHelper
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 
@@ -180,14 +179,14 @@ class IosStyleSettingsActivity : SettingsPageActivity() {
 
             TOGGLE_COMPACT_INPUT_SIZE -> {
                 val new = InuConfig.COMPACT_INPUT_SIZE.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                view.updateSettingsCheck(new)
                 InuHooks.syncChatInputRowHeight()
                 inputBarPreviewCell?.updateInputBarState()
             }
 
             TOGGLE_COMMANDS_NEAR_STICKERS -> {
                 val new = InuConfig.IOS_INPUT_COMMANDS_NEAR_STICKERS.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                view.updateSettingsCheck(new)
                 inputBarPreviewCell?.updateInputBarState()
             }
 
@@ -209,7 +208,7 @@ class IosStyleSettingsActivity : SettingsPageActivity() {
 
             TOGGLE_MESSAGE_MENU_SWIPE -> {
                 val new = InuConfig.IOS_MESSAGE_MENU_SWIPE.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                view.updateSettingsCheck(new)
             }
 
             BUTTON_GLASS_GLARE -> {

@@ -7,7 +7,6 @@ import desu.inugram.helpers.InuUtils
 import desu.inugram.ui.showInputDialog
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 
@@ -55,7 +54,7 @@ class AiVoiceSettingsActivity : AiTaskSettingsActivity(
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         if (onTaskClick(item.id)) return
         when (item.id) {
-            TOGGLE_ENABLED -> (view as? NotificationsCheckCell)?.isChecked = InuConfig.AI_TRANSCRIBE_ENABLED.toggle()
+            TOGGLE_ENABLED -> view.updateSettingsCheck(InuConfig.AI_TRANSCRIBE_ENABLED.toggle())
             BUTTON_LANGUAGE -> showInputDialog(
                 this,
                 LocaleController.getString(R.string.InuAiTranscribeLanguage),

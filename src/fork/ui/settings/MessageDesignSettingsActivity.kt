@@ -17,7 +17,6 @@ import org.telegram.messenger.LocaleController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.Theme
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Components.LayoutHelper
 import org.telegram.ui.Components.UItem
@@ -353,12 +352,12 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
 
             TOGGLE_REACTION_BAR_BELOW -> {
                 val new = InuConfig.REACTION_BAR_BELOW.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                view.updateSettingsCheck(new)
             }
 
             TOGGLE_CHAT_VIEWS_BOTTOM -> {
                 val new = InuConfig.CHAT_VIEWS_BOTTOM.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                view.updateSettingsCheck(new)
             }
 
             TOGGLE_SHOW_FORWARD_TIME -> {

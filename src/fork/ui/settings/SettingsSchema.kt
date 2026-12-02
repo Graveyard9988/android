@@ -12,7 +12,6 @@ import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.Theme
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
@@ -394,7 +393,7 @@ class SchemaPageActivity(val schema: Schema = Schemas.CHATS) : SettingsPageActiv
         when (row) {
             is Row.Toggle -> {
                 val new = row.item.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                view.updateSettingsCheck(new)
                 (view as? TextCheckCell)?.isChecked = new
                 row.onChange?.invoke(this, new)
             }

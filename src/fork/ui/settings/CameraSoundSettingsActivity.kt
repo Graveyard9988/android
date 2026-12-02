@@ -7,7 +7,6 @@ import desu.inugram.helpers.InuUtils
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
@@ -213,11 +212,11 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
                 listView.adapter.update(true)
             }
 
-            TOGGLE_KEEP_SCREEN_ON_RECORDING -> (view as? NotificationsCheckCell)?.isChecked = InuConfig.KEEP_SCREEN_ON_RECORDING.toggle()
-            TOGGLE_CHAT_VOICE_IN_ATTACH -> (view as? NotificationsCheckCell)?.isChecked = InuConfig.CHAT_VOICE_IN_ATTACH.toggle()
+            TOGGLE_KEEP_SCREEN_ON_RECORDING -> view.updateSettingsCheck(InuConfig.KEEP_SCREEN_ON_RECORDING.toggle())
+            TOGGLE_CHAT_VOICE_IN_ATTACH -> view.updateSettingsCheck(InuConfig.CHAT_VOICE_IN_ATTACH.toggle())
             TOGGLE_CONFIRM_SEND_VOICE -> (view as? TextCheckCell)?.isChecked = InuConfig.CONFIRM_SEND_VOICE.toggle()
-            TOGGLE_ATTACH_CAMERA_SQUARE -> (view as? NotificationsCheckCell)?.isChecked = InuConfig.ATTACH_CAMERA_SQUARE.toggle()
-            TOGGLE_ATTACH_CAMERA_MIRROR_FRONT -> (view as? NotificationsCheckCell)?.isChecked = InuConfig.ATTACH_CAMERA_MIRROR_FRONT.toggle()
+            TOGGLE_ATTACH_CAMERA_SQUARE -> view.updateSettingsCheck(InuConfig.ATTACH_CAMERA_SQUARE.toggle())
+            TOGGLE_ATTACH_CAMERA_MIRROR_FRONT -> view.updateSettingsCheck(InuConfig.ATTACH_CAMERA_MIRROR_FRONT.toggle())
             BUTTON_ATTACH_HIDE_MENU -> presentFragment(AttachMenuHideSettingsActivity())
             BUTTON_ATTACH_CAMERA_RESOLUTION -> RadioItemOptions.show(
                 this, view,
@@ -228,7 +227,7 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
                 listView.adapter.update(true)
             }
             TOGGLE_ATTACH_CAMERA_EXPOSURE_LEVELS ->
-                (view as? NotificationsCheckCell)?.isChecked = InuConfig.ATTACH_CAMERA_EXPOSURE_LEVELS.toggle()
+                view.updateSettingsCheck(InuConfig.ATTACH_CAMERA_EXPOSURE_LEVELS.toggle())
             BUTTON_ROUND_DEFAULT_CAMERA -> RadioItemOptions.show(
                 this, view,
                 listOf(
@@ -293,14 +292,14 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
             }
             TOGGLE_ROUND_RECORDER_ZOOM_SLIDER -> (view as? TextCheckCell)?.isChecked = InuConfig.ROUND_RECORDER_ZOOM_SLIDER.toggle()
             TOGGLE_ROUND_RECORDER_MIRROR_FRONT ->
-                (view as? NotificationsCheckCell)?.isChecked = InuConfig.ROUND_RECORDER_MIRROR_FRONT.toggle()
-            TOGGLE_ROUND_RECORDER_DUAL_CAMERA -> (view as? NotificationsCheckCell)?.isChecked = InuConfig.ROUND_RECORDER_DUAL_CAMERA.toggle()
+                view.updateSettingsCheck(InuConfig.ROUND_RECORDER_MIRROR_FRONT.toggle())
+            TOGGLE_ROUND_RECORDER_DUAL_CAMERA -> view.updateSettingsCheck(InuConfig.ROUND_RECORDER_DUAL_CAMERA.toggle())
             TOGGLE_ROUND_RECORDER_LOCK_EXPOSURE ->
-                (view as? NotificationsCheckCell)?.isChecked = InuConfig.ROUND_RECORDER_LOCK_EXPOSURE.toggle()
+                view.updateSettingsCheck(InuConfig.ROUND_RECORDER_LOCK_EXPOSURE.toggle())
             TOGGLE_ROUND_RECORDER_EXPOSURE_BUTTON ->
-                (view as? NotificationsCheckCell)?.isChecked = InuConfig.ROUND_RECORDER_EXPOSURE_BUTTON.toggle()
+                view.updateSettingsCheck(InuConfig.ROUND_RECORDER_EXPOSURE_BUTTON.toggle())
             TOGGLE_ROUND_RECORDER_EXPOSURE_LEVELS ->
-                (view as? NotificationsCheckCell)?.isChecked = InuConfig.ROUND_RECORDER_EXPOSURE_LEVELS.toggle()
+                view.updateSettingsCheck(InuConfig.ROUND_RECORDER_EXPOSURE_LEVELS.toggle())
         }
     }
 

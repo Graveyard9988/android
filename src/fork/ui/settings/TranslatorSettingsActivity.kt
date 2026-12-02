@@ -10,7 +10,6 @@ import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Components.TranslateAlert2
 import org.telegram.ui.Components.UItem
@@ -112,7 +111,7 @@ class TranslatorSettingsActivity : SettingsPageActivity() {
         BOOL_TOGGLES[item.id]?.let { config ->
             val new = config.toggle()
             (view as? TextCheckCell)?.isChecked = new
-            (view as? NotificationsCheckCell)?.isChecked = new
+            view.updateSettingsCheck(new)
             if (item.id == TOGGLE_KEEP_ORIGINAL) {
                 // entiny: updateInterfaces forces drawn message bubbles to reload merged translated bodies
                 NotificationCenter.getInstance(currentAccount)

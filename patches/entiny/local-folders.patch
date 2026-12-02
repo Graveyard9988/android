@@ -36,10 +36,10 @@ index 8d64799ded..9c2496cbfb 100644
              if (filter.order != order) {
                  filter.order = order;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-index 18dbea4c04..1a8e8356f3 100644
+index 9cd6dee749..628e37a7a8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-@@ -1903,6 +1903,9 @@ public void setIsEditing(boolean value) {
+@@ -1914,6 +1914,9 @@ public void setIsEditing(boolean value) {
              ArrayList<MessagesController.DialogFilter> filters = MessagesController.getInstance(UserConfig.selectedAccount).getDialogFilters();
              for (int a = 0, N = filters.size(); a < N; a++) {
                  MessagesController.DialogFilter filter = filters.get(a);

@@ -6,7 +6,6 @@ import desu.inugram.SearchRegistry
 import desu.inugram.helpers.InuUtils
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
@@ -134,29 +133,29 @@ class ChatHeaderSettingsActivity : SettingsPageActivity() {
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         when (item.id) {
             TOGGLE_HIDE_CHAT_AVATAR -> {
-                (view as? NotificationsCheckCell)?.isChecked = InuConfig.HIDE_CHAT_AVATAR.toggle()
+                view.updateSettingsCheck(InuConfig.HIDE_CHAT_AVATAR.toggle())
                 refreshAll()
             }
 
             TOGGLE_IOS_CHAT_HEADER -> {
                 val enabled = InuConfig.IOS_CHAT_HEADER.toggle()
                 if (enabled) InuConfig.CENTER_TITLE_CHATS.value = true
-                (view as? NotificationsCheckCell)?.isChecked = enabled
+                view.updateSettingsCheck(enabled)
                 refreshAll()
             }
 
             TOGGLE_IOS_CHAT_HEADER_AVATAR_SLOT -> {
-                (view as? NotificationsCheckCell)?.isChecked = InuConfig.IOS_CHAT_HEADER_AVATAR_SLOT.toggle()
+                view.updateSettingsCheck(InuConfig.IOS_CHAT_HEADER_AVATAR_SLOT.toggle())
                 refreshAll()
             }
 
             TOGGLE_IOS_CHAT_HEADER_AVATAR_STATIC -> {
-                (view as? NotificationsCheckCell)?.isChecked = InuConfig.IOS_CHAT_HEADER_AVATAR_STATIC.toggle()
+                view.updateSettingsCheck(InuConfig.IOS_CHAT_HEADER_AVATAR_STATIC.toggle())
                 refreshAll()
             }
 
             TOGGLE_IOS_CHAT_HEADER_AVATAR_SWAP -> {
-                (view as? NotificationsCheckCell)?.isChecked = InuConfig.IOS_CHAT_HEADER_AVATAR_SWAP.toggle()
+                view.updateSettingsCheck(InuConfig.IOS_CHAT_HEADER_AVATAR_SWAP.toggle())
                 refreshAll()
             }
 
@@ -166,22 +165,22 @@ class ChatHeaderSettingsActivity : SettingsPageActivity() {
             }
 
             TOGGLE_CHAT_HEADER_NO_PILL -> {
-                (view as? NotificationsCheckCell)?.isChecked = InuConfig.CHAT_HEADER_NO_PILL.toggle()
+                view.updateSettingsCheck(InuConfig.CHAT_HEADER_NO_PILL.toggle())
                 refreshAll()
             }
 
             TOGGLE_CHAT_TITLE_MARQUEE -> {
-                (view as? NotificationsCheckCell)?.isChecked = InuConfig.CHAT_TITLE_MARQUEE.toggle()
+                view.updateSettingsCheck(InuConfig.CHAT_TITLE_MARQUEE.toggle())
                 refreshAll()
             }
 
             TOGGLE_UNREAD_BADGE_ON_BACK_BUTTON -> {
-                (view as? NotificationsCheckCell)?.isChecked = InuConfig.UNREAD_BADGE_ON_BACK_BUTTON.toggle()
+                view.updateSettingsCheck(InuConfig.UNREAD_BADGE_ON_BACK_BUTTON.toggle())
                 refreshAll()
             }
 
             TOGGLE_UNREAD_BADGE_ON_BACK_BUTTON_IOS -> {
-                (view as? NotificationsCheckCell)?.isChecked = InuConfig.UNREAD_BADGE_ON_BACK_BUTTON_IOS.toggle()
+                view.updateSettingsCheck(InuConfig.UNREAD_BADGE_ON_BACK_BUTTON_IOS.toggle())
                 refreshAll()
             }
         }

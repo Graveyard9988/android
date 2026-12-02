@@ -266,10 +266,12 @@
     <string name="InuBackupImportNoChanges">Este archivo coincide con tus ajustes actuales</string>
     <string name="InuBackupImportSheetApply">Sí, aplicar</string>
     <string name="InuBackupImportSheetCancel">No, dejar como está</string>
-    <string name="InuBackupImportSheetChanges_few">Se aplicarán **%1$d** cambios a los ajustes actuales.</string>
-    <string name="InuBackupImportSheetChanges_many">Se aplicarán **%1$d** cambios a los ajustes actuales.</string>
-    <string name="InuBackupImportSheetChanges_one">Se aplicará **%1$d** cambio a los ajustes actuales.</string>
-    <string name="InuBackupImportSheetChanges_other">Se aplicarán **%1$d** cambios a los ajustes actuales.</string>
+    <plurals name="InuBackupImportSheetChanges">
+        <item quantity="few">Se aplicarán **%1$d** cambios a los ajustes actuales.</item>
+        <item quantity="many">Se aplicarán **%1$d** cambios a los ajustes actuales.</item>
+        <item quantity="one">Se aplicará **%1$d** cambio a los ajustes actuales.</item>
+        <item quantity="other">Se aplicarán **%1$d** cambios a los ajustes actuales.</item>
+    </plurals>
     <string name="InuBackupImportSheetReplace">Reemplazar todos los ajustes</string>
     <string name="InuBackupImportSheetTitle">¿Seguro que quieres aplicar estos ajustes?</string>
     <string name="InuBackupImportSuccess">Se importaron %1$d ajustes</string>
@@ -834,10 +836,12 @@ Sistema: %6$s
     <string name="InuFontStyleItalic">Cursiva</string>
     <string name="InuFontStyleItalicSuffix">%1$s cursiva</string>
     <string name="InuFontStyleRegular">Normal</string>
-    <string name="InuFontStyles_few">%1$d estilos</string>
-    <string name="InuFontStyles_many">%1$d estilos</string>
-    <string name="InuFontStyles_one">%1$d estilo</string>
-    <string name="InuFontStyles_other">%1$d estilos</string>
+    <plurals name="InuFontStyles">
+        <item quantity="few">%1$d estilos</item>
+        <item quantity="many">%1$d estilos</item>
+        <item quantity="one">%1$d estilo</item>
+        <item quantity="other">%1$d estilos</item>
+    </plurals>
     <string name="InuFontSystem">Sistema</string>
     <string name="InuFontTagCustom">Personalizada</string>
     <string name="InuFontTagStock">Original</string>
@@ -1037,8 +1041,10 @@ Toca para personalizar…</string>
     <string name="InuIconPackByAuthor">Por %1$s · %2$s</string>
     <string name="InuIconPackDelete">Eliminar paquete de iconos</string>
     <string name="InuIconPackDeleteConfirm">¿Eliminar %1$s?</string>
-    <string name="InuIconPackIcons_one">%1$d icono</string>
-    <string name="InuIconPackIcons_other">%1$d iconos</string>
+    <plurals name="InuIconPackIcons">
+        <item quantity="one">%1$d icono</item>
+        <item quantity="other">%1$d iconos</item>
+    </plurals>
     <string name="InuIconPackInstall">Instalar</string>
     <string name="InuIconPackInstalled">Paquete de iconos instalado</string>
     <string name="InuIconPackInvalid">Este archivo no es un paquete de iconos válido</string>
@@ -1610,8 +1616,10 @@ Toca para personalizar…</string>
     <string name="InuPluginActions">Acciones de plugins</string>
     <string name="InuPluginAlreadyInstalled">%1$s ya está instalado</string>
     <string name="InuPluginAssets">Archivos incluidos</string>
-    <string name="InuPluginAssetsCount_one">%1$d archivo</string>
-    <string name="InuPluginAssetsCount_other">%1$d archivos</string>
+    <plurals name="InuPluginAssetsCount">
+        <item quantity="one">%1$d archivo</item>
+        <item quantity="other">%1$d archivos</item>
+    </plurals>
     <string name="InuPluginCrashCopy">Copiar registro</string>
     <string name="InuPluginCrashed">%1$s falló y fue desactivado</string>
     <string name="InuPluginCrashMessage">Los complementos están desactivados durante esta ejecución. Complemento: %1$s</string>
@@ -1761,8 +1769,10 @@ Toca para personalizar…</string>
     <string name="InuPluginScopeReadMessages">mensajes</string>
     <string name="InuPluginScopeReadPeers">usuarios y chats</string>
     <string name="InuPluginScopeReadSelf">tu perfil</string>
-    <string name="InuPluginScopesMore_one">y %1$d más</string>
-    <string name="InuPluginScopesMore_other">y %1$d más</string>
+    <plurals name="InuPluginScopesMore">
+        <item quantity="one">y %1$d más</item>
+        <item quantity="other">y %1$d más</item>
+    </plurals>
     <string name="InuPluginScopeUpdDeleteMessage">mensajes eliminados</string>
     <string name="InuPluginScopeUpdEditMessage">mensajes editados</string>
     <string name="InuPluginScopeUpdNewMessage">mensajes nuevos</string>
@@ -1790,8 +1800,10 @@ Mientras esté activado:</string>
     <string name="InuPluginsDevModeSheetTitle">¿Activar el modo desarrollador?</string>
     <string name="InuPluginsDevModeSheetWarning">Déjalo desactivado a menos que estés escribiendo un plugin</string>
     <string name="InuPluginsDevModeTurnOff">Desactivar el modo desarrollador</string>
-    <string name="InuPluginsDevPushed_one">%d plugin enviado</string>
-    <string name="InuPluginsDevPushed_other">%d plugins enviados</string>
+    <plurals name="InuPluginsDevPushed">
+        <item quantity="one">%d plugin enviado</item>
+        <item quantity="other">%d plugins enviados</item>
+    </plurals>
     <string name="InuPluginsEmpty">No hay plugins instalados</string>
     <string name="InuPluginsEnabled">Activado</string>
     <string name="InuPluginsEnableEngine">Activar plugins</string>
@@ -1828,8 +1840,10 @@ Ve a Acerca de para cambiar a la versión completa</string>
     <string name="InuPluginsReload">Recargar</string>
     <string name="InuPluginsRemove">Eliminar</string>
     <string name="InuPluginsRemoveAll">Eliminar todos los plugins</string>
-    <string name="InuPluginsRemoveAllConfirm_one">¿Eliminar %d plugin instalado, junto con todos sus datos? Esta acción no se puede deshacer.</string>
-    <string name="InuPluginsRemoveAllConfirm_other">¿Eliminar los %d plugins instalados, junto con todos sus datos? Esta acción no se puede deshacer.</string>
+    <plurals name="InuPluginsRemoveAllConfirm">
+        <item quantity="one">¿Eliminar %d plugin instalado, junto con todos sus datos? Esta acción no se puede deshacer.</item>
+        <item quantity="other">¿Eliminar los %d plugins instalados, junto con todos sus datos? Esta acción no se puede deshacer.</item>
+    </plurals>
     <string name="InuPluginsRemoveConfirm">¿Eliminar este plugin junto con todos sus datos? Esta acción no se puede deshacer.</string>
     <string name="InuPluginsRemoveTitle">Eliminar %s</string>
     <string name="InuPluginsReviewAllow">Permitir</string>
@@ -1860,8 +1874,10 @@ Aunque los concedas, un plugin todavía puede:</string>
     <string name="InuPluginUpdated">%1$s actualizado</string>
     <string name="InuPluginUpdatePermissions">Permisos nuevos</string>
     <string name="InuPluginUpdatePermissionsDropped">Ya no se solicita</string>
-    <string name="InuPluginUpdatePermissionsKept_one">Revisar %1$d permiso ya concedido</string>
-    <string name="InuPluginUpdatePermissionsKept_other">Revisar %1$d permisos ya concedidos</string>
+    <plurals name="InuPluginUpdatePermissionsKept">
+        <item quantity="one">Revisar %1$d permiso ya concedido</item>
+        <item quantity="other">Revisar %1$d permisos ya concedidos</item>
+    </plurals>
     <string name="InuPluginUpdatePermissionsKeptTitle">Ya concedidos</string>
     <string name="InuPluginUpdatePermissionsNone">Esta actualización no solicita ningún permiso nuevo.</string>
     <string name="InuPluginUpdateTitle">Actualizar plugin</string>
@@ -1921,8 +1937,10 @@ Aunque los concedas, un plugin todavía puede:</string>
     <string name="InuProfileSettingsRowsOrder">Orden de pantalla de ajustes</string>
     <string name="InuProfileSettingsRowsOrderInfo">Reordena u oculta las filas de la pantalla de ajustes. Arrastra para mover, activa el interruptor para ocultar.</string>
     <string name="InuProfileSettingsRowsReset">Restablecer valores predeterminados</string>
-    <string name="InuProxyImported_one">%1$d proxy importado</string>
-    <string name="InuProxyImported_other">%1$d proxies importados</string>
+    <plurals name="InuProxyImported">
+        <item quantity="one">%1$d proxy importado</item>
+        <item quantity="other">%1$d proxies importados</item>
+    </plurals>
     <string name="InuProxyImportFromClipboard">Importar desde el portapapeles</string>
     <string name="InuProxyImportNothing">No se encontraron enlaces de proxy nuevos en el portapapeles</string>
     <string name="InuProxyPage">Proxies</string>
@@ -2486,4 +2504,6 @@ Aunque los concedas, un plugin todavía puede:</string>
     <string name="InuSwitchDownloadFailed">No se pudo descargar la versión</string>
     <string name="InuUseTelegramFeed">Usar las noticias de Telegram</string>
     <string name="InuUseTelegramFeedInfo">Abrir las noticias de Telegram en lugar del feed de canales de entinyGram.</string>
+    <string name="InuDrawerFloating">Menú lateral flotante</string>
+    <string name="InuDrawerItemsAtBottom">Alinear abajo</string>
 </resources>

@@ -13,7 +13,6 @@ import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.AlertDialog
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.ItemOptions
@@ -85,7 +84,7 @@ class LocalNamesSettingsActivity : SettingsPageActivity() {
 
             item.id == TOGGLE_LOCAL_MESSAGE_EDIT -> {
                 val new = InuConfig.LOCAL_MESSAGE_EDIT.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                view.updateSettingsCheck(new)
             }
 
             item.id == BUTTON_CLEAR_EDITS -> parentActivity?.let { ctx ->

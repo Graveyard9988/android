@@ -516,6 +516,12 @@ object InuConfig {
     val DRAWER_BOTTOM_ACCOUNTS = BoolItem("drawer_bottom_accounts", false)
 
     @JvmField
+    val DRAWER_FLOATING = BoolItem("drawer_floating", false)
+
+    @JvmField
+    val DRAWER_ITEMS_AT_BOTTOM = BoolItem("drawer_items_at_bottom", false)
+
+    @JvmField
     val SHOW_DRAWER_ACCOUNTS = BoolItem("show_drawer_accounts", true)
 
     @JvmField

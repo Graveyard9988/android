@@ -13,7 +13,6 @@ import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.Theme
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.EditTextBoldCursor
 
@@ -21,7 +20,7 @@ object PushSettingsHelper {
     fun toggleBackgroundService(page: SchemaPageActivity, view: View) {
         if (InuConfig.FOREGROUND_PUSH_SERVICE.value) {
             InuConfig.FOREGROUND_PUSH_SERVICE.value = false
-            (view as? NotificationsCheckCell)?.isChecked = false
+            view.updateSettingsCheck(false)
             restartPushService()
             return
         }
@@ -31,7 +30,7 @@ object PushSettingsHelper {
             .setMessage(LocaleController.getString(R.string.InuBackgroundServiceAlert))
             .setPositiveButton(LocaleController.getString(R.string.InuBackgroundServiceEnable)) { _, _ ->
                 InuConfig.FOREGROUND_PUSH_SERVICE.value = true
-                (view as? NotificationsCheckCell)?.isChecked = true
+                view.updateSettingsCheck(true)
                 restartPushService()
             }
             .setNegativeButton(LocaleController.getString(R.string.Cancel), null)

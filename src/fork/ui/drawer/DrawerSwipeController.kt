@@ -43,6 +43,7 @@ class DrawerSwipeController(private val host: DrawerLayoutContainer) {
 
     private var drawerLayout: FrameLayout? = null
     private var drawerListView: View? = null
+    private var floating = false
     private var drawerPosition: Float = 0f
     private var drawerOpened: Boolean = false
     private var allowOpenDrawer: Boolean = false
@@ -102,13 +103,17 @@ class DrawerSwipeController(private val host: DrawerLayoutContainer) {
         setDrawerPosition(value)
     }
 
-    fun setDrawerLayout(layout: FrameLayout, listView: View, lp: FrameLayout.LayoutParams) {
+    /** A [floating] drawer is a see-through full-height panel that draws its own card, so the content stays visible beside it. */
+    fun setDrawerLayout(layout: FrameLayout, listView: View, lp: FrameLayout.LayoutParams, floating: Boolean) {
         drawerLayout = layout
         drawerListView = listView
+        this.floating = floating
         host.addView(drawerLayout, lp)
         drawerLayout!!.visibility = View.INVISIBLE
-        layout.outlineProvider = cornerOutlineProvider
-        layout.clipToOutline = true
+        if (!floating) {
+            layout.outlineProvider = cornerOutlineProvider
+            layout.clipToOutline = true
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             host.addOnAttachStateChangeListener(attachListener)
             if (host.isAttachedToWindow) host.viewTreeObserver.addOnPreDrawListener(preDrawListener)
@@ -239,6 +244,7 @@ class DrawerSwipeController(private val host: DrawerLayoutContainer) {
         val childScaleX = if (leftSwipeEdge) 1f - scaleXDelta else 1f
         val contentScaleY = scaleX / scaleY * childScaleX
         setListOverscan(when {
+            floating -> 0
             InuConfig.DRAWER_BOTTOM_ACCOUNTS.value -> (height / contentScaleY - height).roundToInt()
             leftSwipeEdge -> 0
             else -> {
@@ -488,7 +494,7 @@ class DrawerSwipeController(private val host: DrawerLayoutContainer) {
                 if (v.visibility == View.VISIBLE && v != drawerLayout) {
                     lastVisibleChild = i
                 }
-                if (v == child || v.visibility != View.VISIBLE || v != drawerLayout || v.height < height || v.scaleY != 1f) {
+                if (floating || v == child || v.visibility != View.VISIBLE || v != drawerLayout || v.height < height || v.scaleY != 1f) {
                     continue
                 }
                 val vright = Math.ceil(v.x.toDouble()).toInt() + v.measuredWidth

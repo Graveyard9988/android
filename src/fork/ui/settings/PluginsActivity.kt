@@ -18,6 +18,7 @@ import android.widget.TextView
 import desu.inugram.InuConfig
 import desu.inugram.helpers.dialogs.MainTabsHelper
 import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.LocaleHelper
 import desu.inugram.helpers.SafeModeHelper
 import desu.inugram.helpers.plugins.Plugin
 import desu.inugram.helpers.plugins.PluginDevServer
@@ -35,7 +36,6 @@ import org.telegram.ui.ActionBar.ActionBarMenuSubItem
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ActionBar.Theme
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Components.BackupImageView
 import org.telegram.ui.Components.Bulletin
 import org.telegram.ui.Components.BulletinFactory
@@ -286,12 +286,12 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
             ENGINE_TOGGLE -> {
                 // the switch has to animate before the rebind below sets it non-animated: an
                 // already-checked Switch ignores the second setChecked, so the animation survives
-                (view as? NotificationsCheckCell)?.isChecked = PluginManager.toggleEngine()
+                view.updateSettingsCheck(PluginManager.toggleEngine())
                 listView.adapter.update(true)
             }
             DEV_TOGGLE -> {
                 if (InuConfig.PLUGINS_DEV_MODE.value) {
-                    (view as? NotificationsCheckCell)?.isChecked = false
+                    view.updateSettingsCheck(false)
                     setDevMode(false)
                 } else {
                     val ctx = context ?: parentActivity ?: return
@@ -374,7 +374,7 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
             this,
             plugins,
             LocaleController.getString(R.string.InuPluginsRemoveAll),
-            LocaleController.formatPluralString("InuPluginsRemoveAllConfirm", plugins.size),
+            LocaleHelper.formatPluralString(R.plurals.InuPluginsRemoveAllConfirm, plugins.size),
         ) {
             rows.clear()
             listView.adapter.update(true)

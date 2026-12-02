@@ -2,6 +2,7 @@ package desu.inugram.helpers
 
 import android.content.res.Configuration
 import android.content.res.Resources
+import androidx.annotation.PluralsRes
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.LocaleController
 import java.util.Locale
@@ -36,7 +37,14 @@ object LocaleHelper {
         val ctx = ApplicationLoader.applicationContext ?: return null
         val id = if (res != 0) res else ctx.resources.getIdentifier(name, "string", ctx.packageName)
         if (id == 0) return null
-        return resolve(id) ?: getResourceString(id, null)
+        return resolve { it.getString(id) } ?: getResourceString(id, null)
+    }
+
+    @JvmStatic
+    fun formatPluralString(@PluralsRes res: Int, count: Int, vararg args: Any?): String {
+        val format = resolve { it.getQuantityString(res, count) }
+            ?: ApplicationLoader.applicationContext.resources.getQuantityString(res, count)
+        return String.format(LocaleController.getInstance().currentLocale ?: Locale.getDefault(), format, count, *args)
     }
 
     @JvmStatic
@@ -81,17 +89,17 @@ object LocaleHelper {
     // entiny: local-only keys must resolve locally regardless of whether the value happens
     // to match ROOT (e.g. "en" with no values-en/ falls back to the same base resource) --
     // otherwise a null here sends AppName/Inu* through getStringV2 into the stock lang pack.
-    private fun resolve(res: Int): String? {
+    private fun resolve(get: (Resources) -> String): String? {
         if (!ensureCache()) return null
         for (r in cachedCandidates) {
             try {
-                return r.getString(res)
+                return get(r)
             } catch (_: Exception) {
                 continue
             }
         }
         return try {
-            cachedDefault?.getString(res)
+            cachedDefault?.let(get)
         } catch (_: Exception) {
             null
         }

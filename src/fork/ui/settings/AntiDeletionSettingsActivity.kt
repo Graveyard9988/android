@@ -9,7 +9,6 @@ import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 
@@ -125,38 +124,38 @@ class AntiDeletionSettingsActivity : SettingsPageActivity() {
             return
         }
         when (item.id) {
-            TOGGLE_ONE_TIME_PEEK -> (view as? NotificationsCheckCell)?.isChecked = InuConfig.ONE_TIME_PEEK.toggle()
+            TOGGLE_ONE_TIME_PEEK -> view.updateSettingsCheck(InuConfig.ONE_TIME_PEEK.toggle())
             TOGGLE_SAVE_DELETED_MESSAGES -> {
                 val new = InuConfig.SAVE_DELETED_MESSAGES.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                view.updateSettingsCheck(new)
                 listView?.adapter?.update(true)
             }
             TOGGLE_SAVE_EDITED_MESSAGES -> {
                 val new = InuConfig.SAVE_EDITED_MESSAGES.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                view.updateSettingsCheck(new)
                 listView?.adapter?.update(true)
             }
             TOGGLE_EDIT_HISTORY_DIFF -> {
-                (view as? NotificationsCheckCell)?.isChecked = InuConfig.SHOW_EDIT_HISTORY_DIFF.toggle()
+                view.updateSettingsCheck(InuConfig.SHOW_EDIT_HISTORY_DIFF.toggle())
             }
             TOGGLE_DELETED_MESSAGES_TRANSPARENT -> {
                 val new = InuConfig.DELETED_MESSAGES_TRANSPARENT.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                view.updateSettingsCheck(new)
                 deletedPreview?.refresh()
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.reloadInterface)
             }
             BUTTON_ARCHIVE_SCOPE -> presentFragment(ArchiveScopeActivity(ArchiveScope.Kind.DELETED))
             BUTTON_SCOPE_EDITED -> presentFragment(ArchiveScopeActivity(ArchiveScope.Kind.EDITED))
             TOGGLE_ARCHIVE_MEDIA_ENABLED -> {
-                val isSwitch = if (LocaleController.isRTL) x < AndroidUtilities.dp(76f) else x > view.measuredWidth - AndroidUtilities.dp(76f)
-                if (isSwitch) (view as? NotificationsCheckCell)?.isChecked = InuConfig.ARCHIVE_MEDIA_ENABLED.toggle()
+                val isSwitch = view.isSettingsSwitchClick(x)
+                if (isSwitch) view.updateSettingsCheck(InuConfig.ARCHIVE_MEDIA_ENABLED.toggle())
                 else presentFragment(ArchiveLimitsActivity())
             }
             TOGGLE_SAVE_DELETED_OWN -> {
                 InuConfig.SAVE_DELETED_OWN.toggle()
                 listView?.adapter?.update(true)
             }
-            TOGGLE_KEEP_REMOVED_CHATS -> (view as? NotificationsCheckCell)?.isChecked = InuConfig.KEEP_REMOVED_CHATS.toggle()
+            TOGGLE_KEEP_REMOVED_CHATS -> view.updateSettingsCheck(InuConfig.KEEP_REMOVED_CHATS.toggle())
         }
     }
 

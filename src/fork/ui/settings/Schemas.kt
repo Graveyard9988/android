@@ -40,7 +40,6 @@ import desu.inugram.ui.showInputDialog
 import desu.inugram.ui.spoof.DeviceSpoofSettingsActivity
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.Utilities
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MediaDataController
@@ -140,10 +139,10 @@ object Schemas {
                     page.splitCheck(id, R.string.InuFormattingPopup, R.string.InuFormattingPopupInfo, InuConfig.FORMATTING_POPUP.value)
                 },
                 clickAt = { page, view, x ->
-                    val isSwitch = if (LocaleController.isRTL) x < AndroidUtilities.dp(76f) else x > view.measuredWidth - AndroidUtilities.dp(76f)
+                    val isSwitch = view.isSettingsSwitchClick(x)
                     if (isSwitch) {
                         val new = InuConfig.FORMATTING_POPUP.toggle()
-                        (view as? NotificationsCheckCell)?.isChecked = new
+                        view.updateSettingsCheck(new)
                     } else {
                         page.presentFragment(FormattingPopupActivity())
                     }
@@ -1036,7 +1035,21 @@ object Schemas {
                 onChange = { page, _ ->
                     DrawerHelper.teardown(page.getParentLayout())
                     DrawerHelper.ensureSetup(page.getParentLayout())
+                    page.rebuildSoft()
                 },
+            )
+            toggle(
+                InuConfig.DRAWER_ITEMS_AT_BOTTOM, R.string.InuDrawerItemsAtBottom,
+                visible = { InuConfig.NAVIGATION_DRAWER.value && InuConfig.DRAWER_BOTTOM_ACCOUNTS.value },
+                onChange = { page, _ ->
+                    page.rebuildSoft()
+                    page.showRestart()
+                },
+            )
+            toggle(
+                InuConfig.DRAWER_FLOATING, R.string.InuDrawerFloating,
+                visible = { InuConfig.NAVIGATION_DRAWER.value && InuConfig.DRAWER_BOTTOM_ACCOUNTS.value && InuConfig.DRAWER_ITEMS_AT_BOTTOM.value },
+                onChange = { page, _ -> page.showRestart() },
             )
             toggle(
                 InuConfig.DRAWER_SHOW_BADGE, R.string.InuDrawerShowBadge, R.string.InuDrawerShowBadgeInfo,
@@ -1085,10 +1098,10 @@ object Schemas {
                     page.splitCheck(id, R.string.InuSelectionProcessText, R.string.InuSelectionProcessTextInfo, InuConfig.SELECTION_PROCESS_TEXT.value)
                 },
                 clickAt = { page, view, x ->
-                    val isSwitch = if (LocaleController.isRTL) x < AndroidUtilities.dp(76f) else x > view.measuredWidth - AndroidUtilities.dp(76f)
+                    val isSwitch = view.isSettingsSwitchClick(x)
                     if (isSwitch) {
                         val new = InuConfig.SELECTION_PROCESS_TEXT.toggle()
-                        (view as? NotificationsCheckCell)?.isChecked = new
+                        view.updateSettingsCheck(new)
                     } else {
                         page.presentFragment(ProcessTextActivity())
                     }

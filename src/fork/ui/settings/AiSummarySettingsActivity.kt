@@ -7,7 +7,6 @@ import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.ai.AiComposeHelper
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 
@@ -56,7 +55,7 @@ class AiSummarySettingsActivity : AiTaskSettingsActivity(
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         if (onTaskClick(item.id)) return
-        if (item.id == TOGGLE_ENABLED) (view as? NotificationsCheckCell)?.isChecked = InuConfig.AI_SUMMARY_ENABLED.toggle()
+        if (item.id == TOGGLE_ENABLED) view.updateSettingsCheck(InuConfig.AI_SUMMARY_ENABLED.toggle())
     }
 
     companion object {

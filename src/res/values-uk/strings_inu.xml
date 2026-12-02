@@ -265,10 +265,12 @@
     <string name="InuBackupImportNoChanges">Цей файл відповідає вашим поточним налаштуванням</string>
     <string name="InuBackupImportSheetApply">Так, застосувати</string>
     <string name="InuBackupImportSheetCancel">Ні, залишити як є</string>
-    <string name="InuBackupImportSheetChanges_few">**%1$d** зміни буде застосовано до поточних налаштувань.</string>
-    <string name="InuBackupImportSheetChanges_many">**%1$d** змін буде застосовано до поточних налаштувань.</string>
-    <string name="InuBackupImportSheetChanges_one">**%1$d** зміну буде застосовано до поточних налаштувань.</string>
-    <string name="InuBackupImportSheetChanges_other">**%1$d** змін буде застосовано до поточних налаштувань.</string>
+    <plurals name="InuBackupImportSheetChanges">
+        <item quantity="one">**%1$d** зміну буде застосовано до поточних налаштувань.</item>
+        <item quantity="few">**%1$d** зміни буде застосовано до поточних налаштувань.</item>
+        <item quantity="many">**%1$d** змін буде застосовано до поточних налаштувань.</item>
+        <item quantity="other">**%1$d** змін буде застосовано до поточних налаштувань.</item>
+    </plurals>
     <string name="InuBackupImportSheetReplace">Замінити всі налаштування</string>
     <string name="InuBackupImportSheetTitle">Застосувати ці налаштування?</string>
     <string name="InuBackupImportSuccess">Імпортовано %1$d налаштувань</string>
@@ -825,10 +827,12 @@
     <string name="InuFontStyleItalic">Курсив</string>
     <string name="InuFontStyleItalicSuffix">%1$s Курсив</string>
     <string name="InuFontStyleRegular">Звичайний</string>
-    <string name="InuFontStyles_few">%1$d стилі</string>
-    <string name="InuFontStyles_many">%1$d стилів</string>
-    <string name="InuFontStyles_one">%1$d стиль</string>
-    <string name="InuFontStyles_other">%1$d стилів</string>
+    <plurals name="InuFontStyles">
+        <item quantity="one">%1$d стиль</item>
+        <item quantity="few">%1$d стилі</item>
+        <item quantity="many">%1$d стилів</item>
+        <item quantity="other">%1$d стилів</item>
+    </plurals>
     <string name="InuFontSystem">Системний</string>
     <string name="InuFontTagCustom">Власний</string>
     <string name="InuFontTagStock">Стандартний</string>
@@ -1027,10 +1031,12 @@
     <string name="InuIconPackByAuthor">Від %1$s · %2$s</string>
     <string name="InuIconPackDelete">Видалити пакет іконок</string>
     <string name="InuIconPackDeleteConfirm">Видалити %1$s?</string>
-    <string name="InuIconPackIcons_few">%1$d іконки</string>
-    <string name="InuIconPackIcons_many">%1$d іконок</string>
-    <string name="InuIconPackIcons_one">%1$d іконка</string>
-    <string name="InuIconPackIcons_other">%1$d іконки</string>
+    <plurals name="InuIconPackIcons">
+        <item quantity="one">%1$d іконка</item>
+        <item quantity="few">%1$d іконки</item>
+        <item quantity="many">%1$d іконок</item>
+        <item quantity="other">%1$d іконки</item>
+    </plurals>
     <string name="InuIconPackInstall">Встановити</string>
     <string name="InuIconPackInstalled">Пакет іконок встановлено</string>
     <string name="InuIconPackInvalid">Цей файл не є пакетом іконок</string>
@@ -1598,10 +1604,12 @@
     <string name="InuPluginActions">Дії плагінів</string>
     <string name="InuPluginAlreadyInstalled">%1$s уже встановлено</string>
     <string name="InuPluginAssets">Вбудовані файли</string>
-    <string name="InuPluginAssetsCount_few">%1$d файли</string>
-    <string name="InuPluginAssetsCount_many">%1$d файлів</string>
-    <string name="InuPluginAssetsCount_one">%1$d файл</string>
-    <string name="InuPluginAssetsCount_other">%1$d файлів</string>
+    <plurals name="InuPluginAssetsCount">
+        <item quantity="one">%1$d файл</item>
+        <item quantity="few">%1$d файли</item>
+        <item quantity="many">%1$d файлів</item>
+        <item quantity="other">%1$d файлів</item>
+    </plurals>
     <string name="InuPluginCrashCopy">Копіювати лог</string>
     <string name="InuPluginCrashed">%1$s впав і був вимкнений</string>
     <string name="InuPluginCrashMessage">Плагіни вимкнено на цей запуск. Плагін: %1$s</string>
@@ -1757,10 +1765,12 @@
     <string name="InuPluginScopeReadMessages">повідомлення</string>
     <string name="InuPluginScopeReadPeers">користувачі та чати</string>
     <string name="InuPluginScopeReadSelf">ваш профіль</string>
-    <string name="InuPluginScopesMore_few">і ще %1$d</string>
-    <string name="InuPluginScopesMore_many">і ще %1$d</string>
-    <string name="InuPluginScopesMore_one">і ще %1$d</string>
-    <string name="InuPluginScopesMore_other">і ще %1$d</string>
+    <plurals name="InuPluginScopesMore">
+        <item quantity="one">і ще %1$d</item>
+        <item quantity="few">і ще %1$d</item>
+        <item quantity="many">і ще %1$d</item>
+        <item quantity="other">і ще %1$d</item>
+    </plurals>
     <string name="InuPluginScopeUpdDeleteMessage">видалені повідомлення</string>
     <string name="InuPluginScopeUpdEditMessage">змінені повідомлення</string>
     <string name="InuPluginScopeUpdNewMessage">нові повідомлення</string>
@@ -1787,8 +1797,12 @@
     <string name="InuPluginsDevModeSheetTitle">Увімкнути режим розробника?</string>
     <string name="InuPluginsDevModeSheetWarning">Не вмикайте, якщо не пишете плагін</string>
     <string name="InuPluginsDevModeTurnOff">Вимкнути режим розробника</string>
-    <string name="InuPluginsDevPushed_one">Надіслано %d плагін</string>
-    <string name="InuPluginsDevPushed_other">Надіслано плагінів: %d</string>
+    <plurals name="InuPluginsDevPushed">
+        <item quantity="one">Надіслано %d плагін</item>
+        <item quantity="few">Надіслано %d плагіни</item>
+        <item quantity="many">Надіслано %d плагінів</item>
+        <item quantity="other">Надіслано %d плагінів</item>
+    </plurals>
     <string name="InuPluginsEmpty">Немає встановлених плагінів</string>
     <string name="InuPluginsEnabled">Увімкнені</string>
     <string name="InuPluginsEnableEngine">Увімкнути плагіни</string>
@@ -1821,8 +1835,12 @@
     <string name="InuPluginsReload">Перезавантажити</string>
     <string name="InuPluginsRemove">Видалити</string>
     <string name="InuPluginsRemoveAll">Видалити всі плагіни</string>
-    <string name="InuPluginsRemoveAllConfirm_one">Видалити %d встановлений плагін разом з усіма його даними? Це неможливо скасувати.</string>
-    <string name="InuPluginsRemoveAllConfirm_other">Видалити всі встановлені плагіни (%d) разом з усіма їхніми даними? Це неможливо скасувати.</string>
+    <plurals name="InuPluginsRemoveAllConfirm">
+        <item quantity="one">Видалити %d встановлений плагін разом з усіма його даними? Цю дію неможливо скасувати.</item>
+        <item quantity="few">Видалити %d встановлені плагіни разом з усіма їхніми даними? Цю дію неможливо скасувати.</item>
+        <item quantity="many">Видалити %d встановлених плагінів разом з усіма їхніми даними? Цю дію неможливо скасувати.</item>
+        <item quantity="other">Видалити %d встановлених плагінів разом з усіма їхніми даними? Цю дію неможливо скасувати.</item>
+    </plurals>
     <string name="InuPluginsRemoveConfirm">Видалити цей плагін разом з усіма його даними? Це неможливо скасувати.</string>
     <string name="InuPluginsRemoveTitle">Видалити %s</string>
     <string name="InuPluginsReviewAllow">Дозволити</string>
@@ -1846,8 +1864,12 @@
     <string name="InuPluginUpdated">%1$s оновлено</string>
     <string name="InuPluginUpdatePermissions">Нові дозволи</string>
     <string name="InuPluginUpdatePermissionsDropped">Більше не запитується</string>
-    <string name="InuPluginUpdatePermissionsKept_one">Переглянути %1$d уже виданий дозвіл</string>
-    <string name="InuPluginUpdatePermissionsKept_other">Переглянути вже видані дозволи: %1$d</string>
+    <plurals name="InuPluginUpdatePermissionsKept">
+        <item quantity="one">Перевірте %1$d уже наданий дозвіл</item>
+        <item quantity="few">Перевірте %1$d уже надані дозволи</item>
+        <item quantity="many">Перевірте %1$d уже наданих дозволів</item>
+        <item quantity="other">Перевірте %1$d уже наданих дозволів</item>
+    </plurals>
     <string name="InuPluginUpdatePermissionsKeptTitle">Уже видані</string>
     <string name="InuPluginUpdatePermissionsNone">Це оновлення не запитує нових дозволів.</string>
     <string name="InuPluginUpdateTitle">Оновлення плагіна</string>
@@ -1907,8 +1929,12 @@
     <string name="InuProfileSettingsRowsOrder">Порядок екрана налаштувань</string>
     <string name="InuProfileSettingsRowsOrderInfo">Змінюйте порядок або приховуйте рядки на екрані налаштувань. Перетягніть, щоб рухати, перемикач — щоб приховати.</string>
     <string name="InuProfileSettingsRowsReset">Скинути за замовчуванням</string>
-    <string name="InuProxyImported_one">Імпортовано %1$d проксі</string>
-    <string name="InuProxyImported_other">Імпортовано проксі: %1$d</string>
+    <plurals name="InuProxyImported">
+        <item quantity="one">Імпортовано %1$d проксі</item>
+        <item quantity="few">Імпортовано %1$d проксі</item>
+        <item quantity="many">Імпортовано %1$d проксі</item>
+        <item quantity="other">Імпортовано %1$d проксі</item>
+    </plurals>
     <string name="InuProxyImportFromClipboard">Імпорт із буфера обміну</string>
     <string name="InuProxyImportNothing">У буфері обміну немає нових посилань на проксі</string>
     <string name="InuProxyPage">Проксі</string>
@@ -2470,4 +2496,6 @@
     <string name="InuSwitchDownloadFailed">Не вдалося завантажити збірку</string>
     <string name="InuUseTelegramFeed">Використовувати стрічку Telegram</string>
     <string name="InuUseTelegramFeedInfo">Відкривати новини Telegram замість стрічки каналів entinyGram.</string>
+    <string name="InuDrawerFloating">Плаваюча панель</string>
+    <string name="InuDrawerItemsAtBottom">Притиснути до низу</string>
 </resources>

@@ -27,7 +27,7 @@ index fedc9735c5..306502e3f9 100644
                          if (message != null) {
                              lastSendState = message.messageOwner.send_state;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index a89e7ae1d2..4afbd2cc43 100644
+index d7b17b745d..dca815f54a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -8858,6 +8858,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {

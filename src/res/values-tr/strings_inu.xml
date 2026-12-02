@@ -265,10 +265,10 @@
     <string name="InuBackupImportNoChanges">Bu dosya mevcut ayarlarınızla birebir aynı</string>
     <string name="InuBackupImportSheetApply">Evet, uygula</string>
     <string name="InuBackupImportSheetCancel">Hayır, olduğu gibi bırak</string>
-    <string name="InuBackupImportSheetChanges_few">Mevcut ayarlara **%1$d** değişiklik uygulanacak.</string>
-    <string name="InuBackupImportSheetChanges_many">Mevcut ayarlara **%1$d** değişiklik uygulanacak.</string>
-    <string name="InuBackupImportSheetChanges_one">Mevcut ayarlara **%1$d** değişiklik uygulanacak.</string>
-    <string name="InuBackupImportSheetChanges_other">Mevcut ayarlara **%1$d** değişiklik uygulanacak.</string>
+    <plurals name="InuBackupImportSheetChanges">
+        <item quantity="one">Mevcut ayarlara **%1$d** değişiklik uygulanacak.</item>
+        <item quantity="other">Mevcut ayarlara **%1$d** değişiklik uygulanacak.</item>
+    </plurals>
     <string name="InuBackupImportSheetReplace">Tüm ayarları değiştir</string>
     <string name="InuBackupImportSheetTitle">Bu ayarları uygulamak istediğinizden emin misiniz?</string>
     <string name="InuBackupImportSuccess">%1$d ayar içe aktarıldı</string>
@@ -826,10 +826,10 @@
     <string name="InuFontStyleItalic">İtalik</string>
     <string name="InuFontStyleItalicSuffix">%1$s İtalik</string>
     <string name="InuFontStyleRegular">Normal</string>
-    <string name="InuFontStyles_few">%1$d stil</string>
-    <string name="InuFontStyles_many">%1$d stil</string>
-    <string name="InuFontStyles_one">%1$d stil</string>
-    <string name="InuFontStyles_other">%1$d stil</string>
+    <plurals name="InuFontStyles">
+        <item quantity="one">%1$d stil</item>
+        <item quantity="other">%1$d stil</item>
+    </plurals>
     <string name="InuFontSystem">Sistem</string>
     <string name="InuFontTagCustom">Özel</string>
     <string name="InuFontTagStock">Varsayılan</string>
@@ -1028,8 +1028,10 @@
     <string name="InuIconPackByAuthor">%1$s · %2$s</string>
     <string name="InuIconPackDelete">Simge paketini sil</string>
     <string name="InuIconPackDeleteConfirm">%1$s silinsin mi?</string>
-    <string name="InuIconPackIcons_one">%1$d simge</string>
-    <string name="InuIconPackIcons_other">%1$d simge</string>
+    <plurals name="InuIconPackIcons">
+        <item quantity="one">%1$d simge</item>
+        <item quantity="other">%1$d simge</item>
+    </plurals>
     <string name="InuIconPackInstall">Yükle</string>
     <string name="InuIconPackInstalled">Simge paketi yüklendi</string>
     <string name="InuIconPackInvalid">Bu dosya geçerli bir simge paketi değil</string>
@@ -1597,8 +1599,10 @@
     <string name="InuPluginActions">Eklenti eylemleri</string>
     <string name="InuPluginAlreadyInstalled">%1$s zaten yüklü</string>
     <string name="InuPluginAssets">Paketlenmiş dosyalar</string>
-    <string name="InuPluginAssetsCount_one">%1$d dosya</string>
-    <string name="InuPluginAssetsCount_other">%1$d dosya</string>
+    <plurals name="InuPluginAssetsCount">
+        <item quantity="one">%1$d dosya</item>
+        <item quantity="other">%1$d dosya</item>
+    </plurals>
     <string name="InuPluginCrashCopy">Günlüğü kopyala</string>
     <string name="InuPluginCrashed">%1$s çöktü ve kapatıldı</string>
     <string name="InuPluginCrashMessage">Eklentiler bu oturum için kapatıldı. Eklenti: %1$s</string>
@@ -1754,8 +1758,10 @@
     <string name="InuPluginScopeReadMessages">mesajlar</string>
     <string name="InuPluginScopeReadPeers">kullanıcılar ve sohbetler</string>
     <string name="InuPluginScopeReadSelf">profiliniz</string>
-    <string name="InuPluginScopesMore_one">ve %1$d tane daha</string>
-    <string name="InuPluginScopesMore_other">ve %1$d tane daha</string>
+    <plurals name="InuPluginScopesMore">
+        <item quantity="one">ve %1$d tane daha</item>
+        <item quantity="other">ve %1$d tane daha</item>
+    </plurals>
     <string name="InuPluginScopeUpdDeleteMessage">silinen mesajlar</string>
     <string name="InuPluginScopeUpdEditMessage">düzenlenen mesajlar</string>
     <string name="InuPluginScopeUpdNewMessage">yeni mesajlar</string>
@@ -1782,8 +1788,10 @@
     <string name="InuPluginsDevModeSheetTitle">Geliştirici modu açılsın mı?</string>
     <string name="InuPluginsDevModeSheetWarning">Eklenti yazmıyorsanız bunu kapalı tutun</string>
     <string name="InuPluginsDevModeTurnOff">Geliştirici modunu kapat</string>
-    <string name="InuPluginsDevPushed_one">%d eklenti gönderildi</string>
-    <string name="InuPluginsDevPushed_other">%d eklenti gönderildi</string>
+    <plurals name="InuPluginsDevPushed">
+        <item quantity="one">%d eklenti gönderildi</item>
+        <item quantity="other">%d eklenti gönderildi</item>
+    </plurals>
     <string name="InuPluginsEmpty">Yüklü eklenti yok</string>
     <string name="InuPluginsEnabled">Etkin</string>
     <string name="InuPluginsEnableEngine">Eklentileri etkinleştir</string>
@@ -1816,8 +1824,10 @@
     <string name="InuPluginsReload">Yeniden yükle</string>
     <string name="InuPluginsRemove">Kaldır</string>
     <string name="InuPluginsRemoveAll">Tüm eklentileri kaldır</string>
-    <string name="InuPluginsRemoveAllConfirm_one">Yüklü %d eklenti tüm verileriyle birlikte kaldırılsın mı? Bu işlem geri alınamaz.</string>
-    <string name="InuPluginsRemoveAllConfirm_other">Yüklü %d eklentinin tümü, tüm verileriyle birlikte kaldırılsın mı? Bu işlem geri alınamaz.</string>
+    <plurals name="InuPluginsRemoveAllConfirm">
+        <item quantity="one">Yüklü %d eklenti tüm verileriyle birlikte kaldırılsın mı? Bu işlem geri alınamaz.</item>
+        <item quantity="other">Yüklü %d eklentinin tümü, tüm verileriyle birlikte kaldırılsın mı? Bu işlem geri alınamaz.</item>
+    </plurals>
     <string name="InuPluginsRemoveConfirm">Bu eklenti tüm verileriyle birlikte kaldırılsın mı? Bu işlem geri alınamaz.</string>
     <string name="InuPluginsRemoveTitle">%s eklentisini kaldır</string>
     <string name="InuPluginsReviewAllow">İzin ver</string>
@@ -1841,8 +1851,10 @@
     <string name="InuPluginUpdated">%1$s güncellendi</string>
     <string name="InuPluginUpdatePermissions">Yeni izinler</string>
     <string name="InuPluginUpdatePermissionsDropped">Artık istenmiyor</string>
-    <string name="InuPluginUpdatePermissionsKept_one">Zaten verilmiş %1$d izni incele</string>
-    <string name="InuPluginUpdatePermissionsKept_other">Zaten verilmiş %1$d izni incele</string>
+    <plurals name="InuPluginUpdatePermissionsKept">
+        <item quantity="one">Zaten verilmiş %1$d izni incele</item>
+        <item quantity="other">Zaten verilmiş %1$d izni incele</item>
+    </plurals>
     <string name="InuPluginUpdatePermissionsKeptTitle">Zaten verildi</string>
     <string name="InuPluginUpdatePermissionsNone">Bu güncelleme yeni izin istemiyor.</string>
     <string name="InuPluginUpdateTitle">Eklentiyi güncelle</string>
@@ -1902,8 +1914,10 @@
     <string name="InuProfileSettingsRowsOrder">Ayarlar ekranı sırası</string>
     <string name="InuProfileSettingsRowsOrderInfo">Ayarlar ekranındaki satırları yeniden sıralayın veya gizleyin. Taşımak için sürükleyin, gizlemek için anahtarı kapatın.</string>
     <string name="InuProfileSettingsRowsReset">Varsayılana sıfırla</string>
-    <string name="InuProxyImported_one">%1$d proxy içe aktarıldı</string>
-    <string name="InuProxyImported_other">%1$d proxy içe aktarıldı</string>
+    <plurals name="InuProxyImported">
+        <item quantity="one">%1$d proxy içe aktarıldı</item>
+        <item quantity="other">%1$d proxy içe aktarıldı</item>
+    </plurals>
     <string name="InuProxyImportFromClipboard">Panodan içe aktar</string>
     <string name="InuProxyImportNothing">Panoda yeni proxy bağlantısı bulunamadı</string>
     <string name="InuProxyPage">Vekil sunucu</string>
@@ -2465,4 +2479,6 @@
     <string name="InuSwitchDownloadFailed">Sürüm indirilemedi</string>
     <string name="InuUseTelegramFeed">Telegram akışını kullan</string>
     <string name="InuUseTelegramFeedInfo">entinyGram kanal akışı yerine Telegram haberlerini aç.</string>
+    <string name="InuDrawerFloating">Yüzen menü</string>
+    <string name="InuDrawerItemsAtBottom">Alta hizala</string>
 </resources>

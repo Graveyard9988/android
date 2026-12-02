@@ -265,12 +265,14 @@
     <string name="InuBackupImportNoChanges">هذا الملف يطابق إعداداتك الحالية</string>
     <string name="InuBackupImportSheetApply">نعم، تطبيق</string>
     <string name="InuBackupImportSheetCancel">لا، ترك كما هي</string>
-    <string name="InuBackupImportSheetChanges_few">سيُطبَّق **%1$d** تغييرات على الإعدادات الحالية.</string>
-    <string name="InuBackupImportSheetChanges_many">سيُطبَّق **%1$d** تغييراً على الإعدادات الحالية.</string>
-    <string name="InuBackupImportSheetChanges_one">سيُطبَّق تغيير واحد (**%1$d**) على الإعدادات الحالية.</string>
-    <string name="InuBackupImportSheetChanges_other">سيُطبَّق **%1$d** تغيير على الإعدادات الحالية.</string>
-    <string name="InuBackupImportSheetChanges_two">سيُطبَّق تغييران (**%1$d**) على الإعدادات الحالية.</string>
-    <string name="InuBackupImportSheetChanges_zero">لن يُطبَّق أي تغيير على الإعدادات الحالية.</string>
+    <plurals name="InuBackupImportSheetChanges">
+        <item quantity="few">سيُطبَّق **%1$d** تغييرات على الإعدادات الحالية.</item>
+        <item quantity="many">سيُطبَّق **%1$d** تغييراً على الإعدادات الحالية.</item>
+        <item quantity="one">سيُطبَّق تغيير واحد (**%1$d**) على الإعدادات الحالية.</item>
+        <item quantity="other">سيُطبَّق **%1$d** تغيير على الإعدادات الحالية.</item>
+        <item quantity="two">سيُطبَّق تغييران (**%1$d**) على الإعدادات الحالية.</item>
+        <item quantity="zero">لن يُطبَّق أي تغيير على الإعدادات الحالية.</item>
+    </plurals>
     <string name="InuBackupImportSheetReplace">استبدال كل الإعدادات</string>
     <string name="InuBackupImportSheetTitle">هل أنت متأكد أنك تريد تطبيق هذه الإعدادات؟</string>
     <string name="InuBackupImportSuccess">تم استيراد %1$d إعداد</string>
@@ -823,12 +825,14 @@
     <string name="InuFontStyleItalic">مائل</string>
     <string name="InuFontStyleItalicSuffix">%1$s مائل</string>
     <string name="InuFontStyleRegular">عادي</string>
-    <string name="InuFontStyles_few">%1$d أنماط</string>
-    <string name="InuFontStyles_many">%1$d نمطاً</string>
-    <string name="InuFontStyles_one">نمط واحد</string>
-    <string name="InuFontStyles_other">%1$d نمط</string>
-    <string name="InuFontStyles_two">نمطان</string>
-    <string name="InuFontStyles_zero">لا أنماط</string>
+    <plurals name="InuFontStyles">
+        <item quantity="few">%1$d أنماط</item>
+        <item quantity="many">%1$d نمطاً</item>
+        <item quantity="one">نمط واحد</item>
+        <item quantity="other">%1$d نمط</item>
+        <item quantity="two">نمطان</item>
+        <item quantity="zero">لا أنماط</item>
+    </plurals>
     <string name="InuFontSystem">النظام</string>
     <string name="InuFontTagCustom">مخصص</string>
     <string name="InuFontTagStock">أساسي</string>
@@ -1027,12 +1031,14 @@
     <string name="InuIconPackByAuthor">بواسطة %1$s · %2$s</string>
     <string name="InuIconPackDelete">حذف حزمة الأيقونات</string>
     <string name="InuIconPackDeleteConfirm">هل تريد حذف %1$s؟</string>
-    <string name="InuIconPackIcons_few">%1$d أيقونات</string>
-    <string name="InuIconPackIcons_many">%1$d أيقونة</string>
-    <string name="InuIconPackIcons_one">%1$d أيقونة</string>
-    <string name="InuIconPackIcons_other">%1$d أيقونة</string>
-    <string name="InuIconPackIcons_two">%1$d أيقونتان</string>
-    <string name="InuIconPackIcons_zero">%1$d أيقونة</string>
+    <plurals name="InuIconPackIcons">
+        <item quantity="few">%1$d أيقونات</item>
+        <item quantity="many">%1$d أيقونة</item>
+        <item quantity="one">%1$d أيقونة</item>
+        <item quantity="other">%1$d أيقونة</item>
+        <item quantity="two">%1$d أيقونتان</item>
+        <item quantity="zero">%1$d أيقونة</item>
+    </plurals>
     <string name="InuIconPackInstall">تثبيت</string>
     <string name="InuIconPackInstalled">تم تثبيت حزمة الأيقونات</string>
     <string name="InuIconPackInvalid">هذا الملف ليس حزمة أيقونات صالحة</string>
@@ -1604,11 +1610,13 @@
     <string name="InuPluginActions">إجراءات الإضافات</string>
     <string name="InuPluginAlreadyInstalled">%1$s مثبتة بالفعل</string>
     <string name="InuPluginAssets">الملفات المضمّنة</string>
-    <string name="InuPluginAssetsCount_few">%1$d ملفات</string>
-    <string name="InuPluginAssetsCount_many">%1$d ملفًا</string>
-    <string name="InuPluginAssetsCount_one">ملف واحد</string>
-    <string name="InuPluginAssetsCount_other">%1$d ملف</string>
-    <string name="InuPluginAssetsCount_two">ملفان</string>
+    <plurals name="InuPluginAssetsCount">
+        <item quantity="few">%1$d ملفات</item>
+        <item quantity="many">%1$d ملفًا</item>
+        <item quantity="one">ملف واحد</item>
+        <item quantity="other">%1$d ملف</item>
+        <item quantity="two">ملفان</item>
+    </plurals>
     <string name="InuPluginCrashCopy">نسخ السجل</string>
     <string name="InuPluginCrashed">تعطلت %1$s وتم إيقافها</string>
     <string name="InuPluginCrashMessage">تم إيقاف الإضافات في هذه الجلسة. الإضافة: %1$s</string>
@@ -1758,8 +1766,10 @@
     <string name="InuPluginScopeReadMessages">الرسائل</string>
     <string name="InuPluginScopeReadPeers">المستخدمون والمحادثات</string>
     <string name="InuPluginScopeReadSelf">ملفك الشخصي</string>
-    <string name="InuPluginScopesMore_one">و%1$d آخر</string>
-    <string name="InuPluginScopesMore_other">و%1$d آخرين</string>
+    <plurals name="InuPluginScopesMore">
+        <item quantity="one">و%1$d آخر</item>
+        <item quantity="other">و%1$d آخرين</item>
+    </plurals>
     <string name="InuPluginScopeUpdDeleteMessage">الرسائل المحذوفة</string>
     <string name="InuPluginScopeUpdEditMessage">الرسائل المعدّلة</string>
     <string name="InuPluginScopeUpdNewMessage">الرسائل الجديدة</string>
@@ -1786,8 +1796,10 @@
     <string name="InuPluginsDevModeSheetTitle">تشغيل وضع المطوّر؟</string>
     <string name="InuPluginsDevModeSheetWarning">أبقِه متوقفًا ما لم تكن تكتب إضافة</string>
     <string name="InuPluginsDevModeTurnOff">إيقاف وضع المطوّر</string>
-    <string name="InuPluginsDevPushed_one">تم إرسال إضافة واحدة</string>
-    <string name="InuPluginsDevPushed_other">تم إرسال %d إضافة</string>
+    <plurals name="InuPluginsDevPushed">
+        <item quantity="one">تم إرسال إضافة واحدة</item>
+        <item quantity="other">تم إرسال %d إضافة</item>
+    </plurals>
     <string name="InuPluginsEmpty">لا توجد إضافات مثبتة</string>
     <string name="InuPluginsEnabled">المفعّلة</string>
     <string name="InuPluginsEnableEngine">تفعيل الإضافات</string>
@@ -1820,8 +1832,10 @@
     <string name="InuPluginsReload">إعادة التحميل</string>
     <string name="InuPluginsRemove">إزالة</string>
     <string name="InuPluginsRemoveAll">إزالة جميع الإضافات</string>
-    <string name="InuPluginsRemoveAllConfirm_one">إزالة الإضافة المثبتة مع جميع بياناتها؟ لا يمكن التراجع عن ذلك.</string>
-    <string name="InuPluginsRemoveAllConfirm_other">إزالة %d إضافة مثبتة مع جميع بياناتها؟ لا يمكن التراجع عن ذلك.</string>
+    <plurals name="InuPluginsRemoveAllConfirm">
+        <item quantity="one">إزالة الإضافة المثبتة مع جميع بياناتها؟ لا يمكن التراجع عن ذلك.</item>
+        <item quantity="other">إزالة %d إضافة مثبتة مع جميع بياناتها؟ لا يمكن التراجع عن ذلك.</item>
+    </plurals>
     <string name="InuPluginsRemoveConfirm">إزالة هذه الإضافة مع جميع بياناتها؟ لا يمكن التراجع عن ذلك.</string>
     <string name="InuPluginsRemoveTitle">إزالة %s</string>
     <string name="InuPluginsReviewAllow">السماح</string>
@@ -1851,8 +1865,10 @@
     <string name="InuPluginUpdated">تم تحديث %1$s</string>
     <string name="InuPluginUpdatePermissions">أذونات جديدة</string>
     <string name="InuPluginUpdatePermissionsDropped">لم تعد مطلوبة</string>
-    <string name="InuPluginUpdatePermissionsKept_one">مراجعة إذن واحد ممنوح مسبقًا</string>
-    <string name="InuPluginUpdatePermissionsKept_other">مراجعة %1$d إذن ممنوح مسبقًا</string>
+    <plurals name="InuPluginUpdatePermissionsKept">
+        <item quantity="one">مراجعة إذن واحد ممنوح مسبقًا</item>
+        <item quantity="other">مراجعة %1$d إذن ممنوح مسبقًا</item>
+    </plurals>
     <string name="InuPluginUpdatePermissionsKeptTitle">ممنوحة مسبقًا</string>
     <string name="InuPluginUpdatePermissionsNone">هذا التحديث لا يطلب أي أذونات جديدة.</string>
     <string name="InuPluginUpdateTitle">تحديث الإضافة</string>
@@ -1912,8 +1928,10 @@
     <string name="InuProfileSettingsRowsOrder">ترتيب شاشة الإعدادات</string>
     <string name="InuProfileSettingsRowsOrderInfo">أعد ترتيب صفوف شاشة الإعدادات أو أخفِها. اسحب للنقل، وبدّل للإخفاء.</string>
     <string name="InuProfileSettingsRowsReset">إعادة إلى الافتراضي</string>
-    <string name="InuProxyImported_one">تم استيراد وكيل واحد</string>
-    <string name="InuProxyImported_other">تم استيراد %1$d وكيل</string>
+    <plurals name="InuProxyImported">
+        <item quantity="one">تم استيراد وكيل واحد</item>
+        <item quantity="other">تم استيراد %1$d وكيل</item>
+    </plurals>
     <string name="InuProxyImportFromClipboard">استيراد من الحافظة</string>
     <string name="InuProxyImportNothing">لا توجد روابط وكيل جديدة في الحافظة</string>
     <string name="InuProxyPage">البروكسي</string>
@@ -2475,4 +2493,6 @@
     <string name="InuSwitchDownloadFailed">تعذّر تنزيل الإصدار</string>
     <string name="InuUseTelegramFeed">استخدام موجز Telegram</string>
     <string name="InuUseTelegramFeedInfo">فتح أخبار Telegram بدلاً من موجز قنوات entinyGram.</string>
+    <string name="InuDrawerFloating">القائمة الجانبية العائمة</string>
+    <string name="InuDrawerItemsAtBottom">المحاذاة إلى الأسفل</string>
 </resources>

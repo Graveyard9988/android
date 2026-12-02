@@ -2157,10 +2157,10 @@ index 50f4d9afee..4e633fd316 100644
                      final int p = capsuleBlobDrawable.getRequiredInset();
                      final int h = dp(36) + p * 2;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-index 9b082279b4..ad775ccf63 100644
+index 803455c9f4..51c7070fa5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-@@ -1098,6 +1098,9 @@ public void endAnimation(RecyclerView.ViewHolder item) {
+@@ -1109,6 +1109,9 @@ public void endAnimation(RecyclerView.ViewHolder item) {
          listView.setSelectorType(9);
          listView.setSelectorRadius(6);
          ThemeBind.listSelectorColor(listView, selectorColorKey, resourcesProvider);
@@ -2170,7 +2170,7 @@ index 9b082279b4..ad775ccf63 100644
          listView.setLayoutManager(layoutManager = new LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false) {
  
              @Override
-@@ -1259,7 +1262,7 @@ public void setUnreadOnlyBannerVisible(boolean visible, boolean animated) {
+@@ -1270,7 +1273,7 @@ public void setUnreadOnlyBannerVisible(boolean visible, boolean animated) {
          unreadOnlyBannerVisible = visible;
          if (visible && unreadOnlyBanner == null) {
              unreadOnlyBanner = new UnreadOnlyBanner(getContext());
@@ -2179,7 +2179,7 @@ index 9b082279b4..ad775ccf63 100644
          }
          if (unreadOnlyBannerAnimator != null) {
              unreadOnlyBannerAnimator.cancel();
-@@ -1678,15 +1681,28 @@ private void drawSelector(Canvas canvas) {
+@@ -1689,15 +1692,28 @@ private void drawSelector(Canvas canvas) {
  
              final float add = additionalTabWidth / 2f;
  
@@ -2211,7 +2211,7 @@ index 9b082279b4..ad775ccf63 100644
  
      @Override
      protected void onSizeChanged(int w, int h, int oldw, int oldh) {
-@@ -1698,6 +1714,12 @@ protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+@@ -1709,6 +1725,12 @@ protected void onSizeChanged(int w, int h, int oldw, int oldh) {
  
      @Override
      protected void dispatchDraw(@NonNull Canvas canvas) {
@@ -2224,7 +2224,7 @@ index 9b082279b4..ad775ccf63 100644
          canvas.save();
          canvas.clipPath(clipPath);
          super.dispatchDraw(canvas);
-@@ -1748,7 +1770,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -1759,7 +1781,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
                  updateTabsWidths();
                  invalidated = false;
          }
@@ -3748,7 +3748,7 @@ index 8043b57974..71d27deec4 100644
          for (ListView listView : listViews) {
              listView.checkInsets();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index c9e1f91134..ce960a1f24 100644
+index 92ad98ee5b..ed9f2ad80c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -286,6 +286,7 @@

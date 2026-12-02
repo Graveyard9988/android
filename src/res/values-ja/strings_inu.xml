@@ -265,10 +265,10 @@
     <string name="InuBackupImportNoChanges">このファイルは現在の設定と一致しています</string>
     <string name="InuBackupImportSheetApply">はい、適用する</string>
     <string name="InuBackupImportSheetCancel">いいえ、そのままにする</string>
-    <string name="InuBackupImportSheetChanges_few">**%1$d** 件の変更が現在の設定に適用されます。</string>
-    <string name="InuBackupImportSheetChanges_many">**%1$d** 件の変更が現在の設定に適用されます。</string>
-    <string name="InuBackupImportSheetChanges_one">**%1$d** 件の変更が現在の設定に適用されます。</string>
-    <string name="InuBackupImportSheetChanges_other">**%1$d** 件の変更が現在の設定に適用されます。</string>
+    <plurals name="InuBackupImportSheetChanges">
+        <item quantity="one">**%1$d** 件の変更が現在の設定に適用されます。</item>
+        <item quantity="other">**%1$d** 件の変更が現在の設定に適用されます。</item>
+    </plurals>
     <string name="InuBackupImportSheetReplace">すべての設定を置き換える</string>
     <string name="InuBackupImportSheetTitle">これらの設定を適用しますか？</string>
     <string name="InuBackupImportSuccess">%1$d 件の設定をインポートしました</string>
@@ -825,10 +825,9 @@
     <string name="InuFontStyleItalic">イタリック</string>
     <string name="InuFontStyleItalicSuffix">%1$s イタリック</string>
     <string name="InuFontStyleRegular">レギュラー</string>
-    <string name="InuFontStyles_few">%1$d 個のスタイル</string>
-    <string name="InuFontStyles_many">%1$d 個のスタイル</string>
-    <string name="InuFontStyles_one">%1$d 個のスタイル</string>
-    <string name="InuFontStyles_other">%1$d 個のスタイル</string>
+    <plurals name="InuFontStyles">
+        <item quantity="other">%1$d 個のスタイル</item>
+    </plurals>
     <string name="InuFontSystem">システム</string>
     <string name="InuFontTagCustom">カスタム</string>
     <string name="InuFontTagStock">標準</string>
@@ -1027,7 +1026,9 @@
     <string name="InuIconPackByAuthor">作者: %1$s · %2$s</string>
     <string name="InuIconPackDelete">アイコンパックを削除</string>
     <string name="InuIconPackDeleteConfirm">%1$s を削除しますか？</string>
-    <string name="InuIconPackIcons_other">%1$d 個のアイコン</string>
+    <plurals name="InuIconPackIcons">
+        <item quantity="other">%1$d 個のアイコン</item>
+    </plurals>
     <string name="InuIconPackInstall">インストール</string>
     <string name="InuIconPackInstalled">アイコンパックをインストールしました</string>
     <string name="InuIconPackInvalid">このファイルは有効なアイコンパックではありません</string>
@@ -1595,7 +1596,9 @@
     <string name="InuPluginActions">プラグインアクション</string>
     <string name="InuPluginAlreadyInstalled">%1$s はインストール済みです</string>
     <string name="InuPluginAssets">同梱ファイル</string>
-    <string name="InuPluginAssetsCount_other">%1$d 個のファイル</string>
+    <plurals name="InuPluginAssetsCount">
+        <item quantity="other">%1$d 個のファイル</item>
+    </plurals>
     <string name="InuPluginCrashCopy">ログをコピー</string>
     <string name="InuPluginCrashed">%1$s がクラッシュしたため無効にしました</string>
     <string name="InuPluginCrashMessage">この起動中はプラグインが無効です。プラグイン: %1$s</string>
@@ -1751,8 +1754,9 @@
     <string name="InuPluginScopeReadMessages">メッセージ</string>
     <string name="InuPluginScopeReadPeers">ユーザーとチャット</string>
     <string name="InuPluginScopeReadSelf">あなたのプロフィール</string>
-    <string name="InuPluginScopesMore_one">他 %1$d 件</string>
-    <string name="InuPluginScopesMore_other">ほか%1$d件</string>
+    <plurals name="InuPluginScopesMore">
+        <item quantity="other">ほか%1$d件</item>
+    </plurals>
     <string name="InuPluginScopeUpdDeleteMessage">削除されたメッセージ</string>
     <string name="InuPluginScopeUpdEditMessage">編集されたメッセージ</string>
     <string name="InuPluginScopeUpdNewMessage">新着メッセージ</string>
@@ -1779,8 +1783,9 @@
     <string name="InuPluginsDevModeSheetTitle">開発者モードをオンにしますか？</string>
     <string name="InuPluginsDevModeSheetWarning">プラグインを開発していない場合はオフにしてください</string>
     <string name="InuPluginsDevModeTurnOff">開発者モードをオフにする</string>
-    <string name="InuPluginsDevPushed_one">プラグインを %d 個送信しました</string>
-    <string name="InuPluginsDevPushed_other">%d 件のプラグインをプッシュしました</string>
+    <plurals name="InuPluginsDevPushed">
+        <item quantity="other">%d 件のプラグインをプッシュしました</item>
+    </plurals>
     <string name="InuPluginsEmpty">プラグインがインストールされていません</string>
     <string name="InuPluginsEnabled">有効</string>
     <string name="InuPluginsEnableEngine">プラグインを有効化</string>
@@ -1813,8 +1818,9 @@
     <string name="InuPluginsReload">再読み込み</string>
     <string name="InuPluginsRemove">削除</string>
     <string name="InuPluginsRemoveAll">すべてのプラグインを削除</string>
-    <string name="InuPluginsRemoveAllConfirm_one">インストール済みのプラグイン %d 個とそのデータをすべて削除しますか？ この操作は取り消せません。</string>
-    <string name="InuPluginsRemoveAllConfirm_other">インストール済みの %d 件のプラグインとそのすべてのデータを削除しますか？この操作は元に戻せません。</string>
+    <plurals name="InuPluginsRemoveAllConfirm">
+        <item quantity="other">インストール済みの %d 件のプラグインとそのすべてのデータを削除しますか？この操作は元に戻せません。</item>
+    </plurals>
     <string name="InuPluginsRemoveConfirm">このプラグインとそのすべてのデータを削除しますか？この操作は元に戻せません。</string>
     <string name="InuPluginsRemoveTitle">%s を削除</string>
     <string name="InuPluginsReviewAllow">許可</string>
@@ -1838,8 +1844,9 @@
     <string name="InuPluginUpdated">%1$s を更新しました</string>
     <string name="InuPluginUpdatePermissions">新しい権限</string>
     <string name="InuPluginUpdatePermissionsDropped">要求されなくなった権限</string>
-    <string name="InuPluginUpdatePermissionsKept_one">許可済みの権限 %1$d 件を確認</string>
-    <string name="InuPluginUpdatePermissionsKept_other">付与済みの %1$d 件の権限を確認</string>
+    <plurals name="InuPluginUpdatePermissionsKept">
+        <item quantity="other">付与済みの %1$d 件の権限を確認</item>
+    </plurals>
     <string name="InuPluginUpdatePermissionsKeptTitle">付与済み</string>
     <string name="InuPluginUpdatePermissionsNone">この更新は新しい権限を要求しません。</string>
     <string name="InuPluginUpdateTitle">プラグインを更新</string>
@@ -1899,8 +1906,9 @@
     <string name="InuProfileSettingsRowsOrder">設定画面の並び順</string>
     <string name="InuProfileSettingsRowsOrderInfo">設定画面の行を並べ替え・非表示にできます。ドラッグで移動、スイッチで非表示。</string>
     <string name="InuProfileSettingsRowsReset">デフォルトに戻す</string>
-    <string name="InuProxyImported_one">プロキシを %1$d 件インポートしました</string>
-    <string name="InuProxyImported_other">%1$d 件のプロキシをインポートしました</string>
+    <plurals name="InuProxyImported">
+        <item quantity="other">%1$d 件のプロキシをインポートしました</item>
+    </plurals>
     <string name="InuProxyImportFromClipboard">クリップボードからインポート</string>
     <string name="InuProxyImportNothing">クリップボードに新しいプロキシリンクがありません</string>
     <string name="InuProxyPage">プロキシ</string>
@@ -2462,4 +2470,6 @@
     <string name="InuSwitchDownloadFailed">ビルドをダウンロードできませんでした</string>
     <string name="InuUseTelegramFeed">Telegram のフィードを使う</string>
     <string name="InuUseTelegramFeedInfo">entinyGram のチャンネルフィードの代わりに Telegram のニュースを開きます。</string>
+    <string name="InuDrawerFloating">フローティングドロワー</string>
+    <string name="InuDrawerItemsAtBottom">下に揃える</string>
 </resources>

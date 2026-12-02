@@ -265,10 +265,12 @@
     <string name="InuBackupImportNoChanges">این فایل با تنظیمات فعلی شما یکی است</string>
     <string name="InuBackupImportSheetApply">بله، اعمال کن</string>
     <string name="InuBackupImportSheetCancel">نه، همین‌طور بماند</string>
-    <string name="InuBackupImportSheetChanges_few">**%1$d** تغییر روی تنظیمات فعلی اعمال خواهد شد.</string>
-    <string name="InuBackupImportSheetChanges_many">**%1$d** تغییر روی تنظیمات فعلی اعمال خواهد شد.</string>
-    <string name="InuBackupImportSheetChanges_one">**%1$d** تغییر روی تنظیمات فعلی اعمال می‌شود.</string>
-    <string name="InuBackupImportSheetChanges_other">**%1$d** تغییر روی تنظیمات فعلی اعمال خواهد شد.</string>
+    <plurals name="InuBackupImportSheetChanges">
+        <item quantity="few">**%1$d** تغییر روی تنظیمات فعلی اعمال خواهد شد.</item>
+        <item quantity="many">**%1$d** تغییر روی تنظیمات فعلی اعمال خواهد شد.</item>
+        <item quantity="one">**%1$d** تغییر روی تنظیمات فعلی اعمال می‌شود.</item>
+        <item quantity="other">**%1$d** تغییر روی تنظیمات فعلی اعمال خواهد شد.</item>
+    </plurals>
     <string name="InuBackupImportSheetReplace">جایگزینی همه تنظیمات</string>
     <string name="InuBackupImportSheetTitle">مطمئن هستید که می‌خواهید این تنظیمات اعمال شوند؟</string>
     <string name="InuBackupImportSuccess">%1$d تنظیم وارد شد</string>
@@ -821,10 +823,12 @@
     <string name="InuFontStyleItalic">مایل</string>
     <string name="InuFontStyleItalicSuffix">%1$s مایل</string>
     <string name="InuFontStyleRegular">معمولی</string>
-    <string name="InuFontStyles_few">%1$d سبک</string>
-    <string name="InuFontStyles_many">%1$d سبک</string>
-    <string name="InuFontStyles_one">%1$d سبک</string>
-    <string name="InuFontStyles_other">%1$d سبک</string>
+    <plurals name="InuFontStyles">
+        <item quantity="few">%1$d سبک</item>
+        <item quantity="many">%1$d سبک</item>
+        <item quantity="one">%1$d سبک</item>
+        <item quantity="other">%1$d سبک</item>
+    </plurals>
     <string name="InuFontSystem">سیستم</string>
     <string name="InuFontTagCustom">سفارشی</string>
     <string name="InuFontTagStock">پایه</string>
@@ -1023,8 +1027,10 @@
     <string name="InuIconPackByAuthor">از %1$s · %2$s</string>
     <string name="InuIconPackDelete">حذف بسته نمادها</string>
     <string name="InuIconPackDeleteConfirm">%1$s حذف شود؟</string>
-    <string name="InuIconPackIcons_one">%1$d نماد</string>
-    <string name="InuIconPackIcons_other">%1$d نماد</string>
+    <plurals name="InuIconPackIcons">
+        <item quantity="one">%1$d نماد</item>
+        <item quantity="other">%1$d نماد</item>
+    </plurals>
     <string name="InuIconPackInstall">نصب</string>
     <string name="InuIconPackInstalled">بسته نمادها نصب شد</string>
     <string name="InuIconPackInvalid">این فایل بسته نماد معتبر نیست</string>
@@ -1596,8 +1602,10 @@
     <string name="InuPluginActions">کنش‌های افزونه</string>
     <string name="InuPluginAlreadyInstalled">%1$s از قبل نصب است</string>
     <string name="InuPluginAssets">فایل‌های همراه</string>
-    <string name="InuPluginAssetsCount_one">%1$d فایل</string>
-    <string name="InuPluginAssetsCount_other">%1$d فایل</string>
+    <plurals name="InuPluginAssetsCount">
+        <item quantity="one">%1$d فایل</item>
+        <item quantity="other">%1$d فایل</item>
+    </plurals>
     <string name="InuPluginCrashCopy">کپی گزارش</string>
     <string name="InuPluginCrashed">%1$s از کار افتاد و خاموش شد</string>
     <string name="InuPluginCrashMessage">افزونه‌ها در این اجرا خاموش شده‌اند. افزونه: %1$s</string>
@@ -1747,8 +1755,10 @@
     <string name="InuPluginScopeReadMessages">پیام‌ها</string>
     <string name="InuPluginScopeReadPeers">کاربران و گفتگوها</string>
     <string name="InuPluginScopeReadSelf">نمایهٔ شما</string>
-    <string name="InuPluginScopesMore_one">و %1$d مورد دیگر</string>
-    <string name="InuPluginScopesMore_other">و %1$d مورد دیگر</string>
+    <plurals name="InuPluginScopesMore">
+        <item quantity="one">و %1$d مورد دیگر</item>
+        <item quantity="other">و %1$d مورد دیگر</item>
+    </plurals>
     <string name="InuPluginScopeUpdDeleteMessage">پیام‌های حذف‌شده</string>
     <string name="InuPluginScopeUpdEditMessage">پیام‌های ویرایش‌شده</string>
     <string name="InuPluginScopeUpdNewMessage">پیام‌های جدید</string>
@@ -1775,8 +1785,10 @@
     <string name="InuPluginsDevModeSheetTitle">حالت توسعه‌دهنده روشن شود؟</string>
     <string name="InuPluginsDevModeSheetWarning">اگر افزونه نمی‌نویسید این را خاموش بگذارید</string>
     <string name="InuPluginsDevModeTurnOff">خاموش کردن حالت توسعه‌دهنده</string>
-    <string name="InuPluginsDevPushed_one">%d افزونه ارسال شد</string>
-    <string name="InuPluginsDevPushed_other">%d افزونه ارسال شد</string>
+    <plurals name="InuPluginsDevPushed">
+        <item quantity="one">%d افزونه ارسال شد</item>
+        <item quantity="other">%d افزونه ارسال شد</item>
+    </plurals>
     <string name="InuPluginsEmpty">افزونه‌ای نصب نشده است</string>
     <string name="InuPluginsEnabled">فعال</string>
     <string name="InuPluginsEnableEngine">فعال‌سازی افزونه‌ها</string>
@@ -1809,8 +1821,10 @@
     <string name="InuPluginsReload">بارگیری مجدد</string>
     <string name="InuPluginsRemove">حذف</string>
     <string name="InuPluginsRemoveAll">حذف همهٔ افزونه‌ها</string>
-    <string name="InuPluginsRemoveAllConfirm_one">%d افزونهٔ نصب‌شده همراه با همهٔ داده‌هایش حذف شود؟ این کار قابل بازگشت نیست.</string>
-    <string name="InuPluginsRemoveAllConfirm_other">همهٔ %d افزونهٔ نصب‌شده همراه با همهٔ داده‌هایشان حذف شوند؟ این کار قابل بازگشت نیست.</string>
+    <plurals name="InuPluginsRemoveAllConfirm">
+        <item quantity="one">%d افزونهٔ نصب‌شده همراه با همهٔ داده‌هایش حذف شود؟ این کار قابل بازگشت نیست.</item>
+        <item quantity="other">همهٔ %d افزونهٔ نصب‌شده همراه با همهٔ داده‌هایشان حذف شوند؟ این کار قابل بازگشت نیست.</item>
+    </plurals>
     <string name="InuPluginsRemoveConfirm">این افزونه همراه با همهٔ داده‌هایش حذف شود؟ این کار قابل بازگشت نیست.</string>
     <string name="InuPluginsRemoveTitle">حذف %s</string>
     <string name="InuPluginsReviewAllow">اجازه دادن</string>
@@ -1840,8 +1854,10 @@
     <string name="InuPluginUpdated">%1$s به‌روزرسانی شد</string>
     <string name="InuPluginUpdatePermissions">مجوزهای جدید</string>
     <string name="InuPluginUpdatePermissionsDropped">دیگر درخواست نمی‌شود</string>
-    <string name="InuPluginUpdatePermissionsKept_one">بررسی %1$d مجوز که پیش‌تر داده شده</string>
-    <string name="InuPluginUpdatePermissionsKept_other">بررسی %1$d مجوز که پیش‌تر داده شده‌اند</string>
+    <plurals name="InuPluginUpdatePermissionsKept">
+        <item quantity="one">بررسی %1$d مجوز که پیش‌تر داده شده</item>
+        <item quantity="other">بررسی %1$d مجوز که پیش‌تر داده شده‌اند</item>
+    </plurals>
     <string name="InuPluginUpdatePermissionsKeptTitle">پیش‌تر داده شده</string>
     <string name="InuPluginUpdatePermissionsNone">این به‌روزرسانی مجوز جدیدی درخواست نمی‌کند.</string>
     <string name="InuPluginUpdateTitle">به‌روزرسانی افزونه</string>
@@ -1901,8 +1917,10 @@
     <string name="InuProfileSettingsRowsOrder">ترتیب صفحه تنظیمات</string>
     <string name="InuProfileSettingsRowsOrderInfo">ردیف‌های صفحه تنظیمات را مرتب یا پنهان کنید. برای جابه‌جایی بکشید، برای پنهان کردن کلید را تغییر دهید.</string>
     <string name="InuProfileSettingsRowsReset">بازنشانی به پیش‌فرض</string>
-    <string name="InuProxyImported_one">%1$d پروکسی درون‌ریزی شد</string>
-    <string name="InuProxyImported_other">%1$d پروکسی درون‌ریزی شد</string>
+    <plurals name="InuProxyImported">
+        <item quantity="one">%1$d پروکسی درون‌ریزی شد</item>
+        <item quantity="other">%1$d پروکسی درون‌ریزی شد</item>
+    </plurals>
     <string name="InuProxyImportFromClipboard">درون‌ریزی از کلیپ‌بورد</string>
     <string name="InuProxyImportNothing">پیوند پروکسی جدیدی در کلیپ‌بورد پیدا نشد</string>
     <string name="InuProxyPage">پروکسی</string>
@@ -2464,4 +2482,6 @@
     <string name="InuSwitchDownloadFailed">دانلود نسخه ممکن نبود</string>
     <string name="InuUseTelegramFeed">استفاده از خوراک تلگرام</string>
     <string name="InuUseTelegramFeedInfo">اخبار تلگرام را به جای خوراک کانال‌های entinyGram باز کنید.</string>
+    <string name="InuDrawerFloating">منوی کناری شناور</string>
+    <string name="InuDrawerItemsAtBottom">تراز در پایین</string>
 </resources>

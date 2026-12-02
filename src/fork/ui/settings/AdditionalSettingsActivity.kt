@@ -34,7 +34,6 @@ import org.telegram.messenger.browser.Browser
 import org.telegram.messenger.Utilities
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.Theme
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.ItemOptions
@@ -177,25 +176,25 @@ class AdditionalSettingsActivity : SettingsPageActivity(), NotificationCenter.No
         when (item.id) {
             TOGGLE_AUTO_UPDATE_CHECK -> {
                 val new = InuConfig.UPDATES_ENABLED.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                view.updateSettingsCheck(new)
                 listView?.adapter?.update(true)
             }
 
             TOGGLE_UPDATES_INCLUDE_BETA -> {
                 val new = InuConfig.UPDATES_INCLUDE_BETA.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                view.updateSettingsCheck(new)
             }
 
             TOGGLE_HIDE_DEV_BADGES -> {
-                (view as? NotificationsCheckCell)?.isChecked = InuConfig.HIDE_DEV_BADGES.toggle()
+                view.updateSettingsCheck(InuConfig.HIDE_DEV_BADGES.toggle())
                 // entiny: update badge on cached TLRPC user/chat objects so toggle takes effect without app restart
                 BadgeRegistry.refreshCached()
             }
 
-            TOGGLE_LOGS_REDACT -> (view as? NotificationsCheckCell)?.isChecked = InuConfig.LOGS_REDACT.toggle()
+            TOGGLE_LOGS_REDACT -> view.updateSettingsCheck(InuConfig.LOGS_REDACT.toggle())
 
             TOGGLE_SETTINGS_WEB_LINKS -> {
-                (view as? NotificationsCheckCell)?.isChecked = InuConfig.SETTINGS_WEB_LINKS.toggle()
+                view.updateSettingsCheck(InuConfig.SETTINGS_WEB_LINKS.toggle())
                 SearchRegistry.refreshLinks()
             }
 

@@ -265,10 +265,10 @@
     <string name="InuBackupImportNoChanges">该文件与当前设置一致</string>
     <string name="InuBackupImportSheetApply">是，应用</string>
     <string name="InuBackupImportSheetCancel">否，保持不变</string>
-    <string name="InuBackupImportSheetChanges_few">将对当前设置应用 **%1$d** 项更改。</string>
-    <string name="InuBackupImportSheetChanges_many">将对当前设置应用 **%1$d** 项更改。</string>
-    <string name="InuBackupImportSheetChanges_one">将对当前设置应用 **%1$d** 项更改。</string>
-    <string name="InuBackupImportSheetChanges_other">将对当前设置应用 **%1$d** 项更改。</string>
+    <plurals name="InuBackupImportSheetChanges">
+        <item quantity="one">将对当前设置应用 **%1$d** 项更改。</item>
+        <item quantity="other">将对当前设置应用 **%1$d** 项更改。</item>
+    </plurals>
     <string name="InuBackupImportSheetReplace">替换所有设置</string>
     <string name="InuBackupImportSheetTitle">确定要应用这些设置吗？</string>
     <string name="InuBackupImportSuccess">已导入 %1$d 项设置</string>
@@ -825,10 +825,9 @@
     <string name="InuFontStyleItalic">斜体</string>
     <string name="InuFontStyleItalicSuffix">%1$s 斜体</string>
     <string name="InuFontStyleRegular">常规</string>
-    <string name="InuFontStyles_few">%1$d 种样式</string>
-    <string name="InuFontStyles_many">%1$d 种样式</string>
-    <string name="InuFontStyles_one">%1$d 种样式</string>
-    <string name="InuFontStyles_other">%1$d 种样式</string>
+    <plurals name="InuFontStyles">
+        <item quantity="other">%1$d 种样式</item>
+    </plurals>
     <string name="InuFontSystem">系统</string>
     <string name="InuFontTagCustom">自定义</string>
     <string name="InuFontTagStock">原版</string>
@@ -1027,7 +1026,9 @@
     <string name="InuIconPackByAuthor">作者 %1$s · %2$s</string>
     <string name="InuIconPackDelete">删除图标包</string>
     <string name="InuIconPackDeleteConfirm">删除 %1$s？</string>
-    <string name="InuIconPackIcons_other">%1$d 个图标</string>
+    <plurals name="InuIconPackIcons">
+        <item quantity="other">%1$d 个图标</item>
+    </plurals>
     <string name="InuIconPackInstall">安装</string>
     <string name="InuIconPackInstalled">图标包已安装</string>
     <string name="InuIconPackInvalid">此文件不是有效的图标包</string>
@@ -1595,7 +1596,9 @@
     <string name="InuPluginActions">插件操作</string>
     <string name="InuPluginAlreadyInstalled">%1$s 已安装</string>
     <string name="InuPluginAssets">附带文件</string>
-    <string name="InuPluginAssetsCount_other">%1$d 个文件</string>
+    <plurals name="InuPluginAssetsCount">
+        <item quantity="other">%1$d 个文件</item>
+    </plurals>
     <string name="InuPluginCrashCopy">复制日志</string>
     <string name="InuPluginCrashed">%1$s 已崩溃并被关闭</string>
     <string name="InuPluginCrashMessage">本次运行已停用插件。插件：%1$s</string>
@@ -1751,8 +1754,9 @@
     <string name="InuPluginScopeReadMessages">消息</string>
     <string name="InuPluginScopeReadPeers">用户和聊天</string>
     <string name="InuPluginScopeReadSelf">你的个人资料</string>
-    <string name="InuPluginScopesMore_one">以及另外 %1$d 项</string>
-    <string name="InuPluginScopesMore_other">以及另外 %1$d 项</string>
+    <plurals name="InuPluginScopesMore">
+        <item quantity="other">以及另外 %1$d 项</item>
+    </plurals>
     <string name="InuPluginScopeUpdDeleteMessage">已删除的消息</string>
     <string name="InuPluginScopeUpdEditMessage">已编辑的消息</string>
     <string name="InuPluginScopeUpdNewMessage">新消息</string>
@@ -1779,8 +1783,9 @@
     <string name="InuPluginsDevModeSheetTitle">开启开发者模式？</string>
     <string name="InuPluginsDevModeSheetWarning">除非你正在编写插件，否则请保持关闭</string>
     <string name="InuPluginsDevModeTurnOff">关闭开发者模式</string>
-    <string name="InuPluginsDevPushed_one">已推送 %d 个插件</string>
-    <string name="InuPluginsDevPushed_other">已推送 %d 个插件</string>
+    <plurals name="InuPluginsDevPushed">
+        <item quantity="other">已推送 %d 个插件</item>
+    </plurals>
     <string name="InuPluginsEmpty">未安装插件</string>
     <string name="InuPluginsEnabled">已启用</string>
     <string name="InuPluginsEnableEngine">启用插件</string>
@@ -1813,8 +1818,9 @@
     <string name="InuPluginsReload">重新加载</string>
     <string name="InuPluginsRemove">移除</string>
     <string name="InuPluginsRemoveAll">移除所有插件</string>
-    <string name="InuPluginsRemoveAllConfirm_one">移除已安装的 %d 个插件及其所有数据？此操作无法撤销。</string>
-    <string name="InuPluginsRemoveAllConfirm_other">移除全部 %d 个已安装的插件及其所有数据？此操作无法撤销。</string>
+    <plurals name="InuPluginsRemoveAllConfirm">
+        <item quantity="other">移除全部 %d 个已安装的插件及其所有数据？此操作无法撤销。</item>
+    </plurals>
     <string name="InuPluginsRemoveConfirm">移除此插件及其所有数据？此操作无法撤销。</string>
     <string name="InuPluginsRemoveTitle">移除 %s</string>
     <string name="InuPluginsReviewAllow">允许</string>
@@ -1838,8 +1844,9 @@
     <string name="InuPluginUpdated">已更新 %1$s</string>
     <string name="InuPluginUpdatePermissions">新权限</string>
     <string name="InuPluginUpdatePermissionsDropped">不再请求</string>
-    <string name="InuPluginUpdatePermissionsKept_one">查看 %1$d 项已授予的权限</string>
-    <string name="InuPluginUpdatePermissionsKept_other">检查已授予的 %1$d 项权限</string>
+    <plurals name="InuPluginUpdatePermissionsKept">
+        <item quantity="other">检查已授予的 %1$d 项权限</item>
+    </plurals>
     <string name="InuPluginUpdatePermissionsKeptTitle">已授予</string>
     <string name="InuPluginUpdatePermissionsNone">此更新不请求任何新权限。</string>
     <string name="InuPluginUpdateTitle">更新插件</string>
@@ -1899,8 +1906,9 @@
     <string name="InuProfileSettingsRowsOrder">设置屏幕顺序</string>
     <string name="InuProfileSettingsRowsOrderInfo">重新排序或隐藏设置界面的行。拖动移动，开关切换隐藏。</string>
     <string name="InuProfileSettingsRowsReset">恢复默认</string>
-    <string name="InuProxyImported_one">已导入 %1$d 个代理</string>
-    <string name="InuProxyImported_other">已导入 %1$d 个代理</string>
+    <plurals name="InuProxyImported">
+        <item quantity="other">已导入 %1$d 个代理</item>
+    </plurals>
     <string name="InuProxyImportFromClipboard">从剪贴板导入</string>
     <string name="InuProxyImportNothing">剪贴板中没有新的代理链接</string>
     <string name="InuProxyPage">代理</string>
@@ -2462,4 +2470,6 @@
     <string name="InuSwitchDownloadFailed">无法下载该版本</string>
     <string name="InuUseTelegramFeed">使用 Telegram 动态</string>
     <string name="InuUseTelegramFeedInfo">打开 Telegram 新闻，而非 entinyGram 频道动态。</string>
+    <string name="InuDrawerFloating">浮动抽屉</string>
+    <string name="InuDrawerItemsAtBottom">底部对齐</string>
 </resources>

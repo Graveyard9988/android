@@ -266,10 +266,10 @@
     <string name="InuBackupImportNoChanges">This file matches your current settings</string>
     <string name="InuBackupImportSheetApply">Yes, apply</string>
     <string name="InuBackupImportSheetCancel">No, leave as is</string>
-    <string name="InuBackupImportSheetChanges_few">**%1$d** changes will be applied to the current settings.</string>
-    <string name="InuBackupImportSheetChanges_many">**%1$d** changes will be applied to the current settings.</string>
-    <string name="InuBackupImportSheetChanges_one">**%1$d** change will be applied to the current settings.</string>
-    <string name="InuBackupImportSheetChanges_other">**%1$d** changes will be applied to the current settings.</string>
+    <plurals name="InuBackupImportSheetChanges">
+        <item quantity="one">**%1$d** change will be applied to the current settings.</item>
+        <item quantity="other">**%1$d** changes will be applied to the current settings.</item>
+    </plurals>
     <string name="InuBackupImportSheetReplace">Replace all settings</string>
     <string name="InuBackupImportSheetTitle">Are you sure you want to apply these settings?</string>
     <string name="InuBackupImportSuccess">Imported %1$d settings</string>
@@ -831,10 +831,10 @@
     <string name="InuFontStyleItalic">Italic</string>
     <string name="InuFontStyleItalicSuffix">%1$s Italic</string>
     <string name="InuFontStyleRegular">Regular</string>
-    <string name="InuFontStyles_few">%1$d styles</string>
-    <string name="InuFontStyles_many">%1$d styles</string>
-    <string name="InuFontStyles_one">%1$d style</string>
-    <string name="InuFontStyles_other">%1$d styles</string>
+    <plurals name="InuFontStyles">
+        <item quantity="one">%1$d style</item>
+        <item quantity="other">%1$d styles</item>
+    </plurals>
     <string name="InuFontSystem">System</string>
     <string name="InuFontTagCustom">Custom</string>
     <string name="InuFontTagStock">Stock</string>
@@ -1033,8 +1033,10 @@
     <string name="InuIconPackByAuthor">By %1$s · %2$s</string>
     <string name="InuIconPackDelete">Delete icon pack</string>
     <string name="InuIconPackDeleteConfirm">Delete %1$s?</string>
-    <string name="InuIconPackIcons_one">%1$d icon</string>
-    <string name="InuIconPackIcons_other">%1$d icons</string>
+    <plurals name="InuIconPackIcons">
+        <item quantity="one">%1$d icon</item>
+        <item quantity="other">%1$d icons</item>
+    </plurals>
     <string name="InuIconPackInstall">Install</string>
     <string name="InuIconPackInstalled">Icon pack installed</string>
     <string name="InuIconPackInvalid">This file is not a valid icon pack</string>
@@ -1600,8 +1602,10 @@
     <string name="InuPluginActions">Plugin actions</string>
     <string name="InuPluginAlreadyInstalled">%1$s is already installed</string>
     <string name="InuPluginAssets">Bundled files</string>
-    <string name="InuPluginAssetsCount_one">%1$d file</string>
-    <string name="InuPluginAssetsCount_other">%1$d files</string>
+    <plurals name="InuPluginAssetsCount">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
     <string name="InuPluginCrashCopy">Copy log</string>
     <string name="InuPluginCrashed">%1$s crashed and was turned off</string>
     <string name="InuPluginCrashMessage">Plugins are turned off for this run. Plugin: %1$s</string>
@@ -1757,8 +1761,10 @@
     <string name="InuPluginScopeReadMessages">messages</string>
     <string name="InuPluginScopeReadPeers">users and chats</string>
     <string name="InuPluginScopeReadSelf">your profile</string>
-    <string name="InuPluginScopesMore_one">and %1$d more</string>
-    <string name="InuPluginScopesMore_other">and %1$d more</string>
+    <plurals name="InuPluginScopesMore">
+        <item quantity="one">and %1$d more</item>
+        <item quantity="other">and %1$d more</item>
+    </plurals>
     <string name="InuPluginScopeUpdDeleteMessage">deleted messages</string>
     <string name="InuPluginScopeUpdEditMessage">edited messages</string>
     <string name="InuPluginScopeUpdNewMessage">new messages</string>
@@ -1785,8 +1791,10 @@
     <string name="InuPluginsDevModeSheetTitle">Turn on developer mode?</string>
     <string name="InuPluginsDevModeSheetWarning">Leave this off unless you are writing a plugin</string>
     <string name="InuPluginsDevModeTurnOff">Turn off developer mode</string>
-    <string name="InuPluginsDevPushed_one">%d plugin pushed</string>
-    <string name="InuPluginsDevPushed_other">%d plugins pushed</string>
+    <plurals name="InuPluginsDevPushed">
+        <item quantity="one">%d plugin pushed</item>
+        <item quantity="other">%d plugins pushed</item>
+    </plurals>
     <string name="InuPluginsEmpty">No plugins installed</string>
     <string name="InuPluginsEnabled">Enabled</string>
     <string name="InuPluginsEnableEngine">Enable plugins</string>
@@ -1819,8 +1827,10 @@
     <string name="InuPluginsReload">Reload</string>
     <string name="InuPluginsRemove">Remove</string>
     <string name="InuPluginsRemoveAll">Remove all plugins</string>
-    <string name="InuPluginsRemoveAllConfirm_one">Remove %d installed plugin, along with all of its data? This cannot be undone.</string>
-    <string name="InuPluginsRemoveAllConfirm_other">Remove all %d installed plugins, along with all of their data? This cannot be undone.</string>
+    <plurals name="InuPluginsRemoveAllConfirm">
+        <item quantity="one">Remove %d installed plugin, along with all of its data? This cannot be undone.</item>
+        <item quantity="other">Remove all %d installed plugins, along with all of their data? This cannot be undone.</item>
+    </plurals>
     <string name="InuPluginsRemoveConfirm">Remove this plugin along with all of its data? This cannot be undone.</string>
     <string name="InuPluginsRemoveTitle">Remove %s</string>
     <string name="InuPluginsReviewAllow">Allow</string>
@@ -1844,8 +1854,10 @@
     <string name="InuPluginUpdated">%1$s updated</string>
     <string name="InuPluginUpdatePermissions">New permissions</string>
     <string name="InuPluginUpdatePermissionsDropped">No longer requested</string>
-    <string name="InuPluginUpdatePermissionsKept_one">Review %1$d already granted permission</string>
-    <string name="InuPluginUpdatePermissionsKept_other">Review %1$d already granted permissions</string>
+    <plurals name="InuPluginUpdatePermissionsKept">
+        <item quantity="one">Review %1$d already granted permission</item>
+        <item quantity="other">Review %1$d already granted permissions</item>
+    </plurals>
     <string name="InuPluginUpdatePermissionsKeptTitle">Already granted</string>
     <string name="InuPluginUpdatePermissionsNone">This update doesn\'t ask for any new permissions.</string>
     <string name="InuPluginUpdateTitle">Update plugin</string>
@@ -1905,8 +1917,10 @@
     <string name="InuProfileSettingsRowsOrder">Settings screen order</string>
     <string name="InuProfileSettingsRowsOrderInfo">Reorder or hide rows on the Settings screen. Drag to move, toggle to hide.</string>
     <string name="InuProfileSettingsRowsReset">Reset to default</string>
-    <string name="InuProxyImported_one">%1$d proxy imported</string>
-    <string name="InuProxyImported_other">%1$d proxies imported</string>
+    <plurals name="InuProxyImported">
+        <item quantity="one">%1$d proxy imported</item>
+        <item quantity="other">%1$d proxies imported</item>
+    </plurals>
     <string name="InuProxyImportFromClipboard">Import from clipboard</string>
     <string name="InuProxyImportNothing">No new proxy links found in clipboard</string>
     <string name="InuProxyPage">Proxy</string>
@@ -2468,4 +2482,6 @@
     <string name="InuSwitchDownloadFailed">Could not download the build</string>
     <string name="InuUseTelegramFeed">Use the Telegram feed</string>
     <string name="InuUseTelegramFeedInfo">Open Telegram News instead of the entinyGram channel feed.</string>
+    <string name="InuDrawerFloating">Floating drawer</string>
+    <string name="InuDrawerItemsAtBottom">Align to the bottom</string>
 </resources>

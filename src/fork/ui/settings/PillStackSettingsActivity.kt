@@ -13,7 +13,6 @@ import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.messenger.Utilities
 import org.telegram.ui.ActionBar.Theme
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Cells.TextCell
 import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Components.BulletinFactory
@@ -192,7 +191,7 @@ class PillStackSettingsActivity : SettingsPageActivity() {
 
             item.id == TOGGLE_IN_HEADER -> {
                 val new = InuConfig.PILL_STACK_IN_HEADER.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                view.updateSettingsCheck(new)
             }
 
             item.id == TOGGLE_INFINITE_SCROLL -> {

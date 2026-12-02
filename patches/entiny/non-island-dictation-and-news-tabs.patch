@@ -1,0 +1,25 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+index 5b0bd6bb9a..690c388db6 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+@@ -5040,6 +5040,7 @@ public void draw(@NonNull Canvas canvas) {
+                         dictHoldIcon.setColorFilter(new PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN));
+                     }
+                     final int cx = getMeasuredWidth() / 2, cy = getMeasuredHeight() / 2, h = dp(12);
++                    if (desu.inugram.helpers.theme.NonIslandHelper.chatElements()) dictHoldIcon.setColorFilter(getColorFilter());
+                     dictHoldIcon.setBounds(cx - h, cy - h, cx + h, cy + h);
+                     dictHoldIcon.draw(canvas);
+                 } else if (audioVideoButtonContainerForbidden) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
+index 2e4937f40c..9361ed785f 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
+@@ -1711,7 +1711,7 @@ private void drawSelector(Canvas canvas) {
+                 desu.inugram.helpers.theme.NonIslandHelper.setMd3TabIndicatorBounds(selectorDrawable, indicatorX, indicatorWidth, listView.getBottom(), 0f, inu_indicatorAtTop);
+             } else {
+                 final int y = listView.getTop() + listView.getMeasuredHeight() / 2 - dp(14);
+-                selectorDrawable.setBounds((int) (indicatorX - dp(FolderHelper.getTabInternalPadding()) - add), y, (int) (indicatorX + indicatorWidth + dp(FolderHelper.getTabInternalPadding()) + add), y + dp(28));
++                selectorDrawable.setBounds((int) (indicatorX - dp(FolderHelper.getTabInternalPadding(inu_displayMode())) - add), y, (int) (indicatorX + indicatorWidth + dp(FolderHelper.getTabInternalPadding(inu_displayMode())) + add), y + dp(28));
+                 if (!desu.inugram.InuConfig.TAB_INDICATOR_STROKE.getValue()) selectorDrawable.setAlpha(31);
+             }
+             selectorDrawable.draw(canvas);

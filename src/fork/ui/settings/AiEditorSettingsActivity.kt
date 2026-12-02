@@ -8,7 +8,6 @@ import desu.inugram.helpers.ai.AiComposeHelper
 import desu.inugram.helpers.ai.AiRolesHelper
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 
@@ -82,11 +81,11 @@ class AiEditorSettingsActivity : AiTaskSettingsActivity(
         when (item.id) {
             TOGGLE_ENABLED -> {
                 val hidden = InuConfig.HIDE_AI_EDITOR.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = !hidden
+                view.updateSettingsCheck(!hidden)
             }
             BUTTON_ROLE -> presentFragment(AiRolesSettingsActivity())
-            TOGGLE_ONLY_ANSWER -> (view as? NotificationsCheckCell)?.isChecked = InuConfig.AI_ONLY_ANSWER.toggle()
-            TOGGLE_QUOTE -> (view as? NotificationsCheckCell)?.isChecked = InuConfig.AI_INSERT_QUOTE.toggle()
+            TOGGLE_ONLY_ANSWER -> view.updateSettingsCheck(InuConfig.AI_ONLY_ANSWER.toggle())
+            TOGGLE_QUOTE -> view.updateSettingsCheck(InuConfig.AI_INSERT_QUOTE.toggle())
             BUTTON_REASONING -> {
                 val ctx = parentActivity ?: return
                 val labels = arrayOf<CharSequence>(

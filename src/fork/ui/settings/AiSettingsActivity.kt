@@ -9,7 +9,6 @@ import desu.inugram.helpers.ai.AiProviderStore
 import desu.inugram.helpers.ai.AiRolesHelper
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 
@@ -54,7 +53,7 @@ class AiSettingsActivity : SettingsPageActivity() {
             ENTRY_VOICE -> presentFragment(AiVoiceSettingsActivity())
             ENTRY_EDITOR -> presentFragment(AiEditorSettingsActivity())
             ENTRY_SUMMARY -> presentFragment(AiSummarySettingsActivity())
-            TOGGLE_INSECURE -> (view as? NotificationsCheckCell)?.isChecked = InuConfig.AI_ALLOW_INSECURE.toggle()
+            TOGGLE_INSECURE -> view.updateSettingsCheck(InuConfig.AI_ALLOW_INSECURE.toggle())
             BUTTON_ROLE -> presentFragment(AiRolesSettingsActivity())
             BUTTON_TRANSLATOR -> presentFragment(TranslatorSettingsActivity())
         }

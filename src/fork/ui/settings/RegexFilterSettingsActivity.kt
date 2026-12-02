@@ -121,19 +121,19 @@ class RegexFilterSettingsActivity : SettingsPageActivity(), NotificationCenter.N
         when {
             item.id == TOGGLE_REGEX_FILTER_ENABLED -> {
                 val new = InuConfig.REGEX_FILTER_ENABLED.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                view.updateSettingsCheck(new)
                 refreshDialogs()
             }
 
             item.id == TOGGLE_REGEX_FILTER_HIDE_REPLIES -> {
                 val new = InuConfig.REGEX_FILTER_HIDE_REPLIES.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                view.updateSettingsCheck(new)
                 refreshDialogs()
             }
 
             item.id == TOGGLE_REGEX_FILTER_BUTTONS -> {
                 val new = InuConfig.REGEX_FILTER_BUTTONS.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                view.updateSettingsCheck(new)
                 refreshDialogs()
             }
 
@@ -160,10 +160,10 @@ class RegexFilterSettingsActivity : SettingsPageActivity(), NotificationCenter.N
                 val filters = RegexFilterHelper.getGlobalFilters()
                 val filter = filters.getOrNull(item.id - FILTER_BASE)
                 if (filter != null) {
-                    val onSwitch = if (LocaleController.isRTL) x < AndroidUtilities.dp(76f) else x > view.measuredWidth - AndroidUtilities.dp(76f)
+                    val onSwitch = view.isSettingsSwitchClick(x)
                     if (onSwitch) {
                         RegexFilterHelper.setEnabled(filter.id, !filter.enabled)
-                        (view as? NotificationsCheckCell)?.isChecked = !filter.enabled
+                        view.updateSettingsCheck(!filter.enabled)
                     } else {
                         presentFragment(RegexFilterEditActivity(filter.id, null))
                     }

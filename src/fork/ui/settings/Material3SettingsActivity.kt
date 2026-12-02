@@ -11,7 +11,6 @@ import desu.inugram.helpers.theme.MonetHelper
 import desu.inugram.helpers.theme.MonetStyle
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
@@ -147,7 +146,7 @@ class Material3SettingsActivity : SettingsPageActivity() {
             }
 
             TOGGLE_DIALOGS_SEPARATE_PINNED -> {
-                (view as? NotificationsCheckCell)?.isChecked = InuConfig.DIALOGS_M3_SEPARATE_PINNED.toggle()
+                view.updateSettingsCheck(InuConfig.DIALOGS_M3_SEPARATE_PINNED.toggle())
                 DialogsM3SectionsHelper.refresh()
             }
 

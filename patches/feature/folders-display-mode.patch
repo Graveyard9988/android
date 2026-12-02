@@ -119,7 +119,7 @@ index a4b9b85aeb..48107ebc2c 100644
              MessagesController.DialogFilter filter = dialogFilters.get(a);
              if (muted) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-index b50dd67bc5..9b082279b4 100644
+index b50dd67bc5..803455c9f4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 @@ -34,11 +34,9 @@
@@ -159,7 +159,7 @@ index b50dd67bc5..9b082279b4 100644
  
          public int getWidth(boolean store) {
 -            int width = titleWidth = (int) Math.ceil(HintView2.measureCorrectly(title, textPaint));
-+            int width = titleWidth = FolderHelper.getContentWidth(title, textPaint);
++            int width = titleWidth = FolderHelper.getContentWidth(inu_displayMode(), title, textPaint);
              int c;
              if (store) {
                  c = delegate.getTabCounter(id);
@@ -168,16 +168,16 @@ index b50dd67bc5..9b082279b4 100644
                  int counterWidth = (int) Math.ceil(textCounterPaint.measureText(counterText));
                  int countWidth = Math.max(dp(TAB_COUNTER_HEIGHT - 10), counterWidth) + dp(10);
 -                counterResultWidth = countWidth + dp(-2);
-+                if (FolderHelper.isTitleOnly()) {
++                if (FolderHelper.isTitleOnly(inu_displayMode())) {
 +                    counterResultWidth = countWidth + dp(-2);
-+                } else if (FolderHelper.isIconsOnly()) {
++                } else if (FolderHelper.isIconsOnly(inu_displayMode())) {
 +                    counterResultWidth = countWidth;
 +                } else {
 +                    counterResultWidth = countWidth + dp(6);
 +                }
              } else {
 -                counterResultWidth = !isDefault && isEditing ? dp(TAB_COUNTER_HEIGHT - 5) : 0;
-+                counterResultWidth = !isDefault && isEditing ? dp(TAB_COUNTER_HEIGHT - 5) + (FolderHelper.isIconsOnly() ? dp(6) : 0) : 0;
++                counterResultWidth = !isDefault && isEditing ? dp(TAB_COUNTER_HEIGHT - 5) + (FolderHelper.isIconsOnly(inu_displayMode()) ? dp(6) : 0) : 0;
              }
              width += counterResultWidth;
  
@@ -204,7 +204,7 @@ index b50dd67bc5..9b082279b4 100644
              currentTab = tab;
              currentPosition = position;
              setContentDescription(tab.title);
-+            inu_iconDrawable = FolderHelper.needIcons() ? getContext().getResources().getDrawable(tab.inu_iconResId).mutate() : null;
++            inu_iconDrawable = FolderHelper.needIcons(inu_displayMode()) ? getContext().getResources().getDrawable(tab.inu_iconResId).mutate() : null;
              requestLayout();
  
              if (currentNoanimate != (currentTab != null && currentTab.noanimate)) {
@@ -213,7 +213,7 @@ index b50dd67bc5..9b082279b4 100644
          @Override
          protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
 -            int w = currentTab.getWidth(false) + dp(TAB_PADDING_WIDTH) + additionalTabWidth;
-+            int w = currentTab.getWidth(false) + dp(FolderHelper.getTabPadding()) + additionalTabWidth;
++            int w = currentTab.getWidth(false) + dp(FolderHelper.getTabPadding(inu_displayMode())) + additionalTabWidth;
              setMeasuredDimension(w, MeasureSpec.getSize(heightMeasureSpec));
          }
  
@@ -223,9 +223,9 @@ index b50dd67bc5..9b082279b4 100644
              tabCounterVisible = (countWidth != 0 && !animateCounterRemove) ? (counterText != null ? 1.0f : editingStartAnimationProgress) : 0;
 -            tabWidth = currentTab.titleWidth + ((countWidth != 0 && !animateCounterRemove) ? countWidth + dp(-2 * (counterText != null ? 1.0f : editingStartAnimationProgress)) : 0);
 +            tabWidth = currentTab.titleWidth;
-+            if (FolderHelper.isTitleOnly()) {
++            if (FolderHelper.isTitleOnly(inu_displayMode())) {
 +                tabWidth += (countWidth != 0 && !animateCounterRemove) ? countWidth + dp(-2 * (counterText != null ? 1.0f : editingStartAnimationProgress)) : 0;
-+            } else if (FolderHelper.isIconsOnly()) {
++            } else if (FolderHelper.isIconsOnly(inu_displayMode())) {
 +                tabWidth += (countWidth != 0 && !animateCounterRemove) ? countWidth : 0;
 +            } else {
 +                tabWidth += (countWidth != 0 && !animateCounterRemove) ? countWidth + dp(6 * (counterText != null ? 1.0f : editingStartAnimationProgress)) : 0;
@@ -237,11 +237,11 @@ index b50dd67bc5..9b082279b4 100644
              }
  
  
-+            FolderHelper.drawTabIcon(canvas, inu_iconDrawable, emojiColorFilter, textX, getMeasuredWidth(), getMeasuredHeight());
++            FolderHelper.drawTabIcon(inu_displayMode(), canvas, inu_iconDrawable, emojiColorFilter, textX, getMeasuredWidth(), getMeasuredHeight());
 +
              float titleOffsetX = 0;
-+            if (!FolderHelper.isIconsOnly()) {
-+            float inu_extraTextX = FolderHelper.getTextXOffset();
++            if (!FolderHelper.isIconsOnly(inu_displayMode())) {
++            float inu_extraTextX = FolderHelper.getTextXOffset(inu_displayMode());
              if (animateTextChange) {
                  titleOffsetX = titleXOffset * (animateTextChangeOut ? changeProgress : 1f - changeProgress);
                  if (titleAnimateStableLayout != null) {
@@ -288,7 +288,7 @@ index b50dd67bc5..9b082279b4 100644
                  if (animateTextChange) {
                      titleWidth = animateFromTitleWidth * (1f - changeProgress) + currentTab.titleWidth * changeProgress;
                  }
-+                int extra = dp(FolderHelper.isIconsOnly() ? 0 : 6);
++                int extra = dp(FolderHelper.isIconsOnly(inu_displayMode()) ? 0 : 6);
                  if (animateTextChange && titleAnimateOutLayout == null) {
 -                    x = textX - titleXOffset + titleOffsetX + titleWidth + dp(5);
 +                    x = textX - titleXOffset + titleOffsetX + titleWidth + extra;
@@ -304,9 +304,9 @@ index b50dd67bc5..9b082279b4 100644
              }
 -            int tabWidth = currentTab.titleWidth + (countWidth != 0 ? countWidth + dp(6 * (counterText != null ? 1.0f : editingStartAnimationProgress)) : 0);
 +            int tabWidth = currentTab.titleWidth;
-+            if (FolderHelper.isTitleOnly()) {
++            if (FolderHelper.isTitleOnly(inu_displayMode())) {
 +                tabWidth += countWidth != 0 ? countWidth + dp(6 * (counterText != null ? 1.0f : editingStartAnimationProgress)) : 0;
-+            } else if (FolderHelper.isIconsOnly()) {
++            } else if (FolderHelper.isIconsOnly(inu_displayMode())) {
 +                tabWidth += countWidth != 0 ? countWidth : 0;
 +            } else {
 +                tabWidth += countWidth != 0 ? countWidth + dp(6 * (counterText != null ? 1.0f : editingStartAnimationProgress)) : 0;
@@ -314,7 +314,27 @@ index b50dd67bc5..9b082279b4 100644
              int textX = (getMeasuredWidth() - tabWidth) / 2;
  
              if (textX != lastTextX) {
-@@ -963,6 +989,7 @@ protected boolean canHighlightChildAt(View child, float x, float y) {
+@@ -915,8 +941,19 @@ public Float get(FilterTabsView object) {
+         }
+     };
+ 
++    private final boolean inu_folderTabs;
++
++    private int inu_displayMode() {
++        return FolderHelper.getDisplayMode(inu_folderTabs);
++    }
++
+     public FilterTabsView(Context context, Theme.ResourcesProvider resourcesProvider) {
++        this(context, resourcesProvider, false);
++    }
++
++    public FilterTabsView(Context context, Theme.ResourcesProvider resourcesProvider, boolean inu_folderTabs) {
+         super(context);
++        this.inu_folderTabs = inu_folderTabs;
+         this.resourcesProvider = resourcesProvider;
+         textCounterPaint.setTextSize(dpf2(11f));
+         textCounterPaint.setTypeface(AndroidUtilities.bold());
+@@ -963,6 +1000,7 @@ protected boolean canHighlightChildAt(View child, float x, float y) {
              }
          };
          listView.setClipChildren(false);
@@ -322,16 +342,16 @@ index b50dd67bc5..9b082279b4 100644
          itemAnimator = new DefaultItemAnimator() {
  
              @Override
-@@ -1112,7 +1139,7 @@ public int scrollHorizontallyBy(int dx, RecyclerView.Recycler recycler, Recycler
+@@ -1112,7 +1150,7 @@ public int scrollHorizontallyBy(int dx, RecyclerView.Recycler recycler, Recycler
          });
          ItemTouchHelper itemTouchHelper = new ItemTouchHelper(new TouchHelperCallback());
          itemTouchHelper.attachToRecyclerView(listView);
 -        listViewPaddingH = Math.max(0, dp(23.5f - TAB_PADDING_WIDTH / 2f));
-+        listViewPaddingH = Math.max(0, dp(11f + FolderHelper.getTabInternalPadding() - FolderHelper.getTabPadding() / 2f));
++        listViewPaddingH = Math.max(0, dp(11f + FolderHelper.getTabInternalPadding(inu_displayMode()) - FolderHelper.getTabPadding(inu_displayMode()) / 2f));
          listView.setPadding(listViewPaddingH, 0, listViewPaddingH, 0);
          listView.setClipToPadding(false);
          listView.setDrawSelectorBehind(true);
-@@ -1400,6 +1427,10 @@ public CharSequence text(String t, ArrayList<TLRPC.MessageEntity> e)  {
+@@ -1400,6 +1438,10 @@ public CharSequence text(String t, ArrayList<TLRPC.MessageEntity> e)  {
      }
  
      public void addTab(int id, int stableId, String text, ArrayList<TLRPC.MessageEntity> entities, boolean noanimate, boolean isDefault, boolean isLocked) {
@@ -342,48 +362,48 @@ index b50dd67bc5..9b082279b4 100644
          int position = tabs.size();
          if (position == 0 && selectedTabId == -1) {
              selectedTabId = id;
-@@ -1414,7 +1445,8 @@ public void inu_addTab(int id, int stableId, String text, ArrayList<TLRPC.Messag
+@@ -1414,7 +1456,8 @@ public void inu_addTab(int id, int stableId, String text, ArrayList<TLRPC.Messag
          Tab tab = new Tab(id, text(text, entities), noanimate);
          tab.isDefault = isDefault;
          tab.isLocked = isLocked;
 -        allTabsWidth += tab.getWidth(true) + dp(TAB_PADDING_WIDTH);
 +        tab.inu_iconResId = FolderHelper.getTabIcon(emoticon);
-+        allTabsWidth += tab.getWidth(true) + dp(FolderHelper.getTabPadding());
++        allTabsWidth += tab.getWidth(true) + dp(FolderHelper.getTabPadding(inu_displayMode()));
          tabs.add(tab);
      }
  
-@@ -1433,7 +1465,7 @@ public void addTab(int id, int stableId, CharSequence text, boolean noanimate, b
+@@ -1433,7 +1476,7 @@ public void addTab(int id, int stableId, CharSequence text, boolean noanimate, b
          Tab tab = new Tab(id, text, noanimate);
          tab.isDefault = isDefault;
          tab.isLocked = isLocked;
 -        allTabsWidth += tab.getWidth(true) + dp(TAB_PADDING_WIDTH);
-+        allTabsWidth += tab.getWidth(true) + dp(FolderHelper.getTabPadding());
++        allTabsWidth += tab.getWidth(true) + dp(FolderHelper.getTabPadding(inu_displayMode()));
          tabs.add(tab);
      }
  
-@@ -1522,7 +1554,7 @@ private void updateTabsWidths() {
+@@ -1522,7 +1565,7 @@ private void updateTabsWidths() {
              positionToWidth.put(a, tabWidth);
              positionToCount.put(a, tabs.get(a).counter);
              positionToX.put(a, xOffset + additionalTabWidth / 2);
 -            xOffset += tabWidth + dp(TAB_PADDING_WIDTH) + additionalTabWidth;
-+            xOffset += tabWidth + dp(FolderHelper.getTabPadding()) + additionalTabWidth;
++            xOffset += tabWidth + dp(FolderHelper.getTabPadding(inu_displayMode())) + additionalTabWidth;
          }
      }
  
-@@ -1612,10 +1644,10 @@ private void drawSelector(Canvas canvas) {
+@@ -1612,10 +1655,10 @@ private void drawSelector(Canvas canvas) {
                      float prevH = positionToCount.get(idx1) != 0 ? 1 : 0;
                      float newH = positionToCount.get(idx2) != 0 ? 1 : 0;
                      if (additionalTabWidth != 0) {
 -                        indicatorX = lerp(prevX, newX, animatingIndicatorProgress) + dp(TAB_PADDING_WIDTH / 2f);
-+                        indicatorX = lerp(prevX, newX, animatingIndicatorProgress) + dp(FolderHelper.getTabPadding() / 2f);
++                        indicatorX = lerp(prevX, newX, animatingIndicatorProgress) + dp(FolderHelper.getTabPadding(inu_displayMode()) / 2f);
                      } else {
                          int x = positionToX.get(position);
 -                        indicatorX = lerp(prevX, newX, animatingIndicatorProgress) - (x - holder.itemView.getLeft()) + dp(TAB_PADDING_WIDTH / 2f);
-+                        indicatorX = lerp(prevX, newX, animatingIndicatorProgress) - (x - holder.itemView.getLeft()) + dp(FolderHelper.getTabPadding() / 2f);
++                        indicatorX = lerp(prevX, newX, animatingIndicatorProgress) - (x - holder.itemView.getLeft()) + dp(FolderHelper.getTabPadding(inu_displayMode()) / 2f);
                      }
                      indicatorWidth = lerp(prevW, newW, animatingIndicatorProgress);
                      counterVisible = lerp(prevH, newH, animatingIndicatorProgress);
-@@ -1647,7 +1679,7 @@ private void drawSelector(Canvas canvas) {
+@@ -1647,7 +1690,7 @@ private void drawSelector(Canvas canvas) {
              final float add = additionalTabWidth / 2f;
  
              final int y = listView.getTop() + listView.getMeasuredHeight() / 2 - dp(14);
@@ -392,7 +412,7 @@ index b50dd67bc5..9b082279b4 100644
              selectorDrawable.setAlpha(31);
              selectorDrawable.draw(canvas);
              canvas.restore();
-@@ -1694,12 +1726,15 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -1694,12 +1737,15 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
          if (!tabs.isEmpty()) {
              final int width = MeasureSpec.getSize(widthMeasureSpec) - listViewPaddingH * 2;
              Tab firstTab = findDefaultTab();
@@ -410,7 +430,7 @@ index b50dd67bc5..9b082279b4 100644
                  int prevWidth = additionalTabWidth;
                  additionalTabWidth = trueTabsWidth < width ? (width - trueTabsWidth) / tabs.size() : 0;
                  if (prevWidth != additionalTabWidth) {
-@@ -1712,19 +1747,6 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -1712,19 +1758,6 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
                  }
                  updateTabsWidths();
                  invalidated = false;
@@ -430,26 +450,26 @@ index b50dd67bc5..9b082279b4 100644
          }
          final int height = getPaddingTop() + dp(TABS_HEIGHT_DP) + getPaddingBottom() + (int) getUnreadOnlyBannerHeight();
          super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY));
-@@ -1884,7 +1906,7 @@ public void checkTabsCounter() {
+@@ -1884,7 +1917,7 @@ public void checkTabsCounter() {
                      defaultTab.setTitle(LocaleController.getString(R.string.FilterAllChats), null, false);
                  }
                  for (int b = 0; b < N; b++) {
 -                    allTabsWidth += tabs.get(b).getWidth(true) + dp(TAB_PADDING_WIDTH);
-+                    allTabsWidth += tabs.get(b).getWidth(true) + dp(FolderHelper.getTabPadding());
++                    allTabsWidth += tabs.get(b).getWidth(true) + dp(FolderHelper.getTabPadding(inu_displayMode()));
                  }
                  break;
              }
-@@ -1920,7 +1942,7 @@ public void notifyTabCounterChanged(int id) {
+@@ -1920,7 +1953,7 @@ public void notifyTabCounterChanged(int id) {
                  defaultTab.setTitle(LocaleController.getString(R.string.FilterAllChats), null, false);
              }
              for (int b = 0, N = tabs.size(); b < N; b++) {
 -                allTabsWidth += tabs.get(b).getWidth(true) + dp(TAB_PADDING_WIDTH);
-+                allTabsWidth += tabs.get(b).getWidth(true) + dp(FolderHelper.getTabPadding());
++                allTabsWidth += tabs.get(b).getWidth(true) + dp(FolderHelper.getTabPadding(inu_displayMode()));
              }
          }
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 958c5f4232..2a2aede663 100644
+index 958c5f4232..5fbd8ce6b6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -283,6 +283,7 @@
@@ -460,6 +480,15 @@ index 958c5f4232..2a2aede663 100644
  import desu.inugram.helpers.dialogs.MainTabsHelper;
  import me.vkryl.android.animator.BoolAnimator;
  import me.vkryl.android.animator.FactorAnimator;
+@@ -3494,7 +3495,7 @@ public void hideActionMode() {
+             (initialDialogsType == DIALOGS_TYPE_DEFAULT && !onlySelect || initialDialogsType == DIALOGS_TYPE_FORWARD) &&
+             folderId == 0 && communityId == 0 && TextUtils.isEmpty(searchString)
+         ) {
+-            filterTabsView = new FilterTabsView(context, resourceProvider) {
++            filterTabsView = new FilterTabsView(context, resourceProvider, true) {
+                 @Override
+                 public boolean onInterceptTouchEvent(MotionEvent ev) {
+                     getParent().requestDisallowInterceptTouchEvent(true);
 @@ -3622,6 +3623,9 @@ public int getTabCounter(int tabId) {
                      if (initialDialogsType == DIALOGS_TYPE_FORWARD) {
                          return 0;
