@@ -6,6 +6,7 @@ import android.view.View
 import androidx.core.content.edit
 import desu.inugram.InuConfig
 import desu.inugram.InuHooks
+import desu.inugram.ui.settings.SlopFeatures.movedToPlugin
 import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.icons.IconPackHelper
 import desu.inugram.ui.settings.fonts.FontsSettingsActivity
@@ -46,12 +47,6 @@ import org.telegram.messenger.MediaDataController
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
-import org.telegram.messenger.BuildConfig
-import desu.inugram.helpers.update.BuildVariantSwitch
-// #if PLUGINS
-import desu.inugram.helpers.plugins.PluginManager
-import desu.inugram.helpers.plugins.ui.PluginUi
-// #endif
 import org.telegram.utils.twidget.WidgetMedia
 import org.telegram.messenger.SharedConfig
 import org.telegram.messenger.UserConfig
@@ -1394,37 +1389,10 @@ object Schemas {
     val SLOP = schema("slop-features", R.string.InuSlopFeatures, R.drawable.entiny_ai_slop) {
         notice(R.string.InuSlopFeaturesInfo)
         section {
-            custom("colored-online-dots", R.string.InuSlopOnlineDots,
-                build = { page, id -> page.mkSubPageButton(id, LocaleController.getString(R.string.InuSlopOnlineDots)) },
-                click = { page, _ ->
-                    val context = page.parentActivity ?: return@custom
-                    // #if PLUGINS
-                    val plugin = PluginManager.plugins().firstOrNull { it.manifest.declaredId == "entinygram.presence-dots" }
-                    if (plugin != null) {
-                        if (plugin.settingsPageId != null) PluginUi.openRegisteredSettings(plugin)
-                        else page.presentFragment(PluginInfoActivity(plugin))
-                        return@custom
-                    }
-                    // #endif
-                    val dialog = AlertDialog.Builder(context, page.resourceProvider)
-                        .setTitle(LocaleController.getString(R.string.InuSlopOnlineDots))
-                        .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
-                    if (BuildConfig.INU_PLUGINLESS) {
-                        dialog.setMessage(LocaleController.getString(R.string.InuSlopOnlineDotsPluginless))
-                            .setPositiveButton(LocaleController.getString(R.string.InuSwitchToFull)) { _, _ ->
-                                BuildVariantSwitch.start(page)
-                            }
-                    } else {
-                        dialog.setMessage(LocaleController.getString(R.string.InuSlopOnlineDotsMoved))
-                            .setPositiveButton(LocaleController.getString(R.string.InuSlopOpenPlugin)) { _, _ ->
-                                // #if PLUGINS
-                                page.presentFragment(MarketActivity("presence-dots", officialOnly = true))
-                                // #endif
-                            }
-                    }
-                    page.showDialog(dialog.create())
-                },
-            )
+            link(R.string.InuProxyPage, R.drawable.entiny_proxy, slug = "proxy-open") { SchemaPageActivity(PROXY) }
+        }
+        section(R.string.InuAiFeatures) {
+            movedToPlugin("colored-online-dots", R.string.InuSlopOnlineDots, "presence-dots")
         }
     }
 

@@ -808,11 +808,23 @@ object PluginUi : SessionResource {
         return dialog
     }
 
-    fun openRegisteredSettings(plugin: Plugin) {
+    fun openRegisteredSettings(
+        plugin: Plugin,
+        from: BaseFragment? = null,
+        onUnavailable: (() -> Unit)? = null,
+    ) {
         EngineDispatch.scheduler.postRunnable {
-            val session = plugin.session ?: return@postRunnable
-            val pageId = session.settingsPageId ?: return@postRunnable
-            openPage(session, pageId)
+            val session = plugin.session
+            val pageId = session?.settingsPageId
+            AndroidUtilities.runOnUIThread {
+                val fragment = from ?: LaunchActivity.getSafeLastFragment() ?: return@runOnUIThread
+                if (fragment.parentActivity == null) return@runOnUIThread
+                if (session == null || pageId == null || plugin.session !== session || session.settingsPageId != pageId) {
+                    onUnavailable?.invoke()
+                } else if (!fragment.presentFragment(PluginSettingsActivity(session, pageId))) {
+                    onUnavailable?.invoke()
+                }
+            }
         }
     }
 }

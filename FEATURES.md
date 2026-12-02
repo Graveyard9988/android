@@ -141,7 +141,7 @@ entinygram is built on top of [inugram](https://github.com/teidesu/inugram). for
 
 - **Restricted Features** includes on-device speech recognition without Premium.
 - **message appearance** lets you hide the standard online dot and preview the change on the forwarded message.
-- **Slop Features** lists retired features such as colored online dots and links to their replacements when available.
+- **Slop Features** groups proxy settings and retired features such as colored online dots, with links to replacements when available.
 - **updates** can be checked manually in About, which also lets you switch between builds with and without plugins.
 - **chat list sections** — rounded material 3 cards with adjustable side margins, separate pinned chats - *inspired by Modular Sections (@RnPlugins)*
 - **local folders** once the server limit is reached, folder icon picker, the list opens on the folder you used last
