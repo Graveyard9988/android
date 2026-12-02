@@ -48,7 +48,7 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
     override fun withHighlight(itemId: Int): SettingsPageActivity {
         selectedTab = when (itemId) {
             BUTTON_STICKER_TIME_MODE, SLIDER_STICKER_SIZE, STICKER_SHAPE -> Tab.STICKERS
-            TOGGLE_BUBBLE_TAILS, TOGGLE_COMPACT_EDITED,
+            TOGGLE_HIDE_ONLINE_DOT, TOGGLE_BUBBLE_TAILS, TOGGLE_COMPACT_EDITED,
             BUTTON_EDITED_MESSAGE_DATE_MODE, TOGGLE_SHOW_FORWARD_TIME, BUTTON_FORWARD_HEADER_MODE,
             TOGGLE_SHOW_FORWARDS_COUNT, TOGGLE_SHOW_MEDIA_SIZE, TOGGLE_SMALL_GIFS -> Tab.BUBBLES
             else -> Tab.TEXT
@@ -169,6 +169,10 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
     }
 
     private fun addBubbleControls(items: ArrayList<UItem>) {
+        items.add(UItem.asCheck(
+            TOGGLE_HIDE_ONLINE_DOT,
+            LocaleController.getString(R.string.InuHideOnlineDot),
+        ).setChecked(!InuConfig.SHOW_ONLINE_INDICATOR.value))
         items.add(
             UItem.asCheck(
                 TOGGLE_BUBBLE_TAILS,
@@ -410,6 +414,13 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
                 listView.adapter.update(false)
             }
 
+            TOGGLE_HIDE_ONLINE_DOT -> {
+                val show = InuConfig.SHOW_ONLINE_INDICATOR.toggle()
+                (view as? TextCheckCell)?.isChecked = !show
+                messagePreview?.invalidate()
+                NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.updateInterfaces, 0)
+            }
+
             TOGGLE_BUBBLE_TAILS -> {
                 val new = InuConfig.BUBBLE_TAILS.toggle()
                 (view as? TextCheckCell)?.isChecked = new
@@ -451,6 +462,7 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
         private val TOGGLE_SHOW_MEDIA_SIZE = InuUtils.generateId()
         private val TOGGLE_COMPACT_EDITED = InuUtils.generateId()
         private val BUTTON_EDITED_MESSAGE_DATE_MODE = InuUtils.generateId()
+        private val TOGGLE_HIDE_ONLINE_DOT = InuUtils.generateId()
         private val TOGGLE_BUBBLE_TAILS = InuUtils.generateId()
         private val TOGGLE_SMALL_GIFS = InuUtils.generateId()
         private val TOGGLE_WIDE_CHANNEL_POSTS = InuUtils.generateId()
@@ -488,6 +500,8 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("show-media-size", R.string.InuShowMediaSize, TOGGLE_SHOW_MEDIA_SIZE),
                 SearchRegistry.Entry("compact-edited", R.string.InuCompactEdited, TOGGLE_COMPACT_EDITED),
                 SearchRegistry.Entry("edited-message-date", R.string.InuEditedMessageDateMode, BUTTON_EDITED_MESSAGE_DATE_MODE),
+                SearchRegistry.Entry("show-online-indicator", R.string.InuHideOnlineDot, TOGGLE_HIDE_ONLINE_DOT,
+                    aliases = listOf("presence-color-dots", "online-dots", "chat-presence-dots", "chat-online-dots")),
                 SearchRegistry.Entry("bubble-tails", R.string.InuBubbleTails, TOGGLE_BUBBLE_TAILS),
                 SearchRegistry.Entry("small-gifs", R.string.InuSmallGifs, TOGGLE_SMALL_GIFS),
                 SearchRegistry.Entry("wide-channel-posts", R.string.InuWideChannelPosts, TOGGLE_WIDE_CHANNEL_POSTS),

@@ -3,6 +3,7 @@ package desu.inugram.ui.settings
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Paint
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
@@ -10,6 +11,7 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import desu.inugram.InuConfig
 import desu.inugram.helpers.chat.ChatHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
@@ -21,13 +23,16 @@ import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.TLRPC
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ActionBar.Theme
+import org.telegram.ui.Cells.ChatMessageCell
 import org.telegram.ui.Components.AvatarDrawable
 import org.telegram.ui.Components.LayoutHelper
 import java.util.Calendar
 
 @SuppressLint("ViewConstructor")
-class MessageDesignPreviewCell(context: Context, fragment: BaseFragment) :
+class MessageDesignPreviewCell(context: Context, private val fragment: BaseFragment) :
     MessagesPreviewCell(context, fragment, buildMessages(fragment.resourceProvider), isGroupPreview = true) {
+
+    private val onlineDotPaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
     private val input = TextView(context).apply {
         text = getString(R.string.TypeMessage)
@@ -86,6 +91,16 @@ class MessageDesignPreviewCell(context: Context, fragment: BaseFragment) :
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
         drawMessageAvatars(canvas)
+        if (!InuConfig.SHOW_ONLINE_INDICATOR.value) return
+        val forwarded = getChildAt(0) as? ChatMessageCell ?: return
+        if (!forwarded.isAvatarVisible) return
+        val avatar = forwarded.avatarImage ?: return
+        val x = avatar.imageX2 - AndroidUtilities.dpf2(5f)
+        val y = avatar.imageY2 - AndroidUtilities.dpf2(5f)
+        onlineDotPaint.color = Theme.getColor(Theme.key_windowBackgroundWhite, fragment.resourceProvider)
+        canvas.drawCircle(x, y, AndroidUtilities.dpf2(6f), onlineDotPaint)
+        onlineDotPaint.color = Theme.getColor(Theme.key_chats_onlineCircle, fragment.resourceProvider)
+        canvas.drawCircle(x, y, AndroidUtilities.dpf2(4f), onlineDotPaint)
     }
 
     companion object {

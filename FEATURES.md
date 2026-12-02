@@ -139,6 +139,7 @@ entinygram is built on top of [inugram](https://github.com/teidesu/inugram). for
 
 ### chat list & folders
 
+- **message appearance** lets you hide the standard online dot and preview the change on the forwarded message.
 - **Slop Features** switches the feed between entinyGram channels and Telegram News and enables on-device speech recognition without Premium.
 - **chat list sections** — rounded material 3 cards with adjustable side margins, separate pinned chats - *inspired by Modular Sections (@RnPlugins)*
 - **local folders** once the server limit is reached, folder icon picker, the list opens on the folder you used last

@@ -81,7 +81,6 @@ object Schemas {
         "hide-bottom-bar-non-joined" to listOf("hide-join-bar"),
         "hide-reactions-entry" to listOf("hide-reaction-entry"),
         "mention-separator-for-bots" to listOf("mention-separator-bots"),
-        "show-online-indicator" to listOf("presence-color-dots", "online-dots", "chat-presence-dots", "chat-online-dots"),
         "recent-chats-enabled" to listOf("recent-chats-open", "recent-chats-toggle"),
         "save-read-time" to listOf("save-last-seen"),
         "strip-tracking-params-on-paste" to listOf("strip-tracking-params-paste"),
@@ -986,9 +985,6 @@ object Schemas {
                     }
                 },
             )
-        }
-        section(R.string.InuOnlineDotsSection) {
-            toggle(InuConfig.SHOW_ONLINE_INDICATOR, R.string.InuShowOnlineIndicator, R.string.InuShowOnlineIndicatorInfo)
         }
         section(R.string.InuMutualContactSection) {
             toggle(InuConfig.SHOW_MUTUAL_CONTACT_ICON, R.string.InuShowMutualContactIcon, R.string.InuShowMutualContactIconInfo)
