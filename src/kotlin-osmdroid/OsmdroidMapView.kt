@@ -54,6 +54,8 @@ internal class OsmIMapView(context: Context) : IMapsProvider.IMapView {
             }
         }
     }.apply {
+        // entiny: the attachment sheet reuses the map view after detaching it.
+        setDestroyMode(false)
         setTileSource(normalTileSource)
         setMultiTouchControls(true)
         setTilesScaledToDpi(true)

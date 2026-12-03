@@ -624,6 +624,7 @@ declare namespace inu {
 
       /** `wallet`: `GramWallet`, `session`: `TL_wallet.tonConnectSession` */
       walletUpdate(wallet: JavaObject, session?: JavaObject): void
+      walletStakingUpdate(): void
 
       /** `transactions`: `GramWallet.TransactionsList`, `wallet`: `GramWallet` */
       walletTransactionsUpdate(transactions: JavaObject, wallet: JavaObject): void
