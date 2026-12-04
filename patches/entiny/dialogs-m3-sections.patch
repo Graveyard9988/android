@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter
 index ddb068973f..a7206a9583 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
-@@ -1237,6 +1237,7 @@ public void onBindViewHolder(RecyclerView.ViewHolder holder, int i) {
+@@ -1237,6 +1237,7 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
                  break;
              }
          }
@@ -14,7 +14,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index d6b2c234a5..5f7aa0c99f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -2048,7 +2048,7 @@ protected void dispatchDraw(Canvas canvas) {
+@@ -2048,7 +2048,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                              canvas.save();
                          }
                          canvas.translate(view.getX(), view.getY());
@@ -23,7 +23,7 @@ index d6b2c234a5..5f7aa0c99f 100644
                          view.draw(canvas);
                          canvas.restore();
                      }
-@@ -4190,6 +4190,7 @@ public void onItemClick(int id) {
+@@ -4190,6 +4190,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              viewPage.listView.setAnimateEmptyView(true, RecyclerListView.EMPTY_VIEW_ANIMATION_TYPE_ALPHA);
              viewPage.listView.setClipToPadding(false);
              viewPage.listView.setPivotY(0);

@@ -1,6 +1,6 @@
 # entinygram
 
-an independent telegram for android, built as a Jujutsu patch stack over stock telegram.
+an independent telegram for android, built as a git patch stack over stock telegram.
 
 ## highlights
 

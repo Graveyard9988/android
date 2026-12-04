@@ -31,7 +31,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoade
 index 609110e0f1..c4f29385ea 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-@@ -112,6 +112,9 @@ protected IMapsProvider onCreateMapsProvider() {
+@@ -112,6 +112,9 @@ public class ApplicationLoader extends Application {
      }
  
      public static PushListenerController.IPushListenerServiceProvider getPushProvider() {
@@ -45,7 +45,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerCont
 index 74b8c99508..3192c8bcd8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerController.java
-@@ -34,11 +34,13 @@ public class PushListenerController {
+@@ -34,11 +34,13 @@ import java.util.concurrent.CountDownLatch;
  @Keep
  public class PushListenerController {
      public static final int PUSH_TYPE_FIREBASE = 2,

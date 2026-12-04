@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/TextMessageEnterTransit
 index 0352b6dcb4..9d6deb0aaf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/TextMessageEnterTransition.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/TextMessageEnterTransition.java
-@@ -361,10 +361,6 @@ public TextMessageEnterTransition(ChatMessageCell messageView, ChatActivity chat
+@@ -361,10 +361,6 @@ public class TextMessageEnterTransition implements MessageEnterTransitionContain
              drawableFromTop -= dp(46);
          }
  
@@ -13,7 +13,7 @@ index 0352b6dcb4..9d6deb0aaf 100644
          gradientMatrix = new Matrix();
          gradientPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
          gradientPaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
-@@ -437,7 +433,6 @@ private boolean isRtlLine(Layout layout, int line) {
+@@ -437,7 +433,6 @@ public class TextMessageEnterTransition implements MessageEnterTransitionContain
      private final RectF messageReplySelectorRect = new RectF();
      private Path replyRoundRect;
      private float[] roundRectRadii;
@@ -21,7 +21,7 @@ index 0352b6dcb4..9d6deb0aaf 100644
  
      public void onDraw(Canvas canvas) {
          if (drawBitmaps && !initBitmaps && crossfadeTextBitmap != null && messageView.getTransitionParams().wasDraw) {
-@@ -467,7 +462,7 @@ public void onDraw(Canvas canvas) {
+@@ -467,7 +462,7 @@ public class TextMessageEnterTransition implements MessageEnterTransitionContain
              messageViewX = messageView.getX() + listView.getX() - container.getX();
              messageViewY = messageView.getTop() + messageView.getPaddingTop() + listView.getTop() - container.getY();
  

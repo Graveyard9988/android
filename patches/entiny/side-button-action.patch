@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 20c8b34996..63b81d4f6d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -41617,6 +41617,9 @@ public void didPressSideButton(ChatMessageCell cell) {
+@@ -41617,6 +41617,9 @@ public class ChatActivity extends BaseFragment implements
              if (chatActivityEnterView != null) {
                  chatActivityEnterView.closeKeyboard();
              }

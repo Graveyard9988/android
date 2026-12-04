@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/StickersAler
 index c6fc8604e7..c06be14459 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/StickersAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/StickersAlert.java
-@@ -1124,6 +1124,7 @@ public void requestLayout() {
+@@ -1124,6 +1124,7 @@ public class StickersAlert extends BottomSheet implements NotificationCenter.Not
          optionsButton.addSubItem(1, R.drawable.msg_share, LocaleController.getString(R.string.StickersShare));
          optionsButton.addSubItem(2, R.drawable.msg_link, LocaleController.getString(R.string.CopyLink));
          optionsButton.addSubItem(100, R.drawable.msg_retry, LocaleController.getString(R.string.InuRefreshStickerSet));
@@ -10,7 +10,7 @@ index c6fc8604e7..c06be14459 100644
  
          optionsButton.setOnClickListener(v -> {
              checkOptions();
-@@ -1427,6 +1428,8 @@ protected void onSend(LongSparseArray<TLRPC.Dialog> dids, int count, TLRPC.TL_fo
+@@ -1427,6 +1428,8 @@ public class StickersAlert extends BottomSheet implements NotificationCenter.Not
              });
          } else if (id == 100) {
              desu.inugram.helpers.StickerSetHelper.refreshStickerSet(currentAccount, (FrameLayout) containerView, resourcesProvider, stickerSet, this::updateStickerSet);

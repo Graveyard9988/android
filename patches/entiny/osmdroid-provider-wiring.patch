@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoade
 index 332bee93f9..c0c7cb8e11 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-@@ -102,6 +102,11 @@ public static IMapsProvider getMapsProvider() {
+@@ -102,6 +102,11 @@ public class ApplicationLoader extends Application {
          return mapsProvider;
      }
  
@@ -18,7 +18,7 @@ diff --git a/TMessagesProj_App/src/main/java/org/telegram/messenger/ApplicationL
 index 7b80edfd4a..9d25927c11 100644
 --- a/TMessagesProj_App/src/main/java/org/telegram/messenger/ApplicationLoaderImpl.java
 +++ b/TMessagesProj_App/src/main/java/org/telegram/messenger/ApplicationLoaderImpl.java
-@@ -7,4 +7,13 @@ protected String onGetApplicationId() {
+@@ -7,4 +7,13 @@ public class ApplicationLoaderImpl extends ApplicationLoader {
      protected String onGetApplicationId() {
          return BuildConfig.APPLICATION_ID;
      }

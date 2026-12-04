@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/CameraScanActivity.java
 index 97d06af619..51afacb8ff 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/CameraScanActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/CameraScanActivity.java
-@@ -71,6 +71,7 @@
+@@ -71,6 +71,7 @@ import org.telegram.messenger.FileLog;
  import org.telegram.messenger.ImageLoader;
  import org.telegram.messenger.LocaleController;
  import org.telegram.messenger.MrzRecognizer;
@@ -10,7 +10,7 @@ index 97d06af619..51afacb8ff 100644
  import org.telegram.messenger.R;
  import org.telegram.messenger.SendMessagesHelper;
  import org.telegram.messenger.SharedConfig;
-@@ -87,6 +88,7 @@
+@@ -87,6 +88,7 @@ import org.telegram.ui.ActionBar.Theme;
  import org.telegram.ui.ActionBar.ThemeBind;
  import org.telegram.ui.ActionBar.ThemeDescription;
  import org.telegram.ui.Components.AnimationProperties;
@@ -40,7 +40,7 @@ index 97d06af619..51afacb8ff 100644
  
      private int currentType;
  
-@@ -282,8 +299,11 @@ public void onFragmentDestroy() {
+@@ -282,8 +299,11 @@ public class CameraScanActivity extends BaseFragment {
              portraitRequest.release();
              portraitRequest = null;
          }
@@ -53,7 +53,7 @@ index 97d06af619..51afacb8ff 100644
          }
      }
  
-@@ -385,7 +405,7 @@ protected void onLayout(boolean changed, int l, int t, int r, int b) {
+@@ -385,7 +405,7 @@ public class CameraScanActivity extends BaseFragment {
                      recognizedMrzView.layout(0, getMeasuredHeight() - recognizedMrzView.getMeasuredHeight(), getMeasuredWidth(), getMeasuredHeight());
  
                      int x;
@@ -62,7 +62,7 @@ index 97d06af619..51afacb8ff 100644
                          x = width / 2 + dp(35);
                      } else {
                          x = width / 2 - flashButton.getMeasuredWidth() / 2;
-@@ -679,7 +699,7 @@ protected void onDraw(Canvas canvas) {
+@@ -679,7 +699,7 @@ public class CameraScanActivity extends BaseFragment {
              }
              viewGroup.addView(recognizedMrzView);
  
@@ -71,7 +71,7 @@ index 97d06af619..51afacb8ff 100644
                  galleryButton = new ImageView(context);
                  galleryButton.setScaleType(ImageView.ScaleType.CENTER);
                  galleryButton.setImageResource(R.drawable.qr_gallery);
-@@ -707,23 +727,8 @@ protected void onDraw(Canvas canvas) {
+@@ -707,23 +727,8 @@ public class CameraScanActivity extends BaseFragment {
                      fragment.setDelegate(new PhotoAlbumPickerActivity.PhotoAlbumPickerActivityDelegate() {
                          @Override
                          public void didSelectPhotos(ArrayList<SendMessagesHelper.SendingMediaInfo> photos, boolean notify, int scheduleDate) {
@@ -97,7 +97,7 @@ index 97d06af619..51afacb8ff 100644
                              }
                          }
  
-@@ -732,7 +737,8 @@ public void startPhotoSelectActivity() {
+@@ -732,7 +737,8 @@ public class CameraScanActivity extends BaseFragment {
                              try {
                                  Intent photoPickerIntent = new Intent(Intent.ACTION_PICK);
                                  photoPickerIntent.setType("image/*");
@@ -107,7 +107,7 @@ index 97d06af619..51afacb8ff 100644
                              } catch (Exception e) {
                                  FileLog.e(e);
                              }
-@@ -815,6 +821,9 @@ private void updateRecognized() {
+@@ -815,6 +821,9 @@ public class CameraScanActivity extends BaseFragment {
                  descriptionText.setAlpha(1f - recognizedT);
              }
              flashButton.setAlpha(1f - recognizedT);
@@ -117,7 +117,7 @@ index 97d06af619..51afacb8ff 100644
              backShadowAlpha = .5f + recognizedT * .25f;
              fragmentView.invalidate();
          });
-@@ -1066,8 +1075,47 @@ private void onNoQrFound() {
+@@ -1066,8 +1075,47 @@ public class CameraScanActivity extends BaseFragment {
  
      private float averageProcessTime = 0;
      private long processTimesCount = 0;
@@ -166,7 +166,7 @@ index 97d06af619..51afacb8ff 100644
              return;
          }
          final long from = SystemClock.elapsedRealtime();
-@@ -1247,7 +1295,7 @@ private class QrResult {
+@@ -1247,7 +1295,7 @@ public class CameraScanActivity extends BaseFragment {
          return out;
      }
  

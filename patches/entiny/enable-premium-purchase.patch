@@ -15,7 +15,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PremiumPreviewFragment.
 index 598997c9fc..5df6b1ac68 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PremiumPreviewFragment.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PremiumPreviewFragment.java
-@@ -1178,6 +1178,9 @@ public static void buyPremium(BaseFragment fragment, SubscriptionTier tier, Stri
+@@ -1178,6 +1178,9 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
                          launchActivity.onNewIntent(new Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/" + messagesController.config.premiumBotUsername.get() + "?start=" + source)), (Browser.Progress) null);
                      } else if (!TextUtils.isEmpty(messagesController.config.premiumInvoiceSlug.get())) {
                          launchActivity.onNewIntent(new Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/$" + messagesController.config.premiumInvoiceSlug.get())), (Browser.Progress) null);

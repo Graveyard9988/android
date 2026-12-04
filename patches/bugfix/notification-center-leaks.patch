@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FeedWidgetServic
 index 2ff916af7e..81fa663549 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FeedWidgetService.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FeedWidgetService.java
-@@ -56,7 +56,9 @@ public void onCreate() {
+@@ -56,7 +56,9 @@ class FeedRemoteViewsFactory implements RemoteViewsService.RemoteViewsFactory, N
      }
  
      public void onDestroy() {
@@ -13,7 +13,7 @@ index 2ff916af7e..81fa663549 100644
      }
  
      public int getCount() {
-@@ -161,6 +163,7 @@ public void didReceivedNotification(int id, int account, Object... args) {
+@@ -161,6 +163,7 @@ class FeedRemoteViewsFactory implements RemoteViewsService.RemoteViewsFactory, N
                  messages.clear();
                  ArrayList<MessageObject> messArr = (ArrayList<MessageObject>) args[2];
                  messages.addAll(messArr);
@@ -25,7 +25,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index d1f404968f..f5c2a4b2ef 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -21383,7 +21383,11 @@ public void didReceivedNotification(int id, int account, Object... args) {
+@@ -21383,7 +21383,11 @@ public class MessagesController extends BaseController implements NotificationCe
              loadMessagesInternal(dialogId, 0, true, count, finalMessageId, 0, true, 0, classGuid, 2, 0, 0, 0, -1, 0, 0, 0, false, 0, true, false, false, null, 0L);
          }
  
@@ -42,7 +42,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 796f8c7ff1..6938a1012b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -3407,6 +3407,10 @@ public void onFragmentDestroy() {
+@@ -3407,6 +3407,10 @@ public class ChatActivity extends BaseFragment implements
          TranscribeButton.stopLocal(dialog_id); // [DICTATION] on-device transcriptions of this chat's voice messages
          getMessagesController().setSkipPeerDialogOnLoad(classGuid, false);
          super.onFragmentDestroy();
@@ -53,7 +53,7 @@ index 796f8c7ff1..6938a1012b 100644
          ReactionsEffectOverlay.dismissByFragment(this);
          if (messageMetricsView != null) {
              messageMetricsView.finish();
-@@ -37740,6 +37744,7 @@ public void showOpenGameAlert(final TLRPC.TL_game game, final MessageObject mess
+@@ -37740,6 +37744,7 @@ public class ChatActivity extends BaseFragment implements
      private int commentMessagesRequestId;
      private int commentLoadingMessageId;
      private boolean hideCommentLoading;
@@ -61,7 +61,7 @@ index 796f8c7ff1..6938a1012b 100644
      private long commentLoadingStartedAt;
      private TLRPC.TL_messages_discussionMessage savedDiscussionMessage;
      private TLRPC.messages_Messages savedHistory;
-@@ -37837,9 +37842,11 @@ public void didReceivedNotification(int id, int account, Object... args) {
+@@ -37837,9 +37842,11 @@ public class ChatActivity extends BaseFragment implements
                                      chatActivity.didReceivedNotification(id, account, args);
                                  }, 50);
                                  NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.messagesDidLoad);
@@ -77,7 +77,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Bulletin.jav
 index 7ab574eade..e1c31691c1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Bulletin.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Bulletin.java
-@@ -1923,16 +1923,22 @@ private void showTaggedReactionToast(ReactionsLayoutInBubble.VisibleReaction vis
+@@ -1923,16 +1923,22 @@ public class Bulletin {
              reactionsContainerLayout.setMessage(null, null, true);
          }
  
@@ -106,7 +106,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.ja
 index 05894a8f89..bfa9260e11 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java
-@@ -6347,6 +6347,7 @@ protected void onDetachedFromWindow() {
+@@ -6347,6 +6347,7 @@ public class EmojiView extends FrameLayout implements
              colorPickerView.dismiss();
          }
          ContentPreviewViewer.getInstance().clearDelegate(contentPreviewViewerDelegate);
@@ -118,7 +118,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/Ch
 index 2b06293799..c3189eae28 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ChatCustomReactionsEditActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ChatCustomReactionsEditActivity.java
-@@ -794,6 +794,7 @@ public void onFragmentDestroy() {
+@@ -794,6 +794,7 @@ public class ChatCustomReactionsEditActivity extends BaseFragment implements Not
          }
          getNotificationCenter().removeObserver(this, NotificationCenter.reactionsDidLoad);
          getNotificationCenter().removeObserver(this, NotificationCenter.dialogDeleted);
@@ -138,7 +138,7 @@ index 4c78828909..2f738cb256 100644
  
      private boolean isOnLogout;
  
-@@ -404,20 +405,22 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -404,20 +405,22 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
              loaderDialog.setCanCancel(false);
              loaderDialog.showDelayed(1000);
  
@@ -163,7 +163,7 @@ index 4c78828909..2f738cb256 100644
              LocaleController.getInstance().applyLanguage(localeInfo, true, false, currentAccount);
          });
  
-@@ -472,6 +475,10 @@ public void onFragmentDestroy() {
+@@ -472,6 +475,10 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
          AndroidUtilities.cancelRunOnUIThread(reloadGlTexturesRunnable);
          NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.suggestedLangpack);
          NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.configLoaded);
@@ -186,7 +186,7 @@ index 03c8b5fe48..6769429b32 100644
  
      private BotBiometry biometry;
      private BotLocation location;
-@@ -1107,6 +1108,10 @@ protected void onDetachedFromWindow() {
+@@ -1107,6 +1108,10 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
          NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.didSetNewTheme);
          NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.onActivityResultReceived);
          NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.onRequestPermissionResultReceived);
@@ -197,7 +197,7 @@ index 03c8b5fe48..6769429b32 100644
  
          Bulletin.removeDelegate(this);
      }
-@@ -1672,7 +1677,7 @@ private void onEventReceived(BotWebViewProxy proxy, WebRequestContext requestCon
+@@ -1672,7 +1677,7 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
                      hasQRPending = true;
  
                      if (Build.VERSION.SDK_INT >= 23 && parentActivity.checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
@@ -206,7 +206,7 @@ index 03c8b5fe48..6769429b32 100644
                              @Override
                              public void didReceivedNotification(int id, int account, Object... args) {
                                  if (id == NotificationCenter.onRequestPermissionResultReceived) {
-@@ -1682,6 +1687,7 @@ public void didReceivedNotification(int id, int account, Object... args) {
+@@ -1682,6 +1687,7 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
  
                                      if (requestCode == REQUEST_CODE_QR_CAMERA_PERMISSION) {
                                          NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.onRequestPermissionResultReceived);
@@ -214,7 +214,7 @@ index 03c8b5fe48..6769429b32 100644
  
                                          if (grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                                              openQrScanActivity();
-@@ -1691,7 +1697,8 @@ public void didReceivedNotification(int id, int account, Object... args) {
+@@ -1691,7 +1697,8 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
                                      }
                                  }
                              }

@@ -10,7 +10,7 @@ index ab35023c4c..2b965e4146 100644
      private float currentHeight = 0;
  
      private OnActionClickListener onActionClickListener = null;
-@@ -134,7 +135,8 @@ public ProfileActionsView(Context context, int targetHeight) {
+@@ -134,7 +135,8 @@ public class ProfileActionsView extends View {
          top = dpf2(8);
          textPadding = dpf2(4);
  
@@ -20,7 +20,7 @@ index ab35023c4c..2b965e4146 100644
  
          setBackgroundColor(0);
  
-@@ -208,12 +210,11 @@ private void createColorShader() {
+@@ -208,12 +210,11 @@ public class ProfileActionsView extends View {
          int w = getMeasuredWidth();
          if (w <= 0) return;
  
@@ -35,7 +35,7 @@ index ab35023c4c..2b965e4146 100644
                  hasColorById ? width * 0.65f : 1f,
                  Theme.multAlpha(color, 0.8f),
                  color,
-@@ -226,7 +227,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -226,7 +227,7 @@ public class ProfileActionsView extends View {
      protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
          setMeasuredDimension(
                  MeasureSpec.getSize(widthMeasureSpec),
@@ -44,7 +44,7 @@ index ab35023c4c..2b965e4146 100644
          );
      }
  
-@@ -239,7 +240,25 @@ private float getItemWidth() {
+@@ -239,7 +240,25 @@ public class ProfileActionsView extends View {
      private float getItemWidth() {
          int w = getMeasuredWidth();
          float betweenPadding = xpadding / 2f;
@@ -71,7 +71,7 @@ index ab35023c4c..2b965e4146 100644
      }
  
      @Override
-@@ -254,7 +273,7 @@ protected void onDraw(@NonNull Canvas canvas) {
+@@ -254,7 +273,7 @@ public class ProfileActionsView extends View {
              canvas.clipRect(0f, 0f, getMeasuredWidth(), bottom);
          }
  
@@ -80,7 +80,7 @@ index ab35023c4c..2b965e4146 100644
  
          if (height <= 0f) {
              hideUnusedGlass();
-@@ -263,7 +282,7 @@ protected void onDraw(@NonNull Canvas canvas) {
+@@ -263,7 +282,7 @@ public class ProfileActionsView extends View {
  
          final float betweenPadding = xpadding / 2f;
          final float width = getItemWidth();
@@ -89,7 +89,7 @@ index ab35023c4c..2b965e4146 100644
          float r = getRoundRadius();
  
          Action newFirstAction = null, newLastAction = null;
-@@ -303,10 +322,10 @@ protected void onDraw(@NonNull Canvas canvas) {
+@@ -303,10 +322,10 @@ public class ProfileActionsView extends View {
              if (action.isDeleted) {
                  continue;
              }
@@ -103,7 +103,7 @@ index ab35023c4c..2b965e4146 100644
              );
              if (glassFactory != null) {
                  drawGlass(canvas, AndroidUtilities.rectTmp, r, action.getAlpha() * alphaFraction1);
-@@ -358,7 +377,9 @@ private void updateBounds(Action action) {
+@@ -358,7 +377,9 @@ public class ProfileActionsView extends View {
  
          action.text.setMaxWidth(action.rect.width() - dp(2));
          action.textScale = action.text.getLineCount() >= 3 ? 0.75f : action.text.getLineCount() >= 2 ? 0.85f : 1.0f;
@@ -114,7 +114,7 @@ index ab35023c4c..2b965e4146 100644
          action.setBounds(
              (int) (cx - drawableR),
              (int) (drawableTop),
-@@ -383,9 +404,13 @@ private void drawAction(Canvas canvas, Action action, float fraction, float alph
+@@ -383,9 +404,13 @@ public class ProfileActionsView extends View {
          }
  
          final int textColor = ColorUtils.blendARGB(Color.BLACK, Color.WHITE, useFilledWhiteIcon);
@@ -131,7 +131,7 @@ index ab35023c4c..2b965e4146 100644
          }
  
          canvas.save();
-@@ -398,7 +423,9 @@ private void drawAction(Canvas canvas, Action action, float fraction, float alph
+@@ -398,7 +423,9 @@ public class ProfileActionsView extends View {
  
          updateBounds(action);
  
@@ -142,7 +142,7 @@ index ab35023c4c..2b965e4146 100644
          canvas.save();
          canvas.scale(action.textScale, action.textScale, cx, textY + action.text.getHeight() * action.textScale / 2.0f);
          action.text.draw(canvas, cx - action.text.getWidth() / 2f, textY, textColor, alpha);
-@@ -412,8 +439,8 @@ private void drawAction(Canvas canvas, Action action, float fraction, float alph
+@@ -412,8 +439,8 @@ public class ProfileActionsView extends View {
              canvas.scale(action.iconScale, action.iconScale, action.bounds.centerX(), action.bounds.centerY());
          }
          if (!isAnimatingCallAction || action.key != KEY_CALL) {
@@ -153,7 +153,7 @@ index ab35023c4c..2b965e4146 100644
              if (action.drawableAnimated != null) {
                  if (action.key == KEY_NOTIFICATION) {
                      drawActionDrawable(canvas, action.drawableOutline, outlineAlpha);
-@@ -469,7 +496,8 @@ private void drawLoading(Canvas canvas, Action action, float alpha) {
+@@ -469,7 +496,8 @@ public class ProfileActionsView extends View {
          }
  
          if (action.loadingDrawable != null) {
@@ -163,7 +163,7 @@ index ab35023c4c..2b965e4146 100644
              action.loadingDrawable.setRadii(getRoundRadius());
              action.loadingDrawable.setAlpha((int) (0xFF * alpha));
              action.loadingDrawable.draw(canvas);
-@@ -477,7 +505,7 @@ private void drawLoading(Canvas canvas, Action action, float alpha) {
+@@ -477,7 +505,7 @@ public class ProfileActionsView extends View {
      }
  
      public float getRoundRadius() {
@@ -172,7 +172,7 @@ index ab35023c4c..2b965e4146 100644
      }
  
      private Action hit = null;
-@@ -918,7 +946,7 @@ public void applyCallTransition(
+@@ -918,7 +946,7 @@ public class ProfileActionsView extends View {
              int c = actions.size();
              final float betweenPadding = xpadding / 2f;
              final float width = getItemWidth();
@@ -181,7 +181,7 @@ index ab35023c4c..2b965e4146 100644
  
              for (int i = 0; i < c; i++) {
                  Action action = actions.get(i);
-@@ -932,7 +960,7 @@ public void applyCallTransition(
+@@ -932,7 +960,7 @@ public class ProfileActionsView extends View {
  
              updateBounds(callAction);
  
@@ -190,7 +190,7 @@ index ab35023c4c..2b965e4146 100644
                      + callAction.bounds.centerY()
                      - callView.getMeasuredHeight() / 2f
                      - callAnimateFromY;
-@@ -1004,8 +1032,8 @@ private void checkBounds() {
+@@ -1004,8 +1032,8 @@ public class ProfileActionsView extends View {
          }
  
          public void setText(CharSequence cs) {
@@ -214,7 +214,7 @@ index 09938bbff9..cdee0fe086 100644
      private MessagesController.SavedMusicList savedMusicList;
      private ProfileMusicView musicView;
      private ProfileBalanceView balanceView;
-@@ -2562,6 +2564,8 @@ public void setParentLayout(INavigationLayout layout) {
+@@ -2562,6 +2564,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
  
      @Override
      public View createView(Context context) {
@@ -223,7 +223,7 @@ index 09938bbff9..cdee0fe086 100644
          Theme.createProfileResources(context);
          Theme.createChatResources(context, false);
          BaseFragment lastFragment = parentLayout.getLastFragment();
-@@ -3898,7 +3902,7 @@ public void updateTabs(boolean animated) {
+@@ -3898,7 +3902,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  }
              });
  
@@ -232,7 +232,7 @@ index 09938bbff9..cdee0fe086 100644
              setActionsMode();
              updateNotifications(false);
  
-@@ -5538,7 +5542,7 @@ protected void setCustomAvatarProgress(float progress) {
+@@ -5538,7 +5542,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              avatarsViewPager.setChatInfo(chatInfo);
          }
          avatarContainer2.addView(avatarsViewPager);
@@ -241,7 +241,7 @@ index 09938bbff9..cdee0fe086 100644
          avatarContainer2.addView(overlaysView);
          if (actionsView != null) {
              avatarContainer2.addView(actionsView, LayoutHelper.createFrame(-1, -1));
-@@ -6273,7 +6277,7 @@ private int getActionsExtraHeight(boolean withPills) {
+@@ -6273,7 +6277,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
      private int getActionsExtraHeight(boolean withPills) {
          if (userId != 0 && imageUpdater != null && !myProfile)
              return 0;
@@ -250,7 +250,7 @@ index 09938bbff9..cdee0fe086 100644
      }
  
      private int getHeaderExtraHeight() {
-@@ -11756,17 +11760,18 @@ private void updateActionsPosition() {
+@@ -11756,17 +11760,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              return;
          }
          final int newTop = ActionBar.getCurrentActionBarHeight() + (actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0);
@@ -272,7 +272,7 @@ index 09938bbff9..cdee0fe086 100644
              actionsView.updatePosition(bottom - height + ProfileHelper.expandedActionsOffset(playProfileAnimation, avatarAnimationProgress, currentExpandAnimatorValue, openAnimationInProgress), height);
          }
  
-@@ -11786,22 +11791,23 @@ private void updateMusicPosition() {
+@@ -11786,22 +11791,23 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              return;
          }
          final int newTop = ActionBar.getCurrentActionBarHeight() + (actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0);

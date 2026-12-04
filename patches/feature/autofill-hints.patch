@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextBold
 index 3bbcd273c4..c2daffc52e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextBoldCursor.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextBoldCursor.java
-@@ -326,6 +326,7 @@ public void draw(Canvas canvas) {
+@@ -326,6 +326,7 @@ public class EditTextBoldCursor extends EditTextEffects {
      @TargetApi(Build.VERSION_CODES.O)
      @Override
      public int getAutofillType() {
@@ -14,7 +14,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java b/TM
 index 6d505a79ad..ee61f9b615 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-@@ -5343,6 +5343,7 @@ public LoginActivityPasswordView(Context context) {
+@@ -5343,6 +5343,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
              codeField.setTypeface(Typeface.DEFAULT);
              codeField.setGravity(LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT);
              codeField.setOnFocusChangeListener((v, hasFocus) -> outlineCodeField.animateSelection(hasFocus ? 1f : 0f));
@@ -22,7 +22,7 @@ index 6d505a79ad..ee61f9b615 100644
              outlineCodeField.attachEditText(codeField);
              outlineCodeField.addView(codeField, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP));
              codeField.setOnEditorActionListener((textView, i, keyEvent) -> {
-@@ -7176,6 +7177,7 @@ public LoginActivityNewPasswordView(Context context, int stage) {
+@@ -7176,6 +7177,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                  codeField[a].setPadding(padding, padding, padding, padding);
                  if (stage == 0) {
                      codeField[a].setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
@@ -34,7 +34,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/TwoStepVerificationActi
 index f4eb668625..1666ac2940 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/TwoStepVerificationActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/TwoStepVerificationActivity.java
-@@ -274,6 +274,7 @@ public void onItemClick(int id) {
+@@ -274,6 +274,7 @@ public class TwoStepVerificationActivity extends BaseFragment implements Notific
          passwordEditText.setBackground(null);
          passwordEditText.setSingleLine(true);
          passwordEditText.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
@@ -46,7 +46,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/TwoStepVerificationSetu
 index 2eda12b48c..0a6b47b9e3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/TwoStepVerificationSetupActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/TwoStepVerificationSetupActivity.java
-@@ -993,6 +993,7 @@ protected void onDraw(Canvas canvas) {
+@@ -993,6 +993,7 @@ public class TwoStepVerificationSetupActivity extends BaseFragment {
                  editTextFirstRow.setContentDescription(LocaleController.getString(R.string.LoginPassword));
                  editTextFirstRow.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
                  editTextFirstRow.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
@@ -54,7 +54,7 @@ index 2eda12b48c..0a6b47b9e3 100644
                  editTextFirstRow.setTransformationMethod(PasswordTransformationMethod.getInstance());
                  editTextFirstRow.setTypeface(Typeface.DEFAULT);
  
-@@ -1019,6 +1020,7 @@ protected void onDraw(Canvas canvas) {
+@@ -1019,6 +1020,7 @@ public class TwoStepVerificationSetupActivity extends BaseFragment {
                  editTextFirstRow.setContentDescription(LocaleController.getString(currentType == TYPE_CREATE_PASSWORD_STEP_1 ? R.string.EnterPassword : R.string.ReEnterPassword));
                  editTextFirstRow.setImeOptions(EditorInfo.IME_ACTION_NEXT | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
                  editTextFirstRow.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);

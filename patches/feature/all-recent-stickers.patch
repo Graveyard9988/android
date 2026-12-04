@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataControl
 index 66e64c4a46..daa0df8c46 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-@@ -918,7 +918,8 @@ public ArrayList<TLRPC.Document> getRecentStickers(int type, boolean firstEmpty)
+@@ -918,7 +918,8 @@ public class MediaDataController extends BaseController {
          if (type == TYPE_PREMIUM_STICKERS) {
              return new ArrayList<>(recentStickers[type]);
          }

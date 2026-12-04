@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.j
 index 1e3719cea5..2965493c07 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -418,6 +418,9 @@ private void sendRequestInternal(TLObject object, RequestDelegate onComplete, Re
+@@ -418,6 +418,9 @@ public class ConnectionsManager extends BaseController {
          if (BuildVars.LOGS_ENABLED) {
              FileLog.d("send request " + object + " with token = " + requestToken);
          }
@@ -12,7 +12,7 @@ index 1e3719cea5..2965493c07 100644
          try {
              NativeByteBuffer buffer = new NativeByteBuffer(object.getObjectSize());
              object.serializeToStream(buffer);
-@@ -610,6 +613,12 @@ public void cancelRequest(int token, boolean notifyServer) {
+@@ -610,6 +613,12 @@ public class ConnectionsManager extends BaseController {
  
      public void cancelRequest(int token, boolean notifyServer, Runnable onCancelled) {
          Utilities.stageQueue.postRunnable(() -> {
@@ -29,7 +29,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivity
 index c6cbb3e42f..ed9201eff0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -8781,6 +8781,22 @@ private void openAiEditor() {
+@@ -8781,6 +8781,22 @@ public class ChatActivityEnterView extends FrameLayout implements
          MessagesController.getGlobalMainSettings().edit().putInt("aihintshown", 3).apply();
          MessagesController.getInstance(currentAccount).getTonesController().load();
          final long dialogId = parentFragment != null ? parentFragment.getDialogId() : dialog_id;
@@ -52,7 +52,7 @@ index c6cbb3e42f..ed9201eff0 100644
          if (richDraftActive) {
              if (richDraftMessage == null) return;
              new AIEditorAlert(getContext(), resourcesProvider)
-@@ -8862,7 +8878,9 @@ private void showAiButton(boolean show_) {
+@@ -8862,7 +8878,9 @@ public class ChatActivityEnterView extends FrameLayout implements
  
          if (shownAiButton == show) return;
          if (show) {
@@ -63,7 +63,7 @@ index c6cbb3e42f..ed9201eff0 100644
          }
          shownAiButton = show;
          aiButton.setVisibility(View.VISIBLE);
-@@ -8887,6 +8905,7 @@ private void showAiButton(boolean show_) {
+@@ -8887,6 +8905,7 @@ public class ChatActivityEnterView extends FrameLayout implements
              }
  
              if (

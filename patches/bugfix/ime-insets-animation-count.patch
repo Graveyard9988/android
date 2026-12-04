@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/inset/Window
 index ed9c88c1ab..47e769d16c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowAnimatedInsetsProvider.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowAnimatedInsetsProvider.java
-@@ -17,6 +17,7 @@
+@@ -17,6 +17,7 @@ import org.telegram.ui.Components.chat.ViewPositionWatcher;
  
  import java.util.ArrayList;
  import java.util.HashMap;
@@ -10,7 +10,7 @@ index ed9c88c1ab..47e769d16c 100644
  import java.util.List;
  
  import me.vkryl.core.BitwiseUtils;
-@@ -63,6 +64,10 @@ public WindowInsetsCompat onProgress(
+@@ -63,6 +64,10 @@ public class WindowAnimatedInsetsProvider extends WindowInsetsAnimationCompat.Ca
      // until its own first frame, so eviction requires missing several consecutive dispatches.
      private static final int INU_ABSENT_DISPATCHES_TO_EVICT = 3;
  
@@ -21,23 +21,24 @@ index ed9c88c1ab..47e769d16c 100644
      public boolean hasActiveAnimations() {
          return !inu_activeImeAnimations.isEmpty();
      }
-@@ -115,7 +120,15 @@ private void inu_pruneStaleAnimations(List<WindowInsetsAnimationCompat> runningA
+@@ -114,8 +119,16 @@ public class WindowAnimatedInsetsProvider extends WindowInsetsAnimationCompat.Ca
+         }
      }
  
-     @Override
++    @Override
 +    public void onPrepare(@NonNull WindowInsetsAnimationCompat animation) {
 +        inu_unstartedAnimations.add(animation);
 +        super.onPrepare(animation);
 +    }
 +
-+    @Override
+     @Override
      public WindowInsetsAnimationCompat.@NonNull BoundsCompat onStart(@NonNull WindowInsetsAnimationCompat animation, WindowInsetsAnimationCompat.@NonNull BoundsCompat bounds) {
 +        inu_unstartedAnimations.remove(animation);
 +        inu_startedAnimations++;
          if (BitwiseUtils.hasFlag(animation.getTypeMask(), WindowInsetsCompat.Type.ime())) {
              inu_trackAnimation(animation);
          }
-@@ -125,6 +138,11 @@ public void onPrepare(@NonNull WindowInsetsAnimationCompat animation) {
+@@ -125,6 +138,11 @@ public class WindowAnimatedInsetsProvider extends WindowInsetsAnimationCompat.Ca
      @Override
      public void onEnd(@NonNull WindowInsetsAnimationCompat animation) {
          super.onEnd(animation);

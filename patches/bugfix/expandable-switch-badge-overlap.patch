@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCheckCell2.ja
 index cef18c2ed7..10538571ce 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCheckCell2.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCheckCell2.java
-@@ -126,6 +126,12 @@ public TextCheckCell2(Context context, Theme.ResourcesProvider resourcesProvider
+@@ -126,6 +126,12 @@ public class TextCheckCell2 extends FrameLayout {
  
      @Override
      protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {

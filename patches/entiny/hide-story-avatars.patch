@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/
 index 52016a455f..d8a10dfe98 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -10941,7 +10941,7 @@ private void inu_fetchLinkedChannelMessage() {
+@@ -10941,7 +10941,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
      }
  
      private boolean needInsetForStories() {
@@ -15,7 +15,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/ProfileStoriesV
 index 80ca8a113e..2b1282e634 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/ProfileStoriesView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/ProfileStoriesView.java
-@@ -498,6 +498,10 @@ public void onAnimationEnd(Animator animation) {
+@@ -498,6 +498,10 @@ public class ProfileStoriesView extends View implements NotificationCenter.Notif
  
      @Override
      protected void dispatchDraw(Canvas canvas) {
@@ -26,7 +26,7 @@ index 80ca8a113e..2b1282e634 100644
          float rright = rightAnimated.set(this.right);
          float avatarPullProgress = Utilities.clamp((avatarContainer.getScaleX() - 1f) / 0.4f, 1f, 0f);
          float insetMain = lerp(dpf2(4f), dpf2(3.5f), avatarPullProgress);
-@@ -1168,6 +1172,9 @@ private float getExpandRight() {
+@@ -1168,6 +1172,9 @@ public class ProfileStoriesView extends View implements NotificationCenter.Notif
  
      @Override
      public boolean onTouchEvent(MotionEvent event) {
@@ -40,7 +40,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesControll
 index 5574b18f4e..fd4b3fcc3f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
-@@ -287,7 +287,7 @@ public TL_stories.PeerStories getStoriesFromFullPeer(long dialogId) {
+@@ -287,7 +287,7 @@ public class StoriesController {
      }
  
      public boolean hasStories() {
@@ -65,7 +65,7 @@ index cd3c6888dc..c0d007bf55 100644
          StoriesController storiesController = MessagesController.getInstance(UserConfig.selectedAccount).getStoriesController();
          boolean hasStories = storiesController.hasStories(dialogId);
          drawAvatarWithStory(dialogId, canvas, avatarImage, UserConfig.getInstance(UserConfig.selectedAccount).getClientUserId() != dialogId && hasStories, params);
-@@ -1295,6 +1300,9 @@ public boolean onAvatarClick(View view, long dialogId) {
+@@ -1295,6 +1300,9 @@ public class StoriesUtilities {
          }
  
          public boolean checkOnTouchEvent(MotionEvent event, View view) {

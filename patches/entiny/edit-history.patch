@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/DownloadControll
 index b445e7d769..724ba180f9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java
-@@ -618,6 +618,7 @@ public boolean canDownloadMedia(MessageObject messageObject) {
+@@ -618,6 +618,7 @@ public class DownloadController extends BaseController implements NotificationCe
          }
          if (messageObject.isHiddenSensitive())
              return false;
@@ -10,7 +10,7 @@ index b445e7d769..724ba180f9 100644
          return canDownloadMediaInternal(messageObject) == 1;
      }
  
-@@ -658,6 +659,7 @@ public int canDownloadMediaType(MessageObject messageObject) {
+@@ -658,6 +659,7 @@ public class DownloadController extends BaseController implements NotificationCe
          }
          if (messageObject.isHiddenSensitive())
              return 0;
@@ -22,7 +22,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.
 index e63619cbbc..f3a7edd7a7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -16873,6 +16873,7 @@ public void putMessages(TLRPC.messages_Messages messages, long dialogId, int loa
+@@ -16873,6 +16873,7 @@ public class MessagesStorage extends BaseController {
                          closeHolesInMedia(dialogId, minId, maxId, -1, threadMessageId);
                      }
                      int count = messages.messages.size();
@@ -30,7 +30,7 @@ index e63619cbbc..f3a7edd7a7 100644
  
                      //load_type == 0 ? backward loading
                      //load_type == 1 ? forward loading
-@@ -16927,6 +16928,7 @@ public void putMessages(TLRPC.messages_Messages messages, long dialogId, int loa
+@@ -16927,6 +16928,7 @@ public class MessagesStorage extends BaseController {
                                      TLRPC.Message oldMessage = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
                                      oldMessage.readAttachPath(data, getUserConfig().clientUserId);
                                      data.reuse();
@@ -38,7 +38,7 @@ index e63619cbbc..f3a7edd7a7 100644
                                      if (reactionUpdates != null) {
                                          reactionUpdates.add(new SavedReactionsUpdate(selfId, oldMessage, message));
                                      }
-@@ -16998,6 +17000,7 @@ public void putMessages(TLRPC.messages_Messages messages, long dialogId, int loa
+@@ -16998,6 +17000,7 @@ public class MessagesStorage extends BaseController {
                              cursor.dispose();
                              cursor = null;
                              if (!exist) {
@@ -50,7 +50,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelp
 index e124f6a81c..1e704210c0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -3146,6 +3146,7 @@ public void editMessage(MessageObject messageObject, TLRPC.TL_inputPollAnswer po
+@@ -3146,6 +3146,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                  messageObject.editingMessageEntities = newMsg.entities;
                  path = newMsg.attachPath;
              } else {
@@ -58,7 +58,7 @@ index e124f6a81c..1e704210c0 100644
                  messageObject.previousMedia = newMsg.media;
                  messageObject.previousMessage = newMsg.message;
                  messageObject.previousMessageEntities = newMsg.entities;
-@@ -3667,6 +3668,7 @@ public int editMessage(MessageObject messageObject, String message, boolean sear
+@@ -3667,6 +3668,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                  req.flags |= TLObject.FLAG_18;
              }
          }

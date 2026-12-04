@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index 57ae1575c7..8fb4599f81 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -3727,6 +3727,7 @@ public boolean checkSpoilersMotionEvent(MotionEvent event, int n) {
+@@ -3727,6 +3727,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                  }
                  desu.inugram.helpers.chat.LinkPreviewSpoilerHelper.onTextSpoilerRevealed(this);
                  invalidate();
@@ -10,7 +10,7 @@ index 57ae1575c7..8fb4599f81 100644
              }));
              if (explanationLayout != null) {
                  for (MessageObject.TextLayoutBlock block : explanationLayout.textLayoutBlocks) {
-@@ -14436,6 +14437,9 @@ public void drawMessageText(float textX, float textY, Canvas canvas, ArrayList<M
+@@ -14436,6 +14437,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
  
                      if (needDrawTextDefault) {
                          SpoilerEffect.renderWithRipple(this, invalidateSpoilersParent, blockSpoilersColor, 0, block.spoilersPatchedTextLayout, 0, block.textLayout, block.spoilers, canvas, currentPosition != null);

@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 1740a49f61..15b6b15828 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -4728,6 +4728,7 @@ public boolean putUser(TLRPC.User user, boolean fromCache, boolean force) {
+@@ -4728,6 +4728,7 @@ public class MessagesController extends BaseController implements NotificationCe
              return false;
          }
          desu.inugram.helpers.LocalPremiumHelper.applyToSelfUser(user, currentAccount);
@@ -10,7 +10,7 @@ index 1740a49f61..15b6b15828 100644
          fromCache = fromCache && user.id / 1000 != 333 && user.id != 777000;
          TLRPC.User oldUser = users.get(user.id);
          if (oldUser == user && !force) {
-@@ -4883,6 +4884,7 @@ public void putChat(final TLRPC.Chat chat, boolean fromCache) {
+@@ -4883,6 +4884,7 @@ public class MessagesController extends BaseController implements NotificationCe
          if (chat == null) {
              return;
          }
@@ -22,7 +22,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedEmoj
 index 21d6ab6c05..e076d907a9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedEmojiDrawable.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedEmojiDrawable.java
-@@ -1285,6 +1285,9 @@ public void draw(@NonNull Canvas canvas) {
+@@ -1285,6 +1285,9 @@ public class AnimatedEmojiDrawable extends Drawable {
                      if (((AnimatedEmojiDrawable) drawables[0]).imageReceiver != null) {
                          ((AnimatedEmojiDrawable) drawables[0]).imageReceiver.setRoundRadius(dp(4));
                      }
@@ -32,7 +32,7 @@ index 21d6ab6c05..e076d907a9 100644
                      if (progress < 1) {
                          float scale = overshootInterpolator.getInterpolation(progress);
                          canvas.scale(scale, scale, bounds.centerX(), bounds.centerY());
-@@ -1564,4 +1567,4 @@ public static void updateAll() {
+@@ -1564,4 +1567,4 @@ public class AnimatedEmojiDrawable extends Drawable {
              }
          }
      }
@@ -43,7 +43,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index a1ee310dc7..d99948d99f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3014,7 +3014,7 @@ public void updateStatus(TLRPC.User user, boolean animated) {
+@@ -3014,7 +3014,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
          Long emojiStatusId = UserObject.getEmojiStatusDocumentId(user);
          statusDrawableGiftId = null;
@@ -52,7 +52,7 @@ index a1ee310dc7..d99948d99f 100644
              final boolean isCollectible = user.emoji_status instanceof TLRPC.TL_emojiStatusCollectible;
              statusDrawable.set(emojiStatusId, animated);
              statusDrawable.setParticles(isCollectible, animated);
-@@ -3029,7 +3029,7 @@ public void updateStatus(TLRPC.User user, boolean animated) {
+@@ -3029,7 +3029,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  showSelectStatusDialog();
              });
              SelectAnimatedEmojiDialog.preload(currentAccount);

@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b
 index 16f2b6aa76..347d641fd0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -2208,7 +2208,7 @@ public void buildLayout() {
+@@ -2208,7 +2208,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                      } else {
                          drawMention = false;
                      }
@@ -15,7 +15,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 9b385e9000..c2389a0556 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -1991,7 +1991,6 @@ public boolean hasDoubleTap(View view, int position) {
+@@ -1991,7 +1991,6 @@ public class ChatActivity extends BaseFragment implements
              if (hasDoubleTap != null) {
                  return hasDoubleTap;
              }
@@ -23,7 +23,7 @@ index 9b385e9000..c2389a0556 100644
              // A double tap over a widget is the widget's (dblclick, docs/sdk-v1.md §5.5): the reaction is outside it.
              if (view instanceof ChatMessageCell && ((ChatMessageCell) view).isWidgetPress()) return false;
              String reactionStringSetting = getMediaDataController().getDoubleTapReaction();
-@@ -2020,7 +2019,7 @@ public boolean hasDoubleTap(View view, int position) {
+@@ -2020,7 +2019,7 @@ public class ChatActivity extends BaseFragment implements
          @Override
          public void onDoubleTap(View view, int position, float x, float y) {
              if (desu.inugram.helpers.chat.DoubleTapActionHelper.onDoubleTap(ChatActivity.this, view, x, y)) return;
@@ -32,7 +32,7 @@ index 9b385e9000..c2389a0556 100644
                  return;
              }
              MessageObject messageObject;
-@@ -33205,7 +33204,7 @@ public void setAutoDeleteHistory(int time, int action) {
+@@ -33205,7 +33204,7 @@ public class ChatActivity extends BaseFragment implements
              final boolean isEphemeral = message != null && message.isEphemeral();
              final boolean isReactionsViewAvailable = !isEphemeral && !suggestEdit && !isSecretChat() && !isInScheduleMode() && currentUser == null && primaryMessage.hasReactions() && (!ChatObject.isChannel(currentChat) || currentChat.megagroup) && !ChatObject.isMonoForum(currentChat) && !availableReacts.isEmpty() && primaryMessage.messageOwner.reactions.can_see_list && !primaryMessage.isSecretMedia();
              final boolean isReactionsAvailable;
@@ -45,7 +45,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/Re
 index 92d50df0c8..a70e999121 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java
-@@ -172,7 +172,7 @@ public void setMessage(MessageObject messageObject, boolean isSmall, boolean isT
+@@ -172,7 +172,7 @@ public class ReactionsLayoutInBubble {
          hasUnreadReactions = false;
          hasPaidReaction = false;
          reactionButtons.clear();

@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/StickerEmojiCell.
 index d168b9ada4..6198baa74c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/StickerEmojiCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/StickerEmojiCell.java
-@@ -251,7 +251,10 @@ public void setSticker(TLRPC.Document document, SendMessagesHelper.ImportingStic
+@@ -251,7 +251,10 @@ public class StickerEmojiCell extends FrameLayout implements NotificationCenter.
                      imageView.setImage(ImageLocation.getForDocument(document), imageFilter, null, null, parentObject, 1);
                  }
              } else {

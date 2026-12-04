@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index d18a788451..cf1eef9807 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -1728,6 +1728,7 @@ public void willHidePhotoViewer() {
+@@ -1728,6 +1728,7 @@ public class ChatActivity extends BaseFragment implements
      private final static int chat_menu_search = -1;
      private final static int chat_menu_options = -2;
      public final static int clear_history = 15;
@@ -10,7 +10,7 @@ index d18a788451..cf1eef9807 100644
      public final static int delete_chat = 16;
      public final static int share_contact = 17;
      private final static int mute = 18;
-@@ -4028,6 +4029,8 @@ public void onItemClick(final int id) {
+@@ -4028,6 +4029,8 @@ public class ChatActivity extends BaseFragment implements
                              BulletinFactory.of(ChatActivity.this).createDownloadBulletin(isMusic ? BulletinFactory.FileType.AUDIOS : BulletinFactory.FileType.UNKNOWNS, count, themeDelegate).show();
                          }
                      });
@@ -19,7 +19,7 @@ index d18a788451..cf1eef9807 100644
                  } else if (id == chat_enc_timer) {
                      if (getParentActivity() == null) {
                          return;
-@@ -4656,6 +4659,9 @@ public void toggleMute() {
+@@ -4656,6 +4659,9 @@ public class ChatActivity extends BaseFragment implements
              if (currentUser != null && currentUser.self && getDialogId() != UserObject.VERIFY) {
                  headerItem.lazilyAddSubItem(add_shortcut, R.drawable.msg_home, LocaleController.getString(R.string.AddShortcut));
              }
@@ -33,7 +33,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListB
 index 8275cbbe12..1ee075be50 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
-@@ -89,7 +89,7 @@ public interface FiltersListBottomSheetDelegate {
+@@ -89,7 +89,7 @@ public class FiltersListBottomSheet extends BottomSheet implements NotificationC
      private final BaseFragment fragment;
      private final TLRPC.Dialog inu_dialog;
  

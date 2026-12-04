@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivity
 index 1498b6f4f1..7a1d9a74ff 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -7967,7 +7967,8 @@ public InputConnection onCreateInputConnection(EditorInfo editorInfo) {
+@@ -7967,7 +7967,8 @@ public class ChatActivityEnterView extends FrameLayout implements
                              return false;
                          }
                      }

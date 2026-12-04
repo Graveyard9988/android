@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index c2389a0556..d0432f7487 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -35455,7 +35455,7 @@ public static void inu_saveMessageToGallery(int currentAccount, Activity parentA
+@@ -35455,7 +35455,7 @@ public class ChatActivity extends BaseFragment implements
                  return;
              }
          }
@@ -11,7 +11,7 @@ index c2389a0556..d0432f7487 100644
      }
  
      public void processSelectedOption(int option) {
-@@ -35759,7 +35759,7 @@ public void processSelectedOption(int option) {
+@@ -35759,7 +35759,7 @@ public class ChatActivity extends BaseFragment implements
                          break;
                      }
                  }
@@ -20,7 +20,7 @@ index c2389a0556..d0432f7487 100644
                  BulletinFactory.createSaveToGalleryBulletin(this, selectedObject.isVideo() && !selectedObject.isLivePhoto(), selectedObject.isLivePhoto(), themeDelegate).show();
                  break;
              }
-@@ -35907,7 +35907,7 @@ public void processSelectedOption(int option) {
+@@ -35907,7 +35907,7 @@ public class ChatActivity extends BaseFragment implements
                              path = f.getPath();
                          }
                      }
@@ -33,7 +33,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index 4552fbdfd2..b70d13a696 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -5060,7 +5060,7 @@ public void onItemClick(int id) {
+@@ -5060,7 +5060,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                                  showDownloadAlert();
                              }
                          } else if (f != null && f.exists()) {
@@ -42,7 +42,7 @@ index 4552fbdfd2..b70d13a696 100644
                          } else {
                              showDownloadAlert();
                          }
-@@ -5118,7 +5118,7 @@ public void onItemClick(int id) {
+@@ -5118,7 +5118,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                                              showDownloadAlert();
                                          }
                                      } else if (f != null && f.exists()) {
@@ -51,7 +51,7 @@ index 4552fbdfd2..b70d13a696 100644
                                      } else {
                                          showDownloadAlert();
                                      }
-@@ -5164,11 +5164,11 @@ public void onItemClick(int id) {
+@@ -5164,11 +5164,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                                              if (videoFileForLivePhoto != null && videoFileForLivePhoto.exists()) {
                                                  MediaController.saveFile(f.toString(), videoFileForLivePhoto.toString(), parentActivity, uri -> AndroidUtilities.runOnUIThread(bulletin));
                                              } else {

@@ -1,9 +1,9 @@
 use crate::{
     Result,
     native_deps::TempDir,
-    patch_stack::{self as stack, Manifest, State, git, jj, run},
+    patch_stack::{self as stack, Manifest, State, git, run},
 };
-use serde_json::{Map, Value};
+use serde_json::Map;
 use std::{ffi::OsStr, path::Path};
 
 pub fn import_commits(
@@ -41,7 +41,7 @@ pub fn import_commits(
             ("GIT_COMMITTER_EMAIL", email),
             ("GIT_COMMITTER_DATE", date),
         ];
-        let message = format!("{}\n", metadata.message);
+        let message = stack::with_trailer(&metadata.message, path);
         parent = run(
             repo_dir,
             "git",
@@ -72,20 +72,21 @@ pub fn setup_stack(
     patches: &Manifest,
     force: bool,
 ) -> Result<()> {
+    if stack::rebasing(repo_dir)? {
+        return Err("Finish or abort the rebase before running setup".into());
+    }
     let paths = patches.keys().collect::<Vec<_>>();
     let published = stack::fingerprint(root, patches, &stack::format_manifest(patches))?;
-    let state = stack::read_state(repo_dir)?;
-    let initialized = repo_dir.join(".jj").exists();
-    if let Some(state) = state.filter(|_| !force) {
-        let same = state.base()? == base
-            && state.0.get("published").and_then(Value::as_str) == Some(&published)
+    if let Some(state) = stack::read_state(repo_dir)?.filter(|_| !force) {
+        let same = stack::current_base(repo_dir, &state)? == base
+            && state.get("published") == Some(&published)
             && {
-                let changes = stack::changes(repo_dir, base, stack::BOOKMARK)?;
+                let changes = stack::changes(repo_dir, base, stack::BRANCH)?;
                 changes.len() == paths.len()
                     && changes
                         .iter()
                         .zip(&paths)
-                        .all(|(c, path)| state.name(&c.id) == Some(path.as_str()))
+                        .all(|(c, path)| c.path.as_deref() == Some(path.as_str()))
             };
         if !same {
             return Err(
@@ -95,56 +96,44 @@ pub fn setup_stack(
         return Ok(());
     }
 
-    ensure_clean(repo_dir, "Worktree must be clean before setup")?;
-    let reference = format!("refs/heads/{}", stack::BOOKMARK);
+    ensure_clean(repo_dir, "Worktree must be clean before setup", false)?;
+    let reference = format!("refs/heads/{}", stack::BRANCH);
     let existing = git(
         repo_dir,
-        &["for-each-ref", "--format=%(refname)", &reference],
+        &["for-each-ref", "--format=%(objectname)", &reference],
     )?;
-    if !existing.is_empty() && !force {
-        return Err(
-            "Existing inugram branch has no stack metadata. Inspect it before running setup --force."
-                .into(),
-        );
+    if !existing.is_empty() {
+        if !force {
+            return Err(
+                "Existing inugram branch has no stack metadata. Inspect it before running setup --force."
+                    .into(),
+            );
+        }
+        git(repo_dir, &["update-ref", "refs/entiny/backup", &existing])?;
     }
     let commits = import_commits(root, repo_dir, base, patches, false)?;
     let tip = commits.last().map_or(base, String::as_str);
-
-    if !initialized {
-        if git(repo_dir, &["branch", "--show-current"])? != stack::BOOKMARK
-            || git(repo_dir, &["rev-parse", "HEAD"])? != tip
-        {
-            git(repo_dir, &["checkout", "-B", stack::BOOKMARK, tip])?;
-        }
-        jj(repo_dir, &["git", "init", "--colocate"])?;
-    } else {
-        if force && jj(repo_dir, &["log", "-r", "@", "--no-graph", "-T", "empty"])? != "true" {
-            return Err("Save the current Jujutsu change before running setup --force".into());
-        }
-        git(repo_dir, &["update-ref", &reference, tip])?;
-        jj(repo_dir, &["git", "import"])?;
-        jj(repo_dir, &["new", stack::BOOKMARK])?;
-    }
-    let changes = stack::changes(repo_dir, base, stack::BOOKMARK)?;
-    if changes.len() != paths.len() || changes.iter().zip(&commits).any(|(c, id)| &c.commit != id) {
-        return Err("Imported Jujutsu history differs from patches.toml".into());
-    }
-    let names = changes
-        .iter()
-        .zip(&paths)
-        .map(|(c, path)| (c.id.clone(), Value::from(path.as_str())))
-        .collect::<Map<_, _>>();
+    git(repo_dir, &["checkout", "-B", stack::BRANCH, tip])?;
     let mut state = State(Map::new());
     state.set("base", base);
     state.set("published", &published);
-    state.0.insert("names".to_owned(), Value::Object(names));
     stack::write_state(repo_dir, &state)
 }
 
-pub fn ensure_clean(repo_dir: &Path, message: &str) -> Result<()> {
+pub fn ensure_clean(repo_dir: &Path, message: &str, untracked: bool) -> Result<()> {
+    let untracked = if untracked {
+        "--untracked-files=normal"
+    } else {
+        "--untracked-files=no"
+    };
     let dirty = git(
         repo_dir,
-        &["status", "--porcelain", "--ignore-submodules=all"],
+        &[
+            "status",
+            "--porcelain",
+            "--ignore-submodules=all",
+            untracked,
+        ],
     )?;
     let staged = git(
         repo_dir,

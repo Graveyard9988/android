@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataControl
 index 15cbfb108c..a756232e11 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-@@ -6857,6 +6857,7 @@ private void broadcastReplyMessages(ArrayList<TLRPC.Message> result, LongSparseA
+@@ -6857,6 +6857,7 @@ public class MediaDataController extends BaseController {
                  if (arrayList != null) {
                      for (int b = 0; b < arrayList.size(); b++) {
                          MessageObject m = arrayList.get(b);
@@ -14,7 +14,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.ja
 index 972d65d688..6c70ccfb2c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -810,6 +810,7 @@ public void copyStableParams(MessageObject old) {
+@@ -810,6 +810,7 @@ public class MessageObject {
              }
          }
          isSpoilersRevealed = old.isSpoilersRevealed;
@@ -26,7 +26,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 33f42a2cd8..cd57e9429b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -19150,6 +19150,7 @@ public boolean processUpdateArray(ArrayList<TLRPC.Update> updates, ArrayList<TLR
+@@ -19150,6 +19150,7 @@ public class MessagesController extends BaseController implements NotificationCe
                                      updateDialogs = true;
                                      break;
                                  } else if (oldObject.getDialogId() == newMessage.getDialogId() && oldObject.messageOwner.action instanceof TLRPC.TL_messageActionPinMessage && oldObject.replyMessageObject != null && oldObject.replyMessageObject.getId() == newMessage.getId()) {
@@ -38,7 +38,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 2157c5b3de..88c15c5a95 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -26838,6 +26838,7 @@ private void updateReplyMessageOwners(int id, MessageObject update) {
+@@ -26838,6 +26838,7 @@ public class ChatActivity extends BaseFragment implements
                  if (update == null) {
                      object.replyMessageObject = emptyMessage;
                  } else {

@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/MessageDrawab
 index 589b5f9ade..dec4b91ec6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/MessageDrawable.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/MessageDrawable.java
-@@ -407,17 +407,13 @@ public Drawable getBackgroundDrawable() {
+@@ -407,17 +407,13 @@ public class MessageDrawable extends Drawable {
          boolean drawWithShadow = shadow && gradientShader == null && !isSelected && !isCrossfadeBackground && !isCompact();
          int shadowColor = getColor(isOut ? Theme.key_chat_outBubbleShadow : Theme.key_chat_inBubbleShadow);
          if (lastDrawWithShadow != drawWithShadow || currentBackgroundDrawableRadius[idx2][idx] != newRad || (drawWithShadow && shadowDrawableColor[idx] != shadowColor) || backgroundDrawableColor[idx2][idx] != color) {
@@ -21,21 +21,20 @@ index 589b5f9ade..dec4b91ec6 100644
                      Paint shadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
  
                      LinearGradient gradientShader = new LinearGradient(0, 0, 0, dp(40), new int[]{0x155F6569, 0x295F6569}, null, Shader.TileMode.CLAMP);
-@@ -447,14 +443,19 @@ public Drawable getBackgroundDrawable() {
+@@ -447,14 +443,19 @@ public class MessageDrawable extends Drawable {
                  draw(canvas, shadowPaint);
  
                  backgroundDrawable[idx2][idx] = new NinePatchDrawable(bitmap, getByteBuffer(bitmap.getWidth() / 2 - 1, bitmap.getWidth() / 2 + 1, bitmap.getHeight() / 2 - 1, bitmap.getHeight() / 2 + 1, color).array(), new Rect(), null);
+-                setBounds(backupRect);
 +                currentBackgroundDrawableRadius[idx2][idx] = newRad;
 +                if (drawWithShadow) {
 +                    shadowDrawableColor[idx] = shadowColor;
 +                }
 +                backgroundDrawableColor[idx2][idx] = color;
-+            } catch (Throwable ignore) {
-+
+             } catch (Throwable ignore) {
+ 
 +            } finally {
-                 setBounds(backupRect);
--            } catch (Throwable ignore) {
--
++                setBounds(backupRect);
              }
              renderingBackgroundCache = false;
          }
@@ -44,7 +43,7 @@ index 589b5f9ade..dec4b91ec6 100644
          return backgroundDrawable[idx2][idx];
      }
  
-@@ -515,10 +516,6 @@ public Drawable getShadowDrawable() {
+@@ -515,10 +516,6 @@ public class MessageDrawable extends Drawable {
          }
          boolean forceSetColor = false;
          if (currentShadowDrawableRadius[idx] != newRad) {
@@ -55,7 +54,7 @@ index 589b5f9ade..dec4b91ec6 100644
              try {
                  Bitmap bitmap = Bitmap.createBitmap(dp(50), dp(40), Bitmap.Config.ARGB_8888);
                  Canvas canvas = new Canvas(bitmap);
-@@ -546,9 +543,14 @@ public Drawable getShadowDrawable() {
+@@ -546,9 +543,14 @@ public class MessageDrawable extends Drawable {
                      draw(canvas, shadowPaint);
                  }
  

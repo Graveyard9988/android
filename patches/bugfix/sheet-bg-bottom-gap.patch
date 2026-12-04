@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListB
 index 27ae1260d8..3438732855 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
-@@ -166,7 +166,6 @@ protected void onDraw(Canvas canvas) {
+@@ -166,7 +166,6 @@ public class FiltersListBottomSheet extends BottomSheet implements NotificationC
                  int statusBarHeight = 0;
                  float radProgress = 1.0f;
                  top += AndroidUtilities.statusBarHeight;
@@ -14,7 +14,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/PhonebookSha
 index f7812f1e8a..a36b52be00 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/PhonebookShareAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/PhonebookShareAlert.java
-@@ -442,7 +442,6 @@ protected void onDraw(Canvas canvas) {
+@@ -442,7 +442,6 @@ public class PhonebookShareAlert extends BottomSheet {
  
                  if (Build.VERSION.SDK_INT >= 21) {
                      top += AndroidUtilities.statusBarHeight;
@@ -26,7 +26,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ThemeEditorV
 index ee861ec4cc..9b7bd631c6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ThemeEditorView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ThemeEditorView.java
-@@ -792,7 +792,6 @@ protected void onDraw(@NonNull Canvas canvas) {
+@@ -792,7 +792,6 @@ public class ThemeEditorView {
                      if (!isFullscreen) {
                          top += AndroidUtilities.statusBarHeight;
                          y += AndroidUtilities.statusBarHeight;
@@ -38,7 +38,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/UsersAlertBa
 index ee959d89c2..276b1453b0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/UsersAlertBase.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/UsersAlertBase.java
-@@ -523,7 +523,6 @@ protected void onDraw(Canvas canvas) {
+@@ -523,7 +523,6 @@ public class UsersAlertBase extends BottomSheet {
              if (Build.VERSION.SDK_INT >= 21) {
                  top += AndroidUtilities.statusBarHeight;
                  y += AndroidUtilities.statusBarHeight;

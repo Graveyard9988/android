@@ -10,7 +10,7 @@ index ee25a5a95a..344f189ac1 100644
  
      private RecyclerListView cameraPhotoRecyclerView;
      private LinearLayoutManager cameraPhotoLayoutManager;
-@@ -2626,6 +2627,7 @@ public void showCamera() {
+@@ -2626,6 +2627,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
          if (parentAlert.paused || !mediaEnabled || !CameraView.isCameraAllowed()) {
              return;
          }
@@ -18,7 +18,7 @@ index ee25a5a95a..344f189ac1 100644
          if (cameraView == null) {
              final boolean lazy = !LiteMode.isEnabled(LiteMode.FLAGS_CHAT);
              cameraView = new CameraViewInternal(getContext(), isCameraFrontfaceBeforeEnteringEditMode != null ? isCameraFrontfaceBeforeEnteringEditMode : parentAlert.openWithFrontFaceCamera, lazy);
-@@ -4872,6 +4874,7 @@ private void draw(@Nullable Canvas c, @NonNull RecyclerView parent, @Nullable IB
+@@ -4872,6 +4874,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                      if (builder != null) {
                          builder.unsupported();
                      }
@@ -26,7 +26,7 @@ index ee25a5a95a..344f189ac1 100644
                      return;
                  }
              }
-@@ -4879,6 +4882,7 @@ private void draw(@Nullable Canvas c, @NonNull RecyclerView parent, @Nullable IB
+@@ -4879,6 +4882,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
              final int left = viewHolder.itemView.getLeft();
              final int right = left + itemSize;
              final int bottom = top + desu.inugram.helpers.chat.AttachCameraHelper.cameraTileHeight(itemSize, dp(GAP));

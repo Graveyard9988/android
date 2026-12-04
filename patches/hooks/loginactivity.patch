@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java b/TM
 index ee61f9b615..d08b9345c2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-@@ -127,6 +127,7 @@
+@@ -127,6 +127,7 @@ import org.telegram.messenger.MessagesStorage;
  import org.telegram.messenger.NotificationCenter;
  import org.telegram.messenger.PasskeysController;
  import org.telegram.messenger.PushListenerController;
@@ -27,7 +27,7 @@ index ee61f9b615..d08b9345c2 100644
      private ProxyDrawable proxyDrawable;
  
      // Open animation stuff
-@@ -591,6 +593,9 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -591,6 +593,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                  marginLayoutParams = (MarginLayoutParams) proxyButtonView.getLayoutParams();
                  marginLayoutParams.topMargin = AndroidUtilities.dp(16) + statusBarHeight;
  
@@ -37,7 +37,7 @@ index ee61f9b615..d08b9345c2 100644
                  marginLayoutParams = (MarginLayoutParams) radialProgressView.getLayoutParams();
                  marginLayoutParams.topMargin = AndroidUtilities.dp(16) + statusBarHeight;
  
-@@ -781,15 +786,17 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -781,15 +786,17 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
          proxyButtonView.setOnClickListener(v -> presentFragment(new ProxyListActivity()));
          proxyButtonView.setAlpha(0f);
          proxyButtonView.setVisibility(View.GONE);
@@ -57,7 +57,7 @@ index ee61f9b615..d08b9345c2 100644
  
          floatingButtonIcon = new TransformableLoginButtonView(context);
          floatingButtonIcon.setTransformType(TransformableLoginButtonView.TRANSFORM_OPEN_ARROW);
-@@ -1659,7 +1666,7 @@ private void fakeSuccess() {
+@@ -1659,7 +1666,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
          onAuthSuccess(res);
      }
  
@@ -66,7 +66,7 @@ index ee61f9b615..d08b9345c2 100644
          onAuthSuccess(res, false);
      }
  
-@@ -3303,9 +3310,6 @@ public void onShow() {
+@@ -3303,9 +3310,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                          }
                      }
                  }

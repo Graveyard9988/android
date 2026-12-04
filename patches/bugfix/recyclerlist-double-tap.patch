@@ -10,7 +10,7 @@ index 57293d468d..a9d73d08e7 100644
      private int currentChildPosition;
      private boolean interceptedByChild;
      private boolean wasPressed;
-@@ -1150,7 +1151,7 @@ public boolean onSingleTapConfirmed(MotionEvent e) {
+@@ -1150,7 +1151,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
  
                  @Override
                  public boolean onDoubleTap(MotionEvent e) {
@@ -19,7 +19,7 @@ index 57293d468d..a9d73d08e7 100644
                          onItemClickListenerExtended.onDoubleTap(doubleTapView, currentChildPosition, e.getX(), e.getY());
                          doubleTapView = null;
                          return true;
-@@ -1242,7 +1243,7 @@ public boolean onDown(MotionEvent e) {
+@@ -1242,7 +1243,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
  
                  @Override
                  public boolean hasDoubleTap(MotionEvent e) {

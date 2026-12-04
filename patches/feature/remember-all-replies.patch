@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 1170272650..869bdf745b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -357,6 +357,7 @@
+@@ -357,6 +357,7 @@ import java.io.FileWriter;
  import java.io.InputStream;
  import java.io.InputStreamReader;
  import java.net.URLDecoder;
@@ -10,7 +10,7 @@ index 1170272650..869bdf745b 100644
  import java.util.ArrayList;
  import java.util.Arrays;
  import java.util.Calendar;
-@@ -995,6 +996,7 @@ public int getColor(int key) {
+@@ -995,6 +996,7 @@ public class ChatActivity extends BaseFragment implements
      private boolean needSelectFromMessageId;
      private int returnToMessageId;
      private int returnToLoadIndex;
@@ -18,7 +18,7 @@ index 1170272650..869bdf745b 100644
      private int createUnreadMessageAfterId;
      private boolean createUnreadMessageAfterIdLoading;
      private boolean loadingFromOldPosition;
-@@ -11315,6 +11317,12 @@ public void onPageDownClicked() {
+@@ -11315,6 +11317,12 @@ public class ChatActivity extends BaseFragment implements
          final Runnable inCaseLoading = () -> {
              sideControlsButtonsLayout.setButtonLoading(ChatActivitySideControlsButtonsLayout.BUTTON_PAGE_DOWN, true, true);
          };
@@ -31,7 +31,7 @@ index 1170272650..869bdf745b 100644
          if (createUnreadMessageAfterId != 0) {
              scrollToMessageId(createUnreadMessageAfterId, 0, false, returnToLoadIndex, true, 0, null, inCaseLoading);
          } else if (returnToMessageId > 0) {
-@@ -11329,6 +11337,12 @@ public void onPageDownClicked() {
+@@ -11329,6 +11337,12 @@ public class ChatActivity extends BaseFragment implements
          }
      }
  
@@ -44,7 +44,7 @@ index 1170272650..869bdf745b 100644
      public ActionBarMenuItem getHeaderItem() {
          return headerItem;
      }
-@@ -18239,6 +18253,10 @@ public void scrollToMessageId(int id, int fromMessageId, boolean select, int loa
+@@ -18239,6 +18253,10 @@ public class ChatActivity extends BaseFragment implements
                  showFloatingTopicView(false);
              }
          }
@@ -55,7 +55,7 @@ index 1170272650..869bdf745b 100644
          returnToMessageId = fromMessageId;
          returnToLoadIndex = loadIndex;
          needSelectFromMessageId = select;
-@@ -18276,6 +18294,8 @@ private void updatePagedownButtonVisibility(boolean animated) {
+@@ -18276,6 +18294,8 @@ public class ChatActivity extends BaseFragment implements
          } else {
              returnToMessageId = 0;
              newUnreadMessageCount = 0;
@@ -64,7 +64,7 @@ index 1170272650..869bdf745b 100644
          }
  
          // [DICTATION] hidden while dictating (the growing field scrolls the list), without dropping what it returns to
-@@ -48430,6 +48450,8 @@ private void onSideControlButtonOnClick(int buttonId, View v) {
+@@ -48430,6 +48450,8 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private void goToNextOrPrevSearchMessage(boolean searchUp) {
@@ -73,7 +73,7 @@ index 1170272650..869bdf745b 100644
          if (chatMode == MODE_SEARCH) {
              HashtagSearchController.getInstance(currentAccount).jumpToMessage(classGuid, hashtagSearchSelectedIndex + (searchUp ? 1 : -1), searchType);
          } else {
-@@ -48490,6 +48512,13 @@ private void loadLastUnreadMention() {
+@@ -48490,6 +48512,13 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private boolean onSideControlButtonOnLongClick(int buttonId, View view) {
@@ -91,7 +91,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/buttons
 index 31f7f83e2b..72d412508a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/buttons/ChatActivityBlurredRoundButton.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/buttons/ChatActivityBlurredRoundButton.java
-@@ -86,6 +86,14 @@ public void setIcon(@DrawableRes int resId, int size) {
+@@ -86,6 +86,14 @@ public class ChatActivityBlurredRoundButton extends FrameLayout implements Facto
          imageView.setImageResource(resId);
      }
  
@@ -110,7 +110,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/buttons
 index 94dd8e6616..9b90d6e2dc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/buttons/ChatActivityBlurredRoundPageDownButton.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/buttons/ChatActivityBlurredRoundPageDownButton.java
-@@ -75,6 +75,10 @@ public void setEnabled(boolean enabled, boolean animated) {
+@@ -75,6 +75,10 @@ public class ChatActivityBlurredRoundPageDownButton extends FrameLayout {
          buttonView.setEnabled(enabled, animated);
      }
  
@@ -125,7 +125,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts
 index a23f816a30..9f76326243 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivitySideControlsButtonsLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivitySideControlsButtonsLayout.java
-@@ -127,6 +127,18 @@ public void setButtonCount(final int buttonId, int count, boolean animated) {
+@@ -127,6 +127,18 @@ public class ChatActivitySideControlsButtonsLayout extends FrameLayout implement
          }
      }
  
@@ -144,7 +144,7 @@ index a23f816a30..9f76326243 100644
      public void setButtonLoading(final int buttonId, boolean loading, boolean animated) {
          getOrCreatePendingState(buttonId).loading = loading;
          final ButtonHolder holder = buttonHolders[buttonId];
-@@ -234,7 +246,7 @@ private ButtonHolder getOrCreateButtonHolder(final int buttonId) {
+@@ -234,7 +246,7 @@ public class ChatActivitySideControlsButtonsLayout extends FrameLayout implement
                  resourcesProvider,
                  blurredBackgroundDrawableViewFactory,
                  colorProvider,
@@ -153,7 +153,7 @@ index a23f816a30..9f76326243 100644
              );
  
              button.setPivotX(dp(size / 2f));
-@@ -300,5 +312,6 @@ private static class ButtonPendingState {
+@@ -300,5 +312,6 @@ public class ChatActivitySideControlsButtonsLayout extends FrameLayout implement
          public int count = 0;
          public boolean loading = false;
          public boolean enabled = true;

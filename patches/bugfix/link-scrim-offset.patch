@@ -10,7 +10,7 @@ index c9144b4e72..2135eedcf6 100644
  
      public ScrimOptions(@NonNull Context context, Theme.ResourcesProvider resourcesProvider) {
          super(context, R.style.TransparentDialog);
-@@ -442,7 +443,7 @@ public void layout() {
+@@ -442,7 +443,7 @@ public class ScrimOptions extends Dialog {
                      optionsView.setPivotX(optionsView.getMeasuredWidth() - dp(6));
                      optionsContainer.setX(Math.max(dp(8), boundsRight + dp(4) - optionsContainer.getMeasuredWidth()) - containerView.getX());
                  }
@@ -19,7 +19,7 @@ index c9144b4e72..2135eedcf6 100644
                  scrimDrawableTy1 = 0f;
              }
  
-@@ -785,6 +786,7 @@ public int getOpacity() {
+@@ -785,6 +786,7 @@ public class ScrimOptions extends Dialog {
                  scrimDrawableTy2 -= (top + pathBounds.height()) - (AndroidUtilities.displaySize.y - AndroidUtilities.statusBarHeight - AndroidUtilities.navigationBarHeight - dp(8));
              }
              if (realPathBounds != null) {

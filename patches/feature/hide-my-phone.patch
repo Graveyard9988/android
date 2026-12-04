@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/
 index 4d40a564ff..b42a6fdbc6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -13747,7 +13747,7 @@ public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
+@@ -13747,7 +13747,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                          if (user != null && !TextUtils.isEmpty(vcardPhone)) {
                              text = PhoneFormat.getInstance().format("+" + vcardPhone);
                              phoneNumber = vcardPhone;
@@ -15,7 +15,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b
 index e17378a806..23529d216a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -535,7 +535,7 @@ public void setInfo(TLRPC.User user) {
+@@ -535,7 +535,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
          titleView.setText(Emoji.replaceEmoji(UserObject.getUserName(user), titleView.getPaint().getFontMetricsInt(), false));
          final StringBuilder sb = new StringBuilder();
          if (user != null) {

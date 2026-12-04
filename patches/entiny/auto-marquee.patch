@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.jav
 index 58dd7e78a2..b79af1dfa2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-@@ -100,6 +100,7 @@ public boolean canOpenMenu() {
+@@ -100,6 +100,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
      private BlurredBackgroundDrawable glassDrawable;
      private BlurredBackgroundDrawable glassDrawableBack;
      private BlurredBackgroundDrawable glassDrawableMenu;
@@ -10,7 +10,7 @@ index 58dd7e78a2..b79af1dfa2 100644
      public boolean inu_nonIsland;
      private INavigationLayout.BackButtonState backButtonState = INavigationLayout.BackButtonState.BACK;
      public ImageView backButtonImageView;
-@@ -208,6 +209,10 @@ public ActionBar(Context context, Theme.ResourcesProvider resourcesProvider) {
+@@ -208,6 +209,10 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
  
      private ChatAvatarContainer chatAvatarContainer;
      public boolean doNotDrawCenterGlass;
@@ -21,7 +21,7 @@ index 58dd7e78a2..b79af1dfa2 100644
  
      public void setGlassOnlyBack() {
          glassOnlyBack = true;
-@@ -217,6 +222,51 @@ public void setChatAvatarContainer(ChatAvatarContainer chatAvatarContainer) {
+@@ -217,6 +222,51 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
          this.chatAvatarContainer = chatAvatarContainer;
      }
  
@@ -73,7 +73,7 @@ index 58dd7e78a2..b79af1dfa2 100644
      public void setupGlass(BlurredBackgroundDrawableViewFactory factory, BlurredBackgroundColorProvider colorProvider) {
          setupGlass(factory, colorProvider, false);
      }
-@@ -607,8 +657,11 @@ private void createSubtitleTextView() {
+@@ -607,8 +657,11 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
          if (subtitleTextView != null) {
              return;
          }
@@ -86,7 +86,7 @@ index 58dd7e78a2..b79af1dfa2 100644
          subtitleTextView.setVisibility(GONE);
          ThemeBind.textColor(subtitleTextView, Theme.key_actionBarDefaultSubtitle, resourcesProvider);
          addView(subtitleTextView, 0, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.TOP));
-@@ -660,7 +713,14 @@ private void createTitleTextView(int i) {
+@@ -660,7 +713,14 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
          if (titleTextView[i] != null) {
              return;
          }
@@ -101,7 +101,7 @@ index 58dd7e78a2..b79af1dfa2 100644
          titleTextView[i].setGravity(isCenterTitle || centerTitleAndGlass ? Gravity.CENTER : Gravity.LEFT | Gravity.CENTER_VERTICAL);
          if (titleColorToSet != 0) {
              titleTextView[i].setTextColor(titleColorToSet);
-@@ -713,6 +773,46 @@ public void setCenterTitleAndGlass(boolean value) {
+@@ -713,6 +773,46 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
          invalidate();
      }
  
@@ -148,7 +148,7 @@ index 58dd7e78a2..b79af1dfa2 100644
      public void setTitleRightMargin(int value) {
          titleRightMargin = value;
      }
-@@ -1576,6 +1676,13 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -1576,6 +1676,13 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
          int actionBarHeight = getCurrentActionBarHeight();
          int actionBarHeightSpec = MeasureSpec.makeMeasureSpec(actionBarHeight, MeasureSpec.EXACTLY);
  
@@ -162,7 +162,7 @@ index 58dd7e78a2..b79af1dfa2 100644
          ignoreLayoutRequest = true;
          if (actionModeTop != null) {
              FrameLayout.LayoutParams layoutParams = (FrameLayout.LayoutParams) actionModeTop.getLayoutParams();
-@@ -1588,6 +1695,11 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -1588,6 +1695,11 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
  
          setMeasuredDimension(width, actionBarHeight + (occupyStatusBar ? AndroidUtilities.statusBarHeight : 0) + extraHeight);
  
@@ -174,7 +174,7 @@ index 58dd7e78a2..b79af1dfa2 100644
          int textLeft;
          if (backButtonImageView != null && backButtonImageView.getVisibility() != GONE) {
              backButtonImageView.measure(MeasureSpec.makeMeasureSpec(dp(54), MeasureSpec.EXACTLY), actionBarHeightSpec);
-@@ -1595,6 +1707,9 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -1595,6 +1707,9 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
          } else {
              textLeft = dp(AndroidUtilities.isTablet() ? 26 : 18);
          }
@@ -184,7 +184,7 @@ index 58dd7e78a2..b79af1dfa2 100644
          // textLeft += additionalTextLeft;
  
          if (menu != null && menu.getVisibility() != GONE) {
-@@ -1660,6 +1775,9 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -1660,6 +1775,9 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                  }
  
                  if (titleTextView[i] != null && titleTextView[i].getVisibility() != GONE) {
@@ -194,7 +194,7 @@ index 58dd7e78a2..b79af1dfa2 100644
                      titleTextView[i].measure(MeasureSpec.makeMeasureSpec(availableWidth, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(dp(24) + titleTextView[i].getPaddingTop() + titleTextView[i].getPaddingBottom(), MeasureSpec.AT_MOST));
                      if (centerScale) {
                          CharSequence text = titleTextView[i].getText();
-@@ -1707,12 +1825,16 @@ public void setMenuOffsetSuppressed(boolean menuOffsetSuppressed) {
+@@ -1707,12 +1825,16 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
  
      @Override
      protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
@@ -211,7 +211,7 @@ index 58dd7e78a2..b79af1dfa2 100644
          int textLeft;
          if (backButtonImageView != null && backButtonImageView.getVisibility() != GONE) {
              backButtonImageView.layout(0, additionalTop, backButtonImageView.getMeasuredWidth(), additionalTop + backButtonImageView.getMeasuredHeight());
-@@ -1720,11 +1842,30 @@ protected void onLayout(boolean changed, int left, int top, int right, int botto
+@@ -1720,11 +1842,30 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
          } else {
              textLeft = glassMode ? dp(24) : dp(AndroidUtilities.isTablet() ? 26 : 18);
          }
@@ -242,7 +242,7 @@ index 58dd7e78a2..b79af1dfa2 100644
          }
  
          for (int i = 0; i < 2; i++) {
-@@ -1739,6 +1880,14 @@ protected void onLayout(boolean changed, int left, int top, int right, int botto
+@@ -1739,6 +1880,14 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                          textTop = (getCurrentActionBarHeight() - titleTextView[i].getTextHeight()) / 2;
                      }
                  }
@@ -257,7 +257,7 @@ index 58dd7e78a2..b79af1dfa2 100644
                  int titleLeft = centerTitleAndGlass ? (getMeasuredWidth() - titleTextView[i].getMeasuredWidth()) / 2 : textLeft;
                  titleTextView[i].layout(titleLeft, additionalTop + textTop - titleTextView[i].getPaddingTop(), titleLeft + titleTextView[i].getMeasuredWidth(), additionalTop + textTop + titleTextView[i].getTextHeight() - titleTextView[i].getPaddingTop() + titleTextView[i].getPaddingBottom());
              }
-@@ -1749,13 +1898,27 @@ protected void onLayout(boolean changed, int left, int top, int right, int botto
+@@ -1749,13 +1898,27 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
          }
          if (subtitleTextView != null && subtitleTextView.getVisibility() != GONE) {
              int textTop = getCurrentActionBarHeight() / 2 + (getCurrentActionBarHeight() / 2 - subtitleTextView.getTextHeight()) / 2 - dp(2);
@@ -286,7 +286,7 @@ index 58dd7e78a2..b79af1dfa2 100644
          }
  
          if (avatarSearchImageView != null) {
-@@ -1813,6 +1976,8 @@ protected void onLayout(boolean changed, int left, int top, int right, int botto
+@@ -1813,6 +1976,8 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
              }
              child.layout(childLeft, childTop, childLeft + width, childTop + height);
          }
@@ -295,7 +295,7 @@ index 58dd7e78a2..b79af1dfa2 100644
      }
  
      public void onMenuButtonPressed() {
-@@ -2465,8 +2630,163 @@ public void draw(@NonNull Canvas canvas) {
+@@ -2465,8 +2630,163 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
          super.draw(canvas);
      }
  
@@ -459,7 +459,7 @@ index 58dd7e78a2..b79af1dfa2 100644
          if (drawSectionsBackground) {
              final int color = Theme.multAlpha(getThemedColor(Theme.key_windowBackgroundGray), customHeaderAlpha / 255f);
  
-@@ -2523,33 +2843,10 @@ protected void dispatchDraw(Canvas canvas) {
+@@ -2523,33 +2843,10 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                      glassDrawable.draw(canvas);
                  }
              } else {
@@ -521,7 +521,7 @@ index fd222720ed..49592a5265 100644
      private float touchDownX, touchDownY;
  
      private AnimatedEmojiSpan.EmojiGroupedSpans emojiStack;
-@@ -206,6 +211,7 @@ public void setTextSizePx(int newSize) {
+@@ -206,6 +211,7 @@ public class SimpleTextView extends View implements Drawable.Callback {
              return;
          }
          textPaint.setTextSize(newSize);
@@ -529,7 +529,7 @@ index fd222720ed..49592a5265 100644
          if (!recreateLayoutMaybe()) {
              invalidate();
          }
-@@ -303,6 +309,7 @@ public void setGravity(int value) {
+@@ -303,6 +309,7 @@ public class SimpleTextView extends View implements Drawable.Callback {
  
      public void setTypeface(Typeface typeface) {
          textPaint.setTypeface(typeface);
@@ -537,7 +537,7 @@ index fd222720ed..49592a5265 100644
      }
  
      public int getSideDrawablesSize() {
-@@ -321,6 +328,12 @@ public int getSideDrawablesSize() {
+@@ -321,6 +328,12 @@ public class SimpleTextView extends View implements Drawable.Callback {
          return size;
      }
  
@@ -550,7 +550,7 @@ index fd222720ed..49592a5265 100644
      public TextPaint getPaint() {
          return textPaint;
      }
-@@ -340,7 +353,8 @@ private void calcOffset(int width) {
+@@ -340,7 +353,8 @@ public class SimpleTextView extends View implements Drawable.Callback {
              }
  
              if ((gravity & Gravity.HORIZONTAL_GRAVITY_MASK) == Gravity.CENTER_HORIZONTAL) {
@@ -560,7 +560,7 @@ index fd222720ed..49592a5265 100644
              } else if ((gravity & Gravity.HORIZONTAL_GRAVITY_MASK) == Gravity.LEFT) {
                  if (firstLineLayout != null) {
                      offsetX = -(int) firstLineLayout.getLineLeft(0);
-@@ -709,6 +723,7 @@ public boolean setText(CharSequence value, boolean force) {
+@@ -709,6 +723,7 @@ public class SimpleTextView extends View implements Drawable.Callback {
              return false;
          }
          text = value;
@@ -568,7 +568,7 @@ index fd222720ed..49592a5265 100644
          currentScrollDelay = SCROLL_DELAY_MS;
          recreateLayoutMaybe();
          return true;
-@@ -1185,17 +1200,22 @@ public int getMaxTextWidth() {
+@@ -1185,17 +1200,22 @@ public class SimpleTextView extends View implements Drawable.Callback {
          return getMeasuredWidth() - (rightDrawableOutside && rightDrawable != null ? rightDrawable.getIntrinsicWidth() + drawablePadding : 0) - (rightDrawableOutside && rightDrawable2 != null ? rightDrawable2.getIntrinsicWidth() + drawablePadding : 0);
      }
  
@@ -596,7 +596,7 @@ index fd222720ed..49592a5265 100644
      }
  
      private void drawLayout(Canvas canvas) {
-@@ -1347,14 +1367,6 @@ public boolean getRightDrawableOutside() {
+@@ -1347,14 +1367,6 @@ public class SimpleTextView extends View implements Drawable.Callback {
          return rightDrawableOutside;
      }
  
@@ -611,7 +611,7 @@ index fd222720ed..49592a5265 100644
      public void setRightDrawableOnClick(OnClickListener onClickListener) {
          rightDrawableOnClickListener = onClickListener;
      }
-@@ -1365,9 +1377,27 @@ public void setRightDrawable2OnClick(OnClickListener onClickListener) {
+@@ -1365,9 +1377,27 @@ public class SimpleTextView extends View implements Drawable.Callback {
  
      @Override
      public boolean onTouchEvent(MotionEvent event) {
@@ -642,7 +642,7 @@ index fd222720ed..49592a5265 100644
                  maybeClick = true;
                  touchDownX = event.getX();
                  touchDownY = event.getY();
-@@ -1375,28 +1405,7 @@ public boolean onTouchEvent(MotionEvent event) {
+@@ -1375,28 +1405,7 @@ public class SimpleTextView extends View implements Drawable.Callback {
                  if (rightDrawable instanceof PressableDrawable) {
                      ((PressableDrawable) rightDrawable).setPressed(true);
                  }
@@ -672,7 +672,7 @@ index fd222720ed..49592a5265 100644
                  maybeClick2 = true;
                  touchDownX = event.getX();
                  touchDownY = event.getY();
-@@ -1404,24 +1413,38 @@ public boolean onTouchEvent(MotionEvent event) {
+@@ -1404,24 +1413,38 @@ public class SimpleTextView extends View implements Drawable.Callback {
                  if (rightDrawable2 instanceof PressableDrawable) {
                      ((PressableDrawable) rightDrawable2).setPressed(true);
                  }
@@ -690,7 +690,6 @@ index fd222720ed..49592a5265 100644
 -                    if (rightDrawable2 instanceof PressableDrawable) {
 -                        ((PressableDrawable) rightDrawable2).setPressed(false);
 -                    }
--                }
 +            }
 +        } else if (event.getAction() == MotionEvent.ACTION_MOVE) {
 +            if (maybeClick && (Math.abs(event.getX() - touchDownX) >= AndroidUtilities.touchSlop || Math.abs(event.getY() - touchDownY) >= AndroidUtilities.touchSlop)) {
@@ -698,12 +697,11 @@ index fd222720ed..49592a5265 100644
 +                getParent().requestDisallowInterceptTouchEvent(false);
 +                if (rightDrawable instanceof PressableDrawable) {
 +                    ((PressableDrawable) rightDrawable).setPressed(false);
-+                }
+                 }
 +            }
 +            if (maybeClick2 && (Math.abs(event.getX() - touchDownX) >= AndroidUtilities.touchSlop || Math.abs(event.getY() - touchDownY) >= AndroidUtilities.touchSlop)) {
                  maybeClick2 = false;
                  getParent().requestDisallowInterceptTouchEvent(false);
--            }
 +                if (rightDrawable2 instanceof PressableDrawable) {
 +                    ((PressableDrawable) rightDrawable2).setPressed(false);
 +                }
@@ -720,7 +718,7 @@ index fd222720ed..49592a5265 100644
 +            }
 +            if (rightDrawable2 instanceof PressableDrawable) {
 +                ((PressableDrawable) rightDrawable2).setPressed(false);
-+            }
+             }
 +            maybeClick = false;
 +            maybeClick2 = false;
 +            getParent().requestDisallowInterceptTouchEvent(false);
@@ -731,10 +729,11 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index e8c2a8bf97..d574e2ba11 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -4283,6 +4283,16 @@ protected boolean onAvatarClick() {
+@@ -4282,6 +4282,16 @@ public class ChatActivity extends BaseFragment implements
+                 return false;
              }
  
-             @Override
++            @Override
 +            public boolean onAvatarLongClick() {
 +                if (headerItem == null) {
 +                    return false;
@@ -744,11 +743,10 @@ index e8c2a8bf97..d574e2ba11 100644
 +                return true;
 +            }
 +
-+            @Override
+             @Override
              protected boolean useAnimatedSubtitle() {
                  return chatMode == MODE_SAVED;
-             }
-@@ -4461,6 +4471,39 @@ public void onHideSubMenu() {
+@@ -4461,6 +4471,39 @@ public class ChatActivity extends BaseFragment implements
              headerItem.inu_reorderable = true;
              otherIcon.addView(headerItem.getIconView());
              headerItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
@@ -788,7 +786,7 @@ index e8c2a8bf97..d574e2ba11 100644
  
              if (currentUser != null && currentUser.self && chatMode != MODE_SAVED) {
                  savedChatsItem = headerItem.lazilyAddSubItem(view_as_topics, R.drawable.msg_topics, LocaleController.getString(R.string.SavedViewAsChats));
-@@ -4682,7 +4725,11 @@ public void toggleMute() {
+@@ -4682,7 +4725,11 @@ public class ChatActivity extends BaseFragment implements
  
          if (chatMode == 0 && (!isThreadChat() || isTopic) && !isReport()) {
              attachItem = menu.lazilyAddItem(chat_menu_attach, otherIcon, themeDelegate);
@@ -801,7 +799,7 @@ index e8c2a8bf97..d574e2ba11 100644
              attachItem.setOverrideMenuClick(true);
              attachItem.setAllowCloseAnimation(false);
              attachItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
-@@ -4749,6 +4796,9 @@ public void toggleMute() {
+@@ -4749,6 +4796,9 @@ public class ChatActivity extends BaseFragment implements
              avatarContainer.setActionBar(actionBar);
          }
  
@@ -811,7 +809,7 @@ index e8c2a8bf97..d574e2ba11 100644
          chatInputViewsContainer = new ChatInputViewsContainer(context);
          chatInputViewsContainer.setClipChildren(false);
          chatInputViewsContainer.setWindowInsetsProvider(windowInsetsStateHolder);
-@@ -32004,10 +32054,45 @@ public void setInPreviewMode(boolean value) {
+@@ -32004,10 +32054,45 @@ public class ChatActivity extends BaseFragment implements
  
      Bulletin.Delegate bulletinDelegate;
  
@@ -861,7 +859,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/BottomSheetW
 index bb54cf4a2f..cfd258a34e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/BottomSheetWithRecyclerListView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/BottomSheetWithRecyclerListView.java
-@@ -503,6 +503,7 @@ public void onItemClick(int id) {
+@@ -503,6 +503,7 @@ public abstract class BottomSheetWithRecyclerListView extends BottomSheet {
                  }
              });
  
@@ -873,7 +871,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarCo
 index d168c8e9a1..d8244ddd2b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-@@ -277,17 +277,20 @@ public boolean onTouchEvent(MotionEvent event) {
+@@ -277,17 +277,20 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
                      openProfile(true);
                  }
              });
@@ -897,7 +895,7 @@ index d168c8e9a1..d8244ddd2b 100644
          titleTextView.setPadding(0, dp(6), 0, dp(12));
          addView(titleTextView);
  
-@@ -298,17 +301,16 @@ public boolean onTouchEvent(MotionEvent event) {
+@@ -298,17 +301,16 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
              ThemeBind.textColor(animatedSubtitleTextView, Theme.key_actionBarDefaultSubtitle, resourcesProvider);
              animatedSubtitleTextView.setTag(Theme.key_actionBarDefaultSubtitle);
              animatedSubtitleTextView.setTextSize(dp(14));
@@ -917,7 +915,7 @@ index d168c8e9a1..d8244ddd2b 100644
              subtitleTextView.setPadding(0, 0, dp(10), 0);
              addView(subtitleTextView);
          }
-@@ -428,28 +430,34 @@ protected void dispatchDraw(Canvas canvas) {
+@@ -428,28 +430,34 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
          canvas.restore();
      }
  
@@ -948,9 +946,8 @@ index d168c8e9a1..d8244ddd2b 100644
                      final float cy = communityItem.getY() + communityItem.getHeight() / 2f;
 -                    final float r = dpf2(7.66f) * communityItem.getScaleX();
 -                    canvas.drawCircle(cx, cy, r, Theme.PAINT_CLEAR);
--                }
 +                    cutout.addCircle(cx, cy, dpf2(7.66f) * communityItem.getScaleX(), android.graphics.Path.Direction.CW);
-+                }
+                 }
 +                canvas.save();
 +                if (android.os.Build.VERSION.SDK_INT >= 26) {
 +                    canvas.clipOutPath(cutout);
@@ -961,7 +958,7 @@ index d168c8e9a1..d8244ddd2b 100644
                  canvas.restore();
                  return b;
              }
-@@ -476,6 +484,10 @@ protected boolean onAvatarClick() {
+@@ -476,6 +484,10 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
          return false;
      }
  
@@ -972,7 +969,7 @@ index d168c8e9a1..d8244ddd2b 100644
      public void setOverrideSubtitleColor(Integer overrideSubtitleColor) {
          this.overrideSubtitleColor = overrideSubtitleColor;
      }
-@@ -675,14 +687,38 @@ public void setTitleColors(int title, int subtitle) {
+@@ -675,14 +687,38 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
          subtitleTextView.setTag(subtitle);
      }
  
@@ -1015,7 +1012,7 @@ index d168c8e9a1..d8244ddd2b 100644
          } else if (animatedSubtitleTextView != null) {
              animatedSubtitleTextView.measure(MeasureSpec.makeMeasureSpec(availableWidth, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(dp(20), MeasureSpec.AT_MOST));
          }
-@@ -757,7 +793,7 @@ private void fadeOutToLessWidth(int largerWidth) {
+@@ -757,7 +793,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
              if (subtitleTextLargerCopyView2 != null) {
                  removeView(subtitleTextLargerCopyView2);
                  this.subtitleTextLargerCopyView.set(null);
@@ -1024,7 +1021,7 @@ index d168c8e9a1..d8244ddd2b 100644
                      setClipChildren(true);
                  }
              }
-@@ -779,55 +815,339 @@ public void setGlassMode() {
+@@ -779,55 +815,339 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
          glassMode = true;
      }
  
@@ -1379,7 +1376,7 @@ index d168c8e9a1..d8244ddd2b 100644
          }
      }
  
-@@ -841,6 +1161,7 @@ public int getLeftPadding() {
+@@ -841,6 +1161,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
  
      public void setRightAvatarPadding(int value) {
          rightAvatarPadding = value;
@@ -1387,7 +1384,7 @@ index d168c8e9a1..d8244ddd2b 100644
      }
  
      public void setCommunityItemVisible(boolean visible) {
-@@ -929,10 +1250,11 @@ public void setTitleIcons(Drawable leftIcon, Drawable mutedIcon) {
+@@ -929,10 +1250,11 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
          if (!rightDrawableIsScamOrVerified && !rightDrawableIsScam) {
              if (mutedIcon != null) {
                  rightDrawable2ContentDescription = getString(R.string.NotificationsMuted);
@@ -1400,7 +1397,7 @@ index d168c8e9a1..d8244ddd2b 100644
          }
          checkActionBar(true);
      }
-@@ -959,6 +1281,10 @@ public void setTitle(CharSequence value, boolean scam, boolean fake, boolean spa
+@@ -959,6 +1281,10 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
          if (value != null) {
              value = Emoji.replaceEmoji(value, titleTextView.getPaint().getFontMetricsInt(), false);
          }
@@ -1411,7 +1408,7 @@ index d168c8e9a1..d8244ddd2b 100644
          titleTextView.setText(value);
          rightDrawableIsScam = false;
          if (scam || fake || spam) {
-@@ -1553,6 +1879,7 @@ public void updateOnlineCount() {
+@@ -1553,6 +1879,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
      @Override
      protected void onAttachedToWindow() {
          super.onAttachedToWindow();
@@ -1419,7 +1416,7 @@ index d168c8e9a1..d8244ddd2b 100644
          if (parentFragment != null) {
              NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.didUpdateConnectionState);
              NotificationCenter.getGlobalInstance().addWeakObserver(this, NotificationCenter.emojiLoaded);
-@@ -1627,6 +1954,9 @@ private void updateCurrentConnectionState() {
+@@ -1627,6 +1954,9 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
          if (title == null) {
              if (lastSubtitle != null) {
                  if (subtitleTextView != null) {
@@ -1429,7 +1426,7 @@ index d168c8e9a1..d8244ddd2b 100644
                      subtitleTextView.setText(lastSubtitle);
                      lastSubtitle = null;
                      if (overrideSubtitleColor != null) {
-@@ -1766,8 +2096,12 @@ public void setActionBar(ActionBar actionBar) {
+@@ -1766,8 +2096,12 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
      }
  
      private void checkActionBar(boolean animated) {
@@ -1442,7 +1439,7 @@ index d168c8e9a1..d8244ddd2b 100644
          }
      }
  
-@@ -1787,7 +2121,7 @@ public int getVisualWidth() {
+@@ -1787,7 +2121,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
          if (hasVisibleAvatar()) {
              width += dp(52 + 18);
          } else {
@@ -1455,7 +1452,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 65b75ac3ce..ea0bc28e86 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3248,6 +3248,10 @@ public void setTitleOverlayText(String title, int titleId, Runnable action) {
+@@ -3248,6 +3248,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
      }
  
@@ -1470,7 +1467,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/
 index 8ca1639f7f..a791a7f7bc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -9259,7 +9259,8 @@ public void onAnimationEnd(Animator animation) {
+@@ -9259,7 +9259,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  final float avatarBottom = (float) Math.floor(endNameY) + (avatarContainer.getHeight() * avatarContainer.getScaleY() + dpf2(8)) * (openAnimationInProgress ? avatarAnimationProgress : diff);
                  nameY = avatarBottom + dp(1.3f) + dp(7) * diff + titleAnimationsYDiff * (1f - avatarAnimationProgress);
                  onlineY = avatarBottom + dp(24) + (float) Math.floor(11 * AndroidUtilities.density) * diff;
@@ -1480,7 +1477,7 @@ index 8ca1639f7f..a791a7f7bc 100644
  
                  if (showStatusButton != null) {
                      showStatusButton.setAlpha((int) (0xFF * diff));
-@@ -10398,6 +10399,22 @@ public void setAvatarAnimationProgress(float progress) {
+@@ -10398,6 +10399,22 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
      boolean profileTransitionInProgress;
  
      private float prevAvatarTranslation;
@@ -1503,7 +1500,7 @@ index 8ca1639f7f..a791a7f7bc 100644
  
      @Override
      public AnimatorSet onCustomTransitionAnimation(final boolean isOpen, final Runnable callback) {
-@@ -10467,6 +10484,24 @@ public AnimatorSet onCustomTransitionAnimation(final boolean isOpen, final Runna
+@@ -10467,6 +10484,24 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
  
          if (isOpen) {
              prevAvatarTranslation = 0;
@@ -1532,7 +1529,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/DialogStoriesCe
 index c6a29e2880..ff628e4a1b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/DialogStoriesCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/DialogStoriesCell.java
-@@ -942,10 +942,16 @@ protected void dispatchDraw(Canvas canvas) {
+@@ -942,10 +942,16 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
              titleView.setTranslationY(bottomY - barOffset + dp(14) - offset + dp(FAKE_TOP_PADDING) - dp(6) * subtitleOverlayContainer.getTotalVisibility());
              int cellWidth = dp(72);
              lastViewRight += -cellWidth + getAvatarRight(cellWidth, collapsedProgress) + dp(12);

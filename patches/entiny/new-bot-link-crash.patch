@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LinkManager.java b/TMes
 index e536dc0c94..7f8a8c6f46 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LinkManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LinkManager.java
-@@ -1387,10 +1387,11 @@ private boolean handleNewBot(String managerUsername, String username, String tit
+@@ -1387,10 +1387,11 @@ public class LinkManager {
          final BaseFragment fragment = LaunchActivity.getSafeLastFragment();
          if (fragment == null || fragment.getContext() == null) return true;
  

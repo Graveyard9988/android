@@ -145,6 +145,6 @@ Set-Location worktree
 
 - search the patches for every symbol before deleting it from `src/fork`: `rg -n "symbol" patches`.
 - remove the patch, the hook, the config item, the settings row and the strings in every locale in the same change.
-- `jj abandon` rebases descendants. resolve conflicts from their earliest affected changes before exporting.
+- removing a patch from the stack rebases everything after it. finish that rebase before exporting.
 - `cargo entiny export` rewrites many unrelated patch files with context offsets. that is noise, not a mistake.
 - in `FEATURES.md` set the feature and patch rows to `removed` with a short reason and the date, written so it can be shown publicly.

@@ -24,7 +24,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 21cba24ba8..ee7166fc34 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -16597,6 +16597,7 @@ public boolean processUpdateArray(ArrayList<TLRPC.Update> updates, ArrayList<TLR
+@@ -16597,6 +16597,7 @@ public class MessagesController extends BaseController implements NotificationCe
              if (BuildVars.LOGS_ENABLED && baseUpdate != null) {
                  FileLog.d("process update " + baseUpdate.getClass().getSimpleName());
              }
@@ -36,7 +36,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/PasskeysControll
 index 43eafc5e79..b6d8667bef 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/PasskeysController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/PasskeysController.java
-@@ -21,6 +21,7 @@
+@@ -21,6 +21,7 @@ import androidx.credentials.exceptions.GetCredentialException;
  import androidx.credentials.exceptions.GetCredentialInterruptedException;
  import androidx.credentials.exceptions.NoCredentialException;
  
@@ -44,7 +44,7 @@ index 43eafc5e79..b6d8667bef 100644
  import org.json.JSONObject;
  import org.telegram.tgnet.ConnectionsManager;
  import org.telegram.tgnet.TLObject;
-@@ -56,10 +57,16 @@ public static void create(Context context, int currentAccount, Utilities.Callbac
+@@ -56,10 +57,16 @@ public class PasskeysController {
                  }
  
                  final String requestJson;
@@ -61,7 +61,7 @@ index 43eafc5e79..b6d8667bef 100644
                  } catch (Exception e) {
                      FileLog.e(e);
                      done.run(null, e.getMessage());
-@@ -67,7 +74,7 @@ public static void create(Context context, int currentAccount, Utilities.Callbac
+@@ -67,7 +74,7 @@ public class PasskeysController {
                  }
  
                  final CreatePublicKeyCredentialRequest credentialRequest =
@@ -70,7 +70,7 @@ index 43eafc5e79..b6d8667bef 100644
  
                  try {
                      credentialManager.createCredential(context, credentialRequest, ktxCallback((res2, err2) -> {
-@@ -102,7 +109,7 @@ public static void create(Context context, int currentAccount, Utilities.Callbac
+@@ -102,7 +109,7 @@ public class PasskeysController {
                              final JSONObject response = json.getJSONObject("response");
                              final TL_account.inputPasskeyResponseRegister passkeyResponse = new TL_account.inputPasskeyResponseRegister();
                              passkeyResponse.client_data = new TLRPC.TL_dataJSON();
@@ -79,7 +79,7 @@ index 43eafc5e79..b6d8667bef 100644
                              passkeyResponse.attestation_object = Base64.decode(response.getString("attestationObject"), Base64.URL_SAFE);
  
                              FileLog.d("AAGUID: " + bytesToHex(Arrays.copyOfRange(passkeyResponse.attestation_object, 67, 67 + 16)));
-@@ -164,20 +171,27 @@ public static Runnable login(Context context, int currentAccount, boolean clicke
+@@ -164,20 +171,27 @@ public class PasskeysController {
              }
  
              final String requestJson;
@@ -108,7 +108,7 @@ index 43eafc5e79..b6d8667bef 100644
                      .build();
  
              try {
-@@ -203,7 +217,7 @@ public void onResult(GetCredentialResponse res2) {
+@@ -203,7 +217,7 @@ public class PasskeysController {
                              final JSONObject response = json.getJSONObject("response");
                              final TL_account.inputPasskeyResponseLogin passkeyResponse = new TL_account.inputPasskeyResponseLogin();
                              passkeyResponse.client_data = new TLRPC.TL_dataJSON();

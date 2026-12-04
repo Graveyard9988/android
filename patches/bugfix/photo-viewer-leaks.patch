@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/Blurre
 index 2c240a5ff0..7799462bdc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/BlurredBackgroundDrawableViewFactory.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/BlurredBackgroundDrawableViewFactory.java
-@@ -82,6 +82,12 @@ public void setLinkedViewsRef(@Nullable ReferenceList<View> linkedViews) {
+@@ -82,6 +82,12 @@ public class BlurredBackgroundDrawableViewFactory {
          this.linkedViews = linkedViews;
      }
  
@@ -19,7 +19,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index 9ccc1b7c39..1f52f2a88d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -12273,6 +12273,13 @@ public void switchToEditMode(final int mode) {
+@@ -12273,6 +12273,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  animatorX.addUpdateListener(animation -> photoPaintView.setOffsetTranslationX((Float) animation.getAnimatedValue()));
                  paintingOverlay.showAll();
                  containerView.invalidate();
@@ -33,7 +33,7 @@ index 9ccc1b7c39..1f52f2a88d 100644
                  photoPaintView.shutdown();
                  animators.add(animatorY);
                  animators.add(animatorX);
-@@ -18361,6 +18368,13 @@ public void closePhoto(boolean animated, boolean fromEditMode) {
+@@ -18361,6 +18368,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  editorDoneLayout.setVisibility(View.GONE);
                  photoCropView.setVisibility(View.GONE);
              } else if (currentEditMode == EDIT_MODE_PAINT) {
@@ -47,7 +47,7 @@ index 9ccc1b7c39..1f52f2a88d 100644
                  photoPaintView.shutdown();
                  containerView.removeView(photoPaintView.getView());
                  photoPaintView = null;
-@@ -18885,6 +18899,12 @@ public void destroyPhotoViewer() {
+@@ -18885,6 +18899,12 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              currentThumb = null;
          }
          animatingImageView.setImageBitmap(null);

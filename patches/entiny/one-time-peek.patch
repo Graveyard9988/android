@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index ed2c201aa2..2a5eef9575 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -12555,6 +12555,9 @@ public void markMessageContentAsRead(MessageObject messageObject) {
+@@ -12555,6 +12555,9 @@ public class MessagesController extends BaseController implements NotificationCe
          if (messageObject.scheduled) {
              return;
          }
@@ -16,7 +16,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 7323cca493..41cb366243 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -16713,6 +16713,9 @@ public Runnable sendSecretMessageRead(MessageObject messageObject, boolean readN
+@@ -16713,6 +16713,9 @@ public class ChatActivity extends BaseFragment implements
          if (messageObject == null || messageObject.isOut() || !messageObject.isSecretMedia() || messageObject.messageOwner.destroyTime != 0 || messageObject.messageOwner.ttl <= 0) {
              return null;
          }
@@ -26,7 +26,7 @@ index 7323cca493..41cb366243 100644
          if (desu.inugram.helpers.security.SelfDestructHelper.shouldAllowMediaViewRead(dialog_id, messageObject)) {
              desu.inugram.helpers.security.GhostHelper.allowReadContents(messageObject.getId());
          }
-@@ -16746,7 +16749,7 @@ public Runnable sendSecretMediaDelete(MessageObject messageObject) {
+@@ -16746,7 +16749,7 @@ public class ChatActivity extends BaseFragment implements
              return null;
          }
          if (desu.inugram.helpers.security.SelfDestructHelper.shouldPreserveMedia(dialog_id)) {

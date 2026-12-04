@@ -10,7 +10,7 @@ index a16337c14e..8287860d3d 100644
      private boolean inDialogs;
      private boolean prioritizeTitleOverValue;
      private Theme.ResourcesProvider resourcesProvider;
-@@ -207,20 +208,27 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -207,20 +208,27 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
              subtitleView.measure(MeasureSpec.makeMeasureSpec(width - dp(71 + leftPadding) - valueWidth, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(dp(20), MeasureSpec.EXACTLY));
          }
          if (imageView.getVisibility() == VISIBLE) {
@@ -48,7 +48,7 @@ index a16337c14e..8287860d3d 100644
              }
          }
          if (valueImageView.getVisibility() == VISIBLE) {
-@@ -544,6 +552,10 @@ public void setValue(CharSequence value, boolean animated) {
+@@ -544,6 +552,10 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
      }
  
      public void setTextAndValueAndColorfulIcon(String text, CharSequence value, boolean animated, int resId, int colorTop, int colorBottom, boolean divider) {
@@ -59,7 +59,7 @@ index a16337c14e..8287860d3d 100644
          imageLeft = getDefaultImageLeft();
          offsetFromImage = getOffsetFromImage(false);
          textView.setText(text);
-@@ -551,7 +563,7 @@ public void setTextAndValueAndColorfulIcon(String text, CharSequence value, bool
+@@ -551,7 +563,7 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
          valueTextView.setText(value == null ? "" : TextUtils.ellipsize(valueText = value, valueTextView.getPaint(), AndroidUtilities.displaySize.x / 2.5f, TextUtils.TruncateAt.END), animated);
          valueTextView.setVisibility(VISIBLE);
          valueSpoilersTextView.setVisibility(GONE);
@@ -68,7 +68,7 @@ index a16337c14e..8287860d3d 100644
          valueImageView.setVisibility(GONE);
          needDivider = divider;
          setWillNotDraw(!needDivider);
-@@ -688,20 +700,33 @@ public void setColorfulIcon(int color, int resId) {
+@@ -688,20 +700,33 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
      }
  
      public void setColorfulIcon(int colorTop, int colorBottom, int resId) {
@@ -123,7 +123,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.
 index c8597724ec..8b093d1ef5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
-@@ -219,7 +219,7 @@ private ItemOptions(BaseFragment fragment, View scrimView, boolean swipeback, bo
+@@ -219,7 +219,7 @@ public class ItemOptions {
          this.resourcesProvider = fragment.getResourceProvider();
          this.context = fragment.getContext();
          this.scrimView = scrimView;
@@ -132,7 +132,7 @@ index c8597724ec..8b093d1ef5 100644
          this.swipeback = swipeback;
          this.useScrollView = useScrollView;
          this.shownFromBottom = shownFromBottom;
-@@ -240,7 +240,7 @@ private ItemOptions(ViewGroup container, Theme.ResourcesProvider resourcesProvid
+@@ -240,7 +240,7 @@ public class ItemOptions {
          this.resourcesProvider = resourcesProvider;
          this.context = container.getContext();
          this.scrimView = scrimView;
@@ -145,7 +145,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b
 index 35aa8cad37..7941ed539e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -792,7 +792,7 @@ private void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+@@ -792,7 +792,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
          }
  
          if (!desu.inugram.helpers.security.ParanoiaHelper.shouldHideSettings()) {

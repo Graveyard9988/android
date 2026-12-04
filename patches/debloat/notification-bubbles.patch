@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsCon
 index ddf7585c15..1d05735d79 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-@@ -3724,7 +3724,7 @@ private String createNotificationShortcut(NotificationCompat.Builder builder, lo
+@@ -3724,7 +3724,7 @@ public class NotificationsController extends BaseController implements Notificat
              } else {
                  icon = IconCompat.createWithResource(ApplicationLoader.applicationContext, R.drawable.book_group);
              }

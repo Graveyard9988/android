@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivity
 index 822966913f..46414a1c02 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -756,6 +756,12 @@ public boolean getSendRestInWindow(float[] out) {
+@@ -756,6 +756,12 @@ public class ChatActivityEnterView extends FrameLayout implements
      protected View topView;
      private BotKeyboardView botKeyboardView;
      private ImageView notifyButton;
@@ -15,7 +15,7 @@ index 822966913f..46414a1c02 100644
      @Nullable
      private ImageView scheduledButton;
      @Nullable
-@@ -4196,7 +4202,12 @@ protected void dispatchDraw(@NonNull Canvas canvas) {
+@@ -4196,7 +4202,12 @@ public class ChatActivityEnterView extends FrameLayout implements
              attachLayout.setTranslationX(VoiceRecorderHelper.attachTranslationXOffset());
  
              if (chatMode != ChatActivity.MODE_WELCOME_MESSAGES) {

@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b
 index 496b6e66d1..460cc313b5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -4649,14 +4649,25 @@ protected void onDraw(Canvas canvas) {
+@@ -4649,14 +4649,25 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                          mentionLayout.draw(canvas);
                          canvas.restore();
                      } else {
@@ -28,7 +28,7 @@ index 496b6e66d1..460cc313b5 100644
                      }
                  }
  
-@@ -4669,15 +4680,31 @@ protected void onDraw(Canvas canvas) {
+@@ -4669,15 +4680,31 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                          s = drawReactionMention ? reactionsMentionsChangeProgress : (1f - reactionsMentionsChangeProgress);
                      }
  

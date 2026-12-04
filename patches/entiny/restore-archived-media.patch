@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java 
 index 835319bb9e..7f6bd4f581 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
-@@ -1307,6 +1307,7 @@ public File getPathToMessage(TLRPC.Message message, boolean forceCache, boolean 
+@@ -1307,6 +1307,7 @@ public class FileLoader extends BaseController {
                      File encCacheRes = new File(cacheRes.getPath() + ".enc");
                      if (encCacheRes.exists()) return encCacheRes;
                  }
@@ -10,7 +10,7 @@ index 835319bb9e..7f6bd4f581 100644
                  return res;
              } else if (MessageObject.getMedia(message) instanceof TLRPC.TL_messageMediaPhoto) {
                  ArrayList<TLRPC.PhotoSize> sizes = MessageObject.getMedia(message).photo.sizes;
-@@ -1323,6 +1324,7 @@ public File getPathToMessage(TLRPC.Message message, boolean forceCache, boolean 
+@@ -1323,6 +1324,7 @@ public class FileLoader extends BaseController {
                              File encCacheRes = new File(cacheRes.getPath() + ".enc");
                              if (encCacheRes.exists()) return encCacheRes;
                          }

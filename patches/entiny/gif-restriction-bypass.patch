@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelp
 index 936663325b..a0ced406dc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -2080,6 +2080,11 @@ public void sendSticker(TLRPC.Document document, String query, long peer, CharSe
+@@ -2080,6 +2080,11 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          if (document == null) {
              return;
          }

@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView
 index c9bebe0841..ba2e8390b3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
-@@ -4773,6 +4773,7 @@ protected void onAttachedToWindow() {
+@@ -4773,6 +4773,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
          NotificationCenter.getGlobalInstance().addWeakObserver(this, NotificationCenter.emojiLoaded);
      }
  
@@ -10,7 +10,7 @@ index c9bebe0841..ba2e8390b3 100644
      @Override
      protected void onDetachedFromWindow() {
          super.onDetachedFromWindow();
-@@ -6360,6 +6361,9 @@ public void onDestroy() {
+@@ -6360,6 +6361,9 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
              // it registers itself in NotificationCenter in its constructor, only onDestroy() unregisters it
              chatActivityEnterView.onDestroy();
          }

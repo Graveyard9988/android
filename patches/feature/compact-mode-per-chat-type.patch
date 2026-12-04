@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.jav
 index 7e01a78079..2277df3cf7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
-@@ -1386,7 +1386,8 @@ public static void togglePauseMusicOnMedia() {
+@@ -1386,7 +1386,8 @@ public class SharedConfig {
  
      /** Compact mode of a dialog: the app's setting, and agent bot chats are always compact. */
      public static boolean isCompactMode(int currentAccount, long dialogId) {
@@ -16,7 +16,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 1f996ed8f8..efa851d9a9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -3217,7 +3217,7 @@ public boolean onFragmentCreate() {
+@@ -3217,7 +3217,7 @@ public class ChatActivity extends BaseFragment implements
          }
  
  

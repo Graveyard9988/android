@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsCon
 index 0a63b019be..b4afcd0571 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsContainerLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsContainerLayout.java
-@@ -1224,6 +1224,9 @@ public void setMessage(MessageObject message, TLRPC.ChatFull chatFull, boolean a
+@@ -1224,6 +1224,9 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
              fillRecentReactionsList(visibleReactions);
          }
          filterReactions(visibleReactions);

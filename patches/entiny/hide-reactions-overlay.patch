@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/Ch
 index b8b39505b5..b840d2d17c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ChatSelectionReactionMenuOverlay.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ChatSelectionReactionMenuOverlay.java
-@@ -301,7 +301,7 @@ private boolean isMessageTypeAllowed(MessageObject obj) {
+@@ -301,7 +301,7 @@ public class ChatSelectionReactionMenuOverlay extends FrameLayout {
      private boolean isMessageTypeAllowed(MessageObject obj) {
          if (obj != null && obj.messageOwner != null && obj.messageOwner.rich_message != null) return true;
          return obj != null && !obj.needDrawBluredPreview() && (
@@ -15,7 +15,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/Re
 index 16f36fac74..db7d9cd75d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsEffectOverlay.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsEffectOverlay.java
-@@ -801,7 +801,7 @@ public static void show(BaseFragment baseFragment, ReactionsContainerLayout reac
+@@ -801,7 +801,7 @@ public class ReactionsEffectOverlay {
              return;
          }
          boolean animationEnabled = MessagesController.getGlobalMainSettings().getBoolean("view_animations", true);

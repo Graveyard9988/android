@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.ja
 index a29250e97c..f7ac13e6b0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -2114,6 +2114,7 @@ public MessageObject(int accountNum, TLRPC.Message message, MessageObject replyT
+@@ -2114,6 +2114,7 @@ public class MessageObject {
  
          currentAccount = accountNum;
          messageOwner = message;
@@ -14,7 +14,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 4c8d9bc125..9b385e9000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -494,7 +494,7 @@ protected WindowInsetsCompat filterInsets(@Nullable WindowInsetsCompat insets) {
+@@ -494,7 +494,7 @@ public class ChatActivity extends BaseFragment implements
      public ChatListRecyclerView chatListView;
      private ChatListItemAnimator chatListItemAnimator;
      private GridLayoutManagerFixed chatLayoutManager;

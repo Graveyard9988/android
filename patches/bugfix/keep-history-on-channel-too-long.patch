@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.
 index 8eb790af87..96ff1f47ac 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -2017,7 +2017,8 @@ public void didReceivedNotification(int id, int account, Object... args) {
+@@ -2017,7 +2017,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
              }
          } else if (id == NotificationCenter.removeAllMessagesFromDialog) {
              long did = (Long) args[0];
@@ -16,7 +16,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 8e4f5534a9..89c7127113 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -9911,6 +9911,9 @@ private void loadMessagesInternal(long dialogId, long mergeDialogId, boolean loa
+@@ -9911,6 +9911,9 @@ public class MessagesController extends BaseController implements NotificationCe
                          if (res.messages.size() > count) {
                              res.messages.remove(0);
                          }
@@ -30,7 +30,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.
 index 358067e8db..815d717248 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -11935,7 +11935,7 @@ public void overwriteChannel(long channelId, TLRPC.TL_updates_channelDifferenceT
+@@ -11935,7 +11935,7 @@ public class MessagesStorage extends BaseController {
  
                  database.executeFast("DELETE FROM chat_pinned_count WHERE uid = " + did).stepThis().dispose();
                  database.executeFast("DELETE FROM chat_pinned_v2 WHERE uid = " + did).stepThis().dispose();
@@ -39,7 +39,7 @@ index 358067e8db..815d717248 100644
                  database.executeFast("DELETE FROM bot_keyboard WHERE uid = " + did).stepThis().dispose();
                  database.executeFast("DELETE FROM bot_keyboard_topics WHERE uid = " + did).stepThis().dispose();
                  database.executeFast("UPDATE media_counts_v2 SET old = 1 WHERE uid = " + did).stepThis().dispose();
-@@ -11990,6 +11990,59 @@ public void overwriteChannel(long channelId, TLRPC.TL_updates_channelDifferenceT
+@@ -11990,6 +11990,59 @@ public class MessagesStorage extends BaseController {
          });
      }
  
@@ -99,7 +99,7 @@ index 358067e8db..815d717248 100644
      public void putChannelViews(LongSparseArray<SparseIntArray> channelViews, LongSparseArray<SparseIntArray> channelForwards, LongSparseArray<SparseArray<TLRPC.MessageReplies>> channelReplies, boolean addReply) {
          if (isEmpty(channelViews) && isEmpty(channelForwards) && isEmpty(channelReplies)) {
              return;
-@@ -16777,8 +16830,9 @@ public void putMessages(TLRPC.messages_Messages messages, long dialogId, int loa
+@@ -16777,8 +16830,9 @@ public class MessagesStorage extends BaseController {
  
                      if (load_type == LOAD_BACKWARD) {
                          int minId = messages.messages.get(messages.messages.size() - 1).id;

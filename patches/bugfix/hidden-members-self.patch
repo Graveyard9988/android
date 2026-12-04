@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/
 index e8ff0baf23..5095ff2e1f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -505,6 +505,7 @@ public void setAlpha(int a) {
+@@ -505,6 +505,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
      private boolean loadingUsers;
      private LongSparseArray<TLRPC.ChatParticipant> participantsMap = new LongSparseArray<>();
      private boolean usersEndReached;
@@ -10,7 +10,7 @@ index e8ff0baf23..5095ff2e1f 100644
  
      private long banFromGroup;
      private float backwardTransitionFromExtraHeight;
-@@ -7987,10 +7988,56 @@ private void getChannelParticipants(boolean reload) {
+@@ -7987,10 +7988,56 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              loadingUsers = false;
              saveScrollPosition();
              updateListAnimated(true);
@@ -67,7 +67,7 @@ index e8ff0baf23..5095ff2e1f 100644
      private AnimatorSet headerAnimatorSet;
      private AnimatorSet headerShadowAnimatorSet;
      private float mediaHeaderAnimationProgress;
-@@ -9616,6 +9663,7 @@ public void didReceivedNotification(int id, int account, final Object... args) {
+@@ -9616,6 +9663,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  if (currentChat.megagroup && (loadChannelParticipants || !byChannelUsers)) {
                      getChannelParticipants(true);
                  }

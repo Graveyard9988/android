@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.ja
 index 2942bf1c7e..3647c7e816 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -12039,6 +12039,7 @@ public boolean canEditMessageScheduleTime(TLRPC.Chat chat) {
+@@ -12039,6 +12039,7 @@ public class MessageObject {
      }
  
      public boolean canForwardMessage() {
@@ -14,7 +14,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index 961c0d150f..cab8d4d0a1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -17357,7 +17357,7 @@ public void drawCheckBox(Canvas canvas) {
+@@ -17357,7 +17357,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              return;
          }
  
@@ -27,7 +27,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index c735f4c8c2..0417883aca 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -11173,6 +11173,7 @@ public void onReactionClicked(View view, ReactionsLayoutInBubble.VisibleReaction
+@@ -11173,6 +11173,7 @@ public class ChatActivity extends BaseFragment implements
                              messageObject = group.findPrimaryMessageObject();
                              if (messageObject == null) continue;
                          }
@@ -35,7 +35,7 @@ index c735f4c8c2..0417883aca 100644
                          if (messageObject.hasReaction(visibleReaction) == remove) {
                              selectReaction(findMessageCell(messageObject.getId(), false), messageObject, null, null, 0, 0, visibleReaction, false, false, false, true);
                              if (!remove) {
-@@ -12956,7 +12957,7 @@ public boolean hasSelectedMessages() {
+@@ -12956,7 +12957,7 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private boolean canSaveSelectedMessage(MessageObject messageObject) {
@@ -44,7 +44,7 @@ index c735f4c8c2..0417883aca 100644
      }
  
      private boolean hasSelectedNoforwardsMessage() {
-@@ -20604,7 +20605,7 @@ public void addToSelectedMessages(MessageObject messageObject, boolean outside, 
+@@ -20604,7 +20605,7 @@ public class ChatActivity extends BaseFragment implements
                      if ((messageObject.type == MessageObject.TYPE_TEXT || messageObject.isAnimatedEmoji() || messageObject.caption != null) && !(messageObject.messageOwner != null && messageObject.messageOwner.noforwards)) {
                          selectedMessagesCanCopyIds[index].put(messageObject.getId(), messageObject);
                      }
@@ -53,7 +53,7 @@ index c735f4c8c2..0417883aca 100644
                          selectedMessagesCanStarIds[index].put(messageObject.getId(), messageObject);
                      }
                      if (messageObject.canEditMessage(currentChat)) {
-@@ -20648,6 +20649,15 @@ public void addToSelectedMessages(MessageObject messageObject, boolean outside, 
+@@ -20648,6 +20649,15 @@ public class ChatActivity extends BaseFragment implements
                  ActionBarMenuItem tagItem = actionBar.createActionMode().getItem(tag_message);
                  ActionBarMenuItem shareItem = actionBar.createActionMode().getItem(share);
  
@@ -69,7 +69,7 @@ index c735f4c8c2..0417883aca 100644
                  boolean noforwards = isPeerNoForwards() || hasSelectedNoforwardsMessage();
                  if (prevCantForwardCount == 0 && cantForwardMessagesCount != 0 || prevCantForwardCount != 0 && cantForwardMessagesCount == 0) {
                      forwardButtonAnimation = new AnimatorSet();
-@@ -20693,6 +20703,9 @@ public void onAnimationEnd(Animator animation) {
+@@ -20693,6 +20703,9 @@ public class ChatActivity extends BaseFragment implements
                          }
                      }
                  }
@@ -79,7 +79,7 @@ index c735f4c8c2..0417883aca 100644
                  if (saveItem != null) {
                      saveItem.setVisibility(((canSaveMusicCount > 0 && canSaveDocumentsCount == 0) || (canSaveMusicCount == 0 && canSaveDocumentsCount > 0)) && cantSaveMessagesCount == 0 ? View.VISIBLE : View.GONE);
                      saveItem.setContentDescription(canSaveMusicCount > 0 ? LocaleController.getString(R.string.SaveToMusic) : LocaleController.getString(R.string.SaveToDownloads));
-@@ -20777,11 +20790,15 @@ public void onAnimationEnd(Animator animation) {
+@@ -20777,11 +20790,15 @@ public class ChatActivity extends BaseFragment implements
                              }
                          }
                      }
@@ -96,7 +96,7 @@ index c735f4c8c2..0417883aca 100644
                  }
  
                  if (editItem != null) {
-@@ -20807,7 +20824,7 @@ public void onAnimationEnd(Animator animation) {
+@@ -20807,7 +20824,7 @@ public class ChatActivity extends BaseFragment implements
                  }
  
                  if (tagItem != null) {
@@ -105,7 +105,7 @@ index c735f4c8c2..0417883aca 100644
                          (editItem != null && editItem.getVisibility() == View.VISIBLE ? 1 : 0) +
                          (forwardItem != null && forwardItem.getVisibility() == View.VISIBLE ? 1 : 0) +
                          (saveItem != null && saveItem.getVisibility() == View.VISIBLE ? 1 : 0) +
-@@ -20885,7 +20902,7 @@ public void processRowSelect(View view, boolean outside, float touchX, float tou
+@@ -20885,7 +20902,7 @@ public class ChatActivity extends BaseFragment implements
          if (message != null && message.isAnyGift()) {
              return;
          }
@@ -114,7 +114,7 @@ index c735f4c8c2..0417883aca 100644
              return;
          }
          if (message != null && (message.isSponsored() || message.isEphemeral())) {
-@@ -32852,7 +32869,7 @@ private boolean createMenu(View v, boolean single, boolean listView, float x, fl
+@@ -32852,7 +32869,7 @@ public class ChatActivity extends BaseFragment implements
  
          // an on-chain offer's card has its Decline in this menu: a long press opens it too, not the selection mode
          final boolean onchainOfferCard = message.messageOwner != null && message.messageOwner.action instanceof TLRPC.TL_messageActionStarGiftOnchainOffer;

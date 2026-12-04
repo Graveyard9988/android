@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/Re
 index bb219f1a3e..92d50df0c8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java
-@@ -890,6 +890,7 @@ public ReactionButton(ReactionButton reuseFrom, int currentAccount, View parentV
+@@ -890,6 +890,7 @@ public class ReactionsLayoutInBubble {
                  textDrawable.ignoreRTL = true;
                  textDrawable.setAnimationProperties(.4f, 0, 320, CubicBezierInterpolator.EASE_OUT_QUINT);
                  textDrawable.setTextSize(dp(13));

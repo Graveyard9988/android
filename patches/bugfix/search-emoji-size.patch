@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/HashtagSearchCon
 index fa1e1ac8f2..0f4fb1d5ad 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/HashtagSearchController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/HashtagSearchController.java
-@@ -238,7 +238,7 @@ public void searchHashtag(String _query, int guid, int searchType, int loadIndex
+@@ -238,7 +238,7 @@ public class HashtagSearchController {
                  TLRPC.messages_Messages messages = (TLRPC.messages_Messages) res;
                  ArrayList<MessageObject> messageObjects = new ArrayList<>();
                  for (TLRPC.Message msg : messages.messages) {
@@ -15,7 +15,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataControl
 index d98f8ee98d..0117160f43 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-@@ -4056,7 +4056,7 @@ public void searchMessagesInChat(String query, long dialogId, long mergeDialogId
+@@ -4056,7 +4056,7 @@ public class MediaDataController extends BaseController {
                  int N = Math.min(res.messages.size(), req.limit - 1);
                  for (int a = 0; a < N; a++) {
                      TLRPC.Message message = res.messages.get(a);
@@ -28,7 +28,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.
 index 54f8a99ba8..88d6305809 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -5399,7 +5399,7 @@ public void searchSavedByTag(TLRPC.Reaction tag, long topic_id, String query, in
+@@ -5399,7 +5399,7 @@ public class MessagesStorage extends BaseController {
                              groupmessage.readAttachPath(data, selfId);
                              data.reuse();
                              addUsersAndChatsFromMessage(groupmessage, usersToLoad, chatsToLoad, animatedEmojiToLoad);
@@ -37,7 +37,7 @@ index 54f8a99ba8..88d6305809 100644
                              if (groupmessage.reactions != null) {
                                  messageObject.isPrimaryGroupMessage = true;
                              }
-@@ -5428,7 +5428,7 @@ public void searchSavedByTag(TLRPC.Reaction tag, long topic_id, String query, in
+@@ -5428,7 +5428,7 @@ public class MessagesStorage extends BaseController {
                                      }
                                  }
                              }

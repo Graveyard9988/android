@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayou
 index f3cc5126f0..804f9c0dbe 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
-@@ -414,6 +414,7 @@ public void layout(RichMessageLayout prev) {
+@@ -414,6 +414,7 @@ public class RichMessageLayout {
          }
          applyListPaddingFromBlocks();
          this.prev = null;
@@ -10,7 +10,7 @@ index f3cc5126f0..804f9c0dbe 100644
  
          if (typingAnimator != null) {
              for (int i = 0; i < blocks.size(); ++i) {
-@@ -432,6 +433,128 @@ public void layout(RichMessageLayout prev) {
+@@ -432,6 +433,128 @@ public class RichMessageLayout {
          snapshotForDetailsAnimation();
      }
  
@@ -143,7 +143,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index f2e7204f18..ec1d5fc5f1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -28666,6 +28666,9 @@ private void replaceMessageObjects(ArrayList<MessageObject> messageObjects, int 
+@@ -28666,6 +28666,9 @@ public class ChatActivity extends BaseFragment implements
                      messageObject.reactionsChanged |= old.isBotPendingDraft && !messageObject.isBotPendingDraft;
                      desu.inugram.helpers.chat.ReactionDebugHelper.onMessageObjectReplaced(old, messageObject);
                      messageObject.copyStableParams(old);

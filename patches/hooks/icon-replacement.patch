@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.jav
 index 7b781d694d..38e6b8d52e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-@@ -50,6 +50,8 @@
+@@ -50,6 +50,8 @@ import android.view.animation.Interpolator;
  import android.widget.FrameLayout;
  import android.widget.ImageView;
  
@@ -11,7 +11,7 @@ index 7b781d694d..38e6b8d52e 100644
  import androidx.annotation.NonNull;
  import androidx.core.graphics.ColorUtils;
  import androidx.recyclerview.widget.RecyclerView;
-@@ -432,7 +434,7 @@ public void setBackButtonDrawable(Drawable drawable) {
+@@ -432,7 +434,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
              MenuDrawable menuDrawable = (MenuDrawable) drawable;
              menuDrawable.setBackColor(actionBarColor);
              menuDrawable.setIconColor(itemsColor);
@@ -20,7 +20,7 @@ index 7b781d694d..38e6b8d52e 100644
              backButtonImageView.setColorFilter(new PorterDuffColorFilter(itemsColor, PorterDuff.Mode.SRC_IN));
          }
          if (mAlwaysApplyColorFilterToBackButton) {
-@@ -2005,7 +2007,7 @@ public void setItemsColor(int color, boolean isActionMode) {
+@@ -2005,7 +2007,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                  Drawable drawable = backButtonImageView.getDrawable();
                  if (drawable instanceof BackDrawable) {
                      ((BackDrawable) drawable).setRotatedColor(color);
@@ -29,7 +29,7 @@ index 7b781d694d..38e6b8d52e 100644
                      backButtonImageView.setColorFilter(new PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN));
                  }
              }
-@@ -2018,7 +2020,7 @@ public void setItemsColor(int color, boolean isActionMode) {
+@@ -2018,7 +2020,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                          ((BackDrawable) drawable).setColor(color);
                      } else if (drawable instanceof MenuDrawable) {
                          ((MenuDrawable) drawable).setIconColor(color);
@@ -50,7 +50,7 @@ index dc1165e78c..d359213fa6 100644
  
      public float getRotation() {
          return finalRotation;
-@@ -51,6 +52,7 @@ public BackDrawable(boolean close) {
+@@ -51,6 +52,7 @@ public class BackDrawable extends Drawable {
          prevPaint.setStrokeWidth(AndroidUtilities.dp(2));
          prevPaint.setColor(Color.RED);
          alwaysClose = close;
@@ -58,7 +58,7 @@ index dc1165e78c..d359213fa6 100644
      }
  
      public void setColor(int value) {
-@@ -120,6 +122,10 @@ public void draw(@NonNull Canvas canvas) {
+@@ -120,6 +122,10 @@ public class BackDrawable extends Drawable {
          }
  
          paint.setColor(ColorUtils.blendARGB(color, rotatedColor, currentRotation));
@@ -73,7 +73,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivity
 index 5fa8ab844d..fc617e8a6e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterViewAnimatedIconView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterViewAnimatedIconView.java
-@@ -56,6 +56,12 @@ public ChatActivityEnterViewAnimatedIconView(Context context, int sizeDp) {
+@@ -56,6 +56,12 @@ public class ChatActivityEnterViewAnimatedIconView extends RLottieImageView {
          this.sizeDp = sizeDp;
      }
  
@@ -90,7 +90,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActio
 index 4e84371666..fbb466a4e8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java
-@@ -524,7 +524,7 @@ public boolean onTouchEvent(MotionEvent event) {
+@@ -524,7 +524,7 @@ public class ProfileActionsView extends View {
                          hit.isLoading = true;
                          invalidate();
                      }
@@ -99,7 +99,7 @@ index 4e84371666..fbb466a4e8 100644
                          hit.updateDrawable(true, hit.supportsAnimate);
                      }
                      hit.startTime = System.currentTimeMillis();
-@@ -638,7 +638,11 @@ public boolean canHaveJoinAction() {
+@@ -638,7 +638,11 @@ public class ProfileActionsView extends View {
      }
  
      private void updateNotification(Action notificationAction, boolean animated) {
@@ -112,7 +112,7 @@ index 4e84371666..fbb466a4e8 100644
              if (isNotificationsEnabled) {
                  notificationAction.setText(getString(ActionButton.NOTIFICATION_MUTE.title));
                  notificationAction.updateDrawable(
-@@ -1149,7 +1153,10 @@ public float getScale() {
+@@ -1149,7 +1153,10 @@ public class ProfileActionsView extends View {
              return bounce.getScale(0.04f);
          }
  
@@ -135,7 +135,7 @@ index 5644bbaa16..0189ddfdec 100644
  
      private final Runnable uiRunnableNoFrame = this::uiRunnableNoFrameImpl;
  
-@@ -385,6 +386,8 @@ protected int loadFrameRunnableImpl(Bitmap bitmap, boolean needClearBitmap) {
+@@ -385,6 +386,8 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
              } catch (Exception e) {
                  FileLog.e(e);
              }
@@ -144,7 +144,7 @@ index 5644bbaa16..0189ddfdec 100644
          } else {
              result = ptrToUse.getFrame(currentFrame, bitmap, needClearBitmap);
          }
-@@ -643,7 +646,8 @@ public RLottieDrawable(@RawRes int rawRes, int w, int h, boolean startDecode, in
+@@ -643,7 +646,8 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
          args = new NativePtrArgs();
          args.colorReplacement = colorReplacement == null ? null : colorReplacement.clone();
  
@@ -154,7 +154,7 @@ index 5644bbaa16..0189ddfdec 100644
          if (found != ResLottieMeta.NOT_FOUND) {
              pendingNativeInit = true;
              args.resId = rawRes;
-@@ -654,11 +658,11 @@ public RLottieDrawable(@RawRes int rawRes, int w, int h, boolean startDecode, in
+@@ -654,11 +658,11 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
          } else {
              isSingleChannel = false;
  
@@ -168,7 +168,7 @@ index 5644bbaa16..0189ddfdec 100644
              if (TextUtils.isEmpty(jsonString)) {
                  args = null;
                  return;
-@@ -667,6 +671,10 @@ public RLottieDrawable(@RawRes int rawRes, int w, int h, boolean startDecode, in
+@@ -667,6 +671,10 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
              nativePtr = RLottieNative.createFromRawJson(jsonString, metaData, args.colorReplacement, layerColors);
          }
  
@@ -179,7 +179,7 @@ index 5644bbaa16..0189ddfdec 100644
          if (isSingleChannel) {
              setColorFilter(new PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN));
          }
-@@ -676,6 +684,10 @@ public RLottieDrawable(@RawRes int rawRes, int w, int h, boolean startDecode, in
+@@ -676,6 +684,10 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
          }
      }
  
@@ -194,7 +194,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/T
 index 2f676c61c6..e0be5277a1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -29,7 +29,9 @@
+@@ -29,7 +29,9 @@ import android.content.BroadcastReceiver;
  import android.content.Intent;
  import android.content.IntentFilter;
  import android.content.SharedPreferences;
@@ -204,7 +204,7 @@ index 2f676c61c6..e0be5277a1 100644
  import android.database.Cursor;
  import android.animation.ObjectAnimator;
  import android.graphics.drawable.Drawable;
-@@ -400,6 +402,20 @@ public WindowAnimatedInsetsProvider getRootAnimatedInsetsListener() {
+@@ -400,6 +402,20 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
      private FrameMetricsOverlayView frameMetricsOverlayView;
      // private RefreshRateController refreshRateController;
  

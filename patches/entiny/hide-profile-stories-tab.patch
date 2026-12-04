@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaL
 index 7e6a27fd39..e78457d0c8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-@@ -1702,7 +1702,7 @@ public SharedMediaLayout(Context context, long did, SharedMediaPreloader preload
+@@ -1702,7 +1702,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
              this.initialTab = TAB_BOT_PREVIEWS;
          } else if (userInfo != null && userInfo.bot_info != null && userInfo.bot_info.has_preview_medias) {
              this.initialTab = TAB_STORIES;
@@ -11,7 +11,7 @@ index 7e6a27fd39..e78457d0c8 100644
              this.initialTab = TAB_STORIES;
          } else if (main_tab instanceof TLRPC.TL_profileTabGifts && (userInfo != null && userInfo.stargifts_count > 0 || chatInfo != null && chatInfo.stargifts_count > 0)) {
              this.initialTab = TAB_GIFTS;
-@@ -6846,7 +6846,7 @@ public void updateTabs(boolean animated) {
+@@ -6846,7 +6846,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
          final TLRPC.User user = dialog_id <= 0 || profileActivity == null ? null : profileActivity.getMessagesController().getUser(dialog_id);
          boolean hasEditBotPreviews = user != null && user.bot && user.bot_has_main_app && user.bot_can_edit;
          boolean hasBotPreviews = user != null && user.bot && !user.bot_can_edit && (userInfo != null && userInfo.bot_info != null && userInfo.bot_info.has_preview_medias) && !hasEditBotPreviews;

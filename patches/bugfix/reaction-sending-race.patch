@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ChatMessagesMeta
 index 5abd2ed61c..cfb9f16da6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ChatMessagesMetadataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ChatMessagesMetadataController.java
-@@ -170,6 +170,13 @@ public void loadExtendedMediaForMessages(long dialogId, ArrayList<MessageObject>
+@@ -170,6 +170,13 @@ public class ChatMessagesMetadataController {
          }
      }
  
@@ -20,7 +20,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.ja
 index 556db15624..e69a8c8313 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -774,11 +774,30 @@ public static TLRPC.VideoSize getPremiumStickerAnimation(TLRPC.Document document
+@@ -774,11 +774,30 @@ public class MessageObject {
          return null;
      }
  
@@ -55,7 +55,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 5a6f7ca0e4..91af178904 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -15885,6 +15885,32 @@ private static int getUpdateQts(TLRPC.Update update) {
+@@ -15885,6 +15885,32 @@ public class MessagesController extends BaseController implements NotificationCe
          }
      }
  
@@ -88,7 +88,7 @@ index 5a6f7ca0e4..91af178904 100644
      public static long getUpdateChannelId(TLRPC.Update update) {
          if (update instanceof TL_update.TL_updateNewChannelMessage) {
              return ((TL_update.TL_updateNewChannelMessage) update).message.peer_id.channel_id;
-@@ -16225,6 +16251,7 @@ public void processUpdates(final TLRPC.Updates updates, boolean fromQueue) {
+@@ -16225,6 +16251,7 @@ public class MessagesController extends BaseController implements NotificationCe
              }
              if (!needGetDiff) {
                  getMessagesStorage().putUsersAndChats(updates.users, updates.chats, true, true);
@@ -96,7 +96,7 @@ index 5a6f7ca0e4..91af178904 100644
                  Collections.sort(updates.updates, updatesComparator);
                  for (int a = 0; a < updates.updates.size(); a++) {
                      TLRPC.Update update = updates.updates.get(a);
-@@ -16520,6 +16547,7 @@ public boolean processUpdateArray(ArrayList<TLRPC.Update> updates, ArrayList<TLR
+@@ -16520,6 +16547,7 @@ public class MessagesController extends BaseController implements NotificationCe
              }
              return true;
          }
@@ -108,7 +108,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelp
 index 858914a37a..27d1b36030 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -4007,6 +4007,7 @@ public void sendReaction(
+@@ -4007,6 +4007,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          if (messageObject == null || parentFragment == null) {
              return;
          }
@@ -120,7 +120,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 25bd9eaca4..452ac8912a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -34789,6 +34789,7 @@ public void selectReaction(View cell, MessageObject primaryMessage, ReactionsCon
+@@ -34789,6 +34789,7 @@ public class ChatActivity extends BaseFragment implements
          }
  
          ReactionsEffectOverlay.removeCurrent(false);

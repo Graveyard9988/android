@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AutoDeleteMediaT
 index f63e6a8dbc..a320954b14 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AutoDeleteMediaTask.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AutoDeleteMediaTask.java
-@@ -21,6 +21,9 @@ public static void run() {
+@@ -21,6 +21,9 @@ public class AutoDeleteMediaTask {
          if (Math.abs(time - SharedConfig.lastKeepMediaCheckTime) < 24 * 60 * 60) {
              return;
          }
@@ -12,7 +12,7 @@ index f63e6a8dbc..a320954b14 100644
          SharedConfig.lastKeepMediaCheckTime = time;
          File cacheDir = FileLoader.checkDirectory(FileLoader.MEDIA_DIR_CACHE);
  
-@@ -81,7 +84,7 @@ public static void run() {
+@@ -81,7 +84,7 @@ public class AutoDeleteMediaTask {
                          ArrayList<CacheByChatsController.KeepMediaFile> keepMediaFiles = new ArrayList<>();
                          if (files != null) {
                              for (int i = 0; i < files.length; i++) {
@@ -21,7 +21,7 @@ index f63e6a8dbc..a320954b14 100644
                                      continue;
                                  }
                                  keepMediaFiles.add(new CacheByChatsController.KeepMediaFile(files[i]));
-@@ -127,7 +130,7 @@ public static void run() {
+@@ -127,7 +130,7 @@ public class AutoDeleteMediaTask {
                                      if (BuildVars.DEBUG_PRIVATE_VERSION) {
                                          FileLog.d("delete file " + file.file.getPath() + " last_usage_time=" + lastUsageTime + " time_local=" + timeLocal + " story=" + file.isStory);
                                      }
@@ -30,7 +30,7 @@ index f63e6a8dbc..a320954b14 100644
                                  } catch (Exception exception) {
                                      FileLog.e(exception);
                                  }
-@@ -151,6 +154,7 @@ public static void run() {
+@@ -151,6 +154,7 @@ public class AutoDeleteMediaTask {
                  for (int a = 0; a < paths.size(); a++) {
                      totalSize += Utilities.getDirSize(paths.valueAt(a).getAbsolutePath(), 0, true);
                  }
@@ -38,7 +38,7 @@ index f63e6a8dbc..a320954b14 100644
                  if (totalSize > maxCacheSize) {
                      ArrayList<FileInfoInternal> allFiles = new ArrayList<>();
                      for (int a = 0; a < paths.size(); a++) {
-@@ -183,7 +187,7 @@ public static void run() {
+@@ -183,7 +187,7 @@ public class AutoDeleteMediaTask {
                          try {
                              deletedFilesBySize++;
                              deletedFilesBySizeSize += size;
@@ -47,7 +47,7 @@ index f63e6a8dbc..a320954b14 100644
                          } catch (Exception e) {
  
                          }
-@@ -229,7 +233,7 @@ private static void fillFilesRecursive(final File fromFolder, ArrayList<FileInfo
+@@ -229,7 +233,7 @@ public class AutoDeleteMediaTask {
                  if (fileEntry.getName().equals(".nomedia")) {
                      continue;
                  }
@@ -60,7 +60,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java 
 index 2c5c08ce85..a9547e33e3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
-@@ -1800,6 +1800,9 @@ public void deleteFiles(final ArrayList<File> files, final int type) {
+@@ -1800,6 +1800,9 @@ public class FileLoader extends BaseController {
          fileLoaderQueue.postRunnable(() -> {
              for (int a = 0; a < files.size(); a++) {
                  File file = files.get(a);
@@ -74,7 +74,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.ja
 index f181a8fc7f..e30904e35a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java
-@@ -588,7 +588,7 @@ public void fillDialogsEntitiesRecursive(final File fromFolder, int type, LongSp
+@@ -588,7 +588,7 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
              if (fileEntry.isDirectory()) {
                  fillDialogsEntitiesRecursive(fileEntry, type, dilogsFilesEntities, cacheModel);
              } else {
@@ -83,7 +83,7 @@ index f181a8fc7f..e30904e35a 100644
                      continue;
                  }
                  FilePathDatabase.FileMeta fileMetadata = getFileLoader().getFileDatabase().getFileDialogId(fileEntry, null);
-@@ -947,7 +947,7 @@ public static void cleanDirJava(String fileName, int docType, int[] p, Utilities
+@@ -947,7 +947,7 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
                      }
                      cleanDirJava(fileName + "/" + name, docType, p, onProgress);
                  } else {
@@ -92,7 +92,7 @@ index f181a8fc7f..e30904e35a 100644
  
                      p[0]++;
                      if (onProgress != null) {
-@@ -1613,7 +1613,7 @@ private void cleanupDialogFiles(DialogFileEntities dialogEntities, StorageDiagra
+@@ -1613,7 +1613,7 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
          getFileLoader().cancelLoadAllFiles();
          getFileLoader().getFileLoaderQueue().postRunnable(() -> {
              for (int i = 0; i < fileInfos.size(); i++) {

@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index 98dbebc3ab..af5c03bdb2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -9745,6 +9745,7 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
+@@ -9745,6 +9745,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                          if (messageObject.hasVideoQualities() && messageObject.thumbQuality != null) {
                              document = messageObject.thumbQuality.document;
                          }
@@ -14,7 +14,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index f514de91e5..992dcf5024 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -10933,7 +10933,7 @@ public void onSurfaceTextureUpdated(SurfaceTexture surfaceTexture) {
+@@ -10933,7 +10933,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
  
              videoPlayer.inu_setMediaDurationMs(currentMessageObject != null ? (long) (currentMessageObject.getDuration() * 1000) : 0);
              if (videoUrises != null) {

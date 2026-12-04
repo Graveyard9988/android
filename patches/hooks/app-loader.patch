@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoade
 index cfe9e82b6f..332bee93f9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-@@ -280,6 +280,12 @@ public void onReceive(Context context, Intent intent) {
+@@ -280,6 +280,12 @@ public class ApplicationLoader extends Application {
          // frame does not wait for it.
          AndroidUtilities.runOnUIThread(() -> Utilities.globalQueue.postRunnable(
                  () -> org.telegram.utils.twidget.WidgetSandboxSession.prewarmEngine(applicationContext)), 3000);
@@ -15,7 +15,7 @@ index cfe9e82b6f..332bee93f9 100644
      }
  
      public ApplicationLoader() {
-@@ -304,6 +310,7 @@ public void onCreate() {
+@@ -304,6 +310,7 @@ public class ApplicationLoader extends Application {
  
          // AndroidUtilities must be initialized before FileLog
          final String helloWorld = AndroidUtilities.getHelloWorld();
@@ -23,7 +23,7 @@ index cfe9e82b6f..332bee93f9 100644
  
          if (BuildVars.LOGS_ENABLED) {
              FileLog.d(helloWorld);
-@@ -361,6 +368,7 @@ public void onActivityStarted(Activity activity) {
+@@ -361,6 +368,7 @@ public class ApplicationLoader extends Application {
          }
  
          applicationHandler = new Handler(applicationContext.getMainLooper());

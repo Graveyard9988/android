@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/
 index 890b606bd1..7091577240 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -3893,9 +3893,11 @@ public void updateTabs(boolean animated) {
+@@ -3893,9 +3893,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  }
                  if (!savedMusicList.list.isEmpty()) {
                      boolean sameList = false;

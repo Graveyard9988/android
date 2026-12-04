@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawab
 index 3fa5567ddd..0109af74fd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/color/impl/BlurredBackgroundProviderImpl.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/color/impl/BlurredBackgroundProviderImpl.java
-@@ -81,6 +81,10 @@ public static BlurredBackgroundProvider emojiViewButton(Theme.ResourcesProvider 
+@@ -81,6 +81,10 @@ public class BlurredBackgroundProviderImpl {
      public static BlurredBackgroundProvider emojiViewButton(Theme.ResourcesProvider resourcesProvider) {
          return new BlurredBackgroundProviderBuilder(resourcesProvider)
                  .setBackgroundColor((r, isDark) -> {

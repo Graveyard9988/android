@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAl
 index cc83590b7d..c73ef900d4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-@@ -1236,6 +1236,7 @@ protected void onLayout(boolean changed, int left, int top, int right, int botto
+@@ -1236,6 +1236,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
  
          counterTextView = new TextView(context);
          counterTextView.setBackgroundResource(R.drawable.photos_rounded);
@@ -10,7 +10,7 @@ index cc83590b7d..c73ef900d4 100644
          counterTextView.setVisibility(View.GONE);
          counterTextView.setTextColor(0xffffffff);
          counterTextView.setGravity(Gravity.CENTER);
-@@ -2511,7 +2512,7 @@ private void openCamera(boolean animated) {
+@@ -2511,7 +2512,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
          cameraPanel.setTag(null);
          animateCameraValues[0] = 0;
          animateCameraValues[1] = itemSize;
@@ -19,7 +19,7 @@ index cc83590b7d..c73ef900d4 100644
          additionCloseCameraY = 0;
          cameraExpanded = true;
          if (cameraView != null) {
-@@ -2892,7 +2893,7 @@ public void closeCamera(boolean animated) {
+@@ -2892,7 +2893,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
          }
          if (inu_cameraOutsideGrid) animated = false;
          animateCameraValues[1] = itemSize;
@@ -28,7 +28,7 @@ index cc83590b7d..c73ef900d4 100644
          if (zoomControlHideRunnable != null) {
              AndroidUtilities.cancelRunOnUIThread(zoomControlHideRunnable);
              zoomControlHideRunnable = null;
-@@ -3184,7 +3185,7 @@ private void applyCameraViewPosition() {
+@@ -3184,7 +3185,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                  // cameraView.setTranslationY(cameraViewLocation[1] + currentPanTranslationY);
              }
              int finalWidth = itemSize;
@@ -37,7 +37,7 @@ index cc83590b7d..c73ef900d4 100644
  
              LayoutParams layoutParams;
              if (!cameraOpened) {
-@@ -3215,10 +3216,24 @@ public ArrayList<Object> getSelectedPhotosOrder() {
+@@ -3215,10 +3216,24 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
      }
  
      public void updateSelected(HashMap<Object, Object> newSelectedPhotos, ArrayList<Object> newPhotosOrder, boolean updateLayout) {
@@ -62,7 +62,7 @@ index cc83590b7d..c73ef900d4 100644
          if (updateLayout) {
              updatePhotosCounter(false);
              updateCheckedPhotoIndices();
-@@ -3630,23 +3645,34 @@ private void updateStarsItem() {
+@@ -3630,23 +3645,34 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
  
      @Override
      public void applyCaption(CharSequence text) {
@@ -104,7 +104,7 @@ index cc83590b7d..c73ef900d4 100644
                      o = photoEntry1;
                  }
                  selectedPhotos.put(key, o);
-@@ -4666,7 +4692,7 @@ public int getItemCount() {
+@@ -4666,7 +4692,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
              }
              photosEndRow = count;
  
@@ -113,7 +113,7 @@ index cc83590b7d..c73ef900d4 100644
                  hasCameraSpaceRow = true;
                  count++;
              }
-@@ -4826,7 +4852,7 @@ private void draw(@Nullable Canvas c, @NonNull RecyclerView parent, @Nullable IB
+@@ -4826,7 +4852,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
              if (viewHolder != null) {
                  top = viewHolder.itemView.getTop();
              } else {
@@ -122,7 +122,7 @@ index cc83590b7d..c73ef900d4 100644
                  if (viewHolder != null) {
                      top = viewHolder.itemView.getTop() - dp(GAP) - itemSize;
                  } else {
-@@ -4839,7 +4865,7 @@ private void draw(@Nullable Canvas c, @NonNull RecyclerView parent, @Nullable IB
+@@ -4839,7 +4865,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
  
              final int left = viewHolder.itemView.getLeft();
              final int right = left + itemSize;
@@ -131,7 +131,7 @@ index cc83590b7d..c73ef900d4 100644
  
              if (builder != null) {
                  builder.add(left);
-@@ -4910,7 +4936,7 @@ public void updateBitmap() {
+@@ -4910,7 +4936,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
              if (bitmap != null) {
                  placeholderDrawable = new BitmapDrawable(getContext().getResources(), bitmap);
              } else {

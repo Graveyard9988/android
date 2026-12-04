@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b
 index 04e38d68a3..338e6cffbf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -878,6 +878,9 @@ private void checkOnline() {
+@@ -878,6 +878,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
      }
  
      private boolean isOnline() {
@@ -16,7 +16,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/HintDialogCell.ja
 index 67c973c118..4b965aa5b5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/HintDialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/HintDialogCell.java
-@@ -244,7 +244,7 @@ protected boolean drawChild(Canvas canvas, View child, long drawingTime) {
+@@ -244,7 +244,7 @@ public class HintDialogCell extends FrameLayout implements Theme.Colorable {
      protected boolean drawChild(Canvas canvas, View child, long drawingTime) {
          boolean result = super.drawChild(canvas, child, drawingTime);
          if (child == imageView) {
@@ -29,7 +29,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ShareDialogCell.j
 index 3884ea1434..a33287d85a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ShareDialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ShareDialogCell.java
-@@ -432,7 +432,7 @@ protected boolean drawChild(Canvas canvas, View child, long drawingTime) {
+@@ -432,7 +432,7 @@ public class ShareDialogCell extends FrameLayout implements NotificationCenter.N
                      canvas.restore();
                  }
  

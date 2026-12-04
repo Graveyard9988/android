@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.
 index decd499f40..80b9d6fbac 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -4110,11 +4110,12 @@ public void onRenderedFirstFrame() {
+@@ -4110,11 +4110,12 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                      @Override
                      public void onVisualizerUpdate(boolean playing, boolean animate, float[] values) {
                          Theme.getCurrentAudiVisualizerDrawable().setWaveform(playing, animate, values);
@@ -20,7 +20,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 8fb9ffd7fd..7a05a34773 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -3367,6 +3367,15 @@ public static PeerColor fromCollectible(TLRPC.EmojiStatus status) {
+@@ -3367,6 +3367,15 @@ public class MessagesController extends BaseController implements NotificationCe
              return peerColor;
          }
  
@@ -48,7 +48,7 @@ index b94759646e..aa2a7f08f2 100644
      private float currentHeight = 0;
  
      private OnActionClickListener onActionClickListener = null;
-@@ -213,7 +214,7 @@ private void createColorShader() {
+@@ -213,7 +214,7 @@ public class ProfileActionsView extends View {
          float width = getItemWidth();
  
          this.radialGradient = new RadialGradient(
@@ -57,7 +57,7 @@ index b94759646e..aa2a7f08f2 100644
                  inu_materialLayout ? getRoundRadius() : targetHeight / 2f,
                  hasColorById ? width * 0.65f : 1f,
                  Theme.multAlpha(color, 0.8f),
-@@ -259,6 +260,11 @@ private void inu_setActionBackgroundRect(RectF out, RectF actionRect) {
+@@ -259,6 +260,11 @@ public class ProfileActionsView extends View {
          if (inu_materialLayout) {
              out.bottom = Math.min(out.bottom, out.top + getRoundRadius() * 2f);
          }
@@ -69,7 +69,7 @@ index b94759646e..aa2a7f08f2 100644
      }
  
      @Override
-@@ -1032,7 +1038,7 @@ private void checkBounds() {
+@@ -1032,7 +1038,7 @@ public class ProfileActionsView extends View {
          }
  
          public void setText(CharSequence cs) {
@@ -82,7 +82,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileMusic
 index c492784df5..94dad9fe7b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileMusicView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileMusicView.java
-@@ -159,7 +159,10 @@ public void setParentExpanded(float expanded) {
+@@ -159,7 +159,10 @@ public class ProfileMusicView extends View {
  
  
  
@@ -93,7 +93,7 @@ index c492784df5..94dad9fe7b 100644
          CharSequence author = getAuthor(document);
          CharSequence title = getTitle(document);
          if (TextUtils.isEmpty(author)) {
-@@ -285,8 +288,9 @@ protected void drawContent(Canvas canvas, float alpha) {
+@@ -285,8 +288,9 @@ public class ProfileMusicView extends View {
          final float cy = getHeight() / 2f;
  
          final int iconSz = dp(13);
@@ -108,7 +108,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/
 index a1c3856ddf..c7d3f5cce3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -2474,6 +2474,7 @@ public ActionBar createActionBar(Context context) {
+@@ -2474,6 +2474,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          if (lastFragment instanceof ChatActivity && ((ChatActivity) lastFragment).themeDelegate != null && ((ChatActivity) lastFragment).themeDelegate.getCurrentTheme() != null && !((ChatActivity) lastFragment).themeDelegate.isGiftTheme()) {
              resourcesProvider = lastFragment.getResourceProvider();
          }
@@ -116,7 +116,7 @@ index a1c3856ddf..c7d3f5cce3 100644
          ActionBar actionBar = new ActionBar(context, resourcesProvider) {
              @Override
              public boolean onTouchEvent(MotionEvent event) {
-@@ -2578,6 +2579,7 @@ public View createView(Context context) {
+@@ -2578,6 +2579,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          if (lastFragment instanceof ChatActivity && ((ChatActivity) lastFragment).themeDelegate != null && ((ChatActivity) lastFragment).themeDelegate.getCurrentTheme() != null && !((ChatActivity) lastFragment).themeDelegate.isGiftTheme()) {
              resourcesProvider = lastFragment.getResourceProvider();
          }
@@ -124,7 +124,7 @@ index a1c3856ddf..c7d3f5cce3 100644
          searchTransitionOffset = 0;
          searchTransitionProgress = 1f;
          searchMode = false;
-@@ -5432,9 +5434,25 @@ protected void dispatchDraw(Canvas canvas) {
+@@ -5432,9 +5434,25 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      animatedEmojiDrawable.getImageReceiver().startAnimation();
                  }
              }
@@ -150,7 +150,7 @@ index a1c3856ddf..c7d3f5cce3 100644
          avatarImage.getImageReceiver().setAllowDecodeSingleFrame(true);
          avatarImage.setRoundRadiusForExpand(getSmallAvatarRoundRadius());
          avatarImage.setPivotX(0);
-@@ -12019,6 +12037,9 @@ private void updateProfileData(boolean reload) {
+@@ -12019,6 +12037,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  final MessagesController.PeerColors peerColors = MessagesController.getInstance(currentAccount).profilePeerColors;
                  peerColor = peerColors == null ? null : peerColors.getColor(colorId);
              }
@@ -160,7 +160,7 @@ index a1c3856ddf..c7d3f5cce3 100644
              if (desu.inugram.InuConfig.HIDE_PROFILE_COLORFUL_BACKGROUND.getValue()) {
                  peerColor = null;
              }
-@@ -12288,6 +12309,9 @@ private void updateProfileData(boolean reload) {
+@@ -12288,6 +12309,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  MessagesController.PeerColors peerColors = MessagesController.getInstance(currentAccount).profilePeerColors;
                  peerColor = peerColors == null ? null : peerColors.getColor(colorId);
              }
@@ -170,7 +170,7 @@ index a1c3856ddf..c7d3f5cce3 100644
              if (desu.inugram.InuConfig.HIDE_PROFILE_COLORFUL_BACKGROUND.getValue()) {
                  peerColor = null;
              }
-@@ -12558,6 +12582,7 @@ public void clearViews() {
+@@ -12558,6 +12582,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
      }
  
      private void updatedPeerColor() {
@@ -178,7 +178,7 @@ index a1c3856ddf..c7d3f5cce3 100644
          adaptedColors.clear();
          if (topView != null) {
              topView.setBackgroundColorId(peerColor, true);
-@@ -13042,7 +13067,7 @@ public void showGlobalAutoDeleteScreen() {
+@@ -13042,7 +13067,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
  
      @Override
      public Theme.ResourcesProvider getResourceProvider() {
@@ -187,7 +187,7 @@ index a1c3856ddf..c7d3f5cce3 100644
      }
  
      public int getThemedColor(int key) {
-@@ -15903,7 +15928,7 @@ public void onAnimationEnd(Animator animation) {
+@@ -15903,7 +15928,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
  
      @Override
      public ArrayList<ThemeDescription> getThemeDescriptions() {
@@ -200,7 +200,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.
 index ab7cde1825..5157c2e205 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java
-@@ -235,6 +235,9 @@ public void draw(
+@@ -235,6 +235,9 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
              canvas.rotate(rotate);
              final float scale = ascale * bounce.getScale(0.1f);
              canvas.scale(scale, scale);
@@ -210,7 +210,7 @@ index ab7cde1825..5157c2e205 100644
              particles.process();
              particles.draw(canvas, color, alpha);
              if (gradientPaint != null) {
-@@ -463,12 +466,22 @@ protected void dispatchDraw(@NonNull Canvas canvas) {
+@@ -463,12 +466,22 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
                  scale = AndroidUtilities.lerp(scale / 2f, scale, collapse);
              }
  
@@ -233,7 +233,7 @@ index ab7cde1825..5157c2e205 100644
      public Gift getGiftUnder(float x, float y) {
          for (int i = 0; i < gifts.size(); ++i) {
              if (gifts.get(i).bounds.contains(x, y))
-@@ -482,6 +495,9 @@ public Gift getGiftUnder(float x, float y) {
+@@ -482,6 +495,9 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
      @Override
      public boolean onTouchEvent(MotionEvent event) {
          if (!active) return false;

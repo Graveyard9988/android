@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextCapt
 index 885fa6b52a..21f97bae4c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextCaption.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextCaption.java
-@@ -739,7 +739,11 @@ private void applyTextStyleToSelection(TextStyleSpan span) {
+@@ -739,7 +739,11 @@ public class EditTextCaption extends EditTextBoldCursor implements FloatingToolb
              start = getSelectionStart();
              end = getSelectionEnd();
          }
@@ -15,7 +15,7 @@ index 885fa6b52a..21f97bae4c 100644
  
          if (span == null) {
              Editable editable = getText();
-@@ -764,6 +768,71 @@ private void applyTextStyleToSelection(TextStyleSpan span) {
+@@ -764,6 +768,71 @@ public class EditTextCaption extends EditTextBoldCursor implements FloatingToolb
          }
      }
  

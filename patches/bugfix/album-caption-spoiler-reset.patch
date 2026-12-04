@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index 7e4b526fad..5c1839a855 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -3652,7 +3652,7 @@ public boolean checkSpoilersMotionEvent(MotionEvent event, int n) {
+@@ -3652,7 +3652,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              isSpoilerRevealing = true;
              spoilerPressed.setOnRippleEndCallback(() -> post(() -> {
                  isSpoilerRevealing = false;

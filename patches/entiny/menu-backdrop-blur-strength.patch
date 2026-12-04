@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrimOptions
 index 2135eedcf6..88613a0bde 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrimOptions.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrimOptions.java
-@@ -373,7 +373,7 @@ public static void makeGlobalBlurBitmaps(Utilities.Callback2<Bitmap, Bitmap> bit
+@@ -373,7 +373,7 @@ public class ScrimOptions extends Dialog {
  
              bitmap.recycle();
              bitmaps.run(bitmapBg, bitmapOptions);
@@ -11,7 +11,7 @@ index 2135eedcf6..88613a0bde 100644
      }
  
      public static void makeGlobalBlurBitmaps(View cutToContainer, Utilities.Callback2<Bitmap, Bitmap> bitmaps) {
-@@ -408,7 +408,11 @@ public static void makeGlobalBlurBitmaps(View cutToContainer, Utilities.Callback
+@@ -408,7 +408,11 @@ public class ScrimOptions extends Dialog {
  
              bitmap.recycle();
              bitmaps.run(bitmapBg, bitmapOptions);

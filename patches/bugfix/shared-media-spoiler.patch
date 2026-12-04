@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedPhotoVideoC
 index 3fce55bed4..c126e44e76 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedPhotoVideoCell2.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedPhotoVideoCell2.java
-@@ -675,7 +675,7 @@ private void drawImpl(Canvas canvas, boolean useFullSize, float sizeProgress, fl
+@@ -675,7 +675,7 @@ public class SharedPhotoVideoCell2 extends FrameLayout {
              imageReceiver.draw(canvas);
              if (currentMessageObject != null && currentMessageObject.hasMediaSpoilers() && !currentMessageObject.isMediaSpoilersRevealedInSharedMedia) {
                  canvas.save();

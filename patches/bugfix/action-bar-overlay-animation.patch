@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.jav
 index 38e6b8d52e..5cb91d9515 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-@@ -1944,8 +1944,23 @@ public void setTitleOverlayText(String title, int titleId, Runnable action) {
+@@ -1944,8 +1944,23 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
              requestLayout();
              centerScale = true;
              animator.setDuration(220).setListener(new AnimatorListenerAdapter() {

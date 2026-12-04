@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCamer
 index 5a5a615fe6..a243c965ea 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
-@@ -31,6 +31,7 @@
+@@ -31,6 +31,7 @@ import android.widget.LinearLayout;
  
  import androidx.annotation.NonNull;
  
@@ -19,7 +19,7 @@ index 5a5a615fe6..a243c965ea 100644
      private float inu_pinchStartT;
      private boolean heavyOperationsStopped;
      private float previousWindowBrightness = Float.NaN;
-@@ -264,6 +267,15 @@ public void getOutline(View target, Outline outline) {
+@@ -264,6 +267,15 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
          buttonsLayout.addView(flashButton, LayoutHelper.createLinear(44, 44));
          flashButton.setOnClickListener(view -> toggleFlash());
  
@@ -35,7 +35,7 @@ index 5a5a615fe6..a243c965ea 100644
          buttonIconSize = dp(isNewDesign ? 24 : 28);
          switchCameraDrawable = new RLottieDrawable(
                  R.raw.roundcamera_flip,
-@@ -771,6 +783,12 @@ public void onStateChanged(@NonNull RoundVideoSession.StateInfo info) {
+@@ -771,6 +783,12 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
              zoomProgress = info.getZoomProgress();
              inu_syncZoomSlider();
              RoundRecorderHelper.setSliderVisible(inu_zoomSlider, info.getState() == RoundVideoSession.State.RECORDING);
@@ -48,7 +48,7 @@ index 5a5a615fe6..a243c965ea 100644
          }
  
          @Override
-@@ -783,6 +801,8 @@ public void onCameraCapabilitiesChanged(
+@@ -783,6 +801,8 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
              }
              updateButtons();
              inu_syncZoomSlider();
@@ -61,7 +61,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/Round
 index 40d9a8b851..29f55b5b6a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
-@@ -21,6 +21,7 @@
+@@ -21,6 +21,7 @@ import android.os.Handler;
  import android.os.HandlerThread;
  import android.os.SystemClock;
  import android.util.Range;
@@ -69,7 +69,7 @@ index 40d9a8b851..29f55b5b6a 100644
  import android.util.Size;
  import android.view.Display;
  import android.view.Surface;
-@@ -31,6 +32,8 @@
+@@ -31,6 +32,8 @@ import androidx.annotation.NonNull;
  import androidx.annotation.Nullable;
  import androidx.core.content.ContextCompat;
  
@@ -78,7 +78,7 @@ index 40d9a8b851..29f55b5b6a 100644
  import java.io.IOException;
  import java.util.ArrayList;
  import java.util.Arrays;
-@@ -184,6 +187,8 @@ private static final class CameraSelection {
+@@ -184,6 +187,8 @@ final class RoundVideoCameraController {
      private volatile float zoomProgress;
      private float maximumZoomRatio = 1f;
      private boolean torchEnabled;
@@ -87,7 +87,7 @@ index 40d9a8b851..29f55b5b6a 100644
      private boolean torchVerificationPending;
      private int torchVerificationFrames;
      private int torchVerificationRetries;
-@@ -372,6 +377,47 @@ boolean setTorchEnabled(boolean enabled) {
+@@ -372,6 +377,47 @@ final class RoundVideoCameraController {
          return true;
      }
  
@@ -135,7 +135,7 @@ index 40d9a8b851..29f55b5b6a 100644
      boolean stopSegment() {
          Handler handler = cameraHandler;
          if (!active || stopping || handler == null) return false;
-@@ -1688,6 +1734,7 @@ private CaptureRequest.Builder createRepeatingRequestBuilder(
+@@ -1688,6 +1734,7 @@ final class RoundVideoCameraController {
          if (activeControls) {
              applyZoom(builder);
              applyTorch(builder);
@@ -143,7 +143,7 @@ index 40d9a8b851..29f55b5b6a 100644
          } else {
              int[] aeModes = selection.characteristics.get(
                      CameraCharacteristics.CONTROL_AE_AVAILABLE_MODES
-@@ -1935,6 +1982,21 @@ private void applyTorch(@NonNull CaptureRequest.Builder builder) {
+@@ -1935,6 +1982,21 @@ final class RoundVideoCameraController {
          }
      }
  
@@ -169,7 +169,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/Round
 index ecfa990ee6..5be0c9e8d7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoSession.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoSession.java
-@@ -7,6 +7,8 @@
+@@ -7,6 +7,8 @@ import android.os.Build;
  import android.os.Handler;
  import android.os.Looper;
  import android.os.SystemClock;
@@ -178,7 +178,7 @@ index ecfa990ee6..5be0c9e8d7 100644
  import android.view.TextureView;
  
  import androidx.annotation.MainThread;
-@@ -771,6 +773,47 @@ public boolean setFlashEnabled(boolean enabled) {
+@@ -771,6 +773,47 @@ public final class RoundVideoSession {
          return true;
      }
  

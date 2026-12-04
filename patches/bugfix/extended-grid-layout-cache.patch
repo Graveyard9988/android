@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ExtendedGrid
 index ceba3d2ee0..95f475d05e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ExtendedGridLayoutManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ExtendedGridLayoutManager.java
-@@ -57,7 +57,7 @@ private void prepareLayout(float viewPortAvailableSize) {
+@@ -57,7 +57,7 @@ public class ExtendedGridLayoutManager extends GridLayoutManager {
          firstRowMax = 0;
  
          final int itemsCount = getFlowItemCount();

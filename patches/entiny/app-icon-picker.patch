@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java b/TM
 index dcad4c3195..ab2b281b15 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java
-@@ -781,9 +781,9 @@ private void updateRows(boolean notify) {
+@@ -781,9 +781,9 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
              chatListRow = rowCount++;
              chatListInfoRow = rowCount++;
  
@@ -14,7 +14,7 @@ index dcad4c3195..ab2b281b15 100644
  
              swipeGestureHeaderRow = rowCount++;
              swipeGestureRow = rowCount++;
-@@ -1003,8 +1003,12 @@ public void didReceivedNotification(int id, int account, Object... args) {
+@@ -1003,8 +1003,12 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                  listAdapter.notifyItemChanged(themeAccentListRow, new Object());
              }
          } else if (id == NotificationCenter.showBulletin) {
@@ -29,7 +29,7 @@ index dcad4c3195..ab2b281b15 100644
              }
          } else if (id == NotificationCenter.themeListUpdated) {
              updateRows(true);
-@@ -2576,7 +2580,8 @@ public boolean onInterceptTouchEvent(MotionEvent e) {
+@@ -2576,7 +2580,8 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                      view = new RadioButtonCell(mContext);
                      break;
                  case TYPE_APP_ICON:

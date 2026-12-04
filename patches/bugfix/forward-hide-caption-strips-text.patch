@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelp
 index dac3638685..5d4e0cfb95 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -2541,7 +2541,7 @@ public int sendMessage(
+@@ -2541,7 +2541,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
  
                      newMsg.flags |= 8388608;
                  }

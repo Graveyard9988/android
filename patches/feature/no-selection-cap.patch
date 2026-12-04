@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index cd57e9429b..ab9851d8c9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -7346,6 +7346,15 @@ public void deleteMessages(ArrayList<Integer> messages, ArrayList<Long> randoms,
+@@ -7346,6 +7346,15 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public void deleteMessages(ArrayList<Integer> messages, ArrayList<Long> randoms, TLRPC.EncryptedChat encryptedChat, long dialogId, boolean forAll, int mode, boolean cacheOnly, long taskId, TLObject taskRequest, int topicId, boolean movedToScheduled, int movedToScheduledMessageId) {
@@ -22,7 +22,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 8932aae9f8..e4dd979e11 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -1834,11 +1834,7 @@ public void onSelectionChanged(int position, boolean selected, float x, float y)
+@@ -1834,11 +1834,7 @@ public class ChatActivity extends BaseFragment implements
                          return;
                      }
                      if (messageObject.contentType == 0) {
@@ -35,7 +35,7 @@ index 8932aae9f8..e4dd979e11 100644
                          RecyclerView.ViewHolder holder = chatListView.findViewHolderForAdapterPosition(position);
                          if (holder != null && holder.itemView instanceof ChatMessageCell) {
                              processRowSelect(holder.itemView, false, x, y);
-@@ -20561,14 +20557,6 @@ public void addToSelectedMessages(MessageObject messageObject, boolean outside, 
+@@ -20561,14 +20557,6 @@ public class ChatActivity extends BaseFragment implements
                      }
                  }
              } else {

@@ -10,7 +10,7 @@ index e9cbb29f5d..fe2fc6ec9d 100644
      private ArrayList<Long> newAlwaysShow;
      private ArrayList<Long> newNeverShow;
      private LongSparseIntArray newPinned;
-@@ -223,6 +224,7 @@ public FilterCreateActivity(MessagesController.DialogFilter dialogFilter, ArrayL
+@@ -223,6 +224,7 @@ public class FilterCreateActivity extends BaseFragment {
          AnimatedEmojiDrawable.toggleAnimations(currentAccount, newFilterAnimations);
          newFilterFlags = filter.flags;
          newFilterColor = filter.color;
@@ -18,7 +18,7 @@ index e9cbb29f5d..fe2fc6ec9d 100644
          newAlwaysShow = new ArrayList<>(filter.alwaysShow);
          if (alwaysShow != null) {
              newAlwaysShow.addAll(alwaysShow);
-@@ -376,6 +378,19 @@ private void updateRows(boolean animated) {
+@@ -376,6 +378,19 @@ public class FilterCreateActivity extends BaseFragment {
              items.add(ItemInner.asShadow(LocaleController.getString(R.string.FilterExcludeInfo)));
          }
  
@@ -38,7 +38,7 @@ index e9cbb29f5d..fe2fc6ec9d 100644
          if (getMessagesController().folderTags || !getUserConfig().isPremium()) {
              items.add(new ItemInner(VIEW_TYPE_HEADER_COLOR_PREVIEW, false));
              items.add(new ItemInner(VIEW_TYPE_COLOR, false));
-@@ -1176,6 +1191,7 @@ private static void processAddFilter(MessagesController.DialogFilter filter, int
+@@ -1176,6 +1191,7 @@ public class FilterCreateActivity extends BaseFragment {
              fragment.getMessagesController().onFilterUpdate(filter);
          }
          fragment.getMessagesStorage().saveDialogFilter(filter, atBegin, true);
@@ -46,7 +46,7 @@ index e9cbb29f5d..fe2fc6ec9d 100644
          if (atBegin) {
              TLRPC.TL_messages_updateDialogFiltersOrder req = new TLRPC.TL_messages_updateDialogFiltersOrder();
              ArrayList<MessagesController.DialogFilter> filters = fragment.getMessagesController().getDialogFilters();
-@@ -1338,6 +1354,9 @@ private boolean hasChanges() {
+@@ -1338,6 +1354,9 @@ public class FilterCreateActivity extends BaseFragment {
          if (filter.color != newFilterColor) {
              hasUserChanged = true;
          }

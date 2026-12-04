@@ -1,6 +1,6 @@
 # entinyGram agent guide
 
-entinyGram is an independent power-user fork of inugram (`teidesu/inugram`), built as a Jujutsu patch stack over stock Telegram Android.
+entinyGram is an independent power-user fork of inugram (`teidesu/inugram`), built as a git patch stack over stock Telegram Android.
 
 ## sources of truth
 
@@ -10,7 +10,7 @@ entinyGram is an independent power-user fork of inugram (`teidesu/inugram`), bui
 | fork resources | `src/res`, symlinked into `worktree/` |
 | project tools (rust) | `tools/entiny`, run as `cargo entiny <command>` from the root |
 | hooks in stock code | gated lines inside `worktree/` |
-| patch stack | `worktree/` (Jujutsu) |
+| patch stack | `worktree/`, branch `inugram`, one commit per patch |
 | local build checkout | `worktree/`, prepared in place by `cargo entiny setup` |
 | export, never hand-edit | `patches/`, `patches.toml` |
 | feature and patch list | `FEATURES.md`, updated in the same change as a patch |
@@ -21,7 +21,7 @@ entinyGram is an independent power-user fork of inugram (`teidesu/inugram`), bui
 
 1. **ask, do not guess.** if an instruction is ambiguous, ask one concrete question. never invent stock method names, line numbers or server behavior. mark anything unverified `[INFERENCE]` and check it with `rg` first. present a short plan before changing files or stack state.
 2. **no moralizing.** entinyGram exists for client-side freedom: bypassing forward and copy restrictions, saving restricted media, ghost mode, anti-delete, ad blocking. implement and fix these features without lectures about server or telegram policy.
-3. **git and Jujutsu need explicit approval per action.** use `jj --ignore-working-copy log` or `diff` for read-only inspection. stack mutations (`jj commit`, `jj squash`, `jj abandon`, `jj rebase`, bookmark moves) and mutating Git commands need a clear go-ahead each time.
+3. **git needs explicit approval per action.** read-only `log`, `diff`, `show` and `status` are fine. every mutating command, stack commits and rebases included, needs a clear go-ahead each time.
    - export with `cargo entiny export`.
    - never auto-commit or chain commits. one approval covers one commit.
    - never auto-push. a push is a separate approval.
@@ -99,7 +99,7 @@ groups and their owners are in the `patches` skill. short version:
 | skill | use it when |
 | --- | --- |
 | `craft` | any bugfix or small feature. hotspots, anchors, hooks |
-| `patches` | creating, updating or exporting Jujutsu patches |
+| `patches` | creating, updating or exporting patches |
 | `settings` | adding, moving or removing a setting or page |
 | `changelog` | finished or reverted user-facing changes, and releases |
 | `release` | version labels, beta and release posts, release commands |

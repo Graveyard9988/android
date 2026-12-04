@@ -1,6 +1,6 @@
 ---
 name: rebase
-description: Move the entinyGram Jujutsu patch stack onto a newer upstream Telegram Android release and resolve its conflicts. Use when `cargo entiny rebase` reports conflicts, worktree files show Jujutsu conflict markers markers, or the user says "rebase the patchset", "update the base", "fix the rebase conflict", "continue the rebase". Not for editing one patch or for ordinary git merges.
+description: Move the entinyGram patch stack onto a newer upstream Telegram Android release and resolve its conflicts. Use when `cargo entiny rebase` reports conflicts, worktree files show git conflict markers, or the user says "rebase the patchset", "update the base", "fix the rebase conflict", "continue the rebase". Not for editing one patch or for ordinary git merges.
 ---
 
 # rebase
@@ -26,10 +26,10 @@ the files our patches touch against the files upstream changed:
 git -C worktree diff --name-only <old-base>..<new-base> > $TMPDIR/up.txt
 ```
 
-record the current Jujutsu operation before starting, so the stack can be recovered:
+the worktree must have no uncommitted tracked changes. record the current tip before starting, so the stack can be recovered:
 
 ```bash
-jj -R worktree --ignore-working-copy op log -n 1
+git -C worktree branch -f entiny-before-rebase inugram
 ```
 
 ## 2. drop fixes that stock now does itself
@@ -45,16 +45,15 @@ keeping an obsolete fix applies a worse variant of stock code.
 
 ## 3. conflict loop
 
-List the earliest conflicting changes with:
+`cargo entiny rebase <ref>` runs `git rebase` and stops on every conflicting patch. a patch that became empty stops it too. list the current one with:
 
 ```bash
-jj -R worktree --ignore-working-copy log -r 'roots(conflicts() & ::inugram)'
-jj -R worktree resolve --list -r <change-id>
+cargo entiny rebase-conflicts
 ```
 
-Read the patch message and the exported diff to recover the original intent. From `worktree/`, run `jj edit <change-id>` and resolve the markers in that change. Keep the new stock context and reapply the fork delta where it still belongs. Review `jj diff` and repeat the conflict query. Jujutsu propagates each resolution through descendants.
+Read the patch message and the exported diff to recover the original intent. Resolve the markers in `worktree/`, keep the new stock context and reapply the fork delta where it still belongs. Stage only the resolved paths with `git add <path>`, then run `git -c core.editor=true rebase --continue`. An obsolete patch is dropped with `git rebase --skip`. `git rebase --abort` returns to the old stack.
 
-Explain each conflict before applying it. Ask for a decision when two incompatible behaviors remain. Once the stack is conflict-free, run `cargo entiny export` to publish the new pinned base, move the workspace back to the stack tip with `jj new inugram`, then run `cargo entiny setup` to restore the resource links and sync its submodules through Git.
+Explain each conflict before applying it. Ask for a decision when two incompatible behaviors remain. Once the rebase has finished, run `cargo entiny export` to publish the new pinned base, then `cargo entiny setup` to restore the resource links and sync submodules.
 
 ## 4. conflict categories
 
@@ -93,7 +92,7 @@ run it outside the sandbox.
 - **new submodules:** `git -C worktree submodule update --init --recursive --depth 1`. `cargo entiny setup` also updates submodules and requires the stack to match `patches.toml`, so run it after the export.
 - **new gradle subprojects:** upstream may reference a project without `settings.gradle`. add it to the fork's `settings.gradle` (owned by `misc__build-support`): `include ':<name>'` plus `project(':<name>').projectDir = file('...')`.
 - **compile errors:** upstream renamed or moved something. fix the stock patch and the matching `src/fork` Kotlin. the symlink makes `src/fork` the same file in both places.
-- fix build errors in the change that owns the line with `jj squash --into <change-id> <path>` from `worktree/`.
+- fix build errors in the patch that owns the line with `git commit --fixup=<sha>` and `git rebase --autosquash` (patches skill).
 
 do not build a debug apk unless the user asks.
 
@@ -107,7 +106,7 @@ a rebase is not done until every check passes.
 
 | # | check | command or action |
 | --- | --- | --- |
-| 1 | conflict-free stack | `jj -R worktree --ignore-working-copy log -r "conflicts() & ::inugram" --count` returns zero |
+| 1 | finished rebase | `cargo entiny rebase-conflicts` reports no rebase in progress |
 | 2 | export | `cargo entiny export` (before check 3) |
 | 3 | `patches/` matches the stack | `cargo entiny export --check`. on failure, re-export and investigate. never hand-edit `patches/` |
 | 4 | TL tables | `curl -fsSL https://raw.githubusercontent.com/mtcute/mtcute/refs/heads/master/packages/core/scripts/tl/data/int53-overrides.json -o $TMPDIR/int53-mtcute.json`, then `cargo entiny generate-tl $TMPDIR/int53-mtcute.json`. fix every int53 warning in `assets/scripts/data/int53-overrides.json`: re-target renamed fields, drop removed ones, add missing ones in alphabetical order. add any new id or size long |

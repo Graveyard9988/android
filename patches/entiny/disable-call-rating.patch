@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService
 index 7321144cda..107ea73951 100755
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
-@@ -2165,6 +2165,9 @@ public void onCallUpdated(TL_phone.PhoneCall phoneCall) {
+@@ -2165,6 +2165,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  	}
  
  	private void startRatingActivity() {
@@ -16,7 +16,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java b/TMe
 index b361bf15af..b2652ffe21 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java
-@@ -1881,8 +1881,10 @@ private void updateViewState() {
+@@ -1881,8 +1881,10 @@ public class VoIPFragment implements
                          }, false);
                      }
  

@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListB
 index 1ee075be50..3d113d0152 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
-@@ -247,7 +247,7 @@ public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
+@@ -247,7 +247,7 @@ public class FiltersListBottomSheet extends BottomSheet implements NotificationC
              }
          });
          listView.setOnItemClickListener((view, position) -> {
@@ -11,7 +11,7 @@ index 1ee075be50..3d113d0152 100644
                  dismiss();
                  fragment.showDialog(new org.telegram.ui.Components.Premium.LimitReachedBottomSheet(fragment, fragment.getParentActivity(), org.telegram.ui.Components.Premium.LimitReachedBottomSheet.TYPE_FOLDERS, currentAccount, null));
                  return;
-@@ -425,7 +425,7 @@ public MessagesController.DialogFilter getItem(int position) {
+@@ -425,7 +425,7 @@ public class FiltersListBottomSheet extends BottomSheet implements NotificationC
          @Override
          public int getItemCount() {
              int count = dialogFilters.size();

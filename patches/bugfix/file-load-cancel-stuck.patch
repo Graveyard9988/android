@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperatio
 index ec5135c22f..1ab09faf4f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
-@@ -1463,6 +1463,7 @@ private void cancelOnStage(boolean deleteFiles) {
+@@ -1463,6 +1463,7 @@ public class FileLoadOperation {
  
      private void cancelRequests(Runnable fullyCancelled) {
          FileLog.d("cancelRequests" + (fullyCancelled != null ? " with callback" : ""));
@@ -10,7 +10,7 @@ index ec5135c22f..1ab09faf4f 100644
          if (requestInfos != null) {
              int[] waitingForCancelledCount = new int[1];
              int[] waitingDownloadSize = new int[ConnectionsManager.DownloadConnectionsCount];
-@@ -1484,6 +1485,7 @@ private void cancelRequests(Runnable fullyCancelled) {
+@@ -1484,6 +1485,7 @@ public class FileLoadOperation {
                              }
                          };
                          waitingForCancelledCount[0]++;
@@ -18,7 +18,7 @@ index ec5135c22f..1ab09faf4f 100644
                          FileLog.d("cancelRequests cancel " + requestInfo.requestToken + " with callback");
                          ConnectionsManager.getInstance(currentAccount).cancelRequest(requestInfo.requestToken, true, () -> {
                              if (requestInfo.whenCancelled != null) {
-@@ -1503,6 +1505,9 @@ private void cancelRequests(Runnable fullyCancelled) {
+@@ -1503,6 +1505,9 @@ public class FileLoadOperation {
                  }
              }
          }

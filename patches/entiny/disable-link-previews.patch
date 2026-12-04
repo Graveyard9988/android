@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelp
 index 1e704210c0..998eca0b1e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -3650,7 +3650,7 @@ public int editMessage(MessageObject messageObject, String message, boolean sear
+@@ -3650,7 +3650,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          if (message != null) {
              req.message = message;
              req.flags |= 2048;
@@ -11,7 +11,7 @@ index 1e704210c0..998eca0b1e 100644
          }
          if (messageObject.messageOwner != null && (messageObject.messageOwner.flags & 1073741824) != 0) {
              req.quick_reply_shortcut_id = messageObject.messageOwner.quick_reply_shortcut_id;
-@@ -4540,6 +4540,12 @@ public void sendMessage(SendMessageParams sendMessageParams) {
+@@ -4540,6 +4540,12 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          PollSendParams pollSendParams = sendMessageParams.pollSendParams;
          TL_iv.RichMessage richMessage = sendMessageParams.richMessage;
  
@@ -28,7 +28,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index ec46061640..82a6dbd2b9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -15117,6 +15117,9 @@ public void searchLinks(final CharSequence charSequence, final boolean force) {
+@@ -15117,6 +15117,9 @@ public class ChatActivity extends BaseFragment implements
      }
  
      public void searchLinks(final CharSequence charSequence, final boolean force, final boolean inu_force) {

@@ -2,10 +2,11 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/UnreadCounte
 index 9efb37f136..307172d231 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/UnreadCounterTextView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/UnreadCounterTextView.java
-@@ -122,6 +122,14 @@ protected void drawableStateChanged() {
+@@ -121,6 +121,14 @@ public class UnreadCounterTextView extends View {
+         }
      }
  
-     @Override
++    @Override
 +    public void drawableHotspotChanged(float x, float y) {
 +        super.drawableHotspotChanged(x, y);
 +        if (selectableBackground != null) {
@@ -13,11 +14,10 @@ index 9efb37f136..307172d231 100644
 +        }
 +    }
 +
-+    @Override
+     @Override
      public boolean verifyDrawable(Drawable drawable) {
          if (selectableBackground != null) {
-             return selectableBackground == drawable || super.verifyDrawable(drawable);
-@@ -190,7 +198,7 @@ protected void onDraw(Canvas canvas) {
+@@ -190,7 +198,7 @@ public class UnreadCounterTextView extends View {
                  selectableBackground.setCallback(this);
              }
              int start = (getLeft() + x) <= 0 ? x - AndroidUtilities.dp(20) : x;

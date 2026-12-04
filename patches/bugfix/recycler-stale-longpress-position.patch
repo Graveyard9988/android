@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerList
 index f30c409af8..d151758408 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java
-@@ -1122,6 +1122,10 @@ public boolean fillDrawablesRect(RectF rect) {
+@@ -1122,6 +1122,10 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
  
      }
  
@@ -13,7 +13,7 @@ index f30c409af8..d151758408 100644
      private class RecyclerListViewItemClickListener implements OnItemTouchListener {
  
          public RecyclerListViewItemClickListener(Context context) {
-@@ -1221,6 +1225,11 @@ public void onLongPress(MotionEvent event) {
+@@ -1221,6 +1225,11 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
                      if (currentChildView == null || currentChildPosition == -1 || onItemLongClickListener == null && onItemLongClickListenerExtended == null) {
                          return;
                      }
@@ -25,7 +25,7 @@ index f30c409af8..d151758408 100644
                      View child = currentChildView;
                      if (onItemLongClickListener != null) {
                          if (onItemLongClickListener.onItemClick(currentChildView, currentChildPosition)) {
-@@ -1291,11 +1300,7 @@ public boolean onInterceptTouchEvent(RecyclerView view, MotionEvent event) {
+@@ -1291,11 +1300,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
                  }
                  currentChildPosition = -1;
                  if (currentChildView != null) {

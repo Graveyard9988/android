@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 137f2a19b8..92be3667f8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -8409,6 +8409,8 @@ public void setVisibility(int visibility) {
+@@ -8409,6 +8409,8 @@ public class ChatActivity extends BaseFragment implements
                          scrollToMessageId(replyingMessageObject.getId(), 0, true, 0, true, 0);
                          return true;
                      }
@@ -11,7 +11,7 @@ index 137f2a19b8..92be3667f8 100644
                  }
              }
              return false;
-@@ -16290,11 +16292,9 @@ public void showFieldPanel(boolean show, MessageObject messageObjectToReply, Mes
+@@ -16290,11 +16292,9 @@ public class ChatActivity extends BaseFragment implements
                          text = LocaleController.formatPluralString("Stories", messageObjectsToForward.size());
                      }
                  }

@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.
 index 5ab8e1b634..5b17cb8d8b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -9404,6 +9404,57 @@ public void getMessagesCount(long dialog_id, IntCallback callback) {
+@@ -9404,6 +9404,57 @@ public class MessagesStorage extends BaseController {
          });
      }
  
@@ -60,7 +60,7 @@ index 5ab8e1b634..5b17cb8d8b 100644
      public Runnable getMessagesInternal(long dialogId, long mergeDialogId, int count, int max_id, int offset_date, int minDate, int classGuid, int load_type, int mode, long threadMessageId, int loadIndex, boolean processMessages, boolean isTopic, Timer loaderLogger) {
          TLRPC.TL_messages_messages res = new TLRPC.TL_messages_messages();
          long currentUserId = getUserConfig().clientUserId;
-@@ -9908,24 +9959,27 @@ public Runnable getMessagesInternal(long dialogId, long mergeDialogId, int count
+@@ -9908,24 +9959,27 @@ public class MessagesStorage extends BaseController {
                              }
                              cursor.dispose();
                              cursor = null;
@@ -96,7 +96,7 @@ index 5ab8e1b634..5b17cb8d8b 100644
                                  }
                              }
                          } else {
-@@ -9943,12 +9997,13 @@ public Runnable getMessagesInternal(long dialogId, long mergeDialogId, int count
+@@ -9943,12 +9997,13 @@ public class MessagesStorage extends BaseController {
                                  cursor = null;
                                  if (existingUnreadCount == count_unread) {
                                      unreadCountIsLocal = true;
@@ -114,7 +114,7 @@ index 5ab8e1b634..5b17cb8d8b 100644
                                      }
                                  }
                              }
-@@ -9967,15 +10022,15 @@ public Runnable getMessagesInternal(long dialogId, long mergeDialogId, int count
+@@ -9967,15 +10022,15 @@ public class MessagesStorage extends BaseController {
                          cursor = null;
                          if (threadMessageId != 0) {
                              if (holeMessageId != 0) {
@@ -134,7 +134,7 @@ index 5ab8e1b634..5b17cb8d8b 100644
                              }
                          }
                      } else if (minDate != 0) {
-@@ -9994,13 +10049,13 @@ public Runnable getMessagesInternal(long dialogId, long mergeDialogId, int count
+@@ -9994,13 +10049,13 @@ public class MessagesStorage extends BaseController {
                              cursor = null;
                              if (threadMessageId != 0) {
                                  if (holeMessageId != 0) {
@@ -150,7 +150,7 @@ index 5ab8e1b634..5b17cb8d8b 100644
                                  } else {
                                      cursor = database.queryFinalized(String.format(Locale.US, "" + messageSelect + " WHERE m.uid = %d AND m.date <= %d AND m.mid < %d ORDER BY m.date DESC, m.mid DESC LIMIT %d", dialogId, minDate, messageMaxId, count_query));
                                  }
-@@ -10038,13 +10093,13 @@ public Runnable getMessagesInternal(long dialogId, long mergeDialogId, int count
+@@ -10038,13 +10093,13 @@ public class MessagesStorage extends BaseController {
                          cursor = null;
                          if (threadMessageId != 0) {
                              if (holeMessageId != 0) {
@@ -166,7 +166,7 @@ index 5ab8e1b634..5b17cb8d8b 100644
                              } else {
                                  cursor = database.queryFinalized(String.format(Locale.US, "" + messageSelect + " WHERE m.uid = %d ORDER BY m.date DESC, m.mid DESC LIMIT %d,%d", dialogId, offset_query, count_query));
                              }
-@@ -10142,8 +10197,9 @@ public Runnable getMessagesInternal(long dialogId, long mergeDialogId, int count
+@@ -10142,8 +10197,9 @@ public class MessagesStorage extends BaseController {
                  int minId = Integer.MAX_VALUE;
                  int maxId = Integer.MIN_VALUE;
                  ArrayList<Long> messageIdsToFix = null;
@@ -177,7 +177,7 @@ index 5ab8e1b634..5b17cb8d8b 100644
                      while (cursor.next()) {
                          messagesCount++;
                          if (!processMessages) {
-@@ -10270,6 +10326,10 @@ public Runnable getMessagesInternal(long dialogId, long mergeDialogId, int count
+@@ -10270,6 +10326,10 @@ public class MessagesStorage extends BaseController {
                      }
                      cursor.dispose();
                      cursor = null;
@@ -188,7 +188,7 @@ index 5ab8e1b634..5b17cb8d8b 100644
                  }
  
                  if (withEphemeralMessages && dialogId < 0) {
-@@ -10473,6 +10533,18 @@ public Runnable getMessagesInternal(long dialogId, long mergeDialogId, int count
+@@ -10473,6 +10533,18 @@ public class MessagesStorage extends BaseController {
                  runnable.run();
              };
          } else {*/

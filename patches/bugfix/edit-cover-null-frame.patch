@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditCoverBut
 index ed675f972c..8bc0cb10d3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditCoverButton.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/EditCoverButton.java
-@@ -96,6 +96,10 @@ public void setImage(String path) {
+@@ -96,6 +96,10 @@ public class EditCoverButton extends View {
  
          Utilities.globalQueue.postRunnable(() -> {
              final Bitmap frame = BitmapFactory.decodeFile(path);

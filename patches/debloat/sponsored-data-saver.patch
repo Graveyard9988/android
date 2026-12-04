@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/DownloadControll
 index 55de2fd4b2..b445e7d769 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java
-@@ -616,9 +616,6 @@ public boolean canDownloadMedia(MessageObject messageObject) {
+@@ -616,9 +616,6 @@ public class DownloadController extends BaseController implements NotificationCe
              }
              return true;
          }
@@ -12,7 +12,7 @@ index 55de2fd4b2..b445e7d769 100644
          if (messageObject.isHiddenSensitive())
              return false;
          return canDownloadMediaInternal(messageObject) == 1;
-@@ -659,9 +656,6 @@ public int canDownloadMediaType(MessageObject messageObject) {
+@@ -659,9 +656,6 @@ public class DownloadController extends BaseController implements NotificationCe
              }
              return 2;
          }
@@ -22,7 +22,7 @@ index 55de2fd4b2..b445e7d769 100644
          if (messageObject.isHiddenSensitive())
              return 0;
          return canDownloadMediaInternal(messageObject);
-@@ -677,9 +671,6 @@ public int canDownloadMediaType(MessageObject messageObject, long overrideSize) 
+@@ -677,9 +671,6 @@ public class DownloadController extends BaseController implements NotificationCe
              }
              return 2;
          }
@@ -36,7 +36,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index 74a87bc6b7..62f7986976 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -8280,7 +8280,7 @@ private void setMessageContent(MessageObject messageObject, MessageObject.Groupe
+@@ -8280,7 +8280,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                              } else {
                                  boolean photoExist = messageObject.mediaExists;
                                  String fileName = FileLoader.getAttachFileName(currentPhotoObject);

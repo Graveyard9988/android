@@ -10,7 +10,7 @@ index c740366e59..fd222720ed 100644
      private float scrollingOffset;
      private long lastUpdateTime;
      private int currentScrollDelay;
-@@ -275,7 +276,7 @@ private void updateFadePaints() {
+@@ -275,7 +276,7 @@ public class SimpleTextView extends View implements Drawable.Callback {
          if (forceEllipsizeByGradientLeft != null) {
              ellipsizeLeft = forceEllipsizeByGradientLeft;
          } else {
@@ -19,7 +19,7 @@ index c740366e59..fd222720ed 100644
  //            ellipsizeLeft = getAlignment() == Layout.Alignment.ALIGN_NORMAL && LocaleController.isRTL || getAlignment() == Layout.Alignment.ALIGN_OPPOSITE && !LocaleController.isRTL;
          }
          if ((fadeEllpsizePaint == null || fadeEllpsizePaintWidth != dp(ellipsizeByGradientWidthDp) || ellipsizeByGradientLeft != ellipsizeLeft) && ellipsizeByGradient) {
-@@ -366,6 +367,10 @@ private void calcOffset(int width) {
+@@ -366,6 +367,10 @@ public class SimpleTextView extends View implements Drawable.Callback {
                  }
              }
              textDoesNotFit = textWidth + rightDrawableWidth > (width - paddingRight);

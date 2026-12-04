@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 926b87d765..ccae4ae365 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -16146,7 +16146,7 @@ public void showFieldPanel(boolean show, MessageObject messageObjectToReply, Mes
+@@ -16146,7 +16146,7 @@ public class ChatActivity extends BaseFragment implements
                  }
                  if (replyObjectText != null) {
                      if (replyObjectText instanceof Spannable && sourceText != null) {

@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataControl
 index daa0df8c46..d825f426c8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-@@ -920,7 +920,7 @@ public ArrayList<TLRPC.Document> getRecentStickers(int type, boolean firstEmpty)
+@@ -920,7 +920,7 @@ public class MediaDataController extends BaseController {
          }
          int limit = desu.inugram.InuConfig.SHOW_ALL_RECENT_STICKERS.getValue() ? arrayList.size() : 20;
          ArrayList<TLRPC.Document> result = new ArrayList<>(arrayList.subList(0, Math.min(arrayList.size(), limit)));
@@ -15,7 +15,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/StickerSetNameCel
 index 4642573cc4..86739d23e9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/StickerSetNameCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/StickerSetNameCell.java
-@@ -207,6 +207,13 @@ public void setEdit(View.OnClickListener whenClickedEdit) {
+@@ -207,6 +207,13 @@ public class StickerSetNameCell extends FrameLayout {
          editView.setOnClickListener(whenClickedEdit);
      }
  
@@ -33,7 +33,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.ja
 index e820d96a52..05894a8f89 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java
-@@ -165,6 +165,7 @@
+@@ -165,6 +165,7 @@ import java.util.List;
  import java.util.Map;
  import java.util.Objects;
  
@@ -41,7 +41,7 @@ index e820d96a52..05894a8f89 100644
  import me.vkryl.android.animator.BoolAnimator;
  import me.vkryl.android.animator.FactorAnimator;
  import me.vkryl.core.BitwiseUtils;
-@@ -7067,6 +7068,11 @@ public void getItemOffsets(@NonNull Rect outRect, @NonNull View view, @NonNull R
+@@ -7067,6 +7068,11 @@ public class EmojiView extends FrameLayout implements
                              ((ChatActivity) fragment).openAttachMenuForCreatingSticker();
                          }
                      });
@@ -53,7 +53,7 @@ index e820d96a52..05894a8f89 100644
  
                      final ImageView icon = new ImageView(context);
                      icon.setImageResource(R.drawable.menu_sticker_add);
-@@ -7161,6 +7167,17 @@ public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
+@@ -7161,6 +7167,17 @@ public class EmojiView extends FrameLayout implements
                              }
                          } else if (object == recentStickers) {
                              cell.setText(getString(R.string.RecentStickers), R.drawable.msg_close, getString(R.string.ClearRecentStickersAlertTitle));

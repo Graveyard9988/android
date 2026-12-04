@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.jav
 index c95b3b74f5..7c950a8888 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
-@@ -894,6 +894,7 @@ public static void clearConfig() {
+@@ -894,6 +894,7 @@ public class SharedConfig {
          dayNightThemeSwitchHintCount = 3;
          stealthModeSendMessageConfirm = 2;
          dayNightWallpaperSwitchHint = 0;
@@ -14,7 +14,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 92b6b0e8a4..2669706abb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -13697,6 +13697,7 @@ public void shareMyContact(int type, MessageObject messageObject) {
+@@ -13697,6 +13697,7 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private void showVoiceHint(boolean hide, boolean video) {
@@ -22,7 +22,7 @@ index 92b6b0e8a4..2669706abb 100644
          if (getParentActivity() == null || fragmentView == null || hide && voiceHintTextView == null || chatMode != 0 || chatActivityEnterView == null  || chatActivityEnterView.getAudioVideoButtonContainer() == null || chatActivityEnterView.getAudioVideoButtonContainer().getVisibility() != View.VISIBLE || isInPreviewMode()) {
              return;
          }
-@@ -13720,6 +13721,7 @@ private void showVoiceHint(boolean hide, boolean video) {
+@@ -13720,6 +13721,7 @@ public class ChatActivity extends BaseFragment implements
          }
  
          voiceHintTextView.showForView(chatActivityEnterView.getAudioVideoButtonContainer(), true);

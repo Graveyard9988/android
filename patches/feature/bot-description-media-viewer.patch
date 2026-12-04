@@ -12,7 +12,7 @@ index 3a3c8d0d34..f0ebadd10e 100644
      public interface BotHelpCellDelegate {
          void didPressUrl(String url);
      }
-@@ -242,6 +245,10 @@ public void setText(boolean bot, long botId, String text, TLObject imageOrAnimat
+@@ -242,6 +245,10 @@ public class BotHelpCell extends View {
          }
      }
  
@@ -23,7 +23,7 @@ index 3a3c8d0d34..f0ebadd10e 100644
      public CharSequence getText() {
          if (textLayout == null) {
              return null;
-@@ -254,6 +261,19 @@ public boolean onTouchEvent(MotionEvent event) {
+@@ -254,6 +261,19 @@ public class BotHelpCell extends View {
          float x = event.getX();
          float y = event.getY();
  
@@ -47,7 +47,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 410326b20b..5a81684457 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -21547,6 +21547,8 @@ private PhotoViewer.PlaceProviderObject getPlaceForPhoto(MessageObject messageOb
+@@ -21547,6 +21547,8 @@ public class ChatActivity extends BaseFragment implements
                          }
                      }
                  }
@@ -56,7 +56,7 @@ index 410326b20b..5a81684457 100644
              }
  
              if (imageReceiver != null) {
-@@ -21557,6 +21559,9 @@ private PhotoViewer.PlaceProviderObject getPlaceForPhoto(MessageObject messageOb
+@@ -21557,6 +21559,9 @@ public class ChatActivity extends BaseFragment implements
                  view.getLocationInWindow(coords);
                  PhotoViewer.PlaceProviderObject object = new PhotoViewer.PlaceProviderObject();
                  object.viewX = coords[0];
@@ -66,7 +66,7 @@ index 410326b20b..5a81684457 100644
                  object.viewY = coords[1] - 0 + view.getPaddingTop();
                  object.parentView = chatListView;
                  object.animatingImageView = null;
-@@ -39517,6 +39522,12 @@ public int getSideMenuWidth() {
+@@ -39517,6 +39522,12 @@ public class ChatActivity extends BaseFragment implements
                          return ChatActivity.this.getSideMenuWidth();
                      }
                  };

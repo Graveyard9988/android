@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFile
 index ecf5e46b2d..244e9ee45b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFileDrawable.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFileDrawable.java
-@@ -1310,7 +1310,9 @@ public void updateCurrentFrame(long now, boolean b) {
+@@ -1310,7 +1310,9 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
  
      @UiThread
      private void updateCurrentFrameInternal(long now, boolean updateInBackground) {
@@ -13,7 +13,7 @@ index ecf5e46b2d..244e9ee45b 100644
              || !isRunning && decodeSingleFrame;
  
          if (isRunning) {
-@@ -1334,7 +1336,9 @@ private void swapBuffers(long now) {
+@@ -1334,7 +1336,9 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
          renderingBuffer = nextRenderingBuffer;
          nextRenderingBuffer = nextRenderingBuffer2;
          nextRenderingBuffer2 = null;

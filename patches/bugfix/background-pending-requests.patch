@@ -54,7 +54,7 @@ diff --git a/TMessagesProj/jni/tgnet/ConnectionsManager.h b/TMessagesProj/jni/tg
 index cc3985aac9..8ab34753af 100644
 --- a/TMessagesProj/jni/tgnet/ConnectionsManager.h
 +++ b/TMessagesProj/jni/tgnet/ConnectionsManager.h
-@@ -177,6 +177,7 @@
+@@ -177,6 +177,7 @@ private:
      int32_t nextSleepTimeout = CONNECTION_BACKGROUND_KEEP_TIME;
      int64_t lastPauseTime = 0;
      int64_t lastMonotonicPauseTime = 0;

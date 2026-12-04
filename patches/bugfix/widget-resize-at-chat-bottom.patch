@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/RichWidgetBl
 index e7e250c146..a199912d40 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/RichWidgetBlock.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/RichWidgetBlock.java
-@@ -596,7 +596,7 @@ private void relayout(boolean animated, String reason) {
+@@ -596,7 +596,7 @@ public final class RichWidgetBlock extends RichMessageLayout.RichBlock
          if (view != null && cell != null && delegate != null) {
              // Only a cell the chat's list shows has a top to keep (a preview's has none); one laid out off screen
              // changes height as any message does, and what is on screen stays.

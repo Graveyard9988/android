@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaL
 index aad01e365c..cbf1968705 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-@@ -1359,8 +1359,6 @@ public PhotoViewer.PlaceProviderObject getPlaceForPhoto(MessageObject messageObj
+@@ -1359,8 +1359,6 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                      if (message.getId() == messageObject.getId()) {
                          imageReceiver = cell.imageReceiver;
                          cell.getLocationInWindow(coords);

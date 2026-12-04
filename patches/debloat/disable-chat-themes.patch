@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ChatThemeControl
 index 16abb4b337..ae74313cbe 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ChatThemeController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ChatThemeController.java
-@@ -316,6 +316,7 @@ private void setDialogTheme(final long dialogId, final @Nullable ThemeKey themeK
+@@ -316,6 +316,7 @@ public class ChatThemeController extends BaseController {
      }
  
      public EmojiThemes getDialogTheme(long dialogId) {
@@ -10,7 +10,7 @@ index 16abb4b337..ae74313cbe 100644
          ThemeKey themeKey = dialogEmoticonsMap.get(dialogId);
          if (themeKey == null) {
              themeKey = ThemeKey.fromSavedString(getEmojiSharedPreferences().getString("chatTheme_" + currentAccount + "_" + dialogId, null));
-@@ -358,6 +359,7 @@ public void saveChatWallpaper(long dialogId, TLRPC.WallPaper wallPaper) {
+@@ -358,6 +359,7 @@ public class ChatThemeController extends BaseController {
      }
  
      public TLRPC.WallPaper getDialogWallpaper(long dialogId) {
@@ -22,7 +22,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 46f606f417..1170272650 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -44795,6 +44795,11 @@ private void setChatThemeEmoticon(final TLRPC.ChatTheme theme) {
+@@ -44795,6 +44795,11 @@ public class ChatActivity extends BaseFragment implements
          if (themeDelegate == null || parentThemeDelegate != null) {
              return;
          }

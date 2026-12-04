@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/TranscribeBu
 index 044c389ee6..1fa3f8fc66 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/TranscribeButton.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/TranscribeButton.java
-@@ -89,6 +89,7 @@ public TranscribeButton(ChatMessageCell parent, SeekBarWaveform seekBar) {
+@@ -89,6 +89,7 @@ public class TranscribeButton {
          outIconDrawable = new RLottieDrawable(R.raw.transcribe_out, dp(26), dp(26));
          outIconDrawable.setCurrentFrame(0);
          outIconDrawable.setCallback(parent);

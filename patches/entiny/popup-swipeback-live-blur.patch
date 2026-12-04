@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopu
 index 5549499293..67d201a54e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
-@@ -550,8 +550,14 @@ protected void dispatchDraw(Canvas canvas) {
+@@ -550,8 +550,14 @@ public class ActionBarPopupWindow extends PopupWindow {
                          AndroidUtilities.rectTmp2.bottom -= bgPaddings.bottom;
                          canvas.clipRect(AndroidUtilities.rectTmp2);
                      }
@@ -23,7 +23,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/PopupSwipeBa
 index 004578d2b1..c67b208fc3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/PopupSwipeBackLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/PopupSwipeBackLayout.java
-@@ -28,6 +28,7 @@
+@@ -28,6 +28,7 @@ import org.telegram.messenger.UserConfig;
  import org.telegram.ui.ActionBar.ActionBarMenuSlider;
  import org.telegram.ui.ActionBar.ActionBarPopupWindow;
  import org.telegram.ui.ActionBar.Theme;
@@ -31,7 +31,7 @@ index 004578d2b1..c67b208fc3 100644
  
  import java.util.ArrayList;
  
-@@ -154,10 +155,15 @@ public void setForegroundOnGlass(boolean onGlass) {
+@@ -154,10 +155,15 @@ public class PopupSwipeBackLayout extends FrameLayout {
          }
      }
  

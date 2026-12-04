@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreato
 index 397b37facc..5bafdb7d72 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
-@@ -7650,7 +7650,12 @@ public static AlertDialog createAccountSelectDialog(Activity parentActivity, fin
+@@ -7650,7 +7650,12 @@ public class AlertsCreator {
  
          final LinearLayout linearLayout = new LinearLayout(parentActivity);
          linearLayout.setOrientation(LinearLayout.VERTICAL);
@@ -19,7 +19,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b
 index 00e04906af..de338cd437 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -681,16 +681,7 @@ public ItemOptions openAccountSelector(View button) {
+@@ -681,16 +681,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                  accountNumbers.add(a);
              }
          }
@@ -41,7 +41,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b
 index 1a534319aa..a1c2a5f7ce 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -280,6 +280,8 @@ public void onItemClick(int id) {
+@@ -280,6 +280,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                      }
                  } else if (id == 2) {
                      presentSettingFragment(new LogoutActivity());
@@ -50,7 +50,7 @@ index 1a534319aa..a1c2a5f7ce 100644
                  }
              }
          });
-@@ -312,6 +314,9 @@ public void onTextChanged(EditText editText) {
+@@ -312,6 +314,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
  
          otherItem = menu.addItem(1, R.drawable.ic_ab_other);
          otherItem.setContentDescription(getString(R.string.AccDescrMoreOptions));
@@ -60,7 +60,7 @@ index 1a534319aa..a1c2a5f7ce 100644
          otherItem.addSubItem(2, R.drawable.msg_leave, getString(R.string.LogOut));
  
          search = new ProfileActivity.SearchAdapter(this, context) {
-@@ -734,16 +739,7 @@ private void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+@@ -734,16 +739,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                  accountNumbers.add(a);
              }
          }

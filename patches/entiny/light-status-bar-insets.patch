@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities
 index 6913a88b56..6680e903bb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-@@ -5443,6 +5443,9 @@ public static void setLightStatusBar(Window window, boolean enable) {
+@@ -5443,6 +5443,9 @@ public class AndroidUtilities {
      public static void setLightStatusBar(Window window, boolean enable) {
          final View decorView = window.getDecorView();
          changeSetSystemUiVisibility(decorView, View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR, enable);
@@ -16,7 +16,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAl
 index c73ef900d4..6158a85f7b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-@@ -3231,6 +3231,7 @@ public void updateSelected(HashMap<Object, Object> newSelectedPhotos, ArrayList<
+@@ -3231,6 +3231,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
          selectedPhotosOrder.addAll(newPhotosOrder);
          updatePhotosCounter(false);
          updateCheckedPhotoIndices();

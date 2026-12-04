@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index e5a93e40b8..98839ed7a9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -5143,7 +5143,9 @@ private boolean processTopicsPanelSwipe(MotionEvent e) {
+@@ -5143,7 +5143,9 @@ public class ChatActivity extends BaseFragment implements
                  }
                  final int action = e.getActionMasked();
                  if (action == MotionEvent.ACTION_DOWN) {
@@ -17,7 +17,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/RightSlidingDialogConta
 index 049ba639ae..5441e75068 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/RightSlidingDialogContainer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/RightSlidingDialogContainer.java
-@@ -493,6 +493,8 @@ public BaseFragment getFragment() {
+@@ -493,6 +493,8 @@ public abstract class RightSlidingDialogContainer extends FrameLayout {
      }
  
      private Paint actionModePaint;
@@ -26,7 +26,7 @@ index 049ba639ae..5441e75068 100644
  
      @Override
      protected boolean drawChild(Canvas canvas, View child, long drawingTime) {
-@@ -542,7 +544,10 @@ protected void dispatchDraw(Canvas canvas) {
+@@ -542,7 +544,10 @@ public abstract class RightSlidingDialogContainer extends FrameLayout {
                  currentActionBarView.draw(canvas);
              }
              canvas.restore();

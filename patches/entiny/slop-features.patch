@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 7a05a34773..9ca6fb6f2a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -22800,6 +22800,7 @@ public boolean callsTabShown() {
+@@ -22800,6 +22800,7 @@ public class MessagesController extends BaseController implements NotificationCe
  
      /** The speech_to_text app config: on-device speech recognition offered to this user. */
      public boolean speechToTextAllowed() {

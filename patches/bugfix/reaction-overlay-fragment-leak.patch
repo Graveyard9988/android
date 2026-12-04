@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 8ed2da91f4..796f8c7ff1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -3407,6 +3407,7 @@ public void onFragmentDestroy() {
+@@ -3407,6 +3407,7 @@ public class ChatActivity extends BaseFragment implements
          TranscribeButton.stopLocal(dialog_id); // [DICTATION] on-device transcriptions of this chat's voice messages
          getMessagesController().setSkipPeerDialogOnLoad(classGuid, false);
          super.onFragmentDestroy();
@@ -23,7 +23,7 @@ index e7a193312e..cd5f5fe632 100644
      private static long lastHapticTime;
      ArrayList<AvatarParticle> avatars = new ArrayList<>();
      public long startTime;
-@@ -111,6 +113,7 @@ public ReactionsEffectOverlay(Context context, BaseFragment fragment, ReactionsC
+@@ -111,6 +113,7 @@ public class ReactionsEffectOverlay {
          this.animationType = animationType;
          this.currentAccount = currentAccount;
          this.cell = cell;
@@ -31,7 +31,7 @@ index e7a193312e..cd5f5fe632 100644
          ReactionsLayoutInBubble.ReactionButton reactionButton = null;
          if (cell instanceof ChatMessageCell) {
              reactionButton = ((ChatMessageCell) cell).getReactionButton(visibleReaction);
-@@ -479,6 +482,9 @@ protected void dispatchDraw(Canvas canvas) {
+@@ -479,6 +482,9 @@ public class ReactionsEffectOverlay {
  
                                      ViewGroup viewGroup = (ViewGroup) getParent();
                                      viewGroup.addView(nextReactionOverlay.windowView);
@@ -41,7 +41,7 @@ index e7a193312e..cd5f5fe632 100644
                                      nextReactionOverlay.isStories = true;
                                      nextReactionOverlay.started = true;
                                      nextReactionOverlay.startTime = System.currentTimeMillis();
-@@ -739,6 +745,7 @@ public static String getFilterForAroundAnimation() {
+@@ -739,6 +745,7 @@ public class ReactionsEffectOverlay {
      }
  
      private void removeCurrentView() {
@@ -49,7 +49,7 @@ index e7a193312e..cd5f5fe632 100644
          try {
              if (useWindow) {
                  windowManager.removeView(windowView);
-@@ -750,6 +757,21 @@ private void removeCurrentView() {
+@@ -750,6 +757,21 @@ public class ReactionsEffectOverlay {
          }
      }
  
@@ -71,7 +71,7 @@ index e7a193312e..cd5f5fe632 100644
      public static void show(BaseFragment baseFragment, ReactionsContainerLayout reactionsLayout, View cell, View fromAnimationView, float x, float y, ReactionsLayoutInBubble.VisibleReaction visibleReaction, int currentAccount, int animationType) {
          if (cell == null || visibleReaction == null || baseFragment == null || baseFragment.getParentActivity() == null) {
              return;
-@@ -792,6 +814,7 @@ public static void show(BaseFragment baseFragment, ReactionsContainerLayout reac
+@@ -792,6 +814,7 @@ public class ReactionsEffectOverlay {
              reactionsEffectOverlay.decorView = (FrameLayout) baseFragment.getParentActivity().getWindow().getDecorView();
              reactionsEffectOverlay.decorView.addView(reactionsEffectOverlay.windowView);
          }

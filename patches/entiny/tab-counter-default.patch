@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.
 index f8eae0f869..6369a84c99 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -2989,7 +2989,8 @@ private void calcUnreadCounters(boolean apply) {
+@@ -2989,7 +2989,8 @@ public class MessagesStorage extends BaseController {
                  /*if (BuildVars.DEBUG_VERSION) {
                      FileLog.d("unread chat " + did + " counters = " + unread + " and " + mentions);
                  }*/
@@ -16,7 +16,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 7ba7604f01..36bb86f642 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3716,7 +3716,7 @@ public int getTabCounter(int tabId) {
+@@ -3716,7 +3716,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      if (desu.inugram.InuConfig.FOLDERS_UNREAD_COUNTER_MODE.getValue() == desu.inugram.InuConfig.FoldersUnreadCounterModeItem.HIDE) {
                          return 0;
                      }

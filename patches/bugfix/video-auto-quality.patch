@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileStreamLoadOp
 index 4865500db7..1cac1df466 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileStreamLoadOperation.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileStreamLoadOperation.java
-@@ -114,7 +114,6 @@ public long open(DataSpec dataSpec) throws IOException {
+@@ -114,7 +114,6 @@ public class FileStreamLoadOperation implements DataSource, FileLoadOperationStr
              bytesRemaining = Math.min(bytesRemaining, requestedLength - bytesTransferred);
          }
          opened = true;
@@ -10,7 +10,7 @@ index 4865500db7..1cac1df466 100644
          if (loadOperation != null) {
              currentFile = loadOperation.getCurrentFile();
              if (currentFile != null) {
-@@ -122,7 +121,6 @@ public long open(DataSpec dataSpec) throws IOException {
+@@ -122,7 +121,6 @@ public class FileStreamLoadOperation implements DataSource, FileLoadOperationStr
                      file = new RandomAccessFile(currentFile, "r");
                      file.seek(currentOffset);
                      if (loadOperation.isFinished()) {
@@ -18,7 +18,7 @@ index 4865500db7..1cac1df466 100644
                          bytesRemaining = currentFile.length() - currentOffset;
                          if (requestedLength != C.LENGTH_UNSET) {
                              bytesRemaining = Math.min(bytesRemaining, requestedLength - bytesTransferred);
-@@ -132,6 +130,8 @@ public long open(DataSpec dataSpec) throws IOException {
+@@ -132,6 +130,8 @@ public class FileStreamLoadOperation implements DataSource, FileLoadOperationStr
                  }
              }
          }
@@ -27,7 +27,7 @@ index 4865500db7..1cac1df466 100644
          FileLog.e("FileStreamLoadOperation " + document.id + " open operation=" + loadOperation + " currentFile=" + currentFile + " file=" + file + " bytesRemaining=" + bytesRemaining + " me=" + this);
          FileLog.e("FileStreamLoadOperation " + document.id + " " + MessageObject.getVideoWidth(document) + "x" + MessageObject.getVideoWidth(document) + " mime_type="+document.mime_type+" codec="+MessageObject.getVideoCodec(document)+" size="+ document.size);
          return bytesRemaining;
-@@ -196,7 +196,6 @@ public int read(byte[] buffer, int offset, int readLength) throws IOException {
+@@ -196,7 +196,6 @@ public class FileStreamLoadOperation implements DataSource, FileLoadOperationStr
                                  file = new RandomAccessFile(currentFile, "r");
                                  file.seek(currentOffset);
                                  if (loadOperation.isFinished()) {
@@ -39,7 +39,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.j
 index dec4ad8f47..95932f617b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -501,10 +501,7 @@ public void sendRequestInternal(TLObject object, RequestDelegate onComplete, Req
+@@ -501,10 +501,7 @@ public class ConnectionsManager extends BaseController {
                          }
                      }
                      if ((connectionType & ConnectionTypeDownload) != 0 && VideoPlayer.activePlayers.isEmpty()) {
@@ -55,7 +55,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.
 index 5110d26532..94e95d4596 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
-@@ -42,6 +42,7 @@
+@@ -42,6 +42,7 @@ import androidx.media3.common.util.UnstableApi;
  import androidx.media3.datasource.DataSource;
  import androidx.media3.datasource.DataSpec;
  import androidx.media3.datasource.TransferListener;
@@ -63,7 +63,7 @@ index 5110d26532..94e95d4596 100644
  import androidx.media3.exoplayer.DefaultLoadControl;
  import androidx.media3.exoplayer.DefaultRenderersFactory;
  import androidx.media3.exoplayer.ExoPlayer;
-@@ -621,22 +622,18 @@ public int getCurrentQualityIndex() {
+@@ -621,22 +622,18 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
      public int getCurrentQualityIndex() {
          if (selectedQualityIndex == QUALITY_AUTO) {
              try {
@@ -92,25 +92,25 @@ index 5110d26532..94e95d4596 100644
                      }
                  }
  
-@@ -2055,6 +2052,13 @@ public void setIsStory() {
+@@ -2054,6 +2051,13 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
+         isStory = true;
      }
  
-     @Override
++    @Override
 +    public void onVideoInputFormatChanged(EventTime eventTime, Format format, @Nullable DecoderReuseEvaluation decoderReuseEvaluation) {
 +        if (onQualityChangeListener != null) {
 +            AndroidUtilities.runOnUIThread(onQualityChangeListener);
 +        }
 +    }
 +
-+    @Override
+     @Override
      public void onTracksChanged(Tracks tracks) {
          Player.Listener.super.onTracksChanged(tracks);
-         if (onQualityChangeListener != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 index 66da52a844..45527d9819 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -8863,7 +8863,7 @@ private void updateQualityItems() {
+@@ -8863,7 +8863,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                      }
                      title.setSpan(new ForegroundColorSpan(Theme.multAlpha(0xFFFFFFFF, .5f)), start, title.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                  }

@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FlagSecureReason
 index 9b56bbf25a..40846f7363 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FlagSecureReason.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FlagSecureReason.java
-@@ -64,6 +64,11 @@ private static void updateWindowSecure(Window window) {
+@@ -64,6 +64,11 @@ public class FlagSecureReason {
              return;
          }
  
@@ -18,7 +18,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeView
 index 4b2287a26a..56b493c9e6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeViewDialog.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeViewDialog.java
-@@ -82,8 +82,10 @@ protected void onCreate(Bundle savedInstanceState) {
+@@ -82,8 +82,10 @@ public class PasscodeViewDialog extends Dialog {
          params.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
  //        params.flags |= WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM;
          if (!BuildVars.DEBUG_PRIVATE_VERSION) {
@@ -35,7 +35,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index e4ce6c25ab..8bf4d72278 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -17712,8 +17712,10 @@ public boolean openPhoto(final MessageObject messageObject, final TLRPC.FileLoca
+@@ -17712,8 +17712,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  (messageObject.messageOwner != null && desu.inugram.helpers.restrictions.RestrictedFeaturesHelper.noforwards(messageObject.messageOwner))) || messageObject != null && messageObject.hasRevealedExtendedMedia() ||
                  isPageBlocksNoForwards(pageBlocksAdapter)
              ) {
@@ -52,7 +52,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SecretMediaViewer.java 
 index 5e211b78f8..96364f6ee5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SecretMediaViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SecretMediaViewer.java
-@@ -965,8 +965,10 @@ public int getParentBottomPadding() {
+@@ -965,8 +965,10 @@ public class SecretMediaViewer implements NotificationCenter.NotificationCenterD
                  WindowManager.LayoutParams.FLAG_LAYOUT_INSET_DECOR |
                  WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE |
                  WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS;
@@ -69,7 +69,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SecretVoicePlayer.java 
 index 49921be9aa..fcda48b72c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SecretVoicePlayer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SecretVoicePlayer.java
-@@ -240,8 +240,10 @@ protected void onCreate(Bundle savedInstanceState) {
+@@ -240,8 +240,10 @@ public class SecretVoicePlayer extends Dialog {
              WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS |
              WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION;
          if (!BuildVars.DEBUG_PRIVATE_VERSION) {
@@ -86,7 +86,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView
 index ef2f504666..c9bebe0841 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
-@@ -7194,6 +7194,9 @@ public boolean forCloseFriends() {
+@@ -7194,6 +7194,9 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
          }
  
          public boolean allowScreenshots() {

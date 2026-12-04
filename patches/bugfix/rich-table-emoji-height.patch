@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/TableLayout.
 index 6bf5a5ff47..7fd1c8ba80 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/TableLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/TableLayout.java
-@@ -527,6 +527,8 @@ private void updateRenderRowGeometry() {
+@@ -527,6 +527,8 @@ public class TableLayout extends View {
              return;
          }
  
@@ -11,7 +11,7 @@ index 6bf5a5ff47..7fd1c8ba80 100644
          final int rowCount = naturalRowLocations.length - 1;
          final int[] rowHeights = new int[rowCount];
          for (int row = 0; row < rowCount; row++) {
-@@ -549,7 +551,8 @@ private void updateRenderRowGeometry() {
+@@ -549,7 +551,8 @@ public class TableLayout extends View {
              for (int row = start; row < end; row++) {
                  currentHeight += rowHeights[row];
              }
@@ -21,7 +21,7 @@ index 6bf5a5ff47..7fd1c8ba80 100644
              for (int row = start; row < end && deficit > 0; row++) {
                  final int rowsLeft = end - row;
                  final int extra = (deficit + rowsLeft - 1) / rowsLeft;
-@@ -1110,7 +1113,7 @@ private void measureChildrenWithMargins(int widthSpec, int heightSpec, boolean f
+@@ -1110,7 +1113,7 @@ public class TableLayout extends View {
                      if (horizontal) {
                          final int emojiCount = c.textLayout != null ? c.textLayout.getEmojiOnlyCount() : 0;
                          if (emojiCount > 0) {

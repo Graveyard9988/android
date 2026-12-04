@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 64a1cd9c71..ae94cb32ad 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -22697,6 +22697,7 @@ public void disableAds(boolean send) {
+@@ -22697,6 +22697,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public boolean isSponsoredDisabled() {
@@ -14,7 +14,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/video/VideoAds.j
 index d3f942b014..abb683bb35 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/video/VideoAds.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/video/VideoAds.java
-@@ -196,7 +196,7 @@ private void load() {
+@@ -196,7 +196,7 @@ public static VideoAds make(
      private void load() {
          if (loading || loaded) return;
  
@@ -27,7 +27,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchA
 index b78c4f2309..da8c181fc2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java
-@@ -1143,7 +1143,7 @@ public void searchDialogs(String text, int folderId, boolean allowPublicPosts) {
+@@ -1143,7 +1143,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                  ConnectionsManager.getInstance(currentAccount).cancelRequest(sponsoredReqId, true);
                  sponsoredReqId = 0;
              }
@@ -40,7 +40,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b
 index b708099040..fedc9735c5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -2736,6 +2736,10 @@ public void buildLayout() {
+@@ -2736,6 +2736,10 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
              }
          }
  
@@ -51,7 +51,7 @@ index b708099040..fedc9735c5 100644
          if (checkMessage) {
              if (messageString == null) {
                  messageString = "";
-@@ -6029,6 +6033,10 @@ public SpannableStringBuilder getMessageStringFormatted(int messageFormatType, S
+@@ -6029,6 +6033,10 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
      public SpannableStringBuilder getMessageStringFormatted(int messageFormatType, String restrictionReason, CharSequence messageNameString, boolean applyThumbs) {
          SpannableStringBuilder stringBuilder;
          MessageObject captionMessage = getCaptionMessage();
@@ -66,7 +66,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 185c837223..373de8e753 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -26543,7 +26543,7 @@ private void loadSendAsPeers(boolean animatedUpdate) {
+@@ -26543,7 +26543,7 @@ public class ChatActivity extends BaseFragment implements
      private Pattern sponsoredUrlPattern;
      private MessageObject botSponsoredMessage;
      private void addSponsoredMessages(boolean animated) {

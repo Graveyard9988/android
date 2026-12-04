@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawab
 index b2f156296c..42b17fde02 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/color/impl/BlurredBackgroundProviderImpl.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/color/impl/BlurredBackgroundProviderImpl.java
-@@ -20,12 +20,21 @@ public class BlurredBackgroundProviderImpl {
+@@ -20,12 +20,21 @@ import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundProvider
  
  public class BlurredBackgroundProviderImpl {
      public static BlurredBackgroundProvider mainTabs(Theme.ResourcesProvider resourcesProvider) {
@@ -29,7 +29,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b
 index 0e1f7d19bd..91d2093949 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -465,7 +465,7 @@ public View createView(Context context) {
+@@ -465,7 +465,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          iBlur3FactoryGlass.setSourceRootView(viewPositionWatcher, contentView);
          iBlur3FactoryGlass.setLiquidGlassEffectAllowed(true);
  
@@ -38,7 +38,7 @@ index 0e1f7d19bd..91d2093949 100644
          tabsViewBackground.setRadius(dp(MainTabsHelper.getMainTabsHeight() / 2f));
          tabsViewBackground.setPadding(dp(mainTabsMargin - 0.334f));
          M3MainTabsHelper.applyTabsBackground(tabsViewBackground);
-@@ -478,7 +478,7 @@ public View createView(Context context) {
+@@ -478,7 +478,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
              searchTabButton = new FrameLayout(context);
              searchTabButton.setClipChildren(false);
              searchTabButton.setClipToPadding(false);
@@ -51,7 +51,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/utils/glass/GlassCaptureSo
 index 30e7a6285a..3a24199c1b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/glass/GlassCaptureSourceCanvas.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/glass/GlassCaptureSourceCanvas.java
-@@ -425,24 +425,27 @@ public void setDownsamples(
+@@ -425,24 +425,27 @@ public class GlassCaptureSourceCanvas {
                  int frostedGlassDownsample,
                  int normalizationDownsample
          ) {

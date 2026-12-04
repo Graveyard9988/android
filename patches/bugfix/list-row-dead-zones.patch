@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/UserCell.java b/T
 index ac4bd1b72e..1d12f01c55 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/UserCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/UserCell.java
-@@ -326,6 +326,7 @@ public void setAdminRole(String role, boolean isAdmin, boolean isOwner, boolean 
+@@ -326,6 +326,7 @@ public class UserCell extends FrameLayout implements NotificationCenter.Notifica
              adminTextView.setTranslationX(0);
              adminTextView.setBackground(null);
              adminTextView.setOnClickListener(onClick);
@@ -14,7 +14,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerList
 index b1b1ed3032..ace616bdc0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java
-@@ -1273,6 +1273,9 @@ public boolean onInterceptTouchEvent(RecyclerView view, MotionEvent event) {
+@@ -1273,6 +1273,9 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
                      final int count = viewGroup.getChildCount();
                      for (int i = count - 1; i >= 0; i--) {
                          final View child = viewGroup.getChildAt(i);

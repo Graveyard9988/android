@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService
 index fead0dfb0c..7321144cda 100755
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
-@@ -511,7 +511,7 @@ public void onReceive(Context context, Intent intent) {
+@@ -511,7 +511,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  				if (BuildVars.LOGS_ENABLED) {
  					FileLog.e("Bluetooth SCO state updated: " + state);
  				}
@@ -11,7 +11,7 @@ index fead0dfb0c..7321144cda 100755
  					if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? VoipAudioManager.get().findBluetoothDevice() == null : (!btAdapter.isEnabled() || !PermissionRequest.hasPermission(Manifest.permission.BLUETOOTH_CONNECT) || btAdapter.getProfileConnectionState(BluetoothProfile.HEADSET) != BluetoothProfile.STATE_CONNECTED)) {
  						updateBluetoothHeadsetState(false);
  						return;
-@@ -4153,6 +4153,13 @@ public void setAudioOutput(int which) {
+@@ -4153,6 +4153,13 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  					break;
  			}
  		} else if (audioConfigured && !USE_CONNECTION_SERVICE) {
@@ -25,7 +25,7 @@ index fead0dfb0c..7321144cda 100755
  			switch (which) {
  				case 2:
  					if (!bluetoothScoActive) {
-@@ -4218,6 +4225,9 @@ public boolean isSpeakerphoneOn() {
+@@ -4218,6 +4225,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  			int route = systemCallConnection.getCallAudioState().getRoute();
  			return hasEarpiece() ? route == CallAudioState.ROUTE_SPEAKER : route == CallAudioState.ROUTE_BLUETOOTH;
  		} else if (audioConfigured && !USE_CONNECTION_SERVICE) {
@@ -35,7 +35,7 @@ index fead0dfb0c..7321144cda 100755
  			VoipAudioManager vam = VoipAudioManager.get();
  			return hasEarpiece() ? vam.isSpeakerphoneOn() : vam.isBluetoothOn();
  		}
-@@ -4240,6 +4250,9 @@ public int getCurrentAudioRoute() {
+@@ -4240,6 +4250,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  			return audioRouteToSet;
  		}
  		if (audioConfigured) {
@@ -45,7 +45,7 @@ index fead0dfb0c..7321144cda 100755
  			VoipAudioManager vam = VoipAudioManager.get();
  			if (vam.isBluetoothOn()) {
  				return AUDIO_ROUTE_BLUETOOTH;
-@@ -5042,6 +5055,7 @@ public void onAudioDevicesRemoved(AudioDeviceInfo[] removedDevices) {
+@@ -5042,6 +5055,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  	}
  
  	private void checkUpdateBluetoothHeadset() {
@@ -53,7 +53,7 @@ index fead0dfb0c..7321144cda 100755
  		if (!USE_CONNECTION_SERVICE && btAdapter != null && btAdapter.isEnabled()) {
  			try {
  				MediaRouter mr = (MediaRouter) getSystemService(Context.MEDIA_ROUTER_SERVICE);
-@@ -5080,11 +5094,12 @@ private void checkUpdateBluetoothHeadset() {
+@@ -5080,11 +5094,12 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  	}
  
  	private void loadResources() {
@@ -67,7 +67,7 @@ index fead0dfb0c..7321144cda 100755
  			spConnectingId = soundPool.load(this, R.raw.voip_connecting, 1);
  			spRingbackID = soundPool.load(this, R.raw.voip_ringback, 1);
  			spFailedID = soundPool.load(this, R.raw.voip_failed, 1);
-@@ -5145,10 +5160,11 @@ private void configureDeviceForCall() {
+@@ -5145,10 +5160,11 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  		if (BuildVars.LOGS_ENABLED) {
  			FileLog.d("configureDeviceForCall, route to set = " + audioRouteToSet);
  		}
@@ -81,7 +81,7 @@ index fead0dfb0c..7321144cda 100755
  		}
  
  		needPlayEndSound = true;
-@@ -5167,7 +5183,7 @@ private void configureDeviceForCall() {
+@@ -5167,7 +5183,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  						return;
  					}
  
@@ -90,7 +90,7 @@ index fead0dfb0c..7321144cda 100755
  				} catch (Exception e) {
  					FileLog.e(e);
  				}
-@@ -5175,7 +5191,10 @@ private void configureDeviceForCall() {
+@@ -5175,7 +5191,10 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  					int focusResult = am.requestAudioFocus(VoIPService.this, AudioManager.STREAM_VOICE_CALL, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT);
  					hasAudioFocus = focusResult == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
  					final VoipAudioManager vam = VoipAudioManager.get();
@@ -102,7 +102,7 @@ index fead0dfb0c..7321144cda 100755
  						switch (audioRouteToSet) {
  							case AUDIO_ROUTE_BLUETOOTH:
  								if (!bluetoothScoActive) {
-@@ -5296,6 +5315,9 @@ public void onAccuracyChanged(Sensor sensor, int accuracy) {
+@@ -5296,6 +5315,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  	}
  
  	public boolean isBluetoothHeadsetConnected() {
@@ -112,7 +112,7 @@ index fead0dfb0c..7321144cda 100755
  		if (USE_CONNECTION_SERVICE && systemCallConnection != null && systemCallConnection.getCallAudioState() != null) {
  			return (systemCallConnection.getCallAudioState().getSupportedRouteMask() & CallAudioState.ROUTE_BLUETOOTH) != 0;
  		}
-@@ -5325,7 +5347,7 @@ private void updateBluetoothHeadsetState(boolean connected) {
+@@ -5325,7 +5347,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  				if (BuildVars.LOGS_ENABLED) {
  					FileLog.d("SCO already active, setting audio routing");
  				}
@@ -121,7 +121,7 @@ index fead0dfb0c..7321144cda 100755
  					am.setSpeakerphoneOn(false);
  					vam.setBluetoothOn(true);
  				}
-@@ -5333,7 +5355,7 @@ private void updateBluetoothHeadsetState(boolean connected) {
+@@ -5333,7 +5355,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  				if (BuildVars.LOGS_ENABLED) {
  					FileLog.d("startBluetoothSco");
  				}
@@ -130,7 +130,7 @@ index fead0dfb0c..7321144cda 100755
  					needSwitchToBluetoothAfterScoActivates = true;
  					AndroidUtilities.runOnUIThread(() -> {
  						try {
-@@ -5825,6 +5847,9 @@ public void onSignalBarCountChanged(int newCount) {
+@@ -5825,6 +5847,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  	}
  
  	public boolean isBluetoothOn() {
@@ -144,7 +144,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java b/TMe
 index a715f702dc..b361bf15af 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java
-@@ -2752,7 +2752,7 @@ private void updateSpeakerPhoneIcon() {
+@@ -2752,7 +2752,7 @@ public class VoIPFragment implements
          final int icon;
          if (service.isBluetoothOn()) {
              icon = R.drawable.calls_bluetooth;
@@ -153,7 +153,7 @@ index a715f702dc..b361bf15af 100644
              icon = R.drawable.calls_speaker;
          } else {
              if (service.isHeadsetPlugged()) {
-@@ -2776,7 +2776,7 @@ private void setSpeakerPhoneAction(VoIpSwitchLayout bottomButton, VoIPService se
+@@ -2776,7 +2776,7 @@ public class VoIPFragment implements
          if (service.isBluetoothOn()) {
              selectedSpeaker = 2;
              bottomButton.setType(VoIpSwitchLayout.Type.BLUETOOTH, false);
@@ -166,7 +166,7 @@ diff --git a/TMessagesProj/src/main/java/org/webrtc/voiceengine/WebRtcAudioTrack
 index f20cba0ef6..34de8486ad 100644
 --- a/TMessagesProj/src/main/java/org/webrtc/voiceengine/WebRtcAudioTrack.java
 +++ b/TMessagesProj/src/main/java/org/webrtc/voiceengine/WebRtcAudioTrack.java
-@@ -13,6 +13,7 @@
+@@ -13,6 +13,7 @@ package org.webrtc.voiceengine;
  import android.annotation.TargetApi;
  import android.content.Context;
  import android.media.AudioAttributes;
@@ -174,7 +174,7 @@ index f20cba0ef6..34de8486ad 100644
  import android.media.AudioFormat;
  import android.media.AudioManager;
  import android.media.AudioTrack;
-@@ -326,6 +327,7 @@ private int initPlayout(int sampleRate, int channels, double bufferSizeFactor) {
+@@ -326,6 +327,7 @@ public class WebRtcAudioTrack {
        releaseAudioResources();
        return -1;
      }
@@ -182,7 +182,7 @@ index f20cba0ef6..34de8486ad 100644
      logMainParameters();
      logMainParametersExtended();
      return minBufferSizeInBytes;
-@@ -543,9 +545,39 @@ public static boolean isSpeakerMuted() {
+@@ -543,9 +545,39 @@ public class WebRtcAudioTrack {
      return speakerMute;
    }
  

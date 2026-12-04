@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaL
 index aeff5bc810..4c68283993 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-@@ -1628,6 +1628,7 @@ public Period(TLRPC.TL_searchResultPosition calendarPeriod) {
+@@ -1628,6 +1628,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
      private boolean maybeStartTracking;
      private int startedTrackingX;
      private int startedTrackingY;
@@ -10,7 +10,7 @@ index aeff5bc810..4c68283993 100644
      private VelocityTracker velocityTracker;
  
      protected boolean isActionModeShowed;
-@@ -5487,7 +5488,7 @@ private boolean prepareForMoving(MotionEvent ev, boolean forward) {
+@@ -5487,7 +5488,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
          maybeStartTracking = false;
          startedTracking = true;
          onTabScroll(true);
@@ -19,7 +19,7 @@ index aeff5bc810..4c68283993 100644
          setHeaderEnabled(false);
          scrollSlidingTextTabStrip.setEnabled(false);
          mediaPages[1].selectedType = id;
-@@ -5614,11 +5615,57 @@ public RecyclerListView getCurrentListView() {
+@@ -5614,11 +5615,57 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
  
      private boolean disableScrolling;
  
@@ -78,7 +78,7 @@ index aeff5bc810..4c68283993 100644
          if (profileActivity.getParentLayout() != null && !profileActivity.getParentLayout().checkTransitionAnimation() && !checkTabsAnimationInProgress() && !isInPinchToZoomTouchMode) {
              if (ev != null) {
                  if (velocityTracker == null) {
-@@ -5631,13 +5678,14 @@ public boolean onTouchEvent(MotionEvent ev) {
+@@ -5631,13 +5678,14 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                  }
              }
              if (ev != null && ev.getAction() == MotionEvent.ACTION_DOWN && !startedTracking && !maybeStartTracking && ev.getY() >= pagesTabsTop + dp(48 + 42)) {
@@ -94,7 +94,7 @@ index aeff5bc810..4c68283993 100644
                  int dy = Math.abs((int) ev.getY() - startedTrackingY);
                  if (startedTracking && (animatingForward && dx > 0 || !animatingForward && dx < 0)) {
                      if (!prepareForMoving(ev, dx < 0)) {
-@@ -5648,6 +5696,10 @@ public boolean onTouchEvent(MotionEvent ev) {
+@@ -5648,6 +5696,10 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                          mediaPages[1].setTranslationX(animatingForward ? mediaPages[0].getMeasuredWidth() : -mediaPages[0].getMeasuredWidth());
                          selectTabWithId(mediaPages[1].selectedType, 0);
                          onTabProgress(getTabProgress());
@@ -105,7 +105,7 @@ index aeff5bc810..4c68283993 100644
                      }
                  }
                  if (maybeStartTracking && !startedTracking) {
-@@ -5713,7 +5765,17 @@ private void stopScroll(MotionEvent ev) {
+@@ -5713,7 +5765,17 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
          if (startedTracking) {
              float x = mediaPages[0].getX();
              tabsAnimation = new AnimatorSet();

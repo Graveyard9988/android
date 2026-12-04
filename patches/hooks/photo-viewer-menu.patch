@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index 6d09e4a9e3..52c51a72a2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -889,7 +889,7 @@ private interface GlassSourceWithDrawables extends GlassSource, BlurredBackgroun
+@@ -889,7 +889,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      public BlurringShader.BlurManager blurManager;
      private BlurringShader.StoryBlurDrawer shadowBlurer;
      private WindowManager.LayoutParams windowLayoutParams;
@@ -11,7 +11,7 @@ index 6d09e4a9e3..52c51a72a2 100644
      private PhotoViewerWebView photoViewerWebView;
      public FrameLayout windowView;
      private ClippingImageView animatingImageView;
-@@ -899,7 +899,7 @@ private interface GlassSourceWithDrawables extends GlassSource, BlurredBackgroun
+@@ -899,7 +899,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      private TextView docNameTextView;
      private TextView docInfoTextView;
      private TextView doneButtonFullWidth;
@@ -20,7 +20,7 @@ index 6d09e4a9e3..52c51a72a2 100644
      private ActionBarMenuItem videoItem;
      private ActionBarMenuSubItem allMediaItem;
      private ActionBarMenuSlider.SpeedSlider speedItem;
-@@ -4656,7 +4656,7 @@ public void didReceivedNotification(int id, int account, Object... args) {
+@@ -4656,7 +4656,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          }
      }
  
@@ -29,7 +29,7 @@ index 6d09e4a9e3..52c51a72a2 100644
          AlertDialog.Builder builder = new AlertDialog.Builder(parentActivity, resourcesProvider);
          builder.setTitle(getString(R.string.AppName));
          builder.setPositiveButton(getString("OK", R.string.OK), null);
-@@ -5607,6 +5607,8 @@ public boolean isEditingSticker() {
+@@ -5607,6 +5607,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                      } catch (Exception e) {
                          FileLog.e(e);
                      }
@@ -38,7 +38,7 @@ index 6d09e4a9e3..52c51a72a2 100644
                  } else if (id == gallery_menu_masks || id == gallery_menu_masks2) {
                      if (parentActivity == null || currentMessageObject == null) {
                          return;
-@@ -5981,6 +5983,7 @@ public void stateUpdated(boolean connected) {
+@@ -5981,6 +5983,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          galleryGap = menuItem.addColoredGap();
          galleryGap.setColor(0xff181818);
          menuItem.addSubItem(gallery_menu_openin, R.drawable.msg_openin, getString(R.string.OpenInExternalApp)).setColors(0xfffafafa, 0xfffafafa);
@@ -46,7 +46,7 @@ index 6d09e4a9e3..52c51a72a2 100644
          pipItem = menuItem.addSubItem(gallery_menu_pip, R.drawable.menu_video_pip, getString(R.string.PipMinimize)).setColors(0xfffafafa, 0xfffafafa);
          // Live Captions, with the speech settings behind a gear on its right (as in a call's menu); shown once the
          // video's language is known to have a model
-@@ -6034,6 +6037,7 @@ public void stateUpdated(boolean connected) {
+@@ -6034,6 +6037,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          menuItem.addSubItem(gallery_menu_hide_translation, R.drawable.msg_translate, getString(R.string.HideTranslation)).setColors(0xfffafafa, 0xfffafafa);
          menuItem.addSubItem(gallery_menu_delete, R.drawable.msg_delete, getString(R.string.Delete)).setColors(0xfffafafa, 0xfffafafa);
          menuItem.addSubItem(gallery_menu_cancel_loading, R.drawable.msg_cancel, getString(R.string.StopDownload)).setColors(0xfffafafa, 0xfffafafa);
@@ -54,7 +54,7 @@ index 6d09e4a9e3..52c51a72a2 100644
          menuItem.redrawPopup(0xf9222222);
          menuItem.hideSubItem(gallery_menu_translate);
          menuItem.hideSubItem(gallery_menu_hide_translation);
-@@ -14130,6 +14134,7 @@ private void onPhotoShow(final MessageObject messageObject, final TLRPC.FileLoca
+@@ -14130,6 +14134,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          menuItem.hideSubItem(gallery_menu_report);
          menuItem.hideSubItem(gallery_menu_share);
          menuItem.hideSubItem(gallery_menu_openin);
@@ -62,7 +62,7 @@ index 6d09e4a9e3..52c51a72a2 100644
          menuItem.hideSubItem(gallery_menu_savegif);
          menuItem.hideSubItem(gallery_menu_masks2);
          menuItem.hideSubItem(gallery_menu_edit_avatar);
-@@ -14671,6 +14676,7 @@ private void setIsAboutToSwitchToIndex(int index, boolean init, boolean animated
+@@ -14671,6 +14676,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  subtitle = LocaleController.formatDateAudio(newMessageObject.messageOwner.date, false);
              }
              actionBarContainer.setSubtitle(subtitle, animated);
@@ -70,7 +70,7 @@ index 6d09e4a9e3..52c51a72a2 100644
  
              boolean isInvoice = newMessageObject.isInvoice();
              boolean noforwards = MessagesController.getInstance(currentAccount).isPeerNoForwards(newMessageObject.getDialogId()) || (newMessageObject.messageOwner != null && newMessageObject.messageOwner.noforwards) || newMessageObject.hasRevealedExtendedMedia();
-@@ -14731,6 +14737,7 @@ private void setIsAboutToSwitchToIndex(int index, boolean init, boolean animated
+@@ -14731,6 +14737,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                      menuItem.hideSubItem(gallery_menu_hide_translation);
                  }
                  allowShare = !noforwards;
@@ -78,7 +78,7 @@ index 6d09e4a9e3..52c51a72a2 100644
                  if (newMessageObject.isNewGif() && allowShare && !DialogObject.isEncryptedDialog(newMessageObject.getDialogId())) {
                      menuItem.showSubItem(gallery_menu_savegif);
                  }
-@@ -14971,11 +14978,13 @@ private void setIsAboutToSwitchToIndex(int index, boolean init, boolean animated
+@@ -14971,11 +14978,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              if (avatarsDialogId != 0) {
                  title = DialogObject.getName(avatarsDialogId);
                  ImageLocation imageLocation = imagesArrLocations.get(index);
@@ -94,7 +94,7 @@ index 6d09e4a9e3..52c51a72a2 100644
                  menuItem.showSubItem(gallery_menu_report);
              }
  
-@@ -15000,6 +15009,7 @@ private void setIsAboutToSwitchToIndex(int index, boolean init, boolean animated
+@@ -15000,6 +15009,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  galleryGap.setVisibility(View.VISIBLE);
              }
              allowShare = !noforwards;
@@ -102,7 +102,7 @@ index 6d09e4a9e3..52c51a72a2 100644
              menuItem.showSubItem(gallery_menu_share);
              menuItem.checkHideMenuItem();
              groupedPhotosListView.fillList();
-@@ -15286,6 +15296,7 @@ private void setIsAboutToSwitchToIndex(int index, boolean init, boolean animated
+@@ -15286,6 +15296,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              TL_iv.PageBlock pageBlock = pageBlocksAdapter.get(switchingToIndex);
              caption = pageBlocksAdapter.getCaption(switchingToIndex);
              isVideo = pageBlocksAdapter.isVideo(switchingToIndex);
@@ -110,7 +110,7 @@ index 6d09e4a9e3..52c51a72a2 100644
              if (isVideo) {
                  if (allowShare) {
                      menuItem.showSubItem(gallery_menu_openin);
-@@ -24038,6 +24049,38 @@ private void pipInvalidateAvailability() {
+@@ -24038,6 +24049,38 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      private boolean windowViewSkipRender;
      private boolean textureViewSkipRender;
  

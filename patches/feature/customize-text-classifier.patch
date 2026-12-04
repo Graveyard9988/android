@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextBold
 index c2daffc52e..a15df63262 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextBoldCursor.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextBoldCursor.java
-@@ -220,6 +220,7 @@ public EditTextBoldCursor(Context context) {
+@@ -220,6 +220,7 @@ public class EditTextBoldCursor extends EditTextEffects {
              setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
          }
          init();

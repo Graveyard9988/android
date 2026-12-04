@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataControl
 index 32bf4e16e1..0ded063ef0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-@@ -1004,7 +1004,7 @@ public void addRecentSticker(int type, Object parentObject, TLRPC.Document docum
+@@ -1004,7 +1004,7 @@ public class MediaDataController extends BaseController {
                      AndroidUtilities.runOnUIThread(() -> getMediaDataController().loadRecents(MediaDataController.TYPE_FAVE, false, false, true));
                  }
              });
@@ -11,7 +11,7 @@ index 32bf4e16e1..0ded063ef0 100644
          } else {
              if (type == TYPE_IMAGE && remove) {
                  NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.showBulletin, Bulletin.TYPE_STICKER, document, StickerSetBulletinLayout.TYPE_REMOVED_FROM_RECENT);
-@@ -1118,7 +1118,7 @@ public void addRecentGif(TLRPC.Document document, int date, boolean showReplaceB
+@@ -1118,7 +1118,7 @@ public class MediaDataController extends BaseController {
          if (!found) {
              recentGifs.add(0, document);
          }
@@ -20,7 +20,7 @@ index 32bf4e16e1..0ded063ef0 100644
              TLRPC.Document old = recentGifs.remove(recentGifs.size() - 1);
              getMessagesStorage().getStorageQueue().postRunnable(() -> {
                  try {
-@@ -2022,7 +2022,7 @@ public void loadRecents(int type, boolean gif, boolean cache, boolean force) {
+@@ -2022,7 +2022,7 @@ public class MediaDataController extends BaseController {
                      ArrayList<TLRPC.Document> arrayList = null;
                      if (response instanceof TLRPC.TL_messages_savedGifs) {
                          TLRPC.TL_messages_savedGifs res = (TLRPC.TL_messages_savedGifs) response;
@@ -29,7 +29,7 @@ index 32bf4e16e1..0ded063ef0 100644
                      }
                      processLoadedRecentDocuments(type, arrayList, true, 0, true);
                  });
-@@ -2066,6 +2066,9 @@ public void loadRecents(int type, boolean gif, boolean cache, boolean force) {
+@@ -2066,6 +2066,9 @@ public class MediaDataController extends BaseController {
                              arrayList = res.stickers;
                          }
                      }
@@ -39,7 +39,7 @@ index 32bf4e16e1..0ded063ef0 100644
                      processLoadedRecentDocuments(type, arrayList, false, 0, true);
                  });
              }
-@@ -2093,12 +2096,12 @@ protected void processLoadedRecentDocuments(int type, ArrayList<TLRPC.Document> 
+@@ -2093,12 +2096,12 @@ public class MediaDataController extends BaseController {
                      SQLiteDatabase database = getMessagesStorage().getDatabase();
                      int maxCount;
                      if (gif) {

@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenu
 index 49c4c96c20..e4270ee998 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenu.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenu.java
-@@ -585,7 +585,7 @@ public int getVisibleItemsMeasuredWidthWithAlpha() {
+@@ -585,7 +585,7 @@ public class ActionBarMenu extends LinearLayout {
          float w = 0;
          for (int i = 0, count = getChildCount(); i < count; i++) {
              View view = getChildAt(i);
@@ -23,7 +23,7 @@ index 486beb5588..487df7f56c 100644
  
      public FragmentSearchField(Context context, Theme.ResourcesProvider resourcesProvider) {
          super(context);
-@@ -312,6 +313,8 @@ public void updateColors() {
+@@ -312,6 +313,8 @@ public class FragmentSearchField extends FrameLayout implements FactorAnimator.T
              }
          }
  
@@ -36,7 +36,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 68b7731260..f2c610c8ed 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3315,6 +3315,10 @@ public boolean dispatchTouchEvent(MotionEvent ev) {
+@@ -3315,6 +3315,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              fragmentSearchField.updateColors();
          }
  
@@ -47,7 +47,7 @@ index 68b7731260..f2c610c8ed 100644
          fragmentSearchField.setCloseButtonOnClickListener(() -> {
              if (searchViewPager != null && searchViewPager.actionModeShowing()) {
                  searchViewPager.hideActionMode();
-@@ -3335,6 +3339,7 @@ public boolean dispatchTouchEvent(MotionEvent ev) {
+@@ -3335,6 +3339,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              @Override
              public void onSearchExpand() {
                  searching = true;
@@ -55,7 +55,7 @@ index 68b7731260..f2c610c8ed 100644
                  if (switchItem != null) {
                      switchItem.setVisibility(View.GONE);
                  }
-@@ -3398,6 +3403,7 @@ public void onSearchCollapse() {
+@@ -3398,6 +3403,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  }
  
                  searching = false;
@@ -63,7 +63,7 @@ index 68b7731260..f2c610c8ed 100644
                  searchWas = false;
                  if (viewPages[0] != null) {
                      viewPages[0].listView.setEmptyView(folderId == 0 ? viewPages[0].progressView : null);
-@@ -5551,6 +5557,7 @@ boolean getOccupyStatusbar() {
+@@ -5551,6 +5557,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
              @Override
              public void openAnimationStarted(boolean open) {

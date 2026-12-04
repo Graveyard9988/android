@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.
 index cafca89a0c..ab6a6dd707 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -7417,7 +7417,7 @@ public static int makeVideoBitrate(int originalHeight, int originalWidth, int or
+@@ -7417,7 +7417,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
       * Some encoders(e.g. OMX.Exynos) can forcibly raise bitrate during encoder initialization.
       */
      public static int extractRealEncoderBitrate(int width, int height, int bitrate, boolean tryHevc) {
@@ -15,7 +15,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelp
 index 77530016ec..604fbfd047 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -11312,6 +11312,9 @@ public static void prepareSendingMedia(AccountInstance accountInstance, ArrayLis
+@@ -11312,6 +11312,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                                  if (videoEditedInfo.resultWidth != videoEditedInfo.originalWidth) {
                                      originalPath += "_" + videoEditedInfo.resultWidth;
                                  }
@@ -25,7 +25,7 @@ index 77530016ec..604fbfd047 100644
                                  startTime = videoEditedInfo.startTime >= 0 ? videoEditedInfo.startTime : 0;
                              }
                              TLRPC.TL_document document = null;
-@@ -12153,6 +12156,9 @@ public static void prepareSendingVideo(AccountInstance accountInstance, String v
+@@ -12153,6 +12156,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                          if (videoEditedInfo.resultWidth != videoEditedInfo.originalWidth) {
                              originalPath += "_" + videoEditedInfo.resultWidth;
                          }
@@ -49,7 +49,7 @@ index 9cdc607008..f0700534ff 100644
      public StoryEntry.HDRInfo hdrInfo;
  
      public CollageLayout collage;
-@@ -444,7 +447,7 @@ public MediaEntity copy() {
+@@ -444,7 +447,7 @@ public class VideoEditedInfo {
  
      public String getString() {
          String filters;
@@ -58,7 +58,7 @@ index 9cdc607008..f0700534ff 100644
              int len = 10;
              if (filterState != null) {
                  len += 160;
-@@ -566,6 +569,10 @@ public String getString() {
+@@ -566,6 +569,10 @@ public class VideoEditedInfo {
              } else {
                  serializedData.writeInt32(TLRPC.TL_null.constructor);
              }
@@ -69,7 +69,7 @@ index 9cdc607008..f0700534ff 100644
              filters = Utilities.bytesToHex(serializedData.toByteArray());
              serializedData.cleanup();
          } else {
-@@ -715,6 +722,10 @@ public boolean parseString(String string) {
+@@ -715,6 +722,10 @@ public class VideoEditedInfo {
                                  }
                              }
                          }
@@ -80,7 +80,7 @@ index 9cdc607008..f0700534ff 100644
                          serializedData.cleanup();
                      }
                  } else {
-@@ -743,6 +754,9 @@ public boolean needConvert() {
+@@ -743,6 +754,9 @@ public class VideoEditedInfo {
              }
              return !mixedSoundInfos.isEmpty() || mediaEntities != null || paintPath != null || blurPath != null || filterState != null || (cropState != null && !cropState.isEmpty()) || startTime > 0 || endTime != -1 && endTime != estimatedDuration || originalHeight != resultHeight || originalWidth != resultWidth;
          }
@@ -102,7 +102,7 @@ index 280763c34f..70b38add65 100644
  
      public boolean convertVideo(ConvertVideoParams convertVideoParams) {
          if (convertVideoParams.isSticker) {
-@@ -110,7 +111,8 @@ private boolean convertVideoInternal(
+@@ -110,7 +111,8 @@ public class MediaCodecVideoConvertor {
          String selectedEncoderName = null;
  
          final boolean isWebm = convertVideoParams.isSticker;
@@ -112,7 +112,7 @@ index 280763c34f..70b38add65 100644
          outputMimeType = isWebm ? "video/x-vnd.on2.vp9" : shouldUseHevc ? "video/hevc" : "video/avc";
  
          boolean canBeBrokenEncoder = false;
-@@ -167,7 +169,7 @@ private boolean convertVideoInternal(
+@@ -167,7 +169,7 @@ public class MediaCodecVideoConvertor {
                      }
  
                      if (encoder == null) {
@@ -121,7 +121,7 @@ index 280763c34f..70b38add65 100644
                      }
  
                      MediaFormat outputFormat = MediaFormat.createVideoFormat(outputMimeType, resultWidth, resultHeight);
-@@ -371,7 +373,8 @@ private boolean convertVideoInternal(
+@@ -371,7 +373,8 @@ public class MediaCodecVideoConvertor {
                  int videoIndex = MediaController.findTrack(extractor, false);
                  int audioIndex = bitrate != -1 && !muted && volume > 0 ? MediaController.findTrack(extractor, true) : -1;
                  boolean needConvertVideo = false;
@@ -131,7 +131,7 @@ index 280763c34f..70b38add65 100644
                      needConvertVideo = true;
                  }
  
-@@ -459,7 +462,7 @@ private boolean convertVideoInternal(
+@@ -459,7 +462,7 @@ public class MediaCodecVideoConvertor {
                              }
  
                              if (encoder == null) {
@@ -140,7 +140,7 @@ index 280763c34f..70b38add65 100644
                              }
  
                              if (BuildVars.LOGS_ENABLED) {
-@@ -1023,14 +1026,17 @@ private static void applyAudioInputs(ArrayList<MixedSoundInfo> soundInfos, Array
+@@ -1023,14 +1026,17 @@ public class MediaCodecVideoConvertor {
          }
      }
  
@@ -161,7 +161,7 @@ index 280763c34f..70b38add65 100644
              if (outputMimeType.equals("video/hevc")) {
                  outputMimeType = "video/avc";
              }
-@@ -1762,6 +1768,8 @@ public static class ConvertVideoParams {
+@@ -1762,6 +1768,8 @@ public class MediaCodecVideoConvertor {
          boolean muted;
          float volume;
          boolean isStory;
@@ -170,7 +170,7 @@ index 280763c34f..70b38add65 100644
          StoryEntry.HDRInfo hdrInfo;
          public ArrayList<MixedSoundInfo> soundInfos = new ArrayList<MixedSoundInfo>();
          int account;
-@@ -1815,6 +1823,8 @@ public static ConvertVideoParams of(String videoPath, File cacheFile, long video
+@@ -1815,6 +1823,8 @@ public class MediaCodecVideoConvertor {
              params.muted = info.muted;
              params.volume = info.volume;
              params.isStory = info.isStory;
@@ -183,7 +183,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoCompres
 index e611af3687..12d9be25a4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoCompressButton.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoCompressButton.java
-@@ -98,6 +98,14 @@ else if (index == 7)
+@@ -98,6 +98,14 @@ public class VideoCompressButton extends View {
          invalidate();
      }
  
@@ -202,7 +202,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index 3aad563cdb..14ace51e71 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -6267,6 +6267,7 @@ public void invalidate() {
+@@ -6267,6 +6267,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          containerView.addView(qualityPicker, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.BOTTOM | Gravity.LEFT));
          qualityPicker.cancelButton.setOnClickListener(view -> {
              selectedCompression = previousCompression;
@@ -210,7 +210,7 @@ index 3aad563cdb..14ace51e71 100644
              didChangedCompressionLevel(false);
              showQualityView(false);
              requestVideoPreview(2);
-@@ -6300,6 +6301,7 @@ public void invalidate() {
+@@ -6300,6 +6301,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          qualityChooseView.setVisibility(View.INVISIBLE);
          qualityChooseView.setBackgroundColor(0x7f000000);
          containerView.addView(qualityChooseView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 70, Gravity.LEFT | Gravity.BOTTOM, 0, 0, 0, 48));
@@ -218,7 +218,7 @@ index 3aad563cdb..14ace51e71 100644
  
          Paint pickerBackgroundPaint = new Paint();
          pickerBackgroundPaint.setColor(0x7f000000);
-@@ -7748,11 +7750,12 @@ public void draw(@NonNull Canvas canvas) {
+@@ -7748,11 +7750,12 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          compressItem.setBackground(Theme.createInsetRoundRectDrawable(0x10FFFFFF, dp(22), dp(4), dp(6)));
  
          selectedCompression = selectCompression();
@@ -232,7 +232,7 @@ index 3aad563cdb..14ace51e71 100644
                  return;
              }
              if (currentIndex >= 0 && currentIndex < imagesArrLocals.size()) {
-@@ -9948,6 +9951,9 @@ private VideoEditedInfo getCurrentVideoEditedInfo() {
+@@ -9948,6 +9951,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          videoEditedInfo.start = videoCutStart;
          videoEditedInfo.end = videoCutEnd;
          videoEditedInfo.compressQuality = selectedCompression;
@@ -242,7 +242,7 @@ index 3aad563cdb..14ace51e71 100644
          videoEditedInfo.rotationValue = rotationValue;
          videoEditedInfo.originalWidth = originalWidth;
          videoEditedInfo.originalHeight = originalHeight;
-@@ -15126,6 +15132,7 @@ private void setIsAboutToSwitchToIndex(int index, boolean init, boolean animated
+@@ -15126,6 +15132,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                      float start = 0.0f;
                      float end = 1.0f;
                      int compressQuality = -1;
@@ -250,7 +250,7 @@ index 3aad563cdb..14ace51e71 100644
                      String coverPath = null;
                      TLRPC.Photo coverPhoto = null;
                      Object coverPhotoObject = null;
-@@ -15136,13 +15143,14 @@ private void setIsAboutToSwitchToIndex(int index, boolean init, boolean animated
+@@ -15136,13 +15143,14 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                              start = photoEntry.editedInfo.start;
                              end = photoEntry.editedInfo.end;
                              compressQuality = photoEntry.editedInfo.compressQuality;
@@ -266,7 +266,7 @@ index 3aad563cdb..14ace51e71 100644
                          if (isDocumentsPicker) {
                              showVideoTimeline(false, animated);
                              videoAvatarTooltip.setVisibility(View.GONE);
-@@ -21325,6 +21333,24 @@ public boolean onDoubleTapEvent(MotionEvent e) {
+@@ -21325,6 +21333,24 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      private volatile int selectedCompression;
      private volatile int compressionsCount = -1;
      private int previousCompression;
@@ -291,7 +291,7 @@ index 3aad563cdb..14ace51e71 100644
  
      private int rotationValue;
      private volatile int originalWidth;
-@@ -21337,6 +21363,7 @@ private boolean inu_encodesToHevc() {
+@@ -21337,6 +21363,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      private int videoFramerate;
      private volatile boolean videoConvertSupported;
      private volatile boolean isH264Video;
@@ -299,7 +299,7 @@ index 3aad563cdb..14ace51e71 100644
      private long startTime;
      private long endTime;
      private float videoCutStart;
-@@ -21518,7 +21545,7 @@ public void updateMuteButton() {
+@@ -21518,7 +21545,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                      actionBarContainer.setSubtitle(getString("SoundMuted", R.string.SoundMuted));
                  }
                  muteDrawable.setMuted(true, true);
@@ -308,7 +308,7 @@ index 3aad563cdb..14ace51e71 100644
                      compressItem.setAlpha(0.5f);
                      compressItem.setEnabled(false);
                  }
-@@ -21545,11 +21572,12 @@ public void updateMuteButton() {
+@@ -21545,11 +21572,12 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          }
      }
  
@@ -322,7 +322,7 @@ index 3aad563cdb..14ace51e71 100644
          updateWidthHeightBitrateForCompression();
          updateVideoInfo();
          if (request) {
-@@ -21573,7 +21601,7 @@ private boolean needEncoding() {
+@@ -21573,7 +21601,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  ? (editState.croppedMediaEntities != null && !editState.croppedMediaEntities.isEmpty() ? editState.croppedMediaEntities : null)
                  : (editState.mediaEntities != null && !editState.mediaEntities.isEmpty() ? editState.mediaEntities : null);
          Object paintPath = editState.croppedPaintPath != null ? editState.croppedPaintPath : editState.paintPath;
@@ -331,7 +331,7 @@ index 3aad563cdb..14ace51e71 100644
                  || editState.cropState != null || mediaEntities != null || paintPath != null || editState.savedFilterState != null || sendPhotoType == SELECT_TYPE_AVATAR;
      }
  
-@@ -21586,6 +21614,7 @@ private void updateVideoInfo() {
+@@ -21586,6 +21614,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              return;
          }
          if (!centerImageIsLivePhoto) {
@@ -339,7 +339,7 @@ index 3aad563cdb..14ace51e71 100644
              compressItem.setState(videoConvertSupported && compressionsCount > 1, muteVideo, Math.min(resultWidth, resultHeight));
          }
          itemsLayout.requestLayout();
-@@ -21598,7 +21627,9 @@ private void updateVideoInfo() {
+@@ -21598,7 +21627,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          int height = rotationValue == 90 || rotationValue == 270 ? resultWidth : resultHeight;
  
          boolean needEncoding = needEncoding();
@@ -350,7 +350,7 @@ index 3aad563cdb..14ace51e71 100644
              int bitrate;
              if (sendPhotoType == SELECT_TYPE_AVATAR) {
                  if (estimatedDuration <= 2000) {
-@@ -21637,7 +21668,7 @@ private void updateVideoInfo() {
+@@ -21637,7 +21668,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          }
      }
  
@@ -359,7 +359,7 @@ index 3aad563cdb..14ace51e71 100644
          if (videoPreviewMessageObject != null) {
              MediaController.getInstance().cancelVideoConvert(videoPreviewMessageObject);
          }
-@@ -21716,7 +21747,7 @@ public void requestVideoPreview(int request) {
+@@ -21716,7 +21747,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      }
  
      private Size calculateResultVideoSize() {
@@ -368,7 +368,7 @@ index 3aad563cdb..14ace51e71 100644
              return new Size(originalWidth, originalHeight);
          }
          float maxSize;
-@@ -21756,10 +21787,10 @@ private void prepareRealEncoderBitrate() {
+@@ -21756,10 +21787,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          if (bitrate != 0 && sendPhotoType != SELECT_TYPE_AVATAR) {
              Size resultSize = calculateResultVideoSize();
              if (resultSize.getWidth() == originalWidth && resultSize.getHeight() == originalHeight) {
@@ -381,7 +381,7 @@ index 3aad563cdb..14ace51e71 100644
              }
          }
      }
-@@ -21789,10 +21820,10 @@ private void updateWidthHeightBitrateForCompression() {
+@@ -21789,10 +21820,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  encoderBitrate = bitrate;
              } else if (resultWidth == originalWidth && resultHeight == originalHeight) {
                  bitrate = originalBitrate;
@@ -394,7 +394,7 @@ index 3aad563cdb..14ace51e71 100644
              }
              videoFramesSize = (long) (encoderBitrate / 8 * videoDuration / 1000);
          }
-@@ -21805,6 +21836,7 @@ private void showQualityView(final boolean show) {
+@@ -21805,6 +21836,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
  
          if (show) {
              previousCompression = selectedCompression;
@@ -402,7 +402,7 @@ index 3aad563cdb..14ace51e71 100644
          }
          if (qualityChooseViewAnimation != null) {
              qualityChooseViewAnimation.cancel();
-@@ -21920,7 +21952,7 @@ private ByteArrayInputStream cleanBuffer(byte[] data) {
+@@ -21920,7 +21952,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          return new ByteArrayInputStream(output, 0, outPos);
      }
  
@@ -411,7 +411,7 @@ index 3aad563cdb..14ace51e71 100644
          if (currentLoadingVideoRunnable != null) {
              Utilities.globalQueue.cancelRunnable(currentLoadingVideoRunnable);
              currentLoadingVideoRunnable = null;
-@@ -21928,6 +21960,8 @@ private void processOpenVideo(final String videoPath, long videoPathOffset, bool
+@@ -21928,6 +21960,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          videoTimelineView.setVideoPath(videoPath, videoPathOffset, start, end, livePhotoTimestampUs);
          videoPreviewMessageObject = null;
          muteVideo = muted || sendPhotoType == SELECT_TYPE_AVATAR;
@@ -420,7 +420,7 @@ index 3aad563cdb..14ace51e71 100644
  
          compressionsCount = -1;
          rotationValue = 0;
-@@ -21954,6 +21988,7 @@ public void run() {
+@@ -21954,6 +21988,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                      resultHeight = originalHeight = params[AnimatedFileInfo.PARAM_NUM_HEIGHT];
                      updateCompressionsCount(originalWidth, originalHeight);
                      selectedCompression = compressQuality == -1 ? selectCompression() : compressQuality;
@@ -428,7 +428,7 @@ index 3aad563cdb..14ace51e71 100644
                      prepareRealEncoderBitrate();
                      isH264Video = MediaController.isH264Video(videoPath);
                  }
-@@ -21981,6 +22016,7 @@ public void run() {
+@@ -21981,6 +22016,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                          }
  
                          if (!centerImageIsLivePhoto) {

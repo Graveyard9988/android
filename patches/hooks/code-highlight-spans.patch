@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/utils/code/highlight/CodeH
 index da18c0b99d..7512825dd8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/code/highlight/CodeHighlighting.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/code/highlight/CodeHighlighting.java
-@@ -234,7 +234,7 @@ public int getSpanFlags(Object what) {
+@@ -234,7 +234,7 @@ public class CodeHighlighting {
          }
      }
  
@@ -11,7 +11,7 @@ index da18c0b99d..7512825dd8 100644
          private static final Typeface[] FONTS = {
              Typeface.MONOSPACE,
              Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
-@@ -244,7 +244,7 @@ public static final class SyntaxFontSpan extends MetricAffectingSpan {
+@@ -244,7 +244,7 @@ public class CodeHighlighting {
          private final int style;
          private final int flags;
  
@@ -20,7 +20,7 @@ index da18c0b99d..7512825dd8 100644
              this.flags = flags;
              style =
                      ((flags & PrismaTokenStyles.BOLD) != 0 ? 1 : 0)
-@@ -262,7 +262,7 @@ public void updateMeasureState(TextPaint paint) {
+@@ -262,7 +262,7 @@ public class CodeHighlighting {
          }
      }
  

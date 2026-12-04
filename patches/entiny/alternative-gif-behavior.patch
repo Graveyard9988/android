@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index b532f25745..e8abe0c5eb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -3430,7 +3430,9 @@ private boolean checkPhotoImageMotionEvent(MotionEvent event) {
+@@ -3430,7 +3430,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                  } else if (buttonPressed == 1) {
                      buttonPressed = 0;
                      playSoundEffect(SoundEffectConstants.CLICK);
@@ -13,7 +13,7 @@ index b532f25745..e8abe0c5eb 100644
                          didClickedImage();
                      } else {
                          didPressButton(true, false);
-@@ -3443,7 +3445,10 @@ private boolean checkPhotoImageMotionEvent(MotionEvent event) {
+@@ -3443,7 +3445,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                      invalidate();
                  } else if (imagePressed) {
                      imagePressed = false;
@@ -25,7 +25,7 @@ index b532f25745..e8abe0c5eb 100644
                          playSoundEffect(SoundEffectConstants.CLICK);
                          didClickedImage();
                      } else if (buttonState == 0) {
-@@ -24750,4 +24755,22 @@ private static void clearBlurredImage(ImageReceiver blurredPhotoImage) {
+@@ -24750,4 +24755,22 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              blurredPhotoImage.setImageBitmap((Bitmap) null);
          }
      }
@@ -52,7 +52,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index 0eb1c4f9bb..be0b7d69ad 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -10996,7 +10996,7 @@ public void onVideoFrameAboutToBeRendered(long presentationTimeUs, long releaseT
+@@ -10996,7 +10996,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              setVideoPlayerControlVisible(!isCurrentVideo && !livePhoto, true);
          }
          if (!isCurrentVideo) {
@@ -61,7 +61,7 @@ index 0eb1c4f9bb..be0b7d69ad 100644
          }
          if (currentMessageObject != null) {
              videoPlayer.setPlaybackSpeed(currentVideoSpeed);
-@@ -14807,7 +14807,7 @@ private void onPhotoShow(final MessageObject messageObject, final TLRPC.FileLoca
+@@ -14807,7 +14807,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              }
          }
          if (currentMessageObject != null && currentMessageObject.isVideo() || desu.inugram.helpers.media.PhotoViewerHelper.gifAsVideo(currentMessageObject) || currentBotInlineResult != null && (currentBotInlineResult.type.equals("video") || MessageObject.isVideoDocument(currentBotInlineResult.document)) || (pageBlocksAdapter != null && (pageBlocksAdapter.isVideo(index) || pageBlocksAdapter.isHardwarePlayer(index))) || (sendPhotoType == SELECT_TYPE_NO_SELECT && ((MediaController.PhotoEntry)imagesArrLocals.get(index)).isVideo)) {
@@ -70,7 +70,7 @@ index 0eb1c4f9bb..be0b7d69ad 100644
              onActionClick(false);
          } else if (!imagesArrLocals.isEmpty()) {
              final Object entry = imagesArrLocals.get(index);
-@@ -18662,8 +18662,14 @@ public void closePhoto(boolean animated, boolean fromEditMode) {
+@@ -18662,8 +18662,14 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                          animation.seekTo(seekTo, !FileLoader.getInstance(currentAccount).isLoadingVideo(document, true), true);
                      }
                      if (object != null && object.imageReceiver != null) {

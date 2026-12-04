@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListB
 index 3d113d0152..8930696749 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
-@@ -425,7 +425,7 @@ public MessagesController.DialogFilter getItem(int position) {
+@@ -425,7 +425,7 @@ public class FiltersListBottomSheet extends BottomSheet implements NotificationC
          @Override
          public int getItemCount() {
              int count = dialogFilters.size();
@@ -15,7 +15,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 1203e27bba..6aebf9d357 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -9220,7 +9220,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -9220,7 +9220,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
              int maxPinnedCount;
              if (containsFilter && filter != null) {
@@ -24,7 +24,7 @@ index 1203e27bba..6aebf9d357 100644
              } else if (folderId != 0 || filter != null) {
                  if (getUserConfig().isPremium()) {
                      maxPinnedCount = getMessagesController().maxFolderPinnedDialogsCountPremium;
-@@ -9961,7 +9961,7 @@ private void performSelectedDialogsAction(ArrayList<Long> selectedDialogs, int a
+@@ -9961,7 +9961,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
              int maxPinnedCount;
              if (containsFilter && filter != null) {
@@ -37,7 +37,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.ja
 index fe2fc6ec9d..49fc44e019 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
-@@ -205,8 +205,8 @@ public FilterCreateActivity(MessagesController.DialogFilter dialogFilter, ArrayL
+@@ -205,8 +205,8 @@ public class FilterCreateActivity extends BaseFragment {
              if (desu.inugram.InuConfig.LOCAL_FOLDERS.getValue()) {
                  final int count = getMessagesController().getDialogFilters().size();
                  boolean serverFull =

@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
 index fe4b655914..4bebb8e431 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
-@@ -1327,9 +1327,9 @@ private void runInternal() {
+@@ -1327,9 +1327,9 @@ public class ImageLoader {
                              opts.inJustDecodeBounds = false;
                              if (scaleFactor > 1.0f && (photoW > w_filter || photoH > h_filter)) {
                                  int sample = 1;

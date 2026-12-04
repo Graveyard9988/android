@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index ed2d357311..08afb5f072 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -28666,6 +28666,14 @@ private void replaceMessageObjects(ArrayList<MessageObject> messageObjects, int 
+@@ -28666,6 +28666,14 @@ public class ChatActivity extends BaseFragment implements
                      desu.inugram.helpers.chat.ReactionDebugHelper.onMessageObjectReplaced(old, messageObject);
                      messageObject.copyStableParams(old);
                      messages.set(index, messageObject);
@@ -21,7 +21,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivity
 index ba45ee3fd4..c3f4993f61 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -780,7 +780,7 @@ public boolean getSendRestInWindow(float[] out) {
+@@ -780,7 +780,7 @@ public class ChatActivityEnterView extends FrameLayout implements
  
      private boolean destroyed;
  

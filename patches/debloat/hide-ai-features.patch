@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java b/TM
 index 1e0ec4c8fa..25fe403a5d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
-@@ -2001,6 +2001,7 @@ public void onAnimationEnd(Animator animation) {
+@@ -2001,6 +2001,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
              int count = webPage.cached_page.blocks.size();
              for (int a = 0; a < count; a++) {
                  TL_iv.PageBlock block = webPage.cached_page.blocks.get(a);
@@ -14,7 +14,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index 0d35536e53..141b1af6d0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -6476,7 +6476,7 @@ private void setMessageContent(MessageObject messageObject, MessageObject.Groupe
+@@ -6476,7 +6476,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                      drawSideButton = 2;
                  }
              }
@@ -27,7 +27,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/CaptionPhoto
 index 46f6f866bf..340da3b602 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/CaptionPhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/CaptionPhotoViewer.java
-@@ -529,7 +529,7 @@ public boolean dispatchTouchEvent(MotionEvent event) {
+@@ -529,7 +529,7 @@ public class CaptionPhotoViewer extends CaptionContainerView {
  
      private boolean shownAiButton;
      private void showAiButton(boolean show_) {
@@ -40,7 +40,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivity
 index 872962ec5e..1498b6f4f1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -8795,7 +8795,7 @@ public void didSelectDate(boolean notify, int scheduleDate, int scheduleRepeatPe
+@@ -8795,7 +8795,7 @@ public class ChatActivityEnterView extends FrameLayout implements
  
      private boolean shownAiButton;
      private void showAiButton(boolean show_) {
@@ -53,7 +53,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAl
 index d0026c5a18..990ba40940 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -6555,7 +6555,7 @@ private static boolean checkPhotoAndDocumentsPermission(Context context) {
+@@ -6555,7 +6555,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
  
      private boolean shownAiButton;
      private void showAiButton(boolean show_) {

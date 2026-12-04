@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaL
 index e78457d0c8..a6eb4812b0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-@@ -11851,7 +11851,7 @@ public void showPremiumFloodWaitBulletin(final boolean isUpload) {
+@@ -11851,7 +11851,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
          if (profileActivity == null) return;
  
  //        final long now = System.currentTimeMillis();
@@ -15,7 +15,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/TranslateAle
 index 9363b50161..6c02807ec4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/TranslateAlert2.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/TranslateAlert2.java
-@@ -493,7 +493,7 @@ private void translateAlt() {
+@@ -493,7 +493,7 @@ public class TranslateAlert2 extends BottomSheet implements NotificationCenter.N
                  adapter.updateMainView(textViewContainer);
              } else {
                  if (isDismissed()) return;
@@ -24,7 +24,7 @@ index 9363b50161..6c02807ec4 100644
  //                    translateSystem();
  //                    return;
  //                }
-@@ -1374,7 +1374,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -1374,7 +1374,7 @@ public class TranslateAlert2 extends BottomSheet implements NotificationCenter.N
              final Runnable[] dismiss = new Runnable[1];
  
              List<String> systemAllLanguages = null;
@@ -37,7 +37,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/TranslateBut
 index 17b1413abb..11b62307e1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/TranslateButton.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/TranslateButton.java
-@@ -266,7 +266,7 @@ protected void dispatchDraw(Canvas canvas) {
+@@ -266,7 +266,7 @@ public class TranslateButton extends FrameLayout implements Theme.Colorable {
              swipeBackScroll.addView(new ActionBarPopupWindow.GapView(getContext(), resourcesProvider), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 8));
  
              List<String> systemAllLanguages = null;
@@ -50,7 +50,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PrivacyControlActivity.
 index 40052cdf29..c16c3ab149 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PrivacyControlActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PrivacyControlActivity.java
-@@ -2222,7 +2222,7 @@ public void onClick(@NonNull View view) {
+@@ -2222,7 +2222,7 @@ public class PrivacyControlActivity extends BaseFragment implements Notification
                                  radioCell.setText(LocaleController.getString(R.string.LastSeenContacts), currentType == TYPE_CONTACTS, nobodyRow != -1 || payRow != -1);
                              }
                          } else if (position == payRow) {

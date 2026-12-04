@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index f6bf53ad01..62e7f4a81c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -3606,6 +3606,7 @@ protected void onQuoteClick(MessageObject messageObject, int start, int end, Cha
+@@ -3606,6 +3606,7 @@ public class ChatActivity extends BaseFragment implements
                  if (chatActivity.chatActivityEnterView == null || chatActivity.chatActivityEnterView.getVisibility() != View.VISIBLE) {
                      chatActivity.replyingQuote = quote;
                      chatActivity.replyingMessageObject = messageObject;
@@ -10,7 +10,7 @@ index f6bf53ad01..62e7f4a81c 100644
                      chatActivity.forbidForwardingWithDismiss = false;
                      chatActivity.messagePreviewParams = new MessagePreviewParams(chatActivity.currentEncryptedChat != null, chatActivity.isPeerNoForwards(), ChatObject.isMonoForum(chatActivity.currentChat));
                      chatActivity.messagePreviewParams.updateReply(chatActivity.replyingMessageObject, chatActivity.getGroup(messageObject.getGroupId()), chatActivity.getDialogId(), chatActivity.replyingQuote);
-@@ -5245,6 +5246,8 @@ private void processTouchEvent(MotionEvent e) {
+@@ -5245,6 +5246,8 @@ public class ChatActivity extends BaseFragment implements
                                  }
                              }
                              replyingMessageObject = message;
@@ -19,7 +19,7 @@ index f6bf53ad01..62e7f4a81c 100644
                              Bundle args = new Bundle();
                              args.putBoolean("onlySelect", true);
                              args.putInt("dialogsType", DialogsActivity.DIALOGS_TYPE_FORWARD);
-@@ -31816,7 +31819,7 @@ public void saveDraft() {
+@@ -31816,7 +31819,7 @@ public class ChatActivity extends BaseFragment implements
          CharSequence draftMessage = null;
          MessageObject replyMessage = null;
          boolean searchWebpage = true;
@@ -28,7 +28,7 @@ index f6bf53ad01..62e7f4a81c 100644
              replyMessage = replyingMessageObject;
              draftMessage = AndroidUtilities.getTrimmedString(chatActivityEnterView.getDraftMessage());
              searchWebpage = chatActivityEnterView.isMessageWebPageSearchEnabled();
-@@ -35522,6 +35525,7 @@ public void processSelectedOption(int option) {
+@@ -35522,6 +35525,7 @@ public class ChatActivity extends BaseFragment implements
                      }
                      replyingMessageObject = messageObject;
                      replyingQuote = null;

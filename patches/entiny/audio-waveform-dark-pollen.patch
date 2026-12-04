@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecordedAudi
 index 91bb35c95d..83dbb4980f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecordedAudioPlayerView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecordedAudioPlayerView.java
-@@ -907,7 +907,7 @@ private void drawInNew(Canvas canvas, RectF rect, float progress) {
+@@ -907,7 +907,7 @@ public class RecordedAudioPlayerView extends View {
          for (int b = 0; b < DUST_BUCKETS; b++) {
              if (dustBucketN[b] == 0) continue;
              final float ba = (b + 0.5f) / DUST_BUCKETS * 0.6f;

@@ -17,7 +17,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/FloatingToolb
 index 30619289ba..6130b7fb20 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/FloatingToolbar.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/FloatingToolbar.java
-@@ -1026,6 +1026,9 @@ public List<MenuItem> layoutMainPanelItems(List<MenuItem> menuItems, final int t
+@@ -1026,6 +1026,9 @@ public final class FloatingToolbar {
                  /*if (!isFirstItem && menuItem.requiresOverflow()) {
                      break;
                  }*/
@@ -31,7 +31,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextSelectionHelp
 index fc4ddf1171..6dc367699b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextSelectionHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextSelectionHelper.java
-@@ -1589,6 +1589,7 @@ public boolean onCreateActionMode(ActionMode mode, Menu menu) {
+@@ -1589,6 +1589,7 @@ public abstract class TextSelectionHelper<Cell extends TextSelectionHelper.Selec
                  menu.add(Menu.NONE, android.R.id.cut, 3, android.R.string.cut);
                  menu.add(Menu.NONE, android.R.id.paste, 4, android.R.string.paste);
                  menu.add(Menu.NONE, android.R.id.selectAll, 5, android.R.string.selectAll);
@@ -39,7 +39,7 @@ index fc4ddf1171..6dc367699b 100644
                  return true;
              }
  
-@@ -1623,6 +1624,7 @@ public boolean onPrepareActionMode(ActionMode mode, Menu menu) {
+@@ -1623,6 +1624,7 @@ public abstract class TextSelectionHelper<Cell extends TextSelectionHelper.Selec
                  if (pasteItem != null) {
                      pasteItem.setVisible(canPaste() && clipboardHasContent());
                  }
@@ -47,7 +47,7 @@ index fc4ddf1171..6dc367699b 100644
                  if (onTranslateListener != null && LanguageDetector.hasSupport() && getSelectedText() != null) {
                      LanguageDetector.detectLanguage(getSelectedText().toString(), lng -> {
                          translateFromLanguage = lng;
-@@ -1701,6 +1703,7 @@ public boolean onActionItemClicked(ActionMode mode, MenuItem item) {
+@@ -1701,6 +1703,7 @@ public abstract class TextSelectionHelper<Cell extends TextSelectionHelper.Selec
                      hideActions();
                      return true;
                  } else {

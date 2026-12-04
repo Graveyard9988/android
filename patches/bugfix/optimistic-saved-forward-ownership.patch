@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelp
 index f8a6ed3e69..8c34b392df 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -2493,6 +2493,7 @@ public int sendMessage(
+@@ -2493,6 +2493,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                          newMsg.flags = TLRPC.MESSAGE_FLAG_FWD;
                      }
                      if (peer == myId && newMsg.fwd_from != null) {

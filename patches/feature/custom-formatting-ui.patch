@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivity
 index 8611a74963..ae65a44fec 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -17726,7 +17726,7 @@ private void updateFormatButton(boolean animated) {
+@@ -17726,7 +17726,7 @@ public class ChatActivityEnterView extends FrameLayout implements
          if (emojiButton == null) {
              return;
          }
@@ -15,7 +15,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextBold
 index a15df63262..0db425a1f5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextBoldCursor.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextBoldCursor.java
-@@ -1313,8 +1313,10 @@ public ActionMode startActionMode(ActionMode.Callback callback) {
+@@ -1313,8 +1313,10 @@ public class EditTextBoldCursor extends EditTextEffects {
              };
              callback.onCreateActionMode(floatingActionMode, floatingActionMode.getMenu());
              extendActionMode(floatingActionMode, floatingActionMode.getMenu());
@@ -41,7 +41,7 @@ index ae2306c126..bda83c8f52 100644
      public boolean adaptiveCreateLinkDialog;
  
      public interface EditTextCaptionDelegate {
-@@ -245,7 +245,8 @@ public void makeSelectedQuote(boolean collapse) {
+@@ -245,7 +245,8 @@ public class EditTextCaption extends EditTextBoldCursor implements FloatingToolb
          }
          final int setSelection = QuoteSpan.putQuoteToEditable(getText(), start, end, collapse);
          if (setSelection >= 0) {
@@ -55,7 +55,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextEffe
 index 43222ea431..dcf1d71aa0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextEffects.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextEffects.java
-@@ -454,7 +454,19 @@ public void invalidateEffects() {
+@@ -454,7 +454,19 @@ public class EditTextEffects extends EditText {
          invalidateSpoilers();
      }
  

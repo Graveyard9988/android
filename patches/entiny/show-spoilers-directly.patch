@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.ja
 index 97e551d256..e395dbc2f3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -653,6 +653,14 @@ public int getEmojiOnlyCount() {
+@@ -653,6 +653,14 @@ public class MessageObject {
      }
  
      public boolean hasMediaSpoilers() {
@@ -21,7 +21,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/Spo
 index 1a9e84978e..beeb8b4db8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilerEffect.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilerEffect.java
-@@ -643,12 +643,18 @@ public static void addSpoilers(TextView tv, @Nullable Stack<SpoilerEffect> spoil
+@@ -643,12 +643,18 @@ public class SpoilerEffect extends Drawable {
       * @param spoilers     Spoilers list to populate
       */
      public static void addSpoilers(@Nullable View v, Layout textLayout, @Nullable Stack<SpoilerEffect> spoilersPool, List<SpoilerEffect> spoilers) {
@@ -44,7 +44,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/Spo
 index 27260a36ec..4b4c6593dc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilersTextView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilersTextView.java
-@@ -217,7 +217,7 @@ public void setText(CharSequence text, BufferType type) {
+@@ -217,7 +217,7 @@ public class SpoilersTextView extends TextView implements TextSelectionHelper.Si
          revealGeneration++;
          revealPending = false;
          revealInProgress = false;

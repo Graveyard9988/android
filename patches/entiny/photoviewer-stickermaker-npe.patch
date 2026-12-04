@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index 90476ca6af..479291f69c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -7249,7 +7249,9 @@ protected void openedKeyboard() {
+@@ -7249,7 +7249,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              @Override
              public void setAlpha(float alpha) {
                  super.setAlpha(alpha);

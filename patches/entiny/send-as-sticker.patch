@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelp
 index 0161cdee43..15f7281581 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -9518,7 +9518,7 @@ public TLRPC.TL_photo generatePhotoSizes(TLRPC.TL_photo photo, String path, Uri 
+@@ -9518,7 +9518,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
      private final static int ERROR_TYPE_UNSUPPORTED = 1;
      private final static int ERROR_TYPE_FILE_TOO_LARGE = 2;
  
@@ -11,7 +11,7 @@ index 0161cdee43..15f7281581 100644
          final long forcedPollGroupId = pollSendParams != null ? pollSendParams.groupId : 0;
  
          if ((path == null || path.length() == 0) && uri == null) {
-@@ -9546,7 +9546,12 @@ private static int prepareSendingDocumentInternal(AccountInstance accountInstanc
+@@ -9546,7 +9546,12 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
              } else {
                  hasExt = true;
              }
@@ -25,7 +25,7 @@ index 0161cdee43..15f7281581 100644
              if (path == null) {
                  return ERROR_TYPE_UNSUPPORTED;
              }
-@@ -10251,7 +10256,7 @@ public static void prepareSendingDocuments(AccountInstance accountInstance, Arra
+@@ -10251,7 +10256,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                      mediaCount++;
                      long prevGroupId = groupId[0];
                      final boolean isGroupFinal = !forcedPollDoNotSendFinal && (pollSendParams == null && mediaCount == 10 || a == count - 1);
@@ -34,7 +34,7 @@ index 0161cdee43..15f7281581 100644
                      first = false;
                      if (prevGroupId != groupId[0] || groupId[0] == -1) {
                          mediaCount = 1;
-@@ -10281,7 +10286,10 @@ public static void prepareSendingDocuments(AccountInstance accountInstance, Arra
+@@ -10281,7 +10286,10 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                      mediaCount++;
                      long prevGroupId = groupId[0];
                      final boolean isGroupFinal = !forcedPollDoNotSendFinal && (pollSendParams == null && mediaCount == 10 || a == count - 1);
@@ -46,7 +46,7 @@ index 0161cdee43..15f7281581 100644
                      first = false;
                      if (prevGroupId != groupId[0] || groupId[0] == -1) {
                          mediaCount = 1;
-@@ -10988,6 +10996,7 @@ public static void prepareSendingMedia(AccountInstance accountInstance, ArrayLis
+@@ -10988,6 +10996,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
  
      @UiThread
      public static void prepareSendingMedia(AccountInstance accountInstance, ArrayList<SendingMediaInfo> media, long dialogId, MessageObject replyToMsg, MessageObject replyToTopMsg, TL_stories.StoryItem storyItem, ChatActivity.ReplyQuote quote, boolean forceDocument, boolean groupMedia, MessageObject editingMessageObject, TLRPC.TL_inputPollAnswer pollToAddOptionMessageObject, boolean notify, int scheduleDate, int scheduleRepeatPeriod, int mode, boolean updateStikcersOrder, InputContentInfoCompat inputContent, SendMessageChatArguments sendMessageChatArguments, long effectId, boolean invertMedia, long payStars, long monoForumPeerId, MessageSuggestionParams suggestionParams, PollSendParams pollSendParams, boolean forcedPollDoNotSendFinal) {
@@ -54,7 +54,7 @@ index 0161cdee43..15f7281581 100644
          if (media.isEmpty()) {
              return;
          }
-@@ -11884,7 +11893,7 @@ public static void prepareSendingMedia(AccountInstance accountInstance, ArrayLis
+@@ -11884,7 +11893,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                          mediaCount = 0;
                      }
                      mediaCount++;
@@ -63,7 +63,7 @@ index 0161cdee43..15f7281581 100644
                      handleError(error, accountInstance);
                  }
              }
-@@ -12430,7 +12439,7 @@ public static void prepareSendingVideo(AccountInstance accountInstance, String v
+@@ -12430,7 +12439,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                      }
                  });
              } else {
@@ -76,7 +76,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivity
 index dddd18706e..e5e5ce517e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -7995,11 +7995,12 @@ private void send(InputContentInfoCompat inputContentInfo, boolean notify, int s
+@@ -7995,11 +7995,12 @@ public class ChatActivityEnterView extends FrameLayout implements
                  return;
              }
              ClipDescription description = inputContentInfo.getDescription();
@@ -94,7 +94,7 @@ index dddd18706e..e5e5ce517e 100644
              if (delegate != null) {
                  delegate.onMessageSend(null, true, scheduleDate, scheduleRepeatPeriod, 0);
              }
-@@ -8028,15 +8029,17 @@ public InputConnection onCreateInputConnection(EditorInfo editorInfo) {
+@@ -8028,15 +8029,17 @@ public class ChatActivityEnterView extends FrameLayout implements
                              return false;
                          }
                      }
@@ -119,7 +119,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAl
 index e0cada0887..5d519f0630 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -4014,6 +4014,18 @@ R.raw.position_above, getString(R.string.CaptionBelow),
+@@ -4014,6 +4014,18 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                      }).show();
                  });
              }
@@ -142,7 +142,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index 07057177e4..77b6a56b6d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -7623,6 +7623,10 @@ public int getFillColor() {
+@@ -7623,6 +7623,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              final ItemOptions options = ItemOptions.makeOptions(containerView, new DarkThemeResourceProvider(), view)
                  .addIf(showSendAsFile, R.drawable.msg_sendfile, getString(multipleSelected ? R.string.SendAsFiles : R.string.SendAsFile), () -> sendPressed(true, 0, 0, false, true, false))
                  .addIf(showSendAsRound, R.drawable.entiny_circle, getString(R.string.InuSendAsRoundVideo), this::inu_sendAsRoundVideoPressed)

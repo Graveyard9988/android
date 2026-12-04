@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataControl
 index 903cf1d06e..309c917fa5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-@@ -4296,7 +4296,7 @@ public void loadMedia(long dialogId, int count, int max_id, int min_id, int type
+@@ -4296,7 +4296,7 @@ public class MediaDataController extends BaseController {
                          topReached = res.messages.size() == 0;
                      }
  
@@ -11,7 +11,7 @@ index 903cf1d06e..309c917fa5 100644
                  }
              });
              getConnectionsManager().bindRequestToGuid(reqId, classGuid);
-@@ -4338,6 +4338,7 @@ public void getMediaCounts(long dialogId, long topicId, int classGuid) {
+@@ -4338,6 +4338,7 @@ public class MediaDataController extends BaseController {
                      }
                      AndroidUtilities.runOnUIThread(() -> getNotificationCenter().postNotificationName(NotificationCenter.mediaCountsDidLoad, dialogId, topicId, counts));
                  } else {
@@ -19,7 +19,7 @@ index 903cf1d06e..309c917fa5 100644
                      boolean missing = false;
                      TLRPC.TL_messages_getSearchCounters req = new TLRPC.TL_messages_getSearchCounters();
                      req.peer = getMessagesController().getInputPeer(dialogId);
-@@ -4419,12 +4420,12 @@ public void getMediaCounts(long dialogId, long topicId, int classGuid) {
+@@ -4419,12 +4420,12 @@ public class MediaDataController extends BaseController {
                                      putMediaCountDatabase(dialogId, topicId, type, counts[type]);
                                  }
                              }
@@ -34,7 +34,7 @@ index 903cf1d06e..309c917fa5 100644
                      }
                  }
              } catch (Exception e) {
-@@ -4549,7 +4550,7 @@ public static boolean canAddMessageToMedia(TLRPC.Message message) {
+@@ -4549,7 +4550,7 @@ public class MediaDataController extends BaseController {
          }
      }
  
@@ -43,7 +43,7 @@ index 903cf1d06e..309c917fa5 100644
          if (BuildVars.LOGS_ENABLED) {
              int messagesCount = 0;
              if (res != null && res.messages != null) {
-@@ -4569,7 +4570,7 @@ private void processLoadedMedia(TLRPC.messages_Messages res, long dialogId, int 
+@@ -4569,7 +4570,7 @@ public class MediaDataController extends BaseController {
                  putMediaDatabase(dialogId, topicId, type, res.messages, max_id, min_id, topReached);
              }
  
@@ -52,7 +52,7 @@ index 903cf1d06e..309c917fa5 100644
                  LongSparseArray<TLRPC.User> usersDict = new LongSparseArray<>();
                  for (int a = 0; a < res.users.size(); a++) {
                      TLRPC.User u = res.users.get(a);
-@@ -4608,6 +4609,14 @@ private void processLoadedMedia(TLRPC.messages_Messages res, long dialogId, int 
+@@ -4608,6 +4609,14 @@ public class MediaDataController extends BaseController {
                      notify.run();
                  }
              });
@@ -67,7 +67,7 @@ index 903cf1d06e..309c917fa5 100644
          }
      }
  
-@@ -4944,7 +4953,7 @@ public void run() {
+@@ -4944,7 +4953,7 @@ public class MediaDataController extends BaseController {
                  } finally {
                      Runnable task = this;
                      AndroidUtilities.runOnUIThread(() -> getMessagesStorage().completeTaskForGuid(task, classGuid));

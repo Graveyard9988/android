@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Wallet/ProfileWalletCar
 index bb80c3aeb8..14d9683e8f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Wallet/ProfileWalletCardDialog.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Wallet/ProfileWalletCardDialog.java
-@@ -12,6 +12,7 @@
+@@ -12,6 +12,7 @@ import android.graphics.Canvas;
  import android.graphics.Color;
  import android.graphics.Paint;
  import android.graphics.RectF;
@@ -18,7 +18,7 @@ index bb80c3aeb8..14d9683e8f 100644
      private final TextView publicNote;
      private final Paint blurPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
      private final RectF blurBounds = new RectF();
-@@ -113,10 +115,12 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -113,10 +115,12 @@ public class ProfileWalletCardDialog extends Dialog {
                  final int safeWidth = Math.max(1, width - insets.left - insets.right);
                  sendPill.measure(MeasureSpec.makeMeasureSpec(Math.max(1, safeWidth - dp(24)), MeasureSpec.AT_MOST),
                          MeasureSpec.makeMeasureSpec(dp(60), MeasureSpec.EXACTLY));
@@ -32,7 +32,7 @@ index bb80c3aeb8..14d9683e8f 100644
                  card.measure(MeasureSpec.makeMeasureSpec(cardWidth, MeasureSpec.EXACTLY),
                          MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
                  if (card.getMeasuredHeight() > maxHeight) {
-@@ -141,12 +145,15 @@ protected void onLayout(boolean changed, int left, int top, int right, int botto
+@@ -141,12 +145,15 @@ public class ProfileWalletCardDialog extends Dialog {
                  final int buttonTop = getHeight() - insets.bottom - dp(16) - (showButton() ? sendPill.getMeasuredHeight() : 0);
                  sendPill.layout(centerX - sendPill.getMeasuredWidth() / 2, buttonTop,
                          centerX + (sendPill.getMeasuredWidth() + 1) / 2, buttonTop + sendPill.getMeasuredHeight());
@@ -49,7 +49,7 @@ index bb80c3aeb8..14d9683e8f 100644
                  final int cardTop = Math.max(minTop, Math.min(maxTop,
                          (getHeight() - card.getMeasuredHeight()) / 2));
                  final int cardLeft = centerX - card.getMeasuredWidth() / 2;
-@@ -272,6 +279,29 @@ public boolean hasOverlappingRendering() {
+@@ -272,6 +279,29 @@ public class ProfileWalletCardDialog extends Dialog {
          sendPill.setVisibility(showButton() ? View.VISIBLE : View.GONE);
          root.addView(sendPill, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 60, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
  
@@ -79,7 +79,7 @@ index bb80c3aeb8..14d9683e8f 100644
          publicNote = new TextView(getContext());
          publicNote.setTextSize(14);
          publicNote.setTypeface(AndroidUtilities.bold());
-@@ -310,6 +340,10 @@ private int noteHeight() {
+@@ -310,6 +340,10 @@ public class ProfileWalletCardDialog extends Dialog {
          return publicNote.getVisibility() == View.VISIBLE ? dp(12) + publicNote.getMeasuredHeight() : 0;
      }
  
@@ -90,7 +90,7 @@ index bb80c3aeb8..14d9683e8f 100644
      private boolean showButton() {
          return showSendMoney || showHowItWorks || isSelf;
      }
-@@ -367,6 +401,10 @@ private void updateProgress() {
+@@ -367,6 +401,10 @@ public class ProfileWalletCardDialog extends Dialog {
          sendPill.setTranslationY(dp(16) * (1 - settle));
          sendPill.setScaleX(AndroidUtilities.lerp(.8f, 1f, settle));
          sendPill.setScaleY(AndroidUtilities.lerp(.8f, 1f, settle));
@@ -101,7 +101,7 @@ index bb80c3aeb8..14d9683e8f 100644
          root.invalidate();
      }
  
-@@ -475,6 +513,7 @@ public void dismiss() {
+@@ -475,6 +513,7 @@ public class ProfileWalletCardDialog extends Dialog {
          // Freeze the ramp; the closing animation fades the current tilt out with settle.
          if (gyroscopeAnimator != null) gyroscopeAnimator.cancel();
          sendPill.setEnabled(false);
@@ -113,7 +113,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Wallet/WalletActivity.j
 index 4c6e6bf7c0..24f23fade1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Wallet/WalletActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Wallet/WalletActivity.java
-@@ -485,6 +485,10 @@ public View createView(Context context) {
+@@ -485,6 +485,10 @@ public class WalletActivity extends UniversalFragment implements NotificationCen
                  o.dismiss();
                  presentFragment(new WalletTonConnectSessionsFragment());
              })
@@ -124,7 +124,7 @@ index 4c6e6bf7c0..24f23fade1 100644
              .addGap()
              .add(R.drawable.wallet_help, LocaleController.getString(R.string.WalletWhatIsWallet), () -> {
                  o.dismiss();
-@@ -3604,16 +3608,17 @@ private static void openTransactionInExplorer(Context context, int currentAccoun
+@@ -3604,16 +3608,17 @@ public class WalletActivity extends UniversalFragment implements NotificationCen
          if (TextUtils.isEmpty(hash)) {
              return;
          }

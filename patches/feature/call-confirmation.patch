@@ -15,7 +15,7 @@ index cb6f2e2a7f..fdac0e829e 100644
  		if (accountInstance == null ? MessagesController.getInstance(UserConfig.selectedAccount).isFrozen() : accountInstance.getMessagesController().isFrozen()) {
  			AccountFrozenAlert.show(accountInstance == null ? UserConfig.selectedAccount : accountInstance.getCurrentAccount());
  			return;
-@@ -103,6 +107,16 @@ public static void inu_startCall(TLRPC.User user, boolean videoCall, boolean can
+@@ -103,6 +107,16 @@ public class VoIPHelper {
  			return;
  		}
  

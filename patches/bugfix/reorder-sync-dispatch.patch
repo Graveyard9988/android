@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter
 index 785c81ef35..ddb068973f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
-@@ -1277,7 +1277,12 @@ public void moveDialogs(RecyclerListView recyclerView, int fromPosition, int toP
+@@ -1277,7 +1277,12 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
              toDialog.pinnedNum = oldNum;
          }
          Collections.swap(dialogs, fromIndex, toIndex);

@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 80f7e2e292..34c81ca07e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -8164,6 +8164,7 @@ public void setDialogsInTransaction(boolean transaction) {
+@@ -8164,6 +8164,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      protected void deleteDialog(long did, int first, int onlyHistory, int max_id, boolean revoke, TLRPC.InputPeer peer, long taskId) {
@@ -10,7 +10,7 @@ index 80f7e2e292..34c81ca07e 100644
          if (onlyHistory == 2) {
              if (did == getUserConfig().getClientUserId()) {
                  getSavedMessagesController().deleteAllDialogs();
-@@ -11761,14 +11762,14 @@ public void processLoadedDialogs(final TLRPC.messages_Dialogs dialogsRes, ArrayL
+@@ -11761,14 +11762,14 @@ public class MessagesController extends BaseController implements NotificationCe
                          if (!chat.megagroup) {
                              allowCheck = false;
                          }
@@ -27,7 +27,7 @@ index 80f7e2e292..34c81ca07e 100644
                          continue;
                      }
                  }
-@@ -12338,12 +12339,12 @@ public void processDialogsUpdate(final TLRPC.messages_Dialogs dialogsRes, ArrayL
+@@ -12338,12 +12339,12 @@ public class MessagesController extends BaseController implements NotificationCe
                  if (promoDialogId == 0 || promoDialogId != message.dialog_id) {
                      if (message.peer_id != null && message.peer_id.channel_id != 0) {
                          TLRPC.Chat chat = chatsDict.get(message.peer_id.channel_id);
@@ -42,7 +42,7 @@ index 80f7e2e292..34c81ca07e 100644
                              continue;
                          }
                      }
-@@ -12367,12 +12368,12 @@ public void processDialogsUpdate(final TLRPC.messages_Dialogs dialogsRes, ArrayL
+@@ -12367,12 +12368,12 @@ public class MessagesController extends BaseController implements NotificationCe
                  if (promoDialogId == 0 || promoDialogId != d.id) {
                      if (DialogObject.isChannel(d)) {
                          TLRPC.Chat chat = chatsDict.get(-d.id);
@@ -57,7 +57,7 @@ index 80f7e2e292..34c81ca07e 100644
                              continue;
                          }
                      }
-@@ -19121,7 +19122,7 @@ public boolean processUpdateArray(ArrayList<TLRPC.Update> updates, ArrayList<TLR
+@@ -19121,7 +19122,7 @@ public class MessagesController extends BaseController implements NotificationCe
                          if (chat != null) {
                              if (dialog == null && chat instanceof TLRPC.TL_channel && !chat.left) {
                                  Utilities.stageQueue.postRunnable(() -> getChannelDifference(update.channel_id, 1, 0, null));
@@ -66,7 +66,7 @@ index 80f7e2e292..34c81ca07e 100644
                                  deleteDialog(dialog.id, 0);
                              }
                              if (chat instanceof TLRPC.TL_channelForbidden || chat.kicked) {
-@@ -19160,7 +19161,7 @@ public boolean processUpdateArray(ArrayList<TLRPC.Update> updates, ArrayList<TLR
+@@ -19160,7 +19161,7 @@ public class MessagesController extends BaseController implements NotificationCe
                                  }
                              }
                              TLRPC.Dialog dialog = dialogs_dict.get(-chat.id);
@@ -79,7 +79,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 8de4c76612..2fbf77bc4e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -24757,6 +24757,7 @@ private void didReceivedNotification4(int id, int account, final Object... args)
+@@ -24757,6 +24757,7 @@ public class ChatActivity extends BaseFragment implements
          } else if (id == NotificationCenter.chatInfoCantLoad) {
              long chatId = (Long) args[0];
              if (currentChat != null && currentChat.id == chatId) {

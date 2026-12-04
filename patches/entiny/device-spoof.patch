@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.j
 index 787eab30c0..2c63d85ac3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -725,6 +725,11 @@ public void setPushConnectionEnabled(boolean value) {
+@@ -725,6 +725,11 @@ public class ConnectionsManager extends BaseController {
      }
  
      public void init(int version, int layer, int apiId, String deviceModel, String systemVersion, String appVersion, String langCode, String systemLangCode, String configPath, String logPath, String regId, String cFingerprint, int timezoneOffset, long userId, boolean userPremium, boolean enablePushConnection) {
@@ -14,7 +14,7 @@ index 787eab30c0..2c63d85ac3 100644
          final SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE);
          final ProxySettings proxySettings = ProxySettings.fromSharedPreferences(preferences);
          if (preferences.getBoolean("proxy_enabled", false) && proxySettings.isValid()) {
-@@ -767,6 +772,7 @@ public void init(int version, int layer, int apiId, String deviceModel, String s
+@@ -767,6 +772,7 @@ public class ConnectionsManager extends BaseController {
              packageId = "";
          }
  

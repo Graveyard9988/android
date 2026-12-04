@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetPng.ja
 index 0f0d2d21b8..ccd1085d58 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetPng.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetPng.java
-@@ -5,6 +5,7 @@
+@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory;
  import android.graphics.Canvas;
  
  import java.io.ByteArrayOutputStream;
@@ -10,7 +10,7 @@ index 0f0d2d21b8..ccd1085d58 100644
  import java.util.zip.CRC32;
  import java.util.zip.DataFormatException;
  import java.util.zip.Deflater;
-@@ -52,7 +53,8 @@ static Bitmap decodeBroken(byte[] bytes) {
+@@ -52,7 +53,8 @@ final class WidgetPng {
  
          // The rows the stream gives whole, each led by a valid filter byte (0-4).
          final int stride = (int) ((width * channels * depth + 7) / 8 + 1);
@@ -20,7 +20,7 @@ index 0f0d2d21b8..ccd1085d58 100644
          ByteArrayOutputStream ancillary = new ByteArrayOutputStream();
          // Raw deflate past the 2-byte zlib header: a bad Adler-32 at the end must not take the rows with it.
          Inflater inflater = new Inflater(true);
-@@ -61,8 +63,9 @@ static Bitmap decodeBroken(byte[] bytes) {
+@@ -61,8 +63,9 @@ final class WidgetPng {
          long intact = 0;
          try {
              for (int at = 8; at + 12 <= length && intact < height; ) {
@@ -32,7 +32,7 @@ index 0f0d2d21b8..ccd1085d58 100644
                  if (type(bytes, at + 4, "IDAT")) {
                      final int skip = header ? Math.min(2, size) : 0;
                      header = false;
-@@ -77,19 +80,20 @@ static Bitmap decodeBroken(byte[] bytes) {
+@@ -77,19 +80,20 @@ final class WidgetPng {
                              break;
                          }
                          if (produced == 0 && inflater.needsDictionary()) break;
@@ -58,7 +58,7 @@ index 0f0d2d21b8..ccd1085d58 100644
                      }
                      if (broken) break;
                  } else if (raw.size() == 0 && !type(bytes, at + 4, "IHDR")) {
-@@ -106,8 +110,7 @@ static Bitmap decodeBroken(byte[] bytes) {
+@@ -106,8 +110,7 @@ final class WidgetPng {
          Bitmap image = Bitmap.createBitmap((int) width, (int) height, Bitmap.Config.ARGB_8888);
          if (intact == 0) return image;
          // The intact rows as a whole PNG of their own, decoded by BitmapFactory onto the transparent image.
@@ -68,7 +68,7 @@ index 0f0d2d21b8..ccd1085d58 100644
          ByteArrayOutputStream png = new ByteArrayOutputStream();
          png.write(SIGNATURE, 0, SIGNATURE.length);
          byte[] ihdr = new byte[13];
-@@ -126,6 +129,12 @@ static Bitmap decodeBroken(byte[] bytes) {
+@@ -126,6 +129,12 @@ final class WidgetPng {
          return image;
      }
  

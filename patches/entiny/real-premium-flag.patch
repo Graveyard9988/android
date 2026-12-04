@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 34c81ca07e..258797cb89 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -750,7 +750,7 @@ public int getAboutLimit() {
+@@ -750,7 +750,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public int getMaxUserReactionsCount() {
@@ -11,7 +11,7 @@ index 34c81ca07e..258797cb89 100644
      }
  
      public int getChatReactionsCount() {
-@@ -4741,7 +4741,7 @@ public boolean putUser(TLRPC.User user, boolean fromCache, boolean force) {
+@@ -4741,7 +4741,7 @@ public class MessagesController extends BaseController implements NotificationCe
          if (user == null) {
              return false;
          }

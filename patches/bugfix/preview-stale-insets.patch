@@ -2,13 +2,13 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayo
 index c5cf10c70e..bd25e4f89e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-@@ -2159,8 +2159,8 @@ public boolean presentFragment(NavigationParams params) {
+@@ -2159,8 +2159,8 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
          }
  
          View wrappedView = fragmentView;
-+        containerViewBack.setShouldHandleBottomInsets(!preview ? edgeToEdgeSupportMode : EdgeToEdgeSupportMode.NONE);
-         containerViewBack.addView(wrappedView);
--        containerViewBack.setShouldHandleBottomInsets(!preview ? edgeToEdgeSupportMode : EdgeToEdgeSupportMode.NONE);
+-        containerViewBack.addView(wrappedView);
+         containerViewBack.setShouldHandleBottomInsets(!preview ? edgeToEdgeSupportMode : EdgeToEdgeSupportMode.NONE);
++        containerViewBack.addView(wrappedView);
          containerViewBack.setDrawNavigationBar(!preview && drawNavigationBar);
          int menuHeight = 0;
          if (menu != null) {

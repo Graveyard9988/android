@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 29af726d19..0b752b54c1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -10768,7 +10768,7 @@ private void updateProxyButton(boolean animated, boolean force) {
+@@ -10768,7 +10768,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  break;
              }
          }
@@ -15,7 +15,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DownloadProgressIcon.ja
 index 0d7a8f34fc..c95169a3a3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DownloadProgressIcon.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DownloadProgressIcon.java
-@@ -119,6 +119,12 @@ protected void onDraw(Canvas canvas) {
+@@ -119,6 +119,12 @@ public class DownloadProgressIcon extends View implements NotificationCenter.Not
          AndroidUtilities.rectTmp.set(startPadding, cy - r, startPadding + width * currentProgress, cy + r);
          canvas.drawRoundRect(AndroidUtilities.rectTmp, r, r, paint);
  

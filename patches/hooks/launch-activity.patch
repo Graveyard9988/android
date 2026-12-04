@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/T
 index d0cc391a1b..94ab499755 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -1550,6 +1550,7 @@ private boolean handleIntent(Intent intent, boolean isNew, boolean restore, bool
+@@ -1550,6 +1550,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
  
      @SuppressLint("Range")
      private boolean handleIntent(Intent intent, boolean isNew, boolean restore, boolean fromPassword, Browser.Progress progress, boolean rebuildFragments, boolean openedTelegram) {
@@ -10,7 +10,7 @@ index d0cc391a1b..94ab499755 100644
          if (GiftInfoBottomSheet.handleIntent(intent, progress)) {
              return true;
          }
-@@ -7245,6 +7246,7 @@ protected void onResume() {
+@@ -7245,6 +7246,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
              Theme.checkAutoNightThemeConditions();
          }
          LocationController.onAppResumed();

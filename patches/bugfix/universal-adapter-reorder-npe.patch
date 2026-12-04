@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/UniversalAda
 index 096c7ee590..2914eead15 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/UniversalAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/UniversalAdapter.java
-@@ -1173,8 +1173,9 @@ public void updateReorder(RecyclerView.ViewHolder holder, boolean allowReorder) 
+@@ -1173,8 +1173,9 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
          final int viewType = holder.getItemViewType();
          if (viewType >= UItem.factoryViewTypeStartsWith) {
              UItem.UItemFactory<?> factory = UItem.findFactory(viewType);

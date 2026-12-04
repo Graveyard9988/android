@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/GestureDetec
 index c020b6c666..a207555268 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/GestureDetector2.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/GestureDetector2.java
-@@ -55,7 +55,7 @@ default boolean canDoubleTap(MotionEvent e) {
+@@ -55,7 +55,7 @@ public class GestureDetector2 {
  
      private static final int LONGPRESS_TIMEOUT = ViewConfiguration.getLongPressTimeout();
      private static final int TAP_TIMEOUT = ViewConfiguration.getTapTimeout();
@@ -15,7 +15,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/GestureDetec
 index ddf95e6f8f..8b4a65f00f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/GestureDetectorFixDoubleTap.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/GestureDetectorFixDoubleTap.java
-@@ -18,14 +18,14 @@ interface GestureDetectorCompatImpl {
+@@ -18,14 +18,14 @@ public class GestureDetectorFixDoubleTap {
          void setOnDoubleTapListener(OnDoubleTapListener listener);
      }
  

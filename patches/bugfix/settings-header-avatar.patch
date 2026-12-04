@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b
 index 08b5c15bb5..9b23bc7cfc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -549,7 +549,7 @@ public void setInfo(TLRPC.User user) {
+@@ -549,7 +549,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
          if (avatarUploadingRequest != -1) return;
  
          avatarDrawable.setInfo(user);

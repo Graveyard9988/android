@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 18f83f9f3d..46d8a67f39 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -18805,7 +18805,8 @@ public void drawList(Canvas blurCanvas, RectF position) {
+@@ -18805,7 +18805,8 @@ public class ChatActivity extends BaseFragment implements
          @Override
          public void addView(View child, int index, ViewGroup.LayoutParams params) {
              if (chatActivityEnterView != null && child == chatActivityEnterView.botCommandsMenuContainer) {

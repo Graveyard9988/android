@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/StickerSetNameCel
 index 86739d23e9..ec76d4ddcf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/StickerSetNameCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/StickerSetNameCell.java
-@@ -205,6 +205,8 @@ public void setEdit(View.OnClickListener whenClickedEdit) {
+@@ -205,6 +205,8 @@ public class StickerSetNameCell extends FrameLayout {
          editView.setVisibility(View.VISIBLE);
          editView.setText(LocaleController.getString(R.string.EditPack));
          editView.setOnClickListener(whenClickedEdit);
@@ -11,14 +11,14 @@ index 86739d23e9..ec76d4ddcf 100644
      }
  
      public void setCreate(View.OnClickListener whenClickedEdit, View.OnLongClickListener whenLongClickedEdit) {
-@@ -234,6 +236,10 @@ public void setOnIconClickListener(OnClickListener onIconClickListener) {
+@@ -233,6 +235,10 @@ public class StickerSetNameCell extends FrameLayout {
+         buttonView.setOnClickListener(onIconClickListener);
      }
  
-     @Override
++    @Override
 +    protected void dispatchSetPressed(boolean pressed) {
 +    }
 +
-+    @Override
+     @Override
      public void invalidate() {
          textView.invalidate();
-         super.invalidate();

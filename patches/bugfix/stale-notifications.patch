@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index f5c2a4b2ef..2871990133 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -18865,6 +18865,7 @@ public boolean processUpdateArray(ArrayList<TLRPC.Update> updates, ArrayList<TLR
+@@ -18865,6 +18865,7 @@ public class MessagesController extends BaseController implements NotificationCe
                      } else if (baseUpdate instanceof TL_update.TL_updateReadChannelDiscussionInbox) {
                          TL_update.TL_updateReadChannelDiscussionInbox update = (TL_update.TL_updateReadChannelDiscussionInbox) baseUpdate;
                          getNotificationCenter().postNotificationName(NotificationCenter.threadMessagesRead, -update.channel_id, update.top_msg_id, update.read_max_id, 0);
@@ -10,7 +10,7 @@ index f5c2a4b2ef..2871990133 100644
                          if ((update.flags & 1) != 0) {
                              getMessagesStorage().updateRepliesMaxReadId(update.broadcast_id, update.broadcast_post, update.read_max_id, 0,true);
                              getNotificationCenter().postNotificationName(NotificationCenter.commentsRead, update.broadcast_id, update.broadcast_post, update.read_max_id);
-@@ -19512,6 +19513,7 @@ public boolean processUpdateArray(ArrayList<TLRPC.Update> updates, ArrayList<TLR
+@@ -19512,6 +19513,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public void checkUnreadReactions(long dialogId, long topicId, SparseBooleanArray unreadReactions) {
@@ -22,7 +22,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.
 index 7eeab885dd..d6cd03589b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -14946,6 +14946,16 @@ public void markMessagesAsDeletedByRandoms(ArrayList<Long> messages) {
+@@ -14946,6 +14946,16 @@ public class MessagesStorage extends BaseController {
          });
      }
  
@@ -43,7 +43,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsCon
 index dce2301b53..d28e9cd890 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-@@ -252,6 +252,8 @@ public NotificationsController(int instance) {
+@@ -252,6 +252,8 @@ public class NotificationsController extends BaseController implements Notificat
  
          dialogsNotificationsFacade = new NotificationsSettingsFacade(currentAccount);
  
@@ -52,7 +52,7 @@ index dce2301b53..d28e9cd890 100644
          AndroidUtilities.runOnUIThread(() -> {
              getNotificationCenter().addObserver(this, NotificationCenter.fileLoaded);
          });
-@@ -583,6 +585,76 @@ protected void forceShowPopupForReply() {
+@@ -583,6 +585,76 @@ public class NotificationsController extends BaseController implements Notificat
          });
      }
  
@@ -129,7 +129,7 @@ index dce2301b53..d28e9cd890 100644
      public void removeDeletedMessagesFromNotifications(LongSparseArray<ArrayList<Integer>> deletedMessages, boolean isReactions) {
          ArrayList<MessageObject> popupArrayRemove = new ArrayList<>(0);
          notificationsQueue.postRunnable(() -> {
-@@ -645,6 +717,7 @@ public void removeDeletedMessagesFromNotifications(LongSparseArray<ArrayList<Int
+@@ -645,6 +717,7 @@ public class NotificationsController extends BaseController implements Notificat
                  }
              }
              if (!popupArrayRemove.isEmpty()) {
@@ -137,7 +137,7 @@ index dce2301b53..d28e9cd890 100644
                  AndroidUtilities.runOnUIThread(() -> {
                      for (int a = 0, size = popupArrayRemove.size(); a < size; a++) {
                          popupMessages.remove(popupArrayRemove.get(a));
-@@ -652,7 +725,7 @@ public void removeDeletedMessagesFromNotifications(LongSparseArray<ArrayList<Int
+@@ -652,7 +725,7 @@ public class NotificationsController extends BaseController implements Notificat
                      NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.pushMessagesUpdated);
                  });
              }
@@ -146,7 +146,7 @@ index dce2301b53..d28e9cd890 100644
                  if (!notifyCheck) {
                      delayedPushMessages.clear();
                      showOrUpdateNotification(notifyCheck);
-@@ -730,7 +803,8 @@ public void removeDeletedHisoryFromNotifications(LongSparseIntArray deletedMessa
+@@ -730,7 +803,8 @@ public class NotificationsController extends BaseController implements Notificat
                      pushDialogsOverrideMention.remove(dialogId);
                  }
              }
@@ -156,7 +156,7 @@ index dce2301b53..d28e9cd890 100644
                  AndroidUtilities.runOnUIThread(() -> {
                      for (int a = 0, size = popupArrayRemove.size(); a < size; a++) {
                          popupMessages.remove(popupArrayRemove.get(a));
-@@ -738,7 +812,7 @@ public void removeDeletedHisoryFromNotifications(LongSparseIntArray deletedMessa
+@@ -738,7 +812,7 @@ public class NotificationsController extends BaseController implements Notificat
                      NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.pushMessagesUpdated);
                  });
              }
@@ -165,7 +165,7 @@ index dce2301b53..d28e9cd890 100644
                  if (!notifyCheck) {
                      delayedPushMessages.clear();
                      showOrUpdateNotification(notifyCheck);
-@@ -910,7 +984,7 @@ public void processReadMessages(LongSparseIntArray inbox, long dialogId, int max
+@@ -910,7 +984,7 @@ public class NotificationsController extends BaseController implements Notificat
                      int messageId = inbox.get(key);
                      for (int a = 0; a < pushMessages.size(); a++) {
                          MessageObject messageObject = pushMessages.get(a);
@@ -174,7 +174,7 @@ index dce2301b53..d28e9cd890 100644
                              if (isPersonalMessage(messageObject)) {
                                  personalCount--;
                              }
-@@ -985,6 +1059,9 @@ public void processReadMessages(LongSparseIntArray inbox, long dialogId, int max
+@@ -985,6 +1059,9 @@ public class NotificationsController extends BaseController implements Notificat
                  }
              }
              if (!popupArrayRemove.isEmpty()) {
@@ -184,7 +184,7 @@ index dce2301b53..d28e9cd890 100644
                  AndroidUtilities.runOnUIThread(() -> {
                      for (int a = 0, size = popupArrayRemove.size(); a < size; a++) {
                          popupMessages.remove(popupArrayRemove.get(a));
-@@ -1523,7 +1600,7 @@ public void processDialogsUpdateRead(LongSparseIntArray dialogsToUpdate) {
+@@ -1523,7 +1600,7 @@ public class NotificationsController extends BaseController implements Notificat
                      pushDialogsOverrideMention.remove(dialogId);
                      for (int a = 0; a < pushMessages.size(); a++) {
                          MessageObject messageObject = pushMessages.get(a);
@@ -193,7 +193,7 @@ index dce2301b53..d28e9cd890 100644
                              if (isPersonalMessage(messageObject)) {
                                  personalCount--;
                              }
-@@ -1565,7 +1642,7 @@ public void processDialogsUpdateRead(LongSparseIntArray dialogsToUpdate) {
+@@ -1565,7 +1642,7 @@ public class NotificationsController extends BaseController implements Notificat
                      NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.pushMessagesUpdated);
                  });
              }
@@ -202,7 +202,7 @@ index dce2301b53..d28e9cd890 100644
                  if (!notifyCheck) {
                      delayedPushMessages.clear();
                      showOrUpdateNotification(notifyCheck);
-@@ -3371,6 +3448,7 @@ public void hideNotifications() {
+@@ -3371,6 +3448,7 @@ public class NotificationsController extends BaseController implements Notificat
              }
              wearNotificationsIds.clear();
              NotificationsHelper.clearPostedSignatures(currentAccount);
@@ -210,7 +210,7 @@ index dce2301b53..d28e9cd890 100644
          });
      }
  
-@@ -3390,6 +3468,7 @@ private void dismissNotification() {
+@@ -3390,6 +3468,7 @@ public class NotificationsController extends BaseController implements Notificat
              }
              wearNotificationsIds.clear();
              NotificationsHelper.clearPostedSignatures(currentAccount);
@@ -218,7 +218,7 @@ index dce2301b53..d28e9cd890 100644
              AndroidUtilities.runOnUIThread(() -> NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.pushMessagesUpdated));
          } catch (Exception e) {
              FileLog.e(e);
-@@ -5963,6 +6042,7 @@ void call() {
+@@ -5963,6 +6042,7 @@ public class NotificationsController extends BaseController implements Notificat
                  ShortcutManagerCompat.removeDynamicShortcuts(ApplicationLoader.applicationContext, ids);
              }
          }
@@ -230,7 +230,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerCont
 index d63cdf50c1..856ace4aba 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerController.java
-@@ -406,6 +406,7 @@ public static void processRemoteMessage(@PushType int pushType, String data, lon
+@@ -406,6 +406,7 @@ public class PushListenerController {
                                  update.max_id = max_id;
                                  updates.add(update);
                              }
@@ -242,7 +242,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesControll
 index 1831f46dec..5574b18f4e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
-@@ -1386,6 +1386,7 @@ public void markStoriesAsReadFromServer(long dialogId, int maxStoryId) {
+@@ -1386,6 +1386,7 @@ public class StoriesController {
              int maxStoryReadId = Math.max(dialogIdToMaxReadId.get(dialogId, 0), maxStoryId);
              dialogIdToMaxReadId.put(dialogId, maxStoryReadId);
              storiesStorage.updateMaxReadId(dialogId, maxStoryReadId);

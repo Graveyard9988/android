@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsVi
 index 628e37a7a8..dde35dfb00 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-@@ -1412,7 +1412,15 @@ public RecyclerListView getTabsContainer() {
+@@ -1412,7 +1412,15 @@ public class FilterTabsView extends FrameLayout {
      }
  
      public int getNextPageId(boolean forward) {
@@ -23,7 +23,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 6ab2db4e71..7ba7604f01 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -13957,6 +13957,9 @@ public boolean canParentTabsSlide(MotionEvent ev, boolean forward) {
+@@ -13957,6 +13957,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              return true;
          }
  

@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView
 index d880077cc5..f5694410f2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
-@@ -791,6 +791,9 @@ private void drawLines(Canvas canvas) {
+@@ -791,6 +791,9 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
              private void drawLines(Canvas canvas) {
                  if (imageReceiver.hasNotThumb() || (currentStory.isVideo && playerSharedScope.firstFrameRendered || currentStory.isLive && playerSharedScope.firstFrameRendered)) {
                      currentStory.checkSendView();
@@ -12,7 +12,7 @@ index d880077cc5..f5694410f2 100644
                  }
  
                  float timeProgress = 0;
-@@ -2069,8 +2072,8 @@ protected void onCreate(ActionBarPopupWindow.ActionBarPopupWindowLayout popupLay
+@@ -2069,8 +2072,8 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
                              createQualityItem(popupLayout);
                          }
  
@@ -23,7 +23,7 @@ index d880077cc5..f5694410f2 100644
                                  ActionBarMenuItem.addItem(popupLayout, R.drawable.msg_gallery, getString(R.string.SaveToGallery), false, resourcesProvider).setOnClickListener(v -> {
                                      saveToGallery();
                                      if (popupMenu != null) {
-@@ -3748,6 +3751,15 @@ private void saveToGallery() {
+@@ -3748,6 +3751,15 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
              MediaController.saveFile(f.toString(), getContext(), isVideo ? 1 : 0, null, null, uri -> {
                  BulletinFactory.createSaveToGalleryBulletin(storyContainer, isVideo, resourcesProvider).show();
              });
@@ -39,7 +39,7 @@ index d880077cc5..f5694410f2 100644
          } else {
              showDownloadAlert();
          }
-@@ -7149,6 +7161,9 @@ public File getPath() {
+@@ -7149,6 +7161,9 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
                              return file;
                          }
                      }

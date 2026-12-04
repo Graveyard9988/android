@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.jav
 index 5cb91d9515..246139cfb0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-@@ -557,7 +557,7 @@ protected boolean drawChild(Canvas canvas, View child, long drawingTime) {
+@@ -557,7 +557,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                      }
                  }
  
@@ -15,7 +15,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java b/
 index 6dce0c7555..15e8c0e56a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-@@ -4355,13 +4355,18 @@ public static Drawable getCurrentHolidayDrawable() {
+@@ -4355,13 +4355,18 @@ public class Theme {
                  canStartHolidayAnimation = false;
              }
              if (dialogs_holidayDrawable == null) {
@@ -39,7 +39,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SizeNotifier
 index be5bc1a134..c2df69e4f0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SizeNotifierFrameLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SizeNotifierFrameLayout.java
-@@ -558,7 +558,7 @@ public void setEmojiOffset(boolean animInProgress, float offset) {
+@@ -558,7 +558,7 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
      }
  
      private void checkSnowflake(Canvas canvas) {
@@ -52,7 +52,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SnowflakesEf
 index 5ca91566f2..5cf2d12ddb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SnowflakesEffect.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SnowflakesEffect.java
-@@ -162,7 +162,7 @@ private void updateParticles(long dt) {
+@@ -162,7 +162,7 @@ public class SnowflakesEffect {
      }
  
      public void onDraw(View parent, Canvas canvas) {
@@ -61,7 +61,7 @@ index 5ca91566f2..5cf2d12ddb 100644
              return;
          }
          updateColors(); // cheap (cached), follows theme switches: owners never call it
-@@ -177,7 +177,7 @@ public void onDraw(View parent, Canvas canvas) {
+@@ -177,7 +177,7 @@ public class SnowflakesEffect {
                  final float h = particle.type == 0 ? (texSize / 2f) : (texSize / 2f * particle.scale);
                  final float tx = particle.type == 0 ? texSize : 0;
  

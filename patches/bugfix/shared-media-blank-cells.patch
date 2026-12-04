@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedPhotoVideoC
 index 0705f43ea2..a68b4919b7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedPhotoVideoCell2.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedPhotoVideoCell2.java
-@@ -265,6 +265,7 @@ private void setMessageObject(MessageObject messageObject, int parentColumnsCoun
+@@ -265,6 +265,7 @@ public class SharedPhotoVideoCell2 extends FrameLayout {
          }
  
          int oldParentColumnsCount = currentParentColumnsCount;
@@ -10,7 +10,7 @@ index 0705f43ea2..a68b4919b7 100644
          currentParentColumnsCount = parentColumnsCount;
          if (currentMessageObject == null && messageObject == null) {
              return;
-@@ -283,6 +284,13 @@ private void setMessageObject(MessageObject messageObject, int parentColumnsCoun
+@@ -283,6 +284,13 @@ public class SharedPhotoVideoCell2 extends FrameLayout {
              return;
          }
          currentMessageObject = messageObject;
@@ -28,7 +28,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index 0a229025bb..020efc01a6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -1991,6 +1991,7 @@ protected boolean setImageBitmapByKey(Drawable drawable, String key, int type, b
+@@ -1991,6 +1991,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      private boolean currentVideoFinishedLoading;
      private TL_iv.PageBlock currentPageBlock;
      private ImageReceiver.BitmapHolder currentThumb;
@@ -36,7 +36,7 @@ index 0a229025bb..020efc01a6 100644
      private boolean ignoreDidSetImage;
      private boolean dontAutoPlay;
      boolean fromCamera;
-@@ -2795,6 +2796,7 @@ public void onDraw(Canvas canvas) {
+@@ -2795,6 +2796,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
  
      public static class PlaceProviderObject {
          public ImageReceiver imageReceiver;
@@ -44,7 +44,7 @@ index 0a229025bb..020efc01a6 100644
          public int viewX;
          public int viewY;
          public int viewY2;
-@@ -16198,6 +16200,7 @@ private void setImageIndex(int index, boolean init, boolean animateCaption, bool
+@@ -16198,6 +16200,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  currentPlaceObject.imageReceiver.setVisible(false, true);
              } else {
                  hideAfterAnimation = currentPlaceObject;
@@ -52,7 +52,7 @@ index 0a229025bb..020efc01a6 100644
              }
          }
  
-@@ -18113,7 +18116,7 @@ public boolean onPreDraw() {
+@@ -18113,7 +18116,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                          if (showAfterAnimation != null) {
                              showAfterAnimation.imageReceiver.setVisible(true, true);
                          }
@@ -61,7 +61,7 @@ index 0a229025bb..020efc01a6 100644
                              hideAfterAnimation.imageReceiver.setVisible(false, true);
                          }
                          if (photos != null && sendPhotoType != 3 && sendPhotoType != SELECT_TYPE_AVATAR) {
-@@ -18193,9 +18196,11 @@ public void onAnimationEnd(Animator animation) {
+@@ -18193,9 +18196,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                              photoCropView.setAlpha(1.0f);
                          }
                      }
@@ -74,7 +74,7 @@ index 0a229025bb..020efc01a6 100644
                              object.imageReceiver.setVisible(false, true);
                          }
                      };
-@@ -18948,6 +18953,21 @@ public void onAnimationEnd(Animator animation) {
+@@ -18948,6 +18953,21 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          }
      }
  
@@ -96,7 +96,7 @@ index 0a229025bb..020efc01a6 100644
      private ClippingImageView[] getAnimatingImageViews(PlaceProviderObject object) {
          final boolean hasSecondAnimatingImageView = !AndroidUtilities.isTablet() && object != null && object.animatingImageView != null;
          final ClippingImageView[] animatingImageViews = new ClippingImageView[1 + (hasSecondAnimatingImageView ? 1 : 0)];
-@@ -19103,6 +19123,19 @@ private void onPhotoClosed(PlaceProviderObject object) {
+@@ -19103,6 +19123,19 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          shownControlsByEnd = false;
          videoCutStart = 0;
          videoCutEnd = 1f;

@@ -1,5 +1,5 @@
 diff --git a/.gitmodules b/.gitmodules
-index 635ded7c03f52b8ed7dec59198e578f37fa70dfd..fdf673bfd8ced3646a7cbbea707d4fc189b16b6d 100644
+index 635ded7c03..fdf673bfd8 100644
 --- a/.gitmodules
 +++ b/.gitmodules
 @@ -81,3 +81,6 @@
@@ -10,7 +10,7 @@ index 635ded7c03f52b8ed7dec59198e578f37fa70dfd..fdf673bfd8ced3646a7cbbea707d4fc1
 +	path = TMessagesProj_App/jni/lsplant
 +	url = https://github.com/LSPosed/LSPlant.git
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index b6d49f6dd9ab1d4502ee4672e19bb8f458e65b38..7092020622fbd29855e85c82572eafa09f084173 100644
+index b6d49f6dd9..7092020622 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
 @@ -44,6 +44,7 @@ configurations.all {
@@ -258,7 +258,7 @@ index b6d49f6dd9ab1d4502ee4672e19bb8f458e65b38..7092020622fbd29855e85c82572eafa0
 +    }
 +}
 diff --git a/TMessagesProj/proguard-rules.pro b/TMessagesProj/proguard-rules.pro
-index c5f2fc48a5c21370e5d28eb69d166a6bd6d901eb..6ed107f77fa8bc6fb76714b5abf99da1f69fc3c2 100644
+index c5f2fc48a5..6ed107f77f 100644
 --- a/TMessagesProj/proguard-rules.pro
 +++ b/TMessagesProj/proguard-rules.pro
 @@ -83,6 +83,21 @@
@@ -285,7 +285,7 @@ index c5f2fc48a5c21370e5d28eb69d166a6bd6d901eb..6ed107f77fa8bc6fb76714b5abf99da1
  #-dontobfuscate
 \ No newline at end of file
 diff --git a/TMessagesProj/src/main/AndroidManifest.xml b/TMessagesProj/src/main/AndroidManifest.xml
-index b5f91ded8cfc62285e43d8b458ad734e9b9dc69f..9ecb2661f5cc275d6405e10eceed80db100b06b7 100644
+index b5f91ded8c..9ecb2661f5 100644
 --- a/TMessagesProj/src/main/AndroidManifest.xml
 +++ b/TMessagesProj/src/main/AndroidManifest.xml
 @@ -60,6 +60,7 @@
@@ -310,7 +310,7 @@ index b5f91ded8cfc62285e43d8b458ad734e9b9dc69f..9ecb2661f5cc275d6405e10eceed80db
  
          <receiver android:name=".ShortcutResultReceiver" android:exported="false"/>
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java b/TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
-index c4a36329a60724a5f201a2ee2ea0e72ef74ca55e..2e3d23daf99e4ab9e447862ccd4764a177d5a024 100644
+index c4a36329a6..2e3d23daf9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
 @@ -25,20 +25,22 @@ public class BuildVars {
@@ -342,7 +342,7 @@ index c4a36329a60724a5f201a2ee2ea0e72ef74ca55e..2e3d23daf99e4ab9e447862ccd4764a1
      // works only on official app ids, disable on your forks
      public static boolean SUPPORTS_PASSKEYS = true;
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index 8c3a31ad07c08437e9b0e42a0f0d87b1a76d79ed..e9c646dcee5f0a6ba417bac99453ed278a6f4811 100644
+index 8c3a31ad07..e9c646dcee 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 @@ -1094,7 +1094,7 @@ public class ConnectionsManager extends BaseController {
@@ -355,7 +355,7 @@ index 8c3a31ad07c08437e9b0e42a0f0d87b1a76d79ed..e9c646dcee5f0a6ba417bac99453ed27
                  NetworkInterface networkInterface;
                  Enumeration<NetworkInterface> networkInterfaces = NetworkInterface.getNetworkInterfaces();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PaymentFormActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/PaymentFormActivity.java
-index 1e7fbc0afaa68ed63245465c038ac4a9d84bdffe..3a653bc898c9a1296c40ecdf601ed437809562d0 100644
+index 1e7fbc0afa..3a653bc898 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PaymentFormActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PaymentFormActivity.java
 @@ -82,14 +82,12 @@ import com.google.android.gms.wallet.PaymentDataRequest;
@@ -437,7 +437,7 @@ index 1e7fbc0afaa68ed63245465c038ac4a9d84bdffe..3a653bc898c9a1296c40ecdf601ed437
                                  if (canceled) {
                                      return;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index 58639adf6146a6918c05a362f6baeb18bd579944..25941aec1006562242ca43c90ab2654a55de7f37 100644
+index 58639adf61..25941aec10 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 @@ -1037,29 +1037,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
@@ -472,7 +472,7 @@ index 58639adf6146a6918c05a362f6baeb18bd579944..25941aec1006562242ca43c90ab2654a
  
      @Override
 diff --git a/TMessagesProj_App/build.gradle b/TMessagesProj_App/build.gradle
-index 730e45cce92caf1ad4c0ea72360b08c34de5b0c7..cfa4335b9625464e9660e445b5a46ded986b39b7 100644
+index 730e45cce9..cfa4335b96 100644
 --- a/TMessagesProj_App/build.gradle
 +++ b/TMessagesProj_App/build.gradle
 @@ -15,19 +15,33 @@ configurations.all {
@@ -727,7 +727,7 @@ index 730e45cce92caf1ad4c0ea72360b08c34de5b0c7..cfa4335b9625464e9660e445b5a46ded
 +}
 diff --git a/TMessagesProj_App/jni/CMakeLists.txt b/TMessagesProj_App/jni/CMakeLists.txt
 new file mode 100644
-index 0000000000000000000000000000000000000000..5a39243062bfd0c58f47176c627db395dc532680
+index 0000000000..5a39243062
 --- /dev/null
 +++ b/TMessagesProj_App/jni/CMakeLists.txt
 @@ -0,0 +1,10 @@
@@ -743,13 +743,13 @@ index 0000000000000000000000000000000000000000..5a39243062bfd0c58f47176c627db395
 +add_subdirectory(lsplant/lsplant/src/main/jni)
 diff --git a/TMessagesProj_App/jni/lsplant b/TMessagesProj_App/jni/lsplant
 new file mode 160000
-index 0000000000000000000000000000000000000000..61e10e51eb99dca00dd873f48c28a674dd2b4c4c
+index 0000000000..61e10e51eb
 --- /dev/null
 +++ b/TMessagesProj_App/jni/lsplant
 @@ -0,0 +1 @@
 +Subproject commit 61e10e51eb99dca00dd873f48c28a674dd2b4c4c
 diff --git a/build.gradle b/build.gradle
-index 73df999d88037c9f66bb88a1913c954a14234f31..f09a6f7b14a3b1c80fd79462f1a4eaa6fff9be5f 100644
+index 73df999d88..f09a6f7b14 100644
 --- a/build.gradle
 +++ b/build.gradle
 @@ -33,4 +33,19 @@ subprojects {
@@ -775,7 +775,7 @@ index 73df999d88037c9f66bb88a1913c954a14234f31..f09a6f7b14a3b1c80fd79462f1a4eaa6
 +  ccachePath = ['sh', '-c', 'command -v ccache'].execute().text.trim() ?: null
 +}
 diff --git a/buildSrc/src/main/kotlin/org/telegram/plugin/TelegramBuildAppPlugin.kt b/buildSrc/src/main/kotlin/org/telegram/plugin/TelegramBuildAppPlugin.kt
-index 3a211e473d3af7cfa3130d98d1bf2c21c4545247..7fb70452612901698765fbb4b5ce2c174212f3c7 100644
+index 3a211e473d..7fb7045261 100644
 --- a/buildSrc/src/main/kotlin/org/telegram/plugin/TelegramBuildAppPlugin.kt
 +++ b/buildSrc/src/main/kotlin/org/telegram/plugin/TelegramBuildAppPlugin.kt
 @@ -22,11 +22,6 @@ abstract class TelegramAppExtension {
@@ -816,7 +816,7 @@ index 3a211e473d3af7cfa3130d98d1bf2c21c4545247..7fb70452612901698765fbb4b5ce2c17
                      output.outputFileName.set(telegramApp.apkName)
                  }
 diff --git a/gradle.properties b/gradle.properties
-index a1e357768b3c187f036dc37cf3b14cd17340569a..210335856f9c8305f62afca20b7f5def8184730a 100644
+index a1e357768b..210335856f 100644
 --- a/gradle.properties
 +++ b/gradle.properties
 @@ -25,7 +25,7 @@ org.gradle.daemon=true
@@ -829,7 +829,7 @@ index a1e357768b3c187f036dc37cf3b14cd17340569a..210335856f9c8305f62afca20b7f5def
  android.enableR8.fullMode=true
  android.r8.optimizedResourceShrinking=true
 diff --git a/settings.gradle b/settings.gradle
-index 0b2d7b20fa34b126df488f3b213032d92db32874..6bceec1cc168072aabd4a73d56047c4aea87f9f4 100644
+index 0b2d7b20fa..6bceec1cc1 100644
 --- a/settings.gradle
 +++ b/settings.gradle
 @@ -1,3 +1,7 @@

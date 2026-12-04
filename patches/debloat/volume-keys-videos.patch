@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/T
 index 01a2a56652..f9f4daea2e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -8779,7 +8779,7 @@ public boolean dispatchKeyEvent(KeyEvent event) {
+@@ -8779,7 +8779,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                          showVoiceChatTooltip(mute ? UndoView.ACTION_VOIP_SOUND_MUTED : UndoView.ACTION_VOIP_SOUND_UNMUTED);
                      }
                  }

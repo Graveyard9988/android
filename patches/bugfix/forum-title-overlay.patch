@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index b2daade2be..d27c137d54 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3196,6 +3196,9 @@ public void hideActionMode() {
+@@ -3196,6 +3196,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
      @Override
      public void setTitleOverlayText(String title, int titleId, Runnable action) {
@@ -12,7 +12,7 @@ index b2daade2be..d27c137d54 100644
          super.setTitleOverlayText(title, titleId, action);
          if (actionBar != null && selectAnimatedEmojiDialog != null && selectAnimatedEmojiDialog.getContentView() instanceof SelectAnimatedEmojiDialog) {
              SimpleTextView textView = actionBar.getTitleTextView();
-@@ -5664,6 +5667,9 @@ public void openAnimationFinished(boolean backward) {
+@@ -5664,6 +5667,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  updateFilterTabs(false, true);
                  checkUi_searchFieldHint();
                  updateDialogsHint();

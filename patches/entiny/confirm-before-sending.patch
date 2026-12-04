@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivity
 index c3f4993f61..a625c7ef21 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -4445,14 +4445,12 @@ public boolean onTouchEvent(MotionEvent motionEvent) {
+@@ -4445,14 +4445,12 @@ public class ChatActivityEnterView extends FrameLayout implements
                          if (!hasRecordVideo || calledRecordRunnable) {
                              startedDraggingX = -1;
                              if (hasRecordVideo && isInVideoMode()) {
@@ -19,7 +19,7 @@ index c3f4993f61..a625c7ef21 100644
                                      return true;
                                  }
                                  delegate.needStartRecordVideo(1, true, 0, 0, voiceOnce ? 0x7FFFFFFF : 0, effectId, 0);
-@@ -4461,7 +4459,7 @@ public boolean onTouchEvent(MotionEvent motionEvent) {
+@@ -4461,7 +4459,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                                  if (recordingAudioVideo && isInScheduleMode()) {
                                      AlertsCreator.createScheduleDatePickerDialog(parentActivity, parentFragment.getDialogId(), (notify, scheduleDate, scheduleRepeatPeriod) -> MediaController.getInstance().stopRecording(1, notify, scheduleDate, false, 0), () -> MediaController.getInstance().stopRecording(0, false, 0, false, 0), resourcesProvider);
                                  }
@@ -28,7 +28,7 @@ index c3f4993f61..a625c7ef21 100644
                                      if (isInVideoMode()) {
                                          if (slideText != null) {
                                              slideText.setEnabled(false);
-@@ -4477,9 +4475,7 @@ public boolean onTouchEvent(MotionEvent motionEvent) {
+@@ -4477,9 +4475,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                                              slideText.setEnabled(false);
                                          }
                                      }
@@ -39,7 +39,7 @@ index c3f4993f61..a625c7ef21 100644
                                      return true;
                                  }
                                  MediaController.getInstance().stopRecording(isInScheduleMode() ? 3 : 1, true, 0, voiceOnce, 0);
-@@ -4592,14 +4588,12 @@ public boolean onTouchEvent(MotionEvent motionEvent) {
+@@ -4592,14 +4588,12 @@ public class ChatActivityEnterView extends FrameLayout implements
                          } else if (!hasRecordVideo || calledRecordRunnable) {
                              startedDraggingX = -1;
                              if (hasRecordVideo && isInVideoMode()) {
@@ -56,7 +56,7 @@ index c3f4993f61..a625c7ef21 100644
                                      return true;
                                  }
                                  delegate.needStartRecordVideo(1, true, 0, 0, voiceOnce ? 0x7FFFFFFF : 0, effectId, 0);
-@@ -4611,7 +4605,7 @@ public boolean onTouchEvent(MotionEvent motionEvent) {
+@@ -4611,7 +4605,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                              } else if (!sendVoiceEnabled) {
                                  delegate.needShowMediaBanHint();
                              } else {
@@ -65,7 +65,7 @@ index c3f4993f61..a625c7ef21 100644
                                      if (sendButtonVisible) {
                                          calledRecordRunnable = true;
                                      }
-@@ -4620,9 +4614,7 @@ public boolean onTouchEvent(MotionEvent motionEvent) {
+@@ -4620,9 +4614,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                                      if (slideText != null) {
                                          slideText.setEnabled(false);
                                      }
@@ -76,7 +76,7 @@ index c3f4993f61..a625c7ef21 100644
                                      return true;
                                  }
                                  if (recordingAudioVideo && isInScheduleMode()) {
-@@ -17223,7 +17215,10 @@ public void onGifSelected(View view, Object gif, String query, Object parent, bo
+@@ -17223,7 +17215,10 @@ public class ChatActivityEnterView extends FrameLayout implements
                              }
                          };
                          if (!showConfirmAlert(runnable)) {
@@ -88,7 +88,7 @@ index c3f4993f61..a625c7ef21 100644
                          }
                      });
                  }
-@@ -17497,7 +17492,10 @@ public void onStickerSelected(TLRPC.Document sticker, String query, Object paren
+@@ -17497,7 +17492,10 @@ public class ChatActivityEnterView extends FrameLayout implements
                      MediaDataController.getInstance(currentAccount).addRecentSticker(MediaDataController.TYPE_IMAGE, parent, sticker, (int) (System.currentTimeMillis() / 1000), false);
                  };
                  if (!showConfirmAlert(runnable)) {
@@ -104,7 +104,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.ja
 index b33bfae115..4098652cc1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java
-@@ -553,6 +553,8 @@ public interface DragListener {
+@@ -553,6 +553,8 @@ public class EmojiView extends FrameLayout implements
          void onDrag(int offset);
      }
  
@@ -117,7 +117,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.ja
 index 5fe3ccfe59..a0ea6a633b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.java
-@@ -366,6 +366,8 @@ default void sendVote() {
+@@ -366,6 +366,8 @@ public class ContentPreviewViewer {
      private ReactionsContainerLayout reactionsLayout;
      private FrameLayout reactionsLayoutContainer;
      private boolean closeOnDismiss;
@@ -126,17 +126,15 @@ index 5fe3ccfe59..a0ea6a633b 100644
      private boolean drawEffect;
      private TLRPC.TL_messages_stickerSet stickerSetForCustomSticker;
  
-@@ -475,10 +477,14 @@ private boolean addVoteOptions(ActionBarPopupWindow.ActionBarPopupWindowLayout p
+@@ -475,10 +477,14 @@ public class ContentPreviewViewer {
      private final Runnable showSheetRunnable = new Runnable() {
          @Override
          public void run() {
 -            if (parentActivity == null || isPhotoEditor) {
--                return;
--            }
--            closeOnDismiss = true;
 +            if (parentActivity == null || isPhotoEditor || !isVisible) {
-+                return;
-+            }
+                 return;
+             }
+-            closeOnDismiss = true;
 +            if (containerView == null || !containerView.isAttachedToWindow() || containerView.getWidth() == 0) {
 +                AndroidUtilities.runOnUIThread(showSheetRunnable, 16);
 +                return;
@@ -145,7 +143,7 @@ index 5fe3ccfe59..a0ea6a633b 100644
  
  
              if (delegate != null) {
-@@ -505,6 +511,7 @@ public void dismiss() {
+@@ -505,6 +511,7 @@ public class ContentPreviewViewer {
                      popupWindow.setDismissAnimationDuration(150);
                      popupWindow.setScaleOut(true);
                      popupWindow.setOutsideTouchable(true);
@@ -153,7 +151,7 @@ index 5fe3ccfe59..a0ea6a633b 100644
                      popupWindow.setClippingEnabled(true);
                      popupWindow.setAnimationStyle(R.style.PopupContextAnimation);
                      popupWindow.setFocusable(true);
-@@ -805,7 +812,9 @@ public void onClick(View v) {
+@@ -805,7 +812,9 @@ public class ContentPreviewViewer {
                          }
                          if (actions.get(which) == 0 || actions.get(which) == 6) {
                              if (delegate != null) {
@@ -163,7 +161,7 @@ index 5fe3ccfe59..a0ea6a633b 100644
                              }
                          } else if (actions.get(which) == 1) {
                              if (delegate != null) {
-@@ -831,7 +840,11 @@ public void onClick(View v) {
+@@ -831,7 +840,11 @@ public class ContentPreviewViewer {
                          } else if (actions.get(which) == 8) {
                              delegate.deleteSticker(currentDocument);
                          }
@@ -176,7 +174,7 @@ index 5fe3ccfe59..a0ea6a633b 100644
                      }
                  };
  
-@@ -870,6 +883,7 @@ public void dismiss() {
+@@ -870,6 +883,7 @@ public class ContentPreviewViewer {
                  popupWindow.setDismissAnimationDuration(100);
                  popupWindow.setScaleOut(true);
                  popupWindow.setOutsideTouchable(true);
@@ -184,7 +182,7 @@ index 5fe3ccfe59..a0ea6a633b 100644
                  popupWindow.setClippingEnabled(true);
                  popupWindow.setAnimationStyle(R.style.PopupContextAnimation);
                  popupWindow.setFocusable(true);
-@@ -1002,6 +1016,7 @@ public void dismiss() {
+@@ -1002,6 +1016,7 @@ public class ContentPreviewViewer {
                  popupWindow.setDismissAnimationDuration(150);
                  popupWindow.setScaleOut(true);
                  popupWindow.setOutsideTouchable(true);
@@ -192,7 +190,7 @@ index 5fe3ccfe59..a0ea6a633b 100644
                  popupWindow.setClippingEnabled(true);
                  popupWindow.setAnimationStyle(R.style.PopupContextAnimation);
                  popupWindow.setFocusable(true);
-@@ -1094,9 +1109,13 @@ public void dismiss() {
+@@ -1094,9 +1109,13 @@ public class ContentPreviewViewer {
                      }
                      int which = (int) v.getTag();
                      if (actions.get(which) == 0) {
@@ -206,7 +204,7 @@ index 5fe3ccfe59..a0ea6a633b 100644
                      } else if (actions.get(which) == 1) {
                          MediaDataController.getInstance(currentAccount).removeRecentGif(currentDocument);
                          delegate.gifAddedOrDeleted();
-@@ -1113,7 +1132,11 @@ public void dismiss() {
+@@ -1113,7 +1132,11 @@ public class ContentPreviewViewer {
                      } else if (actions.get(which) == 11) {
                          delegate.addCaptionToGif(currentDocument != null ? currentDocument : inlineResult, parentObject, true, 0, 0);
                      }
@@ -219,7 +217,7 @@ index 5fe3ccfe59..a0ea6a633b 100644
                  };
  
                  for (int i = 0; i < items.size(); i++) {
-@@ -1140,6 +1163,7 @@ public void dismiss() {
+@@ -1140,6 +1163,7 @@ public class ContentPreviewViewer {
                  popupWindow.setDismissAnimationDuration(150);
                  popupWindow.setScaleOut(true);
                  popupWindow.setOutsideTouchable(true);
@@ -227,7 +225,7 @@ index 5fe3ccfe59..a0ea6a633b 100644
                  popupWindow.setClippingEnabled(true);
                  popupWindow.setAnimationStyle(R.style.PopupContextAnimation);
                  popupWindow.setFocusable(true);
-@@ -1174,6 +1198,9 @@ public void dismiss() {
+@@ -1174,6 +1198,9 @@ public class ContentPreviewViewer {
                      valueAnimator.setDuration(350);
                      valueAnimator.setInterpolator(CubicBezierInterpolator.DEFAULT);
                      valueAnimator.start();
@@ -237,7 +235,7 @@ index 5fe3ccfe59..a0ea6a633b 100644
                  }
              }
              for (int i = 0; i < previewMenu.getItemsCount(); ++i) {
-@@ -1914,7 +1941,7 @@ public void open(TLRPC.Document document, SendMessagesHelper.ImportingSticker st
+@@ -1914,7 +1941,7 @@ public class ContentPreviewViewer {
                  return;
              }
              AndroidUtilities.cancelRunOnUIThread(showSheetRunnable);
@@ -246,7 +244,7 @@ index 5fe3ccfe59..a0ea6a633b 100644
          }
  
          if (centerImage.getLottieAnimation() != null) {
-@@ -1963,6 +1990,19 @@ public boolean isVisible() {
+@@ -1963,6 +1990,19 @@ public class ContentPreviewViewer {
          return isVisible;
      }
  
@@ -266,7 +264,7 @@ index 5fe3ccfe59..a0ea6a633b 100644
      public void closeWithMenu() {
          if (reactionsLayout != null) {
              CustomEmojiReactionsWindow customEmojiReactionsWindow = reactionsLayout.getReactionsWindow();
-@@ -1989,6 +2029,8 @@ public void close() {
+@@ -1989,6 +2029,8 @@ public class ContentPreviewViewer {
          currentQuery = null;
          delegate = null;
          isVisible = false;
@@ -275,7 +273,7 @@ index 5fe3ccfe59..a0ea6a633b 100644
          AndroidUtilities.runOnUIThread(() -> resourcesProvider = null, 200);
          if (unlockPremiumView != null) {
              unlockPremiumView.animate().alpha(0).translationY(AndroidUtilities.dp(56)).setDuration(150).setInterpolator(CubicBezierInterpolator.DEFAULT).start();
-@@ -2139,7 +2181,7 @@ private void onDraw(Canvas canvas) {
+@@ -2139,7 +2181,7 @@ public class ContentPreviewViewer {
              canvas.restore();
          }
  

@@ -89,10 +89,6 @@ pub fn step(message: &str) {
     tagged("==>", "34", message);
 }
 
-pub fn is_commit(text: &str) -> bool {
-    text.len() == 40 && text.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
-}
-
 pub fn pinned_upstream(root: &Path) -> Result<String> {
     let value = read(&root.join("upstream-commit"))?.trim().to_owned();
     if !(7..=40).contains(&value.len()) || !value.bytes().all(|b| b.is_ascii_hexdigit()) {

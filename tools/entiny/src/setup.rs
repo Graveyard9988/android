@@ -2,7 +2,7 @@ use crate::{
     Result, config, generate_tl, grants, icons, import,
     links::{ensure_exclude, link_fork_source},
     native_deps,
-    patch_stack::{self as stack, command, git, jj},
+    patch_stack::{self as stack, command, git},
     repo::{self, step, success},
 };
 use std::{fs, path::Path, process::Command};
@@ -131,7 +131,7 @@ fn prepare_pluginless(root: &Path, source: &Path, target: &Path, tip: &str) -> R
         fs::write(&marker, "")?;
         return Ok(());
     }
-    import::ensure_clean(target, "Build checkout has local edits")?;
+    import::ensure_clean(target, "Build checkout has local edits", true)?;
     if git(target, &["rev-parse", "HEAD"])? != tip {
         git(target, &["checkout", "--detach", tip])?;
     }
@@ -189,19 +189,6 @@ pub fn run(root: &Path, args: &[String]) -> Result<bool> {
             command(&stack_dir, "git", &["fetch", "upstream", &commit])?;
         }
         import::setup_stack(root, &stack_dir, &commit, &patches, force)?;
-        if jj(
-            &stack_dir,
-            &[
-                "--ignore-working-copy",
-                "log",
-                "-r",
-                "conflicts() & (::inugram | @)",
-                "--count",
-            ],
-        )? != "0"
-        {
-            return Err("Resolve Jujutsu stack conflicts before preparing the workspace".into());
-        }
         if pluginless {
             patches.shift_remove("feature/plugins.patch");
             let commits = import::import_commits(root, &stack_dir, &commit, &patches, true)?;

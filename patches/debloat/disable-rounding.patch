@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController
 index 40e75d621a..f6a0f325fd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
-@@ -2894,6 +2894,10 @@ public static String stringForMessageListDate(long date) {
+@@ -2894,6 +2894,10 @@ public class LocaleController {
      }
  
      public static String formatShortNumber(int number, int[] rounded) {

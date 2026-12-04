@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/GroupCreateActivity.jav
 index cc136e7647..d9af2c7958 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/GroupCreateActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/GroupCreateActivity.java
-@@ -628,15 +628,13 @@ public void afterTextChanged(Editable editable) {
+@@ -628,15 +628,13 @@ public class GroupCreateActivity extends BaseFragment implements NotificationCen
                      spansContainer.addSpan(span);
                      span.setOnClickListener(GroupCreateActivity.this);
                  }

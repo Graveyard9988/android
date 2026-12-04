@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 62e7f4a81c..2007b16468 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -14431,8 +14431,11 @@ private void openAttachMenu() {
+@@ -14431,8 +14431,11 @@ public class ChatActivity extends BaseFragment implements
              chatAttachAlert.setMaxSelectedPhotos(-1, true);
          }
          chatAttachAlert.enableDefaultMode();
@@ -16,7 +16,7 @@ index 62e7f4a81c..2007b16468 100644
          chatAttachAlert.parentThemeDelegate = themeDelegate;
          showDialog(chatAttachAlert);
      }
-@@ -31626,6 +31629,7 @@ public void onResume() {
+@@ -31626,6 +31629,7 @@ public class ChatActivity extends BaseFragment implements
      public void onResume() {
          super.onResume();
          checkShowBlur(false);
@@ -28,7 +28,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivity
 index 3b16bc25ce..ba45ee3fd4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -733,6 +733,7 @@ public boolean getSendRestInWindow(float[] out) {
+@@ -733,6 +733,7 @@ public class ChatActivityEnterView extends FrameLayout implements
      private LinearLayout attachLayout;
      private ViewPropertyAnimator attachButtonAnimator;
      private ImageView attachButton;
@@ -36,7 +36,7 @@ index 3b16bc25ce..ba45ee3fd4 100644
      private AiButtonDrawable aiButtonIcon;
      private ImageView aiButton;
      private ImageView richButton;
-@@ -4251,6 +4252,12 @@ public void draw(@NonNull Canvas canvas) {
+@@ -4251,6 +4252,12 @@ public class ChatActivityEnterView extends FrameLayout implements
                      }
                      super.draw(canvas);
                  }
@@ -53,7 +53,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAl
 index 828f13b125..f86b7d69c4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -6164,6 +6164,8 @@ public void setEmojiViewDelegate(EmojiView.EmojiViewDelegate delegate) {
+@@ -6164,6 +6164,8 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
      }
  
      public void init() {
@@ -62,7 +62,7 @@ index 828f13b125..f86b7d69c4 100644
          writeButton.setEffect(effectId = 0);
          botButtonWasVisible = false;
          botButtonProgressWasVisible = false;
-@@ -7101,6 +7103,24 @@ protected void onDismissWithTouchOutside() {
+@@ -7101,6 +7103,24 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
  
      private boolean confirmationAlertShown = false;
      protected boolean allowPassConfirmationAlert = false;
@@ -87,7 +87,7 @@ index 828f13b125..f86b7d69c4 100644
  
      public void dismiss(boolean passConfirmationAlert) {
          if (passConfirmationAlert) {
-@@ -7131,7 +7151,7 @@ public void dismiss() {
+@@ -7131,7 +7151,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                  return;
              }
              confirmationAlertShown = true;
@@ -96,7 +96,7 @@ index 828f13b125..f86b7d69c4 100644
                  new AlertDialog.Builder(baseFragment.getParentActivity(), resourcesProvider)
                      .setTitle(getString(R.string.DiscardSelectionAlertTitle))
                      .setMessage(getString(R.string.DiscardSelectionAlertMessage))
-@@ -7151,8 +7171,16 @@ public void dismiss() {
+@@ -7151,8 +7171,16 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                      })
                      .setOnPreDismissListener(di -> {
                          confirmationAlertShown = false;

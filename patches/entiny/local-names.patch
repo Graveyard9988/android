@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLocation.ja
 index 9a3d48cfef..e5517961f6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLocation.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLocation.java
-@@ -165,6 +165,9 @@ public static ImageLocation getForUser(TLRPC.User user, int type) {
+@@ -165,6 +165,9 @@ public class ImageLocation {
      }
  
      public static ImageLocation getForUser(int currentAccount, TLRPC.User user, int type) {
@@ -12,7 +12,7 @@ index 9a3d48cfef..e5517961f6 100644
          if (user == null || user.photo == null) {
              return null;
          }
-@@ -247,6 +250,9 @@ public static ImageLocation getForChat(TLRPC.Chat chat, int type) {
+@@ -247,6 +250,9 @@ public class ImageLocation {
          return getForChat(UserConfig.selectedAccount, chat, type);
      }
      public static ImageLocation getForChat(int currentAccount, TLRPC.Chat chat, int type) {
@@ -26,7 +26,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 2a5eef9575..a7cb01ab65 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -4729,6 +4729,7 @@ public boolean putUser(TLRPC.User user, boolean fromCache, boolean force) {
+@@ -4729,6 +4729,7 @@ public class MessagesController extends BaseController implements NotificationCe
          }
          desu.inugram.helpers.LocalPremiumHelper.applyToSelfUser(user, currentAccount);
          desu.inugram.helpers.badges.BadgeRegistry.applyTo(user);
@@ -34,7 +34,7 @@ index 2a5eef9575..a7cb01ab65 100644
          fromCache = fromCache && user.id / 1000 != 333 && user.id != 777000;
          TLRPC.User oldUser = users.get(user.id);
          if (oldUser == user && !force) {
-@@ -4885,6 +4886,7 @@ public void putChat(final TLRPC.Chat chat, boolean fromCache) {
+@@ -4885,6 +4886,7 @@ public class MessagesController extends BaseController implements NotificationCe
              return;
          }
          desu.inugram.helpers.badges.BadgeRegistry.applyTo(chat);
@@ -42,7 +42,7 @@ index 2a5eef9575..a7cb01ab65 100644
          TLRPC.Chat oldChat = chats.get(chat.id);
          if (oldChat == chat) {
              return;
-@@ -5616,6 +5618,7 @@ public void loadFullChat(long chatId, int classGuid, boolean force) {
+@@ -5616,6 +5618,7 @@ public class MessagesController extends BaseController implements NotificationCe
                      if (old != null) {
                          res.full_chat.inviterId = old.inviterId;
                      }
@@ -50,7 +50,7 @@ index 2a5eef9575..a7cb01ab65 100644
                      fullChats.put(chatId, res.full_chat);
                      getTranslateController().updateDialogFull(-chatId);
  
-@@ -5740,6 +5743,7 @@ public void loadFullUser(final TLRPC.User user, int classGuid, boolean force, Ut
+@@ -5740,6 +5743,7 @@ public class MessagesController extends BaseController implements NotificationCe
                              getNotificationCenter().postNotificationName(NotificationCenter.blockedUsersDidLoad);
                          }
                      }
@@ -58,7 +58,7 @@ index 2a5eef9575..a7cb01ab65 100644
                      fullUsers.put(user.id, userFull);
                      final boolean contactBlockedChanged = syncUserContactBlocked(user.id, userFull);
                      getTranslateController().updateDialogFull(user.id);
-@@ -8519,6 +8523,7 @@ public void loadChannelParticipants(Long chatId, Utilities.Callback<TLRPC.TL_cha
+@@ -8519,6 +8523,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public void putChatFull(TLRPC.ChatFull chatFull) {
@@ -66,7 +66,7 @@ index 2a5eef9575..a7cb01ab65 100644
          fullChats.put(chatFull.id, chatFull);
          getTranslateController().updateDialogFull(-chatFull.id);
      }
-@@ -8532,6 +8537,7 @@ public void processChatInfo(long chatId, TLRPC.ChatFull info, ArrayList<TLRPC.Us
+@@ -8532,6 +8537,7 @@ public class MessagesController extends BaseController implements NotificationCe
                  }
              }
              if (info != null) {
@@ -74,7 +74,7 @@ index 2a5eef9575..a7cb01ab65 100644
                  if (fullChats.get(chatId) == null) {
                      fullChats.put(chatId, info);
                      getTranslateController().updateDialogFull(-chatId);
-@@ -8580,6 +8586,7 @@ public void processUserInfo(TLRPC.User user, TLRPC.UserFull info, boolean fromCa
+@@ -8580,6 +8586,7 @@ public class MessagesController extends BaseController implements NotificationCe
                  }
              }
              if (info != null) {
@@ -86,7 +86,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileGalle
 index 9ff292b421..824fa422de 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileGalleryView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileGalleryView.java
-@@ -587,7 +587,7 @@ public boolean initIfEmpty(VectorAvatarThumbDrawable vectorAvatar, ImageLocation
+@@ -587,7 +587,7 @@ public class ProfileGalleryView extends CircularViewPager implements Notificatio
          if (imageLocation == null || thumbLocation == null || settingMainPhoto != 0) {
              return false;
          }
@@ -95,7 +95,7 @@ index 9ff292b421..824fa422de 100644
              if (!imagesLocations.isEmpty()) {
                  prevImageLocation = imageLocation;
                  if (reload && dialogPhotos != null) {
-@@ -745,7 +745,7 @@ public ImageLocation getCurrentVideoLocation(ImageLocation thumbLocation, ImageL
+@@ -745,7 +745,7 @@ public class ProfileGalleryView extends CircularViewPager implements Notificatio
              ArrayList<ImageLocation> arrayList = b == 0 ? thumbsLocations : imagesLocations;
              for (int a = 0, N = arrayList.size(); a < N; a++) {
                  ImageLocation loc = arrayList.get(a);
@@ -104,7 +104,7 @@ index 9ff292b421..824fa422de 100644
                      continue;
                  }
                  if (loc.dc_id == thumbLocation.dc_id && loc.location.local_id == thumbLocation.location.local_id && loc.location.volume_id == thumbLocation.location.volume_id ||
-@@ -971,7 +971,20 @@ public void didReceivedNotification(int id, int account, Object... args) {
+@@ -971,7 +971,20 @@ public class ProfileGalleryView extends CircularViewPager implements Notificatio
                          imagesUploadProgress.add(null);
                      }
                  }
@@ -126,7 +126,7 @@ index 9ff292b421..824fa422de 100644
                      TLRPC.Photo photo = arrayList.get(a);
                      if (photo == null || photo instanceof TLRPC.TL_photoEmpty || photo.sizes == null) {
                          photos.add(null);
-@@ -997,7 +1010,7 @@ public void didReceivedNotification(int id, int account, Object... args) {
+@@ -997,7 +1010,7 @@ public class ProfileGalleryView extends CircularViewPager implements Notificatio
                          boolean cont = false;
                          for (int b = 0, N = photo.sizes.size(); b < N; b++) {
                              TLRPC.PhotoSize size = photo.sizes.get(b);

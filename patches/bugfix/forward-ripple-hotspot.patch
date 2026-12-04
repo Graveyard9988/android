@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index b6ee4d6f95..57ae1575c7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -4693,7 +4693,7 @@ public boolean onTouchEvent(MotionEvent event) {
+@@ -4693,7 +4693,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                              forwardBotPressed = true;
                          } else {
                              if (forwardBg != null) {

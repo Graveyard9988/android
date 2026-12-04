@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerA
 index 225f29f584..7275a4e11f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
-@@ -712,6 +712,7 @@ boolean onTouch(MotionEvent ev) {
+@@ -712,6 +712,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
              }
          };
          seekBarView.setLineWidth(4);
@@ -10,7 +10,7 @@ index 225f29f584..7275a4e11f 100644
          seekBarView.setDelegate(new SeekBarView.SeekBarViewDelegate() {
              @Override
              public void onSeekBarDrag(boolean stop, float progress) {
-@@ -2372,6 +2373,7 @@ private void updateTitle(boolean shutdown) {
+@@ -2372,6 +2373,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
              updateProgress(messageObject, !sameMessageObject);
              updateCover(messageObject, !sameMessageObject);
  
@@ -22,7 +22,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SeekBarView.
 index feca300053..50adc7bae7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SeekBarView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SeekBarView.java
-@@ -74,25 +74,25 @@ public void updateColors() {
+@@ -74,25 +74,25 @@ public class SeekBarView extends FrameLayout implements Theme.Colorable {
      private final SeekBarAccessibilityDelegate seekBarAccessibilityDelegate;
  
      private Paint innerPaint1;
@@ -57,7 +57,7 @@ index feca300053..50adc7bae7 100644
      private int lineWidthDp = 3;
  
      private boolean twoSided;
-@@ -368,7 +368,8 @@ private void setSeekBarDrag(boolean stop, float progress) {
+@@ -368,7 +368,8 @@ public class SeekBarView extends FrameLayout implements Theme.Colorable {
          }
          if (separatorsCount > 1) {
              int value = Math.round((separatorsCount - 1) * progress);
@@ -67,7 +67,7 @@ index feca300053..50adc7bae7 100644
                  AndroidUtilities.vibrateCursor(this);
              }
              lastValue = value;
-@@ -455,6 +456,9 @@ public boolean isDragging() {
+@@ -455,6 +456,9 @@ public class SeekBarView extends FrameLayout implements Theme.Colorable {
  
      @Override
      protected void onDraw(Canvas canvas) {
@@ -77,7 +77,7 @@ index feca300053..50adc7bae7 100644
          int thumbX = this.thumbX;
          if (!twoSided && separatorsCount > 1) {
              float step = (getMeasuredWidth() - selectorWidth) / ((float) separatorsCount - 1f);
-@@ -553,7 +557,7 @@ protected void onDraw(Canvas canvas) {
+@@ -553,7 +557,7 @@ public class SeekBarView extends FrameLayout implements Theme.Colorable {
          }
      }
  
@@ -86,7 +86,7 @@ index feca300053..50adc7bae7 100644
      private CharSequence lastCaption;
      private long lastDuration;
  
-@@ -913,7 +917,7 @@ public SeekBarAccessibilityDelegate getSeekBarAccessibilityDelegate() {
+@@ -913,7 +917,7 @@ public class SeekBarView extends FrameLayout implements Theme.Colorable {
          return seekBarAccessibilityDelegate;
      }
  
@@ -145,7 +145,7 @@ index 604be82195..ee09dfabb1 100644
  
      private Callback callback;
      private final Theme.ResourcesProvider resourcesProvider;
-@@ -222,6 +222,9 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -222,6 +222,9 @@ public class SlideChooseView extends View {
  
      @Override
      protected void onDraw(Canvas canvas) {
@@ -155,7 +155,7 @@ index 604be82195..ee09dfabb1 100644
          float selectedIndexAnimated = selectedIndexAnimatedHolder.set(selectedIndex);
          float movingAnimated = movingAnimatedHolder.set(moving ? 1 : 0);
          int cy = getMeasuredHeight() / 2 + AndroidUtilities.dp(11);
-@@ -310,7 +313,7 @@ public int getSelectedIndex() {
+@@ -310,7 +313,7 @@ public class SlideChooseView extends View {
          return selectedIndex;
      }
  

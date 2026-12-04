@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b
 index cf6938898c..a8eee460c2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -101,7 +101,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -101,7 +101,6 @@ import me.vkryl.android.animator.FactorAnimator;
  public class MainTabsActivity extends ViewPagerActivity implements NotificationCenter.NotificationCenterDelegate, FactorAnimator.Target {
  
      public static final int TABS_COUNT = 4;
@@ -10,7 +10,7 @@ index cf6938898c..a8eee460c2 100644
  
      private static final int INDEX_CHATS = 0;
      private static final int INDEX_CONTACTS = 1;
-@@ -420,9 +419,9 @@ public View createView(Context context) {
+@@ -420,9 +419,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                          searchLongPressHandled[0] = false;
                          return;
                      }
@@ -23,7 +23,7 @@ index cf6938898c..a8eee460c2 100644
                      }
                      if (dialogsActivity != null && dialogsActivity.searchItem != null) {
                          dialogsActivity.searchItem.performClick();
-@@ -720,15 +719,15 @@ public void draw(@NonNull Canvas canvas, CharSequence text, int start, int end, 
+@@ -720,15 +719,15 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
      }
  
      private void openFolder(int folderId) {
@@ -42,7 +42,7 @@ index cf6938898c..a8eee460c2 100644
          }
      }
  
-@@ -858,7 +857,7 @@ protected void onViewPagerScrollEnd() {
+@@ -858,7 +857,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
              if (currentPosition != profile) {
                  dropFragmentAtPosition(profile);
              }
@@ -51,7 +51,7 @@ index cf6938898c..a8eee460c2 100644
                  dialogsActivity.scrollToFolder(pendingFolderId);
                  pendingFolderId = null;
              }
-@@ -891,7 +890,7 @@ protected int getFragmentsCount() {
+@@ -891,7 +890,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
  
      @Override
      protected int getStartPosition() {
@@ -60,7 +60,7 @@ index cf6938898c..a8eee460c2 100644
      }
  
      private DialogsActivity dialogsActivity;
-@@ -919,7 +918,7 @@ public DialogsActivity prepareDialogsActivity(Bundle bundle) {
+@@ -919,7 +918,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          bundle.putBoolean("hasMainTabs", true);
          dialogsActivity = new DialogsActivity(bundle);
          dialogsActivity.setMainTabsActivityController(new MainTabsActivityControllerImpl());
@@ -69,7 +69,7 @@ index cf6938898c..a8eee460c2 100644
          return dialogsActivity;
      }
  
-@@ -976,9 +975,9 @@ public void selectTab(int position, boolean animated) {
+@@ -976,9 +975,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
      }
  
      public void inu_openChatsAtFilter(int filterIndex) {

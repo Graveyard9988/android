@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index a7cb01ab65..93c05f451d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -2331,7 +2331,7 @@ public void loadRemoteFilters(boolean force, Utilities.Callback<Boolean> whenDon
+@@ -2331,7 +2331,7 @@ public class MessagesController extends BaseController implements NotificationCe
                  });
              } else if (response instanceof TLRPC.TL_messages_dialogFilters) {
                  TLRPC.TL_messages_dialogFilters res = (TLRPC.TL_messages_dialogFilters) response;
@@ -15,7 +15,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.ja
 index 5e28f0c8aa..7642fa4866 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java
-@@ -808,6 +808,7 @@ protected boolean shouldClipChildToSection(View child) {
+@@ -808,6 +808,7 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
                  req.enabled = !getMessagesController().folderTags;
                  getMessagesController().setFolderTags(req.enabled);
                  getConnectionsManager().sendRequest(req, (res, err) -> AndroidUtilities.runOnUIThread(() -> {

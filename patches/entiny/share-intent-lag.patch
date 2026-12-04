@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/T
 index 5339d354a3..ad9eef56f6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -1816,7 +1816,8 @@ private boolean handleIntent(Intent intent, boolean isNew, boolean restore, bool
+@@ -1816,7 +1816,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                      if (exportingChatUri == null) {
                                          path = AndroidUtilities.getPath(uri);
                                          if (!BuildVars.NO_SCOPED_STORAGE) {

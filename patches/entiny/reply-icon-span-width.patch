@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.ja
 index 60b4ad1446..97e551d256 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -13027,7 +13027,10 @@ public static CharSequence userSpan(int a) {
+@@ -13027,7 +13027,10 @@ public class MessageObject {
          if (userSpan[a] == null) {
              userSpan[a] = new SpannableStringBuilder("u");
              ColoredImageSpan span = new ColoredImageSpan(R.drawable.mini_reply_user);

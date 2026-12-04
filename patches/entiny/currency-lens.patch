@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.ja
 index 7dd25a2b5e..0821b68eed 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -7878,6 +7878,7 @@ public void generateLinkDescription() {
+@@ -7878,6 +7878,7 @@ public class MessageObject {
                  }
                  addUrlsByPattern(isOutOwner(), linkDescription, false, hashtagsType, 0, false);
              }
@@ -10,7 +10,7 @@ index 7dd25a2b5e..0821b68eed 100644
          }
      }
  
-@@ -8308,7 +8309,8 @@ public boolean addEntitiesToText(CharSequence text, boolean photoViewer, boolean
+@@ -8308,7 +8309,8 @@ public class MessageObject {
              entities.add(entityItalic);
              return addEntitiesToText(text, entities, isOutOwner(), true, photoViewer, useManualParse);
          } else {
@@ -24,7 +24,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index cf1eef9807..7d08df351b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -39299,6 +39299,15 @@ private void didPressMessageUrl(CharacterStyle url, boolean longPress, MessageOb
+@@ -39299,6 +39299,15 @@ public class ChatActivity extends BaseFragment implements
          if (url == null || getParentActivity() == null) {
              return;
          }
@@ -40,7 +40,7 @@ index cf1eef9807..7d08df351b 100644
          if (url instanceof desu.inugram.helpers.plugins.telegram.PluginTextEntities.Span) {
              final desu.inugram.helpers.plugins.telegram.PluginTextEntities.Span span = (desu.inugram.helpers.plugins.telegram.PluginTextEntities.Span) url;
              if (span.url != null) {
-@@ -43509,7 +43518,7 @@ public boolean canPerformReply() {
+@@ -43509,7 +43518,7 @@ public class ChatActivity extends BaseFragment implements
  
          @Override
          public void didPressUrl(ChatMessageCell cell, final CharacterStyle url, boolean longPress) {

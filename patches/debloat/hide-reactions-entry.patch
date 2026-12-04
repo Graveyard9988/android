@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/Re
 index 4b81da5767..01131d4d6a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java
-@@ -1647,6 +1647,7 @@ public void onDetachFromWindow() {
+@@ -1647,6 +1647,7 @@ public class ReactionsLayoutInBubble {
      }
  
      public void animateReaction(VisibleReaction reaction) {

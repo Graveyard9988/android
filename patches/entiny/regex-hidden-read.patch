@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b
 index f1b45e5ccb..39d3108f01 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -3443,6 +3443,7 @@ public boolean update(int mask, boolean animated) {
+@@ -3443,6 +3443,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                          groupMessages = MessagesController.getInstance(currentAccount).dialogMessage.get(dialog.id);
                          message = groupMessages != null && groupMessages.size() > 0 ? groupMessages.get(0) : null;
                          lastUnreadState = message != null && message.isUnread();
@@ -14,7 +14,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 2fbf77bc4e..872ef69efe 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -17976,6 +17976,12 @@ public void updateMessagesVisiblePart(boolean inLayout) {
+@@ -17976,6 +17976,12 @@ public class ChatActivity extends BaseFragment implements
          invalidateChatListViewTopPadding();
          if (!firstLoading && !paused && !inPreviewMode && (chatMode == 0 || chatMode == MODE_SUGGESTIONS) && !getMessagesController().ignoreSetOnline) {
              int scheduledRead = 0;

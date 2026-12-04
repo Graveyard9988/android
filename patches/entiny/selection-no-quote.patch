@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index e80c72732e..cf4d24dc95 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -8301,6 +8301,10 @@ public void onAudioVideoInterfaceUpdated() {}
+@@ -8301,6 +8301,10 @@ public class ChatActivity extends BaseFragment implements
          actionsButtonsLayout = new ChatActivityActionsButtonsLayout(context, resourceProvider, blurredBackgroundButtonsColorProvider, glassBackgroundDrawableFactory);
          actionsButtonsLayout.setForwardButtonOnClickListener(v -> openForward(false));
          actionsButtonsLayout.setReplyButtonOnClickListener(v -> {
@@ -13,7 +13,7 @@ index e80c72732e..cf4d24dc95 100644
              MessageObject messageObject = null;
              for (int a = 1; a >= 0; a--) {
                  if (messageObject == null && selectedMessagesIds[a].size() != 0) {
-@@ -20638,6 +20642,9 @@ public void addToSelectedMessages(MessageObject messageObject, boolean outside, 
+@@ -20638,6 +20642,9 @@ public class ChatActivity extends BaseFragment implements
                      }
                      if (actionsButtonsLayout != null) {
                          actionsButtonsLayout.setForwardButtonEnabled(cantForwardMessagesCount == 0 || noforwards, true);
@@ -23,7 +23,7 @@ index e80c72732e..cf4d24dc95 100644
                      }
                      forwardButtonAnimation.playTogether(animators);
                      forwardButtonAnimation.setDuration(100);
-@@ -20659,6 +20666,9 @@ public void onAnimationEnd(Animator animation) {
+@@ -20659,6 +20666,9 @@ public class ChatActivity extends BaseFragment implements
                      }
                      if (actionsButtonsLayout != null) {
                          actionsButtonsLayout.setForwardButtonEnabled(cantForwardMessagesCount == 0 || noforwards, false);
@@ -33,7 +33,7 @@ index e80c72732e..cf4d24dc95 100644
                      }
                  }
                  if (saveItem != null) {
-@@ -20745,7 +20755,11 @@ public void onAnimationEnd(Animator animation) {
+@@ -20745,7 +20755,11 @@ public class ChatActivity extends BaseFragment implements
                              }
                          }
                      }
@@ -50,7 +50,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts
 index 889ab22592..bf1ec4e443 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivityActionsButtonsLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivityActionsButtonsLayout.java
-@@ -62,7 +62,11 @@ public ChatActivityActionsButtonsLayout(@NonNull Context context,
+@@ -62,7 +62,11 @@ public class ChatActivityActionsButtonsLayout extends LinearLayout {
          forwardButton.button.setOnClickListener(v -> {});
          ScaleStateListAnimator.apply(forwardButton.button, .065f, 2f);
  

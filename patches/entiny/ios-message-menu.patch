@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopu
 index 67d201a54e..1b1afee2fb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
-@@ -476,11 +476,13 @@ protected void dispatchDraw(Canvas canvas) {
+@@ -476,11 +476,13 @@ public class ActionBarPopupWindow extends PopupWindow {
                  setTranslationY(getMeasuredHeight() * (1f - backScaleY));
              }
              if (backgroundDrawable != null) {
@@ -17,7 +17,7 @@ index 67d201a54e..1b1afee2fb 100644
                          hasGap = true;
                          break;
                      }
-@@ -499,7 +501,6 @@ protected void dispatchDraw(Canvas canvas) {
+@@ -499,7 +501,6 @@ public class ActionBarPopupWindow extends PopupWindow {
                          canvas.clipRect(0, bgPaddings.top, getMeasuredWidth(), getMeasuredHeight());
                      }
                      backgroundDrawable.setAlpha(applyAlpha ? backAlpha : 255);
@@ -25,7 +25,7 @@ index 67d201a54e..1b1afee2fb 100644
                      if (shownFromBottom && !inu_pinning) {
                          final int height = getMeasuredHeight();
                          AndroidUtilities.rectTmp2.set(0, (int) (height * (1.0f - backScaleY)), (int) (getMeasuredWidth() * backScaleX), height);
-@@ -1166,4 +1167,4 @@ protected void onDraw(Canvas canvas) {
+@@ -1166,4 +1167,4 @@ public class ActionBarPopupWindow extends PopupWindow {
              }
          }
      }
@@ -36,7 +36,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index a8ee11e2cd..aef1187968 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -1067,6 +1067,9 @@ public int getColor(int key) {
+@@ -1067,6 +1067,9 @@ public class ChatActivity extends BaseFragment implements
  
      private final GlassSourceBitmap scrimBlur3SourceBitmap = new GlassSourceBitmap();
      private BlurredBackgroundDrawableViewFactory scrimBlur3Factory = new BlurredBackgroundDrawableViewFactory(scrimBlur3SourceBitmap);
@@ -46,7 +46,7 @@ index a8ee11e2cd..aef1187968 100644
      private Bitmap scrimBlurBitmap;
      private BitmapShader scrimBlurBitmapShader;
      private Paint scrimBlurBitmapPaint;
-@@ -1765,6 +1768,7 @@ public boolean onItemClick(View view, int position, float x, float y) {
+@@ -1765,6 +1768,7 @@ public class ChatActivity extends BaseFragment implements
                  return false;
              }
              wasManualScroll = true;
@@ -54,7 +54,7 @@ index a8ee11e2cd..aef1187968 100644
              boolean result = true;
              boolean showMenu = true;
              if (view instanceof ChatActionCell) {
-@@ -1981,6 +1985,7 @@ public void onItemClick(View view, int position, float x, float y) {
+@@ -1981,6 +1985,7 @@ public class ChatActivity extends BaseFragment implements
                      return;
                  }
              }
@@ -62,7 +62,7 @@ index a8ee11e2cd..aef1187968 100644
              createMenu(view, true, false, x, y, false);
          }
  
-@@ -11668,6 +11673,9 @@ public void onAnimationEnd(Animator animation) {
+@@ -11668,6 +11673,9 @@ public class ChatActivity extends BaseFragment implements
                      if (cell != null) {
                          cell.invalidate();
                      }
@@ -72,7 +72,7 @@ index a8ee11e2cd..aef1187968 100644
                      setScrimView(null);
                      scrimViewTask = null;
                      scrimViewReaction = null;
-@@ -18958,6 +18966,7 @@ public boolean dispatchTouchEvent(MotionEvent ev) {
+@@ -18958,6 +18966,7 @@ public class ChatActivity extends BaseFragment implements
              if (messageMetricsView != null) {
                  messageMetricsView.setIsUserActive();
              }
@@ -80,7 +80,7 @@ index a8ee11e2cd..aef1187968 100644
  
              float expandY;
              if (AndroidUtilities.isInMultiwindow || isInBubbleMode()) {
-@@ -19390,6 +19399,11 @@ protected void dispatchDraw(Canvas canvas) {
+@@ -19390,6 +19399,11 @@ public class ChatActivity extends BaseFragment implements
                      }
                  } else {
                      float listTop = chatListView.getY() + chatListViewPaddingTop - chatListViewPaddingVisibleOffset - AndroidUtilities.dp(4);
@@ -92,7 +92,7 @@ index a8ee11e2cd..aef1187968 100644
                      MessageObject.GroupedMessages scrimGroup;
                      if (scrimView instanceof ChatMessageCell) {
                          scrimGroup = ((ChatMessageCell) scrimView).getCurrentMessagesGroup();
-@@ -19488,6 +19502,10 @@ protected void dispatchDraw(Canvas canvas) {
+@@ -19488,6 +19502,10 @@ public class ChatActivity extends BaseFragment implements
                          }
                          viewClipTop += clipTop;
                          viewClipBottom -= clipBottom;
@@ -103,7 +103,7 @@ index a8ee11e2cd..aef1187968 100644
  
                          if (cell == null || !cell.getTransitionParams().animateBackgroundBoundsInner) {
                              viewClipLeft = Math.max(viewClipLeft, chatListView.getLeft() + child.getX());
-@@ -19692,6 +19710,7 @@ protected void dispatchDraw(Canvas canvas) {
+@@ -19692,6 +19710,7 @@ public class ChatActivity extends BaseFragment implements
                          }
                          drawReactionsAfter.clear();
                      }
@@ -111,7 +111,7 @@ index a8ee11e2cd..aef1187968 100644
                  }
  
                  if (scrimViewReaction == null && scrimViewAlpha < 1f) {
-@@ -32927,6 +32946,43 @@ private boolean createMenu(View v, boolean single, boolean listView, float x, fl
+@@ -32927,6 +32946,43 @@ public class ChatActivity extends BaseFragment implements
          return createMenu(v, single, listView, x, y, searchGroup, longpress, false);
      }
  
@@ -155,7 +155,7 @@ index a8ee11e2cd..aef1187968 100644
      private boolean inu_needExpandReactions = false;
      public boolean inu_createMenuExpanded(View v, float x, float y) {
          inu_needExpandReactions = true;
-@@ -33141,7 +33197,7 @@ private boolean createMenu(View v, boolean single, boolean listView, float x, fl
+@@ -33141,7 +33197,7 @@ public class ChatActivity extends BaseFragment implements
  
          // an on-chain offer's card has its Decline in this menu: a long press opens it too, not the selection mode
          final boolean onchainOfferCard = message.messageOwner != null && message.messageOwner.action instanceof TLRPC.TL_messageActionStarGiftOnchainOffer;
@@ -164,7 +164,7 @@ index a8ee11e2cd..aef1187968 100644
              if (getParentActivity() == null) {
                  return false;
              }
-@@ -33328,10 +33384,11 @@ public void setAutoDeleteHistory(int time, int action) {
+@@ -33328,10 +33384,11 @@ public class ChatActivity extends BaseFragment implements
  
              updateScrimSourceBitmap();
  
@@ -179,7 +179,7 @@ index a8ee11e2cd..aef1187968 100644
  
              boolean addGap = false;
  
-@@ -34505,7 +34562,20 @@ public void dismiss() {
+@@ -34505,7 +34562,20 @@ public class ChatActivity extends BaseFragment implements
              if (reactionsLayout != null) {
                  reactionsLayout.setParentLayout(scrimPopupContainerLayout);
              }
@@ -201,7 +201,7 @@ index a8ee11e2cd..aef1187968 100644
                  @Override
                  public void dismiss() {
                      super.dismiss();
-@@ -34532,7 +34602,8 @@ public void dismiss() {
+@@ -34532,7 +34602,8 @@ public class ChatActivity extends BaseFragment implements
  
                  @Override
                  public void dismiss(boolean animated) {
@@ -211,7 +211,7 @@ index a8ee11e2cd..aef1187968 100644
                      if (finalReactionsLayout1 != null) {
                          finalReactionsLayout1.dismissParent(animated);
                      }
-@@ -34596,7 +34667,7 @@ public void dismiss(boolean animated) {
+@@ -34596,7 +34667,7 @@ public class ChatActivity extends BaseFragment implements
              } else {
                  popupY = inBubbleMode ? 0 : AndroidUtilities.statusBarHeight;
              }
@@ -220,7 +220,7 @@ index a8ee11e2cd..aef1187968 100644
                  popupY = ChatHelper.reserveMenuRoomAbove(scrimPopupContainerLayout, popupY);
              }
              final int finalPopupX = scrimPopupX = popupX;
-@@ -34607,10 +34678,21 @@ public void dismiss(boolean animated) {
+@@ -34607,10 +34678,21 @@ public class ChatActivity extends BaseFragment implements
                  if (scrimPopupWindow == null || fragmentView == null || scrimPopupWindow.isShowing() || !AndroidUtilities.isActivityRunning(getParentActivity())) {
                      return;
                  }
@@ -244,7 +244,7 @@ index a8ee11e2cd..aef1187968 100644
                  }
                  AndroidUtilities.runOnUIThread(() -> {
                      if (scrimPopupWindowItems != null && scrimPopupWindowItems.length > 0 && scrimPopupWindowItems[0] != null) {
-@@ -34628,7 +34710,7 @@ public void dismiss(boolean animated) {
+@@ -34628,7 +34710,7 @@ public class ChatActivity extends BaseFragment implements
              }
              chatListView.stopScroll();
              chatLayoutManager.setCanScrollVertically(false);
@@ -253,7 +253,7 @@ index a8ee11e2cd..aef1187968 100644
              hideHints(false);
              if (topUndoView != null) {
                  topUndoView.hide(true, 1);
-@@ -43058,6 +43140,7 @@ public void didPressCancelSendButton(ChatMessageCell cell) {
+@@ -43058,6 +43140,7 @@ public class ChatActivity extends BaseFragment implements
  
          @Override
          public void didLongPress(ChatMessageCell cell, float x, float y) {
@@ -265,7 +265,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.
 index 2f44b72cf5..f951beea91 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
-@@ -2166,7 +2166,7 @@ private void cancelHover() {
+@@ -2166,7 +2166,7 @@ public class ItemOptions {
          }
      }
  
@@ -278,7 +278,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawab
 index 0109af74fd..b2f156296c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/color/impl/BlurredBackgroundProviderImpl.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/color/impl/BlurredBackgroundProviderImpl.java
-@@ -117,8 +117,15 @@ public static BlurredBackgroundProvider messageMenuReactionsBackground(Theme.Res
+@@ -117,8 +117,15 @@ public class BlurredBackgroundProviderImpl {
      }
  
      public static BlurredBackgroundProvider messageMenuBackground(Theme.ResourcesProvider resourcesProvider) {

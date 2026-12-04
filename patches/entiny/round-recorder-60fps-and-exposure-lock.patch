@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCamer
 index fdab33a85c..5a5a615fe6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
-@@ -395,14 +395,14 @@ public void showCamera(boolean fromPaused) {
+@@ -395,14 +395,14 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
          progressView.setProgress(0f);
          showInitialPlaceholder();
          upload = new TelegramRoundVideoUpload(currentAccount, secretChat);
@@ -25,7 +25,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/Round
 index 60f0df217d..14c17efa55 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
-@@ -2828,6 +2828,7 @@ private static int getSourceCropSize(
+@@ -2828,6 +2828,7 @@ final class RoundVideoCameraController {
          if (cameraResolution == RoundVideoSession.CameraResolution.LOW) {
              return outputResolution.getSize();
          }
@@ -37,7 +37,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/Round
 index f5d72731ef..be29f38c83 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCodecRecorder.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCodecRecorder.java
-@@ -329,7 +329,7 @@ private void createAudioEncoder() throws IOException {
+@@ -329,7 +329,7 @@ final class RoundVideoCodecRecorder implements RoundVideoGlProcessor.FrameTiming
          int audioBufferSize = Math.max(minBufferSize * 4, 16_384);
          MediaFormat format = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_AAC, AUDIO_SAMPLE_RATE, 1);
          format.setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC);
@@ -46,7 +46,7 @@ index f5d72731ef..be29f38c83 100644
          format.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, audioBufferSize);
          audioCodec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC);
          diagnostics.log("audio encoder configure: codec=" + audioCodec.getName()
-@@ -337,7 +337,7 @@ private void createAudioEncoder() throws IOException {
+@@ -337,7 +337,7 @@ final class RoundVideoCodecRecorder implements RoundVideoGlProcessor.FrameTiming
                  + ", minBufferSize=" + minBufferSize
                  + ", audioBufferSize=" + audioBufferSize);
          audioCodec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
@@ -59,7 +59,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/Round
 index 07a9c02f8c..ecfa990ee6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoSession.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoSession.java
-@@ -37,7 +37,8 @@ public enum OutputResolution {
+@@ -37,7 +37,8 @@ public final class RoundVideoSession {
          /** 480 x 480 output. */
          P480(480),
          /** 360 x 360 output. */

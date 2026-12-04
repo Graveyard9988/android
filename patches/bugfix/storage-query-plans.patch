@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataControl
 index 2663278d1c..cbdbb0b0ad 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-@@ -5608,7 +5608,7 @@ public void increasePeerRaiting(long dialogId) {
+@@ -5608,7 +5608,7 @@ public class MediaDataController extends BaseController {
              try {
                  int lastTime = 0;
                  int lastMid = 0;
@@ -15,7 +15,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.
 index f3a7edd7a7..f0d8a67c39 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -4193,7 +4193,7 @@ public void loadUnreadMessages() {
+@@ -4193,7 +4193,7 @@ public class MessagesStorage extends BaseController {
                              if (chat != null && (ChatObject.isNotInChat(chat) || chat.min || chat.migrated_to != null)) {
                                  long did = -chat.id;
                                  database.executeFast("UPDATE dialogs SET unread_count = 0 WHERE did = " + did).stepThis().dispose();
@@ -24,7 +24,7 @@ index f3a7edd7a7..f0d8a67c39 100644
                                  chats.remove(a);
                                  a--;
                                  pushDialogs.remove(did);
-@@ -9356,9 +9356,9 @@ public void getUnreadMention(long dialog_id, long topicId, int expectedCount, In
+@@ -9356,9 +9356,9 @@ public class MessagesStorage extends BaseController {
              try {
                  int result;
                  if (topicId != 0) {
@@ -36,7 +36,7 @@ index f3a7edd7a7..f0d8a67c39 100644
                  }
                  if (cursor.next() && cursor.intValue(1) == expectedCount) {
                      result = cursor.intValue(0);
-@@ -15343,25 +15343,25 @@ private ArrayList<Long> markMessagesAsDeletedInternal(long dialogId, ArrayList<I
+@@ -15343,25 +15343,25 @@ public class MessagesStorage extends BaseController {
                  for (int i = 0; i < 5; i++) {
                      if (i == 0) {
                          if (dialogId != 0) {
@@ -69,7 +69,7 @@ index f3a7edd7a7..f0d8a67c39 100644
                      }
                      TLRPC.TL_messageEmpty emptyMessage = new TLRPC.TL_messageEmpty();
                      NativeByteBuffer data = new NativeByteBuffer(emptyMessage.getObjectSize());
-@@ -15369,9 +15369,8 @@ private ArrayList<Long> markMessagesAsDeletedInternal(long dialogId, ArrayList<I
+@@ -15369,9 +15369,8 @@ public class MessagesStorage extends BaseController {
  
                      state.requery();
                      state.bindByteBuffer(1, data);

@@ -1,23 +1,29 @@
 use crate::{
     Result,
+    patch_stack::{self as stack, git},
     repo::{native, read, success, walk},
 };
 use regex::Regex;
-use std::{collections::BTreeSet, path::Path, process::Command};
+use std::{collections::BTreeSet, path::Path};
 
 const JAVA: &str = "worktree/TMessagesProj/src/main/java";
 
-/// First conflicted revisions of the stack, `--snapshot` picks up the working copy first.
-pub fn roots(root: &Path, args: &[String]) -> Result<bool> {
-    let mut command = Command::new("jj");
-    command.arg("-R").arg(root.join("worktree"));
-    if !args.iter().any(|arg| arg == "--snapshot") {
-        command.arg("--ignore-working-copy");
+/// The patch a stopped rebase sits on and the files it still has to resolve.
+pub fn stopped(root: &Path) -> Result<bool> {
+    let dir = root.join("worktree");
+    if !stack::rebasing(&dir)? {
+        success("No rebase in progress");
+        return Ok(true);
     }
-    let status = command
-        .args(["log", "-r", "roots(conflicts() & ::inugram)"])
-        .status()?;
-    Ok(status.success())
+    println!(
+        "{}",
+        git(&dir, &["log", "-1", "--format=%h %s", "REBASE_HEAD"])?
+    );
+    println!(
+        "{}",
+        git(&dir, &["diff", "--name-only", "--diff-filter=U"])?
+    );
+    Ok(false)
 }
 
 fn last_line(text: &str, pattern: &str) -> Result<Option<usize>> {

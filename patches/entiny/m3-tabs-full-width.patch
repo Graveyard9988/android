@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassT
 index 1bd6f0148f..ab5d5a8c0c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
-@@ -703,9 +703,18 @@ public void setAttachBotUser(TLRPC.User user, int currentAccount) {
+@@ -703,9 +703,18 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
          }
          avatarDrawable.setInfo(currentAccount, user);
          backupImageView.setForUserOrChat(user, avatarDrawable);
@@ -24,7 +24,7 @@ index 1bd6f0148f..ab5d5a8c0c 100644
          backupImageView.setColorFilter(null);
          needUpdateBackupViewColor = false;
          invalidate();
-@@ -718,12 +727,17 @@ public void inu_setMaterialTabs() {
+@@ -718,12 +727,17 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
      public void inu_setMaterialTabs() {
          inu_materialTabs = true;
          final int iconSize = (int) M3MainTabsHelper.ICON_SIZE;
@@ -44,7 +44,7 @@ index 1bd6f0148f..ab5d5a8c0c 100644
          }
          textView.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, M3MainTabsHelper.LABEL_HEIGHT, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, M3MainTabsHelper.LABEL_TOP_MARGIN, 0, 0));
          M3MainTabsHelper.applyTabRipple(this, colorSelected);
-@@ -742,11 +756,17 @@ public void setMainTabsCompact(boolean compact) {
+@@ -742,11 +756,17 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
              setContentDescription(null);
          }
  
@@ -69,7 +69,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b
 index 621ee3332e..b8861d8338 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -514,7 +514,8 @@ public boolean onTouchEvent(android.view.MotionEvent event) {
+@@ -514,7 +514,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          tabsBarContainer.setClipChildren(false);
          tabsBarContainer.setClipToPadding(false);
          tabsBarContainer.setPadding(dp(2), 0, dp(2), 0);
@@ -79,7 +79,7 @@ index 621ee3332e..b8861d8338 100644
          if (searchTabContainer != null) {
              LinearLayout.LayoutParams searchParams = new LinearLayout.LayoutParams(dp(52), dp(52));
              searchParams.setMarginStart(-dp(Math.max(0, mainTabsMargin - 4)));
-@@ -523,7 +524,7 @@ public boolean onTouchEvent(android.view.MotionEvent event) {
+@@ -523,7 +524,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
              tabsBarContainer.addView(searchTabContainer, searchParams);
          }
          tabsBarContainer.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> repositionSearchButton());
@@ -88,7 +88,7 @@ index 621ee3332e..b8861d8338 100644
          tabsViewWrapper.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> repositionSearchButton());
          tabsViewWrapper.setClipToPadding(false);
          M3MainTabsHelper.applyTabsWrapper(tabsViewWrapper);
-@@ -1252,6 +1253,10 @@ private void checkUi_tabsPosition() {
+@@ -1252,6 +1253,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
  
      private void repositionSearchButton() {
          if (tabsView == null || tabsViewWrapper == null || tabsBarContainer == null) return;

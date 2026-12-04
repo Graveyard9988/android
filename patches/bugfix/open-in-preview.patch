@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 6938a1012b..01dc176f8c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -13335,7 +13335,7 @@ public void processInlineBotContextPM(TLRPC.TL_inlineBotSwitchPM object) {
+@@ -13335,7 +13335,7 @@ public class ChatActivity extends BaseFragment implements
          }
      }
  
@@ -11,7 +11,7 @@ index 6938a1012b..01dc176f8c 100644
          if (getParentActivity() == null || getContext() == null) {
              return;
          }
-@@ -21821,6 +21821,7 @@ public void onActivityResultFragment(int requestCode, int resultCode, Intent dat
+@@ -21821,6 +21821,7 @@ public class ChatActivity extends BaseFragment implements
                  ((ChatAttachAlertRichLayout) chatAttachAlert.getCurrentAttachLayout()).onExternalDocumentPicked(data);
                  return;
              } else if (requestCode == 1) {
@@ -23,7 +23,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAl
 index d9f2edac43..58f4dd566e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -1148,7 +1148,7 @@ protected void setBlur3Capture(RecyclerListView iBlur3Capture) {
+@@ -1148,7 +1148,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
  
      public boolean restrictEphemeralMessageTypes;
  
@@ -48,7 +48,7 @@ index feb187c494..0d0b1dc333 100644
      public static HashMap<Object, Object> selectedPhotos = new HashMap<>();
      public static ArrayList<Object> selectedPhotosOrder = new ArrayList<>();
      public static int lastImageId = -1;
-@@ -2067,7 +2068,9 @@ private void resetRecordState() {
+@@ -2067,7 +2068,9 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
          AndroidUtilities.unlockOrientation(AndroidUtilities.findActivity(getContext()));
      }
  
@@ -59,7 +59,7 @@ index feb187c494..0d0b1dc333 100644
          if (entry != null) {
              cameraPhotos.add(entry);
              selectedPhotos.put(entry.imageId, entry);
-@@ -2132,6 +2135,9 @@ public void openPhotoViewer(MediaController.PhotoEntry entry, final boolean same
+@@ -2132,6 +2135,9 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
              arrayList = getAllPhotosArray();
              index = cameraPhotos.size() - 1;
          }
@@ -69,7 +69,7 @@ index feb187c494..0d0b1dc333 100644
          if (parentAlert.getAvatarFor() != null && entry != null) {
              parentAlert.getAvatarFor().isVideo = entry.isVideo;
          }
-@@ -3404,6 +3410,9 @@ public void onMenuItemClick(int id) {
+@@ -3404,6 +3410,9 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                  parentAlert.getPhotoPreviewLayout().invalidateGroupsView();
              }
          } else if (id == open_in) {

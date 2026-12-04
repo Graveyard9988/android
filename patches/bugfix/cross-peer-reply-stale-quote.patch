@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index e77408b2d0..2157c5b3de 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -35565,6 +35565,7 @@ public void processSelectedOption(int option) {
+@@ -35565,6 +35565,7 @@ public class ChatActivity extends BaseFragment implements
                          }
                      }
                      replyingMessageObject = messageObject;

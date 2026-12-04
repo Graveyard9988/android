@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index 9892df0cd6..2a0832ba5b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -996,6 +996,8 @@ public void attach() {
+@@ -996,6 +996,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              if (pollButtonDrawable != null) {
                  pollButtonDrawable.attach();
              }
@@ -11,7 +11,7 @@ index 9892df0cd6..2a0832ba5b 100644
          }
  
          public void detach() {
-@@ -1005,6 +1007,8 @@ public void detach() {
+@@ -1005,6 +1007,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              if (pollButtonDrawable != null) {
                  pollButtonDrawable.detach();
              }
@@ -20,7 +20,7 @@ index 9892df0cd6..2a0832ba5b 100644
          }
  
          public void destroy() {
-@@ -6158,6 +6162,12 @@ private void checkImageReceiversAttachState() {
+@@ -6158,6 +6162,12 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                  }
                  animatedEmojiReplyStack = AnimatedEmojiSpan.update(AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, this, false, animatedEmojiReplyStack, drawCompactReply && compactReplyRow != null ? compactReplyRow.text : replyTextLayout);
                  animatedEmojiDescriptionStack = AnimatedEmojiSpan.update(AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, this, false, animatedEmojiDescriptionStack, descriptionLayout);
@@ -33,7 +33,7 @@ index 9892df0cd6..2a0832ba5b 100644
                  updateAnimatedEmojis();
              } else {
                  radialProgress.onDetachedFromWindow();
-@@ -6191,6 +6201,8 @@ private void checkImageReceiversAttachState() {
+@@ -6191,6 +6201,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                  AnimatedEmojiSpan.release(this, animatedEmojiDescriptionStack);
                  AnimatedEmojiSpan.release(this, animatedEmojiReplyStack);
                  AnimatedEmojiSpan.release(this, animatedEmojiStack);
@@ -42,7 +42,7 @@ index 9892df0cd6..2a0832ba5b 100644
              }
          }
  
-@@ -6625,6 +6637,8 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
+@@ -6625,6 +6637,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              captionOffsetX = 0;
              currentCaption = null;
              explanationLayout = null;
@@ -51,7 +51,7 @@ index 9892df0cd6..2a0832ba5b 100644
              if (poll != null) {
                  poll.explanationTitleLayout = null;
                  poll.currentExplanation = null;
-@@ -7736,7 +7750,9 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
+@@ -7736,7 +7750,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                                  restLines = restLinesCount;
                                  descriptionLayout = generateStaticLayout(text, Theme.chat_replyTextPaint, linkPreviewMaxWidth - (isRTL ? smallImageSide + 2 * smallSideMargin : 0), linkPreviewMaxWidth - smallImageSide - 2 * smallSideMargin, restLinesCount, maxLines);
                              }
@@ -62,7 +62,7 @@ index 9892df0cd6..2a0832ba5b 100644
  
                              int height = descriptionLayout.getLineBottom(descriptionLayout.getLineCount() - 1);
                              linkPreviewHeight += height;
-@@ -16987,7 +17003,9 @@ public void updateDrawState(TextPaint tp) {
+@@ -16987,7 +17003,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                          if (hasReplyQuote || getMessageObject().replyMessageObject != null && !getMessageObject().replyMessageObject.isSpoilersRevealed) {
                              SpoilerEffect.addSpoilers(this, replyTextLayout, replyTextOffset, replyTextOffset + (inu_isCustomSpoiler ? replySpoilerTextWidth : replyTextWidth), replySpoilersPool, replySpoilers);
                          }
@@ -77,7 +77,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessagePoll.j
 index 1a090875c8..150bec0467 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessagePoll.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessagePoll.java
-@@ -217,7 +217,9 @@ void setMessageContentIfPoll(final MessageObject messageObject, boolean messageI
+@@ -217,7 +217,9 @@ class ChatMessagePoll {
                          Theme.chat_replyNamePaint, maxWidth - dp(30), Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
                  cell.explanationLayout = new MessageObject.TextLayoutBlocks(messageObject, currentExplanation, Theme.chat_quoteTextPaint, explanationWidth - dp(11));
                  explanationHeight = cell.explanationLayout.textHeight() + dp(26 + 8 + 3) + (explanationContentHeight > 0 ? explanationContentHeight + dp(8 + 6) : 0);
@@ -92,7 +92,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedEmoj
 index 8c9db9f6e1..be39f8e731 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedEmojiSpan.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedEmojiSpan.java
-@@ -556,7 +556,6 @@ public static EmojiGroupedSpans update(int cacheType, View view, boolean invalid
+@@ -556,7 +556,6 @@ public class AnimatedEmojiSpan extends ReplacementSpan {
      public static EmojiGroupedSpans update(int cacheType, View view, boolean invalidateParent, EmojiGroupedSpans prev, boolean clone, Layout... layouts) {
          if (layouts == null || layouts.length <= 0) {
              if (prev != null) {
@@ -100,7 +100,7 @@ index 8c9db9f6e1..be39f8e731 100644
                  prev.release();
              }
              return null;
-@@ -746,7 +745,7 @@ public static LongSparseArray<AnimatedEmojiDrawable> update(int cacheType, View 
+@@ -746,7 +745,7 @@ public class AnimatedEmojiSpan extends ReplacementSpan {
                      }
                  }
                  if (!found) {

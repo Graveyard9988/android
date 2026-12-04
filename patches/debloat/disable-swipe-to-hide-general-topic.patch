@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java b/T
 index ca49267f81..5382400d8d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
-@@ -2463,6 +2463,9 @@ public int getMovementFlags(@NonNull RecyclerView recyclerView, RecyclerView.Vie
+@@ -2463,6 +2463,9 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
                  return makeMovementFlags(0, 0);
              }
              TLRPC.TL_forumTopic topic = forumTopics.get(position).topic;

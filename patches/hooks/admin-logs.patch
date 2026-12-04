@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.ja
 index 4b681682b0..556db15624 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -3089,6 +3089,9 @@ public MessageObject(int accountNum, TLRPC.TL_channelAdminLogEvent event, ArrayL
+@@ -3089,6 +3089,9 @@ public class MessageObject {
                  message.media.webpage.display_url = "";
                  message.media.webpage.url = "";
              }
@@ -12,7 +12,7 @@ index 4b681682b0..556db15624 100644
          } else if (event.action instanceof TLRPC.TL_channelAdminLogEventActionChangeEmojiStickerSet) {
              TLRPC.InputStickerSet newPack = ((TLRPC.TL_channelAdminLogEventActionChangeEmojiStickerSet) event.action).new_stickerset;
              TLRPC.InputStickerSet oldPack = ((TLRPC.TL_channelAdminLogEventActionChangeEmojiStickerSet) event.action).new_stickerset;
-@@ -3668,6 +3671,7 @@ public MessageObject(int accountNum, TLRPC.TL_channelAdminLogEvent event, ArrayL
+@@ -3668,6 +3671,7 @@ public class MessageObject {
                  messageObject.linkDescription = null;
                  messageObject.generateLinkDescription();
              }
@@ -24,7 +24,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChannelAdminLogActivity
 index 51c67be8bd..fa3c37b677 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChannelAdminLogActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChannelAdminLogActivity.java
-@@ -169,6 +169,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
+@@ -169,6 +169,7 @@ import java.util.ArrayList;
  import java.util.HashMap;
  import java.util.HashSet;
  
@@ -41,7 +41,7 @@ index 51c67be8bd..fa3c37b677 100644
      private LinearLayout emptyLayoutView;
      private ImageView emptyImageView;
      private TextView emptyView;
-@@ -514,6 +515,34 @@ public void reloadLastMessages() {
+@@ -514,6 +515,34 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
          });
      }
  
@@ -76,7 +76,7 @@ index 51c67be8bd..fa3c37b677 100644
      private void loadMessages(boolean reset) {
          if (loading) {
              return;
-@@ -929,7 +958,9 @@ public void onItemClick(final int id) {
+@@ -929,7 +958,9 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
              public void onItemClick(final int id) {
                  if (id == -1) {
                      finishFragment();
@@ -86,7 +86,7 @@ index 51c67be8bd..fa3c37b677 100644
              }
          });
  
-@@ -972,6 +1003,11 @@ public void onSearchPressed(EditText editText) {
+@@ -972,6 +1003,11 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
          });
          searchItem.setSearchFieldHint(getString(R.string.Search));
          searchItem.setSearchPaddingStart(7);
@@ -98,7 +98,7 @@ index 51c67be8bd..fa3c37b677 100644
          avatarContainer.setEnabled(false);
  
          avatarContainer.setTitle(currentChat.title);
-@@ -1633,7 +1669,7 @@ private void closeMenu() {
+@@ -1633,7 +1669,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
      private final static int OPTION_CALL = 17;
      private final static int OPTION_RESTRICT = 33;
      private final static int OPTION_REPORT_FALSE_POSITIVE = 34;
@@ -107,7 +107,7 @@ index 51c67be8bd..fa3c37b677 100644
  
      private boolean createMenu(View v) {
          return createMenu(v, 0, 0);
-@@ -1847,6 +1883,7 @@ public void onAutoDeleteHistory(int ttl, int action) {
+@@ -1847,6 +1883,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
                  options.add(OPTION_CALL);
              }
          }
@@ -115,7 +115,7 @@ index 51c67be8bd..fa3c37b677 100644
  
          boolean callbackSent = false;
  
-@@ -2103,11 +2140,14 @@ private void destroyTextureView() {
+@@ -2103,11 +2140,14 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
          roundVideoContainer.setVisibility(View.INVISIBLE);
      }
  

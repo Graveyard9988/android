@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/audio/Audio
 index 8a53e6b15b..2a8715c766 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/audio/AudioCapture.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/audio/AudioCapture.java
-@@ -67,6 +67,7 @@ interface Callback {
+@@ -67,6 +67,7 @@ final class AudioCapture {
  
      // Capture thread.
      private AudioRecord audioRecord;
@@ -10,7 +10,7 @@ index 8a53e6b15b..2a8715c766 100644
      private long capturedSamples;
      private long lastProgressMs;
  
-@@ -153,6 +154,7 @@ private void startCapture() {
+@@ -153,6 +154,7 @@ final class AudioCapture {
              if (audioRecord.getRecordingState() != AudioRecord.RECORDSTATE_RECORDING) {
                  throw new IllegalStateException("Unable to start AudioRecord");
              }
@@ -18,7 +18,7 @@ index 8a53e6b15b..2a8715c766 100644
              diagnostics.log("AudioRecord started: minBufferBytes=" + minimumBufferSize
                      + ", bufferBytes=" + audioRecordBufferSize
                      + ", sessionId=" + audioRecord.getAudioSessionId());
-@@ -210,6 +212,10 @@ private void stopCapture(@Nullable Exception failure) {
+@@ -210,6 +212,10 @@ final class AudioCapture {
          if (failure != null) {
              diagnostics.error("capture failed", failure);
          }

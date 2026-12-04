@@ -1,7 +1,4 @@
-use crate::{
-    Result,
-    repo::{self, read},
-};
+use crate::{Result, repo::read};
 use indexmap::IndexMap;
 use regex::Regex;
 use serde_json::{Map, Value};
@@ -14,7 +11,9 @@ use std::{
     process::{Command, Stdio},
 };
 
-pub const BOOKMARK: &str = "inugram";
+pub const BRANCH: &str = "inugram";
+const TRAILER: &str = "Entiny-Patch: ";
+const MARKER: &str = "entiny-commit:";
 
 pub struct Metadata {
     pub author: String,
@@ -26,7 +25,8 @@ pub type Manifest = IndexMap<String, Metadata>;
 
 pub struct Change {
     pub commit: String,
-    pub id: String,
+    pub path: Option<String>,
+    pub metadata: Metadata,
 }
 
 pub struct State(pub Map<String, Value>);
@@ -40,17 +40,12 @@ impl State {
             .ok_or_else(|| "stack state has no base".into())
     }
 
-    pub fn name(&self, id: &str) -> Option<&str> {
-        self.0.get("names")?.get(id)?.as_str()
+    pub fn get(&self, key: &str) -> Option<&str> {
+        self.0.get(key)?.as_str()
     }
 
-    pub fn set_name(&mut self, id: &str, path: &str) -> Result<()> {
-        self.0
-            .get_mut("names")
-            .and_then(Value::as_object_mut)
-            .ok_or("stack state has no names")?
-            .insert(id.to_owned(), path.into());
-        Ok(())
+    pub fn remove(&mut self, key: &str) {
+        self.0.remove(key);
     }
 
     pub fn set(&mut self, key: &str, value: &str) {
@@ -106,20 +101,6 @@ pub fn command(dir: &Path, program: &str, args: &[&str]) -> Result<String> {
 
 pub fn git(dir: &Path, args: &[&str]) -> Result<String> {
     Ok(command(dir, "git", args)?.trim().to_owned())
-}
-
-fn jj_raw(dir: &Path, args: &[&str]) -> Result<String> {
-    let mut all = vec!["--no-pager", "--color=never"];
-    all.extend_from_slice(args);
-    command(dir, "jj", &all)
-}
-
-pub fn jj(dir: &Path, args: &[&str]) -> Result<String> {
-    Ok(jj_raw(dir, args)?.trim().to_owned())
-}
-
-pub fn git_backend(dir: &Path) -> Result<PathBuf> {
-    Ok(jj(dir, &["--ignore-working-copy", "git", "root"])?.into())
 }
 
 pub fn validate_path(path: &str) -> Result<()> {
@@ -182,9 +163,9 @@ pub fn format_manifest(patches: &Manifest) -> String {
     )
 }
 
-pub fn stack_file(backend: &Path, name: &str) -> Result<PathBuf> {
+pub fn stack_file(dir: &Path, name: &str) -> Result<PathBuf> {
     Ok(git(
-        backend,
+        dir,
         &["rev-parse", "--path-format=absolute", "--git-path", name],
     )?
     .into())
@@ -209,16 +190,16 @@ pub fn fingerprint(root: &Path, manifest: &Manifest, text: &str) -> Result<Strin
     Ok(hex(hash.finalize().as_slice()))
 }
 
-pub fn read_state(backend: &Path) -> Result<Option<State>> {
-    let path = stack_file(backend, "inu-jj-stack.json")?;
+pub fn read_state(dir: &Path) -> Result<Option<State>> {
+    let path = stack_file(dir, "entiny-stack.json")?;
     if !path.exists() {
         return Ok(None);
     }
     Ok(Some(State(serde_json::from_str(&read(&path)?)?)))
 }
 
-pub fn write_state(backend: &Path, state: &State) -> Result<()> {
-    let path = stack_file(backend, "inu-jj-stack.json")?;
+pub fn write_state(dir: &Path, state: &State) -> Result<()> {
+    let path = stack_file(dir, "entiny-stack.json")?;
     let mut temp = path.clone().into_os_string();
     temp.push(".tmp");
     fs::write(&temp, serde_json::to_string_pretty(&state.0)? + "\n")?;
@@ -226,132 +207,128 @@ pub fn write_state(backend: &Path, state: &State) -> Result<()> {
     Ok(())
 }
 
-pub fn changes(dir: &Path, base: &str, tip: &str) -> Result<Vec<Change>> {
-    let range = format!("{base}..{tip}");
-    let raw = jj(
-        dir,
-        &[
-            "--ignore-working-copy",
-            "log",
-            "-r",
-            &range,
-            "--reversed",
-            "--no-graph",
-            "-T",
-            r#"commit_id ++ " " ++ change_id ++ "\n""#,
-        ],
-    )?;
-    let backend = git_backend(dir)?;
-    let mut parent = git(&backend, &["rev-parse", base])?;
-    let changes = raw
-        .lines()
-        .map(|line| {
-            let (commit, id) = line.split_once(' ').ok_or("could not read the jj stack")?;
-            Ok(Change {
-                commit: commit.to_owned(),
-                id: id.to_owned(),
-            })
-        })
-        .collect::<Result<Vec<_>>>()?;
-    let last = jj(
-        dir,
-        &[
-            "--ignore-working-copy",
-            "log",
-            "-r",
-            tip,
-            "--no-graph",
-            "-T",
-            "commit_id",
-        ],
-    )?;
-    if !repo::is_commit(&last) {
-        return Err("Expected one stack tip".into());
-    }
-    let history = git(
-        &backend,
-        &[
-            "rev-list",
-            "--reverse",
-            "--parents",
-            &format!("{base}..{last}"),
-        ],
-    )?;
-    let history = history.lines().collect::<Vec<_>>();
-    if history.len() != changes.len() {
-        return Err("Git and Jujutsu stack lengths differ".into());
-    }
-    for (line, change) in history.iter().zip(&changes) {
-        if *line != format!("{} {parent}", change.commit) {
-            return Err("The patch stack must be a linear chain over its base".into());
-        }
-        parent = change.commit.clone();
-    }
-    Ok(changes)
+pub fn is_ancestor(dir: &Path, ancestor: &str, tip: &str) -> bool {
+    git(dir, &["merge-base", "--is-ancestor", ancestor, tip]).is_ok()
 }
 
-pub fn commit_metadata(
-    backend: &Path,
-    base: &str,
-    tip: &str,
-) -> Result<IndexMap<String, Metadata>> {
+pub fn rebasing(dir: &Path) -> Result<bool> {
+    Ok(stack_file(dir, "rebase-merge")?.exists() || stack_file(dir, "rebase-apply")?.exists())
+}
+
+/// The base the branch really sits on, a finished rebase moves it before the next export.
+pub fn current_base(dir: &Path, state: &State) -> Result<String> {
+    match state.get("target") {
+        Some(target) if is_ancestor(dir, target, BRANCH) => Ok(target.to_owned()),
+        _ => state.base(),
+    }
+}
+
+fn split_message(raw: &str) -> (String, Option<String>) {
+    let raw = raw.strip_suffix('\n').unwrap_or(raw);
+    let trailer = raw
+        .rsplit_once('\n')
+        .and_then(|(head, last)| Some((head, last.strip_prefix(TRAILER)?)));
+    match trailer {
+        Some((head, path)) => (
+            head.strip_suffix('\n').unwrap_or(head).to_owned(),
+            Some(path.trim().to_owned()),
+        ),
+        None => (raw.to_owned(), None),
+    }
+}
+
+pub fn with_trailer(message: &str, path: &str) -> String {
+    format!("{message}\n\n{TRAILER}{path}\n")
+}
+
+pub fn changes(dir: &Path, base: &str, tip: &str) -> Result<Vec<Change>> {
     let raw = command(
-        backend,
+        dir,
         "git",
         &[
             "log",
+            "--reverse",
+            "--topo-order",
             "-z",
-            "--format=%H%x00%an%x00%ae%x00%aI%x00%B",
+            "--format=%H%x00%P%x00%an%x00%ae%x00%aI%x00%B",
             &format!("{base}..{tip}"),
         ],
     )?;
+    let mut parent = git(
+        dir,
+        &["rev-parse", "--verify", &format!("{base}^{{commit}}")],
+    )?;
     let fields = raw.split('\0').collect::<Vec<_>>();
-    Ok(fields
-        .as_chunks::<5>()
+    fields
+        .as_chunks::<6>()
         .0
         .iter()
-        .map(|c| {
-            let message = c[4].strip_suffix('\n').unwrap_or(c[4]);
-            (
-                c[0].to_owned(),
-                Metadata {
-                    author: format!("{} {}", c[1], c[2]),
-                    date: c[3].to_owned(),
-                    message: message.to_owned(),
+        .map(|[commit, parents, name, email, date, body]| {
+            if *parents != parent {
+                return Err("The patch stack must be a linear chain over its base".into());
+            }
+            parent = (*commit).to_owned();
+            let (message, path) = split_message(body);
+            Ok(Change {
+                commit: (*commit).to_owned(),
+                path,
+                metadata: Metadata {
+                    author: format!("{name} {email}"),
+                    date: (*date).to_owned(),
+                    message,
                 },
-            )
+            })
         })
-        .collect())
+        .collect()
 }
 
-pub fn needs_git_diff() -> Result<Regex> {
-    Ok(Regex::new(
-        r"(?m)^Binary files .* differ\r?$|^(?:index .* |(?:new|deleted) file mode )040000\r?$",
-    )?)
-}
-
-pub fn generate_patch(dir: &Path, backend: &Path, commit: &str, binary: &Regex) -> Result<String> {
-    let diff = jj_raw(
+pub fn generate_patches(dir: &Path, changes: &[Change]) -> Result<Vec<String>> {
+    let input = changes
+        .iter()
+        .map(|change| format!("{}\n", change.commit))
+        .collect::<String>();
+    let format = format!("--format={MARKER}%H");
+    let output = run(
         dir,
-        &["--ignore-working-copy", "diff", "--git", "-r", commit],
-    )?;
-    if !binary.is_match(&diff) {
-        return Ok(diff);
-    }
-    command(
-        backend,
         "git",
         &[
-            "diff",
+            "diff-tree",
+            "--stdin",
+            "--always",
+            "-r",
+            "-p",
             "--binary",
-            "--full-index",
+            "--abbrev=10",
+            "--no-renames",
             "--no-ext-diff",
+            "--no-textconv",
             "--submodule=short",
             "--ignore-submodules=none",
-            &format!("{commit}^"),
-            commit,
+            &format,
         ],
-    )
+        &[],
+        Some(input.as_bytes()),
+    )?;
+    let mut patches: Vec<String> = Vec::new();
+    for line in output.split_inclusive('\n') {
+        if let Some(commit) = line.strip_prefix(MARKER) {
+            if changes.get(patches.len()).map(|c| c.commit.as_str()) != Some(commit.trim_end()) {
+                return Err("git diff-tree returned commits out of order".into());
+            }
+            patches.push(String::new());
+            continue;
+        }
+        let Some(patch) = patches.last_mut() else {
+            return Err("git diff-tree returned output before a commit".into());
+        };
+        if !patch.is_empty() || line != "\n" {
+            patch.push_str(line);
+        }
+    }
+    if patches.len() != changes.len() {
+        return Err("git diff-tree skipped part of the stack".into());
+    }
+    Ok(patches)
 }
 
 pub fn apply_patch(

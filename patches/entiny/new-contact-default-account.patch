@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewContactBottomSheet.j
 index feb764885c..239059997a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/NewContactBottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/NewContactBottomSheet.java
-@@ -1340,10 +1340,8 @@ public static boolean saveContact(
+@@ -1340,10 +1340,8 @@ public class NewContactBottomSheet extends BottomSheet implements AdapterView.On
          if (into != null) {
              builder.withValue(ContactsContract.RawContacts.ACCOUNT_TYPE, into.type);
              builder.withValue(ContactsContract.RawContacts.ACCOUNT_NAME, into.name);
@@ -14,7 +14,7 @@ index feb764885c..239059997a 100644
  
          ops.add(builder.build());
  
-@@ -1355,7 +1353,7 @@ public static boolean saveContact(
+@@ -1355,7 +1353,7 @@ public class NewContactBottomSheet extends BottomSheet implements AdapterView.On
              op = op.withValue(ContactsContract.CommonDataKinds.StructuredName.GIVEN_NAME, firstName);
          }
          if (!TextUtils.isEmpty(lastName)) {
@@ -23,7 +23,7 @@ index feb764885c..239059997a 100644
          }
          ops.add(op.build());
  
-@@ -1383,8 +1381,12 @@ public static boolean saveContact(
+@@ -1383,8 +1381,12 @@ public class NewContactBottomSheet extends BottomSheet implements AdapterView.On
              final ContentResolver resolver = context.getContentResolver();
              resolver.applyBatch(ContactsContract.AUTHORITY, ops);
              return true;

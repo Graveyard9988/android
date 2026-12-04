@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.
 index a242b01463..8eb790af87 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -2701,7 +2701,7 @@ public void onAnimationEnd(Animator animation) {
+@@ -2701,7 +2701,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                  hasAudioFocus = 0;
                  int index = -1;
                  if (voiceMessagesPlaylist != null) {
@@ -11,7 +11,7 @@ index a242b01463..8eb790af87 100644
                          voiceMessagesPlaylist.remove(index);
                          voiceMessagesPlaylistMap.remove(lastFile.getId());
                          if (voiceMessagesPlaylist.isEmpty()) {
-@@ -3114,6 +3114,11 @@ private void playNextMessageWithoutOrder(boolean byStop) {
+@@ -3114,6 +3114,11 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
          }
  
          boolean last = traversePlaylist(currentPlayList, isPlaylistOrderReversed() ? +1 : -1);
@@ -23,7 +23,7 @@ index a242b01463..8eb790af87 100644
          if (last && byStop && SharedConfig.repeatMode == 0 && !forceLoopCurrentPlaylist) {
              if (audioPlayer != null || videoPlayer != null) {
                  if (audioPlayer != null) {
-@@ -3230,7 +3235,7 @@ protected void checkIsNextMediaFileDownloaded() {
+@@ -3230,7 +3235,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
      }
  
      private void checkIsNextVoiceFileDownloaded(int currentAccount) {
@@ -32,7 +32,7 @@ index a242b01463..8eb790af87 100644
              return;
          }
          MessageObject nextAudio = voiceMessagesPlaylist.get(1);
-@@ -3249,7 +3254,7 @@ private void checkIsNextVoiceFileDownloaded(int currentAccount) {
+@@ -3249,7 +3254,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
      }
  
      private void checkIsNextMusicFileDownloaded(int currentAccount) {

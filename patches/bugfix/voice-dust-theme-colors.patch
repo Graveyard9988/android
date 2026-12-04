@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecordedAudi
 index 733baf8e2a..ac2869cbd6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecordedAudioPlayerView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecordedAudioPlayerView.java
-@@ -715,6 +715,7 @@ private void drawInNew(Canvas canvas, RectF rect, float progress) {
+@@ -715,6 +715,7 @@ public class RecordedAudioPlayerView extends View {
          final int accent = accentColor();
          final int handleColor = handleColorFor(accent);
          final int barColor = androidx.core.graphics.ColorUtils.blendARGB(accent, 0xFFFFFFFF, 0.46f);
@@ -10,7 +10,7 @@ index 733baf8e2a..ac2869cbd6 100644
          trimT.set(trimming);
          final float press = playPressT.set(playPressed);
          final float handlePress = handlePressT.set(trimming);
-@@ -897,7 +898,6 @@ private void drawInNew(Canvas canvas, RectF rect, float progress) {
+@@ -897,7 +898,6 @@ public class RecordedAudioPlayerView extends View {
          } else {
              canvas.clipRect(selL + dp(2), capRect.top, selR - dp(2), capRect.bottom, android.graphics.Region.Op.DIFFERENCE);
          }

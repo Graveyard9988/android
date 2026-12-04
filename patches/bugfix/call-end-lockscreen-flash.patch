@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPWin
 index 1c86960e5c..b4bfe954f5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPWindowView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPWindowView.java
-@@ -3,6 +3,7 @@
+@@ -3,6 +3,7 @@ package org.telegram.ui.Components.voip;
  import android.animation.Animator;
  import android.animation.AnimatorListenerAdapter;
  import android.app.Activity;
@@ -10,7 +10,7 @@ index 1c86960e5c..b4bfe954f5 100644
  import android.content.Context;
  import android.content.pm.ActivityInfo;
  import android.graphics.PixelFormat;
-@@ -129,6 +130,7 @@ public void finish(long animDuration) {
+@@ -129,6 +130,7 @@ public class VoIPWindowView extends FrameLayout {
              VoIPFragment.clearInstance();
  
              if (lockOnScreen) {
@@ -18,7 +18,7 @@ index 1c86960e5c..b4bfe954f5 100644
                  try {
                      WindowManager wm = (WindowManager) activity.getSystemService(Context.WINDOW_SERVICE);
                      wm.removeView(VoIPWindowView.this);
-@@ -144,6 +146,7 @@ public void onAnimationEnd(Animator animation) {
+@@ -144,6 +146,7 @@ public class VoIPWindowView extends FrameLayout {
                          notificationsLocker.unlock();
                          AndroidUtilities.unlockOrientation(activity);
                          if (getParent() != null) {
@@ -26,7 +26,7 @@ index 1c86960e5c..b4bfe954f5 100644
                              WindowManager wm = (WindowManager) activity.getSystemService(Context.WINDOW_SERVICE);
                              setVisibility(View.GONE);
                              try {
-@@ -207,8 +210,16 @@ public void requestFullscreen(boolean request) {
+@@ -207,8 +210,16 @@ public class VoIPWindowView extends FrameLayout {
  
      }
  
@@ -47,7 +47,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/T
 index 023944dea2..a4665008ee 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -7308,6 +7308,7 @@ protected void onUserLeaveHint() {
+@@ -7308,6 +7308,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
      @Override
      protected void onResume() {
          super.onResume();

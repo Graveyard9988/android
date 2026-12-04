@@ -4,7 +4,7 @@
 
 # entinyGram
 
-an independent Jujutsu patchset on top of official Telegram and Inugram.
+an independent patchset on top of official Telegram and Inugram.
 
 [download](https://github.com/entinyGram/android/releases) · [website](https://entaytion.is-a.dev/entinygram) · [channel](https://t.me/entinyGram) · [donate](https://entaytion.is-a.dev/donate)
 
@@ -39,7 +39,7 @@ cd entinyGram
 cargo entiny setup
 ```
 
-Install Git, Rust, and Jujutsu before running local setup. Project tools live in `tools/entiny` and run as `cargo entiny <command>` from the repository root. Edit stock patches in `worktree/`. Local setup links resources and prepares submodules in the same directory. Local Gradle builds include uncommitted stock edits. Finish the build before switching or rebasing the shared workspace. The [patch workflow](docs/skills/patches/SKILL.md) describes how to edit the stack and regenerate the ordered manifest and diffs.
+Install Git and Rust before running local setup. Project tools live in `tools/entiny` and run as `cargo entiny <command>` from the repository root. Edit stock patches in `worktree/`. Local setup links resources and prepares submodules in the same directory. Local Gradle builds include uncommitted stock edits. Finish the build before switching or rebasing the shared workspace. The [patch workflow](docs/skills/patches/SKILL.md) describes how to edit the stack and regenerate the ordered manifest and diffs.
 
 ## credits
 

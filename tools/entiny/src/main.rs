@@ -54,7 +54,7 @@ const USAGE: &str = "usage: entiny <command>
   push-theme [light|dark|amoled ...] [-s <serial>] [--watch] [--clear]
   sync-badges-bundle
   generate-splash-art
-  rebase-conflicts [--snapshot]
+  rebase-conflicts
   forced-indexes
   leaks-report <dump> [--mat <path>] [--xmx 8g] [--out <dir>] [--no-run-mat]
   heap-probe <dump> <command> [args...]
@@ -97,7 +97,7 @@ fn run() -> Result<ExitCode> {
         "push-theme" => theme::push(&root, rest),
         "sync-badges-bundle" => badges::sync(&root),
         "generate-splash-art" => splash::generate(&root),
-        "rebase-conflicts" => conflicts::roots(&root, rest),
+        "rebase-conflicts" => conflicts::stopped(&root),
         "forced-indexes" => conflicts::forced_indexes(&root),
         "leaks-report" => leaks::report(rest),
         "heap-probe" => leaks::probe(&root, rest),

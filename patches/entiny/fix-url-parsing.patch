@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities
 index fbbb78485c..6913a88b56 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-@@ -1389,6 +1389,7 @@ public static boolean addLinksSafe(Spannable text, int mask, boolean internalOnl
+@@ -1389,6 +1389,7 @@ public class AndroidUtilities {
              for (int i = 0; i < newSpans.length; ++i) {
                  text.setSpan(newSpans[i], newText.getSpanStart(newSpans[i]), newText.getSpanEnd(newSpans[i]), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
              }
@@ -10,7 +10,7 @@ index fbbb78485c..6913a88b56 100644
          }
          return success;
      }
-@@ -1426,7 +1427,7 @@ public static boolean doSafe(Utilities.Callback0Return<Boolean> runnable, int ti
+@@ -1426,7 +1427,7 @@ public class AndroidUtilities {
  
      @Deprecated // use addLinksSafe
      public static boolean addLinks(Spannable text, int mask, boolean internalOnly, boolean removeOldReplacements) {
@@ -19,7 +19,7 @@ index fbbb78485c..6913a88b56 100644
              return false;
          }
          URLSpan[] old = text.getSpans(0, text.length(), URLSpan.class);
-@@ -1449,6 +1450,12 @@ public static boolean addLinks(Spannable text, int mask, boolean internalOnly, b
+@@ -1449,6 +1450,12 @@ public class AndroidUtilities {
          }
          for (int a = 0, N = links.size(); a < N; a++) {
              LinkSpec link = links.get(a);
@@ -36,7 +36,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/
 index 1f99e62163..372b9aa7d2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -14029,19 +14029,19 @@ public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
+@@ -14029,19 +14029,19 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      AboutLinkCell aboutLinkCell = (AboutLinkCell) holder.itemView;
                      if (position == userInfoRow) {
                          TLRPC.User user = userInfo.user != null ? userInfo.user : getMessagesController().getUser(userInfo.id);

@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index d75423d006..7e85a76f59 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -16196,6 +16196,13 @@ public void showFieldPanel(boolean show, MessageObject messageObjectToReply, Mes
+@@ -16196,6 +16196,13 @@ public class ChatActivity extends BaseFragment implements
                  if (messagePreviewParams.isEmpty() && editingMessageObject == null) {
                      messagePreviewParams = null;
                  }

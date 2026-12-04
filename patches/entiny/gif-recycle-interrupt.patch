@@ -2,15 +2,15 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
 index 373121d38c..dc6fb51a8b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
-@@ -1184,6 +1184,7 @@ private void runInternal() {
+@@ -1183,6 +1183,7 @@ public class ImageLoader {
+                 if (fistFrame) {
                      Bitmap bitmap = fileDrawable.getFrameAtTime(0, false);
  
-                     Thread.interrupted();
 +                    Thread.interrupted();
+                     Thread.interrupted();
                      fileDrawable.recycle();
                      if (bitmap == null) {
-                         onPostExecute(null);
-@@ -1683,6 +1684,7 @@ private Bitmap getVideoFrame(File file) {
+@@ -1683,6 +1684,7 @@ public class ImageLoader {
              try {
                  return fileDrawable.getFrameAtTime(0, true);
              } finally {

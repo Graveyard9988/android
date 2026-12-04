@@ -10,7 +10,7 @@ index 5321fd3f6d..31147f8b0e 100644
  
      private ItemTouchHelper itemTouchHelper;
      private ActionBarMenuItem shareMenuItem;
-@@ -490,6 +491,8 @@ public void onItemClick(int id) {
+@@ -490,6 +491,8 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                  ConnectionsManager.setProxySettings(useProxySettings, SharedConfig.currentProxy.settings);
              } else if (position == proxyAddRow) {
                  presentFragment(new ProxySettingsActivity());
@@ -19,7 +19,7 @@ index 5321fd3f6d..31147f8b0e 100644
              } else if (position == deleteAllRow) {
                  AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
                  builder.setMessage(getString(R.string.DeleteAllProxiesConfirm));
-@@ -674,6 +677,7 @@ private void updateRows(boolean notify) {
+@@ -674,6 +677,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
              proxyEndRow = -1;
          }
          proxyAddRow = rowCount++;
@@ -27,7 +27,7 @@ index 5321fd3f6d..31147f8b0e 100644
          proxyShadowRow = rowCount++;
          if (proxyList.size() >= 10) {
              deleteAllRow = rowCount++;
-@@ -857,7 +861,9 @@ public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
+@@ -857,7 +861,9 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                      TextSettingsCell textCell = (TextSettingsCell) holder.itemView;
                      ThemeBind.textColor(textCell.getTextView(), Theme.key_windowBackgroundWhiteBlackText);
                      if (position == proxyAddRow) {
@@ -38,7 +38,7 @@ index 5321fd3f6d..31147f8b0e 100644
                      } else if (position == deleteAllRow) {
                          ThemeBind.textColor(textCell.getTextView(), Theme.key_text_RedRegular);
                          textCell.setText(getString(R.string.DeleteAllProxies), false);
-@@ -955,7 +961,7 @@ public void onViewAttachedToWindow(RecyclerView.ViewHolder holder) {
+@@ -955,7 +961,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
          @Override
          public boolean isEnabled(RecyclerView.ViewHolder holder) {
              int position = holder.getAdapterPosition();
@@ -47,7 +47,7 @@ index 5321fd3f6d..31147f8b0e 100644
          }
  
          @Override
-@@ -1010,6 +1016,8 @@ public long getItemId(int position) {
+@@ -1010,6 +1016,8 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                  return -10;
              } else if (position == rotationTimeoutInfoRow) {
                  return -11;
@@ -56,7 +56,7 @@ index 5321fd3f6d..31147f8b0e 100644
              } else if (position >= proxyStartRow && position < proxyEndRow) {
                  return proxyList.get(position - proxyStartRow).hashCode();
              } else {
-@@ -1021,7 +1029,7 @@ public int getItemViewType(int position) {
+@@ -1021,7 +1029,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
          public int getItemViewType(int position) {
              if (position == useProxyShadowRow || position == proxyShadowRow) {
                  return VIEW_TYPE_SHADOW;

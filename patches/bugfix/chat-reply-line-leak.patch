@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ReplyMessage
 index 7f85b376d5..f398d12080 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ReplyMessageLine.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ReplyMessageLine.java
-@@ -93,7 +93,7 @@ public void onViewDetachedFromWindow(@NonNull View v) {
+@@ -93,7 +93,7 @@ public class ReplyMessageLine {
                          emoji.detach();
                      }
                      if (sticker != null) {

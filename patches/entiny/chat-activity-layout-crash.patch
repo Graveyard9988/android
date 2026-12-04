@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 373de8e753..d929ab2cc5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -6815,15 +6815,11 @@ protected boolean hasSiblingChild(int position) {
+@@ -6815,15 +6815,11 @@ public class ChatActivity extends BaseFragment implements
              @Override
              public void onLayoutChildren(RecyclerView.Recycler recycler, RecyclerView.State state) {
                  applyNewsAnchorToLayout(this);

@@ -10,7 +10,7 @@ index 6414d47d5b..e63f7a12cb 100644
      String fileName;
      int w;
      int h;
-@@ -227,6 +228,10 @@ public void createCache() {
+@@ -227,6 +228,10 @@ public class BitmapsCache {
                  }
              }
  
@@ -21,7 +21,7 @@ index 6414d47d5b..e63f7a12cb 100644
              RandomAccessFile randomAccessFile = new RandomAccessFile(file, "rw");
  
              if (sharedTools == null) {
-@@ -373,8 +378,10 @@ public void createCache() {
+@@ -373,8 +378,10 @@ public class BitmapsCache {
              fileExist = true;
              checked = true;
          } catch (FileNotFoundException e) {
@@ -32,7 +32,7 @@ index 6414d47d5b..e63f7a12cb 100644
              e.printStackTrace();
          } finally {
              source.releaseForGenerateCache();
-@@ -573,7 +580,7 @@ private void closeCachedFile() {
+@@ -573,7 +580,7 @@ public class BitmapsCache {
      }
  
      public boolean needGenCache() {

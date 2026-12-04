@@ -1,55 +1,63 @@
 use crate::{
-    Result,
-    patch_stack::{self as stack, git, jj},
+    Result, import,
+    patch_stack::{self as stack, git},
     repo::{step, success, warn},
 };
-use std::path::Path;
+use std::{path::Path, process::Command};
 
 pub fn run(root: &Path, args: &[String]) -> Result<bool> {
     let Some(target) = args.first().filter(|t| !t.is_empty()) else {
         return Err("New upstream commit or 'latest' required".into());
     };
     let dir = root.join("worktree");
-    let backend = stack::git_backend(&dir)?;
-    let Some(mut state) = stack::read_state(&backend)? else {
+    let Some(mut state) = stack::read_state(&dir)? else {
         return Err("Run cargo entiny setup first".into());
     };
-    let conflicts = |base: &str| {
-        let revset = format!("({base}..{}) & conflicts()", stack::BOOKMARK);
-        jj(
-            &dir,
-            &["--ignore-working-copy", "log", "-r", &revset, "--count"],
-        )
-    };
-    let base = state.base()?;
-    if conflicts(&base)? != "0" {
-        return Err("Resolve the existing stack conflicts first".into());
+    if stack::rebasing(&dir)? {
+        return Err("A rebase is already in progress".into());
     }
-    if jj(&dir, &["log", "-r", "@", "--no-graph", "-T", "empty"])? != "true" {
-        return Err("Save your current change before rebasing".into());
-    }
-    let changes = stack::changes(&dir, &base, stack::BOOKMARK)?;
-    let Some(first) = changes.first() else {
+    import::ensure_clean(&dir, "Save your changes before rebasing", false)?;
+    let base = stack::current_base(&dir, &state)?;
+    if stack::changes(&dir, &base, stack::BRANCH)?.is_empty() {
         return Err("The stack is empty".into());
-    };
+    }
     step("Fetching upstream");
-    git(&backend, &["fetch", "upstream"])?;
+    git(&dir, &["fetch", "upstream"])?;
     let wanted = if target == "latest" {
         "upstream/HEAD"
     } else {
         target
     };
     let commit = git(
-        &backend,
+        &dir,
         &["rev-parse", "--verify", &format!("{wanted}^{{commit}}")],
     )?;
+    if stack::is_ancestor(&dir, &commit, &base) {
+        return Err(format!("{commit} is not newer than the current base").into());
+    }
     step(&format!("Rebasing stack onto {commit}"));
-    jj(&dir, &["rebase", "-s", &first.commit, "-o", &commit])?;
-    state.set("base", &commit);
-    stack::write_state(&backend, &state)?;
-    if conflicts(&commit)? != "0" {
+    state.set("base", &base);
+    state.set("target", &commit);
+    stack::write_state(&dir, &state)?;
+    let status = Command::new("git")
+        .current_dir(&dir)
+        .args([
+            "rebase",
+            "--empty=stop",
+            "--no-autosquash",
+            "--no-update-refs",
+            "--onto",
+            &commit,
+            &base,
+            stack::BRANCH,
+        ])
+        .status()?;
+    if !status.success() {
+        if !stack::rebasing(&dir)? {
+            return Err(format!("git rebase failed ({status})").into());
+        }
         warn(
-            "Resolve conflicts listed by jj log -r \"roots(conflicts() & ::inugram)\", then run cargo entiny export",
+            "Resolve the files listed by cargo entiny rebase-conflicts, run git rebase --continue, then cargo entiny export",
         );
         return Ok(false);
     }

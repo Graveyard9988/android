@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 4a3adc2e09..7323cca493 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -15312,6 +15312,22 @@ private void requestLinkPreviewCached(TL_account.getWebPagePreview req, Utilitie
+@@ -15312,6 +15312,22 @@ public class ChatActivity extends BaseFragment implements
          }
      }
  
@@ -25,7 +25,7 @@ index 4a3adc2e09..7323cca493 100644
      private void requestLinkPreview(TL_account.getWebPagePreview req, Utilities.Callback2<Boolean, TLRPC.WebPage> done) {
          cancelSearchLinks();
          linkSearchRequestId = getConnectionsManager().sendRequestTyped(req, AndroidUtilities::runOnUIThread, (response, error) -> {
-@@ -29578,9 +29594,9 @@ public static void fillActionModeMenu(Menu menu, TLRPC.EncryptedChat encryptedCh
+@@ -29578,9 +29594,9 @@ public class ChatActivity extends BaseFragment implements
          if (chat && encryptedChat == null) {
              menu.add(R.id.menu_groupbolditalic, R.id.menu_date, order++, LocaleController.getString(R.string.FormattedDate));
          }
@@ -42,7 +42,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivity
 index a625c7ef21..7c1f8b6d25 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -4275,6 +4275,7 @@ protected void onDraw(Canvas canvas) {
+@@ -4275,6 +4275,7 @@ public class ChatActivityEnterView extends FrameLayout implements
              attachButton.setContentDescription(getString(R.string.AccDescrAttachButton));
              updateFieldRight(1);
          }
@@ -50,7 +50,7 @@ index a625c7ef21..7c1f8b6d25 100644
  
          aiButton = new ImageView(context);
          aiButton.setImageDrawable(aiButtonIcon = new AiButtonDrawable(context));
-@@ -10643,6 +10644,12 @@ public void inu_toggleVideoMode() {
+@@ -10643,6 +10644,12 @@ public class ChatActivityEnterView extends FrameLayout implements
          setRecordVideoButtonVisible(!isInVideoMode(), true);
      }
  
@@ -63,7 +63,7 @@ index a625c7ef21..7c1f8b6d25 100644
      public void inu_startRecordingLocked(boolean video) {
          createRecordCircle();
          setRecordVideoButtonVisible(video, false);
-@@ -13364,6 +13371,7 @@ public void onAnimationCancel(Animator animation) {
+@@ -13364,6 +13371,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                  suggestButton.setTranslationX(shownSendButton ? -Math.max(0, sendButton.width() - dp(64)) : dp(42));
              }
          }
@@ -71,7 +71,7 @@ index a625c7ef21..7c1f8b6d25 100644
      }
  
      private void setSlowModeButtonVisible(boolean visible) {
-@@ -13396,8 +13404,15 @@ private void updateFieldRight(int attachVisible) {
+@@ -13396,8 +13404,15 @@ public class ChatActivityEnterView extends FrameLayout implements
              if (suggestButtonVisible) {
                  layoutParams.rightMargin += dp(48);
              }
@@ -88,7 +88,7 @@ index a625c7ef21..7c1f8b6d25 100644
                  layoutParams.rightMargin = dp(50);
              } else {
                  layoutParams.rightMargin = dp(2);
-@@ -13418,6 +13433,15 @@ private void updateFieldRight(int attachVisible) {
+@@ -13418,6 +13433,15 @@ public class ChatActivityEnterView extends FrameLayout implements
              layoutParams2.rightMargin = editingMessageObject == null ? Math.max(0, sendButton.width() - dp(DEFAULT_HEIGHT)) : 0;
              recordedAudioPanel.setLayoutParams(layoutParams2);
          }
@@ -108,7 +108,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/TranslateAle
 index 9338c14e4a..aba357affe 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/TranslateAlert3.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/TranslateAlert3.java
-@@ -534,7 +534,7 @@ public Header(Context context, Theme.ResourcesProvider resourcesProvider) {
+@@ -534,7 +534,7 @@ public class TranslateAlert3 extends BottomSheetWithRecyclerListView {
  
              layout1 = new LinearLayout(context);
              layout1.setOrientation(LinearLayout.HORIZONTAL);
@@ -117,7 +117,7 @@ index 9338c14e4a..aba357affe 100644
  
              text1View = new TextView(context);
              text1View.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
-@@ -578,14 +578,14 @@ public Header(Context context, Theme.ResourcesProvider resourcesProvider) {
+@@ -578,14 +578,14 @@ public class TranslateAlert3 extends BottomSheetWithRecyclerListView {
              emojifyTextView.setTypeface(AndroidUtilities.bold());
              emojifyTextView.setText(LocaleController.getString(R.string.AIEditorEmojify));
              emojifyContainer.addView(emojifyTextView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL, 3, -1, 2, 0));
@@ -134,7 +134,7 @@ index 9338c14e4a..aba357affe 100644
              ScaleStateListAnimator.apply(anotherExample, 0.025f, 1.5f);
  
              anotherExampleIcon = new ImageView(context);
-@@ -746,7 +746,11 @@ public Text(Context context, Theme.ResourcesProvider resourcesProvider) {
+@@ -746,7 +746,11 @@ public class TranslateAlert3 extends BottomSheetWithRecyclerListView {
                  @Override
                  protected void onDraw(Canvas canvas) {
                      final int w = moreView.getWidth() + dp(8);
@@ -147,7 +147,7 @@ index 9338c14e4a..aba357affe 100644
  
                      super.onDraw(canvas);
  
-@@ -755,8 +759,13 @@ protected void onDraw(Canvas canvas) {
+@@ -755,8 +759,13 @@ public class TranslateAlert3 extends BottomSheetWithRecyclerListView {
                      SquigglyLinesSpan.drawOnText(canvas, getLayout());
                      canvas.restore();
  
@@ -163,7 +163,7 @@ index 9338c14e4a..aba357affe 100644
                      canvas.restore();
                  }
              };
-@@ -785,7 +794,7 @@ protected void onDraw(Canvas canvas) {
+@@ -785,7 +794,7 @@ public class TranslateAlert3 extends BottomSheetWithRecyclerListView {
              final Paint.FontMetrics sfm = shortTextView.getPaint().getFontMetrics();
              shortTextView.getPaint().getTextBounds("x", 0, 1, xb);
              final float lineXCentre = (shortTextView.getIncludeFontPadding() ? -sfm.top : -sfm.ascent) + xb.top / 2f; // px from the row top
@@ -172,7 +172,7 @@ index 9338c14e4a..aba357affe 100644
  
              textView = new SpoilersTextView(context) {
                  @Override
-@@ -808,7 +817,7 @@ protected void onDraw(Canvas canvas) {
+@@ -808,7 +817,7 @@ public class TranslateAlert3 extends BottomSheetWithRecyclerListView {
              copyButton.setScaleType(ImageView.ScaleType.CENTER);
              copyButton.setContentDescription(getString(R.string.Copy));
              ScaleStateListAnimator.apply(copyButton);
@@ -181,7 +181,7 @@ index 9338c14e4a..aba357affe 100644
              copyButton.setVisibility(View.GONE);
  
              updateColors();
-@@ -892,6 +901,9 @@ public void set(CharSequence _text, boolean collapsed, View.OnClickListener clic
+@@ -892,6 +901,9 @@ public class TranslateAlert3 extends BottomSheetWithRecyclerListView {
              moreView.setOnClickListener(click);
              setClipChildren(collapsed);
  
@@ -191,7 +191,7 @@ index 9338c14e4a..aba357affe 100644
              shortTextView.setText(text);
              textView.setText(text);
              textView.setTextIsSelectable(!noforwards && (spans == null || spans.length == 0));
-@@ -935,6 +947,9 @@ private boolean needsBottomMargin() {
+@@ -935,6 +947,9 @@ public class TranslateAlert3 extends BottomSheetWithRecyclerListView {
              if (copyButton.getVisibility() != View.VISIBLE) return false;
              final Layout layout = textView.getLayout();
              if (layout.getLineCount() <= 0) return false;

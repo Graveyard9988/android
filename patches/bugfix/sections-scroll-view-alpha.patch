@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SectionsScro
 index eab2cee4e7..f519fac628 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SectionsScrollView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SectionsScrollView.java
-@@ -199,6 +199,10 @@ private float getChildY(View child) {
+@@ -199,6 +199,10 @@ public class SectionsScrollView extends ScrollView implements IBlur3Capture {
          if (!(child.getParent() instanceof View)) return child.getY();
          return getChildY((View) child.getParent()) + child.getY();
      }
@@ -13,7 +13,7 @@ index eab2cee4e7..f519fac628 100644
  
      private void collectSections() {
          sectionsCount = 0;
-@@ -215,7 +219,7 @@ private void collectSections() {
+@@ -215,7 +219,7 @@ public class SectionsScrollView extends ScrollView implements IBlur3Capture {
                  start = prev = null;
                  continue;
              }
@@ -22,7 +22,7 @@ index eab2cee4e7..f519fac628 100644
                  addSection(start, prev);
                  start = null;
              }
-@@ -253,7 +257,7 @@ private void addSection(View from, View to) {
+@@ -253,7 +257,7 @@ public class SectionsScrollView extends ScrollView implements IBlur3Capture {
          sections[sectionsCount++] = top;
          sections[sectionsCount++] = right;
          sections[sectionsCount++] = bottom;

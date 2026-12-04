@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLocation.ja
 index d32a2dc71b..9a3d48cfef 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLocation.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLocation.java
-@@ -387,6 +387,9 @@ private static ImageLocation getForPhoto(TLRPC.FileLocation location, int size, 
+@@ -387,6 +387,9 @@ public class ImageLocation {
          imageLocation.stickerSet = stickerSet;
          if (location instanceof TLRPC.TL_fileLocationToBeDeprecated) {
              imageLocation.location = (TLRPC.TL_fileLocationToBeDeprecated) location;

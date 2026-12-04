@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchA
 index 46ea8f0048..e1294c7fdc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java
-@@ -132,6 +132,7 @@ public void resetFilter() {
+@@ -132,6 +132,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
      private final ArrayList<String> searchResultHashtags = new ArrayList<>();
      public final ArrayList<TLRPC.TL_sponsoredPeer> sponsoredPeers = new ArrayList<>();
      private final HashSet<byte[]> seenSponsoredPeers = new HashSet<>();
@@ -10,7 +10,7 @@ index 46ea8f0048..e1294c7fdc 100644
      private String lastSearchText;
      private boolean searchWas;
      private int reqId = 0;
-@@ -1124,6 +1125,11 @@ public void searchDialogs(String text, int folderId, boolean allowPublicPosts) {
+@@ -1124,6 +1125,11 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
          } else {
              query = null;
          }
@@ -22,7 +22,7 @@ index 46ea8f0048..e1294c7fdc 100644
          filterRecent(query);
          if (!TextUtils.equals(sponsoredQuery, query)) {
              sponsoredQuery = query;
-@@ -1358,7 +1364,7 @@ public int getRecentResultsCount() {
+@@ -1358,7 +1364,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
      @Override
      public int getItemCount() {
          if (waitingResponseCount == 3) {
@@ -31,7 +31,7 @@ index 46ea8f0048..e1294c7fdc 100644
          }
          int count = 0;
          if (!publicPosts.isEmpty()) {
-@@ -1425,10 +1431,17 @@ public int getItemCount() {
+@@ -1425,10 +1431,17 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
          if (localMessagesSearchEndReached) {
              localMessagesLoadingRow = count;
          }
@@ -49,7 +49,7 @@ index 46ea8f0048..e1294c7fdc 100644
          if (!publicPosts.isEmpty()) {
              if (i > 0 && i - 1 < publicPosts.size()) {
                  return publicPosts.get(i - 1);
-@@ -1536,6 +1549,10 @@ public boolean isGlobalSearch(int i) {
+@@ -1536,6 +1549,10 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
          if (!searchWas) {
              return false;
          }
@@ -60,7 +60,7 @@ index 46ea8f0048..e1294c7fdc 100644
          if (!searchResultHashtags.isEmpty()) {
              return false;
          }
-@@ -1710,6 +1727,9 @@ public boolean supportsPredictiveItemAnimations() {
+@@ -1710,6 +1727,9 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                  });
                  messagesEmptyLayout.setQuery(lastMessagesSearchString);
                  break;
@@ -70,7 +70,7 @@ index 46ea8f0048..e1294c7fdc 100644
              case VIEW_TYPE_ADD_BY_PHONE:
              default:
                  view = new TextCell(mContext, 16, false);
-@@ -1781,6 +1801,9 @@ public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
+@@ -1781,6 +1801,9 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                      user = MessagesController.getInstance(currentAccount).getUser(encryptedChat.user_id);
                  }
  
@@ -80,7 +80,7 @@ index 46ea8f0048..e1294c7fdc 100644
                  if (!publicPosts.isEmpty()) {
                      position -= publicPosts.size() + 1;
                  }
-@@ -1941,6 +1964,9 @@ public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
+@@ -1941,6 +1964,9 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
              }
              case VIEW_TYPE_GRAY_SECTION: {
                  final GraySectionCell cell = (GraySectionCell) holder.itemView;
@@ -90,7 +90,7 @@ index 46ea8f0048..e1294c7fdc 100644
                  if (!searchResultHashtags.isEmpty()) {
                      cell.setText(LocaleController.getString(R.string.Hashtags), LocaleController.getString(R.string.ClearButton), v -> {
                          if (delegate != null) {
-@@ -2192,6 +2218,14 @@ public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
+@@ -2192,6 +2218,14 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                  profileSearchCell.setData(contact, null, ContactsController.formatName(contact.first_name, contact.last_name), PhoneFormat.getInstance().format("+" + contact.shortPhones.get(0)), false, false);
                  break;
              }
@@ -105,7 +105,7 @@ index 46ea8f0048..e1294c7fdc 100644
          }
      }
  
-@@ -2211,6 +2245,10 @@ private CharSequence getFilterFromString(Filter filter) {
+@@ -2211,6 +2245,10 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
  
      @Override
      public int getItemViewType(int i) {
@@ -120,7 +120,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 144824c276..3e40e9b734 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -13299,6 +13299,10 @@ public long getSearchForumDialogId() {
+@@ -13299,6 +13299,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          });
          searchViewPager.searchListView.setOnItemClickListener((view, position, x, y) -> {
              Object item = searchViewPager.dialogsSearchAdapter.getItem(position);

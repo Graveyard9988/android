@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataControl
 index eacf5d7b84..2663278d1c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-@@ -5127,7 +5127,7 @@ public void buildShortcuts() {
+@@ -5127,7 +5127,7 @@ public class MediaDataController extends BaseController {
                  ShortcutInfoCompat shortcut = new ShortcutInfoCompat.Builder(ApplicationLoader.applicationContext, "compose")
                          .setShortLabel(LocaleController.getString(R.string.NewConversationShortcut))
                          .setLongLabel(LocaleController.getString(R.string.NewConversationShortcut))
@@ -11,7 +11,7 @@ index eacf5d7b84..2663278d1c 100644
                          .setRank(0)
                          .setIntent(intent)
                          .build();
-@@ -5191,29 +5191,6 @@ public void buildShortcuts() {
+@@ -5191,29 +5191,6 @@ public class MediaDataController extends BaseController {
                          try {
                              File path = getFileLoader().getPathToAttach(photo, true);
                              bitmap = BitmapFactory.decodeFile(path.toString());
@@ -41,7 +41,7 @@ index eacf5d7b84..2663278d1c 100644
                          } catch (Throwable e) {
                              FileLog.e(e);
                          }
-@@ -5231,11 +5208,7 @@ public void buildShortcuts() {
+@@ -5231,11 +5208,7 @@ public class MediaDataController extends BaseController {
                      if (SharedConfig.directShare) {
                          builder.setCategories(category);
                      }
@@ -54,7 +54,7 @@ index eacf5d7b84..2663278d1c 100644
  
                      if (recreateShortcuts) {
                          ShortcutManagerCompat.pushDynamicShortcut(ApplicationLoader.applicationContext, builder.build());
-@@ -5830,47 +5803,6 @@ public void installShortcut(long dialogId, int type, Utilities.Callback<Boolean>
+@@ -5830,47 +5803,6 @@ public class MediaDataController extends BaseController {
                          File path = getFileLoader().getPathToAttach(photo, true);
                          bitmap = BitmapFactory.decodeFile(path.toString());
                      }
@@ -102,7 +102,7 @@ index eacf5d7b84..2663278d1c 100644
                  } catch (Throwable e) {
                      FileLog.e(e);
                  }
-@@ -5882,23 +5814,7 @@ public void installShortcut(long dialogId, int type, Utilities.Callback<Boolean>
+@@ -5882,23 +5814,7 @@ public class MediaDataController extends BaseController {
                          .setShortLabel(name)
                          .setIntent(shortcutIntent);
  

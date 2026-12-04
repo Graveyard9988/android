@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index ac9a417d48..ec033fcc5c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -46758,6 +46758,13 @@ public void didPressPhoneNumber(ChatMessageCell cell, CharacterStyle link, Strin
+@@ -46758,6 +46758,13 @@ public class ChatActivity extends BaseFragment implements
                      AndroidUtilities.addToClipboard(phone);
                      BulletinFactory.of(this).createCopyBulletin(LocaleController.getString(R.string.PhoneCopied)).show();
                  });

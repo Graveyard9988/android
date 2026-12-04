@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopu
 index 06555b0efd..64f8ed07d7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
-@@ -418,6 +418,10 @@ public void addView(View child, LinearLayout.LayoutParams layoutParams) {
+@@ -418,6 +418,10 @@ public class ActionBarPopupWindow extends PopupWindow {
              linearLayout.addView(child, layoutParams);
          }
  
@@ -17,7 +17,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index b35516678b..601bdaa2cd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -32820,6 +32820,10 @@ public void setAutoDeleteHistory(int time, int action) {
+@@ -32820,6 +32820,10 @@ public class ChatActivity extends BaseFragment implements
              if (isReactionsViewAvailable || showMessageSeen || showSponsorInfo) {
                  flags |= ActionBarPopupWindow.ActionBarPopupWindowLayout.FLAG_USE_SWIPEBACK;
              }
@@ -28,7 +28,7 @@ index b35516678b..601bdaa2cd 100644
  
              ActionBarPopupWindow.ActionBarPopupWindowLayout popupLayout = new ActionBarPopupWindow.ActionBarPopupWindowLayout(getParentActivity(), R.drawable.popup_fixed_alert4, themeDelegate, flags);
              popupLayout.setMinimumWidth(AndroidUtilities.dp(200));
-@@ -32828,6 +32832,8 @@ public void setAutoDeleteHistory(int time, int action) {
+@@ -32828,6 +32832,8 @@ public class ChatActivity extends BaseFragment implements
              shadowDrawable.getPadding(backgroundPaddings);
              ThemeBind.backgroundColor(popupLayout, Theme.key_actionBarDefaultSubmenuBackground, getResourceProvider());
              MessageSeenView messageSeenView = null;
@@ -37,7 +37,7 @@ index b35516678b..601bdaa2cd 100644
  
              updateScrimSourceBitmap();
  
-@@ -32874,12 +32880,14 @@ public void setAutoDeleteHistory(int time, int action) {
+@@ -32874,12 +32880,14 @@ public class ChatActivity extends BaseFragment implements
                      linearLayout.hasHeader = hasHeader;
                      linearLayout.setOrientation(LinearLayout.VERTICAL);
                      linearLayout.setLayoutParams(new FrameLayout.LayoutParams(AndroidUtilities.dp(200), AndroidUtilities.dp(6 * ReactedUsersListView.ITEM_HEIGHT_DP + (hasHeader ? 44 * 2 + 8 : 44)) + (!hasHeader ? 1 : 0)));
@@ -54,7 +54,7 @@ index b35516678b..601bdaa2cd 100644
  
                      int[] foregroundIndex = new int[1];
                      ReactedUsersListView reactedUsersListView = null;
-@@ -32927,12 +32935,15 @@ public void setAutoDeleteHistory(int time, int action) {
+@@ -32927,12 +32935,15 @@ public class ChatActivity extends BaseFragment implements
                          }
                          tabsScrollView.setHorizontalScrollBarEnabled(false);
                          tabsScrollView.addView(tabsView);
@@ -74,7 +74,7 @@ index b35516678b..601bdaa2cd 100644
                          SparseIntArray cachedHeights = new SparseIntArray();
                          for (int i = 0; i < counters.size() + 1; i++) {
                              cachedHeights.put(i, head + AndroidUtilities.dp(ReactedUsersListView.ITEM_HEIGHT_DP * ReactedUsersListView.VISIBLE_ITEMS));
-@@ -33002,9 +33013,15 @@ public void dismiss() {
+@@ -33002,9 +33013,15 @@ public class ChatActivity extends BaseFragment implements
                                      reactedView.setSeenCallback(v::setSeenUsers);
                                  }
  
@@ -93,7 +93,7 @@ index b35516678b..601bdaa2cd 100644
                              }
  
                              @Override
-@@ -33051,8 +33068,14 @@ public void onPageScrollStateChanged(int state) {
+@@ -33051,8 +33068,14 @@ public class ChatActivity extends BaseFragment implements
                              }
                          });
                          linearLayout.addView(pager, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 0, 1f));
@@ -109,7 +109,7 @@ index b35516678b..601bdaa2cd 100644
  
                          reactedUsersListView = new ReactedUsersListView(contentView.getContext(), themeDelegate, currentAccount, primaryMessage, null, false, true)
                                  .setSeenUsers(reactedView.getSeenUsers())
-@@ -33139,6 +33162,11 @@ public void dismiss() {
+@@ -33139,6 +33162,11 @@ public class ChatActivity extends BaseFragment implements
                          }
                      }
  
@@ -121,7 +121,7 @@ index b35516678b..601bdaa2cd 100644
                      foregroundIndex[0] = popupLayout.addViewToSwipeBack(linearLayout);
  
                      ReactedUsersListView finalReactedUsersListView = reactedUsersListView;
-@@ -33147,8 +33175,12 @@ public void dismiss() {
+@@ -33147,8 +33175,12 @@ public class ChatActivity extends BaseFragment implements
                              popupLayout.getSwipeBack().openForeground(foregroundIndex[0]);
                          }
                      });
@@ -136,7 +136,7 @@ index b35516678b..601bdaa2cd 100644
                  }
  
                  if (message.messageOwner != null && message.messageOwner.media instanceof TLRPC.TL_messageMediaPoll) {
-@@ -33182,7 +33214,7 @@ public void dismiss() {
+@@ -33182,7 +33214,7 @@ public class ChatActivity extends BaseFragment implements
                      messageSeenLayout.addView(messageSeenView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
                      MessageSeenView finalMessageSeenView = messageSeenView;
  
@@ -145,7 +145,7 @@ index b35516678b..601bdaa2cd 100644
                      cell.setItemHeight(44);
                      cell.setTextAndIcon(LocaleController.getString(R.string.Back), R.drawable.msg_arrow_back);
                      cell.getTextView().setPadding(LocaleController.isRTL ? 0 : AndroidUtilities.dp(40), 0, LocaleController.isRTL ? AndroidUtilities.dp(40) : 0, 0);
-@@ -33194,8 +33226,10 @@ public void dismiss() {
+@@ -33194,8 +33226,10 @@ public class ChatActivity extends BaseFragment implements
                      linearLayout.setOrientation(LinearLayout.VERTICAL);
                      RecyclerListView listView2 = finalMessageSeenView.createListView();
                      backContainer.addView(cell);
@@ -158,7 +158,7 @@ index b35516678b..601bdaa2cd 100644
                      backContainer.setOnClickListener(new View.OnClickListener() {
                          @Override
                          public void onClick(View view) {
-@@ -33241,7 +33275,11 @@ public void onClick(View view) {
+@@ -33241,7 +33275,11 @@ public class ChatActivity extends BaseFragment implements
                              popupLayout.getSwipeBack().openForeground(foregroundIndex[0]);
                          }
                      });
@@ -171,7 +171,7 @@ index b35516678b..601bdaa2cd 100644
  
                      listView2.setOnItemClickListener((view1, position) -> {
                          TLObject object = finalMessageSeenView.users.get(position);
-@@ -33259,10 +33297,19 @@ public void onClick(View view) {
+@@ -33259,10 +33297,19 @@ public class ChatActivity extends BaseFragment implements
                          presentFragment(fragment);
                      });
  
@@ -193,7 +193,7 @@ index b35516678b..601bdaa2cd 100644
                  } else if (showPrivateMessageSeen) {
                      MessagePrivateSeenView messagePrivateSeenView = new MessagePrivateSeenView(getContext(), MessagePrivateSeenView.TYPE_SEEN, message, () -> {
                          closeMenu(true);
-@@ -33577,6 +33624,8 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -33577,6 +33624,8 @@ public class ChatActivity extends BaseFragment implements
                          popupLayout.addView(new ActionBarPopupWindow.GapView(contentView.getContext(), themeDelegate), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 8));
                      }
                  }
@@ -202,7 +202,7 @@ index b35516678b..601bdaa2cd 100644
                  scrimPopupWindowItems = new ActionBarMenuSubItem[items.size()];
                  scrimPopupRedItem = null;
                  for (int a = 0, N = items.size(); a < N; a++) {
-@@ -33838,6 +33887,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -33838,6 +33887,7 @@ public class ChatActivity extends BaseFragment implements
                      layout.addView(infoText, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.FILL));
                      popupLayout.addView(layout);
                  }
@@ -210,7 +210,7 @@ index b35516678b..601bdaa2cd 100644
              }
  
              if (selectedObject != null && selectedObject.isEphemeral() && chatMode != MODE_WELCOME_MESSAGES && !showWelcomeMessageRevertOption(selectedObject)) {
-@@ -33910,7 +33960,9 @@ public boolean onTouch(View v, MotionEvent event) {
+@@ -33910,7 +33960,9 @@ public class ChatActivity extends BaseFragment implements
                  if (isReactionsAvailable && (!tags || !getMessagesController().premiumFeaturesBlocked())) {
                      int pad = 22;
                      int sPad = 24;
@@ -221,7 +221,7 @@ index b35516678b..601bdaa2cd 100644
  
                      ReactionsContainerLayout finalReactionsLayout = reactionsLayout;
                      reactionsLayout.setDelegate(new ReactionsContainerLayout.ReactionsContainerDelegate() {
-@@ -33947,8 +33999,11 @@ public void hideMenu() {
+@@ -33947,8 +33999,11 @@ public class ChatActivity extends BaseFragment implements
                          }
                      });
  
@@ -235,7 +235,7 @@ index b35516678b..601bdaa2cd 100644
                      scrimPopupContainerLayout.setReactionsLayout(reactionsLayout);
                      scrimPopupContainerLayout.setClipChildren(false);
                      MessageObject messageWithReactions = message;
-@@ -33982,6 +34037,9 @@ public void onSwipeBackProgress(PopupSwipeBackLayout layout, float toProgress, f
+@@ -33982,6 +34037,9 @@ public class ChatActivity extends BaseFragment implements
  
                  boolean showNoForwards = (isPeerNoForwards() || message.messageOwner.noforwards && currentUser != null && currentUser.bot) && message.messageOwner.action == null && message.isSent() && !message.isEditing() && chatMode != MODE_SCHEDULED && chatMode != MODE_SAVED && getDialogId() != UserObject.VERIFY;
                  scrimPopupContainerLayout.addView(popupLayout, LayoutHelper.createLinearRelatively(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT, isReactionsAvailable ? 16 : 0, 0, isReactionsAvailable ? 36 : 0, 0));
@@ -245,7 +245,7 @@ index b35516678b..601bdaa2cd 100644
                  scrimPopupContainerLayout.setPopupWindowLayout(popupLayout);
                  if (showNoForwards) {
                      popupLayout.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-@@ -34016,7 +34074,11 @@ public void onSwipeBackProgress(PopupSwipeBackLayout layout, float toProgress, f
+@@ -34016,7 +34074,11 @@ public class ChatActivity extends BaseFragment implements
                      fl.setBackground(shadowDrawable2);
                      ThemeBind.drawableColorFilter(fl, shadowDrawable2, Theme.key_actionBarDefaultSubmenuBackground, getResourceProvider(), PorterDuff.Mode.MULTIPLY);
                      fl.addView(tv, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 11, 11, 11, 11));
@@ -258,7 +258,7 @@ index b35516678b..601bdaa2cd 100644
                      scrimPopupContainerLayout.applyViewBottom(fl);
                  }
  
-@@ -34040,7 +34102,11 @@ public void onSwipeBackProgress(PopupSwipeBackLayout layout, float toProgress, f
+@@ -34040,7 +34102,11 @@ public class ChatActivity extends BaseFragment implements
                      fl.setBackground(shadowDrawable2);
                      ThemeBind.drawableColorFilter(fl, shadowDrawable2, Theme.key_actionBarDefaultSubmenuBackground, getResourceProvider(), PorterDuff.Mode.MULTIPLY);
                      fl.addView(tv, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 11, 11, 11, 11));
@@ -271,7 +271,7 @@ index b35516678b..601bdaa2cd 100644
                      scrimPopupContainerLayout.applyViewBottom(fl);
                  }
  
-@@ -34075,7 +34141,9 @@ public void onSwipeBackProgress(PopupSwipeBackLayout layout, float toProgress, f
+@@ -34075,7 +34141,9 @@ public class ChatActivity extends BaseFragment implements
                          }
  
                          if (stickerSets.size() > 0 && !getMessagesController().premiumFeaturesBlocked()) {
@@ -281,7 +281,7 @@ index b35516678b..601bdaa2cd 100644
  
                              View button = new MessageContainsEmojiButton(currentAccount, contentView.getContext(), themeDelegate, stickerSets, MessageContainsEmojiButton.EMOJI_TYPE);
                              button.setOnClickListener(e -> {
-@@ -34146,6 +34214,9 @@ public void dismiss(boolean animated) {
+@@ -34146,6 +34214,9 @@ public class ChatActivity extends BaseFragment implements
              }
              scrimPopupWindow.setFocusable(true);
              scrimPopupContainerLayout.measure(View.MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(1000), View.MeasureSpec.AT_MOST), View.MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(1000), View.MeasureSpec.AT_MOST));
@@ -295,7 +295,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatScrimPop
 index 25291050ea..621e527051 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatScrimPopupContainerLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatScrimPopupContainerLayout.java
-@@ -52,11 +52,12 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -52,11 +52,12 @@ public class ChatScrimPopupContainerLayout extends LinearLayout {
              super.onMeasure(widthMeasureSpec, heightMeasureSpec);
  
              int maxWidth = reactionsLayout.getMeasuredWidth();
@@ -311,7 +311,7 @@ index 25291050ea..621e527051 100644
              if (popupWidth > maxWidth) {
                  maxWidth = popupWidth;
              }
-@@ -175,9 +176,19 @@ public void setPopupWindowLayout(ActionBarPopupWindow.ActionBarPopupWindowLayout
+@@ -175,9 +176,19 @@ public class ChatScrimPopupContainerLayout extends LinearLayout {
          }
      }
  
@@ -333,7 +333,7 @@ index 25291050ea..621e527051 100644
          }
      }
  
-@@ -186,7 +197,7 @@ public void setMaxHeight(int maxHeight) {
+@@ -186,7 +197,7 @@ public class ChatScrimPopupContainerLayout extends LinearLayout {
      }
  
      public void setExpandSize(float expandSize) {
@@ -342,7 +342,7 @@ index 25291050ea..621e527051 100644
          this.expandSize = expandSize;
          updateBottomViewPosition();
      }
-@@ -204,7 +215,7 @@ public void setReactionsTransitionProgress(float v) {
+@@ -204,7 +215,7 @@ public class ChatScrimPopupContainerLayout extends LinearLayout {
              bottomView.setAlpha(v);
              float scale = 0.5f + v * 0.5f;
              bottomView.setPivotX(bottomView.getMeasuredWidth());
@@ -355,7 +355,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/Cu
 index fb10dd1035..f30b107bb4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/CustomEmojiReactionsWindow.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/CustomEmojiReactionsWindow.java
-@@ -388,7 +388,13 @@ private void createTransition(boolean enter) {
+@@ -388,7 +388,13 @@ public class CustomEmojiReactionsWindow {
              reactionsContainerLayout.getLocationOnScreen(location);
          }
          windowView.getLocationOnScreen(windowLocation);
@@ -370,7 +370,7 @@ index fb10dd1035..f30b107bb4 100644
  
          if (reactionsContainerLayout.showExpandableReactions()) {
              y = location[1] - windowLocation[1] - dp(12);
-@@ -826,6 +832,7 @@ public void invalidate() {
+@@ -826,6 +832,7 @@ public class CustomEmojiReactionsWindow {
  
          @Override
          protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
@@ -378,7 +378,7 @@ index fb10dd1035..f30b107bb4 100644
              int size;
              if (type == TYPE_STORY || type == TYPE_STORY_LIKES || type == TYPE_STICKER_SET_EMOJI) {
                  size = reactionsContainerLayout.getMeasuredWidth();
-@@ -833,7 +840,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -833,7 +840,7 @@ public class CustomEmojiReactionsWindow {
                  size = dp(36) * 8 + dp(12);
              } else {
                  size = Math.min(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.getSize(heightMeasureSpec));
@@ -387,7 +387,7 @@ index fb10dd1035..f30b107bb4 100644
                  if (measuredSize < size) {
                      size = measuredSize;
                  }
-@@ -842,7 +849,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -842,7 +849,7 @@ public class CustomEmojiReactionsWindow {
              if (type == TYPE_STICKER_SET_EMOJI) {
                  height = dp(36) * 8 - dp(8);
              } else if (reactionsContainerLayout.showExpandableReactions()) {
@@ -400,7 +400,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsCon
 index 3bf10ebb25..0a63b019be 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsContainerLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsContainerLayout.java
-@@ -164,7 +164,7 @@ public boolean equals(Object o) {
+@@ -164,7 +164,7 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
      public boolean hitLimit;
      private int currentAccount;
      private long waitingLoadingChatId;
@@ -409,7 +409,7 @@ index 3bf10ebb25..0a63b019be 100644
  
      private boolean mirrorX;
      private boolean isFlippedVertically;
-@@ -449,6 +449,15 @@ public void getItemOffsets(@NonNull Rect outRect, @NonNull View view, @NonNull R
+@@ -449,6 +449,15 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
          MediaDataController.getInstance(currentAccount).preloadDefaultReactions();
      }
  
@@ -425,7 +425,7 @@ index 3bf10ebb25..0a63b019be 100644
      public boolean showExpandableReactions() {
          return showExpandableReactions;
      }
-@@ -589,8 +598,9 @@ private void setVisibleReactionsList(List<ReactionsLayoutInBubble.VisibleReactio
+@@ -589,8 +598,9 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
          if (showCustomEmojiReaction()) {
              int i = 0;
              int n = (AndroidUtilities.displaySize.x - dp(36)) / dp(34);
@@ -437,7 +437,7 @@ index 3bf10ebb25..0a63b019be 100644
              }
              if (n < 1) {
                  n = 1;
-@@ -2561,7 +2571,7 @@ protected void dispatchDraw(Canvas canvas) {
+@@ -2561,7 +2571,7 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
              canvas.restore();
  
              canvas.save();
@@ -446,7 +446,7 @@ index 3bf10ebb25..0a63b019be 100644
              super.dispatchDraw(canvas);
              canvas.restore();
          }
-@@ -2617,6 +2627,9 @@ public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int
+@@ -2617,6 +2627,9 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
                      customEmojiReactionsIconView = new InternalImageView(getContext());
                      customEmojiReactionsIconView.setImageResource(R.drawable.msg_reactions_expand);
                      customEmojiReactionsIconView.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
@@ -460,7 +460,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MessageSeenView.java b/
 index 87ae320a37..d4adecefc7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MessageSeenView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MessageSeenView.java
-@@ -299,7 +299,8 @@ public RecyclerListView createListView() {
+@@ -299,7 +299,8 @@ public class MessageSeenView extends FrameLayout implements Theme.Colorable {
              @Override
              protected void onMeasure(int widthSpec, int heightSpec) {
                  int height = MeasureSpec.getSize(heightSpec);
@@ -470,7 +470,7 @@ index 87ae320a37..d4adecefc7 100644
  
                  if (listViewTotalHeight > height) {
                      listViewTotalHeight = height;
-@@ -313,7 +314,11 @@ protected void onMeasure(int widthSpec, int heightSpec) {
+@@ -313,7 +314,11 @@ public class MessageSeenView extends FrameLayout implements Theme.Colorable {
              @Override
              public void getItemOffsets(@NonNull Rect outRect, @NonNull View view, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
                  int p = parent.getChildAdapterPosition(view);
@@ -487,7 +487,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SelectAnimatedEmojiDial
 index 6328e319c4..b1cd300660 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SelectAnimatedEmojiDialog.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SelectAnimatedEmojiDialog.java
-@@ -165,9 +165,9 @@ public boolean isBottom() {
+@@ -165,9 +165,9 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
          return type == TYPE_SET_REPLY_ICON || type == TYPE_EMOJI_STATUS_CHANNEL_TOP || type == TYPE_EMOJI_STATUS_TOP || type == TYPE_AI_STYLE_ICON;
      }
  
@@ -499,7 +499,7 @@ index 6328e319c4..b1cd300660 100644
  
      private final int RECENT_MAX_LINES = 5;
      private final int EXPAND_MAX_LINES = 3;
-@@ -493,6 +493,10 @@ public SelectAnimatedEmojiDialog(BaseFragment baseFragment, Context context, boo
+@@ -493,6 +493,10 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
          super(context);
          this.resourcesProvider = resourcesProvider;
          this.type = type;
@@ -510,7 +510,7 @@ index 6328e319c4..b1cd300660 100644
          this.includeEmpty = includeEmpty;
          this.baseFragment = baseFragment;
          this.includeHint = MessagesController.getGlobalMainSettings().getInt("emoji" + (type == TYPE_EMOJI_STATUS || type == TYPE_EMOJI_STATUS_TOP || type == TYPE_EMOJI_STATUS_CHANNEL || type == TYPE_EMOJI_STATUS_CHANNEL_TOP ? "status" : "reaction") + "usehint", 0) < 3;
-@@ -813,7 +817,7 @@ public int getSpanSize(int position) {
+@@ -813,7 +817,7 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
                  } else if (position >= stickersStartRow && position < stickersEndRow) {
                      return 8;
                  } else {

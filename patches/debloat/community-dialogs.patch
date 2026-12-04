@@ -20,7 +20,7 @@ index ab11af6074..0759ae7885 100644
              if (parentFragment != null && !insideCommunityList) {
                  if (dialogId > 0) {
                      final TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(dialogId);
-@@ -255,6 +261,9 @@ public void onLongPress() {
+@@ -255,6 +261,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
              if (delegate == null) {
                  return;
              }
@@ -30,7 +30,7 @@ index ab11af6074..0759ae7885 100644
              delegate.showChatPreview(DialogCell.this);
          }
      };
-@@ -4870,7 +4879,7 @@ protected void onDraw(Canvas canvas) {
+@@ -4870,7 +4879,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                  storyParams.forceState = s;
              }
  

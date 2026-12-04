@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivity
 index fc617e8a6e..63420a1392 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterViewAnimatedIconView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterViewAnimatedIconView.java
-@@ -31,16 +31,20 @@ private int inu_resource(TransitState state) {
+@@ -31,16 +31,20 @@ public class ChatActivityEnterViewAnimatedIconView extends RLottieImageView {
      private Drawable formatDrawable;
      private final AnimatedFloat formatProgress = new AnimatedFloat(this, 0, 320, CubicBezierInterpolator.EASE_OUT_QUINT);
  
@@ -28,7 +28,7 @@ index fc617e8a6e..63420a1392 100644
                  return rLottieDrawable;
              }
              return obj;
-@@ -63,17 +67,29 @@ public void setAnimation(RLottieDrawable lottieDrawable) {
+@@ -63,17 +67,29 @@ public class ChatActivityEnterViewAnimatedIconView extends RLottieImageView {
      }
  
      public void setState(State state, boolean animate) {

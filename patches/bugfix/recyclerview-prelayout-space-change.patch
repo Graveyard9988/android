@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/androidx/recyclerview/widget/LinearLayo
 index 38b17176ec..f055cb3156 100644
 --- a/TMessagesProj/src/main/java/androidx/recyclerview/widget/LinearLayoutManager.java
 +++ b/TMessagesProj/src/main/java/androidx/recyclerview/widget/LinearLayoutManager.java
-@@ -715,9 +715,12 @@ public void onLayoutChildren(RecyclerView.Recycler recycler, RecyclerView.State 
+@@ -715,9 +715,12 @@ public class LinearLayoutManager extends RecyclerView.LayoutManager implements
              }
          }
          layoutForPredictiveAnimations(recycler, state, startOffset, endOffset);

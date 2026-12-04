@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/video/VideoPlaye
 index 043e11f905..63f31dccc5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/video/VideoPlayerRewinder.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/video/VideoPlayerRewinder.java
-@@ -222,8 +222,6 @@ public void cancelRewind() {
+@@ -222,8 +222,6 @@ public class VideoPlayerRewinder {
                  } else {
                      seekTo(rewindBackSeekPlayerPosition, false);
                  }
@@ -15,7 +15,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.
 index f88ab4f709..d40b4140e4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
-@@ -195,6 +195,30 @@ public interface AudioVisualizerDelegate {
+@@ -195,6 +195,30 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
  
      boolean audioDisabled;
  
@@ -46,7 +46,7 @@ index f88ab4f709..d40b4140e4 100644
      public VideoPlayer() {
          this(true, false);
      }
-@@ -252,10 +276,11 @@ private void ensurePlayerCreated() {
+@@ -252,10 +276,11 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
              if (audioVisualizerDelegate != null) {
                  factory = new AudioVisualizerRenderersFactory(ApplicationLoader.applicationContext);
              } else {
@@ -59,7 +59,7 @@ index f88ab4f709..d40b4140e4 100644
              ExoPlayer.Builder builder = new ExoPlayer.Builder(ApplicationLoader.applicationContext).setRenderersFactory(factory)
                      .setTrackSelector(trackSelector)
                      .setLoadControl(loadControl);
-@@ -1469,7 +1494,7 @@ public void setPlaybackSpeed(float speed) {
+@@ -1469,7 +1494,7 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
      public void setPlaybackSpeed(float speed) {
          try {
              if (player != null) {
@@ -68,7 +68,7 @@ index f88ab4f709..d40b4140e4 100644
              }
          } catch (Exception ignore) {}
      }
-@@ -1814,25 +1839,42 @@ public int getRepeatCount() {
+@@ -1814,25 +1839,42 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
          return repeatCount;
      }
  
@@ -80,12 +80,12 @@ index f88ab4f709..d40b4140e4 100644
              super(context);
          }
  
-         @Nullable
++        @Nullable
 +        protected AudioProcessor[] getAudioProcessors() {
 +            return null;
 +        }
 +
-+        @Nullable
+         @Nullable
          @Override
 -        protected AudioSink buildAudioSink(
 -                @NonNull Context context,
@@ -126,7 +126,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index 8bf4d72278..f9d7569dc6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -10818,6 +10818,7 @@ public void onSurfaceTextureUpdated(SurfaceTexture surfaceTexture) {
+@@ -10818,6 +10818,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  }
              }
  

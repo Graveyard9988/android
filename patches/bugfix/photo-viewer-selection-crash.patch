@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index 1400780aa5..07057177e4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -18496,6 +18496,12 @@ public void injectVideoPlayerToMediaController() {
+@@ -18496,6 +18496,12 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      }
  
      public void closePhoto(boolean animated, boolean fromEditMode) {

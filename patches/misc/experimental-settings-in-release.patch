@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/utils/settings/SharedSetti
 index 795c9d42d4..2e624c97c2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/settings/SharedSettings.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/settings/SharedSettings.java
-@@ -8,7 +8,7 @@ public final class SharedSettings {
+@@ -8,7 +8,7 @@ import org.telegram.utils.recorder.audio.AudioRecordingSession;
  public final class SharedSettings {
  
      public static final BooleanSetting experimentalSettingsAllowed =

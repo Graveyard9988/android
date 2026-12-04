@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsCon
 index d28e9cd890..5ec0e7dd66 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-@@ -1221,6 +1221,7 @@ public void processNewMessages(ArrayList<MessageObject> messageObjects, boolean 
+@@ -1221,6 +1221,7 @@ public class NotificationsController extends BaseController implements Notificat
              for (int a = 0; a < messageObjects.size(); a++) {
                  MessageObject messageObject = messageObjects.get(a);
                  if (desu.inugram.helpers.NotificationsHelper.shouldSuppressMessageNotification(messageObject)) {
@@ -10,7 +10,7 @@ index d28e9cd890..5ec0e7dd66 100644
                      desu.inugram.helpers.NotificationsHelper.removeFromNotifications(messageObject);
                      continue;
                  }
-@@ -5400,6 +5401,7 @@ void call() {
+@@ -5400,6 +5401,7 @@ public class NotificationsController extends BaseController implements Notificat
                  }
              }
  
@@ -18,7 +18,7 @@ index d28e9cd890..5ec0e7dd66 100644
              if (chat != null) {
                  Person.Builder personBuilder = new Person.Builder().setName(name);
                  if (avatarFile != null && avatarFile.exists() && Build.VERSION.SDK_INT >= 28) {
-@@ -5608,6 +5610,9 @@ void call() {
+@@ -5608,6 +5610,9 @@ public class NotificationsController extends BaseController implements Notificat
  
                      if (person == null || !TextUtils.equals(person.getName(), personName)) {
                          Person.Builder personBuilder = new Person.Builder().setName(personName);
@@ -28,7 +28,7 @@ index d28e9cd890..5ec0e7dd66 100644
                          if (preview[0] && !DialogObject.isEncryptedDialog(dialogId) && Build.VERSION.SDK_INT >= 28) {
                              File avatar = null;
                              if (DialogObject.isUserDialog(dialogId) || isChannel) {
-@@ -5624,6 +5629,7 @@ void call() {
+@@ -5624,6 +5629,7 @@ public class NotificationsController extends BaseController implements Notificat
                                  if (sender != null && sender.photo != null && sender.photo.photo_small != null && sender.photo.photo_small.volume_id != 0 && sender.photo.photo_small.local_id != 0) {
                                      avatar = getFileLoader().getPathToAttach(sender.photo.photo_small, true);
                                  }
@@ -36,7 +36,7 @@ index d28e9cd890..5ec0e7dd66 100644
                              }
                              if (avatar == null && dialogId == UserObject.VERIFY && messageObject.getForwardedFromId() != null) {
                                  if (uid >= 0) {
-@@ -6038,6 +6044,7 @@ void call() {
+@@ -6038,6 +6044,7 @@ public class NotificationsController extends BaseController implements Notificat
              }
              FileLog.d("showExtraNotifications: holders["+a+"].call()");
              holder.call();
@@ -44,7 +44,7 @@ index d28e9cd890..5ec0e7dd66 100644
              if (!unsupportedNotificationShortcut() && !ids.isEmpty()) {
                  ShortcutManagerCompat.removeDynamicShortcuts(ApplicationLoader.applicationContext, ids);
              }
-@@ -6135,8 +6142,8 @@ public static Person.Builder loadRoundAvatar(long dialogId, File avatar, Person.
+@@ -6135,8 +6142,8 @@ public class NotificationsController extends BaseController implements Notificat
                  });
                  IconCompat icon = IconCompat.createWithBitmap(bitmap);
                  personBuilder.setIcon(icon);
@@ -59,7 +59,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerCont
 index 856ace4aba..74b8c99508 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerController.java
-@@ -473,6 +473,8 @@ public static void processRemoteMessage(@PushType int pushType, String data, lon
+@@ -473,6 +473,8 @@ public class PushListenerController {
                                  }
                                  if (msg_id > currentReadValue) {
                                      processNotification = true;

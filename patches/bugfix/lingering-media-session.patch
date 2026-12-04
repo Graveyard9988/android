@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MusicBrowserServ
 index e5c909ecad..2c04080544 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MusicBrowserService.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MusicBrowserService.java
-@@ -46,6 +46,9 @@ public BrowserRoot onGetRoot(String clientPackageName, int clientUid, Bundle roo
+@@ -46,6 +46,9 @@ public class MusicBrowserService extends MediaBrowserService {
          if (clientPackageName == null) {
              return null;
          }

@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 0203193dd0..64a1cd9c71 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -5481,6 +5481,11 @@ public boolean isChannelAdminsLoaded(long chatId) {
+@@ -5481,6 +5481,11 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public void loadChannelAdmins(long chatId, boolean cache) {

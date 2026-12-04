@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/TagEditCell.
 index 7f2b5ea048..7bf53748bf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/TagEditCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/TagEditCell.java
-@@ -13,6 +13,7 @@
+@@ -13,6 +13,7 @@ import android.graphics.Outline;
  import android.graphics.Paint;
  import android.graphics.PorterDuff;
  import android.graphics.PorterDuffColorFilter;
@@ -10,7 +10,7 @@ index 7f2b5ea048..7bf53748bf 100644
  import android.graphics.drawable.Drawable;
  import android.text.Editable;
  import android.text.SpannableStringBuilder;
-@@ -39,6 +40,7 @@
+@@ -39,6 +40,7 @@ import org.telegram.messenger.FileLog;
  import org.telegram.messenger.MessageObject;
  import org.telegram.messenger.MessagesController;
  import org.telegram.messenger.R;
@@ -18,7 +18,7 @@ index 7f2b5ea048..7bf53748bf 100644
  import org.telegram.messenger.UserConfig;
  import org.telegram.messenger.UserObject;
  import org.telegram.messenger.Utilities;
-@@ -99,7 +101,8 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -99,7 +101,8 @@ public class TagEditCell extends LinearLayout {
                  setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), dp(24) + messageCell.getMeasuredHeight());
              }
          };
@@ -28,7 +28,7 @@ index 7f2b5ea048..7bf53748bf 100644
          chatView.setBackgroundImage(drawable, false);
  
          messageCell = new ChatMessageCell(context, currentAccount) {
-@@ -119,6 +122,9 @@ public int getParentWidth() {
+@@ -119,6 +122,9 @@ public class TagEditCell extends LinearLayout {
          avatarImageView = new BackupImageView(context);
          avatarImageView.setRoundRadius(dp(21));
          chatView.addView(avatarImageView, LayoutHelper.createFrame(42, 42, Gravity.BOTTOM | Gravity.LEFT, 8, 0, 0, 12));
@@ -38,7 +38,7 @@ index 7f2b5ea048..7bf53748bf 100644
  
          addView(chatView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.FILL_HORIZONTAL));
  
-@@ -480,7 +486,7 @@ protected boolean drawChild(@NonNull Canvas canvas, View child, long drawingTime
+@@ -480,7 +486,7 @@ public class TagEditCell extends LinearLayout {
                      return super.drawChild(canvas, child, drawingTime);
                  }
              };

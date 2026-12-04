@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 139786dbf7..8e4f5534a9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -286,6 +286,7 @@ public ChatlistUpdatesStat(TL_chatlists.TL_chatlists_chatlistUpdates value) {
+@@ -286,6 +286,7 @@ public class MessagesController extends BaseController implements NotificationCe
  
      private LongSparseArray<Boolean> gettingUnknownChannels = new LongSparseArray<>();
      private LongSparseArray<Boolean> gettingUnknownDialogs = new LongSparseArray<>();
@@ -10,7 +10,7 @@ index 139786dbf7..8e4f5534a9 100644
      private LongSparseArray<Boolean> checkingLastMessagesDialogs = new LongSparseArray<>();
  
      private ArrayList<TLRPC.Updates> updatesQueueSeq = new ArrayList<>();
-@@ -10948,6 +10949,85 @@ protected void loadUnknownDialog(final TLRPC.InputPeer peer, long taskId) {
+@@ -10948,6 +10949,85 @@ public class MessagesController extends BaseController implements NotificationCe
          });
      }
  
@@ -96,7 +96,7 @@ index 139786dbf7..8e4f5534a9 100644
      private void fetchFolderInLoadedPinnedDialogs(TLRPC.TL_messages_peerDialogs res) {
          for (int a = 0, N = res.dialogs.size(); a < N; a++) {
              TLRPC.Dialog dialog = res.dialogs.get(a);
-@@ -15569,6 +15649,9 @@ public boolean pinDialog(long dialogId, boolean pin, TLRPC.InputPeer peer, long 
+@@ -15569,6 +15649,9 @@ public class MessagesController extends BaseController implements NotificationCe
              }
          }
          getMessagesStorage().setDialogPinned(dialogId, dialog.pinnedNum);
@@ -106,7 +106,7 @@ index 139786dbf7..8e4f5534a9 100644
          return true;
      }
  
-@@ -20825,7 +20908,7 @@ public void sortDialogs(LongSparseArray<TLRPC.Chat> chatsDict) {
+@@ -20825,7 +20908,7 @@ public class MessagesController extends BaseController implements NotificationCe
                          }
                      }
                      if (maxDate > Integer.MIN_VALUE) {
@@ -119,7 +119,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.
 index 55820e1554..358067e8db 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -18529,6 +18529,33 @@ public void resetAllUnreadCounters(boolean muted) {
+@@ -18529,6 +18529,33 @@ public class MessagesStorage extends BaseController {
          });
      }
  
@@ -157,7 +157,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchA
 index da8c181fc2..eaee5eb4fd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java
-@@ -1043,17 +1043,7 @@ private void updateSearchResults(final ArrayList<Object> result, final ArrayList
+@@ -1043,17 +1043,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                          long finalDialogId = dialogId;
                          MessagesStorage.getInstance(currentAccount).getDialogFolderId(dialogId, param -> {
                              if (param != -1) {
@@ -180,7 +180,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 596bafe0e7..6ab2db4e71 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -10222,6 +10222,9 @@ private void pinDialog(long selectedDialog, boolean pin, MessagesController.Dial
+@@ -10222,6 +10222,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          if (filter != null) {
              if (pin) {
                  filter.pinnedDialogs.put(selectedDialog, minPinnedNum);
@@ -190,7 +190,7 @@ index 596bafe0e7..6ab2db4e71 100644
              } else {
                  filter.pinnedDialogs.delete(selectedDialog);
              }
-@@ -10556,6 +10559,13 @@ private boolean validateSlowModeDialog(long dialogId) {
+@@ -10556,6 +10559,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
      private void showOrUpdateActionMode(long dialogId, View cell) {
          addOrRemoveSelectedDialog(dialogId, cell);

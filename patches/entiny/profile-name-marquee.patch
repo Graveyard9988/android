@@ -10,7 +10,7 @@ index c0c5263ee4..0cf449af30 100644
      private float scrollingOffset;
      private long lastUpdateTime;
      private int currentScrollDelay;
-@@ -385,6 +386,10 @@ private void calcOffset(int width) {
+@@ -385,6 +386,10 @@ public class SimpleTextView extends View implements Drawable.Callback {
                  }
              }
              textDoesNotFit = textWidth + rightDrawableWidth > (width - paddingRight);
@@ -21,7 +21,7 @@ index c0c5263ee4..0cf449af30 100644
              inu_rtlTruncated = ellipsizeByGradient && !scrollNonFitText && textDoesNotFit && layout.getParagraphDirection(0) == Layout.DIR_RIGHT_TO_LEFT && (gravity & Gravity.HORIZONTAL_GRAVITY_MASK) == Gravity.LEFT;
              if (inu_rtlTruncated) {
                  offsetX -= textWidth + rightDrawableWidth - (width - paddingRight);
-@@ -1111,7 +1116,12 @@ protected void onDraw(Canvas canvas) {
+@@ -1111,7 +1116,12 @@ public class SimpleTextView extends View implements Drawable.Callback {
                  } else {
                      fadePaint.setAlpha(255);
                  }
@@ -39,7 +39,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/
 index c7d3f5cce3..8cc637f88f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -5645,6 +5645,7 @@ protected void onDraw(Canvas canvas) {
+@@ -5645,6 +5645,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          nameTextView.setPivotX(0);
          nameTextView.setPivotY(0);
          nameTextView.setScrollNonFitText(true);

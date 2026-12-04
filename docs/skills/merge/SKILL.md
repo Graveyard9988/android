@@ -1,6 +1,6 @@
 ---
 name: merge
-description: Take changes from upstream inugram into entinyGram with a plain git merge, then rebuild the Jujutsu patch stack and fix what breaks. Use when the user says "merge inugram", "sync upstream", "take from inugram", "updated to inugram", or when inugram has new commits to pull. Not for a new stock Telegram base (that is `rebase`).
+description: Take changes from upstream inugram into entinyGram with a plain git merge, then rebuild the patch stack and fix what breaks. Use when the user says "merge inugram", "sync upstream", "take from inugram", "updated to inugram", or when inugram has new commits to pull. Not for a new stock Telegram base (that is `rebase`).
 ---
 
 # merge
@@ -73,7 +73,7 @@ XML must still be well-formed. check it after edits.
 
 Keep foreign authorship and messages when incorporating upstream patches. An upstream StGit patch carries mail headers. Convert it to the local diff-plus-metadata format in an isolated checkout before combining it with the local stack. See the patches skill for the manifest conventions.
 
-After reconciling the exported stack, run `cargo entiny setup --force` on a clean checkout to import it. If a hunk fails, inspect the upstream target and apply the intended change in Jujutsu. Register or update its patch path and regenerate the export.
+After reconciling the exported stack, run `cargo entiny setup --force` on a clean checkout to import it. If a hunk fails, inspect the upstream target and apply the intended change as a stack commit. Register or update its patch path and regenerate the export.
 
 then:
 

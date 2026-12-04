@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 98839ed7a9..4c8d9bc125 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -28712,6 +28712,15 @@ private void replaceMessageObjects(ArrayList<MessageObject> messageObjects, int 
+@@ -28712,6 +28712,15 @@ public class ChatActivity extends BaseFragment implements
                          messageObject.messageOwner.attachPath = old.messageOwner.attachPath;
                          messageObject.attachPathExists = old.attachPathExists;
                          messageObject.mediaExists = old.mediaExists;

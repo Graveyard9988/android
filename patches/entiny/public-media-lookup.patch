@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java 
 index 7f6bd4f581..f902845f53 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
-@@ -261,6 +261,36 @@ public static File checkDirectory(int type) {
+@@ -261,6 +261,36 @@ public class FileLoader extends BaseController {
          return mediaDirs.get(type);
      }
  
@@ -39,7 +39,7 @@ index 7f6bd4f581..f902845f53 100644
      public static File getDirectory(int type) {
          File dir = mediaDirs.get(type);
          if (dir == null && type != FileLoader.MEDIA_DIR_CACHE) {
-@@ -778,9 +808,15 @@ public File getLocalFile(ImageLocation imageLocation) {
+@@ -778,9 +808,15 @@ public class FileLoader extends BaseController {
          f = new File(getDirectory(MEDIA_DIR_IMAGE), fileName);
          if (f.exists()) return f;
  
@@ -55,7 +55,7 @@ index 7f6bd4f581..f902845f53 100644
          f = new File(getDirectory(MEDIA_DIR_FILES), fileName);
          if (f.exists()) return f;
  
-@@ -972,6 +1008,16 @@ private FileLoadOperation loadFileInternal(final TLRPC.Document document, final 
+@@ -972,6 +1008,16 @@ public class FileLoader extends BaseController {
                          }
                      }
  
@@ -72,7 +72,7 @@ index 7f6bd4f581..f902845f53 100644
                      if (saveCustomPath) {
                          operation.pathSaveData = new FilePathDatabase.PathData(documentId, dcId, type);
                      }
-@@ -1458,7 +1504,8 @@ public File getPathToAttach(TLObject attach, String size, String ext, boolean fo
+@@ -1458,7 +1504,8 @@ public class FileLoader extends BaseController {
                  return new File(path);
              }
          }
@@ -86,7 +86,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.ja
 index f7ac13e6b0..88b8f51e84 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -12399,6 +12399,9 @@ public void checkMediaExistance(boolean useFileDatabaseQueue) {
+@@ -12399,6 +12399,9 @@ public class MessageObject {
                  if (!mediaExists) {
                      mediaExists = file.exists();
                  }

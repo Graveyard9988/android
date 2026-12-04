@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index 1478541782..3aad563cdb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -8131,6 +8131,7 @@ private void sendPressed(boolean notify, int scheduleDate, int scheduleRepeatPer
+@@ -8131,6 +8131,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          if (isCaptionOpen()) {
              return;
          }

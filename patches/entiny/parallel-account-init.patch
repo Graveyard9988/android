@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoade
 index c0c7cb8e11..59ccf08407 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-@@ -253,18 +253,18 @@ public void onReceive(Context context, Intent intent) {
+@@ -253,18 +253,18 @@ public class ApplicationLoader extends Application {
  
          SharedConfig.loadConfig();
          SharedPrefsHelper.init(applicationContext);
@@ -33,7 +33,7 @@ index c0c7cb8e11..59ccf08407 100644
                  FeedReports.resume(a);
              }
          }
-@@ -293,6 +293,21 @@ public void onReceive(Context context, Intent intent) {
+@@ -293,6 +293,21 @@ public class ApplicationLoader extends Application {
          }
      }
  
@@ -59,7 +59,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.j
 index b967307a5d..9b9fdc383c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -218,10 +218,16 @@ public String getAddress() {
+@@ -218,10 +218,16 @@ public class ConnectionsManager extends BaseController {
      private static int lastClassGuid = 1;
      
      private static final ConnectionsManager[] Instance = new ConnectionsManager[UserConfig.MAX_ACCOUNT_COUNT];

@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassT
 index ab5d5a8c0c..490ddf685b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
-@@ -4,6 +4,7 @@
+@@ -4,6 +4,7 @@ import static org.telegram.messenger.AndroidUtilities.dp;
  import static org.telegram.messenger.AndroidUtilities.dpf2;
  import static org.telegram.messenger.AndroidUtilities.lerp;
  
@@ -10,7 +10,7 @@ index ab5d5a8c0c..490ddf685b 100644
  import android.content.Context;
  import android.graphics.Canvas;
  import android.graphics.Color;
-@@ -12,6 +13,8 @@
+@@ -12,6 +13,8 @@ import android.graphics.PorterDuff;
  import android.graphics.PorterDuffColorFilter;
  import android.graphics.RectF;
  import android.graphics.drawable.Drawable;
@@ -19,7 +19,7 @@ index ab5d5a8c0c..490ddf685b 100644
  import android.text.TextPaint;
  import android.text.TextUtils;
  import android.util.TypedValue;
-@@ -34,6 +37,7 @@
+@@ -34,6 +37,7 @@ import org.telegram.messenger.LocaleController;
  import org.telegram.messenger.MediaDataController;
  import org.telegram.messenger.MessagesController;
  import org.telegram.messenger.R;
@@ -65,7 +65,7 @@ index ab5d5a8c0c..490ddf685b 100644
      private final AnimatedTextView.AnimatedTextDrawable counter;
  
      private static final int ANIMATOR_ID_IS_SELECTED = 0;
-@@ -172,6 +207,12 @@ protected void dispatchDraw(@NonNull Canvas canvas) {
+@@ -172,6 +207,12 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
              M3MainTabsHelper.drawIndicator(canvas, paintCounterBackground, viewWidth, colorSelected, selectedFactor);
          }
  
@@ -82,7 +82,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b
 index 0c94573165..0e1f7d19bd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -431,6 +431,9 @@ public View createView(Context context) {
+@@ -431,6 +431,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                      return;
                  }
  

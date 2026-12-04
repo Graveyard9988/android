@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index 5f357cfcec..42e0f58f45 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -15662,13 +15662,13 @@ public static String timeString(MessageObject current, MessageObject message, bo
+@@ -15662,13 +15662,13 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          } else if (current.isRepostPreview) {
              return LocaleController.formatSmallDateChat(message.messageOwner.date) + ", " + LocaleController.getInstance().getFormatterDay().format((long) (message.messageOwner.date) * 1000);
          } else if (edited) {
@@ -23,7 +23,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePriva
 index 6fd1e6fa8b..df0872a9a3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePrivateSeenView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePrivateSeenView.java
-@@ -90,7 +90,7 @@ public MessagePrivateSeenView(Context context, int type, @NonNull MessageObject 
+@@ -90,7 +90,7 @@ public class MessagePrivateSeenView extends FrameLayout {
          addView(iconView, LayoutHelper.createFrame(24, 24, Gravity.LEFT | Gravity.CENTER_VERTICAL, 11, 0, 0, 0));
          int icon;
          if (type == TYPE_EDIT) {
@@ -32,7 +32,7 @@ index 6fd1e6fa8b..df0872a9a3 100644
                  R.drawable.outline_message_time_24:
                  R.drawable.menu_edited_stamp;
          } else if (type == TYPE_FORWARD) {
-@@ -137,7 +137,7 @@ private void request() {
+@@ -137,7 +137,7 @@ public class MessagePrivateSeenView extends FrameLayout {
              valueLayout.setAlpha(1f);
              loadingView.setAlpha(0f);
              premiumTextView.setVisibility(View.GONE);

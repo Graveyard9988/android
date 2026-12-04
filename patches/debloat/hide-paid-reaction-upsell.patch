@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/Re
 index 43fd6128ae..4b81da5767 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java
-@@ -209,7 +209,7 @@ public void setMessage(MessageObject messageObject, boolean isSmall, boolean isT
+@@ -209,7 +209,7 @@ public class ReactionsLayoutInBubble {
                              }
                          }
                      }
@@ -15,7 +15,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsCon
 index ee832dc7da..1b10fee341 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsContainerLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsContainerLayout.java
-@@ -746,7 +746,7 @@ protected void dispatchDraw(Canvas canvas) {
+@@ -746,7 +746,7 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
                  }
              }
  
@@ -24,7 +24,7 @@ index ee832dc7da..1b10fee341 100644
                  boolean isStarSelected = false;
                  for (ReactionsLayoutInBubble.VisibleReaction r : selectedReactions) {
                      if (r.isStar) {
-@@ -2327,7 +2327,7 @@ protected void dispatchDraw(Canvas canvas) {
+@@ -2327,7 +2327,7 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
                      loopImageView.animatedEmojiDrawable.getImageReceiver().setRoundRadius(selected ? dp(6) : 0);
                  }
              }

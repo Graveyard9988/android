@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeView
 index aa7c938769..58b2a04d60 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeView.java
-@@ -1413,6 +1413,7 @@ public void onAuthenticationFailed() {
+@@ -1413,6 +1413,7 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
                      final BiometricPrompt.PromptInfo promptInfo = new BiometricPrompt.PromptInfo.Builder()
                              .setTitle(LocaleController.getString(R.string.UnlockToUse))
                              .setNegativeButtonText(LocaleController.getString(R.string.UsePIN))
@@ -14,7 +14,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/bots/BotBiometry.java b
 index 5f8cd51470..1808cebc5f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/bots/BotBiometry.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/bots/BotBiometry.java
-@@ -269,6 +269,7 @@ private void prompt(
+@@ -269,6 +269,7 @@ public class BotBiometry {
          final BiometricPrompt.PromptInfo.Builder promptInfoBuilder = new BiometricPrompt.PromptInfo.Builder()
              .setTitle(UserObject.getUserName(bot))
              .setNegativeButtonText(LocaleController.getString(R.string.Back))

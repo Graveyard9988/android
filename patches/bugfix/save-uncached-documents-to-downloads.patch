@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.
 index 8da066bcc0..9f9d042bb0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -5667,6 +5667,7 @@ private static class MediaLoader implements NotificationCenter.NotificationCente
+@@ -5667,6 +5667,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
          private AlertDialog progressDialog;
          private ArrayList<MessageObject> messageObjects;
          private HashMap<String, MessageObject> loadingMessageObjects = new HashMap<>();
@@ -10,7 +10,7 @@ index 8da066bcc0..9f9d042bb0 100644
          private float finishedProgress;
          private boolean cancelled;
          private boolean finished;
-@@ -5739,16 +5740,18 @@ public void start() {
+@@ -5739,16 +5740,18 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                                  path = file.toString();
                              }
                              File sourceFile = new File(path);
@@ -30,7 +30,7 @@ index 8da066bcc0..9f9d042bb0 100644
                                  FileLog.d("saving file: correcting path from " + path + " to " + (sourceFile == null ? null : sourceFile.getAbsolutePath()));
                              }
                              if (sourceFile != null && sourceFile.exists()) {
-@@ -5812,12 +5815,17 @@ public void start() {
+@@ -5812,12 +5815,17 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                                  }
                                  sourceFile = new File(path);
                              }
@@ -39,10 +39,9 @@ index 8da066bcc0..9f9d042bb0 100644
                                  waitingForFile = new CountDownLatch(1);
                                  addMessageToLoad(message);
                                  waitingForFile.await();
--                            }
--                            if (sourceFile.exists()) {
 +                                loadedFile = loadedFiles.remove(FileLoader.getAttachFileName(document));
-+                            }
+                             }
+-                            if (sourceFile.exists()) {
 +                            if (!sourceFile.exists()) {
 +                                sourceFile = loadedFile;
 +                            }
@@ -50,7 +49,7 @@ index 8da066bcc0..9f9d042bb0 100644
                                  copyFile(sourceFile, destFile, message.getMimeType());
                                  copiedFiles++;
                              }
-@@ -5851,6 +5859,7 @@ private void checkIfFinished() {
+@@ -5851,6 +5859,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                  currentAccount.getNotificationCenter().removeObserver(this, NotificationCenter.fileLoaded);
                  currentAccount.getNotificationCenter().removeObserver(this, NotificationCenter.fileLoadProgressChanged);
                  currentAccount.getNotificationCenter().removeObserver(this, NotificationCenter.fileLoadFailed);
@@ -58,7 +57,7 @@ index 8da066bcc0..9f9d042bb0 100644
              });
          }
  
-@@ -5890,6 +5899,8 @@ private boolean processLivePhotoMessage(MessageObject messageObject) throws Exce
+@@ -5890,6 +5899,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                      }
                  });
                  waitingForFile.await();
@@ -67,7 +66,7 @@ index 8da066bcc0..9f9d042bb0 100644
              }
              if (cancelled) {
                  return true;
-@@ -6070,6 +6081,9 @@ public void didReceivedNotification(int id, int account, Object... args) {
+@@ -6070,6 +6081,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
              if (id == NotificationCenter.fileLoaded || id == NotificationCenter.fileLoadFailed) {
                  String fileName = (String) args[0];
                  if (loadingMessageObjects.remove(fileName) != null) {

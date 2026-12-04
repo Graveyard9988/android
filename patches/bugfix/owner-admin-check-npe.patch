@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 49b27f9127..d1f404968f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -5438,6 +5438,7 @@ public boolean isAdmin(long chatId, long uid) {
+@@ -5438,6 +5438,7 @@ public class MessagesController extends BaseController implements NotificationCe
                      }
                  }
              }
@@ -10,7 +10,7 @@ index 49b27f9127..d1f404968f 100644
          }
          final TLRPC.ChannelParticipant participant = array.get(uid);
          return participant instanceof TLRPC.TL_channelParticipantAdmin || participant instanceof TLRPC.TL_channelParticipantCreator;
-@@ -5458,6 +5459,7 @@ public boolean isOwner(long chatId, long uid) {
+@@ -5458,6 +5459,7 @@ public class MessagesController extends BaseController implements NotificationCe
                      }
                  }
              }

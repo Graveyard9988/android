@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/video/TextureRen
 index dd10943dd0..40c82f2270 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/video/TextureRenderer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/video/TextureRenderer.java
-@@ -1433,6 +1433,10 @@ public void draw(@NonNull Canvas canvas, CharSequence charSequence, int start, i
+@@ -1433,6 +1433,10 @@ public class TextureRenderer {
          } else if (entity.subType == 3) {
              editText.setFrameColor(0);
              editText.setTextColor(entity.color);
@@ -17,7 +17,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/video/WebmEncode
 index 2afbd7e3a7..081d164503 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/video/WebmEncoder.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/video/WebmEncoder.java
-@@ -341,6 +341,10 @@ public void draw(@NonNull Canvas canvas, CharSequence charSequence, int start, i
+@@ -341,6 +341,10 @@ public class WebmEncoder {
              } else if (entity.subType == 3) {
                  editText.setFrameColor(0);
                  editText.setTextColor(entity.color);
@@ -32,7 +32,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/
 index a4e4f0710d..b2849338cf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/EditTextOutline.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/EditTextOutline.java
-@@ -12,6 +12,7 @@
+@@ -12,6 +12,7 @@ import android.graphics.Paint;
  import android.graphics.Path;
  import android.graphics.PorterDuff;
  import android.graphics.RectF;
@@ -40,7 +40,7 @@ index a4e4f0710d..b2849338cf 100644
  import android.text.InputType;
  import android.text.Layout;
  import android.text.StaticLayout;
-@@ -25,10 +26,12 @@ public class EditTextOutline extends EditTextBoldCursor {
+@@ -25,10 +26,12 @@ import org.telegram.ui.Components.EditTextBoldCursor;
  
  public class EditTextOutline extends EditTextBoldCursor {
  
@@ -55,7 +55,7 @@ index a4e4f0710d..b2849338cf 100644
      private boolean mUpdateCachedBitmap;
      private int mStrokeColor;
      private float mStrokeWidth;
-@@ -66,16 +69,8 @@ protected void onTextChanged(CharSequence text, int start, int before, int after
+@@ -66,16 +69,8 @@ public class EditTextOutline extends EditTextBoldCursor {
  
      protected void onSizeChanged(int w, int h, int oldw, int oldh) {
          super.onSizeChanged(w, h, oldw, oldh);
@@ -74,7 +74,7 @@ index a4e4f0710d..b2849338cf 100644
      }
  
      @Override
-@@ -136,15 +131,14 @@ public void setStrokeWidth(float strokeWidth) {
+@@ -136,14 +131,13 @@ public class EditTextOutline extends EditTextBoldCursor {
  
      @SuppressLint("DrawAllocation")
      protected void onDraw(Canvas canvas) {
@@ -82,21 +82,20 @@ index a4e4f0710d..b2849338cf 100644
 -            if (mUpdateCachedBitmap) {
 -                final int w = getMeasuredWidth() - getPaddingLeft() - getPaddingRight();
 -                final int h = getMeasuredHeight();
+-                final CharSequence text = getText();
 +        if (getMeasuredWidth() > 0 && mStrokeColor != Color.TRANSPARENT) {
 +            if (mUpdateCachedBitmap || inu_strokeLayout == null || inu_strokeTypeface != getTypeface() || inu_strokeTextSize != getTextSize()) {
 +                inu_strokeTypeface = getTypeface();
 +                inu_strokeTextSize = getTextSize();
-+
-+                final int w = Math.max(0, getMeasuredWidth() - getPaddingLeft() - getPaddingRight());
-                 final CharSequence text = getText();
  
 -                mCanvas.setBitmap(mCache);
 -                mCanvas.drawColor(0, PorterDuff.Mode.CLEAR);
--
++                final int w = Math.max(0, getMeasuredWidth() - getPaddingLeft() - getPaddingRight());
++                final CharSequence text = getText();
+ 
                  float strokeWidth = mStrokeWidth > 0 ? mStrokeWidth : (float) Math.ceil(getTextSize() / 11.5f);
                  textPaint.setStrokeWidth(strokeWidth);
-                 textPaint.setColor(mStrokeColor);
-@@ -156,17 +150,15 @@ protected void onDraw(Canvas canvas) {
+@@ -156,17 +150,15 @@ public class EditTextOutline extends EditTextBoldCursor {
                  if (getLayout() != null) {
                      alignment = getLayout().getAlignment();
                  }
@@ -124,7 +123,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/
 index dbac181243..e329bcd029 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/LPhotoPaintView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/LPhotoPaintView.java
-@@ -1177,6 +1177,7 @@ private boolean selectEntity(EntityView entityView, boolean changeOptions) {
+@@ -1177,6 +1177,7 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
              textOptionsView.setAlignment(align);
              textOptionsView.setTypeface(((TextPaintView) entityView).getTypeface().getKey());
              textOptionsView.setOutlineType(((TextPaintView) entityView).getType(), true);
@@ -132,7 +131,7 @@ index dbac181243..e329bcd029 100644
              overlayLayout.invalidate();
          }
  
-@@ -2587,7 +2588,17 @@ public void onColorPickerSelected() {
+@@ -2587,7 +2588,17 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
  
      @Override
      public void onTextOutlineSelected(View v) {
@@ -163,7 +162,7 @@ index cd28fd9f75..93429f4b19 100644
      private ImageView plusView;
      private View colorClickableView;
  
-@@ -80,6 +81,13 @@ public PaintTextOptionsView(Context context) {
+@@ -80,6 +81,13 @@ public class PaintTextOptionsView extends FrameLayout implements NotificationCen
          alignView.setPadding(AndroidUtilities.dp(2), AndroidUtilities.dp(2), AndroidUtilities.dp(2), AndroidUtilities.dp(2));
          addView(alignView, LayoutHelper.createFrame(28, 28, Gravity.CENTER_VERTICAL, 0, 0, 16, 0));
  
@@ -177,7 +176,7 @@ index cd28fd9f75..93429f4b19 100644
          outlineView = new ImageView(context);
          outlineView.setImageResource(R.drawable.msg_text_outlined);
          outlineView.setPadding(AndroidUtilities.dp(1), AndroidUtilities.dp(1), AndroidUtilities.dp(1), AndroidUtilities.dp(1));
-@@ -109,6 +117,7 @@ protected void onLayout(boolean changed, int l, int t, int r, int b) {
+@@ -109,6 +117,7 @@ public class PaintTextOptionsView extends FrameLayout implements NotificationCen
          x = getPaddingLeft();
          layoutChild(colorClickableView);
          layoutChild(alignView);
@@ -185,7 +184,7 @@ index cd28fd9f75..93429f4b19 100644
          layoutChild(outlineView);
          layoutChild(plusView);
          typefaceCell.layout(getMeasuredWidth() - getPaddingRight() - typefaceCell.getMeasuredWidth(), (getMeasuredHeight() - typefaceCell.getMeasuredHeight()) / 2, getMeasuredWidth() - getPaddingRight(), (getMeasuredHeight() + typefaceCell.getMeasuredHeight()) / 2);
-@@ -176,6 +185,10 @@ public ChatActivityEnterViewAnimatedIconView getEmojiButton() {
+@@ -176,6 +185,10 @@ public class PaintTextOptionsView extends FrameLayout implements NotificationCen
          return emojiButton;
      }
  
@@ -196,7 +195,7 @@ index cd28fd9f75..93429f4b19 100644
      public void setOutlineType(int type) {
          setOutlineType(type, false);
      }
-@@ -201,6 +214,9 @@ public void setOutlineType(int type, boolean animate) {
+@@ -201,6 +214,9 @@ public class PaintTextOptionsView extends FrameLayout implements NotificationCen
              case 3:
                  res = R.drawable.msg_photo_text_regular;
                  break;
@@ -206,7 +205,7 @@ index cd28fd9f75..93429f4b19 100644
          }
          if (animate) {
              AndroidUtilities.updateImageViewImageAnimated(outlineView, res);
-@@ -335,6 +351,7 @@ public interface Delegate {
+@@ -335,6 +351,7 @@ public class PaintTextOptionsView extends FrameLayout implements NotificationCen
          void onTypefaceSelected(PaintTypeface typeface);
          void onTypefaceButtonClicked();
          void onTextAlignmentSelected(int align);
@@ -218,7 +217,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/
 index 0cf7c11430..47ff3ee273 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/TextPaintView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/TextPaintView.java
-@@ -170,6 +170,7 @@ public TextPaintView(Context context, TextPaintView textPaintView, PointF positi
+@@ -170,6 +170,7 @@ public class TextPaintView extends EntityView {
          setScale(textPaintView.getScale());
          setTypeface(textPaintView.getTypeface());
          setAlign(textPaintView.getAlign());
@@ -226,7 +225,7 @@ index 0cf7c11430..47ff3ee273 100644
  
          int gravity;
          switch (getAlign()) {
-@@ -292,8 +293,28 @@ public EditTextOutline getEditText() {
+@@ -292,8 +293,28 @@ public class TextPaintView extends EntityView {
          return editText;
      }
  
@@ -256,7 +255,7 @@ index 0cf7c11430..47ff3ee273 100644
      }
  
      @Override
-@@ -304,6 +325,9 @@ protected void onLayout(boolean changed, int left, int top, int right, int botto
+@@ -304,6 +325,9 @@ public class TextPaintView extends EntityView {
  
      @Override
      protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
@@ -266,7 +265,7 @@ index 0cf7c11430..47ff3ee273 100644
          super.onMeasure(widthMeasureSpec, heightMeasureSpec);
          updatePosition();
      }
-@@ -368,6 +392,7 @@ public int getType() {
+@@ -368,6 +392,7 @@ public class TextPaintView extends EntityView {
  
      public void updateColor() {
          editText.setShadowLayer(0, 0, 0, 0);
@@ -274,7 +273,7 @@ index 0cf7c11430..47ff3ee273 100644
          int textColor = swatch.color;
          if (currentType == 0) {
              editText.setFrameColor(swatch.color);
-@@ -376,8 +401,11 @@ public void updateColor() {
+@@ -376,8 +401,11 @@ public class TextPaintView extends EntityView {
              editText.setFrameColor(AndroidUtilities.computePerceivedBrightness(swatch.color) >= .25f ? 0x99000000 : 0x99ffffff);
          } else if (currentType == 2) {
              editText.setFrameColor(AndroidUtilities.computePerceivedBrightness(swatch.color) >= .25f ? Color.BLACK : Color.WHITE);
@@ -290,7 +289,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/PaintingOver
 index 875d8ce855..3552caddd5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/PaintingOverlay.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/PaintingOverlay.java
-@@ -341,8 +341,11 @@ public boolean onTouchEvent(MotionEvent event) {
+@@ -341,8 +341,11 @@ public class PaintingOverlay extends FrameLayout {
                          editText.setFrameColor(AndroidUtilities.computePerceivedBrightness(entity.color) >= .25f ? 0x99000000 : 0x99ffffff);
                      } else if (entity.subType == 2) {
                          editText.setFrameColor(AndroidUtilities.computePerceivedBrightness(entity.color) >= .25f ? Color.BLACK : Color.WHITE);
@@ -306,7 +305,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintV
 index 66719ba441..a903430ca0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintView.java
-@@ -1581,6 +1581,7 @@ private boolean selectEntity(EntityView entityView, boolean changeOptions) {
+@@ -1581,6 +1581,7 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
                  textOptionsView.setTypeface(typeface.getKey());
              }
              textOptionsView.setOutlineType(((TextPaintView) entityView).getType(), true);
@@ -314,7 +313,7 @@ index 66719ba441..a903430ca0 100644
              overlayLayout.invalidate();
          }
  
-@@ -3939,6 +3940,16 @@ public void onTextOutlineSelected(View v) {
+@@ -3939,6 +3940,16 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
          setTextType((selectedTextType + 1) % 4);
      }
  

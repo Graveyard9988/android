@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
 index 1e90cd1705..3ddfeb682e 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -45,6 +45,7 @@ dependencies {
+@@ -45,6 +45,7 @@ configurations.all {
  dependencies {
      testImplementation 'junit:junit:4.13.2'
      implementation project(':InuCore')
@@ -14,7 +14,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetEngine
 index 55bcb9d8f5..898e11cf69 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetEngineService.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetEngineService.java
-@@ -102,7 +102,7 @@ public static boolean isEngineProcess() {
+@@ -102,7 +102,7 @@ public class WidgetEngineService extends Service {
              }
              processName = name;
          }

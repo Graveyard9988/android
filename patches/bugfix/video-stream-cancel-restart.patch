@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperatio
 index 5349cffa70..d5387d534e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
-@@ -2315,9 +2315,6 @@ protected void startDownloadRequest(int useConnectionType) {
+@@ -2315,9 +2315,6 @@ public class FileLoadOperation {
          if (BuildVars.LOGS_ENABLED && FULL_LOGS) {
              FileLog.d(fileName + " startDownloadRequest");
          }
@@ -16,7 +16,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileStreamLoadOp
 index 86f07f3655..4865500db7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileStreamLoadOperation.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileStreamLoadOperation.java
-@@ -231,6 +231,8 @@ public int read(byte[] buffer, int offset, int readLength) throws IOException {
+@@ -231,6 +231,8 @@ public class FileStreamLoadOperation implements DataSource, FileLoadOperationStr
                  }
              } catch (InterruptedException e) {
                  FileLog.e(e);

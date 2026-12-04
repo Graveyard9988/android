@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiTabsStr
 index bdfd0cff1d..378bff28fd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiTabsStrip.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiTabsStrip.java
-@@ -210,6 +210,20 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -210,6 +210,20 @@ public class EmojiTabsStrip extends ScrollableHorizontalScrollView {
              protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
                  final int AT_MOST = MeasureSpec.makeMeasureSpec(99999999, MeasureSpec.AT_MOST);
                  int width = getPaddingLeft() + getPaddingRight() - (int) (recentIsShown || recentTab == null ? 0 : recentTab.getAlpha() * AndroidUtilities.dp(30 + 3)) - (int) (giftsIsShown || giftsTab == null ? 0 : giftsTab.getAlpha() * AndroidUtilities.dp(30 + 3));
@@ -23,7 +23,7 @@ index bdfd0cff1d..378bff28fd 100644
                  for (int i = 0; i < getChildCount(); ++i) {
                      View child = getChildAt(i);
                      if (child != null) {
-@@ -1433,6 +1447,7 @@ private void setColor(int color) {
+@@ -1433,6 +1447,7 @@ public class EmojiTabsStrip extends ScrollableHorizontalScrollView {
  
      private class EmojiTabsView extends ScrollableHorizontalScrollView {
          public long id;
@@ -31,7 +31,7 @@ index bdfd0cff1d..378bff28fd 100644
  
          public EmojiTabsView(Context context) {
              super(context);
-@@ -1489,6 +1504,13 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -1489,6 +1504,13 @@ public class EmojiTabsStrip extends ScrollableHorizontalScrollView {
          }
  
          public int maxWidth() {

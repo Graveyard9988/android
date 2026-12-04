@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassT
 index 23bb1f2b22..7464a7dc9e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
-@@ -599,6 +599,7 @@ public enum TabAnimation {
+@@ -599,6 +599,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
          WALLET(R.raw.tab_wallet, R.raw.tab_wallet_reverse),
          LINK(TabAnimationType.STATIC, R.drawable.tabs_link_24),
          INU_CAMERA(TabAnimationType.STATIC, R.drawable.outline_attach_camera_24),
@@ -14,7 +14,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index d99948d99f..d69c8eb85a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -14029,6 +14029,8 @@ private void showItemOptions() {
+@@ -14029,6 +14029,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
              presentFragment(new ChatActivity(args));
          });
@@ -35,7 +35,7 @@ index fdf6b07245..012fd126a2 100644
  
      private static int indexToPosition(int index) {
          return MainTabsHelper.indexToPosition(index);
-@@ -351,12 +352,13 @@ public View createView(Context context) {
+@@ -351,12 +352,13 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          M3MainTabsHelper.applyTabsLayout(tabsView);
          MainTabsHelper.applyIosTabsLayout(tabsView);
  
@@ -50,7 +50,7 @@ index fdf6b07245..012fd126a2 100644
          tabs[INDEX_CONTACTS].setOnLongClickListener(this::openContactsSelector);
          tabs[INDEX_CALLS].setOnLongClickListener(this::openCallsSelector);
          desu.inugram.helpers.LongPressDragMenuHelper.attach(tabs[INDEX_PROFILE], this::openAccountSelector);
-@@ -861,6 +863,8 @@ protected BaseFragment createBaseFragmentAt(int position) {
+@@ -861,6 +863,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
              dialogsActivity = new DialogsActivity(args);
              dialogsActivity.setMainTabsActivityController(new MainTabsActivityControllerImpl());
              return dialogsActivity;
@@ -63,7 +63,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMe
 index 755f939e68..13e93b9287 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-@@ -110,6 +110,20 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -110,6 +110,20 @@ import java.util.List;
  
  public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFragmentDelegate, NotificationCenter.NotificationCenterDelegate, WindowAnimatedInsetsProvider.Listener {
  
@@ -84,7 +84,7 @@ index 755f939e68..13e93b9287 100644
      private GlassSourceColor saveInterestsBlurSource;
  
      @Override
-@@ -233,8 +247,12 @@ public View createView(Context context) {
+@@ -233,8 +247,12 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
          searching = searchResultsVisible = false;
          searchQuery = "";
          // A glass header as in Settings: the For you / Added switch in the middle, the "…" pill on the right.
@@ -97,7 +97,7 @@ index 755f939e68..13e93b9287 100644
                  if (id == MODE_TOGGLE) setExpandedMode(!expandedMode);
              }
          });
-@@ -389,7 +407,7 @@ public View createView(Context context) {
+@@ -389,7 +407,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
          loadCategories();
          Bulletin.addDelegate(this, new Bulletin.Delegate() {
              @Override public int getBottomOffset(int tag) {
@@ -106,7 +106,7 @@ index 755f939e68..13e93b9287 100644
              }
          });
          return root;
-@@ -996,7 +1014,7 @@ private void toggleCategory(int id) {
+@@ -996,7 +1014,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
      }
  
      private int getListBottomPadding(int page) {
@@ -115,7 +115,7 @@ index 755f939e68..13e93b9287 100644
          return page == SEARCH ? Math.max(padding, imeHeight) : padding;
      }
  
-@@ -1039,7 +1057,7 @@ private void updateInterestsButton(boolean animated) {
+@@ -1039,7 +1057,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
              saveInterestsButton.setCount(selectedCategories.size(), animated);
              saveInterestsPill.setContentDescription(getString(R.string.NewsSaveInterests) + ", " + selectedCategories.size());
              FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) saveInterestsPill.getLayoutParams();
@@ -124,7 +124,7 @@ index 755f939e68..13e93b9287 100644
              saveInterestsPill.setLayoutParams(params);
          }
          for (int i = 0; i < feeds.length; i++) {
-@@ -1201,7 +1219,7 @@ private void showPostMenu(int page, FeedItemCell cell, MessageObject message, Ar
+@@ -1201,7 +1219,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
          int[] location = new int[2];
          fragmentView.getLocationInWindow(location);
          int insetTop = location[1] + getHeaderHeight();
@@ -133,7 +133,7 @@ index 755f939e68..13e93b9287 100644
          int available = fragmentView.getRootView().getHeight() - insetTop - insetBottom;
          int width = cell.getWidth(), height = cell.getHeight();
          float scale = Math.min((width - dp(32)) / (float) width, (available - menuHeight - dp(32)) / (float) height);
-@@ -1519,8 +1537,8 @@ private void telemetryTick() {
+@@ -1519,8 +1537,8 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
      private void telemetryTick() {
          MainTabsActivity tabs = null;
          if (getParentLayout() != null) for (BaseFragment f : getParentLayout().getFragmentStack()) if (f instanceof MainTabsActivity) tabs = (MainTabsActivity) f;

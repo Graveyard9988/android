@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 91af178904..ef341cddec 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -9780,13 +9780,15 @@ private void loadMessagesInternal(long dialogId, long mergeDialogId, boolean loa
+@@ -9780,13 +9780,15 @@ public class MessagesController extends BaseController implements NotificationCe
                              if (!res.dialogs.isEmpty()) {
                                  TLRPC.Dialog dialog = res.dialogs.get(0);
  
@@ -23,7 +23,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.
 index 88d6305809..e3ff74159f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -17774,6 +17774,27 @@ public static void createFirstHoles(long did, SQLitePreparedStatement state5, SQ
+@@ -17774,6 +17774,27 @@ public class MessagesStorage extends BaseController {
          }
      }
  

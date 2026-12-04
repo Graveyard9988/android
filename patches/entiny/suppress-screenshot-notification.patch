@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.
 index 9f9d042bb0..5f44742809 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -1945,7 +1945,9 @@ private void checkScreenshots(ArrayList<Long> dates) {
+@@ -1945,7 +1945,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
          }
          if (send) {
              if (lastSecretChat != null) {

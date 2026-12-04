@@ -61,7 +61,7 @@ diff --git a/TMessagesProj_App/build.gradle b/TMessagesProj_App/build.gradle
 index 5f3b9fa00f..3a51f16972 100644
 --- a/TMessagesProj_App/build.gradle
 +++ b/TMessagesProj_App/build.gradle
-@@ -227,19 +227,8 @@ inuNativeProfiles.each { buildType, cargoProfile ->
+@@ -227,19 +227,8 @@ def inuNativeProfiles = [debug: 'profiling', release: 'release']
  inuNativeProfiles.each { buildType, cargoProfile ->
      def taskName = "buildInuNative${buildType.capitalize()}"
      def outputDir = new File(rustJniLibsDir, buildType)
@@ -85,7 +85,7 @@ diff --git a/gradle.properties b/gradle.properties
 index a1e357768b..62007d93f7 100644
 --- a/gradle.properties
 +++ b/gradle.properties
-@@ -26,7 +26,6 @@ org.gradle.configureondemand=false
+@@ -26,7 +26,6 @@ org.gradle.parallel=true
  org.gradle.configureondemand=false
  android.useAndroidX=true
  android.enableJetifier=true
@@ -97,30 +97,28 @@ diff --git a/settings.gradle b/settings.gradle
 index aa493afc6e..91c63d6b02 100644
 --- a/settings.gradle
 +++ b/settings.gradle
-@@ -1,19 +1,17 @@ pluginManagement {
-+pluginManagement {
-+    // media3 (TMessagesProj_Modules/media, Telegram's fork) is an included build since 1.11.
-+    includeBuild('TMessagesProj_Modules/media/build-logic-settings')
-+}
-+
- plugins {
-+    id 'gradlebuild.media3-settings-logic'
-     id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
- }
-+
- import java.nio.channels.FileChannel
- import java.nio.channels.FileLock
- import java.nio.file.StandardOpenOption
- 
--pluginManagement {
--    // media3 (TMessagesProj_Modules/media, Telegram's fork) is an included build since 1.11.
--    includeBuild('TMessagesProj_Modules/media/build-logic-settings')
--}
--
+@@ -1,10 +1,3 @@
 -plugins {
--    id 'gradlebuild.media3-settings-logic'
+-    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
 -}
+-import java.nio.channels.FileChannel
+-import java.nio.channels.FileLock
+-import java.nio.file.StandardOpenOption
 -
+ pluginManagement {
+     // media3 (TMessagesProj_Modules/media, Telegram's fork) is an included build since 1.11.
+     includeBuild('TMessagesProj_Modules/media/build-logic-settings')
+@@ -12,8 +5,13 @@ pluginManagement {
+ 
+ plugins {
+     id 'gradlebuild.media3-settings-logic'
++    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+ }
+ 
++import java.nio.channels.FileChannel
++import java.nio.channels.FileLock
++import java.nio.file.StandardOpenOption
++
  abstract class InuBuildLock implements BuildService<Params>, AutoCloseable {
      interface Params extends BuildServiceParameters {
          Property<String> getLockPath()

@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelp
 index 628d3bfa92..f49908e892 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -9975,6 +9975,7 @@ private static TL_iv.TL_inputRichMessage richMessageToInputRichMessage(TL_iv.Ric
+@@ -9975,6 +9975,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
      }
  
      public static TL_iv.PageBlock toInputPageBlock(TL_iv.PageBlock block) {
@@ -10,7 +10,7 @@ index 628d3bfa92..f49908e892 100644
          if (block instanceof TL_iv.pageBlockMap) {
              TL_iv.pageBlockMap map = (TL_iv.pageBlockMap) block;
              TL_iv.inputPageBlockMap input = new TL_iv.inputPageBlockMap();
-@@ -9988,6 +9989,50 @@ public static TL_iv.PageBlock toInputPageBlock(TL_iv.PageBlock block) {
+@@ -9988,6 +9989,50 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          return block;
      }
  

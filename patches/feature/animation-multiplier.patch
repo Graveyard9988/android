@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayo
 index ef7db2279c..bccf5435ff 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-@@ -1944,7 +1944,7 @@ public void run() {
+@@ -1944,7 +1944,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                      dt = 18;
                  }
                  lastFrameTime = newTime;
@@ -15,7 +15,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFloa
 index 88c193acbe..3415142ae6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFloat.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFloat.java
-@@ -161,10 +161,11 @@ public float set(float mustBe, boolean force) {
+@@ -161,10 +161,11 @@ public class AnimatedFloat {
          return getValue();
      }
  
@@ -32,7 +32,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/
 index 94a78dcd6b..4d40a564ff 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -8877,7 +8877,7 @@ public void onAnimationCancel(Animator animation) {
+@@ -8877,7 +8877,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                          if (!ignoreScrollOnFullExpand && view != null /*&& hasActions*/) {
                              justFullyExpanded = true;
                              final int actionBarHeight = ActionBar.getCurrentActionBarHeight() + (actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0);

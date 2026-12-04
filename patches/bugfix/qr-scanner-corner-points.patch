@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/CameraScanActivity.java
 index b71397754a..97d06af619 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/CameraScanActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/CameraScanActivity.java
-@@ -1234,6 +1234,9 @@ private class QrResult {
+@@ -1234,6 +1234,9 @@ public class CameraScanActivity extends BaseFragment {
      }
  
      private static PointF[] toPointF(Point[] points, int w, int h) {

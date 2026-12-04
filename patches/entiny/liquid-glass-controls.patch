@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/Liquid
 index 9c4e51298b..7c90301183 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/LiquidGlassEffect.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/LiquidGlassEffect.java
-@@ -42,6 +42,7 @@ public LiquidGlassEffect(RenderNode node) {
+@@ -42,6 +42,7 @@ public class LiquidGlassEffect {
      private float radiusLeftBottom;
      private float thickness;
      private float intensity;
@@ -10,7 +10,7 @@ index 9c4e51298b..7c90301183 100644
      private float index;
      private int foregroundColor;
  
-@@ -102,6 +103,8 @@ public void update(
+@@ -102,6 +103,8 @@ public class LiquidGlassEffect {
              radiusRightBottom = height * (1.0f - a);
          }
  
@@ -19,7 +19,7 @@ index 9c4e51298b..7c90301183 100644
          if (
              this.downsample != downsample ||
              Math.abs(this.width - width) > 0.1f ||
-@@ -111,7 +114,8 @@ public void update(
+@@ -111,7 +114,8 @@ public class LiquidGlassEffect {
              Math.abs(this.radiusRightBottom - radiusRightBottom) > 0.1f ||
              Math.abs(this.radiusLeftBottom - radiusLeftBottom) > 0.1f ||
              Math.abs(this.thickness - thickness) > 0.1f ||
@@ -29,7 +29,7 @@ index 9c4e51298b..7c90301183 100644
              Math.abs(this.index - index) > 0.1f ||
              this.foregroundColor != foregroundColor ||
              arrowChanged
-@@ -145,7 +149,8 @@ public void update(
+@@ -145,7 +149,8 @@ public class LiquidGlassEffect {
              shader.setFloatUniform("size", width / 2 * scale, height / 2 * scale);
              shader.setFloatUniform("radius", radiusRightBottom * scale, radiusRightTop * scale, radiusLeftBottom * scale, radiusLeftTop * scale);
              shader.setFloatUniform("thickness", thickness * scale);
@@ -43,7 +43,7 @@ diff --git a/TMessagesProj/src/main/res/raw/liquid_glass_arrow_shader.agsl b/TMe
 index 750247167b..23476fc46a 100644
 --- a/TMessagesProj/src/main/res/raw/liquid_glass_arrow_shader.agsl
 +++ b/TMessagesProj/src/main/res/raw/liquid_glass_arrow_shader.agsl
-@@ -7,6 +7,7 @@ uniform float thickness;
+@@ -7,6 +7,7 @@ uniform float4 radius;
  uniform float thickness;
  uniform float refract_index;
  uniform float refract_intensity;
@@ -67,7 +67,7 @@ diff --git a/TMessagesProj/src/main/res/raw/liquid_glass_shader.agsl b/TMessages
 index dbcbdf7288..aee35c5c89 100644
 --- a/TMessagesProj/src/main/res/raw/liquid_glass_shader.agsl
 +++ b/TMessagesProj/src/main/res/raw/liquid_glass_shader.agsl
-@@ -6,6 +6,7 @@ uniform float thickness;
+@@ -6,6 +6,7 @@ uniform float4 radius;
  uniform float thickness;
  uniform float refract_index;
  uniform float refract_intensity;

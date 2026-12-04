@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java 
 index ad8d00a0ab..9802fdf946 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
-@@ -1257,7 +1257,7 @@ public static String getMessageFileName(TLRPC.Message message) {
+@@ -1257,7 +1257,7 @@ public class FileLoader extends BaseController {
                  } else if (MessageObject.getMedia(message).webpage.photo != null) {
                      ArrayList<TLRPC.PhotoSize> sizes = MessageObject.getMedia(message).webpage.photo.sizes;
                      if (sizes.size() > 0) {
@@ -11,7 +11,7 @@ index ad8d00a0ab..9802fdf946 100644
                          if (sizeFull != null) {
                              return getAttachFileName(sizeFull);
                          }
-@@ -1312,7 +1312,7 @@ public File getPathToMessage(TLRPC.Message message, boolean forceCache, boolean 
+@@ -1312,7 +1312,7 @@ public class FileLoader extends BaseController {
                  } else if (MessageObject.getMedia(message).webpage.photo != null) {
                      ArrayList<TLRPC.PhotoSize> sizes = MessageObject.getMedia(message).webpage.photo.sizes;
                      if (sizes.size() > 0) {
@@ -24,7 +24,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.ja
 index e69a8c8313..972d65d688 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -7204,7 +7204,7 @@ public static boolean canPreviewDocument(TLRPC.Document document) {
+@@ -7204,7 +7204,7 @@ public class MessageObject {
      public static boolean canPreviewDocument(TLRPC.Document document) {
          if (document != null && document.mime_type != null) {
              String mime = document.mime_type;
@@ -37,7 +37,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index be1659b82e..6a7528d802 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -944,7 +944,7 @@ private ChatActivityDraftMessageMeasureController getDraftMessageMeasureControll
+@@ -944,7 +944,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          return delegate != null ? delegate.getDraftMessageMeasureController() : null;
      }
  
@@ -50,7 +50,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageLinkPr
 index 837ed85d59..5dd4f7a305 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageLinkPreview.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageLinkPreview.java
-@@ -933,6 +933,10 @@ boolean checkMotionEvent(MotionEvent event) {
+@@ -933,6 +933,10 @@ class ChatMessageLinkPreview {
                          } else {
                              MediaController.getInstance().pauseMessage(cell.currentMessageObject);
                          }

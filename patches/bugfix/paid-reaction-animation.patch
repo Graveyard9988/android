@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsCon
 index 7125007161..3bf10ebb25 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsContainerLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsContainerLayout.java
-@@ -2072,7 +2072,7 @@ private void setReaction(ReactionsLayoutInBubble.VisibleReaction react, int posi
+@@ -2072,7 +2072,7 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
  
              resetAnimation();
              currentReaction = react;

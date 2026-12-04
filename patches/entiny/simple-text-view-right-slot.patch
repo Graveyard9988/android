@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextVie
 index 07e83d5754..c740366e59 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java
-@@ -339,7 +339,7 @@ private void calcOffset(int width) {
+@@ -339,7 +339,7 @@ public class SimpleTextView extends View implements Drawable.Callback {
              }
  
              if ((gravity & Gravity.HORIZONTAL_GRAVITY_MASK) == Gravity.CENTER_HORIZONTAL) {
@@ -11,7 +11,7 @@ index 07e83d5754..c740366e59 100644
              } else if ((gravity & Gravity.HORIZONTAL_GRAVITY_MASK) == Gravity.LEFT) {
                  if (firstLineLayout != null) {
                      offsetX = -(int) firstLineLayout.getLineLeft(0);
-@@ -968,7 +968,8 @@ protected void onDraw(Canvas canvas) {
+@@ -968,7 +968,8 @@ public class SimpleTextView extends View implements Drawable.Callback {
                  int dh = (int) (rightDrawable2.getIntrinsicHeight() * rightDrawableScale);
                  int x = textOffsetX + textWidth + drawablePadding + (int) -scrollingOffset + nextScrollX;
                  if (rightDrawable != null) {
@@ -21,7 +21,7 @@ index 07e83d5754..c740366e59 100644
                  }
                  int y;
                  if ((gravity & Gravity.VERTICAL_GRAVITY_MASK) == Gravity.CENTER_VERTICAL) {
-@@ -977,6 +978,8 @@ protected void onDraw(Canvas canvas) {
+@@ -977,6 +978,8 @@ public class SimpleTextView extends View implements Drawable.Callback {
                      y = getPaddingTop() + (textHeight - dh) / 2 + rightDrawableTopPadding;
                  }
                  rightDrawable2.setBounds(x, y, x + dw, y + dh);
@@ -30,7 +30,7 @@ index 07e83d5754..c740366e59 100644
                  rightDrawable2.draw(canvas);
              }
          }
-@@ -1139,7 +1142,8 @@ protected void onDraw(Canvas canvas) {
+@@ -1139,7 +1142,8 @@ public class SimpleTextView extends View implements Drawable.Callback {
                      getMaxTextWidth() - paddingRight + drawablePadding
              );
              if (rightDrawable != null) {
@@ -40,7 +40,7 @@ index 07e83d5754..c740366e59 100644
              }
              int dw = (int) (rightDrawable2.getIntrinsicWidth() * rightDrawableScale);
              int dh = (int) (rightDrawable2.getIntrinsicHeight() * rightDrawableScale);
-@@ -1150,6 +1154,8 @@ protected void onDraw(Canvas canvas) {
+@@ -1150,6 +1154,8 @@ public class SimpleTextView extends View implements Drawable.Callback {
                  y = getPaddingTop() + (textHeight - dh) / 2 + rightDrawableTopPadding;
              }
              rightDrawable2.setBounds(x, y, x + dw, y + dh);
@@ -49,7 +49,7 @@ index 07e83d5754..c740366e59 100644
              rightDrawable2.draw(canvas);
          }
      }
-@@ -1162,6 +1168,14 @@ public int getRightDrawableY() {
+@@ -1162,6 +1168,14 @@ public class SimpleTextView extends View implements Drawable.Callback {
          return rightDrawableY;
      }
  
@@ -64,7 +64,7 @@ index 07e83d5754..c740366e59 100644
      public int getMaxTextWidth() {
          return getMeasuredWidth() - (rightDrawableOutside && rightDrawable != null ? rightDrawable.getIntrinsicWidth() + drawablePadding : 0) - (rightDrawableOutside && rightDrawable2 != null ? rightDrawable2.getIntrinsicWidth() + drawablePadding : 0);
      }
-@@ -1229,12 +1243,16 @@ private void drawSpoilers(Canvas canvas) {
+@@ -1229,12 +1243,16 @@ public class SimpleTextView extends View implements Drawable.Callback {
      }
  
      private void updateScrollAnimation() {
@@ -83,7 +83,7 @@ index 07e83d5754..c740366e59 100644
              dt = 17;
          }
          if (currentScrollDelay > 0) {
-@@ -1251,14 +1269,13 @@ private void updateScrollAnimation() {
+@@ -1251,14 +1269,13 @@ public class SimpleTextView extends View implements Drawable.Callback {
                  pixelsPerSecond = PIXELS_PER_SECOND;
              }
              scrollingOffset += dt / 1000.0f * dp(pixelsPerSecond);
@@ -99,7 +99,7 @@ index 07e83d5754..c740366e59 100644
      }
  
      @Override
-@@ -1325,10 +1342,22 @@ public boolean getRightDrawableOutside() {
+@@ -1325,10 +1342,22 @@ public class SimpleTextView extends View implements Drawable.Callback {
          return rightDrawableOutside;
      }
  
@@ -122,7 +122,7 @@ index 07e83d5754..c740366e59 100644
      @Override
      public boolean onTouchEvent(MotionEvent event) {
          if (rightDrawableOnClickListener != null && rightDrawable != null) {
-@@ -1360,7 +1389,36 @@ public boolean onTouchEvent(MotionEvent event) {
+@@ -1360,7 +1389,36 @@ public class SimpleTextView extends View implements Drawable.Callback {
                  getParent().requestDisallowInterceptTouchEvent(false);
              }
          }

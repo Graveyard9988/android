@@ -10,7 +10,7 @@ index ea627b4de4..6db6ee637a 100644
  
      private RectF previousAreaRect;
      private RectF initialAreaRect;
-@@ -304,6 +305,7 @@ public void start(int rotation, boolean fform, boolean same, CropTransform trans
+@@ -304,6 +305,7 @@ public class CropView extends FrameLayout implements CropAreaView.AreaViewListen
          paintingOverlay = null;
          videoEditTextureView = null;
          cropTransform = transform;
@@ -18,7 +18,7 @@ index ea627b4de4..6db6ee637a 100644
          bitmapRotation = rotation;
          bitmap = null;
          areaView.setIsVideo(videoEditTextureView != null);
-@@ -379,6 +381,7 @@ public void setBitmap(Bitmap b, int rotation, boolean fform, boolean same, Paint
+@@ -379,6 +381,7 @@ public class CropView extends FrameLayout implements CropAreaView.AreaViewListen
          paintingOverlay = overlay;
          videoEditTextureView = videoView;
          cropTransform = transform;
@@ -26,7 +26,7 @@ index ea627b4de4..6db6ee637a 100644
          bitmapRotation = rotation;
          bitmap = b;
          areaView.setIsVideo(videoEditTextureView != null);
-@@ -897,6 +900,84 @@ public boolean rotate(float angle) {
+@@ -897,6 +900,84 @@ public class CropView extends FrameLayout implements CropAreaView.AreaViewListen
          return state.getOrientationOnly() != 0;
      }
  
@@ -111,7 +111,7 @@ index ea627b4de4..6db6ee637a 100644
      @Override
      public boolean onTouchEvent(MotionEvent event) {
          if (animating) {
-@@ -1111,7 +1192,7 @@ public static void editBitmap(Context context, String path, Bitmap b, Canvas can
+@@ -1111,7 +1192,7 @@ public class CropView extends FrameLayout implements CropAreaView.AreaViewListen
      RectF sizeRect = new RectF(0, 0, RESULT_SIDE, RESULT_SIDE);
  
      private void updateCropTransform() {
@@ -124,7 +124,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/PhotoCropVie
 index 39851949a6..404a24867a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/PhotoCropView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/PhotoCropView.java
-@@ -240,6 +240,13 @@ public boolean rotate(float diff) {
+@@ -240,6 +240,13 @@ public class PhotoCropView extends FrameLayout {
          return cropView.rotate(diff);
      }
  
@@ -142,7 +142,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index 62928f06d1..6d09e4a9e3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -7803,6 +7803,7 @@ public void draw(@NonNull Canvas canvas) {
+@@ -7803,6 +7803,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  return;
              }
              Runnable onEnd = () -> {
@@ -150,7 +150,7 @@ index 62928f06d1..6d09e4a9e3 100644
                  cropTransform.setViewTransform(previousHasTransform, previousCropPx, previousCropPy, previousCropRotation, previousCropOrientation, previousCropScale, scale1(), scale1(), previousCropPw, previousCropPh, 0, 0, previousCropMirrored);
  //                if (previousHasTransform) {
  //                    editState.cropState = new MediaController.CropState();
-@@ -9314,7 +9315,7 @@ public void onAnimationEnd(Animator animation) {
+@@ -9314,7 +9315,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      }
  
      private boolean cropRotate(float diff) {
@@ -159,7 +159,7 @@ index 62928f06d1..6d09e4a9e3 100644
      }
  
      private float scale1() {
-@@ -9352,13 +9353,19 @@ private float scale1(boolean fit) {
+@@ -9352,13 +9353,19 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      }
  
      private boolean cropRotate(final float diff, boolean restoreMirror, Runnable onEnd) {
@@ -180,7 +180,7 @@ index 62928f06d1..6d09e4a9e3 100644
          rotate = 0;
          animateToRotate = rotate + diff;
          if (restoreMirror) {
-@@ -9376,9 +9383,14 @@ private boolean inu_cropRotate(final float diff, boolean restoreMirror, Runnable
+@@ -9376,9 +9383,14 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  bitmapWidth = bitmapHeight;
                  bitmapHeight = temp;
              }
@@ -198,7 +198,7 @@ index 62928f06d1..6d09e4a9e3 100644
              }
              float oldScale = Math.min(getContainerViewWidth(EDIT_MODE_CROP) / (float) bitmapWidth, getContainerViewHeight(EDIT_MODE_CROP) / (float) bitmapHeight);
              float newScale = oldScale;
-@@ -9414,13 +9426,16 @@ public void onAnimationEnd(Animator animation) {
+@@ -9414,13 +9426,16 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  photoCropView.cropView.areaView.setRotationScaleTranslation(0, scale1(false), 0, 0);
                  photoCropView.wheelView.setRotated(false);
                  if (Math.abs(diff) > 0) {
@@ -217,7 +217,7 @@ index 62928f06d1..6d09e4a9e3 100644
                      editState.cropState.cropPx = editState.cropState.cropPy = 0;
                      editState.cropState.cropPw = editState.cropState.cropPh = 1;
                  }
-@@ -18206,6 +18221,9 @@ public void closePhoto(boolean animated, boolean fromEditMode) {
+@@ -18206,6 +18221,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  return;
              }
              if (currentEditMode == EDIT_MODE_CROP) {

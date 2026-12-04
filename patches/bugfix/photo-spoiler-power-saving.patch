@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index c64230b427..c0404df1df 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -13531,6 +13531,14 @@ public void drawBlurredPhoto(Canvas canvas) {
+@@ -13531,6 +13531,14 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
  
      public void drawBlurredPhotoParticles(Canvas canvas) {
          if (mediaSpoilerEffect2 == null) {
@@ -21,7 +21,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/GroupMedia.java b
 index 2b34ea7298..91ab373e7a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/GroupMedia.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/GroupMedia.java
-@@ -41,6 +41,7 @@
+@@ -41,6 +41,7 @@ import org.telegram.ui.Components.LoadingDrawable;
  import org.telegram.ui.Components.MediaActionDrawable;
  import org.telegram.ui.Components.RadialProgress2;
  import org.telegram.ui.Components.Text;
@@ -37,7 +37,7 @@ index 2b34ea7298..91ab373e7a 100644
  
      public GroupMedia(@NonNull ChatMessageCell cell) {
          this.cell = cell;
-@@ -605,7 +607,16 @@ public void drawImages(Canvas canvas, boolean withSpoilers) {
+@@ -605,7 +607,16 @@ public class GroupMedia {
              canvas.clipPath(clipPath2);
              canvas.translate(l, t);
              canvas.saveLayerAlpha(0, 0, (int) (r - l), (int) (b - t), (int) (0xFF * hiddenAlpha), Canvas.ALL_SAVE_FLAG);
@@ -59,7 +59,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAl
 index c548cf4d88..714e0e7573 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayoutPreview.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayoutPreview.java
-@@ -62,7 +62,11 @@
+@@ -62,7 +62,11 @@ import org.telegram.ui.ActionBar.Theme;
  import org.telegram.ui.ActionBar.ThemeBind;
  import org.telegram.ui.Cells.ChatActionCell;
  import org.telegram.ui.ChatActivity;
@@ -71,7 +71,7 @@ index c548cf4d88..714e0e7573 100644
  import org.telegram.ui.LaunchActivity;
  import org.telegram.ui.PhotoViewer;
  import org.telegram.ui.Stars.StarsIntroActivity;
-@@ -1953,6 +1957,7 @@ private class MediaCell {
+@@ -1953,6 +1957,7 @@ public class ChatAttachAlertPhotoLayoutPreview extends ChatAttachAlert.AttachAle
                  private String videoDurationText = null;
  
                  private SpoilerEffect2 spoilerEffect;
@@ -79,7 +79,7 @@ index c548cf4d88..714e0e7573 100644
                  private Path path = new Path();
                  private float[] radii = new float[8];
  
-@@ -2383,7 +2388,16 @@ public boolean draw(Canvas canvas, float t, boolean ignoreBounds) {
+@@ -2383,7 +2388,16 @@ public class ChatAttachAlertPhotoLayoutPreview extends ChatAttachAlert.AttachAle
                          if (spoilerEffect == null) {
                              spoilerEffect = SpoilerEffect2.getInstance(PreviewGroupsView.this);
                          }
@@ -101,7 +101,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/Spo
 index 78cee89b5c..1ce51ab36d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilerEffect2.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilerEffect2.java
-@@ -19,6 +19,7 @@
+@@ -19,6 +19,7 @@ import androidx.annotation.NonNull;
  
  import org.telegram.messenger.AndroidUtilities;
  import org.telegram.messenger.FileLog;
@@ -109,7 +109,7 @@ index 78cee89b5c..1ce51ab36d 100644
  import org.telegram.messenger.R;
  import org.telegram.messenger.SharedConfig;
  import org.telegram.messenger.Utilities;
-@@ -57,7 +58,7 @@ public static SpoilerEffect2 getInstance(int type, View view) {
+@@ -57,7 +58,7 @@ public class SpoilerEffect2 {
      }
  
      public static SpoilerEffect2 getInstance(int type, View view, ViewGroup rootView) {

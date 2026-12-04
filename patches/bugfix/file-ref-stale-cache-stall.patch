@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileRefControlle
 index 5c3f2c5e8e..8589ba2d0e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileRefController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileRefController.java
-@@ -1494,12 +1494,17 @@ private boolean onRequestComplete(String locationKey, String parentKey, TLObject
+@@ -1494,12 +1494,17 @@ public class FileRefController extends BaseController {
              if (result != null) {
                  if (onUpdateObjectReference(requester, result, locationReplacement != null ? locationReplacement[0] : null, fromCache)) {
                      found = true;

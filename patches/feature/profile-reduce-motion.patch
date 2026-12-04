@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActio
 index 0adeb7424e..d23fb96461 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java
-@@ -288,6 +288,10 @@ protected void onDraw(@NonNull Canvas canvas) {
+@@ -288,6 +288,10 @@ public class ProfileActionsView extends View {
  
          float fraction = Utilities.clamp01(height / targetHeight);
          float alphaFraction1 = Utilities.clamp01((fraction - 0.2f) / 0.8f);
@@ -17,7 +17,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaL
 index 807994af54..22108b33da 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-@@ -6732,6 +6732,9 @@ public void updateTabs(boolean animated) {
+@@ -6732,6 +6732,9 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
          if (!delegate.isFragmentOpened()) {
              animated = false;
          }
@@ -31,7 +31,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftSheet.java b/
 index 17551e849f..b6f769fb5e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftSheet.java
-@@ -1379,6 +1379,10 @@ public GiftCell(Context context, int currentAccount, Theme.ResourcesProvider res
+@@ -1379,6 +1379,10 @@ public class GiftSheet extends BottomSheetWithRecyclerListView implements Notifi
  
              imageView = new BackupImageView(context);
              imageView.getImageReceiver().setAutoRepeat(0);
@@ -46,7 +46,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/
 index f0ad306e82..2ba977d53d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -1417,7 +1417,8 @@ protected void onDraw(Canvas canvas) {
+@@ -1417,7 +1417,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                          canvas.clipRect(0, 0, getMeasuredWidth(), y1);
                          float atop = actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0;
                          float maxExpand = getHeaderOnlyExtraHeight() + atop + (actionBar.getHeight() - atop) / 2f;
@@ -56,7 +56,7 @@ index f0ad306e82..2ba977d53d 100644
                          canvas.restore();
                      }
                  }
-@@ -4280,7 +4281,7 @@ protected void onMoveAnimationUpdate(RecyclerView.ViewHolder holder) {
+@@ -4280,7 +4281,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  updateBottomButtonY();
              }
          };
@@ -65,7 +65,7 @@ index f0ad306e82..2ba977d53d 100644
          defaultItemAnimator.setMoveDelay(0);
          defaultItemAnimator.setMoveDuration(320);
          defaultItemAnimator.setRemoveDuration(320);
-@@ -6201,6 +6202,10 @@ private void updateGooey() {
+@@ -6201,6 +6202,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              avatarGooey.setVisibility(pullUpProgress >= 1.0f ? View.GONE : View.VISIBLE);
          } else {
              avatarGooey.setHideProgress(pullUpProgress);
@@ -76,7 +76,7 @@ index f0ad306e82..2ba977d53d 100644
          }
          if (storyView != null && playProfileAnimation != 2) {
              storyView.setAlpha(pullUpProgress > 0 ? lerp(1.0f, 0.0f, ilerp(pullUpProgress, 0, 0.5f)) : 1.0f);
-@@ -8818,7 +8823,7 @@ private void needLayout(boolean animated) {
+@@ -8818,7 +8823,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                          + ActionBar.getCurrentActionBarHeight()
                          - dp(21)
                          + actionBar.getTranslationY();
@@ -85,7 +85,7 @@ index f0ad306e82..2ba977d53d 100644
              } else {
                  avatarY = endNameY;
              }
-@@ -9086,6 +9091,10 @@ public void onAnimationEnd(Animator animation) {
+@@ -9086,6 +9091,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      avatarScale = lerp(intoSize, 96, diff) / 100f;
                      pullUpProgress = 1.0f - diff;
                  }
@@ -96,7 +96,7 @@ index f0ad306e82..2ba977d53d 100644
  
                  if (actionsView != null) {
                      if (openAnimationInProgress) {
-@@ -9099,7 +9108,7 @@ public void onAnimationEnd(Animator animation) {
+@@ -9099,7 +9108,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      storyView.invalidate();
                  }
                  if (giftsView != null) {
@@ -105,7 +105,7 @@ index f0ad306e82..2ba977d53d 100644
                  }
                  final float nameScale = openAnimationInProgress ? AndroidUtilities.lerp(getPreviousHeaderTextScale(PREVIOUS_HEADER_TITLE), 1.12f, diff) : 1.0f + 0.12f * diff;
                  if (expandAnimator == null || !expandAnimator.isRunning()) {
-@@ -9177,6 +9186,7 @@ public void onAnimationEnd(Animator animation) {
+@@ -9177,6 +9186,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          if (diff >= 1f) {
              avatarImage.setAlpha(1f);
          }
@@ -113,7 +113,7 @@ index f0ad306e82..2ba977d53d 100644
      }
  
      private void updateExtraViews(float newTop) {
-@@ -9187,7 +9197,7 @@ private void updateExtraViews(float newTop) {
+@@ -9187,7 +9197,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              overlaysView.requestLayout();
          }
          if (topView != null) {
@@ -122,7 +122,7 @@ index f0ad306e82..2ba977d53d 100644
              if (topView.backgroundGradient != null) {
                  topView.backgroundGradient.setLocalMatrix(topView.backgroundGradientMatrix);
              }
-@@ -11691,7 +11701,7 @@ private void updateActionsPosition() {
+@@ -11691,7 +11701,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              return;
          }
          final int newTop = ActionBar.getCurrentActionBarHeight() + (actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0);
@@ -131,7 +131,7 @@ index f0ad306e82..2ba977d53d 100644
  
          if (openAnimationInProgress && playProfileAnimation == 2 && avatarContainer != null) {
              float vh = avatarContainer.getHeight() * avatarContainer.getScaleY();
-@@ -11917,11 +11927,11 @@ private void updateProfileData(boolean reload) {
+@@ -11917,11 +11927,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  }
                  if (user != null && !MessagesController.isSupportUser(user) && DialogObject.getEmojiStatusDocumentId(emojiStatus) != 0) {
                      rightIconIsStatus = true;
@@ -145,7 +145,7 @@ index f0ad306e82..2ba977d53d 100644
                      nameTextViewRightDrawableContentDescription = LocaleController.getString(R.string.AccDescrPremium);
                  } else {
                      nameTextView.setRightDrawable(null);
-@@ -16884,7 +16894,7 @@ public void setCollectibleGiftStatus(TLRPC.TL_emojiStatusCollectible status) {
+@@ -16884,7 +16894,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          if (collectibleHint != null) {
              collectibleHint.hide();
          }
@@ -158,7 +158,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b
 index a1c2a5f7ce..0fe7243a0e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -660,13 +660,14 @@ private void updateAvatarHide() {
+@@ -660,13 +660,14 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
          final float hiddenY = avatarGooey.getHiddenAvatarCenterY(-dp(16));
          // the avatar goes with the list, it must not run into the name below it
          final float shown = MathUtils.clamp((y - hiddenY) / Math.max(1, shownY - hiddenY), 0f, 1f);
@@ -175,7 +175,7 @@ index a1c2a5f7ce..0fe7243a0e 100644
          final float translationX = avatarGooey.getWidth() / 2f - size * scale / 2f;
          if (centerY == avatarHideCenterY && scale == avatarHideScale && shown == avatarHideShown && alpha == avatarGooey.getAlpha() && translationX == avatarContainer.getTranslationX()) {
              return; // called on each draw: no invalidation without changes
-@@ -679,12 +680,12 @@ private void updateAvatarHide() {
+@@ -679,12 +680,12 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
          avatarContainer.setScaleY(scale);
          avatarContainer.setTranslationX(translationX);
          avatarContainer.setTranslationY(centerY - size * scale / 2f);
@@ -194,7 +194,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.
 index 49a482b6fc..ab7cde1825 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java
-@@ -20,6 +20,8 @@
+@@ -20,6 +20,8 @@ import android.view.animation.LinearInterpolator;
  
  import androidx.annotation.NonNull;
  
@@ -203,7 +203,7 @@ index 49a482b6fc..ab7cde1825 100644
  import org.telegram.messenger.AndroidUtilities;
  import org.telegram.messenger.MessagesController;
  import org.telegram.messenger.NotificationCenter;
-@@ -323,7 +325,7 @@ public void update() {
+@@ -323,7 +325,7 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
                  } else {
                      g.emojiDrawable = AnimatedEmojiDrawable.make(currentAccount, AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, g.documentId);
                  }
@@ -212,7 +212,7 @@ index 49a482b6fc..ab7cde1825 100644
                  g.animatedFloat.force(0.0f);
                  if (isAttachedToWindow()) {
                      g.emojiDrawable.addView(this);
-@@ -402,7 +404,7 @@ protected void dispatchDraw(@NonNull Canvas canvas) {
+@@ -402,7 +404,7 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
          for (int i = 0; i < gifts.size(); ++i) {
              final Gift gift = gifts.get(i);
              final float enter = gift.animatedFloat.set(1.0f);
@@ -221,7 +221,7 @@ index 49a482b6fc..ab7cde1825 100644
              final float alpha = enter * (1.0f - expandProgress) * (1.0f - actionBarProgress) * (closedAlpha);
  
              float gx, gy;
-@@ -442,7 +444,7 @@ protected void dispatchDraw(@NonNull Canvas canvas) {
+@@ -442,7 +444,7 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
              }
  
              final float collapseProgressWithEnter;
@@ -234,7 +234,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/ProfileStoriesV
 index 3d85d0cb49..13b5fc1f19 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/ProfileStoriesView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/ProfileStoriesView.java
-@@ -460,6 +460,7 @@ private void vibrateNewStory() {
+@@ -460,6 +460,7 @@ public class ProfileStoriesView extends View implements NotificationCenter.Notif
      }
  
      public void animateNewStory() {
@@ -242,7 +242,7 @@ index 3d85d0cb49..13b5fc1f19 100644
          if (newStoryBounce != null) {
              newStoryBounce.cancel();
          }
-@@ -598,8 +599,8 @@ protected void dispatchDraw(Canvas canvas) {
+@@ -598,8 +599,8 @@ public class ProfileStoriesView extends View implements NotificationCenter.Notif
          }
          if (progressToUploading < 1f) {
              segmentsAlpha = clamp(1f - expandProgress / 0.2f, 1, 0) * (1f - progressToUploading);

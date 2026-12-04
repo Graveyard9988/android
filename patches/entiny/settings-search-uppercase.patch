@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b
 index 298bf058f3..c21eb68c43 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -308,7 +308,7 @@ public void onSearchExpand() {
+@@ -308,7 +308,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
  
              @Override
              public void onTextChanged(EditText editText) {

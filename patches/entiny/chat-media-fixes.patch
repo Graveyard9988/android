@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0f48af5564..4bb6025843 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -16721,7 +16721,7 @@ public Runnable sendSecretMessageRead(MessageObject messageObject, boolean readN
+@@ -16721,7 +16721,7 @@ public class ChatActivity extends BaseFragment implements
      }
  
      public Runnable sendSecretMediaDelete(MessageObject messageObject) {

@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 872ef69efe..9a882ac5d4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -7346,6 +7346,10 @@ public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
+@@ -7346,6 +7346,10 @@ public class ChatActivity extends BaseFragment implements
          chatActivityFadeView = new ChatActivityFadeView(context);
          chatActivityFadeView.setResourcesProvider(themeDelegate);
          chatActivityFadeView.setup(navbarContentDrawableFactory);
@@ -17,7 +17,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts
 index 37c6808bc9..2458a05ba4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivityFadeView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivityFadeView.java
-@@ -7,6 +7,7 @@
+@@ -7,6 +7,7 @@ import android.graphics.Canvas;
  import android.graphics.Color;
  import android.graphics.LinearGradient;
  import android.graphics.Paint;
@@ -25,7 +25,7 @@ index 37c6808bc9..2458a05ba4 100644
  import android.graphics.Shader;
  import android.view.View;
  
-@@ -19,11 +20,19 @@ public class ChatActivityFadeView extends View implements Theme.Colorable {
+@@ -19,11 +20,19 @@ import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
  import org.telegram.ui.Components.blur3.BlurredBackgroundWithFadeDrawable;
  import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundColorProvider;
  import org.telegram.utils.glass.source.GlassSourceColor;
@@ -45,7 +45,7 @@ index 37c6808bc9..2458a05ba4 100644
      private int fadeZoneTop, fadeZoneBottom;
  
      public ChatActivityFadeView(Context context) {
-@@ -74,6 +83,53 @@ public void inu_setFadeHeightBottom(int height, boolean opacity) {
+@@ -74,6 +83,53 @@ public class ChatActivityFadeView extends View implements Theme.Colorable {
          fadeDrawableBottom.setFadeHeight(height, opacity);
      }
  
@@ -99,7 +99,7 @@ index 37c6808bc9..2458a05ba4 100644
      @Override
      protected void onSizeChanged(int w, int h, int oldw, int oldh) {
          super.onSizeChanged(w, h, oldw, oldh);
-@@ -99,12 +155,17 @@ public void setFadeTopAlpha(int alpha) {
+@@ -99,12 +155,17 @@ public class ChatActivityFadeView extends View implements Theme.Colorable {
      public void setFadeTopAlpha(int alpha) {
          if (fadeDrawableTop.getAlpha() != alpha) {
              fadeDrawableTop.setAlpha(alpha);
@@ -117,7 +117,7 @@ index 37c6808bc9..2458a05ba4 100644
          fadeDrawableBottom.setBounds(0, getMeasuredHeight() - fadeZoneBottom, getMeasuredWidth(), getMeasuredHeight());
          overlayShaderTop = overlayShaderBottom = null;
      }
-@@ -168,12 +229,19 @@ public void setIgnoreFastWay(boolean ignoreFastWay) {
+@@ -168,12 +229,19 @@ public class ChatActivityFadeView extends View implements Theme.Colorable {
  
      @Override
      protected void onDraw(@NonNull Canvas canvas) {

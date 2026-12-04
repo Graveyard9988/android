@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaL
 index b17557d1e7..b480e05d8a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-@@ -1390,7 +1390,7 @@ public PhotoViewer.PlaceProviderObject getPlaceForPhoto(MessageObject messageObj
+@@ -1390,7 +1390,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                      object.viewX = coords[0];
                      object.viewY = coords[1] - (Build.VERSION.SDK_INT >= 21 ? 0 : AndroidUtilities.statusBarHeight);
                      object.parentView = listView;
@@ -15,7 +15,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/T
 index 5494b16e48..ba4c21a26e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -9510,14 +9510,18 @@ public int getMainFragmentsStackSize() {
+@@ -9510,14 +9510,18 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
      private int reasonsToHideMainContent = 0;
      private int reasonsToHideDecorView = 0;
  

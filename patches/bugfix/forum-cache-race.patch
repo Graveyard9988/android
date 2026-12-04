@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.
 index aad19fb624..d136d592f5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -19590,7 +19590,7 @@ private boolean isMonoForum(long dialogId) {
+@@ -19590,7 +19590,7 @@ public class MessagesStorage extends BaseController {
          return isForum(dialogId, FORUM_TYPE_DIRECT);
      }
  
@@ -11,7 +11,7 @@ index aad19fb624..d136d592f5 100644
          int value = dialogIsForumTyped.get(dialogId, -1);
          if (value == -1) {
              value = 0;
-@@ -19630,7 +19630,7 @@ private boolean isForum(long dialogId, int type) {
+@@ -19630,7 +19630,7 @@ public class MessagesStorage extends BaseController {
          return (value & type) != 0;
      }
  

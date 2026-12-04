@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListB
 index a4500a807e..8275cbbe12 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
-@@ -247,6 +247,11 @@ public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
+@@ -247,6 +247,11 @@ public class FiltersListBottomSheet extends BottomSheet implements NotificationC
              }
          });
          listView.setOnItemClickListener((view, position) -> {
@@ -14,7 +14,7 @@ index a4500a807e..8275cbbe12 100644
              delegate.didSelectFilter(adapter.getItem(position), view instanceof BottomSheet.BottomSheetCell ? ((BottomSheet.BottomSheetCell) view).isChecked() : false);
              if (inu_dialog != null && adapter.getItem(position) != null) {
                  adapter.notifyItemChanged(position);
-@@ -420,7 +425,7 @@ public MessagesController.DialogFilter getItem(int position) {
+@@ -420,7 +425,7 @@ public class FiltersListBottomSheet extends BottomSheet implements NotificationC
          @Override
          public int getItemCount() {
              int count = dialogFilters.size();
@@ -27,7 +27,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.ja
 index 87108917c1..552e14d401 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java
-@@ -659,7 +659,7 @@ private void updateRows(boolean animated) {
+@@ -659,7 +659,7 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
          ArrayList<TLRPC.TL_dialogFilterSuggested> suggestedFilters = getMessagesController().suggestedFilters;
          ArrayList<MessagesController.DialogFilter> dialogFilters = getMessagesController().getDialogFilters();
          items.add(ItemInner.asHint());

@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index c1cc583a46..243cd878a9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -14518,6 +14518,7 @@ private void processChannelsUpdatesQueue(long channelId, int state) {
+@@ -14518,6 +14518,7 @@ public class MessagesController extends BaseController implements NotificationCe
              }
              if (updateState == 0) {
                  processUpdates(updates, true);

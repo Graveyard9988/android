@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayou
 index 31c66d8103..f3cc5126f0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
-@@ -4301,14 +4301,7 @@ public RichTableBlock(
+@@ -4301,14 +4301,7 @@ public class RichMessageLayout {
              }
              tableLayout.setMinimumCellHeight(dp(block.compact ? 18 : 36));
  
@@ -22,7 +22,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java b/TM
 index 8e45489145..a34831af00 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
-@@ -9784,15 +9784,7 @@ public void setBlock(TL_iv.pageBlockTable block) {
+@@ -9784,15 +9784,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
              tableLayout.setStriped(currentBlock.striped);
              tableLayout.setRtl(adapter != null && adapter.isRtl);
  
@@ -43,7 +43,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/TableLayout.
 index d75b85de08..6bf5a5ff47 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/TableLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/TableLayout.java
-@@ -413,6 +413,23 @@ default void onLayoutChild(CellText text, int x, int y) {}
+@@ -413,6 +413,23 @@ public class TableLayout extends View {
  
      private ArrayList<Child> childrens = new ArrayList<>();
  

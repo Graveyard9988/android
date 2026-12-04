@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataControl
 index d825f426c8..e6381162ea 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-@@ -8158,7 +8158,7 @@ && richMessageEquals(currentDraft.rich_message, draftMessage.rich_message)
+@@ -8158,7 +8158,7 @@ public class MediaDataController extends BaseController {
          saveDraft(dialogId, threadId, draftMessage, replyToMessage, false);
  
          if (threadId == 0 || ChatObject.isForum(chat) || ChatObject.isMonoForum(chat)) {

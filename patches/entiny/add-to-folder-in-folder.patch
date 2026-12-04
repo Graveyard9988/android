@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 80ae52d775..61abcb95be 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -10650,7 +10650,7 @@ private void updateCounters(boolean hide) {
+@@ -10650,7 +10650,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
          }
          if (addToFolderItem != null) {

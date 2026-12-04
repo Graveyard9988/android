@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java b/
 index 6f335a1093..6e4e841d92 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-@@ -8242,7 +8242,7 @@ public static void createChatResources(Context context, boolean fontsOnly) {
+@@ -8242,7 +8242,7 @@ public class Theme {
              chat_adminPaint.setTextSize(dp(smallerDp - 1));
              chat_ephemeralPaint.setTextSize(dp(12));
              float timeDp = 2 * (SharedConfig.fontSize - 16) / 3f + 12;

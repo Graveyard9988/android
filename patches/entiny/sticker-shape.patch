@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index 8fb4599f81..537d71c24b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -9185,7 +9185,7 @@ public void setMessageContent(MessageObject messageObject, MessageObject.Grouped
+@@ -9185,7 +9185,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                      availableTimeWidth = photoWidth - dp(14);
                      backgroundWidth = photoWidth + dp(12);
  

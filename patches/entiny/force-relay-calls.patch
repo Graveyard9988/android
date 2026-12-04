@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService
 index 39fe9252fe..fead0dfb0c 100755
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
-@@ -3718,6 +3718,9 @@ private void initiateActualEncryptedCall() {
+@@ -3718,6 +3718,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  			final boolean enableNs = !(sysNsAvailable && serverConfig.useSystemNs);
  			final String logFilePath = BuildVars.DEBUG_VERSION ? VoIPHelper.getLogFilePath("voip" + privateCall.id) : VoIPHelper.getLogFilePath("" + privateCall.id, false);
  			final String statsLogFilePath = VoIPHelper.getLogFilePath("" + privateCall.id, true);

@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities
 index 641b985d11..fbbb78485c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-@@ -1127,12 +1127,13 @@ public static void getBitmapFromSurface(SurfaceView surfaceView, Bitmap surfaceB
+@@ -1127,12 +1127,13 @@ public class AndroidUtilities {
      }
  
      @RequiresApi(api = Build.VERSION_CODES.N)
@@ -22,7 +22,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index 939c5fd3a3..9ccc1b7c39 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -6694,8 +6694,12 @@ public void setVisibility(int visibility) {
+@@ -6694,8 +6694,12 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
  
                  if (usedSurfaceView) {
                      Bitmap toBitmap = Bitmap.createBitmap(videoSurfaceView.getWidth(), videoSurfaceView.getHeight(), Bitmap.Config.ARGB_8888);
@@ -37,7 +37,7 @@ index 939c5fd3a3..9ccc1b7c39 100644
                      });
                  } else {
                      Bitmap src = videoTextureView.getBitmap(videoTextureView.getWidth(), videoTextureView.getHeight());
-@@ -9155,8 +9159,8 @@ private void switchToPip() {
+@@ -9155,8 +9159,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                      try {
                          if (usedSurfaceView) {
                              Bitmap toBitmap = Bitmap.createBitmap(bitmap);
@@ -48,7 +48,7 @@ index 939c5fd3a3..9ccc1b7c39 100644
                                  animation.replaceAnimatedBitmap(toBitmap);
                                  animation.invalidateInternal();
                              });
-@@ -9231,31 +9235,23 @@ public void getOutline(View view, Outline outline) {
+@@ -9231,31 +9235,23 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  Bitmap bitmap = Bitmaps.createBitmap(videoSurfaceView.getWidth(), videoSurfaceView.getHeight(), Bitmap.Config.ARGB_8888);
                  awaitBeforeAnimation = true;
                  final boolean[] started = new boolean[1];

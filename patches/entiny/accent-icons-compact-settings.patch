@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java b/T
 index a7fc692f08..d1627a061d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java
-@@ -736,8 +736,8 @@ public void setColorfulIcon(int colorTop, int colorBottom, int resId, boolean fo
+@@ -736,8 +736,8 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
          final boolean border = resourcesProvider != null ? resourcesProvider.isDark() : Theme.isCurrentThemeDark();
          SettingsActivity.SettingCell.Background drawable = new SettingsActivity.SettingCell.Background();
          drawable.setColor(colorTop, colorBottom);
@@ -30,7 +30,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b
 index b5e5f883d1..e370236bbd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -1378,6 +1378,7 @@ public void set(
+@@ -1378,6 +1378,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
              iconBackground.setColor(iconColorTop, iconColorBottom);
              iconView.setImageResource(icon);
              titleView.setText(title);
@@ -38,7 +38,7 @@ index b5e5f883d1..e370236bbd 100644
              subtitleView.setVisibility((twoLines = !TextUtils.isEmpty(subtitle)) ? View.VISIBLE : View.GONE);
              subtitleView.setText(subtitle);
              setValue(value);
-@@ -1417,6 +1418,8 @@ public Background() {
+@@ -1417,6 +1418,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
              }
  
              public void setColor(int topColor, int bottomColor) {

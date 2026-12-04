@@ -10,7 +10,7 @@ index c3189eae28..7747eaa3c9 100644
  
      private final int maxReactionsCount = getMessagesController().config.boostsChannelLevelMax.get();
      private boolean emojiKeyboardVisible = false;
-@@ -271,7 +272,7 @@ protected void onDetachedFromWindow() {
+@@ -271,7 +272,7 @@ public class ChatCustomReactionsEditActivity extends BaseFragment implements Not
              if (enableReactionsCell.isChecked() && paidCheckCell != null && paidCheckCell.isChecked()) {
                  toggleStarsEnabled();
              }
@@ -19,7 +19,7 @@ index c3189eae28..7747eaa3c9 100644
          });
          reactionsInfoCell = new TextInfoPrivacyCell(context, 12, resourceProvider);
          ThemeBind.textColor(reactionsInfoCell.getTextView(), Theme.key_windowBackgroundWhiteGrayText4);
-@@ -523,6 +524,7 @@ public void onFactorChangeFinished(int id, float finalFactor, FactorAnimator cal
+@@ -523,6 +524,7 @@ public class ChatCustomReactionsEditActivity extends BaseFragment implements Not
          initialSelectedEmojis.putAll(selectedEmojisMap);
          initialPaid = paid;
          initialSelectedType = selectedType;
@@ -27,7 +27,7 @@ index c3189eae28..7747eaa3c9 100644
  
          fragmentView = rootLayout;
          return rootLayout;
-@@ -835,7 +837,7 @@ private boolean checkChangesBeforeExit(boolean invoked) {
+@@ -835,7 +837,7 @@ public class ChatCustomReactionsEditActivity extends BaseFragment implements Not
          if (boostsStatus != null && boostsStatus.level < selectedCustomReactions) {
              hasChanges = false;
          }
@@ -36,7 +36,7 @@ index c3189eae28..7747eaa3c9 100644
              hasChanges = true;
          }
          if (invoked && hasChanges) {
-@@ -856,7 +858,7 @@ private void checkMaxCustomReactions(boolean withToast) {
+@@ -856,7 +858,7 @@ public class ChatCustomReactionsEditActivity extends BaseFragment implements Not
          if (boostsStatus == null) {
              return;
          }
@@ -45,7 +45,7 @@ index c3189eae28..7747eaa3c9 100644
              selectedType = SELECT_TYPE_SOME;
          }
          selectedCustomReactions = grabReactions(true).size();
-@@ -873,6 +875,23 @@ private void checkMaxCustomReactions(boolean withToast) {
+@@ -873,6 +875,23 @@ public class ChatCustomReactionsEditActivity extends BaseFragment implements Not
          }
      }
  

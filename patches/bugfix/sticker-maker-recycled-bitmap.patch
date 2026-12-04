@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/
 index d890ded971..beb72ef62c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/StickerMakerView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/StickerMakerView.java
-@@ -785,7 +785,7 @@ protected void dispatchDraw(Canvas canvas) {
+@@ -785,7 +785,7 @@ public class StickerMakerView extends FrameLayout implements NotificationCenter.
  
      private Bitmap createSmoothEdgesSegmentedImage(int x, int y, Bitmap inputBitmap, boolean full) {
          Bitmap srcBitmap = getSourceBitmap();
@@ -11,7 +11,7 @@ index d890ded971..beb72ef62c 100644
              return null;
          }
          Paint bitmapPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-@@ -831,7 +831,7 @@ public void segmentImage(Bitmap source, int orientation, int containerWidth, int
+@@ -831,7 +831,7 @@ public class StickerMakerView extends FrameLayout implements NotificationCenter.
              final ArrayList<SegmentedObject> finalObjects = new ArrayList<>();
  
              Utilities.themeQueue.postRunnable(() -> {

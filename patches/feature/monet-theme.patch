@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.ja
 index 0e7b9c5618..183b83825c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -9241,7 +9241,7 @@ public void updateDrawState(TextPaint tp) {
+@@ -9241,7 +9241,7 @@ public class MessageObject {
                  if (block.code && !block.quote && textLayout.getText() instanceof Spannable) {
                      SpannableString sb;
                      if (!TextUtils.isEmpty(range.language)) {
@@ -11,7 +11,7 @@ index 0e7b9c5618..183b83825c 100644
                      } else {
                          sb = new SpannableString(blockText.toString());
                      }
-@@ -9281,7 +9281,7 @@ public void updateDrawState(TextPaint tp) {
+@@ -9281,7 +9281,7 @@ public class MessageObject {
                  try {
                      SpannableString sb;
                      if (block.code && !block.quote) {
@@ -20,7 +20,7 @@ index 0e7b9c5618..183b83825c 100644
                      } else {
                          sb = SpannableString.valueOf(blockText);
                      }
-@@ -9712,7 +9712,7 @@ public void updateDrawState(TextPaint tp) {
+@@ -9712,7 +9712,7 @@ public class MessageObject {
                      if (block.code && !block.quote && textLayout.getText() instanceof Spannable) {
                          SpannableString sb;
                          if (!TextUtils.isEmpty(range.language)) {
@@ -29,7 +29,7 @@ index 0e7b9c5618..183b83825c 100644
                          } else {
                              sb = new SpannableString(text.subSequence(range.start, range.end));
                          }
-@@ -9739,7 +9739,7 @@ public void updateDrawState(TextPaint tp) {
+@@ -9739,7 +9739,7 @@ public class MessageObject {
                      try {
                          SpannableString sb;
                          if (block.code && !block.quote) {
@@ -38,7 +38,7 @@ index 0e7b9c5618..183b83825c 100644
                          } else {
                              sb = SpannableString.valueOf(text.subSequence(startCharacter, endCharacter));
                          }
-@@ -9755,7 +9755,7 @@ public void updateDrawState(TextPaint tp) {
+@@ -9755,7 +9755,7 @@ public class MessageObject {
                  }
  
                  if (block.code && block.textLayout.getText() instanceof Spannable && TextUtils.isEmpty(range.language)) {
@@ -51,7 +51,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index a64bbf8df7..21cba24ba8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -3179,43 +3179,43 @@ public int getColor(int i, Theme.ResourcesProvider resourcesProvider) {
+@@ -3179,43 +3179,43 @@ public class MessagesController extends BaseController implements NotificationCe
                  return Theme.getColor(Theme.keys_avatar_nameInMessage[id], resourcesProvider);
              }
              final boolean isDark = resourcesProvider != null ? resourcesProvider.isDark() : Theme.isCurrentThemeDark();
@@ -111,7 +111,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayou
 index 80a7fd56fe..4d1b10c95c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
-@@ -6023,7 +6023,7 @@ public RichPreformattedBlock(
+@@ -6023,7 +6023,7 @@ public class RichMessageLayout {
                      }
                  }
                  if (!TextUtils.isEmpty(block.language)) {
@@ -124,7 +124,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java b/
 index 43d062e3a2..f69ae053e0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-@@ -148,6 +148,7 @@ public class Theme {
+@@ -148,6 +148,7 @@ import java.util.Locale;
  import java.util.Map;
  import java.util.Objects;
  import java.util.concurrent.CountDownLatch;
@@ -132,7 +132,7 @@ index 43d062e3a2..f69ae053e0 100644
  
  public class Theme {
  
-@@ -1364,13 +1365,33 @@ public boolean hasAccentColors() {
+@@ -1364,13 +1365,33 @@ public class Theme {
              return defaultAccentCount != 0;
          }
  
@@ -168,7 +168,7 @@ index 43d062e3a2..f69ae053e0 100644
                  isDark = LIGHT;
              }
              if (isDark == UNKNOWN) {
-@@ -3197,6 +3218,14 @@ public void run() {
+@@ -3197,6 +3218,14 @@ public class Theme {
      public static final int key_wallet_comment = colorsCount++;
      public static final int key_wallet_out_commentBorder = colorsCount++;
      public static final int key_wallet_inputCurrency = colorsCount++;
@@ -183,7 +183,7 @@ index 43d062e3a2..f69ae053e0 100644
  
      public static final String key_drawable_botInline = "drawableBotInline";
      public static final String key_drawable_botLink = "drawableBotLink";
-@@ -3791,6 +3820,38 @@ public void run() {
+@@ -3791,6 +3820,38 @@ public class Theme {
          themes.add(themeInfo);
          themesDict.put("Night", themeInfo);
  
@@ -222,7 +222,7 @@ index 43d062e3a2..f69ae053e0 100644
          String themesString = themeConfig.getString("themes2", null);
  
          int remoteVersion = themeConfig.getInt("remote_version", 0);
-@@ -4023,6 +4084,8 @@ public void run() {
+@@ -4023,6 +4084,8 @@ public class Theme {
                      if (accent != null) {
                          info.overrideWallpaper = accent.overrideWallpaper;
                      }
@@ -231,7 +231,7 @@ index 43d062e3a2..f69ae053e0 100644
                  }
              }
              if (oldEditor != null) {
-@@ -7289,6 +7352,12 @@ public static SparseIntArray getThemeFileValues(File file, String assetName, Str
+@@ -7289,6 +7352,12 @@ public class Theme {
              int currentPosition = 0;
              if (assetName != null) {
                  file = getAssetFile(assetName);
@@ -244,7 +244,7 @@ index 43d062e3a2..f69ae053e0 100644
              }
              stream = new FileInputStream(file);
              int idx;
-@@ -7321,6 +7390,10 @@ public static SparseIntArray getThemeFileValues(File file, String assetName, Str
+@@ -7321,6 +7390,10 @@ public class Theme {
                                      } catch (Exception ignore) {
                                          value = Utilities.parseInt(param);
                                      }
@@ -274,7 +274,7 @@ index b4b8c38ee3..4b22a9cc80 100644
  
          defaultColors[key_iv_background] = 0xFFFFFFFF;
          defaultColors[key_iv_backgroundGray] = 0xfff0f0f0;
-@@ -1777,6 +1785,14 @@ public static SparseArray<String> createColorKeysMap() {
+@@ -1777,6 +1785,14 @@ public class ThemeColors {
          colorKeysMap.put(key_code_number, "code_number");
          colorKeysMap.put(key_code_comment, "code_comment");
          colorKeysMap.put(key_code_function, "code_function");
@@ -293,7 +293,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter
 index 42c618cb40..daa2b58b0b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
-@@ -678,7 +678,7 @@ public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup viewGroup, int viewT
+@@ -678,7 +678,7 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
          View view;
          switch (viewType) {
              case VIEW_TYPE_DIALOG_COMMUNITY:
@@ -302,7 +302,7 @@ index 42c618cb40..daa2b58b0b 100644
                  if (communityId != 0) {
                      dialogCell2.insideCommunityList = true;
                      dialogCell2.insideCommunityListNoDialog = true;
-@@ -691,7 +691,7 @@ public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup viewGroup, int viewT
+@@ -691,7 +691,7 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
                      dialogsType == DialogsActivity.DIALOGS_TYPE_BOT_REQUEST_PEER) {
                      view = new ProfileSearchCell(mContext);
                  } else {
@@ -311,7 +311,7 @@ index 42c618cb40..daa2b58b0b 100644
                      if (showOpenBotButton()) {
                          dialogCell.allowBotOpenButton(true, this::onOpenBot);
                      }
-@@ -708,7 +708,7 @@ public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup viewGroup, int viewT
+@@ -708,7 +708,7 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
                      view = dialogCell;
                  }
                  if (dialogsType == DialogsActivity.DIALOGS_TYPE_BOT_REQUEST_PEER) {
@@ -320,7 +320,7 @@ index 42c618cb40..daa2b58b0b 100644
                  }
                  break;
              case VIEW_TYPE_REQUIREMENTS:
-@@ -890,7 +890,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -890,7 +890,7 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
              default: {
                  view = new TextCell(mContext);
                  if (dialogsType == DialogsActivity.DIALOGS_TYPE_BOT_REQUEST_PEER) {
@@ -333,7 +333,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index 5b6f6d3137..c64230b427 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -21790,7 +21790,7 @@ private void drawTimeInternal(Canvas canvas, float alpha, boolean fromParent, fl
+@@ -21790,7 +21790,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              if (currentMessageObject != null && currentMessageObject.sendPreview) {
                  alpha *= effectDrawable == null ? 0f : effectDrawable.isNotEmpty();
              }
@@ -342,7 +342,7 @@ index 5b6f6d3137..c64230b427 100644
  
              int r;
              if (widgetTimeOver()) {
-@@ -21837,7 +21837,7 @@ private void drawTimeInternal(Canvas canvas, float alpha, boolean fromParent, fl
+@@ -21837,7 +21837,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                      canvas.restore();
                      Paint dimPaint = getThemedPaint(Theme.key_paint_chatTimeBackground);
                      int oldAlpha2 = dimPaint.getAlpha();
@@ -355,7 +355,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b
 index c7fd1f9090..496b6e66d1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -4927,7 +4927,7 @@ protected void onDraw(Canvas canvas) {
+@@ -4927,7 +4927,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
  
          if (clipArchive) {
              final int cy = (int) (getMeasuredHeight() * (1f - archivePullProgress));
@@ -364,7 +364,7 @@ index c7fd1f9090..496b6e66d1 100644
              if (archiveFadeGradientDrawable == null) {
                  archiveFadeGradientDrawable = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, null);
              }
-@@ -5082,7 +5082,7 @@ public boolean drawAvatarOverlays(Canvas canvas) {
+@@ -5082,7 +5082,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
              if (starBg == null) {
                  starBg = getContext().getResources().getDrawable(R.drawable.star_small_outline).mutate();
              }
@@ -373,7 +373,7 @@ index c7fd1f9090..496b6e66d1 100644
              if (starBgColor != bg) {
                  starBg.setColorFilter(new PorterDuffColorFilter(starBgColor = bg, PorterDuff.Mode.SRC_IN));
              }
-@@ -5355,7 +5355,7 @@ private void drawCounter(Canvas canvas, boolean drawCounterMuted, int countTop, 
+@@ -5355,7 +5355,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                  }
                  int color = Theme.getColor(Theme.key_chats_pinnedOverlay);
                  counterPaintOutline.setColor(ColorUtils.blendARGB(
@@ -386,7 +386,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedDocumentCel
 index db17b42d53..ded386e894 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedDocumentCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedDocumentCell.java
-@@ -268,7 +268,9 @@ public void setTextAndValueAndTypeAndThumb(String text, String value, String typ
+@@ -268,7 +268,9 @@ public class SharedDocumentCell extends FrameLayout implements Theme.Colorable,
          }
          needDivider = divider;
          if (resId == 0) {
@@ -397,7 +397,7 @@ index db17b42d53..ded386e894 100644
              placeholderImageView.setVisibility(VISIBLE);
          } else {
              placeholderImageView.setVisibility(INVISIBLE);
-@@ -299,7 +301,7 @@ public void setTextAndValueAndTypeAndThumb(String text, String value, String typ
+@@ -299,7 +301,7 @@ public class SharedDocumentCell extends FrameLayout implements Theme.Colorable,
                      iconKey = Theme.key_files_folderIcon;
                  }
                  Theme.setCombinedDrawableColor(drawable, getThemedColor(backKey), false);
@@ -406,7 +406,7 @@ index db17b42d53..ded386e894 100644
                  thumbImageView.setImageDrawable(drawable);
              }
              thumbImageView.setVisibility(VISIBLE);
-@@ -444,7 +446,9 @@ public void setDocument(MessageObject messageObject, boolean divider) {
+@@ -444,7 +446,9 @@ public class SharedDocumentCell extends FrameLayout implements Theme.Colorable,
  
              placeholderImageView.setVisibility(VISIBLE);
              extTextView.setVisibility(VISIBLE);
@@ -421,7 +421,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AvatarDrawab
 index 5dd8e5f415..8443859859 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AvatarDrawable.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AvatarDrawable.java
-@@ -622,7 +622,7 @@ public void draw(Canvas canvas) {
+@@ -622,7 +622,7 @@ public class AvatarDrawable extends Drawable {
                  idColorsThemed = false; // colors replaced since (peer colors, setColor, avatar type): leave them
              }
          }
@@ -434,7 +434,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/poll/attache
 index b437f42749..a3a7bc7c01 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/poll/attached/PollAttachedMediaFile.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/poll/attached/PollAttachedMediaFile.java
-@@ -70,7 +70,7 @@ public PollAttachedMediaFile(@NonNull String path) {
+@@ -70,7 +70,7 @@ public class PollAttachedMediaFile extends PollAttachedMedia {
              tp = new TextPaint(Paint.ANTI_ALIAS_FLAG);
              tp.setTextSize(dp(13));
              tp.setTypeface(AndroidUtilities.bold());
@@ -443,7 +443,7 @@ index b437f42749..a3a7bc7c01 100644
  
  
              CharSequence ext = TextUtils.ellipsize(this.ext, tp, dp(34), TextUtils.TruncateAt.END);
-@@ -106,7 +106,7 @@ public PollAttachedMediaFile(@NonNull Uri uri) {
+@@ -106,7 +106,7 @@ public class PollAttachedMediaFile extends PollAttachedMedia {
              tp = new TextPaint(Paint.ANTI_ALIAS_FLAG);
              tp.setTextSize(dp(13));
              tp.setTypeface(AndroidUtilities.bold());
@@ -456,7 +456,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 5fbd8ce6b6..ec4aadb3a6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -2712,6 +2712,7 @@ public DialogsActivity(Bundle args) {
+@@ -2712,6 +2712,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
      public DialogsActivity(Bundle args) {
          super(args);
  
@@ -464,7 +464,7 @@ index 5fbd8ce6b6..ec4aadb3a6 100644
          iBlur3SourceColor = glassEngine.createThemedColorSource(() -> getThemedColor(Theme.key_windowBackgroundWhite));
          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
              scrollableViewNoiseSuppressor = new DownscaleScrollableNoiseSuppressor();
-@@ -3982,6 +3983,7 @@ public void onItemClick(int id) {
+@@ -3982,6 +3983,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
          ContentView contentView = new ContentView(context);
          fragmentView = contentView;
@@ -472,7 +472,7 @@ index 5fbd8ce6b6..ec4aadb3a6 100644
  
          final PointF tmpPoint = new PointF();
          iBlur3Capture = (canvas, position) -> {
-@@ -4667,7 +4669,7 @@ protected void onOpenBot(TLRPC.User bot) {
+@@ -4667,7 +4669,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
  
          topBubblesFadeView = new DialogsActivityTopBubblesFadeView(context);
@@ -481,7 +481,7 @@ index 5fbd8ce6b6..ec4aadb3a6 100644
          contentView.addView(topBubblesFadeView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 100, Gravity.TOP));
  
          searchViewPagerIndex = contentView.getChildCount();
-@@ -12495,6 +12497,9 @@ public ArrayList<ThemeDescription> getThemeDescriptions() {
+@@ -12495,6 +12497,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              SimpleThemeDescription.add(arrayList, activeGiftAuctionsHintCell::updateColors, Theme.key_windowBackgroundWhite, Theme.key_windowBackgroundWhiteBlackText, Theme.key_windowBackgroundWhiteGrayText, Theme.key_windowBackgroundWhiteValueText, Theme.key_text_RedBold);
          }
  
@@ -491,7 +491,7 @@ index 5fbd8ce6b6..ec4aadb3a6 100644
          return arrayList;
      }
  
-@@ -13591,6 +13596,10 @@ private void showItemOptions() {
+@@ -13591,6 +13596,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
      private void showItemOptions() {
          ItemOptions io = ItemOptions.makeOptions(this, optionsItem);
          io.setColors(getThemedColor(Theme.key_actionBarDefaultTitle), getThemedColor(Theme.key_actionBarDefaultTitle));
@@ -502,7 +502,7 @@ index 5fbd8ce6b6..ec4aadb3a6 100644
          io.setDimAlpha(0x08);
  
          final Activity activity = getParentActivity();
-@@ -14570,7 +14579,7 @@ private void cellDelegateThemeColors() {
+@@ -14570,7 +14579,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                          topPanelLayout.updateColors();
                      }
                      if (topBubblesFadeView != null) {
@@ -515,7 +515,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b
 index d391c69b21..e6dd6cddd5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -265,7 +265,7 @@ private int getEstBackgroundColor() {
+@@ -265,7 +265,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
      private int getEstBackgroundColor() {
          return ColorUtils.blendARGB(
                  getThemedColor(Theme.key_windowBackgroundGray),
@@ -528,7 +528,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/utils/code/highlight/CodeH
 index 63a6521c5f..da18c0b99d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/code/highlight/CodeHighlighting.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/code/highlight/CodeHighlighting.java
-@@ -97,11 +97,17 @@ public void updateDrawState(TextPaint p) {
+@@ -97,11 +97,17 @@ public class CodeHighlighting {
  
      public static class ColorSpan extends CharacterStyle {
          public int group;
@@ -546,7 +546,7 @@ index 63a6521c5f..da18c0b99d 100644
          public int getColorKey() {
              switch (PrismaTokenStyles.legacyGroup(this.group)) {
                  case MATCH_KEYWORD:
-@@ -126,7 +132,7 @@ public int getColorKey() {
+@@ -126,7 +132,7 @@ public class CodeHighlighting {
          @Override
          public void updateDrawState(TextPaint tp) {
              int key = getColorKey();
@@ -555,7 +555,7 @@ index 63a6521c5f..da18c0b99d 100644
          }
      }
  
-@@ -296,22 +302,24 @@ private static final class CacheKey {
+@@ -296,22 +302,24 @@ public class CodeHighlighting {
      private static final class CacheKey {
          final String language;
          final String code;
@@ -583,7 +583,7 @@ index 63a6521c5f..da18c0b99d 100644
          }
      }
  
-@@ -322,10 +330,14 @@ public boolean equals(Object object) {
+@@ -322,10 +330,14 @@ public class CodeHighlighting {
      private static final int RENDERED_CHARACTER_LIMIT = 64 * 1024;
  
      public static SpannableString getHighlighted(CharSequence text, String language) {
@@ -599,7 +599,7 @@ index 63a6521c5f..da18c0b99d 100644
          LockedSpannableString result;
          boolean cacheable =
                  !(source instanceof Spanned) && key.code.length() <= RENDERED_CHARACTER_LIMIT;
-@@ -346,7 +358,7 @@ public static SpannableString getHighlighted(CharSequence text, String language,
+@@ -346,7 +358,7 @@ public class CodeHighlighting {
                  }
              }
          }
@@ -608,7 +608,7 @@ index 63a6521c5f..da18c0b99d 100644
          return result;
      }
  
-@@ -368,7 +380,7 @@ public static void highlightEditable(
+@@ -368,7 +380,7 @@ public class CodeHighlighting {
                  answer ->
                          AndroidUtilities.runOnUIThread(
                                  () -> {
@@ -617,7 +617,7 @@ index 63a6521c5f..da18c0b99d 100644
                                      whenDone.run(result);
                                  }));
      }
-@@ -388,7 +400,7 @@ public static void highlightMasked(
+@@ -388,7 +400,7 @@ public class CodeHighlighting {
                  answer ->
                          AndroidUtilities.runOnUIThread(
                                  () -> {
@@ -626,7 +626,7 @@ index 63a6521c5f..da18c0b99d 100644
                                      if (whenDone != null) whenDone.run();
                                  }));
      }
-@@ -446,6 +458,18 @@ public static void highlight(
+@@ -446,6 +458,18 @@ public class CodeHighlighting {
              int type,
              TextStyleSpan.TextStyleRun style,
              boolean smallerSize) {
@@ -645,7 +645,7 @@ index 63a6521c5f..da18c0b99d 100644
          if (text == null) return;
          if (start < 0 || end < start || end > text.length()) throw new IndexOutOfBoundsException();
          Pending pending = new Pending(text.subSequence(start, end).toString());
-@@ -469,7 +493,7 @@ public static void highlight(
+@@ -469,7 +493,7 @@ public class CodeHighlighting {
                                  // Prepare it off-main.
                                  if (current instanceof LockedSpannableString
                                          && !((LockedSpannableString) current).ready) {
@@ -654,7 +654,7 @@ index 63a6521c5f..da18c0b99d 100644
                                      applied = true;
                                  }
                              }
-@@ -483,7 +507,7 @@ public static void highlight(
+@@ -483,7 +507,7 @@ public class CodeHighlighting {
                                              boolean matches =
                                                      sameSource(current, start, end, pending.source);
                                              if (matches && !prepared)
@@ -663,7 +663,7 @@ index 63a6521c5f..da18c0b99d 100644
                                              target.ranges.remove(range);
                                              if (target.ranges.isEmpty()) {
                                                  TARGETS.remove(target);
-@@ -520,7 +544,7 @@ private static boolean sameSource(CharSequence text, int start, int end, String 
+@@ -520,7 +544,7 @@ public class CodeHighlighting {
      }
  
      private static void apply(
@@ -672,7 +672,7 @@ index 63a6521c5f..da18c0b99d 100644
          if (start == end) return;
          for (ColorSpan span : ownedSpans(text, start, end, ColorSpan.class)) {
              preserveOutside(text, start, end, span);
-@@ -539,7 +563,7 @@ private static void apply(
+@@ -539,7 +563,7 @@ public class CodeHighlighting {
              if (from < start || to > end || from >= to) continue;
              int group = flags & PrismaTokenStyles.COLOR_MASK;
              if (group != 0)
@@ -681,7 +681,7 @@ index 63a6521c5f..da18c0b99d 100644
              if ((flags & (PrismaTokenStyles.BOLD | PrismaTokenStyles.ITALIC)) != 0) {
                  text.setSpan(new SyntaxFontSpan(flags), from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
              }
-@@ -572,7 +596,7 @@ private static void preserveOutside(Spannable text, int start, int end, Object s
+@@ -572,7 +596,7 @@ public class CodeHighlighting {
      }
  
      private static Object copySyntaxSpan(Object span) {

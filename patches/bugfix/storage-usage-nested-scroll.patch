@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/CachedMediaLayout.java 
 index ce88e957d2..60d875c9d8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/CachedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/CachedMediaLayout.java
-@@ -538,7 +538,7 @@ public RecyclerListView getListView() {
+@@ -538,7 +538,7 @@ public class CachedMediaLayout extends FrameLayout implements Theme.Colorable, N
  
      @Override
      public boolean isAttached() {
@@ -15,7 +15,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/NestedSizeNo
 index 09a7c7566c..75b5b5ec8d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/NestedSizeNotifierLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/NestedSizeNotifierLayout.java
-@@ -51,7 +51,7 @@ public void onNestedScroll(View target, int dxConsumed, int dyConsumed, int dxUn
+@@ -51,7 +51,7 @@ public class NestedSizeNotifierLayout extends SizeNotifierFrameLayout implements
          if (target == targetListView && childAttached()) {
              RecyclerListView innerListView = childLayout.getListView();
              int top = childLayout.getTop();
@@ -24,7 +24,7 @@ index 09a7c7566c..75b5b5ec8d 100644
                  consumed[1] = dyUnconsumed;
                  innerListView.scrollBy(0, dyUnconsumed);
              }
-@@ -131,9 +131,12 @@ public void setChildLayout(ChildLayout childLayout, int maxTopPadding) {
+@@ -131,9 +131,12 @@ public class NestedSizeNotifierLayout extends SizeNotifierFrameLayout implements
      public void setChildLayout(ChildLayout childLayout, int maxTopPadding) {
          this.maxTopPadding = maxTopPadding;
          if (this.childLayout != childLayout) {
@@ -39,7 +39,7 @@ index 09a7c7566c..75b5b5ec8d 100644
              }
          }
          updateMaxTop();
-@@ -158,7 +161,7 @@ protected void onDetachedFromWindow() {
+@@ -158,7 +161,7 @@ public class NestedSizeNotifierLayout extends SizeNotifierFrameLayout implements
      }
  
      public boolean isPinnedToTop() {

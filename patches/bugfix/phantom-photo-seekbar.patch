@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index b11b0459fa..791881479e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -9687,7 +9687,18 @@ public void onAnimationEnd(Animator animation) {
+@@ -9687,7 +9687,18 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      }
  
      private void createVideoControlsInterface() {
@@ -21,7 +21,7 @@ index b11b0459fa..791881479e 100644
          containerView.addView(videoPlayerControlFrameLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.BOTTOM | Gravity.LEFT));
  
          final VideoPlayerSeekBar.SeekBarDelegate seekBarDelegate = new VideoPlayerSeekBar.SeekBarDelegate() {
-@@ -11148,6 +11159,12 @@ private void setVideoPlayerControlVisible(boolean visible, boolean animated) {
+@@ -11148,6 +11159,12 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  anim.addListener(new AnimatorListenerAdapter() {
                      @Override
                      public void onAnimationEnd(Animator animation) {

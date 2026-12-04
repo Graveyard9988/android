@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController
 index cf887e11c3..7197d8252e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
-@@ -731,7 +731,7 @@ public LocaleController() {
+@@ -731,7 +731,7 @@ public class LocaleController {
          }
  
          systemDefaultLocale = Locale.getDefault();
@@ -11,7 +11,7 @@ index cf887e11c3..7197d8252e 100644
          LocaleInfo currentInfo = null;
          boolean override = false;
  
-@@ -2092,7 +2092,7 @@ public void onDeviceConfigurationChange(Configuration newConfig) {
+@@ -2092,7 +2092,7 @@ public class LocaleController {
          if (changingConfiguration) {
              return;
          }

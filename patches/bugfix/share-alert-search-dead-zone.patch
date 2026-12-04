@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.j
 index 2c572343c8..e680105507 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
-@@ -1173,7 +1173,7 @@ public void getItemOffsets(@NonNull android.graphics.Rect outRect, @NonNull View
+@@ -1173,7 +1173,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
  
              @Override
              protected boolean allowSelectChildAtPosition(float x, float y) {
@@ -11,7 +11,7 @@ index 2c572343c8..e680105507 100644
              }
  
              @Override
-@@ -1253,7 +1253,7 @@ public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+@@ -1253,7 +1253,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
  
              @Override
              protected boolean allowSelectChildAtPosition(float x, float y) {

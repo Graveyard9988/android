@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "jq 'if (.tool_input.file_path // \"\") | endswith(\".patch\") then {hookSpecificOutput:{hookEventName:\"PreToolUse\",permissionDecision:\"deny\",permissionDecisionReason:\"Edit the Jujutsu stack in worktree/ and regenerate patches/ with bun run export (see AGENTS.md).\"}} else empty end'"
+            "command": "jq 'if (.tool_input.file_path // \"\") | endswith(\".patch\") then {hookSpecificOutput:{hookEventName:\"PreToolUse\",permissionDecision:\"deny\",permissionDecisionReason:\"Edit the patch stack in worktree/ and regenerate patches/ with cargo entiny export (see AGENTS.md).\"}} else empty end'"
           }
         ]
       }

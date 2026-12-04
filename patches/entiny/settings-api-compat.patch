@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCheckCell2.ja
 index 10538571ce..e3cade5f0f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCheckCell2.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCheckCell2.java
-@@ -151,11 +151,11 @@ protected void onLayout(boolean changed, int left, int top, int right, int botto
+@@ -151,11 +151,11 @@ public class TextCheckCell2 extends FrameLayout {
          }
      }
  
@@ -20,7 +20,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/UniversalAda
 index 2914eead15..ac7c347ebd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/UniversalAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/UniversalAdapter.java
-@@ -1083,7 +1083,7 @@ public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int positi
+@@ -1083,7 +1083,7 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
              case VIEW_TYPE_SWITCH:
              case VIEW_TYPE_EXPANDABLE_SWITCH:
                  TextCheckCell2 switchCell = (TextCheckCell2) holder.itemView;
@@ -33,7 +33,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b
 index 7941ed539e..2b34a5b39d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -783,13 +783,8 @@ private void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+@@ -783,13 +783,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
              items.add(UItem.asShadow(null));
          }
  

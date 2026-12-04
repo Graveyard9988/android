@@ -14,7 +14,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index c2ffd61829..554594a606 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -1287,6 +1287,24 @@ public float getLastTouchY() {
+@@ -1287,6 +1287,24 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
      AnimatedTextView.AnimatedTextDrawable animatedInfoLayout;
      AnimatedTextView.AnimatedTextDrawable animatedInfoLayout2;
      StaticLayout loadingProgressLayout;
@@ -39,7 +39,7 @@ index c2ffd61829..554594a606 100644
      private long loadingProgressLayoutHash;
      private int infoX;
      int infoWidth;
-@@ -15601,6 +15619,7 @@ public void onProgressUpload(String fileName, long uploadedSize, long totalSize,
+@@ -15601,6 +15619,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              lastLoadingSizeTotal = totalSize;
          }
          createLoadingProgressLayout(uploadedSize, totalSize);
@@ -47,7 +47,7 @@ index c2ffd61829..554594a606 100644
      }
  
      private void createLoadingProgressLayout(TLRPC.Document document) {
-@@ -22902,7 +22921,8 @@ public void drawOverlays(Canvas canvas) {
+@@ -22902,7 +22921,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                          updatePlayingMessageProgress();
                      }
  
@@ -57,7 +57,7 @@ index c2ffd61829..554594a606 100644
                          boolean drawLoadingProgress;
                          float alpha = 0;
                          boolean drawDocTitleLayout;
-@@ -22944,10 +22964,10 @@ public void drawOverlays(Canvas canvas) {
+@@ -22944,10 +22964,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                              } else {
                                  imageW = 0;
                              }
@@ -71,7 +71,7 @@ index c2ffd61829..554594a606 100644
                              } else {
                                  infoW = infoWidth;
                              }
-@@ -22975,7 +22995,7 @@ public void drawOverlays(Canvas canvas) {
+@@ -22975,7 +22995,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                                  photoImage.setAlpha(wasAlpha);
                                  canvas.restore();
                                  canvas.drawRoundRect(rect, r, r, getThemedPaint(Theme.key_paint_chatTimeBackground));
@@ -80,7 +80,7 @@ index c2ffd61829..554594a606 100644
                                  canvas.scale(loadingProgressAlpha, loadingProgressAlpha, x1, y1);
                                  canvas.drawRoundRect(rect, r, r, getThemedPaint(Theme.key_paint_chatTimeBackground));
                              } else {
-@@ -23001,14 +23021,14 @@ public void drawOverlays(Canvas canvas) {
+@@ -23001,14 +23021,14 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                                  noSoundCenterX += offset + size / 2;
                                  canvas.restore();
                              }
@@ -98,7 +98,7 @@ index c2ffd61829..554594a606 100644
                                  canvas.restore();
                              } else if (drawDocTitleLayout) {
                                  Theme.chat_infoPaint.setAlpha((int) (255 * controlsAlpha * alpha));
-@@ -23052,7 +23072,7 @@ public void drawOverlays(Canvas canvas) {
+@@ -23052,7 +23072,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                      invalidate();
                  }
  
@@ -111,7 +111,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0baf646c6c..fc897a255c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -24791,11 +24791,26 @@ private void didReceivedNotification4(int id, int account, final Object... args)
+@@ -24791,11 +24791,26 @@ public class ChatActivity extends BaseFragment implements
          } else if (id == NotificationCenter.fileNewChunkAvailable) {
              MessageObject messageObject = (MessageObject) args[0];
              long finalSize = (Long) args[3];

@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 440a6c7321..e77408b2d0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -17132,7 +17132,7 @@ public void updateMessagesVisiblePart(boolean inLayout) {
+@@ -17132,7 +17132,7 @@ public class ChatActivity extends BaseFragment implements
                      startFromVideoTimestamp = -1;
                  }
  
@@ -11,7 +11,7 @@ index 440a6c7321..e77408b2d0 100644
                      pollVotesMentionCount--;
                      getMessagesStorage().markMessagePollVotesAsRead(getDialogId(), getTopicId(), messageObject.getId());
                      if (pollVotesMentionCount <= 0) {
-@@ -17146,7 +17146,7 @@ public void updateMessagesVisiblePart(boolean inLayout) {
+@@ -17146,7 +17146,7 @@ public class ChatActivity extends BaseFragment implements
                      }
                      updatePollVotesMentionButton(true);
                  }
@@ -20,7 +20,7 @@ index 440a6c7321..e77408b2d0 100644
                      reactionsMentionCount--;
                      getMessagesStorage().markMessageReactionsAsRead(getDialogId(), getTopicId(), messageObject.getId());
                      if (reactionsMentionCount <= 0) {
-@@ -17180,7 +17180,7 @@ public void updateMessagesVisiblePart(boolean inLayout) {
+@@ -17180,7 +17180,7 @@ public class ChatActivity extends BaseFragment implements
                      maxVisibleId = Math.max(maxVisibleId, messageObject.getId());
                  }
                  hasTopicSeparator = cell.topicSeparator != null;

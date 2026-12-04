@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataControl
 index 5594b2b735..66e64c4a46 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-@@ -113,6 +113,7 @@ public class MediaDataController extends BaseController {
+@@ -113,6 +113,7 @@ import java.util.concurrent.CountDownLatch;
  import java.util.concurrent.atomic.AtomicInteger;
  import java.util.regex.Matcher;
  import java.util.regex.Pattern;
@@ -10,7 +10,7 @@ index 5594b2b735..66e64c4a46 100644
  
  @SuppressWarnings("unchecked")
  public class MediaDataController extends BaseController {
-@@ -1765,10 +1766,12 @@ public LongSparseArray<TLRPC.Document> getStickerByIds(int type) {
+@@ -1765,10 +1766,12 @@ public class MediaDataController extends BaseController {
      }
  
      public ArrayList<TLRPC.StickerSetCovered> getFeaturedStickerSets() {
@@ -23,7 +23,7 @@ index 5594b2b735..66e64c4a46 100644
          return featuredStickerSets[1];
      }
  
-@@ -2271,6 +2274,7 @@ public void addNewStickerSet(TLRPC.TL_messages_stickerSet set) {
+@@ -2271,6 +2274,7 @@ public class MediaDataController extends BaseController {
      }
  
      public void loadFeaturedStickers(boolean emoji, boolean cache) {

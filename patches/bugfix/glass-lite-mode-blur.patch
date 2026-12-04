@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileButto
 index d22c0b5b0d..1c45a7d778 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileButtonsGlass.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileButtonsGlass.java
-@@ -266,10 +266,11 @@ public void draw(@NonNull Canvas canvas, float left, float top, float right, flo
+@@ -266,10 +266,11 @@ public final class ProfileButtonsGlass {
              final float photoProgress = this == actionsSource && desu.inugram.helpers.profile.ProfileHelper.useProfilePhotoGradientFade() ? 0f : ProfileButtonsGlass.this.photoProgress;
              if (simple < 1f) {
                  // the photo ignores the blur setting: the button color over the photo is a blot (white in the light theme)
@@ -16,7 +16,7 @@ index d22c0b5b0d..1c45a7d778 100644
                      dimPaint.setColor(Theme.multAlpha(0xFF000000, (1f - PHOTO_BRIGHTNESS) * photoProgress));
                      canvas.drawRect(left, top, right, bottom, dimPaint);
                  }
-@@ -306,7 +307,7 @@ private GlassFadeBlurredDrawable.GlassFadeDownsampledSource simpleDownsampled() 
+@@ -306,7 +307,7 @@ public final class ProfileButtonsGlass {
          @Override
          public boolean isDownsampledSourceSupported() {
              final GlassFadeBlurredDrawable.GlassFadeDownsampledSource photo = photoDownsampled(), simple = simpleDownsampled();
@@ -29,7 +29,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/
 index d8a10dfe98..ef45cf90d5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -6138,12 +6138,12 @@ public int getBackgroundColor() {
+@@ -6138,12 +6138,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
  
          @Override
          public int getStrokeColorTop() {
@@ -48,7 +48,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/utils/glass/source/GlassSo
 index 371936c784..3d9014d322 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/glass/source/GlassSourceRenderNode.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/glass/source/GlassSourceRenderNode.java
-@@ -17,6 +17,7 @@
+@@ -17,6 +17,7 @@ import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
  import org.telegram.ui.Components.blur3.RenderNodeWithHash;
  import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
  import org.telegram.utils.glass.GlassCaptureSourceCanvas;
@@ -56,7 +56,7 @@ index 371936c784..3d9014d322 100644
  import org.telegram.utils.glass.fade.GlassFadeBlurredDrawable;
  
  import me.vkryl.core.reference.ReferenceList;
-@@ -139,6 +140,11 @@ public void draw(@NonNull Canvas canvas, float left, float top, float right, flo
+@@ -139,6 +140,11 @@ public final class GlassSourceRenderNode implements GlassSource, BlurredBackgrou
              throw new IllegalStateException();
          }
  
@@ -68,7 +68,7 @@ index 371936c784..3d9014d322 100644
          if (underSource != null) {
              underSource.draw(canvas, left, top, right, bottom);
          }
-@@ -173,6 +179,9 @@ public boolean isDownsampledSourceSupported() {
+@@ -173,6 +179,9 @@ public final class GlassSourceRenderNode implements GlassSource, BlurredBackgrou
  
      @Override
      public int getDownsample() {
@@ -78,7 +78,7 @@ index 371936c784..3d9014d322 100644
          final GlassFadeBlurredDrawable.GlassFadeDownsampledSource capture = getDownsampledCapture();
          if (capture != null) {
              return capture.getDownsample();
-@@ -217,6 +226,10 @@ public void drawDownsampled(@NonNull Canvas canvas, @NonNull RectF boundsRelativ
+@@ -217,6 +226,10 @@ public final class GlassSourceRenderNode implements GlassSource, BlurredBackgrou
          }
      }
  

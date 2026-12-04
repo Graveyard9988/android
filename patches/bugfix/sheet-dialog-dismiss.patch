@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.
 index 63e50e71d9..9ec3c4d5d9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
-@@ -127,6 +127,9 @@ public static interface AttachedSheet {
+@@ -127,6 +127,9 @@ public abstract class BaseFragment {
  
          public boolean onAttachedBackPressed();
          public boolean showDialog(Dialog dialog);
@@ -12,7 +12,7 @@ index 63e50e71d9..9ec3c4d5d9 100644
  
          public void setKeyboardHeightFromParent(int keyboardHeight);
  
-@@ -991,7 +994,7 @@ public Dialog showDialog(Dialog dialog, boolean allowInTransition, final Dialog.
+@@ -991,7 +994,7 @@ public abstract class BaseFragment {
          if (sheetsStack != null) {
              for (int i = sheetsStack.size() - 1; i >= 0; --i) {
                  if (sheetsStack.get(i).isShown()) {
@@ -25,7 +25,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/Prem
 index c27b9a8ac0..8baaec32d7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/PremiumPreviewBottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/PremiumPreviewBottomSheet.java
-@@ -207,11 +207,19 @@ public PremiumPreviewBottomSheet setAnimateConfettiWithStars(boolean animateConf
+@@ -207,11 +207,19 @@ public class PremiumPreviewBottomSheet extends BottomSheetWithRecyclerListView i
  
      @Override
      public boolean showDialog(Dialog dialog) {
@@ -49,7 +49,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.jav
 index cdea1292ec..436e697364 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
-@@ -1898,9 +1898,17 @@ public void checkSelfStoriesView() {
+@@ -1898,9 +1898,17 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
  
      @Override
      public boolean showDialog(Dialog dialog) {

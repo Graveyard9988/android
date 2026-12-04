@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MessageStatisticActivit
 index c02ca311d7..de863b3a33 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MessageStatisticActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MessageStatisticActivity.java
-@@ -499,7 +499,7 @@ protected void onDetachedFromWindow() {
+@@ -499,7 +499,7 @@ public class MessageStatisticActivity extends BaseFragment implements Notificati
                  if (message.length() > 150) {
                      message = message.subSequence(0, 150);
                  }

@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.ja
 index 95e2d5e546..f84eb0f7bb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -4049,6 +4049,16 @@ public boolean hasValidReplyMessageObject() {
+@@ -4049,6 +4049,16 @@ public class MessageObject {
          return !(replyMessageObject == null || replyMessageObject.messageOwner instanceof TLRPC.TL_messageEmpty || replyMessageObject.messageOwner.action instanceof TLRPC.TL_messageActionHistoryClear || replyMessageObject.messageOwner.action instanceof TLRPC.TL_messageActionTopicCreate);
      }
  
@@ -23,7 +23,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageAccess
 index 931bbdba81..2d9ff197ea 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageAccessibilityNodeProvider.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageAccessibilityNodeProvider.java
-@@ -982,7 +982,7 @@ public boolean performAction(int virtualViewId, int action, Bundle arguments) {
+@@ -982,7 +982,7 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                          cell.delegate.didPressSideButton(cell);
                      }
                  } else if (virtualViewId == REPLY) {
@@ -36,7 +36,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index 4f62fae62d..bbed0d0cfa 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -4334,7 +4334,7 @@ private boolean checkReplyTouchEvent(MotionEvent event) {
+@@ -4334,7 +4334,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                          }
                      }
                  } else {
@@ -45,7 +45,7 @@ index 4f62fae62d..bbed0d0cfa 100644
                          delegate.didPressReplyMessage(this, currentMessageObject.getReplyMsgId(), x, y, false);
                      }
                  }
-@@ -10818,7 +10818,7 @@ public void invalidate() {
+@@ -10818,7 +10818,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                  replyBounce.setPressed(false);
              }
              playSoundEffect(SoundEffectConstants.CLICK);
@@ -54,7 +54,7 @@ index 4f62fae62d..bbed0d0cfa 100644
                  delegate.didPressReplyMessage(this, currentMessageObject.getReplyMsgId(), replyBounceX, replyBounceY, true);
              }
              return true;
-@@ -16436,7 +16436,7 @@ void setMessageObjectInternal(MessageObject messageObject) {
+@@ -16436,7 +16436,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              }
          }
  
@@ -63,7 +63,7 @@ index 4f62fae62d..bbed0d0cfa 100644
              if (currentPosition == null || currentPosition.minY == 0) {
                  if (isSideMenued && !drawBackground || !messageObject.isAnyKindOfSticker() && messageObject.type != MessageObject.TYPE_ROUND_VIDEO || messageObject.type == MessageObject.TYPE_EMOJIS) {
                      namesOffset += dp(20) + (Theme.chat_replyTextPaint.getTextSize() + Theme.chat_replyNamePaint.getTextSize());
-@@ -16463,7 +16463,7 @@ void setMessageObjectInternal(MessageObject messageObject) {
+@@ -16463,7 +16463,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                  CharSequence stringFinalText = null;
  
                  CharSequence name = null;
@@ -72,7 +72,7 @@ index 4f62fae62d..bbed0d0cfa 100644
                  isReplyQuote = hasReplyQuote && messageObject.messageOwner.reply_to.quote;
                  final boolean showQuote = isReplyQuote && messageObject.messageOwner.reply_to.quote;
                  if (isReplyQuote && showQuote && replyQuoteDrawable == null) {
-@@ -16486,7 +16486,7 @@ void setMessageObjectInternal(MessageObject messageObject) {
+@@ -16486,7 +16486,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                          stringFinalText = StoriesUtilities.createReplyStoryString();
                          maxWidth -= dp(16) + (textPaint.getTextSize() + Theme.chat_replyNamePaint.getTextSize());
                      }
@@ -81,7 +81,7 @@ index 4f62fae62d..bbed0d0cfa 100644
                      lastReplyMessage = messageObject.replyMessageObject == null ? null : messageObject.replyMessageObject.messageOwner;
                      int cacheType = 1;
                      int size = 0;
-@@ -16643,7 +16643,9 @@ void setMessageObjectInternal(MessageObject messageObject) {
+@@ -16643,7 +16643,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                          }
                      }
  
@@ -92,7 +92,7 @@ index 4f62fae62d..bbed0d0cfa 100644
                      if (name == null) {
                          name = getString("Loading", R.string.Loading);
                      }
-@@ -16752,6 +16754,15 @@ void setMessageObjectInternal(MessageObject messageObject) {
+@@ -16752,6 +16754,15 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                              MediaDataController.addTextStyleRuns(messageObject.replyMessageObject, (Spannable) stringFinalText);
                              stringFinalText = TextUtils.ellipsize(stringFinalText, textPaint, maxWidth, TextUtils.TruncateAt.END);
                          }
@@ -112,7 +112,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index f65b7fbab5..920a24e210 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -43119,6 +43119,7 @@ public void end(boolean replaced) {
+@@ -43119,6 +43119,7 @@ public class ChatActivity extends BaseFragment implements
                      }
                      final Integer finalTaskId = task_id;
                      final byte[] finalPollOptionId = option_id;
@@ -120,7 +120,7 @@ index f65b7fbab5..920a24e210 100644
                      Runnable scroll = () -> {
                          scrollToMessageId(id, messageObject.getId(), true, messageObject.getDialogId() == mergeDialogId ? 1 : 0, true, 0, finalTaskId, finalPollOptionId, () -> {
                              progressDialogAtMessageId = messageObject.getId();
-@@ -43132,6 +43133,9 @@ public void end(boolean replaced) {
+@@ -43132,6 +43133,9 @@ public class ChatActivity extends BaseFragment implements
                      } else {
                          scroll.run();
                      }

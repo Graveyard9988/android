@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperatio
 index d5387d534e..fdb8761f36 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
-@@ -1185,6 +1185,7 @@ public boolean start(final FileLoadOperationStream stream, final long streamOffs
+@@ -1185,6 +1185,7 @@ public class FileLoadOperation {
                  }
              }
  
@@ -10,7 +10,7 @@ index d5387d534e..fdb8761f36 100644
              if (fileNameParts != null) {
                  cacheFileParts = new File(tempPath, fileNameParts);
                  if (!cacheFileTemp.exists()) {
-@@ -1203,6 +1204,7 @@ public boolean start(final FileLoadOperationStream stream, final long streamOffs
+@@ -1203,6 +1204,7 @@ public class FileLoadOperation {
                                  notLoadedBytesRanges.add(new Range(start, end));
                                  notRequestedBytesRanges.add(new Range(start, end));
                              }
@@ -18,7 +18,7 @@ index d5387d534e..fdb8761f36 100644
                          }
                      }
                  } catch (Exception e) {
-@@ -1227,8 +1229,9 @@ public boolean start(final FileLoadOperationStream stream, final long streamOffs
+@@ -1227,8 +1229,9 @@ public class FileLoadOperation {
                          requestedBytesCount = downloadedBytes = floorDiv(cacheFileTemp.length(), currentDownloadChunkSize) * currentDownloadChunkSize;
                      }
                      if (notLoadedBytesRanges != null && notLoadedBytesRanges.isEmpty()) {

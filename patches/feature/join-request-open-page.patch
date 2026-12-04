@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Delegates/ChatActivityM
 index bec4f5f896..4ceac1c49a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Delegates/ChatActivityMemberRequestsDelegate.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Delegates/ChatActivityMemberRequestsDelegate.java
-@@ -28,6 +28,7 @@
+@@ -28,6 +28,7 @@ import org.telegram.ui.ChatActivity;
  import org.telegram.ui.Components.AvatarsImageView;
  import org.telegram.ui.Components.LayoutHelper;
  import org.telegram.ui.Components.MemberRequestsBottomSheet;
@@ -10,7 +10,7 @@ index bec4f5f896..4ceac1c49a 100644
  
  import java.util.List;
  
-@@ -70,6 +71,10 @@ public View getView() {
+@@ -70,6 +71,10 @@ public class ChatActivityMemberRequestsDelegate {
              root = new FrameLayout(fragment.getParentActivity());
              root.setBackground(Theme.getSelectorDrawable(false));
              root.setOnClickListener((v) -> showBottomSheet());

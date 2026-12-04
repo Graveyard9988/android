@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/AvatarPreviewer.java b/
 index d43a161fe0..95141a6cf1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/AvatarPreviewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/AvatarPreviewer.java
-@@ -208,11 +208,11 @@ public static Data of(TLRPC.User user, int classGuid, MenuItem... menuItems) {
+@@ -208,11 +208,11 @@ public class AvatarPreviewer {
          }
  
          public static Data of(TLRPC.User user, TLRPC.UserFull userFull, MenuItem... menuItems) {
@@ -16,7 +16,7 @@ index d43a161fe0..95141a6cf1 100644
              final String thumbFilter = thumbImageLocation != null && thumbImageLocation.photoSize instanceof TLRPC.TL_photoStrippedSize ? "b" : null;
              final ImageLocation videoLocation;
              final String videoFileName;
-@@ -226,7 +226,7 @@ public static Data of(TLRPC.User user, TLRPC.UserFull userFull, MenuItem... menu
+@@ -226,7 +226,7 @@ public class AvatarPreviewer {
                  videoFileName = null;
              }
              final String videoFilter = videoLocation != null && videoLocation.imageType == FileLoader.IMAGE_TYPE_ANIMATION ? ImageLoader.AUTOPLAY_FILTER : null;
@@ -25,7 +25,7 @@ index d43a161fe0..95141a6cf1 100644
          }
  
          public static Data of(TLRPC.Chat chat, int classGuid, MenuItem... menuItems) {
-@@ -253,7 +253,7 @@ public static Data of(TLRPC.Chat chat, TLRPC.ChatFull chatFull, MenuItem... menu
+@@ -253,7 +253,7 @@ public class AvatarPreviewer {
                  videoFileName = null;
              }
              final String videoFilter = videoLocation != null && videoLocation.imageType == FileLoader.IMAGE_TYPE_ANIMATION ? ImageLoader.AUTOPLAY_FILTER : null;

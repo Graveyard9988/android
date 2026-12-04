@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAl
 index f8d111b522..5986dab0cf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPollLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPollLayout.java
-@@ -294,6 +294,12 @@ public ChatAttachAlertPollLayout(ChatAttachAlert alert, Context context, boolean
+@@ -294,6 +294,12 @@ public class ChatAttachAlertPollLayout extends ChatAttachAlert.AttachAlertLayout
              allowAddingOptions = !quizPoll;
              allowRevoting = !quizPoll;
          }
@@ -15,7 +15,7 @@ index f8d111b522..5986dab0cf 100644
          updateRows();
  
          checkboxPaint.setColor(getThemedColor(Theme.key_telegram_color));
-@@ -875,6 +881,13 @@ private void onPollDoneButtonClick() {
+@@ -875,6 +881,13 @@ public class ChatAttachAlertPollLayout extends ChatAttachAlert.AttachAlertLayout
          poll.poll.open_answers = allowAddingOptions;
          poll.poll.revoting_disabled = !allowRevoting;
          poll.poll.shuffle_answers = shuffleOptions;

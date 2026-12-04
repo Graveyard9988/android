@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.j
 index 95932f617b..32c398700a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -462,6 +462,7 @@ public void sendRequestInternal(TLObject object, RequestDelegate onComplete, Req
+@@ -462,6 +462,7 @@ public class ConnectionsManager extends BaseController {
          if (desu.inugram.helpers.security.GhostHelper.processSendRequest(object, currentAccount, onComplete, onCompleteTimestamp)) {
              return;
          }
@@ -10,7 +10,7 @@ index 95932f617b..32c398700a 100644
          try {
              NativeByteBuffer buffer = new NativeByteBuffer(object.getObjectSize());
              object.serializeToStream(buffer);
-@@ -739,6 +740,9 @@ public void init(int version, int layer, int apiId, String deviceModel, String s
+@@ -739,6 +740,9 @@ public class ConnectionsManager extends BaseController {
                          proxySettings.getUser(), proxySettings.getPassword(), proxySettings.getSecret());
              }
          }
@@ -20,7 +20,7 @@ index 95932f617b..32c398700a 100644
          String installer = "";
          try {
              Context context = ApplicationLoader.applicationContext;
-@@ -1042,6 +1046,10 @@ public static void onInternalPushReceived(final int currentAccount) {
+@@ -1042,6 +1046,10 @@ public class ConnectionsManager extends BaseController {
      }
  
      public static void setProxySettings(boolean enabled, ProxySettings settings) {

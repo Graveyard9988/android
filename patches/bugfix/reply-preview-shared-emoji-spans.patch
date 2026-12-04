@@ -2,7 +2,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index 8776170743..04eaa6a356 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -16783,9 +16783,7 @@ void setMessageObjectInternal(MessageObject messageObject) {
+@@ -16783,9 +16783,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                          if (mess.length() > 150) {
                              mess = mess.subSequence(0, 150);
                          }
@@ -13,7 +13,7 @@ index 8776170743..04eaa6a356 100644
                          mess = AndroidUtilities.removeSpans(mess, QuoteSpan.class);
                          mess = AndroidUtilities.removeSpans(mess, QuoteSpan.QuoteStyleSpan.class);
                          mess = AndroidUtilities.replaceNewLines(mess);
-@@ -16901,7 +16899,7 @@ public void updateDrawState(TextPaint tp) {
+@@ -16901,7 +16899,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                  try {
                      replyTextWidth = dp(4) + (needReplyImage ? dp(33) : 0);
                      if (stringFinalText != null) {
@@ -26,7 +26,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedEmoj
 index 1a68cdfcc1..8c9db9f6e1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedEmojiSpan.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedEmojiSpan.java
-@@ -1039,10 +1039,14 @@ public static AnimatedEmojiSpan cloneSpan(AnimatedEmojiSpan span, Paint.FontMetr
+@@ -1039,10 +1039,14 @@ public class AnimatedEmojiSpan extends ReplacementSpan {
          } else {
              animatedEmojiSpan = new AnimatedEmojiSpan(span.documentId, span.scale, fontMetricsInt != null ? fontMetricsInt : span.fontMetrics);
          }
