@@ -10,7 +10,7 @@ index 635ded7c03f52b8ed7dec59198e578f37fa70dfd..fdf673bfd8ced3646a7cbbea707d4fc1
 +	path = TMessagesProj_App/jni/lsplant
 +	url = https://github.com/LSPosed/LSPlant.git
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index b6d49f6dd9ab1d4502ee4672e19bb8f458e65b38..31d758581b896200c48381fd7eae6cc5ec8bf438 100644
+index b6d49f6dd9ab1d4502ee4672e19bb8f458e65b38..7092020622fbd29855e85c82572eafa09f084173 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
 @@ -44,6 +44,7 @@ configurations.all {
@@ -30,17 +30,13 @@ index b6d49f6dd9ab1d4502ee4672e19bb8f458e65b38..31d758581b896200c48381fd7eae6cc5
      implementation 'com.google.mlkit:language-id:17.0.6'
      implementation 'com.android.billingclient:billing:8.0.0'
      implementation 'com.google.code.gson:gson:2.11.0'
-@@ -116,11 +117,77 @@ dependencies {
+@@ -116,11 +117,73 @@ dependencies {
      api project(':TMessagesProj_Modules:jlatexmath')
      api project(':TMessagesProj_Modules:webrtc')
  
 +    // inu
 +    implementation 'org.maplibre.gl:android-sdk:13.1.0'
 +    implementation 'com.caverock:androidsvg-aar:1.4'
-+    androidTestImplementation 'androidx.test:runner:1.6.2'
-+    androidTestImplementation 'junit:junit:4.13.2'
-+    androidTestImplementation "org.jetbrains.kotlin:kotlin-test:2.1.20"
-+    androidTestImplementation "org.jetbrains.kotlin:kotlin-test-junit:2.1.20"
 +    // end inu
 +
  //    implementation 'com.google.mlkit:translate:17.0.3'
@@ -109,19 +105,12 @@ index b6d49f6dd9ab1d4502ee4672e19bb8f458e65b38..31d758581b896200c48381fd7eae6cc5
  }
  
  android {
-@@ -128,10 +195,20 @@ android {
+@@ -128,10 +191,13 @@ android {
      buildToolsVersion '36.0.0'
      ndkVersion "27.2.12479018"
  
 +    sourceSets.main.jniLibs.srcDirs = ['./jni/']
-+    sourceSets.androidTest.kotlin.srcDirs += ['src/androidTest/kotlin']
 +    sourceSets.main.kotlin.srcDir inuGeneratedSources
-+    if (rootProject.ext.inuPluginless) {
-+        sourceSets.androidTest.kotlin.setSrcDirs([])
-+        sourceSets.androidTest.assets.setSrcDirs([])
-+    } else {
-+        sourceSets.androidTest.jniLibs.srcDirs += ["$rootDir/TMessagesProj_App/build/inuTestJniLibs"]
-+    }
  
      externalNativeBuild {
          cmake {
@@ -130,7 +119,7 @@ index b6d49f6dd9ab1d4502ee4672e19bb8f458e65b38..31d758581b896200c48381fd7eae6cc5
          }
      }
  
-@@ -148,22 +225,27 @@ android {
+@@ -148,22 +214,25 @@ android {
      compileOptions {
          sourceCompatibility JavaVersion.VERSION_17
          targetCompatibility JavaVersion.VERSION_17
@@ -141,8 +130,6 @@ index b6d49f6dd9ab1d4502ee4672e19bb8f458e65b38..31d758581b896200c48381fd7eae6cc5
 +
      defaultConfig {
 +        buildConfigField "boolean", "INU_PLUGINLESS", rootProject.ext.inuPluginless.toString()
-+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-+        testInstrumentationRunnerArguments package: "desu.inugram"
          minSdk 23
  
 -        vectorDrawables.generatedDensities = ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi']
@@ -164,7 +151,7 @@ index b6d49f6dd9ab1d4502ee4672e19bb8f458e65b38..31d758581b896200c48381fd7eae6cc5
              }
          }
      }
-@@ -174,64 +256,13 @@ android {
+@@ -174,64 +243,13 @@ android {
              shrinkResources false
              multiDexEnabled true
              ndk.debugSymbolLevel = 'FULL'
@@ -233,7 +220,7 @@ index b6d49f6dd9ab1d4502ee4672e19bb8f458e65b38..31d758581b896200c48381fd7eae6cc5
          }
  
          release {
-@@ -239,12 +270,13 @@ android {
+@@ -239,12 +257,13 @@ android {
              shrinkResources false
              multiDexEnabled true
              ndk.debugSymbolLevel = 'FULL'
@@ -250,7 +237,7 @@ index b6d49f6dd9ab1d4502ee4672e19bb8f458e65b38..31d758581b896200c48381fd7eae6cc5
          }
      }
  
-@@ -262,7 +294,6 @@ def getProps(String propName) {
+@@ -262,7 +281,6 @@ def getProps(String propName) {
          return "";
      }
  }
@@ -258,7 +245,7 @@ index b6d49f6dd9ab1d4502ee4672e19bb8f458e65b38..31d758581b896200c48381fd7eae6cc5
  
  task checkVisibility {
      doFirst {
-@@ -284,4 +315,10 @@ task checkVisibility {
+@@ -284,4 +302,10 @@ task checkVisibility {
      }
  }
  
@@ -485,7 +472,7 @@ index 58639adf6146a6918c05a362f6baeb18bd579944..25941aec1006562242ca43c90ab2654a
  
      @Override
 diff --git a/TMessagesProj_App/build.gradle b/TMessagesProj_App/build.gradle
-index 730e45cce92caf1ad4c0ea72360b08c34de5b0c7..527af90459397d63de852085cec2d767ada1bd12 100644
+index 730e45cce92caf1ad4c0ea72360b08c34de5b0c7..cfa4335b9625464e9660e445b5a46ded986b39b7 100644
 --- a/TMessagesProj_App/build.gradle
 +++ b/TMessagesProj_App/build.gradle
 @@ -15,19 +15,33 @@ configurations.all {
@@ -613,11 +600,11 @@ index 730e45cce92caf1ad4c0ea72360b08c34de5b0c7..527af90459397d63de852085cec2d767
          targetSdk 36
 -        versionName APP_VERSION_NAME
 -        ndkVersion "27.2.12479018"
+-
+-        multiDexEnabled true
 +        versionName rootProject.ext.verName
 +        ndkVersion "29.0.14206865"
  
--        multiDexEnabled true
--
 -        vectorDrawables.generatedDensities = ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi']
 +        ndk {
 +            abiFilters "arm64-v8a"
@@ -648,7 +635,7 @@ index 730e45cce92caf1ad4c0ea72360b08c34de5b0c7..527af90459397d63de852085cec2d767
      buildFeatures {
          buildConfig = true
      }
-@@ -170,11 +171,99 @@ android {
+@@ -170,11 +171,88 @@ android {
      lint {
          checkReleaseBuilds = false
      }
@@ -738,17 +725,6 @@ index 730e45cce92caf1ad4c0ea72360b08c34de5b0c7..527af90459397d63de852085cec2d767
 +        variant.packaging.jniLibs.keepDebugSymbols.add('**/libinu_native.so')
 +    }
 +}
-+
-+def inuTestJniLibsDir = file("$buildDir/inuTestJniLibs")
-+tasks.register('prepareInuTestJniLibs', Sync) {
-+    dependsOn 'buildInuNativeDebug', 'unpackShadowhook', 'mergeDebugNativeLibs'
-+    from new File(rustJniLibsDir, 'debug')
-+    from shadowhookJniLibsDir
-+    from("$buildDir/intermediates/merged_native_libs/debug/mergeDebugNativeLibs/out/lib") {
-+        include '**/liblsplant.so'
-+    }
-+    into inuTestJniLibsDir
-+}
 diff --git a/TMessagesProj_App/jni/CMakeLists.txt b/TMessagesProj_App/jni/CMakeLists.txt
 new file mode 100644
 index 0000000000000000000000000000000000000000..5a39243062bfd0c58f47176c627db395dc532680
@@ -772,26 +748,6 @@ index 0000000000000000000000000000000000000000..61e10e51eb99dca00dd873f48c28a674
 +++ b/TMessagesProj_App/jni/lsplant
 @@ -0,0 +1 @@
 +Subproject commit 61e10e51eb99dca00dd873f48c28a674dd2b4c4c
-diff --git a/TMessagesProj_AppTests/build.gradle b/TMessagesProj_AppTests/build.gradle
-index b135986dd06ff67b5c4669b2fdb3fcd510c49243..cbb0e0c7de09af9d3dbda8961ada1a7dae00f4a4 100644
---- a/TMessagesProj_AppTests/build.gradle
-+++ b/TMessagesProj_AppTests/build.gradle
-@@ -23,8 +23,8 @@ dependencies {
-     androidTestImplementation 'junit:junit:4.13.2'
-     androidTestImplementation 'androidx.test.ext:junit:1.1.5'
-     androidTestImplementation 'androidx.test:runner:1.5.2'
--    androidTestImplementation "org.jetbrains.kotlin:kotlin-test:1.9.20"
--    androidTestImplementation "org.jetbrains.kotlin:kotlin-test-junit:1.9.20"
-+    androidTestImplementation "org.jetbrains.kotlin:kotlin-test:2.1.20"
-+    androidTestImplementation "org.jetbrains.kotlin:kotlin-test-junit:2.1.20"
-     androidTestImplementation "com.appmattus.fixture:fixture:1.2.0"
- }
- 
-@@ -156,4 +156,3 @@ kotlin {
- telegramApp {
-     apkName = "app.apk"
- }
--
 diff --git a/build.gradle b/build.gradle
 index 73df999d88037c9f66bb88a1913c954a14234f31..f09a6f7b14a3b1c80fd79462f1a4eaa6fff9be5f 100644
 --- a/build.gradle

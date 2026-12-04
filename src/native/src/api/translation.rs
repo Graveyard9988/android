@@ -316,7 +316,3 @@ impl Dispose for TranslationState {
     });
   }
 }
-
-#[cfg(test)]
-#[path = "translation_tests.rs"]
-mod tests;

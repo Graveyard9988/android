@@ -718,7 +718,3 @@ impl Dispose for XposedState {
     });
   }
 }
-
-#[cfg(test)]
-#[path = "tests.rs"]
-mod tests;

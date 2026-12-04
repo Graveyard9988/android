@@ -13,7 +13,7 @@ release notes are hand-written. never generate them from commits or with a model
 | --- | --- |
 | `changelogs/unreleased.md` | gitignored draft. one bullet per finished user-facing change |
 | `changelogs/<YYYYMMDD>.md` | the published notes for a build date (UTC, `versionCode / 100`) |
-| `FEATURES.md` | the feature list. update it in the same change as the patch |
+| `FEATURES.md` | the feature and patch list. update it in the same change as the patch |
 
 ## bullets
 

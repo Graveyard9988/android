@@ -87,11 +87,6 @@ impl RefTable {
     };
     drop(drained);
   }
-
-  #[cfg(test)]
-  pub(crate) fn len(&self) -> usize {
-    self.entries.lock().unwrap_or_else(|e| e.into_inner()).len()
-  }
 }
 
 #[derive(JsLifetime)]

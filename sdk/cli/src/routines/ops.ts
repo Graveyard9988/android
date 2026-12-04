@@ -33,8 +33,7 @@ const FIELD_SCHEMAS: Record<FieldKind, v.GenericSchema> = {
 
 /**
  * `OPS` defines each instruction's name and wire fields. Checks that need the whole program,
- * such as earlier register references, forward jumps, and `catch` handlers, run on the host
- * and are mirrored in `test/verifier.ts`.
+ * such as earlier register references, forward jumps, and `catch` handlers, run on the host.
  */
 const InstructionSchema = v.pipe(
   v.custom<Instruction>(

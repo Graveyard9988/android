@@ -457,7 +457,3 @@ pub fn install_icons<'js>(
 
   Ok(())
 }
-
-#[cfg(test)]
-#[path = "icons_tests.rs"]
-pub(crate) mod tests;

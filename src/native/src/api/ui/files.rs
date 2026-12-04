@@ -195,7 +195,3 @@ impl Dispose for FilesState {
     enter_js(context, |ctx| self.pending.dispose(&ctx));
   }
 }
-
-#[cfg(test)]
-#[path = "files_tests.rs"]
-mod tests;

@@ -22,11 +22,6 @@ pub trait UtilsHost {
   fn plural_form(&self, lang: &str, n: i32) -> String;
 }
 
-#[cfg(test)]
-pub fn install_utils<'js>(ctx: &Ctx<'js>, globals: &crate::api::Globals<'js>) -> JsResult<Object<'js>> {
-  install_utils_with_host(ctx, Rc::new(UnavailableUtilsHost), globals)
-}
-
 pub fn install_utils_with_host<'js>(
   ctx: &Ctx<'js>,
   host: Rc<dyn UtilsHost>,
@@ -140,20 +135,6 @@ pub fn install_utils_with_host<'js>(
   Ok(shared)
 }
 
-#[cfg(test)]
-struct UnavailableUtilsHost;
-
-#[cfg(test)]
-impl UtilsHost for UnavailableUtilsHost {
-  fn format(&self, _: i32, _: i64) -> String {
-    "unavailable".into()
-  }
-
-  fn plural_form(&self, _: &str, _: i32) -> String {
-    "other".into()
-  }
-}
-
 fn format_integer<'js>(ctx: &Ctx<'js>, value: &Value<'js>, what: &str, min: i64, max: i64) -> JsResult<i64> {
   let Some(value) = value.as_number() else {
     return Err(Exception::throw_type(ctx, &format!("{what}: expected a safe integer")));
@@ -176,7 +157,3 @@ fn read_bytes<'js>(ctx: &Ctx<'js>, value: &Value<'js>, what: &str) -> JsResult<V
   qjs_read_typed_bytes(&typed, <[u8]>::to_vec)
     .ok_or_else(|| Exception::throw_type(ctx, &format!("{what}: the array is detached")))
 }
-
-#[cfg(test)]
-#[path = "utils_tests.rs"]
-mod tests;

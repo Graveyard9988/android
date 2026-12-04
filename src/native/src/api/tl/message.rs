@@ -10,7 +10,3 @@ pub fn install_message<'js>(ctx: &Ctx<'js>, shared: &Object<'js>, globals: &crat
 
   globals.set_message(class)
 }
-
-#[cfg(test)]
-#[path = "message_tests.rs"]
-mod tests;

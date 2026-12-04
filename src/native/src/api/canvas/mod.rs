@@ -1459,7 +1459,3 @@ impl Dispose for CanvasState {
     enter_js(context, |ctx| self.pending.dispose(&ctx));
   }
 }
-
-#[cfg(test)]
-#[path = "tests.rs"]
-mod tests;

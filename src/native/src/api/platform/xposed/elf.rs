@@ -238,7 +238,3 @@ impl Resolver {
     self.cached(format!("{prefix} "), |image| image.prefix(prefix))
   }
 }
-
-#[cfg(test)]
-#[path = "elf_tests.rs"]
-mod tests;

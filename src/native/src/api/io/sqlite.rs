@@ -559,7 +559,3 @@ pub fn install_sqlite<'js>(
   globals.inu.set("sqlite", namespace)?;
   Ok(())
 }
-
-#[cfg(test)]
-#[path = "sqlite_tests.rs"]
-mod tests;

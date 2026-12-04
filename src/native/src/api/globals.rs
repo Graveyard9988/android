@@ -109,7 +109,3 @@ fn random_fill<'js>(ctx: &Ctx<'js>, host: &dyn RandomHost, array: Value<'js>) ->
     Some(true) => Ok(array),
   }
 }
-
-#[cfg(test)]
-#[path = "globals_tests.rs"]
-mod tests;

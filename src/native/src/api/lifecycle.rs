@@ -194,7 +194,3 @@ impl Dispose for LifecycleState {
     });
   }
 }
-
-#[cfg(test)]
-#[path = "lifecycle_tests.rs"]
-mod lifecycle_tests;

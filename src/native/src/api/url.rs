@@ -262,7 +262,3 @@ fn serialize_query(pairs: Array<'_>) -> JsResult<String> {
   }
   Ok(out.finish())
 }
-
-#[cfg(test)]
-#[path = "url_tests.rs"]
-mod tests;

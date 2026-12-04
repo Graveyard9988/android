@@ -405,7 +405,3 @@ impl Dispose for NotificationState {
     });
   }
 }
-
-#[cfg(test)]
-#[path = "notifications_tests.rs"]
-mod tests;

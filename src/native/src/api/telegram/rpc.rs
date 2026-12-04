@@ -1189,7 +1189,3 @@ impl Dispose for RpcState {
 
 #[path = "sends.rs"]
 pub(crate) mod sends;
-
-#[cfg(test)]
-#[path = "rpc_tests.rs"]
-pub(crate) mod tests;

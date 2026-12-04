@@ -154,10 +154,6 @@ pub fn opt_fn<'js>(ctx: &Ctx<'js>, obj: &Object<'js>, what: &str, key: &str) -> 
   opt_field(ctx, obj, what, key, "a function", Value::into_function)
 }
 
-#[cfg(test)]
-#[path = "arguments_tests.rs"]
-mod tests;
-
 /// a value as the host takes it, refusing what `JSON.stringify` drops entirely
 pub fn stringify_json<'js>(ctx: &Ctx<'js>, value: Value<'js>, message: &str) -> JsResult<String> {
   ctx

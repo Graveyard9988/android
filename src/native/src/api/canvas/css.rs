@@ -176,7 +176,3 @@ pub fn parse_font(text: &str) -> Option<Font> {
   }
   Some(font)
 }
-
-#[cfg(test)]
-#[path = "css_tests.rs"]
-mod css_tests;

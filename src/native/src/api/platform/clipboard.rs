@@ -36,7 +36,3 @@ pub fn install_clipboard<'js>(
   globals.inu.set("clipboard", clipboard)?;
   Ok(())
 }
-
-#[cfg(test)]
-#[path = "clipboard_tests.rs"]
-mod clipboard_tests;

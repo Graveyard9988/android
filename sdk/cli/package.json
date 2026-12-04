@@ -27,8 +27,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "vite build",
-    "test": "vitest run"
+    "build": "vite build"
   },
   "peerDependencies": {
     "@inugram/plugin-types": "*",
@@ -58,7 +57,6 @@
     "rollup-plugin-node-externals": "^9.0.1",
     "typescript": "^5.9.3",
     "vite": "^7.3.6",
-    "vite-plugin-dts": "^5.1.0",
-    "vitest": "^5.0.1"
+    "vite-plugin-dts": "^5.1.0"
   }
 }

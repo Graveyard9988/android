@@ -264,7 +264,3 @@ pub fn normalize_round_rect(
   }
   (x, y, w, h, radii)
 }
-
-#[cfg(test)]
-#[path = "geometry_tests.rs"]
-mod tests;

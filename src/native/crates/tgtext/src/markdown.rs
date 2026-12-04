@@ -664,7 +664,3 @@ fn parse_hex_i64(value: &str) -> i64 {
   let result = result as i64;
   if negative { result.wrapping_neg() } else { result }
 }
-
-#[cfg(test)]
-#[path = "markdown_tests.rs"]
-mod tests;

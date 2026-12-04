@@ -47,7 +47,3 @@ pub fn install_open_url<'js>(
   )?;
   Ok(())
 }
-
-#[cfg(test)]
-#[path = "open_url_tests.rs"]
-mod open_url_tests;

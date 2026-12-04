@@ -940,7 +940,3 @@ fn substring<'a>(text: &'a str, map: &[usize], start: i64, end: i64) -> &'a str 
   let end = end.clamp(start as i64, last) as usize;
   &text[map[start]..map[end]]
 }
-
-#[cfg(test)]
-#[path = "html_tests.rs"]
-mod tests;

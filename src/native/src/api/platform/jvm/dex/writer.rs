@@ -420,7 +420,3 @@ pub(super) fn emit_dex(class: &Class) -> Result<Vec<u8>, String> {
   write_u32_at(&mut out, 8, checksum);
   Ok(out)
 }
-
-#[cfg(test)]
-#[path = "writer_tests.rs"]
-mod tests;

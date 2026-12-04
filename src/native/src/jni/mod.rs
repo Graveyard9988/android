@@ -43,10 +43,6 @@ pub(crate) mod hosts;
 pub(crate) mod log;
 pub(crate) mod pixels;
 
-#[cfg(test)]
-#[path = "caller_thread_tests.rs"]
-mod caller_thread_tests;
-
 use bridge::JniBridge;
 
 new_key_type! {

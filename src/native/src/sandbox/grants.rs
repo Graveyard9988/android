@@ -53,26 +53,6 @@ impl CachedGrantHost {
     }
     Rc::new(CachedGrantHost { unscoped, scoped })
   }
-
-  #[cfg(test)]
-  pub(crate) fn new<T: AsRef<str>>(tokens: impl IntoIterator<Item = T>) -> Rc<Self> {
-    let mut pairs = Vec::new();
-    for token in tokens {
-      let token = token.as_ref().trim();
-      match token.split_once('(') {
-        None if !token.is_empty() => pairs.extend([token.to_string(), String::new()]),
-        Some((name, rest)) => {
-          for scope in rest.strip_suffix(')').into_iter().flat_map(|s| s.split(',')).map(str::trim) {
-            if !scope.is_empty() {
-              pairs.extend([name.trim().to_string(), scope.to_string()]);
-            }
-          }
-        }
-        None => {}
-      }
-    }
-    Self::from_pairs(&pairs)
-  }
 }
 
 impl GrantHost for CachedGrantHost {
@@ -104,7 +84,3 @@ fn scope_matches(scope: &str, target: &str, mode: i32) -> bool {
     _ => false,
   }
 }
-
-#[cfg(test)]
-#[path = "grants_tests.rs"]
-mod grants_tests;

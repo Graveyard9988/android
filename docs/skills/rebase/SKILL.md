@@ -39,7 +39,7 @@ before resolving, look for our own patches that upstream also wrote:
 - search upstream commits for the feature: `git log --oneline <old>..<new> -i --grep='<keyword>'`, then read the bodies of the candidates;
 - diff the file a fix patch touches: `git diff <old>..<new> -- <file>`. a fix is obsolete only when stock does the same thing, not when it merely edits nearby.
 
-if it is obsolete, drop the patch from the stack, remove its row from `FEATURES.md`, and log it in `TODO.md`.
+if it is obsolete, drop the patch from the stack, set its row in `FEATURES.md` to `upstream`, and log it in `TODO.md`.
 
 keeping an obsolete fix applies a worse variant of stock code.
 
@@ -122,7 +122,7 @@ then hand back. report the new `APP_VERSION_CODE` so the user can name the commi
 
 | file | change |
 | --- | --- |
-| `FEATURES.md` | drop rows of dropped patches, so no link points at a missing patch |
+| `FEATURES.md` | update the status of dropped patches, never delete the row |
 | `TODO.md` | one entry for every non-obvious resolution (below) |
 | `changelogs/unreleased.md` | a user-facing change only. a line under `## uk` and `## en` |
 

@@ -12,7 +12,7 @@ entinyGram is an independent power-user fork of inugram (`teidesu/inugram`), bui
 | patch stack | `worktree/` (Jujutsu) |
 | local build checkout | `worktree/`, prepared in place by `bun run setup` |
 | export, never hand-edit | `patches/`, `patches.toml` |
-| feature list | `FEATURES.md`, updated in the same change as a patch |
+| feature and patch list | `FEATURES.md`, updated in the same change as a patch |
 | release notes | `changelogs/`, see the `changelog` skill |
 | workflow details | `docs/skills/`, see the index below |
 
@@ -45,8 +45,10 @@ entinyGram is an independent power-user fork of inugram (`teidesu/inugram`), bui
 
 ## what goes in features
 
-- list a feature only if a user notices it. no build tooling, dev scripts, version numbering, or single bugfixes.
-- bugfixes and internal changes go in commit messages and patch subjects, not in `FEATURES.md`.
+- feature tables list only what a user notices. no build tooling, dev scripts, version numbering, or single bugfixes.
+- every patch gets a row in the patch list, bugfixes too.
+- a new row takes the next free id (`FE`, `FI`, `E`, `I`). ids are never renumbered or reused.
+- rows are never deleted. a gone feature or patch changes status and says why, with the date.
 
 ## where code goes
 
@@ -109,7 +111,7 @@ groups and their owners are in the `patches` skill. short version:
 ## before you call anything done
 
 - [ ] no temporary `Log.d` and no comment spam left in the tree.
-- [ ] `FEATURES.md` updated under `## entinyGram additions`.
+- [ ] `FEATURES.md` rows added or their status updated.
 - [ ] changelog draft updated, if the change is user-facing.
 - [ ] `bun run tsx assets/scripts/entinychecker.ts` passes.
 - [ ] `bun run tsx assets/scripts/check-translations.ts` passes.

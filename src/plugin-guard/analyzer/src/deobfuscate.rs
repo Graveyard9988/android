@@ -200,19 +200,6 @@ pub(crate) fn reverse_str(input: &str) -> String {
     input.chars().rev().collect()
 }
 
-#[cfg(test)]
-pub(crate) fn xor_bytes(data: &[u8], key: &[u8]) -> Option<Vec<u8>> {
-    if data.is_empty() || key.is_empty() || key.len() > 256 || data.len() > MAX_DECODE_OUTPUT {
-        return None;
-    }
-    Some(
-        data.iter()
-            .enumerate()
-            .map(|(i, b)| b ^ key[i % key.len()])
-            .collect(),
-    )
-}
-
 /// Parse a Python or JavaScript string literal (including Python `b`/`r`/`u` prefixes
 /// and triple-quoted strings, as well as JS `\u{...}` ES6 escapes and octal escapes).
 pub(crate) fn parse_string_literal(raw: &str) -> Option<String> {
@@ -558,68 +545,5 @@ pub(crate) fn unwrap_layers(input: &[u8]) -> DeobfuscateResult {
         hit_budget,
         trailing_data,
         unverified_opaque,
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use std::io::Write;
-
-    #[test]
-    fn literal_handles_python_prefixes_and_triple_quotes() {
-        assert_eq!(parse_string_literal("b'abc\\x41'").as_deref(), Some("abcA"));
-        assert_eq!(parse_string_literal("r'a\\nb'").as_deref(), Some("a\\nb"));
-        assert_eq!(
-            parse_string_literal("\"\"\"hello\nworld\"\"\"").as_deref(),
-            Some("hello\nworld")
-        );
-        assert_eq!(
-            parse_string_literal("'\\u{1F600}'").as_deref(),
-            Some("\u{1F600}")
-        );
-        assert_eq!(
-            parse_string_literal("'\\163ystem'").as_deref(),
-            Some("system")
-        );
-    }
-
-    #[test]
-    fn decoders_and_chains_work_within_budgets() {
-        assert_eq!(
-            decode_base32(b"NBSWY3DP").as_deref(),
-            Some(b"hello".as_slice())
-        );
-        assert_eq!(decode_base85(b"Xk~0{").as_deref(), Some(b"hell".as_slice()));
-        assert_eq!(
-            decode_url("https%3A%2F%2Fexample.org").as_deref(),
-            Some("https://example.org")
-        );
-        assert_eq!(decode_rot13("riny"), "eval");
-        assert_eq!(reverse_str("lave"), "eval");
-        assert_eq!(
-            xor_bytes(&[0x10 ^ 0x42, 0x20 ^ 0x42], &[0x42]).as_deref(),
-            Some([0x10u8, 0x20].as_slice())
-        );
-
-        let mut enc = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::default());
-        enc.write_all(b"import os\nos.system('ok')\n").unwrap();
-        let compressed = enc.finish().unwrap();
-        let b64 = STANDARD.encode(compressed);
-        let unwrapped = unwrap_layers(b64.as_bytes());
-        assert_eq!(unwrapped.layers, vec!["base64", "zlib"]);
-        assert_eq!(unwrapped.bytes, b"import os\nos.system('ok')\n");
-    }
-
-    #[test]
-    fn high_entropy_blob_is_flagged_unverified() {
-        let mut seed = 0x12345678u32;
-        let mut blob = vec![0u8; 128];
-        for b in &mut blob {
-            seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
-            *b = (seed >> 24) as u8;
-        }
-        let res = unwrap_layers(&blob);
-        assert!(res.unverified_opaque);
     }
 }

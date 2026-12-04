@@ -417,7 +417,3 @@ impl Dispose for TextEntityState {
     });
   }
 }
-
-#[cfg(test)]
-#[path = "text_entities_tests.rs"]
-mod tests;

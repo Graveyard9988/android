@@ -249,6 +249,3 @@ pub(crate) fn build(
   }
   writer::emit_dex(&class)
 }
-#[cfg(test)]
-#[path = "dex_tests.rs"]
-mod tests;

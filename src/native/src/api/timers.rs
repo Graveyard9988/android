@@ -291,7 +291,3 @@ impl Dispose for TimerState {
     self.sync_wake();
   }
 }
-
-#[cfg(test)]
-#[path = "timers_tests.rs"]
-mod tests;

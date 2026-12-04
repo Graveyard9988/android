@@ -24,8 +24,7 @@ everything entinygram adds lives in **settings → entinygram**, grouped into pa
 
 | guide | contents |
 | --- | --- |
-| [all features](FEATURES.md) | every entinygram feature |
-| [removed features](docs/removed.md) | what was removed and why |
+| [features and patches](FEATURES.md) | every feature and patch, including removed ones and why |
 | [build guide](https://entaytion.is-a.dev/entinygram/build) | prerequisites, setup and signing |
 | [plugin sdk](sdk/docs/README.md) | plugin api and authoring |
 | [docs index](docs/README.md) | contributor guides and skills |

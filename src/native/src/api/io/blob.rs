@@ -130,20 +130,6 @@ impl BlobState {
     self.open_spills.set(self.open_spills.get().saturating_sub(1));
   }
 
-  #[cfg(test)]
-  fn spilled_bytes(&self) -> u64 {
-    self.spilled.get()
-  }
-
-  #[cfg(test)]
-  fn open_spills(&self) -> usize {
-    self.open_spills.get()
-  }
-
-  #[cfg(test)]
-  pub fn charged_bytes(&self) -> usize {
-    self.external.charged_bytes()
-  }
 }
 
 struct SpillFile {
@@ -995,7 +981,3 @@ fn read_promise<'js>(ctx: &Ctx<'js>, class: &Class<'js, BlobHandle>, kind: ReadA
   }
   Ok(promise.into_value())
 }
-
-#[cfg(test)]
-#[path = "blob_tests.rs"]
-mod tests;

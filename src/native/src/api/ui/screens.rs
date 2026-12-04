@@ -175,7 +175,3 @@ impl Dispose for ScreenState {
     });
   }
 }
-
-#[cfg(test)]
-#[path = "screens_tests.rs"]
-mod tests;

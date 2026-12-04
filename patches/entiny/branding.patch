@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index 31d758581b..d1413d0e96 100644
+index 7092020622..45ce394c56 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
 @@ -118,7 +118,9 @@ dependencies {
@@ -11,11 +11,11 @@ index 31d758581b..d1413d0e96 100644
 +        implementation 'org.maplibre.gl:android-sdk:13.1.0'
 +    }
      implementation 'com.caverock:androidsvg-aar:1.4'
-     androidTestImplementation 'androidx.test:runner:1.6.2'
-     androidTestImplementation 'junit:junit:4.13.2'
-@@ -205,6 +207,12 @@ android {
-         sourceSets.androidTest.jniLibs.srcDirs += ["$rootDir/TMessagesProj_App/build/inuTestJniLibs"]
-     }
+     // end inu
+ 
+@@ -194,6 +196,12 @@ android {
+     sourceSets.main.jniLibs.srcDirs = ['./jni/']
+     sourceSets.main.kotlin.srcDir inuGeneratedSources
  
 +    // inu
 +    if (!project.hasProperty("NOMAPS")) {
@@ -941,7 +941,7 @@ index 9e9962e687..70f05d41bf 100644
 +    android:accountType="ua.entaytion.entinygram"/>
 \ No newline at end of file
 diff --git a/TMessagesProj_App/build.gradle b/TMessagesProj_App/build.gradle
-index 527af90459..0196e46791 100644
+index cfa4335b96..d88f58aa8d 100644
 --- a/TMessagesProj_App/build.gradle
 +++ b/TMessagesProj_App/build.gradle
 @@ -33,7 +33,7 @@ android {

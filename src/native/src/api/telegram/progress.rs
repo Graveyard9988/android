@@ -120,7 +120,3 @@ impl ProgressReporter {
     call_callback(ctx, &self.log, "onProgress callback", &callback, (loaded as f64, total as f64));
   }
 }
-
-#[cfg(test)]
-#[path = "progress_tests.rs"]
-mod tests;

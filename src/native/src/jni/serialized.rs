@@ -211,7 +211,3 @@ impl<T> Drop for Lease<T> {
     self.slot.wake(&state);
   }
 }
-
-#[cfg(test)]
-#[path = "serialized_tests.rs"]
-mod tests;

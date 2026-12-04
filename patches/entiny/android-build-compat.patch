@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index 7cc2738eaa..67660b0f10 100644
+index 3ddfeb682e..e975fc73f2 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -212,7 +212,7 @@ def buildInuWalletEngine = tasks.register('buildInuWalletEngine', Exec) {
+@@ -208,7 +208,7 @@ def buildInuWalletEngine = tasks.register('buildInuWalletEngine', Exec) {
      outputs.cacheIf { true }
      def userHome = System.getProperty('user.home')
      environment 'PATH', [System.getenv('CARGO_HOME') ? "${System.getenv('CARGO_HOME')}/bin" : null, "$userHome/.cargo/bin", System.getenv('PATH')].findAll { it }.join(File.pathSeparator)
@@ -11,16 +11,16 @@ index 7cc2738eaa..67660b0f10 100644
      environment 'ABIS', abis
      environment 'LIB_DIR', new File(inuWalletEngineDir, 'lib').absolutePath
      environment 'INCLUDE_DIR', new File(inuWalletEngineDir, 'include').absolutePath
-@@ -230,7 +230,7 @@ android {
+@@ -225,7 +225,7 @@ android {
+     ndkVersion "27.2.12479018"
  
      sourceSets.main.jniLibs.srcDirs = ['./jni/']
-     sourceSets.androidTest.kotlin.srcDirs += ['src/androidTest/kotlin']
 -    sourceSets.main.kotlin.srcDir inuGeneratedSources
 +    sourceSets.main.kotlin.srcDir inuGeneratedSources.get().asFile
-     if (rootProject.ext.inuPluginless) {
-         sourceSets.androidTest.kotlin.setSrcDirs([])
-         sourceSets.androidTest.assets.setSrcDirs([])
-@@ -287,9 +287,6 @@ android {
+ 
+     // inu
+     sourceSets.main.java.srcDirs += 'src/main/kotlin-osmdroid'
+@@ -274,9 +274,6 @@ android {
                  arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-26' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
                  arguments += ["-DINU_WALLET_ENGINE_DIR=${inuWalletEngineDir.absolutePath.replace(File.separator, '/')}"]
                  targets 'tmessages.49', 'twidget'
@@ -58,7 +58,7 @@ index fb1a4e8f6e..77964c7ba2 100644
  };
 \ No newline at end of file
 diff --git a/TMessagesProj_App/build.gradle b/TMessagesProj_App/build.gradle
-index 283cc45821..c552a701cf 100644
+index 5f3b9fa00f..3a51f16972 100644
 --- a/TMessagesProj_App/build.gradle
 +++ b/TMessagesProj_App/build.gradle
 @@ -227,19 +227,8 @@ inuNativeProfiles.each { buildType, cargoProfile ->

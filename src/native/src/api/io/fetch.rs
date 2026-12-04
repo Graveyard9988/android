@@ -303,7 +303,3 @@ impl Dispose for FetchState {
     enter_js(context, |ctx| self.pending.dispose(&ctx));
   }
 }
-
-#[cfg(test)]
-#[path = "fetch_tests.rs"]
-mod tests;

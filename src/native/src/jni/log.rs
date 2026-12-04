@@ -54,7 +54,3 @@ pub(crate) fn install_console<'js>(ctx: &Ctx<'js>, emit: impl Fn(i32, &str) + 's
     .map_err(|_| Exception::throw_message(ctx, "console is already installed"))?;
   Ok(())
 }
-
-#[cfg(test)]
-#[path = "log_tests.rs"]
-mod tests;

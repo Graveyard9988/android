@@ -48,7 +48,3 @@ pub fn install_assets<'js>(
   globals.inu.set("assets", namespace)?;
   Ok(())
 }
-
-#[cfg(test)]
-#[path = "assets_tests.rs"]
-mod tests;

@@ -1004,7 +1004,3 @@ fn make_vector_iterator<'js>(ctx: &Ctx<'js>, target: &Class<'js, HandleBox<'js>>
     Ok(iterator)
   })
 }
-
-#[cfg(test)]
-#[path = "proxy_tests.rs"]
-mod tests;

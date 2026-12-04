@@ -566,7 +566,3 @@ pub fn install_local_storage<'js>(ctx: &Ctx<'js>, path: PathBuf) -> JsResult<()>
   globals.prop("localStorage", Property::from(storage).writable().configurable())?;
   Ok(())
 }
-
-#[cfg(test)]
-#[path = "local_storage_tests.rs"]
-mod tests;

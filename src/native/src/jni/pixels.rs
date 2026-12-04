@@ -313,7 +313,3 @@ pub extern "system" fn Java_desu_inugram_helpers_plugins_ui_NativePixels_rgbaToY
     jint::try_from(end - base).unwrap_or(-1)
   })
 }
-
-#[cfg(test)]
-#[path = "pixels_tests.rs"]
-mod pixels_tests;

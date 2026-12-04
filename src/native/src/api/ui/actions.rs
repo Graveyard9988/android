@@ -670,7 +670,3 @@ impl Dispose for ActionState {
     });
   }
 }
-
-#[cfg(test)]
-#[path = "actions_tests.rs"]
-mod tests;

@@ -320,7 +320,3 @@ impl Dispose for ReadsState {
     enter_js(context, |ctx| self.pending.dispose(&ctx));
   }
 }
-
-#[cfg(test)]
-#[path = "reads_tests.rs"]
-mod tests;

@@ -17,7 +17,7 @@ the difference from `rebase`: `rebase` moves our stack to a newer stock Telegram
 | keep ours | our `entiny__` patches and overlays (`patches/entiny/`), and features inugram does not have. say which one you keep and why |
 | search before writing | if inugram already has the feature, use theirs. no duplicate toggles, drawables or helpers (`InuConfig`, `src/fork/helpers`, `patches.toml`, `patches/hooks/`) |
 | no upstream changelogs | never pull `changelogs/` from upstream. our notes live in `changelogs/<YYYYMMDD>.md` |
-| no upstream FEATURES | never take inugram's `FEATURES.md`. ours lists only entinyGram additions and links to inugram's file for the base |
+| no upstream FEATURES | never take inugram's `FEATURES.md`. ours is the full list. new inugram features and patches get new `FI` and `I` rows |
 | nothing goes upstream | never open issues or PRs to inugram or Telegram |
 | no upstream migrations | inugram changes its database with migrations in `InuDatabaseHelper`. port the tables and columns to `EntinyDatabase.kt` and bump `VERSION` |
 

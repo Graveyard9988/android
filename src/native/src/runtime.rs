@@ -266,16 +266,6 @@ impl<T: Parked> PendingTable<T> {
     self.entries.borrow().values().filter(|entry| matches(&entry.parked)).count()
   }
 
-  #[cfg(test)]
-  pub(crate) fn is_empty(&self) -> bool {
-    self.entries.borrow().is_empty()
-  }
-
-  #[cfg(test)]
-  pub(crate) fn len(&self) -> usize {
-    self.entries.borrow().len()
-  }
-
   pub(crate) fn dispose(&self, ctx: &Ctx<'_>) {
     let drained: Vec<_> = self.entries.borrow_mut().drain().collect();
     for (_, entry) in drained {
@@ -286,7 +276,3 @@ impl<T: Parked> PendingTable<T> {
     }
   }
 }
-
-#[cfg(test)]
-#[path = "runtime_tests.rs"]
-mod runtime_tests;

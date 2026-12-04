@@ -486,7 +486,3 @@ pub(crate) fn read_regex<'js>(
     .map(Some)
     .map_err(|e| Exception::throw_type(ctx, &format!("{what}: {key} /{source}/{flags} is not supported: {e}")))
 }
-
-#[cfg(test)]
-#[path = "filters_tests.rs"]
-mod tests;

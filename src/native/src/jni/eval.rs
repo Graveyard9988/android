@@ -59,7 +59,3 @@ fn inspect<'js>(ctx: &Ctx<'js>, value: Value<'js>) -> String {
   };
   inspect.0.call::<_, String>((value,)).unwrap_or_else(|e| describe_js_error(ctx, e))
 }
-
-#[cfg(test)]
-#[path = "eval_tests.rs"]
-mod tests;

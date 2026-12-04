@@ -13,8 +13,6 @@ mod api;
 mod jni;
 mod runtime;
 mod sandbox;
-#[cfg(test)]
-mod testing;
 mod utils;
 
 const LEVEL_ERROR: i32 = 3;

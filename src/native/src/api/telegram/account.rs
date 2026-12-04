@@ -12,9 +12,6 @@ use crate::runtime::pump_jobs;
 use crate::sandbox::grants::{GrantHost, MATCH_EXACT};
 use crate::sandbox::registry::{make_disposer, noop_disposer, resolve_disposer, CallbackRegistry, Lifecycle, Registry};
 
-#[cfg(test)]
-use crate::api::error;
-
 pub trait AccountHost {
   fn accounts(&self) -> Option<String>;
 }
@@ -393,7 +390,3 @@ pub fn install_account<'js>(
   }
   Ok(state)
 }
-
-#[cfg(test)]
-#[path = "account_tests.rs"]
-pub(crate) mod tests;

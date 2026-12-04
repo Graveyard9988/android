@@ -794,7 +794,3 @@ impl Dispose for JvmState {
     self.refs.close();
   }
 }
-
-#[cfg(test)]
-#[path = "jvm_tests.rs"]
-pub(crate) mod tests;

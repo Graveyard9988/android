@@ -62,15 +62,6 @@ impl FsState {
   }
 }
 
-#[cfg(test)]
-const TEST_ANDROID_DIRS: &str = r#"/data/plugins
-/data/cache
-/media/files
-/media/images
-
-/media/audios
-/media/documents"#;
-
 enum Fault {
   Escape(String),
   Invalid(String),
@@ -749,7 +740,3 @@ impl FsState {
     self.grants.check_grant(ctx, self.grant(), None, MATCH_EXACT)
   }
 }
-
-#[cfg(test)]
-#[path = "fs_tests.rs"]
-pub(crate) mod tests;

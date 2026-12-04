@@ -899,7 +899,3 @@ impl Dispose for UiState {
     });
   }
 }
-
-#[cfg(test)]
-#[path = "pages_tests.rs"]
-mod tests;

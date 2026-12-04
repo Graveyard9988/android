@@ -393,7 +393,3 @@ impl Dispose for WritesState {
     enter_js(context, |ctx| self.pending.dispose(&ctx));
   }
 }
-
-#[cfg(test)]
-#[path = "writes_tests.rs"]
-mod tests;

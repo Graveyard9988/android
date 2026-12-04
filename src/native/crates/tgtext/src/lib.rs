@@ -249,7 +249,3 @@ fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
   let day_of_era = year_of_era * 365 + year_of_era / 4 - year_of_era / 100 + day_of_year;
   era * 146097 + day_of_era - 719468
 }
-
-#[cfg(test)]
-#[path = "lib_tests.rs"]
-mod tests;

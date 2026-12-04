@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index 047e4d32f3..8bde5ca0da 100644
+index 26db85ee3c..1e90cd1705 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -199,6 +199,29 @@ def preprocessInuSources = tasks.register('preprocessInuSources') {
+@@ -195,6 +195,29 @@ def preprocessInuSources = tasks.register('preprocessInuSources') {
      }
  }
  
@@ -32,7 +32,7 @@ index 047e4d32f3..8bde5ca0da 100644
  android {
      compileSdk 36
      buildToolsVersion '36.0.0'
-@@ -261,6 +284,7 @@ android {
+@@ -248,6 +271,7 @@ android {
              cmake {
                  version '3.22.1'
                  arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-26' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'

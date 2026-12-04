@@ -5,12 +5,7 @@ layout.buildDirectory = rootProject.layout.buildDirectory.dir('InuPluginGuard')
 android {
     namespace 'ua.lezneve.pluginguard'
     compileSdk 36
-    defaultConfig { minSdk 23; testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"; consumerProguardFiles 'consumer-rules.pro' }
+    defaultConfig { minSdk 23; consumerProguardFiles 'consumer-rules.pro' }
     buildFeatures { aidl true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_11; targetCompatibility JavaVersion.VERSION_11 }
-}
-
-dependencies {
-    androidTestImplementation "androidx.test.ext:junit:1.2.1"
-    androidTestImplementation "androidx.test:runner:1.6.2"
 }

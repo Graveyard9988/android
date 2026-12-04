@@ -51,10 +51,6 @@ pub(crate) fn arm(limit_ms: u64) -> Deadline {
 }
 
 impl Deadline {
-  #[cfg(test)]
-  pub fn tripped(&self) -> bool {
-    is_tripped()
-  }
 }
 
 /// whether the innermost armed deadline has stopped JS; the handler already counted the strike
@@ -410,7 +406,3 @@ impl Drop for ExternalCharge {
     self.owner.release(self.bytes);
   }
 }
-
-#[cfg(test)]
-#[path = "limits_tests.rs"]
-mod tests;

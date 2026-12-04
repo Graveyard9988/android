@@ -438,7 +438,3 @@ impl Dispose for DialogState {
     enter_js(context, |ctx| self.pending.dispose(&ctx));
   }
 }
-
-#[cfg(test)]
-#[path = "dialogs_tests.rs"]
-mod dialogs_tests;

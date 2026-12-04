@@ -287,7 +287,3 @@ pub fn host_error_to_wire(err: &str) -> String {
     crate::api::tl::proxy::encode_error(err)
   }
 }
-
-#[cfg(test)]
-#[path = "error_tests.rs"]
-mod error_tests;

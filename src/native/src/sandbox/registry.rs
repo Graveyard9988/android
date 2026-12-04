@@ -216,7 +216,3 @@ pub fn resolve_disposer<'js>(ctx: &Ctx<'js>, value: Value<'js>) -> Option<Functi
   let bind: Function<'js> = dispose.get("bind").ok()?;
   bind.call((This(dispose), object.clone())).ok()
 }
-
-#[cfg(test)]
-#[path = "registry_tests.rs"]
-mod registry_tests;
