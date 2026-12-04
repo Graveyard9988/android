@@ -8,7 +8,6 @@ import desu.inugram.InuConfig
 import desu.inugram.helpers.dialogs.DialogsFabHelper
 import desu.inugram.helpers.dialogs.DrawerHelper
 import desu.inugram.helpers.dialogs.PullActionHelper
-import desu.inugram.helpers.feed.FeedHelper
 import desu.inugram.helpers.menu.DrawerMenuConfig
 // #if PLUGINS
 import desu.inugram.helpers.plugins.ui.PluginActions
@@ -140,7 +139,7 @@ class DrawerLayoutAdapter(
                 DrawerMenuConfig.Item.BOOKMARKS ->
                     if (entry.item.isFeatureOn) items.add(Item(ITEM_BOOKMARKS, LocaleController.getString(R.string.InuBookmarks), R.drawable.msg_fave))
                 DrawerMenuConfig.Item.FEED ->
-                    if (FeedHelper.isEnabled()) items.add(Item(ITEM_FEED, LocaleController.getString(R.string.InuFeed), R.drawable.msg_channel))
+                    items.add(Item(ITEM_FEED, LocaleController.getString(R.string.NewsTitle), R.drawable.msg_channel))
                 DrawerMenuConfig.Item.ARCHIVE ->
                     if (PullActionHelper.shouldShowArchiveEntry(UserConfig.selectedAccount)) {
                         items.add(Item(ITEM_ARCHIVE, LocaleController.getString(R.string.ArchivedChats), R.drawable.msg_archive))

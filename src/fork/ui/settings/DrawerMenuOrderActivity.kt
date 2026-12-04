@@ -2,7 +2,6 @@ package desu.inugram.ui.settings
 
 import desu.inugram.InuConfig
 import desu.inugram.SearchRegistry
-import desu.inugram.helpers.feed.FeedHelper
 import desu.inugram.helpers.menu.DrawerMenuConfig
 import android.view.View
 import desu.inugram.helpers.InuUtils
@@ -22,8 +21,7 @@ class DrawerMenuOrderActivity : MenuOrderActivity<DrawerMenuConfig.Item>() {
 
     // dividers are fixed slots: only the ones the user added show up, the rest stay hidden
     override fun rowVisible(entry: MenuOrderEntry<DrawerMenuConfig.Item>): Boolean =
-        (entry.item != DrawerMenuConfig.Item.FEED || FeedHelper.isEnabled()) &&
-            (!entry.item.isDivider || entry.enabled)
+        !entry.item.isDivider || entry.enabled
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         fillMainSection(items, adapter)

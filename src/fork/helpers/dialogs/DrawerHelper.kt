@@ -811,7 +811,7 @@ object DrawerHelper {
             }
 
             ITEM_FEED -> {
-                nav.presentFragment(desu.inugram.ui.feed.FeedActivity.openFeed())
+                nav.presentFragment(org.telegram.ui.NewsActivity())
                 close()
             }
 
@@ -946,8 +946,8 @@ object DrawerHelper {
                 DialogsMenuConfig.Item.CLEAR_CACHE -> io.add(R.drawable.entiny_trash, getString(R.string.InuClearCache)) {
                     showClearCacheOptions(instance)
                 }
-                DialogsMenuConfig.Item.FEED -> io.add(R.drawable.msg_channel, getString(R.string.InuFeed)) {
-                    instance.presentFragment(desu.inugram.ui.feed.FeedActivity.openFeed())
+                DialogsMenuConfig.Item.FEED -> io.add(R.drawable.msg_channel, getString(R.string.NewsTitle)) {
+                    instance.presentFragment(org.telegram.ui.NewsActivity())
                 }
                 DialogsMenuConfig.Item.GHOST_MODE -> {
                     val isGhostOn = GhostHelper.isGhostActive()

@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-index 03a14d5664..1988fd0009 100644
+index a3edae485e..25d118b8c9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 @@ -213,6 +213,15 @@ public ActionBar(Context context, Theme.ResourcesProvider resourcesProvider) {
@@ -57,7 +57,7 @@ index 03a14d5664..1988fd0009 100644
      }
  
      public boolean inu_hideChatPill() {
-@@ -2864,7 +2877,7 @@ protected void dispatchDraw(Canvas canvas) {
+@@ -2863,7 +2876,7 @@ protected void dispatchDraw(Canvas canvas) {
              }
          }
          if (glassDrawableBack != null && hasBackButton && !inu_nonIsland) {

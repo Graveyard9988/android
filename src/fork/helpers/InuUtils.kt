@@ -23,7 +23,6 @@ import org.telegram.tgnet.SerializedData
 import org.telegram.tgnet.TLObject
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.DialogsActivity
-import desu.inugram.ui.feed.FeedActivity
 import java.io.File
 import java.lang.reflect.Field
 import kotlin.system.exitProcess
@@ -204,9 +203,6 @@ public object InuUtils {
         }
         return false
     }
-
-    @JvmStatic
-    fun isFeedHeader(fragment: BaseFragment?): Boolean = fragment is FeedActivity
 
     @JvmStatic
     fun messageTextSize(context: Context, size: Float): Int {

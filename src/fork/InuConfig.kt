@@ -2231,33 +2231,6 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     @JvmField
     val ENABLE_LOCAL_SPEECH_TO_TEXT = BoolItem("enable_local_speech_to_text", false)
 
-    @JvmField
-    val USE_TELEGRAM_FEED = BoolItem("use_telegram_feed", false)
-
-    @JvmField
-    val FEED_ENABLED = BoolItem("feed_enabled", false)
-
-    @JvmField
-    val FEED_EXCLUDED_CHANNELS = StringSetItem("feed_excluded_channels", emptySet())
-
-    @JvmField
-    val FEED_INCLUDE_ARCHIVED = BoolItem("feed_include_archived", false)
-
-    @JvmField
-    val FEED_NEWEST_ON_TOP = BoolItem("feed_newest_on_top", false)
-
-    @JvmField
-    val FEED_MARK_READ_ON_SCROLL = BoolItem("feed_mark_read_on_scroll", true)
-
-    @JvmField
-    val FEED_WIDE_POSTS = BoolItem("feed_wide_posts", false)
-
-    @JvmField
-    val FEED_UNREAD_COUNTER = BoolItem("feed_unread_counter", false)
-
-    @JvmField
-    val FEED_CATEGORIES = StringItem("feed_categories", "{}")
-
     // entiny: Pill Stack, ported from exteraGram/exteraless -- see src/kotlin/helpers/pillstack/.
     @JvmField
     val PILL_STACK_ENABLED = BoolItem("pill_stack_enabled", false)

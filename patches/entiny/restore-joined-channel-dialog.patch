@@ -43,10 +43,10 @@ index 0d052e7faa..8fb9ffd7fd 100644
          AndroidUtilities.runOnUIThread(() -> {
              updateInterfaceWithMessages(-chatId, pushMessages, 0);
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 2e1a2ae355..79e573abeb 100644
+index 17ee36a2c2..db21fb5c06 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -18081,6 +18081,18 @@ public void inu_createFirstHoles(long did, int topMessageId) {
+@@ -18055,6 +18055,18 @@ public void inu_createFirstHoles(long did, int topMessageId) {
          });
      }
  

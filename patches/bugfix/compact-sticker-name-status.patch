@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 3fa5b416fa..8a8cf51a1f 100644
+index b1ab1a98c3..fc77cd8111 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -18837,7 +18837,7 @@ public void drawOutboundsContent(Canvas canvas) {
+@@ -18833,7 +18833,7 @@ public void drawOutboundsContent(Canvas canvas) {
          if ((currentNameStatusDrawable != null || currentNameEmojiStatusDrawable != null || topicButton != null && (drawTopic || transitionParams.animateDrawTopic)) && drawNameLayout && nameLayout != null && (currentPosition == null || currentPosition.minX == 0 && currentPosition.minY == 0) && !(currentMessageObject.deleted && !drawingToBitmap && currentMessagesGroup != null && currentMessagesGroup.messages.size() >= 1)) {
              int color;
              float nameX, nameY;
@@ -11,7 +11,7 @@ index 3fa5b416fa..8a8cf51a1f 100644
                  color = getThemedColor(Theme.key_chat_stickerNameText);
                  if (currentMessageObject.isOutOwner()) {
                      nameX = dp(28);
-@@ -18980,7 +18980,7 @@ public void drawOutboundsContent(Canvas canvas) {
+@@ -18976,7 +18976,7 @@ public void drawOutboundsContent(Canvas canvas) {
                      end = backgroundDrawableLeft + backgroundDrawableRight;
                  }
              }

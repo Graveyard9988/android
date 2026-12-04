@@ -21,10 +21,10 @@ index 7dd25a2b5e..0821b68eed 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 95c7ab816b..a9bc20915a 100644
+index cf1eef9807..7d08df351b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -40039,6 +40039,15 @@ private void didPressMessageUrl(CharacterStyle url, boolean longPress, MessageOb
+@@ -39299,6 +39299,15 @@ private void didPressMessageUrl(CharacterStyle url, boolean longPress, MessageOb
          if (url == null || getParentActivity() == null) {
              return;
          }
@@ -40,7 +40,7 @@ index 95c7ab816b..a9bc20915a 100644
          if (url instanceof desu.inugram.helpers.plugins.telegram.PluginTextEntities.Span) {
              final desu.inugram.helpers.plugins.telegram.PluginTextEntities.Span span = (desu.inugram.helpers.plugins.telegram.PluginTextEntities.Span) url;
              if (span.url != null) {
-@@ -44284,7 +44293,7 @@ public boolean canPerformReply() {
+@@ -43509,7 +43518,7 @@ public boolean canPerformReply() {
  
          @Override
          public void didPressUrl(ChatMessageCell cell, final CharacterStyle url, boolean longPress) {

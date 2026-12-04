@@ -942,7 +942,6 @@ object Schemas {
             link(R.string.InuChatList, R.drawable.entiny_chat_list, slug = "chat-list-open") { SchemaPageActivity(DIALOGS) }
             link(R.string.InuPillStack, R.drawable.entiny_layers, slug = "pill-stack-open") { PillStackSettingsActivity() }
             link(R.string.InuBookmarks, R.drawable.entiny_bookmarks, slug = "bookmarks-open") { BookmarksManagerActivity() }
-            link(R.string.InuFeed, R.drawable.entiny_feed, slug = "feed-open") { FeedExcludedChannelsSettingsActivity() }
             link(R.string.InuBottomTabs, R.drawable.entiny_dock_bottom, slug = "bottom-tabs-open") { SchemaPageActivity(BOTTOM_TABS) }
         }
         section(R.string.InuMenus) {

@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index c56448f207..ce648f908c 100644
+index 5b719cee71..7ef3c86842 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -438,6 +438,8 @@ protected WindowInsetsCompat filterInsets(@Nullable WindowInsetsCompat insets) {
@@ -11,7 +11,7 @@ index c56448f207..ce648f908c 100644
  
      private final ReferenceList<View> glassAttachedViews = new ReferenceList<>();
      private final ReferenceList<BlurredBackgroundDrawable> glassAttachedDrawables = new ReferenceList<>();
-@@ -3786,6 +3788,18 @@ public int getBackgroundColor() {
+@@ -3764,6 +3766,18 @@ public int getBackgroundColor() {
                  return super.getBackgroundColor();
              }
          };
@@ -30,7 +30,7 @@ index c56448f207..ce648f908c 100644
  
          if (textSelectionHelper == null) {
              Timer.Task t1 = Timer.start(t, "new ChatActivityTextSelectionHelper");
-@@ -8230,6 +8244,10 @@ public void setVisibility(int visibility) {
+@@ -8205,6 +8219,10 @@ public void setVisibility(int visibility) {
              public void setVisibility(int visibility) {
                  super.setVisibility(visibility);
                  bottomViewsVisibilityController.setViewVisible(MESSAGE_INPUT_CONTAINER, visibility == VISIBLE, getMeasuredWidth() > 0 && !restoringFirstViewPageVisibility);
@@ -41,7 +41,7 @@ index c56448f207..ce648f908c 100644
              }
  
              @Override
-@@ -8444,7 +8462,10 @@ public void onAudioVideoInterfaceUpdated() {}
+@@ -8419,7 +8437,10 @@ public void onAudioVideoInterfaceUpdated() {}
          chatActivityEnterView.setViewParentForEmoji(chatInputInAppContainer);
          checkSendButtonBlockedByTyping(false);
  
@@ -53,7 +53,7 @@ index c56448f207..ce648f908c 100644
  
          int chatListIndex = contentView.indexOfChild(chatListView);
          chatListIndex = chatListIndex < 0 ? contentView.getChildCount() : (chatListIndex + 1);
-@@ -50694,6 +50715,12 @@ private void selectedBackgroundDelegateThemeColors() {
+@@ -49898,6 +49919,12 @@ private void selectedBackgroundDelegateThemeColors() {
          if (blurredBackgroundColorProviderWhite != null) {
              blurredBackgroundColorProviderWhite.updateColors();
          }

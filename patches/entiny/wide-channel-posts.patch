@@ -83,7 +83,7 @@ index 5395739ca2..ea805711e5 100644
      public boolean isCompactMode() {
          if (SharedConfig.compactMode) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 633851f91d..9e9e27aac6 100644
+index 704e334480..06c7b2a386 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 @@ -6314,6 +6314,7 @@ private void cancelLoading(MessageObject messageObject) {
@@ -161,7 +161,7 @@ index 633851f91d..9e9e27aac6 100644
      }
  
      public boolean setHighlightedText(String text) {
-@@ -24485,6 +24502,8 @@ public boolean isCompactMode() {
+@@ -24481,6 +24498,8 @@ public boolean isCompactMode() {
          return currentMessageObject != null ? currentMessageObject.isCompactMode() : Theme.isCompactMode(resourcesProvider);
      }
  

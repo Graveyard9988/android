@@ -15,8 +15,6 @@ import desu.inugram.ui.settings.CacheManagementSettingsActivity
 import desu.inugram.ui.settings.CameraSoundSettingsActivity
 import desu.inugram.ui.settings.Schemas
 import desu.inugram.ui.settings.ChatHeaderSettingsActivity
-import desu.inugram.helpers.feed.FeedHelper
-import desu.inugram.ui.settings.FeedExcludedChannelsSettingsActivity
 import desu.inugram.ui.settings.GhostModeSettingsActivity
 import desu.inugram.ui.settings.InuSettingsActivity
 import desu.inugram.ui.settings.IosProfileSettingsActivity
@@ -103,7 +101,6 @@ object SearchRegistry {
             TranslatorSettingsActivity.PAGE,
             ParanoiaActivity.PAGE,
             BackupSettingsActivity.PAGE,
-            FeedExcludedChannelsSettingsActivity.PAGE,
         )
     }
 
@@ -166,7 +163,6 @@ object SearchRegistry {
         if (ParanoiaHelper.shouldHideSettings()) return stock
         val extra = ArrayList<ProfileActivity.SearchAdapter.SearchResult>()
         for (page in pages) {
-            if (page === FeedExcludedChannelsSettingsActivity.PAGE && !FeedHelper.isEnabled()) continue
             val pageTitle = LocaleController.getString(page.titleRes)
             val parent = "${LocaleController.getString(R.string.InuSettings)} → $pageTitle"
             extra.add(

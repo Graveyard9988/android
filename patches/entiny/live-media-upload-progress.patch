@@ -11,7 +11,7 @@ index 7261b831d7..5395739ca2 100644
      public long actionDeleteGroupEventId = -1;
      public HashSet<Integer> expandedQuotes;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 7262088ee2..35679aec6b 100644
+index c2ffd61829..554594a606 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 @@ -1287,6 +1287,24 @@ public float getLastTouchY() {
@@ -47,7 +47,7 @@ index 7262088ee2..35679aec6b 100644
      }
  
      private void createLoadingProgressLayout(TLRPC.Document document) {
-@@ -22906,7 +22925,8 @@ public void drawOverlays(Canvas canvas) {
+@@ -22902,7 +22921,8 @@ public void drawOverlays(Canvas canvas) {
                          updatePlayingMessageProgress();
                      }
  
@@ -57,7 +57,7 @@ index 7262088ee2..35679aec6b 100644
                          boolean drawLoadingProgress;
                          float alpha = 0;
                          boolean drawDocTitleLayout;
-@@ -22948,10 +22968,10 @@ public void drawOverlays(Canvas canvas) {
+@@ -22944,10 +22964,10 @@ public void drawOverlays(Canvas canvas) {
                              } else {
                                  imageW = 0;
                              }
@@ -71,7 +71,7 @@ index 7262088ee2..35679aec6b 100644
                              } else {
                                  infoW = infoWidth;
                              }
-@@ -22979,7 +22999,7 @@ public void drawOverlays(Canvas canvas) {
+@@ -22975,7 +22995,7 @@ public void drawOverlays(Canvas canvas) {
                                  photoImage.setAlpha(wasAlpha);
                                  canvas.restore();
                                  canvas.drawRoundRect(rect, r, r, getThemedPaint(Theme.key_paint_chatTimeBackground));
@@ -80,7 +80,7 @@ index 7262088ee2..35679aec6b 100644
                                  canvas.scale(loadingProgressAlpha, loadingProgressAlpha, x1, y1);
                                  canvas.drawRoundRect(rect, r, r, getThemedPaint(Theme.key_paint_chatTimeBackground));
                              } else {
-@@ -23005,14 +23025,14 @@ public void drawOverlays(Canvas canvas) {
+@@ -23001,14 +23021,14 @@ public void drawOverlays(Canvas canvas) {
                                  noSoundCenterX += offset + size / 2;
                                  canvas.restore();
                              }
@@ -98,7 +98,7 @@ index 7262088ee2..35679aec6b 100644
                                  canvas.restore();
                              } else if (drawDocTitleLayout) {
                                  Theme.chat_infoPaint.setAlpha((int) (255 * controlsAlpha * alpha));
-@@ -23056,7 +23076,7 @@ public void drawOverlays(Canvas canvas) {
+@@ -23052,7 +23072,7 @@ public void drawOverlays(Canvas canvas) {
                      invalidate();
                  }
  
@@ -108,10 +108,10 @@ index 7262088ee2..35679aec6b 100644
                      animatingLoadingProgressProgress = 0f;
                  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 3e1d04a51a..722a9e6c5c 100644
+index 0baf646c6c..fc897a255c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -24910,11 +24910,26 @@ private void didReceivedNotification4(int id, int account, final Object... args)
+@@ -24791,11 +24791,26 @@ private void didReceivedNotification4(int id, int account, final Object... args)
          } else if (id == NotificationCenter.fileNewChunkAvailable) {
              MessageObject messageObject = (MessageObject) args[0];
              long finalSize = (Long) args[3];

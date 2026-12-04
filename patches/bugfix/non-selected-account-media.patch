@@ -91,7 +91,7 @@ index 8839e65f5f..e4b01d73bc 100644
          // a recycled cell doesn't carry the previous message's loading border over to this one
          if (currentMessageObject != messageObject) loadingDrawable = null;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 35679aec6b..633851f91d 100644
+index 554594a606..704e334480 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 @@ -1925,6 +1925,11 @@ public void setRoundRadius(int[] value) {
@@ -160,7 +160,7 @@ index a68b4919b7..f7efafa653 100644
          setChecked(false, false);
          imageReceiver.setParentView(this);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-index c1e3fe4cca..d8067f0452 100644
+index 48126a178f..26b8dc85c5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
 @@ -179,6 +179,9 @@ public ChatAvatarContainer(Context context, BaseFragment baseFragment, boolean n

@@ -5,7 +5,6 @@ import desu.inugram.InuConfig
 import desu.inugram.helpers.chat.ChatActionsHelper
 import desu.inugram.helpers.chat.ChatHelper
 import desu.inugram.helpers.chat.MessageMenuGestureHelper
-import desu.inugram.helpers.feed.FeedHelper
 import org.json.JSONArray
 import org.json.JSONObject
 import org.telegram.messenger.BuildConfig
@@ -263,7 +262,7 @@ class MainTabsMenuConfig(key: String) : MenuOrderConfig<MainTabsMenuConfig.Item>
         SETTINGS("settings", 2, R.string.Settings, R.drawable.msg_settings),
         CALLS("calls", 3, R.string.MainTabsCalls, R.drawable.msg_calls),
         PROFILE("profile", 4, R.string.MainTabsProfile, R.drawable.msg_openprofile),
-        FEED("feed", 5, R.string.InuFeed, R.drawable.msg_channel),
+        FEED("feed", 5, R.string.NewsTitle, R.drawable.msg_channel),
         SEARCH("search", 6, R.string.Search, R.drawable.msg_search),
         SAVED("saved", 7, R.string.SavedMessages, R.drawable.msg_saved),
         ARCHIVE("archive", 8, R.string.ArchivedChats, R.drawable.msg_archive),
@@ -271,7 +270,6 @@ class MainTabsMenuConfig(key: String) : MenuOrderConfig<MainTabsMenuConfig.Item>
 
         override val isFeatureOn: Boolean
             get() = when (this) {
-                FEED -> FeedHelper.isEnabled()
                 PLUGINS -> !BuildConfig.INU_PLUGINLESS
                 else -> true
             }
@@ -381,7 +379,7 @@ class DialogsMenuConfig(key: String) : MenuOrderConfig<DialogsMenuConfig.Item>(k
         RECENT_CHATS("recent_chats", R.string.InuRecentChats, R.drawable.msg_recent_solar),
         BOOKMARKS("bookmarks", R.string.InuBookmarks, R.drawable.msg_fave),
         CLEAR_CACHE("clear_cache", R.string.InuClearCache, R.drawable.entiny_trash),
-        FEED("feed", R.string.InuFeed, R.drawable.msg_channel),
+        FEED("feed", R.string.NewsTitle, R.drawable.msg_channel),
         MY_PROFILE("my_profile", R.string.MyProfile, R.drawable.left_status_profile),
         CONTACTS("contacts", R.string.Contacts, R.drawable.msg_contacts),
         ARCHIVE("archive", R.string.ArchivedChats, R.drawable.msg_archive),
@@ -557,7 +555,7 @@ class DrawerMenuConfig(key: String) : MenuOrderConfig<DrawerMenuConfig.Item>(key
         SAVED_MESSAGES("saved_messages", R.string.SavedMessages, R.drawable.msg_saved),
         RECENT_CHATS("recent_chats", R.string.InuRecentChats, R.drawable.msg_recent),
         BOOKMARKS("bookmarks", R.string.InuBookmarks, R.drawable.msg_fave),
-        FEED("feed", R.string.InuFeed, R.drawable.msg_channel),
+        FEED("feed", R.string.NewsTitle, R.drawable.msg_channel),
         ARCHIVE("archive", R.string.ArchivedChats, R.drawable.msg_archive),
         PROXY("proxy", R.string.ProxySettings, R.drawable.outline_shield_check),
         NIGHT_MODE("night_mode", R.string.InuDrawerMenuNightMode, R.drawable.menu_night_mode_24),
@@ -610,6 +608,7 @@ class DrawerMenuConfig(key: String) : MenuOrderConfig<DrawerMenuConfig.Item>(key
             Item.ENTINY_SETTINGS,
             Item.PLUGIN_SETTINGS,
             Item.RESTART_APP,
+            Item.FEED,
             Item.NEW_CHANNEL,
             Item.DIVIDER_2,
             Item.DIVIDER_3,

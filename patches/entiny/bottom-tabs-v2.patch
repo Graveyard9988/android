@@ -190,7 +190,7 @@ index 490ddf685b..fc6cab1a63 100644
              inu_setMaterialTabs();
              requestLayout();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index d6bdf03db5..d574abcebe 100644
+index 91d2093949..ab40c3b958 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 @@ -8,6 +8,7 @@
@@ -229,7 +229,7 @@ index d6bdf03db5..d574abcebe 100644
 -        tabs[INDEX_SETTINGS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.SETTINGS, R.string.Settings);
 -        tabs[INDEX_CALLS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CALLS, R.string.MainTabsCalls);
 -        tabs[INDEX_PROFILE] = GlassTabView.createAvatar(context, resourceProvider, currentAccount, R.string.MainTabsProfile);
--        tabs[inu_INDEX_FEED] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.INU_FEED, R.string.InuFeed);
+-        tabs[inu_INDEX_FEED] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.INU_FEED, R.string.NewsTitle);
 -        tabs[INDEX_SEARCH] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.INU_SEARCH, R.string.Search);
 +        final desu.inugram.helpers.menu.MainTabsMenuConfig.Item[] inu_items = desu.inugram.helpers.menu.MainTabsMenuConfig.Item.values();
 +        tabs = new GlassTabView[inu_items.length];
@@ -278,10 +278,10 @@ index d6bdf03db5..d574abcebe 100644
          if (searchTabContainer != null) {
              LinearLayout.LayoutParams searchParams = new LinearLayout.LayoutParams(dp(52), dp(52));
              searchParams.setMarginStart(-dp(Math.max(0, mainTabsMargin - 4)));
-@@ -554,13 +552,7 @@ private void checkUnreadCount(boolean animated) {
+@@ -553,13 +551,7 @@ private void checkUnreadCount(boolean animated) {
+             return;
          }
  
-         desu.inugram.helpers.feed.FeedHelper.updateUnreadCounter(currentAccount, tabs[inu_INDEX_FEED], animated);
 -        final int unreadCount = desu.inugram.InuConfig.FOLDERS_UNREAD_COUNTER_MODE.getValue() == desu.inugram.InuConfig.FoldersUnreadCounterModeItem.HIDE ? 0 : MessagesStorage.getInstance(currentAccount).getMainUnreadCount();
 -        if (unreadCount > 0) {
 -            final String unreadCountFmt = LocaleController.formatNumber(unreadCount, ',');
@@ -293,16 +293,16 @@ index d6bdf03db5..d574abcebe 100644
      }
  
      public boolean openContactsSelector(View anchor) {
-@@ -960,6 +952,8 @@ protected BaseFragment createBaseFragmentAt(int position) {
+@@ -959,6 +951,8 @@ protected BaseFragment createBaseFragmentAt(int position) {
              return dialogsActivity;
          } else if (index == inu_INDEX_FEED) {
-             return prepareTabFragment(new desu.inugram.ui.feed.FeedActivity(desu.inugram.helpers.feed.FeedScope.Global.INSTANCE, true));
+             return new NewsActivity(true);
 +        } else if (index == inu_INDEX_PLUGINS) {
-+            return prepareTabFragment(MainTabsHelper.createPluginsTab());
++            return MainTabsHelper.createPluginsTab();
          } else if (index == INDEX_PROFILE) {
              Bundle args = new Bundle();
              args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
-@@ -975,6 +969,15 @@ public DialogsActivity getDialogsActivity() {
+@@ -974,6 +968,15 @@ public DialogsActivity getDialogsActivity() {
          return dialogsActivity;
      }
  
@@ -318,7 +318,7 @@ index d6bdf03db5..d574abcebe 100644
      /* */
  
      public GlassTabView[] tabs;
-@@ -1272,7 +1275,7 @@ private void checkUi_fadeView() {
+@@ -1247,7 +1250,7 @@ private void checkUi_fadeView() {
          if (viewPager == null || fadeView == null || MainTabsHelper.isHidden()) {
              return;
          }
@@ -327,7 +327,7 @@ index d6bdf03db5..d574abcebe 100644
              fadeView.setVisibility(View.GONE);
              return;
          }
-@@ -1337,7 +1340,7 @@ private void repositionSearchButton() {
+@@ -1312,7 +1315,7 @@ private void repositionSearchButton() {
          final int containerPadding = tabsBarContainer.getPaddingLeft() + tabsBarContainer.getPaddingRight();
          final int outerInset = dp(Math.min(DialogsActivity.MAIN_TABS_MARGIN, 6));
          final int availableWidth = Math.max(0, wrapperWidth - containerPadding - searchWidth - searchStartMargin - searchEndMargin - outerInset * 2);

@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-index 1988fd0009..9425786d94 100644
+index 25d118b8c9..20ab91b936 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 @@ -233,6 +233,8 @@ public void setChatAvatarContainer(ChatAvatarContainer chatAvatarContainer) {
@@ -89,7 +89,7 @@ index 1988fd0009..9425786d94 100644
  
      // Center a pill of the given width, then keep it clear of the back button and the menu.
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-index 7dafae2c53..c1e3fe4cca 100644
+index bc164be09c..48126a178f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
 @@ -648,6 +648,7 @@ public void openProfile(boolean byAvatar, boolean fromChatAnimation, boolean rem
@@ -108,7 +108,7 @@ index 7dafae2c53..c1e3fe4cca 100644
              }
              parentFragment.presentFragment(fragment, removeLast);
          }
-@@ -744,7 +746,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+@@ -732,7 +734,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
              starFgItem.measure(MeasureSpec.makeMeasureSpec(dp(20), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(dp(20), MeasureSpec.EXACTLY));
          }
          setMeasuredDimension(width, MeasureSpec.getSize(heightMeasureSpec));
@@ -117,7 +117,7 @@ index 7dafae2c53..c1e3fe4cca 100644
              fadeOutToLessWidth(lastWidth);
          }
          SimpleTextView titleTextLargerCopyView = this.titleTextLargerCopyView.get();
-@@ -853,7 +855,6 @@ private void inu_syncCenteredGravity(boolean centered) {
+@@ -841,7 +843,6 @@ private void inu_syncCenteredGravity(boolean centered) {
          if (animatedSubtitleTextView != null) {
              animatedSubtitleTextView.setGravity(gravity);
          }
@@ -125,7 +125,7 @@ index 7dafae2c53..c1e3fe4cca 100644
      }
  
      // entiny: pill width = max(title, subtitle) measured width + each view's own horizontal padding, not SimpleTextView#getTextWidth (stale after a post-measure setText).
-@@ -967,12 +968,12 @@ private int inu_containerLeft() {
+@@ -955,12 +956,12 @@ private int inu_containerLeft() {
  
      private int inu_bandLeft() {
          final ActionBar actionBar = inu_actionBar();
@@ -140,7 +140,7 @@ index 7dafae2c53..c1e3fe4cca 100644
      }
  
      // entiny: Saved Messages centers like any other chat header now; only non-chat headers (no dialog yet, reply-comments, Replies pseudo-user) stay excluded.
-@@ -2135,7 +2136,7 @@ private void checkActionBar(boolean animated) {
+@@ -2120,7 +2121,7 @@ private void checkActionBar(boolean animated) {
      private void checkActionBar(boolean animated) {
          if (actionBar != null) {
              actionBar.checkAvatarContainerWidth(animated);

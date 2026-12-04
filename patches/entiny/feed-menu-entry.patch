@@ -11,20 +11,20 @@ index 23bb1f2b22..7464a7dc9e 100644
          GRAM(R.raw.gram, R.raw.gram_reverse),
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index d99948d99f..b748ce041f 100644
+index d99948d99f..d69c8eb85a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -14029,6 +14029,8 @@ private void showItemOptions() {
              args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
              presentFragment(new ChatActivity(args));
          });
-+        io.add(R.drawable.msg_channel, getString(R.string.InuFeed), () ->
-+            presentFragment(new desu.inugram.ui.feed.FeedActivity()));
++        io.add(R.drawable.msg_channel, getString(R.string.NewsTitle), () ->
++            presentFragment(new NewsActivity()));
          if (ApplicationLoader.applicationLoaderInstance != null) {
              ApplicationLoader.applicationLoaderInstance.addItemOptions(io);
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index fdf6b07245..313cdde9e0 100644
+index fdf6b07245..012fd126a2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 @@ -105,6 +105,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
@@ -46,7 +46,7 @@ index fdf6b07245..313cdde9e0 100644
          tabs[INDEX_SETTINGS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.SETTINGS, R.string.Settings);
          tabs[INDEX_CALLS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CALLS, R.string.MainTabsCalls);
          tabs[INDEX_PROFILE] = GlassTabView.createAvatar(context, resourceProvider, currentAccount, R.string.MainTabsProfile);
-+        tabs[inu_INDEX_FEED] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.INU_FEED, R.string.InuFeed);
++        tabs[inu_INDEX_FEED] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.INU_FEED, R.string.NewsTitle);
          tabs[INDEX_CONTACTS].setOnLongClickListener(this::openContactsSelector);
          tabs[INDEX_CALLS].setOnLongClickListener(this::openCallsSelector);
          desu.inugram.helpers.LongPressDragMenuHelper.attach(tabs[INDEX_PROFILE], this::openAccountSelector);
@@ -55,7 +55,92 @@ index fdf6b07245..313cdde9e0 100644
              dialogsActivity.setMainTabsActivityController(new MainTabsActivityControllerImpl());
              return dialogsActivity;
 +        } else if (index == inu_INDEX_FEED) {
-+            return new desu.inugram.ui.feed.FeedActivity(desu.inugram.helpers.feed.FeedScope.Global.INSTANCE, true);
++            return new NewsActivity(true);
          } else if (index == INDEX_PROFILE) {
              Bundle args = new Bundle();
              args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
+index 755f939e68..13e93b9287 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
+@@ -110,6 +110,20 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+ 
+ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFragmentDelegate, NotificationCenter.NotificationCenterDelegate, WindowAnimatedInsetsProvider.Listener {
+ 
++    private final boolean inu_mainTab;
++
++    public NewsActivity() {
++        this(false);
++    }
++
++    public NewsActivity(boolean mainTab) {
++        inu_mainTab = mainTab;
++    }
++
++    private int inu_mainTabsHeight() {
++        return inu_mainTab ? DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS : 0;
++    }
++
+     private GlassSourceColor saveInterestsBlurSource;
+ 
+     @Override
+@@ -233,8 +247,12 @@ public View createView(Context context) {
+         searching = searchResultsVisible = false;
+         searchQuery = "";
+         // A glass header as in Settings: the For you / Added switch in the middle, the "…" pill on the right.
++        if (!inu_mainTab) {
++            simpleActionBar.setBackButtonDrawable(new BackDrawable(false));
++        }
+         simpleActionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
+             @Override public void onItemClick(int id) {
++                if (id == -1 && onBackPressed(true)) finishFragment();
+                 if (id == MODE_TOGGLE) setExpandedMode(!expandedMode);
+             }
+         });
+@@ -389,7 +407,7 @@ public View createView(Context context) {
+         loadCategories();
+         Bulletin.addDelegate(this, new Bulletin.Delegate() {
+             @Override public int getBottomOffset(int tag) {
+-                return navigationBarHeight + dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS + (isInterestsButtonVisible() ? 60 : 0));
++                return navigationBarHeight + dp(inu_mainTabsHeight() + (isInterestsButtonVisible() ? 60 : 0));
+             }
+         });
+         return root;
+@@ -996,7 +1014,7 @@ private void toggleCategory(int id) {
+     }
+ 
+     private int getListBottomPadding(int page) {
+-        int padding = navigationBarHeight + dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS + (isInterestsButtonVisible() ? 60 : 0));
++        int padding = navigationBarHeight + dp(inu_mainTabsHeight() + (isInterestsButtonVisible() ? 60 : 0));
+         return page == SEARCH ? Math.max(padding, imeHeight) : padding;
+     }
+ 
+@@ -1039,7 +1057,7 @@ private void updateInterestsButton(boolean animated) {
+             saveInterestsButton.setCount(selectedCategories.size(), animated);
+             saveInterestsPill.setContentDescription(getString(R.string.NewsSaveInterests) + ", " + selectedCategories.size());
+             FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) saveInterestsPill.getLayoutParams();
+-            params.bottomMargin = navigationBarHeight + dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS);
++            params.bottomMargin = navigationBarHeight + dp(inu_mainTabsHeight());
+             saveInterestsPill.setLayoutParams(params);
+         }
+         for (int i = 0; i < feeds.length; i++) {
+@@ -1201,7 +1219,7 @@ private void showPostMenu(int page, FeedItemCell cell, MessageObject message, Ar
+         int[] location = new int[2];
+         fragmentView.getLocationInWindow(location);
+         int insetTop = location[1] + getHeaderHeight();
+-        int insetBottom = fragmentView.getRootView().getHeight() - location[1] - fragmentView.getHeight() + navigationBarHeight + dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS);
++        int insetBottom = fragmentView.getRootView().getHeight() - location[1] - fragmentView.getHeight() + navigationBarHeight + dp(inu_mainTabsHeight());
+         int available = fragmentView.getRootView().getHeight() - insetTop - insetBottom;
+         int width = cell.getWidth(), height = cell.getHeight();
+         float scale = Math.min((width - dp(32)) / (float) width, (available - menuHeight - dp(32)) / (float) height);
+@@ -1519,8 +1537,8 @@ private void telemetryTick() {
+     private void telemetryTick() {
+         MainTabsActivity tabs = null;
+         if (getParentLayout() != null) for (BaseFragment f : getParentLayout().getFragmentStack()) if (f instanceof MainTabsActivity) tabs = (MainTabsActivity) f;
+-        boolean selected = tabs != null && tabs.getCurrentVisibleFragment() == this;
+-        boolean visible = FeedReports.isVisible(tabs) && !FeedReports.hasDialog(this), active = selected && visible; // News's own dialogs too
++        boolean selected = !inu_mainTab || tabs != null && tabs.getCurrentVisibleFragment() == this;
++        boolean visible = FeedReports.isVisible(inu_mainTab ? tabs : this) && !FeedReports.hasDialog(this), active = selected && visible; // News's own dialogs too
+         boolean viewer = PhotoViewer.hasInstance() && PhotoViewer.getInstance().isVisible();
+         timed.tick(visible, active, viewer, FeedReports.top(this));
+         if (!selected && wasSelected) timed.end();

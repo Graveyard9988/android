@@ -197,7 +197,7 @@ index 1b899746df..bebe4d13d0 100644
      public ActionBarLayout actionBarLayout;
      private ActionBarLayout layersActionBarLayout;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 313cdde9e0..6c9c7cbc8a 100644
+index 012fd126a2..621ee3332e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 @@ -11,6 +11,8 @@
@@ -260,7 +260,7 @@ index 313cdde9e0..6c9c7cbc8a 100644
          tabs[INDEX_SETTINGS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.SETTINGS, R.string.Settings);
          tabs[INDEX_CALLS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CALLS, R.string.MainTabsCalls);
          tabs[INDEX_PROFILE] = GlassTabView.createAvatar(context, resourceProvider, currentAccount, R.string.MainTabsProfile);
-         tabs[inu_INDEX_FEED] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.INU_FEED, R.string.InuFeed);
+         tabs[inu_INDEX_FEED] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.INU_FEED, R.string.NewsTitle);
 +        tabs[INDEX_SEARCH] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.INU_SEARCH, R.string.Search);
 +        final boolean[] searchLongPressHandled = {false};
 +        tabs[INDEX_SEARCH].setOnTouchListener((v, event) -> {

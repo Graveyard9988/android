@@ -1,16 +1,16 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index 04eedb50e4..12783b7437 100644
+index 95932f617b..32c398700a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -463,6 +463,7 @@ public void sendRequestInternal(TLObject object, RequestDelegate onComplete, Req
+@@ -462,6 +462,7 @@ public void sendRequestInternal(TLObject object, RequestDelegate onComplete, Req
+         if (desu.inugram.helpers.security.GhostHelper.processSendRequest(object, currentAccount, onComplete, onCompleteTimestamp)) {
              return;
          }
-         desu.inugram.helpers.feed.FeedRequestNormalizer.normalize(currentAccount, object);
 +        desu.inugram.helpers.proxy.CensorshipHelper.onSendRequest(object);
          try {
              NativeByteBuffer buffer = new NativeByteBuffer(object.getObjectSize());
              object.serializeToStream(buffer);
-@@ -740,6 +741,9 @@ public void init(int version, int layer, int apiId, String deviceModel, String s
+@@ -739,6 +740,9 @@ public void init(int version, int layer, int apiId, String deviceModel, String s
                          proxySettings.getUser(), proxySettings.getPassword(), proxySettings.getSecret());
              }
          }
@@ -20,7 +20,7 @@ index 04eedb50e4..12783b7437 100644
          String installer = "";
          try {
              Context context = ApplicationLoader.applicationContext;
-@@ -1043,6 +1047,10 @@ public static void onInternalPushReceived(final int currentAccount) {
+@@ -1042,6 +1046,10 @@ public static void onInternalPushReceived(final int currentAccount) {
      }
  
      public static void setProxySettings(boolean enabled, ProxySettings settings) {

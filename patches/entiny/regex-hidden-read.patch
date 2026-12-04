@@ -11,10 +11,10 @@ index f1b45e5ccb..39d3108f01 100644
                          boolean isForumCell = localChat != null && localChat.forum && !isTopic;
                          if (localChat != null && (localChat.forum || localChat.monoforum && ChatObject.canManageMonoForum(currentAccount, localChat))) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index ac66bb109e..ac67fb6294 100644
+index 2fbf77bc4e..872ef69efe 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -18030,6 +18030,12 @@ public void updateMessagesVisiblePart(boolean inLayout) {
+@@ -17976,6 +17976,12 @@ public void updateMessagesVisiblePart(boolean inLayout) {
          invalidateChatListViewTopPadding();
          if (!firstLoading && !paused && !inPreviewMode && (chatMode == 0 || chatMode == MODE_SUGGESTIONS) && !getMessagesController().ignoreSetOnline) {
              int scheduledRead = 0;

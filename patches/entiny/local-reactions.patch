@@ -45,10 +45,10 @@ index 258797cb89..0d052e7faa 100644
  
      public void inu_ignoreStaleUnreadReactions(long dialogId, int messageId, TLRPC.TL_messageReactions reactions, boolean willCheck) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 45d204208c..2e1a2ae355 100644
+index 5b17cb8d8b..17ee36a2c2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -5594,7 +5594,7 @@ public void updateMessageReactions(long dialogId, int msgId, TLRPC.TL_messageRea
+@@ -5584,7 +5584,7 @@ public void updateMessageReactions(long dialogId, int msgId, TLRPC.TL_messageRea
                                  if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
                                      FileLog.d("InuRx db update reactions did=" + dialogId + " mid=" + msgId + " table=" + i + " stored=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(message.reactions) + " incoming=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(reactions));
                                  }
@@ -70,11 +70,11 @@ index 64013a903e..3e33c6172f 100644
          if (messageObject.messageOwner.isThreadMessage && messageObject.messageOwner.fwd_from != null) {
              req.peer = getMessagesController().getInputPeer(messageObject.getFromChatId());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index e8cd87f47b..011992b30b 100644
+index 9a882ac5d4..d18a788451 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -25354,7 +25354,7 @@ private void didReceivedNotification5(int id, int account, final Object... args)
-                 if (!isFeedSearch() && filteredMessagesDict != null) {
+@@ -25242,7 +25242,7 @@ private void didReceivedNotification5(int id, int account, final Object... args)
+                 if (filteredMessagesDict != null) {
                      MessageObject messageObject = filteredMessagesDict.get(msgId);
                      if (messageObject != null) {
 -                        MessageObject.updateReactions(messageObject.messageOwner, (TLRPC.TL_messageReactions) args[2]);
@@ -82,16 +82,16 @@ index e8cd87f47b..011992b30b 100644
                          messageObject.forceUpdate = true;
                          messageObject.reactionsChanged = true;
                      }
-@@ -25364,7 +25364,7 @@ private void didReceivedNotification5(int id, int account, final Object... args)
+@@ -25252,7 +25252,7 @@ private void didReceivedNotification5(int id, int account, final Object... args)
                      FileLog.d("InuRx[" + classGuid + "] apply reactions did=" + did + " mid=" + msgId + " found=" + (messageObject != null) + " old=" + (messageObject == null ? null : desu.inugram.helpers.chat.ReactionDebugHelper.describe(messageObject.messageOwner.reactions)) + " new=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe((TLRPC.TL_messageReactions) args[2]));
                  }
                  if (messageObject != null) {
 -                    MessageObject.updateReactions(messageObject.messageOwner, (TLRPC.TL_messageReactions) args[2]);
 +                    MessageObject.updateReactions(currentAccount, messageObject.messageOwner, (TLRPC.TL_messageReactions) args[2]);
-                     updateChangedMessageObject(messageObject, true);
-                     invalidateMessagesVisiblePart();
-                     if (did == dialog_id) {
-@@ -35532,7 +35532,7 @@ protected void onLayout(boolean changed, int l, int t, int r, int b) {
+                     messageObject.forceUpdate = true;
+                     messageObject.reactionsChanged = true;
+                     updateMessageAnimated(messageObject, true);
+@@ -35398,7 +35398,7 @@ protected void onLayout(boolean changed, int l, int t, int r, int b) {
      Runnable updateReactionRunnable;
  
      private void showMultipleReactionsPromo(View cell, ReactionsLayoutInBubble.VisibleReaction visibleReaction, int currentChosenReactions) {

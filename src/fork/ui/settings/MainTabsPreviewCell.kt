@@ -9,7 +9,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import desu.inugram.InuConfig
 import desu.inugram.helpers.dialogs.MainTabsHelper
-import desu.inugram.helpers.feed.FeedHelper
 import desu.inugram.helpers.menu.MainTabsMenuConfig.Item
 import desu.inugram.helpers.theme.M3MainTabsHelper
 import desu.inugram.helpers.theme.MainTabsV2Helper
@@ -161,8 +160,6 @@ internal class MainTabsPreviewCell(
     private fun refreshBadges() {
         layout?.findViewWithTag<GlassTabView>(Item.CHATS)
             ?.setCounter(MainTabsHelper.chatsBadge(account), false, false)
-        layout?.findViewWithTag<GlassTabView>(Item.FEED)
-            ?.setCounter(FeedHelper.unreadBadge(account), false, false)
     }
 
     private fun color(key: Int) = Theme.getColor(key, provider)

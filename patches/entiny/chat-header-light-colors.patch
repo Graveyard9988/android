@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-index b79af1dfa2..03a14d5664 100644
+index b79af1dfa2..a3edae485e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 @@ -230,11 +230,11 @@ public void setChatAvatarContainer(ChatAvatarContainer chatAvatarContainer) {
@@ -102,22 +102,21 @@ index b79af1dfa2..03a14d5664 100644
              target = Math.min(target, roomRight - Math.max(roomLeft, leftLimit));
  
              // entiny: snap on the first pass so the header doesn't unfold from nothing on chat open; animate afterwards.
-@@ -2782,6 +2779,14 @@ private boolean inu_needsUpdateGlassBounds() {
+@@ -2782,6 +2779,13 @@ private boolean inu_needsUpdateGlassBounds() {
                  || (animatorAvatarContainerHasAvatar != null && animatorAvatarContainerHasAvatar.isAnimating());
      }
  
 +    public boolean inu_hideChatPill() {
 +        return desu.inugram.InuConfig.CHAT_HEADER_NO_PILL.getValue()
 +                && chatAvatarContainer != null
-+                && (chatAvatarContainer.inu_isRealChatHeader()
-+                || desu.inugram.helpers.InuUtils.isFeedHeader(parentFragment))
++                && chatAvatarContainer.inu_isRealChatHeader()
 +                && !isSearchFieldVisible && !actionModeVisible;
 +    }
 +
      @Override
      protected void dispatchDraw(Canvas canvas) {
          if (inu_needsUpdateGlassBounds()) {
-@@ -2830,7 +2835,12 @@ protected void dispatchDraw(Canvas canvas) {
+@@ -2830,7 +2834,12 @@ protected void dispatchDraw(Canvas canvas) {
          final int t = getHeight() - extraHeight - (getCurrentActionBarHeight() + s) / 2 - p;
          final int b = t + s + p * 2;
  

@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index b748ce041f..38ae9ffd6b 100644
+index d69c8eb85a..38ae9ffd6b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -13975,42 +13975,44 @@ private void showItemOptions() {
@@ -92,8 +92,8 @@ index b748ce041f..38ae9ffd6b 100644
 -            args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
 -            presentFragment(new ChatActivity(args));
 -        });
--        io.add(R.drawable.msg_channel, getString(R.string.InuFeed), () ->
--            presentFragment(new desu.inugram.ui.feed.FeedActivity()));
+-        io.add(R.drawable.msg_channel, getString(R.string.NewsTitle), () ->
+-            presentFragment(new NewsActivity()));
 +        if (desu.inugram.helpers.menu.DialogsMenuHelper.isEnabled(desu.inugram.helpers.menu.DialogsMenuConfig.Item.COMPOSE)) {
 +            io.addIf(!inu_needNewMessage, R.drawable.outline_groups_24, getString(R.string.NewGroup), () -> {
 +                Bundle args = new Bundle();

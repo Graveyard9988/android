@@ -9,7 +9,7 @@ entinygram is built on top of [inugram](https://github.com/teidesu/inugram). for
 | [privacy & protection](#privacy--protection) | ghost mode, deleted messages and edit history kept |
 | [unlocks & restrictions](#unlocks--restrictions) | copy and save from protected chats, local names and premium ui |
 | [translation & ai](#translation--ai) | whole-chat translation and transcription on your own keys |
-| [appearance & customization](#appearance--customization) | ios-style layout, themes, tabs, feed, player |
+| [appearance & customization](#appearance--customization) | ios-style layout, themes, tabs, player |
 | [messages & sending](#messages--sending) | round videos, bookmarks, export |
 | [media, camera & player](#media-camera--player) | downloads, hd photos, camera and player tweaks |
 | [chat list & folders](#chat-list--folders) | local folders, unread chats first |
@@ -64,6 +64,7 @@ entinygram is built on top of [inugram](https://github.com/teidesu/inugram). for
 
 ### appearance & customization
 
+- **Telegram News** — optional bottom bar tab, drawer item and chat list menu entry, all off by default
 - **what's new** — a settings page under the header with the last 12 releases from the changelog in your language. settings added in the current release cycle get a `new` pill on the right, on their rows and on the group they sit in
 - **hide fab** — hide chat-list buttons with a separate toggle, keep your chosen actions
 - **ios-style design** — compact bottom bar, compact header pill with adjustable avatar placement, ios input bar, taller chat list rows, message menu as a card over a blurred chat, unread counter on the header back button - *inspired by iOs_pop_up (Gabiitha)*
@@ -82,7 +83,6 @@ entinygram is built on top of [inugram](https://github.com/teidesu/inugram). for
 - **system folders** — administrator, bots, unread, groups and channels tabs in the folder bar, each switchable on this device
 - **pill stack** — interactive status pills in the chats search bar
 - **recent chats** — popup, side panel or full page with tabs, search and a history limit
-- **feed** — all subscribed channels in one chat-style timeline with folder filter, custom per-account categories, optional wide posts and unread tab counter, newest on top, and a switch to Telegram News, off by default - *categories and feed controls inspired by [exteraGram](https://github.com/exteraSquad/exteraGram)*
 - **material 3 music player** — full-screen player with cover-based colors, wavy seek bar, queue, synced lyrics and mini player
 - **online dots** — hide the standard online indicator
 - **messages appearance** — hide reply background, custom reply colors, show spoilers directly, forum topics as material 3 cards, snowflakes over the chat
