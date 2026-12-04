@@ -14,7 +14,7 @@ target: $ARGUMENTS
    - macOS: `~/Library/Android/sdk/platform-tools/hprof-conv`
    - Windows: `%LOCALAPPDATA%\Android\Sdk\platform-tools\hprof-conv.exe` (Git Bash: `$LOCALAPPDATA/Android/Sdk/platform-tools/hprof-conv.exe`)
    - output name: `<name>.ec.hprof`. skip if the input is already `.ec.hprof`.
-3. **first look.** `docs/scripts/leaks/extract_mat_reports.py <dump>`. it reuses existing zips or runs MAT. gives histogram and top consumers.
+3. **first look.** `cargo entiny leaks-report <dump>`. it reuses existing zips or runs MAT. gives histogram and top consumers.
 4. **read** system overview, top consumers, histogram, thread overview, leak suspects.
 5. **no suspect?** keep going. abnormal instance counts and retained cohorts matter more than the verdict.
 6. **pick suspects by lifecycle.** activities, fragments, views and adapters should not accumulate. caches and controllers may legitimately hold data.
@@ -26,16 +26,16 @@ target: $ARGUMENTS
 ## MAT usage
 
 ```bash
-python3 /path/to/entinyGram/docs/scripts/leaks/extract_mat_reports.py private/my-oom.ec.hprof
+cargo entiny leaks-report private/my-oom.ec.hprof
 ```
 
 if reports are missing and MAT is installed:
 
 ```bash
 # macOS
-python3 /path/to/entinyGram/docs/scripts/leaks/extract_mat_reports.py dump.ec.hprof --mat /Applications/MemoryAnalyzer.app --xmx 8g
+cargo entiny leaks-report dump.ec.hprof --mat /Applications/MemoryAnalyzer.app --xmx 8g
 # Windows (Git Bash): --mat points at the folder with MemoryAnalyzerc.exe
-python /path/to/entinyGram/docs/scripts/leaks/extract_mat_reports.py dump.ec.hprof --mat "$HOME/Downloads/mat/mat" --xmx 6g
+cargo entiny leaks-report dump.ec.hprof --mat "$HOME/Downloads/mat/mat" --xmx 6g
 ```
 
 | note | detail |
@@ -50,14 +50,14 @@ python /path/to/entinyGram/docs/scripts/leaks/extract_mat_reports.py dump.ec.hpr
 
 | symptom | cause and fix |
 | --- | --- |
-| parse hangs: near-zero CPU, ~40 MB RSS, no output | a stray MAT process holds the equinox config lock. find it (`ps aux \| rg MemoryAnalyzer` or `tasklist \| rg -i memoryanalyzer`), kill it (`kill -9` or `taskkill //F //IM MemoryAnalyzerc.exe`), retry. `build_and_run.sh` does this |
+| parse hangs: near-zero CPU, ~40 MB RSS, no output | a stray MAT process holds the equinox config lock. find it (`ps aux \| rg MemoryAnalyzer` or `tasklist \| rg -i memoryanalyzer`), kill it (`kill -9` or `taskkill //F //IM MemoryAnalyzerc.exe`), retry. `heap-probe` does this |
 | `SnapshotException: Heap dump record ... not a supported record type` at a tiny offset (exit 13) | vendor or android dumps can carry a nonstandard leading record. check the header with a hex dump. if standard records follow, rerun with `-DhprofStrictnessWarning=true` (the extractor already passes it) |
 | `hprof-conv` prints `ERROR: read N of M bytes` | the dump was truncated. nothing to salvage. ask for a fresh full capture |
 | HTML Leak Suspects or Details page crashes (AIOOBE in `MultiplePath2GCRootsQuery`) | skip the renderer. use `docs/scripts/leaks/heapprobe/` queries directly |
 
 ## deep queries: heapprobe
 
-once reports point at a cohort, prove retention with `docs/scripts/leaks/heapprobe/build_and_run.sh`, a small MAT plugin. pass `MAT=<root>`; it detects the layout on macOS and Windows.
+once reports point at a cohort, prove retention with `cargo entiny heap-probe`, a small MAT plugin. pass `MAT=<root>`; it detects the layout on macOS and Windows.
 
 | command | use |
 | --- | --- |

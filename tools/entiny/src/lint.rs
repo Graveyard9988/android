@@ -1,0 +1,335 @@
+use crate::{
+    Result,
+    patch_stack::read_manifest,
+    repo::{paint, read, success, warn},
+};
+use indexmap::{IndexMap, IndexSet};
+use regex::Regex;
+use std::{
+    collections::{BTreeSet, HashSet},
+    path::Path,
+};
+
+enum Kind {
+    Context,
+    Add,
+    Delete(i64),
+}
+
+struct Hunk {
+    old_start: i64,
+    old_count: i64,
+    new_count: i64,
+    changes: Vec<Kind>,
+}
+
+type Counts = IndexMap<(String, String), usize>;
+
+#[derive(Default)]
+struct Delta {
+    added: Vec<(String, String)>,
+    deleted: Vec<(String, String)>,
+}
+
+struct Rules {
+    header: Regex,
+    old_path: Regex,
+    new_path: Regex,
+    hunk: Regex,
+    side: Regex,
+}
+
+impl Rules {
+    fn new() -> Result<Self> {
+        Ok(Self {
+            header: Regex::new(r"(?mR)^diff --git .+$")?,
+            old_path: Regex::new(r"(?mR)^--- (.+)$")?,
+            new_path: Regex::new(r"(?mR)^\+\+\+ (.+)$")?,
+            hunk: Regex::new(r"^@@ -([0-9]+)(?:,([0-9]+))? \+([0-9]+)(?:,([0-9]+))? @@")?,
+            side: Regex::new(r"^[ab]/")?,
+        })
+    }
+
+    fn normalize(&self, raw: &str) -> Option<String> {
+        let value = raw.split('\t').next().unwrap_or_default().trim();
+        if value.is_empty() || value == "/dev/null" {
+            return None;
+        }
+        if value.starts_with("\"a/") || value.starts_with("\"b/") {
+            return Some(value.get(3..value.len() - 1).unwrap_or_default().to_owned());
+        }
+        Some(self.side.replace(value, "").into_owned())
+    }
+
+    fn files<'a>(&self, patch: &'a str) -> Vec<(String, &'a str)> {
+        let starts = self
+            .header
+            .find_iter(patch)
+            .map(|m| m.start())
+            .collect::<Vec<_>>();
+        let mut files = Vec::new();
+        for (i, &start) in starts.iter().enumerate() {
+            let end = starts.get(i + 1).copied().unwrap_or(patch.len());
+            let diff = &patch[start..end];
+            let path = |rule: &Regex| rule.captures(diff).and_then(|c| self.normalize(&c[1]));
+            if let Some(file) = path(&self.new_path).or_else(|| path(&self.old_path)) {
+                files.push((file, diff));
+            }
+        }
+        files
+    }
+
+    fn hunks(&self, file: &str, diff: &str, delta: &mut Delta) -> Result<Vec<Hunk>> {
+        let mut hunks: Vec<Hunk> = Vec::new();
+        let mut old_line = 0;
+        let mut lines = diff.split('\n').peekable();
+        while let Some(mut line) = lines.next() {
+            if lines.peek().is_some() {
+                line = line.strip_suffix('\r').unwrap_or(line);
+            }
+            if let Some(found) = self.hunk.captures(line) {
+                let number = |i: usize| match found.get(i) {
+                    Some(m) => m.as_str().parse::<i64>(),
+                    None => Ok(1),
+                };
+                old_line = number(1)?;
+                hunks.push(Hunk {
+                    old_start: old_line,
+                    old_count: number(2)?,
+                    new_count: number(4)?,
+                    changes: Vec::new(),
+                });
+                continue;
+            }
+            let Some(hunk) = hunks.last_mut() else {
+                continue;
+            };
+            if let Some(content) = line.strip_prefix('-') {
+                hunk.changes.push(Kind::Delete(old_line));
+                delta.deleted.push((file.to_owned(), content.to_owned()));
+                old_line += 1;
+            } else if let Some(content) = line.strip_prefix('+') {
+                hunk.changes.push(Kind::Add);
+                delta.added.push((file.to_owned(), content.to_owned()));
+            } else if line.starts_with(' ') {
+                hunk.changes.push(Kind::Context);
+                old_line += 1;
+            }
+        }
+        Ok(hunks)
+    }
+}
+
+fn net_counts(delta: &Delta) -> (Counts, Counts) {
+    let count = |lines: &[(String, String)]| {
+        let mut counts = Counts::new();
+        for line in lines {
+            *counts.entry(line.clone()).or_default() += 1;
+        }
+        counts
+    };
+    let mut added = count(&delta.added);
+    let mut deleted = count(&delta.deleted);
+    added.retain(|key, added_count| {
+        let Some(deleted_count) = deleted.get_mut(key) else {
+            return true;
+        };
+        let shared = (*added_count).min(*deleted_count);
+        *added_count -= shared;
+        *deleted_count -= shared;
+        *added_count > 0
+    });
+    deleted.retain(|_, count| *count > 0);
+    (added, deleted)
+}
+
+fn contains(actual: &Counts, expected: &Counts) -> bool {
+    expected
+        .iter()
+        .all(|(key, count)| actual.get(key).is_some_and(|a| a >= count))
+}
+
+fn ranges(lines: &IndexSet<i64>) -> String {
+    let mut ranges: Vec<(i64, i64)> = Vec::new();
+    for line in lines.iter().copied().collect::<BTreeSet<_>>() {
+        match ranges.last_mut() {
+            Some(last) if line == last.1 + 1 => last.1 = line,
+            _ => ranges.push((line, line)),
+        }
+    }
+    ranges
+        .iter()
+        .map(|&(start, end)| {
+            if start == end {
+                start.to_string()
+            } else {
+                format!("{start}-{end}")
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(",")
+}
+
+fn plural<'a>(count: usize, one: &'a str, many: &'a str) -> &'a str {
+    if count == 1 { one } else { many }
+}
+
+pub fn run(root: &Path, args: &[String]) -> Result<bool> {
+    if args.iter().any(|a| a == "--help") {
+        println!("Usage: cargo entiny lint-patches [--check]");
+        println!("  --check  exit non-zero when findings exist");
+        return Ok(true);
+    }
+    if let Some(unknown) = args.iter().find(|a| *a != "--check") {
+        return Err(format!("Unknown argument: {unknown}").into());
+    }
+    let check = !args.is_empty();
+    let rules = Rules::new()?;
+    let patches = read_manifest(root)?.keys().cloned().collect::<Vec<_>>();
+    let contents = patches
+        .iter()
+        .map(|p| read(&root.join("patches").join(p)))
+        .collect::<Result<Vec<_>>>()?;
+
+    let mut passed = true;
+    let empty = patches
+        .iter()
+        .zip(&contents)
+        .filter(|(_, text)| !text.starts_with("diff --git ") && !text.contains("\ndiff --git "))
+        .map(|(patch, _)| patch)
+        .collect::<Vec<_>>();
+    if !empty.is_empty() {
+        println!("{}", paint("31", "Structural patch problems:"));
+        for patch in empty {
+            println!("  empty patch: {patch}");
+        }
+        passed = !check;
+    }
+
+    let mut deltas = Vec::new();
+    let mut overwrites: IndexMap<(usize, usize), IndexMap<String, IndexSet<i64>>> = IndexMap::new();
+    let mut owners_by_file: IndexMap<String, Vec<Option<usize>>> = IndexMap::new();
+    for (patch, content) in contents.iter().enumerate() {
+        let mut delta = Delta::default();
+        for (file, diff) in rules.files(content) {
+            let hunks = rules.hunks(&file, diff, &mut delta)?;
+            let owners = owners_by_file.entry(file.clone()).or_default();
+            let mut offset = 0;
+            for hunk in hunks {
+                let start = if hunk.old_count == 0 {
+                    hunk.old_start + offset
+                } else {
+                    hunk.old_start - 1 + offset
+                };
+                let mut index = usize::try_from(start).unwrap_or(0);
+                for change in &hunk.changes {
+                    match change {
+                        Kind::Context => {
+                            if owners.len() <= index {
+                                owners.resize(index + 1, None);
+                            }
+                            index += 1;
+                        }
+                        Kind::Add => {
+                            if owners.len() < index {
+                                owners.resize(index, None);
+                            }
+                            owners.insert(index, Some(patch));
+                            index += 1;
+                        }
+                        Kind::Delete(old_line) => {
+                            if owners.len() <= index {
+                                owners.resize(index + 1, None);
+                            }
+                            if let Some(owner) = owners.remove(index)
+                                && owner != patch
+                            {
+                                overwrites
+                                    .entry((owner, patch))
+                                    .or_default()
+                                    .entry(file.clone())
+                                    .or_default()
+                                    .insert(*old_line);
+                            }
+                        }
+                    }
+                }
+                offset += hunk.new_count - hunk.old_count;
+            }
+        }
+        deltas.push(delta);
+    }
+
+    let counts = deltas.iter().map(net_counts).collect::<Vec<_>>();
+    let mut reversions = Vec::new();
+    let mut reverted = HashSet::new();
+    for (later, (later_added, later_deleted)) in counts.iter().enumerate() {
+        for (earlier, (added, deleted)) in counts.iter().enumerate().take(later) {
+            let lines = added.values().sum::<usize>() + deleted.values().sum::<usize>();
+            if lines == 0 || !contains(later_deleted, added) || !contains(later_added, deleted) {
+                continue;
+            }
+            let delta = &deltas[earlier];
+            let files = delta
+                .added
+                .iter()
+                .chain(&delta.deleted)
+                .map(|(file, _)| file)
+                .collect::<BTreeSet<_>>();
+            reversions.push((earlier, later, files, lines));
+            reverted.insert((earlier, later));
+        }
+    }
+    let mut partial = overwrites
+        .iter()
+        .filter(|(pair, _)| !reverted.contains(*pair))
+        .collect::<Vec<_>>();
+    partial.sort_by_key(|((earlier, later), _)| (*later, *earlier));
+
+    if reversions.is_empty() && partial.is_empty() {
+        success(&format!(
+            "No patch overwrites found across {} patches",
+            patches.len()
+        ));
+        return Ok(passed);
+    }
+    if !reversions.is_empty() {
+        println!("{}", paint("31", "Full reversions:"));
+        for (earlier, later, files, lines) in &reversions {
+            println!(
+                "  {} reverts {} ({lines} changed lines)",
+                patches[*later], patches[*earlier]
+            );
+            for file in files {
+                println!("    {file}");
+            }
+        }
+    }
+    if !partial.is_empty() {
+        if !reversions.is_empty() {
+            println!();
+        }
+        println!("{}", paint("33", "Earlier patch lines overwritten:"));
+        for ((earlier, later), locations) in &partial {
+            let count = locations.values().map(IndexSet::len).sum::<usize>();
+            println!(
+                "  {} overwrites {count} {} from {}",
+                patches[*later],
+                plural(count, "line", "lines"),
+                patches[*earlier]
+            );
+            for (file, lines) in locations.iter() {
+                println!("    {file}:{}", ranges(lines));
+            }
+        }
+    }
+    println!();
+    warn(&format!(
+        "Found {} full {} and {} partial {}",
+        reversions.len(),
+        plural(reversions.len(), "reversion", "reversions"),
+        partial.len(),
+        plural(partial.len(), "overwrite", "overwrites")
+    ));
+    Ok(passed && !check)
+}

@@ -1,6 +1,6 @@
 ---
 name: rebase
-description: Move the entinyGram Jujutsu patch stack onto a newer upstream Telegram Android release and resolve its conflicts. Use when `bun run rebase` reports conflicts, worktree files show Jujutsu conflict markers markers, or the user says "rebase the patchset", "update the base", "fix the rebase conflict", "continue the rebase". Not for editing one patch or for ordinary git merges.
+description: Move the entinyGram Jujutsu patch stack onto a newer upstream Telegram Android release and resolve its conflicts. Use when `cargo entiny rebase` reports conflicts, worktree files show Jujutsu conflict markers markers, or the user says "rebase the patchset", "update the base", "fix the rebase conflict", "continue the rebase". Not for editing one patch or for ordinary git merges.
 ---
 
 # rebase
@@ -9,9 +9,9 @@ the stack is replayed on top of a new stock release. a new release is its own ch
 
 ## 0. what a new release means
 
-a rebase replays every patch in `worktree/` onto the new base. the base is the stock telegram commit printed by `bun run rebase <ref>` (`Rebasing stack onto <sha>`). note it. `git show <sha>:<path>` shows what stock changed.
+a rebase replays every patch in `worktree/` onto the new base. the base is the stock telegram commit printed by `cargo entiny rebase <ref>` (`Rebasing stack onto <sha>`). note it. `git show <sha>:<path>` shows what stock changed.
 
-a rebase request is end to end: run it, drive every conflict, run the checks in section 7, and run `bun run export` yourself. do not commit or push.
+a rebase request is end to end: run it, drive every conflict, run the checks in section 7, and run `cargo entiny export` yourself. do not commit or push.
 
 ## 1. size the change
 
@@ -54,7 +54,7 @@ jj -R worktree resolve --list -r <change-id>
 
 Read the patch message and the exported diff to recover the original intent. From `worktree/`, run `jj edit <change-id>` and resolve the markers in that change. Keep the new stock context and reapply the fork delta where it still belongs. Review `jj diff` and repeat the conflict query. Jujutsu propagates each resolution through descendants.
 
-Explain each conflict before applying it. Ask for a decision when two incompatible behaviors remain. Once the stack is conflict-free, run `bun run export` to publish the new pinned base, move the workspace back to the stack tip with `jj new inugram`, then run `bun run setup` to restore the resource links and sync its submodules through Git.
+Explain each conflict before applying it. Ask for a decision when two incompatible behaviors remain. Once the stack is conflict-free, run `cargo entiny export` to publish the new pinned base, move the workspace back to the stack tip with `jj new inugram`, then run `cargo entiny setup` to restore the resource links and sync its submodules through Git.
 
 ## 4. conflict categories
 
@@ -84,12 +84,13 @@ do not over-verify: `src/fork` is untouched by the rebase, so its helpers and `I
 ## 5. build
 
 ```bash
-bun run build-debug
+cargo entiny generate-grants
+cargo entiny gradle TMessagesProj_App:assembleDebug
 ```
 
 run it outside the sandbox.
 
-- **new submodules:** `git -C worktree submodule update --init --recursive --depth 1`. `bun run setup` also updates submodules and requires the stack to match `patches.toml`, so run it after the export.
+- **new submodules:** `git -C worktree submodule update --init --recursive --depth 1`. `cargo entiny setup` also updates submodules and requires the stack to match `patches.toml`, so run it after the export.
 - **new gradle subprojects:** upstream may reference a project without `settings.gradle`. add it to the fork's `settings.gradle` (owned by `misc__build-support`): `include ':<name>'` plus `project(':<name>').projectDir = file('...')`.
 - **compile errors:** upstream renamed or moved something. fix the stock patch and the matching `src/fork` Kotlin. the symlink makes `src/fork` the same file in both places.
 - fix build errors in the change that owns the line with `jj squash --into <change-id> <path>` from `worktree/`.
@@ -107,14 +108,14 @@ a rebase is not done until every check passes.
 | # | check | command or action |
 | --- | --- | --- |
 | 1 | conflict-free stack | `jj -R worktree --ignore-working-copy log -r "conflicts() & ::inugram" --count` returns zero |
-| 2 | export | `bun run export` (before check 3) |
-| 3 | `patches/` matches the stack | `bun assets/scripts/export.ts --check`. on failure, re-export and investigate. never hand-edit `patches/` |
-| 4 | TL tables | `curl -fsSL https://raw.githubusercontent.com/mtcute/mtcute/refs/heads/master/packages/core/scripts/tl/data/int53-overrides.json -o $TMPDIR/int53-mtcute.json`, then `pnpm run generate-tl $TMPDIR/int53-mtcute.json`. fix every int53 warning in `assets/scripts/data/int53-overrides.json`: re-target renamed fields, drop removed ones, add missing ones in alphabetical order. add any new id or size long |
-| 5 | NotificationCenter typings | compare event names with stock (see `docs/scripts/rebase/`). reread every `postNotificationName` site of a changed event and update `sdk/types/android.notification-center.d.ts`. boolean to `boolean`, integer, long, float, double to `number`, random 64-bit ids to `number \| bigint`, string and character to `string`, `byte[]` to `Uint8Array`, other objects to `JavaObject`, null-passing slots to `\| null`, omitted slots to optional |
+| 2 | export | `cargo entiny export` (before check 3) |
+| 3 | `patches/` matches the stack | `cargo entiny export --check`. on failure, re-export and investigate. never hand-edit `patches/` |
+| 4 | TL tables | `curl -fsSL https://raw.githubusercontent.com/mtcute/mtcute/refs/heads/master/packages/core/scripts/tl/data/int53-overrides.json -o $TMPDIR/int53-mtcute.json`, then `cargo entiny generate-tl $TMPDIR/int53-mtcute.json`. fix every int53 warning in `assets/scripts/data/int53-overrides.json`: re-target renamed fields, drop removed ones, add missing ones in alphabetical order. add any new id or size long |
+| 5 | NotificationCenter typings | compare event names with stock. reread every `postNotificationName` site of a changed event and update `sdk/types/android.notification-center.d.ts`. boolean to `boolean`, integer, long, float, double to `number`, random 64-bit ids to `number \| bigint`, string and character to `string`, `byte[]` to `Uint8Array`, other objects to `JavaObject`, null-passing slots to `\| null`, omitted slots to optional |
 | 6 | plugin chat history options | `rg -o 'public final static int OPTION_\w+' worktree/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java`. classify each option not in `LOCAL_MESSAGE_OPTIONS` or `REAL_MESSAGE_OPTIONS` (`PluginChatHistory`). log the left-out ones to `TODO.md` |
-| 7 | forced SQLite indexes | `docs/scripts/rebase/forced-indexes.sh`. any output is a broken `INDEXED BY` hint: point it at the replacement index or drop it. `checkSQLException` swallows the error, so the query silently does nothing |
+| 7 | forced SQLite indexes | `cargo entiny forced-indexes`. any output is a broken `INDEXED BY` hint: point it at the replacement index or drop it. `checkSQLException` swallows the error, so the query silently does nothing |
 | 8 | static lottie table | check `StaticLottie.COMPAT` (`src/fork/helpers/icons`) against each lottie it names. expected frames: tabs 6, input transitions 12, `voice_and_video` 60, all at 60 fps. re-derive progress keys from the views that play them if they changed |
-| 9 | the app builds | `bun run build-debug` passes |
+| 9 | the app builds | `cargo entiny gradle TMessagesProj_App:assembleDebug` passes |
 
 then hand back. report the new `APP_VERSION_CODE` so the user can name the commit. do not commit or push.
 

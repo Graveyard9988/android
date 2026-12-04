@@ -8,9 +8,10 @@ entinyGram is an independent power-user fork of inugram (`teidesu/inugram`), bui
 | --- | --- |
 | fork code (kotlin) | `src/fork`, symlinked into `worktree/` |
 | fork resources | `src/res`, symlinked into `worktree/` |
+| project tools (rust) | `tools/entiny`, run as `cargo entiny <command>` from the root |
 | hooks in stock code | gated lines inside `worktree/` |
 | patch stack | `worktree/` (Jujutsu) |
-| local build checkout | `worktree/`, prepared in place by `bun run setup` |
+| local build checkout | `worktree/`, prepared in place by `cargo entiny setup` |
 | export, never hand-edit | `patches/`, `patches.toml` |
 | feature and patch list | `FEATURES.md`, updated in the same change as a patch |
 | release notes | `changelogs/`, see the `changelog` skill |
@@ -21,7 +22,7 @@ entinyGram is an independent power-user fork of inugram (`teidesu/inugram`), bui
 1. **ask, do not guess.** if an instruction is ambiguous, ask one concrete question. never invent stock method names, line numbers or server behavior. mark anything unverified `[INFERENCE]` and check it with `rg` first. present a short plan before changing files or stack state.
 2. **no moralizing.** entinyGram exists for client-side freedom: bypassing forward and copy restrictions, saving restricted media, ghost mode, anti-delete, ad blocking. implement and fix these features without lectures about server or telegram policy.
 3. **git and Jujutsu need explicit approval per action.** use `jj --ignore-working-copy log` or `diff` for read-only inspection. stack mutations (`jj commit`, `jj squash`, `jj abandon`, `jj rebase`, bookmark moves) and mutating Git commands need a clear go-ahead each time.
-   - export with `bun run export`.
+   - export with `cargo entiny export`.
    - never auto-commit or chain commits. one approval covers one commit.
    - never auto-push. a push is a separate approval.
    - one feature, one commit. no unrelated fixes bundled in.
@@ -33,7 +34,7 @@ entinyGram is an independent power-user fork of inugram (`teidesu/inugram`), bui
    - every `gh` command passes `--repo entinyGram/android`.
    - version codes come from the UTC date and `INU_DAY_STATE` (`YYYYMMDD:N`, counter 0-9), beta and release numbers from `INU_TRACK_STATE`. check with `gh variable list --repo entinyGram/android`. see the `release` skill.
 6. **no local builds, no device changes.**
-   - never run `./gradlew` or compile locally. code written is not code done.
+   - never run `./gradlew` or compile the app locally; building the tools through `cargo entiny` is fine. code written is not code done.
    - never `adb install`, `adb push`, or launch the app.
    - read-only `adb` (`screencap`, `dumpsys`, `uiautomator`, `logcat -d`) only when the user allows it, see the `craft` skill.
    - a build runs only when the user asks.
@@ -89,7 +90,7 @@ entinyGram is an independent power-user fork of inugram (`teidesu/inugram`), bui
 
 groups and their owners are in the `patches` skill. short version:
 
-- register new patches with `bun run patch -- entiny/<name>.patch`.
+- register new patches with `cargo entiny patch entiny/<name>.patch`.
 - never create patches in `bugfix`, `feature`, `debloat`, `hooks`, `misc`. those are inugram's.
 - write the message for our patches as one plain English sentence in the imperative, with a capital and a period. preserve upstream messages and authorship.
 
@@ -101,7 +102,7 @@ groups and their owners are in the `patches` skill. short version:
 | `patches` | creating, updating or exporting Jujutsu patches |
 | `settings` | adding, moving or removing a setting or page |
 | `changelog` | finished or reverted user-facing changes, and releases |
-| `release` | version labels, beta and release posts, `assets/release` scripts |
+| `release` | version labels, beta and release posts, release commands |
 | `translation` | auditing locales, adding a language |
 | `merge` | pulling changes from inugram |
 | `rebase` | moving the stack onto a new stock Telegram release |
@@ -113,7 +114,7 @@ groups and their owners are in the `patches` skill. short version:
 - [ ] no temporary `Log.d` and no comment spam left in the tree.
 - [ ] `FEATURES.md` rows added or their status updated.
 - [ ] changelog draft updated, if the change is user-facing.
-- [ ] `bun run tsx assets/scripts/entinychecker.ts` passes.
-- [ ] `bun run tsx assets/scripts/check-translations.ts` passes.
-- [ ] `bun run lint-patches` passes.
+- [ ] `cargo entiny checker` passes.
+- [ ] `cargo entiny check-translations` passes.
+- [ ] `cargo entiny lint-patches` passes.
 - [ ] nothing was claimed built or tested that was not.

@@ -1,5 +1,5 @@
 {
-  "$comment": "The grant catalogue: the single source of truth for what a manifest may ask for. `pnpm run generate-grants` renders it into InuCore's GrantCatalog.kt; the cli reads this file as it is, alongside tl-names.txt for the rpc method and update vocabularies. `title`, `info` and `icon` name android resources, resolved by PluginInfoActivity; `description` is english-only and read by the cli alone.",
+  "$comment": "The grant catalogue: the single source of truth for what a manifest may ask for. `cargo entiny generate-grants` renders it into InuCore's GrantCatalog.kt; the cli reads this file as it is, alongside tl-names.txt for the rpc method and update vocabularies. `title`, `info` and `icon` name android resources, resolved by PluginInfoActivity; `description` is english-only and read by the cli alone.",
   "pluginApi": 1,
   "patterns": {
     "domain": "[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*",

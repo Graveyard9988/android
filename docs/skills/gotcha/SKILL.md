@@ -113,11 +113,11 @@ a settings export posted in a chat may belong to someone else. do not reason fro
 
 ## 6. building on this windows machine
 
-**trap.** `bun run gradle`, `bash ./gradlew` from powershell, or a release build with the default version.
+**trap.** `cargo entiny gradle`, `bash ./gradlew` from powershell, or a release build with the default version.
 
 **how it bites.**
 
-- `bun run gradle` calls `gradlew.bat`, which `worktree/` does not have. it fails at once.
+- `cargo entiny gradle` calls `gradlew.bat`, which `worktree/` does not have. it fails at once.
 - `bash` in powershell resolves to wsl, which has no distribution here, and exits with a wsl help text.
 - the release build takes about 9 minutes, with r8 on unless `INU_BUILD_TYPE=beta`.
 - the release `versionCode` is `YYYYMMDD * 100 + counter * 10`. a hand-picked code such as `2026111501` is lower than `2026111510`, so the in-app updater and `adb install -r` can treat it as a downgrade.
@@ -146,5 +146,5 @@ Set-Location worktree
 - search the patches for every symbol before deleting it from `src/fork`: `rg -n "symbol" patches`.
 - remove the patch, the hook, the config item, the settings row and the strings in every locale in the same change.
 - `jj abandon` rebases descendants. resolve conflicts from their earliest affected changes before exporting.
-- `bun run export` rewrites many unrelated patch files with context offsets. that is noise, not a mistake.
+- `cargo entiny export` rewrites many unrelated patch files with context offsets. that is noise, not a mistake.
 - in `FEATURES.md` set the feature and patch rows to `removed` with a short reason and the date, written so it can be shown publicly.

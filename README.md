@@ -36,11 +36,10 @@ signed apks are on the [releases](https://github.com/entinyGram/android/releases
 ```sh
 git clone https://github.com/entinyGram/android.git entinyGram
 cd entinyGram
-bun install
-bun run setup
+cargo entiny setup
 ```
 
-Install Git, Bun, and Jujutsu before running local setup. Edit stock patches in `worktree/`. Local setup links resources and prepares submodules in the same directory. Local Gradle builds include uncommitted stock edits. Finish the build before switching or rebasing the shared workspace. The [patch workflow](docs/skills/patches/SKILL.md) describes how to edit the stack and regenerate the ordered manifest and diffs.
+Install Git, Rust, and Jujutsu before running local setup. Project tools live in `tools/entiny` and run as `cargo entiny <command>` from the repository root. Edit stock patches in `worktree/`. Local setup links resources and prepares submodules in the same directory. Local Gradle builds include uncommitted stock edits. Finish the build before switching or rebasing the shared workspace. The [patch workflow](docs/skills/patches/SKILL.md) describes how to edit the stack and regenerate the ordered manifest and diffs.
 
 ## credits
 

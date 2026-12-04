@@ -53,13 +53,13 @@ toggle(InuConfig.HIDE_STORIES, R.string.InuHideStories, R.string.InuHideStoriesI
 ## remove a setting
 
 1. remove the item from `InuConfig` and its row from `Schemas.kt`. Startup drops keys without a registered setting or a state entry in `ConfigSanitizer`. Backup import skips unregistered keys.
-2. remove its strings from every locale (`bun run tsx assets/scripts/entinychecker.ts` reports dead strings).
+2. remove its strings from every locale (`cargo entiny checker` reports dead strings).
 3. if the slug was public, keep a `LEGACY_*` alias.
 4. in `FEATURES.md` set the matching row to `removed` with the reason and the date.
 5. remove its changelog line when the feature goes.
 
 ## check
 
-- `bun run tsx assets/scripts/entinychecker.ts` passes (duplicate slugs, dead strings, aapt2-safe resources).
-- `bun run tsx assets/scripts/check-translations.ts` passes.
+- `cargo entiny checker` passes (duplicate slugs, dead strings, aapt2-safe resources).
+- `cargo entiny check-translations` passes.
 - the setting is found by the settings search.

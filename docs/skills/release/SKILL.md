@@ -1,24 +1,24 @@
 ---
 name: release
-description: How entinyGram builds, versions and announces a release or beta: assets/release scripts, the INU_TRACK_STATE and INU_DAY_STATE counters, post layout, updater contract. Use when changing the release pipeline, a post, the version labels, or when asked why a build got a number.
+description: How entinyGram builds, versions and announces a release or beta: the release commands in tools/entiny, the INU_TRACK_STATE and INU_DAY_STATE counters, post layout, updater contract. Use when changing the release pipeline, a post, the version labels, or when asked why a build got a number.
 ---
 
 # release
 
-the pipeline is `.github/workflows/apk.yml`. its scripts live in `assets/release/`. a build runs only when the user asks.
+the pipeline is `.github/workflows/apk.yml`. its commands live in `tools/entiny`. a build runs only when the user asks.
 
 ## scripts
 
-| file | job |
+| command or file | job |
 | --- | --- |
-| `version.ts` | base, track counter, versionCode, apk names, tag. writes `out/version.json` |
-| `commits.ts` | commits since the last build, for the beta list |
-| `notes.ts` | `release-notes.json`: commit list (beta) or `changelogs/<date>.md` (release) |
-| `post.ts` | renders the caption and the main post. no network |
-| `send.ts` | uploads the apks to the ci channel, posts to the main channel on a stable run |
-| `site.ts` | publishes the changelog card to the website, best effort |
-| `changelog.ts` | `bun run changelog:release`: draft to `changelogs/<date>.md` |
-| `lib.ts` | changelog parser, track counters, commit filter |
+| `cargo entiny release-version` | base, track counter, versionCode, apk names, tag. writes `out/version.json` |
+| `cargo entiny release-commits` | commits since the last build, for the beta list |
+| `cargo entiny release-notes` | `release-notes.json`: commit list (beta) or `changelogs/<date>.md` (release) |
+| `cargo entiny release-site` | publishes the changelog card to the website, best effort |
+| `cargo entiny changelog-release` | draft to `changelogs/<date>.md` |
+| `cargo entiny release-send` | uploads the apks to the ci channel, posts to the main channel on a stable run. `--ci-only` skips the main channel, `--dry-run` prints every post as json without the network |
+
+the code is `tools/entiny/src/release.rs`, post texts are `post.rs`, sending over mtproto is `send.rs`. `MTPROTO_SESSION` holds the bot session and is rewritten by the run when it changes.
 
 ## versions
 
@@ -52,9 +52,9 @@ check with `gh variable list --repo entinyGram/android`. an empty `INU_TRACK_STA
 - a caption is cut to 1000 characters by keeping the first and last lines. a main post above 3800 splits into a reply.
 - no emoji in the layout.
 
-`RICH_POST=1` switches `send.ts` to one rich markdown message per channel, sent with `sendRichMessage` over mtproto (files up to 2 GB).
+`RICH_POST=1` switches `release-send` to one rich markdown message per channel, sent as `inputRichMessageMarkdown` over mtproto (files up to 2 GB).
 - layout: `##` title, `<footer>` with the tag, one `![](tg://document?id=apkN "variant")` per apk (`arm64`, `arm7`, `· plugins`), then two collapsed `<details>`: `Що нового` (uk) and `What's new` (en), each group as `### Title` with a list. a beta has only `What's new` with the commit list.
-- the main post reuses the ci uploads through `uploadCache`. the limit is 32000 characters, cut like the caption, headings kept.
+- the main post reuses the ci uploads. the limit is 32000 characters, cut like the caption, headings kept.
 - the updater reads both formats. old installed clients read only the caption format, so keep the old mode while they still update from the channel. the rich path is untested on a device.
 
 ## updater contract
@@ -72,7 +72,7 @@ check with `gh variable list --repo entinyGram/android`. an empty `INU_TRACK_STA
 ## checks without a build
 
 ```bash
-GITHUB_SHA=abcdef1 INU_DAY_STATE=20260101:0 INU_TRACK_STATE="13.2.1 beta:4 release:1" PRERELEASE=true bun assets/release/version.ts
+GITHUB_SHA=abcdef1 INU_DAY_STATE=20260101:0 INU_TRACK_STATE="13.2.1 beta:4 release:1" PRERELEASE=true cargo entiny release-version
 ```
 
-`version.ts` writes `out/version.json` in the working directory. delete it afterwards.
+`release-version` writes `out/version.json` in the working directory. delete it afterwards.

@@ -10,7 +10,7 @@ guide for auditing and updating entinygram's `strings_inu.xml` locale files.
 ## audit a locale
 
 ```sh
-bun run check-translations <iso>
+cargo entiny check-translations <iso>
 ```
 
 one line per problem, exit code 1 when anything is reported.
@@ -35,9 +35,9 @@ run the check for a specific locale, for example `uk` or `ru`, or without argume
 ## add a locale
 
 1. add `src/res/values-<iso>/strings_inu.xml` with the full set of base keys.
-2. register the file in `forkSyncFiles` in `assets/scripts/config.ts`.
+2. register the file in `LOCALES` in `tools/entiny/src/config.rs`.
 3. add the locale to `localeFilters` in `TMessagesProj_App/build.gradle` through `entiny__build-configuration`.
-4. run `bun run setup` to create the resource symlink in `worktree/`.
+4. run `cargo entiny setup` to create the resource symlink in `worktree/`.
 5. run the locale audit above and resolve its results.
 
 use android's locale qualifier format: `values-ja` for a language, or `values-zh-rCN` for a language and region.

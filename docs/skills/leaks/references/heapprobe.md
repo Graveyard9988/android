@@ -7,7 +7,7 @@ pointed you at a suspect cohort and you need to prove the retention.
 
 **It's a starting point, not a straitjacket. Feel free to add commands or edit
 `HeapProbeApp.java` for whatever the current dump needs** — a bespoke reconcile pass,
-a cross-cohort set intersection, a field-value dump. The build script recompiles on any
+a cross-cohort set intersection, a field-value dump. `heap-probe` recompiles on any
 source change. The commands below are just the ones that have paid off repeatedly; don't
 contort a question to fit them when a five-line new method would answer it directly.
 
@@ -16,25 +16,17 @@ contort a question to fit them when a five-line new method would answer it direc
 `SnapshotFactory.openSnapshot` needs a live OSGi context (the parser registers itself via
 `ParserPlugin`; outside equinox you get `ParserPlugin.getDefault() == null` /
 `NoClassDefFoundError`). So the probe is packaged as a bundle and launched by MAT's own
-equinox launcher. `build_and_run.sh` handles compile + jar + registration + launch.
+equinox launcher. `cargo entiny heap-probe` handles compile + jar + registration + launch.
 
 ## Running
 
 Java is not available inside the agent sandbox — run with the sandbox disabled.
 
-```bash
-# macOS
-MAT=/Applications/MemoryAnalyzer.app ../../scripts/leaks/heapprobe/build_and_run.sh <dump.ec.hprof> <command> [args...]
-# Windows (Git Bash): MAT is the folder that holds MemoryAnalyzerc.exe (no Contents/Eclipse)
-MAT="$HOME/Downloads/mat/mat" bash ../../scripts/leaks/heapprobe/build_and_run.sh <dump.ec.hprof> <command> [args...]
+```powershell
+cargo entiny heap-probe <dump.ec.hprof> <command> [args...]
 ```
 
-The script handles both layouts: on Windows it launches `MemoryAnalyzerc.exe`, converts the
-javac classpath to native `;`-separated paths with `cygpath`, and kills strays with
-`taskkill` (macOS: `pkill`). First run compiles `HeapProbeApp.java`, jars it into
-`<mat>/plugins/`, and appends one line to `bundles.info` (backed up as `bundles.info.bak`).
-Later runs skip straight to launch unless the `.java` changed. A `$` in a class name must be
-single-quoted so the shell doesn't treat it as a variable: `'...LPhotoPaintView$2'`.
+`MAT` points at `MemoryAnalyzer.app` or the folder with `MemoryAnalyzerc.exe`; without it the usual install places are tried. the command kills stray MAT processes, on the first run compiles `HeapProbeApp.java`, jars it into `<mat>/plugins/` and appends one line to `bundles.info` (backed up as `bundles.info.bak`). later runs go straight to launch unless the `.java` changed. single-quote a class name with `$` in it.
 
 Parsing a ~600 MB dump the first time takes a few minutes (MAT builds its index next to the
 dump). Subsequent runs reuse that index and start in seconds.

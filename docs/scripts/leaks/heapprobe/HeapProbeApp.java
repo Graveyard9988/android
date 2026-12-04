@@ -31,7 +31,7 @@ import org.eclipse.mat.snapshot.model.NamedReference;
  * "who are ALL the strong holders", "is this path strong or does it die at a weak
  * ref", "how many of X are stuck as NotificationCenter observers". This does.
  *
- * Usage (see build_and_run.sh):
+ * Usage (see cargo entiny heap-probe):
  *   heapprobe <dump.ec.hprof> <command> <args...>
  *
  * Commands:

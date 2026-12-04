@@ -5,9 +5,9 @@ description: Create, update, name, and export entinyGram patches with Jujutsu. U
 
 # patches
 
-The `inugram` bookmark selects the linear Jujutsu stack in `worktree/`. Local setup links resources and updates submodules in the active workspace. Keep the resource deletion patch first so the seven build overrides can be ignored symlinks. `bun run setup` initializes the stack from patches.toml or reuses the existing Jujutsu workspace. Git and Jujutsu mutations require approval per action under AGENTS.md.
+The `inugram` bookmark selects the linear Jujutsu stack in `worktree/`. Local setup links resources and updates submodules in the active workspace. Keep the resource deletion patch first so the seven build overrides can be ignored symlinks. `cargo entiny setup` initializes the stack from patches.toml or reuses the existing Jujutsu workspace. Git and Jujutsu mutations require approval per action under AGENTS.md.
 
-`patches.toml` lists patches in application order and stores their authors, dates and commit messages. `patches/` contains the diffs. Regenerate both with `bun run export`. The exporter uses Jujutsu for text diffs and Git for binary payloads and submodule updates.
+`patches.toml` lists patches in application order and stores their authors, dates and commit messages. `patches/` contains the diffs. Regenerate both with `cargo entiny export`. The exporter uses Jujutsu for text diffs and Git for binary payloads and submodule updates.
 
 ## ownership and messages
 
@@ -28,9 +28,9 @@ Set your identity with `jj config` before creating your own changes. The exporte
 
 1. Check `jj -R worktree diff` and `jj -R worktree log -r @-`. The working change should directly follow `inugram` for a new patch.
 2. Create a change from your paths only with `jj commit -m "<sentence>" <path>...` from `worktree/`.
-3. From the project root run `bun run patch -- entiny/<name>.patch`. By default this registers `@-` and advances the stack bookmark to the new patch.
-4. For a fix to an existing patch, use `jj squash --into <change-id> <path>...` from `worktree/`. Check the selected diff first. To rename a patch or take it over, run `bun run patch -- entiny/<name>.patch <change-id>`. The path follows the change ID across rewrites.
+3. From the project root run `cargo entiny patch entiny/<name>.patch`. By default this registers `@-` and advances the stack bookmark to the new patch.
+4. For a fix to an existing patch, use `jj squash --into <change-id> <path>...` from `worktree/`. Check the selected diff first. To rename a patch or take it over, run `cargo entiny patch entiny/<name>.patch <change-id>`. The path follows the change ID across rewrites.
 5. To remove a patch, use `jj abandon --retain-bookmarks <change-id>`. Resolve conflicts in dependent changes with the rebase skill. Remove associated settings and helpers when retiring a feature.
-6. Run `bun run export`, `bun run lint-patches`, and `bun assets/scripts/export.ts --check`.
+6. Run `cargo entiny export`, `cargo entiny lint-patches`, and `cargo entiny export --check`.
 
 Paths in Jujutsu commands are relative to the current working directory. Shared checkout edits can appear in the working change, so inspect the selected files and hunks before every commit or squash. Use interactive selection if your files also contain someone else's edits.

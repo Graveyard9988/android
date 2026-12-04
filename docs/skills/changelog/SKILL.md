@@ -1,6 +1,6 @@
 ---
 name: changelog
-description: Write and release entinyGram changelog bullets, the gitignored draft changelogs/unreleased.md, the release step bun run changelog:release, and the Telegram post limits. Use when a user-facing change is finished or reverted, when preparing a release, or when the user asks for release notes.
+description: Write and release entinyGram changelog bullets, the gitignored draft changelogs/unreleased.md, the release step cargo entiny changelog-release, and the Telegram post limits. Use when a user-facing change is finished or reverted, when preparing a release, or when the user asks for release notes.
 ---
 
 # changelog
@@ -35,7 +35,7 @@ write under both `## uk` and `## en`, under `## entinyGram additions` in the mat
 new settings badges follow the release cycle: the `new` pill is a hard-coded slug set in `src/fork/ui/settings/NewFeatureBadges.kt`, not read from the changelog. keep existing slugs through commits and beta builds, add slugs for new `### new` settings as they appear, and before a release review the draft changelog, remove slugs from the previous release, and keep slugs for features introduced in the current cycle. viewing a setting or the changelog never clears a badge. the set is also what makes the root `What's new` row show its pill; an empty set hides it.
 
 1. check the draft: both languages, no russian, no wip bullet that should ship.
-2. run `bun run changelog:release` (`assets/release/changelog.ts`). it moves the draft into `changelogs/<YYYYMMDD>.md`, appends to that file on a second release the same day, and resets the draft.
+2. run `cargo entiny changelog-release`. it moves the draft into `changelogs/<YYYYMMDD>.md`, appends to that file on a second release the same day, and resets the draft.
 3. commit and push that file to `main` before the build workflow. CI and the in-app updater read the file by date. without it, CI falls back to commit subjects.
 
 ## limits
@@ -43,12 +43,12 @@ new settings badges follow the release cycle: the `new` pill is a hard-coded slu
 | channel | limit |
 | --- | --- |
 | telegram main post | 4096 visible characters, link urls not counted. header, site link, donate line and tags take about 400, so uk and en together stay under about 3600 |
-| split | `assets/release/post.ts` sends a ukrainian message and an english reply when the post is above 3800 |
+| split | `tools/entiny/src/post.rs` sends a ukrainian message and an english reply when the post is above 3800 |
 | ci caption under an apk | about 1000 |
 | github release notes | english text |
 
 ## checks
 
 - no duplicated bullets between the draft and the file.
-- every settings link slug exists in `SearchRegistry` (`bun run changelog:release` warns on unknown slugs).
+- every settings link slug exists in `SearchRegistry` (`cargo entiny changelog-release` warns on unknown slugs).
 - the post stays under the limits.

@@ -73,15 +73,15 @@ XML must still be well-formed. check it after edits.
 
 Keep foreign authorship and messages when incorporating upstream patches. An upstream StGit patch carries mail headers. Convert it to the local diff-plus-metadata format in an isolated checkout before combining it with the local stack. See the patches skill for the manifest conventions.
 
-After reconciling the exported stack, run `bun run setup --force` on a clean checkout to import it. If a hunk fails, inspect the upstream target and apply the intended change in Jujutsu. Register or update its patch path and regenerate the export.
+After reconciling the exported stack, run `cargo entiny setup --force` on a clean checkout to import it. If a hunk fails, inspect the upstream target and apply the intended change in Jujutsu. Register or update its patch path and regenerate the export.
 
 then:
 
 ```bash
-bun run export
-bun run entinychecker
-bun run check-translations
-bun run lint-patches
+cargo entiny export
+cargo entiny checker
+cargo entiny check-translations
+cargo entiny lint-patches
 ```
 
 `export` regenerates `patches/` and `patches.toml`. do not hand-edit them. `lint-patches` runs once, before any push.
@@ -94,15 +94,15 @@ bun run lint-patches
 | inugram's `FEATURES.md` in the merge | restore ours (section 2) |
 | upstream "what's new" sheet and settings page | drop them, keep our updater |
 | `NON_ISLAND_SHARED_MEDIA_TABS` | keep it OFF. upstream `SharedMediaLayout.inu_dockOffset()` clips the list bottom |
-| `google-services.json` and `entiny__branding` | keep the stock resource deletion patch first and run `bun run setup` to restore the links |
+| `google-services.json` and `entiny__branding` | keep the stock resource deletion patch first and run `cargo entiny setup` to restore the links |
 | API renames (`text2` to `subtext`) | grep `src/fork` for the old name |
-| a new locale | needs all three: `forkSyncFiles` in `assets/scripts/config.ts`, `localeFilters` in `TMessagesProj_App/build.gradle`, and the symlink from `bun run setup` |
+| a new locale | needs all three: `LOCALES` in `tools/entiny/src/config.rs`, `localeFilters` in `TMessagesProj_App/build.gradle`, and the symlink from `cargo entiny setup` |
 | old config keys from a backup | `ConfigSanitizer` resets broken values. unknown keys stay |
 | sed edits by line number | use the editor tool |
 
 ## 6. build and check
 
-do not build locally unless the user asks (`AGENTS.md` section 0.6). when they do, `bun run build-debug`, run outside the sandbox.
+do not build locally unless the user asks (`AGENTS.md` section 0.6). when they do, `cargo entiny gradle TMessagesProj_App:assembleDebug`, run outside the sandbox.
 
 if the user asks for a review of the merge, check with `docs/skills/craft` for bugs and `docs/skills/rebase` section 7 for the stack checks.
 
