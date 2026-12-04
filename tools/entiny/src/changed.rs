@@ -25,14 +25,15 @@ fn changed_lines(patch: &str) -> Vec<(&str, &str)> {
     out
 }
 
-pub fn run(root: &Path) -> Result<bool> {
+pub fn run(root: &Path, args: &[String]) -> Result<bool> {
+    let revision = args.first();
+    let base = revision.map_or_else(|| "HEAD".to_string(), |r| format!("{r}^"));
     // entiny: hunk headers carry line numbers that shift on every re-export
     let header = Regex::new(r"(?m)^@@ -[0-9,]+ \+[0-9,]+ @@")?;
-    let names = command(
-        root,
-        "git",
-        &["diff", "--name-only", "--", "patches/*.patch"],
-    )?;
+    let mut diff = vec!["diff", "--name-only", "--diff-filter=da", base.as_str()];
+    diff.extend(revision.map(String::as_str));
+    diff.extend(["--", "patches/*.patch"]);
+    let names = command(root, "git", &diff)?;
     let names = names
         .split('\n')
         .filter(|n| !n.is_empty())
@@ -40,12 +41,11 @@ pub fn run(root: &Path) -> Result<bool> {
     let mut content = Vec::new();
     let mut context = Vec::new();
     for &name in &names {
-        let path = root.join(name);
-        if !path.exists() {
-            continue;
-        }
-        let current = read(&path)?;
-        let old = command(root, "git", &["show", &format!("HEAD:{name}")])?;
+        let current = match revision {
+            Some(r) => command(root, "git", &["show", &format!("{r}:{name}")])?,
+            None => read(&root.join(name))?,
+        };
+        let old = command(root, "git", &["show", &format!("{base}:{name}")])?;
         if header.replace_all(&old, "@@") == header.replace_all(&current, "@@") {
             continue;
         }

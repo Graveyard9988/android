@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 7f81044aad..b7f77f5d16 100644
+index ac3faafe68..cb070ea626 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -14161,9 +14161,17 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -14227,9 +14227,17 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                  final float blockRtl = (block.isRtl() ? rtlOffset - (block.quote ? dp(10) : 0) : 0);
                  canvas.translate(textX - blockRtl, textY + block.textYOffset(textLayoutBlocks, transitionParams) + transitionYOffsetForDrawables + block.padTop);
                  if (a == linkBlockNum && !explanation || a == linkExplanationBlockNum && explanation) {
@@ -20,7 +20,7 @@ index 7f81044aad..b7f77f5d16 100644
                      drawProgressLoadingLink(canvas, a);
                  }
                  float collapsed = 1f;
-@@ -21503,9 +21511,17 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -21598,9 +21606,17 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              float blockRtl = block.isRtl() ? captionLayout.textXOffset - (block.quote ? dp(10) : 0) : 0;
              canvas.save();
              canvas.translate(captionX - blockRtl, captionY + block.textYOffset(captionLayout.textLayoutBlocks, transitionParams) + transitionYOffsetForDrawables + block.padTop);

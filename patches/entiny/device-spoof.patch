@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index 787eab30c0..2c63d85ac3 100644
+index 043073b757..88e8905e43 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 @@ -725,6 +725,11 @@ public class ConnectionsManager extends BaseController {
@@ -14,10 +14,10 @@ index 787eab30c0..2c63d85ac3 100644
          final SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE);
          final ProxySettings proxySettings = ProxySettings.fromSharedPreferences(preferences);
          if (preferences.getBoolean("proxy_enabled", false) && proxySettings.isValid()) {
-@@ -767,6 +772,7 @@ public class ConnectionsManager extends BaseController {
-             packageId = "";
-         }
- 
+@@ -770,6 +775,7 @@ public class ConnectionsManager extends BaseController {
+         // Server config: the account's sessions run on the Rust MTProto engine (jni/tgnet/EngineHost.h).
+         // Read at each account's first init, so a change takes effect after a restart.
+         native_setRustEngine(currentAccount, isMtprotoEngineEnabled(currentAccount));
 +        installer = desu.inugram.helpers.spoof.DeviceIdentityProvider.installer(installer);
          native_init(currentAccount, version, layer, apiId, deviceModel, systemVersion, appVersion, langCode, systemLangCode, configPath, logPath, regId, cFingerprint, installer, packageId, timezoneOffset, userId, userPremium, enablePushConnection, ApplicationLoader.isNetworkOnline(), ApplicationLoader.getCurrentNetworkType(), SharedConfig.getDevicePerformanceClass());
          checkConnection();

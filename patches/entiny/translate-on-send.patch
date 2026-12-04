@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index cf82c85d3f..822966913f 100644
+index d1be9cc416..e95fdcb88b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -11976,6 +11976,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -12006,6 +12006,9 @@ public class ChatActivityEnterView extends FrameLayout implements
                  return;
              }
              CharSequence message = messageEditText == null ? "" : messageEditText.getTextToUse();

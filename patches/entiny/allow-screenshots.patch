@@ -32,10 +32,10 @@ index 4b2287a26a..56b493c9e6 100644
          params.flags |= WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN |
                  WindowManager.LayoutParams.FLAG_LAYOUT_INSET_DECOR |
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index e4ce6c25ab..8bf4d72278 100644
+index 5c5181363c..508753575e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -17712,8 +17712,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -17726,8 +17726,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  (messageObject.messageOwner != null && desu.inugram.helpers.restrictions.RestrictedFeaturesHelper.noforwards(messageObject.messageOwner))) || messageObject != null && messageObject.hasRevealedExtendedMedia() ||
                  isPageBlocksNoForwards(pageBlocksAdapter)
              ) {
@@ -66,7 +66,7 @@ index 5e211b78f8..96364f6ee5 100644
          centerImage.setForceCrossfade(true);
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SecretVoicePlayer.java b/TMessagesProj/src/main/java/org/telegram/ui/SecretVoicePlayer.java
-index 49921be9aa..fcda48b72c 100644
+index 1382ff0df5..b21ab9bdf2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SecretVoicePlayer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SecretVoicePlayer.java
 @@ -240,8 +240,10 @@ public class SecretVoicePlayer extends Dialog {

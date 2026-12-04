@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index 1e3719cea5..2965493c07 100644
+index 196afb8d20..c1822cda92 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 @@ -418,6 +418,9 @@ public class ConnectionsManager extends BaseController {
@@ -26,10 +26,10 @@ index 1e3719cea5..2965493c07 100644
                  listenCancel(token, () -> {
                      Utilities.stageQueue.postRunnable(onCancelled);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index c6cbb3e42f..ed9201eff0 100644
+index b1dc5e2591..bd352736c6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -8781,6 +8781,22 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8789,6 +8789,22 @@ public class ChatActivityEnterView extends FrameLayout implements
          MessagesController.getGlobalMainSettings().edit().putInt("aihintshown", 3).apply();
          MessagesController.getInstance(currentAccount).getTonesController().load();
          final long dialogId = parentFragment != null ? parentFragment.getDialogId() : dialog_id;
@@ -52,7 +52,7 @@ index c6cbb3e42f..ed9201eff0 100644
          if (richDraftActive) {
              if (richDraftMessage == null) return;
              new AIEditorAlert(getContext(), resourcesProvider)
-@@ -8862,7 +8878,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8870,7 +8886,9 @@ public class ChatActivityEnterView extends FrameLayout implements
  
          if (shownAiButton == show) return;
          if (show) {
@@ -63,7 +63,7 @@ index c6cbb3e42f..ed9201eff0 100644
          }
          shownAiButton = show;
          aiButton.setVisibility(View.VISIBLE);
-@@ -8887,6 +8905,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8895,6 +8913,7 @@ public class ChatActivityEnterView extends FrameLayout implements
              }
  
              if (

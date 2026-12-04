@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 0161cdee43..15f7281581 100644
+index 7266c9fe17..6ebc2f28fb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 @@ -9518,7 +9518,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
@@ -46,7 +46,7 @@ index 0161cdee43..15f7281581 100644
                      first = false;
                      if (prevGroupId != groupId[0] || groupId[0] == -1) {
                          mediaCount = 1;
-@@ -10988,6 +10996,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -10991,6 +10999,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
  
      @UiThread
      public static void prepareSendingMedia(AccountInstance accountInstance, ArrayList<SendingMediaInfo> media, long dialogId, MessageObject replyToMsg, MessageObject replyToTopMsg, TL_stories.StoryItem storyItem, ChatActivity.ReplyQuote quote, boolean forceDocument, boolean groupMedia, MessageObject editingMessageObject, TLRPC.TL_inputPollAnswer pollToAddOptionMessageObject, boolean notify, int scheduleDate, int scheduleRepeatPeriod, int mode, boolean updateStikcersOrder, InputContentInfoCompat inputContent, SendMessageChatArguments sendMessageChatArguments, long effectId, boolean invertMedia, long payStars, long monoForumPeerId, MessageSuggestionParams suggestionParams, PollSendParams pollSendParams, boolean forcedPollDoNotSendFinal) {
@@ -54,7 +54,7 @@ index 0161cdee43..15f7281581 100644
          if (media.isEmpty()) {
              return;
          }
-@@ -11884,7 +11893,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -11887,7 +11896,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                          mediaCount = 0;
                      }
                      mediaCount++;
@@ -63,7 +63,7 @@ index 0161cdee43..15f7281581 100644
                      handleError(error, accountInstance);
                  }
              }
-@@ -12430,7 +12439,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -12433,7 +12442,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                      }
                  });
              } else {
@@ -73,10 +73,10 @@ index 0161cdee43..15f7281581 100644
          }).start();
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index dddd18706e..e5e5ce517e 100644
+index 48ecce25f9..e61106afe9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -7995,11 +7995,12 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8003,11 +8003,12 @@ public class ChatActivityEnterView extends FrameLayout implements
                  return;
              }
              ClipDescription description = inputContentInfo.getDescription();
@@ -94,7 +94,7 @@ index dddd18706e..e5e5ce517e 100644
              if (delegate != null) {
                  delegate.onMessageSend(null, true, scheduleDate, scheduleRepeatPeriod, 0);
              }
-@@ -8028,15 +8029,17 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8036,15 +8037,17 @@ public class ChatActivityEnterView extends FrameLayout implements
                              return false;
                          }
                      }
@@ -116,10 +116,10 @@ index dddd18706e..e5e5ce517e 100644
                      return true;
                  };
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-index e0cada0887..5d519f0630 100644
+index 69c06813be..d257317562 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -4014,6 +4014,18 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
+@@ -3984,6 +3984,18 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                      }).show();
                  });
              }
@@ -139,10 +139,10 @@ index e0cada0887..5d519f0630 100644
                  options.add(R.drawable.input_notify_off, getString(R.string.SendWithoutSound), () -> {
                      final long effectId = messageSendPreview != null ? messageSendPreview.getSelectedEffect() : 0;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 07057177e4..77b6a56b6d 100644
+index a0ad562f54..e0380683b3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -7623,6 +7623,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -7632,6 +7632,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              final ItemOptions options = ItemOptions.makeOptions(containerView, new DarkThemeResourceProvider(), view)
                  .addIf(showSendAsFile, R.drawable.msg_sendfile, getString(multipleSelected ? R.string.SendAsFiles : R.string.SendAsFile), () -> sendPressed(true, 0, 0, false, true, false))
                  .addIf(showSendAsRound, R.drawable.entiny_circle, getString(R.string.InuSendAsRoundVideo), this::inu_sendAsRoundVideoPressed)

@@ -538,10 +538,10 @@ index 9ab2fdaca3..604be82195 100644
          float y = event.getY();
          float indexTouch = MathUtils.clamp((x - sideSide + circleSize / 2f) / (lineSize + gapSize * 2 + circleSize), 0, optionsStr.length - 1);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index b42a6fdbc6..a7bdb3969b 100644
+index 09e936a873..4804b8c435 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -12530,7 +12530,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12562,7 +12562,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                          editItemVisible = true;
                      }
                  } else {

@@ -168,10 +168,10 @@ index 07040e1646..4a2c758596 100644
  }
  
 diff --git a/TMessagesProj/jni/CMakeLists.txt b/TMessagesProj/jni/CMakeLists.txt
-index 6a82daa5c4..cca33cd63a 100644
+index 58496f459d..069a96543f 100644
 --- a/TMessagesProj/jni/CMakeLists.txt
 +++ b/TMessagesProj/jni/CMakeLists.txt
-@@ -196,6 +196,9 @@ set_property(TARGET sqlite PROPERTY INTERFACE_COMPILE_OPTIONS
+@@ -188,6 +188,9 @@ set_property(TARGET sqlite PROPERTY INTERFACE_COMPILE_OPTIONS
          -fno-strict-aliasing -Oz)
  set_property(TARGET sqlite PROPERTY INTERFACE_COMPILE_DEFINITIONS
          NULL=0 SOCKLEN_T=socklen_t LOCALE_NOT_USED ANDROID_NDK DISABLE_IMPORTGL AVOID_TABLES ANDROID_TILE_BASED_DECODE HAVE_STRCHRNUL=0 ANDROID_ARMV6_IDCT)
@@ -179,8 +179,8 @@ index 6a82daa5c4..cca33cd63a 100644
 +    target_compile_options(sqlite PRIVATE -fvisibility=default)
 +endif()
  
- #breakpad
- add_library(breakpad STATIC
+ #voip
+ include(${CMAKE_HOME_DIRECTORY}/voip/CMakeLists.txt)
 diff --git a/TMessagesProj/jni/exports.map b/TMessagesProj/jni/exports.map
 index 77964c7ba2..fb1a4e8f6e 100644
 --- a/TMessagesProj/jni/exports.map
@@ -195,7 +195,7 @@ index 77964c7ba2..fb1a4e8f6e 100644
  };
 \ No newline at end of file
 diff --git a/TMessagesProj/proguard-rules.pro b/TMessagesProj/proguard-rules.pro
-index 6ed107f77f..9ae05c0de9 100644
+index 4b1113f632..00a3e16907 100644
 --- a/TMessagesProj/proguard-rules.pro
 +++ b/TMessagesProj/proguard-rules.pro
 @@ -1,4 +1,4 @@
@@ -204,8 +204,8 @@ index 6ed107f77f..9ae05c0de9 100644
  -keepnames @com.google.android.gms.common.annotation.KeepName class *
  -keepclassmembernames class * {
      @com.google.android.gms.common.annotation.KeepName *;
-@@ -9,6 +9,11 @@
- -keepclasseswithmembers class * { @androidx.annotation.Keep *; }
+@@ -21,6 +21,11 @@
+ }
  
  # org.webrtc and org.jni_zero: TMessagesProj_Modules/webrtc/consumer-rules.pro
 +# NagramX R8 UI allowshrinking rules
@@ -213,10 +213,10 @@ index 6ed107f77f..9ae05c0de9 100644
 +-keepclassmembernames,allowshrinking class org.telegram.ui.Cells.* { <fields>; }
 +-keepclassmembernames,allowshrinking class org.telegram.ui.Components.* { <fields>; }
 +-keep class org.telegram.messenger.GcmPushListenerService { *; }
- -keep class org.webrtc.voiceengine.* { *; }
  # org.telegram.messenger: only the names that native code and reflection resolve at runtime.
  # Before changing these rules see TMessagesProj/proguard-checklist.md and run Tools/r8_keep_check.py.
-@@ -31,7 +36,6 @@
+ # Static JNI exports Java_org_telegram_messenger_<Class>_<method> (Utilities, Intro, MediaController, MrzRecognizer).
+@@ -42,7 +47,6 @@
  -keep class org.telegram.messenger.camera.* { *; }
  -keep class org.telegram.messenger.secretmedia.* { *; }
  -keep class org.telegram.messenger.support.* { *; }
@@ -224,7 +224,7 @@ index 6ed107f77f..9ae05c0de9 100644
  -keep class org.telegram.messenger.time.* { *; }
  -keep class org.telegram.messenger.video.* { *; }
  -keep class org.telegram.messenger.voip.* { *; }
-@@ -91,9 +95,19 @@
+@@ -102,9 +106,19 @@
  -dontwarn javax.naming.**
  -dontwarn org.bouncycastle.cert.**
  -dontwarn org.bouncycastle.openssl.**
@@ -658,18 +658,19 @@ index f09a6f7b14..1333bd7fd4 100644
 +  }
  }
 diff --git a/gradle.properties b/gradle.properties
-index 210335856f..a1e357768b 100644
+index afde03e9b2..f057a2d4d0 100644
 --- a/gradle.properties
 +++ b/gradle.properties
-@@ -25,7 +25,7 @@ org.gradle.daemon=true
+@@ -25,7 +25,8 @@ org.gradle.daemon=true
  org.gradle.parallel=true
  org.gradle.configureondemand=false
  android.useAndroidX=true
 -android.enableJetifier=false
 +android.enableJetifier=true
- android.defaults.buildfeatures.buildconfig=true
++android.defaults.buildfeatures.buildconfig=true
  android.enableR8.fullMode=true
  android.r8.optimizedResourceShrinking=true
+ android.enableResourceOptimizations=true
 diff --git a/settings.gradle b/settings.gradle
 index 6bceec1cc1..8271a4654d 100644
 --- a/settings.gradle

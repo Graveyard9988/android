@@ -36,10 +36,10 @@ index c0c5263ee4..0cf449af30 100644
                  canvas.translate(getMaxTextWidth() - paddingRight - dp(6), 0);
                  canvas.drawRect(0, 0, 0 + dp(6), getMeasuredHeight(), fadePaintBack);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index c7d3f5cce3..8cc637f88f 100644
+index 486fbf7b9a..ad58f1973e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -5645,6 +5645,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -5634,6 +5634,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          nameTextView.setPivotX(0);
          nameTextView.setPivotY(0);
          nameTextView.setScrollNonFitText(true);

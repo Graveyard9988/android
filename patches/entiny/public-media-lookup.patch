@@ -83,12 +83,12 @@ index 7f6bd4f581..f902845f53 100644
  
      public FilePathDatabase getFileDatabase() {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index f7ac13e6b0..88b8f51e84 100644
+index b648063041..992a3ea0db 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -12399,6 +12399,9 @@ public class MessageObject {
+@@ -12406,6 +12406,9 @@ public class MessageObject {
                  if (!mediaExists) {
-                     mediaExists = file.exists();
+                     mediaExists = FilePathDatabase.fileExists(file);
                  }
 +                if (!mediaExists && currentPhotoObject.location != null && currentPhotoObject.location.volume_id != 0) {
 +                    mediaExists = FileLoader.getInstance(currentAccount).getPathToAttach(currentPhotoObject, null, false, useFileDatabaseQueue).exists();

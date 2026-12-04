@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-index 5cb91d9515..246139cfb0 100644
+index ec0600ecae..896d813734 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 @@ -557,7 +557,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
@@ -12,7 +12,7 @@ index 5cb91d9515..246139cfb0 100644
                          snowflakesEffect = new SnowflakesEffect(0);
                      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-index 6dce0c7555..15e8c0e56a 100644
+index f53a49c924..586faf8361 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
 @@ -4355,13 +4355,18 @@ public class Theme {
@@ -36,10 +36,10 @@ index 6dce0c7555..15e8c0e56a 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SizeNotifierFrameLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SizeNotifierFrameLayout.java
-index be5bc1a134..c2df69e4f0 100644
+index a43f0dc59d..5d6877aa09 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SizeNotifierFrameLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SizeNotifierFrameLayout.java
-@@ -558,7 +558,7 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
+@@ -736,7 +736,7 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
      }
  
      private void checkSnowflake(Canvas canvas) {

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index ec4aadb3a6..92ad98ee5b 100644
+index 7fda58011e..e7a38d3c25 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -283,6 +283,7 @@ import java.util.List;
+@@ -282,6 +282,7 @@ import java.util.List;
  import java.util.concurrent.ConcurrentHashMap;
  
  import desu.inugram.InuHooks;
@@ -10,7 +10,7 @@ index ec4aadb3a6..92ad98ee5b 100644
  import desu.inugram.helpers.dialogs.FolderHelper;
  import desu.inugram.helpers.dialogs.MainTabsHelper;
  import me.vkryl.android.animator.BoolAnimator;
-@@ -4505,7 +4506,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -4516,7 +4517,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                                  } else {
                                      goingDown = firstVisiblePosition > prevPosition;
                                  }
@@ -19,7 +19,7 @@ index ec4aadb3a6..92ad98ee5b 100644
                                      hideFloatingButton(goingDown);
                                  }
                                  prevPosition = firstVisiblePosition;
-@@ -4693,13 +4694,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -4704,13 +4705,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          searchTabsAndFiltersLayout.addView(filtersView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.TOP));
  
          floatingButtonStories = new FragmentFloatingButton(context, resourceProvider, true);
@@ -43,7 +43,7 @@ index ec4aadb3a6..92ad98ee5b 100644
          floatingButton3.setOnClickListener(v -> {
              if (parentLayout != null && parentLayout.isInPreviewMode()) {
                  finishPreviewFragment();
-@@ -4719,7 +4725,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -4730,7 +4736,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      AccountFrozenAlert.show(currentAccount);
                      return;
                  }
@@ -52,7 +52,7 @@ index ec4aadb3a6..92ad98ee5b 100644
              }
          });
  
-@@ -8903,12 +8909,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -8914,12 +8920,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
      private void updateFloatingButtonVisibility(boolean animated) {
          final boolean isVisible = !(onlySelect && initialDialogsType != 10 || folderId != 0 || communityId != 0 || inPreviewMode || (searching && !onlySelect) || floatingButtonHidden);
@@ -70,7 +70,7 @@ index ec4aadb3a6..92ad98ee5b 100644
          }
      }
  
-@@ -8947,8 +8956,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -8958,8 +8967,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              floatingButton3.setImageResource(R.drawable.floating_check);
              floatingButton3.setContentDescription(LocaleController.getString(R.string.Done));
          } else {
@@ -82,7 +82,7 @@ index ec4aadb3a6..92ad98ee5b 100644
          }
      }
  
-@@ -13464,13 +13474,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -13475,13 +13485,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }, 0);
      }
  
@@ -98,7 +98,7 @@ index ec4aadb3a6..92ad98ee5b 100644
          if (!storiesEnabled) {
              if (storyPremiumHint != null) {
                  if (storyPremiumHint.shown()) {
-@@ -13698,10 +13708,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -13709,10 +13719,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              presentFragment(new CallLogActivity());
          });
          io.addGap();

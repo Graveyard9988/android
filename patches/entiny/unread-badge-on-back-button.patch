@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-index a3edae485e..25d118b8c9 100644
+index 5ac46e83ff..e4b77b8436 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 @@ -213,6 +213,15 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
@@ -20,7 +20,7 @@ index a3edae485e..25d118b8c9 100644
          glassOnlyBack = true;
 @@ -586,7 +595,10 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
              canvas.save();
-             canvas.clipRect(0, -getTranslationY() + (occupyStatusBar ? AndroidUtilities.statusBarHeight : 0), getMeasuredWidth(), getMeasuredHeight());
+             canvas.clipRect(0, -getTranslationY() + (occupyStatusBar ? getStatusBarInset() : 0), getMeasuredWidth(), getMeasuredHeight());
          }
 +        final boolean inu_badged = inu_backBadge != null && child == backButtonImageView;
 +        if (inu_badged) inu_backBadge.beforeBack(canvas);
@@ -29,7 +29,7 @@ index a3edae485e..25d118b8c9 100644
          if (supportsHolidayImage && !titleOverlayShown && !LocaleController.isRTL && (child == titleTextView[0] || child == titleTextView[1] || child == titlesContainer && useContainerForTitles)) {
              Drawable drawable = Theme.getCurrentHolidayDrawable();
              if (drawable != null) {
-@@ -2650,7 +2662,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -2667,7 +2679,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                  chatAvatarContainer == null ? 0 : chatAvatarContainer.inu_getMenuSlotAvatarReserve());
  
          // entiny: back button's own slot; both the symmetric room and the placement clamp derive from it.
@@ -38,7 +38,7 @@ index a3edae485e..25d118b8c9 100644
          // entiny: static avatar only needs the placement clamp, not the symmetric room -- it implies the compact pill, so clamping is enough to keep clear of it.
          final int leftLimit = Math.max(baseLeft,
                  chatAvatarContainer == null ? 0 : chatAvatarContainer.inu_getStaticAvatarReserve());
-@@ -2699,7 +2711,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -2716,7 +2728,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
          } else {
              // entiny: not centered -- pill spans the full back-button-to-menu room, container stays at its own margins (left-aligned), unlike stock's shrink-then-recenter.
              final int stockRightOffset = lerp(menuWidthWithPadding, Math.max(menuWidthWithPadding, p + s), chatAvatarContainer == null ? 0f : 1f - animatorAvatarContainerHasAvatar.getFloatValue());
@@ -47,7 +47,7 @@ index a3edae485e..25d118b8c9 100644
              leftDefault = stockLeft;
              rightDefault = width - stockRightOffset;
              if (chatAvatarContainer != null && chatAvatarContainer.getLayoutParams() instanceof MarginLayoutParams) {
-@@ -2776,7 +2788,8 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -2793,7 +2805,8 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                  || (animatorMenuItemsWidth != null && animatorMenuItemsWidth.isAnimating())
                  || (animatorHasMenuItems != null && animatorHasMenuItems.isAnimating())
                  || (animatorAvatarContainerWidth != null && animatorAvatarContainerWidth.isAnimating())
@@ -57,7 +57,7 @@ index a3edae485e..25d118b8c9 100644
      }
  
      public boolean inu_hideChatPill() {
-@@ -2863,7 +2876,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -2880,7 +2893,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
              }
          }
          if (glassDrawableBack != null && hasBackButton && !inu_nonIsland) {
@@ -98,10 +98,10 @@ index d359213fa6..cd3e175f07 100644
          float endYDiff = AndroidUtilities.dp(AndroidUtilities.lerp(7f, 8f, rotation)) - (paint.getStrokeWidth() / 4f) * (1f - rotation);
          float startXDiff = AndroidUtilities.dp(AndroidUtilities.lerp(-7f - 0.25f, 0f, rotation));
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 2b8edd4a44..dd239b532d 100644
+index fcfdd4ed6f..708faaa6f4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -2986,6 +2986,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -2993,6 +2993,7 @@ public class ChatActivity extends BaseFragment implements
              observersGroup.add(NotificationCenter.didLoadSponsoredMessages);
          }
          observersGroup
@@ -109,7 +109,7 @@ index 2b8edd4a44..dd239b532d 100644
              .add(NotificationCenter.updatedChatRanks)
              .add(NotificationCenter.premiumFloodWaitReceived)
              .add(NotificationCenter.messagesDidLoad)
-@@ -3856,6 +3857,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -3862,6 +3863,7 @@ public class ChatActivity extends BaseFragment implements
          } else {
              actionBar.setBackButtonDrawable(new BackDrawable(isReport()));
          }
@@ -117,7 +117,7 @@ index 2b8edd4a44..dd239b532d 100644
  
          actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
              @Override
-@@ -22336,6 +22338,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -22360,6 +22362,8 @@ public class ChatActivity extends BaseFragment implements
      public void didReceivedNotification(int id, int account, final Object... args) {
          if (id == NotificationCenter.messagesDidLoad) {
              didReceivedNotification_messagesDidLoad(id, account, args);

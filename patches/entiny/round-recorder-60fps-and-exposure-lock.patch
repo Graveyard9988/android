@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
-index fdab33a85c..5a5a615fe6 100644
+index 6d1ab6719c..4bc200b96a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
 @@ -395,14 +395,14 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
@@ -19,13 +19,13 @@ index fdab33a85c..5a5a615fe6 100644
 -                .setFrameRate(SharedSettings.roundVideoFrameRate.get())
 +                .setFrameRate(desu.inugram.helpers.chat.RoundRecorderHelper.frameRate(activeOutputResolution, SharedSettings.roundVideoFrameRate.get()))
                  .setCompositionEnabled(SharedSettings.roundVideoComposition.get())
+                 .setAppendOnlyOutput(secretChat)
                  .setListener(sessionListener)
-                 .setOutputListener(upload)
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
-index 60f0df217d..14c17efa55 100644
+index ea299e4950..17cccef427 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
-@@ -2828,6 +2828,7 @@ final class RoundVideoCameraController {
+@@ -2848,6 +2848,7 @@ final class RoundVideoCameraController {
          if (cameraResolution == RoundVideoSession.CameraResolution.LOW) {
              return outputResolution.getSize();
          }
@@ -56,10 +56,10 @@ index f5d72731ef..be29f38c83 100644
          if (audioRecord.getState() != AudioRecord.STATE_INITIALIZED) throw new IllegalStateException("Unable to initialize AudioRecord");
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoSession.java b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoSession.java
-index 07a9c02f8c..ecfa990ee6 100644
+index 95327668b0..0db025e1d3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoSession.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoSession.java
-@@ -37,7 +37,8 @@ public final class RoundVideoSession {
+@@ -38,7 +38,8 @@ public final class RoundVideoSession {
          /** 480 x 480 output. */
          P480(480),
          /** 360 x 360 output. */

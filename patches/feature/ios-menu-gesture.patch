@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
-index 3be35a252b..99e341b29b 100644
+index 882d6f4b07..76e330bffa 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
 @@ -331,8 +331,9 @@ public class ActionBarMenuItem extends FrameLayout {
@@ -75,10 +75,10 @@ index 3be35a252b..99e341b29b 100644
          }
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
-index f660f9cb79..b07ee36722 100644
+index 6e54896466..5468c920ed 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
-@@ -2086,7 +2086,6 @@ public class ItemOptions {
+@@ -2182,7 +2182,6 @@ public class ItemOptions {
  
      private View.OnTouchListener hoverReleaseListener;
      private View hoveredItem;
@@ -86,7 +86,7 @@ index f660f9cb79..b07ee36722 100644
  
      private void installHoverReleaseListener() {
          if (scrimView == null) return;
-@@ -2131,17 +2130,13 @@ public class ItemOptions {
+@@ -2227,17 +2226,13 @@ public class ItemOptions {
          View hit = findItemAt(layout, rawX, rawY);
          if (hit != hoveredItem) {
              if (hoveredItem != null) {
@@ -106,7 +106,7 @@ index f660f9cb79..b07ee36722 100644
      }
  
      private void releaseHover(int rawX, int rawY) {
-@@ -2149,14 +2144,14 @@ public class ItemOptions {
+@@ -2245,14 +2240,14 @@ public class ItemOptions {
          if (hoveredItem != null) {
              View target = hoveredItem;
              hoveredItem = null;
@@ -124,10 +124,10 @@ index f660f9cb79..b07ee36722 100644
          }
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index e6dd6cddd5..94578d1dc5 100644
+index b55d4905a8..73410b4030 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -382,7 +382,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -401,7 +401,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          tabs[INDEX_CHATS].setOnLongClickListener(this::openFoldersSelector);
          tabs[INDEX_CONTACTS].setOnLongClickListener(this::openContactsSelector);
          tabs[INDEX_CALLS].setOnLongClickListener(this::openCallsSelector);
@@ -136,7 +136,7 @@ index e6dd6cddd5..94578d1dc5 100644
  
          tabsView.addTabToIgnoreClick(tabs[INDEX_CHATS]);
          tabsView.addTabToIgnoreClick(tabs[INDEX_NEWS]);
-@@ -668,7 +668,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -688,7 +688,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          }
      }
  
@@ -145,7 +145,7 @@ index e6dd6cddd5..94578d1dc5 100644
          final ArrayList<Integer> accountNumbers = new ArrayList<>();
  
          accountNumbers.clear();
-@@ -738,11 +738,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -758,11 +758,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          final ShapeDrawable bg = Theme.createRoundRectDrawable(dp(28), getThemedColor(Theme.key_windowBackgroundWhite));
          bg.getPaint().setShadowLayer(dp(6), 0, dp(1), Theme.multAlpha(0xFF000000, 0.15f));
          o.setScrimViewBackground(bg);

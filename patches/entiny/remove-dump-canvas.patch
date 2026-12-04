@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index ec033fcc5c..926b87d765 100644
+index cf59633255..ecb409e1da 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -4151,8 +4151,6 @@ public class ChatActivity extends BaseFragment implements
+@@ -4157,8 +4157,6 @@ public class ChatActivity extends BaseFragment implements
                      openTopicsPanel();
                  } else if (id == chat_menu_topic_create) {
                      presentFragment(TopicCreateFragment.create(-dialog_id, 0).setOpenInChatActivity(ChatActivity.this));
@@ -11,7 +11,7 @@ index ec033fcc5c..926b87d765 100644
                  } else if (id == 889) {
                      sendDebugRichMessage();
                  }
-@@ -4635,10 +4633,6 @@ public class ChatActivity extends BaseFragment implements
+@@ -4641,10 +4639,6 @@ public class ChatActivity extends BaseFragment implements
              }
          }
  
@@ -23,10 +23,10 @@ index ec033fcc5c..926b87d765 100644
          selectedMessagesCountTextView = null;
          checkActionBarMenu(false);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 82e5f61b4c..feee735f5b 100644
+index 1fc851ff95..7c00240732 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -679,7 +679,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -680,7 +680,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          }
  
          if (BuildConfig.DEBUG_PRIVATE_VERSION) {

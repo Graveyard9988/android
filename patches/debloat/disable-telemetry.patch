@@ -1,0 +1,23 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FeedReports.java b/TMessagesProj/src/main/java/org/telegram/messenger/FeedReports.java
+index 3f4df5cdc0..f45a626a05 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/FeedReports.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/FeedReports.java
+@@ -135,6 +135,7 @@ public final class FeedReports {
+         }
+ 
+         @Override public void add(FeedTelemetry.Metric metric) {
++            if (desu.inugram.InuConfig.DISABLE_TELEMETRY.getValue()) return;
+             metric.eventTime = now(account);
+             if (pending.isEmpty()) AndroidUtilities.runOnUIThread(flush, 1000);
+             pending.add(metric);
+@@ -362,6 +363,10 @@ public final class FeedReports {
+                 queue.postRunnable(() -> done.done(FeedTelemetry.Outbox.RETRY), 0);
+                 return null;
+             }
++            if (desu.inugram.InuConfig.DISABLE_TELEMETRY.getValue() && !batch.get(0).isCall()) {
++                queue.postRunnable(() -> done.done(FeedTelemetry.Outbox.ACCEPTED), 0);
++                return null;
++            }
+             TLRPC.TL_messages_reportFeedEvents events = new TLRPC.TL_messages_reportFeedEvents();
+             TLObject req = events;
+             for (FeedTelemetry.Event e : batch) {

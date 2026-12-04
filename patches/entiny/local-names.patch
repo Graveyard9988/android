@@ -23,10 +23,10 @@ index 9a3d48cfef..e5517961f6 100644
              return null;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 2a5eef9575..a7cb01ab65 100644
+index 6e00267bdf..5b3458732e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -4729,6 +4729,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -4753,6 +4753,7 @@ public class MessagesController extends BaseController implements NotificationCe
          }
          desu.inugram.helpers.LocalPremiumHelper.applyToSelfUser(user, currentAccount);
          desu.inugram.helpers.badges.BadgeRegistry.applyTo(user);
@@ -34,7 +34,7 @@ index 2a5eef9575..a7cb01ab65 100644
          fromCache = fromCache && user.id / 1000 != 333 && user.id != 777000;
          TLRPC.User oldUser = users.get(user.id);
          if (oldUser == user && !force) {
-@@ -4885,6 +4886,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -4909,6 +4910,7 @@ public class MessagesController extends BaseController implements NotificationCe
              return;
          }
          desu.inugram.helpers.badges.BadgeRegistry.applyTo(chat);
@@ -42,7 +42,7 @@ index 2a5eef9575..a7cb01ab65 100644
          TLRPC.Chat oldChat = chats.get(chat.id);
          if (oldChat == chat) {
              return;
-@@ -5616,6 +5618,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -5640,6 +5642,7 @@ public class MessagesController extends BaseController implements NotificationCe
                      if (old != null) {
                          res.full_chat.inviterId = old.inviterId;
                      }
@@ -50,7 +50,7 @@ index 2a5eef9575..a7cb01ab65 100644
                      fullChats.put(chatId, res.full_chat);
                      getTranslateController().updateDialogFull(-chatId);
  
-@@ -5740,6 +5743,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -5764,6 +5767,7 @@ public class MessagesController extends BaseController implements NotificationCe
                              getNotificationCenter().postNotificationName(NotificationCenter.blockedUsersDidLoad);
                          }
                      }
@@ -58,7 +58,7 @@ index 2a5eef9575..a7cb01ab65 100644
                      fullUsers.put(user.id, userFull);
                      final boolean contactBlockedChanged = syncUserContactBlocked(user.id, userFull);
                      getTranslateController().updateDialogFull(user.id);
-@@ -8519,6 +8523,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -8543,6 +8547,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public void putChatFull(TLRPC.ChatFull chatFull) {
@@ -66,7 +66,7 @@ index 2a5eef9575..a7cb01ab65 100644
          fullChats.put(chatFull.id, chatFull);
          getTranslateController().updateDialogFull(-chatFull.id);
      }
-@@ -8532,6 +8537,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -8556,6 +8561,7 @@ public class MessagesController extends BaseController implements NotificationCe
                  }
              }
              if (info != null) {
@@ -74,7 +74,7 @@ index 2a5eef9575..a7cb01ab65 100644
                  if (fullChats.get(chatId) == null) {
                      fullChats.put(chatId, info);
                      getTranslateController().updateDialogFull(-chatId);
-@@ -8580,6 +8586,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -8604,6 +8610,7 @@ public class MessagesController extends BaseController implements NotificationCe
                  }
              }
              if (info != null) {

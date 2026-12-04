@@ -572,6 +572,7 @@ object InuConfig {
 
     @JvmField
     val HIDE_DIALOG_PREVIEW = BoolItem("hide_dialog_preview", false)
+    val NEWS_FEED_PAGE = IntItem("news_feed_page", 0, exportable = false)
 
     @JvmField
     val DIALOGS_FAB_LEFT_SIDE = BoolItem("dialogs_fab_left_side", false)
@@ -855,6 +856,9 @@ object InuConfig {
 
     @JvmField
     val HIDE_IV_SUMMARY = BoolItem("hide_iv_summary", false)
+
+    @JvmField
+    val HIDE_AI_REWRITE_MENU = BoolItem("hide_ai_rewrite_menu", false)
 
     @JvmField
     val HIDE_REPOST_TO_STORY = BoolItem("hide_repost_to_story", true)
@@ -1258,6 +1262,9 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
 
     @JvmField
     val DISABLE_DRAFT_UPLOAD = BoolItem("disable_draft_upload", false)
+
+    @JvmField
+    val DISABLE_TELEMETRY = BoolItem("disable_telemetry", true)
 
     @JvmField
     val COMPACT_MODE_CHANNELS = BoolItem("compact_mode_channels", false)

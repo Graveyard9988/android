@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 8776170743..04eaa6a356 100644
+index 016715b00c..316e0f7cba 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -16783,9 +16783,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -16849,9 +16849,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                          if (mess.length() > 150) {
                              mess = mess.subSequence(0, 150);
                          }
@@ -13,7 +13,7 @@ index 8776170743..04eaa6a356 100644
                          mess = AndroidUtilities.removeSpans(mess, QuoteSpan.class);
                          mess = AndroidUtilities.removeSpans(mess, QuoteSpan.QuoteStyleSpan.class);
                          mess = AndroidUtilities.replaceNewLines(mess);
-@@ -16901,7 +16899,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -16967,7 +16965,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                  try {
                      replyTextWidth = dp(4) + (needReplyImage ? dp(33) : 0);
                      if (stringFinalText != null) {

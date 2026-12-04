@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-index ee25a5a95a..344f189ac1 100644
+index 4639f9e1d3..93d64c224d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-@@ -135,6 +135,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -146,6 +146,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
      private static final int SHOW_FAST_SCROLL_MIN_COUNT = 30;
      private final boolean needCamera;
      public final boolean inu_cameraOutsideGrid;
@@ -10,7 +10,7 @@ index ee25a5a95a..344f189ac1 100644
  
      private RecyclerListView cameraPhotoRecyclerView;
      private LinearLayoutManager cameraPhotoLayoutManager;
-@@ -2626,6 +2627,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -2880,6 +2881,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
          if (parentAlert.paused || !mediaEnabled || !CameraView.isCameraAllowed()) {
              return;
          }
@@ -18,7 +18,7 @@ index ee25a5a95a..344f189ac1 100644
          if (cameraView == null) {
              final boolean lazy = !LiteMode.isEnabled(LiteMode.FLAGS_CHAT);
              cameraView = new CameraViewInternal(getContext(), isCameraFrontfaceBeforeEnteringEditMode != null ? isCameraFrontfaceBeforeEnteringEditMode : parentAlert.openWithFrontFaceCamera, lazy);
-@@ -4872,6 +4874,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -5413,6 +5415,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                      if (builder != null) {
                          builder.unsupported();
                      }
@@ -26,7 +26,7 @@ index ee25a5a95a..344f189ac1 100644
                      return;
                  }
              }
-@@ -4879,6 +4882,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -5420,6 +5423,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
              final int left = viewHolder.itemView.getLeft();
              final int right = left + itemSize;
              final int bottom = top + desu.inugram.helpers.chat.AttachCameraHelper.cameraTileHeight(itemSize, dp(GAP));

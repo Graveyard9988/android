@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowAnimatedInsetsProvider.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowAnimatedInsetsProvider.java
-index ed9c88c1ab..47e769d16c 100644
+index bb948efb32..9f1e2650bf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowAnimatedInsetsProvider.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowAnimatedInsetsProvider.java
 @@ -17,6 +17,7 @@ import org.telegram.ui.Components.chat.ViewPositionWatcher;
@@ -50,3 +50,12 @@ index ed9c88c1ab..47e769d16c 100644
          inu_untrackAnimation(animation);
      }
  
+@@ -135,6 +153,8 @@ public class WindowAnimatedInsetsProvider extends WindowInsetsAnimationCompat.Ca
+     public void resetActiveAnimations() {
+         inu_activeImeAnimations.clear();
+         inu_absentCounts.clear();
++        inu_unstartedAnimations.clear();
++        inu_startedAnimations = 0;
+     }
+ 
+     private final ReferenceList<Listener> listeners =  new ReferenceList<>();

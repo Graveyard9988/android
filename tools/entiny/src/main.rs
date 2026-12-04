@@ -41,7 +41,7 @@ const USAGE: &str = "usage: entiny <command>
   sort-strings [--check]
   export [--check] [--tip=<revision>] [repository]
   patch entiny/<name>.patch [revision]
-  changed-patches
+  changed-patches [revision]
   lint-patches [--check]
   rebase <commit|latest>
   setup [--force] [--ci] [--no-submodules] [--pluginless]
@@ -80,7 +80,7 @@ fn run() -> Result<ExitCode> {
         "sort-strings" => sort_strings::run(&root, rest.iter().any(|a| a == "--check")),
         "export" => export::run(&root, rest),
         "patch" => register::run(&root, rest),
-        "changed-patches" => changed::run(&root),
+        "changed-patches" => changed::run(&root, rest),
         "lint-patches" => lint::run(&root, rest),
         "rebase" => rebase::run(&root, rest),
         "setup" => setup::run(&root, rest),

@@ -13,10 +13,10 @@ index 10b10e979b..4dca545be9 100644
          }
          if (selectedFiles.size() == 0) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index 321cc1841f..667de5a0c9 100644
+index 9124e31a7f..c484654ff1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-@@ -2229,9 +2229,6 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -2235,9 +2235,6 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                      if (messageObject == null) return false;
                      final int loadIndex = messageObject.getDialogId() == dialog_id ? 0 : 1;
                      if (selectedFiles[loadIndex].indexOfKey(messageObject.getId()) < 0) {
@@ -26,7 +26,7 @@ index 321cc1841f..667de5a0c9 100644
                          selectedFiles[loadIndex].put(messageObject.getId(), messageObject);
                          if (!messageObject.canDeleteMessage(false, null)) {
                              cantDeleteMessagesCount++;
-@@ -7714,9 +7711,6 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -7797,9 +7794,6 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                      cantDeleteMessagesCount--;
                  }
              } else {

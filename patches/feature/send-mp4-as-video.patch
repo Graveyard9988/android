@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 1ffaf1dd79..185705a9cd 100644
+index 3f642a50fb..674a6fb777 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 @@ -9472,7 +9472,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
@@ -46,7 +46,7 @@ index 1ffaf1dd79..185705a9cd 100644
                      first = false;
                      if (prevGroupId != groupId[0] || groupId[0] == -1) {
                          mediaCount = 1;
-@@ -11817,7 +11818,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -11820,7 +11821,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                          mediaCount = 0;
                      }
                      mediaCount++;
@@ -55,7 +55,7 @@ index 1ffaf1dd79..185705a9cd 100644
                      handleError(error, accountInstance);
                  }
              }
-@@ -12363,7 +12364,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -12366,7 +12367,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                      }
                  });
              } else {

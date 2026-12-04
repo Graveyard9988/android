@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 5aca7eedd3..dd863921df 100644
+index 364dccca98..ded0f6fe7c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -13092,6 +13092,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -13118,6 +13118,7 @@ public class ChatActivity extends BaseFragment implements
          args.putInt("hasPoll", hasPoll);
          args.putBoolean("hasInvoice", hasInvoice);
          args.putBoolean("canSelectTopics", true);
@@ -10,7 +10,7 @@ index 5aca7eedd3..dd863921df 100644
          DialogsActivity fragment = new DialogsActivity(args);
          fragment.setDelegate(ChatActivity.this);
          presentFragment(fragment);
-@@ -35280,6 +35281,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -35323,6 +35324,7 @@ public class ChatActivity extends BaseFragment implements
                  }
                  args.putBoolean("hasInvoice", forwardingMessage.isInvoice());
                  args.putBoolean("canSelectTopics", true);
@@ -18,7 +18,7 @@ index 5aca7eedd3..dd863921df 100644
                  DialogsActivity fragment = new DialogsActivity(args);
                  fragment.setDelegate(this);
                  presentFragment(fragment);
-@@ -36353,8 +36355,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -36396,8 +36398,9 @@ public class ChatActivity extends BaseFragment implements
                  }
              }
          }
@@ -29,7 +29,7 @@ index 5aca7eedd3..dd863921df 100644
              if (chat != null) {
                  for (int i = 0; i < fmessages.size(); i++) {
                      int sendError = SendMessagesHelper.canSendMessageToChat(chat, fmessages.get(i));
-@@ -36366,8 +36369,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -36409,8 +36412,8 @@ public class ChatActivity extends BaseFragment implements
              }
          }
  
@@ -40,7 +40,7 @@ index 5aca7eedd3..dd863921df 100644
                  if (fragment.resetDelegate) {
                      fragment.setDelegate(null);
                  }
-@@ -36388,7 +36391,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -36431,7 +36434,9 @@ public class ChatActivity extends BaseFragment implements
  
                  messagePreviewParams = null;
                  hideFieldPanel(false);
@@ -51,7 +51,7 @@ index 5aca7eedd3..dd863921df 100644
                      final long did = dids.get(a).dialogId;
                      final Long price = prices == null ? (Long) 0L : prices.get(did);
                      if (message != null) {
-@@ -36404,7 +36409,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -36447,7 +36452,7 @@ public class ChatActivity extends BaseFragment implements
                  ChatHelper.clearForwardFlags();
                  fragment.finishFragment();
                  createUndoView();
@@ -61,10 +61,10 @@ index 5aca7eedd3..dd863921df 100644
                          if (!BulletinFactory.of(ChatActivity.this).showForwardedBulletinWithTag(dids.get(0).dialogId, fmessages.size())) {
                              undoView.showWithAction(dids.get(0).dialogId, UndoView.ACTION_FWD_MESSAGES, fmessages.size());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 8c973b1f4e..08cd80743c 100644
+index cc9c67aea7..062e4c4195 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -2836,6 +2836,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2835,6 +2835,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              selectAlertStringGroup = arguments.getString("selectAlertStringGroup");
              addToGroupAlertString = arguments.getString("addToGroupAlertString");
              allowSwitchAccount = arguments.getBoolean("allowSwitchAccount");
@@ -78,7 +78,7 @@ index 8c973b1f4e..08cd80743c 100644
              checkCanWrite = arguments.getBoolean("checkCanWrite", true);
              afterSignup = arguments.getBoolean("afterSignup", false);
              folderId = arguments.getInt("folderId", 0);
-@@ -14692,6 +14699,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14708,6 +14715,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      o.dismiss();
  
                      if (getParentActivity() == null) return;

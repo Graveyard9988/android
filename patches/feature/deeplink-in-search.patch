@@ -117,10 +117,10 @@ index 46ea8f0048..e1294c7fdc 100644
              return i == 0 ? VIEW_TYPE_GRAY_SECTION : VIEW_TYPE_HASHTAG_CELL;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 144824c276..3e40e9b734 100644
+index 346d6fe308..3278a20f6e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -13299,6 +13299,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -13310,6 +13310,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          });
          searchViewPager.searchListView.setOnItemClickListener((view, position, x, y) -> {
              Object item = searchViewPager.dialogsSearchAdapter.getItem(position);

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 139786dbf7..8e4f5534a9 100644
+index eefda11404..651e5560bd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -286,6 +286,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -288,6 +288,7 @@ public class MessagesController extends BaseController implements NotificationCe
  
      private LongSparseArray<Boolean> gettingUnknownChannels = new LongSparseArray<>();
      private LongSparseArray<Boolean> gettingUnknownDialogs = new LongSparseArray<>();
@@ -10,7 +10,7 @@ index 139786dbf7..8e4f5534a9 100644
      private LongSparseArray<Boolean> checkingLastMessagesDialogs = new LongSparseArray<>();
  
      private ArrayList<TLRPC.Updates> updatesQueueSeq = new ArrayList<>();
-@@ -10948,6 +10949,85 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -10972,6 +10973,85 @@ public class MessagesController extends BaseController implements NotificationCe
          });
      }
  
@@ -96,7 +96,7 @@ index 139786dbf7..8e4f5534a9 100644
      private void fetchFolderInLoadedPinnedDialogs(TLRPC.TL_messages_peerDialogs res) {
          for (int a = 0, N = res.dialogs.size(); a < N; a++) {
              TLRPC.Dialog dialog = res.dialogs.get(a);
-@@ -15569,6 +15649,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -15601,6 +15681,9 @@ public class MessagesController extends BaseController implements NotificationCe
              }
          }
          getMessagesStorage().setDialogPinned(dialogId, dialog.pinnedNum);
@@ -106,7 +106,7 @@ index 139786dbf7..8e4f5534a9 100644
          return true;
      }
  
-@@ -20825,7 +20908,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -20880,7 +20963,7 @@ public class MessagesController extends BaseController implements NotificationCe
                          }
                      }
                      if (maxDate > Integer.MIN_VALUE) {
@@ -116,10 +116,10 @@ index 139786dbf7..8e4f5534a9 100644
                          }
                      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 55820e1554..358067e8db 100644
+index 4899b69211..4effec3eb7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -18529,6 +18529,33 @@ public class MessagesStorage extends BaseController {
+@@ -19414,6 +19414,33 @@ public class MessagesStorage extends BaseController {
          });
      }
  
@@ -177,10 +177,10 @@ index da8c181fc2..eaee5eb4fd 100644
                          });
                      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 596bafe0e7..6ab2db4e71 100644
+index 7a98b43017..077b851700 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -10222,6 +10222,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10230,6 +10230,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          if (filter != null) {
              if (pin) {
                  filter.pinnedDialogs.put(selectedDialog, minPinnedNum);
@@ -190,7 +190,7 @@ index 596bafe0e7..6ab2db4e71 100644
              } else {
                  filter.pinnedDialogs.delete(selectedDialog);
              }
-@@ -10556,6 +10559,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10564,6 +10567,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
      private void showOrUpdateActionMode(long dialogId, View cell) {
          addOrRemoveSelectedDialog(dialogId, cell);

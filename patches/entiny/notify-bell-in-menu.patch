@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 822966913f..46414a1c02 100644
+index e95fdcb88b..5c6c4e3eb7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 @@ -756,6 +756,12 @@ public class ChatActivityEnterView extends FrameLayout implements
@@ -15,7 +15,7 @@ index 822966913f..46414a1c02 100644
      @Nullable
      private ImageView scheduledButton;
      @Nullable
-@@ -4196,7 +4202,12 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -4198,7 +4204,12 @@ public class ChatActivityEnterView extends FrameLayout implements
              attachLayout.setTranslationX(VoiceRecorderHelper.attachTranslationXOffset());
  
              if (chatMode != ChatActivity.MODE_WELCOME_MESSAGES) {

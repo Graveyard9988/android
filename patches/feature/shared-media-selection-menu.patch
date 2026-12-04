@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 08afb5f072..18f83f9f3d 100644
+index 9901b29534..caffe2b7c9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -35265,6 +35265,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -35308,6 +35308,10 @@ public class ChatActivity extends BaseFragment implements
      }
  
      public void saveMessageToGallery(MessageObject messageObject) {
@@ -13,7 +13,7 @@ index 08afb5f072..18f83f9f3d 100644
          String path = messageObject.messageOwner.attachPath;
          if (!TextUtils.isEmpty(path)) {
              File temp = new File(path);
-@@ -35308,11 +35312,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -35351,11 +35355,11 @@ public class ChatActivity extends BaseFragment implements
                  }
              }
              if (!TextUtils.isEmpty(videoPath)) {
@@ -28,10 +28,10 @@ index 08afb5f072..18f83f9f3d 100644
  
      public void processSelectedOption(int option) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index cbf1968705..46a89472b9 100644
+index 5637d056fc..4d4eb83cbb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-@@ -768,6 +768,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -769,6 +769,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
      private ActionBarMenuItem gotoItem;
      private ActionBarMenuItem pinItem;
      private ActionBarMenuItem unpinItem;
@@ -39,7 +39,7 @@ index cbf1968705..46a89472b9 100644
      private int searchItemState;
      private Drawable pinnedHeaderShadowDrawable;
      private boolean ignoreSearchCollapse;
-@@ -2056,6 +2057,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -2062,6 +2063,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
              updateForwardItem();
          }
          deleteItem = createActionModeItem(context, delete, R.drawable.msg_delete, getString("Delete", R.string.Delete));
@@ -47,7 +47,7 @@ index cbf1968705..46a89472b9 100644
  
          photoVideoAdapter = new SharedPhotoVideoAdapter(context) {
              @Override
-@@ -5163,6 +5165,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -5245,6 +5247,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                  cantDeleteMessagesCount = 0;
              }, null, resourcesProvider);
          } else if (id == forward) {
@@ -55,7 +55,7 @@ index cbf1968705..46a89472b9 100644
              if (userInfo != null) {
                  if (profileActivity.getMessagesController().isUserNoForwards(userInfo)) {
                      if (fwdRestrictedHint != null) {
-@@ -5224,8 +5227,9 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -5306,8 +5309,9 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                          if (message != null) {
                              profileActivity.getSendMessagesHelper().sendMessage(SendMessagesHelper.SendMessageParams.of(message.toString(), did, null, null, null, true, null, null, null, true, 0, 0, null, false));
                          }
@@ -66,7 +66,7 @@ index cbf1968705..46a89472b9 100644
                      fragment1.finishFragment();
                      UndoView undoView = null;
                      if (profileActivity instanceof ProfileActivity) {
-@@ -5987,6 +5991,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -6070,6 +6074,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
      }
  
      private void updateStoriesPinButton() {

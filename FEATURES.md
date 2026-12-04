@@ -313,7 +313,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 | id | feature | status | details |
 | --- | --- | --- | --- |
-| FI035 | bottom tabs | inherited | bottom tabs: 🐶 compact mode, reorder and pick tabs (news, contacts, calls, settings, profile), hide bar entirely, hide on scroll |
+| FI035 | bottom tabs | inherited | bottom tabs: 🐶 compact mode, reorder and pick tabs (news, contacts, calls, settings, profile), hide bar entirely, hide on scroll (chats, news) |
 | FI036 | bottom tabs | inherited | bottom tabs: material design 3 style with a pill indicator behind the selected icon |
 | FI037 | double-tap account tab to switch to next account | inherited | double-tap account tab to switch to next account |
 | FI038 | long-tap "chats" tab to pick folder from menu | inherited | long-tap "chats" tab to pick folder from menu |
@@ -333,6 +333,11 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 | FI052 | interactive chat preview | inherited | interactive chat preview (long-tap avatar): tappable bubbles, no tap-to-expand |
 | FI053 | community display modes | inherited | 🐶 community display modes: regular / open on avatar long-tap / invisible |
 | FI054 | "select all" in the chat selection three-dot menu | inherited | "select all" in the chat selection three-dot menu (selects all loaded chats in the current folder tab) |
+| FI216 | news in the navigation drawer | inherited | 🐶 news item, opens the news feed as a standalone page |
+| FI217 | remembered news feed | inherited | 🐶 news tab remembers the last selected feed (for you / added) |
+| FI218 | news reactions and comments | inherited | 🐶 news: interactive reactions bar and comments button under expanded posts |
+| FI219 | save not yet downloaded media | inherited | "Save to Gallery" / "Save to Downloads" for not yet downloaded media (downloads first, also in albums and selection mode) |
+| FI220 | disable telemetry | inherited | 🐶 disable telemetry (read metrics and feed events; likes/dislikes still go) |
 
 ### chats
 
@@ -893,7 +898,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E353 | mirror-front-video-message | active | mirror the front round video camera |  |
 | E354 | disable-link-previews | active | disable link previews |  |
 | E355 | send-link-preview-media | active | send media from the link preview menu |  |
-| E356 | wallet-engine-source-build | active | build patched wallet-engine from source |  |
+| E356 | wallet-engine-source-build | replaced | build patched wallet-engine from source | replaced by inugram's `misc/wallet-engine-source-build`, see I533 (2026-12-05) |
 | E357 | attach-camera-exposure | active | attach camera exposure buttons and resolution presets |  |
 | E358 | tablet-mode | active | tablet mode: on, off or automatic |  |
 | E359 | glass-glare-styles | active | glass glare styles |  |
@@ -1014,11 +1019,11 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E474 | currency-lens | active | highlight and convert prices in messages |  |
 | E475 | non-island-dictation-and-news-tabs | active | fix dictation icon tint and news indicator padding in non-island mode |  |
 
-### patches: inugram (532)
+### patches: inugram (549)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
-| I001 | attach-panel-close | active | prevent the app from getting stuck when closing the attach panel before it fully opens |  |
+| I001 | attach-panel-close | removed | prevent the app from getting stuck when closing the attach panel before it fully opens | removed by inugram in its Telegram 13.4.4 update (2026-12-05) |
 | I002 | attach-panel-perf | active | improve attach sheet performance |  |
 | I003 | clickable-behind-bottom-bar | replaced | make area to the left/right of the bottom bar tabs click-through | reworked in the fade view fix (2026-05-08, 234412129) |
 | I004 | dialogs-list-scrolling | active | fix some glitches with the pull-to-reveal-archive mode in dialogs list |  |
@@ -1240,7 +1245,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | I220 | photo-viewer-keyboard-dismiss | active | fix photo viewer dismissing keyboard (and also breaking close animation target), by essentially… |  |
 | I221 | owner-admin-check-npe | active | fix rare NPE in MessageController.isAdmin/isOwner |  |
 | I222 | restore-comments-thread | active | fix comments/topic thread restored as plain discussion group/chat after recreation |  |
-| I223 | spoiler-tile-blink | active | fix 12.8 issue where spoilers blink when scrolling |  |
+| I223 | spoiler-tile-blink | removed | fix 12.8 issue where spoilers blink when scrolling | removed by inugram in its Telegram 13.4.4 update (2026-12-05) |
 | I224 | deeplink-album-member-anchor | active | fix deeplinking to a non-primary album member sometimes mis-anchoring |  |
 | I225 | biometric-confirmation | active | client-side biometric confirmation in various places |  |
 | I226 | paint-outlined-text-style | merged | outlined text style for painter | 100% of its code is still found (2026-07-04, 80e1c898d) |
@@ -1302,7 +1307,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | I282 | profile-menu-duplicate-actions | active | duplicate edit-info and profile-photo actions in the standalone self-profile overflow menu |  |
 | I283 | album-caption-link-ripple | active | fix link ripple in album captions |  |
 | I284 | recyclerview-prelayout-space-change | active | fix chat list drifting off the input when hiding keyboard during a message animation |  |
-| I285 | save-uncached-documents-to-downloads | active | save uncached documents to Downloads on the first attempt |  |
+| I285 | save-uncached-documents-to-downloads | replaced | save uncached documents to Downloads on the first attempt | replaced by `feature/save-uncached-media`, see I540 (2026-12-05) |
 | I286 | album-caption-spoiler-reset | active | fix revealed album caption spoilers re-hiding after scroll |  |
 | I287 | story-privacy-hint-npe | active | fix crash tapping the story privacy badge when the poster has no first name |  |
 | I288 | preview-rotation-black-screen | active | fix black screen when rotating the screen with a chat preview open |  |
@@ -1506,7 +1511,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | I486 | send-server-error-bulletin | active | show a bulletin when the server keeps failing to deliver a message |  |
 | I487 | send-sticker-without-pack | active | send stickers without their sticker pack |  |
 | I488 | debug-mentions | active | temporary patch with extra debug logs for mentions |  |
-| I489 | bitmaps-cache-recycled-shared-bitmaps | active | fix crash compressing recycled bitmap after cancelled sticker cache generation |  |
+| I489 | bitmaps-cache-recycled-shared-bitmaps | upstream | fix crash compressing recycled bitmap after cancelled sticker cache generation | Telegram 13.4.4 rewrote the compression wait and checks recycled bitmaps (2026-12-05) |
 | I490 | profile-media-undock-rows-hidden | active | fix profile rows hidden while media undock |  |
 | I491 | widget-resize-at-chat-bottom | active | keep chat pinned to bottom when the last widget resizes |  |
 | I492 | stale-wallpaper-load | active | drop stale async wallpaper loads that overwrite a newer theme's wallpaper |  |
@@ -1550,6 +1555,23 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | I530 | compact-sticker-name-status | active | fix emoji status and topic chip position on stickers in compact mode |  |
 | I531 | star-gift-upgrade-peer | active | fix prepaid gift upgrade failing with STARGIFT_PEER_INVALID |  |
 | I532 | tag-editor-compact-mode | active | fix member tag editor preview in compact mode |  |
+| I533 | wallet-engine-source-build | active | build the wallet engine from source as a rust bundle |  |
+| I534 | call-background-rotation-gap | active | fix a gap in the call background after rotation |  |
+| I535 | reconnect-on-foreground | active | restart connection attempts when the app returns from background |  |
+| I536 | profile-photo-counter-overlap | active | keep the expanded profile photo counter off the edit button |  |
+| I537 | profile-shared-media-recycle-crash | active | fix a profile crash when shared media reappears before layout |  |
+| I538 | debug-dialogs-list | active | debug helpers for the dialogs list |  |
+| I539 | emoji-comment-button-over-reply | active | keep the comment button of emoji-only posts off the reply panel |  |
+| I540 | save-uncached-media | active | save not yet downloaded media to Gallery and Downloads |  |
+| I541 | news-standalone | active | open news as a standalone page from the drawer |  |
+| I542 | news-feed-offthread-messages | active | build news feed messages off the main thread |  |
+| I543 | news-post-text-redraw | active | stop animated emoji redrawing whole news posts every frame |  |
+| I544 | disable-telemetry | active | toggle to disable news read metrics and feed events |  |
+| I545 | news-remember-feed | active | remember the selected news feed |  |
+| I546 | news-hide-tabs-on-scroll | active | hide bottom tabs while scrolling the news feed |  |
+| I547 | news-post-bottom-gap | active | fix the empty space under the newest post opened from news |  |
+| I548 | news-post-footer | active | reactions bar and comments button under expanded news posts |  |
+| I549 | news-text-action-ripple | active | stop news posts lighting up when a tap does not open them |  |
 
 ## docs
 

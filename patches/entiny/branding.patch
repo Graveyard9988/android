@@ -171,10 +171,10 @@ index 9ecb2661f5..7f38e11284 100644
  
              <intent-filter>
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-index 245b36d8e6..066cd524a8 100644
+index 918eeb7eef..3a27f6f40c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-@@ -3762,7 +3762,7 @@ public class AndroidUtilities {
+@@ -3782,7 +3782,7 @@ public class AndroidUtilities {
          }
          File storageDir = null;
          if (Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState())) {
@@ -272,10 +272,10 @@ index 28d73e413f..6ce2a28696 100644
          }
          if (hasOldFolder) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
-index 371a5e4715..4df0048295 100644
+index 082cd9d89a..f7005c08b1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
-@@ -2481,14 +2481,14 @@ public class ImageLoader {
+@@ -2515,14 +2515,14 @@ public class ImageLoader {
                      try {
                          if (ApplicationLoader.applicationContext.getExternalMediaDirs().length > 0) {
                              publicMediaDir = getPublicStorageDir();
@@ -292,7 +292,7 @@ index 371a5e4715..4df0048295 100644
                  } else {
                      boolean isSdCard = !TextUtils.isEmpty(SharedConfig.storageCacheDir) && path.getAbsolutePath().startsWith(SharedConfig.storageCacheDir);
                      if (!isSdCard) {
-@@ -2497,7 +2497,7 @@ public class ImageLoader {
+@@ -2531,7 +2531,7 @@ public class ImageLoader {
                              path = ApplicationLoader.applicationContext.getExternalFilesDir(null);
                          }
                      }
@@ -301,7 +301,7 @@ index 371a5e4715..4df0048295 100644
                  }
                  telegramPath.mkdirs();
  
-@@ -2507,7 +2507,7 @@ public class ImageLoader {
+@@ -2541,7 +2541,7 @@ public class ImageLoader {
                          File dir = dirs.get(a);
                          if (dir != null && !TextUtils.isEmpty(SharedConfig.storageCacheDir) && dir.getAbsolutePath().startsWith(SharedConfig.storageCacheDir)) {
                              path = dir;
@@ -351,10 +351,10 @@ index fae1442223..b5d7ad480d 100644
  
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index d5326b7852..b94ec2d0f5 100644
+index e7805d3410..ebf8b52827 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -5876,7 +5876,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -5814,7 +5814,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
              if (Build.VERSION.SDK_INT >= 29) {
                  final ContentValues cv = new ContentValues();
                  final Uri uriToInsert = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
@@ -363,7 +363,7 @@ index d5326b7852..b94ec2d0f5 100644
                  cv.put(MediaStore.MediaColumns.RELATIVE_PATH, dirDest + File.separator);
                  cv.put(MediaStore.Downloads.DISPLAY_NAME, filename);
                  cv.put(MediaStore.MediaColumns.MIME_TYPE, outputMime);
-@@ -5898,7 +5898,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -5836,7 +5836,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                      }
                  }
              } else {
@@ -372,7 +372,7 @@ index d5326b7852..b94ec2d0f5 100644
                  destDir.mkdirs();
                  File destFile = new File(destDir, filename);
                  if (!destFile.exists()) {
-@@ -6118,11 +6118,11 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -6056,11 +6056,11 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                      } else {
                          File destFile;
                          if (type == 0) {
@@ -386,7 +386,7 @@ index d5326b7852..b94ec2d0f5 100644
                              destFile.mkdirs();
                              destFile = new File(destFile, AndroidUtilities.generateFileName(1, FileLoader.getFileExtension(sourceFile)));
                          } else {
-@@ -6132,7 +6132,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -6070,7 +6070,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                              } else {
                                  dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC);
                              }
@@ -395,7 +395,7 @@ index d5326b7852..b94ec2d0f5 100644
                              dir.mkdirs();
                              destFile = new File(dir, name);
                              if (destFile.exists()) {
-@@ -6277,7 +6277,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -6215,7 +6215,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                      final String filename = AndroidUtilities.generateFileName(0, "jpg");
                      final ContentValues cv = new ContentValues();
                      final Uri uriToInsert = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
@@ -404,7 +404,7 @@ index d5326b7852..b94ec2d0f5 100644
                      cv.put(MediaStore.MediaColumns.RELATIVE_PATH, dirDest + File.separator);
                      cv.put(MediaStore.Images.Media.DISPLAY_NAME, filename);
                      cv.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
-@@ -6299,7 +6299,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -6237,7 +6237,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                          }
                      }
                  } else {
@@ -413,7 +413,7 @@ index d5326b7852..b94ec2d0f5 100644
                      destDir.mkdirs();
                      File destFile = new File(destDir, AndroidUtilities.generateFileName(0, "jpg"));
                      if (!destFile.exists()) {
-@@ -6430,7 +6430,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -6368,7 +6368,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                      filename = AndroidUtilities.generateFileName(0, extension);
                  }
                  uriToInsert = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
@@ -422,7 +422,7 @@ index d5326b7852..b94ec2d0f5 100644
                  contentValues.put(MediaStore.MediaColumns.RELATIVE_PATH, dirDest + File.separator);
                  contentValues.put(MediaStore.Images.Media.DISPLAY_NAME, filename);
                  contentValues.put(MediaStore.Images.Media.MIME_TYPE, mimeType);
-@@ -6438,7 +6438,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -6376,7 +6376,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                  if (filename == null) {
                      filename = AndroidUtilities.generateFileName(1, extension);
                  }
@@ -431,7 +431,7 @@ index d5326b7852..b94ec2d0f5 100644
                  contentValues.put(MediaStore.MediaColumns.RELATIVE_PATH, dirDest + File.separator);
                  uriToInsert = MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
                  contentValues.put(MediaStore.Video.Media.DISPLAY_NAME, filename);
-@@ -6446,7 +6446,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -6384,7 +6384,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                  if (filename == null) {
                      filename = sourceFile.getName();
                  }
@@ -440,7 +440,7 @@ index d5326b7852..b94ec2d0f5 100644
                  contentValues.put(MediaStore.MediaColumns.RELATIVE_PATH, dirDest + File.separator);
                  uriToInsert = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
                  contentValues.put(MediaStore.Downloads.DISPLAY_NAME, filename);
-@@ -6454,7 +6454,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -6392,7 +6392,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                  if (filename == null) {
                      filename = sourceFile.getName();
                  }
@@ -450,10 +450,10 @@ index d5326b7852..b94ec2d0f5 100644
                  uriToInsert = MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
                  contentValues.put(MediaStore.Audio.Media.DISPLAY_NAME, filename);
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
-index 94904ea24f..b0c10043d0 100644
+index 604718a57a..3a356005c2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
-@@ -1547,10 +1547,10 @@ public class SharedConfig {
+@@ -1537,10 +1537,10 @@ public class SharedConfig {
      public static void checkSaveToGalleryFiles() {
          Utilities.globalQueue.postRunnable(() -> {
              try {
@@ -468,10 +468,10 @@ index 94904ea24f..b0c10043d0 100644
  
                  if (!BuildVars.NO_SCOPED_STORAGE) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java
-index 4a02611556..86cc0793bb 100644
+index 969ef6d321..4a60246c63 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java
-@@ -1363,10 +1363,11 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
+@@ -1412,10 +1412,11 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
  
          ListItem fs;
          try {
@@ -486,10 +486,10 @@ index 4a02611556..86cc0793bb 100644
                  fs.icon = R.drawable.files_folder;
                  fs.file = telegramPath;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 07760d2571..2ec2e26ffa 100644
+index 6754bfedb6..7fe7d917a8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3447,6 +3447,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3458,6 +3458,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              } else {
                  statusDrawable = new AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable(null, dp(26));
                  statusDrawable.center = true;
@@ -500,7 +500,7 @@ index 07760d2571..2ec2e26ffa 100644
                  logoDrawable = context.getResources().getDrawable(R.drawable.telegram_logo_2).mutate();
                  logoDrawable.setBounds(0, dp(2), logoDrawable.getIntrinsicWidth(), dp(2) + logoDrawable.getIntrinsicHeight());
                  // a new drawable (also when the view is recreated after a theme switch made elsewhere): remember its tint, the
-@@ -14658,4 +14662,4 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14677,4 +14681,4 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          keys.add(Theme.key_actionBarDefaultSubmenuItem);
          keys.add(Theme.key_actionBarDefaultSubmenuBackground);
      }
@@ -883,7 +883,7 @@ index acec6de2c4..b1e124784b 100644
          <item name="android:windowSplashScreenBackground">?android:windowBackground</item>
      </style>
 diff --git a/TMessagesProj/src/main/res/values/strings.xml b/TMessagesProj/src/main/res/values/strings.xml
-index 00eeb6a913..d2487dec34 100644
+index 9f392dedca..af1314e70b 100644
 --- a/TMessagesProj/src/main/res/values/strings.xml
 +++ b/TMessagesProj/src/main/res/values/strings.xml
 @@ -1,7 +1,7 @@

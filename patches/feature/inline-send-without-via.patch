@@ -20,18 +20,18 @@ index 95663960b5..af7f2410f3 100644
                          notifyDataSetChanged();
                          delegate.needChangePanelVisibility(true);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 047fdb4fde..1f996ed8f8 100644
+index 7f8d70e389..78c701dde3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -386,6 +386,7 @@ import desu.inugram.InuConfig;
- import desu.inugram.helpers.chat.ChatHelper;
+@@ -388,6 +388,7 @@ import desu.inugram.helpers.chat.ChatHelper;
  import desu.inugram.helpers.chat.ChatActionsHelper;
+ import desu.inugram.helpers.chat.MentionHelper;
  import desu.inugram.helpers.search.SearchFilterHelper;
 +import desu.inugram.helpers.chat.InlineResultHelper;
- import desu.inugram.helpers.chat.MentionHelper;
  
  @SuppressWarnings("unchecked")
-@@ -1696,7 +1697,22 @@ public class ChatActivity extends BaseFragment implements
+ public class ChatActivity extends BaseFragment implements
+@@ -1697,7 +1698,22 @@ public class ChatActivity extends BaseFragment implements
              if (index < 0 || index >= botContextResults.size()) {
                  return;
              }
@@ -55,7 +55,7 @@ index 047fdb4fde..1f996ed8f8 100644
          }
      };
  
-@@ -7678,6 +7694,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -7696,6 +7712,9 @@ public class ChatActivity extends BaseFragment implements
                      return;
                  }
                  TLRPC.BotInlineResult result = (TLRPC.BotInlineResult) object;
@@ -65,7 +65,7 @@ index 047fdb4fde..1f996ed8f8 100644
                  if (currentEncryptedChat != null) {
                      int error = 0;
                      if (result.send_message instanceof TLRPC.TL_botInlineMessageMediaAuto && "game".equals(result.type)) {
-@@ -7762,6 +7781,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -7780,6 +7799,10 @@ public class ChatActivity extends BaseFragment implements
                  int len = mentionContainer.getAdapter().getResultLength();
                  return ChatHelper.maybeHandleMentionLongTap(this, chatActivityEnterView, (TLRPC.User) object, start, len);
              }
@@ -76,7 +76,7 @@ index 047fdb4fde..1f996ed8f8 100644
              if (!mentionContainer.getAdapter().isLongClickEnabled()) {
                  return false;
              }
-@@ -13293,7 +13316,24 @@ public class ChatActivity extends BaseFragment implements
+@@ -13319,7 +13342,24 @@ public class ChatActivity extends BaseFragment implements
          }
      }
  
@@ -101,7 +101,7 @@ index 047fdb4fde..1f996ed8f8 100644
          if (mentionContainer == null) {
              return;
          }
-@@ -13303,6 +13343,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -13329,6 +13369,10 @@ public class ChatActivity extends BaseFragment implements
          params.put("query_id", "" + result.query_id);
          params.put("bot", "" + uid);
          params.put("bot_name", mentionContainer.getAdapter().getContextBotName());
@@ -113,10 +113,10 @@ index 047fdb4fde..1f996ed8f8 100644
          chatActivityEnterView.setFieldText("");
          hideFieldPanel(false);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index be0b7d69ad..66da52a844 100644
+index d4bd9d94d1..f84aeda146 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -3011,6 +3011,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -3020,6 +3020,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
  
      public interface PhotoViewerProvider {
          default void inu_spoilerToggled() { }
@@ -124,7 +124,7 @@ index be0b7d69ad..66da52a844 100644
          PlaceProviderObject getPlaceForPhoto(MessageObject messageObject, TLRPC.FileLocation fileLocation, int index, boolean needPreview, boolean closing);
          ImageReceiver.BitmapHolder getThumbForPhoto(MessageObject messageObject, TLRPC.FileLocation fileLocation, int index);
          void willSwitchFromPhoto(MessageObject messageObject, TLRPC.FileLocation fileLocation, int index);
-@@ -7645,6 +7646,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -7654,6 +7655,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                      entry.hasSpoiler = !entry.hasSpoiler;
                      if (placeProvider != null) placeProvider.inu_spoilerToggled();
                  });

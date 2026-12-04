@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-index 628e37a7a8..dde35dfb00 100644
+index 23481c5421..9dd9c9afb5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-@@ -1412,7 +1412,15 @@ public class FilterTabsView extends FrameLayout {
+@@ -1418,7 +1418,15 @@ public class FilterTabsView extends FrameLayout {
      }
  
      public int getNextPageId(boolean forward) {
@@ -20,10 +20,10 @@ index 628e37a7a8..dde35dfb00 100644
  
      public void removeTabs() {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 6ab2db4e71..7ba7604f01 100644
+index 077b851700..f3d63efa92 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -13957,6 +13957,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -13965,6 +13965,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              return true;
          }
  

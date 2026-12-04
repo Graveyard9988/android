@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java b/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
-index f3cc5126f0..804f9c0dbe 100644
+index 2c568bfe84..fe583a51c1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
-@@ -414,6 +414,7 @@ public class RichMessageLayout {
+@@ -454,6 +454,7 @@ public class RichMessageLayout {
          }
          applyListPaddingFromBlocks();
          this.prev = null;
@@ -10,7 +10,7 @@ index f3cc5126f0..804f9c0dbe 100644
  
          if (typingAnimator != null) {
              for (int i = 0; i < blocks.size(); ++i) {
-@@ -432,6 +433,128 @@ public class RichMessageLayout {
+@@ -472,6 +473,128 @@ public class RichMessageLayout {
          snapshotForDetailsAnimation();
      }
  
@@ -140,10 +140,10 @@ index f3cc5126f0..804f9c0dbe 100644
          if (oldText == null || newText == null) return false;
          if (oldText.length() > newText.length()) return false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index f2e7204f18..ec1d5fc5f1 100644
+index 918de432e0..591d8accd9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -28666,6 +28666,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -28709,6 +28709,9 @@ public class ChatActivity extends BaseFragment implements
                      messageObject.reactionsChanged |= old.isBotPendingDraft && !messageObject.isBotPendingDraft;
                      desu.inugram.helpers.chat.ReactionDebugHelper.onMessageObjectReplaced(old, messageObject);
                      messageObject.copyStableParams(old);

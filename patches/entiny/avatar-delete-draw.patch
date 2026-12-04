@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 6d13bc52f9..25ff958d5b 100644
+index a9b94870c1..27dc6127da 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -6700,7 +6700,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -6718,7 +6718,9 @@ public class ChatActivity extends BaseFragment implements
                              canvas.scale(1f - getSideMenuAlpha(), 1f - getSideMenuAlpha(), imageReceiver.getImageX2(), imageReceiver.getImageY2());
                              canvas.translate(dp(24) * getSideMenuAlpha(), 0f);
                          }

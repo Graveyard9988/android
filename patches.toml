@@ -8,7 +8,7 @@ message = "Reserve stock resource paths for local build symlinks."
 [patches."entiny/inu-build-support.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-10-26T00:43:40+02:00"
-message = "build support stuff for fork-specific code: - added kotlin - bumped min sdk to 26, removed desugaring - versioning\n"
+message = "build support stuff for fork-specific code: - added kotlin - bumped min sdk to 26, removed desugaring - versioning"
 
 [patches."bugfix/photo-viewer-crop.patch"]
 author = "alina sireneva alina@tei.su"
@@ -58,7 +58,7 @@ message = "show all recent stickers\n"
 [patches."feature/bottom-tabs.patch"]
 author = "alina sireneva alina@tei.su"
 date = "2026-04-09T14:01:29+03:00"
-message = "bottom tabs tweaks: compact mode, hiding contacts, hiding it completely\n"
+message = "bottom tabs tweaks: compact mode, hiding contacts, hiding it completely"
 
 [patches."feature/minimize-sticker-creator.patch"]
 author = "alina sireneva alina@tei.su"
@@ -280,11 +280,6 @@ author = "alina sireneva alina@tei.su"
 date = "2026-04-10T05:17:27+03:00"
 message = "remember all clicked replies when jumping back via the down button in chat\n"
 
-[patches."bugfix/attach-panel-close.patch"]
-author = "alina sireneva alina@tei.su"
-date = "2026-04-20T00:37:37+03:00"
-message = "prevent the app from getting stuck when closing the attach panel before it fully opens\n"
-
 [patches."feature/max-chat-input-lines.patch"]
 author = "alina sireneva alina@tei.su"
 date = "2026-04-20T09:56:20+03:00"
@@ -313,12 +308,12 @@ message = "forward-port of the old (pre-12.6) mention and reaction indicators\n"
 [patches."feature/dialogs-fab.patch"]
 author = "alina sireneva alina@tei.su"
 date = "2026-04-20T17:00:53+03:00"
-message = "tweaks for the dialogs list fab\n"
+message = "tweaks for the dialogs list fab"
 
 [patches."feature/non-island-ui.patch"]
 author = "alina sireneva alina@tei.pet"
 date = "2026-07-23T12:29:15+04:00"
-message = "non-island ui in various parts of the app\n"
+message = "non-island ui in various parts of the app"
 
 [patches."feature/customize-text-classifier.patch"]
 author = "alina sireneva alina@tei.su"
@@ -398,7 +393,7 @@ message = "allow sending message to discussion group without joining\n"
 [patches."feature/voice-recorder.patch"]
 author = "alina sireneva alina@tei.su"
 date = "2026-04-12T23:42:54+03:00"
-message = "move the voice record button into attachments drawer\n"
+message = "move the voice record button into attachments drawer"
 
 [patches."hooks/admin-logs.patch"]
 author = "alina sireneva alina@tei.su"
@@ -588,7 +583,7 @@ message = "show custom emoji after regular in :shortcode emoji suggestion popup\
 [patches."feature/custom-font.patch"]
 author = "alina sireneva alina@tei.su"
 date = "2026-05-12T14:58:17+02:00"
-message = "force system font for ui\n"
+message = "force system font for ui"
 
 [patches."feature/profile-reduce-motion.patch"]
 author = "alina sireneva alina@tei.su"
@@ -935,11 +930,6 @@ author = "alina sireneva alina@tei.su"
 date = "2026-06-23T17:51:26+04:00"
 message = "Fix comments/topic thread restored as plain discussion group/chat after recreation\n"
 
-[patches."bugfix/spoiler-tile-blink.patch"]
-author = "alina sireneva alina@tei.su"
-date = "2026-06-24T20:44:34+04:00"
-message = "fix 12.8 issue where spoilers blink when scrolling\n"
-
 [patches."bugfix/deeplink-album-member-anchor.patch"]
 author = "alina sireneva alina@tei.su"
 date = "2026-06-25T02:42:26+04:00"
@@ -1220,11 +1210,6 @@ author = "alina sireneva alina@tei.pet"
 date = "2026-07-30T00:07:04+04:00"
 message = "Fix chat list drifting off the input when hiding keyboard during a message animation\n"
 
-[patches."bugfix/save-uncached-documents-to-downloads.patch"]
-author = "alina sireneva alina@tei.pet"
-date = "2026-07-30T03:08:57+04:00"
-message = "Save uncached documents to Downloads on the first attempt\n"
-
 [patches."entiny/save-stories.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-07-26T01:27:04+03:00"
@@ -1388,7 +1373,7 @@ message = "Add folder tab customization: indicator stroke, bottom placement, hid
 [patches."entiny/main-tabs-customize.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-08-22T01:30:15+03:00"
-message = "Add customizable bottom tabs: independent Contacts/Settings/Calls/Profile reorder and show/hide\n"
+message = "Add customizable bottom tabs: independent Contacts/Settings/Calls/Profile reorder and show/hide"
 
 [patches."entiny/remove-dump-canvas.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
@@ -1458,7 +1443,7 @@ message = "Fix cancelled video downloads restarting forever after streaming\n"
 [patches."feature/hd-bluetooth-call-audio.patch"]
 author = "alina sireneva alina@tei.pet"
 date = "2026-08-13T03:02:26+04:00"
-message = "Play call audio as media on Bluetooth to avoid the low-quality HFP profile\n"
+message = "Play call audio as media on Bluetooth to avoid the low-quality HFP profile"
 
 [patches."bugfix/video-bubble-progress.patch"]
 author = "alina sireneva alina@tei.pet"
@@ -1853,7 +1838,7 @@ message = "fix tgnet clock offset and stale requests after session reset\n"
 [patches."bugfix/background-pending-requests.patch"]
 author = "alina sireneva alina@tei.pet"
 date = "2026-10-09T01:38:18+02:00"
-message = "keep tgnet awake for pending requests in background\n"
+message = "keep tgnet awake for pending requests in background"
 
 [patches."bugfix/emoji-status-tabs.patch"]
 author = "alina sireneva alina@tei.pet"
@@ -1958,7 +1943,7 @@ message = "Dialogs list: forum search back, avatar tap opens profile, hidden ban
 [patches."entiny/hide-attach-emoji-premium-upsells.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-09-02T10:11:02+03:00"
-message = "Add toggles to hide premium upsells in the attach menu and emoji panel\n"
+message = "Add toggles to hide premium upsells in the attach menu and emoji panel"
 
 [patches."entiny/disable-call-rating.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
@@ -1988,7 +1973,7 @@ message = "fix various memory leaks in LaunchActivity\n"
 [patches."entiny/build-configuration.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-09-01T11:12:44+03:00"
-message = "entinyGram build configuration\n"
+message = "entinyGram build configuration"
 
 [patches."entiny/android-auto-cleanup.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
@@ -2013,7 +1998,7 @@ message = "launcher icons: concept set, round icon, old alias and splash theme\n
 [patches."entiny/save-self-destruct.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-07-26T01:24:46+03:00"
-message = "allow saving self-destructing media\n"
+message = "allow saving self-destructing media"
 
 [patches."entiny/round-recorder-60fps-and-exposure-lock.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
@@ -2088,7 +2073,7 @@ message = "Allow displaying GIFs as compact 120dp thumbnails\n"
 [patches."entiny/startup-optimizations.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-09-14T11:04:12+03:00"
-message = "Fast binary cache and eliminate redundant reload in LocaleController\n"
+message = "Fast binary cache and eliminate redundant reload in LocaleController"
 
 [patches."entiny/null-entities-guard.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
@@ -2128,12 +2113,12 @@ message = "Input message translation and enter view actions\n"
 [patches."entiny/local-folders.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-09-20T23:05:33+03:00"
-message = "\n"
+message = "Create local folders when the server folder slots are exhausted."
 
 [patches."entiny/folder-icons.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-09-20T23:05:51+03:00"
-message = "\n"
+message = "Add a custom folder icon picker to the folder editor."
 
 [patches."entiny/one-time-peek.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
@@ -2193,7 +2178,7 @@ message = "slow animated previews in chats\n"
 [patches."entiny/main-tabs-separate-search.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-10-21T12:29:22+03:00"
-message = "separate bottom search tab\n"
+message = "separate bottom search tab"
 
 [patches."entiny/clock-format.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
@@ -2223,7 +2208,7 @@ message = "Lay out full-width Material 3 bottom tabs and align their icons."
 [patches."entiny/device-spoof.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-09-30T16:27:38+03:00"
-message = "device spoof\n"
+message = "device spoof"
 
 [patches."entiny/ai-summary-inline.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
@@ -2287,8 +2272,8 @@ message = "entiny__always-show-downloads: always show the downloads button in th
 
 [patches."feature/chat-search-filters.patch"]
 author = "alina sireneva alina@tei.su"
-date = "2026-11-17T22:21:52+02:00"
-message = "support sender + media filters and \"show only matches\" in chat search\n"
+date = "2026-04-23T08:35:17+03:00"
+message = "support sender + media filters and \"show only matches\" in chat search\n\nAdd a media type filter and \"show only matches\" to chat search.\nAllow combining sender and media filters with demand-driven local pagination.\n\nCo-authored-by: Dubzer <me@dubzer.dev>"
 
 [patches."entiny/inapp-notification-vibration.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
@@ -2945,10 +2930,10 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-11-04T12:49:36+02:00"
 message = "Material 3 sections in dialogs\n"
 
-[patches."entiny/wallet-engine-source-build.patch"]
+[patches."misc/wallet-engine-source-build.patch"]
 author = "alina sireneva alina@tei.pet"
 date = "2026-11-03T18:33:11+04:00"
-message = "build patched wallet-engine from source\n"
+message = "build patched wallet-engine from source"
 
 [patches."entiny/tablet-mode.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
@@ -2973,7 +2958,7 @@ message = "[+] camera exposure and AE lock for the round-video engine\n"
 [patches."entiny/attach-camera-exposure.patch"]
 author = "xmogdemaybe xmogdelegenda@gmail.com"
 date = "2026-11-04T22:15:17+04:00"
-message = "[+] attach camera exposure buttons and resolution presets\n"
+message = "[+] attach camera exposure buttons and resolution presets"
 
 [patches."entiny/round-video-512p.patch"]
 author = "xmogdemaybe xmogdelegenda@gmail.com"
@@ -3035,11 +3020,6 @@ author = "alina sireneva alina@tei.pet"
 date = "2026-11-13T01:04:24+02:00"
 message = "add option to hide bottom tabs on scroll\n"
 
-[patches."bugfix/bitmaps-cache-recycled-shared-bitmaps.patch"]
-author = "alina sireneva alina@tei.pet"
-date = "2026-11-08T17:04:28+04:00"
-message = "fix crash compressing recycled bitmap after cancelled sticker cache generation\n"
-
 [patches."bugfix/profile-media-undock-rows-hidden.patch"]
 author = "alina sireneva alina@tei.pet"
 date = "2026-11-09T00:08:20+04:00"
@@ -3063,7 +3043,7 @@ message = "Save selected files from profile media and search\n"
 [patches."entiny/auto-marquee.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-11-13T01:05:14+02:00"
-message = "Auto-scrolling titles and centered chat header\n"
+message = "Auto-scrolling titles and centered chat header"
 
 [patches."entiny/chat-header-light-colors.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
@@ -3098,7 +3078,7 @@ message = "various fixes for stale unread reactions\n"
 [patches."entiny/ios-input-bar.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-11-12T16:50:34+02:00"
-message = "Add the iOS-style input bar and keep its layout and glass lightweight.\n"
+message = "Add the iOS-style input bar and keep its layout and glass lightweight."
 
 [patches."entiny/action-button-style.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
@@ -3178,7 +3158,7 @@ message = "wallet: view address in explorer from profile card and My Money menu\
 [patches."bugfix/non-selected-account-media.patch"]
 author = "alina sireneva alina@tei.pet"
 date = "2026-11-10T20:20:09+04:00"
-message = "load media and search through the owning account on a non-selected account\n"
+message = "load media and search through the owning account on a non-selected account"
 
 [patches."hooks/fragment-lifecycle.patch"]
 author = "alina sireneva alina@tei.pet"
@@ -3223,7 +3203,7 @@ message = "qr scanner: scan from gallery\n"
 [patches."bugfix/webm-stream-lost-wakeup.patch"]
 author = "alina sireneva alina@tei.pet"
 date = "2026-11-17T22:28:32+02:00"
-message = "fix animated sticker stream hanging forever when download finishes during read\n"
+message = "fix animated sticker stream hanging forever when download finishes during read"
 
 [patches."bugfix/xml-referenced-strings.patch"]
 author = "alina sireneva alina@tei.pet"
@@ -3318,7 +3298,7 @@ message = "make voice recorder dust follow the theme color\n"
 [patches."feature/voice-dust-litemode.patch"]
 author = "alina sireneva alina@tei.pet"
 date = "2026-11-30T18:26:59+04:00"
-message = "respect lite mode dust deletion effect in voice recorder\n"
+message = "respect lite mode dust deletion effect in voice recorder"
 
 [patches."bugfix/preview-stale-insets.patch"]
 author = "alina sireneva alina@tei.pet"
@@ -3453,7 +3433,7 @@ message = "Keep real Premium apart from local Premium so reaction limits follow 
 [patches."entiny/ios-tab-glint.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-11-19T16:50:51+02:00"
-message = "Flash the selected iOS tab briefly when tapped.\n"
+message = "Flash the selected iOS tab briefly when tapped."
 
 [patches."entiny/ios-glass-customization.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
@@ -3553,7 +3533,7 @@ message = "Fix a crash when opening a video on devices where AppCompat fails its
 [patches."entiny/attach-menu-hide.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-11-26T20:27:47+02:00"
-message = "Hides the camera preview, record button and attach tabs from the attach menu.\n"
+message = "Hides the camera preview, record button and attach tabs from the attach menu."
 
 [patches."entiny/ios-profile.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
@@ -3644,6 +3624,86 @@ message = "fix prepaid gift upgrade failing with STARGIFT_PEER_INVALID"
 author = "alina sireneva alina@tei.pet"
 date = "2026-12-02T22:14:17+04:00"
 message = "fix member tag editor preview in compact mode"
+
+[patches."bugfix/call-background-rotation-gap.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-03T18:11:22+04:00"
+message = "fix black corners showing while the call background rotates"
+
+[patches."bugfix/reconnect-on-foreground.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-03T21:05:29+04:00"
+message = "fix long connecting state after returning to the app"
+
+[patches."bugfix/profile-photo-counter-overlap.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-03T21:17:36+04:00"
+message = "fix photo counter overlapping the edit button in the expanded profile photo"
+
+[patches."bugfix/profile-shared-media-recycle-crash.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-04T10:48:13+04:00"
+message = "fix crash when the shared media row is removed and re-added before the profile list lays out"
+
+[patches."misc/debug-dialogs-list.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-04T11:01:43+04:00"
+message = "debug logs for dialogs list contents on folder tab switches"
+
+[patches."bugfix/emoji-comment-button-over-reply.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-04T11:11:27+04:00"
+message = "fix comment button overlapping the reply panel on emoji-only channel posts"
+
+[patches."feature/save-uncached-media.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-07-30T03:08:57+04:00"
+message = "Save not yet downloaded media to Gallery and Downloads"
+
+[patches."feature/news-standalone.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-04T12:58:26+04:00"
+message = "feat: news as a standalone page from the drawer"
+
+[patches."bugfix/news-feed-offthread-messages.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-04T15:02:21+04:00"
+message = "fix: build news feed messages off the main thread"
+
+[patches."bugfix/news-post-text-redraw.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-04T15:02:21+04:00"
+message = "fix: animated emoji redrawing whole news posts every frame"
+
+[patches."debloat/disable-telemetry.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-04T20:32:36+04:00"
+message = "disable telemetry: read metrics and feed events"
+
+[patches."feature/news-remember-feed.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-04T21:29:07+04:00"
+message = "feat: remember selected news feed"
+
+[patches."feature/news-hide-tabs-on-scroll.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-04T21:32:23+04:00"
+message = "feat: hide bottom tabs on news feed scroll"
+
+[patches."bugfix/news-post-bottom-gap.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-04T22:07:07+04:00"
+message = "fix: post opened from news floats mid-screen when it is the newest"
+
+[patches."feature/news-post-footer.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-04T23:01:45+04:00"
+message = "feat: reactions and comments under expanded news posts"
+
+[patches."bugfix/news-text-action-ripple.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-04T23:09:00+04:00"
+message = "fix: tapping links or spoilers in news posts lights up the whole row"
 
 [patches."entiny/currency-lens.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"

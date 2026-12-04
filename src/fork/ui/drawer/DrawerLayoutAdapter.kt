@@ -16,6 +16,7 @@ import desu.inugram.helpers.security.GhostHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MediaDataController
+import org.telegram.messenger.MessagesController
 import org.telegram.messenger.R
 import org.telegram.messenger.SharedConfig
 import org.telegram.messenger.UserConfig
@@ -138,8 +139,9 @@ class DrawerLayoutAdapter(
                     items.add(Item(ITEM_RECENT_CHATS, LocaleController.getString(R.string.InuRecentChats), R.drawable.msg_recent))
                 DrawerMenuConfig.Item.BOOKMARKS ->
                     if (entry.item.isFeatureOn) items.add(Item(ITEM_BOOKMARKS, LocaleController.getString(R.string.InuBookmarks), R.drawable.msg_fave))
-                DrawerMenuConfig.Item.FEED ->
-                    items.add(Item(ITEM_FEED, LocaleController.getString(R.string.NewsTitle), R.drawable.msg_channel))
+                DrawerMenuConfig.Item.NEWS -> if (MessagesController.getInstance(UserConfig.selectedAccount).newsFeedAllowed()) {
+                    items.add(Item(ITEM_NEWS, LocaleController.getString(R.string.NewsTitle), entry.item.iconRes))
+                }
                 DrawerMenuConfig.Item.ARCHIVE ->
                     if (PullActionHelper.shouldShowArchiveEntry(UserConfig.selectedAccount)) {
                         items.add(Item(ITEM_ARCHIVE, LocaleController.getString(R.string.ArchivedChats), R.drawable.msg_archive))
@@ -185,7 +187,7 @@ class DrawerLayoutAdapter(
         const val ITEM_ARCHIVE = 18
         const val ITEM_GHOST = 19
         const val ITEM_NEW_CHANNEL = 20
-        const val ITEM_FEED = 21
+        const val ITEM_NEWS = 21
         const val ITEM_RECENT_CHATS = 22
         const val ITEM_ENTINY_SETTINGS = 23
         const val ITEM_RESTART_APP = 24

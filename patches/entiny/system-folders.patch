@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index b35200297c..d4e3d40a99 100644
+index 153a36c94e..a0287724e1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -1173,6 +1173,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -1179,6 +1179,9 @@ public class MessagesController extends BaseController implements NotificationCe
              if (desu.inugram.helpers.dialogs.FolderMembershipHelper.isLocallyIncluded(accountInstance.getCurrentAccount(), id, dialogId)) {
                  return true;
              }
@@ -12,7 +12,7 @@ index b35200297c..d4e3d40a99 100644
              if (d.folder_id != 0 && (flags & DIALOG_FILTER_FLAG_EXCLUDE_ARCHIVED) != 0) {
                  return false;
              }
-@@ -2103,6 +2106,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -2110,6 +2113,7 @@ public class MessagesController extends BaseController implements NotificationCe
                      putUsers(users, true);
                      putChats(chats, true);
                      dialogFiltersLoaded = true;
@@ -20,7 +20,7 @@ index b35200297c..d4e3d40a99 100644
                      getNotificationCenter().postNotificationName(NotificationCenter.dialogFiltersUpdated);
                      if (remote == 0) {
                          loadRemoteFilters(false);
-@@ -2487,6 +2491,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -2494,6 +2498,7 @@ public class MessagesController extends BaseController implements NotificationCe
      public void removeFilter(DialogFilter filter) {
          dialogFilters.remove(filter);
          dialogFiltersById.remove(filter.id);
@@ -29,10 +29,10 @@ index b35200297c..d4e3d40a99 100644
              saveUnreadOnlyFilters();
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 1dfd8d422f..55820e1554 100644
+index 43542a3de0..4899b69211 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -3120,7 +3120,8 @@ public class MessagesStorage extends BaseController {
+@@ -3734,7 +3734,8 @@ public class MessagesStorage extends BaseController {
                      FileLog.d("bots = " + bots[b][0] + ", " + bots[b][1]);
                  }
              }*/
@@ -42,7 +42,7 @@ index 1dfd8d422f..55820e1554 100644
                  final boolean isFilter = a < N;
                  final boolean isMain = a == N;
                  final boolean isArchive = a == N + 1;
-@@ -3128,7 +3129,7 @@ public class MessagesStorage extends BaseController {
+@@ -3742,7 +3743,7 @@ public class MessagesStorage extends BaseController {
                  MessagesController.DialogFilter filter;
                  int flags;
                  if (a < N) {
@@ -51,7 +51,7 @@ index 1dfd8d422f..55820e1554 100644
                      if (filter.pendingUnreadCount >= 0) {
                          continue;
                      }
-@@ -3861,7 +3862,16 @@ public class MessagesStorage extends BaseController {
+@@ -4476,7 +4477,16 @@ public class MessagesStorage extends BaseController {
          storageQueue.postRunnable(() -> deleteDialogFilterInternal(filter));
      }
  
@@ -68,7 +68,7 @@ index 1dfd8d422f..55820e1554 100644
          storageQueue.postRunnable(() -> {
              saveDialogFilterInternal(filter, atBegin, peers);
              calcUnreadCounters(false);
-@@ -3901,6 +3911,7 @@ public class MessagesStorage extends BaseController {
+@@ -4516,6 +4526,7 @@ public class MessagesStorage extends BaseController {
      }
  
      public void saveDialogFiltersOrder() {
@@ -76,7 +76,7 @@ index 1dfd8d422f..55820e1554 100644
          ArrayList<MessagesController.DialogFilter> filtersFinal = new ArrayList<>(getMessagesController().dialogFilters);
          storageQueue.postRunnable(() -> {
              dialogFilters.clear();
-@@ -6722,7 +6733,8 @@ public class MessagesStorage extends BaseController {
+@@ -7377,7 +7388,8 @@ public class MessagesStorage extends BaseController {
              }
          }*/
  
@@ -86,7 +86,7 @@ index 1dfd8d422f..55820e1554 100644
              final boolean isFilter = a < N;
              final boolean isMain = a == N;
              final boolean isArchive = a == N + 1;
-@@ -6731,7 +6743,7 @@ public class MessagesStorage extends BaseController {
+@@ -7386,7 +7398,7 @@ public class MessagesStorage extends BaseController {
              MessagesController.DialogFilter filter;
              int flags;
              if (a < N) {
@@ -95,7 +95,7 @@ index 1dfd8d422f..55820e1554 100644
                  if (filter.pendingUnreadCount < 0) {
                      continue;
                  }
-@@ -18494,8 +18506,9 @@ public class MessagesStorage extends BaseController {
+@@ -19379,8 +19391,9 @@ public class MessagesStorage extends BaseController {
  
      public void resetAllUnreadCounters(boolean muted) {
          if (muted && FolderHelper.isMuteFilteringActive()) muted = false;
@@ -108,7 +108,7 @@ index 1dfd8d422f..55820e1554 100644
                  if ((filter.flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) != 0) {
                      filter.pendingUnreadCount = -1;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java
-index 7642fa4866..0dcb67cfbf 100644
+index f5bbd9a175..ec624f23fa 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java
 @@ -187,6 +187,7 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe

@@ -11,10 +11,10 @@ index 4441e841c0..b66d04409b 100644
          return state != null && !state.isTodayEmpty();
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 2517713e77..8784d7eea6 100644
+index 4349eba5fe..3ba78f1ff3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -8920,6 +8920,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -8944,6 +8944,7 @@ public class MessagesController extends BaseController implements NotificationCe
                  AndroidUtilities.runOnUIThread(() -> applyServerSuggestions(null, null, null));
              } else if (response instanceof TLRPC.TL_help_promoData) {
                  TLRPC.TL_help_promoData res = (TLRPC.TL_help_promoData) response;

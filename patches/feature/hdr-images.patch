@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index f9d7569dc6..a4cac9d6d5 100644
+index 36a79f8c0a..c6368ed975 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 @@ -888,7 +888,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
@@ -22,7 +22,7 @@ index f9d7569dc6..a4cac9d6d5 100644
      private boolean rightImageIsVideo;
      private boolean centerImageTransformLocked = false;
      private Matrix centerImageTransform = new Matrix();
-@@ -7913,6 +7913,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -7922,6 +7922,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  if (paintingOverlay.getVisibility() == View.VISIBLE) {
                      containerView.requestLayout();
                  }
@@ -30,7 +30,7 @@ index f9d7569dc6..a4cac9d6d5 100644
              }
              if (imageReceiver == centerImage && set && placeProvider != null && placeProvider.scaleToFill() && !ignoreDidSetImage && sendPhotoType != SELECT_TYPE_AVATAR && sendPhotoType != SELECT_TYPE_STICKER) {
                  if (!wasLayout) {
-@@ -16136,6 +16137,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -16150,6 +16151,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          }
  
          if (!sameImage) {
@@ -38,7 +38,7 @@ index f9d7569dc6..a4cac9d6d5 100644
              draggingDown = false;
              translationX = 0;
              translationY = 0;
-@@ -16293,6 +16295,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -16307,6 +16309,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  videoFrameBitmap = null;
              }
          }
@@ -46,7 +46,7 @@ index f9d7569dc6..a4cac9d6d5 100644
          currentImageHasFace = 0;
          currentImageFaceKey = null;
          inu_waitingForFacesOpen = false;
-@@ -18371,6 +18374,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18385,6 +18388,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              qualityPicker.cancelButton.callOnClick();
              return;
          }
@@ -54,7 +54,7 @@ index f9d7569dc6..a4cac9d6d5 100644
          isVisibleOrAnimating = false;
          openedFullScreenVideo = false;
          try {
-@@ -19057,6 +19061,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19081,6 +19085,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
  
      public void onResume() {
          redraw(0); //workaround for camera bug
@@ -62,7 +62,7 @@ index f9d7569dc6..a4cac9d6d5 100644
          if (videoPlayer != null) {
              videoPlayer.seekTo(videoPlayer.getCurrentPosition() + 1);
              if (playerLooping) {
-@@ -19071,6 +19076,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19095,6 +19100,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      public void onConfigurationChanged(Configuration newConfig) {}
  
      public void onPause() {

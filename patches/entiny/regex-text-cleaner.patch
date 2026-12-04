@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index ae898e1572..9a05f00d05 100644
+index c26376aafa..ffc8ce4f24 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 @@ -352,6 +352,7 @@ public class MessageObject {
@@ -47,7 +47,7 @@ index ae898e1572..9a05f00d05 100644
              }
          }
  
-@@ -7961,6 +7967,11 @@ public class MessageObject {
+@@ -7962,6 +7968,11 @@ public class MessageObject {
          captionLinksHidden = hideLinks;
          String text = messageOwner.message;
          ArrayList<TLRPC.MessageEntity> entities = messageOwner.entities;
@@ -59,7 +59,7 @@ index ae898e1572..9a05f00d05 100644
          boolean forceManualEntities = false;
          if (type == TYPE_STORY) {
              if (messageOwner.media != null && messageOwner.media.storyItem != null) {
-@@ -8344,6 +8355,9 @@ public class MessageObject {
+@@ -8345,6 +8356,9 @@ public class MessageObject {
                  return inu_tt != null ? inu_tt.entities : null;
              }
          }

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index ccae4ae365..c7fd83f2cd 100644
+index 9d25db7237..ffe54213e3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -5914,7 +5914,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -5932,7 +5932,7 @@ public class ChatActivity extends BaseFragment implements
                                              backgroundPaint = Theme.chat_replyLinePaint;
                                              backgroundPaint.setColor(getThemedColor(Theme.key_chat_selectedBackground));
                                          } else {
@@ -11,7 +11,7 @@ index ccae4ae365..c7fd83f2cd 100644
                                              int backgroundHeight = contentView.getBackgroundSizeY();
                                              if (themeDelegate != null) {
                                                  themeDelegate.applyServiceShaderMatrix(getMeasuredWidth(), backgroundHeight, cell.getX(), viewTop);
-@@ -5966,7 +5966,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -5984,7 +5984,7 @@ public class ChatActivity extends BaseFragment implements
                                      Paint selectedBackgroundPaint = getThemedPaint(Theme.key_paint_chatMessageBackgroundSelected);
                                      if (themeDelegate != null && !themeDelegate.isDark && selectedBackgroundPaint != null) {
                                          backgroundDrawable.setCustomPaint(selectedBackgroundPaint);
@@ -20,7 +20,7 @@ index ccae4ae365..c7fd83f2cd 100644
                                          int backgroundHeight = contentView.getBackgroundSizeY();
                                          if (themeDelegate != null) {
                                              themeDelegate.applyServiceShaderMatrix(getMeasuredWidth(), backgroundHeight, cell.getX(), viewTop);
-@@ -17083,7 +17083,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -17109,7 +17109,7 @@ public class ChatActivity extends BaseFragment implements
                      viewBottom - viewTop,
                      recyclerChatViewHeight,
                      0,

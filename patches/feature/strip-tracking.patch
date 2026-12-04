@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 27d1b36030..77530016ec 100644
+index 7582ee4316..f1bedd3c95 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 @@ -4445,6 +4445,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
@@ -57,10 +57,10 @@ index 82702082b2..f6be4372ab 100644
          boolean[] forceBrowser = new boolean[]{false};
          boolean internalUri = isInternalUri(uri, forceBrowser);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 80b7f17cd3..379c2dfebd 100644
+index 66ff086a35..956e1ed04c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -14972,6 +14972,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -14998,6 +14998,9 @@ public class ChatActivity extends BaseFragment implements
      }
  
      public void searchLinks(final CharSequence charSequence, final boolean force, final boolean inu_force) {
@@ -71,10 +71,10 @@ index 80b7f17cd3..379c2dfebd 100644
              return;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index f098f0a575..c6cbb3e42f 100644
+index 49ed7e5344..b1dc5e2591 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -8463,6 +8463,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8471,6 +8471,7 @@ public class ChatActivityEnterView extends FrameLayout implements
          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
              messageEditText.setLocalePreferredLineHeightForMinimumUsed(false);
          }
@@ -82,7 +82,7 @@ index f098f0a575..c6cbb3e42f 100644
          messageEditText.setDelegate(() -> {
              messageEditText.invalidateEffects();
              if (delegate != null) {
-@@ -11942,6 +11943,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -11972,6 +11973,9 @@ public class ChatActivityEnterView extends FrameLayout implements
                  sendRichDraft(notify, scheduleDate, scheduleRepeatPeriod, payStars);
                  return;
              }
@@ -92,7 +92,7 @@ index f098f0a575..c6cbb3e42f 100644
              CharSequence message = messageEditText == null ? "" : messageEditText.getTextToUse();
              if (parentFragment != null) {
                  TLRPC.Chat chat = parentFragment.getCurrentChat();
-@@ -12204,6 +12208,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -12234,6 +12238,9 @@ public class ChatActivityEnterView extends FrameLayout implements
          if (editingMessageObject == null) {
              return;
          }

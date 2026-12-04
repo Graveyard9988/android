@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index fd147033bf..fac1eca14a 100644
+index b5c348d91a..b5cd0feeff 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -6293,6 +6293,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -6311,6 +6311,7 @@ public class ChatActivity extends BaseFragment implements
                  int clipLeft = 0;
                  int clipBottom = 0;
                  boolean skipDraw = child == scrimView && scrimViewTask == null;
@@ -10,7 +10,7 @@ index fd147033bf..fac1eca14a 100644
                  IMessageCell mcell = null;
                  ChatMessageCell cell;
                  ChatActionCell actionCell = null;
-@@ -6330,6 +6331,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -6348,6 +6349,7 @@ public class ChatActivity extends BaseFragment implements
                          ChatMessageCell cell2 = (ChatMessageCell) scrimView;
                          if (cell2.getCurrentMessagesGroup() != null && cell2.getCurrentMessagesGroup() == group) {
                              skipDraw = true;
@@ -18,7 +18,7 @@ index fd147033bf..fac1eca14a 100644
                          }
                      }
                      if (skipDraw) {
-@@ -6356,6 +6358,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -6374,6 +6376,7 @@ public class ChatActivity extends BaseFragment implements
                      skipDraw = false;
                  }
  
@@ -26,7 +26,7 @@ index fd147033bf..fac1eca14a 100644
                  boolean result;
                  if (!skipDraw) {
                      boolean clipToGroupBounds = (cell != null && !cell.transitionParams.needsStopClipping) && (group != null && group.transitionParams.backgroundChangeBounds) && !cell.isCompactLayout();
-@@ -6374,7 +6377,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -6392,7 +6395,10 @@ public class ChatActivity extends BaseFragment implements
                                  b - AndroidUtilities.dp(4)
                          );
                      }
@@ -38,7 +38,7 @@ index fd147033bf..fac1eca14a 100644
                          canvas.save();
                          canvas.translate(cell.getX(), cell.getY());
                          cell.drawInternal(canvas);
-@@ -6404,6 +6410,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -6422,6 +6428,7 @@ public class ChatActivity extends BaseFragment implements
                  } else {
                      result = false;
                  }
@@ -46,7 +46,7 @@ index fd147033bf..fac1eca14a 100644
                  if (clipLeft != 0 || clipBottom != 0) {
                      canvas.restore();
                  }
-@@ -6429,7 +6436,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -6447,7 +6454,7 @@ public class ChatActivity extends BaseFragment implements
                  if (cell != null) {
                      final MessageObject message = cell.getMessageObject();
                      final MessageObject.GroupedMessagePosition position = cell.getCurrentPosition();

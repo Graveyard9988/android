@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index c64230b427..c0404df1df 100644
+index 7432634b57..7822898138 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -13531,6 +13531,14 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -13597,6 +13597,14 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
  
      public void drawBlurredPhotoParticles(Canvas canvas) {
          if (mediaSpoilerEffect2 == null) {
@@ -56,10 +56,10 @@ index 2b34ea7298..91ab373e7a 100644
              canvas.restore();
              cell.invalidate();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayoutPreview.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayoutPreview.java
-index c548cf4d88..714e0e7573 100644
+index 8e572e15b7..a69e57292d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayoutPreview.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayoutPreview.java
-@@ -62,7 +62,11 @@ import org.telegram.ui.ActionBar.Theme;
+@@ -64,7 +64,11 @@ import org.telegram.ui.ActionBar.Theme;
  import org.telegram.ui.ActionBar.ThemeBind;
  import org.telegram.ui.Cells.ChatActionCell;
  import org.telegram.ui.ChatActivity;
@@ -71,7 +71,7 @@ index c548cf4d88..714e0e7573 100644
  import org.telegram.ui.LaunchActivity;
  import org.telegram.ui.PhotoViewer;
  import org.telegram.ui.Stars.StarsIntroActivity;
-@@ -1953,6 +1957,7 @@ public class ChatAttachAlertPhotoLayoutPreview extends ChatAttachAlert.AttachAle
+@@ -2066,6 +2070,7 @@ public class ChatAttachAlertPhotoLayoutPreview extends ChatAttachAlert.AttachAle
                  private String videoDurationText = null;
  
                  private SpoilerEffect2 spoilerEffect;
@@ -79,7 +79,7 @@ index c548cf4d88..714e0e7573 100644
                  private Path path = new Path();
                  private float[] radii = new float[8];
  
-@@ -2383,7 +2388,16 @@ public class ChatAttachAlertPhotoLayoutPreview extends ChatAttachAlert.AttachAle
+@@ -2496,7 +2501,16 @@ public class ChatAttachAlertPhotoLayoutPreview extends ChatAttachAlert.AttachAle
                          if (spoilerEffect == null) {
                              spoilerEffect = SpoilerEffect2.getInstance(PreviewGroupsView.this);
                          }

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-index af2f3a7cec..8fa53185aa 100644
+index b13bb88980..cce7e7c3ff 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-@@ -4307,7 +4307,7 @@ public class AndroidUtilities {
+@@ -4327,7 +4327,7 @@ public class AndroidUtilities {
              f = new File(message.messageOwner.attachPath);
          }
          if (f == null || f != null && !f.exists()) {
@@ -91,10 +91,10 @@ index 8839e65f5f..e4b01d73bc 100644
          // a recycled cell doesn't carry the previous message's loading border over to this one
          if (currentMessageObject != messageObject) loadingDrawable = null;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 554594a606..704e334480 100644
+index a0bc4d51a9..b946ff6798 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -1925,6 +1925,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -1929,6 +1929,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          blurredPhotoImage = new ImageReceiver(this);
          blurredPhotoImage.setAllowLoadingOnAttachedOnly(true);
          blurredPhotoImage.setUseRoundForThumbDrawable(true);
@@ -106,7 +106,7 @@ index 554594a606..704e334480 100644
          radialProgress = new RadialProgress2(this, resourcesProvider);
          videoRadialProgress = new RadialProgress2(this, resourcesProvider);
          videoRadialProgress.setDrawBackground(false);
-@@ -2015,6 +2020,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -2019,6 +2024,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          commentAvatarImagesVisible = new boolean[3];
          for (int a = 0; a < commentAvatarImages.length; a++) {
              commentAvatarImages[a] = new ImageReceiver(this);
@@ -206,10 +206,10 @@ index c386f47d0e..f52320113c 100644
  
          itemAnimator = new DefaultItemAnimator();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 79d21e0c54..d87e1563d7 100644
+index 54b0f1ff76..cebc64360e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -4805,7 +4805,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -4814,7 +4814,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          Theme.createChatResources(activity, false);
          this.resourcesProvider = resourcesProvider;
          this.parentFragment = fragment;

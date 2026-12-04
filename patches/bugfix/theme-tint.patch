@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/PhotoAttachPhotoCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/PhotoAttachPhotoCell.java
-index bcd4f84a02..b58ec05ad2 100644
+index 64f18e7df1..fc2ec507da 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/PhotoAttachPhotoCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/PhotoAttachPhotoCell.java
-@@ -263,10 +263,11 @@ public class PhotoAttachPhotoCell extends FrameLayout {
+@@ -273,10 +273,11 @@ public class PhotoAttachPhotoCell extends FrameLayout {
  
          videoPlayImageView = new ImageView(context);
          videoPlayImageView.setImageResource(R.drawable.play_mini_video);
@@ -130,10 +130,10 @@ index d76539eba4..9c8237744f 100644
  
      private void updateDefaultTextColor() {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/RLottieDrawable.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/RLottieDrawable.java
-index 0189ddfdec..a35bb016c6 100644
+index 75eeb084d0..10598ac881 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/RLottieDrawable.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/RLottieDrawable.java
-@@ -904,6 +904,10 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
+@@ -912,6 +912,10 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
      }
  
      public final void setLayerColor(String layerName, int color) {

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 2871990133..0203193dd0 100644
+index 3834ae0128..cb16d3023a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -2240,6 +2240,17 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -2247,6 +2247,17 @@ public class MessagesController extends BaseController implements NotificationCe
                      }
                      sortDialogs(null);
                      getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
@@ -21,10 +21,10 @@ index 2871990133..0203193dd0 100644
                  if (remote != 0) {
                      getUserConfig().filtersLoaded = true;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index d6cd03589b..c80cb3e062 100644
+index b3ec8a376a..59246756f3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -3613,10 +3613,10 @@ public class MessagesStorage extends BaseController {
+@@ -4227,10 +4227,10 @@ public class MessagesStorage extends BaseController {
                              existingIds.remove(id);
                              if (!existingDialogsIds.remove(id)) {
                                  changed = true;
@@ -39,7 +39,7 @@ index d6cd03589b..c80cb3e062 100644
                              }
                          }
                          if (secretChatsMap != null) {
-@@ -3732,19 +3732,17 @@ public class MessagesStorage extends BaseController {
+@@ -4346,19 +4346,17 @@ public class MessagesStorage extends BaseController {
                  TLRPC.messages_Dialogs dialogs;
                  if (!dialogsToLoad.isEmpty()) {
                      dialogs = loadDialogsByIds(TextUtils.join(",", dialogsToLoad), usersToLoad, chatsToLoad, new ArrayList<>());
@@ -61,7 +61,7 @@ index d6cd03589b..c80cb3e062 100644
                      }
                  }
                  ArrayList<TLRPC.Chat> chats = new ArrayList<>();
-@@ -3753,6 +3751,20 @@ public class MessagesStorage extends BaseController {
+@@ -4367,6 +4365,20 @@ public class MessagesStorage extends BaseController {
                      for (int a = 0, N = chats.size(); a < N; a++) {
                          TLRPC.Chat chat = chats.get(a);
                          chatsToLoadMap.remove(chat.id);

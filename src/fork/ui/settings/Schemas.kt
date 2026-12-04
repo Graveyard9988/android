@@ -564,6 +564,7 @@ object Schemas {
                 InuConfig.DONT_AUTOPLAY_WIDGETS, R.string.InuDontAutoplayWidgets, R.string.InuDontAutoplayWidgetsInfo,
                 onChange = { _, new -> if (new) WidgetMedia.inu_onAutoplayDisabled() },
             )
+            toggle(InuConfig.DISABLE_TELEMETRY, R.string.InuDisableTelemetry, R.string.InuDisableTelemetryInfo)
             toggle(InuConfig.FORCE_RELAY_CALLS, R.string.InuForceRelayCalls, R.string.InuForceRelayCallsInfo)
         }
         section(R.string.InuStripTrackingParams) {
@@ -1023,9 +1024,10 @@ object Schemas {
         section(R.string.InuSideMenu) {
             toggle(
                 InuConfig.NAVIGATION_DRAWER, R.string.InuNavigationDrawer, R.string.InuNavigationDrawerInfo,
-                onChange = { page, _ ->
-                    page.refresh()
-                    page.showRestart()
+                onChange = { page, new ->
+                    val needsRestart = DrawerHelper.setEnabled(page.getParentLayout(), new)
+                    page.rebuildSoft()
+                    if (needsRestart) page.showRestart()
                 },
             )
             toggle(
@@ -1551,6 +1553,7 @@ object Schemas {
                     listOf(
                         ExpandableBoolGroup.Option(R.string.InuHideMessageSummary, InuConfig.HIDE_MESSAGE_SUMMARY),
                         ExpandableBoolGroup.Option(R.string.InuHideIvSummary, InuConfig.HIDE_IV_SUMMARY),
+                        ExpandableBoolGroup.Option(R.string.InuHideAiRewriteMenu, InuConfig.HIDE_AI_REWRITE_MENU),
                     ),
                     sectionId = id,
                 )

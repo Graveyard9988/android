@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 9a05f00d05..7dd25a2b5e 100644
+index ffc8ce4f24..74d4b2582a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 @@ -2124,6 +2124,7 @@ public class MessageObject {
@@ -23,10 +23,10 @@ index 9a05f00d05..7dd25a2b5e 100644
          return messageOwner.reactions != null && !messageOwner.reactions.results.isEmpty();
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 258797cb89..0d052e7faa 100644
+index 4bc27fc0c4..066316d8be 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -750,7 +750,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -756,7 +756,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public int getMaxUserReactionsCount() {
@@ -35,7 +35,7 @@ index 258797cb89..0d052e7faa 100644
      }
  
      public int getChatReactionsCount() {
-@@ -13122,7 +13122,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -13154,7 +13154,7 @@ public class MessagesController extends BaseController implements NotificationCe
          if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
              FileLog.d("InuRx edit kept recent reactions did=" + message.dialog_id + " mid=" + message.id + " edit=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(message.reactions) + " recent=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(reactions));
          }
@@ -45,10 +45,10 @@ index 258797cb89..0d052e7faa 100644
  
      public void inu_ignoreStaleUnreadReactions(long dialogId, int messageId, TLRPC.TL_messageReactions reactions, boolean willCheck) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 5b17cb8d8b..17ee36a2c2 100644
+index 2366ec8209..f91097c732 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -5584,7 +5584,7 @@ public class MessagesStorage extends BaseController {
+@@ -6199,7 +6199,7 @@ public class MessagesStorage extends BaseController {
                                  if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
                                      FileLog.d("InuRx db update reactions did=" + dialogId + " mid=" + msgId + " table=" + i + " stored=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(message.reactions) + " incoming=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(reactions));
                                  }
@@ -58,7 +58,7 @@ index 5b17cb8d8b..17ee36a2c2 100644
                                  if (i == 0) {
                                      state = database.executeFast("UPDATE messages_v2 SET data = ? WHERE mid = ? AND uid = ?");
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 64013a903e..3e33c6172f 100644
+index 9189a97ee6..a0a35d7b01 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 @@ -4045,6 +4045,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
@@ -70,10 +70,10 @@ index 64013a903e..3e33c6172f 100644
          if (messageObject.messageOwner.isThreadMessage && messageObject.messageOwner.fwd_from != null) {
              req.peer = getMessagesController().getInputPeer(messageObject.getFromChatId());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 9a882ac5d4..d18a788451 100644
+index 3b898808ce..87d42d34f8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -25242,7 +25242,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -25277,7 +25277,7 @@ public class ChatActivity extends BaseFragment implements
                  if (filteredMessagesDict != null) {
                      MessageObject messageObject = filteredMessagesDict.get(msgId);
                      if (messageObject != null) {
@@ -82,7 +82,7 @@ index 9a882ac5d4..d18a788451 100644
                          messageObject.forceUpdate = true;
                          messageObject.reactionsChanged = true;
                      }
-@@ -25252,7 +25252,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -25287,7 +25287,7 @@ public class ChatActivity extends BaseFragment implements
                      FileLog.d("InuRx[" + classGuid + "] apply reactions did=" + did + " mid=" + msgId + " found=" + (messageObject != null) + " old=" + (messageObject == null ? null : desu.inugram.helpers.chat.ReactionDebugHelper.describe(messageObject.messageOwner.reactions)) + " new=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe((TLRPC.TL_messageReactions) args[2]));
                  }
                  if (messageObject != null) {
@@ -91,7 +91,7 @@ index 9a882ac5d4..d18a788451 100644
                      messageObject.forceUpdate = true;
                      messageObject.reactionsChanged = true;
                      updateMessageAnimated(messageObject, true);
-@@ -35398,7 +35398,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -35441,7 +35441,7 @@ public class ChatActivity extends BaseFragment implements
      Runnable updateReactionRunnable;
  
      private void showMultipleReactionsPromo(View cell, ReactionsLayoutInBubble.VisibleReaction visibleReaction, int currentChosenReactions) {

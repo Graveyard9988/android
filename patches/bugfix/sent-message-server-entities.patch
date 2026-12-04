@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index d652d46816..ed2d357311 100644
+index db9dc8f537..cf4c23ee86 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -24123,7 +24123,18 @@ public class ChatActivity extends BaseFragment implements
+@@ -24158,7 +24158,18 @@ public class ChatActivity extends BaseFragment implements
                  messagesDict[0].put(newMsgId, obj);
                  obj.messageOwner.id = newMsgId;
                  obj.messageOwner.send_state = MessageObject.MESSAGE_SEND_STATE_SENT;

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index c85c796d2e..4e982e8a3b 100644
+index fe50176197..7ff07d65c4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -904,7 +904,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -976,7 +976,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                  }
              }
              if (fullPaintPath == null) {
@@ -11,7 +11,7 @@ index c85c796d2e..4e982e8a3b 100644
                  imagePath = FileLoader.getInstance(UserConfig.selectedAccount).getPathToAttach(size, true).toString();
              } else {
                  Bitmap paintBitmap;
-@@ -925,7 +925,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -997,7 +997,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                      canvas.drawBitmap(paintBitmap, 0, 0, bitmapPaint);
  
                      imagePath = getTempFileAbsolutePath();
@@ -21,7 +21,7 @@ index c85c796d2e..4e982e8a3b 100644
                      FileLog.e(e);
                  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index a2906014dd..83e0a848c4 100644
+index 75dea9d5d6..c40c99a9f9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 @@ -9499,7 +9499,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
@@ -33,7 +33,7 @@ index a2906014dd..83e0a848c4 100644
          } else {
              size = ImageLoader.scaleAndSaveImage(bitmap, AndroidUtilities.getPhotoSize(highQuality), AndroidUtilities.getPhotoSize(highQuality), true, 80, false, 101, 101);
          }
-@@ -12223,7 +12223,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -12226,7 +12226,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
  
          int selectedCompression = Math.round(DownloadController.getInstance(UserConfig.selectedAccount).getMaxVideoBitrate() / (100f / compressionsCount));
  
@@ -43,10 +43,10 @@ index a2906014dd..83e0a848c4 100644
          }
          boolean needCompress = false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 479291f69c..f514de91e5 100644
+index cfeb627792..855bfaf6e1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -22308,6 +22308,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -22322,6 +22322,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      }
  
      private int selectCompression() {

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index e78457d0c8..a6eb4812b0 100644
+index 537d61344f..16e98315ff 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-@@ -11851,7 +11851,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -11949,7 +11949,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
          if (profileActivity == null) return;
  
  //        final long now = System.currentTimeMillis();
@@ -47,7 +47,7 @@ index 17b1413abb..11b62307e1 100644
  //        }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PrivacyControlActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/PrivacyControlActivity.java
-index 40052cdf29..c16c3ab149 100644
+index 76751b85a1..be8376f691 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PrivacyControlActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PrivacyControlActivity.java
 @@ -2222,7 +2222,7 @@ public class PrivacyControlActivity extends BaseFragment implements Notification

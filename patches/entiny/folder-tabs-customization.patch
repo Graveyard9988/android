@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index d9c74e3cf5..21b93edc61 100644
+index 8714d2cb85..db87b9f44d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -7912,6 +7912,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -7936,6 +7936,9 @@ public class MessagesController extends BaseController implements NotificationCe
          if (dialogs == null) {
              return new ArrayList<>();
          }
@@ -13,7 +13,7 @@ index d9c74e3cf5..21b93edc61 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-index 51c7070fa5..9cd6dee749 100644
+index c1bbfa1174..fa9cb2c543 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 @@ -138,7 +138,7 @@ public class FilterTabsView extends FrameLayout {
@@ -25,7 +25,7 @@ index 51c7070fa5..9cd6dee749 100644
                  if (c < 0) {
                      c = 0;
                  }
-@@ -1685,6 +1685,13 @@ public class FilterTabsView extends FrameLayout {
+@@ -1691,6 +1691,13 @@ public class FilterTabsView extends FrameLayout {
                  counterVisible = tabView.tabCounterVisible;
              }
          }
@@ -39,7 +39,7 @@ index 51c7070fa5..9cd6dee749 100644
          if (indicatorWidth != 0) {
              canvas.save();
              canvas.translate(listView.getTranslationX(), 0);
-@@ -1697,7 +1704,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -1703,7 +1710,7 @@ public class FilterTabsView extends FrameLayout {
              } else {
                  final int y = listView.getTop() + listView.getMeasuredHeight() / 2 - dp(14);
                  selectorDrawable.setBounds((int) (indicatorX - dp(FolderHelper.getTabInternalPadding()) - add), y, (int) (indicatorX + indicatorWidth + dp(FolderHelper.getTabInternalPadding()) + add), y + dp(28));

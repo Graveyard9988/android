@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index b43f359761..e90fbe9d85 100644
+index 724716c10f..6de01f39ee 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -11230,6 +11230,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -11296,6 +11296,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              (
                  UserConfig.getInstance(currentAccount).isPremium()
                  ||
@@ -12,7 +12,7 @@ index b43f359761..e90fbe9d85 100644
                  ||
                  TranscribeButton.useLocal(currentMessageObject) // [DICTATION]
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/TranscribeButton.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/TranscribeButton.java
-index 6a47297617..044c389ee6 100644
+index 456376c7ae..c7f2c48242 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/TranscribeButton.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/TranscribeButton.java
 @@ -76,7 +76,6 @@ public class TranscribeButton {
@@ -76,7 +76,7 @@ index 6a47297617..044c389ee6 100644
  //        if (disabled) {
  //            color = ColorUtils.blendARGB(color, grayColor, isOut ? .6f : .8f);
  //            color = ColorUtils.setAlphaComponent(color, (int) (Color.alpha(color) * .6f));
-@@ -660,6 +671,9 @@ public class TranscribeButton {
+@@ -665,6 +676,9 @@ public class TranscribeButton {
      }
  
      public static boolean isTranscribing(MessageObject messageObject) {
@@ -86,7 +86,7 @@ index 6a47297617..044c389ee6 100644
          return (
              (transcribeOperationsByDialogPosition != null && (transcribeOperationsByDialogPosition.containsValue(messageObject) || transcribeOperationsByDialogPosition.containsKey((Integer) reqInfoHash(messageObject)))) ||
              (transcribeOperationsById != null && messageObject != null && messageObject.messageOwner != null && transcribeOperationsById.containsKey(messageObject.messageOwner.voiceTranscriptionId))
-@@ -683,7 +697,7 @@ public class TranscribeButton {
+@@ -688,7 +702,7 @@ public class TranscribeButton {
                  AndroidUtilities.runOnUIThread(() -> {
                      NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.voiceTranscriptionUpdate, messageObject, null, null, (Boolean) true, (Boolean) true);
                  });
@@ -95,7 +95,7 @@ index 6a47297617..044c389ee6 100644
                  // [DICTATION] the model isn't here and won't download by itself (auto-download off for this network):
                  // nothing would transcribe — the speech settings instead, where it's downloaded by hand
                  final org.telegram.ui.Dictation.DictationAsr.Route route = org.telegram.ui.Dictation.DictationAsr.route(
-@@ -696,6 +710,10 @@ public class TranscribeButton {
+@@ -701,6 +715,10 @@ public class TranscribeButton {
              } else if (isSecret(messageObject)) {
                  localFailed(messageObject); // nothing to ask the server about: it has no such message
              } else {
@@ -106,7 +106,7 @@ index 6a47297617..044c389ee6 100644
                  if (BuildVars.LOGS_ENABLED) {
                      FileLog.d("sending Transcription request, msg_id=" + messageId + " dialog_id=" + dialogId);
                  }
-@@ -1096,6 +1114,9 @@ public class TranscribeButton {
+@@ -1211,6 +1229,9 @@ public class TranscribeButton {
      }
  
      public static boolean showTranscribeLock(MessageObject messageObject) {

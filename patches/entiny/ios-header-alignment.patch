@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-index 25d118b8c9..20ab91b936 100644
+index e4b77b8436..1b27e1bfee 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 @@ -233,6 +233,8 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
@@ -20,7 +20,7 @@ index 25d118b8c9..20ab91b936 100644
      }
  
      public int inu_getPillTextInsetLeft() {
-@@ -2671,6 +2673,8 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -2688,6 +2690,8 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
  
          final int prevPillLeft = inu_titlePillLeft;
          final int prevPillRight = inu_titlePillRight;
@@ -29,7 +29,7 @@ index 25d118b8c9..20ab91b936 100644
  
          final boolean centered = inu_centeredPill;
          if (centered) {
-@@ -2686,10 +2690,12 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -2703,10 +2707,12 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                      ? Math.max(roomLeft + dp(INU_PILL_MIN_WIDTH_DP), width - symmetricInset)
                      : Math.max(roomLeft, width - rightOffset);
              final int centerX = (roomLeft + roomRight) / 2;
@@ -43,7 +43,7 @@ index 25d118b8c9..20ab91b936 100644
                      : roomRight - roomLeft;
              target = Math.max(target, dp(INU_PILL_MIN_WIDTH_DP));
              target = Math.min(target, roomRight - Math.max(roomLeft, leftLimit));
-@@ -2708,6 +2714,15 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -2725,6 +2731,15 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
  
              leftDefault = inu_placePill(centerX, drawn, pillLeftLimit, roomRight);
              rightDefault = leftDefault + drawn;
@@ -59,7 +59,7 @@ index 25d118b8c9..20ab91b936 100644
          } else {
              // entiny: not centered -- pill spans the full back-button-to-menu room, container stays at its own margins (left-aligned), unlike stock's shrink-then-recenter.
              final int stockRightOffset = lerp(menuWidthWithPadding, Math.max(menuWidthWithPadding, p + s), chatAvatarContainer == null ? 0f : 1f - animatorAvatarContainerHasAvatar.getFloatValue());
-@@ -2725,6 +2740,8 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -2742,6 +2757,8 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
              }
              inu_titlePillLeft = leftDefault;
              inu_titlePillRight = rightDefault;
@@ -68,7 +68,7 @@ index 25d118b8c9..20ab91b936 100644
              inu_animatorPillWidth.forceFactor(0);
          }
  
-@@ -2742,17 +2759,15 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -2759,17 +2776,15 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
          // pill, and the container would keep drawing its old geometry until some unrelated layout pass.
          final boolean centeredChanged = centered != inu_prevCentered;
          inu_prevCentered = centered;
@@ -150,7 +150,7 @@ index bc164be09c..48126a178f 100644
              }
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index baa3b2f4fd..a1c3856ddf 100644
+index 9ff9f31ed9..725afa9b93 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 @@ -8793,9 +8793,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
@@ -183,7 +183,7 @@ index baa3b2f4fd..a1c3856ddf 100644
                  }
  
                  if (expandAnimator == null || !expandAnimator.isRunning()) {
-@@ -10399,21 +10398,43 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10431,21 +10430,43 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
      boolean profileTransitionInProgress;
  
      private float prevAvatarTranslation;
@@ -233,7 +233,7 @@ index baa3b2f4fd..a1c3856ddf 100644
      }
  
      @Override
-@@ -10482,26 +10503,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10514,26 +10535,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          listView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
          // no stand-in for the chat's menu in the old action bar: the glass header comes in with the transition
  
@@ -267,7 +267,7 @@ index baa3b2f4fd..a1c3856ddf 100644
              final FrameLayout.LayoutParams onlineLayoutParams = (FrameLayout.LayoutParams) onlineTextView.getLayoutParams();
              onlineLayoutParams.rightMargin = (int) (-21 * AndroidUtilities.density + AndroidUtilities.dp(8));
              onlineTextView.setLayoutParams(onlineLayoutParams);
-@@ -10714,6 +10723,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10746,6 +10755,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              if (previousFragment instanceof ChatActivity) {
                  ChatAvatarContainer avatarContainer = ((ChatActivity) previousFragment).getAvatarContainer();
                  AndroidUtilities.doOnPreDraw(avatarContainer, () -> {
@@ -275,7 +275,7 @@ index baa3b2f4fd..a1c3856ddf 100644
                      fixAvatarImageInCenter();
                  });
                  View subtitleTextView = avatarContainer.getSubtitleTextView();
-@@ -10727,6 +10737,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10759,6 +10769,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  // topics, also in the side panel of the chat list: the avatar goes back to where the header shows it
                  final ChatAvatarContainer avatarContainer = previousTransitionFragment.getAvatarContainer();
                  AndroidUtilities.doOnPreDraw(avatarContainer, () -> {
@@ -283,7 +283,7 @@ index baa3b2f4fd..a1c3856ddf 100644
                      fixAvatarImageInCenter();
                  });
                  if (isPreviousTopicsSubtitleDifferent(avatarContainer)) {
-@@ -10817,11 +10828,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10849,11 +10860,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          return animatorSet;
      }
  
@@ -296,10 +296,10 @@ index baa3b2f4fd..a1c3856ddf 100644
          return previousTransitionMainFragment != null && previousTransitionMainFragment.getFragmentView() != null ? previousTransitionMainFragment.getFragmentView() : previousTransitionFragment.getContentView();
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/glass/BaseFragmentSimpleGlass.java b/TMessagesProj/src/main/java/org/telegram/utils/glass/BaseFragmentSimpleGlass.java
-index 226fe17025..b6b6ef3534 100644
+index 4efb027284..466efb09db 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/glass/BaseFragmentSimpleGlass.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/glass/BaseFragmentSimpleGlass.java
-@@ -271,7 +271,7 @@ public class BaseFragmentSimpleGlass {
+@@ -281,7 +281,7 @@ public class BaseFragmentSimpleGlass {
              if (desu.inugram.helpers.theme.NonIslandHelper.headers()) {
                  return;
              }

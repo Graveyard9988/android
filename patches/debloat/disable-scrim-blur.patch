@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-index cfb0c4e3c7..f020ea51f2 100644
+index deef5a3b33..36c87504e4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-@@ -6103,6 +6103,13 @@ public class AndroidUtilities {
+@@ -6123,6 +6123,13 @@ public class AndroidUtilities {
              return;
          }
  
@@ -43,7 +43,7 @@ index 6345c634d6..572e83cbce 100644
              generateBlurredBitmaps();
              invalidate = false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrimOptions.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrimOptions.java
-index 6b91a8bc51..c9144b4e72 100644
+index 67f5c2cfe7..021601f478 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrimOptions.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrimOptions.java
 @@ -347,6 +347,14 @@ public class ScrimOptions extends Dialog {
@@ -93,10 +93,10 @@ index 836a2b9422..4eb506d090 100644
          backgroundDrawable.draw(canvas);
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 3ad8320b0b..144824c276 100644
+index 1719d3b80a..346d6fe308 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -9091,6 +9091,16 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9102,6 +9102,16 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          if (blurredView == null) {
              return;
          }
@@ -113,7 +113,7 @@ index 3ad8320b0b..144824c276 100644
          int w = (int) (fragmentView.getMeasuredWidth() / 9.0f);
          int h = (int) (fragmentView.getMeasuredHeight() / 9.0f);
          Bitmap bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-@@ -14650,7 +14660,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14669,7 +14679,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                          searchTabsAndFiltersLayout.updateColors();
                      }
                      if (blurredView != null) {

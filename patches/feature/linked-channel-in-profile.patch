@@ -42,10 +42,10 @@ index 8fac469265..22494d2c86 100644
                      ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, err) -> AndroidUtilities.runOnUIThread(() -> {
                          if (response instanceof TLRPC.messages_Messages) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index b30f7c39bd..7568b1c082 100644
+index 7c897db03b..ca26a0a670 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -4669,9 +4669,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -4661,9 +4661,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              } else if (position == bizLocationRow) {
                  openLocation(false);
              } else if (position == channelRow) {
@@ -68,7 +68,7 @@ index b30f7c39bd..7568b1c082 100644
                  if (avatarsViewPager != null && !isTopic) {
                      avatarsViewPager.setChatInfo(chatInfo);
                  }
-@@ -10819,6 +10823,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10851,6 +10855,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              avatarImage.setHasStories(needInsetForStories());
          }
          fetchUsersFromChannelInfo();
@@ -76,7 +76,7 @@ index b30f7c39bd..7568b1c082 100644
          if (chatId != 0) {
              boolean gift = !BuildVars.IS_BILLING_UNAVAILABLE && !getMessagesController().premiumPurchaseBlocked() && chatInfo != null && chatInfo.stargifts_available;
              otherItem.setSubItemShown(gift_premium, gift);
-@@ -10828,6 +10833,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10860,6 +10865,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          }
      }
  
@@ -92,7 +92,7 @@ index b30f7c39bd..7568b1c082 100644
      private boolean needInsetForStories() {
          return getMessagesController().getStoriesController().hasStories(getDialogId()) && !isTopic;
      }
-@@ -11345,6 +11359,26 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11377,6 +11391,26 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  sharedMediaRow = rowCount++;
              }
          } else if (chatId != 0) {
@@ -119,7 +119,7 @@ index b30f7c39bd..7568b1c082 100644
              if (chatInfo != null && (!TextUtils.isEmpty(chatInfo.about) || chatInfo.location instanceof TLRPC.TL_channelLocation) || ChatObject.isPublic(currentChat)) {
                  if (emptyRow < 0 && emptyRow2 < 0) {
                      if (hasMusic || hasBalance || peerColor != null || actionsView == null) {
-@@ -14523,8 +14557,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -14555,8 +14589,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      hoursCell.set(userInfo != null ? userInfo.business_work_hours : null, hoursExpanded, hoursShownMine, notificationsDividerRow < 0 && !myProfile || bizLocationRow >= 0);
                      break;
                  case VIEW_TYPE_CHANNEL:

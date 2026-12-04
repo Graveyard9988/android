@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 333f5eea17..410326b20b 100644
+index c9c3433bb6..2603b63cb7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -18708,9 +18708,6 @@ public class ChatActivity extends BaseFragment implements
+@@ -18732,9 +18732,6 @@ public class ChatActivity extends BaseFragment implements
          ArrayList<ChatMessageCell> drawCaptionAfter = new ArrayList<>();
          ArrayList<ChatMessageCell> drawReactionsAfter = new ArrayList<>();
  
@@ -12,7 +12,7 @@ index 333f5eea17..410326b20b 100644
          @Override
          protected boolean invalidateOptimized() {
              return true;
-@@ -19677,16 +19674,6 @@ public class ChatActivity extends BaseFragment implements
+@@ -19701,16 +19698,6 @@ public class ChatActivity extends BaseFragment implements
                  }
              }
  

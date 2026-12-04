@@ -120,10 +120,10 @@ index 6c3c7333a6..d62561dad7 100644
      std::vector<int64_t> processedSessionChanges;
  };
 diff --git a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp b/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
-index 45f7f1ed67..5d19a1854d 100644
+index a10547aaa7..5586ce3b90 100644
 --- a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
 +++ b/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
-@@ -960,6 +960,9 @@ void ConnectionsManager::onConnectionDataReceived(Connection *connection, Native
+@@ -1018,6 +1018,9 @@ void ConnectionsManager::onConnectionDataReceived(Connection *connection, Native
          uint32_t messageLength = data->readUint32(&error);
  
          int32_t processedStatus = connection->isMessageIdProcessed(messageId);
@@ -133,7 +133,7 @@ index 45f7f1ed67..5d19a1854d 100644
  
          if (messageSeqNo % 2 != 0) {
              connection->addMessageToConfirm(messageId);
-@@ -976,38 +979,28 @@ void ConnectionsManager::onConnectionDataReceived(Connection *connection, Native
+@@ -1034,38 +1037,28 @@ void ConnectionsManager::onConnectionDataReceived(Connection *connection, Native
                  req_msg_id = res->req_msg_id;
              }
              if (processedStatus == 2) {
@@ -179,8 +179,8 @@ index 45f7f1ed67..5d19a1854d 100644
 +                if (inu_shouldProcessUpdate(connection, messageId) && delegate != nullptr) {
                      delegate->onUnparsedMessageReceived(messageId, data, connection->getConnectionType(), instanceNum);
                  }
-             }
-@@ -1166,42 +1159,25 @@ void ConnectionsManager::processServerResponse(TLObject *message, int64_t messag
+                 connection->addProcessedMessageId(messageId);
+@@ -1508,42 +1501,25 @@ void ConnectionsManager::processServerResponse(TLObject *message, int64_t messag
          auto response = (TL_msg_container *) message;
          size_t count = response->messages.size();
          if (LOGS_ENABLED) DEBUG_D("received container with %d items", (int32_t) count);
@@ -228,7 +228,7 @@ index 45f7f1ed67..5d19a1854d 100644
          }
      } else if (typeInfo == typeid(TL_pong)) {
          if (connection->getConnectionType() == ConnectionTypePush) {
-@@ -1774,7 +1750,7 @@ void ConnectionsManager::processServerResponse(TLObject *message, int64_t messag
+@@ -1832,7 +1808,7 @@ void ConnectionsManager::processServerResponse(TLObject *message, int64_t messag
              delete object;
          } else {
              if (LOGS_ENABLED) DEBUG_D("connection(%p, account%u, dc%u, type %d) received unparsed from gzip object on 0x%" PRIx64, connection, instanceNum, datacenter->getDatacenterId(), connection->getConnectionType(), messageId);
@@ -237,7 +237,7 @@ index 45f7f1ed67..5d19a1854d 100644
                  delegate->onUnparsedMessageReceived(messageId, data, connection->getConnectionType(), instanceNum);
              }
          }
-@@ -1794,7 +1770,7 @@ void ConnectionsManager::processServerResponse(TLObject *message, int64_t messag
+@@ -1852,7 +1828,7 @@ void ConnectionsManager::processServerResponse(TLObject *message, int64_t messag
                  delegate->onInternalPushReceived(instanceNum);
              }
          } else {
@@ -246,7 +246,7 @@ index 45f7f1ed67..5d19a1854d 100644
                  NativeByteBuffer *data = BuffersStorage::getInstance().getFreeBuffer(message->getObjectSize());
                  message->serializeToStream(data);
                  data->position(0);
-@@ -1805,6 +1781,30 @@ void ConnectionsManager::processServerResponse(TLObject *message, int64_t messag
+@@ -1863,6 +1839,30 @@ void ConnectionsManager::processServerResponse(TLObject *message, int64_t messag
      }
  }
  
@@ -275,13 +275,13 @@ index 45f7f1ed67..5d19a1854d 100644
 +}
 +
  void ConnectionsManager::sendPing(Datacenter *datacenter, bool usePushConnection) {
-     if (usePushConnection && (currentUserId == 0 || !usePushConnection)) {
-         return;
+     if (engineMode) {
+         // The engine pings its own sessions; tgnet's connections are never made in engine mode.
 diff --git a/TMessagesProj/jni/tgnet/ConnectionsManager.h b/TMessagesProj/jni/tgnet/ConnectionsManager.h
-index 8ab34753af..eeb6364466 100644
+index cfcba180db..2375a86c1f 100644
 --- a/TMessagesProj/jni/tgnet/ConnectionsManager.h
 +++ b/TMessagesProj/jni/tgnet/ConnectionsManager.h
-@@ -99,6 +99,8 @@ private:
+@@ -110,6 +110,8 @@ private:
      void select();
      void wakeup();
      void processServerResponse(TLObject *message, int64_t messageId, int32_t messageSeqNo, int64_t messageSalt, Connection *connection, int64_t innerMsgId, int64_t containerMessageId);

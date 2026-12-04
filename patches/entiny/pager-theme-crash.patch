@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ViewPagerActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ViewPagerActivity.java
-index 93be9796eb..22b9290cc7 100644
+index 4e2c002696..349713c8eb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ViewPagerActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ViewPagerActivity.java
-@@ -283,7 +283,8 @@ public abstract class ViewPagerActivity extends BaseFragment {
+@@ -307,7 +307,8 @@ public abstract class ViewPagerActivity extends BaseFragment {
          for (int a = 0, N = fragmentsArr.size(); a < N; a++) {
              final FragmentState state = fragmentsArr.valueAt(a);
              if (state != null && state.fragment.fragmentView != null) {

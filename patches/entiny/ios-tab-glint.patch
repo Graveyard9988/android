@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
-index ab5d5a8c0c..490ddf685b 100644
+index d0c9289b13..afa54768e4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
 @@ -4,6 +4,7 @@ import static org.telegram.messenger.AndroidUtilities.dp;
@@ -79,12 +79,12 @@ index ab5d5a8c0c..490ddf685b 100644
          final boolean saveLayer = hasCounter > 0;
          if (saveLayer) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 0c94573165..0e1f7d19bd 100644
+index 2163b11d96..f9c9300c40 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -431,6 +431,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
-                     return;
-                 }
+@@ -432,6 +432,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+ 
+                 final int position = indexToPosition(tabIndex);
  
 +                if (MainTabsHelper.isIos()) {
 +                    view.inu_flashSelection();

@@ -1,0 +1,69 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+index dd141704d2..c393a19579 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+@@ -2379,6 +2379,7 @@ public class MessagesController extends BaseController implements NotificationCe
+         if (selectedDialogFilter[index] == filter) {
+             return;
+         }
++        desu.inugram.helpers.dialogs.DialogsListDebugHelper.onSelectDialogFilter(currentAccount, filter, index);
+         DialogFilter prevFilter = selectedDialogFilter[index];
+         selectedDialogFilter[index] = filter;
+         if (selectedDialogFilter[index == 0 ? 1 : 0] == filter) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
+index 3fa11361f8..8532323155 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
+@@ -614,8 +614,10 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
+             if (saveScrollPosition != null) {
+                 saveScrollPosition.run();
+             }
++            String inu_oldHead = desu.inugram.helpers.dialogs.DialogsListDebugHelper.isEnabled() ? desu.inugram.helpers.dialogs.DialogsListDebugHelper.describeHead(this, currentAccount) : null;
+             itemInternals = newItems;
+             result.dispatchUpdatesTo(this);
++            desu.inugram.helpers.dialogs.DialogsListDebugHelper.onListUpdated(this, currentAccount, "diff", inu_oldHead);
+         } else {
+             Utilities.searchQueue.postRunnable(() -> {
+                 DiffUtil.DiffResult result = DiffUtil.calculateDiff(callback);
+@@ -627,8 +629,10 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
+                     if (saveScrollPosition != null) {
+                         saveScrollPosition.run();
+                     }
++                    String inu_oldHead = desu.inugram.helpers.dialogs.DialogsListDebugHelper.isEnabled() ? desu.inugram.helpers.dialogs.DialogsListDebugHelper.describeHead(this, currentAccount) : null;
+                     itemInternals = newItems;
+                     result.dispatchUpdatesTo(this);
++                    desu.inugram.helpers.dialogs.DialogsListDebugHelper.onListUpdated(this, currentAccount, "diffAsync", inu_oldHead);
+                     if (updateListPending) {
+                         updateListPending = false;
+                         updateList(saveScrollPosition);
+@@ -645,8 +649,10 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
+             itemInternals = new ArrayList<>();
+         }
+         isCalculatingDiff = false;
++        String inu_oldHead = desu.inugram.helpers.dialogs.DialogsListDebugHelper.isEnabled() ? desu.inugram.helpers.dialogs.DialogsListDebugHelper.describeHead(this, currentAccount) : null;
+         updateItemList();
+         super.notifyDataSetChanged();
++        desu.inugram.helpers.dialogs.DialogsListDebugHelper.onListUpdated(this, currentAccount, "reset", inu_oldHead);
+     }
+ 
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+index 13499cd666..24750ab10d 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+@@ -2237,6 +2237,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+             lastTop = t;
+             scrollAdditionalOffset = 0;
+             parentPage.pageAdditionalOffset = 0;
++            desu.inugram.helpers.dialogs.DialogsListDebugHelper.onListLayout(this, currentAccount, parentPage.dialogsType);
+         }
+ 
+         @Override
+@@ -7218,6 +7219,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+         viewPages[a].dialogsAdapter.setDialogsType(viewPages[a].dialogsType);
+         viewPages[a].layoutManager.scrollToPositionWithOffset(viewPages[a].dialogsType == DIALOGS_TYPE_DEFAULT && hasHiddenArchive() && viewPages[a].archivePullViewState == ARCHIVE_ITEM_STATE_HIDDEN ? 1 : 0, (int) scrollYOffset);
+         checkListLoad(viewPages[a]);
++        desu.inugram.helpers.dialogs.DialogsListDebugHelper.onSwitchToSelectedMode(currentAccount, a, viewPages[a].selectedType, viewPages[a].dialogsType, viewPages[a].dialogsAdapter, animated);
+     }
+ 
+     private boolean scrollBarVisible = true;

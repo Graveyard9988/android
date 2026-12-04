@@ -1,0 +1,48 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+index fd921eb77e..8cd91a509b 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+@@ -628,6 +628,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+     private TextCell setAvatarCell;
+ 
+     private int rowCount;
++    private final SparseIntArray inu_rowIds = new SparseIntArray();
+ 
+     private int setAvatarRow;
+     private int setAvatarSectionRow;
+@@ -11794,6 +11795,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+         if (sharedMediaRow == -1) {
+             bottomPaddingRow = rowCount++;
+         }
++        new DiffCallback().fillPositions(inu_rowIds);
+         final int actionBarHeight = actionBar != null ? ActionBar.getCurrentActionBarHeight() + (actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0) : 0;
+         if (listView == null || prevRowsCount > rowCount || listContentHeight != 0 && listContentHeight + actionBarHeight + getHeaderExtraHeight() < listView.getMeasuredHeight()) {
+             lastMeasuredContentWidth = 0;
+@@ -13744,6 +13746,19 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+ 
+         public ListAdapter(Context context) {
+             mContext = context;
++            // the shared media row is one view: a removed holder must be reused when the row comes back in the same layout
++            setHasStableIds(true);
++        }
++
++        @Override
++        public long getItemId(int position) {
++            if (position >= membersStartRow && position < membersEndRow) {
++                final TLRPC.ChatParticipant participant = !sortedUsers.isEmpty()
++                    ? visibleChatParticipants.get(visibleSortedUsers.get(position - membersStartRow))
++                    : visibleChatParticipants.get(position - membersStartRow);
++                return -1 - participant.user_id;
++            }
++            return inu_rowIds.get(position, Integer.MIN_VALUE + position);
+         }
+ 
+         @Override
+@@ -16372,6 +16387,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+             put(++pointer, languageRow, sparseIntArray);
+             put(++pointer, premiumRow, sparseIntArray);
+             put(++pointer, starsRow, sparseIntArray);
++            put(++pointer, tonRow, sparseIntArray);
+             put(++pointer, businessRow, sparseIntArray);
+             put(++pointer, premiumSectionsRow, sparseIntArray);
+             put(++pointer, premiumGiftingRow, sparseIntArray);

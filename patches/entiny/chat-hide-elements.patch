@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index fdc84976d0..99fd8e4b7c 100644
+index e0f0cfb02f..ff22ec89e9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -31126,7 +31126,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -31169,7 +31169,7 @@ public class ChatActivity extends BaseFragment implements
          boolean showRestartTopic = !isInPreviewMode() && forumTopic != null && forumTopic.closed && !forumTopic.hidden && ChatObject.canManageTopic(currentAccount, currentChat, forumTopic);
          boolean showTranslate = !getMessagesController().getTranslateController().isTranslateDialogHidden(getDialogId()) && (getMessagesController().getTranslateController().isDialogTranslatable(getDialogId()) || getMessagesController().getTranslateController().isTranslatingDialog(getDialogId())) || DEBUG_TOP_PANELS;
          boolean showAddProfilePicture = UserObject.isBot(currentUser) && currentUser.bot_can_edit && currentUser.photo == null;

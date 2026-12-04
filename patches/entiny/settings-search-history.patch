@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 7091577240..037a4b1de8 100644
+index b3b9b2ec4f..eaafba2fbe 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -15590,6 +15590,29 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -15645,6 +15645,29 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              MessagesController.getGlobalMainSettings().edit().putStringSet("settingsSearchRecent2", toSave).commit();
          }
  

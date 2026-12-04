@@ -1,20 +1,20 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 5b0bd6bb9a..690c388db6 100644
+index ee83af67ec..74a8e09206 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -5040,6 +5040,7 @@ public class ChatActivityEnterView extends FrameLayout implements
-                         dictHoldIcon.setColorFilter(new PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN));
+@@ -5043,6 +5043,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                      }
+                     if (desu.inugram.helpers.theme.NonIslandHelper.chatElements()) dictHoldIcon.setColorFilter(getColorFilter());
                      final int cx = getMeasuredWidth() / 2, cy = getMeasuredHeight() / 2, h = dp(12);
 +                    if (desu.inugram.helpers.theme.NonIslandHelper.chatElements()) dictHoldIcon.setColorFilter(getColorFilter());
                      dictHoldIcon.setBounds(cx - h, cy - h, cx + h, cy + h);
                      dictHoldIcon.draw(canvas);
                  } else if (audioVideoButtonContainerForbidden) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-index 2e4937f40c..9361ed785f 100644
+index 8722479d45..7bf5e45e95 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-@@ -1711,7 +1711,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -1717,7 +1717,7 @@ public class FilterTabsView extends FrameLayout {
                  desu.inugram.helpers.theme.NonIslandHelper.setMd3TabIndicatorBounds(selectorDrawable, indicatorX, indicatorWidth, listView.getBottom(), 0f, inu_indicatorAtTop);
              } else {
                  final int y = listView.getTop() + listView.getMeasuredHeight() / 2 - dp(14);

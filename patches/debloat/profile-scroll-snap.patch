@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index a7bdb3969b..9d135531b9 100644
+index 4804b8c435..49f129c2eb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -4091,6 +4091,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -4094,6 +4094,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
  
              private VelocityTracker velocityTracker;
  
@@ -17,7 +17,7 @@ index a7bdb3969b..9d135531b9 100644
              @Override
              protected boolean canHighlightChildAt(View child, float x, float y) {
                  return !(child instanceof AboutLinkCell);
-@@ -6190,7 +6198,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -6179,7 +6187,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              } else {
                  listView.smoothScrollBy(0, firstRow.getTop() - getHeaderExtraHeight(), CubicBezierInterpolator.EASE_OUT_QUINT);
              }

@@ -5,9 +5,12 @@ import desu.inugram.SearchRegistry
 import desu.inugram.helpers.menu.DrawerMenuConfig
 import android.view.View
 import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.dialogs.DrawerHelper
 import desu.inugram.helpers.menu.MenuOrderEntry
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
+import org.telegram.ui.ActionBar.Theme
+import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 
@@ -24,6 +27,11 @@ class DrawerMenuOrderActivity : MenuOrderActivity<DrawerMenuConfig.Item>() {
         !entry.item.isDivider || entry.enabled
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
+        items.add(
+            UItem.asRippleCheck(TOGGLE_ENABLED, LocaleController.getString(R.string.Enable))
+                .setChecked(InuConfig.NAVIGATION_DRAWER.value)
+        )
+        items.add(UItem.asShadow(SHADOW_ENABLED, null))
         fillMainSection(items, adapter)
         if (entries.any { it.item.isDivider && !it.enabled }) {
             items.add(UItem.asButton(BUTTON_ADD_DIVIDER, R.drawable.msg_add, LocaleController.getString(R.string.InuDrawerMenuAddDivider)))
@@ -38,6 +46,17 @@ class DrawerMenuOrderActivity : MenuOrderActivity<DrawerMenuConfig.Item>() {
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
+        if (item.id == TOGGLE_ENABLED) {
+            val new = !InuConfig.NAVIGATION_DRAWER.value
+            (view as? TextCheckCell)?.apply {
+                setChecked(new)
+                setBackgroundColorAnimated(new, Theme.getColor(if (new) Theme.key_windowBackgroundChecked else Theme.key_windowBackgroundUnchecked))
+            }
+            val needsRestart = DrawerHelper.setEnabled(parentLayout, new)
+            softRebuild()
+            if (needsRestart) showRestartBulletin()
+            return
+        }
         if (item.id == BUTTON_ADD_DIVIDER) {
             addDivider()
         } else {
@@ -62,6 +81,8 @@ class DrawerMenuOrderActivity : MenuOrderActivity<DrawerMenuConfig.Item>() {
     }
 
     companion object {
+        private val TOGGLE_ENABLED = InuUtils.generateId()
+        private val SHADOW_ENABLED = InuUtils.generateId()
         private val BUTTON_ADD_DIVIDER = InuUtils.generateId()
 
         @JvmField

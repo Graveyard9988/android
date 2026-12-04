@@ -16,10 +16,10 @@ index 397b37facc..5bafdb7d72 100644
              if (u != null) {
                  AccountSelectCell cell = new AccountSelectCell(parentActivity, false);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 00e04906af..de338cd437 100644
+index f0335cadcc..1a90a14003 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -681,16 +681,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -701,16 +701,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                  accountNumbers.add(a);
              }
          }

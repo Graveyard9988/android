@@ -1,13 +1,13 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-index 0d0b1dc333..4b448dfb8c 100644
+index c23e2c827e..2e5a8f3d86 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-@@ -1904,6 +1904,9 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -1970,6 +1970,9 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                  } else if (o1.bucketId != 0 && o2.bucketId == 0) {
                      return 1;
                  }
 +                if (desu.inugram.InuConfig.SORT_ALBUMS_BY_SIZE.getValue()) {
-+                    return Integer.compare(o2.photos.size(), o1.photos.size());
++                    return Integer.compare(o2.size(), o1.size());
 +                }
                  int index1 = albums.indexOf(o1);
                  int index2 = albums.indexOf(o2);

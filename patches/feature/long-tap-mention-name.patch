@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 92be3667f8..80b7f17cd3 100644
+index 369231607f..66ff086a35 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -7668,7 +7668,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -7686,7 +7686,7 @@ public class ChatActivity extends BaseFragment implements
              }
          });
          mentionContainer.getListView().setOnItemLongClickListener((view, position) -> {
@@ -11,7 +11,7 @@ index 92be3667f8..80b7f17cd3 100644
                  return false;
              }
              if (position == 0 || mentionContainer.getAdapter().isBannedInline()) {
-@@ -7676,6 +7676,14 @@ public class ChatActivity extends BaseFragment implements
+@@ -7694,6 +7694,14 @@ public class ChatActivity extends BaseFragment implements
              }
              position--;
              Object object = mentionContainer.getAdapter().getItem(position);

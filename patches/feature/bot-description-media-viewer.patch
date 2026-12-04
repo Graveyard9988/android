@@ -44,10 +44,10 @@ index 3a3c8d0d34..f0ebadd10e 100644
          if (textLayout != null) {
              if (event.getAction() == MotionEvent.ACTION_DOWN || pressedLink != null && event.getAction() == MotionEvent.ACTION_UP) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 410326b20b..5a81684457 100644
+index 2603b63cb7..7facdb8c36 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -21547,6 +21547,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -21571,6 +21571,8 @@ public class ChatActivity extends BaseFragment implements
                          }
                      }
                  }
@@ -56,7 +56,7 @@ index 410326b20b..5a81684457 100644
              }
  
              if (imageReceiver != null) {
-@@ -21557,6 +21559,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -21581,6 +21583,9 @@ public class ChatActivity extends BaseFragment implements
                  view.getLocationInWindow(coords);
                  PhotoViewer.PlaceProviderObject object = new PhotoViewer.PlaceProviderObject();
                  object.viewX = coords[0];
@@ -66,7 +66,7 @@ index 410326b20b..5a81684457 100644
                  object.viewY = coords[1] - 0 + view.getPaddingTop();
                  object.parentView = chatListView;
                  object.animatingImageView = null;
-@@ -39517,6 +39522,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -39560,6 +39565,12 @@ public class ChatActivity extends BaseFragment implements
                          return ChatActivity.this.getSideMenuWidth();
                      }
                  };

@@ -14,10 +14,10 @@ index 06555b0efd..64f8ed07d7 100644
              return linearLayout.getChildCount();
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index b35516678b..601bdaa2cd 100644
+index 2e726e5609..16b423b8ef 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -32820,6 +32820,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -32863,6 +32863,10 @@ public class ChatActivity extends BaseFragment implements
              if (isReactionsViewAvailable || showMessageSeen || showSponsorInfo) {
                  flags |= ActionBarPopupWindow.ActionBarPopupWindowLayout.FLAG_USE_SWIPEBACK;
              }
@@ -28,7 +28,7 @@ index b35516678b..601bdaa2cd 100644
  
              ActionBarPopupWindow.ActionBarPopupWindowLayout popupLayout = new ActionBarPopupWindow.ActionBarPopupWindowLayout(getParentActivity(), R.drawable.popup_fixed_alert4, themeDelegate, flags);
              popupLayout.setMinimumWidth(AndroidUtilities.dp(200));
-@@ -32828,6 +32832,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -32871,6 +32875,8 @@ public class ChatActivity extends BaseFragment implements
              shadowDrawable.getPadding(backgroundPaddings);
              ThemeBind.backgroundColor(popupLayout, Theme.key_actionBarDefaultSubmenuBackground, getResourceProvider());
              MessageSeenView messageSeenView = null;
@@ -37,7 +37,7 @@ index b35516678b..601bdaa2cd 100644
  
              updateScrimSourceBitmap();
  
-@@ -32874,12 +32880,14 @@ public class ChatActivity extends BaseFragment implements
+@@ -32917,12 +32923,14 @@ public class ChatActivity extends BaseFragment implements
                      linearLayout.hasHeader = hasHeader;
                      linearLayout.setOrientation(LinearLayout.VERTICAL);
                      linearLayout.setLayoutParams(new FrameLayout.LayoutParams(AndroidUtilities.dp(200), AndroidUtilities.dp(6 * ReactedUsersListView.ITEM_HEIGHT_DP + (hasHeader ? 44 * 2 + 8 : 44)) + (!hasHeader ? 1 : 0)));
@@ -54,7 +54,7 @@ index b35516678b..601bdaa2cd 100644
  
                      int[] foregroundIndex = new int[1];
                      ReactedUsersListView reactedUsersListView = null;
-@@ -32927,12 +32935,15 @@ public class ChatActivity extends BaseFragment implements
+@@ -32970,12 +32978,15 @@ public class ChatActivity extends BaseFragment implements
                          }
                          tabsScrollView.setHorizontalScrollBarEnabled(false);
                          tabsScrollView.addView(tabsView);
@@ -74,7 +74,7 @@ index b35516678b..601bdaa2cd 100644
                          SparseIntArray cachedHeights = new SparseIntArray();
                          for (int i = 0; i < counters.size() + 1; i++) {
                              cachedHeights.put(i, head + AndroidUtilities.dp(ReactedUsersListView.ITEM_HEIGHT_DP * ReactedUsersListView.VISIBLE_ITEMS));
-@@ -33002,9 +33013,15 @@ public class ChatActivity extends BaseFragment implements
+@@ -33045,9 +33056,15 @@ public class ChatActivity extends BaseFragment implements
                                      reactedView.setSeenCallback(v::setSeenUsers);
                                  }
  
@@ -93,7 +93,7 @@ index b35516678b..601bdaa2cd 100644
                              }
  
                              @Override
-@@ -33051,8 +33068,14 @@ public class ChatActivity extends BaseFragment implements
+@@ -33094,8 +33111,14 @@ public class ChatActivity extends BaseFragment implements
                              }
                          });
                          linearLayout.addView(pager, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 0, 1f));
@@ -109,7 +109,7 @@ index b35516678b..601bdaa2cd 100644
  
                          reactedUsersListView = new ReactedUsersListView(contentView.getContext(), themeDelegate, currentAccount, primaryMessage, null, false, true)
                                  .setSeenUsers(reactedView.getSeenUsers())
-@@ -33139,6 +33162,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -33182,6 +33205,11 @@ public class ChatActivity extends BaseFragment implements
                          }
                      }
  
@@ -121,7 +121,7 @@ index b35516678b..601bdaa2cd 100644
                      foregroundIndex[0] = popupLayout.addViewToSwipeBack(linearLayout);
  
                      ReactedUsersListView finalReactedUsersListView = reactedUsersListView;
-@@ -33147,8 +33175,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -33190,8 +33218,12 @@ public class ChatActivity extends BaseFragment implements
                              popupLayout.getSwipeBack().openForeground(foregroundIndex[0]);
                          }
                      });
@@ -136,7 +136,7 @@ index b35516678b..601bdaa2cd 100644
                  }
  
                  if (message.messageOwner != null && message.messageOwner.media instanceof TLRPC.TL_messageMediaPoll) {
-@@ -33182,7 +33214,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -33225,7 +33257,7 @@ public class ChatActivity extends BaseFragment implements
                      messageSeenLayout.addView(messageSeenView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
                      MessageSeenView finalMessageSeenView = messageSeenView;
  
@@ -145,7 +145,7 @@ index b35516678b..601bdaa2cd 100644
                      cell.setItemHeight(44);
                      cell.setTextAndIcon(LocaleController.getString(R.string.Back), R.drawable.msg_arrow_back);
                      cell.getTextView().setPadding(LocaleController.isRTL ? 0 : AndroidUtilities.dp(40), 0, LocaleController.isRTL ? AndroidUtilities.dp(40) : 0, 0);
-@@ -33194,8 +33226,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -33237,8 +33269,10 @@ public class ChatActivity extends BaseFragment implements
                      linearLayout.setOrientation(LinearLayout.VERTICAL);
                      RecyclerListView listView2 = finalMessageSeenView.createListView();
                      backContainer.addView(cell);
@@ -158,7 +158,7 @@ index b35516678b..601bdaa2cd 100644
                      backContainer.setOnClickListener(new View.OnClickListener() {
                          @Override
                          public void onClick(View view) {
-@@ -33241,7 +33275,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -33284,7 +33318,11 @@ public class ChatActivity extends BaseFragment implements
                              popupLayout.getSwipeBack().openForeground(foregroundIndex[0]);
                          }
                      });
@@ -171,7 +171,7 @@ index b35516678b..601bdaa2cd 100644
  
                      listView2.setOnItemClickListener((view1, position) -> {
                          TLObject object = finalMessageSeenView.users.get(position);
-@@ -33259,10 +33297,19 @@ public class ChatActivity extends BaseFragment implements
+@@ -33302,10 +33340,19 @@ public class ChatActivity extends BaseFragment implements
                          presentFragment(fragment);
                      });
  
@@ -193,7 +193,7 @@ index b35516678b..601bdaa2cd 100644
                  } else if (showPrivateMessageSeen) {
                      MessagePrivateSeenView messagePrivateSeenView = new MessagePrivateSeenView(getContext(), MessagePrivateSeenView.TYPE_SEEN, message, () -> {
                          closeMenu(true);
-@@ -33577,6 +33624,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -33620,6 +33667,8 @@ public class ChatActivity extends BaseFragment implements
                          popupLayout.addView(new ActionBarPopupWindow.GapView(contentView.getContext(), themeDelegate), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 8));
                      }
                  }
@@ -202,7 +202,7 @@ index b35516678b..601bdaa2cd 100644
                  scrimPopupWindowItems = new ActionBarMenuSubItem[items.size()];
                  scrimPopupRedItem = null;
                  for (int a = 0, N = items.size(); a < N; a++) {
-@@ -33838,6 +33887,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -33881,6 +33930,7 @@ public class ChatActivity extends BaseFragment implements
                      layout.addView(infoText, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.FILL));
                      popupLayout.addView(layout);
                  }
@@ -210,7 +210,7 @@ index b35516678b..601bdaa2cd 100644
              }
  
              if (selectedObject != null && selectedObject.isEphemeral() && chatMode != MODE_WELCOME_MESSAGES && !showWelcomeMessageRevertOption(selectedObject)) {
-@@ -33910,7 +33960,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -33953,7 +34003,9 @@ public class ChatActivity extends BaseFragment implements
                  if (isReactionsAvailable && (!tags || !getMessagesController().premiumFeaturesBlocked())) {
                      int pad = 22;
                      int sPad = 24;
@@ -221,7 +221,7 @@ index b35516678b..601bdaa2cd 100644
  
                      ReactionsContainerLayout finalReactionsLayout = reactionsLayout;
                      reactionsLayout.setDelegate(new ReactionsContainerLayout.ReactionsContainerDelegate() {
-@@ -33947,8 +33999,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -33990,8 +34042,11 @@ public class ChatActivity extends BaseFragment implements
                          }
                      });
  
@@ -235,7 +235,7 @@ index b35516678b..601bdaa2cd 100644
                      scrimPopupContainerLayout.setReactionsLayout(reactionsLayout);
                      scrimPopupContainerLayout.setClipChildren(false);
                      MessageObject messageWithReactions = message;
-@@ -33982,6 +34037,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -34025,6 +34080,9 @@ public class ChatActivity extends BaseFragment implements
  
                  boolean showNoForwards = (isPeerNoForwards() || message.messageOwner.noforwards && currentUser != null && currentUser.bot) && message.messageOwner.action == null && message.isSent() && !message.isEditing() && chatMode != MODE_SCHEDULED && chatMode != MODE_SAVED && getDialogId() != UserObject.VERIFY;
                  scrimPopupContainerLayout.addView(popupLayout, LayoutHelper.createLinearRelatively(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT, isReactionsAvailable ? 16 : 0, 0, isReactionsAvailable ? 36 : 0, 0));
@@ -245,7 +245,7 @@ index b35516678b..601bdaa2cd 100644
                  scrimPopupContainerLayout.setPopupWindowLayout(popupLayout);
                  if (showNoForwards) {
                      popupLayout.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-@@ -34016,7 +34074,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -34059,7 +34117,11 @@ public class ChatActivity extends BaseFragment implements
                      fl.setBackground(shadowDrawable2);
                      ThemeBind.drawableColorFilter(fl, shadowDrawable2, Theme.key_actionBarDefaultSubmenuBackground, getResourceProvider(), PorterDuff.Mode.MULTIPLY);
                      fl.addView(tv, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 11, 11, 11, 11));
@@ -258,7 +258,7 @@ index b35516678b..601bdaa2cd 100644
                      scrimPopupContainerLayout.applyViewBottom(fl);
                  }
  
-@@ -34040,7 +34102,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -34083,7 +34145,11 @@ public class ChatActivity extends BaseFragment implements
                      fl.setBackground(shadowDrawable2);
                      ThemeBind.drawableColorFilter(fl, shadowDrawable2, Theme.key_actionBarDefaultSubmenuBackground, getResourceProvider(), PorterDuff.Mode.MULTIPLY);
                      fl.addView(tv, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 11, 11, 11, 11));
@@ -271,7 +271,7 @@ index b35516678b..601bdaa2cd 100644
                      scrimPopupContainerLayout.applyViewBottom(fl);
                  }
  
-@@ -34075,7 +34141,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -34118,7 +34184,9 @@ public class ChatActivity extends BaseFragment implements
                          }
  
                          if (stickerSets.size() > 0 && !getMessagesController().premiumFeaturesBlocked()) {
@@ -281,7 +281,7 @@ index b35516678b..601bdaa2cd 100644
  
                              View button = new MessageContainsEmojiButton(currentAccount, contentView.getContext(), themeDelegate, stickerSets, MessageContainsEmojiButton.EMOJI_TYPE);
                              button.setOnClickListener(e -> {
-@@ -34146,6 +34214,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -34189,6 +34257,9 @@ public class ChatActivity extends BaseFragment implements
              }
              scrimPopupWindow.setFocusable(true);
              scrimPopupContainerLayout.measure(View.MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(1000), View.MeasureSpec.AT_MOST), View.MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(1000), View.MeasureSpec.AT_MOST));
@@ -484,7 +484,7 @@ index 87ae320a37..d4adecefc7 100644
                  }
              }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SelectAnimatedEmojiDialog.java b/TMessagesProj/src/main/java/org/telegram/ui/SelectAnimatedEmojiDialog.java
-index 6328e319c4..b1cd300660 100644
+index 56c1395259..4f9aabef2c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SelectAnimatedEmojiDialog.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SelectAnimatedEmojiDialog.java
 @@ -165,9 +165,9 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati

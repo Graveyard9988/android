@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-index 753886efbe..2577c18dfe 100644
+index d62503a02c..cba37843fc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-@@ -320,8 +320,12 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -321,8 +321,12 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
              int width = MeasureSpec.getSize(widthMeasureSpec);
              int height = MeasureSpec.getSize(heightMeasureSpec);
              boolean isPortrait = height > width;
@@ -17,7 +17,7 @@ index 753886efbe..2577c18dfe 100644
              }
              wasPortrait = isPortrait;
  
-@@ -586,6 +590,8 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -587,6 +591,8 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
      private boolean previewOpenAnimationInProgress;
      private ColorDrawable previewBackgroundDrawable;
  

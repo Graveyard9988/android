@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 64a1cd9c71..ae94cb32ad 100644
+index a39102cc0f..050e4ef45c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -22697,6 +22697,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -22752,6 +22752,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public boolean isSponsoredDisabled() {
@@ -63,10 +63,10 @@ index b708099040..fedc9735c5 100644
          applyName = true;
          if (!TextUtils.isEmpty(restrictionReason)) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 185c837223..373de8e753 100644
+index a1330331da..5cbe38ba33 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -26543,7 +26543,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -26578,7 +26578,7 @@ public class ChatActivity extends BaseFragment implements
      private Pattern sponsoredUrlPattern;
      private MessageObject botSponsoredMessage;
      private void addSponsoredMessages(boolean animated) {

@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFileDrawable.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFileDrawable.java
-index 244e9ee45b..96b622533c 100644
+index 947c7fc827..3790bc27c8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFileDrawable.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFileDrawable.java
 @@ -26,6 +26,7 @@ import android.graphics.Shader;
@@ -10,7 +10,7 @@ index 244e9ee45b..96b622533c 100644
  import android.util.Log;
  import android.view.View;
  
-@@ -214,8 +215,19 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
+@@ -218,8 +219,19 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
  
      @UiThread
      public void invalidateInternal() {

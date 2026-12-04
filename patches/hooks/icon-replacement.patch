@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-index 7b781d694d..38e6b8d52e 100644
+index 8feaf694a0..373a2f87b0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 @@ -50,6 +50,8 @@ import android.view.animation.Interpolator;
@@ -20,7 +20,7 @@ index 7b781d694d..38e6b8d52e 100644
              backButtonImageView.setColorFilter(new PorterDuffColorFilter(itemsColor, PorterDuff.Mode.SRC_IN));
          }
          if (mAlwaysApplyColorFilterToBackButton) {
-@@ -2005,7 +2007,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -2022,7 +2024,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                  Drawable drawable = backButtonImageView.getDrawable();
                  if (drawable instanceof BackDrawable) {
                      ((BackDrawable) drawable).setRotatedColor(color);
@@ -29,7 +29,7 @@ index 7b781d694d..38e6b8d52e 100644
                      backButtonImageView.setColorFilter(new PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN));
                  }
              }
-@@ -2018,7 +2020,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -2035,7 +2037,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                          ((BackDrawable) drawable).setColor(color);
                      } else if (drawable instanceof MenuDrawable) {
                          ((MenuDrawable) drawable).setIconColor(color);
@@ -124,7 +124,7 @@ index 4e84371666..fbb466a4e8 100644
              setText(getString(button.title));
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/RLottieDrawable.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/RLottieDrawable.java
-index 5644bbaa16..0189ddfdec 100644
+index 8f57c2ec46..75eeb084d0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/RLottieDrawable.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/RLottieDrawable.java
 @@ -140,6 +140,7 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
@@ -135,7 +135,7 @@ index 5644bbaa16..0189ddfdec 100644
  
      private final Runnable uiRunnableNoFrame = this::uiRunnableNoFrameImpl;
  
-@@ -385,6 +386,8 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
+@@ -393,6 +394,8 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
              } catch (Exception e) {
                  FileLog.e(e);
              }
@@ -144,7 +144,7 @@ index 5644bbaa16..0189ddfdec 100644
          } else {
              result = ptrToUse.getFrame(currentFrame, bitmap, needClearBitmap);
          }
-@@ -643,7 +646,8 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
+@@ -651,7 +654,8 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
          args = new NativePtrArgs();
          args.colorReplacement = colorReplacement == null ? null : colorReplacement.clone();
  
@@ -154,7 +154,7 @@ index 5644bbaa16..0189ddfdec 100644
          if (found != ResLottieMeta.NOT_FOUND) {
              pendingNativeInit = true;
              args.resId = rawRes;
-@@ -654,11 +658,11 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
+@@ -662,11 +666,11 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
          } else {
              isSingleChannel = false;
  
@@ -168,7 +168,7 @@ index 5644bbaa16..0189ddfdec 100644
              if (TextUtils.isEmpty(jsonString)) {
                  args = null;
                  return;
-@@ -667,6 +671,10 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
+@@ -675,6 +679,10 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
              nativePtr = RLottieNative.createFromRawJson(jsonString, metaData, args.colorReplacement, layerColors);
          }
  
@@ -179,7 +179,7 @@ index 5644bbaa16..0189ddfdec 100644
          if (isSingleChannel) {
              setColorFilter(new PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN));
          }
-@@ -676,6 +684,10 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
+@@ -684,6 +692,10 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
          }
      }
  

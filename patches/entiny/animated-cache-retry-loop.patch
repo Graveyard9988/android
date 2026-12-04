@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/utils/BitmapsCache.java b/TMessagesProj/src/main/java/org/telegram/messenger/utils/BitmapsCache.java
-index 6414d47d5b..e63f7a12cb 100644
+index 449329d890..b0d13a6b29 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/utils/BitmapsCache.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/utils/BitmapsCache.java
 @@ -36,6 +36,7 @@ public class BitmapsCache {
@@ -21,7 +21,7 @@ index 6414d47d5b..e63f7a12cb 100644
              RandomAccessFile randomAccessFile = new RandomAccessFile(file, "rw");
  
              if (sharedTools == null) {
-@@ -373,8 +378,10 @@ public class BitmapsCache {
+@@ -371,8 +376,10 @@ public class BitmapsCache {
              fileExist = true;
              checked = true;
          } catch (FileNotFoundException e) {
@@ -32,7 +32,7 @@ index 6414d47d5b..e63f7a12cb 100644
              e.printStackTrace();
          } finally {
              source.releaseForGenerateCache();
-@@ -573,7 +580,7 @@ public class BitmapsCache {
+@@ -594,7 +601,7 @@ public class BitmapsCache {
      }
  
      public boolean needGenCache() {

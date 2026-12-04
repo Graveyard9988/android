@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index ef341cddec..613bf88d49 100644
+index 23d2875f9a..58adef9fdd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -14245,11 +14245,14 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -14277,11 +14277,14 @@ public class MessagesController extends BaseController implements NotificationCe
              if (UserConfig.selectedAccount == currentAccount) {
                  int account = -1;
                  for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
@@ -32,10 +32,10 @@ index 5bafdb7d72..dd2d13e177 100644
                  cell.setAccount(a, false);
                  cell.setPadding(dp(14), 0, dp(14), 0);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeView.java
-index 650d7d988d..aa7c938769 100644
+index 8d4bcffefc..a4b4641df8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeView.java
-@@ -1110,7 +1110,7 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
+@@ -1111,7 +1111,7 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
                  onPasscodeError();
                  return;
              }
@@ -44,7 +44,7 @@ index 650d7d988d..aa7c938769 100644
                  SharedConfig.increaseBadPasscodeTries();
                  if (SharedConfig.passcodeRetryInMs > 0) {
                      checkRetryTextView();
-@@ -1383,7 +1383,7 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
+@@ -1384,7 +1384,7 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
  
      protected void checkFingerprint() {
          if (dismissing) return;
@@ -54,7 +54,7 @@ index 650d7d988d..aa7c938769 100644
          }
          Activity parentActivity = AndroidUtilities.findActivity(getContext());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 4d38a99d8e..5c75071afa 100644
+index 6f28a93783..e41573582d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -162,6 +162,7 @@ import org.telegram.ui.ActionBar.ThemeDescription;
@@ -65,7 +65,7 @@ index 4d38a99d8e..5c75071afa 100644
  import org.telegram.ui.Cells.ActiveGiftAuctionsHintCell;
  import org.telegram.ui.Cells.AnimatedStatusView;
  import org.telegram.ui.Cells.ArchiveHintInnerCell;
-@@ -3885,6 +3886,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3893,6 +3894,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              imageView.getImageReceiver().setCurrentAccount(currentAccount);
              Drawable thumb = user != null && user.photo != null && user.photo.strippedBitmap != null ? user.photo.strippedBitmap : avatarDrawable;
              imageView.setImage(ImageLocation.getForUserOrChat(currentAccount, user, ImageLocation.TYPE_SMALL), "50_50", ImageLocation.getForUserOrChat(user, ImageLocation.TYPE_STRIPPED), "50_50", thumb, user);
@@ -81,7 +81,7 @@ index 4d38a99d8e..5c75071afa 100644
          }
  
          actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
-@@ -14522,7 +14532,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14538,7 +14548,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
          accountNumbers.clear();
          for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
@@ -126,10 +126,10 @@ index 255c8236d8..17964805bf 100644
          ConnectionsManager.getInstance(currentAccount).setUserId(res.user.id);
          UserConfig.getInstance(currentAccount).clearConfig();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index af17f7d675..b68b698064 100644
+index 7850eb5b23..329856e702 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -677,7 +677,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -697,7 +697,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
  
          accountNumbers.clear();
          for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {

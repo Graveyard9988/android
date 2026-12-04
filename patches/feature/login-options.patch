@@ -21,10 +21,10 @@ index 7f38e11284..29e5121db7 100644
              <intent-filter android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:priority="1">
                  <action android:name="android.intent.action.VIEW"/>
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 21cba24ba8..ee7166fc34 100644
+index 3d994d5fba..a2257de07f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -16597,6 +16597,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -16629,6 +16629,7 @@ public class MessagesController extends BaseController implements NotificationCe
              if (BuildVars.LOGS_ENABLED && baseUpdate != null) {
                  FileLog.d("process update " + baseUpdate.getClass().getSimpleName());
              }

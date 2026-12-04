@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
-index 4bebb8e431..63b6765979 100644
+index 7a6c586c05..a307bab37a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
-@@ -2542,6 +2542,9 @@ public class ImageLoader {
+@@ -2576,6 +2576,9 @@ public class ImageLoader {
                          File imagePath = new File(telegramPath, "Telegram Images");
                          imagePath.mkdir();
                          if (imagePath.isDirectory() && canMoveFiles(cachePath, imagePath, FileLoader.MEDIA_DIR_IMAGE)) {
@@ -12,7 +12,7 @@ index 4bebb8e431..63b6765979 100644
                              mediaDirs.put(FileLoader.MEDIA_DIR_IMAGE, imagePath);
                              if (BuildVars.LOGS_ENABLED) {
                                  FileLog.d("image path = " + imagePath);
-@@ -2555,6 +2558,9 @@ public class ImageLoader {
+@@ -2589,6 +2592,9 @@ public class ImageLoader {
                          File videoPath = new File(telegramPath, "Telegram Video");
                          videoPath.mkdir();
                          if (videoPath.isDirectory() && canMoveFiles(cachePath, videoPath, FileLoader.MEDIA_DIR_VIDEO)) {

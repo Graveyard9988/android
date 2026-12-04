@@ -1,0 +1,25 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+index 1455b5763b..fd921eb77e 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+@@ -2069,7 +2069,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+             }
+             overlaysView.invalidate();
+             final float textWidth = textPaint.measureText(getCurrentTitle());
+-            indicatorRect.right = getMeasuredWidth() - dp(54f);
++            final SimpleActionBarMenu inu_menu = simpleActionBar != null ? simpleActionBar.getMenu() : null;
++            final float inu_extraItemsWidth = inu_menu != null ? Math.max(0, inu_menu.getTargetPillWidth() - dp(48 + 8)) : 0;
++            indicatorRect.right = getMeasuredWidth() - dp(54f) - inu_extraItemsWidth;
+             indicatorRect.left = indicatorRect.right - (textWidth + dpf2(16f));
+             indicatorRect.top = (actionBar != null && actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0) + dp(15f);
+             indicatorRect.bottom = indicatorRect.top + dp(26);
+@@ -8267,6 +8269,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+         if (sharedMediaLayout != null) {
+             sharedMediaLayout.setSimpleMenuItemsAllowed(mediaHeaderVisible, animated, animated && !optionsSwap);
+         }
++        if (avatarsViewPagerIndicatorView != null) {
++            avatarsViewPagerIndicatorView.invalidateIndicatorRect(false);
++        }
+     }
+ 
+     /** The color of the status by its kind (a theme key in its tag), over the colored header. */

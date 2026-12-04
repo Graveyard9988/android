@@ -83,10 +83,10 @@ index 2006a96c02..ec5135c22f 100644
                      if (totalBytesCount > 0 && state == stateDownloading) {
                          copyNotLoadedRanges();
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
-index 4df0048295..bc10a8f8a8 100644
+index f7005c08b1..33550a90e6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
-@@ -136,8 +136,6 @@ public class ImageLoader {
+@@ -137,8 +137,6 @@ public class ImageLoader {
      private HashMap<String, Integer> forceLoadingImages = new HashMap<>();
      private static ThreadLocal<byte[]> bytesLocal = new ThreadLocal<>();
      private static ThreadLocal<byte[]> bytesThumbLocal = new ThreadLocal<>();
@@ -95,7 +95,7 @@ index 4df0048295..bc10a8f8a8 100644
      private int currentHttpTasksCount = 0;
      private int currentArtworkTasksCount = 0;
      private boolean canForce8888;
-@@ -172,11 +170,24 @@ public class ImageLoader {
+@@ -173,11 +171,24 @@ public class ImageLoader {
          return false;
      }
  
@@ -121,7 +121,7 @@ index 4df0048295..bc10a8f8a8 100644
              }
          }
          return null;
-@@ -854,6 +865,8 @@ public class ImageLoader {
+@@ -888,6 +899,8 @@ public class ImageLoader {
      private class CacheOutTask implements Runnable {
          private Thread runningThread;
          private final Object sync = new Object();
@@ -130,7 +130,7 @@ index 4df0048295..bc10a8f8a8 100644
  
          private CacheImage cacheImage;
          private boolean isCancelled;
-@@ -2087,14 +2100,14 @@ public class ImageLoader {
+@@ -2121,14 +2134,14 @@ public class ImageLoader {
          int memoryClass = ((ActivityManager) ApplicationLoader.applicationContext.getSystemService(Context.ACTIVITY_SERVICE)).getMemoryClass();
          int maxSize;
          if (canForce8888 = memoryClass >= 192) {

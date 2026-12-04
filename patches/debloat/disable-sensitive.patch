@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 17a6a4d096..0e7b9c5618 100644
+index 0e92cbae74..68da429930 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 @@ -657,6 +657,7 @@ public class MessageObject {
@@ -11,10 +11,10 @@ index 17a6a4d096..0e7b9c5618 100644
          if (messageOwner == null) return false;
          if (!canBeSensitive()) return false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index c18813c4e1..876cdfaa85 100644
+index 570592b23d..7b8df5b727 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -20796,6 +20796,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -20851,6 +20851,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public String getRestrictionReason(ArrayList<TLRPC.RestrictionReason> reasons) {
@@ -22,7 +22,7 @@ index c18813c4e1..876cdfaa85 100644
          if (reasons.isEmpty()) {
              return null;
          }
-@@ -20815,6 +20816,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -20870,6 +20871,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public boolean isSensitive(ArrayList<TLRPC.RestrictionReason> reasons) {

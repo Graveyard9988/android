@@ -1,11 +1,11 @@
 diff --git a/.gitmodules b/.gitmodules
-index 635ded7c03..fdf673bfd8 100644
+index 82ce47ec8a..a46e264ffd 100644
 --- a/.gitmodules
 +++ b/.gitmodules
-@@ -81,3 +81,6 @@
- [submodule "TMessagesProj/jni/third_party/sqlite"]
- 	path = TMessagesProj/jni/third_party/sqlite
- 	url = https://github.com/sqlite/sqlite.git
+@@ -84,3 +84,6 @@
+ [submodule "TMessagesProj/jni/mtproto-engine"]
+ 	path = TMessagesProj/jni/mtproto-engine
+ 	url = https://github.com/TelegramMessenger/mtproto-engine.git
 +[submodule "TMessagesProj_App/jni/lsplant"]
 +	path = TMessagesProj_App/jni/lsplant
 +	url = https://github.com/LSPosed/LSPlant.git
@@ -258,10 +258,10 @@ index b6d49f6dd9..7092020622 100644
 +    }
 +}
 diff --git a/TMessagesProj/proguard-rules.pro b/TMessagesProj/proguard-rules.pro
-index c5f2fc48a5..6ed107f77f 100644
+index b2964458d6..4b1113f632 100644
 --- a/TMessagesProj/proguard-rules.pro
 +++ b/TMessagesProj/proguard-rules.pro
-@@ -83,6 +83,21 @@
+@@ -94,6 +94,21 @@
  -keep class ru.noties.jlatexmath.** { *; }
  -dontwarn org.scilab.forge.jlatexmath.**
  
@@ -342,10 +342,10 @@ index c4a36329a6..2e3d23daf9 100644
      // works only on official app ids, disable on your forks
      public static boolean SUPPORTS_PASSKEYS = true;
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index 8c3a31ad07..e9c646dcee 100644
+index 56b762ca4e..3e39d7d594 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -1094,7 +1094,7 @@ public class ConnectionsManager extends BaseController {
+@@ -1102,7 +1102,7 @@ public class ConnectionsManager extends BaseController {
          if (Build.VERSION.SDK_INT < 19) {
              return USE_IPV4_ONLY;
          }
@@ -816,7 +816,7 @@ index 3a211e473d..7fb7045261 100644
                      output.outputFileName.set(telegramApp.apkName)
                  }
 diff --git a/gradle.properties b/gradle.properties
-index a1e357768b..210335856f 100644
+index 342cd5f83d..afde03e9b2 100644
 --- a/gradle.properties
 +++ b/gradle.properties
 @@ -25,7 +25,7 @@ org.gradle.daemon=true
@@ -825,9 +825,9 @@ index a1e357768b..210335856f 100644
  android.useAndroidX=true
 -android.enableJetifier=true
 +android.enableJetifier=false
- android.defaults.buildfeatures.buildconfig=true
  android.enableR8.fullMode=true
  android.r8.optimizedResourceShrinking=true
+ android.enableResourceOptimizations=true
 diff --git a/settings.gradle b/settings.gradle
 index 0b2d7b20fa..6bceec1cc1 100644
 --- a/settings.gradle

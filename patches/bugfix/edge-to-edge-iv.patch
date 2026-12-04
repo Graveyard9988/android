@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-index 2577c18dfe..14bd576b5c 100644
+index cba37843fc..9fdaea6bcc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-@@ -267,6 +267,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -268,6 +268,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                  drawerLayoutContainer.getInternalNavbarPaint().getColor() :
                  Theme.getColor(Theme.key_windowBackgroundGray);
  
@@ -10,7 +10,7 @@ index 2577c18dfe..14bd576b5c 100644
              if (this == sheetContainer) {
                  final float hasSheets = hasSheetsAnimator.set(sheetFragment != null && sheetFragment.hasSheet());
                  if (hasSheets > 0) {
-@@ -276,26 +277,27 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -277,26 +278,27 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                  final BaseFragment fragment = getLastFragment();
                  if (fragment != null && !fragment.inPreviewMode) {
                      boolean drawNavbar = false;
@@ -45,7 +45,7 @@ index 2577c18dfe..14bd576b5c 100644
          }
  
          private void drawInsets(Canvas canvas, int color, boolean drawNavigationBar) {
-@@ -352,7 +354,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -353,7 +355,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                  View child = getChildAt(a);
                  if (!(child instanceof ActionBar)) {
                      if (child instanceof BaseFragment.AttachedSheetWindow) {

@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index cf6938898c..a8eee460c2 100644
+index d7fda4e27a..d02fb41b54 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 @@ -101,7 +101,6 @@ import me.vkryl.android.animator.FactorAnimator;
@@ -10,7 +10,16 @@ index cf6938898c..a8eee460c2 100644
  
      private static final int INDEX_CHATS = 0;
      private static final int INDEX_CONTACTS = 1;
-@@ -420,9 +419,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -259,7 +258,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+         return ColorUtils.blendARGB(
+                 getThemedColor(Theme.key_windowBackgroundGray),
+                 (dialogsActivity != null ? dialogsActivity : this).getThemedColor(Theme.key_windowBackgroundWhite),
+-                viewPager != null ? viewPager.getPositionVisibility(POSITION_CHATS) : 1);
++                viewPager != null ? viewPager.getPositionVisibility(MainTabsHelper.chatsPosition()) : 1);
+     }
+ 
+     /** The fade over the content behind the tabs; a menu's item lifted out of the content passes under it too. */
+@@ -419,9 +418,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                          searchLongPressHandled[0] = false;
                          return;
                      }
@@ -23,7 +32,7 @@ index cf6938898c..a8eee460c2 100644
                      }
                      if (dialogsActivity != null && dialogsActivity.searchItem != null) {
                          dialogsActivity.searchItem.performClick();
-@@ -720,15 +719,15 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -721,15 +720,15 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
      }
  
      private void openFolder(int folderId) {
@@ -42,7 +51,7 @@ index cf6938898c..a8eee460c2 100644
          }
      }
  
-@@ -858,7 +857,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -859,7 +858,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
              if (currentPosition != profile) {
                  dropFragmentAtPosition(profile);
              }
@@ -69,7 +78,7 @@ index cf6938898c..a8eee460c2 100644
          return dialogsActivity;
      }
  
-@@ -976,9 +975,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -981,9 +980,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
      }
  
      public void inu_openChatsAtFilter(int filterIndex) {

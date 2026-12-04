@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 31804f4ed2..dce1d7febd 100644
+index 529dee4133..adbfb18feb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -22975,6 +22975,13 @@ public class ChatActivity extends BaseFragment implements
+@@ -23010,6 +23010,13 @@ public class ChatActivity extends BaseFragment implements
                          scrollToMessage = messages.get(messArr.size() - 1);
                      }
                      if (scrollToMessage != null) {

@@ -1,0 +1,24 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index c9bc87768d..b17a408659 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -28523,6 +28523,19 @@ public class ChatActivity extends BaseFragment implements
+             }
+             return;
+         }
++        if (!newsPreviewShown && forwardEndReached[0]) {
++            for (int i = 0, N = chatListView.getChildCount(); i < N; i++) {
++                final View child = chatListView.getChildAt(i);
++                if (chatListView.getChildAdapterPosition(child) != 0) continue;
++                final int gap = chatListView.getHeight() - chatListView.getPaddingBottom() - child.getBottom();
++                if (gap > 0) {
++                    releaseNewsAnchor();
++                    chatListView.scrollBy(0, -gap);
++                    return;
++                }
++                break;
++            }
++        }
+         if (newsAnchorTop == Integer.MIN_VALUE) {
+             if (chatListView.getPaddingTop() <= 0 || newsPreviewNeedScroll) {
+                 return;

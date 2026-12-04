@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
-index f61ce4746e..f88ab4f709 100644
+index ebee685438..416eefb5a8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
-@@ -1335,6 +1335,7 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
+@@ -1350,6 +1350,7 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
  
      public void releasePlayer(boolean async) {
          activePlayers.remove(playerId);
@@ -10,7 +10,7 @@ index f61ce4746e..f88ab4f709 100644
          if (player != null) {
              player.release();
              player = null;
-@@ -1628,6 +1629,12 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
+@@ -1643,6 +1644,12 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
      }
  
  
@@ -23,7 +23,7 @@ index f61ce4746e..f88ab4f709 100644
      private boolean handleAudioFocus = false;
      public void handleAudioFocus(boolean handleAudioFocus) {
          this.handleAudioFocus = handleAudioFocus;
-@@ -1673,6 +1680,7 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
+@@ -1688,6 +1695,7 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
      @Override
      public void onPlayerStateChanged(boolean playWhenReady, int playbackState) {
          maybeReportPlayerState();
@@ -32,10 +32,10 @@ index f61ce4746e..f88ab4f709 100644
              NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.playerDidStartPlaying, this);
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 01610a8678..7c9aa40ecc 100644
+index bc8bda5b74..ef48ad08a6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -10636,6 +10636,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -10645,6 +10645,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                      }
                  };
                  videoPlayer.setOnQualityChangeListener(this::updateQualityItems);

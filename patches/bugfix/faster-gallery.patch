@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 8e0b790a67..1ebb9385f0 100644
+index 6c698b5c75..65351a3c4e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 @@ -78,7 +78,6 @@ import androidx.media3.common.C;
@@ -10,7 +10,7 @@ index 8e0b790a67..1ebb9385f0 100644
  
  import org.telegram.ui.AspectRatioFrameLayout;
  import com.google.android.gms.cast.MediaMetadata;
-@@ -708,7 +707,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -751,7 +750,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                  final ExifInterface ei = new ExifInterface(new File(path));
                  final String xmp = ei.getAttribute(ExifInterface.TAG_XMP);
                  if (xmp != null) {
@@ -19,97 +19,33 @@ index 8e0b790a67..1ebb9385f0 100644
                      if (motionPhoto != null) {
                          MotionPhotoDescription.ContainerItem photo = null, video = null;
                          for (int i = 0; i < motionPhoto.items.size(); ++i) {
-@@ -1342,8 +1341,10 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
-                     return;
-                 }
-                 refreshGalleryRunnable = null;
--                loadGalleryPhotosAlbums(0);
--            }, 2000);
-+                if (!desu.inugram.helpers.media.GalleryHelper.tryConsumeIncremental(0)) {
-+                    loadGalleryPhotosAlbums(0);
-+                }
-+            }, 200);
-         }
- 
-         @Override
-@@ -1354,6 +1355,18 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
-             }
-             scheduleReloadRunnable();
-         }
-+
-+        @Override
-+        public void onChange(boolean selfChange, Uri uri, int flags) {
-+            // ContentObserver.onChange(boolean, Uri, int) only exists since API 30, but some older
-+            // frameworks still dispatch to this signature — super.onChange would NoSuchMethodError there.
-+            if (Build.VERSION.SDK_INT < 30) {
-+                onChange(selfChange);
-+                return;
+@@ -832,6 +831,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+          */
+         public void updateFromGallery(org.telegram.utils.gallery.GalleryItem item) {
+             final boolean fileChanged = !TextUtils.equals(path, item.path) || size != item.size || dateTaken != item.date;
++            if (fileChanged) {
++                desu.inugram.helpers.media.GalleryHelper.onGalleryFileChanged(this);
 +            }
-+            desu.inugram.helpers.media.GalleryHelper.recordEvent(uri, flags);
-+            super.onChange(selfChange, uri, flags);
-+        }
-     }
- 
-     private static class GalleryObserverExternal extends ContentObserver {
-@@ -1369,8 +1382,22 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
-             }
-             AndroidUtilities.runOnUIThread(refreshGalleryRunnable = () -> {
-                 refreshGalleryRunnable = null;
--                loadGalleryPhotosAlbums(0);
--            }, 2000);
-+                if (!desu.inugram.helpers.media.GalleryHelper.tryConsumeIncremental(0)) {
-+                    loadGalleryPhotosAlbums(0);
-+                }
-+            }, 200);
-+        }
-+
-+        @Override
-+        public void onChange(boolean selfChange, Uri uri, int flags) {
-+            // ContentObserver.onChange(boolean, Uri, int) only exists since API 30, but some older
-+            // frameworks still dispatch to this signature — super.onChange would NoSuchMethodError there.
-+            if (Build.VERSION.SDK_INT < 30) {
-+                onChange(selfChange);
-+                return;
-+            }
-+            desu.inugram.helpers.media.GalleryHelper.recordEvent(uri, flags);
-+            super.onChange(selfChange, uri, flags);
-         }
-     }
- 
-@@ -6942,7 +6969,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
-             AndroidUtilities.cancelRunOnUIThread(broadcastPhotosRunnable);
-         }
-         AndroidUtilities.runOnUIThread(broadcastPhotosRunnable = () -> {
--            if (PhotoViewer.getInstance().isVisible() && !forceBroadcastNewPhotos) {
-+            if (PhotoViewer.getInstance().isVisible() && (!forceBroadcastNewPhotos || desu.inugram.helpers.media.GalleryHelper.isPhotoViewerEditing())) {
-                 broadcastNewPhotos(guid, mediaAlbumsSorted, photoAlbumsSorted, cameraAlbumIdFinal, allMediaAlbumFinal, allPhotosAlbumFinal, allVideosAlbumFinal, 1000);
-                 return;
-             }
-@@ -6952,6 +6979,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
-             allPhotosAlbumEntry = allPhotosAlbumFinal;
-             allMediaAlbumEntry = allMediaAlbumFinal;
-             allVideosAlbumEntry = allVideosAlbumFinal;
-+            desu.inugram.helpers.media.GalleryHelper.markFullScanComplete(cameraAlbumIdFinal);
-             NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.albumsDidLoad, guid, mediaAlbumsSorted, photoAlbumsSorted, cameraAlbumIdFinal);
-         }, delay);
-     }
+             bucketId = item.bucketId;
+             dateTaken = item.date;
+             path = item.path;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/PhotoAttachPhotoCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/PhotoAttachPhotoCell.java
-index 6a6c053f16..bcd4f84a02 100644
+index da6bd718ea..64f18e7df1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/PhotoAttachPhotoCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/PhotoAttachPhotoCell.java
-@@ -513,6 +513,7 @@ public class PhotoAttachPhotoCell extends FrameLayout {
+@@ -529,6 +529,7 @@ public class PhotoAttachPhotoCell extends FrameLayout {
  
      public void setPhotoEntry(MediaController.PhotoEntry entry, boolean selectedMultiple, boolean needCheckShow, boolean last, boolean allowLivePhotos) {
          pressed = false;
 +        desu.inugram.helpers.media.GalleryHelper.invalidateThumbnailIfChanged(imageView.getImageReceiver(), photoEntry, entry);
-         photoEntry = entry;
-         isLast = last;
-         this.allowLivePhotos = allowLivePhotos;
+         if (photoEntry != null && photoEntry != entry) {
+             photoEntry.cancelLoadLivePhoto(onLivePhotoLoaded);
+         }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-index b9ec666a74..feb187c494 100644
+index 72b360c20e..f5e95438af 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-@@ -531,7 +531,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -563,7 +563,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
          @Override
          public void sendButtonPressed(int index, VideoEditedInfo videoEditedInfo, boolean notify, int scheduleDate, int scheduleRepeatPeriod, boolean forceDocument) {
              parentAlert.sent = true;
@@ -118,19 +54,21 @@ index b9ec666a74..feb187c494 100644
              if (photoEntry != null) {
                  photoEntry.editedInfo = videoEditedInfo;
              }
-@@ -4293,6 +4293,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
-                         }
-                     }
-                 }
-+                desu.inugram.helpers.media.GalleryHelper.refreshPhotoViewer(galleryAlbumEntry);
-                 updateAlbumsDropDown();
-             }
-         } else if (id == NotificationCenter.cameraInitied) {
+@@ -2712,7 +2712,8 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+         if (pendingGallery == null) {
+             return;
+         }
+-        if (PhotoViewer.getInstance().isVisible() && !MediaController.forceBroadcastNewPhotos) {
++        if (PhotoViewer.getInstance().isVisible() && (!MediaController.forceBroadcastNewPhotos || desu.inugram.helpers.media.GalleryHelper.isPhotoViewerEditing())) {
++            desu.inugram.helpers.media.GalleryHelper.syncPhotoViewer(photoPool, pendingGallery);
+             // the open viewer indexes the photo list it was given: the grid follows once it closes
+             AndroidUtilities.runOnUIThread(pendingGalleryRunnable, 500);
+             return;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 974e51df2c..b11b0459fa 100644
+index c94311e7c3..9d9ab78a60 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -19623,6 +19623,32 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19647,6 +19647,22 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          return imagesArrLocals;
      }
  
@@ -138,26 +76,16 @@ index 974e51df2c..b11b0459fa 100644
 +        return currentEditMode != EDIT_MODE_NONE || switchingToMode != -1;
 +    }
 +
-+    public void inu_reloadCurrentPhoto(MediaController.PhotoEntry entry, boolean reloadImage) {
-+        if (currentEditMode != EDIT_MODE_NONE || currentIndex < 0 || currentIndex >= imagesArrLocals.size() || !(imagesArrLocals.get(currentIndex) instanceof MediaController.PhotoEntry)) {
-+            android.util.Log.d("inu-gallery", "inu_reloadCurrentPhoto: skipped, editMode=" + currentEditMode + " index=" + currentIndex);
++    public void inu_reloadCurrentPhoto() {
++        if (currentEditMode != EDIT_MODE_NONE || currentIndex < 0 || currentIndex >= imagesArrLocals.size()) {
 +            return;
 +        }
-+        android.util.Log.d("inu-gallery", "inu_reloadCurrentPhoto: entry id=" + entry.imageId + " reloadImage=" + reloadImage);
-+        applyCaption();
-+        MediaController.PhotoEntry previous = (MediaController.PhotoEntry) imagesArrLocals.get(currentIndex);
-+        if (entry != previous) {
-+            entry.copyFrom(previous);
-+            imagesArrLocals.set(currentIndex, entry);
++        String key = centerImage.getImageKey();
++        if (key != null) {
++            ImageLoader.getInstance().removeImage(key);
 +        }
-+        if (reloadImage) {
-+            String key = centerImage.getImageKey();
-+            if (key != null) {
-+                ImageLoader.getInstance().removeImage(key);
-+            }
-+            centerImage.clearImage();
-+            setImageIndex(currentIndex, false, false, true);
-+        }
++        centerImage.clearImage();
++        setImageIndex(currentIndex, false, false, true);
 +    }
 +
      @Keep

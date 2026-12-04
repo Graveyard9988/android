@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index 1e90cd1705..3ddfeb682e 100644
+index ce68ba625c..77696a15cb 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
 @@ -45,6 +45,7 @@ configurations.all {
@@ -11,7 +11,7 @@ index 1e90cd1705..3ddfeb682e 100644
      // Used directly (MutableIntList etc.). Since AGP 9 the compile classpath is no longer aligned
      // with the runtime one, so the version that ships in the APK has to be declared here.
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetEngineService.java b/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetEngineService.java
-index 55bcb9d8f5..898e11cf69 100644
+index 08c5a7b059..43add13c37 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetEngineService.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetEngineService.java
 @@ -102,7 +102,7 @@ public class WidgetEngineService extends Service {

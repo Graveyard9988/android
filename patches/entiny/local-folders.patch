@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 15b6b15828..ed2c201aa2 100644
+index 2508f5bf8a..6ad751bb08 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -713,7 +713,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -719,7 +719,7 @@ public class MessagesController extends BaseController implements NotificationCe
  
      public void lockFiltersInternal() {
          boolean changed = false;
@@ -12,10 +12,10 @@ index 15b6b15828..ed2c201aa2 100644
              ArrayList<DialogFilter> filtersSortedById = new ArrayList<>(dialogFilters);
              Collections.reverse(filtersSortedById);
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 8d64799ded..9c2496cbfb 100644
+index ef0fed67b3..cdb4057765 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -3468,6 +3468,9 @@ public class MessagesStorage extends BaseController {
+@@ -4082,6 +4082,9 @@ public class MessagesStorage extends BaseController {
                  SparseArray<MessagesController.DialogFilter> filtersToDelete = new SparseArray<>();
                  for (int a = 0, N = dialogFilters.size(); a < N; a++) {
                      MessagesController.DialogFilter filter = dialogFilters.get(a);
@@ -25,7 +25,7 @@ index 8d64799ded..9c2496cbfb 100644
                      filtersToDelete.put(filter.id, filter);
                  }
                  ArrayList<Integer> filtersOrder = new ArrayList<>();
-@@ -3812,6 +3815,9 @@ public class MessagesStorage extends BaseController {
+@@ -4426,6 +4429,9 @@ public class MessagesStorage extends BaseController {
          boolean orderChanged = false;
          for (int a = 0, N = dialogFilters.size(); a < N; a++) {
              MessagesController.DialogFilter filter = dialogFilters.get(a);
@@ -36,10 +36,10 @@ index 8d64799ded..9c2496cbfb 100644
              if (filter.order != order) {
                  filter.order = order;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-index 9cd6dee749..628e37a7a8 100644
+index fa9cb2c543..23481c5421 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-@@ -1914,6 +1914,9 @@ public class FilterTabsView extends FrameLayout {
+@@ -1922,6 +1922,9 @@ public class FilterTabsView extends FrameLayout {
              ArrayList<MessagesController.DialogFilter> filters = MessagesController.getInstance(UserConfig.selectedAccount).getDialogFilters();
              for (int a = 0, N = filters.size(); a < N; a++) {
                  MessagesController.DialogFilter filter = filters.get(a);
@@ -165,7 +165,7 @@ index c2471ddfed..e9cbb29f5d 100644
          if (progress) {
              progressDialog = new AlertDialog(fragment.getParentActivity(), AlertDialog.ALERT_TYPE_SPINNER);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java
-index 9b550ba25b..5e28f0c8aa 100644
+index e572ccf58d..75f754b8a5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java
 @@ -722,6 +722,9 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 226141d8be..49b52b8ddd 100644
+index 8f4db9c41b..5e7f7df915 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -12065,8 +12065,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12097,8 +12097,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  if (leftIcon == null && currentEncryptedChat == null && user.bot_verification_icon != 0) {
                      nameTextView.setLeftDrawableOutside(true);
                      leftIcon = getBotVerificationDrawable(user.bot_verification_icon, false);
@@ -18,7 +18,7 @@ index 226141d8be..49b52b8ddd 100644
                  }
                  nameTextView.setLeftDrawable(leftIcon);
                  if (rightIconIsStatus || rightIconIsPremium) {
-@@ -12339,8 +12346,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12371,8 +12378,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  if (chat.bot_verification_icon != 0) {
                      nameTextView.setLeftDrawableOutside(true);
                      nameTextView.setLeftDrawable(getBotVerificationDrawable(chat.bot_verification_icon, false));

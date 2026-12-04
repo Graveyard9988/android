@@ -34,10 +34,10 @@ index f0e0dfe2ca..870728c2f9 100644
          env->ReleaseIntArrayElements(data, dataArr, 0);
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFileDrawable.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFileDrawable.java
-index 05128c0e96..ecf5e46b2d 100644
+index 3abc9ed46b..fe2e0cbb21 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFileDrawable.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFileDrawable.java
-@@ -1310,8 +1310,7 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
+@@ -1314,8 +1314,7 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
  
      @UiThread
      private void updateCurrentFrameInternal(long now, boolean updateInBackground) {

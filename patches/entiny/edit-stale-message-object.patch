@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index ed2d357311..08afb5f072 100644
+index cf4c23ee86..9901b29534 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -28666,6 +28666,14 @@ public class ChatActivity extends BaseFragment implements
+@@ -28709,6 +28709,14 @@ public class ChatActivity extends BaseFragment implements
                      desu.inugram.helpers.chat.ReactionDebugHelper.onMessageObjectReplaced(old, messageObject);
                      messageObject.copyStableParams(old);
                      messages.set(index, messageObject);
@@ -18,7 +18,7 @@ index ed2d357311..08afb5f072 100644
                          chatAdapter.updateRowAtPosition(chatAdapter.messagesStartRow + index);
                      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index ba45ee3fd4..c3f4993f61 100644
+index 6250fd07a9..e6b715c6f5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 @@ -780,7 +780,7 @@ public class ChatActivityEnterView extends FrameLayout implements

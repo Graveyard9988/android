@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
-index 5a5a615fe6..a243c965ea 100644
+index 4bc200b96a..7db4324d03 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
 @@ -31,6 +31,7 @@ import android.widget.LinearLayout;
@@ -35,7 +35,7 @@ index 5a5a615fe6..a243c965ea 100644
          buttonIconSize = dp(isNewDesign ? 24 : 28);
          switchCameraDrawable = new RLottieDrawable(
                  R.raw.roundcamera_flip,
-@@ -771,6 +783,12 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+@@ -772,6 +784,12 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
              zoomProgress = info.getZoomProgress();
              inu_syncZoomSlider();
              RoundRecorderHelper.setSliderVisible(inu_zoomSlider, info.getState() == RoundVideoSession.State.RECORDING);
@@ -48,7 +48,7 @@ index 5a5a615fe6..a243c965ea 100644
          }
  
          @Override
-@@ -783,6 +801,8 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+@@ -784,6 +802,8 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
              }
              updateButtons();
              inu_syncZoomSlider();
@@ -58,7 +58,7 @@ index 5a5a615fe6..a243c965ea 100644
  
          @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
-index 40d9a8b851..29f55b5b6a 100644
+index 1d5d186106..f30639c536 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
 @@ -21,6 +21,7 @@ import android.os.Handler;
@@ -78,7 +78,7 @@ index 40d9a8b851..29f55b5b6a 100644
  import java.io.IOException;
  import java.util.ArrayList;
  import java.util.Arrays;
-@@ -184,6 +187,8 @@ final class RoundVideoCameraController {
+@@ -185,6 +188,8 @@ final class RoundVideoCameraController {
      private volatile float zoomProgress;
      private float maximumZoomRatio = 1f;
      private boolean torchEnabled;
@@ -87,7 +87,7 @@ index 40d9a8b851..29f55b5b6a 100644
      private boolean torchVerificationPending;
      private int torchVerificationFrames;
      private int torchVerificationRetries;
-@@ -372,6 +377,47 @@ final class RoundVideoCameraController {
+@@ -373,6 +378,47 @@ final class RoundVideoCameraController {
          return true;
      }
  
@@ -135,7 +135,7 @@ index 40d9a8b851..29f55b5b6a 100644
      boolean stopSegment() {
          Handler handler = cameraHandler;
          if (!active || stopping || handler == null) return false;
-@@ -1688,6 +1734,7 @@ final class RoundVideoCameraController {
+@@ -1689,6 +1735,7 @@ final class RoundVideoCameraController {
          if (activeControls) {
              applyZoom(builder);
              applyTorch(builder);
@@ -143,7 +143,7 @@ index 40d9a8b851..29f55b5b6a 100644
          } else {
              int[] aeModes = selection.characteristics.get(
                      CameraCharacteristics.CONTROL_AE_AVAILABLE_MODES
-@@ -1935,6 +1982,21 @@ final class RoundVideoCameraController {
+@@ -1936,6 +1983,21 @@ final class RoundVideoCameraController {
          }
      }
  
@@ -166,7 +166,7 @@ index 40d9a8b851..29f55b5b6a 100644
              throws CameraAccessException {
          CameraSelection cached = selectionForFacing(facing);
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoSession.java b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoSession.java
-index ecfa990ee6..5be0c9e8d7 100644
+index 0db025e1d3..e9fe4ddb1b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoSession.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoSession.java
 @@ -7,6 +7,8 @@ import android.os.Build;
@@ -178,7 +178,7 @@ index ecfa990ee6..5be0c9e8d7 100644
  import android.view.TextureView;
  
  import androidx.annotation.MainThread;
-@@ -771,6 +773,47 @@ public final class RoundVideoSession {
+@@ -787,6 +789,47 @@ public final class RoundVideoSession {
          return true;
      }
  

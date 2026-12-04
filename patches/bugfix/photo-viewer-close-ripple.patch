@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index d87e1563d7..aed60a83da 100644
+index cebc64360e..5ee92aa79f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -4970,6 +4970,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -4979,6 +4979,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          actionBar.setBackButtonImage(R.drawable.ic_ab_back);
          actionBarBackButton = actionBar.getBackButton();
          actionBarBackButtonDrawableDeafult = actionBarBackButton.getBackground();

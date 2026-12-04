@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index 95932f617b..32c398700a 100644
+index dafd65140d..33e6fc4a87 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 @@ -462,6 +462,7 @@ public class ConnectionsManager extends BaseController {
@@ -20,7 +20,7 @@ index 95932f617b..32c398700a 100644
          String installer = "";
          try {
              Context context = ApplicationLoader.applicationContext;
-@@ -1042,6 +1046,10 @@ public class ConnectionsManager extends BaseController {
+@@ -1049,6 +1053,10 @@ public class ConnectionsManager extends BaseController {
      }
  
      public static void setProxySettings(boolean enabled, ProxySettings settings) {

@@ -120,10 +120,10 @@ index 68658ce2ad..db01911867 100644
      public final int top;
      public final int bottom;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
-index c8597724ec..8b093d1ef5 100644
+index c05defb4ba..97283fa071 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
-@@ -219,7 +219,7 @@ public class ItemOptions {
+@@ -268,7 +268,7 @@ public class ItemOptions {
          this.resourcesProvider = fragment.getResourceProvider();
          this.context = fragment.getContext();
          this.scrimView = scrimView;
@@ -132,7 +132,7 @@ index c8597724ec..8b093d1ef5 100644
          this.swipeback = swipeback;
          this.useScrollView = useScrollView;
          this.shownFromBottom = shownFromBottom;
-@@ -240,7 +240,7 @@ public class ItemOptions {
+@@ -289,7 +289,7 @@ public class ItemOptions {
          this.resourcesProvider = resourcesProvider;
          this.context = container.getContext();
          this.scrimView = scrimView;

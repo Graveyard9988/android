@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/MessageDrawable.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/MessageDrawable.java
-index c30497e077..589b5f9ade 100644
+index c4580d2c09..3386b0908f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/MessageDrawable.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/MessageDrawable.java
 @@ -78,6 +78,8 @@ public class MessageDrawable extends Drawable {
@@ -11,7 +11,7 @@ index c30497e077..589b5f9ade 100644
      private int[][] backgroundDrawableColor = new int[][]{
              {0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff},
              {0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff},
-@@ -353,6 +355,16 @@ public class MessageDrawable extends Drawable {
+@@ -351,6 +353,16 @@ public class MessageDrawable extends Drawable {
      }
  
      public Drawable getBackgroundDrawable() {
@@ -28,7 +28,7 @@ index c30497e077..589b5f9ade 100644
          int newRad;
          if (overrideRoundRadius != 0) {
              newRad = overrideRoundRadius;
-@@ -483,6 +495,13 @@ public class MessageDrawable extends Drawable {
+@@ -481,6 +493,13 @@ public class MessageDrawable extends Drawable {
          if (gradientShader == null && !isSelected && crossfadeFromDrawable == null) {
              return null;
          }
@@ -42,7 +42,7 @@ index c30497e077..589b5f9ade 100644
          int newRad = dp(SharedConfig.bubbleRadius);
          int idx;
          if (isTopNear && isBottomNear) {
-@@ -718,6 +737,8 @@ public class MessageDrawable extends Drawable {
+@@ -716,6 +735,8 @@ public class MessageDrawable extends Drawable {
                  int radToUse = botButtonsBottom ? nearRad : rad;
                  if (currentType == TYPE_MEDIA) {
                      path.moveTo(bounds.right - dp(8) - radToUse, bounds.bottom - padding);
@@ -51,7 +51,7 @@ index c30497e077..589b5f9ade 100644
                  } else {
                      path.moveTo(bounds.right - dp(2.6f), bounds.bottom - padding);
                  }
-@@ -768,9 +789,16 @@ public class MessageDrawable extends Drawable {
+@@ -766,9 +787,16 @@ public class MessageDrawable extends Drawable {
                  }
              } else {
                  if (drawFullBubble || currentType == TYPE_PREVIEW || customPaint || drawFullBottom) {
@@ -68,7 +68,7 @@ index c30497e077..589b5f9ade 100644
                  } else {
                      path.lineTo(bounds.right - dp(8), top - topY + currentBackgroundHeight);
                  }
-@@ -781,6 +809,8 @@ public class MessageDrawable extends Drawable {
+@@ -779,6 +807,8 @@ public class MessageDrawable extends Drawable {
  
                  if (currentType == TYPE_MEDIA) {
                      path.moveTo(bounds.left + dp(8) + radToUse, bounds.bottom - padding);
@@ -77,7 +77,7 @@ index c30497e077..589b5f9ade 100644
                  } else {
                      path.moveTo(bounds.left + dp(2.6f), bounds.bottom - padding);
                  }
-@@ -825,9 +855,16 @@ public class MessageDrawable extends Drawable {
+@@ -823,9 +853,16 @@ public class MessageDrawable extends Drawable {
                  }
              } else {
                  if (drawFullBubble || currentType == TYPE_PREVIEW || customPaint || drawFullBottom) {
@@ -94,7 +94,7 @@ index c30497e077..589b5f9ade 100644
                  } else {
                      path.lineTo(bounds.left + dp(8), top - topY + currentBackgroundHeight);
                  }
-@@ -897,12 +934,15 @@ public class MessageDrawable extends Drawable {
+@@ -895,12 +932,15 @@ public class MessageDrawable extends Drawable {
          Rect lastRect = new Rect();
          boolean lastDrawFullTop;
          boolean lastDrawFullBottom;
@@ -112,10 +112,10 @@ index c30497e077..589b5f9ade 100644
          }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 8ee696f7c0..88478991c4 100644
+index 954e0534b8..76f6c6638e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -11990,7 +11990,12 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -12056,7 +12056,12 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                          path.addCircle(rect.centerX(), rect.centerY(), dp(selectorDrawableMaskType[num] == 3 ? 16 : 20), Path.Direction.CW);
                      } else if (selectorDrawableMaskType[num] == 2) {
                          boolean out = currentMessageObject != null && currentMessageObject.isOutOwner();
@@ -128,7 +128,7 @@ index 8ee696f7c0..88478991c4 100644
                              if (!instantTextNewLine) {
                                  if (a == (out ? 3 : 2)) {
                                      radii[a * 2] = radii[a * 2 + 1] = dp(SharedConfig.bubbleRadius);
-@@ -12003,7 +12008,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -12069,7 +12074,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                              }
                              radii[a * 2] = radii[a * 2 + 1] = 0;
                          }
@@ -137,7 +137,7 @@ index 8ee696f7c0..88478991c4 100644
                              path.moveTo(rect.left + dp(6), rect.top);
                              path.lineTo(rect.left + dp(6), rect.bottom - dp(6) - dp(2 + 3));
                              AndroidUtilities.rectTmp.set(
-@@ -20901,7 +20906,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -20994,7 +20999,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                  buttonX -= dp(10);
              }
              commentButtonRect.set(

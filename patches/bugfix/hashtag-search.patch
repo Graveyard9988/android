@@ -41,10 +41,10 @@ index fcf8e2ef42..04e38d68a3 100644
          } else if (captionMessage != null && captionMessage.caption != null) {
              MessageObject message = captionMessage;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 5aaed2c535..25ecdd56e9 100644
+index 116670df3d..8c564e4903 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -12897,7 +12897,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -12923,7 +12923,7 @@ public class ChatActivity extends BaseFragment implements
          }
  
          final float paddingBottom;
@@ -53,7 +53,7 @@ index 5aaed2c535..25ecdd56e9 100644
              paddingBottom = AndroidUtilities.navigationBarHeight;
          } else {
              paddingBottom = blurredViewBottomOffset + dp(NonIslandHelper.chatElements() ? 3 : 9 + 7)
-@@ -47539,7 +47539,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -47585,7 +47585,7 @@ public class ChatActivity extends BaseFragment implements
                  removeTag.setColorKeys(Theme.key_color_red, Theme.key_color_red);
                  popupLayout.addView(removeTag);
                  scrimPopupContainerLayout.addView(popupLayout);
@@ -62,7 +62,7 @@ index 5aaed2c535..25ecdd56e9 100644
                  final boolean canDeleteReactions = ChatObject.canUserDoAdminAction(currentChat, ChatObject.ACTION_DELETE_MESSAGES)
                      && (reaction.count > 1 || !reaction.chosen);
  
-@@ -48729,7 +48729,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -48775,7 +48775,7 @@ public class ChatActivity extends BaseFragment implements
              parentChatActivity.checkUi_messagesSearchListPadding();
          }
  

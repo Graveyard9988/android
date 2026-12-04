@@ -12,10 +12,10 @@ index 043e11f905..63f31dccc5 100644
              setPlaybackSpeed(playSpeed);
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
-index f88ab4f709..d40b4140e4 100644
+index 416eefb5a8..074dc0f6cb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
-@@ -195,6 +195,30 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
+@@ -207,6 +207,30 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
  
      boolean audioDisabled;
  
@@ -46,7 +46,7 @@ index f88ab4f709..d40b4140e4 100644
      public VideoPlayer() {
          this(true, false);
      }
-@@ -252,10 +276,11 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
+@@ -264,10 +288,11 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
              if (audioVisualizerDelegate != null) {
                  factory = new AudioVisualizerRenderersFactory(ApplicationLoader.applicationContext);
              } else {
@@ -59,7 +59,7 @@ index f88ab4f709..d40b4140e4 100644
              ExoPlayer.Builder builder = new ExoPlayer.Builder(ApplicationLoader.applicationContext).setRenderersFactory(factory)
                      .setTrackSelector(trackSelector)
                      .setLoadControl(loadControl);
-@@ -1469,7 +1494,7 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
+@@ -1484,7 +1509,7 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
      public void setPlaybackSpeed(float speed) {
          try {
              if (player != null) {
@@ -68,7 +68,7 @@ index f88ab4f709..d40b4140e4 100644
              }
          } catch (Exception ignore) {}
      }
-@@ -1814,25 +1839,42 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
+@@ -1829,25 +1854,42 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
          return repeatCount;
      }
  
@@ -123,10 +123,10 @@ index f88ab4f709..d40b4140e4 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 8bf4d72278..f9d7569dc6 100644
+index 508753575e..36a79f8c0a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -10818,6 +10818,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -10827,6 +10827,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  }
              }
  

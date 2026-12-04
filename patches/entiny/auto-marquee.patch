@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-index 58dd7e78a2..b79af1dfa2 100644
+index bfb85440a8..838111ca41 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 @@ -100,6 +100,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
@@ -164,7 +164,7 @@ index 58dd7e78a2..b79af1dfa2 100644
              FrameLayout.LayoutParams layoutParams = (FrameLayout.LayoutParams) actionModeTop.getLayoutParams();
 @@ -1588,6 +1695,11 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
  
-         setMeasuredDimension(width, actionBarHeight + (occupyStatusBar ? AndroidUtilities.statusBarHeight : 0) + extraHeight);
+         setMeasuredDimension(width, actionBarHeight + (occupyStatusBar ? getStatusBarInset() : 0) + extraHeight);
  
 +        // inu: the centered-title pill has to be known before chatAvatarContainer is measured -
 +        // that measure sizes title and subtitle to the pill's inner band, so a stale pill here
@@ -199,7 +199,7 @@ index 58dd7e78a2..b79af1dfa2 100644
      @Override
      protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
 +        updateGlassBounds(right - left, bottom - top);
-         int additionalTop = occupyStatusBar ? AndroidUtilities.statusBarHeight : 0;
+         int additionalTop = occupyStatusBar ? getStatusBarInset() : 0;
          if (prevWidth != getMeasuredWidth()) {
              prevWidth = getMeasuredWidth();
              checkAvatarContainerWidth(animatorAvatarContainerWidth.isAnimating());
@@ -295,7 +295,7 @@ index 58dd7e78a2..b79af1dfa2 100644
      }
  
      public void onMenuButtonPressed() {
-@@ -2465,8 +2630,163 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -2482,8 +2647,163 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
          super.draw(canvas);
      }
  
@@ -459,7 +459,7 @@ index 58dd7e78a2..b79af1dfa2 100644
          if (drawSectionsBackground) {
              final int color = Theme.multAlpha(getThemedColor(Theme.key_windowBackgroundGray), customHeaderAlpha / 255f);
  
-@@ -2523,33 +2843,10 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -2540,33 +2860,10 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                      glassDrawable.draw(canvas);
                  }
              } else {
@@ -726,10 +726,10 @@ index fd222720ed..49592a5265 100644
          return super.onTouchEvent(event) || maybeClick || maybeClick2;
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index e8c2a8bf97..d574e2ba11 100644
+index b16fd600c3..1dd8600438 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -4282,6 +4282,16 @@ public class ChatActivity extends BaseFragment implements
+@@ -4288,6 +4288,16 @@ public class ChatActivity extends BaseFragment implements
                  return false;
              }
  
@@ -746,7 +746,7 @@ index e8c2a8bf97..d574e2ba11 100644
              @Override
              protected boolean useAnimatedSubtitle() {
                  return chatMode == MODE_SAVED;
-@@ -4461,6 +4471,39 @@ public class ChatActivity extends BaseFragment implements
+@@ -4467,6 +4477,39 @@ public class ChatActivity extends BaseFragment implements
              headerItem.inu_reorderable = true;
              otherIcon.addView(headerItem.getIconView());
              headerItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
@@ -786,7 +786,7 @@ index e8c2a8bf97..d574e2ba11 100644
  
              if (currentUser != null && currentUser.self && chatMode != MODE_SAVED) {
                  savedChatsItem = headerItem.lazilyAddSubItem(view_as_topics, R.drawable.msg_topics, LocaleController.getString(R.string.SavedViewAsChats));
-@@ -4682,7 +4725,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -4688,7 +4731,11 @@ public class ChatActivity extends BaseFragment implements
  
          if (chatMode == 0 && (!isThreadChat() || isTopic) && !isReport()) {
              attachItem = menu.lazilyAddItem(chat_menu_attach, otherIcon, themeDelegate);
@@ -799,7 +799,7 @@ index e8c2a8bf97..d574e2ba11 100644
              attachItem.setOverrideMenuClick(true);
              attachItem.setAllowCloseAnimation(false);
              attachItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
-@@ -4749,6 +4796,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -4755,6 +4802,9 @@ public class ChatActivity extends BaseFragment implements
              avatarContainer.setActionBar(actionBar);
          }
  
@@ -809,7 +809,7 @@ index e8c2a8bf97..d574e2ba11 100644
          chatInputViewsContainer = new ChatInputViewsContainer(context);
          chatInputViewsContainer.setClipChildren(false);
          chatInputViewsContainer.setWindowInsetsProvider(windowInsetsStateHolder);
-@@ -32004,10 +32054,45 @@ public class ChatActivity extends BaseFragment implements
+@@ -32047,10 +32097,45 @@ public class ChatActivity extends BaseFragment implements
  
      Bulletin.Delegate bulletinDelegate;
  
@@ -1449,10 +1449,10 @@ index d168c8e9a1..d8244ddd2b 100644
          return (int) width;
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 65b75ac3ce..ea0bc28e86 100644
+index 4d84f96999..f8a4ecd125 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3248,6 +3248,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3259,6 +3259,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
      }
  
@@ -1464,7 +1464,7 @@ index 65b75ac3ce..ea0bc28e86 100644
      public View createView(final Context context) {
          searching = false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 8ca1639f7f..a791a7f7bc 100644
+index fc4650dcf1..ae05a77a70 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 @@ -9259,7 +9259,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
@@ -1477,7 +1477,7 @@ index 8ca1639f7f..a791a7f7bc 100644
  
                  if (showStatusButton != null) {
                      showStatusButton.setAlpha((int) (0xFF * diff));
-@@ -10398,6 +10399,22 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10430,6 +10431,22 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
      boolean profileTransitionInProgress;
  
      private float prevAvatarTranslation;
@@ -1500,7 +1500,7 @@ index 8ca1639f7f..a791a7f7bc 100644
  
      @Override
      public AnimatorSet onCustomTransitionAnimation(final boolean isOpen, final Runnable callback) {
-@@ -10467,6 +10484,24 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10499,6 +10516,24 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
  
          if (isOpen) {
              prevAvatarTranslation = 0;

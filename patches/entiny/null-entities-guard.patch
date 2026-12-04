@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 5f396d6959..a29250e97c 100644
+index 29195a31c4..e579a72c30 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -8938,7 +8938,8 @@ public class MessageObject {
+@@ -8939,7 +8939,8 @@ public class MessageObject {
          if (messageOwner.send_state != MESSAGE_SEND_STATE_SENT) {
              hasEntities = false;
          } else {
@@ -13,7 +13,7 @@ index 5f396d6959..a29250e97c 100644
  
          boolean useManualParse = !hasEntities && (
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 85e764d5d4..0161cdee43 100644
+index 35754354c3..7266c9fe17 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 @@ -2617,7 +2617,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe

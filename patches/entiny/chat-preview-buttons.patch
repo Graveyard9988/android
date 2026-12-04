@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-index bd25e4f89e..4b8f4ea48e 100644
+index 31af633a00..3384a459f0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-@@ -2593,6 +2593,12 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -2594,6 +2594,12 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
  
      @Override
      public void expandPreviewFragment() {
@@ -16,10 +16,10 @@ index bd25e4f89e..4b8f4ea48e 100644
          inPreviewMode = false;
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 61abcb95be..1afd4f0a21 100644
+index 2f3c955afa..714d72f653 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -9302,6 +9302,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9310,6 +9310,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              previewMenu[0].addView(deleteItem);
          }
  

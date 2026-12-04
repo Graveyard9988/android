@@ -1,0 +1,29 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
+index ae70d54752..296afc83cb 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
+@@ -364,6 +364,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+                 prefetch(current);
+                 if (current != lastSelectedPage) {
+                     lastSelectedPage = current;
++                    desu.inugram.InuConfig.NEWS_FEED_PAGE.setValue(current);
+                     maybeRefreshOnOpen(current);
+                     trackNewPostsSeen(current);
+                     updateNewPostsPill(current, true);
+@@ -390,6 +391,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+             }
+         };
+         pager.setAllowDisallowInterceptTouch(false);
++        pager.setPosition(desu.inugram.InuConfig.NEWS_FEED_PAGE.getValue());
+         pager.setAdapter(new ViewPagerFixed.Adapter() {
+             @Override public int getItemCount() { return 2; }
+             @Override public int getItemViewType(int position) { return position; }
+@@ -3013,7 +3015,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+         view.addTab(0, 0, getString(R.string.NewsForYou), false, false, false);
+         view.addTab(1, 1, getString(R.string.Added), false, false, false);
+         view.finishAddingTabs(false);
+-        view.selectTabWithId(0, 1f);
++        view.selectTabWithId(desu.inugram.InuConfig.NEWS_FEED_PAGE.getValue(), 1f);
+         return view;
+     }
+ 

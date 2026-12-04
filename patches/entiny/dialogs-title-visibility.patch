@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-index 20ab91b936..0b8edee83a 100644
+index 1b27e1bfee..3417435932 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 @@ -2083,6 +2083,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
@@ -20,10 +20,10 @@ index 20ab91b936..0b8edee83a 100644
              titleTextView[1] = titleTextView[0];
              titleTextView[0] = tmp;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 4f38cb57da..80ae52d775 100644
+index f72b77744f..b41d7fa0ef 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -1724,6 +1724,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -1723,6 +1723,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              actionBar.setTranslationY(0);
          }
          final float inu_preSearchAlpha = containersAlpha;

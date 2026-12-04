@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 2951ef2c54..bb8f4bff53 100644
+index b2cff4d064..9c9f341b18 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 @@ -106,6 +106,7 @@ import org.telegram.ui.Stars.StarsIntroActivity;
@@ -10,7 +10,7 @@ index 2951ef2c54..bb8f4bff53 100644
  import org.telegram.ui.community.CommunityUtils;
  import org.telegram.ui.web.BotWebViewContainer;
  import org.telegram.utils.code.highlight.CodeHighlighting;
-@@ -6718,6 +6719,15 @@ public class MessageObject {
+@@ -6719,6 +6720,15 @@ public class MessageObject {
                      return out;
                  }
              }

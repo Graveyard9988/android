@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 8784d7eea6..a64bbf8df7 100644
+index 3ba78f1ff3..b092b3366b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -1120,6 +1120,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -1126,6 +1126,7 @@ public class MessagesController extends BaseController implements NotificationCe
          public ArrayList<TLRPC.Dialog> dialogsForward = new ArrayList<>();
          public int color;
          public boolean title_noanimate;
@@ -11,10 +11,10 @@ index 8784d7eea6..a64bbf8df7 100644
          public ArrayList<TL_chatlists.TL_exportedChatlistInvite> invites = null;
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index a4b9b85aeb..48107ebc2c 100644
+index 57b562462a..ce5a6a6b5e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -73,6 +73,7 @@ import java.util.concurrent.CountDownLatch;
+@@ -79,6 +79,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  import java.util.concurrent.atomic.AtomicLong;
  import java.util.concurrent.atomic.AtomicReference;
  import java.util.function.Consumer;
@@ -22,7 +22,7 @@ index a4b9b85aeb..48107ebc2c 100644
  
  import me.vkryl.core.BitwiseUtils;
  
-@@ -2869,6 +2870,8 @@ public class MessagesStorage extends BaseController {
+@@ -3483,6 +3484,8 @@ public class MessagesStorage extends BaseController {
                      return 0;
                  });
  
@@ -31,7 +31,7 @@ index a4b9b85aeb..48107ebc2c 100644
                  if (updateCounters) {
                      calcUnreadCounters(true);
                  }
-@@ -2963,6 +2966,9 @@ public class MessagesStorage extends BaseController {
+@@ -3577,6 +3580,9 @@ public class MessagesStorage extends BaseController {
              while (cursor.next()) {
                  int folderId = cursor.intValue(1);
                  long did = cursor.longValue(0);
@@ -41,7 +41,7 @@ index a4b9b85aeb..48107ebc2c 100644
                  int unread;
                  int mentions = 0;
                  if (isForum(did, FORUM_TYPE_CHAT | FORUM_TYPE_BOT | FORUM_TYPE_DIRECT)) {
-@@ -3009,6 +3015,11 @@ public class MessagesStorage extends BaseController {
+@@ -3623,6 +3629,11 @@ public class MessagesStorage extends BaseController {
                  getUsersInternal(usersToLoad, users, true);
                  for (int a = 0, N = users.size(); a < N; a++) {
                      TLRPC.User user = users.get(a);
@@ -53,7 +53,7 @@ index a4b9b85aeb..48107ebc2c 100644
                      boolean muted = getMessagesController().isDialogMuted(user.id, 0);
                      int idx1 = dialogsByFolders.get(user.id);
                      int idx2 = muted ? 1 : 0;
-@@ -3520,6 +3531,10 @@ public class MessagesStorage extends BaseController {
+@@ -4134,6 +4145,10 @@ public class MessagesStorage extends BaseController {
                              changed = true;
                              filter.title_noanimate= newFilter.title_noanimate;
                          }
@@ -64,7 +64,7 @@ index a4b9b85aeb..48107ebc2c 100644
                          final int color = (newFilter.flags & 134217728) != 0 ? newFilter.color : -1;
                          if (filter.color != color) {
                              filter.color = color;
-@@ -3661,6 +3676,7 @@ public class MessagesStorage extends BaseController {
+@@ -4275,6 +4290,7 @@ public class MessagesStorage extends BaseController {
                          filter.name = newFilter.title.text;
                          filter.entities = newFilter.title.entities;
                          filter.title_noanimate = newFilter.title_noanimate;
@@ -72,7 +72,7 @@ index a4b9b85aeb..48107ebc2c 100644
                          filter.color = (newFilter.flags & 134217728) != 0 ? newFilter.color : -1;
                          filter.pendingUnreadCount = -1;
                          for (int c = 0; c < 2; c++) {
-@@ -3780,6 +3796,7 @@ public class MessagesStorage extends BaseController {
+@@ -4394,6 +4410,7 @@ public class MessagesStorage extends BaseController {
              saveDialogFilterInternal(filtersToSave.get(a), false, true);
              anythingChanged = true;
          }
@@ -80,7 +80,7 @@ index a4b9b85aeb..48107ebc2c 100644
          boolean orderChanged = false;
          for (int a = 0, N = dialogFilters.size(); a < N; a++) {
              MessagesController.DialogFilter filter = dialogFilters.get(a);
-@@ -6390,6 +6407,17 @@ public class MessagesStorage extends BaseController {
+@@ -7008,6 +7025,17 @@ public class MessagesStorage extends BaseController {
                      continue;
                  }
                  long did = array.keyAt(a);
@@ -98,7 +98,7 @@ index a4b9b85aeb..48107ebc2c 100644
                  if (read) {
                      if (b == 0) {
                          dialogsWithUnread.remove(did);
-@@ -6453,6 +6481,11 @@ public class MessagesStorage extends BaseController {
+@@ -7071,6 +7099,11 @@ public class MessagesStorage extends BaseController {
              getUsersInternal(usersToLoad, users);
              for (int a = 0, N = users.size(); a < N; a++) {
                  TLRPC.User user = users.get(a);
@@ -110,7 +110,7 @@ index a4b9b85aeb..48107ebc2c 100644
                  boolean muted = getMessagesController().isDialogMuted(user.id, 0);
                  Integer folderId = dialogsByFolders.get(user.id);
                  int idx1 = folderId == null || folderId < 0 || folderId > 1 ? 0 : folderId;
-@@ -18239,6 +18272,7 @@ public class MessagesStorage extends BaseController {
+@@ -19086,6 +19119,7 @@ public class MessagesStorage extends BaseController {
      }
  
      public void resetAllUnreadCounters(boolean muted) {
@@ -469,10 +469,10 @@ index b50dd67bc5..803455c9f4 100644
          }
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 958c5f4232..5fbd8ce6b6 100644
+index 5e89aeca45..da4d117ade 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -283,6 +283,7 @@ import java.util.List;
+@@ -282,6 +282,7 @@ import java.util.List;
  import java.util.concurrent.ConcurrentHashMap;
  
  import desu.inugram.InuHooks;
@@ -480,7 +480,7 @@ index 958c5f4232..5fbd8ce6b6 100644
  import desu.inugram.helpers.dialogs.MainTabsHelper;
  import me.vkryl.android.animator.BoolAnimator;
  import me.vkryl.android.animator.FactorAnimator;
-@@ -3494,7 +3495,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3505,7 +3506,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              (initialDialogsType == DIALOGS_TYPE_DEFAULT && !onlySelect || initialDialogsType == DIALOGS_TYPE_FORWARD) &&
              folderId == 0 && communityId == 0 && TextUtils.isEmpty(searchString)
          ) {
@@ -489,7 +489,7 @@ index 958c5f4232..5fbd8ce6b6 100644
                  @Override
                  public boolean onInterceptTouchEvent(MotionEvent ev) {
                      getParent().requestDisallowInterceptTouchEvent(true);
-@@ -3622,6 +3623,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3633,6 +3634,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      if (initialDialogsType == DIALOGS_TYPE_FORWARD) {
                          return 0;
                      }
@@ -499,7 +499,7 @@ index 958c5f4232..5fbd8ce6b6 100644
                      if (tabId == filterTabsView.getDefaultTabId()) {
                          return getMessagesStorage().getMainUnreadCount();
                      }
-@@ -6850,12 +6854,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -6860,12 +6864,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      selectWithStableId = true;
                  }
                  filterTabsView.removeTabs();
@@ -517,7 +517,7 @@ index 958c5f4232..5fbd8ce6b6 100644
                      }
                  }
                  if (stableId >= 0) {
-@@ -6878,9 +6885,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -6888,9 +6895,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      if (viewPages[a].selectedType >= filters.size()) {
                          viewPages[a].selectedType = filters.size() - 1;
                      }

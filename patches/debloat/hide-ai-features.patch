@@ -11,10 +11,10 @@ index 1e0ec4c8fa..25fe403a5d 100644
                      block.first = true;
                      if (block instanceof TL_iv.pageBlockCover) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 0d35536e53..141b1af6d0 100644
+index 112b1421fd..e640b7c1bf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -6476,7 +6476,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -6485,7 +6485,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                      drawSideButton = 2;
                  }
              }
@@ -37,10 +37,19 @@ index 46f6f866bf..340da3b602 100644
          if (shownAiButton == show) return;
          if (show) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 872962ec5e..1498b6f4f1 100644
+index bf4dd3eada..cb16f8a29e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -8795,7 +8795,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -7640,7 +7640,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+                 AndroidUtilities.runOnUIThread(() -> showAutoRewriteHint(false), 320);
+             });
+             aiItem = true;
+-        } else if (canOpenAiEditor()) {
++        } else if (canOpenAiEditor() && !desu.inugram.InuConfig.HIDE_AI_REWRITE_MENU.getValue()) {
+             options.add(0, menuAiIcon(), getString(R.string.AIRewriteWithAI), Theme.key_actionBarDefaultSubmenuItemIcon, Theme.key_actionBarDefaultSubmenuItem, () -> {
+                 if (messageSendPreview != null) {
+                     messageSendPreview.dismiss(false);
+@@ -8802,7 +8802,7 @@ public class ChatActivityEnterView extends FrameLayout implements
  
      private boolean shownAiButton;
      private void showAiButton(boolean show_) {
@@ -50,10 +59,10 @@ index 872962ec5e..1498b6f4f1 100644
          if (shownAiButton == show) return;
          if (show) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-index d0026c5a18..990ba40940 100644
+index fc1210ad49..418669452b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -6555,7 +6555,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
+@@ -8239,7 +8239,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
  
      private boolean shownAiButton;
      private void showAiButton(boolean show_) {

@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-index be28f7bf7e..6956de77cb 100644
+index bab99d4ab7..c13aaf4df0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
 @@ -294,7 +294,6 @@ public class ApplicationLoader extends Application {
@@ -10,7 +10,7 @@ index be28f7bf7e..6956de77cb 100644
              }
          }
  
-@@ -339,6 +338,7 @@ public class ApplicationLoader extends Application {
+@@ -341,6 +340,7 @@ public class ApplicationLoader extends Application {
          if (user != null) {
              MessagesController.getInstance(a).putUser(user, true);
              SendMessagesHelper.getInstance(a).checkUnsentMessages();

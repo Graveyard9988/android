@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 8061e81e6f..d85eabbb2d 100644
+index 8da9c0909a..9c1c5049b8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -7071,7 +7071,13 @@ public class ChatActivity extends BaseFragment implements
+@@ -7089,7 +7089,13 @@ public class ChatActivity extends BaseFragment implements
                                  }
                              }
                          } else {
@@ -17,7 +17,7 @@ index 8061e81e6f..d85eabbb2d 100644
                                  totalDy += dy;
                                  if (totalDy < -scrollValue) {
                                      canShowPagedownButton = false;
-@@ -16432,6 +16438,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -16457,6 +16463,10 @@ public class ChatActivity extends BaseFragment implements
              }
              chatLayoutManager.scrollToPositionWithOffset(position, 0);
              chatListView.stopScroll();

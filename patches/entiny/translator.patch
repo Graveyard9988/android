@@ -73,7 +73,7 @@ index 789ae2cbee..daef9d8a89 100644
          detectLanguage(text, onSuccess, onFail, false);
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-index 0b588a38ed..32bf4e16e1 100644
+index 2f854838a9..10ca648318 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 @@ -8207,7 +8207,7 @@ public class MediaDataController extends BaseController {
@@ -86,7 +86,7 @@ index 0b588a38ed..32bf4e16e1 100644
              return true;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index f84eb0f7bb..5d1be0d382 100644
+index 4d6f9392f2..8f76db329a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 @@ -3857,7 +3857,7 @@ public class MessageObject {
@@ -106,7 +106,7 @@ index f84eb0f7bb..5d1be0d382 100644
              messageOwner != null &&
              TranslateController.isTranslatable(this) &&
              translateController.isTranslatingDialog(getDialogId()) &&
-@@ -7802,7 +7803,7 @@ public class MessageObject {
+@@ -7803,7 +7804,7 @@ public class MessageObject {
          }
          if (linkDescription == null) {
              if (getMedia(messageOwner) instanceof TLRPC.TL_messageMediaWebPage && getMedia(messageOwner).webpage instanceof TLRPC.TL_webPage && getMedia(messageOwner).webpage.description != null) {
@@ -115,7 +115,7 @@ index f84eb0f7bb..5d1be0d382 100644
                  String siteName = getMedia(messageOwner).webpage.site_name;
                  if (siteName != null) {
                      siteName = siteName.toLowerCase();
-@@ -7958,8 +7959,9 @@ public class MessageObject {
+@@ -7959,8 +7960,9 @@ public class MessageObject {
          } else if (messageOwner.translatedText != null && translated) {
              captionSummarized = false;
              captionTranslated = true;
@@ -127,7 +127,7 @@ index f84eb0f7bb..5d1be0d382 100644
          } else {
              captionSummarized = false;
              captionTranslated = false;
-@@ -8310,7 +8312,8 @@ public class MessageObject {
+@@ -8311,7 +8313,8 @@ public class MessageObject {
              if (messageOwner.voiceTranscriptionOpen) {
                  return messageOwner.translatedVoiceTranscription != null ? messageOwner.translatedVoiceTranscription.entities : null;
              } else {
@@ -760,7 +760,7 @@ index a7df15ac67..a5b9111882 100644
          req.to_lang = normalizeLanguage(toLang);
          final long start = System.currentTimeMillis();
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index 2965493c07..c05bd9e510 100644
+index c1822cda92..6a928b21ac 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 @@ -415,6 +415,9 @@ public class ConnectionsManager extends BaseController {
@@ -864,10 +864,10 @@ index 571e889796..f90f154465 100644
          private boolean isRtl;
          private int diffScrollX;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 5c1839a855..b43f359761 100644
+index 4c8a262008..724716c10f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -1086,6 +1086,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -1087,6 +1087,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
      public int textX;
      int unmovedTextX;
      int linkPreviewY;
@@ -876,7 +876,7 @@ index 5c1839a855..b43f359761 100644
      int factCheckY;
      ChatMessageFactCheck factCheck;
      private ChatMessageLocation location;
-@@ -1761,6 +1763,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -1765,6 +1767,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
      private int lastDeleteDate;
      private int lastViewsCount;
      private int lastRepliesCount;
@@ -884,7 +884,7 @@ index 5c1839a855..b43f359761 100644
      private float selectedBackgroundProgress;
      private boolean lastTranslated;
  
-@@ -6285,7 +6288,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -6289,7 +6292,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                  lastPostAuthor != messageObject.messageOwner.post_author ||
                  wasPinned != isPinned ||
                  newReply != lastReplyMessage ||
@@ -894,7 +894,7 @@ index 5c1839a855..b43f359761 100644
          boolean groupChanged = groupedMessages != currentMessagesGroup;
          boolean pollChanged = false;
  
-@@ -6427,6 +6431,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -6436,6 +6440,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              linkPreviewY = 0;
              factCheckY = 0;
              lastTranslated = messageObject.translated;
@@ -902,7 +902,7 @@ index 5c1839a855..b43f359761 100644
              lastSendState = messageObject.messageOwner.send_state;
              lastDeleteDate = messageObject.messageOwner.destroyTime;
              lastViewsCount = messageObject.messageOwner.views;
-@@ -7438,7 +7443,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -7447,7 +7452,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                          isSmallImage = false;
                          linkPreviewAbove = currentMessageObject.messageOwner != null && currentMessageObject.messageOwner.invert_media;
                      } else if (hasLinkPreview) {
@@ -911,7 +911,7 @@ index 5c1839a855..b43f359761 100644
                          site_name = webPage.site_name;
                          title = drawInstantViewType != 6 && drawInstantViewType != 7 ? webPage.title : null;
                          if (instantViewTypeIsGiftAuction != null) {
-@@ -10981,6 +10986,27 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -11047,6 +11052,27 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          }
      }
  
@@ -939,7 +939,7 @@ index 5c1839a855..b43f359761 100644
      @Override
      public void invalidate() {
          if (currentMessageObject == null) {
-@@ -13986,7 +14012,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -14052,7 +14078,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
  
          final TranslateController translateController = MessagesController.getInstance(currentAccount).getTranslateController();
          final boolean translating = translateController.isTranslating(currentMessageObject);
@@ -948,7 +948,7 @@ index 5c1839a855..b43f359761 100644
          final boolean shouldSummarize = currentMessageObject != null && currentMessageObject.messageOwner.summarizedOpen;
          final boolean isFinal = shouldTranslate == (currentMessageObject != null && currentMessageObject.translated) && shouldSummarize == (currentMessageObject != null && currentMessageObject.summarized);
          if (origin == !isFinal) {
-@@ -15767,7 +15793,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -15833,7 +15859,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                  currentTimeString = TextUtils.concat(formatString(R.string.MessageScheduledRepeatSeconds, period), ", ", currentTimeString);
              }
          }
@@ -958,7 +958,7 @@ index 5c1839a855..b43f359761 100644
          if (currentMessageObject.scheduled && currentMessageObject.messageOwner.date == 0x7FFFFFFE || currentMessageObject.notime) {
              timeWidth -= dp(8);
          }
-@@ -15865,6 +15892,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -15931,6 +15958,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          } else {
              signWidth = 0;
          }
@@ -967,7 +967,7 @@ index 5c1839a855..b43f359761 100644
              timeWidth -= timeTextWidth;
              timeTextWidth = 0;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageLinkPreview.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageLinkPreview.java
-index 694f4ec75f..ea655cd37a 100644
+index 466d8bf1a1..94ed3a925b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageLinkPreview.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageLinkPreview.java
 @@ -170,7 +170,7 @@ class ChatMessageLinkPreview {
@@ -1001,10 +1001,10 @@ index 2627667a16..4d9ba2d195 100644
  
      public void setInvalidateParent() {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index ed5063e62a..185c837223 100644
+index 9178e4fa83..a1330331da 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -10148,18 +10148,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -10173,18 +10173,7 @@ public class ChatActivity extends BaseFragment implements
          translateButton = new TranslateButton(getContext(), this, themeDelegate) {
              @Override
              protected void onButtonClick() {
@@ -1024,7 +1024,7 @@ index ed5063e62a..185c837223 100644
                  updateTopPanel(true);
              }
          };
-@@ -12036,7 +12025,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -12061,7 +12050,7 @@ public class ChatActivity extends BaseFragment implements
          if (translateItem == null) {
              return;
          }
@@ -1033,7 +1033,7 @@ index ed5063e62a..185c837223 100644
      }
  
      private Animator infoTopViewAnimator;
-@@ -26299,6 +26288,14 @@ public class ChatActivity extends BaseFragment implements
+@@ -26334,6 +26323,14 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private void saveGeneralScroll() {
@@ -1048,7 +1048,7 @@ index ed5063e62a..185c837223 100644
          int scrollByCellHeight = 0;
          View scrollByCell = null;
          for (int i = 0; i < chatListView.getChildCount(); ++i) {
-@@ -26335,6 +26332,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -26370,6 +26367,7 @@ public class ChatActivity extends BaseFragment implements
          for (MessageObject pinnedMessageObject : pinnedMessageObjects.values()) {
              if (pinnedMessageObject != null && pinnedMessageObject.getId() == messageObject.getId()) {
                  pinnedMessageObject.messageOwner.translatedText = messageObject.messageOwner.translatedText;
@@ -1056,7 +1056,7 @@ index ed5063e62a..185c837223 100644
                  pinnedMessageObject.messageOwner.translatedToLanguage = messageObject.messageOwner.translatedToLanguage;
                  if (pinnedMessageObject.updateTranslation(true)) {
                      updatePinnedMessageView(true, 1);
-@@ -26357,16 +26355,20 @@ public class ChatActivity extends BaseFragment implements
+@@ -26392,16 +26390,20 @@ public class ChatActivity extends BaseFragment implements
                  boolean update = false;
                  if (cellMessageObject.getId() == messageObject.getId()) {
                      cellMessageObject.messageOwner.translatedText = messageObject.messageOwner.translatedText;
@@ -1083,7 +1083,7 @@ index ed5063e62a..185c837223 100644
                      }
                  }
                  MessageObject.GroupedMessages group = groupedMessagesMap.get(messageObject.getGroupId());
-@@ -26395,6 +26397,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -26430,6 +26432,7 @@ public class ChatActivity extends BaseFragment implements
                          saveGeneralScroll();
                      }
                      cellMessageObject.forceUpdate = true;
@@ -1091,7 +1091,7 @@ index ed5063e62a..185c837223 100644
                      cell.setMessageObject(cellMessageObject, cell.getCurrentMessagesGroup(), cell.isPinnedBottom(), cell.isPinnedTop(), cell.isFirstInChat(), cell.isLastInChatList());
                      if (group != null) {
                          if (chatListItemAnimator != null) {
-@@ -26472,12 +26475,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -26507,12 +26510,12 @@ public class ChatActivity extends BaseFragment implements
              }
  
              if (minId <= maxId) {
@@ -1106,7 +1106,7 @@ index ed5063e62a..185c837223 100644
                              for (int j = 0; j < group.messages.size(); ++j) {
                                  MessageObject messageObject1 = group.messages.get(j);
                                  if (messageObject1 != null) {
-@@ -26487,7 +26490,6 @@ public class ChatActivity extends BaseFragment implements
+@@ -26522,7 +26525,6 @@ public class ChatActivity extends BaseFragment implements
                                      );
                                  }
                              }
@@ -1114,7 +1114,7 @@ index ed5063e62a..185c837223 100644
                          }
                      } else {
                          final int mid = messageObject.getId();
-@@ -28408,6 +28410,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -28451,6 +28453,8 @@ public class ChatActivity extends BaseFragment implements
                  a--;
              }
  
@@ -1123,7 +1123,7 @@ index ed5063e62a..185c837223 100644
              addToPolls(messageObject, old);
              if (old.richCheckboxEcho && messageObject.type == MessageObject.TYPE_ARTICLE && old.richLayout != null && messageObject.messageOwner != null) {
                  messageObject.richLayout = old.richLayout;
-@@ -30911,11 +30915,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -30954,11 +30958,7 @@ public class ChatActivity extends BaseFragment implements
          }
  
          boolean showRestartTopic = !isInPreviewMode() && forumTopic != null && forumTopic.closed && !forumTopic.hidden && ChatObject.canManageTopic(currentAccount, currentChat, forumTopic);
@@ -1136,7 +1136,7 @@ index ed5063e62a..185c837223 100644
          boolean showAddProfilePicture = UserObject.isBot(currentUser) && currentUser.bot_can_edit && currentUser.photo == null;
          boolean showBizBot = currentEncryptedChat == null && preferences.getLong("dialog_botid" + did, 0) != 0 || DEBUG_TOP_PANELS;
          boolean showBotAd = currentUser != null && currentUser.bot && messages.size() >= 2 && botSponsoredMessage != null;
-@@ -33833,169 +33833,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -33876,169 +33876,7 @@ public class ChatActivity extends BaseFragment implements
                      });
                      cell.setOnLongClickListener(v1 -> ChatHelper.onMenuOptionLongClick(this, popupLayout, cell, options, i, selectedObject, selectedObjectGroup));
                      if (option == OPTION_TRANSLATE) {
@@ -1307,7 +1307,7 @@ index ed5063e62a..185c837223 100644
                      }
                  }
                  if (selectedObject != null && selectedObject.messageOwner != null && selectedObject.messageOwner.video_processing_pending) {
-@@ -47743,7 +47581,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -47789,7 +47627,7 @@ public class ChatActivity extends BaseFragment implements
                      options.add(OPTION_PIN);
                      icons.add(R.drawable.msg_pin);
                  }
@@ -1316,7 +1316,7 @@ index ed5063e62a..185c837223 100644
                      items.add(LocaleController.getString(R.string.TranslateMessage));
                      options.add(OPTION_TRANSLATE);
                      icons.add(R.drawable.msg_translate);
-@@ -48109,7 +47947,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -48155,7 +47993,7 @@ public class ChatActivity extends BaseFragment implements
                          icons.add(R.drawable.msg_cancel);
                      }
                  }
@@ -1326,10 +1326,10 @@ index ed5063e62a..185c837223 100644
                      options.add(OPTION_TRANSLATE);
                      icons.add(R.drawable.msg_translate);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index ed9201eff0..0524aae27d 100644
+index bd352736c6..c6cd8c462b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -7782,6 +7782,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -7790,6 +7790,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                  }
              });
          }

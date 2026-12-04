@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 63b81d4f6d..175761c18b 100644
+index 56031118d9..736c5dda62 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -24236,6 +24236,29 @@ public class ChatActivity extends BaseFragment implements
+@@ -24271,6 +24271,29 @@ public class ChatActivity extends BaseFragment implements
                  if (currentEncryptedChat == null && chatMode != MODE_QUICK_REPLIES) {
                      getMediaDataController().loadReplyMessagesForMessages(messArr, dialog_id, chatMode, 0, null, classGuid, null);
                  }

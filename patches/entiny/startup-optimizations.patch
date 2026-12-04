@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-index 59ccf08407..609110e0f1 100644
+index 57705f18f0..0973419756 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
 @@ -277,8 +277,10 @@ public class ApplicationLoader extends Application {
@@ -15,7 +15,7 @@ index 59ccf08407..609110e0f1 100644
          }
          BillingController.getInstance().startConnection();
          // HTML widgets: the isolated engine's process up front, after the app's own start, so that a widget's first
-@@ -295,6 +297,9 @@ public class ApplicationLoader extends Application {
+@@ -297,6 +299,9 @@ public class ApplicationLoader extends Application {
  
      private static void initAccount(int a) {
          UserConfig.getInstance(a).loadConfig();
@@ -83,13 +83,13 @@ index 52e8db8b71..cf887e11c3 100644
              Locale newLocale = newConfig.locale;
              if (newLocale != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index 9b9fdc383c..787eab30c0 100644
+index 169a569ca9..043073b757 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -767,7 +767,7 @@ public class ConnectionsManager extends BaseController {
-             packageId = "";
-         }
- 
+@@ -770,7 +770,7 @@ public class ConnectionsManager extends BaseController {
+         // Server config: the account's sessions run on the Rust MTProto engine (jni/tgnet/EngineHost.h).
+         // Read at each account's first init, so a change takes effect after a restart.
+         native_setRustEngine(currentAccount, isMtprotoEngineEnabled(currentAccount));
 -        native_init(currentAccount, version, layer, apiId, deviceModel, systemVersion, appVersion, langCode, systemLangCode, configPath, logPath, regId, cFingerprint, installer, packageId, timezoneOffset, userId, userPremium, enablePushConnection, ApplicationLoader.isNetworkOnline(), ApplicationLoader.getCurrentNetworkType(), SharedConfig.measureDevicePerformanceClass());
 +        native_init(currentAccount, version, layer, apiId, deviceModel, systemVersion, appVersion, langCode, systemLangCode, configPath, logPath, regId, cFingerprint, installer, packageId, timezoneOffset, userId, userPremium, enablePushConnection, ApplicationLoader.isNetworkOnline(), ApplicationLoader.getCurrentNetworkType(), SharedConfig.getDevicePerformanceClass());
          checkConnection();

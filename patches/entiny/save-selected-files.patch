@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 3d6fcd4ed0..6cc3a1c01a 100644
+index b99f0fe042..1b3d2f4b93 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -6507,7 +6507,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -6406,7 +6406,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                  "<?xpacket end=\"w\"?>";
      }
  
@@ -46,10 +46,10 @@ index d3937ef581..c386f47d0e 100644
              if (parent == null || parent.getParentActivity() == null) {
                  return;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index 39591427ef..0a230d5851 100644
+index 5e60ddfe31..5ab3bb38ef 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-@@ -1615,6 +1615,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -1621,6 +1621,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
      private SharedMediaPreloader sharedMediaPreloader;
  
      private final static int forward = 100;
@@ -57,7 +57,7 @@ index 39591427ef..0a230d5851 100644
      private final static int delete = 101;
      private final static int gotochat = 102;
      private final static int pin = 103;
-@@ -2046,6 +2047,9 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -2052,6 +2053,9 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
              if (!isStoriesView()) {
                  gotoItem = createActionModeItem(context, gotochat, R.drawable.msg_message, getString(R.string.AccDescrGoToMessage));
                  forwardItem = createActionModeItem(context, forward, R.drawable.msg_forward, getString(R.string.Forward));
@@ -67,7 +67,7 @@ index 39591427ef..0a230d5851 100644
              }
  
              pinItem = createActionModeItem(context, pin, R.drawable.msg_pin, getString(R.string.PinMessage));
-@@ -5042,6 +5046,11 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -5124,6 +5128,11 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
      }
  
      public void onActionBarItemClick(View v, int id) {
@@ -80,10 +80,10 @@ index 39591427ef..0a230d5851 100644
              if (isAnyStoryPageType(getSelectedTab()) || getSelectedTab() == TAB_BOT_PREVIEWS) {
                  if (selectedFiles[0] != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 006350fca9..65b75ac3ce 100644
+index 017a3e66bc..4d84f96999 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3972,7 +3972,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3980,7 +3980,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
              @Override
              public void onItemClick(int id) {

@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrimOptions.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrimOptions.java
-index c9144b4e72..2135eedcf6 100644
+index 021601f478..8d1e3c5702 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrimOptions.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrimOptions.java
 @@ -90,6 +90,7 @@ public class ScrimOptions extends Dialog {
@@ -19,7 +19,7 @@ index c9144b4e72..2135eedcf6 100644
                  scrimDrawableTy1 = 0f;
              }
  
-@@ -785,6 +786,7 @@ public class ScrimOptions extends Dialog {
+@@ -913,6 +914,7 @@ public class ScrimOptions extends Dialog {
                  scrimDrawableTy2 -= (top + pathBounds.height()) - (AndroidUtilities.displaySize.y - AndroidUtilities.statusBarHeight - AndroidUtilities.navigationBarHeight - dp(8));
              }
              if (realPathBounds != null) {

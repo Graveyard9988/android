@@ -36,7 +36,7 @@ index 4865500db7..1cac1df466 100644
                                      if (requestedLength != C.LENGTH_UNSET) {
                                          bytesRemaining = Math.min(bytesRemaining, requestedLength - bytesTransferred);
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index dec4ad8f47..95932f617b 100644
+index 76bd466ee8..dafd65140d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 @@ -501,10 +501,7 @@ public class ConnectionsManager extends BaseController {
@@ -52,7 +52,7 @@ index dec4ad8f47..95932f617b 100644
                      if (BuildVars.DEBUG_PRIVATE_VERSION && !getUserConfig().isClientActivated() && error != null && error.code == 400 && Objects.equals(error.text, "CONNECTION_NOT_INITED")) {
                          if (BuildVars.LOGS_ENABLED) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
-index 5110d26532..94e95d4596 100644
+index 3d72f02789..6322fa96d3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
 @@ -42,6 +42,7 @@ import androidx.media3.common.util.UnstableApi;
@@ -63,7 +63,7 @@ index 5110d26532..94e95d4596 100644
  import androidx.media3.exoplayer.DefaultLoadControl;
  import androidx.media3.exoplayer.DefaultRenderersFactory;
  import androidx.media3.exoplayer.ExoPlayer;
-@@ -621,22 +622,18 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
+@@ -641,22 +642,18 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
      public int getCurrentQualityIndex() {
          if (selectedQualityIndex == QUALITY_AUTO) {
              try {
@@ -92,7 +92,7 @@ index 5110d26532..94e95d4596 100644
                      }
                  }
  
-@@ -2054,6 +2051,13 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
+@@ -2069,6 +2066,13 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
          isStory = true;
      }
  
@@ -107,10 +107,10 @@ index 5110d26532..94e95d4596 100644
      public void onTracksChanged(Tracks tracks) {
          Player.Listener.super.onTracksChanged(tracks);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 66da52a844..45527d9819 100644
+index f84aeda146..701835c808 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -8863,7 +8863,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -8872,7 +8872,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                      }
                      title.setSpan(new ForegroundColorSpan(Theme.multAlpha(0xFFFFFFFF, .5f)), start, title.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                  }

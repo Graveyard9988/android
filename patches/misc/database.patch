@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 6e080ea0fd..a4b9b85aeb 100644
+index f6c12cae97..57b562462a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -385,6 +385,7 @@ public class MessagesStorage extends BaseController {
+@@ -391,6 +391,7 @@ public class MessagesStorage extends BaseController {
                      }
                  }
              }
@@ -10,10 +10,10 @@ index 6e080ea0fd..a4b9b85aeb 100644
              databaseCreated = true;
          } catch (Exception e) {
              FileLog.e(e);
-@@ -799,9 +800,12 @@ public class MessagesStorage extends BaseController {
-         version = DatabaseMigrationHelper.migrate(MessagesStorage.this, version);
+@@ -1238,9 +1239,12 @@ public class MessagesStorage extends BaseController {
+         buildDeferredIndexesDuringMigration();
  
-         FileLog.d("MessagesStorage db migration finished to varsion " + version);
+         FileLog.d("MessagesStorage db migration finished to varsion " + version + " in " + (System.currentTimeMillis() - migrationStart) + "ms");
 +    }
 +
 +    public void inu_startDatabaseMigration() {
