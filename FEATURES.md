@@ -39,7 +39,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 
 | id | feature | status | details |
 | --- | --- | --- | --- |
-| FE001 | ghost mode | active | hide read receipts, story views, channel post views, online status, typing, recording and upload indicators. read-on-send, local mark-as-read, per-chat overrides, quick toggle in the drawer and chats menu, a title indicator shown only while something is hidden |
+| FE001 | ghost mode | active | hide read receipts, story views, channel post views, online status, typing, recording and upload indicators. read-on-send, local mark-as-read, per-chat overrides, quick toggle in the drawer and chats menu, anonymous live joins with per-chat overrides, and an optional title indicator |
 | FE002 | anti-deletion & edit history | active | deleted messages stay in the chat under a 🗑️ mark. deleted text, media and every edit revision go to an archive with word and caption diffs. a chat's archive opens as a read-only stock chat, deleted and edited switched from ⋮. archive has search, ttl, selective deletion and json export. attachments follow the same chats as deleted messages and stay in telegram's media folders, kept out of the stock cache cleanup; only files from the cache folder and edited-away media are copied into one hidden folder under their original names, capped per network. an optional archive size limit (1, 2 or 5 GB, off by default) removes the oldest attachments and keeps the messages. media of a deleted message that is not on the device is downloaded within the limit, in public groups and channels only when allowed. a message that arrived while the app was closed is kept from its notification text when deleted |
 | FE003 | keep removed chats | active | when a group or channel removes or bans you, the chat and its saved messages stay on the device to read. off by default - *inspired by HushTelegram* |
 | FE004 | self-destructing media | active | save view-once photos, videos, video notes and voice notes, keep secret-chat media and timed text playable |
@@ -53,13 +53,13 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE012 | adblock & content filtering | active | hide sponsored messages, proxy sponsor chat and business bot banner |
 | FE013 | regex filters | active | regex rules spoiler or hide messages, including inline buttons, or cut matched fragments out of message text and captions (text cleaner), under "hide the clutter"; named rules with pattern validation and a live test on sample text; in hide mode the chat list preview shows the last unfiltered message instead of a blank one, and hidden posts no longer keep the chat unread |
 | FE014 | hide last message preview | active | chat list previews show under a spoiler |
-| FE015 | ghost icons in chat list and headers | removed | marked every chat covered by ghost mode; showed even when nothing was hidden (2026-11-30) |
-| FE016 | send without sound (ghost mode) | removed | already in the send button menu (2026-11-30) |
-| FE017 | send as scheduled (ghost mode) | removed | sent messages about 12 seconds ahead; delayed every message (2026-11-30) |
-| FE018 | ask before opening stories | removed | asked even with ghost mode off (2026-11-30) |
-| FE019 | ghost mode "apply to" | removed | limited ghost mode by chat type; one mode for all chats is simpler (2026-11-30) |
-| FE020 | ghost mode launcher shortcut | removed | duplicated the drawer switch (2026-11-30) |
-| FE021 | hide seen mentions | removed | cosmetic only (2026-11-30) |
+| FE015 | ghost icons in chat list and headers | active | show ghost indicators for chats where activity is hidden, with an option to hide the header indicator; removed before: marked every chat covered by ghost mode; showed even when nothing was hidden (2026-11-30); restored (2026-12-05) |
+| FE016 | send without sound (ghost mode) | active | send silently while ghost mode is active; removed before: already in the send button menu (2026-11-30); restored (2026-12-05) |
+| FE017 | send as scheduled (ghost mode) | active | send messages shortly ahead of the current time while ghost mode is active; removed before: sent messages about 12 seconds ahead; delayed every message (2026-11-30); restored (2026-12-05) |
+| FE018 | ask before opening stories | active | ask before opening unread stories while ghost mode is active; removed before: asked even with ghost mode off (2026-11-30); restored (2026-12-05) |
+| FE019 | ghost mode "apply to" | active | apply ghost mode to selected chat types; removed before: limited ghost mode by chat type; one mode for all chats is simpler (2026-11-30); restored (2026-12-05) |
+| FE020 | ghost mode launcher shortcut | active | toggle ghost mode from a launcher shortcut; removed before: duplicated the drawer switch (2026-11-30); restored (2026-12-05) |
+| FE021 | hide seen mentions | active | hide mention indicators after reading locally; removed before: cosmetic only (2026-11-30); restored (2026-12-05) |
 | FE022 | save last seen | removed | kept last seen after a contact hid it; could show a wrong time (2026-11-29) |
 | FE023 | mask app name on the server | removed | changed only what this device showed (2026-11-29) |
 | FE024 | estimated registration date | removed | guessed registration date of users; reason not recorded (4a4956924) (2026-10-22) |
@@ -539,7 +539,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (477)
+### patches: entinyGram (478)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -955,8 +955,8 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E410 | add-to-folder-in-folder | merged | show Add to folder in the chat selection menu inside folders when the toggle is on | squashed into `entiny/unlimited-folder-chats` (2026-12-05) |
 | E411 | archive-chat | active | open a chat's archive in ChatActivity as a read-only local history without a peer |  |
 | E412 | copy-restricted | active | bring Copy back in the message menu and text selection of protected chats when the protected… |  |
-| E413 | story-ghost-alert | removed | ask before opening an unread story when ghost mode is not hiding story views | ghost mode extras cut (2026-11-30, 568c60588) |
-| E414 | ghost-schedule-send | removed | send ghost mode messages as scheduled about 12 seconds ahead so the sender is not seen online | ghost mode extras cut (2026-11-30, 568c60588) |
+| E413 | story-ghost-alert | merged | ask before opening an unread story when ghost mode is not hiding story views | ghost mode extras cut (2026-11-30, 568c60588); restored in E478 (2026-12-05) |
+| E414 | ghost-schedule-send | merged | send ghost mode messages as scheduled about 12 seconds ahead so the sender is not seen online | ghost mode extras cut (2026-11-30, 568c60588); restored in E478 (2026-12-05) |
 | E415 | round-auto-bitrate | merged | let the round video bitrate lower itself while recording so a round up to a minute stays under… | squashed into `entiny/round-video-recorder` (2026-12-05) |
 | E416 | short-media-position | active | optional remembered playback position for videos and audio longer than ten seconds |  |
 | E417 | signup-no-notify | active | optional sign-up flag that asks Telegram not to notify contacts about a new account |  |
@@ -1020,6 +1020,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E475 | non-island-dictation-and-news-tabs | active | fix dictation icon tint and news indicator padding in non-island mode |  |
 | E476 | round-video-recorder | active | round video recorder resolution, frame rate, bitrate and controls |  |
 | E477 | reaction-premium-limit | active | local premium does not raise the server reaction limit |  |
+| E478 | ghost-live-anonymous | active | restore ghost mode controls and watch live streams and calls with ghost mode join-as and fallback rules |  |
 
 ### patches: inugram (549)
 

@@ -1,0 +1,300 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+index 4ec9d4c847..9ad0d108c8 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+@@ -1167,7 +1167,7 @@ public class MessagesController extends BaseController implements NotificationCe
+          */
+         private static boolean isReadForFilter(MessagesController messagesController, TLRPC.Dialog d) {
+             if (d instanceof TLRPC.TL_dialogCommunity) {
+-                return messagesController.getDialogUnreadCount(d) == 0 && !d.unread_mark && d.unread_mentions_count == 0;
++                return messagesController.getDialogUnreadCount(d) == 0 && !d.unread_mark && desu.inugram.helpers.security.GhostHelper.effectiveMentions(d) == 0;
+             }
+             return !messagesController.isDialogUnreadForList(d);
+         }
+@@ -1194,7 +1194,7 @@ public class MessagesController extends BaseController implements NotificationCe
+             ContactsController contactsController = accountInstance.getContactsController();
+             boolean skip = false;
+ 
+-            if ((flags & DIALOG_FILTER_FLAG_EXCLUDE_MUTED) != 0 && messagesController.isDialogMuted(d.id, 0) && d.unread_mentions_count == 0 ||
++            if ((flags & DIALOG_FILTER_FLAG_EXCLUDE_MUTED) != 0 && messagesController.isDialogMuted(d.id, 0) && desu.inugram.helpers.security.GhostHelper.effectiveMentions(d) == 0 ||
+                     !ignoreRead && (flags & DIALOG_FILTER_FLAG_EXCLUDE_READ) != 0 && isReadForFilter(messagesController, d)) {
+                 return false;
+             }
+@@ -1379,12 +1379,12 @@ public class MessagesController extends BaseController implements NotificationCe
+             // like DialogCell: the forum's badge comes from its topics; until they load only the dialog's counter tells
+             // (the lists are resorted once topics load, see DialogsActivity topicsDidLoaded)
+             if (topicsController.getTopics(chat.id) == null) {
+-                return d.unread_count > 0 || d.unread_mentions_count > 0 && !chat.monoforum;
++                return d.unread_count > 0 || desu.inugram.helpers.security.GhostHelper.effectiveMentions(d) > 0 && !chat.monoforum;
+             }
+             final int[] counts = topicsController.getForumUnreadCount(chat.id);
+             return counts[0] > 0 || counts[1] > 0 && !chat.monoforum;
+         }
+-        return d.unread_count > 0 || d.unread_mentions_count > 0 && !ChatObject.isMonoForum(chat);
++        return d.unread_count > 0 || desu.inugram.helpers.security.GhostHelper.effectiveMentions(d) > 0 && !ChatObject.isMonoForum(chat);
+     }
+ 
+     /**
+@@ -7957,7 +7957,7 @@ public class MessagesController extends BaseController implements NotificationCe
+             }
+ 
+             unreadCounts.unreadCount += dialog.unread_count;
+-            unreadCounts.mentionCount += dialog.unread_mentions_count;
++            unreadCounts.mentionCount += desu.inugram.helpers.security.GhostHelper.effectiveMentions(dialog);
+             unreadCounts.reactionMentionCount += dialog.unread_reactions_count;
+             unreadCounts.pollVotesMentionCount += dialog.unread_poll_votes_count;
+             if (!unreadCounts.hasUnmutedUnreadDialogs && dialog.unread_count > 0) {
+@@ -13472,6 +13472,7 @@ public class MessagesController extends BaseController implements NotificationCe
+                             }
+                         }
+                         getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, UPDATE_MASK_READ_DIALOG_MESSAGE);
++                        desu.inugram.helpers.security.GhostHelper.onLocalRead(currentAccount, dialog);
+                     }
+                     if (!popup) {
+                         getNotificationsController().processReadMessages(null, dialogId, 0, maxPositiveId, false);
+@@ -13523,6 +13524,7 @@ public class MessagesController extends BaseController implements NotificationCe
+                             }
+                         }
+                         getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, UPDATE_MASK_READ_DIALOG_MESSAGE);
++                        desu.inugram.helpers.security.GhostHelper.onLocalRead(currentAccount, dialog);
+                     }
+                     LongSparseIntArray dialogsToUpdate = new LongSparseIntArray(1);
+                     dialogsToUpdate.put(dialogId, 0);
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+index a0a35d7b01..3338b902b0 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+@@ -2259,6 +2259,12 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+             return 0;
+         }
+         int sendResult = 0;
++        if (scheduleDate == 0) {
++            final int inu_date = desu.inugram.helpers.security.GhostScheduleHelper.forwardDate(currentAccount, peer, scheduleDate, scheduleRepeatPeriod, payStars, monoForumPeerId, suggestionParams);
++            if (inu_date != 0) {
++                return sendMessage(messages, peer, forwardFromMyName, hideCaption, notify, inu_date, scheduleRepeatPeriod, replyToTopMsg, video_timestamp, payStars, monoForumPeerId, suggestionParams);
++            }
++        }
+         long myId = getUserConfig().getClientUserId();
+         boolean isChannel = false;
+         if (!DialogObject.isEncryptedDialog(peer)) {
+@@ -4497,6 +4503,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+         final SendMessageChatArguments sendMessageChatArguments = sendMessageParams.sendMessageChatArguments != null ?
+                 sendMessageParams.sendMessageChatArguments : SendMessageChatArguments.EMPTY;
+         String message = sendMessageParams.message;
++        sendMessageParams.scheduleDate = desu.inugram.helpers.security.GhostScheduleHelper.paramsDate(currentAccount, sendMessageParams);
+         String caption = sendMessageParams.caption;
+         TLRPC.MessageMedia location = sendMessageParams.location;
+         TLRPC.TL_photo photo = sendMessageParams.photo;
+@@ -7816,6 +7823,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+     }
+ 
+     protected void performSendMessageRequestMulti(final TLObject request, final ArrayList<MessageObject> msgObjs, final ArrayList<String> originalPaths, final ArrayList<Object> parentObjects, DelayedMessage delayedMessage, boolean scheduled) {
++        desu.inugram.helpers.security.GhostScheduleHelper.keepAhead(currentAccount, request, scheduled);
+         for (int a = 0, size = msgObjs.size(); a < size; a++) {
+             putToSendingMessages(msgObjs.get(a).messageOwner, scheduled);
+         }
+@@ -8165,6 +8173,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+     }
+ 
+     protected void performSendMessageRequest(final TLObject req, final MessageObject msgObj, final String originalPath, DelayedMessage parentMessage, boolean check, DelayedMessage delayedMessage, Object parentObject, HashMap<String, String> params, boolean scheduled) {
++        desu.inugram.helpers.security.GhostScheduleHelper.keepAhead(currentAccount, req, scheduled);
+         if (req instanceof TLRPC.TL_messages_addPollAnswer) {
+             TLRPC.TL_messages_addPollAnswer r = (TLRPC.TL_messages_addPollAnswer) req;
+             if (r.answer.input_media instanceof TLRPC.TL_inputMediaUploadedDocument || r.answer.input_media instanceof TLRPC.TL_inputMediaUploadedPhoto) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/TopicsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/TopicsController.java
+index 0b0c9c832b..14eb6a4584 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/TopicsController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/TopicsController.java
+@@ -770,7 +770,7 @@ public class TopicsController extends BaseController {
+             for (int i = 0; i < topics.size(); i++) {
+                 TLRPC.TL_forumTopic topic = topics.get(i);
+                 countsTmp[0] += topic.unread_count > 0 ? 1 : 0;
+-                countsTmp[1] += topic.unread_mentions_count > 0 ? 1 : 0;
++                countsTmp[1] += desu.inugram.helpers.security.GhostHelper.effectiveMentions(topic) > 0 ? 1 : 0;
+                 countsTmp[2] += topic.unread_reactions_count > 0 ? 1 : 0;
+                 if (!getMessagesController().isDialogMuted(-chatId, topic.id)) {
+                     countsTmp[3] += topic.unread_count;
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
+index 34352d7cbc..f85b9538b8 100755
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
+@@ -2422,6 +2422,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+ 				} else {
+ 					AndroidUtilities.runOnUIThread(() -> {
+ 						if ("JOIN_AS_PEER_INVALID".equals(error.text)) {
++							desu.inugram.helpers.security.LiveGhostHelper.onJoinAsRejected(currentAccount, chat, groupCall, groupCallPeer, joinHash);
+ 							if (chat != null) {
+ 								TLRPC.ChatFull chatFull = MessagesController.getInstance(currentAccount).getChatFull(chat.id);
+ 								if (chatFull != null) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
+index 6a093e989a..faf62ed6d8 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
+@@ -2389,6 +2389,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+                 if (nameString != null && nameString.length() == 0) {
+                     nameString = getString(R.string.HiddenName);
+                 }
++                nameString = desu.inugram.helpers.security.GhostHelper.applyDialogListGhost(nameString, currentDialogId);
+             }
+         }
+ 
+@@ -3469,7 +3470,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+                             hasUnmutedCommunityDialogs = unreadCounts.hasUnmutedUnreadDialogs;
+                         } else {
+                             unreadCount = dialog.unread_count;
+-                            mentionCount = dialog.unread_mentions_count;
++                            mentionCount = desu.inugram.helpers.security.GhostHelper.effectiveMentions(dialog);
+                             reactionMentionCount = dialog.unread_reactions_count;
+                             pollVotesMentionCount = dialog.unread_poll_votes_count;
+                         }
+@@ -3504,7 +3505,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+             }
+             if (forumTopic != null) {
+                 unreadCount = forumTopic.unread_count;
+-                mentionCount = forumTopic.unread_mentions_count;
++                mentionCount = desu.inugram.helpers.security.GhostHelper.effectiveMentions(forumTopic);
+                 reactionMentionCount = forumTopic.unread_reactions_count;
+                 pollVotesMentionCount = forumTopic.unread_poll_votes_count;
+             }
+@@ -3650,7 +3651,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+                             hasUnmutedCommunityDialogs = unreadCounts.hasUnmutedUnreadDialogs;
+                         } else if (dialog != null) {
+                             newCount = dialog.unread_count;
+-                            newMentionCount = dialog.unread_mentions_count;
++                            newMentionCount = desu.inugram.helpers.security.GhostHelper.effectiveMentions(dialog);
+                             newReactionCout = dialog.unread_reactions_count;
+                             newPollVotesCount = dialog.unread_poll_votes_count;
+                         } else {
+@@ -6462,7 +6463,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+             Integer printingType = null;
+             long readHash = dialog.read_inbox_max_id + ((long) dialog.read_outbox_max_id << 8) + ((long) (dialog.unread_count + (dialog.unread_mark ? -1 : 0)) << 16) +
+                     (dialog.unread_reactions_count > 0 ? (1 << 18) : 0) +
+-                    (dialog.unread_mentions_count > 0 ? (1 << 19) : 0) +
++                    (desu.inugram.helpers.security.GhostHelper.effectiveMentions(dialog) > 0 ? (1 << 19) : 0) +
+                     (dialog.unread_poll_votes_count > 0 ? (1 << 21) : 0);
+ 
+             if (isForumCell()) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index cf4938d9f8..919c767d14 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -18838,6 +18838,9 @@ public class ChatActivity extends BaseFragment implements
+         if (sideControlsButtonsLayout == null) {
+             return;
+         }
++        if (show && desu.inugram.helpers.security.GhostHelper.areMentionsSeen(currentAccount, dialog_id, getTopicId())) {
++            show = false;
++        }
+ 
+         sideControlsButtonsLayout.showButton(ChatActivitySideControlsButtonsLayout.BUTTON_MENTION, show && !ChatObject.isMonoForum(currentChat), animated);
+         if (!show) {
+@@ -24047,6 +24050,7 @@ public class ChatActivity extends BaseFragment implements
+             long did = (Long) args[0];
+             ArrayList<MessageObject> arr = (ArrayList<MessageObject>) args[1];
+             if (isInsideContainer) return;
++            if (did == dialog_id && (Integer) args[3] == MODE_SCHEDULED && chatMode != MODE_SCHEDULED && chatMode != MODE_SAVED && chatMode != MODE_SUGGESTIONS && desu.inugram.helpers.security.GhostScheduleHelper.justScheduled(dialog_id)) return;
+             if (did == dialog_id) {
+                 boolean scheduled = (Boolean) args[2];
+                 int mode = (Integer) args[3];
+@@ -26249,6 +26253,9 @@ public class ChatActivity extends BaseFragment implements
+             long topicId = (Long) args[1];
+             if (dialog_id == dialogId && this.getTopicId() == topicId) {
+                 int count = (int) args[2];
++                if (desu.inugram.helpers.security.GhostHelper.areMentionsSeen(currentAccount, dialog_id, getTopicId())) {
++                    count = 0;
++                }
+                 if (desu.inugram.helpers.DebugLogUtils.isEnabled()) {
+                     FileLog.d("InuMn[" + classGuid + "] counter notification did=" + dialogId + " " + newMentionsCount + " -> " + count);
+                 }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
+index 26b8dc85c5..6cda9baddd 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
+@@ -1259,7 +1259,12 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+     private String rightDrawable2ContentDescription = null;
+ 
+     public void setTitleIcons(Drawable leftIcon, Drawable mutedIcon) {
+-        titleTextView.setLeftDrawable(leftIcon);
++        // entiny: null leftIcon would otherwise clobber the ghost mode icon applyChatTitleGhost set in setTitle()
++        if (leftIcon != null) {
++            titleTextView.setLeftDrawable(leftIcon);
++        } else {
++            desu.inugram.helpers.security.GhostHelper.applyChatTitleGhost(parentFragment, titleTextView);
++        }
+         if (!rightDrawableIsScamOrVerified && !rightDrawableIsScam) {
+             if (mutedIcon != null) {
+                 rightDrawable2ContentDescription = getString(R.string.NotificationsMuted);
+@@ -1348,6 +1353,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+             titleTextView.setRightDrawable(null);
+             rightDrawableContentDescription = null;
+         }
++        desu.inugram.helpers.security.GhostHelper.applyChatTitleGhost(parentFragment, titleTextView);
+         checkActionBar(animated);
+     }
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/TopicsTabsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/TopicsTabsView.java
+index f369d6814d..3517cedc63 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/TopicsTabsView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/TopicsTabsView.java
+@@ -1509,7 +1509,7 @@ public class TopicsTabsView extends FrameLayout implements NotificationCenter.No
+             setCounter(
+                 MessagesController.getInstance(currentAccount).isDialogMuted(dialogId, topic.id),
+                 topic.unread_count,
+-                topic.unread_mentions_count > 0,
++                desu.inugram.helpers.security.GhostHelper.effectiveMentions(topic) > 0,
+                 topic.unread_reactions_count > 0,
+                 animated
+             );
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPHelper.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPHelper.java
+index fdac0e829e..656a6f911a 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPHelper.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPHelper.java
+@@ -320,6 +320,10 @@ public class VoIPHelper {
+ 		if (SystemClock.elapsedRealtime() - lastCallTime < (chat != null ? 200 : 2000)) {
+ 			return;
+ 		}
++		// entiny: RTMP livestream entry points skip the join-as picker with checkJoiner=false and no peer, so they would join as self
++		if ((checkJoiner || peer == null) && chat != null && !createCall && desu.inugram.helpers.security.LiveGhostHelper.interceptGroupCallJoin(activity, fragment, accountInstance, chat, hash, (joinAs, hasFew) -> doInitiateCall(user, chat, hash, joinAs, hasFew, videoCall, canVideoCall, false, activity, fragment, accountInstance, false, false, isRtmpStream))) {
++			return;
++		}
+ 		if (checkJoiner && chat != null && !createCall) {
+ 			TLRPC.ChatFull chatFull = accountInstance.getMessagesController().getChatFull(chat.id);
+ 			if (chatFull != null && chatFull.groupcall_default_join_as != null) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtcLivePlayer.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtcLivePlayer.java
+index f6f15daf28..8582c3f5fc 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtcLivePlayer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtcLivePlayer.java
+@@ -268,6 +268,7 @@ public class RtcLivePlayer extends LivePlayer implements AudioManager.OnAudioFoc
+     @Override
+     protected void init() {
+         if (destroyed) return;
++        if (!outgoing && !desu.inugram.helpers.security.LiveGhostHelper.allowLiveStoryJoin(this, context, dialogId, inputCall, this::init)) return;
+ 
+         instance = NativeInstance.makeGroup(
+                 VoIPHelper.getLogFilePath("live_" + inputCall.id),
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtmpLivePlayer.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtmpLivePlayer.java
+index b7706a2e4f..f21814136e 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtmpLivePlayer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtmpLivePlayer.java
+@@ -79,6 +79,7 @@ public class RtmpLivePlayer extends LivePlayer {
+     @Override
+     protected void init() {
+         if (destroyed) return;
++        if (!outgoing && !desu.inugram.helpers.security.LiveGhostHelper.allowLiveStoryJoin(this, context, dialogId, inputCall, this::init)) return;
+         final int ssrc = (Utilities.random.nextInt() & 0x7fffffff) | 1;
+         joinCall(ssrc, "{\"fingerprints\": [], \"ufrag\": \"\", \"pwd\": \"\", \"ssrc\": " + ssrc + ", \"ssrc-groups\": []}");
+     }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
+index 53149d5e9d..cc9c6a82af 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
+@@ -376,6 +376,9 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
+             doOnAnimationReadyRunnables.clear();
+             return;
+         }
++        if (!isShowing && desu.inugram.helpers.security.StoryGhostAlert.intercept(this, account, context, storyItem, peerIds, position, storiesList, userStories, placeProvider, reversed)) {
++            return;
++        }
+         if (openCloseAnimator != null) {
+             openCloseAnimator.cancel();
+             openCloseAnimator = null;

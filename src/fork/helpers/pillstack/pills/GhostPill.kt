@@ -18,8 +18,6 @@ import org.telegram.ui.LaunchActivity
 class GhostPill(context: Context, resourcesProvider: Theme.ResourcesProvider?) :
     BasePill(context, resourcesProvider), NotificationCenter.NotificationCenterDelegate {
 
-    private var lastAccount = 0
-
     init {
         setupPill(R.drawable.inu_ghost, startPaddingDp = 8f, endPaddingDp = 10f, iconGapDp = 2f)
         onUpdateData(false)
@@ -32,13 +30,13 @@ class GhostPill(context: Context, resourcesProvider: Theme.ResourcesProvider?) :
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         onUpdateData(true)
-        lastAccount = UserConfig.selectedAccount
-        NotificationCenter.getInstance(lastAccount).addObserver(this, NotificationCenter.mainUserInfoChanged)
+        // entiny: GhostHelper.setGhostMode posts on the global center, so toggles from the drawer, chats menu or settings reach the pill
+        NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.mainUserInfoChanged)
     }
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
-        NotificationCenter.getInstance(lastAccount).removeObserver(this, NotificationCenter.mainUserInfoChanged)
+        NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.mainUserInfoChanged)
     }
 
     override fun didReceivedNotification(id: Int, account: Int, vararg args: Any?) {

@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 74d4b2582a..03edb6d4b6 100644
+index 74d4b2582a..8e39466538 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 @@ -7879,6 +7879,7 @@ public class MessageObject {
@@ -10,25 +10,30 @@ index 74d4b2582a..03edb6d4b6 100644
          }
      }
  
-@@ -8309,7 +8310,8 @@ public class MessageObject {
-             entities.add(entityItalic);
-             return addEntitiesToText(text, entities, isOutOwner(), true, photoViewer, useManualParse);
-         } else {
--            return desu.inugram.helpers.plugins.telegram.PluginTextEntities.apply(this, text, addEntitiesToText(text, desu.inugram.helpers.chat.BlockedMessagesHelper.checkBlockedEntities(this, getEntities()), isOutOwner(), true, photoViewer, useManualParse));
-+            boolean hasLinks = desu.inugram.helpers.plugins.telegram.PluginTextEntities.apply(this, text, addEntitiesToText(text, desu.inugram.helpers.chat.BlockedMessagesHelper.checkBlockedEntities(this, getEntities()), isOutOwner(), true, photoViewer, useManualParse));
-+            return !photoViewer ? desu.inugram.helpers.chat.CurrencyLens.apply(this, text, hasLinks) : hasLinks;
-         }
+@@ -8298,6 +8299,14 @@ public class MessageObject {
      }
  
+     public boolean addEntitiesToText(CharSequence text, boolean photoViewer, boolean useManualParse) {
++        final boolean inu_hasLinks = inu_addEntitiesToText(text, photoViewer, useManualParse);
++        if (photoViewer || text == null || isRestrictedMessage || getMedia(messageOwner) instanceof TLRPC.TL_messageMediaUnsupported) {
++            return inu_hasLinks;
++        }
++        return desu.inugram.helpers.chat.CurrencyLens.apply(this, text, inu_hasLinks);
++    }
++
++    private boolean inu_addEntitiesToText(CharSequence text, boolean photoViewer, boolean useManualParse) {
+         if (text == null) {
+             return false;
+         }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index b17a408659..f600ce332e 100644
+index b17a408659..cf4938d9f8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -39367,6 +39367,15 @@ public class ChatActivity extends BaseFragment implements
-         if (url == null || getParentActivity() == null) {
-             return;
-         }
-+        if (desu.inugram.helpers.chat.CurrencyLens.isPrice(url)) {
+@@ -39364,6 +39364,15 @@ public class ChatActivity extends BaseFragment implements
+     }
+ 
+     private void didPressMessageUrl(CharacterStyle url, boolean longPress, MessageObject messageObject, ChatMessageCell cell) {
++        if (url != null && getParentActivity() != null && desu.inugram.helpers.chat.CurrencyLens.isPrice(url)) {
 +            if (cell != null) cell.resetPressedLink(-1);
 +            if (longPress && cell != null && InuConfig.CURRENCY_LENS.getValue()) {
 +                createMenu(cell, false, false, cell.getLastTouchX(), cell.getLastTouchY(), false);
@@ -37,9 +42,9 @@ index b17a408659..f600ce332e 100644
 +            }
 +            return;
 +        }
-         if (url instanceof desu.inugram.helpers.plugins.telegram.PluginTextEntities.Span) {
-             final desu.inugram.helpers.plugins.telegram.PluginTextEntities.Span span = (desu.inugram.helpers.plugins.telegram.PluginTextEntities.Span) url;
-             if (span.url != null) {
+         if (url == null || getParentActivity() == null) {
+             return;
+         }
 @@ -43577,7 +43586,7 @@ public class ChatActivity extends BaseFragment implements
  
          @Override

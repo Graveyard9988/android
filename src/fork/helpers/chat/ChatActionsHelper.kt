@@ -122,9 +122,9 @@ object ChatActionsHelper {
     private fun isEntinyItemAvailable(item: ChatMenuConfig.Item, activity: ChatActivity): Boolean {
         val notEncrypted = activity.currentEncryptedChat == null && activity.dialogId != 0L
         return when (item) {
+            // entiny: offered for channels with ghost mode off too, since their live override still applies
             ChatMenuConfig.Item.GHOST_MODE ->
-                activity.dialogId != UserConfig.getInstance(activity.currentAccount).clientUserId &&
-                    (GhostHelper.isGhostActive() || !GhostHelper.isChannelDialog(activity.dialogId))
+                activity.dialogId != UserConfig.getInstance(activity.currentAccount).clientUserId
             ChatMenuConfig.Item.CHAT_LOCAL_NAME -> InuConfig.LOCAL_NAMES.value && notEncrypted
             ChatMenuConfig.Item.TYPING_SPOOF -> notEncrypted &&
                 TypingSpoofHelper.canSpoofTyping(activity.currentAccount, activity.dialogId)
@@ -637,7 +637,9 @@ object ChatActionsHelper {
             ChatMenuConfig.Item.CHAT_DELETE_MY_REACTIONS.id -> SelfReactionWipeHelper.confirmAndDelete(activity, activity.currentAccount, activity.dialogId)
             ChatMenuConfig.Item.CHAT_FORWARD_ALL.id -> ForwardAllHelper.confirmAndPick(activity)
             ChatMenuConfig.Item.REGEX_CHAT_FILTERS.id -> activity.presentFragment(desu.inugram.ui.settings.RegexChatFilterSettingsActivity(activity.dialogId))
-            ChatMenuConfig.Item.GHOST_MODE.id -> GhostHelper.showChatOverridesDialog(activity, activity.currentAccount, activity.dialogId)
+            ChatMenuConfig.Item.GHOST_MODE.id -> GhostHelper.showChatOverridesDialog(activity, activity.currentAccount, activity.dialogId) {
+                GhostHelper.applyChatTitleGhost(activity, activity.avatarContainer?.titleTextView)
+            }
 
             ACTION_SELECT_RANGE -> fillSelectionGaps(activity)
             ACTION_SEL_SELECT_ALL -> selectAllLoaded(activity)

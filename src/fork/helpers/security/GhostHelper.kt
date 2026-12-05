@@ -1,5 +1,10 @@
 package desu.inugram.helpers.security
 
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffColorFilter
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import androidx.core.content.ContextCompat
 import desu.inugram.InuConfig
 import desu.inugram.ui.settings.RadioDialogBuilder
 import org.telegram.messenger.AndroidUtilities
@@ -22,8 +27,11 @@ import org.telegram.tgnet.tl.TL_phone
 import org.telegram.tgnet.tl.TL_stories
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.BaseFragment
+import org.telegram.ui.ActionBar.SimpleTextView
+import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.Components.BulletinFactory
+import org.telegram.ui.Components.ColoredImageSpan
 import java.util.Collections
 import java.util.IdentityHashMap
 import java.util.concurrent.ConcurrentHashMap
@@ -61,6 +69,8 @@ object GhostHelper {
         InuConfig.GHOST_MODE_ENABLED.value = enabled
         syncPresence(UserConfig.selectedAccount)
         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.mainUserInfoChanged)
+        // entiny: dialogs list rows only rebind their ghost badge on updateInterfaces, not mainUserInfoChanged
+        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_ALL)
     }
 
     @JvmStatic
@@ -77,15 +87,66 @@ object GhostHelper {
             InuConfig.GHOST_HIDE_STORY_READ.value ||
             InuConfig.GHOST_HIDE_POST_VIEWS.value ||
             InuConfig.GHOST_HIDE_TYPING.value ||
+            InuConfig.GHOST_LIVE_ANONYMOUS.value ||
             InuConfig.GHOST_PRESENCE_MODE.value != InuConfig.GhostPresenceModeItem.NORMAL
         )
+
+    // entiny: per-chat icons follow what is hidden in that chat; account-wide presence stays on the main title icon
+    @JvmStatic
+    fun isHidingActivityForDialog(dialogId: Long): Boolean {
+        if (dialogId == 0L || !isGhostActiveForDialog(dialogId) || temporarilyAllowedDialogs.contains(dialogId)) return false
+        val o = getChatOverride(dialogId)
+        val isChat = dialogId < 0 && !DialogObject.isEncryptedDialog(dialogId)
+        if (o.read == OVERRIDE_ALWAYS || o.typing == OVERRIDE_ALWAYS) return true
+        if (isChat && shouldHideLive(dialogId)) return true
+        if (!isGhostActive() || !isInGlobalScope(dialogId)) return false
+        if (o.read != OVERRIDE_NEVER && (InuConfig.GHOST_HIDE_READ.value || InuConfig.GHOST_HIDE_VOICE_READ.value)) return true
+        if (o.typing != OVERRIDE_NEVER && InuConfig.GHOST_HIDE_TYPING.value) return true
+        if (isChat && InuConfig.GHOST_HIDE_POST_VIEWS.value) {
+            val chat = findChat(-dialogId)
+            if (chat != null && ChatObject.isChannelAndNotMegaGroup(chat)) return true
+        }
+        return false
+    }
+
+    @JvmStatic
+    fun applyChatTitleGhost(parentFragment: ChatActivity?, titleTextView: SimpleTextView?) {
+        if (titleTextView == null) return
+        val dialogId = parentFragment?.dialogId ?: 0L
+        if (dialogId != 0L && !InuConfig.GHOST_HIDE_APP_BAR_ICON.value && isHidingActivityForDialog(dialogId)) {
+            val ghost = ContextCompat.getDrawable(titleTextView.context, R.drawable.inu_ghost_filled)?.mutate()
+            if (ghost != null) {
+                ghost.setBounds(0, 0, AndroidUtilities.dp(15f), AndroidUtilities.dp(15f))
+                val color = Theme.getColor(Theme.key_actionBarDefaultSubtitle, parentFragment?.resourceProvider)
+                ghost.setColorFilter(PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN))
+            }
+            titleTextView.setLeftDrawable(ghost)
+        } else {
+            titleTextView.setLeftDrawable(null)
+        }
+    }
+
+    // entiny: dialogs-list counterpart of applyChatTitleGhost; folded into the name text so the existing
+    // ellipsize/measure pass in DialogCell absorbs it without touching its badge-reservation math
+    @JvmStatic
+    fun applyDialogListGhost(name: CharSequence?, dialogId: Long): CharSequence? {
+        if (name == null || dialogId == 0L || InuConfig.GHOST_HIDE_APP_BAR_ICON.value || !isHidingActivityForDialog(dialogId)) return name
+        val ssb = SpannableStringBuilder("  ").append(name)
+        val span = ColoredImageSpan(R.drawable.inu_ghost_filled, ColoredImageSpan.ALIGN_CENTER).apply {
+            setSize(AndroidUtilities.dp(15f))
+            setTranslateX(AndroidUtilities.dp(-2f).toFloat())
+            setOverrideColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText))
+        }
+        ssb.setSpan(span, 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        return ssb
+    }
 
     const val OVERRIDE_DEFAULT = 0
     const val OVERRIDE_ALWAYS = 1
     const val OVERRIDE_NEVER = 2
 
-    class ChatOverride(@JvmField val read: Int, @JvmField val typing: Int) {
-        val isDefault: Boolean get() = read == OVERRIDE_DEFAULT && typing == OVERRIDE_DEFAULT
+    class ChatOverride(@JvmField val read: Int, @JvmField val typing: Int, @JvmField val live: Int = OVERRIDE_DEFAULT) {
+        val isDefault: Boolean get() = read == OVERRIDE_DEFAULT && typing == OVERRIDE_DEFAULT && live == OVERRIDE_DEFAULT
     }
 
     private val DEFAULT_OVERRIDE = ChatOverride(OVERRIDE_DEFAULT, OVERRIDE_DEFAULT)
@@ -96,7 +157,8 @@ object GhostHelper {
     @Volatile
     private var overridesCache: Map<Long, ChatOverride> = emptyMap()
 
-    // entiny: entries are "dialogId:read:typing" with signed ids, so user 123 and chat -123 never collide
+    // entiny: entries are "dialogId:read:typing[:live]" with signed ids, so user 123 and chat -123 never collide.
+    // live is only written when set, so builds that know just three fields keep reading every other entry
     private fun overrides(): Map<Long, ChatOverride> {
         val source = InuConfig.GHOST_CHAT_OVERRIDES.value
         if (source === overridesSource) return overridesCache
@@ -110,11 +172,16 @@ object GhostHelper {
         val parsed = HashMap<Long, ChatOverride>()
         for (entry in source) {
             val parts = entry.split(':')
-            if (parts.size != 3) continue
+            if (parts.size != 3 && parts.size != 4) continue
             val id = parts[0].toLongOrNull() ?: continue
             val read = parts[1].toIntOrNull()?.takeIf { it in OVERRIDE_DEFAULT..OVERRIDE_NEVER } ?: continue
             val typing = parts[2].toIntOrNull()?.takeIf { it in OVERRIDE_DEFAULT..OVERRIDE_NEVER } ?: continue
-            val o = ChatOverride(read, typing)
+            val live = if (parts.size == 4) {
+                parts[3].toIntOrNull()?.takeIf { it in OVERRIDE_DEFAULT..OVERRIDE_NEVER } ?: continue
+            } else {
+                OVERRIDE_DEFAULT
+            }
+            val o = ChatOverride(read, typing, live)
             if (id != 0L && !o.isDefault) parsed[id] = o
         }
         return parsed
@@ -122,7 +189,9 @@ object GhostHelper {
 
     private fun saveOverrides(map: Map<Long, ChatOverride>) {
         InuConfig.GHOST_CHAT_OVERRIDES.value =
-            map.filterValues { !it.isDefault }.mapTo(HashSet()) { (id, o) -> "$id:${o.read}:${o.typing}" }
+            map.filterValues { !it.isDefault }.mapTo(HashSet()) { (id, o) ->
+                if (o.live == OVERRIDE_DEFAULT) "$id:${o.read}:${o.typing}" else "$id:${o.read}:${o.typing}:${o.live}"
+            }
     }
 
     @JvmStatic
@@ -130,10 +199,11 @@ object GhostHelper {
         if (dialogId == 0L) DEFAULT_OVERRIDE else overrides()[dialogId] ?: DEFAULT_OVERRIDE
 
     @JvmStatic
-    fun setChatOverride(dialogId: Long, read: Int, typing: Int) {
+    @JvmOverloads
+    fun setChatOverride(dialogId: Long, read: Int, typing: Int, live: Int = getChatOverride(dialogId).live) {
         if (dialogId == 0L) return
         val map = HashMap(overrides())
-        map[dialogId] = ChatOverride(read, typing)
+        map[dialogId] = ChatOverride(read, typing, live)
         saveOverrides(map)
     }
 
@@ -152,17 +222,31 @@ object GhostHelper {
         // entiny: Saved Messages is your own dialog -- there is no one to hide from, so no badge
         if (dialogId != 0L && dialogId == UserConfig.getInstance(UserConfig.selectedAccount).clientUserId) return false
         val o = getChatOverride(dialogId)
-        if (o.read == OVERRIDE_ALWAYS || o.typing == OVERRIDE_ALWAYS) return true
-        if (!isGhostActive()) return false
-        return !(o.read == OVERRIDE_NEVER && o.typing == OVERRIDE_NEVER)
+        if (o.read == OVERRIDE_ALWAYS || o.typing == OVERRIDE_ALWAYS || o.live == OVERRIDE_ALWAYS) return true
+        if (!isGhostActive() || !isInGlobalScope(dialogId)) return false
+        return !(o.read == OVERRIDE_NEVER && o.typing == OVERRIDE_NEVER) ||
+            (o.live != OVERRIDE_NEVER && InuConfig.GHOST_LIVE_ANONYMOUS.value)
     }
 
-    // entiny: broadcast channels get the per-chat menu entry only while global ghost mode covers them
+    // entiny: like read and typing, an Always override applies even with ghost mode off; Never joins as usual
     @JvmStatic
-    fun isChannelDialog(dialogId: Long): Boolean {
-        if (dialogId >= 0 || DialogObject.isEncryptedDialog(dialogId)) return false
-        val chat = findChat(-dialogId) ?: return false
-        return ChatObject.isChannelAndNotMegaGroup(chat)
+    fun shouldHideLive(dialogId: Long): Boolean = when (getChatOverride(dialogId).live) {
+        OVERRIDE_NEVER -> false
+        OVERRIDE_ALWAYS -> true
+        else -> InuConfig.GHOST_MODE_ENABLED.value && InuConfig.GHOST_LIVE_ANONYMOUS.value && isInGlobalScope(dialogId)
+    }
+
+    // entiny: keeps the fallback picker usable when only per-chat overrides hide live viewing
+    @JvmStatic
+    fun hasLiveAlwaysOverride(): Boolean = overrides().values.any { it.live == OVERRIDE_ALWAYS }
+
+    // entiny: global ghost can skip whole chat types, e.g. channels where hidden reads only pile up unread elsewhere
+    @JvmStatic
+    fun isInGlobalScope(dialogId: Long): Boolean {
+        if (dialogId == 0L) return true
+        if (dialogId > 0 || DialogObject.isEncryptedDialog(dialogId)) return InuConfig.GHOST_SCOPE_USERS.value
+        val chat = findChat(-dialogId) ?: return InuConfig.GHOST_SCOPE_GROUPS.value
+        return if (ChatObject.isChannelAndNotMegaGroup(chat)) InuConfig.GHOST_SCOPE_CHANNELS.value else InuConfig.GHOST_SCOPE_GROUPS.value
     }
 
     private fun findChat(chatId: Long): TLRPC.Chat? {
@@ -183,9 +267,11 @@ object GhostHelper {
         }
         if (chatOverride == OVERRIDE_NEVER) return false
         if (dialogId != 0L && temporarilyAllowedDialogs.contains(dialogId)) return false
-        if (chatOverride == OVERRIDE_ALWAYS) return true
-        if (!InuConfig.GHOST_MODE_ENABLED.value) return false
-        return when (kind) {
+        val suppress = if (chatOverride == OVERRIDE_ALWAYS) {
+            true
+        } else if (!InuConfig.GHOST_MODE_ENABLED.value || !isInGlobalScope(dialogId)) {
+            false
+        } else when (kind) {
             SuppressKind.READ -> InuConfig.GHOST_HIDE_READ.value
             SuppressKind.TYPING -> InuConfig.GHOST_HIDE_TYPING.value
             SuppressKind.ONLINE -> InuConfig.GHOST_PRESENCE_MODE.value == InuConfig.GhostPresenceModeItem.HIDDEN
@@ -193,6 +279,16 @@ object GhostHelper {
             SuppressKind.STORY_READ -> InuConfig.GHOST_HIDE_STORY_READ.value
             SuppressKind.POST_VIEW -> InuConfig.GHOST_HIDE_POST_VIEWS.value
         }
+        if (suppress && org.telegram.messenger.BuildVars.LOGS_ENABLED) {
+            android.util.Log.d(
+                "GhostMode",
+                "suppress dialogId=$dialogId kind=$kind override=${o.read}/${o.typing} read=${InuConfig.GHOST_HIDE_READ.value} " +
+                    "voiceRead=${InuConfig.GHOST_HIDE_VOICE_READ.value} storyRead=${InuConfig.GHOST_HIDE_STORY_READ.value} " +
+                    "postViews=${InuConfig.GHOST_HIDE_POST_VIEWS.value} " +
+                    "typing=${InuConfig.GHOST_HIDE_TYPING.value} presence=${InuConfig.GHOST_PRESENCE_MODE.value}"
+            )
+        }
+        return suppress
     }
 
     @JvmStatic
@@ -208,10 +304,16 @@ object GhostHelper {
     fun overrideSummary(dialogId: Long): String {
         val o = getChatOverride(dialogId)
         return LocaleController.formatString(R.string.InuGhostOverrideRead, overrideLabel(o.read)) + ", " +
-            LocaleController.formatString(R.string.InuGhostOverrideTyping, overrideLabel(o.typing))
+            LocaleController.formatString(R.string.InuGhostOverrideTyping, overrideLabel(o.typing)) + ", " +
+            LocaleController.formatString(R.string.InuGhostOverrideLive, overrideLabel(o.live))
     }
 
-    // entiny: chat/profile menu entry -- per-chat read and typing overrides plus mark-as-read when reads are hidden
+    private const val ROW_READ = 0
+    private const val ROW_TYPING = 1
+    private const val ROW_LIVE = 2
+    private const val ROW_MARK_READ = 3
+
+    // entiny: chat/profile menu entry -- per-chat read, typing and live overrides plus mark-as-read when reads are hidden
     @JvmStatic
     @JvmOverloads
     fun showChatOverridesDialog(fragment: BaseFragment, account: Int, dialogId: Long, onChanged: Runnable? = null) {
@@ -221,6 +323,7 @@ object GhostHelper {
         val rows = arrayListOf<CharSequence>(
             LocaleController.formatString(R.string.InuGhostOverrideRead, overrideLabel(o.read)),
             LocaleController.formatString(R.string.InuGhostOverrideTyping, overrideLabel(o.typing)),
+            LocaleController.formatString(R.string.InuGhostOverrideLive, overrideLabel(o.live)),
         )
         if (shouldSuppress(dialogId, SuppressKind.READ)) rows.add(LocaleController.getString(R.string.InuMarkChatAsRead))
         fragment.showDialog(
@@ -228,8 +331,8 @@ object GhostHelper {
                 .setTitle(LocaleController.getString(R.string.InuGhostMode))
                 .setItems(rows.toTypedArray()) { _, which ->
                     when (which) {
-                        0, 1 -> pickOverrideState(fragment, dialogId, which == 0, onChanged)
-                        2 -> {
+                        ROW_READ, ROW_TYPING, ROW_LIVE -> pickOverrideState(fragment, dialogId, which, onChanged)
+                        ROW_MARK_READ -> {
                             markDialogAsRead(account, dialogId)
                             BulletinFactory.of(fragment)
                                 .createSimpleBulletin(R.raw.contact_check, LocaleController.getString(R.string.InuMarkChatAsReadDone))
@@ -241,20 +344,39 @@ object GhostHelper {
         )
     }
 
-    private fun pickOverrideState(fragment: BaseFragment, dialogId: Long, read: Boolean, onChanged: Runnable?) {
+    private fun pickOverrideState(fragment: BaseFragment, dialogId: Long, row: Int, onChanged: Runnable?) {
         val context = fragment.parentActivity ?: return
         val o = getChatOverride(dialogId)
         val states = intArrayOf(OVERRIDE_DEFAULT, OVERRIDE_ALWAYS, OVERRIDE_NEVER)
-        val current = if (read) o.read else o.typing
+        val current = when (row) {
+            ROW_READ -> o.read
+            ROW_TYPING -> o.typing
+            else -> o.live
+        }
+        val title = when (row) {
+            ROW_READ -> R.string.InuGhostOverrideReadTitle
+            ROW_TYPING -> R.string.InuGhostOverrideTypingTitle
+            else -> R.string.InuGhostLiveAnonymous
+        }
+        val info = when (row) {
+            ROW_READ -> R.string.InuGhostOverrideReadInfo
+            ROW_TYPING -> R.string.InuGhostOverrideTypingInfo
+            else -> R.string.InuGhostOverrideLiveInfo
+        }
         fragment.showDialog(
             RadioDialogBuilder(context, fragment.resourceProvider)
-                .setTitle(LocaleController.getString(if (read) R.string.InuGhostOverrideReadTitle else R.string.InuGhostOverrideTypingTitle))
-                .setSubtitle(LocaleController.getString(if (read) R.string.InuGhostOverrideReadInfo else R.string.InuGhostOverrideTypingInfo))
+                .setTitle(LocaleController.getString(title))
+                .setSubtitle(LocaleController.getString(info))
                 .setItems(states.map { RadioDialogBuilder.Item(overrideLabel(it)) }, states.indexOf(current)) { _, which ->
                     val state = states[which]
                     val latest = getChatOverride(dialogId)
-                    if (read) setChatOverride(dialogId, state, latest.typing) else setChatOverride(dialogId, latest.read, state)
+                    when (row) {
+                        ROW_READ -> setChatOverride(dialogId, state, latest.typing, latest.live)
+                        ROW_TYPING -> setChatOverride(dialogId, latest.read, state, latest.live)
+                        else -> setChatOverride(dialogId, latest.read, latest.typing, state)
+                    }
                     NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.mainUserInfoChanged)
+                    NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_ALL)
                     onChanged?.run()
                 }
                 .create()
@@ -365,6 +487,21 @@ object GhostHelper {
         return !InuConfig.GHOST_MARK_READ_LOCALLY.value && shouldSuppress(dialogId, SuppressKind.READ)
     }
 
+    private fun applySilent(request: TLObject, dialogId: Long) {
+        val mode = InuConfig.GHOST_SILENT_SEND.value
+        if (mode == InuConfig.GhostSilentModeItem.OFF) return
+        // entiny: the retired "always" value counts as ghost-only; holding send already offers a one-off silent send
+        if (!(if (dialogId != 0L) isGhostActiveForDialog(dialogId) else isGhostActive())) return
+        when (request) {
+            is TLRPC.TL_messages_sendMessage -> request.silent = true
+            is TLRPC.TL_messages_sendMedia -> request.silent = true
+            is TLRPC.TL_messages_sendMultiMedia -> request.silent = true
+            is TLRPC.TL_messages_sendInlineBotResult -> request.silent = true
+            is TLRPC.TL_messages_forwardMessages -> request.silent = true
+            else -> {}
+        }
+    }
+
     @JvmStatic
     fun processSendRequest(
         request: TLObject,
@@ -378,7 +515,7 @@ object GhostHelper {
         return when (request) {
             is TLRPC.TL_messages_setTyping,
             is TLRPC.TL_messages_setEncryptedTyping -> {
-                if (shouldSuppress(dialogId, SuppressKind.TYPING)) {
+                if (shouldSuppress(dialogId, SuppressKind.TYPING) || LiveGhostHelper.isSpeakingAction(request, dialogId)) {
                     if (onComplete != null) onComplete.run(null, null)
                     else onCompleteTimestamp?.run(null, null, 0L)
                     true
@@ -419,6 +556,16 @@ object GhostHelper {
                 if (shouldSuppress(dialogId, SuppressKind.POST_VIEW)) request.increment = false
                 false
             }
+            is TL_phone.receivedCall -> {
+                // entiny: optional ack that flips the caller's screen from "Waiting" to "Ringing", i.e. tells them this device is online
+                if (shouldSuppress(0L, SuppressKind.ONLINE)) {
+                    if (onComplete != null) onComplete.run(null, null)
+                    else onCompleteTimestamp?.run(null, null, 0L)
+                    true
+                } else {
+                    false
+                }
+            }
             is TL_account.updateStatus -> {
                 if (shouldSuppress(0L, SuppressKind.ONLINE)) {
                     request.offline = true
@@ -433,6 +580,7 @@ object GhostHelper {
             is TLRPC.TL_messages_forwardMessages,
             is TLRPC.TL_messages_sendVote,
             is TLRPC.TL_messages_sendQuickReplyMessages -> {
+                applySilent(request, dialogId)
                 if (dialogId != 0L && InuConfig.GHOST_READ_ON_SEND.value && shouldSuppress(dialogId, SuppressKind.READ)) {
                     AndroidUtilities.runOnUIThread {
                         markDialogAsRead(account, dialogId)
@@ -483,6 +631,12 @@ object GhostHelper {
         is TLRPC.TL_channels_createChannel,
         is TL_phone.requestCall,
         is TL_phone.acceptCall,
+        is TL_phone.confirmCall,
+        is TL_phone.createGroupCall,
+        is TL_phone.createConferenceCall,
+        is TL_phone.joinGroupCall,
+        is TL_phone.joinGroupCallPresentation,
+        is TL_phone.sendGroupCallMessage,
         is TL_stories.TL_stories_sendStory,
         is TL_stories.TL_stories_sendReaction,
         is TL_stories.TL_stories_readStories -> true
@@ -519,6 +673,39 @@ object GhostHelper {
             is TL_stories.TL_stories_incrementStoryViews -> request.peer?.let { DialogObject.getPeerDialogId(it) } ?: 0L
             else -> 0L
         }
+    }
+
+    @JvmStatic
+    fun effectiveMentions(unread: Int, mentions: Int): Int {
+        if (mentions <= 0 || !InuConfig.GHOST_HIDE_SEEN_MENTIONS.value || !InuConfig.GHOST_MODE_ENABLED.value) return mentions
+        return if (unread <= 0) 0 else minOf(mentions, unread)
+    }
+
+    @JvmStatic
+    fun effectiveMentions(dialog: TLRPC.Dialog?): Int =
+        if (dialog == null) 0 else effectiveMentions(dialog.unread_count, dialog.unread_mentions_count)
+
+    @JvmStatic
+    fun effectiveMentions(topic: TLRPC.TL_forumTopic?): Int =
+        if (topic == null) 0 else effectiveMentions(topic.unread_count, topic.unread_mentions_count)
+
+    @JvmStatic
+    fun onLocalRead(account: Int, dialog: TLRPC.Dialog) {
+        if (dialog.unread_mentions_count > 0 && effectiveMentions(dialog) == 0) {
+            NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.updateMentionsCount, dialog.id, 0L, 0)
+        }
+    }
+
+    @JvmStatic
+    fun areMentionsSeen(account: Int, dialogId: Long, topicId: Long): Boolean {
+        if (!InuConfig.GHOST_HIDE_SEEN_MENTIONS.value || !InuConfig.GHOST_MODE_ENABLED.value) return false
+        val controller = MessagesController.getInstance(account)
+        val unread = if (topicId != 0L) {
+            controller.topicsController.findTopic(-dialogId, topicId)?.unread_count
+        } else {
+            controller.dialogs_dict.get(dialogId)?.unread_count
+        } ?: return false
+        return unread <= 0
     }
 
     @JvmStatic
