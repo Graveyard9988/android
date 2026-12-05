@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index 77696a15cb..bd67e70b5e 100644
+index d4463a3211..5795f79028 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -242,7 +242,7 @@ android {
+@@ -243,7 +243,7 @@ android {
      ndkVersion "27.2.12479018"
  
      sourceSets.main.jniLibs.srcDirs = ['./jni/']
@@ -11,7 +11,7 @@ index 77696a15cb..bd67e70b5e 100644
  
      // inu
      sourceSets.main.java.srcDirs += 'src/main/kotlin-osmdroid'
-@@ -291,9 +291,6 @@ android {
+@@ -292,9 +292,6 @@ android {
                  arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-26' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
                  arguments += ["-DINU_RUST_BUNDLE_DIR=${inuRustBundleDir.absolutePath.replace('\\', '/')}"]
                  targets 'tmessages.49', 'twidget'

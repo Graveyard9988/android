@@ -16,7 +16,7 @@ index 9db930039c..21b9e60c13 100644
 +**/.cxx/
 +.local_build_number
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index 07040e1646..4a2c758596 100644
+index 008957a72b..c4c7b551e1 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
 @@ -48,7 +48,7 @@ dependencies {
@@ -28,8 +28,8 @@ index 07040e1646..4a2c758596 100644
      implementation 'androidx.palette:palette:1.0.0'
      implementation 'androidx.exifinterface:exifinterface:1.3.6'
      implementation 'androidx.dynamicanimation:dynamicanimation:1.0.0'
-@@ -63,12 +63,11 @@ dependencies {
-     implementation 'com.google.zxing:core:3.5.4'
+@@ -64,12 +64,11 @@ dependencies {
+     implementation 'com.google.android.material:material:1.12.0'
      implementation 'com.neovisionaries:nv-websocket-client:2.14'
  
 -    implementation 'androidx.car.app:app:1.4.0'
@@ -42,7 +42,7 @@ index 07040e1646..4a2c758596 100644
  
      implementation 'com.google.android.gms:play-services-maps:18.1.0'
      implementation 'com.google.android.gms:play-services-auth:20.4.0'
-@@ -77,11 +76,23 @@ dependencies {
+@@ -78,11 +77,23 @@ dependencies {
      implementation 'com.google.android.gms:play-services-location:21.0.1'
      implementation 'com.google.android.gms:play-services-wallet:19.1.0'
      implementation 'com.googlecode.mp4parser:isoparser:1.0.6'
@@ -68,7 +68,7 @@ index 07040e1646..4a2c758596 100644
  
      implementation 'com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1'
      implementation 'com.google.android.gms:play-services-mlkit-image-labeling:16.0.8'
-@@ -93,7 +104,6 @@ dependencies {
+@@ -94,7 +105,6 @@ dependencies {
      // 34.19.0 is the last BoM for minSdk 23: BoM 35.x requires minSdk 24 (33.16.0 was the last for Android 5).
      api platform('com.google.firebase:firebase-bom:34.19.0')
      implementation 'com.google.firebase:firebase-messaging'
@@ -76,7 +76,7 @@ index 07040e1646..4a2c758596 100644
  
      implementation "io.noties.markwon:core:4.6.2"
      implementation "io.noties.markwon:ext-strikethrough:4.6.2"
-@@ -115,9 +125,8 @@ dependencies {
+@@ -116,9 +126,8 @@ dependencies {
      api project(':TMessagesProj_Modules:webrtc')
  
      // inu
@@ -88,7 +88,7 @@ index 07040e1646..4a2c758596 100644
      implementation 'com.caverock:androidsvg-aar:1.4'
      implementation 'org.lsposed.hiddenapibypass:hiddenapibypass:6.1'
      // end inu
-@@ -194,9 +203,7 @@ android {
+@@ -195,9 +204,7 @@ android {
      sourceSets.main.kotlin.srcDir inuGeneratedSources
  
      // inu
@@ -99,7 +99,7 @@ index 07040e1646..4a2c758596 100644
      // end inu
  
      externalNativeBuild {
-@@ -212,6 +219,7 @@ android {
+@@ -213,6 +220,7 @@ android {
          buildConfig true
      }
  
@@ -107,7 +107,7 @@ index 07040e1646..4a2c758596 100644
      lint {
          disable += ['MissingTranslation', 'ExtraTranslation', 'BlockedPrivateApi']
      }
-@@ -227,7 +235,12 @@ android {
+@@ -228,7 +236,12 @@ android {
          minSdk 23
  
          ndk {
@@ -121,7 +121,7 @@ index 07040e1646..4a2c758596 100644
          }
  
          externalNativeBuild {
-@@ -235,6 +248,9 @@ android {
+@@ -236,6 +249,9 @@ android {
                  version '3.22.1'
                  arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-26' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
                  targets 'tmessages.49', 'twidget'
@@ -131,7 +131,7 @@ index 07040e1646..4a2c758596 100644
                  if (rootProject.ext.ccachePath) {
                      arguments += ["-DCMAKE_C_COMPILER_LAUNCHER=${rootProject.ext.ccachePath}", "-DCMAKE_CXX_COMPILER_LAUNCHER=${rootProject.ext.ccachePath}"]
                  }
-@@ -247,6 +263,7 @@ android {
+@@ -248,6 +264,7 @@ android {
              jniDebuggable true
              shrinkResources false
              multiDexEnabled true
@@ -139,7 +139,7 @@ index 07040e1646..4a2c758596 100644
              ndk.debugSymbolLevel = 'FULL'
              buildConfigField "String", "BUILD_VERSION_STRING", "\"" + rootProject.ext.verName + "\""
              buildConfigField "String", "BUILD_DATE", "\"" + rootProject.ext.buildDate + "\""
-@@ -259,9 +276,15 @@ android {
+@@ -260,9 +277,15 @@ android {
  
          release {
              jniDebuggable false
@@ -156,7 +156,7 @@ index 07040e1646..4a2c758596 100644
              buildConfigField "String", "BUILD_VERSION_STRING", "\"" + rootProject.ext.verName + "\""
              buildConfigField "String", "BUILD_DATE", "\"" + rootProject.ext.buildDate + "\""
              buildConfigField "String", "INU_BUILD_TYPE", "\"" + (System.getenv('INU_BUILD_TYPE') ?: 'debug') + "\""
-@@ -272,6 +295,10 @@ android {
+@@ -273,6 +296,10 @@ android {
          }
      }
  

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-index 586faf8361..a9e86842e4 100644
+index 0abdcdf779..da72ec18d1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-@@ -7866,7 +7866,7 @@ public class Theme {
+@@ -7870,7 +7870,7 @@ public class Theme {
              chat_msgTextPaintOneEmoji.setTextSize(dp(28 + 18));
              chat_msgTextPaintTwoEmoji.setTextSize(dp(24 + 14));
              chat_msgTextPaintThreeEmoji.setTextSize(dp(20 + 10));
@@ -11,7 +11,7 @@ index 586faf8361..a9e86842e4 100644
              chat_msgGameTextPaint.setTextSize(dp(14));
              chat_msgBotButtonPaint.setTextSize(dp(15));
              float smallerDp = (2 * SharedConfig.fontSize + 10) / 3f; // 6f + SharedConfig.fontSize / 2f;
-@@ -7880,9 +7880,9 @@ public class Theme {
+@@ -7884,9 +7884,9 @@ public class Theme {
              chat_titleLabelTextPaint.setTextSize(dp(smallerDp - 2));
              chat_forwardNamePaint.setTextSize(dp(smallerDp));
              chat_adminPaint.setTextSize(dp(smallerDp - 1));

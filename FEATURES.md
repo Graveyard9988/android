@@ -109,7 +109,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE053 | ios glass details | active | a brief highlight on the selected tab, denser glass behind message actions, and a soft blur under the chat header |
 | FE054 | ios profile | active | header colored from the avatar when no profile color is set (auto, vivid, dark, muted palettes), tinted page and cards, round action buttons with labels underneath, equalizer in the music pill and an avatar pulse to the beat, gifts in draggable floating bubbles - *inspired by iOS Profile V2 (@nufxa)* |
 | FE055 | ios message menu gestures | active | open the ios-style message menu on long press, with selection moved to a Select item, and slide your finger to an action - *inspired by iOS Message Menu (@nufxa)* |
-| FE056 | themes & chrome | active | standalone amoled, material 3 colors for monet themes, liquid-glass refraction, tint and blur strength, avatar corner radius, action button colors, chat input text size, optional font scaling for messages |
+| FE056 | themes & chrome | active | standalone amoled, Tele Material You colors for Monet themes, liquid-glass refraction, tint and blur strength, avatar corner radius, action button colors, chat input text size, optional font scaling for messages |
 | FE057 | adjustable backdrop blur behind message menus -… | active | adjustable backdrop blur behind message menus - *inspired by NagramXF* |
 | FE058 | glass glare | active | disabled, default or solid outline |
 | FE059 | notification icon picker | active | choose the telegram, entinygram, or legacy status bar icon in appearance settings |
@@ -940,7 +940,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E395 | dialog-cell-ios | active | dialog cell: hide message preview and iOS chat list |  |
 | E396 | dialogs-tweaks | active | dialogs list: forum search back, avatar tap opens profile, hidden banners and no story overscroll |  |
 | E397 | stories-premium-badge-overlap | active | hide the overlapping premium badge in stories |  |
-| E398 | theme-m3 | active | theme: AMOLED theme and Monet M3 style |  |
+| E398 | theme-m3 | active | standalone AMOLED theme and Monet Material You style | Material You palettes and theme tables ported from Tele |
 | E399 | topics-fragment | active | forum topics: M3 sections and lazy view creation |  |
 | E400 | download-queue | removed | let large file downloads run one at a time through a single queue | caused download problems (2026-11-15, 21f4b60ab) |
 | E401 | quiet-voice-locked | active | keep voice and round video messages from starting while the phone is locked |  |
