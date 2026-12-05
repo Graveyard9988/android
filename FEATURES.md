@@ -112,7 +112,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE056 | themes & chrome | active | standalone amoled, Tele Material You colors for Monet themes, liquid-glass refraction, tint and blur strength, avatar corner radius, action button colors, chat input text size, optional font scaling for messages |
 | FE057 | adjustable backdrop blur behind message menus -… | active | adjustable backdrop blur behind message menus - *inspired by NagramXF* |
 | FE058 | glass glare | active | disabled, default or solid outline |
-| FE059 | notification icon picker | active | choose the telegram, entinygram, or legacy status bar icon in appearance settings |
+| FE059 | notification icon picker | active | choose the telegram, entinygram, or legacy status bar icon in appearance settings; entinygram by default |
 | FE060 | chat headers | active | live preview, choice of centered titles, auto marquee for long names |
 | FE061 | bottom tabs | active | dedicated editor with an interactive bar preview, Telegram, Material 3, iOS and floating pill styles, draggable tabs including Plugins, Saved Messages and Archive shortcuts, optional separate search, a start tab, and controls for width, lift, labels, badges, profile avatar, fade and scrolling |
 | FE062 | profile swipe | active | disable swipe-up on profile to open the account menu, long press still works |

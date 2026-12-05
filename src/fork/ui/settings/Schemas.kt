@@ -1315,10 +1315,10 @@ object Schemas {
             ) { IconPacksActivity() }
             choice(
                 InuConfig.NOTIFICATION_ICON, R.string.InuNotificationIcon,
-                listOf(R.string.InuNotificationIconTelegram, R.string.InuNotificationIconInugram, R.string.InuNotificationIconOldEntinygram),
+                listOf(R.string.InuNotificationIconTelegram, R.string.InuNotificationIconEntinygram, R.string.InuNotificationIconOldEntinygram),
                 values = intArrayOf(
                     InuConfig.NotificationIconItem.TELEGRAM,
-                    InuConfig.NotificationIconItem.INUGRAM,
+                    InuConfig.NotificationIconItem.ENTINYGRAM,
                     InuConfig.NotificationIconItem.OLD_ENTINYGRAM,
                 ),
                 onChange = { page -> page.showRestart() },

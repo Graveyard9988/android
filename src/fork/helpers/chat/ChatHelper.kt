@@ -2812,7 +2812,7 @@ object ChatHelper {
 
     @JvmStatic
     fun overridesStoriesTitle(): Boolean =
-        InuConfig.DIALOGS_TITLE_TEXT.value != InuConfig.DialogsTitleTextItem.INUGRAM && !ParanoiaHelper.isDisguised()
+        InuConfig.DIALOGS_TITLE_TEXT.value != InuConfig.DialogsTitleTextItem.ENTINYGRAM && !ParanoiaHelper.isDisguised()
 
     // entiny: read the settled page live — a cached title goes stale on folder rename
     private fun folderTitleOf(fragment: BaseFragment?): CharSequence? {
