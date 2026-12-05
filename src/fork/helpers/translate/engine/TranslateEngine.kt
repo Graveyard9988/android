@@ -41,7 +41,7 @@ object TranslateEngine {
     private interface Job {
         val key: JobKey
         val provider: TranslationProvider
-        val epoch: Int
+        val epoch: Long
 
         fun run(): Any
         fun deliver(result: Any?)
@@ -51,7 +51,7 @@ object TranslateEngine {
         override val key: JobKey,
         override val provider: TranslationProvider,
         val toLang: String,
-        override val epoch: Int,
+        override val epoch: Long,
     ) : Job
 
     private class TextJob(
@@ -60,7 +60,7 @@ object TranslateEngine {
         val text: String,
         val entities: List<TLRPC.MessageEntity>?,
         toLang: String,
-        epoch: Int,
+        epoch: Long,
         val context: List<String>,
         val callback: Utilities.Callback4<Boolean, Int, TLRPC.TL_textWithEntities, String>,
     ) : BaseJob(key, provider, toLang, epoch) {
@@ -86,7 +86,7 @@ object TranslateEngine {
         provider: TranslationProvider,
         val poll: TranslateController.PollText,
         toLang: String,
-        epoch: Int,
+        epoch: Long,
         val callback: Utilities.Callback3<Int, TranslateController.PollText, String>,
     ) : BaseJob(key, provider, toLang, epoch) {
 
@@ -139,7 +139,7 @@ object TranslateEngine {
         val original: TLRPC.TL_webPage,
         val parts: List<Pair<Char, String>>,
         toLang: String,
-        epoch: Int,
+        epoch: Long,
         val callback: Utilities.Callback4<Boolean, Int, TLRPC.TL_webPage, String>,
     ) : BaseJob(key, provider, toLang, epoch) {
 
@@ -189,7 +189,9 @@ object TranslateEngine {
     private val queue = ArrayDeque<Job>()
     private val inFlight = HashSet<JobKey>()
     private val failedAt = HashMap<JobKey, Long>()
-    private val epochs = HashMap<Long, Int>()
+    private val epochs = HashMap<Long, Long>()
+    private var nextEpoch = 0L
+    private var defaultEpoch = 0L
     private val bulletinsShown = HashMap<Long, Long>()
     private const val WORKER_COUNT = 8
     private val activeWorkers = AtomicInteger(0)
@@ -213,22 +215,23 @@ object TranslateEngine {
         val key = JobKey(dialogId, msgId, kind)
         synchronized(lock) {
             if (inFlight.contains(key)) return true
+            val epoch = currentEpoch(dialogId)
             val failedAtTs = failedAt[key]
             if (failedAtTs != null && System.currentTimeMillis() - failedAtTs < FAIL_RETRY_WINDOW_MS) {
                 // entiny: still deliver the failure or the caller's "translating" state never clears
-                AndroidUtilities.runOnUIThread { callback.run(transcription, msgId, null, toLang) }
+                deliverOnUiThread(dialogId, epoch) { callback.run(transcription, msgId, null, toLang) }
                 return true
             }
             if (failedAtTs != null) failedAt.remove(key)
             if (text.isBlank()) {
-                AndroidUtilities.runOnUIThread {
+                deliverOnUiThread(dialogId, epoch) {
                     callback.run(transcription, msgId, TLRPC.TL_textWithEntities().apply { this.text = "" }, toLang)
                 }
                 return true
             }
             beforeEnqueueLocked()
             inFlight.add(key)
-            queue.addLast(TextJob(key, provider, text, entities, toLang, epochs[dialogId] ?: 0, context, callback))
+            queue.addLast(TextJob(key, provider, text, entities, toLang, epoch, context, callback))
         }
         pump()
         return true
@@ -246,15 +249,16 @@ object TranslateEngine {
         val key = JobKey(dialogId, msgId, KIND_WEBPAGE)
         synchronized(lock) {
             if (inFlight.contains(key)) return true
+            val epoch = currentEpoch(dialogId)
             val failedAtTs = failedAt[key]
             if (failedAtTs != null && System.currentTimeMillis() - failedAtTs < FAIL_RETRY_WINDOW_MS) {
-                AndroidUtilities.runOnUIThread { callback.run(false, msgId, null, toLang) }
+                deliverOnUiThread(dialogId, epoch) { callback.run(false, msgId, null, toLang) }
                 return true
             }
             if (failedAtTs != null) failedAt.remove(key)
             beforeEnqueueLocked()
             inFlight.add(key)
-            queue.addLast(WebPageJob(key, provider, original, parts, toLang, epochs[dialogId] ?: 0, callback))
+            queue.addLast(WebPageJob(key, provider, original, parts, toLang, epoch, callback))
         }
         pump()
         return true
@@ -271,15 +275,16 @@ object TranslateEngine {
         val key = JobKey(dialogId, msgId, KIND_POLL)
         synchronized(lock) {
             if (inFlight.contains(key)) return true
+            val epoch = currentEpoch(dialogId)
             val failedAtTs = failedAt[key]
             if (failedAtTs != null && System.currentTimeMillis() - failedAtTs < FAIL_RETRY_WINDOW_MS) {
-                AndroidUtilities.runOnUIThread { callback.run(msgId, null, toLang) }
+                deliverOnUiThread(dialogId, epoch) { callback.run(msgId, null, toLang) }
                 return true
             }
             if (failedAtTs != null) failedAt.remove(key)
             beforeEnqueueLocked()
             inFlight.add(key)
-            queue.addLast(PollJob(key, provider, poll, toLang, epochs[dialogId] ?: 0, callback))
+            queue.addLast(PollJob(key, provider, poll, toLang, epoch, callback))
         }
         pump()
         return true
@@ -292,7 +297,7 @@ object TranslateEngine {
 
     fun cancelDialog(dialogId: Long) {
         synchronized(lock) {
-            epochs[dialogId] = (epochs[dialogId] ?: 0) + 1
+            epochs[dialogId] = ++nextEpoch
             val it = queue.iterator()
             while (it.hasNext()) {
                 val job = it.next()
@@ -320,6 +325,7 @@ object TranslateEngine {
 
     fun cancelAll() {
         synchronized(lock) {
+            defaultEpoch = ++nextEpoch
             epochs.clear()
             queue.clear()
             inFlight.clear()
@@ -354,7 +360,7 @@ object TranslateEngine {
         while (queue.size >= MAX_QUEUE) {
             val dropped = queue.removeFirst()
             inFlight.remove(dropped.key)
-            AndroidUtilities.runOnUIThread { dropped.deliver(null) }
+            deliverOnUiThread(dropped.key.dialogId, dropped.epoch) { dropped.deliver(null) }
         }
     }
 
@@ -368,9 +374,8 @@ object TranslateEngine {
                 queue.removeFirst()
             }
 
-            val cancelled = synchronized(lock) { job.epoch != (epochs[job.key.dialogId] ?: 0) }
-            if (cancelled) {
-                finish(job, null, cancelled = true)
+            if (synchronized(lock) { job.epoch != currentEpoch(job.key.dialogId) }) {
+                finish(job, null)
                 continue
             }
 
@@ -380,36 +385,46 @@ object TranslateEngine {
             } catch (e: Exception) {
                 val error = e.message ?: e.javaClass.simpleName
                 Log.d(TAG, "FAIL dialog=${job.key.dialogId} msg=${job.key.msgId} provider=${job.provider.id} error=$error", e)
-                notifyFailure(job.key.dialogId, error)
-                synchronized(lock) { failedAt[job.key] = System.currentTimeMillis() }
-                finish(job, null, cancelled = false)
+                finish(job, null, error)
                 continue
             }
 
-            synchronized(lock) { failedAt.remove(job.key) }
-            finish(job, result, cancelled = false)
+            finish(job, result)
         }
     }
 
-    private fun finish(job: Job, result: Any?, cancelled: Boolean) {
-        // entiny: re-check the epoch, cancelDialog() can bump it while the request is in flight
-        val stale = synchronized(lock) {
+    private fun currentEpoch(dialogId: Long): Long = epochs[dialogId] ?: defaultEpoch
+
+    private fun deliverOnUiThread(dialogId: Long, epoch: Long, deliver: () -> Unit) {
+        AndroidUtilities.runOnUIThread {
+            if (synchronized(lock) { epoch == currentEpoch(dialogId) }) deliver()
+        }
+    }
+
+    private fun finish(job: Job, result: Any?, error: String? = null) {
+        val dialogId = job.key.dialogId
+        synchronized(lock) {
+            // entiny: cancelAll clears inFlight, so an older job may no longer own its key
+            if (job.epoch < defaultEpoch) return
             inFlight.remove(job.key)
-            job.epoch != (epochs[job.key.dialogId] ?: 0)
+            if (job.epoch != currentEpoch(dialogId)) return
+            if (error == null) failedAt.remove(job.key)
+            else failedAt[job.key] = System.currentTimeMillis()
         }
-        if (cancelled || stale) return
-        AndroidUtilities.runOnUIThread { job.deliver(result) }
+        if (error != null) notifyFailure(dialogId, job.epoch, error)
+        deliverOnUiThread(dialogId, job.epoch) { job.deliver(result) }
     }
 
-    private fun notifyFailure(dialogId: Long, error: String) {
+    private fun notifyFailure(dialogId: Long, epoch: Long, error: String) {
         val now = System.currentTimeMillis()
         synchronized(lock) {
+            if (epoch != currentEpoch(dialogId)) return
             val last = bulletinsShown[dialogId]
             if (last != null && now - last < BULLETIN_COOLDOWN_MS) return
             bulletinsShown[dialogId] = now
         }
         val message = LocaleController.formatString(R.string.InuTranslateProviderFailed, error)
-        AndroidUtilities.runOnUIThread {
+        deliverOnUiThread(dialogId, epoch) {
             NotificationCenter.getGlobalInstance().postNotificationName(
                 NotificationCenter.showBulletin,
                 Bulletin.TYPE_ERROR,

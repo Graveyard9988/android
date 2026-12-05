@@ -4,6 +4,7 @@ import desu.inugram.InuConfig
 import desu.inugram.helpers.translate.engine.EntinyTranslate
 import java.util.concurrent.Executor
 import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.DialogObject
 import org.telegram.messenger.LanguageDetector
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MediaDataController
@@ -34,6 +35,8 @@ object OutgoingTranslateHelper {
             return false
         }
         if (!InuConfig.TRANSLATE_ON_SEND.value || enterView.editingMessageObject != null) return false
+        val fragment = enterView.parentFragment
+        if (fragment != null && DialogObject.isEncryptedDialog(fragment.dialogId)) return false
         val text = message.toString()
         if (text.isBlank() || text.trimStart().startsWith("/")) return false
         val toLang = TranslateHelper.outgoingTargetLanguage()
@@ -41,7 +44,6 @@ object OutgoingTranslateHelper {
         if (running) return true
         running = true
 
-        val fragment = enterView.parentFragment
         val account = fragment?.currentAccount ?: UserConfig.selectedAccount
         var cancelled = false
         val progress = AlertDialog(enterView.context, AlertDialog.ALERT_TYPE_SPINNER).apply {
@@ -92,20 +94,20 @@ object OutgoingTranslateHelper {
         }
 
         fun translate() {
+            if (cancelled) return
             val handled = EntinyTranslate.isActive(account) &&
-                EntinyTranslate.handleDraft(text, toLang, account, Utilities.Callback { result -> AndroidUtilities.runOnUIThread { finish(result, null) } })
+                EntinyTranslate.handleDraft(text, toLang, account, Utilities.Callback { result -> finish(result, null) })
             if (!handled) requestTelegram()
         }
 
         if (LanguageDetector.hasSupport()) {
             LanguageDetector.detectLanguage(text, { detected ->
                 AndroidUtilities.runOnUIThread {
+                    if (cancelled) return@runOnUIThread
                     if (sameLanguage(detected, toLang)) {
                         progress.dismiss()
-                        if (!cancelled) {
-                            running = false
-                            replay()
-                        }
+                        running = false
+                        replay()
                     } else {
                         translate()
                     }
