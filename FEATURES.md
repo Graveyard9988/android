@@ -160,7 +160,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | --- | --- | --- | --- |
 | FE095 | prices in messages | active | tap highlighted prices to convert them to your currency, or open the message menu to see all prices. |
 | FE096 | no forward limit | active | "forward all messages" in the chat menu sends the whole chat or topic in batches of 100, oldest first, to any chats you pick. chats and shared media get "select all" in the selection menu for everything already loaded (up to 100 messages in a chat). idea and credit: [@zwylair](https://t.me/zwylair) and his NoForwardLimit plugin |
-| FE097 | round videos | active | send from the gallery, zoom slider with presets, pinch zoom, exposure with AE lock, up to 720p with 60 fps and video bitrate up to 2 Mbps or an auto mode that keeps a full minute under the round size limit. 512p stays round, 720p is sent as regular video |
+| FE097 | round videos | active | send from the gallery, pinch zoom, up to 720p with 60 fps and video bitrate up to 2 Mbps or an auto mode that keeps a full minute under the round size limit. 512p stays round, 720p is sent as regular video |
 | FE098 | send as sticker | active | long-press send on photos to send 512 px stickers |
 | FE099 | **confirm before sending** voice | active | **confirm before sending** voice, video messages, stickers and gifs, keep screen on while recording |
 | FE100 | voice enhance | active | automatic gain on recorded voice messages, with platform noise suppression when rnnoise is off |
@@ -899,7 +899,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E354 | disable-link-previews | active | disable link previews |  |
 | E355 | send-link-preview-media | active | send media from the link preview menu |  |
 | E356 | wallet-engine-source-build | replaced | build patched wallet-engine from source | replaced by inugram's `misc/wallet-engine-source-build`, see I533 (2026-12-05) |
-| E357 | attach-camera-exposure | active | attach camera exposure buttons and resolution presets |  |
+| E357 | attach-camera-exposure | active | attach camera resolution presets | exposure buttons removed (2026-12-05) |
 | E358 | tablet-mode | active | tablet mode: on, off or automatic |  |
 | E359 | glass-glare-styles | active | glass glare styles |  |
 | E360 | hide-story-avatars | active | hide story avatars |  |

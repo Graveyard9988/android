@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
-index bd7efde71c..220f0a8d05 100644
+index 2251dc6b5f..553accf7b7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
-@@ -839,6 +839,7 @@ final class RoundVideoCameraController {
+@@ -793,6 +793,7 @@ final class RoundVideoCameraController {
          });
          appliedDisplayRotation = displayRotationDegrees();
          glProcessor.setDisplayRotation(appliedDisplayRotation);
@@ -10,7 +10,7 @@ index bd7efde71c..220f0a8d05 100644
          recordingSurface = glProcessor.start();
          if (dualActiveMode) {
              CameraSelection secondarySelection = selectionForFacing(
-@@ -1515,7 +1516,10 @@ final class RoundVideoCameraController {
+@@ -1469,7 +1470,10 @@ final class RoundVideoCameraController {
                      try {
                          activeFacing = selectedFacing;
                          repeatingBuilder = createRepeatingRequestBuilder(true);

@@ -426,15 +426,6 @@ object InuConfig {
     val ATTACH_CAMERA_RESOLUTION = IntItem("attach_camera_resolution", 0)
 
     @JvmField
-    val ATTACH_CAMERA_EXPOSURE_LEVELS = BoolItem("attach_camera_exposure_levels", false)
-
-    @JvmField
-    val ATTACH_CAMERA_EXPOSURE_FRONT = FloatItem("attach_camera_exposure_front", 0f)
-
-    @JvmField
-    val ATTACH_CAMERA_EXPOSURE_BACK = FloatItem("attach_camera_exposure_back", 0f)
-
-    @JvmField
     val ATTACH_HIDDEN = StringSetItem("attach_hidden", emptySet())
 
     @JvmField
@@ -1293,22 +1284,7 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     val ROUND_RECORDER_MIRROR_FRONT = BoolItem("round_recorder_mirror_front", false)
 
     @JvmField
-    val ROUND_RECORDER_ZOOM_SLIDER = BoolItem("round_recorder_zoom_slider", true)
-
-    @JvmField
     val ROUND_RECORDER_DUAL_CAMERA = BoolItem("round_recorder_dual_camera", true)
-
-    @JvmField
-    val ROUND_RECORDER_LOCK_EXPOSURE = BoolItem("round_recorder_lock_exposure", false)
-
-    @JvmField
-    val ROUND_RECORDER_EXPOSURE_BUTTON = BoolItem("round_recorder_exposure_button", true)
-
-    @JvmField
-    val ROUND_RECORDER_EXPOSURE_LEVELS = BoolItem("round_recorder_exposure_levels", true)
-
-    @JvmField
-    val ROUND_RECORDER_EV_SLIDER_RIGHT = BoolItem("round_recorder_ev_slider_right", false)
 
     @JvmField
     val ROUND_AUDIO_BITRATE = IntItem("round_audio_bitrate", 0)

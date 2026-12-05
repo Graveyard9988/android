@@ -125,10 +125,10 @@ index 7292547726..a33468c474 100644
  
                  if ((photosEnabled || videosEnabled) && !paidUser && (chat == null || !ChatObject.isMonoForum(chat))) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-index c2435cebb8..93d64c224d 100644
+index 8be3a86e65..65b4d5d532 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-@@ -864,7 +864,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -863,7 +863,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
          gridView.getFastScroll().setOutlineProvider(ViewOutlineProvider.BOUNDS);
          gridView.getFastScroll().setClipToOutline(true);
          gridView.getFastScroll().topOffset = parentAlert.getHeaderRowHeight(); // + parentAlert.getSafeInsetTop();
@@ -137,7 +137,7 @@ index c2435cebb8..93d64c224d 100644
          // a fast-scroll jump replaces every visible cell in one layout: the pool has to hold a screenful,
          // otherwise the default 5 make the rest be created anew on each frame of the drag
          gridView.getRecycledViewPool().setMaxRecycledViews(0, 64);
-@@ -1334,6 +1334,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -1333,6 +1333,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
  
          shutterButton = new ShutterButton(context);
          cameraPanel.addView(shutterButton, LayoutHelper.createFrame(84, 84, Gravity.CENTER));

@@ -13,70 +13,23 @@ index 88e1d7c1c8..a9f96c6d02 100644
                              int bitrate;
                              if (Math.min(pictureSize.mHeight, pictureSize.mWidth) >= 720) {
                                  bitrate = 3500000;
-diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraInfo.java b/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraInfo.java
-index ac65a7dbdc..13eed87e5b 100644
---- a/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraInfo.java
-+++ b/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraInfo.java
-@@ -24,6 +24,10 @@ public class CameraInfo {
-     protected ArrayList<Size> previewSizes = new ArrayList<>();
-     public final int frontCamera;
- 
-+    public int inu_exposureMin;
-+    public int inu_exposureMax;
-+    public android.util.Rational inu_exposureStep;
-+
-     protected CameraDevice cameraDevice;
-     CameraCharacteristics cameraCharacteristics;
-     CaptureRequest.Builder captureRequestBuilder;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraSession.java b/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraSession.java
-index 4f6aca5ac1..a32eabcddc 100644
+index 4f6aca5ac1..dc9dbcf92a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraSession.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraSession.java
-@@ -32,6 +32,8 @@ import java.util.List;
+@@ -32,6 +32,7 @@ import java.util.List;
  public class CameraSession {
  
      public CameraInfo cameraInfo;
-+    public float inu_exposureEv;
 +    public boolean inu_attachRecorder;
      private String currentFlashMode;
      private OrientationEventListener orientationEventListener;
      private int lastOrientation = -1;
-@@ -159,6 +161,13 @@ public class CameraSession {
-         }
-     }
- 
-+    public void inu_setExposureEv(float ev) {
-+        inu_exposureEv = ev;
-+        if (!isRound) {
-+            configurePhotoCamera();
-+        }
-+    }
-+
-     public void setTorchEnabled(boolean enabled) {
-         try {
-             String beforeFlashMode = currentFlashMode;
-@@ -421,6 +430,8 @@ public class CameraSession {
-                     }
-                     params.setFlashMode(useTorch ? Camera.Parameters.FLASH_MODE_TORCH : currentFlashMode);
- 
-+                    desu.inugram.helpers.chat.AttachCameraHelper.applyExposure(params, cameraInfo, inu_exposureEv);
-+
-                     try {
-                         camera.setParameters(params);
-                     } catch (Exception e) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-index 5b2dde5814..c2435cebb8 100644
+index 5b2dde5814..8be3a86e65 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-@@ -191,6 +191,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
-     private FrameLayout cameraPanel;
-     private ShutterButton shutterButton;
-     private ZoomControlView zoomControlView;
-+    private desu.inugram.helpers.chat.ExposureLevelButtonsView inu_exposureButtons;
-     private AnimatorSet zoomControlAnimation;
-     private Runnable zoomControlHideRunnable;
-     private Runnable afterCameraInitRunnable;
-@@ -1382,6 +1383,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -1382,6 +1382,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                      AndroidUtilities.runOnUIThread(videoRecordRunnable, 1000);
                  };
                  AndroidUtilities.lockOrientation(baseFragment.getParentActivity());
@@ -84,36 +37,3 @@ index 5b2dde5814..c2435cebb8 100644
                  CameraController.getInstance().recordVideo(cameraView.getCameraSessionObject(), outputFile, parentAlert.avatarPicker != 0, (thumbPath, duration) -> {
                      if (outputFile == null || parentAlert.destroyed || cameraView == null) {
                          return;
-@@ -1514,6 +1516,8 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
-         });
-         switchCameraButton.setContentDescription(LocaleController.getString(R.string.AccDescrSwitchCamera));
- 
-+        inu_exposureButtons = desu.inugram.helpers.chat.AttachCameraHelper.attachExposureButtons(container, value -> desu.inugram.helpers.chat.AttachCameraHelper.onExposureSelected(cameraView, value));
-+
-         for (int a = 0; a < 2; a++) {
-             flashModeButton[a] = new ImageView(context);
-             flashModeButton[a].setScaleType(ImageView.ScaleType.CENTER);
-@@ -2695,6 +2699,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
-         if (cameraViewItemDecoration != null) {
-             cameraViewItemDecoration.forgetCameraGlassFrame();
-         }
-+        desu.inugram.helpers.chat.AttachCameraHelper.syncExposureButtons(inu_exposureButtons, cameraView, true);
-         if (cameraView != null) {
-             cameraView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-         }
-@@ -2937,6 +2942,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
-                     }
-                     switchCameraButton.setImageResource(cameraView.isFrontface() ? R.drawable.camera_revert1 : R.drawable.camera_revert2);
-                     switchCameraButton.setVisibility(cameraView.hasFrontFaceCamera() ? View.VISIBLE : View.INVISIBLE);
-+                    desu.inugram.helpers.chat.AttachCameraHelper.syncExposureButtons(inu_exposureButtons, cameraView, cameraOpened);
-                     if (!cameraOpened) {
-                         cameraInitAnimation = new AnimatorSet();
-                         cameraInitAnimation.playTogether(
-@@ -2995,6 +3001,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
-         if (!deviceHasGoodCamera || cameraView == null) {
-             return;
-         }
-+        desu.inugram.helpers.chat.AttachCameraHelper.hideExposureButtons(inu_exposureButtons);
-         saveLastCameraBitmap();
-         cameraViewItemDecoration.updateBitmap();
-         cameraViewItemDecoration.releaseCameraGlassFrames();
