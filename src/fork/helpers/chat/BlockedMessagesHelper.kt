@@ -1,6 +1,8 @@
 package desu.inugram.helpers.chat
 
 import android.content.Context
+import android.util.LongSparseArray
+import android.util.SparseArray
 import android.view.View
 import androidx.core.content.edit
 import androidx.recyclerview.widget.RecyclerView
@@ -14,6 +16,7 @@ import org.telegram.messenger.MessageObject
 import java.util.concurrent.ConcurrentHashMap
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.NotificationCenter
+import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.TLRPC
 import org.telegram.ui.ChatActivity
 
@@ -84,7 +87,7 @@ object BlockedMessagesHelper {
         ChatActionsHelper.updateRevealItem(activity)
         if (adapter == null) return
         epoch++
-        var changed = adapter.inu_hiddenMessages.isNotEmpty() || hasHideFilter() || manualHidden.isNotEmpty()
+        var changed = adapter.inu_hiddenMessages.isNotEmpty() || hasHideFilter() || manualHidden[activity.currentAccount] != null
         for (msg in activity.messages) changed = rebuildIfStale(msg) || changed
         if (changed) adapter.notifyDataSetChanged(true)
     }
@@ -119,8 +122,8 @@ object BlockedMessagesHelper {
 
     private fun hasHideFilter(): Boolean {
         return isHideMode() || (
-            RegexFilterHelper.isEnabled() &&
-                RegexFilterHelper.getMode() == InuConfig.RegexFilterModeItem.HIDE
+            InuConfig.REGEX_FILTER_ENABLED.value &&
+                InuConfig.REGEX_FILTER_MODE.value == InuConfig.RegexFilterModeItem.HIDE
             ) ||
             InuConfig.HIDE_GIFT_CARDS_IN_CHAT.value ||
             InuConfig.HIDE_GIVEAWAYS.value ||
@@ -145,7 +148,7 @@ object BlockedMessagesHelper {
 
     private fun isPluginFiltering(): Boolean {
         // #if PLUGINS
-        return PluginMessageFilters.isActive
+        return InuConfig.PLUGINS_ENABLED.value && PluginMessageFilters.isActive
         // #else
         return false
         // #endif
@@ -179,12 +182,17 @@ object BlockedMessagesHelper {
     /** a message a plugin hides is spoilered wherever it still shows, like a quote of it */
     @JvmStatic
     fun shouldSpoil(messageObject: MessageObject?): Boolean {
-        if (messageObject == null || isRevealed(messageObject.currentAccount, messageObject.dialogId)) return false
+        if (messageObject == null) return false
+        val blockedSpoiler = InuConfig.BLOCKED_MESSAGES_MODE.value == InuConfig.BlockedMessagesModeItem.SPOILER
+        val regexSpoiler = InuConfig.REGEX_FILTER_ENABLED.value && InuConfig.REGEX_FILTER_MODE.value == InuConfig.RegexFilterModeItem.SPOILER
+        val pluginFiltering = isPluginFiltering()
+        if (!blockedSpoiler && !regexSpoiler && !pluginFiltering) return false
+        if (isRevealed(messageObject.currentAccount, messageObject.dialogId)) return false
         // #if PLUGINS
         if (PluginMessageFilters.getVerdict(messageObject)?.let { it.hide || it.spoiler } == true) return true
         // #endif
-        if (InuConfig.BLOCKED_MESSAGES_MODE.value == InuConfig.BlockedMessagesModeItem.SPOILER && isBlockedMessage(messageObject)) return true
-        if (RegexFilterHelper.isEnabled() && RegexFilterHelper.getMode() == InuConfig.RegexFilterModeItem.SPOILER) {
+        if (blockedSpoiler && isBlockedMessage(messageObject)) return true
+        if (regexSpoiler) {
             if (isRegexFilteredMessage(messageObject)) return true
         }
         return false
@@ -227,15 +235,21 @@ object BlockedMessagesHelper {
         return entities
     }
 
-    private class VisibleState {
+    private class VisibleState : RecyclerView.AdapterDataObserver() {
         var stale = true
         var source: List<MessageObject>? = null
         var size = -1
         var epoch = -1
         var config = -1
+
+        override fun onChanged() { stale = true }
+        override fun onItemRangeChanged(positionStart: Int, itemCount: Int) { stale = true }
+        override fun onItemRangeInserted(positionStart: Int, itemCount: Int) { stale = true }
+        override fun onItemRangeRemoved(positionStart: Int, itemCount: Int) { stale = true }
+        override fun onItemRangeMoved(fromPosition: Int, toPosition: Int, itemCount: Int) { stale = true }
     }
 
-    private val visibleStates = java.util.WeakHashMap<ChatActivity.ChatActivityAdapter, VisibleState>()
+    private var visibleStates: java.util.WeakHashMap<ChatActivity.ChatActivityAdapter, VisibleState>? = null
 
     @Volatile
     private var epoch = 0
@@ -249,7 +263,9 @@ object BlockedMessagesHelper {
     fun refreshOpenChats() {
         epoch++
         org.telegram.messenger.AndroidUtilities.runOnUIThread {
-            for (adapter in ArrayList(visibleStates.keys)) adapter.notifyDataSetChanged()
+            for (account in 0 until UserConfig.MAX_ACCOUNT_COUNT) {
+                if (UserConfig.getInstance(account).isClientActivated) notifyChanged(account)
+            }
         }
     }
 
@@ -261,38 +277,57 @@ object BlockedMessagesHelper {
             (if (InuConfig.HIDE_CHANNEL_RECOMMENDATIONS.value) 16 else 0) or
             (if (InuConfig.REGEX_FILTER_HIDE_REPLIES.value) 32 else 0)
 
-    private fun stateFor(adapter: ChatActivity.ChatActivityAdapter): VisibleState =
-        visibleStates.getOrPut(adapter) {
-            val state = VisibleState()
-            adapter.registerAdapterDataObserver(object : RecyclerView.AdapterDataObserver() {
-                override fun onChanged() { state.stale = true }
-                override fun onItemRangeChanged(positionStart: Int, itemCount: Int) { state.stale = true }
-                override fun onItemRangeChanged(positionStart: Int, itemCount: Int, payload: Any?) { state.stale = true }
-                override fun onItemRangeInserted(positionStart: Int, itemCount: Int) { state.stale = true }
-                override fun onItemRangeRemoved(positionStart: Int, itemCount: Int) { state.stale = true }
-                override fun onItemRangeMoved(fromPosition: Int, toPosition: Int, itemCount: Int) { state.stale = true }
-            })
-            state
+    private fun stateFor(adapter: ChatActivity.ChatActivityAdapter): VisibleState {
+        val states = visibleStates ?: java.util.WeakHashMap<ChatActivity.ChatActivityAdapter, VisibleState>().also {
+            visibleStates = it
         }
+        return states.getOrPut(adapter) {
+            VisibleState().also(adapter::registerAdapterDataObserver)
+        }
+    }
 
-    private val manualHidden = HashMap<String, HashSet<Int>>()
+    internal fun releaseVisibleState(adapter: ChatActivity.ChatActivityAdapter) {
+        val states = visibleStates ?: return
+        val state = states.remove(adapter) ?: return
+        adapter.unregisterAdapterDataObserver(state)
+        if (states.isEmpty()) visibleStates = null
+    }
+
+    private val manualHidden = SparseArray<LongSparseArray<HashSet<Int>>>(0)
 
     private fun manualKey(msg: MessageObject) = "${msg.currentAccount}:${msg.dialogId}"
 
     private fun isManuallyHidden(msg: MessageObject): Boolean =
-        !msg.isDateObject && manualHidden[manualKey(msg)]?.contains(msg.id) == true
+        !msg.isDateObject && manualHidden[msg.currentAccount]?.get(msg.dialogId)?.contains(msg.id) == true
+
+    private fun hasManualHidden(messages: ArrayList<MessageObject>): Boolean {
+        if (manualHidden.size() == 0) return false
+        for (i in messages.indices) {
+            val msg = messages[i] ?: continue
+            if (isManuallyHidden(msg)) return true
+        }
+        return false
+    }
 
     fun forgetManual(account: Int, dialogId: Long) {
-        if (manualHidden.remove("$account:$dialogId") != null) epoch++
+        val dialogs = manualHidden[account] ?: return
+        if (dialogs.indexOfKey(dialogId) < 0) return
+        dialogs.remove(dialogId)
+        if (dialogs.size() == 0) manualHidden.remove(account)
+        epoch++
     }
 
     fun unhideManually(adapter: ChatActivity.ChatActivityAdapter, messages: Collection<MessageObject>) {
-        for (msg in messages) manualHidden[manualKey(msg)]?.remove(msg.id)
+        for (msg in messages) {
+            val ids = manualHidden[msg.currentAccount]?.get(msg.dialogId) ?: continue
+            ids.remove(msg.id)
+            if (ids.isEmpty()) forgetManual(msg.currentAccount, msg.dialogId)
+        }
         epoch++
         adapter.notifyDataSetChanged()
     }
 
-    fun manualHiddenCount(account: Int, dialogId: Long): Int = manualHidden["$account:$dialogId"]?.size ?: 0
+    fun manualHiddenCount(account: Int, dialogId: Long): Int = manualHidden[account]?.get(dialogId)?.size ?: 0
 
     fun restoreManual(adapter: ChatActivity.ChatActivityAdapter, account: Int, dialogId: Long) {
         forgetManual(account, dialogId)
@@ -300,7 +335,12 @@ object BlockedMessagesHelper {
     }
 
     fun hideManually(adapter: ChatActivity.ChatActivityAdapter, messages: Collection<MessageObject>) {
-        for (msg in messages) manualHidden.getOrPut(manualKey(msg)) { HashSet() }.add(msg.id)
+        for (msg in messages) {
+            val account = msg.currentAccount
+            val dialogs = manualHidden[account] ?: LongSparseArray<HashSet<Int>>().also { manualHidden.put(account, it) }
+            val ids = dialogs[msg.dialogId] ?: HashSet<Int>().also { dialogs.put(msg.dialogId, it) }
+            ids.add(msg.id)
+        }
         epoch++
         adapter.notifyDataSetChanged()
     }
@@ -328,12 +368,12 @@ object BlockedMessagesHelper {
     @JvmStatic
     fun refreshHidden(adapter: ChatActivity.ChatActivityAdapter, messages: ArrayList<MessageObject>) {
         val hiddenSet = adapter.inu_hiddenMessages
-        val state = stateFor(adapter)
-        if (!hasHideFilter() && manualHidden.isEmpty()) {
-            hiddenSet.clear()
-            state.stale = true
+        if (!hasHideFilter() && !hasManualHidden(messages)) {
+            releaseVisibleState(adapter)
+            if (hiddenSet.isNotEmpty()) hiddenSet.clear()
             return
         }
+        val state = stateFor(adapter)
         // entiny: updateRows runs often, so rebuild only after the data or the filters changed
         val config = configStamp()
         if (!state.stale && state.source === messages && state.size == messages.size && state.epoch == epoch && state.config == config) return

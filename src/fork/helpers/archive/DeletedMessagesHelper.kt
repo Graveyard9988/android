@@ -83,18 +83,23 @@ object DeletedMessagesHelper {
         }
     }
 
-    private val previewObjects: MutableSet<MessageObject> =
-        java.util.Collections.newSetFromMap(java.util.WeakHashMap<MessageObject, Boolean>())
+    @Volatile
+    private var previewObjects = emptyList<java.lang.ref.WeakReference<MessageObject>>()
 
     @JvmStatic
+    @Synchronized
     fun markAsPreview(msg: MessageObject) {
-        synchronized(previewObjects) { previewObjects.add(msg) }
+        previewObjects = previewObjects.filter { it.get()?.let { preview -> preview !== msg } == true } +
+            java.lang.ref.WeakReference(msg)
     }
 
     @JvmStatic
     fun isKept(msg: MessageObject?): Boolean {
         if (msg == null) return false
-        if (synchronized(previewObjects) { previewObjects.contains(msg) }) return true
+        val previews = previewObjects
+        for (i in previews.indices) {
+            if (previews[i].get() === msg) return true
+        }
         if (!isSaveDeletedEnabled()) return false
         if (EditHistoryHelper.isHistoryPreview(msg)) return false
         return isKept(msg.currentAccount, msg.getDialogId(), msg.id)

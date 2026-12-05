@@ -32,7 +32,6 @@ import kotlin.math.sqrt
 
 object LinkPreviewSpoilerHelper {
     private class State {
-        var spoilered = false
         var revealProgress = 0f
         var revealAnimator: ValueAnimator? = null
         var rebinding = false
@@ -54,17 +53,35 @@ object LinkPreviewSpoilerHelper {
 
     private const val BLUR_SCALE = 0.2f
 
-    private val states = WeakHashMap<ChatMessageCell, State>()
-    private fun getState(cell: ChatMessageCell) = states.getOrPut(cell) { State() }
+    private var states: WeakHashMap<ChatMessageCell, State>? = null
 
-    private val backingPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val bitmapPaint = Paint(Paint.FILTER_BITMAP_FLAG)
-    private val clipPath = Path()
+    private object Drawing {
+        val backingPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val bitmapPaint = Paint(Paint.FILTER_BITMAP_FLAG)
+        val clipPath = Path()
+    }
+
+    private fun clearState(cell: ChatMessageCell) {
+        val currentStates = states ?: return
+        val state = currentStates.remove(cell) ?: return
+        if (currentStates.isEmpty()) states = null
+        val animator = state.revealAnimator
+        state.revealAnimator = null
+        animator?.cancel()
+        detachEffect2(cell, state)
+        state.blurBitmap?.recycle()
+    }
+
+    private fun isEnabled(cell: ChatMessageCell): Boolean {
+        if (InuConfig.LINK_PREVIEW_SPOILER.value) return true
+        clearState(cell)
+        return false
+    }
 
     @JvmStatic
     fun isCardCovered(cell: ChatMessageCell): Boolean {
-        val state = states[cell] ?: return false
-        if (!InuConfig.LINK_PREVIEW_SPOILER.value || !state.spoilered) return false
+        if (!isEnabled(cell)) return false
+        val state = states?.get(cell) ?: return false
         if (state.revealAnimator != null) return true
         return state.revealProgress < 1f && cell.messageObject?.isSpoilersRevealed != true
     }
@@ -72,8 +89,8 @@ object LinkPreviewSpoilerHelper {
     // entiny: keep media overlays hidden until reveal commits so autoplay doesn't flash buttons
     @JvmStatic
     fun shouldHideMediaOverlays(cell: ChatMessageCell): Boolean {
-        val state = states[cell] ?: return false
-        if (!InuConfig.LINK_PREVIEW_SPOILER.value || !state.spoilered) return false
+        if (!isEnabled(cell)) return false
+        val state = states?.get(cell) ?: return false
         return state.revealAnimator != null || cell.messageObject?.isSpoilersRevealed != true
     }
 
@@ -96,22 +113,18 @@ object LinkPreviewSpoilerHelper {
 
     @JvmStatic
     fun onMessageContent(cell: ChatMessageCell, hasLinkPreview: Boolean) {
-        val state = getState(cell)
-        if (state.rebinding) return
+        if (!isEnabled(cell)) return
+        if (states?.get(cell)?.rebinding == true) return
         val msg = cell.messageObject
-        state.spoilered = hasLinkPreview && hasLinkPreviewSpoiler(msg)
-        state.revealAnimator?.cancel()
-        state.revealAnimator = null
-        if (!state.spoilered) {
-            state.revealProgress = 0f
-            detachEffect2(cell, state)
-            state.blurBitmap?.recycle()
-            state.blurBitmap = null
-            state.blurCanvas = null
-            state.blurSrc = null
+        if (!hasLinkPreview || msg == null || !isLinkCoveredBySpoiler(msg)) {
+            clearState(cell)
             return
         }
-        state.revealProgress = if (msg!!.isSpoilersRevealed) 1f else 0f
+        val currentStates = states ?: WeakHashMap<ChatMessageCell, State>().also { states = it }
+        val state = currentStates.getOrPut(cell) { State() }
+        state.revealAnimator?.cancel()
+        state.revealAnimator = null
+        state.revealProgress = if (msg.isSpoilersRevealed) 1f else 0f
         if (state.revealProgress == 0f) {
             state.blurDirty = true
             if (cell.isAttachedToWindow) ensureEffect2(cell, state)
@@ -122,14 +135,16 @@ object LinkPreviewSpoilerHelper {
 
     @JvmStatic
     fun onAttached(cell: ChatMessageCell) {
-        val state = states[cell] ?: return
-        if (!state.spoilered || state.revealProgress >= 1f) return
+        if (!isEnabled(cell)) return
+        val state = states?.get(cell) ?: return
+        if (state.revealProgress >= 1f) return
         ensureEffect2(cell, state)
     }
 
     @JvmStatic
     fun onDetached(cell: ChatMessageCell) {
-        val state = states[cell] ?: return
+        if (!isEnabled(cell)) return
+        val state = states?.get(cell) ?: return
         state.blurBitmap?.recycle()
         state.blurBitmap = null
         state.blurCanvas = null
@@ -141,16 +156,17 @@ object LinkPreviewSpoilerHelper {
 
     @JvmStatic
     fun setCardBounds(cell: ChatMessageCell, left: Float, top: Float, right: Float, bottom: Float, radius: Float) {
-        val state = states[cell] ?: return
-        if (!state.spoilered) return
+        if (!isEnabled(cell)) return
+        val state = states?.get(cell) ?: return
         state.cardRect.set(left, top, right, bottom)
         state.cardRadius = radius
     }
 
     @JvmStatic
     fun startCardReveal(cell: ChatMessageCell, x: Float, y: Float) {
-        val state = states[cell] ?: return
-        if (!state.spoilered || state.revealProgress != 0f || state.revealAnimator != null || state.cardRect.isEmpty) return
+        if (!isEnabled(cell)) return
+        val state = states?.get(cell) ?: return
+        if (state.revealProgress != 0f || state.revealAnimator != null || state.cardRect.isEmpty) return
         state.revealX = x
         state.revealY = y
         state.revealMaxRadius = maxReachFromPoint(state.cardRect, x, y)
@@ -193,15 +209,16 @@ object LinkPreviewSpoilerHelper {
 
     @JvmStatic
     fun onTextSpoilerRevealed(cell: ChatMessageCell) {
-        val state = states[cell] ?: return
-        if (!state.spoilered) return
+        if (!isEnabled(cell)) return
+        val state = states?.get(cell) ?: return
         rebindForReveal(cell, state)
     }
 
     @JvmStatic
     fun revealFromCardTap(cell: ChatMessageCell, x: Float, y: Float): Boolean {
-        val state = states[cell] ?: return false
-        if (!isCardCovered(cell) || state.revealProgress > 0f || state.revealAnimator != null) return false
+        if (!isCardCovered(cell)) return false
+        val state = states?.get(cell) ?: return false
+        if (state.revealProgress > 0f || state.revealAnimator != null) return false
         val msg = cell.messageObject ?: return false
         val trigger = findFirstTextSpoiler(cell, msg)
         if (trigger != null) {
@@ -241,13 +258,14 @@ object LinkPreviewSpoilerHelper {
     fun drawOverlay(canvas: Canvas, cell: ChatMessageCell) {
         if (cell.inu_capturingLinkPreviewBlur) return
         if (!isCardCovered(cell)) return
-        val state = states[cell] ?: return
+        val state = states?.get(cell) ?: return
         val r = state.cardRect
         if (r.isEmpty) return
 
         val blur = ensureBlur(cell, state, r)
 
         canvas.save()
+        val clipPath = Drawing.clipPath
         clipPath.rewind()
         clipPath.addRoundRect(r, state.cardRadius, state.cardRadius, Path.Direction.CW)
         canvas.clipPath(clipPath)
@@ -271,8 +289,9 @@ object LinkPreviewSpoilerHelper {
         }
 
         if (blur != null) {
-            canvas.drawBitmap(blur, null, r, bitmapPaint)
+            canvas.drawBitmap(blur, null, r, Drawing.bitmapPaint)
         } else {
+            val backingPaint = Drawing.backingPaint
             backingPaint.color = Theme.getColor(Theme.key_chat_mediaLoaderPhoto, cell.resourcesProvider)
             backingPaint.alpha = 255
             canvas.drawRect(r, backingPaint)
