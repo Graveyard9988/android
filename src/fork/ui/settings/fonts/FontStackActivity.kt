@@ -62,6 +62,7 @@ class FontStackActivity : SettingsPageActivity() {
 
     @SuppressLint("ClickableViewAccessibility")
     override fun createView(context: Context): View {
+        FontLibrary.loadStorage(context)
         loadDraft()
         preview = FontStackPreviewCell(context, this)
         val view = super.createView(context)

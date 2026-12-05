@@ -208,6 +208,7 @@ object PluginCanvas : SessionResource {
         private fun create(id: Long, reader: Reader): String {
             val width = reader.i32()
             val height = reader.i32()
+            FontLibrary.loadStorage()
             canvases.remove(id)?.bitmap?.recycle()
             val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
             bitmap.eraseColor(0)

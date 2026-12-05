@@ -85,6 +85,7 @@ object FontImportHelper {
         albumFiles: List<File>,
     ) {
         FontLibrary.importQueue.postRunnable {
+            FontLibrary.loadStorage()
             val info = FontLibrary.inspectFont(file)
             FileLog.d("$TAG: showInstallSheet: inspect result: family=${info?.family} faces=${info?.faceCount}")
             val loadable = info != null && FontLibrary.isLoadableBySystem(file)

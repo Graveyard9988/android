@@ -241,9 +241,6 @@ object InuHooks {
     @JvmStatic
     fun init(context: Context) {
         FontHelper.init(context)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            FontHelper.installGlobal()
-        }
         syncDoubleTapDelay()
         syncAnimationSpeed()
         syncChatInputRowHeight()

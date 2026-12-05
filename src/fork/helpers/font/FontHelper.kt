@@ -23,43 +23,61 @@ import java.util.concurrent.atomic.AtomicReference
 object FontHelper {
     private const val TAG = "InuFonts"
 
-    // Android 17+: the static Typeface fields are zygote placeholders forwarding to this reference.
-    // setSystemFontMap (re-run on system font changes) re-initializes them and throws on non-placeholders
-    private val pendingTypefaceField: Field? = if (Build.VERSION.SDK_INT >= 37) {
-        try {
-            HiddenApiBypass.addHiddenApiExemptions("Landroid/graphics/Typeface;")
-            Typeface::class.java.getDeclaredField("mPendingTypeface").apply { isAccessible = true }
-        } catch (e: Throwable) {
-            FileLog.e("$TAG: mPendingTypeface unavailable, global font install disabled", e)
+    private object TypefaceFields {
+        // entiny: Android 17+ system font updates require the zygote placeholders to stay installed.
+        val pendingTypeface: Field? = if (Build.VERSION.SDK_INT >= 37) {
+            try {
+                HiddenApiBypass.addHiddenApiExemptions("Landroid/graphics/Typeface;")
+                Typeface::class.java.getDeclaredField("mPendingTypeface").apply { isAccessible = true }
+            } catch (e: Throwable) {
+                FileLog.e("$TAG: mPendingTypeface unavailable, global font install disabled", e)
+                null
+            }
+        } else {
             null
         }
-    } else {
-        null
+
+        val stockDefault: Typeface = pendingOf(Typeface.DEFAULT)?.get() ?: Typeface.DEFAULT
+        val stockMonospace: Typeface = pendingOf(Typeface.MONOSPACE)?.get() ?: Typeface.MONOSPACE
+        val default: Field = Typeface::class.java.getDeclaredField("DEFAULT")
+        val defaultBold: Field = Typeface::class.java.getDeclaredField("DEFAULT_BOLD")
+        val monospace: Field = Typeface::class.java.getDeclaredField("MONOSPACE")
+        val sansSerif: Field = Typeface::class.java.getDeclaredField("SANS_SERIF")
+
+        val accessible by lazy {
+            try {
+                default.isAccessible = true
+                defaultBold.isAccessible = true
+                monospace.isAccessible = true
+                sansSerif.isAccessible = true
+            } catch (_: Exception) {
+            }
+            this
+        }
+
+        @Suppress("UNCHECKED_CAST")
+        fun pendingOf(typeface: Typeface): AtomicReference<Typeface>? = try {
+            pendingTypeface?.get(typeface) as? AtomicReference<Typeface>
+        } catch (_: Throwable) {
+            null
+        }
     }
 
-    // "real" default/mono fonts captured before they are replaced with reflection
-    val stockDefault: Typeface = getPendingTypeface(Typeface.DEFAULT)?.get() ?: Typeface.DEFAULT
-    val stockMonospace: Typeface = getPendingTypeface(Typeface.MONOSPACE)?.get() ?: Typeface.MONOSPACE
+    val stockDefault: Typeface get() = TypefaceFields.stockDefault
+    val stockMonospace: Typeface get() = TypefaceFields.stockMonospace
     private var emojiScale = 1f
     private var emojiBottomPaddingRatio = 0f
 
-    private val typefaceDefaultField = Typeface::class.java.getDeclaredField("DEFAULT")
-    private val typefaceDefaultBoldField = Typeface::class.java.getDeclaredField("DEFAULT_BOLD")
-    private val typefaceMonospaceField = Typeface::class.java.getDeclaredField("MONOSPACE")
-    private val typefaceSansSerifField = Typeface::class.java.getDeclaredField("SANS_SERIF")
-
     fun init(context: Context) {
+        if (!SafeModeHelper.isActive && FontConfig.FONT.value == FontMode.Bundled && FontConfig.MONO_FONT.value.isEmpty()) return
+
+        val fields = TypefaceFields
         FontLibrary.loadStorage(context)
         validateActiveAppFont()
         validateMonoFont()
 
-        try {
-            typefaceDefaultField.isAccessible = true
-            typefaceDefaultBoldField.isAccessible = true
-            typefaceMonospaceField.isAccessible = true
-            typefaceSansSerifField.isAccessible = true
-        } catch (_: Exception) {
-        }
+        val accessible = fields.accessible
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) installGlobal(accessible)
     }
 
     fun validateActiveAppFont() {
@@ -216,8 +234,9 @@ object FontHelper {
 
     @RequiresApi(Build.VERSION_CODES.P)
     fun buildPreviewTypefaces(primary: String?, fallbacks: List<String>, monoToken: String): PreviewTypefaces {
+        val defaultField = TypefaceFields.accessible.default
         val savedDefault = Typeface.DEFAULT
-        trySetStatic(typefaceDefaultField, stockDefault)
+        trySetStatic(defaultField, stockDefault)
         try {
             fun tf(weight: Int, italic: Boolean): Typeface =
                 (if (primary != null) getPreviewTypeface(primary, fallbacks, weight, italic) else null)
@@ -227,7 +246,7 @@ object FontHelper {
                 FontLibrary.getTypefaceFor(monoToken) ?: stockMonospace,
             )
         } finally {
-            trySetStatic(typefaceDefaultField, savedDefault)
+            trySetStatic(defaultField, savedDefault)
         }
     }
 
@@ -244,7 +263,7 @@ object FontHelper {
     @Suppress("UNCHECKED_CAST")
     @SuppressLint("DiscouragedPrivateApi")
     @RequiresApi(Build.VERSION_CODES.P)
-    fun installGlobal() {
+    private fun installGlobal(fields: TypefaceFields) {
         val map = try {
             Typeface::class.java.getDeclaredField("sSystemFontMap").apply { isAccessible = true }
                 .get(null) as? MutableMap<String, Typeface>
@@ -275,9 +294,9 @@ object FontHelper {
                 emojiScale = (stockHeight / customHeight).coerceIn(0.75f, 1.25f)
                 emojiBottomPaddingRatio = (stockMetrics.bottom - stockMetrics.descent) / customHeight
             }
-            installStatic(typefaceDefaultField, regular)
-            installStatic(typefaceDefaultBoldField, bold)
-            installStatic(typefaceSansSerifField, regular)
+            installStatic(fields.default, regular)
+            installStatic(fields.defaultBold, bold)
+            installStatic(fields.sansSerif, regular)
             for (k in arrayOf(
                 "sans-serif", "sans-serif-light", "sans-serif-thin",
                 "sans-serif-condensed", "sans-serif-condensed-light"
@@ -289,7 +308,7 @@ object FontHelper {
         }
         if (SafeModeHelper.isActive) return
         FontLibrary.getTypefaceFor(FontConfig.MONO_FONT.value)?.let { mono ->
-            installStatic(typefaceMonospaceField, mono)
+            installStatic(fields.monospace, mono)
             map?.put("monospace", mono)
         }
     }
@@ -304,17 +323,10 @@ object FontHelper {
         }
     }
 
-    @Suppress("UNCHECKED_CAST")
-    private fun getPendingTypeface(typeface: Typeface): AtomicReference<Typeface>? = try {
-        pendingTypefaceField?.get(typeface) as? AtomicReference<Typeface>
-    } catch (_: Throwable) {
-        null
-    }
-
     private fun installStatic(field: Field, value: Typeface) {
         if (Build.VERSION.SDK_INT < 37) return trySetStatic(field, value)
         try {
-            getPendingTypeface(field.get(null) as Typeface)?.set(value)
+            TypefaceFields.pendingOf(field.get(null) as Typeface)?.set(value)
         } catch (_: Throwable) {
         }
     }
