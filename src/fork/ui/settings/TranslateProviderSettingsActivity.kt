@@ -191,7 +191,9 @@ class TranslateProviderSettingsActivity : SettingsPageActivity() {
                 listView?.adapter?.update(true)
                 BulletinFactory.of(this).createSimpleBulletin(R.raw.info, LocaleController.formatString(R.string.InuAiProviderDetected, base)).show()
             }.onFailure {
-                BulletinFactory.of(this).createErrorBulletin(LocaleController.getString(R.string.InuAiProviderDetectFailed)).show()
+                val message = (it as? AiModelsHelper.InsecureEndpointException)?.message
+                    ?: LocaleController.getString(R.string.InuAiProviderDetectFailed)
+                BulletinFactory.of(this).createErrorBulletin(message).show()
             }
         }
     }

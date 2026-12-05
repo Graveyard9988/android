@@ -10,6 +10,9 @@ import java.io.IOException
 
 object AiModelsHelper {
 
+    internal class InsecureEndpointException(url: String) :
+        IOException("plain HTTP is not allowed: ${AiComposeHelper.host(url)}")
+
     @JvmStatic
     fun fetchGeminiModels(apiKey: String, callback: (Result<List<String>>) -> Unit) {
         Utilities.globalQueue.postRunnable {
@@ -40,7 +43,7 @@ object AiModelsHelper {
             val result = runCatching {
                 val normalized = baseUrl.trimEnd('/')
                 val url = if (normalized.endsWith("/models")) normalized else "$normalized/models"
-                if (!AiComposeHelper.isEndpointSecure(url)) throw IOException("plain HTTP is not allowed: ${AiComposeHelper.host(url)}")
+                requireSecureEndpoint(url)
                 val (code, resp) = Http.request(url, headers = bearer(apiKey), connectTimeout = 15_000, readTimeout = 15_000)
                 if (code !in 200..299) {
                     val msg = try { JSONObject(resp).getJSONObject("error").optString("message", resp) } catch (_: Exception) { resp }
@@ -87,10 +90,18 @@ object AiModelsHelper {
         }
     }
 
-    private fun probeModels(base: String, apiKey: String): Boolean = runCatching {
-        val (code, resp) = Http.request("$base/models", headers = bearer(apiKey), connectTimeout = 8_000, readTimeout = 8_000)
-        code in 200..299 && JSONObject(resp).let { it.optJSONArray("data") != null || it.optJSONArray("models") != null }
-    }.getOrDefault(false)
+    private fun probeModels(base: String, apiKey: String): Boolean {
+        val url = "$base/models"
+        requireSecureEndpoint(url)
+        return runCatching {
+            val (code, resp) = Http.request(url, headers = bearer(apiKey), connectTimeout = 8_000, readTimeout = 8_000)
+            code in 200..299 && JSONObject(resp).let { it.optJSONArray("data") != null || it.optJSONArray("models") != null }
+        }.getOrDefault(false)
+    }
+
+    private fun requireSecureEndpoint(url: String) {
+        if (!AiComposeHelper.isEndpointSecure(url)) throw InsecureEndpointException(url)
+    }
 
     private fun bearer(apiKey: String): Map<String, String> =
         if (apiKey.isNotBlank()) mapOf("Authorization" to "Bearer $apiKey") else emptyMap()

@@ -168,7 +168,12 @@ class AiProviderEditActivity(private val existingId: String?, private val kind: 
                     .createSimpleBulletin(R.raw.info, LocaleController.formatString(R.string.InuAiProviderDetected, base))
                     .show()
             }.onFailure {
-                BulletinFactory.of(this).createErrorBulletin(LocaleController.getString(R.string.InuAiProviderDetectFailed)).show()
+                val message = if (it is AiModelsHelper.InsecureEndpointException) {
+                    LocaleController.formatString(R.string.InuAiTranscribeFetchModelsFailed, it.message)
+                } else {
+                    LocaleController.getString(R.string.InuAiProviderDetectFailed)
+                }
+                BulletinFactory.of(this).createErrorBulletin(message).show()
             }
         }
     }
