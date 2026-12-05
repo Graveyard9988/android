@@ -539,7 +539,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (476)
+### patches: entinyGram (477)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -985,7 +985,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E440 | bottom-tabs-v2 | merged | add customizable bottom navigation and its tab editor | squashed into `entiny/main-tabs-separate-search` (2026-12-05) |
 | E441 | proxy-settings | active | add the optional proxy toolkit: list tools, connect choice, link alert and stronger rotation,… |  |
 | E442 | pin-limit-hint | merged | offer to enable unlimited pinned chats when the pin limit is hit instead of the Premium upsell | squashed into a bigger patch (2026-12-01, 0f2c59ac8) |
-| E443 | local-reactions | active | keep reactions beyond the server limit on this device and merge them back into message reactions… |  |
+| E443 | local-reactions | active | keep reactions beyond the server limit on this device and merge them back into message reactions… | use the real Premium tier for the server limit |
 | E444 | cache-cleanup | active | fix clearable cache accounting and report bytes actually removed |  |
 | E445 | all-chats-long-tap | active | long tap on the chats title opens the hidden all chats tab and hides it again after switching to… |  |
 | E446 | add-to-folder-in-chat | active | add to folder in the chat three-dot menu, behind a toggle that is off by default |  |
@@ -1019,6 +1019,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E474 | currency-lens | active | highlight and convert prices in messages |  |
 | E475 | non-island-dictation-and-news-tabs | active | fix dictation icon tint and news indicator padding in non-island mode |  |
 | E476 | round-video-recorder | active | round video recorder resolution, frame rate, bitrate and controls |  |
+| E477 | reaction-premium-limit | active | local premium does not raise the server reaction limit |  |
 
 ### patches: inugram (549)
 

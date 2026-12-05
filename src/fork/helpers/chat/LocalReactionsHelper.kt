@@ -52,14 +52,19 @@ object LocalReactionsHelper {
     }
 
     @JvmStatic
-    fun maxCount(controller: MessagesController, base: Int): Int {
+    fun maxCount(controller: MessagesController, account: Int): Int {
+        val base = serverMax(controller, account)
         if (!InuConfig.LOCAL_REACTIONS.value) return base
         return maxOf(base, controller.config.reactionsUserMaxPremium.get())
     }
 
-    private fun serverMax(account: Int): Int {
-        val controller = MessagesController.getInstance(account)
-        return if (LocalPremiumHelper.isRealPremium(account)) controller.config.reactionsUserMaxPremium.get() else controller.config.reactionsUserMaxDefault.get()
+    private fun serverMax(controller: MessagesController, account: Int): Int {
+        val premium = if (InuConfig.LOCAL_PREMIUM.value) {
+            LocalPremiumHelper.isRealPremium(account)
+        } else {
+            UserConfig.getInstance(account).isPremium()
+        }
+        return if (premium) controller.config.reactionsUserMaxPremium.get() else controller.config.reactionsUserMaxDefault.get()
     }
 
     @JvmStatic
@@ -110,7 +115,7 @@ object LocalReactionsHelper {
         val chosen = results
             .filter { it.chosen && toKey(it.reaction) != null }
             .sortedWith(compareByDescending<TLRPC.ReactionCount> { it.chosen_order }.thenBy { if (toKey(it.reaction) in known) 0 else 1 })
-        val max = serverMax(account)
+        val max = serverMax(MessagesController.getInstance(account), account)
         if (chosen.size <= max) {
             persist(key, emptyList())
             return list
