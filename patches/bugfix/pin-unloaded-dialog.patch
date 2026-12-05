@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index eefda11404..651e5560bd 100644
+index afb48eadcd..0b0b1f6435 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -288,6 +288,7 @@ public class MessagesController extends BaseController implements NotificationCe
@@ -116,10 +116,10 @@ index eefda11404..651e5560bd 100644
                          }
                      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 4899b69211..4effec3eb7 100644
+index b5c5d6449b..ac12104dcc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -19414,6 +19414,33 @@ public class MessagesStorage extends BaseController {
+@@ -19408,6 +19408,33 @@ public class MessagesStorage extends BaseController {
          });
      }
  
@@ -177,7 +177,7 @@ index da8c181fc2..eaee5eb4fd 100644
                          });
                      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 7a98b43017..077b851700 100644
+index 8b9e0a8fa6..01dcaed7d3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -10230,6 +10230,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.

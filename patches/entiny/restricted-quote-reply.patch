@@ -1,7 +1,25 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 6ebc2f28fb..f2c1924269 100644
+index 6ebc2f28fb..0645d17541 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+@@ -2692,7 +2692,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                         newMsg.media_unread = true;
+                     }
+                 }
+-                if (replyToTopMsg == null && suggestionParams == null && msgObj.messageOwner.reply_to != null) {
++                if (!forwardFromMyName && replyToTopMsg == null && suggestionParams == null && msgObj.messageOwner.reply_to != null) {
+                     if (
+                         !(msgObj.messageOwner.reply_to.reply_to_peer_id == null || MessageObject.peersEqual(msgObj.messageOwner.reply_to.reply_to_peer_id, msgObj.messageOwner.peer_id)) ||
+                         ids != null && (msgObj.messageOwner.reply_to.flags & 16) != 0 && ids.contains(msgObj.messageOwner.reply_to.reply_to_msg_id)
+@@ -2722,7 +2722,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                 arr.add(newMsg);
+                 StarsController.getInstance(currentAccount).beforeSendingMessage(newMsgObj);
+ 
+-                if (msgObj.replyMessageObject != null) {
++                if (!forwardFromMyName && msgObj.replyMessageObject != null) {
+                     for (int i = 0; i < messages.size(); i++) {
+                         if (messages.get(i).getId() == msgObj.replyMessageObject.getId()) {
+                             newMsgObj.messageOwner.replyMessage = msgObj.replyMessageObject.messageOwner;
 @@ -4585,6 +4585,19 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
              return;
          }

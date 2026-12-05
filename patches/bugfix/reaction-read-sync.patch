@@ -13,7 +13,7 @@ index 992a3ea0db..e58f3e8aa4 100644
              FileLog.d("InuRx copy stable did=" + getDialogId() + " mid=" + getId() + " reactionsChanged=" + reactionsChanged + " old=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(old.messageOwner.reactions) + " new=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(messageOwner.reactions));
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index d8fcee033a..34618bfd2c 100644
+index 7c80d07afb..dc3d735e82 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -642,9 +642,6 @@ public class MessagesController extends BaseController implements NotificationCe
@@ -682,10 +682,10 @@ index d8fcee033a..34618bfd2c 100644
          NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.updateInterfaces, UPDATE_MASK_REACTIONS_READ);
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 34281a7f2f..bb90d9f2fb 100644
+index 1dc7194b65..6db84bc1e3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -20196,7 +20196,11 @@ public class MessagesStorage extends BaseController {
+@@ -20190,7 +20190,11 @@ public class MessagesStorage extends BaseController {
      }
  
      public void updateUnreadReactionsCount(long dialogId, long topicId, int count, boolean increment) {
@@ -698,7 +698,7 @@ index 34281a7f2f..bb90d9f2fb 100644
      }
  
      public void updateUnreadPollVotesCount(long dialogId, long topicId, int count) {
-@@ -20204,12 +20208,12 @@ public class MessagesStorage extends BaseController {
+@@ -20198,12 +20202,12 @@ public class MessagesStorage extends BaseController {
      }
  
      public void updateUnreadPollVotesCount(long dialogId, long topicId, int count, boolean increment) {
@@ -714,7 +714,7 @@ index 34281a7f2f..bb90d9f2fb 100644
          }
          storageQueue.postRunnable(() -> {
              SQLitePreparedStatement state = null;
-@@ -20231,7 +20235,7 @@ public class MessagesStorage extends BaseController {
+@@ -20225,7 +20229,7 @@ public class MessagesStorage extends BaseController {
                      state.dispose();
                      state = null;
  
@@ -723,7 +723,7 @@ index 34281a7f2f..bb90d9f2fb 100644
                          state = database.executeFast(String.format(Locale.ENGLISH, "UPDATE %s SET state = 0 WHERE dialog_id = ? AND topic_id = ? ", tableMentionsForTopics));
                          state.bindLong(1, dialogId);
                          state.bindLong(2, topicId);
-@@ -20255,7 +20259,7 @@ public class MessagesStorage extends BaseController {
+@@ -20249,7 +20253,7 @@ public class MessagesStorage extends BaseController {
                      state.dispose();
                      state = null;
  
@@ -732,7 +732,7 @@ index 34281a7f2f..bb90d9f2fb 100644
                          state = database.executeFast(String.format(Locale.ENGLISH, "UPDATE %s SET state = 0 WHERE dialog_id = ?", tableMentionsForDialogs));
                          state.bindLong(1, dialogId);
                          state.step();
-@@ -20295,6 +20299,97 @@ public class MessagesStorage extends BaseController {
+@@ -20289,6 +20293,97 @@ public class MessagesStorage extends BaseController {
          return "[" + result.toString().trim() + "]";
      }
  
@@ -844,7 +844,7 @@ index 7c6b953fdc..1ab416ff2f 100644
              }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 22f6505a5d..c7cf09a1b7 100644
+index f82010fd71..9189a97ee6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 @@ -4081,10 +4081,12 @@ public class SendMessagesHelper extends BaseController implements NotificationCe

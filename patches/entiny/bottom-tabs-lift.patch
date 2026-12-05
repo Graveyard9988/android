@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index d02fb41b54..0aa7aa7f33 100644
+index 87f9773c42..49e04fda70 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -309,7 +309,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -311,7 +311,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
              @Override
              public int getBottomOffset(int tag) {
                  if (MainTabsHelper.isHidden()) return navigationBarHeight;
@@ -11,7 +11,7 @@ index d02fb41b54..0aa7aa7f33 100644
              }
          };
  
-@@ -525,7 +525,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -523,7 +523,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
              tabsBarContainer.addView(searchTabContainer, searchParams);
          }
          tabsBarContainer.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> repositionSearchButton());
@@ -20,7 +20,7 @@ index d02fb41b54..0aa7aa7f33 100644
          tabsViewWrapper.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> repositionSearchButton());
          tabsViewWrapper.setClipToPadding(false);
          M3MainTabsHelper.applyTabsWrapper(tabsViewWrapper);
-@@ -890,7 +890,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -882,7 +882,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
  
      @Override
      protected int getStartPosition() {
@@ -29,7 +29,7 @@ index d02fb41b54..0aa7aa7f33 100644
      }
  
      private DialogsActivity dialogsActivity;
-@@ -1091,7 +1091,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -1094,7 +1094,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
  
          if (!M3MainTabsHelper.applyTabsInsets(tabsViewWrapper, tabsView, systemInsets.left, systemInsets.right, navigationBarHeight)) {
              final int iosSidePadding = MainTabsHelper.getIosSidePaddingExtra();

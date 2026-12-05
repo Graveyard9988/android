@@ -48,6 +48,21 @@ index fb1a4e8f6e..77964c7ba2 100644
      *;             # hide everything else (FFmpeg, libyuv, webrtc, ...)
  };
 \ No newline at end of file
+diff --git a/TMessagesProj/jni/prebuild/common.sh b/TMessagesProj/jni/prebuild/common.sh
+index bf77c02c3c..efd94ef7d0 100755
+--- a/TMessagesProj/jni/prebuild/common.sh
++++ b/TMessagesProj/jni/prebuild/common.sh
+@@ -103,7 +103,9 @@ native_path() {
+ REPRODUCIBLE_SOURCE_ROOT="${REPRODUCIBLE_SOURCE_ROOT:-/jni}"
+ REPRODUCIBLE_NDK_ROOT="${REPRODUCIBLE_NDK_ROOT:-/android-ndk}"
+ 
+-REPRODUCIBLE_PATH_FLAGS="-ffile-prefix-map=$JNI_DIR=$REPRODUCIBLE_SOURCE_ROOT -fdebug-prefix-map=$JNI_DIR=$REPRODUCIBLE_SOURCE_ROOT -fmacro-prefix-map=$JNI_DIR=$REPRODUCIBLE_SOURCE_ROOT -ffile-prefix-map=$ANDROID_NDK_HOME=$REPRODUCIBLE_NDK_ROOT -fdebug-prefix-map=$ANDROID_NDK_HOME=$REPRODUCIBLE_NDK_ROOT -fmacro-prefix-map=$ANDROID_NDK_HOME=$REPRODUCIBLE_NDK_ROOT"
++# entiny: a POSIX path in CFLAGS makes MSYS rewrite the whole value as a path list for native cargo
++REPRODUCIBLE_JNI_DIR="$(native_path "$JNI_DIR")"
++REPRODUCIBLE_PATH_FLAGS="-ffile-prefix-map=$REPRODUCIBLE_JNI_DIR=$REPRODUCIBLE_SOURCE_ROOT -fdebug-prefix-map=$REPRODUCIBLE_JNI_DIR=$REPRODUCIBLE_SOURCE_ROOT -fmacro-prefix-map=$REPRODUCIBLE_JNI_DIR=$REPRODUCIBLE_SOURCE_ROOT -ffile-prefix-map=$ANDROID_NDK_HOME=$REPRODUCIBLE_NDK_ROOT -fdebug-prefix-map=$ANDROID_NDK_HOME=$REPRODUCIBLE_NDK_ROOT -fmacro-prefix-map=$ANDROID_NDK_HOME=$REPRODUCIBLE_NDK_ROOT"
+ 
+ # Produce final static-library objects directly. Avoid post-build strip/objcopy,
+ # which can invalidate SHT_LLVM_ADDRSIG used by LLD --icf=safe.
 diff --git a/TMessagesProj_App/build.gradle b/TMessagesProj_App/build.gradle
 index 5f3b9fa00f..3a51f16972 100644
 --- a/TMessagesProj_App/build.gradle

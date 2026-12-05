@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 34618bfd2c..d77a11badc 100644
+index dc3d735e82..34319f418d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -17662,6 +17662,7 @@ public class MessagesController extends BaseController implements NotificationCe
@@ -33,7 +33,7 @@ index 14c7a88a7b..908c5da9ae 100644
          } else {
              if (pinnedMessageView == null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index c28079ba8e..e11e5d2156 100644
+index 7642041f55..8c33cd6a63 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -6079,6 +6079,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.

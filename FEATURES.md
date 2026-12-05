@@ -539,7 +539,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (475)
+### patches: entinyGram (476)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -621,7 +621,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E076 | dialogs-title-text | active | show custom title text on the dialogs list, with an option for the archive |  |
 | E077 | poll-show-results-before-vote | removed | show poll results before voting | server sends no results before voting (2026-10-03, 505fc1e20) |
 | E078 | send-round-video | active | add option to send any gallery video as a round video note |  |
-| E079 | gif-restriction-bypass | active | bypass GIF-only chat restrictions by sending as video |  |
+| E079 | gif-restriction-bypass | merged | bypass GIF-only chat restrictions by sending as video | squashed into `entiny/content-protection-bypass` (2026-12-05) |
 | E080 | redundant-lang-code-native-calls | active | remove redundant per-account loop around ConnectionsManager.setLangCode |  |
 | E081 | optimize-build | merged | remove unused Android Auto/referrer integration and ignore local CMake artifacts | squashed into a bigger patch (2026-10-03, 8ff75e826) |
 | E082 | ios-bottom-navigation-bar | active | add an iOS-style wide bottom navigation bar |  |
@@ -672,7 +672,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E127 | small-gifs | active | allow displaying GIFs as compact 120dp thumbnails |  |
 | E128 | startup-optimizations | active | fast binary cache and eliminate redundant reload in LocaleController |  |
 | E129 | forward-pro | removed | forward Pro: quick toggles, edit before forward, comment format and order | forward pro removed later (2026-11-29, c05433f80) |
-| E130 | round-recorder-60fps-and-exposure-lock | active | round recorder frame rate and exposure lock |  |
+| E130 | round-recorder-60fps-and-exposure-lock | merged | round recorder frame rate up to 60 fps | AE lock removed (2026-12-05); squashed into `entiny/round-video-recorder` (2026-12-05) |
 | E131 | feed-bottom-tab | merged | add Feed as a selectable bottom tab | squashed into a bigger patch (2026-09-17, b7b5ac938) |
 | E132 | recent-chats | active | add a Recent Chats quick-switcher |  |
 | E133 | expired-media-refresh | merged | refresh the chat row when a self-destruct/once-view message is force-expired | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
@@ -730,7 +730,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E185 | saved-deleted-capture | merged | capture deleted messages before storage cleanup | into message persistence (2026-10-20, 653f7b3ee) |
 | E186 | archive-lock-once | merged | ask for the archive lock once per opening | squashed into a bigger patch (2026-10-13, 85c48cef1) |
 | E187 | chat-header-avatar-slot-fix | merged | fix chat header avatar slot | squashed into a bigger patch (2026-10-13, 85c48cef1) |
-| E188 | chat-header-light-colors | active | readable chat header colors on light wallpapers |  |
+| E188 | chat-header-light-colors | merged | readable chat header colors on light wallpapers | squashed into `entiny/auto-marquee` (2026-12-05) |
 | E189 | feed-header-no-pill | merged | feed header no pill | squashed into a bigger patch (2026-10-13, 85c48cef1) |
 | E190 | ios-input-button-spacing | merged | tighten ios input button spacing | squashed into a bigger patch (2026-09-30, 0ab3b24c7) |
 | E191 | main-tabs-search-gap | merged | reduce separate search button gap | squashed into a bigger patch (2026-10-13, 85c48cef1) |
@@ -747,7 +747,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E202 | background-service-toggle | merged | background service toggle | squashed into a bigger patch (2026-10-03, 8ff75e826) |
 | E203 | device-spoof | active | device spoof |  |
 | E204 | ai-summary-inline | active | ai summary inline |  |
-| E205 | m3-tabs-full-width | active | lay out full-width Material 3 bottom tabs and align their icons |  |
+| E205 | m3-tabs-full-width | merged | lay out full-width Material 3 bottom tabs and align their icons | squashed into `entiny/main-tabs-separate-search` (2026-12-05) |
 | E206 | service-notification-icon | merged | service notification icon | squashed into a bigger patch (2026-10-03, 8ff75e826) |
 | E207 | voice-preview-no-confirm | merged | no voice confirm in recording preview | squashed into a bigger patch (2026-10-03, 8ff75e826) |
 | E208 | media-size | active | media size badge |  |
@@ -762,7 +762,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E217 | save-selected-files | active | save selected files from profile media and search |  |
 | E218 | local-names | active | local names, photos and bios |  |
 | E219 | collapsed-quote-link-highlight | active | collapsed quote link highlight stays inside the quote |  |
-| E220 | folder-tags-local-premium | active | keep folder tags on with local premium |  |
+| E220 | folder-tags-local-premium | merged | keep folder tags on with local premium | squashed into `entiny/local-folders` (2026-12-05) |
 | E221 | ios-input-top-icons-gap | merged | ios input top icons keep compact offset | squashed into a bigger patch (2026-10-13, 85c48cef1) |
 | E222 | logs-respect-toggle | active | respect the logs toggle and redact sensitive data in logs |  |
 | E223 | round-recorder-remember-exposure | merged | remember round recorder exposure | squashed into a bigger patch (2026-10-13, 85c48cef1) |
@@ -800,11 +800,11 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E255 | notifications-channel-scope | active | scope system notification channel mutes |  |
 | E256 | topics-panel-redraw-storm | active | stop topics panel redraw storm |  |
 | E257 | folder-empty-on-switch | merged | fix folders opening empty | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
-| E258 | movable-chats-tab | active | movable chats tab in bottom tabs |  |
+| E258 | movable-chats-tab | merged | movable chats tab in bottom tabs | squashed into `entiny/main-tabs-separate-search` (2026-12-05) |
 | E259 | chat-header-pill-width | merged | chat header pill covers the full title width | squashed into a bigger patch (2026-10-13, 85c48cef1) |
 | E260 | edit-stale-message-object | active | keep edited message object in sync with replacements |  |
 | E261 | reaction-read-sync | active | various fixes for stale unread reactions |  |
-| E262 | unread-badge-on-back-button | active | unread counter on chat header back button |  |
+| E262 | unread-badge-on-back-button | merged | unread counter on chat header back button | squashed into `entiny/auto-marquee` (2026-12-05) |
 | E263 | reply-background | active | customize reply quote background and colors |  |
 | E264 | photo-viewer-null-stop-scroll | dropped | prevent PhotoViewer null crash | gone in a merge commit |
 | E265 | feed-reading-fixes | unknown | feed unread and scroll fixes | squashed, but only 0% of its code is found today (2026-10-13, 85c48cef1) |
@@ -840,7 +840,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E295 | contact-link-query | active | phone book contact links open the chat |  |
 | E296 | user-info-saver | merged | save user info for non-contacts | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
 | E297 | system-folders-recommended | merged | system folders via recommended folders | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
-| E298 | translate-on-send | active | translate on send |  |
+| E298 | translate-on-send | merged | translate on send | squashed into `entiny/input-translate` (2026-12-05) |
 | E299 | proxy-rotation-fix | active | keep proxy rotation alive when a check never returns or every proxy fails, and fix the enabled… |  |
 | E300 | scheduled-first-message | upstream | keep the first scheduled message button | fixed in a stock patch (2026-10-26, 9396ad1d9) |
 | E301 | photoviewer-stickermaker-npe | active | photo viewer sticker maker crash |  |
@@ -905,14 +905,14 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E360 | hide-story-avatars | active | hide story avatars |  |
 | E361 | icon-pack-alpha-cast | dropped | icon pack media menu crash | gone in a merge commit |
 | E362 | ai-compose-hook | merged | answer the stock AI editor with custom endpoints | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
-| E363 | round-video-512p | active | add 512p output with zoom and exposure controls for round videos |  |
+| E363 | round-video-512p | merged | add 512p output for round videos | zoom slider and manual exposure controls removed (2026-12-05); squashed into `entiny/round-video-recorder` (2026-12-05) |
 | E364 | round-video-cg-controls | replaced | cherryGram zoom and exposure sliders for the round recorder | per-feature camera patches (2026-11-05, 1b3cd872e) |
 | E365 | round-ev-slider-side | unknown | add side option for the round exposure slider | squashed, but only 0% of its code is found today (2026-11-10, 6f29ed0db) |
 | E366 | round-ev-slider-view | unknown | add round recorder exposure slider type to SliderView | squashed, but only 0% of its code is found today (2026-11-10, 6f29ed0db) |
 | E367 | round-video-cg-ui | replaced | cherryGram zoom and exposure controls for round videos | rewritten from scratch (2026-11-11, efe988014) |
 | E368 | round-video-zoom-ratio | merged | add zoom-ratio API to the round recorder engine | squashed into a bigger patch (2026-12-01, 0f2c59ac8) |
 | E369 | round-zoom-slider-view | unknown | port CherryGram zoom slider view | squashed, but only 2% of its code is found today (2026-11-10, 6f29ed0db) |
-| E370 | round-video-exposure | active | camera exposure and AE lock for the round-video engine |  |
+| E370 | round-video-exposure | merged | camera exposure and AE lock for the round-video engine | manual exposure and AE lock retired (2026-12-05); squashed into `entiny/round-video-recorder` (2026-12-05) |
 | E371 | build-number-config | merged | read local build number from YAML | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
 | E372 | cg-camera-integration | merged | fix camera controls integration with the CG rework | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
 | E373 | forward-messages-copy | merged | copy forward message list before async and restricted split | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
@@ -952,12 +952,12 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E407 | dialogs-title-visibility | active | keep the chat list title visible: do not inherit a mid-fade alpha on overlay changes and ignore… |  |
 | E408 | snowflakes-ignore-lite-mode | merged | draw the chat and app bar snowflakes even when Lite Mode disables chat backgrounds, and create… | squashed into a bigger patch (2026-12-01, 0f2c59ac8) |
 | E409 | no-forward-limit | active | adds forward all messages to the chat menu and select all to the shared media selection menu |  |
-| E410 | add-to-folder-in-folder | active | show Add to folder in the chat selection menu inside folders when the toggle is on |  |
+| E410 | add-to-folder-in-folder | merged | show Add to folder in the chat selection menu inside folders when the toggle is on | squashed into `entiny/unlimited-folder-chats` (2026-12-05) |
 | E411 | archive-chat | active | open a chat's archive in ChatActivity as a read-only local history without a peer |  |
 | E412 | copy-restricted | active | bring Copy back in the message menu and text selection of protected chats when the protected… |  |
 | E413 | story-ghost-alert | removed | ask before opening an unread story when ghost mode is not hiding story views | ghost mode extras cut (2026-11-30, 568c60588) |
 | E414 | ghost-schedule-send | removed | send ghost mode messages as scheduled about 12 seconds ahead so the sender is not seen online | ghost mode extras cut (2026-11-30, 568c60588) |
-| E415 | round-auto-bitrate | active | let the round video bitrate lower itself while recording so a round up to a minute stays under… |  |
+| E415 | round-auto-bitrate | merged | let the round video bitrate lower itself while recording so a round up to a minute stays under… | squashed into `entiny/round-video-recorder` (2026-12-05) |
 | E416 | short-media-position | active | optional remembered playback position for videos and audio longer than ten seconds |  |
 | E417 | signup-no-notify | active | optional sign-up flag that asks Telegram not to notify contacts about a new account |  |
 | E418 | chat-preview-buttons | active | optional Open chat and Close buttons in the press-and-hold chat preview menu |  |
@@ -965,24 +965,24 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E420 | pinned-jump-return | active | optional return to the reading position after jumping to a pinned message |  |
 | E421 | dialogs-selection-npe | active | fix a crash when selecting a chat in the dialogs list before the selection counter exists |  |
 | E422 | deleted-media-dead-refs | removed | stop requesting media of a saved deleted message once the server refuses to refresh its file… | caused download problems (2026-11-15, 21f4b60ab) |
-| E423 | accent-icons-compact-settings | active | accent-colored settings icons draw flat rounded plates in monet tones, compact settings rows… |  |
+| E423 | accent-icons-compact-settings | merged | accent-colored settings icons draw flat rounded plates in monet tones, compact settings rows… | squashed into `entiny/colorful-icons-and-popups` (2026-12-05) |
 | E424 | system-emoji-config | active | system emoji setting is read from the fork config instead of the stock preference |  |
 | E425 | regex-text-cleaner | active | routes message text and caption rewrites through the regex text cleaner |  |
 | E426 | sticker-shape | active | crops stickers in chat to a rounded or message-bubble shape when sticker shape is set |  |
 | E427 | kept-media | active | keep the media of archived deleted messages out of the stock cache cleanup |  |
 | E428 | keep-removed-chats | active | keep chats you were removed or banned from, with their saved history, when the toggle is on |  |
 | E429 | regex-hidden-read | active | chat list preview shows the last unfiltered message in hide mode, and hidden unread posts no… |  |
-| E430 | forward-hide-sender-reply | active | drop the reply quote from forwarded copies when the sender is hidden |  |
+| E430 | forward-hide-sender-reply | merged | drop the reply quote from forwarded copies when the sender is hidden | squashed into `entiny/restricted-quote-reply` (2026-12-05) |
 | E431 | real-premium-flag | active | keep real Premium apart from local Premium so reaction limits follow the server |  |
 | E432 | action-button-style | active | apply the chosen action button style to the send button, the voice button and the rich editor… |  |
-| E433 | ios-header-alignment | active | keep the iOS chat header centered through transitions |  |
+| E433 | ios-header-alignment | merged | keep the iOS chat header centered through transitions | squashed into `entiny/auto-marquee` (2026-12-05) |
 | E434 | ios-voice-icon-state | active | keep the voice and video icon in sync when its state is reapplied without animation |  |
 | E435 | ios-tab-glint | active | flash the selected iOS tab briefly when tapped |  |
 | E436 | ios-message-menu-glass | merged | make the iOS message action card easier to read | squashed into a bigger patch (2026-12-01, 0f2c59ac8) |
 | E437 | ios-glass-customization | active | apply bottom bar transparency and glass blur customization |  |
 | E438 | ios-tabs-first-folder | active | limit the first folder action to the iOS bottom bar |  |
 | E439 | ios-chat-header-blur | active | fade the shared chat blur beneath the iOS header |  |
-| E440 | bottom-tabs-v2 | active | add customizable bottom navigation and its tab editor |  |
+| E440 | bottom-tabs-v2 | merged | add customizable bottom navigation and its tab editor | squashed into `entiny/main-tabs-separate-search` (2026-12-05) |
 | E441 | proxy-settings | active | add the optional proxy toolkit: list tools, connect choice, link alert and stronger rotation,… |  |
 | E442 | pin-limit-hint | merged | offer to enable unlimited pinned chats when the pin limit is hit instead of the Premium upsell | squashed into a bigger patch (2026-12-01, 0f2c59ac8) |
 | E443 | local-reactions | active | keep reactions beyond the server limit on this device and merge them back into message reactions… |  |
@@ -1002,15 +1002,15 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E457 | ios-profile | active | add an iOS-style profile with an avatar backdrop, tinted page, round actions, music equalizer… |  |
 | E458 | ios-message-menu-gestures | merged | open the iOS-style message menu on long press and pick its actions by sliding | squashed into a bigger patch (2026-12-01, 0f2c59ac8) |
 | E459 | null-entities-guard | active | guard against messages without a formatting list |  |
-| E460 | profile-name-marquee | active | stop the profile name marquee once the name fits again, and fade the scrolling name next to a… |  |
-| E461 | attach-camera-park | active | turn the attach menu camera off while its tile is scrolled off screen, under the optimized… |  |
+| E460 | profile-name-marquee | merged | stop the profile name marquee once the name fits again, and fade the scrolling name next to a… | squashed into `entiny/auto-marquee` (2026-12-05) |
+| E461 | attach-camera-park | merged | turn the attach menu camera off while its tile is scrolled off screen, under the optimized… | squashed into `entiny/attach-photo-layout` (2026-12-05) |
 | E462 | incoming-album-time-width | active | fit the time, views and signature of an incoming album row inside its bubble |  |
 | E463 | local-folders-sheet-limit | active | let the add to folder sheet create local folders past the server folder limit |  |
 | E464 | pager-theme-crash | active | skip missing theme descriptions when updating pager fragments |  |
 | E465 | build-resource-links | active | reserve stock resource paths for local build symlinks |  |
 | E466 | slop-features | active | add Telegram News and local speech recognition controls |  |
 | E467 | plugin-scanner | active | integrate the isolated plugin scanner into Android builds |  |
-| E468 | folder-config-compat | active | read folder limits from the Telegram account configuration |  |
+| E468 | folder-config-compat | merged | read folder limits from the Telegram account configuration | squashed into `entiny/local-folders` (2026-12-05) |
 | E469 | android-build-compat | active | update Android build configuration and link Rust against bundled SQLite |  |
 | E470 | feed-reports-account-init | active | resume feed reports when initializing an account |  |
 | E471 | album-photo-open-result | removed | keep the photo viewer result when opening an album | custom feed replaced by Telegram News (2026-12-04, 6c5abd888) |
@@ -1018,6 +1018,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E473 | commented-account-config | active | update account configuration references in disabled code |  |
 | E474 | currency-lens | active | highlight and convert prices in messages |  |
 | E475 | non-island-dictation-and-news-tabs | active | fix dictation icon tint and news indicator padding in non-island mode |  |
+| E476 | round-video-recorder | active | round video recorder resolution, frame rate, bitrate and controls |  |
 
 ### patches: inugram (549)
 

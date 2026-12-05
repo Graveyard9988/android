@@ -572,6 +572,7 @@ object InuConfig {
 
     @JvmField
     val HIDE_DIALOG_PREVIEW = BoolItem("hide_dialog_preview", false)
+    @JvmField
     val NEWS_FEED_PAGE = IntItem("news_feed_page", 0, exportable = false)
 
     @JvmField

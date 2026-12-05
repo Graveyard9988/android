@@ -13,7 +13,7 @@ index 1b79a5180f..3f56b5d393 100644
              }
          } else if (id == NotificationCenter.musicDidLoad) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 651e5560bd..67ff29b058 100644
+index 0b0b1f6435..11ed93c639 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -9935,6 +9935,9 @@ public class MessagesController extends BaseController implements NotificationCe
@@ -27,10 +27,10 @@ index 651e5560bd..67ff29b058 100644
                          if (offset_date != 0 && !res.messages.isEmpty()) {
                              mid = res.messages.get(res.messages.size() - 1).id;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 4effec3eb7..d8aedd3ca5 100644
+index ac12104dcc..1fbb42e44d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -12590,7 +12590,7 @@ public class MessagesStorage extends BaseController {
+@@ -12584,7 +12584,7 @@ public class MessagesStorage extends BaseController {
  
                  database.executeFast("DELETE FROM chat_pinned_count WHERE uid = " + did).stepThis().dispose();
                  database.executeFast("DELETE FROM chat_pinned_v2 WHERE uid = " + did).stepThis().dispose();
@@ -39,7 +39,7 @@ index 4effec3eb7..d8aedd3ca5 100644
                  database.executeFast("DELETE FROM bot_keyboard WHERE uid = " + did).stepThis().dispose();
                  database.executeFast("DELETE FROM bot_keyboard_topics WHERE uid = " + did).stepThis().dispose();
                  database.executeFast("UPDATE media_counts_v2 SET old = 1 WHERE uid = " + did).stepThis().dispose();
-@@ -12645,6 +12645,59 @@ public class MessagesStorage extends BaseController {
+@@ -12639,6 +12639,59 @@ public class MessagesStorage extends BaseController {
          });
      }
  
@@ -99,7 +99,7 @@ index 4effec3eb7..d8aedd3ca5 100644
      public void putChannelViews(LongSparseArray<SparseIntArray> channelViews, LongSparseArray<SparseIntArray> channelForwards, LongSparseArray<SparseArray<TLRPC.MessageReplies>> channelReplies, boolean addReply) {
          if (isEmpty(channelViews) && isEmpty(channelForwards) && isEmpty(channelReplies)) {
              return;
-@@ -17433,8 +17486,9 @@ public class MessagesStorage extends BaseController {
+@@ -17427,8 +17480,9 @@ public class MessagesStorage extends BaseController {
  
                      if (load_type == LOAD_BACKWARD) {
                          int minId = messages.messages.get(messages.messages.size() - 1).id;

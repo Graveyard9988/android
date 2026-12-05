@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 0790a6dc95..39c69a023f 100644
+index eaef12734b..0d075d8e99 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -919,7 +919,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
@@ -362,10 +362,10 @@ index 0790a6dc95..39c69a023f 100644
          checkUi_fadeView();
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 0aa7aa7f33..eef4bf55d2 100644
+index 49e04fda70..4ba9f81f29 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -308,8 +308,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -310,8 +310,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          Bulletin.Delegate delegate = new Bulletin.Delegate() {
              @Override
              public int getBottomOffset(int tag) {
@@ -378,7 +378,7 @@ index 0aa7aa7f33..eef4bf55d2 100644
              }
          };
  
-@@ -465,7 +467,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -463,7 +465,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          tabsViewBackground.setRadius(dp(MainTabsHelper.getMainTabsHeight() / 2f));
          tabsViewBackground.setPadding(dp(mainTabsMargin - 0.334f));
          M3MainTabsHelper.applyTabsBackground(tabsViewBackground);
@@ -387,7 +387,7 @@ index 0aa7aa7f33..eef4bf55d2 100644
  
          if (separateSearchTab) {
              searchTabContainer = new FrameLayout(context);
-@@ -1208,7 +1210,30 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -1211,7 +1213,30 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          }
      }
  
@@ -418,7 +418,7 @@ index 0aa7aa7f33..eef4bf55d2 100644
          if (viewPager != null && updateLayoutWrapper != null) desu.inugram.helpers.player.Md3PlayerHelper.layoutMini(this, navigationBarHeight, updateLayoutWrapper.isUpdateLayoutVisible(), animatorTabsVisible.getFloatValue(), viewPager.getPositionAnimated());
          if (viewPager == null || fadeView == null || MainTabsHelper.isHidden()) {
              return;
-@@ -1310,6 +1335,11 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -1313,6 +1338,11 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          public void setTabsVisible(boolean visible) {
              animatorTabsVisible.setValue(visible, true);
          }

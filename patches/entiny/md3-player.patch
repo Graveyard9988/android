@@ -94,7 +94,7 @@ index 1d6e3f367f..b09fefbf18 100644
              if (playingMessageObject != null) {
                  final float left = -dpf2(1);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index b9636f8299..18aad0dd94 100644
+index 4b4a9d1dca..f9528926be 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -9193,8 +9193,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
@@ -140,10 +140,10 @@ index ad9eef56f6..488a99ca83 100644
                  pushOpened = false;
              } else if (showLocations) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 6fb56b3139..d7fda4e27a 100644
+index bbc2f0df51..87f9773c42 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -500,6 +500,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -497,6 +497,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          fadeView.setBackground(fadeDrawable);
  
          contentView.addView(fadeView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.BOTTOM));
@@ -151,7 +151,7 @@ index 6fb56b3139..d7fda4e27a 100644
  
          tabsViewWrapper = new FrameLayout(context) {
              @Override
-@@ -1209,6 +1210,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -1211,6 +1212,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
      }
  
      private void checkUi_fadeView() {

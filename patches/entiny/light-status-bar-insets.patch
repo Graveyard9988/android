@@ -13,10 +13,10 @@ index 8da1ae8b0c..8c9750454b 100644
          if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
              final int statusBarColor = Color.TRANSPARENT;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-index 07197edf46..37ea1723ec 100644
+index 4d2b950178..018cdf8ac9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-@@ -3512,6 +3512,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -3514,6 +3514,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
          selectedPhotosOrder.addAll(newPhotosOrder);
          updatePhotosCounter(false);
          updateCheckedPhotoIndices();

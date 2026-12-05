@@ -1,16 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
-index 7db4324d03..d1a6dd01c5 100644
+index 6d1ab6719c..d1a6dd01c5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
-@@ -31,7 +31,6 @@ import android.widget.LinearLayout;
- 
- import androidx.annotation.NonNull;
- 
--import desu.inugram.helpers.chat.ExposureLevelButtonsView;
- import desu.inugram.helpers.chat.RoundRecorderHelper;
- import desu.inugram.helpers.chat.VoiceRecorderHelper;
- import org.telegram.messenger.AndroidUtilities;
-@@ -63,7 +62,6 @@ import java.util.ArrayList;
+@@ -62,7 +62,6 @@ import java.util.ArrayList;
  public final class InstantCameraView2 extends InstantCameraViewBase {
  
      private static final long MINIMUM_DURATION_MS = 800L;
@@ -18,7 +10,7 @@ index 7db4324d03..d1a6dd01c5 100644
      private static final int SWITCH_PREVIEW_BITMAP_SIZE = 180;
      private static final long UI_FRAME_FALLBACK_DELAY_NS = 70_000_000L;
      private static final long CAMERA_FLIP_MINIMUM_DURATION_MS = 580L;
-@@ -103,7 +101,6 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+@@ -102,7 +101,6 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
      /** The host destroyed the view while a send was finishing; the session completes detached. */
      private boolean sendDetached;
      private AnimatorSet visibilityAnimator;
@@ -26,7 +18,7 @@ index 7db4324d03..d1a6dd01c5 100644
      private ValueAnimator cameraFlipAnimator;
      private RLottieDrawable switchCameraDrawable;
      private RLottieDrawable flashOnDrawable;
-@@ -128,15 +125,13 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+@@ -127,13 +125,13 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
      private float panTranslationY;
      private float animationTranslationY;
      private float pinchStartDistance;
@@ -36,15 +28,14 @@ index 7db4324d03..d1a6dd01c5 100644
  
      private boolean pinchZoomActive;
 -    private ZoomControlView inu_zoomSlider;
--    private ExposureLevelButtonsView inu_exposureButtons;
-+    private desu.inugram.helpers.chat.RoundCameraControls inu_controls;
-     private FlashViews.ImageViewInvertable inu_aeButton;
 -    private float inu_pinchStartT;
++    private desu.inugram.helpers.chat.RoundCameraControls inu_controls;
++    private FlashViews.ImageViewInvertable inu_aeButton;
 +
      private boolean heavyOperationsStopped;
      private float previousWindowBrightness = Float.NaN;
      private int textureViewSize;
-@@ -252,8 +247,6 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+@@ -249,8 +247,6 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
                  0
          ));
  
@@ -53,22 +44,17 @@ index 7db4324d03..d1a6dd01c5 100644
          switchCameraButton = new FlashViews.ImageViewInvertable(context);
          switchCameraButton.setScaleType(ImageView.ScaleType.CENTER);
          switchCameraButton.setContentDescription(
-@@ -267,13 +260,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+@@ -264,6 +260,9 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
          buttonsLayout.addView(flashButton, LayoutHelper.createLinear(44, 44));
          flashButton.setOnClickListener(view -> toggleFlash());
  
--        inu_exposureButtons = RoundRecorderHelper.attachExposureButtons(this, ev -> {
--            if (session == null) return;
--            if (session.setExposureEv(ev)) {
--                RoundRecorderHelper.rememberExposure(session, ev);
--            }
--            if (inu_exposureButtons != null) inu_exposureButtons.setActiveLevel(ev);
--        });
 +        inu_controls = new desu.inugram.helpers.chat.RoundCameraControls(this, resourcesProvider, () -> session);
-         inu_aeButton = RoundRecorderHelper.attachRoundAeLockButton(buttonsLayout, () -> session);
- 
++        inu_aeButton = RoundRecorderHelper.attachRoundAeLockButton(buttonsLayout, () -> session);
++
          buttonIconSize = dp(isNewDesign ? 24 : 28);
-@@ -314,6 +301,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+         switchCameraDrawable = new RLottieDrawable(
+                 R.raw.roundcamera_flip,
+@@ -302,6 +301,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
          drawable.setPadding(dp(6));
          drawable.setRadius(dp(21));
          buttonsLayout.setBackground(drawable);
@@ -76,7 +62,7 @@ index 7db4324d03..d1a6dd01c5 100644
      }
  
      @Override
-@@ -349,7 +337,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+@@ -337,7 +337,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
      public void destroy(boolean async) {
          setRecordingUiFrameClockActive(false);
          cancelCameraFlipAnimation();
@@ -85,31 +71,47 @@ index 7db4324d03..d1a6dd01c5 100644
          if (session != null && isSendFinishing()) {
              // The output is still being produced: the session keeps finishing on its own and
              // the message is sent from onCompleted, so neither the session nor the upload goes.
-@@ -781,15 +769,11 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+@@ -395,14 +395,14 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+         progressView.setProgress(0f);
+         showInitialPlaceholder();
+         upload = new TelegramRoundVideoUpload(currentAccount, secretChat);
+-        activeOutputResolution = SharedSettings.roundVideoOutputResolution.get();
++        activeOutputResolution = desu.inugram.helpers.chat.RoundRecorderHelper.outputResolution(SharedSettings.roundVideoOutputResolution.get());
+         session = new RoundVideoSession.Builder(getContext(), textureView)
+                 .setOutputDirectory(new File(ApplicationLoader.getFilesDirFixed(), "cache"))
+-                .setInitialFacing(VoiceRecorderHelper.nextCameraFront ? RoundVideoSession.CameraFacing.FRONT : RoundVideoSession.CameraFacing.BACK)
++                .setInitialFacing(fromPaused ? SharedSettings.roundVideoLastCamera.get() : desu.inugram.helpers.chat.VoiceRecorderHelper.initialRoundFacing())
+                 .setOutputResolution(activeOutputResolution)
+-                .setVideoBitrate(SharedSettings.roundVideoVideoBitrate.get())
++                .setVideoBitrate(desu.inugram.helpers.chat.RoundRecorderHelper.videoBitrate(SharedSettings.roundVideoVideoBitrate.get()))
+                 .setCameraResolution(SharedSettings.roundVideoCameraResolution.get())
+-                .setFrameRate(SharedSettings.roundVideoFrameRate.get())
++                .setFrameRate(desu.inugram.helpers.chat.RoundRecorderHelper.frameRate(activeOutputResolution, SharedSettings.roundVideoFrameRate.get()))
+                 .setCompositionEnabled(SharedSettings.roundVideoComposition.get())
+                 .setAppendOnlyOutput(secretChat)
+                 .setListener(sessionListener)
+@@ -769,9 +769,11 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
              if (info.isPreviewPlaying() && getWindowVisibility() != VISIBLE) {
                  AndroidUtilities.runOnUIThread(InstantCameraView2.this::pauseForHiddenWindow);
              }
 -            zoomProgress = info.getZoomProgress();
 -            inu_syncZoomSlider();
 -            RoundRecorderHelper.setSliderVisible(inu_zoomSlider, info.getState() == RoundVideoSession.State.RECORDING);
-             boolean inu_recording = info.getState() == RoundVideoSession.State.RECORDING;
++            boolean inu_recording = info.getState() == RoundVideoSession.State.RECORDING;
 +            if (inu_controls != null) inu_controls.onState(info, previous);
-             if (inu_recording && previous != RoundVideoSession.State.RECORDING) {
--                RoundRecorderHelper.syncExposureButtons(inu_exposureButtons, session);
-                 RoundRecorderHelper.syncAeButton(inu_aeButton, session);
-             }
--            RoundRecorderHelper.setExposureButtonsVisible(inu_exposureButtons, inu_recording);
++            if (inu_recording && previous != RoundVideoSession.State.RECORDING) {
++                RoundRecorderHelper.syncAeButton(inu_aeButton, session);
++            }
          }
  
          @Override
-@@ -801,13 +785,13 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+@@ -783,11 +785,13 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
                  SharedSettings.roundVideoLastCamera.set(cameraCapabilities.getActiveFacing());
              }
              updateButtons();
 -            inu_syncZoomSlider();
--            RoundRecorderHelper.syncExposureButtons(inu_exposureButtons, session);
 +            if (inu_controls != null) inu_controls.onCapabilities(cameraCapabilities);
-             RoundRecorderHelper.syncAeButton(inu_aeButton, session);
++            RoundRecorderHelper.syncAeButton(inu_aeButton, session);
          }
  
          @Override
@@ -118,7 +120,7 @@ index 7db4324d03..d1a6dd01c5 100644
              startCameraFlipAnimation(facing);
          }
  
-@@ -816,6 +800,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+@@ -796,6 +800,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
              cameraFlipSessionReady = true;
              FileLog.d("RoundVideo camera flip session ready: facing=" + facing
                      + ", elapsedMs=" + getCameraFlipElapsedMs());
@@ -126,7 +128,7 @@ index 7db4324d03..d1a6dd01c5 100644
              maybeFinishCameraFlip();
          }
  
-@@ -1092,7 +1077,6 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+@@ -1072,7 +1077,6 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
              return false;
          }
          if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
@@ -134,7 +136,7 @@ index 7db4324d03..d1a6dd01c5 100644
              pinchZoomActive = false;
              zoomPointerId1 = event.getPointerId(0);
              zoomPointerId2 = -1;
-@@ -1108,7 +1092,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+@@ -1088,7 +1092,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
              zoomPointerId2 = event.getPointerId(1);
              pinchStartDistance = pointerDistance(event, 0, 1);
              pinchZoomActive = pinchStartDistance > 0f;
@@ -143,7 +145,7 @@ index 7db4324d03..d1a6dd01c5 100644
              return true;
          }
          if (event.getActionMasked() == MotionEvent.ACTION_MOVE && pinchZoomActive) {
-@@ -1118,8 +1102,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+@@ -1098,8 +1102,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
                  finishZoomGesture();
                  return true;
              }
@@ -153,7 +155,7 @@ index 7db4324d03..d1a6dd01c5 100644
              return true;
          }
          if (event.getActionMasked() == MotionEvent.ACTION_POINTER_UP && pinchZoomActive) {
-@@ -1134,6 +1117,10 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+@@ -1114,6 +1117,10 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
              finishZoomGesture();
              return true;
          }
@@ -164,7 +166,7 @@ index 7db4324d03..d1a6dd01c5 100644
          return true;
      }
  
-@@ -1147,39 +1134,9 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+@@ -1127,39 +1134,9 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
      private void finishZoomGesture() {
          if (!pinchZoomActive) return;
          pinchZoomActive = false;
@@ -206,10 +208,27 @@ index 7db4324d03..d1a6dd01c5 100644
  
      private void setScreenFlashEnabled(boolean enabled) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
-index f30639c536..220f0a8d05 100644
+index ea299e4950..bd7efde71c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
-@@ -138,7 +138,8 @@ final class RoundVideoCameraController {
+@@ -21,6 +21,7 @@ import android.os.Handler;
+ import android.os.HandlerThread;
+ import android.os.SystemClock;
+ import android.util.Range;
++import android.util.Rational;
+ import android.util.Size;
+ import android.view.Display;
+ import android.view.Surface;
+@@ -31,6 +32,8 @@ import androidx.annotation.NonNull;
+ import androidx.annotation.Nullable;
+ import androidx.core.content.ContextCompat;
+ 
++import desu.inugram.core.camera.ExposureEv;
++
+ import java.io.IOException;
+ import java.util.ArrayList;
+ import java.util.Arrays;
+@@ -135,7 +138,8 @@ final class RoundVideoCameraController {
      private static final int MAXIMUM_SOURCE_SHORT_SIDE = 1088;
      private static final int MAXIMUM_SOURCE_LONG_SIDE = 1920;
      private static final int MAXIMUM_CROP_OVERSIZE_PERCENT = 15;
@@ -219,7 +238,7 @@ index f30639c536..220f0a8d05 100644
      private static final long FRAME_METRICS_PERIOD_NS = 5_000_000_000L;
      private static final long FRAME_GAP_WARNING_NS = 50_000_000L;
      private static final long FRAME_GAP_SEVERE_NS = 100_000_000L;
-@@ -187,6 +188,9 @@ final class RoundVideoCameraController {
+@@ -184,7 +188,12 @@ final class RoundVideoCameraController {
      private long timelineOffsetUs;
      private volatile float zoomProgress;
      private float maximumZoomRatio = 1f;
@@ -227,9 +246,12 @@ index f30639c536..220f0a8d05 100644
 +    private volatile float minimumZoomRatio = 1f;
 +    private volatile float requestedZoomRatio = Float.NaN;
      private boolean torchEnabled;
-     private volatile float requestedExposureEv;
-     private volatile boolean aeLocked = desu.inugram.InuConfig.ROUND_RECORDER_LOCK_EXPOSURE.getValue();
-@@ -354,6 +358,7 @@ final class RoundVideoCameraController {
++    private volatile float requestedExposureEv;
++    private volatile boolean aeLocked = desu.inugram.InuConfig.ROUND_RECORDER_LOCK_EXPOSURE.getValue();
+     private boolean torchVerificationPending;
+     private int torchVerificationFrames;
+     private int torchVerificationRetries;
+@@ -349,6 +358,7 @@ final class RoundVideoCameraController {
  
      boolean setZoom(float progress) {
          zoomProgress = clamp(progress, 0f, 1f);
@@ -237,7 +259,7 @@ index f30639c536..220f0a8d05 100644
          Handler handler = cameraHandler;
          if (!active || handler == null) return false;
          handler.removeCallbacks(applyZoomRunnable);
-@@ -361,6 +366,24 @@ final class RoundVideoCameraController {
+@@ -356,6 +366,24 @@ final class RoundVideoCameraController {
          return true;
      }
  
@@ -262,7 +284,55 @@ index f30639c536..220f0a8d05 100644
      boolean setTorchEnabled(boolean enabled) {
          Handler handler = cameraHandler;
          if (!active || handler == null) return false;
-@@ -608,7 +631,7 @@ final class RoundVideoCameraController {
+@@ -373,6 +401,47 @@ final class RoundVideoCameraController {
+         return true;
+     }
+ 
++    boolean setExposureEv(float ev) {
++        requestedExposureEv = ev;
++        Handler handler = cameraHandler;
++        if (!active || handler == null) return false;
++        handler.post(this::applyRepeatingRequest);
++        return true;
++    }
++
++    float getExposureEv() {
++        return requestedExposureEv;
++    }
++
++    boolean setAeLocked(boolean locked) {
++        if (aeLocked == locked) return true;
++        aeLocked = locked;
++        Handler handler = cameraHandler;
++        if (!active || handler == null) return false;
++        handler.post(this::applyRepeatingRequest);
++        return true;
++    }
++
++    boolean isAeLocked() {
++        return aeLocked;
++    }
++
++    boolean isFrontFacing() {
++        return activeFacing == RoundVideoSession.CameraFacing.FRONT;
++    }
++
++    Range<Integer> getExposureCompensationRange() {
++        return characteristics == null
++                ? null
++                : characteristics.get(CameraCharacteristics.CONTROL_AE_COMPENSATION_RANGE);
++    }
++
++    Rational getExposureCompensationStep() {
++        return characteristics == null
++                ? null
++                : characteristics.get(CameraCharacteristics.CONTROL_AE_COMPENSATION_STEP);
++    }
++
+     boolean stopSegment() {
+         Handler handler = cameraHandler;
+         if (!active || stopping || handler == null) return false;
+@@ -562,7 +631,7 @@ final class RoundVideoCameraController {
       * concurrently, so the first zoom ends dual-active and is applied once the standby closed.
       */
      private void applyZoomRequest() {
@@ -271,7 +341,7 @@ index f30639c536..220f0a8d05 100644
              if (!active || switchingCamera || captureSession == null
                      || !activeDualSessionConfigured) {
                  return;
-@@ -869,6 +892,7 @@ final class RoundVideoCameraController {
+@@ -822,6 +891,7 @@ final class RoundVideoCameraController {
          torchEnabled = false;
          torchVerificationPending = false;
          zoomProgress = 0f;
@@ -279,7 +349,15 @@ index f30639c536..220f0a8d05 100644
          callback.onCameraSwitchStarted(facing);
          cameraSwitchStartedNs = SystemClock.elapsedRealtimeNanos();
          diagnostics.log("camera device switch started: from=" + activeFacing + ", to=" + facing);
-@@ -1938,7 +1962,7 @@ final class RoundVideoCameraController {
+@@ -1685,6 +1755,7 @@ final class RoundVideoCameraController {
+         if (activeControls) {
+             applyZoom(builder);
+             applyTorch(builder);
++            applyExposure(builder);
+         } else {
+             int[] aeModes = selection.characteristics.get(
+                     CameraCharacteristics.CONTROL_AE_AVAILABLE_MODES
+@@ -1887,7 +1958,7 @@ final class RoundVideoCameraController {
  
      private void applyZoom(@NonNull CaptureRequest.Builder builder) {
          // Zoom is applied only after dual-active ended, see applyZoomRequest().
@@ -288,7 +366,29 @@ index f30639c536..220f0a8d05 100644
          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
              Range<Float> range = characteristics == null
                      ? null
-@@ -2105,6 +2129,7 @@ final class RoundVideoCameraController {
+@@ -1932,6 +2003,21 @@ final class RoundVideoCameraController {
+         }
+     }
+ 
++    private void applyExposure(@NonNull CaptureRequest.Builder builder) {
++        if (characteristics == null) return;
++        Rational step = characteristics.get(CameraCharacteristics.CONTROL_AE_COMPENSATION_STEP);
++        Range<Integer> range = characteristics.get(CameraCharacteristics.CONTROL_AE_COMPENSATION_RANGE);
++        if (step != null && range != null) {
++            builder.set(CaptureRequest.CONTROL_AE_EXPOSURE_COMPENSATION, ExposureEv.evToSteps(
++                    requestedExposureEv, step.getNumerator(), step.getDenominator(),
++                    range.getLower(), range.getUpper()));
++        }
++        Boolean lockAvailable = characteristics.get(CameraCharacteristics.CONTROL_AE_LOCK_AVAILABLE);
++        if (lockAvailable == null || lockAvailable) {
++            builder.set(CaptureRequest.CONTROL_AE_LOCK, aeLocked);
++        }
++    }
++
+     private void selectCameraAndSizes(@NonNull RoundVideoSession.CameraFacing facing)
+             throws CameraAccessException {
+         CameraSelection cached = selectionForFacing(facing);
+@@ -2039,6 +2125,7 @@ final class RoundVideoCameraController {
          sourceCropSize = pair.cropSize;
          activeCameraResolution = pair.cameraResolution;
          maximumZoomRatio = readMaximumZoomRatio(selectedCharacteristics);
@@ -296,7 +396,7 @@ index f30639c536..220f0a8d05 100644
          long recordingMinFrameDurationNs = getMinimumFrameDurationNs(
                  selectedCharacteristics,
                  recordingSize
-@@ -2170,6 +2195,7 @@ final class RoundVideoCameraController {
+@@ -2104,6 +2191,7 @@ final class RoundVideoCameraController {
          activeFpsRange = selection.fpsRange;
          regularFallbackPair = selection.regularFallbackPair;
          maximumZoomRatio = selection.maximumZoomRatio;
@@ -304,7 +404,7 @@ index f30639c536..220f0a8d05 100644
          frameRateFallbackAttempted = false;
          resetCaptureFpsMeasurement();
      }
-@@ -2311,6 +2337,14 @@ final class RoundVideoCameraController {
+@@ -2245,6 +2333,14 @@ final class RoundVideoCameraController {
          return clamp(maximum, 1f, MAXIMUM_UI_ZOOM_RATIO);
      }
  
@@ -319,10 +419,11 @@ index f30639c536..220f0a8d05 100644
      private boolean isTorchAvailable() {
          return activeFacing == RoundVideoSession.CameraFacing.BACK
                  && characteristics != null
-@@ -2915,6 +2949,10 @@ final class RoundVideoCameraController {
+@@ -2848,6 +2944,11 @@ final class RoundVideoCameraController {
+         if (cameraResolution == RoundVideoSession.CameraResolution.LOW) {
              return outputResolution.getSize();
          }
-         if (outputResolution == RoundVideoSession.OutputResolution.P720) return 720;
++        if (outputResolution == RoundVideoSession.OutputResolution.P720) return 720;
 +        if (outputResolution == RoundVideoSession.OutputResolution.P512) {
 +            // entiny: кроп 1024 = 2× суперсемплинг 512p из 1080p-съёмки (лимит короткой стороны 1088 позволяет); 720 для среднего тира цепляется за 1280x720
 +            return cameraResolution == RoundVideoSession.CameraResolution.HIGH ? 1024 : 720;
@@ -330,21 +431,69 @@ index f30639c536..220f0a8d05 100644
          if (outputResolution == RoundVideoSession.OutputResolution.inu_P640) {
              return cameraResolution == RoundVideoSession.CameraResolution.HIGH ? 1080 : 960;
          }
+diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCodecRecorder.java b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCodecRecorder.java
+index f5d72731ef..366ce2a10f 100644
+--- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCodecRecorder.java
++++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCodecRecorder.java
+@@ -308,6 +308,7 @@ final class RoundVideoCodecRecorder implements RoundVideoGlProcessor.FrameTiming
+         MediaCodecInfo.VideoCapabilities capabilities = videoCodec.getCodecInfo()
+                 .getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC)
+                 .getVideoCapabilities();
++        desu.inugram.helpers.chat.RoundBitrateBudget.begin(videoBitrate, capabilities.getBitrateRange());
+         if (!capabilities.isSizeSupported(outputSize, outputSize)
+                 || !capabilities.areSizeAndRateSupported(
+                 outputSize,
+@@ -329,7 +330,7 @@ final class RoundVideoCodecRecorder implements RoundVideoGlProcessor.FrameTiming
+         int audioBufferSize = Math.max(minBufferSize * 4, 16_384);
+         MediaFormat format = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_AAC, AUDIO_SAMPLE_RATE, 1);
+         format.setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC);
+-        format.setInteger(MediaFormat.KEY_BIT_RATE, AUDIO_BIT_RATE);
++        format.setInteger(MediaFormat.KEY_BIT_RATE, desu.inugram.helpers.chat.RoundRecorderHelper.audioBitrate(AUDIO_BIT_RATE));
+         format.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, audioBufferSize);
+         audioCodec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC);
+         diagnostics.log("audio encoder configure: codec=" + audioCodec.getName()
+@@ -337,7 +338,7 @@ final class RoundVideoCodecRecorder implements RoundVideoGlProcessor.FrameTiming
+                 + ", minBufferSize=" + minBufferSize
+                 + ", audioBufferSize=" + audioBufferSize);
+         audioCodec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
+-        audioRecord = new AudioRecord(MediaRecorder.AudioSource.CAMCORDER, AUDIO_SAMPLE_RATE,
++        audioRecord = new AudioRecord(desu.inugram.helpers.chat.RoundRecorderHelper.audioSource(MediaRecorder.AudioSource.CAMCORDER), AUDIO_SAMPLE_RATE,
+                 AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, audioBufferSize);
+         if (audioRecord.getState() != AudioRecord.STATE_INITIALIZED) throw new IllegalStateException("Unable to initialize AudioRecord");
+     }
+@@ -355,6 +356,7 @@ final class RoundVideoCodecRecorder implements RoundVideoGlProcessor.FrameTiming
+                         if (info.presentationTimeUs < stopPresentationTimeUs) {
+                             videoBuffers++;
+                             videoBytes += info.size;
++                            desu.inugram.helpers.chat.RoundBitrateBudget.onSample(videoCodec, info.presentationTimeUs, videoBytes + audioBytes);
+                             recordSampleStats(true, info);
+                             recordCodecLatency(info.presentationTimeUs);
+                             writeSample(true, videoCodec.getOutputBuffer(index), info);
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoSession.java b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoSession.java
-index e9fe4ddb1b..b8a922fcb3 100644
+index 95327668b0..b8a922fcb3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoSession.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoSession.java
-@@ -41,7 +41,8 @@ public final class RoundVideoSession {
+@@ -7,6 +7,8 @@ import android.os.Build;
+ import android.os.Handler;
+ import android.os.Looper;
+ import android.os.SystemClock;
++import android.util.Range;
++import android.util.Rational;
+ import android.view.TextureView;
+ 
+ import androidx.annotation.MainThread;
+@@ -38,7 +40,9 @@ public final class RoundVideoSession {
+         /** 480 x 480 output. */
          P480(480),
          /** 360 x 360 output. */
-         P360(360),
--        P720(720);
+-        P360(360);
++        P360(360),
 +        P720(720),
 +        P512(512);
  
          private final int size;
  
-@@ -421,6 +422,8 @@ public final class RoundVideoSession {
+@@ -418,6 +422,8 @@ public final class RoundVideoSession {
          private final FrameRate activeFrameRate;
          private final FlashType flashType;
          private final float maximumZoomRatio;
@@ -353,7 +502,7 @@ index e9fe4ddb1b..b8a922fcb3 100644
  
          private CameraCapabilities(
                  CameraFacing requestedFacing,
-@@ -430,7 +433,8 @@ public final class RoundVideoSession {
+@@ -427,7 +433,8 @@ public final class RoundVideoSession {
                  FrameRate requestedFrameRate,
                  FrameRate activeFrameRate,
                  FlashType flashType,
@@ -363,7 +512,7 @@ index e9fe4ddb1b..b8a922fcb3 100644
          ) {
              this.requestedFacing = requestedFacing;
              this.activeFacing = activeFacing;
-@@ -440,6 +444,7 @@ public final class RoundVideoSession {
+@@ -437,6 +444,7 @@ public final class RoundVideoSession {
              this.activeFrameRate = activeFrameRate;
              this.flashType = flashType;
              this.maximumZoomRatio = maximumZoomRatio;
@@ -371,7 +520,7 @@ index e9fe4ddb1b..b8a922fcb3 100644
          }
  
          /** Returns the camera requested for the current or next segment. */
-@@ -466,6 +471,9 @@ public final class RoundVideoSession {
+@@ -463,6 +471,9 @@ public final class RoundVideoSession {
          /** Returns the maximum zoom ratio exposed by the normalized zoom control. */
          public float getMaximumZoomRatio() { return maximumZoomRatio; }
  
@@ -381,7 +530,7 @@ index e9fe4ddb1b..b8a922fcb3 100644
          /** Returns whether the configured camera supports zoom. */
          public boolean isZoomSupported() { return maximumZoomRatio > 1f; }
      }
-@@ -772,6 +780,26 @@ public final class RoundVideoSession {
+@@ -769,6 +780,26 @@ public final class RoundVideoSession {
          return cameraController.setZoom(zoomProgress);
      }
  
@@ -408,7 +557,55 @@ index e9fe4ddb1b..b8a922fcb3 100644
      /** Enables the rear torch or requests front-camera screen flash. */
      @MainThread
      public boolean setFlashEnabled(boolean enabled) {
-@@ -1496,7 +1524,8 @@ public final class RoundVideoSession {
+@@ -786,6 +817,47 @@ public final class RoundVideoSession {
+         return true;
+     }
+ 
++    /** Applies exposure compensation in human EV units, ignoring stops the camera cannot reach. */
++    @MainThread
++    public boolean setExposureEv(float ev) {
++        requireMainThread();
++        if (state != State.RECORDING || cameraSwitching) return false;
++        return cameraController.setExposureEv(ev);
++    }
++
++    /** Returns the exposure compensation currently requested from the camera. */
++    public float getExposureEv() {
++        return cameraController.getExposureEv();
++    }
++
++    /** Freezes auto-exposure for the rest of the recording. */
++    @MainThread
++    public boolean setAeLocked(boolean locked) {
++        requireMainThread();
++        if (state != State.RECORDING || cameraSwitching) return false;
++        return cameraController.setAeLocked(locked);
++    }
++
++    /** Returns whether auto-exposure is frozen. */
++    public boolean isAeLocked() {
++        return cameraController.isAeLocked();
++    }
++
++    /** Returns whether the configured camera faces the user. */
++    public boolean isFrontFacing() {
++        return cameraController.isFrontFacing();
++    }
++
++    /** Returns the device compensation range, or null when the camera has no exposure control. */
++    public @Nullable Range<Integer> getExposureCompensationRange() {
++        return cameraController.getExposureCompensationRange();
++    }
++
++    /** Returns the device compensation step, or null when the camera has no exposure control. */
++    public @Nullable Rational getExposureCompensationStep() {
++        return cameraController.getExposureCompensationStep();
++    }
++
+     /** Finalizes the selected recording and optionally removes its audio track. */
+     @MainThread
+     public boolean finish(boolean includeAudio) {
+@@ -1452,7 +1524,8 @@ public final class RoundVideoSession {
                  requestedFrameRate,
                  activeFrameRate,
                  flashType,

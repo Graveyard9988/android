@@ -33,7 +33,7 @@ index b3b9b2ec4f..eaafba2fbe 100644
              recentSearches.clear();
              MessagesController.getGlobalMainSettings().edit().remove("settingsSearchRecent2").commit();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index 9b23bc7cfc..b5e5f883d1 100644
+index 9d23ff3cde..e370236bbd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 @@ -1044,6 +1044,10 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter

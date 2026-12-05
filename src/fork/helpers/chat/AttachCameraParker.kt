@@ -50,7 +50,7 @@ class AttachCameraParker(
         }
     }
 
-    private fun isInFront(): Boolean = !alert.isDismissed && alert.currentAttachLayout === layout
+    private fun isInFront(): Boolean = !alert.isDismissed() && alert.currentAttachLayout === layout
 
     private fun enabled(): Boolean =
         InuConfig.OPTIMIZED_ATTACHMENT_MENU.value && AttachCameraHelper.isInstant()

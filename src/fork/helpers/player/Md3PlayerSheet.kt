@@ -487,7 +487,7 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
     override fun dismiss() {
         if (closing) return
         val mini = miniSource
-        if (!skipMorph && mini != null && !isDismissed) {
+        if (!skipMorph && mini != null && !isDismissed()) {
             if (morphProgress >= 0f) {
                 val preview = backPreview
                 closing = true
@@ -643,7 +643,7 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
     private fun createBackCallback(): OnBackAnimationCallback = object : OnBackAnimationCallback {
         override fun onBackStarted(backEvent: BackEvent) {
             val edge = backEvent.swipeEdge
-            backGesture = !isDismissed && onBackPreviewStarted(if (edge == BackEvent.EDGE_LEFT) 1 else if (edge == BackEvent.EDGE_RIGHT) -1 else 0)
+            backGesture = !isDismissed() && onBackPreviewStarted(if (edge == BackEvent.EDGE_LEFT) 1 else if (edge == BackEvent.EDGE_RIGHT) -1 else 0)
         }
 
         override fun onBackProgressed(backEvent: BackEvent) {

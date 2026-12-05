@@ -23,7 +23,7 @@ index ffc8ce4f24..74d4b2582a 100644
          return messageOwner.reactions != null && !messageOwner.reactions.results.isEmpty();
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 4bc27fc0c4..066316d8be 100644
+index 7363c8d72a..6458b6ad78 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -756,7 +756,7 @@ public class MessagesController extends BaseController implements NotificationCe
@@ -45,10 +45,10 @@ index 4bc27fc0c4..066316d8be 100644
  
      public void inu_ignoreStaleUnreadReactions(long dialogId, int messageId, TLRPC.TL_messageReactions reactions, boolean willCheck) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 2366ec8209..f91097c732 100644
+index b0b4591908..f1ad91d7d2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -6199,7 +6199,7 @@ public class MessagesStorage extends BaseController {
+@@ -6193,7 +6193,7 @@ public class MessagesStorage extends BaseController {
                                  if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
                                      FileLog.d("InuRx db update reactions did=" + dialogId + " mid=" + msgId + " table=" + i + " stored=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(message.reactions) + " incoming=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(reactions));
                                  }

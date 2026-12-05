@@ -93,7 +93,7 @@ class UpdateAppAlertDialog(
             }
 
             override fun onTouchEvent(e: MotionEvent): Boolean {
-                return !isDismissed && super.onTouchEvent(e)
+                return !isDismissed() && super.onTouchEvent(e)
             }
 
             override fun onDraw(canvas: Canvas) {

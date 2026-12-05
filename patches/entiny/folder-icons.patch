@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
-index e9cbb29f5d..fe2fc6ec9d 100644
+index c2471ddfed..ab1d6d539a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
 @@ -132,6 +132,7 @@ public class FilterCreateActivity extends BaseFragment {
@@ -10,7 +10,7 @@ index e9cbb29f5d..fe2fc6ec9d 100644
      private ArrayList<Long> newAlwaysShow;
      private ArrayList<Long> newNeverShow;
      private LongSparseIntArray newPinned;
-@@ -223,6 +224,7 @@ public class FilterCreateActivity extends BaseFragment {
+@@ -213,6 +214,7 @@ public class FilterCreateActivity extends BaseFragment {
          AnimatedEmojiDrawable.toggleAnimations(currentAccount, newFilterAnimations);
          newFilterFlags = filter.flags;
          newFilterColor = filter.color;
@@ -18,7 +18,7 @@ index e9cbb29f5d..fe2fc6ec9d 100644
          newAlwaysShow = new ArrayList<>(filter.alwaysShow);
          if (alwaysShow != null) {
              newAlwaysShow.addAll(alwaysShow);
-@@ -376,6 +378,19 @@ public class FilterCreateActivity extends BaseFragment {
+@@ -366,6 +368,19 @@ public class FilterCreateActivity extends BaseFragment {
              items.add(ItemInner.asShadow(LocaleController.getString(R.string.FilterExcludeInfo)));
          }
  
@@ -38,7 +38,7 @@ index e9cbb29f5d..fe2fc6ec9d 100644
          if (getMessagesController().folderTags || !getUserConfig().isPremium()) {
              items.add(new ItemInner(VIEW_TYPE_HEADER_COLOR_PREVIEW, false));
              items.add(new ItemInner(VIEW_TYPE_COLOR, false));
-@@ -1176,6 +1191,7 @@ public class FilterCreateActivity extends BaseFragment {
+@@ -1142,6 +1157,7 @@ public class FilterCreateActivity extends BaseFragment {
              fragment.getMessagesController().onFilterUpdate(filter);
          }
          fragment.getMessagesStorage().saveDialogFilter(filter, atBegin, true);
@@ -46,7 +46,7 @@ index e9cbb29f5d..fe2fc6ec9d 100644
          if (atBegin) {
              TLRPC.TL_messages_updateDialogFiltersOrder req = new TLRPC.TL_messages_updateDialogFiltersOrder();
              ArrayList<MessagesController.DialogFilter> filters = fragment.getMessagesController().getDialogFilters();
-@@ -1338,6 +1354,9 @@ public class FilterCreateActivity extends BaseFragment {
+@@ -1296,6 +1312,9 @@ public class FilterCreateActivity extends BaseFragment {
          if (filter.color != newFilterColor) {
              hasUserChanged = true;
          }
