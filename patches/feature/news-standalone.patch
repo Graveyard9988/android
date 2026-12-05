@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-index c030cc552a..ac73baddf9 100644
+index 3369f5b9ad..c868a84db3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 @@ -165,6 +165,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
@@ -104,7 +104,7 @@ index c030cc552a..ac73baddf9 100644
          int available = fragmentView.getRootView().getHeight() - insetTop - insetBottom;
          int width = cell.getWidth(), height = cell.getHeight();
          float scale = Math.min((width - dp(16)) / (float) width, (available - menuHeight - dp(16)) / (float) height); // [NEWS-PREVIEW] the most of the screen: 8dp margins
-@@ -1992,7 +2008,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -1993,7 +2009,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
          int[] location = new int[2];
          fragmentView.getLocationInWindow(location);
          int insetTop = location[1] + getHeaderHeight();
@@ -113,7 +113,7 @@ index c030cc552a..ac73baddf9 100644
          int available = fragmentView.getRootView().getHeight() - insetTop - insetBottom;
          int width = cell.getWidth(), height = cell.getHeight();
          float scale = Math.min((width - dp(16)) / (float) width, (available - menuHeight - dp(16)) / (float) height); // [NEWS-PREVIEW] the most of the screen: 8dp margins
-@@ -2054,7 +2070,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -2055,7 +2071,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
  
      /** The main tab bar steps aside while a preview stands over the blur, as the chat list's does. */
      private void setMainTabsVisible(boolean visible) {
@@ -122,7 +122,7 @@ index c030cc552a..ac73baddf9 100644
          for (BaseFragment f : getParentLayout().getFragmentStack()) {
              if (f instanceof MainTabsActivity) ((MainTabsActivity) f).setTabsVisibleByTab(visible);
          }
-@@ -2328,8 +2344,8 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -2329,8 +2345,8 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
      private void telemetryTick() {
          MainTabsActivity tabs = null;
          if (getParentLayout() != null) for (BaseFragment f : getParentLayout().getFragmentStack()) if (f instanceof MainTabsActivity) tabs = (MainTabsActivity) f;

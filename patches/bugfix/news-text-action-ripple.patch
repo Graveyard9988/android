@@ -37,10 +37,10 @@ index 12b0ff9b5f..78006cb520 100644
          linkDown = false;
          target = TARGET_NONE;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-index 7365216280..32deca5b1e 100644
+index 7e65cc00dc..b7e3961db8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-@@ -2671,7 +2671,11 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -2672,7 +2672,11 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
  
          // The gallery scrolls sideways; touching it must not light the row up.
          @Override protected boolean canHighlightChildAt(View child, float x, float y) {

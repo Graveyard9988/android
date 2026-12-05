@@ -574,7 +574,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E029 | post-forwards-count | replaced | show post forwards count between time and views | upstream post forwards count (2026-08-13, 9b275830b) |
 | E030 | session-app-name | unknown | show real app name in the session list | squashed, but only 0% of its code is found today (2026-08-13, 098ff29bb) |
 | E031 | api-credentials | merged | use registered entinyGram api credentials | squashed into a bigger patch (2026-08-13, 098ff29bb) |
-| E032 | adblock | active | block sponsored messages and video ads |  |
+| E032 | adblock | active | block sponsored messages, video ads and News feed ads |  |
 | E033 | github-updater | removed | switch in-app updater to GitHub Releases API | github updater dropped (2026-09-21, 824f6ce2f) |
 | E034 | ghost-mode | active | ghost mode with persistent local reads |  |
 | E035 | unreader | merged | don't mark messages as read (unreader) | into ghost mode (2026-08-20, 23477de9c) |

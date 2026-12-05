@@ -134,7 +134,7 @@ index 3e930d6e93..7c3fc5533f 100644
  
      // Lifted into a menu: gone from the screen, still in the list for the glass over it (see the feed list's drawChild).
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-index efb621823f..7365216280 100644
+index 99d3fffbaf..7e65cc00dc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 @@ -239,6 +239,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
@@ -179,7 +179,7 @@ index efb621823f..7365216280 100644
          Bulletin.removeDelegate(this);
          super.onFragmentDestroy();
          for (FeedState state : feeds) {
-@@ -2610,6 +2617,15 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -2611,6 +2618,15 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
              links.copyMono(message, span);
          }
  
@@ -195,7 +195,7 @@ index efb621823f..7365216280 100644
          @Override public void onLinkLongPress(LinkSpanDrawable.LinksTextView body, MessageObject message, ArrayList<MessageObject> album, ClickableSpan span) {
              if (isRowMorphing(page, message)) return;
              links.onLongClick(body, message, album, span);
-@@ -2655,7 +2671,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -2656,7 +2672,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
  
          // The gallery scrolls sideways; touching it must not light the row up.
          @Override protected boolean canHighlightChildAt(View child, float x, float y) {

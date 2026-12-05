@@ -19,7 +19,7 @@ index 7e53d4143b..51bd6bb9b6 100644
          });
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-index ac73baddf9..ae70d54752 100644
+index c868a84db3..613bc271c9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 @@ -192,6 +192,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
@@ -67,7 +67,7 @@ index ac73baddf9..ae70d54752 100644
          if (state == feeds[SEARCH]) messageObject.setQuery(searchQuery);
          FeedTelemetry.keepLowest(state.postIds, readKey(message), message.id);
          if (message.grouped_id != 0 && addToAlbum(state, messageObject)) return true;
-@@ -3066,9 +3082,11 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -3067,9 +3083,11 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
                  if (!cache.users.isEmpty()) getMessagesController().putUsers(cache.users, true);
                  if (!cache.chats.isEmpty()) getMessagesController().putChats(cache.chats, true);
                  if (state.items.isEmpty() && !cache.messages.isEmpty()) {
@@ -79,7 +79,7 @@ index ac73baddf9..ae70d54752 100644
                      state.offset = cache.offset;
                      state.readPosition = cache.readPosition;
                      state.loaded = true;
-@@ -3141,7 +3159,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -3142,7 +3160,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
              req.offset_position = null;
              request = req;
          }

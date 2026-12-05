@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-index ae70d54752..296afc83cb 100644
+index 613bc271c9..b79b5d616d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 @@ -364,6 +364,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
@@ -18,7 +18,7 @@ index ae70d54752..296afc83cb 100644
          pager.setAdapter(new ViewPagerFixed.Adapter() {
              @Override public int getItemCount() { return 2; }
              @Override public int getItemViewType(int position) { return position; }
-@@ -3013,7 +3015,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -3014,7 +3016,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
          view.addTab(0, 0, getString(R.string.NewsForYou), false, false, false);
          view.addTab(1, 1, getString(R.string.Added), false, false, false);
          view.finishAddingTabs(false);

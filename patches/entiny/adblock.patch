@@ -75,3 +75,15 @@ index a1330331da..5cbe38ba33 100644
              return;
          }
          MessagesController.SponsoredMessagesInfo res = getMessagesController().getSponsoredMessages(dialog_id);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
+index c030cc552a..3369f5b9ad 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
+@@ -1813,6 +1813,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+     // MARK: [NEWS-ADS] sponsored posts from the server
+ 
+     private NewsAds.Queue adQueue(int page) {
++        if (desu.inugram.InuConfig.HIDE_SPONSORED_MESSAGES.getValue()) return null;
+         if (page < 0 || page >= adQueues.length) return null;
+         if (adQueues[page] == null) adQueues[page] = new NewsAds.Queue(currentAccount, page == 0);
+         return adQueues[page];
