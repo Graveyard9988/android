@@ -8,6 +8,7 @@ import org.telegram.messenger.MessagesController
 import org.telegram.messenger.R
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.TLRPC
+import org.telegram.tgnet.tl.TL_update
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.Components.BulletinFactory
@@ -56,6 +57,7 @@ object SelfReactionWipeHelper {
         private val found = ArrayList<Pair<Long, Int>>()
         private var target = 0
         private var removed = 0
+        private var failed = false
 
         fun scan(offsetId: Int) {
             if (target >= targets.size) {
@@ -81,18 +83,58 @@ object SelfReactionWipeHelper {
                         return@runOnUIThread
                     }
                     if (response !is TLRPC.messages_Messages) {
+                        failed = true
                         FileLog.e("SelfReactionWipeHelper: history failed for $did: ${error?.text}")
                         nextTarget()
                         return@runOnUIThread
                     }
+                    val pending = ArrayList<Int>()
                     var minId = Int.MAX_VALUE
                     for (message in response.messages) {
-                        if (message.id < minId) minId = message.id
-                        if (hasOwnReaction(message)) found.add(did to message.id)
+                        if (message.id <= 0 || (offsetId != 0 && message.id >= offsetId)) continue
+                        minId = minOf(minId, message.id)
+                        val reactions = message.reactions ?: continue
+                        if (hasOwnReaction(reactions)) {
+                            found.add(did to message.id)
+                        } else if (reactions.min && reactions.results.any { it.reaction !is TLRPC.TL_reactionPaid }) {
+                            pending.add(message.id)
+                        }
                     }
-                    if (response.messages.size < PAGE_SIZE || minId == Int.MAX_VALUE) nextTarget() else scan(minId)
+                    if (pending.isEmpty()) continueScan(minId) else scanReactions(did, peer, pending, minId)
                 }
             }
+        }
+
+        private fun scanReactions(did: Long, peer: TLRPC.InputPeer, ids: ArrayList<Int>, nextOffset: Int) {
+            val req = TLRPC.TL_messages_getMessagesReactions().apply {
+                this.peer = peer
+                id = ids
+            }
+            ConnectionsManager.getInstance(account).sendRequest(req) { response, error ->
+                AndroidUtilities.runOnUIThread {
+                    val wait = floodWait(error)
+                    if (wait > 0) {
+                        AndroidUtilities.runOnUIThread({ scanReactions(did, peer, ids, nextOffset) }, wait * 1000L)
+                        return@runOnUIThread
+                    }
+                    val updates = when (response) {
+                        is TLRPC.TL_updateShort -> listOf(response.update)
+                        is TLRPC.Updates -> response.updates
+                        else -> {
+                            failed = true
+                            emptyList()
+                        }
+                    }
+                    for (update in updates.filterIsInstance<TL_update.TL_updateMessageReactions>()) {
+                        if (update.msg_id in ids && hasOwnReaction(update.reactions)) found.add(did to update.msg_id)
+                    }
+                    continueScan(nextOffset)
+                }
+            }
+        }
+
+        private fun continueScan(offsetId: Int) {
+            if (offsetId == Int.MAX_VALUE) nextTarget() else scan(offsetId)
         }
 
         private fun nextTarget() {
@@ -123,7 +165,7 @@ object SelfReactionWipeHelper {
                         AndroidUtilities.runOnUIThread({ remove(index) }, wait * 1000L)
                         return@runOnUIThread
                     }
-                    if (error == null) removed++
+                    if (response is TLRPC.Updates) removed++ else failed = true
                     AndroidUtilities.runOnUIThread({ remove(index + 1) }, REMOVE_DELAY_MS)
                 }
             }
@@ -132,17 +174,17 @@ object SelfReactionWipeHelper {
         private fun finish() {
             running.remove(dialogId)
             val fragment = fragmentRef.get() ?: return
-            val text = if (removed > 0) {
-                LocaleController.formatString(R.string.InuDeleteMyReactionsDone, removed)
-            } else {
-                LocaleController.getString(R.string.InuDeleteMyReactionsNone)
+            val text = when {
+                removed > 0 -> LocaleController.formatString(R.string.InuDeleteMyReactionsDone, removed)
+                failed -> LocaleController.getString(R.string.ErrorOccurred)
+                else -> LocaleController.getString(R.string.InuDeleteMyReactionsNone)
             }
             BulletinFactory.of(fragment).createSimpleBulletin(R.raw.ic_delete, text).show()
         }
     }
 
-    private fun hasOwnReaction(message: TLRPC.Message): Boolean =
-        message.reactions?.results?.any { (it.flags and 1) != 0 && it.reaction !is TLRPC.TL_reactionPaid } == true
+    private fun hasOwnReaction(reactions: TLRPC.MessageReactions): Boolean =
+        reactions.results.any { it.chosen && it.reaction !is TLRPC.TL_reactionPaid }
 
     private fun floodWait(error: TLRPC.TL_error?): Int {
         val text = error?.text ?: return 0
