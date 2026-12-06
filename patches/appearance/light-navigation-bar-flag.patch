@@ -1,3 +1,20 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
+index 82bba9dc55..f103ef883f 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
+@@ -5516,6 +5516,12 @@ public class AndroidUtilities {
+     public static void setLightNavigationBar(View view, boolean enable) {
+         if (view != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+             changeSetSystemUiVisibility(view, View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR, enable);
++            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
++                final android.view.WindowInsetsController controller = view.getWindowInsetsController();
++                if (controller != null) {
++                    controller.setSystemBarsAppearance(enable ? android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS : 0, android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
++                }
++            }
+         }
+     }
+ 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 index 1ef441857d..fdc26d48c0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
