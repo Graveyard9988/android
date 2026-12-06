@@ -303,7 +303,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 | FI027 | export/import settings to/from json file | inherited | export/import settings to/from json file |
 | FI028 | cloud sync of settings via web app storage api | inherited | cloud sync of settings via web app storage api |
 | FI029 | search and deeplinks for fork settings | inherited | search and deeplinks for fork settings |
-| FI030 | MapLibre-based map view | inherited | MapLibre-based map view |
+| FI030 | map view | inherited | defaults to OSM Lite (osmdroid raster maps) |
 | FI031 | customizable map preview provider | inherited | customizable map preview provider |
 | FI032 | in-app updater - *ported from… | inherited | in-app updater - *ported from [Nekogram](https://github.com/Nekogram/Nekogram)* |
 | FI033 | crash report sheet | inherited | 🐶 crash report sheet: catches uncaught exceptions, offers to share the log on next launch, posts a tap-to-restart notification |
@@ -461,7 +461,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 | FI150 | qr login | inherited | qr login |
 | FI151 | scan qr codes from gallery | inherited | scan qr codes from gallery (link desktop, web apps, contacts) |
 | FI152 | password autofill hints in login | inherited | password autofill hints in login (for password managers) |
-| FI153 | account limit raised to 8 | inherited | account limit raised to 8 (premium gating disabled) |
+| FI153 | account limit raised to 16 | inherited | up to 16 accounts (premium gating disabled) |
 | FI154 | customizable account order | inherited | 🐶 customizable account order |
 | FI155 | launcher shortcut that asks which account to open | inherited | 🐶 launcher shortcut that asks which account to open |
 | FI156 | per-account passcodes | inherited | per-account passcodes, hidden accounts, panic code, hidden settings deeplink - *ported from [Nekogram](https://github.com/Nekogram/Nekogram)* |
