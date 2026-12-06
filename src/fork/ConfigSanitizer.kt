@@ -5,6 +5,13 @@ import android.util.Log
 import org.telegram.messenger.BuildConfig
 
 object ConfigSanitizer {
+    private val stateKeys = setOf(
+        "profile_settings_discovered",
+        "poll_last_multiple",
+        "poll_last_open_answers",
+        "poll_last_shuffle",
+    )
+
     private val stateKeyPrefixes = listOf(
         "blocked_messages_extra:",
         "forum_display:",
@@ -31,13 +38,12 @@ object ConfigSanitizer {
         }
 
         val activeKeys = items.mapTo(HashSet()) { it.key }
-        activeKeys.add("profile_settings_discovered")
         if (BuildConfig.INU_PLUGINLESS) {
             activeKeys.add("chat_plugin_actions")
             activeKeys.add("message_plugin_actions")
         }
         for (key in prefs.all.keys) {
-            if (key in activeKeys || stateKeyPrefixes.any { key.startsWith(it) }) continue
+            if (key in activeKeys || key in stateKeys || stateKeyPrefixes.any { key.startsWith(it) }) continue
             if (editor == null) editor = prefs.edit()
             editor.remove(key)
         }
