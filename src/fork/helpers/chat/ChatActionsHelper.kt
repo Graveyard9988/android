@@ -869,6 +869,10 @@ object ChatActionsHelper {
             val after = actionMode.getItem(ACTION_NO_QUOTE_FORWARD) ?: forward
             actionMode.addView(editForward, actionMode.indexOfChild(after) + 1)
             editForward.visibility = if (InuConfig.SELECTION_TOP_EDIT_FORWARD.value) View.VISIBLE else View.GONE
+            editForward.setOnLongClickListener {
+                forwardSelectionEdit(activity, true)
+                true
+            }
             activity.actionModeViews.add(editForward)
         }
 
@@ -1252,7 +1256,7 @@ object ChatActionsHelper {
         activity.openForward(true, true)
     }
 
-    private fun forwardSelectionEdit(activity: ChatActivity) {
+    private fun forwardSelectionEdit(activity: ChatActivity, tools: Boolean = false) {
         if (isForwardRestricted(activity)) {
             activity.openForward(true)
             return
@@ -1262,7 +1266,12 @@ object ChatActionsHelper {
             if (it.messageOwner != null && it.messageOwner.action == null) list.add(it)
         }
         if (list.isEmpty()) return
-        activity.presentFragment(desu.inugram.ui.ForwardEditorFragment(list) { activity.clearSelectionMode() })
+        val done = { activity.clearSelectionMode() }
+        if (tools) {
+            desu.inugram.ui.ForwardEditorFragment.startTools(activity, list, done)
+        } else {
+            desu.inugram.ui.ForwardEditorFragment.startSpecial(activity, list, done)
+        }
     }
 
     private fun translateSelection(activity: ChatActivity) {

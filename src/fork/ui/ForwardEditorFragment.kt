@@ -331,6 +331,10 @@ class ForwardEditorFragment(
                 return
             }
         }
+        pickDestination(this)
+    }
+
+    private fun pickDestination(host: BaseFragment) {
         val args = Bundle()
         args.putBoolean("onlySelect", true)
         args.putInt("dialogsType", DialogsActivity.DIALOGS_TYPE_FORWARD)
@@ -338,7 +342,13 @@ class ForwardEditorFragment(
         args.putBoolean("canSelectTopics", true)
         val picker = DialogsActivity(args)
         picker.setDelegate(this)
-        presentFragment(picker)
+        host.presentFragment(picker)
+    }
+
+    private fun applyBubbleResult(result: Map<Int, CharSequence>) {
+        for (field in fields) {
+            texts[field.index] = result[messages[field.index].id]?.toString() ?: field.original
+        }
     }
 
     private fun sourceTitle(): String {
@@ -504,11 +514,42 @@ class ForwardEditorFragment(
         flush()
     }
 
-    private companion object {
-        val LINKS = Regex("(?i)(https?://\\S+|www\\.\\S+|t\\.me/\\S+)")
-        val HASHTAGS = Regex("#[^\\s#]+")
-        val IDS = Regex("(?<![A-Za-z0-9._%+-])@[A-Za-z0-9_]{4,32}")
-        val SPACES = Regex("[ \\t]{2,}")
-        val SPACE_BEFORE_BREAK = Regex(" +\\n")
+    companion object {
+        // entiny: Telegraph-style special forward, the bubble editor comes first and its send button opens the chat picker
+        @JvmStatic
+        fun startSpecial(host: BaseFragment, messages: List<MessageObject>, onSent: () -> Unit) {
+            val editor = ForwardEditorFragment(messages, onSent)
+            if (editor.fields.isEmpty()) {
+                host.presentFragment(editor)
+                return
+            }
+            val items = messages.mapIndexed { i, message ->
+                val field = editor.fields.firstOrNull { it.index == i }
+                if (field == null) {
+                    MessageEditorFragment.Item(message, false, "", "", false)
+                } else {
+                    MessageEditorFragment.Item(message, true, field.original, field.original, !editor.isTextOnly(message))
+                }
+            }
+            host.presentFragment(
+                MessageEditorFragment(items, R.string.InuForwardEdit) { result ->
+                    if (result == null) return@MessageEditorFragment
+                    editor.applyBubbleResult(result)
+                    // entiny: the editor is still closing, stock refuses to present a fragment during that transition
+                    AndroidUtilities.runOnUIThread({ editor.pickDestination(host) }, 400)
+                },
+            )
+        }
+
+        @JvmStatic
+        fun startTools(host: BaseFragment, messages: List<MessageObject>, onSent: () -> Unit) {
+            host.presentFragment(ForwardEditorFragment(messages, onSent))
+        }
+
+        private val LINKS = Regex("(?i)(https?://\\S+|www\\.\\S+|t\\.me/\\S+)")
+        private val HASHTAGS = Regex("#[^\\s#]+")
+        private val IDS = Regex("(?<![A-Za-z0-9._%+-])@[A-Za-z0-9_]{4,32}")
+        private val SPACES = Regex("[ \\t]{2,}")
+        private val SPACE_BEFORE_BREAK = Regex(" +\\n")
     }
 }
