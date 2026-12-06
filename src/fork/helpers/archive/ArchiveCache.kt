@@ -344,6 +344,7 @@ object ArchiveCache {
         }
     }
 
+    private const val PRUNE_BATCH_SIZE = 200
     private val pruneTimers = HashMap<Int, Pair<DispatchQueue2, Runnable>>()
 
     internal fun invalidateSlot(account: Int) {
@@ -397,25 +398,27 @@ object ArchiveCache {
         if (ttlDays == 0) return
         val cutoff = System.currentTimeMillis() / 1000L - ttlDays * 86400L
         val storage = MessagesStorage.getInstance(account) ?: return
-        storage.storageQueue.postRunnable {
-            if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
-            val db = storage.database ?: return@postRunnable
+        var firstBatch = true
+        fun pruneBatch(): Boolean {
+            if (!InuHooks.isCurrentSlot(account, generation) || InuConfig.DELETED_MESSAGES_TTL.value != ttlDays) return false
+            val db = storage.database ?: return false
             val expired = try {
-                ArchiveStore.expiredDeletedMessageIds(db, cutoff)
+                ArchiveStore.expiredDeletedMessageIds(db, cutoff, PRUNE_BATCH_SIZE)
             } catch (e: Throwable) {
                 android.util.Log.e(TAG, "archive prune failed", e)
-                return@postRunnable
+                return false
             }
-            if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
-            val editsPruned = try {
+            if (!InuHooks.isCurrentSlot(account, generation) || InuConfig.DELETED_MESSAGES_TTL.value != ttlDays) return false
+            val editsPruned = if (firstBatch) try {
                 ArchiveStore.pruneEditHistory(db, cutoff)
             } catch (e: Throwable) {
                 android.util.Log.d(TAG, "edit history prune failed", e)
                 0
-            }
-            if (expired.isEmpty() && editsPruned == 0) return@postRunnable
+            } else 0
+            firstBatch = false
+            if (expired.isEmpty() && editsPruned == 0) return false
             for ((dialogId, mids) in expired) {
-                if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
+                if (!InuHooks.isCurrentSlot(account, generation) || InuConfig.DELETED_MESSAGES_TTL.value != ttlDays) return false
                 DeletedMessagesHelper.purgeInStorage(account, storage, db, dialogId, mids, generation)
             }
             org.telegram.messenger.AndroidUtilities.runOnUIThread {
@@ -423,7 +426,13 @@ object ArchiveCache {
                 resetAccount(account, true)
                 ensureAccountLoaded(account)
             }
+            return expired.values.sumOf { it.size } == PRUNE_BATCH_SIZE
         }
+        storage.storageQueue.postRunnable(object : Runnable {
+            override fun run() {
+                if (pruneBatch()) storage.storageQueue.postRunnable(this, 50L)
+            }
+        })
     }
 
     internal fun getChannelId(account: Int, dialogId: Long): Long {

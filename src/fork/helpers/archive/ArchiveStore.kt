@@ -432,9 +432,12 @@ object ArchiveStore {
         deleteUnreferencedMediaFiles(db, mediaPaths)
     }
 
-    fun expiredDeletedMessageIds(db: SQLiteDatabase, cutoffUnixSec: Long): Map<Long, List<Int>> {
+    fun expiredDeletedMessageIds(db: SQLiteDatabase, cutoffUnixSec: Long, limit: Int): Map<Long, List<Int>> {
         val ids = HashMap<Long, MutableList<Int>>()
-        val cursor = db.queryFinalized("SELECT dialog_id, msg_id FROM inu_deleted_messages WHERE deleted_at > 0 AND deleted_at < ?", cutoffUnixSec)
+        val cursor = db.queryFinalized(
+            "SELECT dialog_id, msg_id FROM inu_deleted_messages WHERE deleted_at > 0 AND deleted_at < ? ORDER BY deleted_at, rowid LIMIT ?",
+            cutoffUnixSec, limit,
+        )
         try {
             while (cursor.next()) {
                 ids.getOrPut(cursor.longValue(0)) { ArrayList() }.add(cursor.intValue(1))
