@@ -39,6 +39,11 @@ object InuConfig {
         desu.inugram.helpers.vibration.HapticFeedbackConstants.sync()
     }
 
+    // entiny: flush pending async apply() writes before exitProcess(0) kills QueuedWork
+    fun flush() {
+        if (::prefs.isInitialized) prefs.edit(commit = true) {}
+    }
+
     fun migrateDialogsFab() {
         if (DIALOGS_FAB_MAIN_ACTION.value != 0) return
         prefs.edit {

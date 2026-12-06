@@ -71,6 +71,7 @@ public object InuUtils {
 
     @JvmStatic
     fun restartApp(activity: Activity) {
+        desu.inugram.InuConfig.flush()
         val intent = activity.packageManager.getLaunchIntentForPackage(activity.packageName)
         activity.finishAffinity()
         activity.startActivity(intent)

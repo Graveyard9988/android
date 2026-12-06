@@ -541,7 +541,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (480)
+### patches: entinyGram (483)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -1025,6 +1025,9 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E478 | ghost-live-anonymous | active | restore ghost mode controls and watch live streams and calls with ghost mode join-as and fallback rules |  |
 | E479 | external-media-share | active | share photos, uncached and protected media externally and save uncached photos to gallery |  |
 | E480 | selection-top-no-quote | active | expose selection Forward id and reset hide-sender flags inside openForward | inspired by Novagram (azadevs), PR #121 (Graveyard9988) |
+| E481 | message-menu-fit | active | fit the classic message menu inside the visible area and keep it scrollable |  |
+| E482 | light-navigation-bar-flag | active | keep dark system navigation buttons on light backgrounds when edge-to-edge is set up |  |
+| E483 | hidden-tabs-chats-position | active | open the Chats page when the bottom tabs are hidden even if another tab is first |  |
 
 ### patches: inugram (549)
 

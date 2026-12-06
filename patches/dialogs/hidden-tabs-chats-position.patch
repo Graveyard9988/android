@@ -1,0 +1,13 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ViewPagerActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ViewPagerActivity.java
+index 349713c8eb..a0c3061169 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ViewPagerActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ViewPagerActivity.java
+@@ -209,7 +209,7 @@ public abstract class ViewPagerActivity extends BaseFragment {
+     @Override
+     public void clearViews() {
+         if (viewPager != null) {
+-            initialFragmentPosition = desu.inugram.helpers.dialogs.MainTabsHelper.isHidden() ? 0 : viewPager.getCurrentPosition();
++            initialFragmentPosition = desu.inugram.helpers.dialogs.MainTabsHelper.isHidden() ? desu.inugram.helpers.dialogs.MainTabsHelper.chatsPosition() : viewPager.getCurrentPosition();
+         }
+         for (int a = 0, N = fragmentsArr.size(); a < N; a++) {
+             final FragmentState state = fragmentsArr.valueAt(a);
