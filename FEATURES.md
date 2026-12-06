@@ -149,7 +149,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | --- | --- | --- | --- |
 | FE089 | **developer badges** in chat headers and profiles | active | **developer badges** in chat headers and profiles |
 | FE090 | **mutual contact icon** left of the avatar | active | **mutual contact icon** left of the avatar |
-| FE091 | **estimated registration date & dc** in profiles | active | **estimated registration date & dc** in profiles |
+| FE091 | **estimated registration date & dc** in profiles | active | estimated registration date in profiles; datacenter shown under the id row |
 | FE092 | cleanup | active | delete profile photos (all or selected), delete your own messages in any chat, remove all your reactions in a chat or channel, its comments included |
 | FE093 | identity tools | active | open a chat by numeric id |
 | FE094 | bot accounts stay in sync | active | bot tokens keep receiving new messages after long offline gaps |

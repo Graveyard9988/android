@@ -43,6 +43,7 @@ import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.UserObject
 import org.telegram.messenger.support.LongSparseLongArray
+import org.telegram.messenger.time.FastDateFormat
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.TLRPC
@@ -546,9 +547,7 @@ object ProfileHelper {
 
     @JvmStatic
     fun getIdSubtitle(user: TLRPC.User?, chat: TLRPC.Chat?): String {
-        val base = LocaleController.getString(R.string.InuProfileId)
-        val dc = getDc(user, chat)
-        return if (dc != 0) "$base • DC: $dc" else base
+        return getDcString(user, chat).ifEmpty { LocaleController.getString(R.string.InuProfileId) }
     }
 
     @JvmStatic
@@ -656,7 +655,12 @@ object ProfileHelper {
     }
 
     private fun formatShortDate(dateMs: Long): String {
-        return LocaleController.getInstance().formatterYear.format(Date(dateMs))
+        val date = Date(dateMs)
+        return runCatching {
+            FastDateFormat.getDateInstance(FastDateFormat.MEDIUM, LocaleController.getInstance().currentLocale).format(date)
+        }.getOrElse {
+            LocaleController.getInstance().formatterYear.format(date)
+        }
     }
 
     private fun formatDateTime(dateMs: Long): String {
@@ -672,11 +676,11 @@ object ProfileHelper {
             if (userId in a.id..b.id) {
                 val t = (userId - a.id).toDouble() / (b.id - a.id)
                 val date = (a.date + t * (b.date - a.date)) * 1000.0
-                return "~" + formatShortDate(Math.round(date))
+                return "~ " + formatShortDate(Math.round(date))
             }
         }
         if (userId <= list.first().id) return formatShortDate(list.first().date * 1000L)
-        return ">" + formatShortDate(list.last().date * 1000L)
+        return "> " + formatShortDate(list.last().date * 1000L)
     }
 
     @JvmStatic
@@ -702,13 +706,15 @@ object ProfileHelper {
 
     @JvmStatic
     fun getDcString(user: TLRPC.User?, chat: TLRPC.Chat?): String {
-        return when (getDc(user, chat)) {
-            1 -> "DC 1 (Miami)"
-            2 -> "DC 2 (Amsterdam)"
-            3 -> "DC 3 (Miami)"
-            4 -> "DC 4 (Amsterdam)"
-            5 -> "DC 5 (Singapore)"
-            else -> ""
+        val dc = getDc(user, chat)
+        if (dc <= 0) return ""
+        return when (dc) {
+            1 -> "DC1 (MIA, Miami, US)"
+            2 -> "DC2 (AMS, Amsterdam, NL)"
+            3 -> "DC3 (MIA, Miami, US)"
+            4 -> "DC4 (AMS, Amsterdam, NL)"
+            5 -> "DC5 (SIN, Singapore, SG)"
+            else -> "DC$dc"
         }
     }
 
@@ -760,9 +766,7 @@ object ProfileHelper {
     @JvmStatic
     fun getRegDateSubtitle(userId: Long, chat: TLRPC.Chat?, user: TLRPC.User?): String {
         val joinOnly = userId == 0L && chat != null && isJoinDate(chat) && creationDate(chat) == null
-        val base = LocaleController.getString(if (joinOnly) R.string.InuProfileJoinDate else R.string.InuProfileRegDate)
-        val dc = getDcString(user, chat)
-        return if (dc.isNotEmpty()) "$base • $dc" else base
+        return LocaleController.getString(if (joinOnly) R.string.InuProfileJoinDate else R.string.InuProfileRegDate)
     }
 
     @JvmStatic
@@ -775,11 +779,8 @@ object ProfileHelper {
         accountInstance: AccountInstance,
     ) {
         val messagesController = accountInstance.messagesController
-        val user = if (userId != 0L) messagesController.getUser(userId) else null
         val chat = if (chatId != 0L) messagesController.getChat(chatId) else null
-        val dateVal = getRegDateValue(userId, chat)
-        val dc = getDcString(user, chat)
-        val textToCopy = if (dc.isNotEmpty()) "$dateVal ($dc)" else dateVal
+        val textToCopy = getRegDateValue(userId, chat)
         if (textToCopy.isEmpty()) return
 
         ItemOptions.makeOptions(fragment, view)
