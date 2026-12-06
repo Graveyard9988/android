@@ -255,10 +255,15 @@
     <string name="InuBackgroundServiceHideNotification">Hizmet bildirimini gizle</string>
     <string name="InuBackgroundServiceHideNotificationInfo">Bu bildirimin sistem ayarlarını açar. Kapatırsanız bildirim gizlenir, hizmet çalışmaya devam eder.</string>
     <string name="InuBackgroundServiceInfo">Google hizmetleri olmadan bile bildirimlerin zamanında gelmesi için uygulamayı arka planda bağlı tutar.</string>
+    <string name="InuBackupArchiveLimitsApply">Sınırları uygula</string>
+    <string name="InuBackupArchiveLimitsKeep">Mevcut olanı koru</string>
+    <string name="InuBackupArchiveLimitsMessage">Bu yedekleme daha sıkı arşiv sınırları belirliyor:\n\n%1$s\n\nEski arşivlenmiş mesajlar veya medyalar bir sonraki temizlikte kalıcı olarak silinebilir.</string>
+    <string name="InuBackupArchiveLimitsTitle">Daha sıkı arşiv sınırları</string>
     <string name="InuBackupExport">Ayarları dışa aktar</string>
     <string name="InuBackupExportError">Ayarlar dışa aktarılamadı: %1$s</string>
     <string name="InuBackupImport">Ayarları içe aktar</string>
     <string name="InuBackupImportBadFormat">Dosya geçerli bir ayar yedeği değil</string>
+    <string name="InuBackupImportFailed">Ayarlar içe aktarılamadı</string>
     <string name="InuBackupImportNoChanges">Bu dosya mevcut ayarlarınızla birebir aynı</string>
     <string name="InuBackupImportSheetApply">Evet, uygula</string>
     <string name="InuBackupImportSheetCancel">Hayır, olduğu gibi bırak</string>
@@ -267,10 +272,19 @@
         <item quantity="other">Mevcut ayarlara **%1$d** değişiklik uygulanacak.</item>
     </plurals>
     <string name="InuBackupImportSheetReplace">Tüm ayarları değiştir</string>
+    <plurals name="InuBackupImportSheetReplaceChanges">
+        <item quantity="one">Tüm ayarları değiştirmek **%1$d** ayarı etkileyecek.</item>
+        <item quantity="other">Tüm ayarları değiştirmek **%1$d** ayarı etkileyecek.</item>
+    </plurals>
+    <plurals name="InuBackupImportSheetReplaceOnly">
+        <item quantity="one">Birleştirilecek farklı değer yok. Tüm ayarları değiştirmek **%1$d** ayarı varsayılana sıfırlayacak.</item>
+        <item quantity="other">Birleştirilecek farklı değer yok. Tüm ayarları değiştirmek **%1$d** ayarı varsayılana sıfırlayacak.</item>
+    </plurals>
     <string name="InuBackupImportSheetTitle">Bu ayarları uygulamak istediğinizden emin misiniz?</string>
     <string name="InuBackupImportSuccess">%1$d ayar içe aktarıldı</string>
     <string name="InuBackupReset">Ayarları sıfırla</string>
-    <string name="InuBackupResetConfirm">Tüm entinyGram ayarları varsayılan değerlerine sıfırlanacaktır. Sohbetleriniz, hesaplarınız ve Telegram\'ın kendi ayarları aynı kalır.\n\nBu işlem geri alınamaz.</string>
+    <string name="InuBackupResetConfirm">Tüm entinyGram ayarları (etkin çevirmen dahil) varsayılan değerlerine sıfırlanacaktır. Sohbetleriniz, hesaplarınız, kayıtlı API anahtarları, yapay zeka sağlayıcıları ve rol eşleştirmeleri, UnifiedPush ağ geçidi, parolalar, proxy\'ler ve bulut eşitleme ayarları aynı kalır.\n\nBu işlem geri alınamaz.</string>
+    <string name="InuBackupResetFailed">Ayarlar sıfırlanamadı</string>
     <string name="InuBackupResetNoChanges">Ayarlar zaten varsayılan durumunda</string>
     <string name="InuBackupResetSuccess">%1$d ayar sıfırlandı</string>
     <string name="InuBackupSettings">Yedekle ve sıfırla</string>

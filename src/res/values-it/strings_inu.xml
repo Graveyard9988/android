@@ -256,10 +256,15 @@
     <string name="InuBackgroundServiceHideNotification">Nascondi la notifica del servizio</string>
     <string name="InuBackgroundServiceHideNotificationInfo">Apre le impostazioni di sistema per questa notifica. Disattivandola, viene nascosta mentre il servizio continua a funzionare.</string>
     <string name="InuBackgroundServiceInfo">Mantiene l\'app connessa in background affinché le notifiche arrivino in tempo, anche senza i servizi Google.</string>
+    <string name="InuBackupArchiveLimitsApply">Applica limiti</string>
+    <string name="InuBackupArchiveLimitsKeep">Mantieni attuali</string>
+    <string name="InuBackupArchiveLimitsMessage">Questo backup imposta limiti di archivio più restrittivi:\n\n%1$s\n\nI messaggi o i file multimediali archiviati più vecchi potrebbero essere eliminati definitivamente alla prossima pulizia.</string>
+    <string name="InuBackupArchiveLimitsTitle">Limiti di archivio più restrittivi</string>
     <string name="InuBackupExport">Esporta impostazioni</string>
     <string name="InuBackupExportError">Esportazione delle impostazioni non riuscita: %1$s</string>
     <string name="InuBackupImport">Importa impostazioni</string>
     <string name="InuBackupImportBadFormat">Il file non è un backup delle impostazioni valido</string>
+    <string name="InuBackupImportFailed">Impossibile importare le impostazioni</string>
     <string name="InuBackupImportNoChanges">Questo file corrisponde alle tue impostazioni attuali</string>
     <string name="InuBackupImportSheetApply">Sì, applica</string>
     <string name="InuBackupImportSheetCancel">No, lascia così</string>
@@ -270,12 +275,23 @@
         <item quantity="other">Verranno applicate **%1$d** modifiche alle impostazioni attuali.</item>
     </plurals>
     <string name="InuBackupImportSheetReplace">Sostituisci tutte le impostazioni</string>
+    <plurals name="InuBackupImportSheetReplaceChanges">
+        <item quantity="one">Sostituire tutte le impostazioni influirà su **%1$d** impostazione.</item>
+        <item quantity="few">Sostituire tutte le impostazioni influirà su **%1$d** impostazioni.</item>
+        <item quantity="many">Sostituire tutte le impostazioni influirà su **%1$d** impostazioni.</item>
+        <item quantity="other">Sostituire tutte le impostazioni influirà su **%1$d** impostazioni.</item>
+    </plurals>
+    <plurals name="InuBackupImportSheetReplaceOnly">
+        <item quantity="one">Nessun valore diverso da unire. Sostituire tutte le impostazioni ripristinerà **%1$d** impostazione al valore predefinito.</item>
+        <item quantity="few">Nessun valore diverso da unire. Sostituire tutte le impostazioni ripristinerà **%1$d** impostazioni ai valori predefiniti.</item>
+        <item quantity="many">Nessun valore diverso da unire. Sostituire tutte le impostazioni ripristinerà **%1$d** impostazioni ai valori predefiniti.</item>
+        <item quantity="other">Nessun valore diverso da unire. Sostituire tutte le impostazioni ripristinerà **%1$d** impostazioni ai valori predefiniti.</item>
+    </plurals>
     <string name="InuBackupImportSheetTitle">Sei sicuro di voler applicare queste impostazioni?</string>
     <string name="InuBackupImportSuccess">Importate %1$d impostazioni</string>
     <string name="InuBackupReset">Reimposta impostazioni</string>
-    <string name="InuBackupResetConfirm">Tutte le impostazioni di entinyGram torneranno ai valori predefiniti. Le tue chat, gli account e le impostazioni di Telegram restano invariati.
-
-Questa azione non può essere annullata.</string>
+    <string name="InuBackupResetConfirm">Tutte le impostazioni di entinyGram (incluso il traduttore attivo) torneranno ai valori predefiniti. Le tue chat, gli account, le chiavi API salvate, i provider AI con i ruoli associati, il gateway UnifiedPush, i codici di blocco, i proxy e le impostazioni di sincronizzazione cloud restano invariati.\n\nQuesta azione non può essere annullata.</string>
+    <string name="InuBackupResetFailed">Impossibile reimpostare le impostazioni</string>
     <string name="InuBackupResetNoChanges">Le impostazioni sono già ai valori predefiniti</string>
     <string name="InuBackupResetSuccess">Reimpostate %1$d impostazioni</string>
     <string name="InuBackupSettings">Backup e ripristino</string>

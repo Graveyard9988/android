@@ -255,10 +255,15 @@
     <string name="InuBackgroundServiceHideNotification">隐藏服务通知</string>
     <string name="InuBackgroundServiceHideNotificationInfo">打开此通知的系统设置。关闭后通知会隐藏，但服务仍会继续运行。</string>
     <string name="InuBackgroundServiceInfo">让应用在后台保持连接，即使没有 Google 服务，通知也能及时到达。</string>
+    <string name="InuBackupArchiveLimitsApply">应用限制</string>
+    <string name="InuBackupArchiveLimitsKeep">保留当前</string>
+    <string name="InuBackupArchiveLimitsMessage">此备份设置了更严格的归档限制：\n\n%1$s\n\n较早的已归档消息或媒体可能会在下次清理时被永久删除。</string>
+    <string name="InuBackupArchiveLimitsTitle">更严格的归档限制</string>
     <string name="InuBackupExport">导出设置</string>
     <string name="InuBackupExportError">导出设置失败: %1$s</string>
     <string name="InuBackupImport">导入设置</string>
     <string name="InuBackupImportBadFormat">文件不是有效的设置备份</string>
+    <string name="InuBackupImportFailed">导入设置失败</string>
     <string name="InuBackupImportNoChanges">该文件与当前设置一致</string>
     <string name="InuBackupImportSheetApply">是，应用</string>
     <string name="InuBackupImportSheetCancel">否，保持不变</string>
@@ -267,10 +272,19 @@
         <item quantity="other">将对当前设置应用 **%1$d** 项更改。</item>
     </plurals>
     <string name="InuBackupImportSheetReplace">替换所有设置</string>
+    <plurals name="InuBackupImportSheetReplaceChanges">
+        <item quantity="one">替换所有设置将影响 **%1$d** 项设置。</item>
+        <item quantity="other">替换所有设置将影响 **%1$d** 项设置。</item>
+    </plurals>
+    <plurals name="InuBackupImportSheetReplaceOnly">
+        <item quantity="one">没有可合并的新值。替换所有设置会将 **%1$d** 项设置重置为默认值。</item>
+        <item quantity="other">没有可合并的新值。替换所有设置会将 **%1$d** 项设置重置为默认值。</item>
+    </plurals>
     <string name="InuBackupImportSheetTitle">确定要应用这些设置吗？</string>
     <string name="InuBackupImportSuccess">已导入 %1$d 项设置</string>
     <string name="InuBackupReset">重置设置</string>
-    <string name="InuBackupResetConfirm">所有 entinyGram 设置将被重置为默认值。您的聊天、账号和 Telegram 自身设置将保持不变。\n\n此操作无法撤销。</string>
+    <string name="InuBackupResetConfirm">所有 entinyGram 设置（包括当前翻译器）将被重置为默认值。您的聊天、账号、已保存的 API 密钥、AI 提供商及角色绑定、UnifiedPush 网关、密码锁、代理和云同步设置将保持不变。\n\n此操作无法撤销。</string>
+    <string name="InuBackupResetFailed">重置设置失败</string>
     <string name="InuBackupResetNoChanges">设置已是默认值</string>
     <string name="InuBackupResetSuccess">已重置 %1$d 项设置</string>
     <string name="InuBackupSettings">备份与重置</string>

@@ -255,10 +255,15 @@
     <string name="InuBackgroundServiceHideNotification">サービス通知を非表示</string>
     <string name="InuBackgroundServiceHideNotificationInfo">この通知のシステム設定を開きます。オフにすると通知は非表示になりますが、サービスは動作し続けます。</string>
     <string name="InuBackgroundServiceInfo">Googleサービスがなくても通知が時間どおり届くよう、アプリをバックグラウンドで接続したままにします。</string>
+    <string name="InuBackupArchiveLimitsApply">制限を適用</string>
+    <string name="InuBackupArchiveLimitsKeep">現在を維持</string>
+    <string name="InuBackupArchiveLimitsMessage">このバックアップではアーカイブの上限がより厳しく設定されています:\n\n%1$s\n\n次回のクリーンアップ時に古いアーカイブメッセージやメディアが完全に削除される場合があります。</string>
+    <string name="InuBackupArchiveLimitsTitle">より厳しいアーカイブ制限</string>
     <string name="InuBackupExport">設定をエクスポート</string>
     <string name="InuBackupExportError">設定のエクスポートに失敗: %1$s</string>
     <string name="InuBackupImport">設定をインポート</string>
     <string name="InuBackupImportBadFormat">有効な設定バックアップファイルではありません</string>
+    <string name="InuBackupImportFailed">設定のインポートに失敗しました</string>
     <string name="InuBackupImportNoChanges">このファイルは現在の設定と一致しています</string>
     <string name="InuBackupImportSheetApply">はい、適用する</string>
     <string name="InuBackupImportSheetCancel">いいえ、そのままにする</string>
@@ -267,10 +272,19 @@
         <item quantity="other">**%1$d** 件の変更が現在の設定に適用されます。</item>
     </plurals>
     <string name="InuBackupImportSheetReplace">すべての設定を置き換える</string>
+    <plurals name="InuBackupImportSheetReplaceChanges">
+        <item quantity="one">すべての設定を置き換えると **%1$d** 件の設定に影響します。</item>
+        <item quantity="other">すべての設定を置き換えると **%1$d** 件の設定に影響します。</item>
+    </plurals>
+    <plurals name="InuBackupImportSheetReplaceOnly">
+        <item quantity="one">統合する差分はありません。すべての設定を置き換えると **%1$d** 件の設定が初期値にリセットされます。</item>
+        <item quantity="other">統合する差分はありません。すべての設定を置き換えると **%1$d** 件の設定が初期値にリセットされます。</item>
+    </plurals>
     <string name="InuBackupImportSheetTitle">これらの設定を適用しますか？</string>
     <string name="InuBackupImportSuccess">%1$d 件の設定をインポートしました</string>
     <string name="InuBackupReset">設定をリセット</string>
-    <string name="InuBackupResetConfirm">すべての entinyGram 設定が初期値にリセットされます。チャット、アカウント、Telegram 本体の設定はそのまま残ります。\n\nこの操作は取り消せません。</string>
+    <string name="InuBackupResetConfirm">すべての entinyGram 設定（使用中の翻訳サービスを含む）が初期値にリセットされます。チャット、アカウント、保存済みの API キー、AI プロバイダーとロールの割り当て、UnifiedPush ゲートウェイ、パスコード、プロキシ、クラウド同期の設定はそのまま残ります。\n\nこの操作は取り消せません。</string>
+    <string name="InuBackupResetFailed">設定のリセットに失敗しました</string>
     <string name="InuBackupResetNoChanges">設定はすでに初期値です</string>
     <string name="InuBackupResetSuccess">%1$d 件の設定をリセットしました</string>
     <string name="InuBackupSettings">バックアップとリセット</string>

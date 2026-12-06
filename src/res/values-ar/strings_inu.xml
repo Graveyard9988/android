@@ -255,10 +255,15 @@
     <string name="InuBackgroundServiceHideNotification">إخفاء إشعار الخدمة</string>
     <string name="InuBackgroundServiceHideNotificationInfo">يفتح إعدادات النظام لهذا الإشعار. إيقافه يخفيه بينما تستمر الخدمة بالعمل.</string>
     <string name="InuBackgroundServiceInfo">تُبقي التطبيق متصلاً في الخلفية لتصل الإشعارات في وقتها، حتى بدون خدمات Google.</string>
+    <string name="InuBackupArchiveLimitsApply">تطبيق الحدود</string>
+    <string name="InuBackupArchiveLimitsKeep">الإبقاء على الحالية</string>
+    <string name="InuBackupArchiveLimitsMessage">تفرض هذه النسخة الاحتياطية حدوداً أكثر صرامة للأرشيف:\n\n%1$s\n\nقد تُحذف الرسائل أو الوسائط المؤرشفة الأقدم نهائياً عند التنظيف التالي.</string>
+    <string name="InuBackupArchiveLimitsTitle">حدود أرشيف أكثر صرامة</string>
     <string name="InuBackupExport">تصدير الإعدادات</string>
     <string name="InuBackupExportError">فشل تصدير الإعدادات: %1$s</string>
     <string name="InuBackupImport">استيراد الإعدادات</string>
     <string name="InuBackupImportBadFormat">الملف ليس نسخة احتياطية صالحة للإعدادات</string>
+    <string name="InuBackupImportFailed">فشل استيراد الإعدادات</string>
     <string name="InuBackupImportNoChanges">هذا الملف يطابق إعداداتك الحالية</string>
     <string name="InuBackupImportSheetApply">نعم، تطبيق</string>
     <string name="InuBackupImportSheetCancel">لا، ترك كما هي</string>
@@ -271,10 +276,27 @@
         <item quantity="zero">لن يُطبَّق أي تغيير على الإعدادات الحالية.</item>
     </plurals>
     <string name="InuBackupImportSheetReplace">استبدال كل الإعدادات</string>
+    <plurals name="InuBackupImportSheetReplaceChanges">
+        <item quantity="zero">استبدال جميع الإعدادات لن يغيّر أي إعداد.</item>
+        <item quantity="one">استبدال جميع الإعدادات سيؤثر في إعداد واحد (**%1$d**).</item>
+        <item quantity="two">استبدال جميع الإعدادات سيؤثر في إعدادين (**%1$d**).</item>
+        <item quantity="few">استبدال جميع الإعدادات سيؤثر في **%1$d** إعدادات.</item>
+        <item quantity="many">استبدال جميع الإعدادات سيؤثر في **%1$d** إعداداً.</item>
+        <item quantity="other">استبدال جميع الإعدادات سيؤثر في **%1$d** إعداد.</item>
+    </plurals>
+    <plurals name="InuBackupImportSheetReplaceOnly">
+        <item quantity="zero">لا توجد قيم مختلفة للدمج. استبدال جميع الإعدادات لن يعيد تعيين أي إعداد.</item>
+        <item quantity="one">لا توجد قيم مختلفة للدمج. استبدال جميع الإعدادات سيعيد تعيين إعداد واحد (**%1$d**) إلى الافتراضي.</item>
+        <item quantity="two">لا توجد قيم مختلفة للدمج. استبدال جميع الإعدادات سيعيد تعيين إعدادين (**%1$d**) إلى الافتراضي.</item>
+        <item quantity="few">لا توجد قيم مختلفة للدمج. استبدال جميع الإعدادات سيعيد تعيين **%1$d** إعدادات إلى الافتراضي.</item>
+        <item quantity="many">لا توجد قيم مختلفة للدمج. استبدال جميع الإعدادات سيعيد تعيين **%1$d** إعداداً إلى الافتراضي.</item>
+        <item quantity="other">لا توجد قيم مختلفة للدمج. استبدال جميع الإعدادات سيعيد تعيين **%1$d** إعداد إلى الافتراضي.</item>
+    </plurals>
     <string name="InuBackupImportSheetTitle">هل أنت متأكد أنك تريد تطبيق هذه الإعدادات؟</string>
     <string name="InuBackupImportSuccess">تم استيراد %1$d إعداد</string>
     <string name="InuBackupReset">إعادة تعيين الإعدادات</string>
-    <string name="InuBackupResetConfirm">ستُعاد جميع إعدادات entinyGram إلى قيمها الافتراضية. تبقى محادثاتك وحساباتك وإعدادات Telegram الخاصة كما هي.\n\nلا يمكن التراجع عن هذا.</string>
+    <string name="InuBackupResetConfirm">ستُعاد جميع إعدادات entinyGram (بما في ذلك المترجم النشط) إلى قيمها الافتراضية. تبقى محادثاتك وحساباتك ومفاتيح API المحفوظة ومزودو الذكاء الاصطناعي وروابط الأدوار وبوابة UnifiedPush ورموز المرور والوكلاء وإعدادات المزامنة السحابية كما هي.\n\nلا يمكن التراجع عن هذا.</string>
+    <string name="InuBackupResetFailed">تعذرت إعادة تعيين الإعدادات</string>
     <string name="InuBackupResetNoChanges">الإعدادات على قيمها الافتراضية بالفعل</string>
     <string name="InuBackupResetSuccess">تمت إعادة تعيين %1$d إعداد</string>
     <string name="InuBackupSettings">النسخ الاحتياطي &amp; إعادة التعيين</string>

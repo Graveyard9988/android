@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import desu.inugram.helpers.ProcessTextConfig
+import desu.inugram.helpers.ReleaseDefaultsFreeze
 import desu.inugram.helpers.chat.DoubleTapActionHelper
 import desu.inugram.helpers.chat.PinnedReactionsHelper
 import desu.inugram.helpers.dialogs.LinkedChatsHelper
@@ -31,6 +32,7 @@ object InuConfig {
     fun load(context: Context) {
         prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         FontConfig.register() // entiny: ensure config items register before load
+        ReleaseDefaultsFreeze.applyIfNeeded(context, prefs)
         ConfigSanitizer.loadAll(prefs, _items)
         migrateDialogsFab()
         migrateCenterTitleDialogs()
@@ -1903,7 +1905,7 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     // entiny: push through a UnifiedPush distributor (ntfy etc.) instead of Firebase
     @JvmField
     val UNIFIED_PUSH = BoolItem("unified_push", false)
-    val UNIFIED_PUSH_GATEWAY = StringItem("unified_push_gateway", "https://p2p.belloworld.it/")
+    val UNIFIED_PUSH_GATEWAY = StringItem("unified_push_gateway", "https://p2p.belloworld.it/", exportable = false)
 
     @JvmField
     val FOREGROUND_PUSH_SERVICE = BoolItem("foreground_push_service", false)
@@ -1960,7 +1962,7 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     val CLOUD_SYNC_ACCOUNT_ID = LongItem("cloud_sync_account_id", 0L, exportable = false)
 
     @JvmField
-    val CLOUD_SYNC_AUTO = BoolItem("cloud_sync_auto", false)
+    val CLOUD_SYNC_AUTO = BoolItem("cloud_sync_auto", false, exportable = false)
 
     @JvmField
     val CLOUD_SYNC_AUTO_USER_SET = BoolItem("cloud_sync_auto_user_set", false, exportable = false)
@@ -2317,4 +2319,6 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
 
     @JvmField
     val WEATHER_LOCATION_ADDRESS = StringItem("weather_location_address", "")
+
+    val RELEASE1_DEFAULTS_FROZEN = BoolItem("entiny_release1_defaults_frozen", false, exportable = false)
 }

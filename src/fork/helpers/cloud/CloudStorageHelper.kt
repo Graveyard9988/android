@@ -2,76 +2,80 @@ package desu.inugram.helpers.cloud
 
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import desu.inugram.helpers.WebAppHelper
 import org.telegram.messenger.AccountInstance
 import org.telegram.messenger.AndroidUtilities
-import org.telegram.messenger.Utilities
+import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.TLRPC
 import org.telegram.tgnet.tl.TL_bots
-import desu.inugram.helpers.WebAppHelper
+import java.lang.reflect.Type
 
 object CloudStorageHelper {
-    private val gson = Gson()
-    private val mapType = object : TypeToken<HashMap<String, String>>() {}.type
+    private val gson: Gson by lazy { Gson() }
+    private val mapType: Type by lazy { object : TypeToken<HashMap<String, String>>() {}.type }
 
-    fun setItem(account: Int, key: String, value: String, callback: Utilities.Callback2<String, String>?) {
-        invoke(account, "saveStorageValue", gson.toJson(mapOf("key" to key, "value" to value)), callback)
-    }
+    fun setItem(op: CloudSettingsHelper.CloudOp, key: String, value: String, callback: ((String?, String?) -> Unit)? = null) =
+        invoke(op, "saveStorageValue", gson.toJson(mapOf("key" to key, "value" to value)), callback = callback)
 
-    fun getItem(account: Int, key: String, callback: Utilities.Callback2<String, String>) {
-        getItems(account, arrayOf(key)) { res, error ->
-            callback.run(res?.get(key), error)
-        }
-    }
+    fun getItem(op: CloudSettingsHelper.CloudOp, key: String, callback: (String?, String?) -> Unit) =
+        getItems(op, arrayOf(key)) { res, error -> callback(res?.get(key), error) }
 
-    fun getItems(account: Int, keys: Array<String>, callback: Utilities.Callback2<HashMap<String, String>, String>) {
-        invoke(account, "getStorageValues", gson.toJson(mapOf("keys" to keys))) { res, error ->
-            if (error != null) return@invoke callback.run(null, error)
+    fun getItems(op: CloudSettingsHelper.CloudOp, keys: Array<String>, callback: (HashMap<String, String>?, String?) -> Unit) {
+        invoke(op, "getStorageValues", gson.toJson(mapOf("keys" to keys))) { res, error ->
+            if (error != null) return@invoke callback(null, error)
             try {
-                callback.run(gson.fromJson(res, mapType), null)
+                val parsed: HashMap<String, String>? = gson.fromJson(res, mapType)
+                callback(parsed, null)
             } catch (e: Exception) {
-                callback.run(null, e.message)
+                callback(null, e.message)
             }
         }
     }
 
-    fun removeItems(account: Int, keys: Array<String>, callback: Utilities.Callback2<String, String>?) {
-        invoke(account, "deleteStorageValues", gson.toJson(mapOf("keys" to keys)), callback)
-    }
+    fun removeItems(op: CloudSettingsHelper.CloudOp, keys: Array<String>, callback: ((String?, String?) -> Unit)? = null) =
+        invoke(op, "deleteStorageValues", gson.toJson(mapOf("keys" to keys)), callback = callback)
 
-    fun getKeys(account: Int, callback: Utilities.Callback2<Array<String>, String>) {
-        invoke(account, "getStorageKeys", "{}") { res, error ->
-            if (error != null) return@invoke callback.run(null, error)
+    fun getKeys(op: CloudSettingsHelper.CloudOp, callback: (Array<String>?, String?) -> Unit) {
+        invoke(op, "getStorageKeys", "{}") { res, error ->
+            if (error != null) return@invoke callback(null, error)
             try {
-                callback.run(gson.fromJson(res, Array<String>::class.java), null)
+                val parsed: Array<String>? = gson.fromJson(res, Array<String>::class.java)
+                callback(parsed, null)
             } catch (e: Exception) {
-                callback.run(null, e.message)
+                callback(null, e.message)
             }
         }
     }
 
     private fun invoke(
-        account: Int,
+        op: CloudSettingsHelper.CloudOp,
         method: String,
         data: String,
-        callback: Utilities.Callback2<String, String>?,
-    ) = invoke(account, method, data, callback, true)
-
-    private fun invoke(
-        account: Int,
-        method: String,
-        data: String,
-        callback: Utilities.Callback2<String, String>?,
-        allowResolve: Boolean,
+        allowResolve: Boolean = true,
+        callback: ((String?, String?) -> Unit)?,
     ) {
+        if (!op.alive()) {
+            op.cancel()
+            return
+        }
+        val account = op.session.account
         val acc = AccountInstance.getInstance(account)
         val bot = acc.messagesController.getUser(WebAppHelper.HELPER_BOT_ID)
         if (bot == null) {
             if (allowResolve) {
-                acc.messagesController.userNameResolver.resolve(WebAppHelper.HELPER_BOT_USERNAME) {
-                    invoke(account, method, data, callback, false)
+                val cancelResolve = acc.messagesController.userNameResolver.resolve(WebAppHelper.HELPER_BOT_USERNAME) {
+                    op.cancelInFlight = null
+                    if (!op.alive()) {
+                        op.cancel()
+                        return@resolve
+                    }
+                    invoke(op, method, data, allowResolve = false, callback = callback)
+                }
+                if (cancelResolve != null && op.alive()) {
+                    op.cancelInFlight = { cancelResolve.run() }
                 }
             } else {
-                callback?.run(null, "USER_NOT_FOUND")
+                callback?.invoke(null, "USER_NOT_FOUND")
             }
             return
         }
@@ -80,15 +84,23 @@ object CloudStorageHelper {
         req.custom_method = method
         req.params = TLRPC.TL_dataJSON()
         req.params.data = data
-        acc.connectionsManager.sendRequest(req) { res, error ->
+        val reqId = acc.connectionsManager.sendRequest(req) { res, error ->
             AndroidUtilities.runOnUIThread {
+                op.cancelInFlight = null
+                if (!op.alive()) {
+                    op.cancel()
+                    return@runOnUIThread
+                }
                 if (callback == null) return@runOnUIThread
                 when {
-                    error != null -> callback.run(null, error.text)
-                    res is TLRPC.TL_dataJSON -> callback.run(res.data, null)
-                    else -> callback.run(null, null)
+                    error != null -> callback(null, error.text)
+                    res is TLRPC.TL_dataJSON -> callback(res.data, null)
+                    else -> callback(null, null)
                 }
             }
+        }
+        if (reqId != 0) {
+            op.cancelInFlight = { ConnectionsManager.getInstance(account).cancelRequest(reqId, true) }
         }
     }
 }

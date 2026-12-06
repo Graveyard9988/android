@@ -256,10 +256,15 @@
     <string name="InuBackgroundServiceHideNotification">Hide service notification</string>
     <string name="InuBackgroundServiceHideNotificationInfo">Opens the system settings for this notification. Turning it off hides it while the service keeps running.</string>
     <string name="InuBackgroundServiceInfo">Keeps the app connected in the background so notifications arrive on time, even without Google services.</string>
+    <string name="InuBackupArchiveLimitsApply">Apply limits</string>
+    <string name="InuBackupArchiveLimitsKeep">Keep current</string>
+    <string name="InuBackupArchiveLimitsMessage">This backup sets stricter archive limits:\n\n%1$s\n\nOlder archived messages or media may be permanently removed on the next cleanup.</string>
+    <string name="InuBackupArchiveLimitsTitle">Stricter archive limits</string>
     <string name="InuBackupExport">Export settings</string>
     <string name="InuBackupExportError">Failed to export settings: %1$s</string>
     <string name="InuBackupImport">Import settings</string>
     <string name="InuBackupImportBadFormat">File is not a valid settings backup</string>
+    <string name="InuBackupImportFailed">Failed to import settings</string>
     <string name="InuBackupImportNoChanges">This file matches your current settings</string>
     <string name="InuBackupImportSheetApply">Yes, apply</string>
     <string name="InuBackupImportSheetCancel">No, leave as is</string>
@@ -268,10 +273,19 @@
         <item quantity="other">**%1$d** changes will be applied to the current settings.</item>
     </plurals>
     <string name="InuBackupImportSheetReplace">Replace all settings</string>
+    <plurals name="InuBackupImportSheetReplaceChanges">
+        <item quantity="one">Replacing all settings will affect **%1$d** setting.</item>
+        <item quantity="other">Replacing all settings will affect **%1$d** settings.</item>
+    </plurals>
+    <plurals name="InuBackupImportSheetReplaceOnly">
+        <item quantity="one">No values differ to merge. Replacing all settings will reset **%1$d** setting to default.</item>
+        <item quantity="other">No values differ to merge. Replacing all settings will reset **%1$d** settings to defaults.</item>
+    </plurals>
     <string name="InuBackupImportSheetTitle">Are you sure you want to apply these settings?</string>
     <string name="InuBackupImportSuccess">Imported %1$d settings</string>
     <string name="InuBackupReset">Reset settings</string>
-    <string name="InuBackupResetConfirm">All entinyGram settings will be reset to their default values. Your chats, accounts, and Telegram\'s own settings stay the same.\n\nThis cannot be undone.</string>
+    <string name="InuBackupResetConfirm">All entinyGram settings (including the active translator) will be reset to their default values. Your chats, accounts, saved API keys, AI providers and role bindings, UnifiedPush gateway, passcodes, proxies, and cloud sync settings stay the same.\n\nThis cannot be undone.</string>
+    <string name="InuBackupResetFailed">Failed to reset settings</string>
     <string name="InuBackupResetNoChanges">Settings are already at their defaults</string>
     <string name="InuBackupResetSuccess">Reset %1$d settings</string>
     <string name="InuBackupSettings">Backup &amp; reset</string>

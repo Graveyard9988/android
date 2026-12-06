@@ -168,6 +168,7 @@ object InuHooks {
         TranscribeHelper.resetSlot(account)
         RestrictedReferenceSender.resetSlot(account)
         RestrictedFeaturesHelper.resetSlot(account)
+        CloudSettingsHelper.resetSlot(account)
         // #if PLUGINS
         PluginCompose.resetSlot(account)
         PluginSentFiles.resetSlot(account)
@@ -255,7 +256,7 @@ object InuHooks {
             ApkInstaller.dismissInstalledNotification()
         }
         Utilities.globalQueue.postRunnable {
-            CloudSettingsHelper.attachAutoSyncListener()
+            CloudSettingsHelper.syncAutoSyncListener()
             ProxyVpnHelper.init(context)
             UrlCleanerHelper.preload()
         }

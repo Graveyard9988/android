@@ -255,10 +255,15 @@
     <string name="InuBackgroundServiceHideNotification">Скрыть уведомление службы</string>
     <string name="InuBackgroundServiceHideNotificationInfo">Открывает системные настройки этого уведомления. Если его отключить, оно пропадёт, а служба продолжит работать.</string>
     <string name="InuBackgroundServiceInfo">Держит приложение на связи в фоне, чтобы уведомления приходили вовремя, даже без сервисов Google.</string>
+    <string name="InuBackupArchiveLimitsApply">Применить лимиты</string>
+    <string name="InuBackupArchiveLimitsKeep">Оставить текущие</string>
+    <string name="InuBackupArchiveLimitsMessage">Эта копия задаёт более строгие ограничения архива:\n\n%1$s\n\nБолее старые сохранённые сообщения или медиа могут быть безвозвратно удалены при следующей очистке.</string>
+    <string name="InuBackupArchiveLimitsTitle">Более строгие лимиты архива</string>
     <string name="InuBackupExport">Экспорт настроек</string>
     <string name="InuBackupExportError">Не удалось экспортировать настройки: %1$s</string>
     <string name="InuBackupImport">Импорт настроек</string>
     <string name="InuBackupImportBadFormat">Некорректный файл резервной копии</string>
+    <string name="InuBackupImportFailed">Не удалось импортировать настройки</string>
     <string name="InuBackupImportNoChanges">Настройки совпадают с текущими</string>
     <string name="InuBackupImportSheetApply">Да, применить</string>
     <string name="InuBackupImportSheetCancel">Нет, оставить как есть</string>
@@ -269,10 +274,23 @@
         <item quantity="other">Будет применено **%1$d** изменений к текущим настройкам.</item>
     </plurals>
     <string name="InuBackupImportSheetReplace">Заменить все настройки</string>
+    <plurals name="InuBackupImportSheetReplaceChanges">
+        <item quantity="one">Замена всех настроек затронет **%1$d** настройку.</item>
+        <item quantity="few">Замена всех настроек затронет **%1$d** настройки.</item>
+        <item quantity="many">Замена всех настроек затронет **%1$d** настроек.</item>
+        <item quantity="other">Замена всех настроек затронет **%1$d** настроек.</item>
+    </plurals>
+    <plurals name="InuBackupImportSheetReplaceOnly">
+        <item quantity="one">Новых значений для объединения нет. Замена всех настроек сбросит **%1$d** настройку до стандартной.</item>
+        <item quantity="few">Новых значений для объединения нет. Замена всех настроек сбросит **%1$d** настройки до стандартных.</item>
+        <item quantity="many">Новых значений для объединения нет. Замена всех настроек сбросит **%1$d** настроек до стандартных.</item>
+        <item quantity="other">Новых значений для объединения нет. Замена всех настроек сбросит **%1$d** настроек до стандартных.</item>
+    </plurals>
     <string name="InuBackupImportSheetTitle">Вы уверены, что хотите применить эти настройки?</string>
     <string name="InuBackupImportSuccess">Импортировано настроек: %1$d</string>
     <string name="InuBackupReset">Сбросить настройки</string>
-    <string name="InuBackupResetConfirm">Все настройки entinyGram будут сброшены до значений по умолчанию. Ваши чаты, аккаунты и собственные настройки Telegram останутся неизменными.\n\nЭто действие нельзя отменить.</string>
+    <string name="InuBackupResetConfirm">Все настройки entinyGram (включая активный переводчик) будут сброшены до значений по умолчанию. Ваши чаты, аккаунты, сохранённые API-ключи, провайдеры ИИ с привязками ролей, шлюз UnifiedPush, код-пароли, прокси и настройки облачной синхронизации останутся неизменными.\n\nЭто действие нельзя отменить.</string>
+    <string name="InuBackupResetFailed">Не удалось сбросить настройки</string>
     <string name="InuBackupResetNoChanges">Настройки уже имеют значения по умолчанию</string>
     <string name="InuBackupResetSuccess">Сброшено %1$d настроек</string>
     <string name="InuBackupSettings">Резервная копия и сброс</string>

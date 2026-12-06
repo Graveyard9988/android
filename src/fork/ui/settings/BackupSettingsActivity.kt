@@ -15,7 +15,9 @@ import desu.inugram.helpers.SharePicker
 import desu.inugram.helpers.cloud.SettingsBackupHelper
 import desu.inugram.ui.createAccountPopup
 import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.FileLog
 import org.telegram.messenger.LocaleController
+import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.UserObject
@@ -30,8 +32,11 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-class BackupSettingsActivity : SettingsPageActivity() {
-    private var syncAccount: Int = -1
+class BackupSettingsActivity : SettingsPageActivity(), NotificationCenter.NotificationCenterDelegate {
+    private var syncSession: CloudSettingsHelper.CloudSession? = null
+    private val syncAccount: Int get() = syncSession?.account ?: -1
+    private var observedAccount: Int = -1
+    private var activeOp: CloudSettingsHelper.CloudOp? = null
     private var cloudTs: Long = 0L
     private var loading: Boolean = false
     private var hasBackup: Boolean = false
@@ -41,22 +46,133 @@ class BackupSettingsActivity : SettingsPageActivity() {
     override fun getTitle(): CharSequence = LocaleController.getString(R.string.InuBackupSettings)
 
     override fun createView(context: Context): View {
-        var stored = InuConfig.CLOUD_SYNC_ACCOUNT_ID.value
-        if (stored == 0L) {
-            stored = UserConfig.getInstance(UserConfig.selectedAccount).clientUserId
-            InuConfig.CLOUD_SYNC_ACCOUNT_ID.value = stored
+        cancelActiveOp()
+        cloudCard = null
+        val existing = syncSession
+        val session = if (existing != null && CloudSettingsHelper.isSessionValid(existing)) {
+            existing
+        } else {
+            val stored = InuConfig.CLOUD_SYNC_ACCOUNT_ID.value
+            if (stored == 0L) {
+                CloudSettingsHelper.sessionForAccount(UserConfig.selectedAccount)?.also {
+                    InuConfig.CLOUD_SYNC_ACCOUNT_ID.value = it.userId
+                }
+            } else {
+                CloudSettingsHelper.resolveSession(stored)
+            }
         }
-        syncAccount = resolveAccount(stored)
+        bindSession(session)
         val view = super.createView(context)
         reloadFromCloud()
         return view
     }
 
-    private fun resolveAccount(userId: Long): Int {
-        if (userId == 0L) return -1
-        return activeAccountIndices().firstOrNull {
-            UserConfig.getInstance(it).clientUserId == userId
-        } ?: -1
+    override fun onResume() {
+        super.onResume()
+        val current = syncSession
+        if (current != null && !CloudSettingsHelper.isSessionValid(current)) {
+            cancelActiveOp()
+            dismissCurrentDialog()
+            bindSession(CloudSettingsHelper.resolveSession(InuConfig.CLOUD_SYNC_ACCOUNT_ID.value))
+            reloadFromCloud()
+        }
+    }
+
+    override fun onFragmentDestroy() {
+        cancelActiveOp()
+        detachAccountObservers()
+        syncSession = null
+        cloudCard = null
+        super.onFragmentDestroy()
+    }
+
+    override fun didReceivedNotification(id: Int, account: Int, vararg args: Any?) {
+        if (account != observedAccount) return
+        when (id) {
+            NotificationCenter.appDidLogout -> clearInvalidSession()
+            NotificationCenter.onDatabaseReset -> {
+                cancelActiveOp()
+                dismissCurrentDialog()
+                val current = syncSession
+                val refreshed = current?.let { CloudSettingsHelper.sessionForAccount(it.account) }
+                    ?.takeIf { it.userId == current.userId && it.isTestBackend == current.isTestBackend }
+                bindSession(refreshed)
+                if (!isFinished) reloadFromCloud()
+            }
+        }
+    }
+
+    private fun bindSession(session: CloudSettingsHelper.CloudSession?) {
+        syncSession = session
+        val targetAccount = session?.account ?: -1
+        if (observedAccount == targetAccount) return
+        detachAccountObservers()
+        if (targetAccount >= 0) {
+            val nc = NotificationCenter.getInstance(targetAccount)
+            nc.addObserver(this, NotificationCenter.appDidLogout)
+            nc.addObserver(this, NotificationCenter.onDatabaseReset)
+            observedAccount = targetAccount
+        }
+    }
+
+    private fun detachAccountObservers() {
+        if (observedAccount < 0) return
+        val nc = NotificationCenter.getInstance(observedAccount)
+        nc.removeObserver(this, NotificationCenter.appDidLogout)
+        nc.removeObserver(this, NotificationCenter.onDatabaseReset)
+        observedAccount = -1
+    }
+
+    private fun cancelActiveOp() {
+        val op = activeOp ?: return
+        activeOp = null
+        op.cancel()
+    }
+
+    private fun onOpCancelled() {
+        if (activeOp == null) return
+        activeOp = null
+        if (loading) {
+            loading = false
+            if (!isFinished) refreshList()
+        }
+    }
+
+    private fun clearInvalidSession() {
+        cancelActiveOp()
+        dismissCurrentDialog()
+        bindSession(null)
+        cloudTs = 0L
+        hasBackup = false
+        loading = false
+        if (!isFinished) refreshList()
+    }
+
+    private fun startCloudOp(
+        withLoading: Boolean = true,
+        start: (CloudSettingsHelper.CloudSession) -> CloudSettingsHelper.CloudOp,
+    ) {
+        if (withLoading && loading) return
+        val session = currentValidSession() ?: return
+        cancelActiveOp()
+        if (withLoading) {
+            loading = true
+            refreshList()
+        }
+        val op = start(session)
+        if (op.alive()) {
+            activeOp = op
+        } else if (op.cancelled && loading) {
+            loading = false
+            if (!isFinished) refreshList()
+        }
+    }
+
+    private fun currentValidSession(): CloudSettingsHelper.CloudSession? {
+        val session = syncSession ?: return null
+        if (CloudSettingsHelper.isSessionValid(session)) return session
+        clearInvalidSession()
+        return null
     }
 
     private fun activeAccountIndices(): List<Int> =
@@ -141,6 +257,7 @@ class BackupSettingsActivity : SettingsPageActivity() {
     private fun toggleAutoSync() {
         InuConfig.CLOUD_SYNC_AUTO_USER_SET.value = true
         InuConfig.CLOUD_SYNC_AUTO.toggle()
+        CloudSettingsHelper.syncAutoSyncListener()
         updateCloudCard(animated = true)
     }
 
@@ -193,76 +310,64 @@ class BackupSettingsActivity : SettingsPageActivity() {
         val accounts = activeAccountIndices()
         if (accounts.isEmpty()) return
         createAccountPopup(this, anchor, accounts, syncAccount) { acc ->
-            syncAccount = acc
-            InuConfig.CLOUD_SYNC_ACCOUNT_ID.value = UserConfig.getInstance(acc).clientUserId
+            cancelActiveOp()
+            CloudSettingsHelper.cancelPendingAutoSync()
+            val session = CloudSettingsHelper.sessionForAccount(acc)
+            if (session != null) InuConfig.CLOUD_SYNC_ACCOUNT_ID.value = session.userId
+            bindSession(session)
             reloadFromCloud()
         }.show()
     }
 
     private fun reloadFromCloud() {
+        cancelActiveOp()
         cloudTs = 0L
         hasBackup = false
         loading = false
         refreshList()
-        if (syncAccount < 0) return
-        val acc = syncAccount
-        CloudSettingsHelper.fetchCloudTimestamp(acc) { ts ->
-            if (acc != syncAccount) return@fetchCloudTimestamp
-            cloudTs = ts
-            hasBackup = ts > 0
-            refreshList()
+        startCloudOp(withLoading = false) { session ->
+            CloudSettingsHelper.fetchCloudTimestamp(session, ::onOpCancelled) { ts ->
+                activeOp = null
+                if (isFinished || parentActivity == null) return@fetchCloudTimestamp
+                cloudTs = ts
+                hasBackup = ts > 0
+                refreshList()
+            }
         }
     }
 
-    private fun onSyncClick() {
-        if (syncAccount < 0 || loading) return
-        loading = true
-        refreshList()
-        val acc = syncAccount
-        CloudSettingsHelper.syncToCloud(acc) { ok, error ->
-            if (acc != syncAccount) return@syncToCloud
+    private fun onSyncClick() = startCloudOp { session ->
+        CloudSettingsHelper.syncToCloud(session, ::onOpCancelled) { ok, error ->
+            activeOp = null
+            if (isFinished || parentActivity == null) return@syncToCloud
             loading = false
             if (ok) {
                 cloudTs = System.currentTimeMillis()
                 hasBackup = true
-                if (!InuConfig.CLOUD_SYNC_AUTO_USER_SET.value && !InuConfig.CLOUD_SYNC_AUTO.value) {
-                    InuConfig.CLOUD_SYNC_AUTO.value = true
-                }
             }
             refreshList()
             if (!ok) showError(R.string.InuCloudSyncFailed, error)
         }
     }
 
-    private fun onRestoreClick() {
-        loading = true
-        refreshList()
-        val acc = syncAccount
-        CloudSettingsHelper.restoreFromCloud(acc) { parsed, error ->
-            if (acc != syncAccount) return@restoreFromCloud
+    private fun onRestoreClick() = startCloudOp { session ->
+        CloudSettingsHelper.restoreFromCloud(session, ::onOpCancelled) { parsed, error ->
+            activeOp = null
+            if (isFinished || parentActivity == null) return@restoreFromCloud
             loading = false
             refreshList()
             if (parsed == null) {
                 showError(R.string.InuCloudRestoreFailed, error)
                 return@restoreFromCloud
             }
-            if (parsed.changed == 0) {
-                bulletin().createSimpleBulletin(
-                    R.raw.chats_infotip,
-                    LocaleController.getString(R.string.InuBackupImportNoChanges),
-                ).show()
-                return@restoreFromCloud
-            }
-            SettingsBackupHelper.applyAndPromptRestart(this, parsed)
+            SettingsBackupHelper.showImportConfirm(this, parsed)
         }
     }
 
-    private fun onDeleteClick() {
-        loading = true
-        refreshList()
-        val acc = syncAccount
-        CloudSettingsHelper.deleteCloudBackup(acc) { ok, error ->
-            if (acc != syncAccount) return@deleteCloudBackup
+    private fun onDeleteClick() = startCloudOp { session ->
+        CloudSettingsHelper.deleteCloudBackup(session, ::onOpCancelled) { ok, error ->
+            activeOp = null
+            if (isFinished || parentActivity == null) return@deleteCloudBackup
             loading = false
             if (ok) {
                 cloudTs = 0L
@@ -340,19 +445,15 @@ class BackupSettingsActivity : SettingsPageActivity() {
         val ctx = context ?: parentActivity ?: return
         if (requestCode == REQ_IMPORT) {
             Utilities.globalQueue.postRunnable {
-                val text = try {
-                    ctx.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
-                } catch (_: Exception) {
-                    null
+                val parsed = try {
+                    val text = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
+                    if (text != null) SettingsBackupHelper.parse(text) else SettingsBackupHelper.ParseResult.BadFormat
+                } catch (e: Exception) {
+                    FileLog.e("BackupSettingsActivity: failed to read backup uri", e)
+                    SettingsBackupHelper.ParseResult.BadFormat
                 }
                 AndroidUtilities.runOnUIThread {
-                    if (text == null) {
-                        bulletin().createErrorBulletin(
-                            LocaleController.getString(R.string.InuBackupImportBadFormat)
-                        ).show()
-                        return@runOnUIThread
-                    }
-                    SettingsBackupHelper.showImportConfirm(this, text)
+                    SettingsBackupHelper.showImportConfirm(this, parsed)
                 }
             }
         }
