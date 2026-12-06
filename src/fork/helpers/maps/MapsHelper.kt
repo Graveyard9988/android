@@ -10,7 +10,8 @@ object MapsHelper {
     val hasOsmdroid: Boolean = try {
         val loader = MapsHelper::class.java.classLoader
         // entiny: microG ships its own org.osmdroid.views.MapView in a system jar - only trust ours, and don't initialize it
-        Class.forName("org.osmdroid.views.MapView", false, loader).classLoader === loader
+        Class.forName("org.osmdroid.views.MapView", false, loader).classLoader === loader &&
+            Class.forName("desu.inugram.helpers.maps.osm.OsmdroidMapsProvider", false, loader).classLoader === loader
     } catch (e: Throwable) {
         false
     }

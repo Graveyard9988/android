@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index d4463a3211..5795f79028 100644
+index d4463a3211..c6d83f385b 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -243,7 +243,7 @@ android {
+@@ -243,10 +243,10 @@ android {
      ndkVersion "27.2.12479018"
  
      sourceSets.main.jniLibs.srcDirs = ['./jni/']
@@ -10,7 +10,11 @@ index d4463a3211..5795f79028 100644
 +    sourceSets.main.kotlin.srcDir inuGeneratedSources.get().asFile
  
      // inu
-     sourceSets.main.java.srcDirs += 'src/main/kotlin-osmdroid'
+-    sourceSets.main.java.srcDirs += 'src/main/kotlin-osmdroid'
++    sourceSets.main.kotlin.srcDir 'src/main/kotlin-osmdroid'
+     // end inu
+ 
+     externalNativeBuild {
 @@ -292,9 +292,6 @@ android {
                  arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-26' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
                  arguments += ["-DINU_RUST_BUNDLE_DIR=${inuRustBundleDir.absolutePath.replace('\\', '/')}"]

@@ -19,8 +19,8 @@ internal const val ATTRIBUTION_OSM =
 internal const val ATTRIBUTION_SATELLITE = """Powered by <a href="https://www.esri.com/">Esri</a>"""
 
 /**
- * Pure-Java OSM renderer (osmdroid) — the default map provider.
- * that carries no native `.so` payload. Selected via `InuConfig.MAP_PROVIDER == OSM_LITE` (the default).
+ * Pure-Java OSM renderer (osmdroid) carrying no native `.so` payload.
+ * Selected via `InuConfig.MAP_PROVIDER == OSM_LITE`.
  */
 class OsmdroidMapsProvider : IMapsProvider {
 

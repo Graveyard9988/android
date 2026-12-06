@@ -237,7 +237,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE151 | entiny scanner | active | local plugin checks before installation, with a findings report and automatic blocking for critical results. |
 | FE152 | experimental proxy page | active | ping all and delete failed proxies, proxy list menu with copy and share all links, save a proxy without connecting, custom proxy link sheet with status check, aggressive rotation, all off by default<br>· **websocket tunnel** — connect through Telegram Web endpoints, no third-party servers; excluded from settings backups - *inspired by [tg-ws-proxy](https://github.com/Flowseal/tg-ws-proxy) (@Flowseal) and [NimarkoGram](https://github.com/Ettacent/NimarkoGram)*<br>· **block direct connections** — extra requests go only through your SOCKS5 proxy |
 | FE153 | plugin market | active | themed catalog with filters, version badges, authors and tags, a dedicated page and automatic sdk installation |
-| FE154 | osmdroid map view | active | pure-java openstreetmap renderer replacing maplibre, about 12 MB less native code |
+| FE154 | osmdroid map view | active | optional pure-java openstreetmap renderer replacing maplibre, about 12 MB less native code |
 | FE155 | **faster cold start** | active | **faster cold start**, locale caching and a smaller apk without android auto |
 | FE156 | adaptive faster uploads | active | adjusts the number of parallel upload requests based on how quickly the server acknowledges file parts |
 | FE157 | memory | active | image caches freed shortly after minimize, closed chats and photo viewers no longer leak through the emoji panel |
@@ -303,7 +303,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 | FI027 | export/import settings to/from json file | inherited | export/import settings to/from json file |
 | FI028 | cloud sync of settings via web app storage api | inherited | cloud sync of settings via web app storage api |
 | FI029 | search and deeplinks for fork settings | inherited | search and deeplinks for fork settings |
-| FI030 | map view | inherited | defaults to OSM Lite (osmdroid raster maps) |
+| FI030 | map view | inherited | defaults to Google Maps; optional OSM Lite (osmdroid raster maps) |
 | FI031 | customizable map preview provider | inherited | customizable map preview provider |
 | FI032 | in-app updater - *ported from… | inherited | in-app updater - *ported from [Nekogram](https://github.com/Nekogram/Nekogram)* |
 | FI033 | crash report sheet | inherited | 🐶 crash report sheet: catches uncaught exceptions, offers to share the log on next launch, posts a tap-to-restart notification |

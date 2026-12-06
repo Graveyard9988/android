@@ -1857,7 +1857,7 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     @JvmField
     val NOTIFICATION_ICON = NotificationIconItem()
 
-    class MapProviderItem : IntItem("map_provider", OSM_LITE) {
+    class MapProviderItem : IntItem("map_provider", GOOGLE) {
         // entiny: a plugin's tile source only exists on the osmdroid map, the stored choice stays untouched
         override var value: Int
             get() = if (desu.inugram.helpers.maps.EntinyMapTiles.active != null) OSM_LITE else super.value
