@@ -1399,6 +1399,9 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     val CHAT_PREVIEW_BUTTONS = BoolItem("chat_preview_buttons", false)
 
     @JvmField
+    val CHAT_PREVIEW_SHEET = BoolItem("chat_preview_sheet", false)
+
+    @JvmField
     val VOICE_SKIP_IN_SESSION = BoolItem("voice_skip_in_session", false)
 
     @JvmField
