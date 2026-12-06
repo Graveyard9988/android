@@ -57,10 +57,26 @@ index f63e6a8dbc..a320954b14 100644
                  }
                  fileInfoList.add(new FileInfoInternal(fileEntry));
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
-index 2c5c08ce85..a9547e33e3 100644
+index 0ffaea9e8e..a9547e33e3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
-@@ -1800,6 +1800,9 @@ public class FileLoader extends BaseController {
+@@ -1353,6 +1353,7 @@ public class FileLoader extends BaseController {
+                     File encCacheRes = new File(cacheRes.getPath() + ".enc");
+                     if (encCacheRes.exists()) return encCacheRes;
+                 }
++                if (!res.exists()) return desu.inugram.helpers.archive.ArchiveMediaHelper.restoreArchived(currentAccount, message, res);
+                 return res;
+             } else if (MessageObject.getMedia(message) instanceof TLRPC.TL_messageMediaPhoto) {
+                 ArrayList<TLRPC.PhotoSize> sizes = MessageObject.getMedia(message).photo.sizes;
+@@ -1369,6 +1370,7 @@ public class FileLoader extends BaseController {
+                             File encCacheRes = new File(cacheRes.getPath() + ".enc");
+                             if (encCacheRes.exists()) return encCacheRes;
+                         }
++                        if (!res.exists()) return desu.inugram.helpers.archive.ArchiveMediaHelper.restoreArchived(currentAccount, message, res);
+                         return res;
+                     }
+                 }
+@@ -1798,6 +1800,9 @@ public class FileLoader extends BaseController {
          fileLoaderQueue.postRunnable(() -> {
              for (int a = 0; a < files.size(); a++) {
                  File file = files.get(a);

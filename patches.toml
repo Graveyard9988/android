@@ -1340,11 +1340,6 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-08-20T00:45:08+03:00"
 message = "Force calls to relay through Telegram's servers instead of P2P"
 
-[patches."privacy/suppress-screenshot-notification.patch"]
-author = "Oleksii Kulinich entaytion@gmail.com"
-date = "2026-08-20T01:29:27+03:00"
-message = "Don't notify the other side when you screenshot a secret chat"
-
 [patches."chat/open-by-user-id.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-08-20T00:00:00+03:00"
@@ -1564,11 +1559,6 @@ message = "Display Ultra HDR images on supported screens"
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-10-21T12:24:57+03:00"
 message = "Add option to send any gallery video as a round video note"
-
-[patches."dialogs/folders-tabs.patch"]
-author = "Oleksii Kulinich entaytion@gmail.com"
-date = "2026-10-07T12:57:59+03:00"
-message = "Folder tabs: keep drawer options menu, empty folder on switch, iOS chats tab first folder and remember selected folder."
 
 [patches."dialogs/ios-bottom-navigation-bar.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
@@ -2015,16 +2005,6 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-09-09T16:01:53+03:00"
 message = "Send premium custom emoji as local emoji links"
 
-[patches."settings/settings-search-uppercase.patch"]
-author = "Oleksii Kulinich entaytion@gmail.com"
-date = "2026-09-09T16:16:55+03:00"
-message = "Fix settings search finding nothing for a capitalised query"
-
-[patches."premium/badge-tap-bulletin.patch"]
-author = "Oleksii Kulinich entaytion@gmail.com"
-date = "2026-09-09T16:22:18+03:00"
-message = "Show an info bulletin when tapping a dev badge in a profile"
-
 [patches."chat/chat-menu-live-reorder.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-09-09T17:40:19+03:00"
@@ -2044,11 +2024,6 @@ message = "Pin implicit %s/%d format args to explicit positions in strings.xml"
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-10-07T12:58:00+03:00"
 message = "Show premium badges in chat titles and dialogs"
-
-[patches."archive/restore-archived-media.patch"]
-author = "Oleksii Kulinich entaytion@gmail.com"
-date = "2026-09-12T18:03:38+03:00"
-message = "preserve and restore archived media"
 
 [patches."feed/feed-menu-entry.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
@@ -2074,11 +2049,6 @@ message = "Fast binary cache and eliminate redundant reload in LocaleController"
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-09-14T11:22:54+03:00"
 message = "Guard against messages without a formatting list"
-
-[patches."privacy/chat-media-fixes.patch"]
-author = "Oleksii Kulinich entaytion@gmail.com"
-date = "2026-09-21T13:47:44+03:00"
-message = "Chat media: burn voice and round messages, refresh expired media."
 
 [patches."chat/instant-mark-reactions-read.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
@@ -2109,11 +2079,6 @@ message = "Input message translation and enter view actions"
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-09-20T23:05:51+03:00"
 message = "Add a custom folder icon picker to the folder editor."
-
-[patches."privacy/one-time-peek.patch"]
-author = "Oleksii Kulinich entaytion@gmail.com"
-date = "2026-09-21T12:52:34+03:00"
-message = "burn once-view media after saving a copy"
 
 [patches."chat/no-forward-selection-cap.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
@@ -2404,11 +2369,6 @@ message = "Dialog cell: hide message preview and iOS chat list."
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-10-16T14:41:50+03:00"
 message = "light status bar icons on android 15"
-
-[patches."chat/reply-quote-command-color.patch"]
-author = "Oleksii Kulinich entaytion@gmail.com"
-date = "2026-10-16T23:48:14+03:00"
-message = "bot command color in reply quotes"
 
 [patches."media/next-audio-controls.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
@@ -2820,11 +2780,6 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-11-02T01:36:19+02:00"
 message = "Add a toggle to hide the online indicator everywhere"
 
-[patches."chat/forbidden-record-button-mode.patch"]
-author = "Oleksii Kulinich entaytion@gmail.com"
-date = "2026-11-02T15:11:10+02:00"
-message = "show the dimmed voice icon when voice and round video are both forbidden"
-
 [patches."media/gif-recycle-interrupt.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-11-02T15:14:52+02:00"
@@ -3015,11 +2970,6 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-09-09T16:14:55+03:00"
 message = "Add a left-drawable click slot to SimpleTextView, mirroring the existing right one"
 
-[patches."appearance/glass-glare-styles.patch"]
-author = "Oleksii Kulinich entaytion@gmail.com"
-date = "2026-11-05T12:48:54+02:00"
-message = "[+] glass glare styles"
-
 [patches."bugfix/reaction-read-sync.patch"]
 author = "alina sireneva alina@tei.pet"
 date = "2026-10-10T03:34:51+02:00"
@@ -3029,16 +2979,6 @@ message = "various fixes for stale unread reactions"
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-11-12T16:50:34+02:00"
 message = "Add the iOS-style input bar and keep its layout and glass lightweight."
-
-[patches."chat/action-button-style.patch"]
-author = "Oleksii Kulinich entaytion@gmail.com"
-date = "2026-11-19T17:26:08+02:00"
-message = "Apply the chosen action button style to the send button, the voice button and the rich editor send button."
-
-[patches."chat/ios-voice-icon-state.patch"]
-author = "Oleksii Kulinich entaytion@gmail.com"
-date = "2026-11-19T17:26:09+02:00"
-message = "Keep the voice and video icon in sync when its state is reapplied without animation."
 
 [patches."appearance/no-vibration.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
@@ -3069,11 +3009,6 @@ message = "Show live media conversion and upload progress"
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-11-09T15:20:47+02:00"
 message = "Follow Android font scaling for messages"
-
-[patches."chat/menu-backdrop-blur-strength.patch"]
-author = "Oleksii Kulinich entaytion@gmail.com"
-date = "2026-11-09T22:16:06+02:00"
-message = "Adjust blur behind message menus"
 
 [patches."premium/stories-premium-badge-overlap.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
@@ -3375,11 +3310,6 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-11-19T16:58:36+02:00"
 message = "Fade the shared chat blur beneath the iOS header."
 
-[patches."network/proxy-rotation-fix.patch"]
-author = "Oleksii Kulinich entaytion@gmail.com"
-date = "2026-11-20T23:25:40+02:00"
-message = "Keep proxy rotation alive when a check never returns or every proxy fails, and fix the enabled condition."
-
 [patches."network/proxy-settings.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-11-20T23:57:57+02:00"
@@ -3619,11 +3549,6 @@ message = "fix: tapping links or spoilers in news posts lights up the whole row"
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-02T23:33:40+02:00"
 message = "Highlight and convert prices in messages."
-
-[patches."premium/reaction-premium-limit.patch"]
-author = "Oleksii Kulinich entaytion@gmail.com"
-date = "2026-12-05T02:37:33+02:00"
-message = "Use the real Premium tier for the reaction limit."
 
 [patches."privacy/ghost-live-anonymous.patch"]
 author = "entinyGram entinygram@users.noreply.github.com"

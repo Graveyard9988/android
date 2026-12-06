@@ -24,10 +24,10 @@ index a2bd0f76a4..a9bde86ee3 100644
          bottomChannelButtonsLayout.updateWrappingVisible(animated);
          bottomChannelButtonsLayout.showButton(ChatActivityChannelButtonsLayout.BUTTON_SEARCH, showSearchButton && bottomChannelButtonsLayout.getVisibility() == View.VISIBLE, animated);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 9adfef1fe3..bc07bc3459 100644
+index 5c6c4e3eb7..ff8d48e82f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -15838,6 +15838,15 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -15843,6 +15843,15 @@ public class ChatActivityEnterView extends FrameLayout implements
      }
  
      public void updateGiftButton(boolean animated) {

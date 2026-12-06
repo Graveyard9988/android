@@ -606,7 +606,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E059 | allow-screenshots-stories-fix | merged | fix Allow Screenshots not applying to the story viewer | squashed into a bigger patch (2026-09-27, 9b9750b3e) |
 | E060 | force-relay-calls | active | force calls to relay through Telegram's servers instead of P2P |  |
 | E061 | self-destruct-consolidation | merged | consolidate legacy self-destruct file-cache flag into SAVE_SELF_DESTRUCT_MEDIA | into one self-destruct setting (2026-08-22, 5c5066dc0) |
-| E062 | suppress-screenshot-notification | active | don't notify the other side when you screenshot a secret chat |  |
+| E062 | suppress-screenshot-notification | merged | don't notify the other side when you screenshot a secret chat; merged into allow-screenshots (2026-12-06) |  |
 | E063 | unlimited-fav-stickers | active | remove the local storage cap on favorite stickers and GIFs |  |
 | E064 | unlimited-folder-chats | active | allow folders to include more chats than Telegram's server-side |  |
 | E065 | unlimited-pinned-chats | active | allow extra local chat pins and offer to enable them when the pin limit is reached |  |
@@ -653,12 +653,12 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E106 | translate-debug-logging | removed | add InuTranslate debug logging for banner investigation | temporary diagnostics (2026-09-09, 90b32b651) |
 | E107 | remote-badges | merged | fill bot_verification_icon from the remote badge registry | code cleanup squash (2026-11-02, 565ebf127) |
 | E108 | simple-text-view-right-slot | active | add a second right-drawable slot with its own click target to SimpleTextView |  |
-| E109 | badge-tap-bulletin | active | show an info bulletin when tapping a dev badge in a profile |  |
+| E109 | badge-tap-bulletin | merged | show an info bulletin when tapping a dev badge in a profile; merged into premium-badge-dialogs (2026-12-06) |  |
 | E110 | chat-menu-live-reorder | active | re-apply the chat menu order without reopening the chat |  |
 | E111 | contact-emoji-picker | removed | add emoji picker to contact first/last name fields | dropped in 13.2.1 rebase (2026-11-08, f452a5c3f) |
 | E112 | gitignore-hygiene | merged | ignore local build artifacts CMake leaves behind (.cxx, .kotlin, .local_build_number) | squashed into a bigger patch (2026-09-17, b7b5ac938) |
 | E113 | local-custom-emoji | active | send premium custom emoji as local emoji links |  |
-| E114 | settings-search-uppercase | active | fix settings search finding nothing for a capitalised query |  |
+| E114 | settings-search-uppercase | merged | fix settings search finding nothing for a capitalised query; merged into settings-search-history (2026-12-06) |  |
 | E115 | simple-text-view-left-slot | active | add a left-drawable click slot to SimpleTextView, mirroring the existing right one |  |
 | E116 | translate-banner-overrides | merged | add instant translate banner and ignore-translations-disabled overrides | squashed into a bigger patch (2026-09-17, b7b5ac938) |
 | E117 | translate-optout-without-premium | merged | let non-premium users opt out of the translate bar | squashed into a bigger patch (2026-09-17, b7b5ac938) |
@@ -760,7 +760,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E213 | attach-camera-square | merged | square camera tile in attach gallery | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
 | E214 | feed-chatactivity | removed | embed the feed into ChatActivity search mode | custom feed replaced by Telegram News (2026-12-04, 6c5abd888) |
 | E215 | chat-header-pill-bounds | merged | chat header hidden pill no longer paints over the chat | squashed into a bigger patch (2026-10-13, 85c48cef1) |
-| E216 | restore-archived-media | active | preserve and restore archived media |  |
+| E216 | restore-archived-media | merged | preserve and restore archived media; merged into kept-media (2026-12-06) |  |
 | E217 | save-selected-files | active | save selected files from profile media and search |  |
 | E218 | local-names | active | local names, photos and bios |  |
 | E219 | collapsed-quote-link-highlight | active | collapsed quote link highlight stays inside the quote |  |
@@ -824,7 +824,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E277 | bot-account-updates | active | bot account updates after long gap |  |
 | E278 | hide-dialog-preview | merged | hide last message preview | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
 | E279 | light-status-bar-insets | active | light status bar icons on android 15 |  |
-| E280 | reply-quote-command-color | active | bot command color in reply quotes |  |
+| E280 | reply-quote-command-color | merged | bot command color in reply quotes; merged into reply-background (2026-12-06) |  |
 | E281 | hidden-undeletable-dialogs | merged | keep undeletable dialogs hidden | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
 | E282 | next-audio-controls | active | next audio controls |  |
 | E283 | dialogs-m3-sections | active | material 3 sections in dialogs |  |
@@ -843,7 +843,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E296 | user-info-saver | merged | save user info for non-contacts | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
 | E297 | system-folders-recommended | merged | system folders via recommended folders | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
 | E298 | translate-on-send | merged | translate on send | squashed into `entiny/input-translate` (2026-12-05) |
-| E299 | proxy-rotation-fix | active | keep proxy rotation alive when a check never returns or every proxy fails, and fix the enabled… |  |
+| E299 | proxy-rotation-fix | merged | keep proxy rotation alive when a check never returns or every proxy fails, and fix the enabled…; merged into proxy-settings (2026-12-06) |  |
 | E300 | scheduled-first-message | upstream | keep the first scheduled message button | fixed in a stock patch (2026-10-26, 9396ad1d9) |
 | E301 | photoviewer-stickermaker-npe | active | photo viewer sticker maker crash |  |
 | E302 | wallet-delete-npe | active | wallet delete crash |  |
@@ -866,7 +866,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E319 | save-deleted-chat | merged | save deleted messages: chat and delete hooks | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
 | E320 | save-deleted-core | merged | save deleted messages: core storage hooks | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
 | E321 | save-deleted-ui | merged | save deleted messages: bubble marker and time tap | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
-| E322 | one-time-peek | active | burn once-view media after saving a copy |  |
+| E322 | one-time-peek | merged | burn once-view media after saving a copy; merged into save-self-destruct (2026-12-06) |  |
 | E323 | suggest-emoji-crash | active | emoji suggestion bar crash |  |
 | E324 | ios-chat-list | merged | iOS-style chat list | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
 | E325 | ios-message-menu | active | open the iOS-style message menu and select actions with gestures |  |
@@ -888,7 +888,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E341 | expandable-switch-theme | active | expandable switch colors after theme change |  |
 | E342 | show-online-indicator | active | add a toggle to hide the online indicator everywhere |  |
 | E343 | video-near-end-freeze | merged | fix looping videos freezing when seeking near the end | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
-| E344 | forbidden-record-button-mode | active | show the dimmed voice icon when voice and round video are both forbidden |  |
+| E344 | forbidden-record-button-mode | merged | show the dimmed voice icon when voice and round video are both forbidden; merged into ios-input-bar (2026-12-06) |  |
 | E345 | gif-recycle-interrupt | active | clear a pending interrupt before recycling animated drawables |  |
 | E346 | play-original-video | active | play videos in original quality behind a toggle |  |
 | E347 | disable-overscroll-story | merged | add a toggle to disable pull down to open stories | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
@@ -903,7 +903,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E356 | wallet-engine-source-build | replaced | build patched wallet-engine from source | replaced by inugram's `misc/wallet-engine-source-build`, see I533 (2026-12-05) |
 | E357 | attach-camera-exposure | active | attach camera resolution presets | exposure buttons removed (2026-12-05) |
 | E358 | tablet-mode | active | tablet mode: on, off or automatic |  |
-| E359 | glass-glare-styles | active | glass glare styles |  |
+| E359 | glass-glare-styles | merged | glass glare styles; merged into liquid-glass-controls (2026-12-06) |  |
 | E360 | hide-story-avatars | active | hide story avatars |  |
 | E361 | icon-pack-alpha-cast | dropped | icon pack media menu crash | gone in a merge commit |
 | E362 | ai-compose-hook | merged | answer the stock AI editor with custom endpoints | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
@@ -929,16 +929,16 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E382 | chat-send-restriction-background | active | theme the send restriction background |  |
 | E383 | profile-centered-title-transition | merged | fix centered title transition to profile | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
 | E384 | system-message-font-scale | active | follow Android font scaling for messages |  |
-| E385 | menu-backdrop-blur-strength | active | adjust blur behind message menus |  |
+| E385 | menu-backdrop-blur-strength | merged | adjust blur behind message menus; merged into ios-message-menu (2026-12-06) |  |
 | E386 | attach-photo-layout | active | attach photo layout: square camera and preview caption reorder |  |
 | E387 | chat-dialog-state | active | local pins order, read time and hidden undeletable dialogs |  |
 | E388 | chat-hide-elements | active | chat: hide business bot banner, hide message and hide pinned forever |  |
 | E389 | chat-keyboard | active | chat keyboard: scroll on typing and quote keyboard |  |
-| E390 | chat-media-fixes | active | chat media: burn voice and round messages, refresh expired media |  |
+| E390 | chat-media-fixes | merged | chat media: burn voice and round messages, refresh expired media; merged into save-self-destruct (2026-12-06) |  |
 | E391 | video-player-fixes | active | video player fixes: audiotrack playback params and near-end freeze |  |
 | E392 | privacy-contacts | active | contact changes and user info saver |  |
 | E393 | save-deleted-messages | active | preserve deleted messages in storage and chats |  |
-| E394 | folders-tabs | active | folder tabs: keep drawer options menu, empty folder on switch, iOS chats tab first folder and… |  |
+| E394 | folders-tabs | merged | folder tabs: keep drawer options menu, empty folder on switch, iOS chats tab first folder and…; merged into folder-tabs-customization (2026-12-06) |  |
 | E395 | dialog-cell-ios | active | dialog cell: hide message preview and iOS chat list |  |
 | E396 | dialogs-tweaks | active | dialogs list: forum search back, avatar tap opens profile, hidden banners and no story overscroll |  |
 | E397 | stories-premium-badge-overlap | active | hide the overlapping premium badge in stories |  |
@@ -976,9 +976,9 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E429 | regex-hidden-read | active | chat list preview shows the last unfiltered message in hide mode, and hidden unread posts no… |  |
 | E430 | forward-hide-sender-reply | merged | drop the reply quote from forwarded copies when the sender is hidden | squashed into `entiny/restricted-quote-reply` (2026-12-05) |
 | E431 | real-premium-flag | active | keep real Premium apart from local Premium so reaction limits follow the server |  |
-| E432 | action-button-style | active | apply the chosen action button style to the send button, the voice button and the rich editor… |  |
+| E432 | action-button-style | merged | apply the chosen action button style to the send button, the voice button and the rich editor…; merged into ios-input-bar (2026-12-06) |  |
 | E433 | ios-header-alignment | merged | keep the iOS chat header centered through transitions | squashed into `entiny/auto-marquee` (2026-12-05) |
-| E434 | ios-voice-icon-state | active | keep the voice and video icon in sync when its state is reapplied without animation |  |
+| E434 | ios-voice-icon-state | merged | keep the voice and video icon in sync when its state is reapplied without animation; merged into ios-input-bar (2026-12-06) |  |
 | E435 | ios-tab-glint | active | flash the selected iOS tab briefly when tapped |  |
 | E436 | ios-message-menu-glass | merged | make the iOS message action card easier to read | squashed into a bigger patch (2026-12-01, 0f2c59ac8) |
 | E437 | ios-glass-customization | active | apply bottom bar transparency and glass blur customization |  |
@@ -1021,7 +1021,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E474 | currency-lens | active | highlight and convert prices in messages |  |
 | E475 | non-island-dictation-and-news-tabs | active | fix dictation icon tint and news indicator padding in non-island mode |  |
 | E476 | round-video-recorder | active | round video recorder resolution, frame rate, bitrate and controls |  |
-| E477 | reaction-premium-limit | active | local premium does not raise the server reaction limit |  |
+| E477 | reaction-premium-limit | merged | local premium does not raise the server reaction limit; merged into local-reactions (2026-12-06) |  |
 | E478 | ghost-live-anonymous | active | restore ghost mode controls and watch live streams and calls with ghost mode join-as and fallback rules |  |
 | E479 | external-media-share | active | share photos, uncached and protected media externally and save uncached photos to gallery |  |
 | E480 | selection-top-no-quote | active | expose selection Forward id and reset hide-sender flags inside openForward | inspired by Novagram (azadevs), PR #121 (Graveyard9988) |

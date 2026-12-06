@@ -274,6 +274,32 @@ index 59453e1ac8..fde4719cb5 100644
          if (root == null || root.getVisibility() != View.VISIBLE) return null;
          int[] loc = new int[2];
          root.getLocationOnScreen(loc);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrimOptions.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrimOptions.java
+index 8d1e3c5702..262a680bf4 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrimOptions.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrimOptions.java
+@@ -373,7 +373,7 @@ public class ScrimOptions extends Dialog {
+ 
+             bitmap.recycle();
+             bitmaps.run(bitmapBg, bitmapOptions);
+-        }, 15);
++        }, 15, inu_backdropBlurRadius(), null, null);
+     }
+ 
+     public static void makeGlobalBlurBitmaps(View cutToContainer, Utilities.Callback2<Bitmap, Bitmap> bitmaps) {
+@@ -408,7 +408,11 @@ public class ScrimOptions extends Dialog {
+ 
+             bitmap.recycle();
+             bitmaps.run(bitmapBg, bitmapOptions);
+-        }, 15);
++        }, 15, inu_backdropBlurRadius(), null, null);
++    }
++
++    private static int inu_backdropBlurRadius() {
++        return Math.round(15 * Utilities.clamp(desu.inugram.InuConfig.SCRIM_BLUR_STRENGTH.getValue(), 150, 20) / 100f);
+     }
+ 
+     private void checkBitmapMatrix() {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/color/impl/BlurredBackgroundProviderImpl.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/color/impl/BlurredBackgroundProviderImpl.java
 index 0109af74fd..b2f156296c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/color/impl/BlurredBackgroundProviderImpl.java

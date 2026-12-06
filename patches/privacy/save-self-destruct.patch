@@ -88,7 +88,7 @@ index 9c9f341b18..38defd5929 100644
          if (type == TYPE_GIFT_STARS || type == TYPE_GIFT_THEME_UPDATE || type == TYPE_SUGGEST_BIRTHDAY || type == TYPE_GIFT_OFFER || type == TYPE_SHARING_OFFER || type == TYPE_COMMUNITY_CHANGED) return false;
          return !(messageOwner instanceof TLRPC.TL_message_secret) && !needDrawBluredPreview() && !isLiveLocation() && type != MessageObject.TYPE_PHONE_CALL && !isSponsored() && (!messageOwner.noforwards || desu.inugram.InuConfig.ALLOW_FORWARD_RESTRICTED.getValue());
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index c7a958ec54..360b1e8cf0 100644
+index c7a958ec54..0e56e1896a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -6370,6 +6370,7 @@ public class MessagesController extends BaseController implements NotificationCe
@@ -108,7 +108,17 @@ index c7a958ec54..360b1e8cf0 100644
                              final int id = viewerObject.getId();
                              mids.remove((Integer) id);
                              viewerObject.forceExpired = true;
-@@ -19477,6 +19478,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12584,6 +12585,9 @@ public class MessagesController extends BaseController implements NotificationCe
+         if (messageObject.scheduled) {
+             return;
+         }
++        if (desu.inugram.helpers.security.SelfDestructHelper.shouldSkipViewed(messageObject)) {
++            return;
++        }
+         ArrayList<Integer> arrayList = new ArrayList<>();
+         if (desu.inugram.helpers.DebugLogUtils.isEnabled()) {
+             FileLog.d("InuMn mark content read did=" + messageObject.getDialogId() + " mid=" + messageObject.getId() + " mentioned=" + messageObject.messageOwner.mentioned + " from " + desu.inugram.helpers.DebugLogUtils.getCaller());
+@@ -19477,6 +19481,7 @@ public class MessagesController extends BaseController implements NotificationCe
                      getNotificationCenter().postNotificationName(NotificationCenter.messagesReadContent, key, value);
                  }
              }
@@ -137,7 +147,7 @@ index 049bcf3032..ef0fed67b3 100644
              SQLiteCursor cursor = null;
              SQLitePreparedStatement state = null;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index eef3b8707b..474cd74b26 100644
+index eef3b8707b..8d3522d46f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -1607,6 +1607,7 @@ public class ChatActivity extends BaseFragment implements
@@ -163,7 +173,7 @@ index eef3b8707b..474cd74b26 100644
      };
      private PhotoViewer.PhotoViewerProvider photoViewerPaidMediaProvider = new PhotoViewer.EmptyPhotoViewerProvider() {
  
-@@ -16705,10 +16714,13 @@ public class ChatActivity extends BaseFragment implements
+@@ -16705,10 +16714,16 @@ public class ChatActivity extends BaseFragment implements
          }
      }
  
@@ -172,28 +182,32 @@ index eef3b8707b..474cd74b26 100644
          if (messageObject == null || messageObject.isOut() || !messageObject.isSecretMedia() || messageObject.messageOwner.destroyTime != 0 || messageObject.messageOwner.ttl <= 0) {
              return null;
          }
++        if (desu.inugram.helpers.security.SelfDestructHelper.shouldSkipViewed(dialog_id)) {
++            return null;
++        }
 +        if (desu.inugram.helpers.security.SelfDestructHelper.shouldAllowMediaViewRead(dialog_id, messageObject)) {
 +            desu.inugram.helpers.security.GhostHelper.allowReadContents(messageObject.getId());
 +        }
          if (readNow) {
              final boolean delete = messageObject.messageOwner.ttl != 0x7FFFFFFF;
              final int ttl = messageObject.messageOwner.ttl == 0x7FFFFFFF ? 0 : messageObject.messageOwner.ttl;
-@@ -16734,10 +16746,13 @@ public class ChatActivity extends BaseFragment implements
+@@ -16734,10 +16749,13 @@ public class ChatActivity extends BaseFragment implements
          }
      }
  
 -    private Runnable sendSecretMediaDelete(MessageObject messageObject) {
+-        if (messageObject == null || messageObject.isOut() || !messageObject.isSecretMedia() || messageObject.messageOwner.ttl != 0x7FFFFFFF) {
 +    public Runnable sendSecretMediaDelete(MessageObject messageObject) {
-         if (messageObject == null || messageObject.isOut() || !messageObject.isSecretMedia() || messageObject.messageOwner.ttl != 0x7FFFFFFF) {
++        if (messageObject == null || messageObject.isOut() || !messageObject.isSecretMedia() && (messageObject.messageOwner.media == null || messageObject.messageOwner.media.ttl_seconds == 0) || messageObject.messageOwner.ttl != 0x7FFFFFFF) {
              return null;
          }
 +        if (desu.inugram.helpers.security.SelfDestructHelper.shouldPreserveMedia(dialog_id)) {
-+            return null;
++            return desu.inugram.InuConfig.AUTO_SAVE_ONE_TIME.getValue() ? () -> desu.inugram.helpers.chat.ChatHelper.autoSaveOneTime(this, messageObject) : null;
 +        }
          final long taskId = getMessagesController().createDeleteShowOnceTask(dialog_id, messageObject.getId());
          messageObject.forceExpired = true;
          if (messageObject.isOutOwner() || !messageObject.isRoundOnce() && !messageObject.isVoiceOnce()) {
-@@ -20579,6 +20594,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -20579,6 +20597,12 @@ public class ChatActivity extends BaseFragment implements
                              canSave = true;
                          }
                      }
@@ -206,7 +220,7 @@ index eef3b8707b..474cd74b26 100644
                      if (canSave) {
                          if (messageObject.getDocument() != null) {
                              String mime = messageObject.getDocument().mime_type;
-@@ -20586,7 +20607,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -20586,7 +20610,7 @@ public class ChatActivity extends BaseFragment implements
                                  return 5;
                              }
                          }
@@ -215,7 +229,7 @@ index eef3b8707b..474cd74b26 100644
                              return 4;
                          }
                      }
-@@ -35334,6 +35355,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -35334,6 +35358,12 @@ public class ChatActivity extends BaseFragment implements
                  path = f.getPath();
              }
          }
@@ -228,7 +242,7 @@ index eef3b8707b..474cd74b26 100644
          if (TextUtils.isEmpty(path) && messageObject.cachedQuality != null && messageObject.cachedQuality.isCached()) {
              File f = new File(messageObject.cachedQuality.uri.getPath());
              if (f != null && f.exists()) {
-@@ -41600,7 +41627,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -41600,7 +41630,7 @@ public class ChatActivity extends BaseFragment implements
  
          @Override
          public boolean needPlayMessage(ChatMessageCell cell, MessageObject messageObject, boolean muted) {
@@ -237,7 +251,7 @@ index eef3b8707b..474cd74b26 100644
                  if (secretVoicePlayer != null && secretVoicePlayer.isShown()) return false;
                  try {
                      AudioManager audioManager = (AudioManager) ApplicationLoader.applicationContext.getSystemService(Context.AUDIO_SERVICE);
-@@ -43815,6 +43842,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -43815,6 +43845,10 @@ public class ChatActivity extends BaseFragment implements
                      final int timestamp = message.getVideoStartsTimestamp();
                      message.forceSeekTo = (float) (timestamp / message.getDuration());
                  }
@@ -248,7 +262,7 @@ index eef3b8707b..474cd74b26 100644
                  if (openPhotoViewerForMessage(cell, message) && messageMetricsView != null) messageMetricsView.feedAction(message, "open_media", org.telegram.messenger.FeedReports.mediaKind(message), null);
              } else if (message.type == MessageObject.TYPE_VIDEO) {
                  sendSecretMessageRead(message, true);
-@@ -47771,7 +47802,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -47771,7 +47805,7 @@ public class ChatActivity extends BaseFragment implements
              allowPin = false;
          }
          allowPin = allowPin && message.getId() > 0 && (message.messageOwner.action == null || message.messageOwner.action instanceof TLRPC.TL_messageActionEmpty) && !message.isExpiredStory() && message.type != MessageObject.TYPE_STORY_MENTION;

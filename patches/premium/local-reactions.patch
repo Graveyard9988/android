@@ -23,7 +23,7 @@ index ffc8ce4f24..74d4b2582a 100644
          return messageOwner.reactions != null && !messageOwner.reactions.results.isEmpty();
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 7363c8d72a..6458b6ad78 100644
+index 7363c8d72a..e3732933cd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -756,7 +756,7 @@ public class MessagesController extends BaseController implements NotificationCe
@@ -31,7 +31,7 @@ index 7363c8d72a..6458b6ad78 100644
  
      public int getMaxUserReactionsCount() {
 -        return getUserConfig().isPremium() ? config.reactionsUserMaxPremium.get() : config.reactionsUserMaxDefault.get();
-+        return desu.inugram.helpers.chat.LocalReactionsHelper.maxCount(this, getUserConfig().isPremium() ? config.reactionsUserMaxPremium.get() : config.reactionsUserMaxDefault.get());
++        return desu.inugram.helpers.chat.LocalReactionsHelper.maxCount(this, currentAccount);
      }
  
      public int getChatReactionsCount() {

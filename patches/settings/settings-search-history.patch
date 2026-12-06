@@ -33,9 +33,18 @@ index 846b84548b..a621751078 100644
              recentSearches.clear();
              MessagesController.getGlobalMainSettings().edit().remove("settingsSearchRecent2").commit();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index 9d23ff3cde..e370236bbd 100644
+index a1dc93114b..e370236bbd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
+@@ -308,7 +308,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+ 
+             @Override
+             public void onTextChanged(EditText editText) {
+-                search.search(query = editText.getText().toString());
++                search.search(query = editText.getText().toString().toLowerCase());
+             }
+         });
+         searchItem.setSearchFieldHint(getString(R.string.Search));
 @@ -1044,6 +1044,10 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
              return true;
          }

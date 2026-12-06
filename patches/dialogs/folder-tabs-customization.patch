@@ -48,3 +48,42 @@ index c1bbfa1174..fa9cb2c543 100644
              }
              selectorDrawable.draw(canvas);
              canvas.restore();
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+index 8b32635507..5ce610877d 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+@@ -3448,7 +3448,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+         });
+         fragmentSearchFieldWatcher.setDoNotCloseAfterFieldEmpty();
+ 
+-        if (initialDialogsType == DIALOGS_TYPE_DEFAULT && !(desu.inugram.InuConfig.NAVIGATION_DRAWER.getValue() && !isArchive() && communityId == 0)) {
++        if (initialDialogsType == DIALOGS_TYPE_DEFAULT && !(desu.inugram.InuConfig.NAVIGATION_DRAWER.getValue() && !desu.inugram.InuConfig.DRAWER_KEEP_OPTIONS_MENU.getValue() && !isArchive() && communityId == 0)) {
+             optionsItem = menu.addItem(4, R.drawable.ic_ab_other);
+             optionsItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
+             optionsItem.setOnClickListener(v -> {
+@@ -6953,6 +6953,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+             }
+             viewPages[a].listView.setScrollEnabled(true);
+             getMessagesController().selectDialogFilter(filter, viewPages[a].dialogsType == 8 ? 1 : 0);
++            desu.inugram.helpers.dialogs.FolderHelper.resortEmptyFolder(getMessagesController(), filter);
+         }
+ 
+         if (viewPages.length > 1) {
+@@ -11426,10 +11427,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+         dialogsListFrozen = frozen;
+         viewPages[0].dialogsAdapter.setDialogsListFrozen(frozen);
+         if (!frozen && notify) {
+-            if (viewPages[0].listView.isComputingLayout()) {
+-                viewPages[0].listView.post(() -> viewPages[0].dialogsAdapter.notifyDataSetChanged());
+-            } else {
+-                viewPages[0].dialogsAdapter.notifyDataSetChanged();
++            for (int a = 0; a < viewPages.length; a++) {
++                final ViewPage viewPage = viewPages[a];
++                if (viewPage.listView.isComputingLayout()) {
++                    viewPage.listView.post(() -> viewPage.dialogsAdapter.notifyDataSetChanged());
++                } else {
++                    viewPage.dialogsAdapter.notifyDataSetChanged();
++                }
+             }
+         }
+     }

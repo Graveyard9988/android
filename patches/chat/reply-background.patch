@@ -1,3 +1,19 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+index cb070ea626..043707a381 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+@@ -16981,6 +16981,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+                                 sb.removeSpan(span);
+                             }
+                         }
++                        for (URLSpanBotCommand span : sb.getSpans(0, sb.length(), URLSpanBotCommand.class)) { // entiny: command color follows this bubble, not the quoted message
++                            final int s = sb.getSpanStart(span), e = sb.getSpanEnd(span);
++                            sb.removeSpan(span);
++                            sb.setSpan(new URLSpanBotCommand(span.getURL(), currentMessageObject.isOutOwner() ? 1 : 0), s, e, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
++                        }
+                         replyTextRTL = AndroidUtilities.isRTL(sb);
+                         if (isReplyQuote && !currentMessageObject.shouldDrawWithoutBackground()) {
+                             maxWidth += dp(24 + 12);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ReplyMessageLine.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ReplyMessageLine.java
 index f398d12080..afdd052c6a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ReplyMessageLine.java

@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
-index 7f6bd4f581..f902845f53 100644
+index 835319bb9e..15efd8e40e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
 @@ -261,6 +261,36 @@ public class FileLoader extends BaseController {
@@ -72,7 +72,7 @@ index 7f6bd4f581..f902845f53 100644
                      if (saveCustomPath) {
                          operation.pathSaveData = new FilePathDatabase.PathData(documentId, dcId, type);
                      }
-@@ -1458,7 +1504,8 @@ public class FileLoader extends BaseController {
+@@ -1456,7 +1502,8 @@ public class FileLoader extends BaseController {
                  return new File(path);
              }
          }

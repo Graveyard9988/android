@@ -14,6 +14,21 @@ index 9b56bbf25a..40846f7363 100644
          if (isSecuredNow(window)) {
              window.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
              AndroidUtilities.logFlagSecure();
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
+index 2bf86db8e3..3d3f5c8330 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
+@@ -1858,7 +1858,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+         }
+         if (send) {
+             if (lastSecretChat != null) {
+-                SecretChatHelper.getInstance(lastChatAccount).sendScreenshotMessage(lastSecretChat, lastChatVisibleMessages, null);
++                if (!desu.inugram.InuConfig.SUPPRESS_SCREENSHOT_NOTIFICATION.getValue()) {
++                    SecretChatHelper.getInstance(lastChatAccount).sendScreenshotMessage(lastSecretChat, lastChatVisibleMessages, null);
++                }
+             } else {
+                 SendMessagesHelper.getInstance(lastChatAccount).sendScreenshotMessage(lastUser, lastMessageId, null);
+             }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeViewDialog.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeViewDialog.java
 index 4b2287a26a..56b493c9e6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeViewDialog.java
