@@ -1017,7 +1017,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E470 | feed-reports-account-init | active | resume feed reports when initializing an account |  |
 | E471 | album-photo-open-result | removed | keep the photo viewer result when opening an album | custom feed replaced by Telegram News (2026-12-04, 6c5abd888) |
 | E472 | audio-waveform-dark-pollen | active | use the dark theme state when drawing recorded audio particles |  |
-| E473 | commented-account-config | active | update account configuration references in disabled code |  |
+| E473 | commented-account-config | removed | update account configuration references in disabled code; dropped, it only touched comments in disabled code (2026-12-06) |  |
 | E474 | currency-lens | active | highlight and convert prices in messages |  |
 | E475 | non-island-dictation-and-news-tabs | active | fix dictation icon tint and news indicator padding in non-island mode |  |
 | E476 | round-video-recorder | active | round video recorder resolution, frame rate, bitrate and controls |  |
