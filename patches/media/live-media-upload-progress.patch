@@ -108,10 +108,10 @@ index 64e8421272..a0bc4d51a9 100644
                      animatingLoadingProgressProgress = 0f;
                  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 59b3a5be89..d11a87d10d 100644
+index 440e780e45..ded6ba290c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -24826,11 +24826,26 @@ public class ChatActivity extends BaseFragment implements
+@@ -24829,11 +24829,26 @@ public class ChatActivity extends BaseFragment implements
          } else if (id == NotificationCenter.fileNewChunkAvailable) {
              MessageObject messageObject = (MessageObject) args[0];
              long finalSize = (Long) args[3];

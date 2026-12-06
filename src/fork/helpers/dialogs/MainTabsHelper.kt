@@ -1,6 +1,5 @@
 package desu.inugram.helpers.dialogs
 
-import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.os.SystemClock
@@ -21,7 +20,6 @@ import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.Components.Bulletin
-import org.telegram.ui.Components.CubicBezierInterpolator
 import org.telegram.ui.Components.ItemOptions
 import org.telegram.ui.DialogsActivity
 import org.telegram.ui.LaunchActivity

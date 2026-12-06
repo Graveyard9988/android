@@ -82,13 +82,6 @@ object ArchiveStore {
         return tasks
     }
 
-    fun detachSavedMedia(db: SQLiteDatabase) {
-        db.exec("DELETE FROM inu_archive_media_tasks")
-        db.exec("DELETE FROM inu_kept_media")
-        db.exec("UPDATE inu_deleted_messages SET media_path = NULL WHERE media_path IS NOT NULL")
-        db.exec("UPDATE inu_edit_history SET media_path = NULL WHERE media_path IS NOT NULL")
-    }
-
     fun saveDeletedMessage(db: SQLiteDatabase, dialogId: Long, msgId: Int, fromId: Long, text: String, date: Int, deletedAt: Int, mediaPath: String? = null, message: TLRPC.Message? = null) {
         val row = "FROM inu_deleted_messages WHERE dialog_id = ? AND msg_id = ?"
         val query = db.executeFast(

@@ -2,7 +2,6 @@ package desu.inugram.helpers.menu
 
 import android.content.SharedPreferences
 import desu.inugram.InuConfig
-import desu.inugram.helpers.chat.ChatActionsHelper
 import desu.inugram.helpers.chat.ChatHelper
 import desu.inugram.helpers.chat.MessageMenuGestureHelper
 import org.json.JSONArray

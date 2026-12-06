@@ -18,6 +18,7 @@ import desu.inugram.helpers.plugins.market.MarketTags
 import desu.inugram.helpers.plugins.ui.PluginManifestIcons
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
+import org.telegram.messenger.LocaleController.getString as str
 import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.ActionBar
 import org.telegram.ui.ActionBar.Theme
@@ -75,8 +76,6 @@ internal class MarketPluginActivity(
     }
 
     private fun link(): String = "tg://entinyPlugins/${Uri.encode(entry.slug)}"
-
-    private fun str(res: Int): String = LocaleController.getString(res)
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         val manifest = entry.manifest

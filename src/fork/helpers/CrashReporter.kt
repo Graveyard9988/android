@@ -19,7 +19,6 @@ import desu.inugram.helpers.plugins.platform.PluginXposed
 // #endif
 import desu.inugram.ui.CrashReportBottomSheet
 import org.telegram.messenger.AndroidUtilities
-import org.telegram.messenger.Utilities
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.BuildVars
 import org.telegram.messenger.FileLog

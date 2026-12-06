@@ -19,6 +19,7 @@ import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MediaController
 import org.telegram.messenger.MessageObject
@@ -34,8 +35,6 @@ import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
-
-private fun dp(value: Float): Int = AndroidUtilities.dp(value)
 
 class Md3PlayerQueueSheet(context: Context, private val colors: Md3PlayerColors, rp: Theme.ResourcesProvider?) :
     BottomSheet(context, false, rp), NotificationCenter.NotificationCenterDelegate {

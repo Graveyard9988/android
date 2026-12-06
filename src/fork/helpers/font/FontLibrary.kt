@@ -374,11 +374,7 @@ object FontLibrary {
                 when (val magic = raf.readInt()) {
                     0x74746366 -> Unit // entiny: TTC checkSumAdjustment is per-face; skip to avoid corruption
 
-                    0x00010000, 0x4F54544F, 0x74727565 -> {
-                        if (normalizeFaceVerticalMetrics(raf, 0)) {
-                            Log.d(TAG, "normalizeVerticalMetrics: normalized ${file.name}")
-                        }
-                    }
+                    0x00010000, 0x4F54544F, 0x74727565 -> normalizeFaceVerticalMetrics(raf, 0)
 
                     else -> Log.d(TAG, "normalizeVerticalMetrics: unknown magic 0x${Integer.toHexString(magic)} in ${file.name}")
                 }

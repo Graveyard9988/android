@@ -2,7 +2,6 @@ package desu.inugram.helpers.chat
 
 import android.text.Spanned
 import android.text.TextUtils
-import android.util.Log
 import desu.inugram.InuConfig
 import org.json.JSONArray
 import org.json.JSONObject
@@ -104,14 +103,11 @@ object WebPreviewHelper {
             try {
                 val regex = Regex("(?<=https?://|\\s|^)" + r.pattern)
                 if (regex.containsMatchIn(url)) {
-                    val newUrl = regex.replaceFirst(url, r.replacement)
-                    Log.d("WebPreviewHelper", "replacing url: $url -> $newUrl")
-                    return newUrl
+                    return regex.replaceFirst(url, r.replacement)
                 }
             } catch (_: Exception) {
             }
         }
-        Log.d("WebPreviewHelper", "not replacing url: $url")
         return url
     }
 }

@@ -9,6 +9,7 @@ import desu.inugram.helpers.plugins.PluginRepoPost
 import desu.inugram.helpers.plugins.PluginRepos
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
+import org.telegram.messenger.LocaleController.getString as str
 import org.telegram.messenger.R
 import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.UItem
@@ -53,8 +54,6 @@ internal class PluginRepoPluginActivity(
     }
 
     private fun published(of: PluginRepoPost): String = LocaleController.formatDate(of.document.date.toLong())
-
-    private fun str(res: Int): String = LocaleController.getString(res)
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         val repo = post.repo

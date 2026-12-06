@@ -35,9 +35,11 @@ import desu.inugram.InuConfig
 import desu.inugram.helpers.media.SleepTimerHelper
 import desu.inugram.ui.SleepTimerDialog
 import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.DialogObject
 import org.telegram.messenger.FileLoader
 import org.telegram.messenger.LocaleController
+import org.telegram.messenger.LocaleController.getString as str
 import org.telegram.messenger.MediaController
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.NotificationCenter
@@ -59,11 +61,6 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
-
-private fun dp(value: Float): Int = AndroidUtilities.dp(value)
-
-
-private fun str(res: Int): String = LocaleController.getString(res)
 
 class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?) :
     BottomSheet(context, false, rp), NotificationCenter.NotificationCenterDelegate {

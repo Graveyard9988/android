@@ -1215,7 +1215,6 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     class ProfileIdModeItem : IntItem("profile_id_mode", BOT_API_ID) {
         companion object {
             const val OFF = 0
-            const val TELEGRAM_ID = 1
             const val BOT_API_ID = 2
         }
     }

@@ -30,7 +30,6 @@ import org.telegram.ui.Cells.TextCheckCell2
 import org.telegram.ui.Components.CubicBezierInterpolator
 import org.telegram.ui.Components.LayoutHelper
 import org.telegram.ui.Components.SeekBar
-import org.telegram.ui.Components.Switch
 
 internal class ChatExportSheet(
     context: Context,

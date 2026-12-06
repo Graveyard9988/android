@@ -70,10 +70,10 @@ index 9189a97ee6..a0a35d7b01 100644
          if (messageObject.messageOwner.isThreadMessage && messageObject.messageOwner.fwd_from != null) {
              req.peer = getMessagesController().getInputPeer(messageObject.getFromChatId());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index ed2be8104d..0b628b8494 100644
+index 19d845bdfa..e118b3fff9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -25277,7 +25277,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -25280,7 +25280,7 @@ public class ChatActivity extends BaseFragment implements
                  if (filteredMessagesDict != null) {
                      MessageObject messageObject = filteredMessagesDict.get(msgId);
                      if (messageObject != null) {
@@ -82,7 +82,7 @@ index ed2be8104d..0b628b8494 100644
                          messageObject.forceUpdate = true;
                          messageObject.reactionsChanged = true;
                      }
-@@ -25287,7 +25287,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -25290,7 +25290,7 @@ public class ChatActivity extends BaseFragment implements
                      FileLog.d("InuRx[" + classGuid + "] apply reactions did=" + did + " mid=" + msgId + " found=" + (messageObject != null) + " old=" + (messageObject == null ? null : desu.inugram.helpers.chat.ReactionDebugHelper.describe(messageObject.messageOwner.reactions)) + " new=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe((TLRPC.TL_messageReactions) args[2]));
                  }
                  if (messageObject != null) {
@@ -91,7 +91,7 @@ index ed2be8104d..0b628b8494 100644
                      messageObject.forceUpdate = true;
                      messageObject.reactionsChanged = true;
                      updateMessageAnimated(messageObject, true);
-@@ -35442,7 +35442,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -35459,7 +35459,7 @@ public class ChatActivity extends BaseFragment implements
      Runnable updateReactionRunnable;
  
      private void showMultipleReactionsPromo(View cell, ReactionsLayoutInBubble.VisibleReaction visibleReaction, int currentChosenReactions) {

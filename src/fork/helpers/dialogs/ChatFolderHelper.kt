@@ -1,7 +1,6 @@
 package desu.inugram.helpers.dialogs
 
 import desu.inugram.InuConfig
-import org.telegram.messenger.ChatObject
 import org.telegram.messenger.DialogObject
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.Components.FiltersListBottomSheet

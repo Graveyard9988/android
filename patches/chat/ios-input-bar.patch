@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 1b16f5895b..468a29c173 100644
+index b51da4c46d..28762d8d0b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -439,6 +439,8 @@ public class ChatActivity extends BaseFragment implements
@@ -30,7 +30,7 @@ index 1b16f5895b..468a29c173 100644
  
          if (textSelectionHelper == null) {
              Timer.Task t1 = Timer.start(t, "new ChatActivityTextSelectionHelper");
-@@ -8223,6 +8237,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -8225,6 +8239,10 @@ public class ChatActivity extends BaseFragment implements
              public void setVisibility(int visibility) {
                  super.setVisibility(visibility);
                  bottomViewsVisibilityController.setViewVisible(MESSAGE_INPUT_CONTAINER, visibility == VISIBLE, getMeasuredWidth() > 0 && !restoringFirstViewPageVisibility);
@@ -41,7 +41,7 @@ index 1b16f5895b..468a29c173 100644
                  updateEnterViewGestureExclusionRects();
              }
  
-@@ -8444,7 +8462,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -8446,7 +8464,10 @@ public class ChatActivity extends BaseFragment implements
          chatActivityEnterView.setViewParentForEmoji(chatInputInAppContainer);
          checkSendButtonBlockedByTyping(false);
  
@@ -53,7 +53,7 @@ index 1b16f5895b..468a29c173 100644
  
          int chatListIndex = contentView.indexOfChild(chatListView);
          chatListIndex = chatListIndex < 0 ? contentView.getChildCount() : (chatListIndex + 1);
-@@ -50006,6 +50027,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -50023,6 +50044,12 @@ public class ChatActivity extends BaseFragment implements
          if (blurredBackgroundColorProviderWhite != null) {
              blurredBackgroundColorProviderWhite.updateColors();
          }

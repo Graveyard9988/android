@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 68c4093017..62815d619b 100644
+index c04f3b4d65..3f89ff0148 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -36221,34 +36221,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -36238,34 +36238,7 @@ public class ChatActivity extends BaseFragment implements
                  break;
              }
              case OPTION_SHARE: {
@@ -38,7 +38,7 @@ index 68c4093017..62815d619b 100644
                  break;
              }
              case OPTION_SAVE_TO_GALLERY2: {
-@@ -48769,6 +48742,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -48786,6 +48759,10 @@ public class ChatActivity extends BaseFragment implements
                              items.add(LocaleController.getString(R.string.SaveToDownloads));
                              options.add(OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC);
                              icons.add(R.drawable.msg_download);

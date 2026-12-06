@@ -13,6 +13,7 @@ import desu.inugram.helpers.plugins.market.MarketSource
 import desu.inugram.helpers.plugins.market.MarketStore
 import desu.inugram.helpers.plugins.market.MarketTags
 import org.telegram.messenger.LocaleController
+import org.telegram.messenger.LocaleController.getString as str
 import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.ActionBar
 import org.telegram.ui.ActionBar.ActionBarMenuItem
@@ -154,8 +155,6 @@ class MarketActivity(private val openSlug: String? = null, private val officialO
             entry.id.contains(query) ||
             entry.manifest.description(lang).orEmpty().lowercase(Locale.getDefault()).contains(query)
     }
-
-    private fun str(res: Int): String = LocaleController.getString(res)
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         val context = context ?: return

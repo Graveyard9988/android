@@ -271,13 +271,10 @@ object AdminLogHelper {
             val eStart = maxOf(e.offset, sourceStart)
             val eEnd = minOf(e.offset + e.length, sourceEnd)
             if (eEnd <= eStart) continue
-            val cloned = cloneEntity(e) ?: continue
+            val cloned = InuUtils.cloneTLObject(e, TLRPC.MessageEntity::TLdeserialize) ?: continue
             cloned.offset = combinedStart + (eStart - sourceStart)
             cloned.length = eEnd - eStart
             out.add(cloned)
         }
     }
-
-    private fun cloneEntity(e: TLRPC.MessageEntity): TLRPC.MessageEntity? =
-        InuUtils.cloneTLObject(e, TLRPC.MessageEntity::TLdeserialize)
 }

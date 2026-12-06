@@ -871,7 +871,7 @@ index fd222720ed..d6865a882f 100644
          return super.onTouchEvent(event) || maybeClick || maybeClick2;
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index a9bde86ee3..7a0506858c 100644
+index a9bde86ee3..30f787ceef 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -2993,6 +2993,7 @@ public class ChatActivity extends BaseFragment implements
@@ -907,7 +907,15 @@ index a9bde86ee3..7a0506858c 100644
              @Override
              protected boolean useAnimatedSubtitle() {
                  return chatMode == MODE_SAVED;
-@@ -4467,6 +4479,29 @@ public class ChatActivity extends BaseFragment implements
+@@ -4441,6 +4453,7 @@ public class ChatActivity extends BaseFragment implements
+         );
+         otherIcon.setIconTranslate(-dp(6), dp(6.66f));
+ 
++        inu_menuSlotHeaderWired = false;
+         if (chatMode == MODE_SAVED && isSavedMessagesSidebar()) {
+             createTopicsPanelItem(menu);
+         }
+@@ -4467,6 +4480,30 @@ public class ChatActivity extends BaseFragment implements
              headerItem.inu_reorderable = true;
              otherIcon.addView(headerItem.getIconView());
              headerItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
@@ -915,6 +923,7 @@ index a9bde86ee3..7a0506858c 100644
 +                // entiny: avatar takes over this slot when it moves here (see ChatAvatarContainer#onLayout) -- tap opens profile, long press falls back to the chat menu. Both listeners branch on live state (installed once, can't be undone since ActionBarMenu#addItem owns the stock listener).
 +                final ActionBarMenuItem inu_headerItem = headerItem;
 +                final ActionBarMenu inu_menu = menu;
++                inu_menuSlotHeaderWired = true;
 +                headerItem.setOnClickListener(v -> {
 +                    if (!avatarContainer.inu_isIosMenuSlotAvatar()) {
 +                        // entiny: verbatim copy of ActionBarMenu#addItem's own click listener, so the slot behaves exactly like stock when the option is off.
@@ -937,7 +946,7 @@ index a9bde86ee3..7a0506858c 100644
  
              if (currentUser != null && currentUser.self && chatMode != MODE_SAVED) {
                  savedChatsItem = headerItem.lazilyAddSubItem(view_as_topics, R.drawable.msg_topics, LocaleController.getString(R.string.SavedViewAsChats));
-@@ -4688,7 +4723,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -4688,7 +4725,11 @@ public class ChatActivity extends BaseFragment implements
  
          if (chatMode == 0 && (!isThreadChat() || isTopic) && !isReport()) {
              attachItem = menu.lazilyAddItem(chat_menu_attach, otherIcon, themeDelegate);
@@ -950,7 +959,7 @@ index a9bde86ee3..7a0506858c 100644
              attachItem.setOverrideMenuClick(true);
              attachItem.setAllowCloseAnimation(false);
              attachItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
-@@ -4755,6 +4794,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -4755,6 +4796,9 @@ public class ChatActivity extends BaseFragment implements
              avatarContainer.setActionBar(actionBar);
          }
  
@@ -960,7 +969,15 @@ index a9bde86ee3..7a0506858c 100644
          chatInputViewsContainer = new ChatInputViewsContainer(context);
          chatInputViewsContainer.setClipChildren(false);
          chatInputViewsContainer.setWindowInsetsProvider(windowInsetsStateHolder);
-@@ -18884,6 +18926,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -10382,6 +10426,7 @@ public class ChatActivity extends BaseFragment implements
+         topicsPanelItem.setVisibility(visible ? View.VISIBLE : View.GONE);
+         updateHeaderItemCollapsed(visible);
+         updateSideButtonsForAttach();
++        inu_updateMenuSlotAvatar();
+     }
+ 
+     /** With the sidebar's button in the action bar, the attach button stays in the input (and over it) instead of the action bar's menu. */
+@@ -18884,6 +18929,9 @@ public class ChatActivity extends BaseFragment implements
              }
              invalidateAllGlassAttachedViews();
              checkSystemBarColors();
@@ -970,7 +987,7 @@ index a9bde86ee3..7a0506858c 100644
          }
  
          int inputFieldHeight = 0;
-@@ -22317,6 +22362,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -22317,6 +22365,8 @@ public class ChatActivity extends BaseFragment implements
      public void didReceivedNotification(int id, int account, final Object... args) {
          if (id == NotificationCenter.messagesDidLoad) {
              didReceivedNotification_messagesDidLoad(id, account, args);
@@ -979,12 +996,26 @@ index a9bde86ee3..7a0506858c 100644
          } else {
              didReceivedNotification2(id, account, args);
              didReceivedNotification3(id, account, args);
-@@ -32047,10 +32094,45 @@ public class ChatActivity extends BaseFragment implements
+@@ -31993,6 +32043,7 @@ public class ChatActivity extends BaseFragment implements
+                 attachItem.setAlpha(!value ? 1.0f : 0.0f);
+             }
+         }
++        inu_updateMenuSlotAvatar();
+ 
+         if (chatListView != null) {
+             int count = chatListView.getChildCount();
+@@ -32047,10 +32098,58 @@ public class ChatActivity extends BaseFragment implements
  
      Bulletin.Delegate bulletinDelegate;
  
 +    // entiny: only ever set once the avatar-in-menu-slot option has been on, so an untouched chat leaves stock icons alone.
 +    private boolean inu_menuSlotAvatarActive;
++    private boolean inu_menuSlotHeaderWired;
++
++    // entiny: avatar can only take over the right menu slot when the wired "..." item owns it, not when the topics/saved sidebar replaces it or in modes without a wired menu item.
++    public boolean inu_hasMenuSlotForAvatar() {
++        return headerItem != null && inu_menuSlotHeaderWired && !isTopicsSidebarEnabled() && !inPreviewMode && !inMenuMode;
++    }
 +
 +    // entiny: re-assert the menu-slot avatar/icon visibility whenever the fragment resumes -- ChatAvatarContainer reads the option live, but the "..." icon it replaces was only hidden once in createView(), so toggling the option in the back stack left them disagreeing.
 +    public void inu_updateMenuSlotAvatar() {
@@ -995,6 +1026,7 @@ index a9bde86ee3..7a0506858c 100644
 +        if (!active && !inu_menuSlotAvatarActive) {
 +            return;
 +        }
++        final boolean stateChanged = inu_menuSlotAvatarActive != active;
 +        inu_menuSlotAvatarActive = active;
 +        // entiny: INVISIBLE not alpha 0 -- ActionBarMenu resets every icon's alpha to 1 when search closes, which brought an alpha-hidden "..." back over the avatar.
 +        final int visibility = active ? View.INVISIBLE : View.VISIBLE;
@@ -1012,8 +1044,14 @@ index a9bde86ee3..7a0506858c 100644
 +            attachCell.getIconView().setVisibility(visibility);
 +            changed = true;
 +        }
-+        if (changed && actionBar != null) {
-+            actionBar.requestLayout();
++        if ((changed || stateChanged) && actionBar != null) {
++            if (actionBar.isInLayout() || avatarContainer.isInLayout()) {
++                AndroidUtilities.runOnUIThread(() -> {
++                    if (avatarContainer != null) avatarContainer.requestLayout();
++                });
++            } else {
++                avatarContainer.requestLayout();
++            }
 +        }
 +    }
 +
@@ -1025,7 +1063,7 @@ index a9bde86ee3..7a0506858c 100644
          desu.inugram.helpers.chat.AttachMinimizeHelper.syncBadge(this);
          activityResumeTime = System.currentTimeMillis();
          if (wasPaused && currentUser != null && currentUser.bot && chatMode == MODE_DEFAULT) {
-@@ -45760,22 +45842,26 @@ public class ChatActivity extends BaseFragment implements
+@@ -45760,22 +45859,26 @@ public class ChatActivity extends BaseFragment implements
                      return compactColor;
                  }
              }
@@ -1077,7 +1115,7 @@ index bb54cf4a2f..cfd258a34e 100644
              containerView.addView(actionBar, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 6, 0, 6, 0));
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-index d168c8e9a1..48126a178f 100644
+index d168c8e9a1..7079a25057 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
 @@ -272,22 +272,21 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
@@ -1262,7 +1300,7 @@ index d168c8e9a1..48126a178f 100644
                      setClipChildren(true);
                  }
              }
-@@ -779,55 +814,350 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -779,55 +814,353 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
          glassMode = true;
      }
  
@@ -1442,7 +1480,10 @@ index d168c8e9a1..48126a178f 100644
 +
 +    // entiny: avatar moves into the action bar's menu slot, replacing "..." (ChatActivity hides/rewires it); pill then only holds text.
 +    public boolean inu_isIosMenuSlotAvatar() {
-+        return isCenteredTitle() && desu.inugram.helpers.InuUtils.chatAvatarInMenuSlot() && hasVisibleAvatar();
++        return isCenteredTitle()
++                && desu.inugram.helpers.InuUtils.chatAvatarInMenuSlot()
++                && hasVisibleAvatar()
++                && (parentFragment == null || parentFragment.inu_hasMenuSlotForAvatar());
 +    }
 +
 +    // entiny: tap/hold of the menu-slot avatar, swappable via InuUtils.chatAvatarSwapTapAndHold
@@ -1628,7 +1669,7 @@ index d168c8e9a1..48126a178f 100644
          }
      }
  
-@@ -929,10 +1259,11 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -929,10 +1262,11 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
          if (!rightDrawableIsScamOrVerified && !rightDrawableIsScam) {
              if (mutedIcon != null) {
                  rightDrawable2ContentDescription = getString(R.string.NotificationsMuted);
@@ -1641,7 +1682,7 @@ index d168c8e9a1..48126a178f 100644
          }
          checkActionBar(true);
      }
-@@ -959,6 +1290,10 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -959,6 +1293,10 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
          if (value != null) {
              value = Emoji.replaceEmoji(value, titleTextView.getPaint().getFontMetricsInt(), false);
          }
@@ -1652,7 +1693,7 @@ index d168c8e9a1..48126a178f 100644
          titleTextView.setText(value);
          rightDrawableIsScam = false;
          if (scam || fake || spam) {
-@@ -1553,6 +1888,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -1553,6 +1891,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
      @Override
      protected void onAttachedToWindow() {
          super.onAttachedToWindow();
@@ -1660,7 +1701,7 @@ index d168c8e9a1..48126a178f 100644
          if (parentFragment != null) {
              NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.didUpdateConnectionState);
              NotificationCenter.getGlobalInstance().addWeakObserver(this, NotificationCenter.emojiLoaded);
-@@ -1627,6 +1963,9 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -1627,6 +1966,9 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
          if (title == null) {
              if (lastSubtitle != null) {
                  if (subtitleTextView != null) {
@@ -1670,7 +1711,7 @@ index d168c8e9a1..48126a178f 100644
                      subtitleTextView.setText(lastSubtitle);
                      lastSubtitle = null;
                      if (overrideSubtitleColor != null) {
-@@ -1708,7 +2047,12 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -1708,7 +2050,12 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
      }
  
      private int getThemedColor(int key) {
@@ -1684,7 +1725,7 @@ index d168c8e9a1..48126a178f 100644
      }
  
      // updateColors runs on every theme frame: reuse the filters while their color is unchanged
-@@ -1726,6 +2070,15 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -1726,6 +2073,15 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
      /** also called on every theme update (Theme.Colorable) */
      @Override
      public void updateColors() {
@@ -1700,7 +1741,7 @@ index d168c8e9a1..48126a178f 100644
          if (currentTypingDrawable != null) {
              currentTypingDrawable.setColor(getThemedColor(Theme.key_chat_status));
          }
-@@ -1768,6 +2121,9 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -1768,6 +2124,9 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
      private void checkActionBar(boolean animated) {
          if (actionBar != null) {
              actionBar.checkAvatarContainerWidth(animated);
@@ -1710,7 +1751,7 @@ index d168c8e9a1..48126a178f 100644
          }
      }
  
-@@ -1787,7 +2143,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -1787,7 +2146,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
          if (hasVisibleAvatar()) {
              width += dp(52 + 18);
          } else {

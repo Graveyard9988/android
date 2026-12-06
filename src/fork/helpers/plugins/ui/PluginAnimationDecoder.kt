@@ -1,7 +1,6 @@
 package desu.inugram.helpers.plugins.ui
 
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import desu.inugram.helpers.plugins.SerialExecutor
 import java.io.File

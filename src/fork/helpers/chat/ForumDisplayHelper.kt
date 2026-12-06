@@ -23,7 +23,6 @@ import org.telegram.ui.TopicsFragment
 object ForumDisplayHelper {
     const val MODE_DEFAULT = 0
     const val MODE_TABS = 1
-    const val MODE_LIST = 2
     const val MODE_SIDEBAR = 3
 
     private fun overrideKey(chatId: Long) = "forum_display:$chatId"

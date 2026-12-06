@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.Gravity
 import android.widget.FrameLayout
 import desu.inugram.InuConfig
-import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig

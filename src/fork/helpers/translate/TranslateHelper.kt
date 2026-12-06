@@ -718,14 +718,11 @@ object TranslateHelper {
         merged.entities = ArrayList(translated.entities.size + (originalEntities?.size ?: 0))
         merged.entities.addAll(translated.entities)
         originalEntities?.forEach { e ->
-            cloneEntity(e)?.also {
+            InuUtils.cloneTLObject(e, TLRPC.MessageEntity::TLdeserialize)?.also {
                 it.offset += shift
                 merged.entities.add(it)
             }
         }
         bodies.computeIfAbsent(target.dialogId) { ConcurrentHashMap() }[target.id] = merged
     }
-
-    private fun cloneEntity(e: TLRPC.MessageEntity): TLRPC.MessageEntity? =
-        InuUtils.cloneTLObject(e, TLRPC.MessageEntity::TLdeserialize)
 }
