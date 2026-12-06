@@ -2428,6 +2428,12 @@ object ChatHelper {
     }
 
     @JvmStatic
+    fun prepareForward(hideAuthor: Boolean) {
+        clearForwardFlags()
+        pendingHideAuthor = hideAuthor
+    }
+
+    @JvmStatic
     fun applyForwardOptionsToPreview(params: MessagePreviewParams?) {
         if (params == null) return
         if (pendingHideCaption || pendingHideAuthor) params.hideForwardSendersName = true

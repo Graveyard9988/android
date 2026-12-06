@@ -28,6 +28,7 @@ import desu.inugram.helpers.plugins.ui.PluginIcons
 import desu.inugram.helpers.media.MediaShareHelper
 import desu.inugram.helpers.menu.ChatMenuConfig
 import desu.inugram.helpers.profile.ProfileHelper
+import desu.inugram.helpers.restrictions.RestrictedFeaturesHelper
 import desu.inugram.helpers.menu.reorderByMenu
 import desu.inugram.helpers.security.GhostHelper
 import desu.inugram.helpers.translate.TranslateHelper
@@ -64,6 +65,7 @@ import org.telegram.ui.Components.ChatActivityEnterView
 import org.telegram.ui.Components.ItemOptions
 import org.telegram.ui.Components.LayoutHelper
 import org.telegram.ui.Components.SharedMediaLayout
+import org.telegram.ui.DialogsActivity
 import org.telegram.ui.ManageLinksActivity
 import org.telegram.ui.MessageSendPreview
 import org.telegram.ui.RestrictedLanguagesSelectActivity
@@ -83,6 +85,7 @@ object ChatActionsHelper {
     const val ACTION_SEL_FORWARD_NO_QUOTE = 1507
     const val ACTION_SEL_DOWNLOADS = 1508
     const val ACTION_SEL_SELECT_ALL = 1509
+    const val ACTION_NO_QUOTE_FORWARD = 1510
     private const val SELECT_ALL_LIMIT = 100
     private const val SELECTION_RENDER_DEBOUNCE_MS = 32L
 
@@ -643,6 +646,7 @@ object ChatActionsHelper {
             }
 
             ACTION_SELECT_RANGE -> fillSelectionGaps(activity)
+            ACTION_NO_QUOTE_FORWARD -> forwardSelectionNoQuote(activity)
             ACTION_SEL_SELECT_ALL -> selectAllLoaded(activity)
             ACTION_SEL_SAVE, ACTION_SEL_FORWARD_NO_QUOTE, ACTION_SEL_GALLERY, ACTION_SEL_DOWNLOADS ->
                 return selectionMenus[activity]?.let { handleSelectionClick(it, id) } ?: false
@@ -840,6 +844,20 @@ object ChatActionsHelper {
         }
         activity.actionModeViews.add(item)
 
+        val forward = actionMode.getItem(ChatActivity.forward)
+        if (forward != null) {
+            val noQuote = actionMode.addItemWithWidth(
+                ACTION_NO_QUOTE_FORWARD,
+                R.drawable.msg_forward_noquote,
+                AndroidUtilities.dp(48f),
+                LocaleController.getString(R.string.InuForwardNoQuote),
+            )
+            actionMode.removeView(noQuote)
+            actionMode.addView(noQuote, actionMode.indexOfChild(forward) + 1)
+            noQuote.visibility = if (InuConfig.SELECTION_TOP_NO_QUOTE.value) View.VISIBLE else View.GONE
+            activity.actionModeViews.add(noQuote)
+        }
+
         val overflow = actionMode.addItemWithWidth(
             ACTION_SELECTION_MENU,
             R.drawable.ic_ab_other,
@@ -901,8 +919,13 @@ object ChatActionsHelper {
             { layout.closeActionMode() },
             {
                 ChatHelper.clearForwardFlags()
+                val before = fragment.parentLayout?.lastFragment
                 forward.run(overflow)
-                ChatHelper.pendingHideAuthor = true
+                val after = fragment.parentLayout?.lastFragment
+                // entiny: SharedMediaLayout clears flags on entry, so set hide-author only when the picker actually opened
+                if (after !== before && after is DialogsActivity) {
+                    ChatHelper.prepareForward(true)
+                }
             },
         )
         overflow.setDelegate { id ->
@@ -1014,8 +1037,27 @@ object ChatActionsHelper {
             ACTION_SELECT_RANGE,
             if (hasUnselectedGap(activity)) View.VISIBLE else View.GONE,
         )
+        syncNoQuoteForwardItem(activity, actionMode)
         selectionMenus[activity]?.let(::updateSelectionMenu)
     }
+
+    private fun syncNoQuoteForwardItem(activity: ChatActivity, actionMode: ActionBarMenu) {
+        val item = actionMode.getItem(ACTION_NO_QUOTE_FORWARD) ?: return
+        val forwardItem = actionMode.getItem(ChatActivity.forward)
+        val visible = forwardItem != null && forwardItem.visibility == View.VISIBLE && InuConfig.SELECTION_TOP_NO_QUOTE.value
+        item.visibility = if (visible) View.VISIBLE else View.GONE
+        if (!visible) return
+        var hasNoForwardsMsg = false
+        forEachSelectedMessage(activity.selectedMessagesIds) {
+            if (RestrictedFeaturesHelper.noforwards(it.messageOwner)) hasNoForwardsMsg = true
+        }
+        val noforwards = activity.isPeerNoForwards || hasNoForwardsMsg
+        item.isEnabled = forwardItem!!.isEnabled
+        item.alpha = if (forwardItem.isEnabled && !noforwards) 1f else 0.5f
+    }
+
+    private fun isNoQuoteForwardItemShown(activity: ChatActivity): Boolean =
+        activity.actionBar?.createActionMode()?.getItem(ACTION_NO_QUOTE_FORWARD)?.visibility == View.VISIBLE
 
     @JvmStatic
     fun updateSelectionMenu(menu: SelectionMenu) {
@@ -1048,8 +1090,9 @@ object ChatActionsHelper {
         val canTranslate = chat != null && hasText && InuConfig.IN_PLACE_TRANSLATION.value
         val canSaveToGallery = hasMedia && canForward
         val canSaveToDownloads = hasFiles && canForward
+        val showOverflowNoQuote = canForward && !(chat != null && isNoQuoteForwardItemShown(chat))
         overflow.setSubItemShown(ACTION_SEL_SAVE, canSave)
-        overflow.setSubItemShown(ACTION_SEL_FORWARD_NO_QUOTE, canForward)
+        overflow.setSubItemShown(ACTION_SEL_FORWARD_NO_QUOTE, showOverflowNoQuote)
         overflow.setSubItemShown(ACTION_SEL_GALLERY, canSaveToGallery)
         overflow.setSubItemShown(ACTION_SEL_DOWNLOADS, canSaveToDownloads)
         if (chat != null) {
@@ -1057,7 +1100,7 @@ object ChatActionsHelper {
             overflow.setSubItemShown(ACTION_SEL_PIN, canPin)
             overflow.setSubItemShown(ACTION_SEL_UNPIN, canUnpin)
         }
-        val anyShown = messages.none { it.isSendError } && (canSave || canForward || canTranslate || canSaveToGallery || canSaveToDownloads || canPin || canUnpin || chat == null)
+        val anyShown = messages.none { it.isSendError } && (canSave || showOverflowNoQuote || canTranslate || canSaveToGallery || canSaveToDownloads || canPin || canUnpin || chat == null)
         overflow.visibility = if (anyShown) View.VISIBLE else View.GONE
         // #if PLUGINS
         updateSelectionPluginItems(menu)
@@ -1173,9 +1216,7 @@ object ChatActionsHelper {
 
     @JvmStatic
     fun forwardSelectionNoQuote(activity: ChatActivity) {
-        ChatHelper.clearForwardFlags()
-        activity.openForward(true)
-        ChatHelper.pendingHideAuthor = true
+        activity.openForward(true, true)
     }
 
     private fun translateSelection(activity: ChatActivity) {

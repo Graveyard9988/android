@@ -178,6 +178,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE112 | return after a pinned jump | active | the down button takes you back to where you were reading after jumping to a pinned message |
 | FE113 | no confirmation for links | active | external links open without the "Open link" dialog |
 | FE114 | zalgo filter | active | strips stacked combining marks (glitch text) from message text and captions, under chats and messages, formatting; the original message is not changed |
+| FE177 | no-quote forward next to forward in the selection bar | active | optional top-bar No-Quote forward button beside Forward in message selection mode (off by default, hides the duplicate overflow entry) - *inspired by Novagram (azadevs), PR #121 (Graveyard9988)* |
 | FE115 | forward pro | removed | full-screen forward editor; too hard to maintain (2026-11-29) |
 | FE116 | custom edited and deleted marks | plugin | moved to a [plugin](https://github.com/entinyGram/plugins/tree/main/plugins/features/custom-marks) (2026-11-13) |
 | FE117 | emoji picker in name fields | removed | dropped in the 13.2.1 rebase (2026-11-08) |
@@ -540,7 +541,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (479)
+### patches: entinyGram (480)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -1023,6 +1024,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E477 | reaction-premium-limit | active | local premium does not raise the server reaction limit |  |
 | E478 | ghost-live-anonymous | active | restore ghost mode controls and watch live streams and calls with ghost mode join-as and fallback rules |  |
 | E479 | external-media-share | active | share photos, uncached and protected media externally and save uncached photos to gallery |  |
+| E480 | selection-top-no-quote | active | expose selection Forward id and reset hide-sender flags inside openForward | inspired by Novagram (azadevs), PR #121 (Graveyard9988) |
 
 ### patches: inugram (549)
 

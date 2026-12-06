@@ -2251,6 +2251,9 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     val OPEN_BY_USER_ID = BoolItem("open_by_user_id", true)
 
     @JvmField
+    val SELECTION_TOP_NO_QUOTE = BoolItem("selection_top_no_quote", false)
+
+    @JvmField
     val SELECTION_BOTTOM_NO_QUOTE = BoolItem("selection_bottom_no_quote", false)
 
     @JvmField
