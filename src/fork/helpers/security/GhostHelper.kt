@@ -526,7 +526,9 @@ object GhostHelper {
         return when (request) {
             is TLRPC.TL_messages_setTyping,
             is TLRPC.TL_messages_setEncryptedTyping -> {
-                if (shouldSuppress(dialogId, SuppressKind.TYPING) || LiveGhostHelper.isSpeakingAction(request, dialogId)) {
+                val speaking = request is TLRPC.TL_messages_setTyping && request.action is TLRPC.TL_speakingInGroupCallAction
+                val suppress = if (speaking) LiveGhostHelper.isSpeakingAction(request, dialogId) else shouldSuppress(dialogId, SuppressKind.TYPING)
+                if (suppress) {
                     if (onComplete != null) onComplete.run(null, null)
                     else onCompleteTimestamp?.run(null, null, 0L)
                     true
