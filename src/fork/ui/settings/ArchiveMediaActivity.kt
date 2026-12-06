@@ -3,16 +3,18 @@ package desu.inugram.ui.settings
 import android.content.Context
 import android.view.View
 import android.widget.FrameLayout
+import desu.inugram.InuHooks
 import desu.inugram.helpers.archive.ArchiveCache
 import desu.inugram.helpers.archive.ArchiveMediaHelper
 import desu.inugram.helpers.archive.ArchiveStore
 import desu.inugram.helpers.archive.KeptMedia
 import java.io.File
 import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.FileLog
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.R
-import org.telegram.messenger.Utilities
+import org.telegram.messenger.UserConfig
 import org.telegram.ui.ActionBar.ActionBar
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.BaseFragment
@@ -23,7 +25,16 @@ import org.telegram.ui.Components.LayoutHelper
 import org.telegram.ui.Components.NumberTextView
 import org.telegram.ui.Storage.CacheModel
 
-class ArchiveMediaActivity : BaseFragment() {
+class ArchiveMediaActivity(private val owner: Long, private val prepareCleanup: Boolean = false) : BaseFragment() {
+    private val account = (0 until UserConfig.MAX_ACCOUNT_COUNT).firstOrNull {
+        UserConfig.getInstance(it).clientUserId == owner
+    }
+    private val generation = account?.let(InuHooks::slotGeneration)
+    private var offerCleanup = prepareCleanup
+
+    init {
+        account?.let(::setCurrentAccount)
+    }
     private var mediaLayout: CachedMediaLayout? = null
     private var model: CacheModel? = null
     private var selectedCount: NumberTextView? = null
@@ -78,25 +89,52 @@ class ArchiveMediaActivity : BaseFragment() {
         return fragmentView
     }
 
+    private fun isCurrent(): Boolean {
+        val slot = account ?: return (0 until UserConfig.MAX_ACCOUNT_COUNT).none {
+            UserConfig.getInstance(it).clientUserId == owner
+        }
+        return generation != null && InuHooks.isCurrentSlot(slot, generation) &&
+            UserConfig.getInstance(slot).clientUserId == owner
+    }
+
     private fun load() {
-        val account = currentAccount
-        val storage = MessagesStorage.getInstance(account)
-        storage.storageQueue.postRunnable {
-            val files = storage.database?.let { ArchiveMediaHelper.savedMediaFiles(account, it) } ?: emptyList()
-            val result = CacheModel(true)
-            files
-                .sortedByDescending { it.lastModified() }
-                .forEach { file ->
+        fun scan(paths: List<String>) {
+            ArchiveMediaHelper.postMediaWork {
+                if (!isCurrent()) return@postMediaWork
+                val copies = ArchiveMediaHelper.scanSavedCopies(owner).files.filter(ArchiveMediaHelper::isStaleOrFinal)
+                val files = if (prepareCleanup) copies else ArchiveMediaHelper.mergeSavedMedia(copies, paths)
+                val result = CacheModel(true)
+                files.map { it to it.lastModified() }.sortedByDescending { it.second }.forEach { (file, _) ->
                     val type = typeOf(file)
                     result.add(type, CacheModel.FileInfo(file).also {
                         it.type = type
                         it.size = file.length()
                     })
                 }
-            AndroidUtilities.runOnUIThread {
-                if (isFinished) return@runOnUIThread
-                model = result
-                mediaLayout?.setCacheModel(result)
+                if (prepareCleanup) result.selectAllFiles()
+                AndroidUtilities.runOnUIThread {
+                    if (isFinished || !isCurrent()) return@runOnUIThread
+                    model = result
+                    mediaLayout?.setCacheModel(result)
+                    if (offerCleanup && result.getSelectedFiles() > 0) {
+                        offerCleanup = false
+                        updateActionMode()
+                        confirmDelete()
+                    }
+                }
+            }
+        }
+        val storage = account?.let(MessagesStorage::getInstance)
+        if (storage == null) {
+            scan(emptyList())
+        } else {
+            storage.storageQueue.postRunnable {
+                if (!isCurrent()) return@postRunnable
+                val paths = if (prepareCleanup) emptyList() else {
+                    runCatching { storage.database?.let(ArchiveStore::savedMediaPaths).orEmpty() }
+                        .onFailure { FileLog.e(it) }.getOrDefault(emptyList())
+                }
+                scan(paths)
             }
         }
     }
@@ -128,25 +166,52 @@ class ArchiveMediaActivity : BaseFragment() {
                 .setPositiveButton(LocaleController.getString(R.string.Delete)) { _, _ -> delete(current, current.selectedFiles.toList()) }
                 .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
                 .makeRed(AlertDialog.BUTTON_POSITIVE)
-                .create()
+                .create(),
+            true,
+            null,
         )
     }
 
     private fun delete(current: CacheModel, files: List<CacheModel.FileInfo>) {
-        val account = currentAccount
-        val storage = MessagesStorage.getInstance(account)
-        storage.storageQueue.postRunnable {
-            storage.database?.let { db ->
-                ArchiveStore.detachMediaPaths(db, files.map { it.file.absolutePath })
-                KeptMedia.release(account, db)
+        ArchiveMediaHelper.postMediaWork {
+            val deleted = files.filter { entry ->
+                if (!isCurrent()) return@filter false
+                val file = entry.file
+                if (ArchiveMediaHelper.isOwnedCopy(owner, file)) {
+                    ArchiveMediaHelper.deleteManagedCopy(owner, file)
+                } else {
+                    account != null && ArchiveMediaHelper.isTelegramMediaFile(file) && runCatching { file.delete() }.getOrDefault(false)
+                }
             }
-            files.forEach { ArchiveMediaHelper.deleteSavedMediaFile(it.file) }
-            ArchiveCache.invalidateMediaCache(account)
-            AndroidUtilities.runOnUIThread {
-                files.forEach(current::onFileDeleted)
-                current.clearSelection()
-                actionBar.hideActionMode()
+            val slot = account
+            fun update() = AndroidUtilities.runOnUIThread {
+                if (isFinished) return@runOnUIThread
+                deleted.forEach(current::onFileDeleted)
+                clearSelection()
                 mediaLayout?.update()
+            }
+            val storage = slot?.let(MessagesStorage::getInstance)
+            if (storage == null) {
+                update()
+            } else {
+                storage.storageQueue.postRunnable {
+                    if (slot != null && isCurrent()) {
+                        runCatching {
+                            storage.database?.let { db ->
+                                val removed = deleted.mapTo(HashSet()) { it.file.absolutePath }
+                                val paths = ArchiveStore.savedMediaPaths(db).filter { path ->
+                                    path in removed || runCatching { File(path).canonicalPath in removed }.getOrDefault(false)
+                                }
+                                if (paths.isNotEmpty()) {
+                                    ArchiveStore.detachMediaPaths(db, paths)
+                                    KeptMedia.release(slot, db)
+                                }
+                            }
+                            ArchiveCache.invalidateMediaCache(slot)
+                        }.onFailure { FileLog.e(it) }
+                    }
+                    update()
+                }
             }
         }
     }

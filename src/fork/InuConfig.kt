@@ -1757,6 +1757,9 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     @JvmField
     val ARCHIVE_MEDIA_QUOTA_GB = IntItem("archive_media_quota_gb", 0)
 
+    @JvmField
+    val ARCHIVE_MEDIA_SPACE_OFFER_SHOWN = BoolItem("archive_media_space_offer_shown", false, exportable = false)
+
     // entiny: set once a deleted message's file is kept in place; protection then outlives the toggles
     @JvmField
     val ARCHIVE_KEPT_MEDIA_PRESENT = BoolItem("archive_kept_media_present", false, exportable = false)

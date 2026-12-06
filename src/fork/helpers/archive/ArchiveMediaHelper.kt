@@ -6,6 +6,7 @@ import desu.inugram.helpers.exec
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
+import java.nio.file.Files
 import org.telegram.SQLite.SQLiteDatabase
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
@@ -31,6 +32,9 @@ object ArchiveMediaHelper {
     private fun privateRoot() = File(ApplicationLoader.applicationContext.filesDir, "entinyGram/media")
 
     internal fun archiveRoots(): List<File> = listOf(File(downloads, FOLDER), privateRoot())
+
+    internal fun hasSavedArchive(context: android.content.Context): Boolean =
+        File(downloads, FOLDER).exists() || File(context.filesDir, "entinyGram/media").exists()
 
     private val savedDirs = HashMap<Long, File>()
 
@@ -285,25 +289,104 @@ object ArchiveMediaHelper {
         }
     }
 
-    // entiny: the attachments screen and stats read the archive rows, so referenced telegram files show next to old copies
-    internal fun savedMediaFiles(account: Int, db: SQLiteDatabase, userId: Long = UserConfig.getInstance(account).clientUserId): List<File> {
-        val files = LinkedHashMap<String, File>()
-        try {
-            for (path in ArchiveStore.savedMediaPaths(db)) {
-                File(path).takeIf { it.isFile && it.length() > 0 }?.let { files[it.absolutePath] = it }
-            }
-        } catch (e: Throwable) {
-            android.util.Log.d(TAG, "saved media query failed", e)
+    internal class SavedCopies(val files: List<File>, val inaccessible: Boolean)
+    internal class FolderUsage(val count: Int, val bytes: Long, val copyBytes: Long)
+    internal class SavedUsage(val accounts: Map<Long, FolderUsage>, val inaccessible: Boolean)
+
+    internal fun postMediaWork(block: () -> Unit) {
+        mediaQueue.postRunnable { block() }
+    }
+
+    private fun children(dir: File): Array<File>? = try {
+        if (dir.exists()) {
+            dir.listFiles()
+        } else {
+            var parent = dir.parentFile
+            while (parent != null && !parent.exists()) parent = parent.parentFile
+            if (parent?.canRead() == false) null else emptyArray()
         }
+    } catch (_: SecurityException) {
+        null
+    }
+
+    internal fun scanSavedCopies(userId: Long): SavedCopies {
+        val files = ArrayList<File>()
+        var inaccessible = false
         for (root in archiveRoots()) {
-            File(root, "account_$userId").listFiles()?.forEach {
-                if (it.isFile && it.name != ".nomedia" && !it.name.endsWith(".partial") && it.length() > 0) {
-                    files.putIfAbsent(it.absolutePath, it)
-                }
+            val dir = File(root, "account_$userId")
+            val canonical = runCatching { dir.canonicalFile }.getOrNull()
+            val parent = runCatching { root.canonicalFile }.getOrNull()
+            if (canonical == null || parent == null || Files.isSymbolicLink(dir.toPath()) || canonical != File(parent, dir.name)) {
+                inaccessible = true
+                continue
             }
+            val children = children(canonical)
+            if (children == null) {
+                inaccessible = true
+                continue
+            }
+            for (file in children) {
+                if (!file.isFile || file.name == ".nomedia" || Files.isSymbolicLink(file.toPath())) continue
+                if (runCatching { file.canonicalFile == file }.getOrDefault(false)) files.add(file)
+            }
+        }
+        return SavedCopies(files, inaccessible)
+    }
+
+    internal fun scanSavedUsage(userId: Long, paths: List<String>): SavedUsage {
+        val ids = linkedSetOf<Long>()
+        var inaccessible = false
+        for (root in archiveRoots()) {
+            val entries = children(root)
+            if (entries == null) {
+                inaccessible = true
+                continue
+            }
+            for (entry in entries) {
+                if (!entry.name.startsWith("account_")) continue
+                entry.name.removePrefix("account_").toLongOrNull()?.takeIf { it > 0 }?.let(ids::add)
+            }
+        }
+        if (userId > 0 && paths.isNotEmpty()) ids.add(userId)
+        val accounts = LinkedHashMap<Long, FolderUsage>()
+        for (id in ids) {
+            val copies = scanSavedCopies(id)
+            inaccessible = inaccessible || copies.inaccessible
+            val copyBytes = copies.files.sumOf(File::length)
+            val files = if (id == userId && paths.isNotEmpty()) mergeSavedMedia(copies.files, paths) else copies.files
+            if (files.isNotEmpty()) {
+                accounts[id] = FolderUsage(files.size, if (files === copies.files) copyBytes else files.sumOf(File::length), copyBytes)
+            }
+        }
+        return SavedUsage(accounts, inaccessible)
+    }
+
+    internal fun mergeSavedMedia(copies: List<File>, paths: List<String>): List<File> {
+        val files = LinkedHashMap<String, File>()
+        for (copy in copies) files[copy.path] = copy
+        for (path in paths) {
+            val file = runCatching { File(path).canonicalFile }.getOrNull() ?: continue
+            if (file.isFile && isTelegramMediaFile(file)) files.putIfAbsent(file.path, file)
         }
         return files.values.toList()
     }
+
+    internal fun isOwnedCopy(userId: Long, file: File): Boolean {
+        if (userId <= 0 || file.name == ".nomedia" || Files.isSymbolicLink(file.toPath())) return false
+        val path = runCatching { file.canonicalFile }.getOrNull() ?: return false
+        val parentPath = runCatching { file.parentFile?.canonicalFile }.getOrNull() ?: return false
+        if (path != File(parentPath, file.name)) return false
+        return archiveRoots().any { root ->
+            val parent = runCatching { root.canonicalFile }.getOrNull() ?: return@any false
+            parentPath == File(parent, "account_$userId")
+        }
+    }
+
+    internal fun isStaleOrFinal(file: File): Boolean =
+        !file.name.endsWith(".partial") || file.lastModified().let { it > 0 && it < System.currentTimeMillis() - 86_400_000L }
+
+    internal fun deleteManagedCopy(userId: Long, file: File): Boolean =
+        isOwnedCopy(userId, file) && isStaleOrFinal(file) && runCatching { file.delete() }.getOrDefault(false)
 
     internal fun isDeletableSaved(file: File): Boolean = isArchiveCopy(file) || isTelegramMediaFile(file)
 

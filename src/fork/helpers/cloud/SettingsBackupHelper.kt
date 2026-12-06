@@ -494,6 +494,7 @@ object SettingsBackupHelper {
             InuConfig.AI_PROVIDERS.key,
             InuConfig.ANTICENSOR_WS_SECRET.key,
             InuConfig.RELEASE1_DEFAULTS_FROZEN.key,
+            InuConfig.ARCHIVE_MEDIA_SPACE_OFFER_SHOWN.key,
             InuConfig.TRANSLATE_DEEPL_KEY.key,
             InuConfig.TRANSLATE_MICROSOFT_KEY.key,
             InuConfig.TRANSLATE_MICROSOFT_REGION.key,
