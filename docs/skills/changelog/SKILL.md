@@ -30,6 +30,8 @@ write under both `## uk` and `## en`, under `## entinyGram additions` in the mat
 | wip | the bullet ends with `⚠️` and a short note in its own language, under about 60 characters. word it fresh each time: not finished or tested, may misbehave, bug reports welcome |
 | telegram base | one plain line, no bracket prefix, english tag in both languages: `Rebase to 12.10.4 (ported by entinyGram)` after a rebase, `Updated to Telegram X.Y.Z (via inugram)` after a merge |
 
+Keep feature and patch IDs in `FEATURES.md`. Mechanical patch moves go in stack history.
+
 ## release
 
 new settings badges follow the release cycle: the `new` pill is a hard-coded slug set in `src/fork/ui/settings/NewFeatureBadges.kt`, not read from the changelog. keep existing slugs through commits and beta builds, add slugs for new `### new` settings as they appear, and before a release review the draft changelog, remove slugs from the previous release, and keep slugs for features introduced in the current cycle. viewing a setting or the changelog never clears a badge. the set is also what makes the root `What's new` row show its pill; an empty set hides it.

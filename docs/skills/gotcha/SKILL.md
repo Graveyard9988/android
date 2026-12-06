@@ -48,7 +48,7 @@ traps that already cost real time. each entry: the trap, why it bites, what to d
 - do not touch these classes unless the stall is reproduced on a debug build first.
 - a third edit of the same patch means stop and reproduce, not keep patching.
 - prefer a fork-side change that runs before or after stock over a change inside stock.
-- do not extend an inugram `bugfix__*` patch under an `entiny__` name. a changed copy makes the next upstream merge conflict. if a real fix is needed, add a separate small patch.
+- keep an inugram patch in its own layer even after a path move. put a local follow-up in a separate small area patch.
 - when an inugram patch is wrong for us, compare with the version in `f452a5c3` (the 13.2.1 stack) before rewriting it.
 
 ## 3. the missing gigabytes

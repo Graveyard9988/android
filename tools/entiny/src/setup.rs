@@ -153,28 +153,22 @@ pub fn run(root: &Path, args: &[String]) -> Result<bool> {
     let force = flag("--force");
     let ci = flag("--ci");
     let no_submodules = flag("--no-submodules");
-    let pluginless = flag("--pluginless");
-    let stack_dir = root.join("worktree");
-    let worktree = if pluginless {
-        root.join("worktree-pluginless")
-    } else {
-        stack_dir.clone()
-    };
+    let profile = config::Profile::from_args(args)?;
+    let pluginless = profile == config::Profile::Pluginless;
+    let stack_dir = root.join(config::Profile::Plugins.checkout());
+    let worktree = root.join(profile.checkout());
     let excluded: &[&str] = if pluginless { &[config::LSPLANT] } else { &[] };
     let commit = repo::pinned_upstream(root)?;
-    let mut patches = stack::read_manifest(root)?;
+    let patches = stack::read_manifest(root)?;
 
     if ci {
         if has_repo(&worktree) {
             return Err(format!("--ci needs a fresh worktree: {}", worktree.display()).into());
         }
         clone_upstream(root, &worktree, &commit, true)?;
-        for entry in patches.keys() {
-            if pluginless && entry == "feature/plugins.patch" {
-                continue;
-            }
+        for entry in patches.keys().filter(|path| profile.includes(path)) {
             step(&format!("Applying {entry}"));
-            stack::apply_patch(root, &worktree, entry, None, pluginless)?;
+            stack::apply_patch(root, &worktree, entry, None, profile)?;
         }
     } else {
         if has_repo(&stack_dir) {
@@ -190,8 +184,7 @@ pub fn run(root: &Path, args: &[String]) -> Result<bool> {
         }
         import::setup_stack(root, &stack_dir, &commit, &patches, force)?;
         if pluginless {
-            patches.shift_remove("feature/plugins.patch");
-            let commits = import::import_commits(root, &stack_dir, &commit, &patches, true)?;
+            let commits = import::import_commits(root, &stack_dir, &commit, &patches, profile)?;
             let tip = commits.last().map_or(commit.as_str(), String::as_str);
             prepare_pluginless(root, &stack_dir, &worktree, tip)?;
         }

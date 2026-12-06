@@ -1,113 +1,29 @@
 ---
 name: merge
-description: Take changes from upstream inugram into entinyGram with a plain git merge, then rebuild the patch stack and fix what breaks. Use when the user says "merge inugram", "sync upstream", "take from inugram", "updated to inugram", or when inugram has new commits to pull. Not for a new stock Telegram base (that is `rebase`).
+description: Manually port selected inugram changes into entinyGram. Use when asked to take an inugram change. Use rebase for a new stock Telegram base.
 ---
 
 # merge
 
-inugram is the fork we started from. we pull its changes with a plain `git merge`, never a rebase, and then rebuild our patch stack on top of the result. the last full merge was `6c721877` (25 upstream commits, 202 files).
+Review the requested inugram change and port only the approved delta. See `AGENTS.md` for approval per Git mutation, canonical repository rules, and the separate commit and push approvals.
 
-the difference from `rebase`: `rebase` moves our stack to a newer stock Telegram. `merge` brings in inugram's own work.
+1. Read the upstream diff and find the corresponding local hook, settings and patch. Keep local behavior outside the approved port.
+2. Preserve original author name, email, author date, message and license notices. Keep imported patches separate, with local follow-ups in their own layers. Use the area path rules from the patches skill.
+3. Keep our `FEATURES.md` and changelogs. Add FI/I rows for newly imported features or patches. Preserve IDs for work already listed.
+4. Until F7, port fork database tables and columns to `EntinyDatabase.kt` and bump `VERSION` under the current database rule. From F7 follow the private `entiny_*` database and versioned migration contract. The stock schema remains protected.
+5. Export with `cargo entiny export`. Verify `export --check`, both profiles, `checker`, `check-translations` and `lint-patches`. Keep any mechanical reorganization separate and prove both trees with the patches skill.
 
-## 0. policy
-
-| rule | meaning |
-| --- | --- |
-| take upstream by default | inugram's version wins unless one of the cases below applies |
-| keep ours | our `entiny__` patches and overlays (`patches/entiny/`), and features inugram does not have. say which one you keep and why |
-| search before writing | if inugram already has the feature, use theirs. no duplicate toggles, drawables or helpers (`InuConfig`, `src/fork/helpers`, `patches.toml`, `patches/hooks/`) |
-| no upstream changelogs | never pull `changelogs/` from upstream. our notes live in `changelogs/<YYYYMMDD>.md` |
-| no upstream FEATURES | never take inugram's `FEATURES.md`. ours is the full list. new inugram features and patches get new `FI` and `I` rows |
-| nothing goes upstream | never open issues or PRs to inugram or Telegram |
-| no upstream migrations | inugram changes its database with migrations in `InuDatabaseHelper`. port the tables and columns to `EntinyDatabase.kt` and bump `VERSION` |
-
-## 1. before the merge
-
-```bash
-git remote -v
-git fetch inugram
-git log --oneline HEAD..inugram/main
-git log --oneline --no-merges HEAD..inugram/main | wc -l
-```
-
-- the `inugram` remote is not in `git remote -v` anymore. add it once with the inugram URL, then fetch.
-- read the big commits: `git show --stat <sha>`. note what hits our hooks in `src/fork`.
-- the tree must be clean. `git status --short` should show nothing, or only files the user knows about.
-- name a backup ref: `git branch -f merge-backup-<date> HEAD`.
-
-## 2. merge
-
-```bash
-git merge inugram/main
-```
-
-a plain merge. do not rebase, do not squash. the merge commit subject is `[merge] sync inugram`, body with one `- ` line per change (see `AGENTS.md`, commit body style).
-
-right after the merge, check for leaked files:
-
-```bash
-git diff --cached --name-only | rg '^(changelogs/|FEATURES\.md$)'
-```
-
-upstream changelogs and `FEATURES.md` must not stay. `6c721877` brought `changelogs/55.md` in. remove it: `git rm changelogs/<file>`. for `FEATURES.md`, restore ours: `git checkout HEAD -- FEATURES.md`.
-
-## 3. resolve conflicts
-
-for each conflicting file:
-
-1. decide by the policy in section 0: upstream, ours, or a combination.
-2. edit with the editor tool, not `sed -i` with line numbers. a line-number `sed` removed a closing brace in `Schemas.kt` once and an indent-stripping `sed c\` broke Java once.
-3. after resolving, scan:
-
-```bash
-rg -n '^(<<<<<<<|=======|>>>>>>>)' src TMessagesProj_App
-```
-
-XML must still be well-formed. check it after edits.
-
-4. stock API renames come with upstream. example: `UItem.text2` became `UItem.subtext`. grep our `src/fork` for the old name.
-
-`git add` may say a path is ignored (the worktree's `TMessagesProj/src/main/java` is gitignored though tracked). use `git add -f`.
-
-## 4. rebuild the patch stack
-
-Keep foreign authorship and messages when incorporating upstream patches. An upstream StGit patch carries mail headers. Convert it to the local diff-plus-metadata format in an isolated checkout before combining it with the local stack. See the patches skill for the manifest conventions.
-
-After reconciling the exported stack, run `cargo entiny setup --force` on a clean checkout to import it. If a hunk fails, inspect the upstream target and apply the intended change as a stack commit. Register or update its patch path and regenerate the export.
-
-then:
-
-```bash
-cargo entiny export
-cargo entiny checker
-cargo entiny check-translations
-cargo entiny lint-patches
-```
-
-`export` regenerates `patches/` and `patches.toml`. do not hand-edit them. `lint-patches` runs once, before any push.
-
-## 5. known traps
+## known traps
 
 | trap | fix |
 | --- | --- |
-| `changelogs/55.md` from upstream | remove it (section 2) |
-| inugram's `FEATURES.md` in the merge | restore ours (section 2) |
 | upstream "what's new" sheet and settings page | drop them, keep our updater |
 | `NON_ISLAND_SHARED_MEDIA_TABS` | keep it OFF. upstream `SharedMediaLayout.inu_dockOffset()` clips the list bottom |
-| `google-services.json` and `entiny__branding` | keep the stock resource deletion patch first and run `cargo entiny setup` to restore the links |
+| `google-services.json` and the `branding` patch | keep the stock resource deletion patch first and run `cargo entiny setup` to restore the links |
 | API renames (`text2` to `subtext`) | grep `src/fork` for the old name |
 | a new locale | needs all three: `LOCALES` in `tools/entiny/src/config.rs`, `localeFilters` in `TMessagesProj_App/build.gradle`, and the symlink from `cargo entiny setup` |
-| old config keys from a backup | `ConfigSanitizer` resets broken values. unknown keys stay |
+| old config keys from a backup | `ConfigSanitizer` resets broken values. startup drops keys outside the registry and state allowlist |
 | sed edits by line number | use the editor tool |
 
-## 6. build and check
 
-do not build locally unless the user asks (`AGENTS.md` section 0.6). when they do, `cargo entiny gradle TMessagesProj_App:assembleDebug`, run outside the sandbox.
-
-if the user asks for a review of the merge, check with `docs/skills/craft` for bugs and `docs/skills/rebase` section 7 for the stack checks.
-
-## 7. commit
-
-commit only on the user's explicit request, one commit for the merge. the subject is `[merge] sync inugram`, the body has one `- ` line per notable change. changelog bullet: `Updated to Telegram X.Y.Z (via inugram)` in both `## uk` and `## en`, in `changelogs/unreleased.md`.
-
-do not push. a push is a separate, explicit request.
+Use the rebase skill for stock compatibility checks. A build or device check requires the user's approval under `AGENTS.md`.

@@ -18,6 +18,8 @@ context bloat is the main risk: stock telegram android has 50k-line files. searc
 | 2-stall stop | two snippets read and still no cause: stop reading. use one adb check, one `Log.d`, or ask one question |
 | no sub-agents for exploration | a sub-agent burns tokens and returns summaries. look up the anchor |
 
+Keep the current object and account on a hook. Check the cached gate before starting fork work, and check slow callbacks against the owning slot. During review, include the off path.
+
 ## anchors
 
 ### chat and bubbles

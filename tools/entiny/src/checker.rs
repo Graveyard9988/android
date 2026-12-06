@@ -219,7 +219,7 @@ fn report_resources(root: &Path) -> Result<bool> {
     Ok(problems == 0)
 }
 
-fn dead_strings(root: &Path) -> Result<(Vec<String>, usize)> {
+fn dead_strings(root: &Path, stock: &Path) -> Result<(Vec<String>, usize)> {
     let declaration = Regex::new(r#"<string\s+name="(Inu[A-Za-z0-9_]+)""#)?;
     let code_refs = [
         Regex::new(r"R\.string\.(Inu[A-Za-z0-9_]+)")?,
@@ -239,9 +239,9 @@ fn dead_strings(root: &Path) -> Result<(Vec<String>, usize)> {
         &["src/fork", "src/fork-app", "src/kotlin", "src/kotlin-app"],
         &[".kt"],
     )?;
-    repo::walk(&root.join("worktree"), &[".java"], &mut code)?;
+    repo::walk(stock, &[".java"], &mut code)?;
     let mut xml = Vec::new();
-    repo::walk(&root.join("worktree"), &[".xml"], &mut xml)?;
+    repo::walk(stock, &[".xml"], &mut xml)?;
     repo::walk(&root.join("src/res"), &[".xml"], &mut xml)?;
 
     let mut used = HashSet::new();
@@ -270,7 +270,7 @@ fn dead_strings(root: &Path) -> Result<(Vec<String>, usize)> {
     Ok((dead, declared.len()))
 }
 
-fn unread_config(root: &Path) -> Result<(Vec<String>, usize)> {
+fn unread_config(root: &Path, stock: &Path) -> Result<(Vec<String>, usize)> {
     let item = Regex::new(r"val ([A-Z][A-Z0-9_]+)\s*=\s*[A-Za-z0-9_]*Item\(")?;
     let constant = Regex::new(r"[A-Z][A-Z0-9_]+")?;
     let fork = root.join("src/fork");
@@ -281,11 +281,7 @@ fn unread_config(root: &Path) -> Result<(Vec<String>, usize)> {
         .collect::<Vec<_>>();
     let mut files = Vec::new();
     repo::walk(&fork, &[".kt", ".java"], &mut files)?;
-    repo::walk(
-        &root.join("worktree/TMessagesProj/src"),
-        &[".java"],
-        &mut files,
-    )?;
+    repo::walk(&stock.join("TMessagesProj/src"), &[".java"], &mut files)?;
     let mut used = HashSet::new();
     for path in files {
         let rel = relative(&fork, &path);
@@ -302,14 +298,23 @@ fn unread_config(root: &Path) -> Result<(Vec<String>, usize)> {
     ))
 }
 
-pub fn run(root: &Path, resources_only: bool) -> Result<bool> {
-    if resources_only {
+pub fn run(root: &Path, args: &[String]) -> Result<bool> {
+    let profile = crate::config::Profile::from_args(args)?;
+    let stock = root.join(profile.checkout());
+    if args.iter().any(|arg| arg == "--res-only") {
         return Ok(check_resources(root)? == 0);
+    }
+    if !stock.join("TMessagesProj/src").is_dir() {
+        return Err(format!(
+            "Missing stock sources in {}; use --res-only for resource checks",
+            stock.display()
+        )
+        .into());
     }
     let mut passed = check_slugs(root)?;
     passed &= report_resources(root)?;
 
-    let (dead, total) = dead_strings(root)?;
+    let (dead, total) = dead_strings(root, &stock)?;
     if dead.is_empty() {
         success(&format!(
             "No dead strings across {total} entries in values/strings_inu.xml"
@@ -328,7 +333,7 @@ pub fn run(root: &Path, resources_only: bool) -> Result<bool> {
         passed = false;
     }
 
-    let (unread, total) = unread_config(root)?;
+    let (unread, total) = unread_config(root, &stock)?;
     if unread.is_empty() {
         success(&format!(
             "Every InuConfig item ({total}) is read outside InuConfig and the settings pages"

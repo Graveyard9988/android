@@ -11,7 +11,7 @@ entinyGram is an independent power-user fork of inugram (`teidesu/inugram`), bui
 | project tools (rust) | `tools/entiny`, run as `cargo entiny <command>` from the root |
 | hooks in stock code | gated lines inside `worktree/` |
 | patch stack | `worktree/`, branch `inugram`, one commit per patch |
-| local build checkout | `worktree/`, prepared in place by `cargo entiny setup` |
+| build checkouts | `worktree/` for plugins. `cargo entiny setup --pluginless` prepares derived `worktree-pluginless/` from the same manifest |
 | export, never hand-edit | `patches/`, `patches.toml` |
 | feature and patch list | `FEATURES.md`, updated in the same change as a patch |
 | release notes | `changelogs/`, see the `changelog` skill |
@@ -49,7 +49,7 @@ entinyGram is an independent power-user fork of inugram (`teidesu/inugram`), bui
 - feature tables list only what a user notices. no build tooling, dev scripts, version numbering, or single bugfixes.
 - every patch gets a row in the patch list, bugfixes too.
 - a new row takes the next free id (`FE`, `FI`, `E`, `I`). ids are never renumbered or reused.
-- rows are never deleted. a gone feature or patch changes status and says why, with the date.
+- rows are never deleted. a gone feature or patch changes status and says why, with the date. a path move keeps the same id and provenance.
 
 ## where code goes
 
@@ -60,7 +60,7 @@ entinyGram is an independent power-user fork of inugram (`teidesu/inugram`), bui
 | small stock fix (1-5 lines) | inline in the stock java file |
 | settings page or toggle | see the `settings` skill |
 | strings | `src/res/values*/strings_inu.xml`, `Inu*` names |
-| database | `inu_*` tables and indexes in `EntinyDatabase.kt`, bump `VERSION` after a change, no migrations. queries in `InuDatabaseHelper` |
+| database | `inu_*` tables and indexes in `EntinyDatabase.kt`, bump `VERSION` after a change, no migrations. queries in `InuDatabaseHelper`. from F7, use `entiny_*` in the private fork database and versioned migrations |
 
 ## code rules
 
@@ -90,9 +90,10 @@ entinyGram is an independent power-user fork of inugram (`teidesu/inugram`), bui
 
 groups and their owners are in the `patches` skill. short version:
 
-- register new patches with `cargo entiny patch entiny/<name>.patch`.
+- register new patches with `cargo entiny patch <area>/<name>.patch`. existing paths remain readable.
 - never create patches in `bugfix`, `feature`, `debloat`, `hooks`, `misc`. those are inugram's.
 - write the message for our patches as one plain English sentence in the imperative, with a capital and a period. preserve upstream messages and authorship.
+- prove a mechanical move in both profiles before committing. see the `patches` skill.
 
 ## skills
 
@@ -117,4 +118,5 @@ groups and their owners are in the `patches` skill. short version:
 - [ ] `cargo entiny checker` passes.
 - [ ] `cargo entiny check-translations` passes.
 - [ ] `cargo entiny lint-patches` passes.
+- [ ] `cargo entiny export --check` passes for stack changes.
 - [ ] nothing was claimed built or tested that was not.

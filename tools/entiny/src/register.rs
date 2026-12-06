@@ -1,19 +1,21 @@
 use crate::{
-    Result,
+    Result, config,
     patch_stack::{self as stack, git, run as execute},
 };
 use std::{ffi::OsStr, path::Path};
 
 pub fn run(root: &Path, args: &[String]) -> Result<bool> {
     let Some(path) = args.first().filter(|p| !p.is_empty()) else {
-        return Err("Usage: cargo entiny patch entiny/<name>.patch [revision]".into());
+        return Err("Usage: cargo entiny patch <area>/<name>.patch [revision]".into());
     };
     let revision = args.get(1).map_or("HEAD", String::as_str);
     stack::validate_path(path)?;
-    if !path.starts_with("entiny/") {
-        return Err("New and taken-over patches belong in entiny/".into());
+    let (area, _) = path.split_once('/').expect("validated patch path");
+    if area != "entiny" && !config::AREAS.contains(&area) {
+        return Err(format!("Unknown patch area: {area}").into());
     }
-    let dir = root.join("worktree");
+    let dir = root.join(crate::config::Profile::Plugins.checkout());
+    stack::require_canonical_repo(&dir)?;
     let Some(state) = stack::read_state(&dir)? else {
         return Err("Run cargo entiny setup first".into());
     };

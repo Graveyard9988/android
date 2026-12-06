@@ -1,5 +1,6 @@
 use crate::{
     Result,
+    config::Profile,
     native_deps::TempDir,
     patch_stack::{self as stack, Manifest, State, git, run},
 };
@@ -11,7 +12,7 @@ pub fn import_commits(
     repo_dir: &Path,
     base: &str,
     patches: &Manifest,
-    pluginless: bool,
+    profile: Profile,
 ) -> Result<Vec<String>> {
     let temp = TempDir::new("entiny-patch-index-")?;
     let index = temp.0.join("index");
@@ -19,8 +20,8 @@ pub fn import_commits(
     run(repo_dir, "git", &["read-tree", base], &env, None)?;
     let mut parent = base.to_owned();
     let mut commits = Vec::new();
-    for (path, metadata) in patches {
-        stack::apply_patch(root, repo_dir, path, Some(&index), pluginless)
+    for (path, metadata) in patches.iter().filter(|(path, _)| profile.includes(path)) {
+        stack::apply_patch(root, repo_dir, path, Some(&index), profile)
             .map_err(|e| format!("Could not import {path}: {e}"))?;
         let tree = run(repo_dir, "git", &["write-tree"], &env, None)?;
         let (name, email) = metadata
@@ -111,7 +112,7 @@ pub fn setup_stack(
         }
         git(repo_dir, &["update-ref", "refs/entiny/backup", &existing])?;
     }
-    let commits = import_commits(root, repo_dir, base, patches, false)?;
+    let commits = import_commits(root, repo_dir, base, patches, Profile::Plugins)?;
     let tip = commits.last().map_or(base, String::as_str);
     git(repo_dir, &["checkout", "-B", stack::BRANCH, tip])?;
     let mut state = State(Map::new());

@@ -29,7 +29,7 @@ description: Add, move, or retire an entinyGram settings toggle or page. Covers 
 toggle(InuConfig.HIDE_STORIES, R.string.InuHideStories, R.string.InuHideStoriesInfo)
 ```
 
-3. add the strings to `values/strings_inu.xml` and the other locales (english fallback is allowed).
+3. write the english and ukrainian strings. add the keys to every other checked locale, using its plural forms, so `cargo entiny check-translations` passes. preserve existing translations.
 4. default off: with the toggle off, no fork logic may change ui or network.
 5. read it from java as `InuConfig.HIDE_STORIES.getValue()`, never `.value`.
 
@@ -43,7 +43,7 @@ toggle(InuConfig.HIDE_STORIES, R.string.InuHideStories, R.string.InuHideStoriesI
 
 | rule | why |
 | --- | --- |
-| slugs are unique and never renamed | deeplinks and changelog links use them |
+| one editor per key and stable slugs | moved settings keep their entry slug and retired links keep an alias |
 | no duplicate toggle when inugram has one | use theirs (`InuConfig` origin check) |
 | `exportable = false` for run-records | a backup must not re-arm a one-shot migration |
 | backup import takes only registered items | remove an item, and a backup key for it is ignored |

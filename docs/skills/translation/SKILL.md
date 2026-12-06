@@ -7,6 +7,8 @@ description: Audit and update entinyGram locale files (strings_inu.xml) and add 
 
 guide for auditing and updating entinygram's `strings_inu.xml` locale files.
 
+write new strings in english and ukrainian. add every new key to every checked locale. `cargo entiny check-translations` reports missing keys as problems. plural suffixes can differ when the locale has the same key stem. keep existing translations.
+
 ## audit a locale
 
 ```sh
@@ -36,7 +38,7 @@ run the check for a specific locale, for example `uk` or `ru`, or without argume
 
 1. add `src/res/values-<iso>/strings_inu.xml` with the full set of base keys.
 2. register the file in `LOCALES` in `tools/entiny/src/config.rs`.
-3. add the locale to `localeFilters` in `TMessagesProj_App/build.gradle` through `entiny__build-configuration`.
+3. add the locale to `localeFilters` in `TMessagesProj_App/build.gradle` through the `build-configuration` patch.
 4. run `cargo entiny setup` to create the resource symlink in `worktree/`.
 5. run the locale audit above and resolve its results.
 

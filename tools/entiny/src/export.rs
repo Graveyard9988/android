@@ -26,8 +26,9 @@ pub fn run(root: &Path, args: &[String]) -> Result<bool> {
     }
     let dir = match args.iter().find(|a| !a.starts_with("--")) {
         Some(path) => root.join(path),
-        None => root.join("worktree"),
+        None => root.join(crate::config::Profile::Plugins.checkout()),
     };
+    stack::require_canonical_repo(&dir)?;
     let base = repo::pinned_upstream(root)?;
     let Some(mut state) = stack::read_state(&dir)? else {
         return Err("Run cargo entiny setup to initialize the patch stack".into());

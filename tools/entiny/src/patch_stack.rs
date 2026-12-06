@@ -1,4 +1,4 @@
-use crate::{Result, repo::read};
+use crate::{Result, config::Profile, repo::read};
 use indexmap::IndexMap;
 use regex::Regex;
 use serde_json::{Map, Value};
@@ -15,6 +15,7 @@ pub const BRANCH: &str = "inugram";
 const TRAILER: &str = "Entiny-Patch: ";
 const MARKER: &str = "entiny-commit:";
 
+#[derive(PartialEq, Eq)]
 pub struct Metadata {
     pub author: String,
     pub date: String,
@@ -169,6 +170,17 @@ pub fn stack_file(dir: &Path, name: &str) -> Result<PathBuf> {
         &["rev-parse", "--path-format=absolute", "--git-path", name],
     )?
     .into())
+}
+
+pub fn require_canonical_repo(dir: &Path) -> Result<()> {
+    let top = PathBuf::from(git(dir, &["rev-parse", "--show-toplevel"])?);
+    if fs::canonicalize(top)? != fs::canonicalize(dir)? {
+        return Err(format!("Expected the stock repository root: {}", dir.display()).into());
+    }
+    if stack_file(dir, "entiny-build-checkout")?.exists() {
+        return Err("Use the canonical patch stack, not a derived build checkout".into());
+    }
+    Ok(())
 }
 
 pub fn sha256(bytes: &[u8]) -> String {
@@ -336,7 +348,7 @@ pub fn apply_patch(
     repo_dir: &Path,
     path: &str,
     index: Option<&Path>,
-    pluginless: bool,
+    profile: Profile,
 ) -> Result<()> {
     let patch = root.join("patches").join(path);
     let mode = if index.is_some() {
@@ -349,7 +361,7 @@ pub fn apply_patch(
         .into_iter()
         .collect::<Vec<_>>();
     let mut args = vec!["apply", mode, "--allow-empty"];
-    if pluginless && path == "entiny/currency-lens.patch" {
+    if profile.rewrites(path) {
         let input = without_plugins(&read(&patch)?)?;
         args.push("-");
         run(repo_dir, "git", &args, &env, Some(input.as_bytes()))?;

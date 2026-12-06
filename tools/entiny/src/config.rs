@@ -150,3 +150,92 @@ pub fn fork_links() -> Vec<Link> {
     ]);
     links
 }
+
+pub const AREAS: &[&str] = &[
+    "chat",
+    "media",
+    "appearance",
+    "dialogs",
+    "profile",
+    "accounts",
+    "notifications",
+    "settings",
+    "network",
+    "storage",
+    "premium",
+    "privacy",
+    "archive",
+    "calls",
+    "build",
+    "translation",
+    "feed",
+    "plugins",
+    "diagnostics",
+];
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Profile {
+    Plugins,
+    Pluginless,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum PatchRole {
+    PluginHost,
+    CurrencyLens,
+}
+
+fn patch_role(path: &str) -> Option<PatchRole> {
+    match path {
+        "feature/plugins.patch" | "plugins/plugins.patch" => Some(PatchRole::PluginHost),
+        "entiny/currency-lens.patch" | "translation/currency-lens.patch" => {
+            Some(PatchRole::CurrencyLens)
+        }
+        _ => None,
+    }
+}
+
+impl Profile {
+    pub const ALL: [Self; 2] = [Self::Plugins, Self::Pluginless];
+
+    pub fn from_args(args: &[String]) -> crate::Result<Self> {
+        let mut profile = None;
+        for arg in args {
+            let selected = match arg.as_str() {
+                "--pluginless" | "--variant=pluginless" => Self::Pluginless,
+                "--variant=plugins" => Self::Plugins,
+                option if option.starts_with("--variant=") => {
+                    return Err(format!("Unknown variant: {option}").into());
+                }
+                _ => continue,
+            };
+            if profile.is_some_and(|previous| previous != selected) {
+                return Err("Conflicting build variants".into());
+            }
+            profile = Some(selected);
+        }
+        Ok(profile.unwrap_or(Self::Plugins))
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Plugins => "plugins",
+            Self::Pluginless => "pluginless",
+        }
+    }
+
+    pub fn checkout(self) -> &'static str {
+        match self {
+            Self::Plugins => "worktree",
+            Self::Pluginless => "worktree-pluginless",
+        }
+    }
+
+    pub fn includes(self, path: &str) -> bool {
+        self == Self::Plugins || patch_role(path) != Some(PatchRole::PluginHost)
+    }
+
+    pub fn rewrites(self, path: &str) -> bool {
+        self == Self::Pluginless && patch_role(path) == Some(PatchRole::CurrencyLens)
+    }
+}

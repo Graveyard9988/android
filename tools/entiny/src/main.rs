@@ -30,21 +30,23 @@ mod splash;
 mod theme;
 mod tl_parser;
 mod translations;
+mod verify_reorg;
 
 use std::process::ExitCode;
 
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
 const USAGE: &str = "usage: entiny <command>
-  checker [--res-only]
+  checker [--res-only] [--variant=plugins|pluginless]
   check-translations [iso ...]
   sort-strings [--check]
   export [--check] [--tip=<revision>] [repository]
-  patch entiny/<name>.patch [revision]
+  patch <area>/<name>.patch [revision]
+  verify-reorg <before> [after] [--stack=<repository>]
   changed-patches [revision]
   lint-patches [--check]
   rebase <commit|latest>
-  setup [--force] [--ci] [--no-submodules] [--pluginless]
+  setup [--force] [--ci] [--no-submodules] [--variant=plugins|pluginless] [--pluginless]
   gradle <arguments>
   generate-tl [int53-candidates.json]
   generate-grants
@@ -75,10 +77,11 @@ fn run() -> Result<ExitCode> {
         return gradle::run(&root, rest);
     }
     let passed = match command.as_str() {
-        "checker" => checker::run(&root, rest.iter().any(|a| a == "--res-only")),
+        "checker" => checker::run(&root, rest),
         "check-translations" => translations::run(&root, rest),
         "sort-strings" => sort_strings::run(&root, rest.iter().any(|a| a == "--check")),
         "export" => export::run(&root, rest),
+        "verify-reorg" => verify_reorg::run(&root, rest),
         "patch" => register::run(&root, rest),
         "changed-patches" => changed::run(&root, rest),
         "lint-patches" => lint::run(&root, rest),

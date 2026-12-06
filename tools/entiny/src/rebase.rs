@@ -9,7 +9,8 @@ pub fn run(root: &Path, args: &[String]) -> Result<bool> {
     let Some(target) = args.first().filter(|t| !t.is_empty()) else {
         return Err("New upstream commit or 'latest' required".into());
     };
-    let dir = root.join("worktree");
+    let dir = root.join(crate::config::Profile::Plugins.checkout());
+    stack::require_canonical_repo(&dir)?;
     let Some(mut state) = stack::read_state(&dir)? else {
         return Err("Run cargo entiny setup first".into());
     };
