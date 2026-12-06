@@ -40,7 +40,7 @@ private fun dp(value: Float): Int = AndroidUtilities.dp(value)
 
 private fun dpf(value: Float): Float = AndroidUtilities.dpf2(value)
 
-private fun clamp01(v: Float): Float = max(0f, min(1f, v))
+internal fun clamp01(v: Float): Float = max(0f, min(1f, v))
 
 private const val TAU = (PI * 2).toFloat()
 

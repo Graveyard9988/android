@@ -53,7 +53,10 @@ object RecentChatsHelper {
     fun removeListener(r: Runnable) { synchronized(listeners) { listeners.remove(r) } }
 
     fun notifyChanged() {
-        val copy = synchronized(listeners) { ArrayList(listeners) }
+        val copy = synchronized(listeners) {
+            if (listeners.isEmpty()) return
+            ArrayList(listeners)
+        }
         AndroidUtilities.runOnUIThread { copy.forEach { it.run() } }
     }
 

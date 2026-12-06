@@ -13,13 +13,19 @@ import org.telegram.messenger.SharedConfig
 import org.telegram.tgnet.ConnectionsManager
 
 object ProxyVpnHelper {
+    @Volatile
     private var connectivityManager: ConnectivityManager? = null
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private var applying = false
 
     fun init(context: Context) {
-        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
-        connectivityManager = cm
+        connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
+        reconcile()
+    }
+
+    private fun ensureCallbackRegistered() {
+        if (networkCallback != null) return
+        val cm = connectivityManager ?: return
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) = reconcile()
             override fun onLost(network: Network) = reconcile()
@@ -30,10 +36,10 @@ object ProxyVpnHelper {
             cm.registerDefaultNetworkCallback(callback)
         } catch (_: Throwable) {
         }
-        reconcile()
     }
 
     fun reconcile() {
+        if (!InuConfig.AUTO_DISABLE_PROXY_ON_VPN.value && !InuConfig.PROXY_SUPPRESSED_BY_VPN.value) return
         AndroidUtilities.runOnUIThread { doReconcile() }
     }
 
@@ -43,6 +49,7 @@ object ProxyVpnHelper {
             if (InuConfig.PROXY_SUPPRESSED_BY_VPN.value) restoreProxy()
             return
         }
+        ensureCallbackRegistered()
         if (isVpnActive()) {
             if (SharedConfig.isProxyEnabled()) suppressProxy()
         } else if (InuConfig.PROXY_SUPPRESSED_BY_VPN.value) {

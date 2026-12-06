@@ -62,7 +62,6 @@ import kotlin.math.roundToInt
 
 private fun dp(value: Float): Int = AndroidUtilities.dp(value)
 
-private fun clamp01(v: Float): Float = max(0f, min(1f, v))
 
 private fun str(res: Int): String = LocaleController.getString(res)
 

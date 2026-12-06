@@ -147,7 +147,7 @@ object LinkedChatsHelper {
 
     @JvmStatic
     fun getDialogs(account: Int, dialogsType: Int, folderId: Int, onlySelect: Boolean): List<LinkedDialog> {
-        if (!InuConfig.LINKED_CHATS.value || folderId != 0 || onlySelect) return emptyList()
+        if (!InuConfig.LINKED_CHATS.value || links.isEmpty() || folderId != 0 || onlySelect) return emptyList()
         val controller = MessagesController.getInstance(account)
         if (!controller.dialogsLoaded) return emptyList()
         val filter = when (dialogsType) {
@@ -191,6 +191,7 @@ object LinkedChatsHelper {
 
     @JvmStatic
     fun addRecentSearch(account: Int, dialogsType: Int, recents: MutableList<DialogsSearchAdapter.RecentSearchObject>) {
+        if (!InuConfig.LINKED_CHATS.value || links.isEmpty()) return
         val dialogs = getDialogs(account, dialogsType, 0, false).filter { it.link.searchDate != 0 }
         pendingRecents += getLinks(account).filter { it.searchDate != 0 && getLoadedDialog(it) == null }
         for (dialog in dialogs) {

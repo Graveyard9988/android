@@ -243,7 +243,7 @@ object InuHooks {
     fun init(context: Context) {
         FontHelper.init(context)
         syncDoubleTapDelay()
-        syncAnimationSpeed()
+        if (InuConfig.ANIMATION_SPEED.value != 1f) syncAnimationSpeed()
         syncChatInputRowHeight()
         desu.inugram.helpers.archive.ArchiveScope.init()
         (context.applicationContext as? android.app.Application)?.let { desu.inugram.helpers.MemoryTrimHelper.init(it) }
@@ -258,7 +258,9 @@ object InuHooks {
         Utilities.globalQueue.postRunnable {
             CloudSettingsHelper.syncAutoSyncListener()
             ProxyVpnHelper.init(context)
-            UrlCleanerHelper.preload()
+            if (InuConfig.STRIP_TRACKING_PARAMS_ON_OPEN.value || InuConfig.STRIP_TRACKING_PARAMS_ON_PASTE.value) {
+                UrlCleanerHelper.preload()
+            }
         }
         if (BuildConfig.INU_BUILD_TYPE == "debug") SearchRegistry.verifySlugs()
         // #if PLUGINS

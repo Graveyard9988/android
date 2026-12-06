@@ -1718,6 +1718,12 @@ object Schemas {
                 )
                 c.setOnClickListener { showStripTrackingParamsOptions(page, key, it) }
                 c.setOnLongClickListener { showStripTrackingParamsOptions(page, key, it); true }
+                if (UrlCleanerHelper.lastUpdated == null) {
+                    Utilities.globalQueue.postRunnable {
+                        UrlCleanerHelper.preload()
+                        if (UrlCleanerHelper.lastUpdated != null) AndroidUtilities.runOnUIThread { page.refresh() }
+                    }
+                }
             }
         }
         cell.setTextAndValue(

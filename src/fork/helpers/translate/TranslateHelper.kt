@@ -106,7 +106,7 @@ object TranslateHelper {
     }
 
     private fun translatedWebPageClone(msg: MessageObject?): TLRPC.TL_webPage? {
-        if (msg == null) return null
+        if (msg == null || webPages.isEmpty()) return null
         return webPages[msg.dialogId]?.get(msg.id)
     }
 
@@ -554,7 +554,7 @@ object TranslateHelper {
                 list += from to to
             }
         }
-        val wp = webPagesLangs[msg.dialogId]?.get(msg.id)
+        val wp = if (webPagesLangs.isEmpty()) null else webPagesLangs[msg.dialogId]?.get(msg.id)
         if (wp != null) {
             val from = wp.first
             val to = wp.second

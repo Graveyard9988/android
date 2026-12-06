@@ -23,8 +23,4 @@ object DebugLogUtils {
         }
         return sb.toString()
     }
-
-    @JvmStatic
-    fun describeStack(thread: Thread): String =
-        thread.stackTrace.joinToString(" < ") { "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}" }
 }

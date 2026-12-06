@@ -145,6 +145,12 @@ object LinkPreviewSpoilerHelper {
     fun onDetached(cell: ChatMessageCell) {
         if (!isEnabled(cell)) return
         val state = states?.get(cell) ?: return
+        val animator = state.revealAnimator
+        if (animator != null) {
+            state.revealAnimator = null
+            animator.cancel()
+            state.revealProgress = 1f
+        }
         state.blurBitmap?.recycle()
         state.blurBitmap = null
         state.blurCanvas = null

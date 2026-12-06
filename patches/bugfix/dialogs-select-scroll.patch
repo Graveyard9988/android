@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java
-index de079aebd2..d529c8eb07 100644
+index 45633bf871..62476c3b99 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java
 @@ -278,6 +278,10 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
@@ -13,7 +13,7 @@ index de079aebd2..d529c8eb07 100644
      }
  
      public interface OnInterceptTouchListener {
-@@ -2707,7 +2711,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
+@@ -2709,7 +2713,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
  
      @Override
      public boolean dispatchNestedPreScroll(int dx, int dy, int[] consumed, int[] offsetInWindow, int type) {

@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java
-index bf76d0747c..7d4ea1885b 100644
+index bf76d0747c..17fafc7c45 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java
 @@ -1310,10 +1310,13 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
@@ -81,7 +81,7 @@ index bf76d0747c..7d4ea1885b 100644
                  checkSection(false);
                  if (dy != 0 && fastScroll != null) {
                      fastScroll.showFloatingDate();
-@@ -2427,6 +2440,51 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
+@@ -2427,6 +2440,53 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
          invalidate();
      }
  
@@ -89,6 +89,7 @@ index bf76d0747c..7d4ea1885b 100644
 +        final Drawable drawable;
 +        final int position;
 +        final long itemId;
++        Runnable cleanup;
 +
 +        InuFadingSelector(Drawable drawable, int position, long itemId) {
 +            this.drawable = drawable;
@@ -118,11 +119,12 @@ index bf76d0747c..7d4ea1885b 100644
 +        inu_fadingSelectors.add(fading);
 +        setSelectorDrawableColor(getThemedColor(hasSections() ? Theme.key_settings_listSelector : Theme.key_listSelector));
 +        prev.setCallback(this);
-+        AndroidUtilities.runOnUIThread(() -> {
++        fading.cleanup = () -> {
 +            inu_fadingSelectors.remove(fading);
 +            prev.setCallback(null);
 +            invalidate();
-+        }, 1000);
++        };
++        AndroidUtilities.runOnUIThread(fading.cleanup, 1000);
 +    }
 +
 +    private void inu_clearSelector() {
@@ -133,7 +135,7 @@ index bf76d0747c..7d4ea1885b 100644
      private void positionSelector(int position, View sel) {
          positionSelector(position, sel, false, -1, -1, false);
      }
-@@ -2448,6 +2506,12 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
+@@ -2448,6 +2508,12 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
              return;
          }
          final boolean positionChanged = position != selectorPosition;
@@ -146,7 +148,7 @@ index bf76d0747c..7d4ea1885b 100644
          int bottomPadding;
          if (getAdapter() instanceof SelectionAdapter) {
              bottomPadding = ((SelectionAdapter) getAdapter()).getSelectionBottomPadding(sel);
-@@ -2458,6 +2522,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
+@@ -2458,6 +2524,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
              selectorPosition = position;
          }
          selectorView = sel;
@@ -154,7 +156,7 @@ index bf76d0747c..7d4ea1885b 100644
          if (selectorType == 8) {
              Theme.setMaskDrawableRad(selectorDrawable, selectorRadius, 0);
          } else if (selectorType == 42) {
-@@ -2511,9 +2576,16 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
+@@ -2511,9 +2578,16 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
          }
      }
  
@@ -172,7 +174,7 @@ index bf76d0747c..7d4ea1885b 100644
                  if (selectorDrawable.setState(getDrawableStateForSelector())) {
                      invalidateDrawable(selectorDrawable);
                  }
-@@ -2554,7 +2626,15 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
+@@ -2554,7 +2628,15 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
  
      @Override
      public boolean verifyDrawable(Drawable drawable) {
@@ -189,13 +191,14 @@ index bf76d0747c..7d4ea1885b 100644
      }
  
      @Override
-@@ -2703,9 +2783,33 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
+@@ -2703,9 +2785,34 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
      }
  
      private void drawSelectors2(Canvas canvas) {
 +        for (int i = 0; i < inu_fadingSelectors.size(); i++) {
 +            InuFadingSelector fading = inu_fadingSelectors.get(i);
 +            if (fading.itemId != NO_ID && inu_getItemIdAt(fading.position) != fading.itemId) {
++                AndroidUtilities.cancelRunOnUIThread(fading.cleanup);
 +                fading.drawable.setCallback(null);
 +                inu_fadingSelectors.remove(i);
 +                i--;
@@ -223,6 +226,19 @@ index bf76d0747c..7d4ea1885b 100644
  
          if ((translateSelector == -2 || translateSelector == selectorPosition) && selectorView != null) {
              int bottomPadding;
+@@ -2863,6 +2970,12 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
+         selectorPosition = NO_POSITION;
+         selectorView = null;
+         selectorRect.setEmpty();
++        for (int i = 0; i < inu_fadingSelectors.size(); i++) {
++            InuFadingSelector fading = inu_fadingSelectors.get(i);
++            AndroidUtilities.cancelRunOnUIThread(fading.cleanup);
++            fading.drawable.setCallback(null);
++        }
++        inu_fadingSelectors.clear();
+         if (itemsEnterAnimator != null) {
+             itemsEnterAnimator.onDetached();
+         }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 index a1a461bc38..5c61c755bf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java

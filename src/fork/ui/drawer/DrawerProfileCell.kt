@@ -217,8 +217,6 @@ class DrawerProfileCell(
         snowflakesEffect?.onDraw(this, canvas)
     }
 
-    fun isAccountsShown(): Boolean = accountsShown
-
     fun setAccountsShown(value: Boolean, animated: Boolean) {
         if (accountsShown == value) return
         accountsShown = value

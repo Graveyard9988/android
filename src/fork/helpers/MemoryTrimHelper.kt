@@ -28,7 +28,7 @@ object MemoryTrimHelper {
 
             override fun onActivityStopped(activity: Activity) {
                 started = (started - 1).coerceAtLeast(0)
-                if (started == 0) AndroidUtilities.runOnUIThread(delayedPurge, BACKGROUND_DELAY_MS)
+                if (started == 0 && InuConfig.MEMORY_TRIM.value) AndroidUtilities.runOnUIThread(delayedPurge, BACKGROUND_DELAY_MS)
             }
 
             override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}

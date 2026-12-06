@@ -49,7 +49,9 @@ object PresenceHelper {
     }
 
     internal fun onSlotReady(account: Int, generation: Long) {
-        startPolling(account, generation)
+        if (synchronized(watched) { watched.get(account)?.isNotEmpty() == true }) {
+            startPolling(account, generation)
+        }
     }
 
     // entiny: the server only pushes status updates for contacts and open chats, so everyone else has to be asked
@@ -112,12 +114,15 @@ object PresenceHelper {
         if (!InuHooks.requireSlotReady(account)) return null
         val storage = MessagesStorage.getInstance(account) ?: return null
         val nowWatched: Boolean
+        var emptyAfter = false
         synchronized(watched) {
             if (!InuHooks.isCurrentSlot(account, generation)) return null
             val set = watched.get(account) ?: HashSet<Long>().also { watched.put(account, it) }
             nowWatched = if (set.remove(userId)) false else { set.add(userId); true }
+            emptyAfter = !nowWatched && set.isEmpty()
         }
         if (!nowWatched) synchronized(lastType) { lastType.remove(account to userId) }
+        if (emptyAfter) synchronized(polling) { polling.remove(account)?.let(AndroidUtilities::cancelRunOnUIThread) }
         storage.storageQueue.postRunnable {
             if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
             val db = storage.database ?: return@postRunnable

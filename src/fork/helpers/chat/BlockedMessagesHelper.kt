@@ -203,9 +203,11 @@ object BlockedMessagesHelper {
         messageObject: MessageObject?,
         original: ArrayList<TLRPC.MessageEntity>?,
     ): ArrayList<TLRPC.MessageEntity>? {
-        messageObject?.inu_spoiled = shouldSpoil(messageObject)
-        messageObject?.inu_rewrite?.let { return addSpoiler(messageObject, original, it.text) }
-        return addSpoiler(messageObject, original, messageObject?.messageOwner?.message)
+        val spoiled = shouldSpoil(messageObject)
+        messageObject?.inu_spoiled = spoiled
+        if (!spoiled) return original
+        messageObject?.inu_rewrite?.let { return addSpoiler(messageObject, original, it.text, true) }
+        return addSpoiler(messageObject, original, messageObject?.messageOwner?.message, true)
     }
 
     @JvmStatic
@@ -223,8 +225,9 @@ object BlockedMessagesHelper {
         messageObject: MessageObject?,
         original: ArrayList<TLRPC.MessageEntity>?,
         text: String?,
+        spoiled: Boolean = shouldSpoil(messageObject),
     ): ArrayList<TLRPC.MessageEntity>? {
-        if (!shouldSpoil(messageObject) || text.isNullOrEmpty()) return original
+        if (!spoiled || text.isNullOrEmpty()) return original
 
         val entities = if (original != null) ArrayList(original) else ArrayList()
         val spoiler = TLRPC.TL_messageEntitySpoiler()
