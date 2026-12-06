@@ -86,6 +86,7 @@ object ChatActionsHelper {
     const val ACTION_SEL_DOWNLOADS = 1508
     const val ACTION_SEL_SELECT_ALL = 1509
     const val ACTION_NO_QUOTE_FORWARD = 1510
+    const val ACTION_EDIT_FORWARD = 1511
     private const val SELECT_ALL_LIMIT = 100
     private const val SELECTION_RENDER_DEBOUNCE_MS = 32L
 
@@ -647,6 +648,7 @@ object ChatActionsHelper {
 
             ACTION_SELECT_RANGE -> fillSelectionGaps(activity)
             ACTION_NO_QUOTE_FORWARD -> forwardSelectionNoQuote(activity)
+            ACTION_EDIT_FORWARD -> forwardSelectionEdit(activity)
             ACTION_SEL_SELECT_ALL -> selectAllLoaded(activity)
             ACTION_SEL_SAVE, ACTION_SEL_FORWARD_NO_QUOTE, ACTION_SEL_GALLERY, ACTION_SEL_DOWNLOADS ->
                 return selectionMenus[activity]?.let { handleSelectionClick(it, id) } ?: false
@@ -856,6 +858,18 @@ object ChatActionsHelper {
             actionMode.addView(noQuote, actionMode.indexOfChild(forward) + 1)
             noQuote.visibility = if (InuConfig.SELECTION_TOP_NO_QUOTE.value) View.VISIBLE else View.GONE
             activity.actionModeViews.add(noQuote)
+
+            val editForward = actionMode.addItemWithWidth(
+                ACTION_EDIT_FORWARD,
+                R.drawable.msg_forward_replace,
+                AndroidUtilities.dp(48f),
+                LocaleController.getString(R.string.InuForwardEdit),
+            )
+            actionMode.removeView(editForward)
+            val after = actionMode.getItem(ACTION_NO_QUOTE_FORWARD) ?: forward
+            actionMode.addView(editForward, actionMode.indexOfChild(after) + 1)
+            editForward.visibility = if (InuConfig.SELECTION_TOP_EDIT_FORWARD.value) View.VISIBLE else View.GONE
+            activity.actionModeViews.add(editForward)
         }
 
         val overflow = actionMode.addItemWithWidth(
@@ -1038,6 +1052,7 @@ object ChatActionsHelper {
             if (hasUnselectedGap(activity)) View.VISIBLE else View.GONE,
         )
         syncNoQuoteForwardItem(activity, actionMode)
+        syncEditForwardItem(activity, actionMode)
         selectionMenus[activity]?.let(::updateSelectionMenu)
     }
 
@@ -1054,6 +1069,24 @@ object ChatActionsHelper {
         val noforwards = activity.isPeerNoForwards || hasNoForwardsMsg
         item.isEnabled = forwardItem!!.isEnabled
         item.alpha = if (forwardItem.isEnabled && !noforwards) 1f else 0.5f
+    }
+
+    private fun syncEditForwardItem(activity: ChatActivity, actionMode: ActionBarMenu) {
+        val item = actionMode.getItem(ACTION_EDIT_FORWARD) ?: return
+        val forwardItem = actionMode.getItem(ChatActivity.forward)
+        val visible = forwardItem != null && forwardItem.visibility == View.VISIBLE && InuConfig.SELECTION_TOP_EDIT_FORWARD.value
+        item.visibility = if (visible) View.VISIBLE else View.GONE
+        if (!visible) return
+        item.isEnabled = forwardItem!!.isEnabled
+        item.alpha = if (forwardItem.isEnabled && !isForwardRestricted(activity)) 1f else 0.5f
+    }
+
+    private fun isForwardRestricted(activity: ChatActivity): Boolean {
+        var hasNoForwardsMsg = false
+        forEachSelectedMessage(activity.selectedMessagesIds) {
+            if (RestrictedFeaturesHelper.noforwards(it.messageOwner)) hasNoForwardsMsg = true
+        }
+        return activity.isPeerNoForwards || hasNoForwardsMsg
     }
 
     private fun isNoQuoteForwardItemShown(activity: ChatActivity): Boolean =
@@ -1217,6 +1250,19 @@ object ChatActionsHelper {
     @JvmStatic
     fun forwardSelectionNoQuote(activity: ChatActivity) {
         activity.openForward(true, true)
+    }
+
+    private fun forwardSelectionEdit(activity: ChatActivity) {
+        if (isForwardRestricted(activity)) {
+            activity.openForward(true)
+            return
+        }
+        val list = ArrayList<MessageObject>()
+        forEachSelectedMessage(activity.selectedMessagesIds) {
+            if (it.messageOwner != null && it.messageOwner.action == null) list.add(it)
+        }
+        if (list.isEmpty()) return
+        activity.presentFragment(desu.inugram.ui.ForwardEditorFragment(list) { activity.clearSelectionMode() })
     }
 
     private fun translateSelection(activity: ChatActivity) {
