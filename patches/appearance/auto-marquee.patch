@@ -871,7 +871,7 @@ index fd222720ed..d6865a882f 100644
          return super.onTouchEvent(event) || maybeClick || maybeClick2;
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index b16fd600c3..708faaa6f4 100644
+index a9bde86ee3..7a0506858c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -2993,6 +2993,7 @@ public class ChatActivity extends BaseFragment implements
@@ -1025,7 +1025,7 @@ index b16fd600c3..708faaa6f4 100644
          desu.inugram.helpers.chat.AttachMinimizeHelper.syncBadge(this);
          activityResumeTime = System.currentTimeMillis();
          if (wasPaused && currentUser != null && currentUser.bot && chatMode == MODE_DEFAULT) {
-@@ -45759,22 +45841,26 @@ public class ChatActivity extends BaseFragment implements
+@@ -45760,22 +45842,26 @@ public class ChatActivity extends BaseFragment implements
                      return compactColor;
                  }
              }
@@ -1735,7 +1735,7 @@ index 6267cfed7a..b4db54a0ba 100644
      public View createView(final Context context) {
          searching = false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index fc4650dcf1..4078b9e98a 100644
+index edc32ccd36..8d5a597521 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 @@ -5616,6 +5616,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.

@@ -176,7 +176,7 @@ index f0cb8f2c31..5754e067dd 100644
  
          if (oldItemsCount < newItemsCount) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index ff22ec89e9..c26beea57d 100644
+index ac7532587f..ce16b10fab 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -387,6 +387,7 @@ import desu.inugram.InuConfig;
@@ -449,7 +449,7 @@ index ff22ec89e9..c26beea57d 100644
              if (searchLastCount < 0) {
                  searchCountText.setText("", animated);
              } else if (searchLastCount == 0) {
-@@ -39726,7 +39793,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -39727,7 +39794,7 @@ public class ChatActivity extends BaseFragment implements
                  infoView.set(dialogId, getMessagesController().getPeerSettings(dialogId));
              } else if (position == loadingDownRow || position == loadingUpRow) {
                  ChatLoadingCell loadingCell = (ChatLoadingCell) holder.itemView;
@@ -458,7 +458,7 @@ index ff22ec89e9..c26beea57d 100644
              } else if (position == userNameTimeRow) {
                  final TLRPC.PeerSettings settings = getMessagesController().getPeerSettings(getDialogId());
                  if (settings == null) return;
-@@ -40788,6 +40855,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -40789,6 +40856,7 @@ public class ChatActivity extends BaseFragment implements
  
          @Override
          public void onSearchFilterCleared(FiltersView.MediaFilterData filterData) {
@@ -466,7 +466,7 @@ index ff22ec89e9..c26beea57d 100644
              super.onSearchFilterCleared(filterData);
              if (actionBarSearchTags != null) {
                  actionBarSearchTags.clear();
-@@ -40809,6 +40877,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -40810,6 +40878,10 @@ public class ChatActivity extends BaseFragment implements
              if (searchUserButton != null) {
                  searchUserButton.setVisibility(View.VISIBLE);
              }
@@ -477,7 +477,7 @@ index ff22ec89e9..c26beea57d 100644
              if (searchingForUser) {
                  mentionContainer.getAdapter().searchUsernameOrHashtag(null, 0, null, false, true);
                  searchingForUser = false;
-@@ -41024,6 +41096,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -41025,6 +41097,7 @@ public class ChatActivity extends BaseFragment implements
  
          @Override
          public void onTextChanged(EditText editText) {
@@ -485,7 +485,7 @@ index ff22ec89e9..c26beea57d 100644
              if (searchingHashtag == null) {
                  showMessagesSearchListView(false);
              }
-@@ -41058,6 +41131,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -41059,6 +41132,7 @@ public class ChatActivity extends BaseFragment implements
  
          @Override
          public void onCaptionCleared() {
@@ -493,7 +493,7 @@ index ff22ec89e9..c26beea57d 100644
              createSearchContainer();
              if (searchingUserMessages != null || searchingChatMessages != null) {
                  if (searchUserButton != null) {
-@@ -43342,6 +43416,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -43343,6 +43417,8 @@ public class ChatActivity extends BaseFragment implements
                  } else if (chatMode == MODE_PINNED || chatMode == MODE_SCHEDULED) {
                      chatActivityDelegate.openReplyMessage(id);
                      finishFragment();
@@ -502,7 +502,7 @@ index ff22ec89e9..c26beea57d 100644
                  } else {
                      if (option_id != null) {
                          highlightPollOptionId = option_id;
-@@ -46302,7 +46378,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -46303,7 +46379,7 @@ public class ChatActivity extends BaseFragment implements
          int lastBottom;
      }
  
@@ -511,7 +511,7 @@ index ff22ec89e9..c26beea57d 100644
          public RecyclerListViewInternal(Context context, ThemeDelegate themeDelegate) {
              super(context, themeDelegate);
          }
-@@ -49443,7 +49519,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -49444,7 +49520,7 @@ public class ChatActivity extends BaseFragment implements
          );
      }
  

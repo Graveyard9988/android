@@ -12,10 +12,10 @@ index 0d22acd074..ca6d3de6fd 100644
                  }
                  if (messageObject.forceSeekTo >= 0) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 71c1a88206..5a49dfc15d 100644
+index fd5332a2f4..0a456fc03d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -38943,7 +38943,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -38944,7 +38944,7 @@ public class ChatActivity extends BaseFragment implements
                      cell.resetPressedLink(-1);
                  }
                  if (!messageObject.isVoice()) {
@@ -160,7 +160,7 @@ index bbc2f0df51..87f9773c42 100644
              return;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 53402b525f..08ef6b667b 100644
+index 3d3e42c0d4..2a276d9c38 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 @@ -3913,7 +3913,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.

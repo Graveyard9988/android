@@ -213,7 +213,7 @@ index 555ebed54c..fa1e828be1 100644
                          LongSparseIntArray sparseArray = new LongSparseIntArray(1);
                          sparseArray.put(dialogId, mentionCountUpdate);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 70beccec02..af80ed9c3e 100644
+index b00b3f304f..9051f87f0b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -22253,6 +22253,9 @@ public class ChatActivity extends BaseFragment implements
@@ -276,7 +276,7 @@ index 70beccec02..af80ed9c3e 100644
                          newMentionsCount--;
                          if (newMentionsCount <= 0) {
                              newMentionsCount = 0;
-@@ -40205,6 +40223,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -40206,6 +40224,9 @@ public class ChatActivity extends BaseFragment implements
                  if (message != null && message.messageOwner != null && message.messageOwner.media_unread && message.messageOwner.mentioned) {
                      if (!inPreviewMode && chatMode == 0) {
                          if (!message.isVoice() && !message.isRoundVideo()) {
@@ -286,7 +286,7 @@ index 70beccec02..af80ed9c3e 100644
                              newMentionsCount--;
                              if (newMentionsCount <= 0) {
                                  newMentionsCount = 0;
-@@ -48764,6 +48785,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -48765,6 +48786,9 @@ public class ChatActivity extends BaseFragment implements
  
      private void loadLastUnreadMention() {
          wasManualScroll = true;
@@ -296,7 +296,7 @@ index 70beccec02..af80ed9c3e 100644
          if (hasAllMentionsLocal) {
              getMessagesStorage().getUnreadMention(dialog_id, getTopicId(), newMentionsCount, param -> {
                  if (param == 0) {
-@@ -48785,6 +48809,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -48786,6 +48810,9 @@ public class ChatActivity extends BaseFragment implements
              req.add_offset = newMentionsCount - 1;
              getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
                  TLRPC.messages_Messages res = (TLRPC.messages_Messages) response;

@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 53d1e62ece..44aab068d6 100644
+index 37e971b52c..1dbd706e85 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -724,6 +724,7 @@ public class ChatActivity extends BaseFragment implements
@@ -227,7 +227,7 @@ index 53d1e62ece..44aab068d6 100644
              } else if (isReport()) {
                  bottomChannelButtonsLayout.setVisibility(View.VISIBLE);
                  chatActivityEnterView.setVisibility(View.INVISIBLE);
-@@ -35375,6 +35463,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -35376,6 +35464,9 @@ public class ChatActivity extends BaseFragment implements
              AccountFrozenAlert.show(currentAccount);
              return;
          }
@@ -237,7 +237,7 @@ index 53d1e62ece..44aab068d6 100644
          if (visibleReaction != null && visibleReaction.isStar) {
              closeMenu();
              if (cell == null) {
-@@ -38087,6 +38178,15 @@ public class ChatActivity extends BaseFragment implements
+@@ -38088,6 +38179,15 @@ public class ChatActivity extends BaseFragment implements
          return UserObject.isBotForum(currentUser);
      }
  
@@ -253,7 +253,7 @@ index 53d1e62ece..44aab068d6 100644
      public MessageObject getThreadMessage() {
          return threadMessageObject;
      }
-@@ -40239,6 +40339,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -40240,6 +40340,7 @@ public class ChatActivity extends BaseFragment implements
                      messageCell.setSponsoredMessageVisible(true, false);
                      messageCell.isBotForum = UserObject.isBotForum(currentUser);
                      messageCell.isReportChat = isReport();

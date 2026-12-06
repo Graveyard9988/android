@@ -5,6 +5,7 @@ import desu.inugram.InuConfig
 import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.menu.MenuOrderEntry
 import desu.inugram.helpers.menu.MessageMenuConfig
+import desu.inugram.helpers.restrictions.RestrictedFeaturesHelper
 // #if PLUGINS
 import desu.inugram.helpers.plugins.ui.PluginActions
 // #endif
@@ -18,6 +19,7 @@ import org.telegram.ui.Components.UniversalAdapter
 class MessageMenuOrderActivity : MenuOrderActivity<MessageMenuConfig.Item>() {
     override val config get() = InuConfig.MESSAGE_MENU_ITEMS
     override val infoStringRes = R.string.InuMessageMenuOrderInfo
+    override fun infoText(): CharSequence = RestrictedFeaturesHelper.appendProtectedHint(LocaleController.getString(infoStringRes))
     override val headerStringRes = R.string.InuMessageMenuItems
     override val resetStringRes = R.string.InuMessageMenuReset
     // #if PLUGINS

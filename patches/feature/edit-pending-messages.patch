@@ -205,10 +205,10 @@ index 6a928b21ac..54c239aa16 100644
      public static native void native_receivedCaptchaResult(int currentAccount, int requestToken, int generation, String token);
      public static native boolean native_isGoodPrime(byte[] prime, int g);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index ded0f6fe7c..ee15c95b6f 100644
+index 0cba07a301..38be228ee1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -35054,7 +35054,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -35055,7 +35055,7 @@ public class ChatActivity extends BaseFragment implements
          updatePinnedMessageView(true);
          updateVisibleRows();
  
@@ -217,7 +217,7 @@ index ded0f6fe7c..ee15c95b6f 100644
              TLRPC.TL_messages_getMessageEditData req = new TLRPC.TL_messages_getMessageEditData();
              req.peer = getMessagesController().getInputPeer(dialog_id);
              req.id = messageObject.getId();
-@@ -47688,6 +47688,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -47689,6 +47689,11 @@ public class ChatActivity extends BaseFragment implements
                  options.add(OPTION_COPY);
                  icons.add(R.drawable.msg_copy);
              }

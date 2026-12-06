@@ -140,7 +140,7 @@ index 2c568bfe84..fe583a51c1 100644
          if (oldText == null || newText == null) return false;
          if (oldText.length() > newText.length()) return false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 918de432e0..591d8accd9 100644
+index 397443ab2f..eef3b8707b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -28709,6 +28709,9 @@ public class ChatActivity extends BaseFragment implements

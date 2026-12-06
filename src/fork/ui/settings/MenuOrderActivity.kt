@@ -51,6 +51,7 @@ abstract class MenuOrderActivity<I : MenuOrderItem> : SettingsPageActivity() {
 
     protected abstract val config: MenuOrderConfig<I>
     protected open val infoStringRes: Int? = null
+    protected open fun infoText(): CharSequence? = infoStringRes?.let { LocaleController.getString(it) }
     protected abstract val headerStringRes: Int
     protected abstract val resetStringRes: Int
     // #if PLUGINS
@@ -121,7 +122,7 @@ abstract class MenuOrderActivity<I : MenuOrderItem> : SettingsPageActivity() {
             refreshPreviewCell(preview)
             items.add(UItem.asCustom(preview))
         }
-        infoStringRes?.let { items.add(UItem.asShadow(LocaleController.getString(it))) }
+        infoText()?.let { items.add(UItem.asShadow(it)) }
         items.add(UItem.asHeader(LocaleController.getString(headerStringRes)))
         // #if PLUGINS
         val kind = pluginActionKind

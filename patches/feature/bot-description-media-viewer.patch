@@ -44,7 +44,7 @@ index 3a3c8d0d34..f0ebadd10e 100644
          if (textLayout != null) {
              if (event.getAction() == MotionEvent.ACTION_DOWN || pressedLink != null && event.getAction() == MotionEvent.ACTION_UP) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 2603b63cb7..7facdb8c36 100644
+index 9cfce41c3a..98fd78e3c3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -21571,6 +21571,8 @@ public class ChatActivity extends BaseFragment implements
@@ -66,7 +66,7 @@ index 2603b63cb7..7facdb8c36 100644
                  object.viewY = coords[1] - 0 + view.getPaddingTop();
                  object.parentView = chatListView;
                  object.animatingImageView = null;
-@@ -39560,6 +39565,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -39561,6 +39566,12 @@ public class ChatActivity extends BaseFragment implements
                          return ChatActivity.this.getSideMenuWidth();
                      }
                  };

@@ -13,7 +13,7 @@ index 2508f5bf8a..fe09d9884a 100644
          if (desu.inugram.helpers.DebugLogUtils.isEnabled()) {
              FileLog.d("InuMn mark content read did=" + messageObject.getDialogId() + " mid=" + messageObject.getId() + " mentioned=" + messageObject.messageOwner.mentioned + " from " + desu.inugram.helpers.DebugLogUtils.getCaller());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 725f5b0da4..96ff794058 100644
+index d1e58d6fd1..151aa31b87 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -16739,6 +16739,9 @@ public class ChatActivity extends BaseFragment implements

@@ -1,0 +1,135 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 68c4093017..62815d619b 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -36221,34 +36221,7 @@ public class ChatActivity extends BaseFragment implements
+                 break;
+             }
+             case OPTION_SHARE: {
+-                String path = selectedObject.messageOwner.attachPath;
+-                if (path != null && path.length() > 0) {
+-                    File temp = new File(path);
+-                    if (!temp.exists()) {
+-                        path = null;
+-                    }
+-                }
+-                if (path == null || path.length() == 0) {
+-                    path = getFileLoader().getPathToMessage(selectedObject.messageOwner).toString();
+-                }
+-                Intent intent = new Intent(Intent.ACTION_SEND);
+-                intent.setType(selectedObject.getDocument().mime_type);
+-                File f = new File(path);
+-                if (Build.VERSION.SDK_INT >= 24) {
+-                    try {
+-                        intent.putExtra(Intent.EXTRA_STREAM, FileProvider.getUriForFile(getParentActivity(), ApplicationLoader.getApplicationId() + ".provider", f));
+-                        intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+-                    } catch (Exception ignore) {
+-                        intent.putExtra(Intent.EXTRA_STREAM, Uri.fromFile(f));
+-                    }
+-                } else {
+-                    intent.putExtra(Intent.EXTRA_STREAM, Uri.fromFile(f));
+-                }
+-                try {
+-                    getParentActivity().startActivityForResult(Intent.createChooser(intent, LocaleController.getString(R.string.ShareFile)), 500);
+-                } catch (Throwable ignore) {
+-
+-                }
++                desu.inugram.helpers.media.MediaShareHelper.shareMessage(getParentActivity(), currentAccount, selectedObject);
+                 break;
+             }
+             case OPTION_SAVE_TO_GALLERY2: {
+@@ -48769,6 +48742,10 @@ public class ChatActivity extends BaseFragment implements
+                             items.add(LocaleController.getString(R.string.SaveToDownloads));
+                             options.add(OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC);
+                             icons.add(R.drawable.msg_download);
++                        } else if (selectedObject.messageOwner.media instanceof TLRPC.TL_messageMediaPhoto && !noforwardsOrPaidMedia && !selectedObject.hasRevealedExtendedMedia() && !selectedObject.needDrawBluredPreview()) {
++                            items.add(LocaleController.getString(R.string.SaveToGallery));
++                            options.add(OPTION_SAVE_TO_GALLERY);
++                            icons.add(R.drawable.msg_gallery);
+                         }
+                     }
+                 } else if (type == 3 && !noforwardsOrPaidMedia) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+index b0f11f95d6..3b5fbacf18 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+@@ -4696,20 +4696,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+             boolean isVideo = false;
+ 
+             if (currentMessageObject != null) {
+-                isVideo = currentMessageObject.isVideo();
+-                        /*if (currentMessageObject.messageOwner.media instanceof TLRPC.TL_messageMediaWebPage) {
+-                            AndroidUtilities.openUrl(parentActivity, currentMessageObject.messageOwner.media.webpage.url);
+-                            return;
+-                        }*/
+-                if (!TextUtils.isEmpty(currentMessageObject.messageOwner.attachPath)) {
+-                    f = new File(currentMessageObject.messageOwner.attachPath);
+-                    if (!f.exists()) {
+-                        f = null;
+-                    }
+-                }
+-                if (f == null) {
+-                    f = FileLoader.getInstance(currentAccount).getPathToMessage(currentMessageObject.messageOwner);
+-                }
++                desu.inugram.helpers.media.MediaShareHelper.shareMessage(parentActivity, currentAccount, currentMessageObject, this::showDownloadAlert);
++                return;
+             } else if (currentFileLocationVideo != null) {
+                 f = FileLoader.getInstance(currentAccount).getPathToAttach(getFileLocation(currentFileLocationVideo), getFileLocationExt(currentFileLocationVideo), avatarsDialogId != 0 || isEvent);
+                 if (f == null || !f.exists()) {
+@@ -4724,30 +4712,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+                 f = new File(FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE), f.getName());
+             }
+ 
+-            if (f != null && f.exists()) {
+-                Intent intent = new Intent(Intent.ACTION_SEND);
+-                if (isVideo) {
+-                    intent.setType("video/mp4");
+-                } else {
+-                    if (currentMessageObject != null) {
+-                        intent.setType(currentMessageObject.getMimeType());
+-                    } else {
+-                        intent.setType("image/jpeg");
+-                    }
+-                }
+-                if (Build.VERSION.SDK_INT >= 24) {
+-                    try {
+-                        intent.putExtra(Intent.EXTRA_STREAM, FileProvider.getUriForFile(parentActivity, ApplicationLoader.getApplicationId() + ".provider", f));
+-                        intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+-                    } catch (Exception ignore) {
+-                        intent.putExtra(Intent.EXTRA_STREAM, Uri.fromFile(f));
+-                    }
+-                } else {
+-                    intent.putExtra(Intent.EXTRA_STREAM, Uri.fromFile(f));
+-                }
+-
+-                parentActivity.startActivityForResult(Intent.createChooser(intent, getString("ShareFile", R.string.ShareFile)), 500);
+-            } else {
++            if (!desu.inugram.helpers.media.MediaShareHelper.shareFile(parentActivity, f, isVideo ? "video/mp4" : "image/jpeg")) {
+                 showDownloadAlert();
+             }
+         } catch (Exception e) {
+@@ -14993,7 +14958,6 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+                     menuItem.hideSubItem(gallery_menu_hide_translation);
+                 }
+                 allowShare = !noforwards;
+-                desu.inugram.helpers.media.PhotoViewerHelper.updateMenuItems(menuItem, allowShare, isVideo, newMessageObject.isGif());
+                 if (newMessageObject.isNewGif() && allowShare && !DialogObject.isEncryptedDialog(newMessageObject.getDialogId())) {
+                     menuItem.showSubItem(gallery_menu_savegif);
+                 }
+@@ -15185,6 +15149,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+                 galleryGap.setVisibility(View.VISIBLE);
+                 menuItem.showSubItem(gallery_menu_share);
+             }
++            desu.inugram.helpers.media.PhotoViewerHelper.updateMenuItems(menuItem, allowShare && !isInvoice, isVideo, newMessageObject.isGif());
+             groupedPhotosListView.fillList();
+         } else if (!secureDocuments.isEmpty()) {
+             allowShare = false;
+@@ -15266,7 +15231,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+             }
+             allowShare = !noforwards;
+             desu.inugram.helpers.media.PhotoViewerHelper.updateMenuItems(menuItem, allowShare, false, false);
+-            menuItem.showSubItem(gallery_menu_share);
++            menuItem.setSubItemShown(gallery_menu_share, allowShare);
+             menuItem.checkHideMenuItem();
+             groupedPhotosListView.fillList();
+             editing = needCaptionLayout && (sendPhotoType == 0 || sendPhotoType == 2 || sendPhotoType == SELECT_TYPE_NO_SELECT);

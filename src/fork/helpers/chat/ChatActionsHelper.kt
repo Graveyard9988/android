@@ -25,6 +25,7 @@ import desu.inugram.helpers.plugins.ui.MessageActionSource
 import desu.inugram.helpers.plugins.ui.PluginActions
 import desu.inugram.helpers.plugins.ui.PluginIcons
 // #endif
+import desu.inugram.helpers.media.MediaShareHelper
 import desu.inugram.helpers.menu.ChatMenuConfig
 import desu.inugram.helpers.profile.ProfileHelper
 import desu.inugram.helpers.menu.reorderByMenu
@@ -1249,7 +1250,7 @@ object ChatActionsHelper {
 
     @JvmStatic
     fun saveUncachedVideosToGallery(fragment: BaseFragment, messages: List<MessageObject>): Boolean {
-        if (messages.none { it.isVideo && !it.attachPathExists && !it.mediaExists }) return false
+        if (messages.none { (it.isVideo || it.messageOwner?.media is TLRPC.TL_messageMediaPhoto) && !it.attachPathExists && !it.mediaExists }) return false
         saveToGallery(fragment, messages)
         return true
     }
@@ -1258,7 +1259,8 @@ object ChatActionsHelper {
         val parent = fragment.parentActivity ?: return
         val media = messages.filter { it.isPhoto || it.isVideo }
         val failed = media.filterNot { ChatActivity.inu_saveMessageToGallery(fragment.currentAccount, parent, it) }
-        val uncached = ArrayList(failed.filter { it.isVideo })
+        val uncachedVideos = ArrayList(failed.filter { it.isVideo || it.isLivePhoto })
+        val uncachedPhotos = failed.filter { !it.isVideo && !it.isLivePhoto && it.messageOwner?.media is TLRPC.TL_messageMediaPhoto }
         val saved = media.size - failed.size
         val videos = media.count { it.isVideo }
         val showBulletin = { count: Int ->
@@ -1271,12 +1273,25 @@ object ChatActionsHelper {
                 BulletinFactory.of(fragment).createDownloadBulletin(type, count, fragment.resourceProvider).show()
             }
         }
-        if (uncached.isEmpty()) {
+        var pending = (if (uncachedVideos.isNotEmpty()) 1 else 0) + (if (uncachedPhotos.isNotEmpty()) 1 else 0)
+        if (pending == 0) {
             showBulletin(saved)
             return
         }
-        MediaController.inu_saveFilesFromMessages(parent, fragment.accountInstance, uncached, 1) { count ->
-            showBulletin(saved + count)
+        var total = saved
+        val finishBatch = { count: Int ->
+            total += count
+            if (--pending == 0) showBulletin(total)
+        }
+        if (uncachedVideos.isNotEmpty()) {
+            MediaController.inu_saveFilesFromMessages(parent, fragment.accountInstance, uncachedVideos, 1) { count ->
+                finishBatch(count)
+            }
+        }
+        if (uncachedPhotos.isNotEmpty()) {
+            MediaShareHelper.saveUncachedPhotosToGallery(fragment, uncachedPhotos) { count ->
+                finishBatch(count)
+            }
         }
     }
 

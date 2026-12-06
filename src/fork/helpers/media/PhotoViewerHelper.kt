@@ -296,10 +296,16 @@ object PhotoViewerHelper {
             menuItem.hideSubItem(MENU_DELETE_PROFILE_PHOTOS)
         }
 
-        if (!allowShare) return
+        if (!allowShare) {
+            menuItem.hideSubItem(MENU_COPY_PHOTO)
+            menuItem.hideSubItem(MENU_COPY_FRAME)
+            return
+        }
         if (isVideo || isGif) {
+            menuItem.hideSubItem(MENU_COPY_PHOTO)
             menuItem.showSubItem(MENU_COPY_FRAME)
         } else {
+            menuItem.hideSubItem(MENU_COPY_FRAME)
             menuItem.showSubItem(MENU_COPY_PHOTO)
         }
     }

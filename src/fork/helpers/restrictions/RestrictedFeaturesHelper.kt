@@ -23,6 +23,7 @@ import org.telegram.messenger.Utilities
 import org.telegram.tgnet.TLRPC
 import org.telegram.ui.ChatActivity
 import android.os.SystemClock
+import android.text.SpannableStringBuilder
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.LaunchActivity
 import java.io.File
@@ -49,6 +50,21 @@ object RestrictedFeaturesHelper {
 
     @JvmStatic
     fun copyAllowed(): Boolean = InuConfig.ALLOW_FORWARD_RESTRICTED.value
+
+    @JvmStatic
+    fun protectedChatsHint(): String = LocaleController.formatString(
+        R.string.InuProtectedChatsMenuHint,
+        LocaleController.getString(R.string.InuSettings),
+        LocaleController.getString(R.string.InuRestrictedFeatures),
+        LocaleController.getString(R.string.InuRestrictedContentMode),
+    )
+
+    @JvmStatic
+    fun appendProtectedHint(base: CharSequence?): CharSequence {
+        val hint = protectedChatsHint()
+        if (base.isNullOrEmpty()) return hint
+        return SpannableStringBuilder(base).append('\n').append(hint)
+    }
 
     // entiny: check raw noforwards flags because isPeerNoForwards returns false when toggle is on
     private fun isSourceNoForwards(controller: MessagesController, msg: MessageObject): Boolean {
@@ -251,6 +267,8 @@ object RestrictedFeaturesHelper {
         messages: List<MessageObject>,
         temporaryFiles: MutableList<File>,
         generation: Long = InuHooks.slotGeneration(account),
+        showForwardProgress: Boolean = true,
+        isCancelled: (() -> Boolean)? = null,
     ): Map<MessageObject, File> {
         val loader = FileLoader.getInstance(account)
         val resolved = HashMap<MessageObject, File>()
@@ -259,7 +277,7 @@ object RestrictedFeaturesHelper {
         val siblings = HashMap<String, MutableList<MessageObject>>()
 
         for (msg in messages) {
-            if (!InuHooks.isCurrentSlot(account, generation)) return emptyMap()
+            if (!InuHooks.isCurrentSlot(account, generation) || isCancelled?.invoke() == true) return emptyMap()
             if (!needsMediaReupload(msg)) continue
             val existing = localMediaFile(loader, msg)
             if (existing != null) {
@@ -273,15 +291,14 @@ object RestrictedFeaturesHelper {
         if (pending.isEmpty()) return resolved
 
         val totalBytes = pending.values.sumOf { it.document?.size ?: 0L }
-        if (totalBytes > LARGE_BATCH_BYTES && !confirmLargeBatch(account, generation, totalBytes)) return resolved
-        val progress = RestrictedForwardProgress(totalBytes, pending.size)
-        progress.start()
+        if (showForwardProgress && totalBytes > LARGE_BATCH_BYTES && !confirmLargeBatch(account, generation, totalBytes)) return resolved
+        val progress = if (showForwardProgress) RestrictedForwardProgress(totalBytes, pending.size).also { it.start() } else null
         try {
             // entiny: one retry for files that failed, then the rest goes on without them
             repeat(2) {
-                if (pending.isEmpty() || progress.canceled || !InuHooks.isCurrentSlot(account, generation)) return@repeat
-                val loadedNow = downloadPass(account, generation, loader, pending, progress)
-                if (!InuHooks.isCurrentSlot(account, generation)) return emptyMap()
+                if (pending.isEmpty() || progress?.canceled == true || isCancelled?.invoke() == true || !InuHooks.isCurrentSlot(account, generation)) return@repeat
+                val loadedNow = downloadPass(account, generation, loader, pending, progress, isCancelled)
+                if (!InuHooks.isCurrentSlot(account, generation) || isCancelled?.invoke() == true) return emptyMap()
                 val failed = LinkedHashMap<String, MessageObject>()
                 for ((key, msg) in pending) {
                     // entiny: path DB lags behind fileLoaded, so fall back to the file the notification delivered
@@ -292,7 +309,7 @@ object RestrictedFeaturesHelper {
                 pending = failed
             }
         } finally {
-            progress.finish()
+            progress?.finish()
         }
         return resolved
     }
@@ -302,12 +319,13 @@ object RestrictedFeaturesHelper {
         generation: Long,
         loader: FileLoader,
         pending: Map<String, MessageObject>,
-        progress: RestrictedForwardProgress,
+        progress: RestrictedForwardProgress?,
+        isCancelled: (() -> Boolean)?,
     ): Map<String, File> {
-        val waiter = MediaDownloadWaiter(account, generation, pending.keys, progress)
+        val waiter = MediaDownloadWaiter(account, generation, pending.keys, progress, isCancelled)
         // entiny: subscribe NotificationCenter observer on main thread before starting downloads to close race
         AndroidUtilities.runOnUIThread {
-            if (!InuHooks.isCurrentSlot(account, generation)) return@runOnUIThread
+            if (!InuHooks.isCurrentSlot(account, generation) || isCancelled?.invoke() == true) return@runOnUIThread
             waiter.subscribe()
             for ((key, msg) in pending) {
                 if (localMediaFile(loader, msg) != null || !startMediaLoad(loader, msg)) {
@@ -317,7 +335,7 @@ object RestrictedFeaturesHelper {
             waiter.settle()
         }
         waiter.await(RESTRICTED_FORWARD_TIMEOUT_MS)
-        if (progress.canceled) AndroidUtilities.runOnUIThread {
+        if (progress?.canceled == true || isCancelled?.invoke() == true) AndroidUtilities.runOnUIThread {
             if (InuHooks.isCurrentSlot(account, generation)) pending.values.forEach { cancelMediaLoad(loader, it) }
         }
         return pending.keys.mapNotNull { key -> waiter.loadedFile(key)?.let { key to it } }.toMap()
@@ -364,6 +382,9 @@ object RestrictedFeaturesHelper {
             android.widget.Toast.makeText(ApplicationLoader.applicationContext, text, android.widget.Toast.LENGTH_LONG).show()
         }
     }
+
+    internal fun decryptToTemp(source: File, temporaryFiles: MutableList<File>): File? =
+        forwardableMediaFile(source, temporaryFiles)
 
     private fun forwardableMediaFile(source: File, temporaryFiles: MutableList<File>): File? {
         if (!source.name.endsWith(".enc")) return source
@@ -429,6 +450,7 @@ object RestrictedFeaturesHelper {
         val attach = message.messageOwner?.attachPath?.takeIf { it.isNotEmpty() }?.let { File(it) }
         if (attach != null && attach.exists() && attach.length() > 0L) return attach
         return loader.getPathToMessage(message.messageOwner)?.takeIf { it.exists() && it.length() > 0L }
+            ?: loader.getPathToMessage(message.messageOwner, true, true)?.takeIf { it.exists() && it.length() > 0L }
     }
 
     private fun downloadKey(message: MessageObject): String? {
@@ -463,6 +485,7 @@ object RestrictedFeaturesHelper {
         private val generation: Long,
         keys: Collection<String>,
         private val progress: RestrictedForwardProgress? = null,
+        private val isCancelled: (() -> Boolean)? = null,
     ) : NotificationCenter.NotificationCenterDelegate {
         private val pending = HashSet(keys)
         private val latch = CountDownLatch(1)
@@ -489,8 +512,8 @@ object RestrictedFeaturesHelper {
 
         fun await(timeoutMs: Long) {
             val end = SystemClock.uptimeMillis() + timeoutMs
-            while (!latch.await(500, TimeUnit.MILLISECONDS)) {
-                if (!InuHooks.isCurrentSlot(account, generation) || progress?.canceled == true || SystemClock.uptimeMillis() > end) break
+            while (!latch.await(250, TimeUnit.MILLISECONDS)) {
+                if (!InuHooks.isCurrentSlot(account, generation) || progress?.canceled == true || isCancelled?.invoke() == true || SystemClock.uptimeMillis() > end) break
             }
             AndroidUtilities.runOnUIThread { unsubscribe() }
         }

@@ -137,7 +137,7 @@ index 049bcf3032..ef0fed67b3 100644
              SQLiteCursor cursor = null;
              SQLitePreparedStatement state = null;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 591d8accd9..207c0d1042 100644
+index eef3b8707b..474cd74b26 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -1607,6 +1607,7 @@ public class ChatActivity extends BaseFragment implements
@@ -215,7 +215,7 @@ index 591d8accd9..207c0d1042 100644
                              return 4;
                          }
                      }
-@@ -35333,6 +35354,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -35334,6 +35355,12 @@ public class ChatActivity extends BaseFragment implements
                  path = f.getPath();
              }
          }
@@ -228,7 +228,7 @@ index 591d8accd9..207c0d1042 100644
          if (TextUtils.isEmpty(path) && messageObject.cachedQuality != null && messageObject.cachedQuality.isCached()) {
              File f = new File(messageObject.cachedQuality.uri.getPath());
              if (f != null && f.exists()) {
-@@ -41599,7 +41626,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -41600,7 +41627,7 @@ public class ChatActivity extends BaseFragment implements
  
          @Override
          public boolean needPlayMessage(ChatMessageCell cell, MessageObject messageObject, boolean muted) {
@@ -237,7 +237,7 @@ index 591d8accd9..207c0d1042 100644
                  if (secretVoicePlayer != null && secretVoicePlayer.isShown()) return false;
                  try {
                      AudioManager audioManager = (AudioManager) ApplicationLoader.applicationContext.getSystemService(Context.AUDIO_SERVICE);
-@@ -43814,6 +43841,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -43815,6 +43842,10 @@ public class ChatActivity extends BaseFragment implements
                      final int timestamp = message.getVideoStartsTimestamp();
                      message.forceSeekTo = (float) (timestamp / message.getDuration());
                  }
@@ -248,7 +248,7 @@ index 591d8accd9..207c0d1042 100644
                  if (openPhotoViewerForMessage(cell, message) && messageMetricsView != null) messageMetricsView.feedAction(message, "open_media", org.telegram.messenger.FeedReports.mediaKind(message), null);
              } else if (message.type == MessageObject.TYPE_VIDEO) {
                  sendSecretMessageRead(message, true);
-@@ -47770,7 +47801,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -47771,7 +47802,7 @@ public class ChatActivity extends BaseFragment implements
              allowPin = false;
          }
          allowPin = allowPin && message.getId() > 0 && (message.messageOwner.action == null || message.messageOwner.action instanceof TLRPC.TL_messageActionEmpty) && !message.isExpiredStory() && message.type != MessageObject.TYPE_STORY_MENTION;

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index e9ee754a97..cf59633255 100644
+index 7d3ae9fbd1..4dd1443f6c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -46804,6 +46804,13 @@ public class ChatActivity extends BaseFragment implements
+@@ -46805,6 +46805,13 @@ public class ChatActivity extends BaseFragment implements
                      AndroidUtilities.addToClipboard(phone);
                      BulletinFactory.of(this).createCopyBulletin(LocaleController.getString(R.string.PhoneCopied)).show();
                  });

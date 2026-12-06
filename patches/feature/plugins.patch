@@ -554,7 +554,7 @@ index 6541a54e29..a5e97b2c81 100644
                  delegate.didPressUrl(this, pressedLink.getSpan(), true);
                  return true;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 68c45e6713..c9c3433bb6 100644
+index 39d74a92cc..d3674fa94a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -463,7 +463,7 @@ public class ChatActivity extends BaseFragment implements
@@ -895,7 +895,7 @@ index 68c45e6713..c9c3433bb6 100644
              }
  
              if (selectedObject != null && selectedObject.isEphemeral() && chatMode != MODE_WELCOME_MESSAGES && !showWelcomeMessageRevertOption(selectedObject)) {
-@@ -34389,10 +34457,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -34390,10 +34458,11 @@ public class ChatActivity extends BaseFragment implements
                      }
                  }, 420);
              };
@@ -909,7 +909,7 @@ index 68c45e6713..c9c3433bb6 100644
              }
              chatListView.stopScroll();
              chatLayoutManager.setCanScrollVertically(false);
-@@ -34777,7 +34846,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -34778,7 +34847,7 @@ public class ChatActivity extends BaseFragment implements
      }
  
      public void selectReaction(View cell, MessageObject primaryMessage, ReactionsContainerLayout reactionsLayout, View fromView, float x, float y, ReactionsLayoutInBubble.VisibleReaction visibleReaction, boolean fromDoubleTap, boolean bigEmoji, boolean addToRecent, boolean withoutAnimation) {
@@ -918,7 +918,7 @@ index 68c45e6713..c9c3433bb6 100644
              return;
          }
          if (getMessagesController().isFrozen()) {
-@@ -35971,6 +36040,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -35972,6 +36041,9 @@ public class ChatActivity extends BaseFragment implements
                  if (selectedObject == replyingMessageObject && isComments) {
                      req.id = replyOriginalMessageId;
                      req.channel = MessagesController.getInputChannel(replyOriginalChat);
@@ -928,7 +928,7 @@ index 68c45e6713..c9c3433bb6 100644
                  } else {
                      req.id = selectedObject.getId();
                      req.channel = MessagesController.getInputChannel(currentChat);
-@@ -36174,7 +36246,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -36175,7 +36247,9 @@ public class ChatActivity extends BaseFragment implements
              }
              case OPTION_VIEW_REPLIES_OR_THREAD: {
                  MessageObject message = selectedObjectGroup != null ? selectedObjectGroup.findPrimaryMessageObject() : selectedObject;
@@ -939,7 +939,7 @@ index 68c45e6713..c9c3433bb6 100644
                      openDiscussionMessageChat(currentChat.id, null, message.getId(), 0, -1, 0, null);
                  }
                  break;
-@@ -36415,6 +36489,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -36416,6 +36490,9 @@ public class ChatActivity extends BaseFragment implements
                  }
              }
          }
@@ -949,7 +949,7 @@ index 68c45e6713..c9c3433bb6 100644
          final boolean inuCrossAccount = fragment.getCurrentAccount() != currentAccount;
          for (int j = 0; j < dids.size(); j++) {
              TLRPC.Chat chat = MessagesController.getInstance(fragment.getCurrentAccount()).getChat(-dids.get(j).dialogId);
-@@ -37453,6 +37530,22 @@ public class ChatActivity extends BaseFragment implements
+@@ -37454,6 +37531,22 @@ public class ChatActivity extends BaseFragment implements
          return chatMode;
      }
  
@@ -972,7 +972,7 @@ index 68c45e6713..c9c3433bb6 100644
      public boolean isInBotForumMode() {
          return UserObject.isBotForum(currentUser);
      }
-@@ -38315,7 +38408,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -38316,7 +38409,7 @@ public class ChatActivity extends BaseFragment implements
                      if (chatMode != MODE_SEARCH) {
                          finishFragment();
                      }
@@ -981,7 +981,7 @@ index 68c45e6713..c9c3433bb6 100644
                      presentFragment(new HashtagActivity(str, resourceProvider));
                  } else {
                      openHashtagSearch(str);
-@@ -38595,6 +38688,18 @@ public class ChatActivity extends BaseFragment implements
+@@ -38596,6 +38689,18 @@ public class ChatActivity extends BaseFragment implements
          if (url == null || getParentActivity() == null) {
              return;
          }
@@ -1000,7 +1000,7 @@ index 68c45e6713..c9c3433bb6 100644
          boolean noforwards = isPeerNoForwards() || (messageObject != null && messageObject.messageOwner != null && desu.inugram.helpers.restrictions.RestrictedFeaturesHelper.noforwards(messageObject.messageOwner));
          if (url instanceof URLSpanMono) {
              if (!noforwards || getDialogId() == UserObject.VERIFY) {
-@@ -39403,6 +39508,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -39404,6 +39509,9 @@ public class ChatActivity extends BaseFragment implements
  
                      @Override
                      public void didPressReplyMessage(ChatActionCell cell, int id) {
@@ -1010,7 +1010,7 @@ index 68c45e6713..c9c3433bb6 100644
                          Runnable scroll = () -> {
                              MessageObject messageObject = cell.getMessageObject();
                              scrollToMessageId(id, messageObject.getId(), true, messageObject.getDialogId() == mergeDialogId ? 1 : 0, true, 0);
-@@ -39584,7 +39692,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -39585,7 +39693,7 @@ public class ChatActivity extends BaseFragment implements
                  } else if (view instanceof ChatMessageCell) {
                      final ChatMessageCell messageCell = (ChatMessageCell) view;
                      MessageObject.GroupedMessages groupedMessages = getValidGroupedMessage(message);
@@ -1019,7 +1019,7 @@ index 68c45e6713..c9c3433bb6 100644
                      messageCell.setSponsoredMessageVisible(true, false);
                      messageCell.isBotForum = UserObject.isBotForum(currentUser);
                      messageCell.isReportChat = isReport();
-@@ -42964,7 +43072,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -42965,7 +43073,7 @@ public class ChatActivity extends BaseFragment implements
  
          @Override
          public boolean shouldShowDialogButton(ChatMessageCell cell) {
@@ -1028,7 +1028,7 @@ index 68c45e6713..c9c3433bb6 100644
          }
  
          @Override
-@@ -43055,6 +43163,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -43056,6 +43164,9 @@ public class ChatActivity extends BaseFragment implements
                      getOrCreateStoryViewer().open(getContext(), storyItem, StoriesListPlaceProvider.of(chatListView));
                  }
              } else {
@@ -1038,7 +1038,7 @@ index 68c45e6713..c9c3433bb6 100644
                  String quote = null;
                  int quoteOffset = -1;
                  Integer task_id = null;
-@@ -46320,7 +46431,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -46321,7 +46432,7 @@ public class ChatActivity extends BaseFragment implements
  
      private boolean scrimOptionsShown;
  
@@ -1047,7 +1047,7 @@ index 68c45e6713..c9c3433bb6 100644
          if (chatListView == null) {
              showDialog(dialog);
              return;
-@@ -48980,7 +49091,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -48981,7 +49092,7 @@ public class ChatActivity extends BaseFragment implements
          return createMenuTextOption(context, resourcesProvider, text, 14);
      }
  

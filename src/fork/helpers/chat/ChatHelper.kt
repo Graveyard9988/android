@@ -5,9 +5,7 @@ import desu.inugram.helpers.archive.DeletedMessagesHelper
 import desu.inugram.helpers.archive.EditHistoryHelper
 import desu.inugram.helpers.dialogs.FolderHelper
 import android.Manifest
-import android.content.ClipData
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -34,7 +32,6 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import androidx.core.content.FileProvider
 import androidx.core.content.edit
 import desu.inugram.InuHooks
 import desu.inugram.InuConfig
@@ -60,6 +57,7 @@ import desu.inugram.helpers.ai.AiSummaryHelper
 import desu.inugram.helpers.WebAppHelper
 import desu.inugram.helpers.cloud.SettingsBackupHelper
 import desu.inugram.helpers.font.FontImportHelper
+import desu.inugram.helpers.media.MediaShareHelper
 import desu.inugram.helpers.menu.MenuOrderEntry
 import desu.inugram.helpers.icons.IconPackHelper
 import desu.inugram.helpers.menu.MessageMenuConfig
@@ -126,7 +124,6 @@ import org.telegram.ui.Components.ScaleStateListAnimator
 import org.telegram.ui.Components.URLSpanUserMention
 import org.telegram.ui.DialogsActivity
 import org.telegram.ui.LaunchActivity
-import java.util.UUID
 import java.util.WeakHashMap
 import kotlin.math.ceil
 
@@ -755,6 +752,15 @@ object ChatHelper {
             items.add(LocaleController.getString(R.string.ShareFile))
             options.add(OPTION_SHARE_ONE_TIME)
             icons.add(R.drawable.msg_share)
+        }
+
+        if (allowSendActions && !noforwards && activity.chatMode != ChatActivity.MODE_SCHEDULED &&
+            !options.contains(ChatActivity.OPTION_SHARE) && !options.contains(OPTION_SHARE_ONE_TIME) &&
+            MediaShareHelper.canShareExternally(selectedObject)
+        ) {
+            items.add(LocaleController.getString(R.string.ShareFile))
+            options.add(ChatActivity.OPTION_SHARE)
+            icons.add(R.drawable.msg_shareout)
         }
 
         if (InuConfig.ONE_TIME_PEEK.value &&
@@ -1403,7 +1409,7 @@ object ChatHelper {
             }
 
             OPTION_SHARE_ONE_TIME -> {
-                shareOneTimeMedia(activity, selectedObject)
+                MediaShareHelper.shareMessage(activity.parentActivity, activity.currentAccount, selectedObject)
             }
 
             OPTION_MARK_VIEWED -> SelfDestructHelper.markViewed(selectedObject)
@@ -1535,71 +1541,12 @@ object ChatHelper {
         }
     }
 
-    private fun shareOneTimeMedia(activity: ChatActivity, message: MessageObject) {
-        val parent = activity.parentActivity ?: return
-        val account = activity.currentAccount
-        val generation = InuHooks.slotGeneration(account)
-        RestrictedFeaturesHelper.restrictedForwardQueue.postRunnable {
-            if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
-            val temporaryFiles = ArrayList<File>()
-            val source = RestrictedFeaturesHelper.awaitRestrictedMedia(account, listOf(message), temporaryFiles, generation)[message]
-            val sharedFile = source?.takeIf { InuHooks.isCurrentSlot(account, generation) }
-                ?.let { stageOneTimeShare(parent.filesDir, it) }
-            temporaryFiles.forEach { it.delete() }
-            AndroidUtilities.runOnUIThread {
-                if (!InuHooks.isCurrentSlot(account, generation)) {
-                    sharedFile?.delete()
-                    return@runOnUIThread
-                }
-                if (sharedFile == null || !sharedFile.exists()) {
-                    showOneTimeMediaError()
-                    return@runOnUIThread
-                }
-                runCatching {
-                    val mime = message.document?.mime_type
-                        ?: android.webkit.MimeTypeMap.getSingleton()
-                            .getMimeTypeFromExtension(sharedFile.extension.lowercase())
-                        ?: "application/octet-stream"
-                    val uri = FileProvider.getUriForFile(
-                        parent,
-                        ApplicationLoader.getApplicationId() + ".provider",
-                        sharedFile,
-                    )
-                    val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                        type = mime
-                        putExtra(Intent.EXTRA_STREAM, uri)
-                        clipData = ClipData.newUri(parent.contentResolver, sharedFile.name, uri)
-                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    }
-                    parent.startActivity(Intent.createChooser(sendIntent, LocaleController.getString(R.string.ShareFile)))
-                }.onFailure {
-                    android.util.Log.e("ChatHelper", "one-time media share failed", it)
-                    showOneTimeMediaError()
-                }
-            }
-        }
-    }
-
     internal fun showOneTimeMediaError() {
         android.widget.Toast.makeText(
             ApplicationLoader.applicationContext,
             R.string.ErrorOccurred,
             android.widget.Toast.LENGTH_SHORT,
         ).show()
-    }
-
-    private fun stageOneTimeShare(filesDir: File, source: File): File? {
-        return runCatching {
-            val dir = File(filesDir, "cache/inu_share_once")
-            if (!dir.exists() && !dir.mkdirs()) return@runCatching null
-            val cutoff = System.currentTimeMillis() - 24 * 60 * 60 * 1000L
-            dir.listFiles()?.filter { it.lastModified() < cutoff }?.forEach { it.delete() }
-            val extension = source.name.removeSuffix(".enc").substringAfterLast('.', "")
-            val target = File(dir, "${UUID.randomUUID()}${if (extension.isEmpty()) "" else ".$extension"}")
-            source.copyTo(target, overwrite = true)
-            Utilities.globalQueue.postRunnable({ target.delete() }, 24 * 60 * 60 * 1000L)
-            target
-        }.getOrNull()
     }
 
     private fun canRepeatMessage(

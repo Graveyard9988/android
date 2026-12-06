@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 96ff794058..e0f0cfb02f 100644
+index 151aa31b87..299051aa73 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -386,6 +386,7 @@ import me.vkryl.core.reference.ReferenceList;
@@ -36,7 +36,7 @@ index 96ff794058..e0f0cfb02f 100644
                          chatActivityEnterView.replaceWithText(start, len, spannable, false);
                      }
                  }
-@@ -42061,7 +42064,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -42062,7 +42065,7 @@ public class ChatActivity extends BaseFragment implements
                  }
                  String username = ChatObject.getPublicUsername(chat);
                  if (username != null) {
@@ -45,7 +45,7 @@ index 96ff794058..e0f0cfb02f 100644
                  } else {
                      return;
                  }
-@@ -42087,11 +42090,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -42088,11 +42091,12 @@ public class ChatActivity extends BaseFragment implements
                  }
                  String username = UserObject.getPublicUsername(user);
                  if (username != null) {

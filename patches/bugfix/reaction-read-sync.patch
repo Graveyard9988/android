@@ -861,7 +861,7 @@ index f82010fd71..9189a97ee6 100644
                  getMessagesController().processUpdates((TLRPC.Updates) response, false);
                  if (callback != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 708faaa6f4..de4d2fe3e8 100644
+index 7a0506858c..1b16f5895b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -548,6 +548,7 @@ public class ChatActivity extends BaseFragment implements
@@ -1052,7 +1052,7 @@ index 708faaa6f4..de4d2fe3e8 100644
                  }
                  updateReactionsMentionButton(true);
              }
-@@ -49394,18 +49405,33 @@ public class ChatActivity extends BaseFragment implements
+@@ -49395,18 +49406,33 @@ public class ChatActivity extends BaseFragment implements
              loadLastUnreadMention();
          } else if (buttonId == ChatActivitySideControlsButtonsLayout.BUTTON_REACTIONS) {
              if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {

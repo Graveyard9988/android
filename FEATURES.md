@@ -197,6 +197,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE126 | square camera tile | active | the attach gallery camera takes one cell |
 | FE127 | attach menu hiding | active | hide the camera preview tile, the record button or any attach tab (gallery, camera, files, poll, location and more) from the attach menu, chosen in camera and sound settings |
 | FE128 | camera, player & gestures | active | mirrored front camera, original-quality video playback, tap-to-fullscreen gifs, music sleep timer, halved swipe distances, no pull-down-to-stories |
+| FE177 | external media share | active | share photos, not-yet-downloaded media and protected media to other apps via Share, and save not-yet-downloaded photos to the gallery |
 | FE129 | legacy round-video recorder | removed | old camera engine for video messages; removed by Telegram 13.4.0 (2026-12-01) |
 | FE130 | download queue | removed | large files one at a time; caused download problems (2026-11-15) |
 | FE131 | keep downloads in background | removed | caused download problems (2026-11-15) |
@@ -539,7 +540,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (478)
+### patches: entinyGram (479)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -597,7 +598,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E052 | chat-activity-layout-crash | active | prevent ChatActivity layout inconsistency crash in debug builds |  |
 | E053 | deleted-message-styling | merged | make deleted messages semi-transparent | into protected content and screenshot patches (2026-08-19, 34e433191) |
 | E054 | allow-screenshots | active | allow screenshots in chats and stories |  |
-| E055 | content-protection-bypass | active | bypass content protection and safely forward restricted messages |  |
+| E055 | content-protection-bypass | active | bypass content protection (bot banners, downloads, news, profile links and round PiP included), hint where to enable protected chats, and safely forward restricted messages |  |
 | E056 | developer-badges | replaced | developer badges | remote badges (2026-09-08, 227612c17) |
 | E057 | name-emoji-picker | removed | add emoji picker to name and surname fields in account settings | dropped in 13.2.1 rebase (2026-11-08, f452a5c3f) |
 | E058 | adaptive-title-font-size | removed | shrink the centered chat title font to fit, like iOS | ios adaptive title was broken (2026-08-21, 5a929d1f1) |
@@ -1021,6 +1022,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E476 | round-video-recorder | active | round video recorder resolution, frame rate, bitrate and controls |  |
 | E477 | reaction-premium-limit | active | local premium does not raise the server reaction limit |  |
 | E478 | ghost-live-anonymous | active | restore ghost mode controls and watch live streams and calls with ghost mode join-as and fallback rules |  |
+| E479 | external-media-share | active | share photos, uncached and protected media externally and save uncached photos to gallery |  |
 
 ### patches: inugram (549)
 
