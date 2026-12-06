@@ -102,6 +102,8 @@ object MessageMenuPreviewHelper {
 
             override fun canScroll() = minScroll < 0f
 
+            override fun canScrollColumn(delta: Float) = if (delta < 0f) scroll > minScroll else scroll < 0f
+
             override fun scroll(delta: Float) = scrollBy(delta)
 
             override fun menuMeasured(height: Int) = onMenuSize(height)
@@ -222,6 +224,17 @@ object MessageMenuPreviewHelper {
                 }
             }
 
+            var popupLayout: ActionBarPopupWindow.ActionBarPopupWindowLayout? = null
+            for (i in 0 until menu.childCount) {
+                val child = menu.getChildAt(i)
+                if (child is ActionBarPopupWindow.ActionBarPopupWindowLayout) {
+                    popupLayout = child
+                    child.swipeBack?.minimumHeight = 0
+                    (child.layoutParams as? ViewGroup.MarginLayoutParams)?.let {
+                        if (it.height != ViewGroup.LayoutParams.WRAP_CONTENT) it.height = ViewGroup.LayoutParams.WRAP_CONTENT
+                    }
+                }
+            }
             menu.setMaxHeight(Math.round(viewportBottom - viewportTop).coerceAtLeast(1))
             menu.inu_setMaxHeight(0)
             val widthSpec = menuWidthSpec(list.width)
@@ -271,6 +284,10 @@ object MessageMenuPreviewHelper {
                 minScroll = -(postHeight + menuHeight - available)
                 clipTop = viewTop
                 scroll = maxOf(minScroll, -(postHeight - visiblePost))
+            }
+            val swipeBack = popupLayout?.swipeBack
+            if (popupLayout != null && popupLayout.shownFromBottom && swipeBack != null) {
+                swipeBack.minimumHeight = swipeBack.measuredHeight
             }
             shift = viewTop + scroll - originalTop
 

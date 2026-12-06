@@ -113,6 +113,7 @@ import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.UndoView
 import org.telegram.ui.Components.ChatActivityEnterView
 import org.telegram.ui.Components.ChatScrimPopupContainerLayout
+import org.telegram.ui.Components.SizeNotifierFrameLayout
 import org.telegram.ui.Components.ColoredImageSpan
 import org.telegram.ui.Components.EditTextCaption
 import org.telegram.ui.Components.ItemOptions
@@ -2660,6 +2661,126 @@ object ChatHelper {
         val reserve = (popupY - AndroidUtilities.statusBarHeight - AndroidUtilities.dp(8f)).coerceAtLeast(0)
         container.setPadding(container.paddingLeft, container.paddingTop + reserve, container.paddingRight, container.paddingBottom)
         return popupY - reserve
+    }
+
+    // entiny: async translate/plugin rows change height after stock's measure, and edge-to-edge contentView includes the nav bar
+    @JvmStatic
+    fun fitClassicMessageMenu(
+        container: ChatScrimPopupContainerLayout,
+        popupLayout: ActionBarPopupWindow.ActionBarPopupWindowLayout,
+        contentView: SizeNotifierFrameLayout,
+        chatListView: View,
+        navBarBottom: Int,
+        popupY: Int,
+        inBubbleMode: Boolean,
+        isInsideContainer: Boolean,
+    ): Int {
+        val topBound = when {
+            inBubbleMode -> 0
+            isInsideContainer -> AndroidUtilities.dp(8f)
+            else -> AndroidUtilities.statusBarHeight + AndroidUtilities.dp(8f)
+        }
+        val visibleBottom = if (isInsideContainer) {
+            val loc = IntArray(2)
+            chatListView.getLocationInWindow(loc)
+            minOf(loc[1] + chatListView.measuredHeight, AndroidUtilities.displaySize.y) - AndroidUtilities.dp(8f)
+        } else {
+            val frame = Rect()
+            contentView.getWindowVisibleDisplayFrame(frame)
+            val loc = IntArray(2)
+            contentView.getLocationOnScreen(loc)
+            val kb = contentView.measureKeyboardHeight()
+            val rawBottom = if (kb > AndroidUtilities.dp(20f)) {
+                val rootBottom = (contentView.rootView?.height ?: contentView.height) - loc[1] - navBarBottom
+                minOf(contentView.height + kb, rootBottom)
+            } else if (frame.bottom > frame.top) {
+                minOf(contentView.height, frame.bottom - loc[1])
+            } else {
+                contentView.height - navBarBottom
+            }
+            rawBottom - AndroidUtilities.dp(8f)
+        }
+        if (visibleBottom <= topBound) return popupY
+
+        val desiredTop = popupY + container.paddingTop
+        if (container.paddingTop != 0) {
+            container.setPadding(container.paddingLeft, 0, container.paddingRight, container.paddingBottom)
+        }
+        container.inu_setMaxHeight(0)
+        popupLayout.swipeBack?.minimumHeight = 0
+        (popupLayout.layoutParams as? ViewGroup.MarginLayoutParams)?.let {
+            if (it.height != ViewGroup.LayoutParams.WRAP_CONTENT) it.height = ViewGroup.LayoutParams.WRAP_CONTENT
+        }
+
+        val spec = MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(1000f), MeasureSpec.AT_MOST)
+        container.measure(spec, spec)
+        val naturalHeight = container.measuredHeight
+
+        var top = desiredTop
+        if (top + naturalHeight > visibleBottom) {
+            top = maxOf(topBound, visibleBottom - naturalHeight)
+        }
+        val finalPopupY = if (!inBubbleMode && !AndroidUtilities.isTablet()) {
+            reserveMenuRoomAbove(container, top)
+        } else {
+            top
+        }
+        val availHeight = (visibleBottom - top).coerceAtLeast(1)
+        val finalMaxHeight = (visibleBottom - finalPopupY).coerceAtLeast(1)
+        container.setMaxHeight(finalMaxHeight)
+        if (naturalHeight > availHeight) {
+            moveQuickRowToTop()
+            capPopupLayoutHeight(container, popupLayout, availHeight)
+        }
+        val swipeBack = popupLayout.swipeBack
+        if (popupLayout.shownFromBottom && swipeBack != null) {
+            container.measure(spec, MeasureSpec.makeMeasureSpec(finalMaxHeight, MeasureSpec.AT_MOST))
+            swipeBack.minimumHeight = swipeBack.measuredHeight
+        }
+        return finalPopupY
+    }
+
+    @JvmStatic
+    fun shrinkMenuForIme(container: ChatScrimPopupContainerLayout, availHeight: Int) {
+        val excess = container.height - availHeight
+        if (excess <= 0) return
+        val oldPaddingTop = container.paddingTop
+        val padTrim = minOf(oldPaddingTop, excess)
+        if (padTrim > 0) {
+            container.setPadding(container.paddingLeft, oldPaddingTop - padTrim, container.paddingRight, container.paddingBottom)
+        }
+        val remainingAvail = (availHeight - container.paddingTop).coerceAtLeast(AndroidUtilities.dp(56f))
+        val contentHeight = container.height - oldPaddingTop
+        if (contentHeight > remainingAvail) {
+            val popupLayout = (0 until container.childCount).firstNotNullOfOrNull {
+                container.getChildAt(it) as? ActionBarPopupWindow.ActionBarPopupWindowLayout
+            }
+            if (popupLayout != null) {
+                popupLayout.swipeBack?.minimumHeight = 0
+                capPopupLayoutHeight(container, popupLayout, remainingAvail)
+            }
+        }
+        container.setMaxHeight(availHeight)
+        container.requestLayout()
+    }
+
+    private fun capPopupLayoutHeight(
+        container: ChatScrimPopupContainerLayout,
+        popupLayout: ActionBarPopupWindow.ActionBarPopupWindowLayout,
+        availHeight: Int,
+    ) {
+        var otherHeight = 0
+        for (i in 0 until container.childCount) {
+            val child = container.getChildAt(i)
+            if (child === popupLayout || child.visibility == View.GONE) continue
+            val lp = child.layoutParams as? ViewGroup.MarginLayoutParams
+            otherHeight += child.measuredHeight + (lp?.topMargin ?: 0) + (lp?.bottomMargin ?: 0)
+        }
+        val popupLp = popupLayout.layoutParams as? ViewGroup.MarginLayoutParams ?: return
+        val limit = (availHeight - otherHeight - popupLp.topMargin - popupLp.bottomMargin).coerceAtLeast(AndroidUtilities.dp(56f))
+        if (popupLayout.measuredHeight > limit) {
+            popupLp.height = limit
+        }
     }
 
     /** @return how far the popup grew over a reactions bar below it, to be given back on close */

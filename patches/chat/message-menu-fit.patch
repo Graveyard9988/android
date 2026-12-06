@@ -1,0 +1,39 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index ec75070aef..7acae1e323 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -33301,6 +33301,10 @@ public class ChatActivity extends BaseFragment implements
+                 waitingInsets[0] = true;
+                 popupWindow.update(scrimPopupX, scrimPopupY = popupY, -1, -1);
+             }
++            final int availHeight = root.getHeight() - imeBottom - popupY - dp(8);
++            if (overlap > 0 && content instanceof ChatScrimPopupContainerLayout && availHeight > 0 && content.getHeight() > availHeight) {
++                ChatHelper.shrinkMenuForIme((ChatScrimPopupContainerLayout) content, availHeight);
++            }
+         };
+         root.setOnApplyWindowInsetsListener((view, insets) -> {
+             waitingInsets[0] = false;
+@@ -35096,9 +35100,21 @@ public class ChatActivity extends BaseFragment implements
+                     inu_menuShift = 0;
+                     inu_menuClipTop = 0;
+                     inu_menuColumn = false;
++                    scrimPopupY = ChatHelper.fitClassicMessageMenu(
++                        scrimPopupContainerLayout,
++                        popupLayout,
++                        contentView,
++                        chatListView,
++                        windowInsetsStateHolder.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom,
++                        finalPopupY,
++                        inBubbleMode,
++                        isInsideContainer
++                    );
++                }
++                scrimPopupWindow.showAtLocation(chatListView, Gravity.LEFT | Gravity.TOP, inu_column != null ? 0 : finalPopupX, inu_column != null ? 0 : scrimPopupY);
++                if (inu_column == null) {
++                    keepScrimPopupAboveKeyboard(scrimPopupWindow);
+                 }
+-                scrimPopupWindow.showAtLocation(chatListView, Gravity.LEFT | Gravity.TOP, inu_column != null ? 0 : finalPopupX, inu_column != null ? 0 : finalPopupY);
+-                keepScrimPopupAboveKeyboard(scrimPopupWindow);
+                 if (isReactionsAvailableFinal && finalReactionsLayout != null) {
+                     finalReactionsLayout.startEnterAnimation(inu_column == null);
+                 }

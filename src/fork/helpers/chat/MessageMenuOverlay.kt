@@ -23,6 +23,7 @@ class MessageMenuOverlay(
     interface Listener {
         fun contains(screenX: Float, screenY: Float): Boolean
         fun canScroll(): Boolean
+        fun canScrollColumn(delta: Float): Boolean
         fun scroll(delta: Float)
         fun menuMeasured(height: Int)
         fun dismiss()
@@ -142,20 +143,26 @@ class MessageMenuOverlay(
             }
 
             MotionEvent.ACTION_MOVE -> {
-                if (!capturing && listener.canScroll() && Math.abs(event.y - downY) > touchSlop) {
-                    pointerId = event.getPointerId(0)
-                    capturing = true
-                    dragging = true
-                    lastY = event.y
-                    return true
-                }
-                val dy = Math.abs(event.y - downY)
-                if (!capturing && downInMenu && MessageMenuGestureHelper.swipeToPick && !listener.canScroll() &&
-                    dy > touchSlop && dy > Math.abs(event.x - downX) &&
-                    !scrollsUnder(menu, event.rawX, event.rawY - (event.y - downY))
-                ) {
-                    picking = true
-                    return true
+                val dy = event.y - downY
+                val absDy = Math.abs(dy)
+                if (!capturing && absDy > touchSlop) {
+                    val scrollDir = if (dy < 0f) 1 else -1
+                    val innerScrolls = downInMenu && scrollsUnder(menu, event.rawX, event.rawY - dy, scrollDir)
+                    // entiny: hand drags to the menu's internal ScrollView once the outer column hits its limit
+                    if (listener.canScroll() && (!innerScrolls || (dy < 0f && listener.canScrollColumn(dy)))) {
+                        pointerId = event.getPointerId(0)
+                        capturing = true
+                        dragging = true
+                        lastY = event.y
+                        return true
+                    }
+                    if (downInMenu && MessageMenuGestureHelper.swipeToPick && !listener.canScroll() &&
+                        absDy > Math.abs(event.x - downX) &&
+                        !innerScrolls && !scrollsUnder(menu, event.rawX, event.rawY - dy, -scrollDir)
+                    ) {
+                        picking = true
+                        return true
+                    }
                 }
             }
         }
@@ -168,13 +175,13 @@ class MessageMenuOverlay(
             rawY >= position[1] && rawY < position[1] + menu.height
     }
 
-    private fun scrollsUnder(view: View, rawX: Float, rawY: Float): Boolean {
+    private fun scrollsUnder(view: View, rawX: Float, rawY: Float, direction: Int): Boolean {
         if (view.visibility != View.VISIBLE) return false
         view.getLocationOnScreen(position)
         if (rawX < position[0] || rawX >= position[0] + view.width || rawY < position[1] || rawY >= position[1] + view.height) return false
-        if (view.canScrollVertically(1) || view.canScrollVertically(-1)) return true
+        if (view.canScrollVertically(direction)) return true
         if (view !is ViewGroup) return false
-        return (0 until view.childCount).any { scrollsUnder(view.getChildAt(it), rawX, rawY) }
+        return (0 until view.childCount).any { scrollsUnder(view.getChildAt(it), rawX, rawY, direction) }
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
