@@ -131,7 +131,8 @@ class PresenceWatchListSettingsActivity : SettingsPageActivity() {
                 val toClear = stats.filterIndexed { index, _ -> selected[index] }.map { it.dialogId }
                 if (toClear.isNotEmpty()) {
                     sheet.dismiss()
-                    PresenceHelper.clearLogs(currentAccount, if (toClear.size == stats.size) null else toClear) {
+                    PresenceHelper.clearLogs(currentAccount, if (toClear.size == stats.size) null else toClear) { success ->
+                        if (!success) return@clearLogs
                         listView?.adapter?.update(true)
                         BulletinFactory.of(this).createSimpleBulletin(R.raw.ic_delete, LocaleController.getString(R.string.InuPresenceClearAllLogsDone)).show()
                     }
@@ -162,13 +163,14 @@ class PresenceWatchListSettingsActivity : SettingsPageActivity() {
     }
 
     private fun clearLog(userId: Long) {
-        PresenceHelper.clearLog(currentAccount, userId) {
+        PresenceHelper.clearLog(currentAccount, userId) { success ->
+            if (!success) return@clearLog
             BulletinFactory.of(this).createSimpleBulletin(R.raw.ic_delete, LocaleController.getString(R.string.InuPresenceClearLogDone)).show()
         }
     }
 
     private fun unwatch(userId: Long) {
-        PresenceHelper.toggleWatch(currentAccount, userId)
+        if (PresenceHelper.toggleWatch(currentAccount, userId) == null) return
         listView?.adapter?.update(true)
         val context = context
         if (context == null) {

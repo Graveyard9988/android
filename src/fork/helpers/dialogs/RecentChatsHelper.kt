@@ -14,6 +14,7 @@ import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
+import desu.inugram.InuHooks
 import desu.inugram.InuConfig
 import desu.inugram.helpers.InuDatabaseHelper
 import desu.inugram.ui.RecentChatsActivity
@@ -56,15 +57,27 @@ object RecentChatsHelper {
         AndroidUtilities.runOnUIThread { copy.forEach { it.run() } }
     }
 
-    fun entries(account: Int): List<Long> = synchronized(cache) { ArrayList(listFor(account)) }
+    fun entries(account: Int): List<Long> = synchronized(cache) {
+        if (InuHooks.isSlotReady(account)) ArrayList(listFor(account)) else emptyList()
+    }
+
+    internal fun resetSlot(account: Int) {
+        synchronized(cache) { cache.remove(account) }
+    }
+
+    internal fun isLoaded(account: Int): Boolean = synchronized(cache) { cache.get(account) != null }
 
     @JvmStatic
     fun load(account: Int) {
+        val generation = InuHooks.slotGeneration(account)
         val storage = MessagesStorage.getInstance(account) ?: return
         storage.storageQueue.postRunnable {
+            if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
             val db = storage.database ?: return@postRunnable
-            val loaded = LinkedList(InuDatabaseHelper.loadRecentDialogs(db))
+            val rows = InuHooks.readSlotCache(account, "recent chats") { InuDatabaseHelper.loadRecentDialogs(db) } ?: return@postRunnable
+            val loaded = LinkedList(rows)
             synchronized(cache) {
+                if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
                 cache.put(account, loaded)
             }
             notifyChanged()
@@ -98,10 +111,11 @@ object RecentChatsHelper {
 
     @JvmStatic
     fun addToRecentDialogs(account: Int, dialogId: Long) {
-        if (!isEnabled() || dialogId == 0L) {
-            return
-        }
+        if (!isEnabled() || dialogId == 0L) return
+        val generation = InuHooks.slotGeneration(account)
+        if (!InuHooks.isSlotReady(account)) return
         synchronized(cache) {
+            if (!InuHooks.isCurrentSlot(account, generation)) return
             val list = listFor(account)
             list.remove(dialogId)
             list.addFirst(dialogId)
@@ -112,6 +126,7 @@ object RecentChatsHelper {
         val storage = MessagesStorage.getInstance(account) ?: return
         val openedAt = System.currentTimeMillis()
         storage.storageQueue.postRunnable {
+            if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
             val db = storage.database ?: return@postRunnable
             InuDatabaseHelper.saveRecentDialog(db, dialogId, openedAt)
             InuDatabaseHelper.trimRecentDialogs(db, limit())
@@ -119,24 +134,40 @@ object RecentChatsHelper {
     }
 
     @JvmStatic
-    fun clearRecentDialogs(account: Int) {
-        synchronized(cache) {
-            listFor(account).clear()
+    fun clearRecentDialogs(account: Int) = clearRecentDialogs(account, null)
+
+    internal fun clearRecentDialogs(account: Int, onDone: ((Boolean) -> Unit)?) {
+        val generation = InuHooks.slotGeneration(account)
+        if (!InuHooks.requireSlotReady(account)) {
+            onDone?.invoke(false)
+            return
         }
-        val storage = MessagesStorage.getInstance(account) ?: return
-        storage.storageQueue.postRunnable {
-            val db = storage.database ?: return@postRunnable
+        val cleared = synchronized(cache) {
+            if (!InuHooks.isCurrentSlot(account, generation)) false else {
+                listFor(account).clear()
+                true
+            }
+        }
+        if (!cleared) {
+            onDone?.invoke(false)
+            return
+        }
+        InuHooks.runSlotStorageAction(account, onDone, generation) { _, db ->
             InuDatabaseHelper.clearRecentDialogs(db)
         }
         notifyChanged()
     }
 
     fun removeRecentDialog(account: Int, dialogId: Long) {
+        val generation = InuHooks.slotGeneration(account)
+        if (!InuHooks.requireSlotReady(account)) return
         synchronized(cache) {
+            if (!InuHooks.isCurrentSlot(account, generation)) return
             listFor(account).remove(dialogId)
         }
         val storage = MessagesStorage.getInstance(account) ?: return
         storage.storageQueue.postRunnable {
+            if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
             val db = storage.database ?: return@postRunnable
             InuDatabaseHelper.deleteRecentDialog(db, dialogId)
         }
@@ -179,7 +210,7 @@ object RecentChatsHelper {
         val currentAccount = fragment.currentAccount
         val context = fragment.parentActivity ?: return
         val fragmentView = fragment.fragmentView ?: return
-        val dialogs = synchronized(cache) { ArrayList(listFor(currentAccount)) }
+        val dialogs = entries(currentAccount)
         if (dialogs.isEmpty()) return
 
         val layout = object : ActionBarPopupWindow.ActionBarPopupWindowLayout(context, R.drawable.popup_fixed_alert4, fragment.getResourceProvider()) {

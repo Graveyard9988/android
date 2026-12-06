@@ -1,5 +1,6 @@
 package desu.inugram.helpers.restrictions
 
+import desu.inugram.InuHooks
 import desu.inugram.InuConfig
 import desu.inugram.helpers.chat.ChatHelper
 import desu.inugram.helpers.security.SelfDestructHelper
@@ -33,6 +34,12 @@ object RestrictedFeaturesHelper {
     private const val RESTRICTED_FORWARD_TIMEOUT_MS = 10 * 60 * 1000L
     private const val LARGE_BATCH_BYTES = 500L * 1024 * 1024
     private const val LARGE_BATCH_ASK_TIMEOUT_MS = 2 * 60 * 1000L
+
+    private val pendingUploads = HashMap<Int, MutableSet<Runnable>>()
+
+    internal fun resetSlot(account: Int) {
+        pendingUploads.remove(account)?.forEach { it.run() }
+    }
 
     internal val restrictedForwardQueue by lazy { DispatchQueue("inuRestrictedForward") }
 
@@ -121,37 +128,53 @@ object RestrictedFeaturesHelper {
         hideCaption: Boolean,
         payStars: Long,
     ) {
+        val generation = InuHooks.slotGeneration(account)
         val limit = if (UserConfig.getInstance(account).isPremium) FileLoader.DEFAULT_MAX_FILE_SIZE_PREMIUM else FileLoader.DEFAULT_MAX_FILE_SIZE
         val (tooBig, fits) = messages.partition { (it.document?.size ?: 0L) > limit }
         // entiny: re-upload hits the account upload limit, so skip oversized files up front instead of a silent "!"
-        if (tooBig.isNotEmpty()) showForwardToast(LocaleController.formatString(R.string.InuForwardTooLarge, AndroidUtilities.formatFileSize(limit)))
+        if (tooBig.isNotEmpty()) showForwardToast(account, generation, LocaleController.formatString(R.string.InuForwardTooLarge, AndroidUtilities.formatFileSize(limit)))
         val batch = ArrayList(fits)
         if (batch.isEmpty()) return
         restrictedForwardQueue.postRunnable {
+            if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
             val sendable = if (payStars == 0L && suggest == null) {
-                RestrictedReferenceSender.sendLeading(account, batch, did, notify, scheduleDate, scheduleRepeatPeriod, threadMsg, mono, hideCaption)
+                RestrictedReferenceSender.sendLeading(account, generation, batch, did, notify, scheduleDate, scheduleRepeatPeriod, threadMsg, mono, hideCaption)
             } else {
                 batch
             }
-            if (sendable.isEmpty()) return@postRunnable
+            if (sendable.isEmpty() || !InuHooks.isCurrentSlot(account, generation)) return@postRunnable
             val temporaryFiles = ArrayList<File>()
-            val files = awaitRestrictedMedia(account, sendable, temporaryFiles)
+            val files = awaitRestrictedMedia(account, sendable, temporaryFiles, generation)
+            if (!InuHooks.isCurrentSlot(account, generation)) {
+                temporaryFiles.forEach { it.delete() }
+                return@postRunnable
+            }
             val delivered = sendable.count { !needsMediaReupload(it) || files[it] != null }
-            if (delivered < sendable.size) showForwardToast(LocaleController.formatString(R.string.InuForwardPartial, delivered, sendable.size))
+            if (delivered < sendable.size) {
+                showForwardToast(account, generation, LocaleController.formatString(R.string.InuForwardPartial, delivered, sendable.size))
+            }
             val missingViewOnce = sendable.any { isCloudViewOnce(it) && needsMediaReupload(it) && files[it] == null }
             val actions = buildRestrictedForwardActions(
                 helper, account, sendable, files, did, notify, scheduleDate, scheduleRepeatPeriod,
                 threadMsg, mono, suggest, hideCaption, payStars,
             )
             if (missingViewOnce) {
-                AndroidUtilities.runOnUIThread { ChatHelper.showOneTimeMediaError() }
+                AndroidUtilities.runOnUIThread {
+                    if (InuHooks.isCurrentSlot(account, generation)) ChatHelper.showOneTimeMediaError()
+                }
             }
             if (actions.isEmpty()) {
                 temporaryFiles.forEach { it.delete() }
                 return@postRunnable
             }
-            watchRestrictedForwardUploads(account, temporaryFiles)
-            AndroidUtilities.runOnUIThread { actions.forEach { it.run() } }
+            AndroidUtilities.runOnUIThread {
+                if (!InuHooks.isCurrentSlot(account, generation)) {
+                    temporaryFiles.forEach { it.delete() }
+                    return@runOnUIThread
+                }
+                watchRestrictedForwardUploads(account, temporaryFiles)
+                actions.forEach { it.run() }
+            }
         }
     }
 
@@ -227,6 +250,7 @@ object RestrictedFeaturesHelper {
         account: Int,
         messages: List<MessageObject>,
         temporaryFiles: MutableList<File>,
+        generation: Long = InuHooks.slotGeneration(account),
     ): Map<MessageObject, File> {
         val loader = FileLoader.getInstance(account)
         val resolved = HashMap<MessageObject, File>()
@@ -235,6 +259,7 @@ object RestrictedFeaturesHelper {
         val siblings = HashMap<String, MutableList<MessageObject>>()
 
         for (msg in messages) {
+            if (!InuHooks.isCurrentSlot(account, generation)) return emptyMap()
             if (!needsMediaReupload(msg)) continue
             val existing = localMediaFile(loader, msg)
             if (existing != null) {
@@ -248,14 +273,15 @@ object RestrictedFeaturesHelper {
         if (pending.isEmpty()) return resolved
 
         val totalBytes = pending.values.sumOf { it.document?.size ?: 0L }
-        if (totalBytes > LARGE_BATCH_BYTES && !confirmLargeBatch(totalBytes)) return resolved
+        if (totalBytes > LARGE_BATCH_BYTES && !confirmLargeBatch(account, generation, totalBytes)) return resolved
         val progress = RestrictedForwardProgress(totalBytes, pending.size)
         progress.start()
         try {
             // entiny: one retry for files that failed, then the rest goes on without them
             repeat(2) {
-                if (pending.isEmpty() || progress.canceled) return@repeat
-                val loadedNow = downloadPass(account, loader, pending, progress)
+                if (pending.isEmpty() || progress.canceled || !InuHooks.isCurrentSlot(account, generation)) return@repeat
+                val loadedNow = downloadPass(account, generation, loader, pending, progress)
+                if (!InuHooks.isCurrentSlot(account, generation)) return emptyMap()
                 val failed = LinkedHashMap<String, MessageObject>()
                 for ((key, msg) in pending) {
                     // entiny: path DB lags behind fileLoaded, so fall back to the file the notification delivered
@@ -273,13 +299,15 @@ object RestrictedFeaturesHelper {
 
     private fun downloadPass(
         account: Int,
+        generation: Long,
         loader: FileLoader,
         pending: Map<String, MessageObject>,
         progress: RestrictedForwardProgress,
     ): Map<String, File> {
-        val waiter = MediaDownloadWaiter(account, pending.keys, progress)
+        val waiter = MediaDownloadWaiter(account, generation, pending.keys, progress)
         // entiny: subscribe NotificationCenter observer on main thread before starting downloads to close race
         AndroidUtilities.runOnUIThread {
+            if (!InuHooks.isCurrentSlot(account, generation)) return@runOnUIThread
             waiter.subscribe()
             for ((key, msg) in pending) {
                 if (localMediaFile(loader, msg) != null || !startMediaLoad(loader, msg)) {
@@ -289,26 +317,39 @@ object RestrictedFeaturesHelper {
             waiter.settle()
         }
         waiter.await(RESTRICTED_FORWARD_TIMEOUT_MS)
-        if (progress.canceled) AndroidUtilities.runOnUIThread { pending.values.forEach { cancelMediaLoad(loader, it) } }
+        if (progress.canceled) AndroidUtilities.runOnUIThread {
+            if (InuHooks.isCurrentSlot(account, generation)) pending.values.forEach { cancelMediaLoad(loader, it) }
+        }
         return pending.keys.mapNotNull { key -> waiter.loadedFile(key)?.let { key to it } }.toMap()
     }
 
-    private fun confirmLargeBatch(totalBytes: Long): Boolean {
+    private fun confirmLargeBatch(account: Int, generation: Long, totalBytes: Long): Boolean {
         val activity = LaunchActivity.instance ?: return true
         val latch = CountDownLatch(1)
         var confirmed = false
+        var dialog: AlertDialog? = null
         AndroidUtilities.runOnUIThread {
-            AlertDialog.Builder(activity)
+            if (!InuHooks.isCurrentSlot(account, generation)) {
+                latch.countDown()
+                return@runOnUIThread
+            }
+            dialog = AlertDialog.Builder(activity)
                 .setTitle(LocaleController.getString(R.string.InuForwardLargeTitle))
                 .setMessage(LocaleController.formatString(R.string.InuForwardLargeText, AndroidUtilities.formatFileSize(totalBytes)))
                 .setPositiveButton(LocaleController.getString(R.string.Continue)) { _, _ -> confirmed = true }
                 .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
                 .create()
-                .also { it.setOnDismissListener { latch.countDown() } }
-                .show()
+                .also {
+                    it.setOnDismissListener { latch.countDown() }
+                    it.show()
+                }
         }
-        latch.await(LARGE_BATCH_ASK_TIMEOUT_MS, TimeUnit.MILLISECONDS)
-        return confirmed
+        val end = SystemClock.uptimeMillis() + LARGE_BATCH_ASK_TIMEOUT_MS
+        while (InuHooks.isCurrentSlot(account, generation) && SystemClock.uptimeMillis() < end) {
+            if (latch.await(250L, TimeUnit.MILLISECONDS)) return confirmed && InuHooks.isCurrentSlot(account, generation)
+        }
+        AndroidUtilities.runOnUIThread { dialog?.dismiss() }
+        return false
     }
 
     private fun cancelMediaLoad(loader: FileLoader, message: MessageObject) {
@@ -317,8 +358,9 @@ object RestrictedFeaturesHelper {
         fullPhotoSize(media)?.let { loader.cancelLoadFile(it) }
     }
 
-    private fun showForwardToast(text: String) {
+    private fun showForwardToast(account: Int, generation: Long, text: String) {
         AndroidUtilities.runOnUIThread {
+            if (!InuHooks.isCurrentSlot(account, generation)) return@runOnUIThread
             android.widget.Toast.makeText(ApplicationLoader.applicationContext, text, android.widget.Toast.LENGTH_LONG).show()
         }
     }
@@ -341,26 +383,32 @@ object RestrictedFeaturesHelper {
 
     private fun watchRestrictedForwardUploads(account: Int, files: List<File>) {
         if (files.isEmpty()) return
-        val pending = HashSet<String>().apply { files.forEach { add(it.absolutePath) } }
+        val pending = files.mapTo(HashSet()) { it.absolutePath }
         val center = NotificationCenter.getInstance(account)
         lateinit var observer: NotificationCenter.NotificationCenterDelegate
-        fun finish() {
-            center.removeObserver(observer, NotificationCenter.fileUploaded)
-            center.removeObserver(observer, NotificationCenter.fileUploadFailed)
-            files.forEach { it.delete() }
-        }
-        observer = object : NotificationCenter.NotificationCenterDelegate {
-            override fun didReceivedNotification(id: Int, account: Int, vararg args: Any?) {
-                val path = args.getOrNull(0) as? String ?: return
-                if (!pending.remove(File(path).absolutePath)) return
-                if (pending.isEmpty()) finish()
+        var finished = false
+        val finish = object : Runnable {
+            override fun run() {
+                if (finished) return
+                finished = true
+                AndroidUtilities.cancelRunOnUIThread(this)
+                pendingUploads[account]?.let {
+                    it.remove(this)
+                    if (it.isEmpty()) pendingUploads.remove(account)
+                }
+                center.removeObserver(observer, NotificationCenter.fileUploaded)
+                center.removeObserver(observer, NotificationCenter.fileUploadFailed)
+                files.forEach { it.delete() }
             }
         }
+        observer = NotificationCenter.NotificationCenterDelegate { _, _, args ->
+            val path = args.getOrNull(0) as? String ?: return@NotificationCenterDelegate
+            if (pending.remove(File(path).absolutePath) && pending.isEmpty()) finish.run()
+        }
+        pendingUploads.getOrPut(account) { HashSet() }.add(finish)
         center.addObserver(observer, NotificationCenter.fileUploaded)
         center.addObserver(observer, NotificationCenter.fileUploadFailed)
-        Utilities.globalQueue.postRunnable({
-            AndroidUtilities.runOnUIThread { finish() }
-        }, 24 * 60 * 60 * 1000L)
+        AndroidUtilities.runOnUIThread(finish, 24 * 60 * 60 * 1000L)
     }
 
     private fun needsMediaReupload(message: MessageObject): Boolean {
@@ -412,6 +460,7 @@ object RestrictedFeaturesHelper {
 
     private class MediaDownloadWaiter(
         private val account: Int,
+        private val generation: Long,
         keys: Collection<String>,
         private val progress: RestrictedForwardProgress? = null,
     ) : NotificationCenter.NotificationCenterDelegate {
@@ -441,7 +490,7 @@ object RestrictedFeaturesHelper {
         fun await(timeoutMs: Long) {
             val end = SystemClock.uptimeMillis() + timeoutMs
             while (!latch.await(500, TimeUnit.MILLISECONDS)) {
-                if (progress?.canceled == true || SystemClock.uptimeMillis() > end) break
+                if (!InuHooks.isCurrentSlot(account, generation) || progress?.canceled == true || SystemClock.uptimeMillis() > end) break
             }
             AndroidUtilities.runOnUIThread { unsubscribe() }
         }
@@ -455,6 +504,7 @@ object RestrictedFeaturesHelper {
 
         // entiny: treat load failure like completion so caller falls back to by-reference send instead of stalling
         override fun didReceivedNotification(id: Int, account: Int, vararg args: Any?) {
+            if (!InuHooks.isCurrentSlot(account, generation)) return
             val key = args.getOrNull(0) as? String ?: return
             if (id == NotificationCenter.fileLoadProgressChanged) {
                 (args.getOrNull(1) as? Long)?.let { progress?.update(key, it) }

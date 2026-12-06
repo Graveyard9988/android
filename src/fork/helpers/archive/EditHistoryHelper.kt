@@ -2,6 +2,7 @@ package desu.inugram.helpers.archive
 
 import androidx.collection.LongSparseArray
 import desu.inugram.InuConfig
+import desu.inugram.InuHooks
 import org.telegram.SQLite.SQLiteDatabase
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
@@ -97,12 +98,14 @@ object EditHistoryHelper {
     private fun record(account: Int, dialogId: Long, msgId: Int, revision: EditEntry, source: TLRPC.Message?, copyMedia: Boolean, authorId: Long) {
         if (!ArchiveScope.allows(account, dialogId, source, ArchiveScope.Kind.EDITED)) return
         if (revision.text.isEmpty() && !hasMedia(revision.media)) return
+        val generation = InuHooks.slotGeneration(account)
         val kept = revision.copy(
             entities = if (revision.entities.isNullOrEmpty()) null else ArrayList(revision.entities),
             media = ArchiveStore.cloneMedia(revision.media),
             fromId = authorId,
         )
         synchronized(ArchiveCache.cacheLock) {
+            if (!InuHooks.isCurrentSlot(account, generation)) return
             val list = cachedRevisions(account, dialogId, msgId)
             if (list.any { it.timestamp == kept.timestamp }) return
             list.add(kept)
@@ -112,19 +115,21 @@ object EditHistoryHelper {
         }
         val storage = MessagesStorage.getInstance(account) ?: return
         val persist = Runnable {
+            if (!InuHooks.isCurrentSlot(account, generation)) return@Runnable
             val db = storage.database ?: return@Runnable
             try {
                 val rowId = ArchiveStore.saveEditHistory(db, dialogId, msgId, kept.text, kept.timestamp.toInt(), null, kept.entities, kept.media, kept.fromId)
                 synchronized(ArchiveCache.cacheLock) {
+                    if (!InuHooks.isCurrentSlot(account, generation)) return@Runnable
                     ArchiveCache.editHistoryCache.get(account.toLong())?.get(dialogId)?.remove(msgId.toLong())
                 }
                 if (rowId <= 0 || !copyMedia) return@Runnable
                 val mediaCopy = ArchiveMediaHelper.planMediaCopy(account, source, ArchiveScope.Kind.EDITED) ?: return@Runnable
-                ArchiveMediaHelper.copyThenStore(account, "e:$account:$rowId", mediaCopy.pin()) { copyDb, copied ->
+                ArchiveMediaHelper.copyThenStore(account, "e:$account:$rowId", mediaCopy.pin(), generation) { copyDb, copied ->
                     val stored = ArchiveMediaHelper.updateMediaPath(copyDb, "inu_edit_history", "rowid = $rowId", copied)
                     if (stored) {
                         synchronized(ArchiveCache.cacheLock) { ArchiveCache.editHistoryCache.get(account.toLong())?.get(dialogId)?.remove(msgId.toLong()) }
-                        ArchiveQuota.schedule(account)
+                        ArchiveQuota.schedule(account, generation)
                     }
                     stored
                 }
@@ -220,7 +225,9 @@ object EditHistoryHelper {
     fun hasEditHistory(account: Int, dialogId: Long, msgId: Int): Boolean {
         if (!isSaveEditedEnabled()) return false
         ArchiveCache.ensureAccountLoaded(account)
+        if (!InuHooks.isSlotReady(account)) return false
         return synchronized(ArchiveCache.cacheLock) {
+            if (!InuHooks.isSlotReady(account)) return@synchronized false
             if (ArchiveCache.editHistoryCache.get(account.toLong())?.get(dialogId)?.get(msgId.toLong())?.isNotEmpty() == true) {
                 return@synchronized true
             }

@@ -235,7 +235,7 @@ object BlockedMessagesHelper {
         return entities
     }
 
-    private class VisibleState : RecyclerView.AdapterDataObserver() {
+    private class VisibleState(val account: Int) : RecyclerView.AdapterDataObserver() {
         var stale = true
         var source: List<MessageObject>? = null
         var size = -1
@@ -277,12 +277,12 @@ object BlockedMessagesHelper {
             (if (InuConfig.HIDE_CHANNEL_RECOMMENDATIONS.value) 16 else 0) or
             (if (InuConfig.REGEX_FILTER_HIDE_REPLIES.value) 32 else 0)
 
-    private fun stateFor(adapter: ChatActivity.ChatActivityAdapter): VisibleState {
+    private fun stateFor(adapter: ChatActivity.ChatActivityAdapter, account: Int): VisibleState {
         val states = visibleStates ?: java.util.WeakHashMap<ChatActivity.ChatActivityAdapter, VisibleState>().also {
             visibleStates = it
         }
         return states.getOrPut(adapter) {
-            VisibleState().also(adapter::registerAdapterDataObserver)
+            VisibleState(account).also(adapter::registerAdapterDataObserver)
         }
     }
 
@@ -294,6 +294,26 @@ object BlockedMessagesHelper {
     }
 
     private val manualHidden = SparseArray<LongSparseArray<HashSet<Int>>>(0)
+
+    internal fun resetSlot(account: Int) {
+        synchronized(extraHiddenCache) { extraHiddenCache.remove(account) }
+        revealed.removeAll { it.first == account }
+        manualHidden.remove(account)
+        visibleStates?.let { states ->
+            val iterator = states.entries.iterator()
+            while (iterator.hasNext()) {
+                val (adapter, state) = iterator.next()
+                if (state.account != account) continue
+                adapter.unregisterAdapterDataObserver(state)
+                adapter.inu_hiddenMessages.clear()
+                iterator.remove()
+            }
+            if (states.isEmpty()) visibleStates = null
+        }
+        val prefix = "$account:"
+        synchronized(lastVisible) { lastVisible.keys.removeAll { it.startsWith(prefix) } }
+        invalidateVisible()
+    }
 
     private fun manualKey(msg: MessageObject) = "${msg.currentAccount}:${msg.dialogId}"
 
@@ -368,12 +388,13 @@ object BlockedMessagesHelper {
     @JvmStatic
     fun refreshHidden(adapter: ChatActivity.ChatActivityAdapter, messages: ArrayList<MessageObject>) {
         val hiddenSet = adapter.inu_hiddenMessages
-        if (!hasHideFilter() && !hasManualHidden(messages)) {
+        val first = messages.firstOrNull()
+        if (first == null || !hasHideFilter() && !hasManualHidden(messages)) {
             releaseVisibleState(adapter)
             if (hiddenSet.isNotEmpty()) hiddenSet.clear()
             return
         }
-        val state = stateFor(adapter)
+        val state = stateFor(adapter, first.currentAccount)
         // entiny: updateRows runs often, so rebuild only after the data or the filters changed
         val config = configStamp()
         if (!state.stale && state.source === messages && state.size == messages.size && state.epoch == epoch && state.config == config) return

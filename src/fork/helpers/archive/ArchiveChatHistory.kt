@@ -106,9 +106,11 @@ object ArchiveChatHistory {
                 .setMessage(subtitle(activity))
                 .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
                 .setPositiveButton(LocaleController.getString(R.string.Delete)) { _, _ ->
-                    val done = Runnable {
-                        BulletinFactory.global()?.createSimpleBulletin(R.raw.ic_delete, LocaleController.getString(R.string.InuCacheClearAllDone))?.show()
-                        activity.finishFragment()
+                    val done: (Boolean) -> Unit = { success ->
+                        if (success) {
+                            BulletinFactory.global()?.createSimpleBulletin(R.raw.ic_delete, LocaleController.getString(R.string.InuCacheClearAllDone))?.show()
+                            activity.finishFragment()
+                        }
                     }
                     if (screen.kind == KIND_EDITED) {
                         ArchiveCache.clearEditHistory(screen.account, listOf(screen.dialogId), done)

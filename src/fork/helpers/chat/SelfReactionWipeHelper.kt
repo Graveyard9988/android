@@ -1,5 +1,6 @@
 package desu.inugram.helpers.chat
 
+import desu.inugram.InuHooks
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ChatObject
 import org.telegram.messenger.FileLog
@@ -7,6 +8,8 @@ import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.R
 import org.telegram.tgnet.ConnectionsManager
+import org.telegram.tgnet.RequestDelegate
+import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
 import org.telegram.tgnet.tl.TL_update
 import org.telegram.ui.ActionBar.AlertDialog
@@ -19,21 +22,26 @@ object SelfReactionWipeHelper {
     private const val PAGE_SIZE = 100
     private const val REMOVE_DELAY_MS = 400L
 
-    private val running = HashSet<Long>()
+    private val running = HashMap<Pair<Int, Long>, Job>()
+
+    internal fun resetSlot(account: Int) {
+        running.values.filter { it.account == account }.forEach { it.stop() }
+    }
 
     @JvmStatic
     fun confirmAndDelete(fragment: BaseFragment, account: Int, dialogId: Long) {
         val context = fragment.parentActivity ?: return
+        val generation = InuHooks.slotGeneration(account)
         AlertDialog.Builder(context)
             .setTitle(LocaleController.getString(R.string.InuDeleteMyReactionsTitle))
             .setMessage(LocaleController.getString(R.string.InuDeleteMyReactionsConfirm))
-            .setPositiveButton(LocaleController.getString(R.string.Delete)) { _, _ -> start(fragment, account, dialogId) }
+            .setPositiveButton(LocaleController.getString(R.string.Delete)) { _, _ -> if (InuHooks.isCurrentSlot(account, generation)) start(fragment, account, dialogId, generation) }
             .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
             .show()
     }
 
-    private fun start(fragment: BaseFragment, account: Int, dialogId: Long) {
-        if (!running.add(dialogId)) return
+    private fun start(fragment: BaseFragment, account: Int, dialogId: Long, generation: Long) {
+        if ((account to dialogId) in running) return
         BulletinFactory.of(fragment)
             .createSimpleBulletin(R.raw.chats_infotip, LocaleController.getString(R.string.InuDeleteMyReactionsStarted))
             .show()
@@ -44,13 +52,16 @@ object SelfReactionWipeHelper {
             val linked = controller.getChatFull(-dialogId)?.linked_chat_id ?: 0L
             if (linked != 0L) targets.add(-linked)
         }
-        Job(WeakReference(fragment), account, dialogId, targets).scan(0)
+        val job = Job(WeakReference(fragment), account, dialogId, generation, targets)
+        running[account to dialogId] = job
+        job.scan(0)
     }
 
     private class Job(
         val fragmentRef: WeakReference<BaseFragment>,
         val account: Int,
         val dialogId: Long,
+        private val generation: Long,
         val targets: List<Long>,
     ) {
         private val controller = MessagesController.getInstance(account)
@@ -58,8 +69,31 @@ object SelfReactionWipeHelper {
         private var target = 0
         private var removed = 0
         private var failed = false
+        private var requestId = 0
+        private var timer: Runnable? = null
+
+        private fun send(request: TLObject, callback: RequestDelegate) {
+            if (!InuHooks.isCurrentSlot(account, generation)) return
+            requestId = ConnectionsManager.getInstance(account).sendRequest(request, callback)
+        }
+
+        private fun later(delay: Long, action: () -> Unit) {
+            val task = Runnable {
+                timer = null
+                if (InuHooks.isCurrentSlot(account, generation)) action()
+            }
+            timer = task
+            AndroidUtilities.runOnUIThread(task, delay)
+        }
+
+        fun stop() {
+            running.remove(account to dialogId)
+            timer?.let(AndroidUtilities::cancelRunOnUIThread)
+            if (requestId != 0) ConnectionsManager.getInstance(account).cancelRequest(requestId, false)
+        }
 
         fun scan(offsetId: Int) {
+            if (!InuHooks.isCurrentSlot(account, generation)) return
             if (target >= targets.size) {
                 remove(0)
                 return
@@ -75,11 +109,13 @@ object SelfReactionWipeHelper {
                 offset_id = offsetId
                 limit = PAGE_SIZE
             }
-            ConnectionsManager.getInstance(account).sendRequest(req) { response, error ->
+            send(req) { response, error ->
                 AndroidUtilities.runOnUIThread {
+                    if (!InuHooks.isCurrentSlot(account, generation)) return@runOnUIThread
+                    requestId = 0
                     val wait = floodWait(error)
                     if (wait > 0) {
-                        AndroidUtilities.runOnUIThread({ scan(offsetId) }, wait * 1000L)
+                        later(wait * 1000L) { scan(offsetId) }
                         return@runOnUIThread
                     }
                     if (response !is TLRPC.messages_Messages) {
@@ -110,11 +146,13 @@ object SelfReactionWipeHelper {
                 this.peer = peer
                 id = ids
             }
-            ConnectionsManager.getInstance(account).sendRequest(req) { response, error ->
+            send(req) { response, error ->
                 AndroidUtilities.runOnUIThread {
+                    if (!InuHooks.isCurrentSlot(account, generation)) return@runOnUIThread
+                    requestId = 0
                     val wait = floodWait(error)
                     if (wait > 0) {
-                        AndroidUtilities.runOnUIThread({ scanReactions(did, peer, ids, nextOffset) }, wait * 1000L)
+                        later(wait * 1000L) { scanReactions(did, peer, ids, nextOffset) }
                         return@runOnUIThread
                     }
                     val updates = when (response) {
@@ -143,6 +181,7 @@ object SelfReactionWipeHelper {
         }
 
         private fun remove(index: Int) {
+            if (!InuHooks.isCurrentSlot(account, generation)) return
             if (index >= found.size) {
                 finish()
                 return
@@ -157,22 +196,24 @@ object SelfReactionWipeHelper {
                 this.peer = peer
                 msg_id = msgId
             }
-            ConnectionsManager.getInstance(account).sendRequest(req) { response, error ->
-                if (response is TLRPC.Updates) controller.processUpdates(response, false)
+            send(req) { response, error ->
+                if (response is TLRPC.Updates && InuHooks.isCurrentSlot(account, generation)) controller.processUpdates(response, false)
                 AndroidUtilities.runOnUIThread {
+                    if (!InuHooks.isCurrentSlot(account, generation)) return@runOnUIThread
+                    requestId = 0
                     val wait = floodWait(error)
                     if (wait > 0) {
-                        AndroidUtilities.runOnUIThread({ remove(index) }, wait * 1000L)
+                        later(wait * 1000L) { remove(index) }
                         return@runOnUIThread
                     }
                     if (response is TLRPC.Updates) removed++ else failed = true
-                    AndroidUtilities.runOnUIThread({ remove(index + 1) }, REMOVE_DELAY_MS)
+                    later(REMOVE_DELAY_MS) { remove(index + 1) }
                 }
             }
         }
 
         private fun finish() {
-            running.remove(dialogId)
+            running.remove(account to dialogId)
             val fragment = fragmentRef.get() ?: return
             val text = when {
                 removed > 0 -> LocaleController.formatString(R.string.InuDeleteMyReactionsDone, removed)

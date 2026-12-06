@@ -37,7 +37,7 @@ class TypingSpoofQuickListSettingsActivity : SettingsPageActivity() {
         )
         items.add(UItem.asShadow(null))
         val chats = TypingSpoofHelper.savedChats(currentAccount)
-            .sortedWith(compareBy({ !TypingSpoofHelper.isActive(it) }, { dialogName(it).lowercase() }))
+            .sortedWith(compareBy({ !TypingSpoofHelper.isActive(currentAccount, it) }, { dialogName(it).lowercase() }))
         shown = chats
         if (chats.isEmpty()) {
             items.add(UItem.asShadow(LocaleController.getString(R.string.InuTypingSpoofEmpty)))
@@ -51,7 +51,7 @@ class TypingSpoofQuickListSettingsActivity : SettingsPageActivity() {
                     dialogObject(dialogId),
                     dialogName(dialogId),
                     modeLabel(dialogId),
-                    TypingSpoofHelper.isActive(dialogId),
+                    TypingSpoofHelper.isActive(currentAccount, dialogId),
                 )
             )
         }
@@ -98,7 +98,7 @@ class TypingSpoofQuickListSettingsActivity : SettingsPageActivity() {
     }
 
     private fun modeLabel(dialogId: Long): String {
-        val action = TypingSpoofHelper.activeAction(dialogId)
+        val action = TypingSpoofHelper.activeAction(currentAccount, dialogId)
         val res = TypingSpoofHelper.modes.firstOrNull { it.action == action }?.labelRes ?: R.string.InuTypingSpoofOff
         return LocaleController.getString(res)
     }

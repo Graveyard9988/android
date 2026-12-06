@@ -1,5 +1,6 @@
 package desu.inugram.helpers.plugins.telegram
 
+import desu.inugram.InuHooks
 import java.io.File
 import org.telegram.messenger.FileLoader
 import org.telegram.messenger.MessageObject
@@ -13,11 +14,18 @@ import org.telegram.tgnet.TLRPC
  * its plugin. ui thread only.
  */
 internal object PluginSentFiles {
-    private val tracked = HashMap<Long, File>()
+    private class Tracked(val file: File, val generation: Long)
+    private val tracked = HashMap<Long, Tracked>()
     private val observers = HashMap<Int, NotificationCenter.NotificationCenterDelegate>()
 
-    fun track(accountId: Int, localId: Int, file: File) {
-        tracked[packFileKey(accountId, localId)] = file
+    fun resetSlot(accountId: Int) {
+        tracked.keys.removeAll { unpackAccountId(it) == accountId }
+        stopObserving(accountId)
+    }
+
+    fun track(accountId: Int, localId: Int, file: File, generation: Long) {
+        if (!InuHooks.isCurrentSlot(accountId, generation)) return
+        tracked[packFileKey(accountId, localId)] = Tracked(file, generation)
         if (observers.containsKey(accountId)) return
         val observer = NotificationCenter.NotificationCenterDelegate { _, _, args -> onSent(accountId, args) }
         observers[accountId] = observer
@@ -27,9 +35,12 @@ internal object PluginSentFiles {
     private fun onSent(accountId: Int, args: Array<Any?>) {
         val localId = args.getOrNull(0) as? Int ?: return
         val message = args.getOrNull(2) as? TLRPC.Message ?: return
-        val file = tracked.remove(packFileKey(accountId, localId)) ?: return
-        relocate(accountId, file, message)
-        if (tracked.keys.any { unpackAccountId(it) == accountId }) return
+        val entry = tracked.remove(packFileKey(accountId, localId)) ?: return
+        if (InuHooks.isCurrentSlot(accountId, entry.generation)) relocate(accountId, entry.file, message)
+        if (tracked.keys.none { unpackAccountId(it) == accountId }) stopObserving(accountId)
+    }
+
+    private fun stopObserving(accountId: Int) {
         observers.remove(accountId)?.let {
             NotificationCenter.getInstance(accountId).removeObserver(it, NotificationCenter.messageReceivedByServer)
         }

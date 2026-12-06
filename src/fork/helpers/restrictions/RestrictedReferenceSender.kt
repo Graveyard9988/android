@@ -1,5 +1,6 @@
 package desu.inugram.helpers.restrictions
 
+import desu.inugram.InuHooks
 import android.os.SystemClock
 import android.util.Log
 import java.util.concurrent.ConcurrentHashMap
@@ -30,11 +31,18 @@ internal object RestrictedReferenceSender {
     private val rejectedSources = ConcurrentHashMap<String, Long>()
     private val failedMessages = ConcurrentHashMap.newKeySet<String>()
 
+    fun resetSlot(account: Int) {
+        val prefix = "$account:"
+        rejectedSources.keys.removeAll { it.startsWith(prefix) }
+        failedMessages.removeAll { it.startsWith(prefix) }
+    }
+
     private class Outcome(val sent: Boolean, val errorText: String?)
 
     /** sends leading units by reference and returns the messages that still need the download path */
     fun sendLeading(
         account: Int,
+        generation: Long,
         batch: List<MessageObject>,
         did: Long,
         notify: Boolean,
@@ -44,12 +52,14 @@ internal object RestrictedReferenceSender {
         mono: Long,
         hideCaption: Boolean,
     ): List<MessageObject> {
+        if (!InuHooks.isCurrentSlot(account, generation)) return emptyList()
         if (scheduleRepeatPeriod != 0) return batch
         val peer = MessagesController.getInstance(account).getInputPeer(did) ?: return batch
         val units = splitUnits(batch)
         for ((index, unit) in units.withIndex()) {
+            if (!InuHooks.isCurrentSlot(account, generation)) return emptyList()
             // entiny: one unit falling back sends the rest through the download path too, so the order stays
-            if (!isEligible(account, unit) || !sendUnit(account, unit, peer, notify, scheduleDate, threadMsg, mono, hideCaption)) {
+            if (!isEligible(account, generation, unit) || !sendUnit(account, generation, unit, peer, notify, scheduleDate, threadMsg, mono, hideCaption)) {
                 return units.drop(index).flatten()
             }
         }
@@ -71,17 +81,17 @@ internal object RestrictedReferenceSender {
         return units
     }
 
-    private fun sourceKey(account: Int, message: MessageObject) = "$account:${message.dialogId}"
+    private fun sourceKey(account: Int, generation: Long, message: MessageObject) = "$account:$generation:${message.dialogId}"
 
-    private fun messageKey(account: Int, message: MessageObject) = "$account:${message.dialogId}:${message.id}"
+    private fun messageKey(account: Int, generation: Long, message: MessageObject) = "$account:$generation:${message.dialogId}:${message.id}"
 
-    private fun isEligible(account: Int, unit: List<MessageObject>): Boolean {
+    private fun isEligible(account: Int, generation: Long, unit: List<MessageObject>): Boolean {
         val now = SystemClock.uptimeMillis()
         return unit.all { msg ->
             val media = msg.messageOwner?.media
-            val rejectedAt = rejectedSources[sourceKey(account, msg)]
+            val rejectedAt = rejectedSources[sourceKey(account, generation, msg)]
             (rejectedAt == null || now - rejectedAt > REJECT_TTL_MS) &&
-                !failedMessages.contains(messageKey(account, msg)) &&
+                !failedMessages.contains(messageKey(account, generation, msg)) &&
                 !msg.isAnyKindOfSticker && !msg.isVoiceOnce && !msg.isRoundOnce &&
                 media != null && media.ttl_seconds == 0 && referenceInput(msg) != null
         }
@@ -137,6 +147,7 @@ internal object RestrictedReferenceSender {
 
     private fun sendUnit(
         account: Int,
+        generation: Long,
         unit: List<MessageObject>,
         peer: TLRPC.InputPeer,
         notify: Boolean,
@@ -202,19 +213,20 @@ internal object RestrictedReferenceSender {
             }
         }
 
-        var outcome = send(account, request)
+        var outcome = send(account, generation, request)
         if (!outcome.sent && outcome.errorText != null && FileRefController.isFileRefError(outcome.errorText)) {
-            if (refreshReferences(account, unit, inputs)) outcome = send(account, request)
+            if (refreshReferences(account, generation, unit, inputs)) outcome = send(account, generation, request)
         }
+        if (!InuHooks.isCurrentSlot(account, generation)) return false
         if (outcome.sent) return true
         // entiny: timeouts and empty responses may still have landed, so a resend would duplicate the post
         if (outcome.errorText == TIMEOUT_ERROR || outcome.errorText == NO_RESPONSE_ERROR) return true
         Log.d(TAG, "reference send refused: ${outcome.errorText}")
         if (outcome.errorText != null && FileRefController.isFileRefError(outcome.errorText)) {
-            unit.forEach { failedMessages.add(messageKey(account, it)) }
+            unit.forEach { failedMessages.add(messageKey(account, generation, it)) }
         } else if (isSourceRefusal(outcome.errorText)) {
             // entiny: a refusal about the source usually means the whole chat is protected, so stop trying it for a while
-            rejectedSources[sourceKey(account, unit[0])] = SystemClock.uptimeMillis()
+            rejectedSources[sourceKey(account, generation, unit[0])] = SystemClock.uptimeMillis()
         }
         return false
     }
@@ -225,11 +237,17 @@ internal object RestrictedReferenceSender {
         return !text.startsWith("FLOOD_WAIT") && text !in DESTINATION_ERRORS
     }
 
-    private fun send(account: Int, request: TLObject): Outcome {
+    private fun send(account: Int, generation: Long, request: TLObject): Outcome {
+        if (!InuHooks.isCurrentSlot(account, generation)) return Outcome(false, null)
         val latch = CountDownLatch(1)
         var sent = false
         var errorText: String? = null
-        ConnectionsManager.getInstance(account).sendRequest(request) { response, error ->
+        val connection = ConnectionsManager.getInstance(account)
+        val requestId = connection.sendRequest(request) { response, error ->
+            if (!InuHooks.isCurrentSlot(account, generation)) {
+                latch.countDown()
+                return@sendRequest
+            }
             if (error == null && response is TLRPC.Updates) {
                 MessagesController.getInstance(account).processUpdates(response, false)
                 sent = true
@@ -238,13 +256,17 @@ internal object RestrictedReferenceSender {
             }
             latch.countDown()
         }
-        if (!latch.await(REQUEST_TIMEOUT_MS, TimeUnit.MILLISECONDS)) return Outcome(false, TIMEOUT_ERROR)
+        if (!await(account, generation, latch, REQUEST_TIMEOUT_MS)) {
+            if (!InuHooks.isCurrentSlot(account, generation)) connection.cancelRequest(requestId, false)
+            return Outcome(false, TIMEOUT_ERROR)
+        }
         return Outcome(sent, errorText)
     }
 
-    private fun refreshReferences(account: Int, unit: List<MessageObject>, inputs: List<TLRPC.InputMedia>): Boolean {
+    private fun refreshReferences(account: Int, generation: Long, unit: List<MessageObject>, inputs: List<TLRPC.InputMedia>): Boolean {
         val latch = CountDownLatch(inputs.size)
         inputs.forEachIndexed { i, media ->
+            if (!InuHooks.isCurrentSlot(account, generation)) return false
             val input = inputOf(media)
             if (input == null) {
                 latch.countDown()
@@ -252,6 +274,16 @@ internal object RestrictedReferenceSender {
                 FileRefController.getInstance(account).requestReference(unit[minOf(i, unit.size - 1)], input, Runnable { latch.countDown() })
             }
         }
-        return latch.await(REFRESH_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+        return await(account, generation, latch, REFRESH_TIMEOUT_MS)
+    }
+
+    private fun await(account: Int, generation: Long, latch: CountDownLatch, timeoutMs: Long): Boolean {
+        val end = SystemClock.uptimeMillis() + timeoutMs
+        while (InuHooks.isCurrentSlot(account, generation)) {
+            val remaining = end - SystemClock.uptimeMillis()
+            if (remaining <= 0L) return false
+            if (latch.await(minOf(remaining, 250L), TimeUnit.MILLISECONDS)) return InuHooks.isCurrentSlot(account, generation)
+        }
+        return false
     }
 }

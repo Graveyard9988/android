@@ -36,6 +36,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import androidx.core.content.FileProvider
 import androidx.core.content.edit
+import desu.inugram.InuHooks
 import desu.inugram.InuConfig
 // #if PLUGINS
 import desu.inugram.helpers.plugins.ui.ActionKey
@@ -1187,12 +1188,17 @@ object ChatHelper {
                 val messages = selectedObjectGroup?.messages ?: listOf(selectedObject)
                 val result = BookmarksHelper.toggle(activity.currentAccount, selectedObject.getDialogId(), messages.map { it.id })
                 val text = when (result) {
+                    BookmarksHelper.Result.NOT_READY -> {
+                        InuHooks.showSlotLoading(activity.currentAccount)
+                        return true
+                    }
                     BookmarksHelper.Result.ADDED -> LocaleController.getString(R.string.InuBookmarkAdded)
                     BookmarksHelper.Result.REMOVED -> LocaleController.getString(R.string.InuBookmarkRemoved)
                     BookmarksHelper.Result.LIMIT -> LocaleController.formatString(R.string.InuBookmarksLimit, BookmarksHelper.MAX_PER_CHAT)
                 }
                 val bulletins = BulletinFactory.of(activity)
                 val bulletin = when (result) {
+                    BookmarksHelper.Result.NOT_READY -> return true
                     BookmarksHelper.Result.LIMIT -> bulletins.createSimpleBulletin(R.raw.error, text)
                     BookmarksHelper.Result.ADDED -> {
                         val dialogId = selectedObject.getDialogId()
@@ -1531,12 +1537,20 @@ object ChatHelper {
 
     private fun shareOneTimeMedia(activity: ChatActivity, message: MessageObject) {
         val parent = activity.parentActivity ?: return
+        val account = activity.currentAccount
+        val generation = InuHooks.slotGeneration(account)
         RestrictedFeaturesHelper.restrictedForwardQueue.postRunnable {
+            if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
             val temporaryFiles = ArrayList<File>()
-            val source = RestrictedFeaturesHelper.awaitRestrictedMedia(activity.currentAccount, listOf(message), temporaryFiles)[message]
-            val sharedFile = source?.let { stageOneTimeShare(parent.filesDir, it) }
+            val source = RestrictedFeaturesHelper.awaitRestrictedMedia(account, listOf(message), temporaryFiles, generation)[message]
+            val sharedFile = source?.takeIf { InuHooks.isCurrentSlot(account, generation) }
+                ?.let { stageOneTimeShare(parent.filesDir, it) }
             temporaryFiles.forEach { it.delete() }
             AndroidUtilities.runOnUIThread {
+                if (!InuHooks.isCurrentSlot(account, generation)) {
+                    sharedFile?.delete()
+                    return@runOnUIThread
+                }
                 if (sharedFile == null || !sharedFile.exists()) {
                     showOneTimeMediaError()
                     return@runOnUIThread
@@ -2449,7 +2463,7 @@ object ChatHelper {
         desu.inugram.helpers.translate.engine.EntinyTranslate.resetDialog(activity.dialogId)
         ChatActionsHelper.onFragmentDestroy(activity)
         TranslateHelper.resetForDialog(activity.dialogId)
-        TypingSpoofHelper.stop(activity.dialogId)
+        TypingSpoofHelper.stop(activity.currentAccount, activity.dialogId)
         activity.chatAdapter?.let(BlockedMessagesHelper::releaseVisibleState)
         BlockedMessagesHelper.forgetManual(activity.currentAccount, activity.dialogId)
     }

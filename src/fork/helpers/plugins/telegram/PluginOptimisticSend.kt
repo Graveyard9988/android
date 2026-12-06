@@ -1,5 +1,6 @@
 package desu.inugram.helpers.plugins.telegram
 
+import desu.inugram.InuHooks
 import desu.inugram.helpers.plugins.SessionResource
 import desu.inugram.helpers.plugins.UiObservation
 import desu.inugram.core.plugins.PluginRefusal
@@ -26,6 +27,7 @@ object PluginOptimisticSend : SessionResource {
     private const val TOKEN_KEY = "inu_plugin_send"
 
     private class Pending(val call: Call, val dialogId: Long, val upload: PluginMedia.Upload?) {
+        val generation = InuHooks.slotGeneration(call.accountId)
         var localId: Int = 0
         var request: TLObject? = null
 
@@ -267,12 +269,13 @@ object PluginOptimisticSend : SessionResource {
     }
 
     private fun onDrawn(token: String, entry: Pending, args: Array<Any?>) {
+        if (!InuHooks.isCurrentSlot(entry.call.accountId, entry.generation)) return
         @Suppress("UNCHECKED_CAST")
         val messages = args.getOrNull(1) as? ArrayList<MessageObject> ?: return
         for (message in messages) {
             if (readSendToken(message.messageOwner) != token) continue
             entry.localId = message.id
-            entry.upload?.takeIf { it.owned }?.let { PluginSentFiles.track(entry.call.accountId, message.id, it.file) }
+            entry.upload?.takeIf { it.owned }?.let { PluginSentFiles.track(entry.call.accountId, message.id, it.file, entry.generation) }
         }
     }
 

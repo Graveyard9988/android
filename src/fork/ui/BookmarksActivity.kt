@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import desu.inugram.InuHooks
 import desu.inugram.helpers.chat.BookmarksHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
@@ -220,6 +221,7 @@ class BookmarksActivity(private val dialogId: Long) : BaseFragment() {
     }
 
     private fun removeBookmark(message: MessageObject) {
+        if (!InuHooks.requireSlotReady(currentAccount)) return
         BookmarksHelper.remove(currentAccount, dialogId, message.id)
         val index = messages.indexOfFirst { it.id == message.id }
         if (index < 0) return

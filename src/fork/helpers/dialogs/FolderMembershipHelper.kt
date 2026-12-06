@@ -1,6 +1,7 @@
 package desu.inugram.helpers.dialogs
 
 import android.util.SparseArray
+import desu.inugram.InuHooks
 import desu.inugram.InuConfig
 import desu.inugram.helpers.InuDatabaseHelper
 import org.telegram.messenger.MessagesController
@@ -11,13 +12,22 @@ import org.telegram.messenger.NotificationCenter
 object FolderMembershipHelper {
     private val cache = SparseArray<MutableMap<Int, MutableSet<Long>>>()
 
+    internal fun resetSlot(account: Int) {
+        synchronized(cache) { cache.remove(account) }
+    }
+
+    internal fun isLoaded(account: Int): Boolean = synchronized(cache) { cache.get(account) != null }
+
     @JvmStatic
     fun load(account: Int) {
+        val generation = InuHooks.slotGeneration(account)
         val storage = MessagesStorage.getInstance(account) ?: return
         storage.storageQueue.postRunnable {
+            if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
             val db = storage.database ?: return@postRunnable
-            val loaded = InuDatabaseHelper.loadLocalFolderChats(db)
+            val loaded = InuHooks.readSlotCache(account, "local folder membership") { InuDatabaseHelper.loadLocalFolderChats(db) } ?: return@postRunnable
             synchronized(cache) {
+                if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
                 cache.put(account, HashMap(loaded.mapValues { HashSet(it.value) }))
             }
         }
@@ -33,7 +43,7 @@ object FolderMembershipHelper {
 
     @JvmStatic
     fun isLocallyIncluded(account: Int, filterId: Int, dialogId: Long): Boolean {
-        if (!InuConfig.UNLIMITED_FOLDER_CHATS.value) return false
+        if (!InuConfig.UNLIMITED_FOLDER_CHATS.value || !InuHooks.isSlotReady(account)) return false
         synchronized(cache) {
             return cache.get(account)?.get(filterId)?.contains(dialogId) == true
         }
@@ -41,6 +51,7 @@ object FolderMembershipHelper {
 
     @JvmStatic
     fun getLocal(account: Int, filterId: Int): Set<Long> {
+        if (!InuHooks.isSlotReady(account)) return emptySet()
         synchronized(cache) {
             return cache.get(account)?.get(filterId)?.toSet().orEmpty()
         }
@@ -48,12 +59,16 @@ object FolderMembershipHelper {
 
     @JvmStatic
     fun addLocal(account: Int, filterId: Int, dialogId: Long) {
+        val generation = InuHooks.slotGeneration(account)
+        if (!InuHooks.requireSlotReady(account)) return
         val storage = MessagesStorage.getInstance(account) ?: return
         synchronized(cache) {
+            if (!InuHooks.isCurrentSlot(account, generation)) return
             val accountMap = cache.get(account) ?: HashMap<Int, MutableSet<Long>>().also { cache.put(account, it) }
             accountMap.getOrPut(filterId) { HashSet() }.add(dialogId)
         }
         storage.storageQueue.postRunnable {
+            if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
             val db = storage.database ?: return@postRunnable
             InuDatabaseHelper.saveLocalFolderChat(db, filterId, dialogId)
         }
@@ -62,13 +77,17 @@ object FolderMembershipHelper {
 
     @JvmStatic
     fun removeLocal(account: Int, filterId: Int, dialogId: Long) {
+        val generation = InuHooks.slotGeneration(account)
+        if (!InuHooks.requireSlotReady(account)) return
         val storage = MessagesStorage.getInstance(account) ?: return
         var removed = false
         synchronized(cache) {
+            if (!InuHooks.isCurrentSlot(account, generation)) return
             removed = cache.get(account)?.get(filterId)?.remove(dialogId) == true
         }
         if (!removed) return
         storage.storageQueue.postRunnable {
+            if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
             val db = storage.database ?: return@postRunnable
             InuDatabaseHelper.removeLocalFolderChat(db, filterId, dialogId)
         }

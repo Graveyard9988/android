@@ -1,11 +1,13 @@
 package desu.inugram.helpers.archive
 
+import desu.inugram.InuHooks
 import desu.inugram.InuConfig
 import desu.inugram.helpers.exec
 import java.io.File
 import org.telegram.SQLite.SQLiteDatabase
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.MessagesStorage
+import org.telegram.messenger.UserConfig
 
 // entiny: per account; the oldest attachments go first, the message rows and their text stay
 object ArchiveQuota {
@@ -17,23 +19,34 @@ object ArchiveQuota {
     fun limitBytes(): Long = InuConfig.ARCHIVE_MEDIA_QUOTA_GB.value.toLong() * 1024L * 1024L * 1024L
 
     @JvmStatic
-    fun schedule(account: Int) {
+    fun schedule(account: Int) = schedule(account, InuHooks.slotGeneration(account))
+
+    internal fun schedule(account: Int, generation: Long) {
         if (limitBytes() <= 0) return
+        val userId = UserConfig.getInstance(account).clientUserId
+        if (userId == 0L || !InuHooks.isCurrentSlot(account, generation)) return
         val storage = MessagesStorage.getInstance(account)
-        storage.storageQueue.postRunnable { storage.database?.let { enforce(account, it) } }
+        storage.storageQueue.postRunnable {
+            if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
+            storage.database?.let { enforce(account, generation, userId, it) }
+        }
     }
 
     private class Row(val edit: Boolean, val key: Long, val dialogId: Long, val msgId: Int, val path: String)
 
-    private fun enforce(account: Int, db: SQLiteDatabase) {
+    private fun enforce(account: Int, generation: Long, userId: Long, db: SQLiteDatabase) {
+        fun isCurrent() = InuHooks.isCurrentSlot(account, generation) &&
+            UserConfig.getInstance(account).clientUserId == userId
+
         val limit = limitBytes()
-        if (limit <= 0) return
-        val files = ArchiveMediaHelper.savedMediaFiles(account, db).filter(ArchiveMediaHelper::isDeletableSaved)
+        if (limit <= 0 || !isCurrent()) return
+        val files = ArchiveMediaHelper.savedMediaFiles(account, db, userId).filter(ArchiveMediaHelper::isDeletableSaved)
         var total = files.sumOf { it.length() }
         if (total <= limit) return
         var freed = false
         var skipped = 0
         while (total > limit) {
+            if (!isCurrent()) return
             val rows = oldest(db, skipped)
             if (rows.isEmpty()) break
             for (row in rows) {
@@ -42,19 +55,23 @@ object ArchiveQuota {
                     skipped++
                     continue
                 }
+                if (!isCurrent()) return
                 detach(db, row)
                 freed = true
                 if (!ArchiveStore.isMediaReferenced(db, row.path)) {
                     val size = file.length()
+                    if (!isCurrent()) return
                     ArchiveMediaHelper.deleteSavedMediaFile(file)
                     if (!file.exists()) total -= size
                 }
                 if (total <= limit) break
             }
         }
-        if (!freed) return
+        if (!freed || !isCurrent()) return
         KeptMedia.release(account, db)
-        AndroidUtilities.runOnUIThread { ArchiveCache.invalidateMediaCache(account) }
+        AndroidUtilities.runOnUIThread {
+            if (isCurrent()) ArchiveCache.invalidateMediaCache(account)
+        }
     }
 
     private fun oldest(db: SQLiteDatabase, skipped: Int): List<Row> {

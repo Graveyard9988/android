@@ -1,6 +1,8 @@
 package desu.inugram.helpers.dialogs
 
 import android.util.SparseArray
+import android.util.SparseLongArray
+import desu.inugram.InuHooks
 import desu.inugram.InuConfig
 import desu.inugram.helpers.InuDatabaseHelper
 import org.telegram.messenger.AndroidUtilities
@@ -20,17 +22,40 @@ object PinHelper {
     private fun scopeFor(folderId: Int, filter: MessagesController.DialogFilter?): Int =
         filter?.id ?: folderId
 
+    private val loadedGenerations = SparseLongArray()
+
+    internal fun resetSlot(account: Int) {
+        synchronized(cache) {
+            cache.remove(account)
+            loadedGenerations.delete(account)
+        }
+    }
+
+    private fun isLoaded(account: Int, generation: Long): Boolean =
+        loadedGenerations.get(account, -1L) == generation
+
+    internal fun isLoaded(account: Int): Boolean = synchronized(cache) {
+        isLoaded(account, InuHooks.slotGeneration(account))
+    }
+
     @JvmStatic
     fun load(account: Int) {
+        val generation = InuHooks.slotGeneration(account)
         val storage = MessagesStorage.getInstance(account) ?: return
         storage.storageQueue.postRunnable {
-            val db = storage.database ?: return@postRunnable
-            val loadedMap = InuDatabaseHelper.loadLocalPins(db)
             synchronized(cache) {
+                if (!InuHooks.isCurrentSlot(account, generation) || isLoaded(account, generation)) return@postRunnable
+            }
+            val db = storage.database ?: return@postRunnable
+            val loadedMap = InuHooks.readSlotCache(account, "local pins") { InuDatabaseHelper.loadLocalPins(db) } ?: return@postRunnable
+            synchronized(cache) {
+                if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
                 cache.put(account, HashMap(loadedMap))
+                loadedGenerations.put(account, generation)
             }
             // entiny: pins are read off the storage queue, so the list sorted at startup has none of them yet
             if (loadedMap.isNotEmpty()) AndroidUtilities.runOnUIThread {
+                if (!InuHooks.isCurrentSlot(account, generation)) return@runOnUIThread
                 loadMissingPinned(account, storage, loadedMap)
                 refresh(account)
             }
@@ -49,7 +74,7 @@ object PinHelper {
 
     private fun scopeMap(account: Int, scope: Int): LinkedHashMap<Long, Int>? {
         synchronized(cache) {
-            return cache.get(account)?.get(scope)
+            return if (isLoaded(account, InuHooks.slotGeneration(account))) cache.get(account)?.get(scope) else null
         }
     }
 
@@ -86,10 +111,13 @@ object PinHelper {
 
     @JvmStatic
     fun addLocalPin(account: Int, folderId: Int, filter: MessagesController.DialogFilter?, dialogId: Long) {
+        val generation = InuHooks.slotGeneration(account)
+        if (!InuHooks.requireSlotReady(account)) return
         val scope = scopeFor(folderId, filter)
         val storage = MessagesStorage.getInstance(account) ?: return
         var nextOrder = 0
         synchronized(cache) {
+            if (!InuHooks.isCurrentSlot(account, generation)) return
             val accountMap = cache.get(account) ?: HashMap<Int, LinkedHashMap<Long, Int>>().also { cache.put(account, it) }
             val scopeMap = accountMap.getOrPut(scope) { LinkedHashMap() }
             if (scopeMap.containsKey(dialogId)) return
@@ -97,6 +125,7 @@ object PinHelper {
             scopeMap[dialogId] = nextOrder
         }
         storage.storageQueue.postRunnable {
+            if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
             val db = storage.database ?: return@postRunnable
             InuDatabaseHelper.saveLocalPin(db, scope, dialogId, nextOrder)
         }
@@ -105,14 +134,18 @@ object PinHelper {
 
     @JvmStatic
     fun removeLocalPin(account: Int, folderId: Int, filter: MessagesController.DialogFilter?, dialogId: Long) {
+        val generation = InuHooks.slotGeneration(account)
+        if (!InuHooks.requireSlotReady(account)) return
         val scope = scopeFor(folderId, filter)
         val storage = MessagesStorage.getInstance(account) ?: return
         var removed = false
         synchronized(cache) {
+            if (!InuHooks.isCurrentSlot(account, generation)) return
             removed = cache.get(account)?.get(scope)?.remove(dialogId) != null
         }
         if (!removed) return
         storage.storageQueue.postRunnable {
+            if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
             val db = storage.database ?: return@postRunnable
             InuDatabaseHelper.removeLocalPin(db, scope, dialogId)
         }
@@ -129,11 +162,14 @@ object PinHelper {
 
     @JvmStatic
     fun swapLocalPins(account: Int, folderId: Int, filter: MessagesController.DialogFilter?, fromId: Long, toId: Long): Boolean {
+        val generation = InuHooks.slotGeneration(account)
         if (!InuConfig.UNLIMITED_PINNED_CHATS.value) return false
+        if (!InuHooks.requireSlotReady(account)) return true
         val scope = scopeFor(folderId, filter)
         val fromOrder: Int
         val toOrder: Int
         synchronized(cache) {
+            if (!InuHooks.isCurrentSlot(account, generation)) return true
             val pins = cache.get(account)?.get(scope) ?: return false
             fromOrder = pins[fromId] ?: return false
             toOrder = pins[toId] ?: return false
@@ -142,6 +178,7 @@ object PinHelper {
         }
         val storage = MessagesStorage.getInstance(account) ?: return true
         storage.storageQueue.postRunnable {
+            if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
             val db = storage.database ?: return@postRunnable
             InuDatabaseHelper.saveLocalPin(db, scope, fromId, toOrder)
             InuDatabaseHelper.saveLocalPin(db, scope, toId, fromOrder)

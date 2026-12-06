@@ -1,5 +1,6 @@
 package desu.inugram.helpers.security
 
+import desu.inugram.InuHooks
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
 import android.text.SpannableStringBuilder
@@ -49,7 +50,12 @@ object GhostHelper {
 
     private val temporarilyAllowedDialogs: MutableSet<Long> = Collections.newSetFromMap(ConcurrentHashMap())
     private val allowedRequests: MutableSet<TLObject> = Collections.synchronizedSet(Collections.newSetFromMap(IdentityHashMap()))
-    private val pendingOffline: MutableSet<Int> = ConcurrentHashMap.newKeySet()
+    private val pendingOffline = HashMap<Int, Runnable>()
+    private val responseGenerations = Collections.synchronizedMap(java.util.WeakHashMap<TLObject, Long>())
+
+    internal fun resetSlot(account: Int) {
+        synchronized(pendingOffline) { pendingOffline.remove(account)?.let(Utilities.stageQueue::cancelRunnable) }
+    }
     private val allowedReadContents = ConcurrentHashMap<Int, Long>()
 
     // entiny: one-time photo/video view reports are read receipts, not "played" voice markers
@@ -319,6 +325,7 @@ object GhostHelper {
     fun showChatOverridesDialog(fragment: BaseFragment, account: Int, dialogId: Long, onChanged: Runnable? = null) {
         val context = fragment.parentActivity ?: return
         if (dialogId == 0L) return
+        val generation = InuHooks.slotGeneration(account)
         val o = getChatOverride(dialogId)
         val rows = arrayListOf<CharSequence>(
             LocaleController.formatString(R.string.InuGhostOverrideRead, overrideLabel(o.read)),
@@ -333,6 +340,7 @@ object GhostHelper {
                     when (which) {
                         ROW_READ, ROW_TYPING, ROW_LIVE -> pickOverrideState(fragment, dialogId, which, onChanged)
                         ROW_MARK_READ -> {
+                            if (!InuHooks.isCurrentSlot(account, generation)) return@setItems
                             markDialogAsRead(account, dialogId)
                             BulletinFactory.of(fragment)
                                 .createSimpleBulletin(R.raw.contact_check, LocaleController.getString(R.string.InuMarkChatAsReadDone))
@@ -509,6 +517,9 @@ object GhostHelper {
         onComplete: RequestDelegate?,
         onCompleteTimestamp: RequestDelegateTimestamp?,
     ): Boolean {
+        if (InuConfig.GHOST_MODE_ENABLED.value && (request is TL_account.updateStatus || isActivityRequest(request))) {
+            responseGenerations[request] = InuHooks.slotGeneration(account)
+        }
         if (allowedRequests.remove(request)) return false
         val dialogId = extractDialogId(request)
 
@@ -595,17 +606,19 @@ object GhostHelper {
     // entiny: server flips the account online after these; offline goes out once the server has confirmed them
     @JvmStatic
     fun onResponse(request: TLObject, account: Int, error: TLRPC.TL_error?) {
-        if (error != null || !InuConfig.GHOST_MODE_ENABLED.value) return
+        if (!InuConfig.GHOST_MODE_ENABLED.value || error != null) return
         val mode = presenceMode()
         if (mode == InuConfig.GhostPresenceModeItem.NORMAL) return
+        if (request !is TL_account.updateStatus && !isActivityRequest(request)) return
+        val generation = responseGenerations.remove(request) ?: return
+        if (!InuHooks.isCurrentSlot(account, generation)) return
         if (request is TL_account.updateStatus) {
-            if (!request.offline && mode == InuConfig.GhostPresenceModeItem.DELAYED) scheduleOffline(account)
+            if (!request.offline && mode == InuConfig.GhostPresenceModeItem.DELAYED) scheduleOffline(account, generation)
             return
         }
-        if (!isActivityRequest(request)) return
         val dialogId = extractDialogId(request)
         if (dialogId != 0L && getChatOverride(dialogId).typing == OVERRIDE_NEVER) return
-        scheduleOffline(account)
+        scheduleOffline(account, generation)
     }
 
     private fun isActivityRequest(request: TLObject): Boolean = when (request) {
@@ -710,6 +723,7 @@ object GhostHelper {
 
     @JvmStatic
     fun markDialogAsRead(account: Int, dialogId: Long, maxId: Int = 0) {
+        val generation = InuHooks.slotGeneration(account)
         val controller = MessagesController.getInstance(account) ?: return
         val effectiveMaxId = if (maxId > 0) maxId else {
             // entiny: right after a send the top message is our own local one (negative id); 0 makes the server read everything
@@ -736,6 +750,7 @@ object GhostHelper {
             ConnectionsManager.getInstance(account).sendRequest(req) { _, error ->
                 if (error == null) {
                     AndroidUtilities.runOnUIThread {
+                        if (!InuHooks.isCurrentSlot(account, generation)) return@runOnUIThread
                         temporarilyAllowedDialogs.add(dialogId)
                         try {
                             controller.markDialogAsRead(dialogId, effectiveMaxId, 0, 0, false, 0, 0, true, 0)
@@ -772,14 +787,21 @@ object GhostHelper {
     }
 
     // entiny: an already pending offline is never pushed back, so a burst of actions cannot keep the account online
-    private fun scheduleOffline(account: Int) {
-        if (!pendingOffline.add(account)) return
-        Utilities.stageQueue.postRunnable({
-            pendingOffline.remove(account)
-            if (InuConfig.GHOST_MODE_ENABLED.value && presenceMode() != InuConfig.GhostPresenceModeItem.NORMAL) {
-                sendStatus(account, offline = true)
+    private fun scheduleOffline(account: Int, generation: Long) {
+        synchronized(pendingOffline) {
+            if (!InuHooks.isCurrentSlot(account, generation) || pendingOffline.containsKey(account)) return
+            val task = Runnable {
+                synchronized(pendingOffline) {
+                    if (!InuHooks.isCurrentSlot(account, generation)) return@Runnable
+                    pendingOffline.remove(account)
+                }
+                if (InuHooks.isCurrentSlot(account, generation) && InuConfig.GHOST_MODE_ENABLED.value &&
+                    presenceMode() != InuConfig.GhostPresenceModeItem.NORMAL
+                ) sendStatus(account, offline = true)
             }
-        }, OFFLINE_REASSERT_DELAY_MS)
+            pendingOffline[account] = task
+            Utilities.stageQueue.postRunnable(task, OFFLINE_REASSERT_DELAY_MS)
+        }
     }
 
     private const val OFFLINE_REASSERT_DELAY_MS = 2500L

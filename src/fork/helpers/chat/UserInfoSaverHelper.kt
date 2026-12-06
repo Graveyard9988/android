@@ -1,6 +1,7 @@
 package desu.inugram.helpers.chat
 
 import androidx.collection.LongSparseArray
+import desu.inugram.InuHooks
 import desu.inugram.InuConfig
 import desu.inugram.helpers.InuDatabaseHelper
 import org.json.JSONObject
@@ -44,6 +45,12 @@ object UserInfoSaverHelper {
     private val loadedAccounts = HashSet<Int>()
     private val loadingAccounts = HashSet<Int>()
 
+    internal fun resetSlot(account: Int) {
+        cache.remove(account.toLong())
+        loadedAccounts.remove(account)
+        loadingAccounts.remove(account)
+    }
+
     private fun kvKey(account: Int, dialogId: Long): String = "user_info:$account:$dialogId"
 
     @JvmStatic
@@ -51,6 +58,8 @@ object UserInfoSaverHelper {
 
     @JvmStatic
     fun ensureAccountLoaded(account: Int) {
+        val generation = InuHooks.slotGeneration(account)
+        if (!InuHooks.isSlotReady(account)) return
         if (loadedAccounts.contains(account) || !loadingAccounts.add(account)) return
         val storage = MessagesStorage.getInstance(account)
         if (storage == null) {
@@ -58,16 +67,17 @@ object UserInfoSaverHelper {
             return
         }
         storage.storageQueue.postRunnable {
+            if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
             val db = storage.database
             if (db == null) {
-                AndroidUtilities.runOnUIThread { loadingAccounts.remove(account) }
+                AndroidUtilities.runOnUIThread { if (InuHooks.isCurrentSlot(account, generation)) loadingAccounts.remove(account) }
                 return@postRunnable
             }
-            loadFromDb(account, db)
+            loadFromDb(account, db, generation)
         }
     }
 
-    private fun loadFromDb(account: Int, db: org.telegram.SQLite.SQLiteDatabase) {
+    private fun loadFromDb(account: Int, db: org.telegram.SQLite.SQLiteDatabase, generation: Long) {
         val rows = InuDatabaseHelper.readKvByPrefix(db, "user_info:$account:")
         val dialogArray = LongSparseArray<StoredInfo>()
         for ((key, value) in rows) {
@@ -78,7 +88,7 @@ object UserInfoSaverHelper {
             }
         }
         AndroidUtilities.runOnUIThread {
-            if (loadedAccounts.contains(account)) return@runOnUIThread
+            if (!InuHooks.isCurrentSlot(account, generation) || loadedAccounts.contains(account)) return@runOnUIThread
             cache.put(account.toLong(), dialogArray)
             loadedAccounts.add(account)
             loadingAccounts.remove(account)
@@ -103,7 +113,8 @@ object UserInfoSaverHelper {
 
     @JvmStatic
     fun onSavePeerSettings(account: Int, dialogId: Long, settings: TLRPC.PeerSettings?) {
-        if (!isEnabled() || settings == null) return
+        if (!isEnabled() || settings == null || !InuHooks.isSlotReady(account)) return
+        val generation = InuHooks.slotGeneration(account)
         val new = StoredInfo(
             phoneCountry = settings.phone_country?.takeIf { it.isNotEmpty() },
             registrationMonth = settings.registration_month?.takeIf { it.isNotEmpty() },
@@ -125,6 +136,7 @@ object UserInfoSaverHelper {
         val json = merged.toJson().toString()
         val storage = MessagesStorage.getInstance(account) ?: return
         storage.storageQueue.postRunnable {
+            if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
             val db = storage.database ?: return@postRunnable
             InuDatabaseHelper.writeKv(db, kvKey(account, dialogId), json)
         }
@@ -132,7 +144,7 @@ object UserInfoSaverHelper {
 
     @JvmStatic
     fun onGetPeerSettings(account: Int, dialogId: Long, current: TLRPC.PeerSettings?): TLRPC.PeerSettings? {
-        if (!isEnabled() || current == null) return current
+        if (!isEnabled() || current == null || !InuHooks.isSlotReady(account)) return current
         ensureAccountLoaded(account)
         val info = getFromCache(account, dialogId) ?: return current
         if (current.phone_country.isNullOrEmpty() && !info.phoneCountry.isNullOrEmpty()) {

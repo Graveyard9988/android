@@ -6,6 +6,7 @@ import desu.inugram.helpers.plugins.ui.PluginDialogEntries
 // #endif
 import android.view.View
 import androidx.recyclerview.widget.RecyclerView
+import desu.inugram.InuHooks
 import org.telegram.messenger.AccountInstance
 import org.telegram.messenger.ImageReceiver
 import org.telegram.messenger.MessagesController
@@ -67,13 +68,22 @@ object DialogEntriesHelper {
 
     private val requestedDialogs = HashSet<String>()
 
+    internal fun resetSlot(account: Int) {
+        val prefix = "$account:"
+        requestedDialogs.removeAll { it.startsWith(prefix) }
+    }
+
     /** ui thread; once per dialog, reloads the list when it arrives */
     @JvmStatic
     fun requestDialog(account: Int, dialogId: Long) {
+        val generation = InuHooks.slotGeneration(account)
+        if (!InuHooks.isSlotReady(account)) return
         if (!requestedDialogs.add("$account:$dialogId")) return
         DialogsActivity.loadDialogs(AccountInstance.getInstance(account))
         MessagesController.getInstance(account).inu_loadDialog(dialogId) {
-            NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.dialogsNeedReload)
+            if (InuHooks.isCurrentSlot(account, generation)) {
+                NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.dialogsNeedReload)
+            }
         }
     }
 

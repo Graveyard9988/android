@@ -110,7 +110,7 @@ class CacheManagementSettingsActivity : SettingsPageActivity() {
     private fun refreshStats() {
         loading = true
         CacheStatsHelper.load(UserConfig.selectedAccount) {
-            stats = it
+            if (it != null) stats = it
             loading = false
             listView?.adapter?.update(true)
         }
@@ -307,13 +307,17 @@ class CacheManagementSettingsActivity : SettingsPageActivity() {
     private fun clearKinds(kinds: List<Kind>) {
         val account = UserConfig.selectedAccount
         var pending = kinds.size
+        var allCleared = true
         for (kind in kinds) {
-            CacheStatsHelper.clear(account, kind) {
-                if (--pending <= 0) {
+            CacheStatsHelper.clear(account, kind) { success ->
+                allCleared = allCleared && success
+                if (--pending == 0) {
                     refreshStats()
-                    BulletinFactory.of(this).createSimpleBulletin(
-                        R.raw.ic_delete, LocaleController.getString(R.string.InuCacheClearAllDone),
-                    ).show()
+                    if (allCleared) {
+                        BulletinFactory.of(this).createSimpleBulletin(
+                            R.raw.ic_delete, LocaleController.getString(R.string.InuCacheClearAllDone),
+                        ).show()
+                    }
                 }
             }
         }

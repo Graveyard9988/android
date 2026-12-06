@@ -1,5 +1,6 @@
 package desu.inugram.helpers.search
 
+import desu.inugram.InuHooks
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.MessagesStorage
@@ -15,7 +16,7 @@ object SearchFromHelper {
     private var pendingRunnable: Runnable? = null
     private var inflightReqId = 0
     private var inflightAccount = -1
-    private var seq = 0
+    @Volatile private var seq = 0
     private var activeAdapter: WeakReference<MentionsAdapter>? = null
     private val foundUsers = ArrayList<TLRPC.User>()
 
@@ -23,18 +24,21 @@ object SearchFromHelper {
     fun queryAndMerge(adapter: MentionsAdapter, currentAccount: Int, query: String?) {
         cancel()
         if (query.isNullOrEmpty()) return
+        val generation = InuHooks.slotGeneration(currentAccount)
+        inflightAccount = currentAccount
         val adapterRef = WeakReference(adapter)
         activeAdapter = adapterRef
         val mySeq = ++seq
         val runnable = Runnable {
-            if (mySeq != seq) return@Runnable
+            if (mySeq != seq || !InuHooks.isCurrentSlot(currentAccount, generation)) return@Runnable
             pendingRunnable = null
             query.toLongOrNull()?.takeIf { it > 0 }?.let { userId ->
                 val storage = MessagesStorage.getInstance(currentAccount)
                 storage.storageQueue.postRunnable {
+                    if (mySeq != seq || !InuHooks.isCurrentSlot(currentAccount, generation)) return@postRunnable
                     val user = storage.getUser(userId) ?: return@postRunnable
                     AndroidUtilities.runOnUIThread {
-                        if (mySeq != seq) return@runOnUIThread
+                        if (mySeq != seq || !InuHooks.isCurrentSlot(currentAccount, generation)) return@runOnUIThread
                         val currentAdapter = adapterRef.get() ?: return@runOnUIThread
                         MessagesController.getInstance(currentAccount).putUser(user, true)
                         merge(currentAdapter, listOf(user))
@@ -45,10 +49,9 @@ object SearchFromHelper {
                 q = query
                 limit = LIMIT
             }
-            inflightAccount = currentAccount
             inflightReqId = ConnectionsManager.getInstance(currentAccount).sendRequest(req) { response, error ->
                 AndroidUtilities.runOnUIThread {
-                    if (mySeq != seq) return@runOnUIThread
+                    if (mySeq != seq || !InuHooks.isCurrentSlot(currentAccount, generation)) return@runOnUIThread
                     inflightReqId = 0
                     if (error != null || response !is TLRPC.TL_contacts_found) return@runOnUIThread
                     val mc = MessagesController.getInstance(currentAccount)
@@ -72,6 +75,10 @@ object SearchFromHelper {
         AndroidUtilities.runOnUIThread(runnable, DEBOUNCE_MS)
     }
 
+    internal fun resetSlot(account: Int) {
+        if (inflightAccount == account) cancel()
+    }
+
     @JvmStatic
     fun cancel() {
         seq++
@@ -86,6 +93,7 @@ object SearchFromHelper {
             ConnectionsManager.getInstance(inflightAccount).cancelRequest(inflightReqId, false)
             inflightReqId = 0
         }
+        inflightAccount = -1
     }
 
     private fun merge(adapter: MentionsAdapter, users: List<TLRPC.User>) {

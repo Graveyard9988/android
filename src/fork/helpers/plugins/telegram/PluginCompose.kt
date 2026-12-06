@@ -1,5 +1,6 @@
 package desu.inugram.helpers.plugins.telegram
 
+import desu.inugram.InuHooks
 import android.net.Uri
 import android.os.Looper
 import desu.inugram.core.plugins.PluginRefusal
@@ -150,7 +151,9 @@ object PluginCompose {
 
     /** a place in a chat's line of sends; [run] is set once it may go, [draw] once it may be drawn ahead of that */
     private class Queued(val account: Int, val dialogId: Long, var run: (() -> Unit)?) {
+        val generation = InuHooks.slotGeneration(account)
         var draw: (() -> Unit)? = null
+        var discard: (() -> Unit)? = null
         var drawn = false
         var early: Early? = null
     }
@@ -180,7 +183,9 @@ object PluginCompose {
      * a send made through stock's composer, and what goes once its request is out; [media] is its file when
      * it is one. [splice] is the send's media in order, a null for each of stock's files in the order it sends them
      */
-    private class Bound(val media: Media?, val splice: List<JSONObject?>?, val then: Runnable)
+    private class Bound(val account: Int, val media: Media?, val splice: List<JSONObject?>?, val then: Runnable) {
+        val generation = InuHooks.slotGeneration(account)
+    }
 
     /** files stock sends one by one: the last of them carries [token] to the request it goes out in */
     private class Batch(val token: String, var left: Int, val scheduledByPlugin: Boolean)
@@ -215,6 +220,26 @@ object PluginCompose {
     /** early messages whose send took their id, by account, until stock draws it */
     private val awaitingDraw = HashMap<Int, HashSet<Int>>()
 
+    internal fun resetSlot(account: Int) {
+        if (awaitingDraw.remove(account) != null) {
+            NotificationCenter.getInstance(account).removeObserver(drawObserver, NotificationCenter.didReceiveNewMessages)
+        }
+        tick.removeAll { send ->
+            if (send.account != account) false else {
+                for (json in send.items) json.optString("id").toLongOrNull()?.let(picked::remove)
+                true
+            }
+        }
+        if (tick.isEmpty()) AndroidUtilities.cancelRunOnUIThread(sealTick)
+        queue.removeAll { entry ->
+            if (entry.account != account) false else {
+                entry.discard?.invoke()
+                entry.discard = null
+                true
+            }
+        }
+    }
+
     private val drawObserver = object : NotificationCenter.NotificationCenterDelegate {
         override fun didReceivedNotification(id: Int, account: Int, vararg args: Any?) {
             val ids = awaitingDraw[account] ?: return
@@ -222,7 +247,9 @@ object PluginCompose {
             val drawn = (args[1] as ArrayList<MessageObject>).filter { it.id in ids }
             if (drawn.isEmpty()) return
             // the chat skipped them, having their id already: swapped in place, they grow out of it
+            val generation = InuHooks.slotGeneration(account)
             AndroidUtilities.runOnUIThread {
+                if (!InuHooks.isCurrentSlot(account, generation)) return@runOnUIThread
                 NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.replaceMessagesObjects, args[0], ArrayList(drawn))
             }
             for (message in drawn) stopAwaitingDraw(account, message.id)
@@ -421,7 +448,10 @@ object PluginCompose {
     internal fun onBound(request: TLObject, account: Int, messages: List<MessageObject>): List<JSONObject?>? {
         val message = messages.firstOrNull { it.messageOwner?.params?.containsKey(BOUND_KEY) == true } ?: return null
         val entry = bound.remove(message.messageOwner.params[BOUND_KEY]) ?: return null
-        entry.media?.takeIf { it.upload.owned }?.let { AndroidUtilities.runOnUIThread { PluginSentFiles.track(account, message.id, it.path) } }
+        if (entry.account != account || !InuHooks.isCurrentSlot(account, entry.generation)) return null
+        entry.media?.takeIf { it.upload.owned }?.let {
+            AndroidUtilities.runOnUIThread { PluginSentFiles.track(account, message.id, it.path, entry.generation) }
+        }
         synchronized(sending) {
             sending[request] = entry
             hasSending = true
@@ -438,7 +468,9 @@ object PluginCompose {
         val entry = synchronized(sending) {
             sending.remove(request).also { hasSending = sending.isNotEmpty() }
         } ?: return
-        AndroidUtilities.runOnUIThread(entry.then)
+        AndroidUtilities.runOnUIThread {
+            if (InuHooks.isCurrentSlot(entry.account, entry.generation)) entry.then.run()
+        }
     }
 
     /**
@@ -579,6 +611,7 @@ object PluginCompose {
     private fun takeEarly(account: Int, params: SendMessageParams) {
         val send = morphing ?: return
         val early = send.queued.early ?: return
+        if (!InuHooks.isCurrentSlot(send.account, send.queued.generation)) return
         if (account != send.account || params.peer != send.target.dialogId || params.replyToTopMsg?.id != send.target.replyToTopMsg?.id) return
         if ((params.scheduleDate != 0) != early.message.scheduled || params.retryMessageObject != null) return
         morphing = null
@@ -611,6 +644,10 @@ object PluginCompose {
     }
 
     private fun dispatch(send: Send) {
+        if (!InuHooks.isCurrentSlot(send.account, send.queued.generation)) {
+            for (json in send.items) json.optString("id").toLongOrNull()?.let(picked::remove)
+            return
+        }
         val started = PluginSends.run(send.account, false, send.message, send.items, send.kinds) { outcome ->
             AndroidUtilities.runOnUIThread { decide(send, outcome) }
         }
@@ -619,6 +656,7 @@ object PluginCompose {
 
     private fun decide(send: Send, outcome: PluginSends.Outcome) {
         for (json in send.items) json.optString("id").toLongOrNull()?.let(picked::remove)
+        if (!InuHooks.isCurrentSlot(send.account, send.queued.generation)) return
         when (outcome) {
             PluginSends.Outcome.Dropped -> settle(send) {
                 removeEarly(send.queued)
@@ -631,15 +669,25 @@ object PluginCompose {
                 } catch (e: PluginRefusal) {
                     return fail(send, readRefusal(e))
                 }
+                send.queued.discard = { for (media in plan.taken) media.upload.discard() }
                 resolveTarget(send, outcome.message, { reason ->
-                    for (media in plan.taken) media.upload.discard()
+                    send.queued.discard?.invoke()
+                    send.queued.discard = null
                     fail(send, reason)
-                }) { target -> settle(send) { morphEarly(send, plan, target) } }
+                }) { target ->
+                    if (InuHooks.isCurrentSlot(send.account, send.queued.generation)) {
+                        settle(send) {
+                            send.queued.discard = null
+                            morphEarly(send, plan, target)
+                        }
+                    }
+                }
             }
         }
     }
 
     private fun fail(send: Send, reason: String) {
+        if (!InuHooks.isCurrentSlot(send.account, send.queued.generation)) return
         PluginLog.HOST.w("compose", "a send was not sent: $reason")
         settle(send) {
             removeEarly(send.queued)
@@ -768,7 +816,7 @@ object PluginCompose {
                     }
                 }
                 return { target, then ->
-                    val arguments = bindArguments(Bound(null, splice, then), infos.size, target)
+                    val arguments = bindArguments(Bound(account, null, splice, then), infos.size, target)
                     origin.resume.send(ArrayList(infos), target.dialogId, target.replyToMsg, target.replyToTopMsg, target.quote, target.notify, target.scheduleDate, arguments)
                 }
             }
@@ -780,7 +828,7 @@ object PluginCompose {
                 val paths = documents.filter { it.uri == null }
                 val uris = documents.mapNotNull { it.uri }
                 return { target, then ->
-                    val arguments = bindArguments(Bound(null, splice, then), documents.size, target)
+                    val arguments = bindArguments(Bound(account, null, splice, then), documents.size, target)
                     origin.resume.send(
                         paths.mapNotNullTo(ArrayList()) { it.path }.takeIf { it.isNotEmpty() },
                         paths.mapTo(ArrayList()) { it.originalPath ?: it.path!! }.takeIf { it.isNotEmpty() },
@@ -801,7 +849,7 @@ object PluginCompose {
                 if (files.any { it == null }) {
                     if (origin !is Origin.Params || files.size != 1) refuse("unsupported", "media: a send's own file cannot go with a LocalMedia")
                     return { target, then ->
-                        sendParams(account, origin.params, target, caption, entities, spoilers[0], bindArguments(Bound(null, splice, then), 1, target))
+                        sendParams(account, origin.params, target, caption, entities, spoilers[0], bindArguments(Bound(account, null, splice, then), 1, target))
                     }
                 }
                 val created = files.filterNotNull()
@@ -829,7 +877,7 @@ object PluginCompose {
         )
         params.replyQuote = target.quote
         params.hasMediaSpoilers = spoiler
-        params.sendMessageChatArguments = bindArguments(Bound(media, splice, then), 1, target)
+        params.sendMessageChatArguments = bindArguments(Bound(account, media, splice, then), 1, target)
         inheritParams(params, origin, target)
         SendMessagesHelper.getInstance(account).sendMessage(params)
     }
@@ -846,7 +894,7 @@ object PluginCompose {
         then: Runnable,
     ) {
         val instance = AccountInstance.getInstance(account)
-        val arguments = bindArguments(Bound(null, splice, then), medias.size, target)
+        val arguments = bindArguments(Bound(account, null, splice, then), medias.size, target)
         if (medias.all { PluginOptimisticSend.asPhoto(it.mime, it.asDocument) || (!it.asDocument && it.mime.startsWith("video/")) }) {
             val infos = medias.mapIndexedTo(ArrayList()) { at, it -> createInfo(it).apply { hasMediaSpoilers = spoilers[at] } }
             infos[0].caption = caption
@@ -1358,11 +1406,14 @@ object PluginCompose {
         reply: TLRPC.TL_inputReplyToMessage,
         done: (MessageObject, MessageObject?, ChatActivity.ReplyQuote?) -> Unit,
     ) {
+        val generation = InuHooks.slotGeneration(account)
         val repliedDialogId = reply.reply_to_peer_id?.let { PluginRpc.getDialogId(account, it) } ?: dialogId
-        PluginReads.loadLocalMessages(account, repliedDialogId, listOf(reply.reply_to_msg_id)) { replied ->
+        PluginReads.loadLocalMessages(account, repliedDialogId, listOf(reply.reply_to_msg_id)) repliedLoad@{ replied ->
+            if (!InuHooks.isCurrentSlot(account, generation)) return@repliedLoad
             val topIds = listOfNotNull(reply.top_msg_id.takeIf { it != 0 })
             PluginReads.loadLocalMessages(account, dialogId, topIds) { tops ->
                 AndroidUtilities.runOnUIThread {
+                    if (!InuHooks.isCurrentSlot(account, generation)) return@runOnUIThread
                     val repliedObject = toMessageObject(account, repliedDialogId, reply.reply_to_msg_id, replied[reply.reply_to_msg_id])
                     val topObject = topIds.firstOrNull()?.let { toMessageObject(account, dialogId, it, tops[it]) }
                     val quote = reply.quote_text?.takeIf { it.isNotEmpty() }?.let { text ->

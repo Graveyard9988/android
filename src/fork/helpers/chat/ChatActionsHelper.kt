@@ -674,7 +674,8 @@ object ChatActionsHelper {
             .setTitle(LocaleController.getString(R.string.InuClearDeletedHere))
             .setMessage(LocaleController.getString(R.string.InuClearDeletedHereAlert))
             .setPositiveButton(LocaleController.getString(R.string.ClearButton).uppercase()) { _, _ ->
-                ArchiveCache.clearCache(activity.currentAccount, listOf(activity.dialogId), true) {
+                ArchiveCache.clearCache(activity.currentAccount, listOf(activity.dialogId), true) { success ->
+                    if (!success) return@clearCache
                     BulletinFactory.of(activity)
                         .createSimpleBulletin(R.raw.ic_delete, LocaleController.getString(R.string.InuClearDeletedCacheDone))
                         .show()

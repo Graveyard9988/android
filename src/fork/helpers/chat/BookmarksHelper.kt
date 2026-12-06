@@ -1,6 +1,7 @@
 package desu.inugram.helpers.chat
 
 import android.util.SparseArray
+import desu.inugram.InuHooks
 import desu.inugram.helpers.InuDatabaseHelper
 import org.telegram.messenger.MessagesStorage
 
@@ -8,45 +9,60 @@ import org.telegram.messenger.MessagesStorage
 object BookmarksHelper {
     const val MAX_PER_CHAT = 500
 
-    enum class Result { ADDED, REMOVED, LIMIT }
+    enum class Result { ADDED, REMOVED, LIMIT, NOT_READY }
 
     private val cache = SparseArray<MutableMap<Long, LinkedHashSet<Int>>>()
 
+    internal fun resetSlot(account: Int) {
+        synchronized(cache) { cache.remove(account) }
+    }
+
+    internal fun isLoaded(account: Int): Boolean = synchronized(cache) { cache.get(account) != null }
+
     @JvmStatic
     fun load(account: Int) {
+        val generation = InuHooks.slotGeneration(account)
         val storage = MessagesStorage.getInstance(account) ?: return
         storage.storageQueue.postRunnable {
+            if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
             val db = storage.database ?: return@postRunnable
             val map = HashMap<Long, LinkedHashSet<Int>>()
-            for ((dialogId, msgId) in InuDatabaseHelper.loadBookmarks(db)) {
+            val rows = InuHooks.readSlotCache(account, "bookmarks") { InuDatabaseHelper.loadBookmarks(db) } ?: return@postRunnable
+            for ((dialogId, msgId) in rows) {
                 map.getOrPut(dialogId) { LinkedHashSet() }.add(msgId)
             }
-            synchronized(cache) { cache.put(account, map) }
+            synchronized(cache) {
+                if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
+                cache.put(account, map)
+            }
         }
     }
 
     @JvmStatic
     fun isBookmarked(account: Int, dialogId: Long, msgId: Int): Boolean = synchronized(cache) {
-        cache.get(account)?.get(dialogId)?.contains(msgId) == true
+        InuHooks.isSlotReady(account) && cache.get(account)?.get(dialogId)?.contains(msgId) == true
     }
 
     @JvmStatic
     fun ids(account: Int, dialogId: Long): IntArray = synchronized(cache) {
-        cache.get(account)?.get(dialogId)?.toIntArray() ?: IntArray(0)
+        if (!InuHooks.isSlotReady(account)) IntArray(0) else cache.get(account)?.get(dialogId)?.toIntArray() ?: IntArray(0)
     }
 
     @JvmStatic
     fun counts(account: Int): Map<Long, Int> = synchronized(cache) {
-        cache.get(account)?.filterValues { it.isNotEmpty() }?.mapValues { it.value.size } ?: emptyMap()
+        if (!InuHooks.isSlotReady(account)) emptyMap() else cache.get(account)?.filterValues { it.isNotEmpty() }?.mapValues { it.value.size } ?: emptyMap()
     }
 
     @JvmStatic
     fun toggle(account: Int, dialogId: Long, msgIds: Collection<Int>): Result {
+        val generation = InuHooks.slotGeneration(account)
+        if (!InuHooks.isSlotReady(account)) return Result.NOT_READY
         val storage = MessagesStorage.getInstance(account) ?: return Result.REMOVED
         val ids = msgIds.filter { it != 0 }.distinct()
         if (ids.isEmpty()) return Result.REMOVED
         val adding: Boolean
         synchronized(cache) {
+            if (!InuHooks.isCurrentSlot(account, generation)) return Result.NOT_READY
             val map = cache.get(account) ?: HashMap<Long, LinkedHashSet<Int>>().also { cache.put(account, it) }
             val set = map.getOrPut(dialogId) { LinkedHashSet() }
             adding = !set.containsAll(ids)
@@ -58,6 +74,7 @@ object BookmarksHelper {
             }
         }
         storage.storageQueue.postRunnable {
+            if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
             val db = storage.database ?: return@postRunnable
             if (adding) InuDatabaseHelper.addBookmarks(db, dialogId, ids) else InuDatabaseHelper.removeBookmarks(db, dialogId, ids)
         }
@@ -66,13 +83,21 @@ object BookmarksHelper {
 
     @JvmStatic
     fun remove(account: Int, dialogId: Long, msgId: Int) {
+        if (!InuHooks.requireSlotReady(account)) return
         if (isBookmarked(account, dialogId, msgId)) toggle(account, dialogId, listOf(msgId))
     }
 
     @JvmStatic
     fun clearAll(account: Int) {
+        val generation = InuHooks.slotGeneration(account)
+        if (!InuHooks.requireSlotReady(account)) return
         val storage = MessagesStorage.getInstance(account) ?: return
-        synchronized(cache) { cache.get(account)?.clear() }
-        storage.storageQueue.postRunnable { storage.database?.let { InuDatabaseHelper.clearBookmarks(it) } }
+        synchronized(cache) {
+            if (!InuHooks.isCurrentSlot(account, generation)) return
+            cache.get(account)?.clear()
+        }
+        storage.storageQueue.postRunnable {
+            if (InuHooks.isCurrentSlot(account, generation)) storage.database?.let { InuDatabaseHelper.clearBookmarks(it) }
+        }
     }
 }

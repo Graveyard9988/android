@@ -441,7 +441,7 @@ object ProfileHelper {
                 BulletinFactory.global().createSimpleBulletin(R.raw.contact_check, LocaleController.getString(R.string.InuMarkChatAsReadDone)).show()
             }
             ACTION_TOGGLE_PRESENCE_WATCH -> {
-                val watching = desu.inugram.helpers.security.PresenceHelper.toggleWatch(currentAccount, dialogId)
+                val watching = desu.inugram.helpers.security.PresenceHelper.toggleWatch(currentAccount, dialogId) ?: return true
                 val msg = if (watching) {
                     LocaleController.getString(R.string.InuPresenceWatchEnabledDone)
                 } else {

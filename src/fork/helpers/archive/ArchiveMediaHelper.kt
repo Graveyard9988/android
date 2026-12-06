@@ -1,14 +1,19 @@
 package desu.inugram.helpers.archive
 
+import desu.inugram.InuHooks
 import desu.inugram.InuConfig
 import desu.inugram.helpers.exec
 import java.io.File
+import java.io.InputStream
+import java.io.OutputStream
+import org.telegram.SQLite.SQLiteDatabase
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.ChatObject
 import org.telegram.messenger.DialogObject
 import org.telegram.messenger.DownloadController
 import org.telegram.messenger.FileLoader
+import org.telegram.messenger.FileLog
 import org.telegram.messenger.ImageLocation
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MessagesStorage
@@ -30,8 +35,7 @@ object ArchiveMediaHelper {
     private val savedDirs = HashMap<Long, File>()
 
     // entiny: one hidden folder in Download; the app-private one is only the fallback when shared storage is not writable
-    private fun getSavedMediaDir(account: Int): File {
-        val userId = UserConfig.getInstance(account).clientUserId
+    private fun getSavedMediaDir(userId: Long): File {
         synchronized(savedDirs) {
             savedDirs[userId]?.takeIf(File::isDirectory)?.let { return it }
             val dir = File(downloads, "$FOLDER/account_$userId").takeIf(::prepare) ?: File(privateRoot(), "account_$userId").also(::prepare)
@@ -54,68 +58,115 @@ object ArchiveMediaHelper {
 
     // entiny: file copies run here so storageQueue only sees short database writes
     private val mediaQueue by lazy { org.telegram.messenger.DispatchQueue("inuArchiveMedia") }
-    private val pendingCopies = HashSet<String>()
-    private val fetching = HashSet<String>()
-    private val waitingFetches = ArrayDeque<Runnable>()
+    private class Owner(val account: Int, val generation: Long) {
+        val userId = UserConfig.getInstance(account).clientUserId
+
+        fun isCurrent() = userId != 0L && InuHooks.isCurrentSlot(account, generation) &&
+            UserConfig.getInstance(account).clientUserId == userId
+    }
+
+    private data class TaskKey(val account: Int, val generation: Long, val key: String)
+
+    private val pendingCopies = HashSet<TaskKey>()
+    private val fetches = HashMap<TaskKey, Fetch>()
+    private val waitingFetches = ArrayDeque<Fetch>()
     private var activeFetches = 0
-    private val migratedAccounts = HashSet<Int>()
+    private val migratedAccounts = HashMap<Int, Long>()
+    private val migrationTimers = HashMap<Int, Runnable>()
+
+    internal fun resetSlot(account: Int) {
+        synchronized(migratedAccounts) {
+            migratedAccounts.remove(account)
+            migrationTimers.remove(account)?.let(mediaQueue::cancelRunnable)
+        }
+        synchronized(pendingCopies) { pendingCopies.removeAll { it.account == account } }
+        waitingFetches.removeAll { it.owner.account == account }
+        fetches.values.filter { it.owner.account == account }.forEach { it.finish() }
+        pumpFetches()
+    }
 
     // entiny: media saved by older builds (app-private folder, old public folder) moves into the current folder once
-    internal fun scheduleMediaMigration(account: Int) {
-        synchronized(migratedAccounts) { if (!migratedAccounts.add(account)) return }
-        mediaQueue.postRunnable({
-            dropOldMirror()
-            val storage = MessagesStorage.getInstance(account)
-            storage.storageQueue.postRunnable {
-                val paths = try {
-                    ArchiveStore.savedMediaPaths(storage.database)
-                } catch (e: Throwable) {
-                    android.util.Log.d(TAG, "archive media migration query failed", e)
-                    emptyList()
+    internal fun scheduleMediaMigration(account: Int, generation: Long) {
+        val owner = Owner(account, generation)
+        synchronized(migratedAccounts) {
+            if (!owner.isCurrent() || migratedAccounts[account] == generation) return
+            migratedAccounts[account] = generation
+            val task = Runnable {
+                synchronized(migratedAccounts) {
+                    if (!owner.isCurrent()) return@Runnable
+                    migrationTimers.remove(account)
                 }
-                storage.database?.let { DeletedMessagesHelper.resumePendingMedia(account, it) }
-                ArchiveQuota.schedule(account)
-                mediaQueue.postRunnable { migrateSavedMedia(account, paths) }
+                if (!owner.isCurrent()) return@Runnable
+                dropOldMirror(owner)
+                val storage = MessagesStorage.getInstance(account)
+                storage.storageQueue.postRunnable {
+                    if (!owner.isCurrent()) return@postRunnable
+                    val db = storage.database ?: return@postRunnable
+                    val paths = try {
+                        ArchiveStore.savedMediaPaths(db)
+                    } catch (e: Throwable) {
+                        FileLog.e("Archive media migration query failed", e)
+                        emptyList()
+                    }
+                    if (!owner.isCurrent()) return@postRunnable
+                    DeletedMessagesHelper.resumePendingMedia(account, db, generation)
+                    ArchiveQuota.schedule(account, generation)
+                    mediaQueue.postRunnable { migrateSavedMedia(owner, paths) }
+                }
             }
-        }, STARTUP_DELAY_MS)
+            migrationTimers[account] = task
+            mediaQueue.postRunnable(task, STARTUP_DELAY_MS)
+        }
     }
 
-    private fun dropOldMirror() {
+    private fun dropOldMirror(owner: Owner) {
         val index = File(ApplicationLoader.applicationContext.filesDir, "entinyGram/mirror_index.tsv")
         if (!index.exists()) return
-        for (dir in setOf("entinyGram", InuConfig.DOWNLOAD_DIRECTORY.value)) File(downloads, "$dir/Ghosts").deleteRecursively()
-        index.delete()
+        for (dir in setOf("entinyGram", InuConfig.DOWNLOAD_DIRECTORY.value)) {
+            if (!owner.isCurrent()) return
+            File(downloads, "$dir/Ghosts").deleteRecursively()
+        }
+        if (owner.isCurrent()) index.delete()
     }
 
-    private fun migrateSavedMedia(account: Int, paths: List<String>) {
+    private fun migrateSavedMedia(owner: Owner, paths: List<String>) {
+        if (!owner.isCurrent()) return
+        val account = owner.account
         val storage = MessagesStorage.getInstance(account)
         val legacy = (listOf(privateRoot()) + setOf("entinyGram", InuConfig.DOWNLOAD_DIRECTORY.value).map { File(downloads, "$it/media") })
             .mapNotNull { runCatching { it.canonicalFile.path + File.separator }.getOrNull() }
-        val targetRoot by lazy { getSavedMediaDir(account).canonicalFile }
+        val targetRoot by lazy { getSavedMediaDir(owner.userId).canonicalFile }
         var moved = 0
         for (path in paths) {
+            if (!owner.isCurrent()) break
             try {
                 val source = File(path).canonicalFile
-                if (!source.isFile || source.length() <= 0) continue
-                if (legacy.none { source.path.startsWith(it) }) continue
-                if (source.path.startsWith(targetRoot.path + File.separator)) continue
-                val copiedPath = runMediaCopy(account, PendingMediaCopy(source, source.name)) ?: continue
+                if (!source.isFile || source.length() <= 0 || legacy.none { source.path.startsWith(it) }) continue
+                if (!owner.isCurrent() || source.path.startsWith(targetRoot.path + File.separator)) continue
+                val copiedPath = runMediaCopy(owner, PendingMediaCopy(source, source.name)) ?: continue
                 moved++
                 storage.storageQueue.postRunnable {
+                    var committed = false
                     try {
-                        ArchiveStore.replaceSavedMediaPath(storage.database, path, copiedPath)
-                        if (legacy.any { source.path.startsWith(it) }) source.delete()
+                        val db = storage.database ?: return@postRunnable
+                        if (!owner.isCurrent() || !ArchiveStore.isMediaReferenced(db, path)) return@postRunnable
+                        if (!owner.isCurrent()) return@postRunnable
+                        ArchiveStore.replaceSavedMediaPath(db, path, copiedPath)
+                        committed = true
+                        if (owner.isCurrent()) source.delete()
                     } catch (e: Throwable) {
-                        File(copiedPath).delete()
-                        android.util.Log.d(TAG, "archive media migration update failed", e)
+                        FileLog.e("Archive media migration update failed", e)
+                    } finally {
+                        if (!committed) File(copiedPath).delete()
                     }
                 }
             } catch (e: Throwable) {
-                android.util.Log.d(TAG, "archive media migration failed", e)
+                FileLog.e("Archive media migration failed", e)
             }
         }
         if (moved > 0) storage.storageQueue.postRunnable {
             AndroidUtilities.runOnUIThread {
+                if (!owner.isCurrent()) return@runOnUIThread
                 ArchiveCache.invalidateMediaCache(account)
                 ArchiveCache.ensureAccountLoaded(account)
             }
@@ -207,25 +258,35 @@ object ArchiveMediaHelper {
     }
 
     // entiny: a deleted message's file in a telegram media folder is referenced and kept by KeptMedia; only cache-folder files are copied
-    internal fun keepOrCopy(account: Int, key: String, plan: PendingMediaCopy, store: (org.telegram.SQLite.SQLiteDatabase, String) -> Boolean) {
+    internal fun keepOrCopy(
+        account: Int, key: String, plan: PendingMediaCopy, store: (SQLiteDatabase, String) -> Boolean,
+        generation: Long = InuHooks.slotGeneration(account),
+    ) = keepOrCopy(Owner(account, generation), key, plan, store)
+
+    private fun keepOrCopy(owner: Owner, key: String, plan: PendingMediaCopy, store: (SQLiteDatabase, String) -> Boolean) {
+        if (!owner.isCurrent()) {
+            plan.release()
+            return
+        }
         if (!isTelegramMediaFile(plan.source)) {
-            copyThenStore(account, key, plan, store)
+            copyThenStore(owner, key, plan, store)
             return
         }
         plan.release()
         val path = plan.source.absolutePath
-        val storage = MessagesStorage.getInstance(account)
+        val storage = MessagesStorage.getInstance(owner.account)
         storage.storageQueue.postRunnable {
+            if (!owner.isCurrent()) return@postRunnable
             try {
                 storage.database?.let { store(it, path) }
             } catch (e: Throwable) {
-                android.util.Log.d(TAG, "archive reference store failed", e)
+                FileLog.e("Archive reference store failed", e)
             }
         }
     }
 
     // entiny: the attachments screen and stats read the archive rows, so referenced telegram files show next to old copies
-    internal fun savedMediaFiles(account: Int, db: org.telegram.SQLite.SQLiteDatabase): List<File> {
+    internal fun savedMediaFiles(account: Int, db: SQLiteDatabase, userId: Long = UserConfig.getInstance(account).clientUserId): List<File> {
         val files = LinkedHashMap<String, File>()
         try {
             for (path in ArchiveStore.savedMediaPaths(db)) {
@@ -234,7 +295,6 @@ object ArchiveMediaHelper {
         } catch (e: Throwable) {
             android.util.Log.d(TAG, "saved media query failed", e)
         }
-        val userId = UserConfig.getInstance(account).clientUserId
         for (root in archiveRoots()) {
             File(root, "account_$userId").listFiles()?.forEach {
                 if (it.isFile && it.name != ".nomedia" && !it.name.endsWith(".partial") && it.length() > 0) {
@@ -251,29 +311,35 @@ object ArchiveMediaHelper {
         if (isDeletableSaved(file)) file.delete()
     }
 
-    internal fun copyThenStore(account: Int, key: String, plan: PendingMediaCopy, store: (org.telegram.SQLite.SQLiteDatabase, String) -> Boolean) {
+    internal fun copyThenStore(
+        account: Int, key: String, plan: PendingMediaCopy, generation: Long = InuHooks.slotGeneration(account),
+        store: (SQLiteDatabase, String) -> Boolean,
+    ) = copyThenStore(Owner(account, generation), key, plan, store)
+
+    private fun copyThenStore(owner: Owner, key: String, plan: PendingMediaCopy, store: (SQLiteDatabase, String) -> Boolean) {
+        val task = TaskKey(owner.account, owner.generation, key)
         synchronized(pendingCopies) {
-            if (!pendingCopies.add(key)) {
+            if (!owner.isCurrent() || !pendingCopies.add(task)) {
                 plan.release()
                 return
             }
         }
         mediaQueue.postRunnable {
-            val copied = runMediaCopy(account, plan)
+            val copied = runMediaCopy(owner, plan)
             if (copied == null) {
-                synchronized(pendingCopies) { pendingCopies.remove(key) }
+                synchronized(pendingCopies) { pendingCopies.remove(task) }
                 return@postRunnable
             }
-            val storage = MessagesStorage.getInstance(account)
+            val storage = MessagesStorage.getInstance(owner.account)
             storage.storageQueue.postRunnable {
                 val kept = try {
-                    storage.database?.let { store(it, copied) } == true
+                    owner.isCurrent() && storage.database?.let { store(it, copied) } == true
                 } catch (e: Throwable) {
-                    android.util.Log.d(TAG, "archive copy store failed", e)
+                    FileLog.e("Archive copy store failed", e)
                     false
                 }
                 if (!kept) File(copied).delete()
-                synchronized(pendingCopies) { pendingCopies.remove(key) }
+                synchronized(pendingCopies) { pendingCopies.remove(task) }
             }
         }
     }
@@ -301,103 +367,160 @@ object ArchiveMediaHelper {
         return FetchTarget(media, document, photoSize, name, limit)
     }
 
-    // entiny: a queued fetch is checked again when its turn comes; onStart runs only when the download really begins
     internal fun fetchThenStore(
-        account: Int, key: String, message: TLRPC.Message, store: (org.telegram.SQLite.SQLiteDatabase, String) -> Boolean,
-        wanted: ((org.telegram.SQLite.SQLiteDatabase) -> Boolean)? = null, onStart: ((org.telegram.SQLite.SQLiteDatabase) -> Unit)? = null,
+        account: Int, key: String, message: TLRPC.Message, store: (SQLiteDatabase, String) -> Boolean,
+        wanted: ((SQLiteDatabase) -> Boolean)? = null, onStart: ((SQLiteDatabase) -> Unit)? = null,
+        generation: Long = InuHooks.slotGeneration(account),
     ): Boolean {
-        if (fetchTarget(account, message) == null) return false
-        val start = Runnable {
-            val storage = MessagesStorage.getInstance(account)
-            storage.storageQueue.postRunnable {
-                val db = storage.database
-                val target = if (db != null && (wanted?.invoke(db) != false)) fetchTarget(account, message) else null
-                if (target == null) {
-                    releaseFetch(key)
-                } else {
-                    onStart?.invoke(db!!)
-                    startFetch(account, key, message, target, store)
-                }
-            }
+        val owner = Owner(account, generation)
+        if (!owner.isCurrent() || fetchTarget(account, message) == null) return false
+        AndroidUtilities.runOnUIThread {
+            if (!owner.isCurrent()) return@runOnUIThread
+            val task = TaskKey(account, generation, key)
+            if (task in fetches) return@runOnUIThread
+            val fetch = Fetch(owner, task, message, store, wanted, onStart)
+            fetches[task] = fetch
+            waitingFetches.addLast(fetch)
+            pumpFetches()
         }
-        synchronized(fetching) {
-            if (!fetching.add(key)) return true
-            if (activeFetches >= MAX_FETCHES) {
-                waitingFetches.addLast(start)
-                return true
-            }
-            activeFetches++
-        }
-        start.run()
         return true
     }
 
-    private fun releaseFetch(key: String) {
-        val next = synchronized(fetching) {
-            fetching.remove(key)
-            activeFetches--
-            waitingFetches.removeFirstOrNull()?.also { activeFetches++ }
+    private fun pumpFetches() {
+        while (activeFetches < MAX_FETCHES) {
+            val fetch = waitingFetches.removeFirstOrNull() ?: return
+            if (fetch.owner.isCurrent()) fetch.start() else fetch.finish()
         }
-        next?.run()
     }
 
-    // entiny: past FETCH_MAX_MS the slot goes to the queue but the listener stays while the loader still works, so a late file is still caught
-    private fun startFetch(account: Int, key: String, message: TLRPC.Message, target: FetchTarget, store: (org.telegram.SQLite.SQLiteDatabase, String) -> Boolean) = AndroidUtilities.runOnUIThread {
-        val center = NotificationCenter.getInstance(account)
-        val loader = FileLoader.getInstance(account)
-        val began = android.os.SystemClock.elapsedRealtime()
-        var done = false
-        var slotHeld = true
-        val freeSlot = {
-            if (slotHeld) {
-                slotHeld = false
-                releaseFetch(key)
-            }
-        }
-        lateinit var observer: NotificationCenter.NotificationCenterDelegate
-        lateinit var check: Runnable
-        val finish = { file: File? ->
-            if (!done) {
-                done = true
-                AndroidUtilities.cancelRunOnUIThread(check)
-                center.removeObserver(observer, NotificationCenter.fileLoaded)
-                center.removeObserver(observer, NotificationCenter.fileLoadFailed)
-                if (file != null) {
-                    val storage = MessagesStorage.getInstance(account)
-                    storage.storageQueue.postRunnable {
-                        storage.database?.let { KeptMedia.recordPath(account, it, MessageObject.getDialogId(message), message.id, file) }
+    private class Fetch(
+        val owner: Owner,
+        private val task: TaskKey,
+        private val message: TLRPC.Message,
+        private val store: (SQLiteDatabase, String) -> Boolean,
+        private val wanted: ((SQLiteDatabase) -> Boolean)?,
+        private val onStart: ((SQLiteDatabase) -> Unit)?,
+    ) {
+        private var slotHeld = false
+        private var observer: NotificationCenter.NotificationCenterDelegate? = null
+        private var timer: Runnable? = null
+
+        fun start() {
+            slotHeld = true
+            activeFetches++
+            val storage = MessagesStorage.getInstance(owner.account)
+            storage.storageQueue.postRunnable {
+                val target = try {
+                    val db = storage.database
+                    if (db == null || !owner.isCurrent() || wanted?.invoke(db) == false || !owner.isCurrent()) null
+                    else fetchTarget(owner.account, message)?.also { if (owner.isCurrent()) onStart?.invoke(db) }
+                } catch (e: Throwable) {
+                    FileLog.e("Archive fetch preparation failed", e)
+                    null
+                }
+                AndroidUtilities.runOnUIThread {
+                    if (fetches[task] !== this) return@runOnUIThread
+                    if (target == null || !owner.isCurrent()) {
+                        finish()
+                        pumpFetches()
+                    } else {
+                        download(target)
                     }
                 }
-                mediaQueue.postRunnable {
-                    try {
-                        planMediaCopy(account, message, ArchiveScope.Kind.DELETED, target.limit, file)?.let { keepOrCopy(account, key, it, store) }
-                    } finally {
-                        AndroidUtilities.runOnUIThread { freeSlot() }
-                    }
+            }
+        }
+
+        private fun download(target: FetchTarget) {
+            val center = NotificationCenter.getInstance(owner.account)
+            val loader = FileLoader.getInstance(owner.account)
+            val began = android.os.SystemClock.elapsedRealtime()
+            val delegate = NotificationCenter.NotificationCenterDelegate { id, _, args ->
+                if (args.getOrNull(0) == target.name) {
+                    val file = if (id == NotificationCenter.fileLoaded) args.getOrNull(1) as? File else null
+                    complete(target, file)
                 }
             }
-        }
-        observer = object : NotificationCenter.NotificationCenterDelegate {
-            override fun didReceivedNotification(id: Int, currentAccount: Int, vararg args: Any?) {
-                if (args.getOrNull(0) != target.name) return
-                finish(if (id == NotificationCenter.fileLoaded) args.getOrNull(1) as? File else null)
+            observer = delegate
+            center.addObserver(delegate, NotificationCenter.fileLoaded)
+            center.addObserver(delegate, NotificationCenter.fileLoadFailed)
+            val check = object : Runnable {
+                override fun run() {
+                    if (fetches[task] !== this@Fetch) return
+                    val elapsed = android.os.SystemClock.elapsedRealtime() - began
+                    if (!owner.isCurrent() || !loader.isLoadingFile(target.name) || elapsed >= FETCH_HARD_MS) {
+                        complete(target, null)
+                        return
+                    }
+                    if (elapsed >= FETCH_MAX_MS) {
+                        releaseSlot()
+                        pumpFetches()
+                    }
+                    AndroidUtilities.runOnUIThread(this, FETCH_CHECK_MS)
+                }
             }
-        }
-        check = Runnable {
-            if (done) return@Runnable
-            val elapsed = android.os.SystemClock.elapsedRealtime() - began
-            if (!loader.isLoadingFile(target.name) || elapsed >= FETCH_HARD_MS) {
-                finish(null)
-                return@Runnable
-            }
-            if (elapsed >= FETCH_MAX_MS) freeSlot()
+            timer = check
             AndroidUtilities.runOnUIThread(check, FETCH_CHECK_MS)
+            try {
+                if (target.document != null) loader.loadFile(target.document, message, FileLoader.PRIORITY_LOW, 0)
+                else loader.loadFile(ImageLocation.getForPhoto(target.photoSize, target.media.photo), message, "jpg", FileLoader.PRIORITY_LOW, 0)
+            } catch (e: Throwable) {
+                FileLog.e("Archive fetch failed to start", e)
+                complete(target, null)
+            }
         }
-        center.addObserver(observer, NotificationCenter.fileLoaded)
-        center.addObserver(observer, NotificationCenter.fileLoadFailed)
-        AndroidUtilities.runOnUIThread(check, FETCH_CHECK_MS)
-        if (target.document != null) loader.loadFile(target.document, message, FileLoader.PRIORITY_LOW, 0)
-        else loader.loadFile(ImageLocation.getForPhoto(target.photoSize, target.media.photo), message, "jpg", FileLoader.PRIORITY_LOW, 0)
+
+        private fun complete(target: FetchTarget, file: File?) {
+            if (fetches[task] !== this || observer == null) return
+            detachDownload()
+            if (!owner.isCurrent()) {
+                finish()
+                pumpFetches()
+                return
+            }
+            if (file != null) {
+                val storage = MessagesStorage.getInstance(owner.account)
+                storage.storageQueue.postRunnable {
+                    if (!owner.isCurrent()) return@postRunnable
+                    storage.database?.let { KeptMedia.recordPath(owner.account, it, MessageObject.getDialogId(message), message.id, file) }
+                }
+            }
+            mediaQueue.postRunnable {
+                try {
+                    if (!owner.isCurrent()) return@postRunnable
+                    planMediaCopy(owner.account, message, ArchiveScope.Kind.DELETED, target.limit, file)
+                        ?.let { keepOrCopy(owner, task.key, it, store) }
+                } finally {
+                    AndroidUtilities.runOnUIThread {
+                        finish()
+                        pumpFetches()
+                    }
+                }
+            }
+        }
+
+        fun finish() {
+            if (fetches[task] !== this) return
+            fetches.remove(task)
+            detachDownload()
+            releaseSlot()
+        }
+
+        private fun detachDownload() {
+            timer?.let(AndroidUtilities::cancelRunOnUIThread)
+            timer = null
+            observer?.let {
+                val center = NotificationCenter.getInstance(owner.account)
+                center.removeObserver(it, NotificationCenter.fileLoaded)
+                center.removeObserver(it, NotificationCenter.fileLoadFailed)
+            }
+            observer = null
+        }
+
+        private fun releaseSlot() {
+            if (!slotHeld) return
+            slotHeld = false
+            activeFetches--
+        }
     }
 
     // entiny: a row gone means the archive was cleared meanwhile; a live copy wins, a dead path is replaced
@@ -436,14 +559,18 @@ object ArchiveMediaHelper {
         candidate
     }
 
-    private fun runMediaCopy(account: Int, plan: PendingMediaCopy): String? {
+    private fun runMediaCopy(owner: Owner, plan: PendingMediaCopy): String? {
         var temporary: File? = null
         return try {
+            if (!owner.isCurrent()) return null
             plan.open().use { input ->
-                val target = reserveTarget(File(getSavedMediaDir(account), plan.fileName))
+                if (!owner.isCurrent()) return null
+                val target = reserveTarget(File(getSavedMediaDir(owner.userId), plan.fileName))
                 val partial = File(target.parentFile, "${target.name}.partial").also { temporary = it }
-                partial.outputStream().use { input.copyTo(it) }
+                val copied = partial.outputStream().use { copyWhileCurrent(owner, input, it) }
+                if (!copied) return null
                 check(plan.size > 0 && partial.length() == plan.size)
+                if (!owner.isCurrent()) return null
                 check(partial.renameTo(target))
                 target.absolutePath
             }
@@ -452,21 +579,37 @@ object ArchiveMediaHelper {
             null
         } finally {
             temporary?.delete()
+            plan.release()
         }
     }
 
+    private fun copyWhileCurrent(owner: Owner, input: InputStream, output: OutputStream): Boolean {
+        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+        while (InuHooks.isCurrentSlot(owner.account, owner.generation)) {
+            val size = input.read(buffer)
+            if (size < 0) return true
+            output.write(buffer, 0, size)
+        }
+        return false
+    }
+
     // entiny: image loaders resolve documents by the stock cache path, so put the archived copy back there
-    private fun restoreToStockPath(archived: File, stock: File): File {
+    private fun restoreToStockPath(owner: Owner, archived: File, stock: File): File {
+        if (!owner.isCurrent()) return stock
         if (stock.path.isEmpty() || archived.length() > RESTORE_MAX_BYTES) return archived
         if (Thread.currentThread() === android.os.Looper.getMainLooper().thread) {
-            mediaQueue.postRunnable { if (!stock.exists()) restoreToStockPath(archived, stock) }
+            mediaQueue.postRunnable { if (owner.isCurrent() && !stock.exists()) restoreToStockPath(owner, archived, stock) }
             return archived
         }
         val temporary = File(stock.parentFile, "${stock.name}.${java.util.UUID.randomUUID()}.partial")
         return try {
             stock.parentFile?.mkdirs()
-            archived.copyTo(temporary, overwrite = true)
+            val copied = archived.inputStream().use { input ->
+                temporary.outputStream().use { copyWhileCurrent(owner, input, it) }
+            }
+            if (!copied) return stock
             check(temporary.length() == archived.length() && temporary.length() > 0)
+            if (!owner.isCurrent() || stock.exists()) return stock
             check(temporary.renameTo(stock))
             stock
         } catch (e: Throwable) {
@@ -479,11 +622,14 @@ object ArchiveMediaHelper {
     private const val RESTORE_MAX_BYTES = 8L * 1024 * 1024
 
     @JvmStatic
-    fun restoreArchived(account: Int, message: TLRPC.Message, stock: File): File =
-        getArchivedMediaPath(account, message)?.let { restoreToStockPath(it, stock) } ?: stock
+    fun restoreArchived(account: Int, message: TLRPC.Message, stock: File): File {
+        if (!DeletedMessagesHelper.isSaveDeletedEnabled()) return stock
+        val generation = InuHooks.slotGeneration(account)
+        val archived = getArchivedMediaPath(account, message) ?: return stock
+        return restoreToStockPath(Owner(account, generation), archived, stock)
+    }
 
     private fun getArchivedMediaPath(account: Int, message: TLRPC.Message): File? {
-        if (!DeletedMessagesHelper.isSaveDeletedEnabled()) return null
         ArchiveCache.ensureAccountLoaded(account)
         val path = synchronized(ArchiveCache.cacheLock) {
             ArchiveCache.deletedMessageMediaPaths.get(account.toLong())?.get(MessageObject.getDialogId(message))?.get(message.id.toLong())

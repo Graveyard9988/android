@@ -275,21 +275,27 @@ class ArchiveCacheActivity(
     private fun clearDialogs(ids: List<Long>) {
         clearing = true
         refreshRows()
-        val done = Runnable {
+        val done: (Boolean) -> Unit = { success ->
             clearing = false
-            cancelSelection()
+            if (success) cancelSelection() else refreshRows()
             if (!isFinished) {
                 refreshStats()
-                BulletinFactory.of(this)
-                    .createSimpleBulletin(R.raw.ic_delete, LocaleController.getString(R.string.InuCacheClearAllDone))
-                    .show()
+                if (success) {
+                    BulletinFactory.of(this)
+                        .createSimpleBulletin(R.raw.ic_delete, LocaleController.getString(R.string.InuCacheClearAllDone))
+                        .show()
+                }
             }
         }
         when (tab) {
             TAB_EDITED -> ArchiveCache.clearEditHistory(currentAccount, ids, done)
             TAB_DELETED -> ArchiveCache.clearCache(currentAccount, ids, deletedOnly = true, onDone = done)
-            else -> ArchiveCache.clearCache(currentAccount, ids, deletedOnly = true) {
-                ArchiveCache.clearEditHistory(currentAccount, ids, done)
+            else -> {
+                val account = currentAccount
+                ArchiveCache.clearCache(account, ids) { success ->
+                    if (success) ArchiveCache.ensureAccountLoaded(account)
+                    done(success)
+                }
             }
         }
     }

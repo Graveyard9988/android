@@ -1,9 +1,15 @@
 package desu.inugram.helpers.archive
 
 import androidx.collection.LongSparseArray
+import desu.inugram.InuHooks
 import desu.inugram.InuConfig
 import desu.inugram.helpers.InuUtils
+import java.util.concurrent.atomic.AtomicLongArray
+import org.telegram.messenger.DispatchQueue2
 import org.telegram.messenger.MessageObject
+import org.telegram.messenger.MessagesController
+import org.telegram.messenger.NotificationCenter
+import org.telegram.messenger.UserConfig
 import org.telegram.messenger.MessagesStorage
 import org.telegram.tgnet.TLRPC
 
@@ -190,8 +196,9 @@ object ArchiveCache {
     private const val LOAD_PAGE_ROWS = 2000
     private const val LOAD_RETRY_MS = 60_000L
     private val loadFailedAt = HashMap<Int, Long>()
+    private val requestedGenerations = AtomicLongArray(UserConfig.MAX_ACCOUNT_COUNT)
 
-    private class ArchiveIndex(val generation: Long) {
+    private class ArchiveIndex(val generation: Long, val slotGeneration: Long) {
         val deleted = LongSparseArray<DeletedIdSet>()
         val media = LongSparseArray<LongSparseArray<String>>()
         val edits = LongSparseArray<DeletedIdSet>()
@@ -205,9 +212,30 @@ object ArchiveCache {
 
     @JvmStatic
     fun ensureAccountLoaded(account: Int) {
+        val slotGeneration = InuHooks.slotGeneration(account)
+        if (!InuHooks.isSlotReady(account)) {
+            val requested = slotGeneration + 1
+            var previous = requestedGenerations.get(account)
+            while (previous < requested && !requestedGenerations.compareAndSet(account, previous, requested)) {
+                previous = requestedGenerations.get(account)
+            }
+            if (InuHooks.isCurrentSlot(account, slotGeneration) && InuHooks.isSlotReady(account)) {
+                onSlotReady(account, slotGeneration)
+            }
+            return
+        }
+        loadAccount(account, slotGeneration)
+    }
+
+    internal fun onSlotReady(account: Int, generation: Long) {
+        if (requestedGenerations.get(account) == generation + 1) loadAccount(account, generation)
+    }
+
+    private fun loadAccount(account: Int, slotGeneration: Long) {
+        if (!InuHooks.isCurrentSlot(account, slotGeneration)) return
         KeptMedia.prepare()
         val generation = synchronized(cacheLock) {
-            if (loadedAccounts.contains(account) || loadingAccounts.contains(account)) return
+            if (!InuHooks.isCurrentSlot(account, slotGeneration) || loadedAccounts.contains(account) || loadingAccounts.contains(account)) return
             val failed = loadFailedAt[account]
             if (failed != null && android.os.SystemClock.elapsedRealtime() - failed < LOAD_RETRY_MS) return
             loadingAccounts.add(account)
@@ -215,10 +243,14 @@ object ArchiveCache {
         }
         val storage = MessagesStorage.getInstance(account)
         if (storage == null) {
-            synchronized(cacheLock) { loadingAccounts.remove(account) }
+            synchronized(cacheLock) {
+                if (InuHooks.isCurrentSlot(account, slotGeneration) && (cacheGeneration[account] ?: 0L) == generation) {
+                    loadingAccounts.remove(account)
+                }
+            }
             return
         }
-        val index = ArchiveIndex(generation)
+        val index = ArchiveIndex(generation, slotGeneration)
         storage.storageQueue.postRunnable { loadIndexPage(account, storage, index) }
     }
 
@@ -233,6 +265,7 @@ object ArchiveCache {
 
     // entiny: one page per runnable so dialog and message loads can run between pages
     private fun loadIndexPage(account: Int, storage: MessagesStorage, index: ArchiveIndex) {
+        if (!InuHooks.isCurrentSlot(account, index.slotGeneration)) return
         if (synchronized(cacheLock) { (cacheGeneration[account] ?: 0L) != index.generation }) return
         try {
             val db = storage.database ?: throw IllegalStateException("database closed")
@@ -257,6 +290,9 @@ object ArchiveCache {
             if (finished) finishIndex(account, index) else storage.storageQueue.postRunnable { loadIndexPage(account, storage, index) }
         } catch (e: Throwable) {
             synchronized(cacheLock) {
+                if (!InuHooks.isCurrentSlot(account, index.slotGeneration) ||
+                    (cacheGeneration[account] ?: 0L) != index.generation
+                ) return
                 loadingAccounts.remove(account)
                 loadFailedAt[account] = android.os.SystemClock.elapsedRealtime()
             }
@@ -277,10 +313,11 @@ object ArchiveCache {
     }
 
     private fun finishIndex(account: Int, index: ArchiveIndex) {
-        ArchiveMediaHelper.scheduleMediaMigration(account)
         org.telegram.messenger.AndroidUtilities.runOnUIThread {
             synchronized(cacheLock) {
-                if ((cacheGeneration[account] ?: 0L) != index.generation) return@runOnUIThread
+                if (!InuHooks.isCurrentSlot(account, index.slotGeneration) ||
+                    (cacheGeneration[account] ?: 0L) != index.generation
+                ) return@runOnUIThread
                 mergeSets(editHistoryIds, account, index.edits)
                 mergeSets(deletedMessageIds, account, index.deleted)
                 val paths = deletedMessageMediaPaths.get(account.toLong())
@@ -297,6 +334,22 @@ object ArchiveCache {
                 loadingAccounts.remove(account)
                 loadFailedAt.remove(account)
             }
+            if (!InuHooks.isCurrentSlot(account, index.slotGeneration)) return@runOnUIThread
+            if (index.deleted.size() > 0 && DeletedMessagesHelper.isSaveDeletedEnabled()) {
+                NotificationCenter.getInstance(account).postNotificationName(
+                    NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_AVATAR,
+                )
+            }
+            ArchiveMediaHelper.scheduleMediaMigration(account, index.slotGeneration)
+        }
+    }
+
+    private val pruneTimers = HashMap<Int, Pair<DispatchQueue2, Runnable>>()
+
+    internal fun invalidateSlot(account: Int) {
+        synchronized(cacheLock) {
+            pruneTimers.remove(account)?.let { (queue, task) -> queue.cancelRunnable(task) }
+            resetAccount(account, true)
         }
     }
 
@@ -305,6 +358,7 @@ object ArchiveCache {
             cacheGeneration[account] = (cacheGeneration[account] ?: 0L) + 1L
             loadedAccounts.remove(account)
             loadingAccounts.remove(account)
+            loadFailedAt.remove(account)
             editHistoryCache.remove(account.toLong())
             editHistoryIds.remove(account.toLong())
             if (deleted) {
@@ -318,16 +372,33 @@ object ArchiveCache {
     @JvmStatic
     fun schedulePrune(account: Int) {
         if (InuConfig.DELETED_MESSAGES_TTL.value == 0) return
-        MessagesStorage.getInstance(account)?.storageQueue?.postRunnable({ pruneIfNeeded(account) }, ArchiveMediaHelper.STARTUP_DELAY_MS)
+        val generation = InuHooks.slotGeneration(account)
+        val queue = MessagesStorage.getInstance(account)?.storageQueue ?: return
+        synchronized(cacheLock) {
+            if (!InuHooks.isCurrentSlot(account, generation) || pruneTimers.containsKey(account)) return
+            val task = Runnable {
+                synchronized(cacheLock) {
+                    if (!InuHooks.isCurrentSlot(account, generation)) return@Runnable
+                    pruneTimers.remove(account)
+                }
+                pruneIfNeeded(account, generation)
+            }
+            pruneTimers[account] = queue to task
+            queue.postRunnable(task, ArchiveMediaHelper.STARTUP_DELAY_MS)
+        }
     }
 
     @JvmStatic
-    fun pruneIfNeeded(account: Int) {
+    fun pruneIfNeeded(account: Int) = pruneIfNeeded(account, InuHooks.slotGeneration(account))
+
+    private fun pruneIfNeeded(account: Int, generation: Long) {
+        if (!InuHooks.isCurrentSlot(account, generation)) return
         val ttlDays = InuConfig.DELETED_MESSAGES_TTL.value
         if (ttlDays == 0) return
         val cutoff = System.currentTimeMillis() / 1000L - ttlDays * 86400L
         val storage = MessagesStorage.getInstance(account) ?: return
         storage.storageQueue.postRunnable {
+            if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
             val db = storage.database ?: return@postRunnable
             val expired = try {
                 ArchiveStore.expiredDeletedMessageIds(db, cutoff)
@@ -335,6 +406,7 @@ object ArchiveCache {
                 android.util.Log.e(TAG, "archive prune failed", e)
                 return@postRunnable
             }
+            if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
             val editsPruned = try {
                 ArchiveStore.pruneEditHistory(db, cutoff)
             } catch (e: Throwable) {
@@ -343,9 +415,11 @@ object ArchiveCache {
             }
             if (expired.isEmpty() && editsPruned == 0) return@postRunnable
             for ((dialogId, mids) in expired) {
-                DeletedMessagesHelper.purgeInStorage(account, storage, db, dialogId, mids)
+                if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
+                DeletedMessagesHelper.purgeInStorage(account, storage, db, dialogId, mids, generation)
             }
             org.telegram.messenger.AndroidUtilities.runOnUIThread {
+                if (!InuHooks.isCurrentSlot(account, generation)) return@runOnUIThread
                 resetAccount(account, true)
                 ensureAccountLoaded(account)
             }
@@ -360,44 +434,38 @@ object ArchiveCache {
     }
 
     @JvmStatic
-    fun clearEditHistory(account: Int, onDone: Runnable? = null) {
+    fun clearEditHistory(account: Int, onDone: ((Boolean) -> Unit)? = null) {
         clearEditHistory(account, null, onDone)
     }
 
     @JvmStatic
-    fun clearEditHistory(account: Int, dialogIds: Collection<Long>?, onDone: Runnable?) {
-        val storage = MessagesStorage.getInstance(account) ?: return
-        storage.storageQueue.postRunnable {
-            try {
-                storage.database?.let { ArchiveStore.clearEditHistory(it, dialogIds) }
-            } catch (e: Throwable) {
-                android.util.Log.d(TAG, "clear edit history failed", e)
-            }
-            org.telegram.messenger.AndroidUtilities.runOnUIThread {
+    fun clearEditHistory(account: Int, dialogIds: Collection<Long>?, onDone: ((Boolean) -> Unit)?) {
+        InuHooks.runSlotStorageAction(account, { success ->
+            if (success) {
                 resetAccount(account, false)
                 ensureAccountLoaded(account)
-                onDone?.run()
             }
+            onDone?.invoke(success)
+        }) { _, db ->
+            ArchiveStore.clearEditHistory(db, dialogIds)
         }
     }
 
     @JvmStatic
-    fun clearCache(account: Int, dialogIds: Collection<Long>? = null, deletedOnly: Boolean = false, onDone: Runnable? = null) {
-        val storage = MessagesStorage.getInstance(account) ?: return
-        storage.storageQueue.postRunnable {
-            val db = storage.database
-            if (db != null) {
-                val pairs = ArchiveStore.getDeletedMessageIds(db, dialogIds)
-                for ((dialogId, mids) in pairs) {
-                    DeletedMessagesHelper.purgeInStorage(account, storage, db, dialogId, mids)
-                }
-                ArchiveStore.clearDeletedMessages(db, dialogIds, !deletedOnly)
-                KeptMedia.release(account, db)
+    fun clearCache(account: Int, dialogIds: Collection<Long>? = null, deletedOnly: Boolean = false, onDone: ((Boolean) -> Unit)? = null) {
+        val generation = InuHooks.slotGeneration(account)
+        InuHooks.runSlotStorageAction(account, { success ->
+            if (success) resetAccount(account, true)
+            onDone?.invoke(success)
+        }, generation) { storage, db ->
+            val pairs = ArchiveStore.getDeletedMessageIds(db, dialogIds)
+            for ((dialogId, mids) in pairs) {
+                if (!InuHooks.isCurrentSlot(account, generation)) return@runSlotStorageAction
+                DeletedMessagesHelper.purgeInStorage(account, storage, db, dialogId, mids, generation)
             }
-            org.telegram.messenger.AndroidUtilities.runOnUIThread {
-                resetAccount(account, true)
-                onDone?.run()
-            }
+            if (!InuHooks.isCurrentSlot(account, generation)) return@runSlotStorageAction
+            ArchiveStore.clearDeletedMessages(db, dialogIds, !deletedOnly)
+            KeptMedia.release(account, db)
         }
     }
 
@@ -414,21 +482,26 @@ object ArchiveCache {
     }
 
     internal fun messageSnapshot(account: Int, dialogId: Long, msgId: Int): TLRPC.Message? {
+        val generation = InuHooks.slotGeneration(account)
         val message = if (dialogId != 0L) shadow(account, dialogId, msgId) else synchronized(cacheLock) {
             shadowMessageCache.get(account.toLong())?.entries?.firstOrNull { it.key.second == msgId }?.value
         }
-        return message?.let { InuUtils.cloneTLObject(it, TLRPC.Message::TLdeserialize) }
+        if (message == null || !InuHooks.isCurrentSlot(account, generation)) return null
+        val snapshot = InuUtils.cloneTLObject(message, TLRPC.Message::TLdeserialize)
+        return if (InuHooks.isCurrentSlot(account, generation)) snapshot else null
     }
 
     internal fun updateShadow(account: Int, message: TLRPC.Message) {
-        if (shadow(account, MessageObject.getDialogId(message), message.id) != null) putShadow(account, message)
+        val generation = InuHooks.slotGeneration(account)
+        if (shadow(account, MessageObject.getDialogId(message), message.id) != null) putShadow(account, message, generation)
     }
 
-    private fun putShadow(account: Int, message: TLRPC.Message) {
+    private fun putShadow(account: Int, message: TLRPC.Message, generation: Long = InuHooks.slotGeneration(account)) {
         val dialogId = MessageObject.getDialogId(message)
         val copy = InuUtils.cloneTLObject(message, TLRPC.Message::TLdeserialize) ?: return
         copy.dialog_id = dialogId
         synchronized(cacheLock) {
+            if (!InuHooks.isCurrentSlot(account, generation)) return
             val map = shadowMessageCache.get(account.toLong())
                 ?: BoundedLinkedHashMap<Pair<Long, Int>, TLRPC.Message>(SHADOW_CACHE_MAX_PER_ACCOUNT)
                     .also { shadowMessageCache.put(account.toLong(), it) }

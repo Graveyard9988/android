@@ -18,6 +18,8 @@ import desu.inugram.helpers.font.FontHelper
 import desu.inugram.helpers.maps.MapsHelper
 // #if PLUGINS
 import desu.inugram.helpers.plugins.PluginManager
+import desu.inugram.helpers.plugins.telegram.PluginCompose
+import desu.inugram.helpers.plugins.telegram.PluginSentFiles
 import desu.inugram.helpers.plugins.platform.PluginNotifications
 import desu.inugram.ui.settings.PluginReposActivity
 // #endif
@@ -26,12 +28,15 @@ import desu.inugram.helpers.theme.MonetHelper
 import desu.inugram.helpers.theme.NonIslandHelper
 import desu.inugram.helpers.update.ApkInstaller
 import desu.inugram.helpers.update.UpdateHelper
+import org.telegram.SQLite.SQLiteDatabase
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.BuildConfig
+import org.telegram.messenger.FileLog
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MessagesController
+import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
@@ -48,9 +53,175 @@ import org.telegram.ui.Components.GestureDetector2
 import org.telegram.ui.Components.GestureDetectorFixDoubleTap
 import org.telegram.ui.LaunchActivity
 import org.telegram.ui.LauncherIconController
+import java.util.concurrent.atomic.AtomicLongArray
+import android.widget.Toast
+import desu.inugram.helpers.archive.ArchiveCache
+import desu.inugram.helpers.archive.ArchiveMediaHelper
+import desu.inugram.helpers.archive.KeptMedia
+import desu.inugram.helpers.chat.BlockedMessagesHelper
+import desu.inugram.helpers.chat.BookmarksHelper
+import desu.inugram.helpers.chat.ReadTimeHelper
+import desu.inugram.helpers.chat.SelfReactionWipeHelper
+import desu.inugram.helpers.chat.TranscribeHelper
+import desu.inugram.helpers.chat.TypingSpoofHelper
+import desu.inugram.helpers.chat.UserInfoSaverHelper
+import desu.inugram.helpers.dialogs.DialogEntriesHelper
+import desu.inugram.helpers.dialogs.FolderMembershipHelper
+import desu.inugram.helpers.dialogs.HiddenDialogsHelper
+import desu.inugram.helpers.dialogs.PinHelper
+import desu.inugram.helpers.dialogs.RecentChatsHelper
+import desu.inugram.helpers.media.StoryAutoSaveHelper
+import desu.inugram.helpers.search.SearchFromHelper
+import desu.inugram.helpers.restrictions.RestrictedFeaturesHelper
+import desu.inugram.helpers.restrictions.RestrictedReferenceSender
+import desu.inugram.helpers.security.GhostHelper
+import desu.inugram.helpers.security.PresenceHelper
 
 
 object InuHooks {
+    private val generations = AtomicLongArray(UserConfig.MAX_ACCOUNT_COUNT)
+    private val readyGenerations = AtomicLongArray(UserConfig.MAX_ACCOUNT_COUNT)
+    private val loadingGenerations = LongArray(UserConfig.MAX_ACCOUNT_COUNT) { -1L }
+
+    internal fun slotGeneration(account: Int): Long = generations.get(account)
+
+    internal fun isCurrentSlot(account: Int, generation: Long): Boolean =
+        slotGeneration(account) == generation
+
+    internal fun isSlotReady(account: Int): Boolean =
+        readyGenerations.get(account) == slotGeneration(account) + 1
+
+    internal fun requireSlotReady(account: Int): Boolean {
+        if (isSlotReady(account)) return true
+        showSlotLoading(account)
+        return false
+    }
+
+    internal fun showSlotLoading(account: Int) {
+        AndroidUtilities.runOnUIThread {
+            reloadSlot(account)
+            Toast.makeText(ApplicationLoader.applicationContext, getString(R.string.Loading), Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    internal fun runSlotStorageAction(
+        account: Int,
+        onDone: ((Boolean) -> Unit)?,
+        generation: Long = slotGeneration(account),
+        action: (MessagesStorage, SQLiteDatabase) -> Unit,
+    ) {
+        fun finish(success: Boolean) {
+            if (onDone != null) AndroidUtilities.runOnUIThread {
+                onDone(success && isCurrentSlot(account, generation))
+            }
+        }
+        if (!isCurrentSlot(account, generation) || !requireSlotReady(account)) {
+            finish(false)
+            return
+        }
+        val storage = MessagesStorage.getInstance(account)
+        if (storage == null) {
+            finish(false)
+            return
+        }
+        storage.storageQueue.postRunnable {
+            val db = storage.database
+            if (db == null || !isCurrentSlot(account, generation)) {
+                finish(false)
+                return@postRunnable
+            }
+            val result = runCatching { action(storage, db) }.onFailure { FileLog.e(it) }
+            finish(result.isSuccess)
+        }
+    }
+
+    internal inline fun <T> readSlotCache(account: Int, name: String, read: () -> T): T? =
+        try {
+            read()
+        } catch (error: Exception) {
+            FileLog.e("Could not load $name for slot $account", error)
+            null
+        }
+
+    private fun invalidateSlot(account: Int) {
+        synchronized(ArchiveCache.cacheLock) {
+            generations.incrementAndGet(account)
+            ArchiveCache.invalidateSlot(account)
+        }
+        KeptMedia.invalidateSlot(account)
+        PinHelper.resetSlot(account)
+        HiddenDialogsHelper.resetSlot(account)
+        FolderMembershipHelper.resetSlot(account)
+        RecentChatsHelper.resetSlot(account)
+        BookmarksHelper.resetSlot(account)
+        PresenceHelper.resetSlot(account)
+        ReadTimeHelper.resetSlot(account)
+        UserInfoSaverHelper.resetSlot(account)
+        BlockedMessagesHelper.resetSlot(account)
+        DialogEntriesHelper.resetSlot(account)
+        ArchiveMediaHelper.resetSlot(account)
+        TypingSpoofHelper.resetSlot(account)
+        GhostHelper.resetSlot(account)
+        SearchFromHelper.resetSlot(account)
+        StoryAutoSaveHelper.resetSlot(account)
+        SelfReactionWipeHelper.resetSlot(account)
+        TranscribeHelper.resetSlot(account)
+        RestrictedReferenceSender.resetSlot(account)
+        RestrictedFeaturesHelper.resetSlot(account)
+        // #if PLUGINS
+        PluginCompose.resetSlot(account)
+        PluginSentFiles.resetSlot(account)
+        // #endif
+    }
+
+    private val slotObserver = NotificationCenter.NotificationCenterDelegate { id, account, _ ->
+        when (id) {
+            NotificationCenter.appDidLogout -> invalidateSlot(account)
+            NotificationCenter.onDatabaseReset -> {
+                invalidateSlot(account)
+                reloadSlot(account)
+            }
+            NotificationCenter.onDatabaseOpened -> reloadSlot(account)
+            else -> Unit
+        }
+    }
+
+    private fun reloadSlot(account: Int) {
+        val generation = slotGeneration(account)
+        val userId = UserConfig.getInstance(account).clientUserId
+        if (userId == 0L || isSlotReady(account) || loadingGenerations[account] == generation) return
+        val storage = MessagesStorage.getInstance(account) ?: return
+        loadingGenerations[account] = generation
+
+        PinHelper.load(account)
+        HiddenDialogsHelper.load(account)
+        FolderMembershipHelper.load(account)
+        RecentChatsHelper.load(account)
+        BookmarksHelper.load(account)
+        PresenceHelper.load(account)
+        storage.storageQueue.postRunnable {
+            AndroidUtilities.runOnUIThread {
+                if (!isCurrentSlot(account, generation)) return@runOnUIThread
+                loadingGenerations[account] = -1L
+                if (UserConfig.getInstance(account).clientUserId != userId) return@runOnUIThread
+                if (!PinHelper.isLoaded(account) || !HiddenDialogsHelper.isLoaded(account) ||
+                    !FolderMembershipHelper.isLoaded(account) || !RecentChatsHelper.isLoaded(account) ||
+                    !BookmarksHelper.isLoaded(account) || !PresenceHelper.isLoaded(account)
+                ) return@runOnUIThread
+                readyGenerations.set(account, generation + 1)
+                ArchiveCache.onSlotReady(account, generation)
+                MessagesController.getInstance(account).sortDialogs(null)
+                val center = NotificationCenter.getInstance(account)
+                center.postNotificationName(NotificationCenter.dialogsNeedReload)
+                center.postNotificationName(NotificationCenter.dialogFiltersUpdated)
+                RecentChatsHelper.notifyChanged()
+                PresenceHelper.onSlotReady(account, generation)
+                PresenceHelper.pruneIfNeeded(account)
+                ArchiveCache.schedulePrune(account)
+            }
+        }
+    }
+
     @JvmStatic
     fun preInit(context: Context) {
         CrashReporter.install()
@@ -140,17 +311,13 @@ object InuHooks {
     @JvmStatic
     fun onMessagesControllerCreated(messagesController: MessagesController, account: Int) {
         MapsHelper.syncMapProvider(messagesController)
-        desu.inugram.helpers.dialogs.PinHelper.load(account)
-        desu.inugram.helpers.dialogs.HiddenDialogsHelper.load(account)
+        if (slotGeneration(account) == 0L && UserConfig.getInstance(account).isClientActivated) {
+            PinHelper.load(account)
+            HiddenDialogsHelper.load(account)
+        }
         desu.inugram.helpers.dialogs.JoinedChannelRepair.run(account)
-        desu.inugram.helpers.dialogs.FolderMembershipHelper.load(account)
-        desu.inugram.helpers.dialogs.RecentChatsHelper.load(account)
-        desu.inugram.helpers.chat.BookmarksHelper.load(account)
-        desu.inugram.helpers.security.PresenceHelper.load(account)
         desu.inugram.helpers.security.GhostHelper.syncPresence(account)
         desu.inugram.helpers.badges.BadgeRegistry.init(account)
-        desu.inugram.helpers.archive.ArchiveCache.schedulePrune(account)
-        desu.inugram.helpers.security.PresenceHelper.pruneIfNeeded(account)
         AndroidUtilities.runOnUIThread {
             val nc = NotificationCenter.getInstance(account)
             // entiny: drop stale observers before adding because MessagesController can recreate without clearing them
@@ -158,6 +325,10 @@ object InuHooks {
             nc.addObserver(newMessagesObserver, NotificationCenter.didReceiveNewMessages)
             nc.removeObserver(connectionStateObserver, NotificationCenter.didUpdateConnectionState)
             nc.addObserver(connectionStateObserver, NotificationCenter.didUpdateConnectionState)
+            nc.addObserver(slotObserver, NotificationCenter.appDidLogout)
+            nc.addObserver(slotObserver, NotificationCenter.onDatabaseReset)
+            nc.addObserver(slotObserver, NotificationCenter.onDatabaseOpened)
+            reloadSlot(account)
         }
     }
 
@@ -230,6 +401,7 @@ object InuHooks {
 
     @JvmStatic
     fun onAuthSuccess(account: Int) {
+        invalidateSlot(account)
         PasscodeHelper.removeForAccount(account)
         desu.inugram.helpers.accounts.BotAccountHelper.ensurePolling()
     }

@@ -1,5 +1,6 @@
 package desu.inugram.helpers.media
 
+import desu.inugram.InuHooks
 import android.content.Context
 import desu.inugram.helpers.InuPrefs
 import org.telegram.messenger.MediaController
@@ -26,8 +27,17 @@ object StoryAutoSaveHelper {
     private var curDone = false
     private var attempts = 0
     private var lastCheckAt = 0L
+    private var pendingAccount = -1
     private var pendingKey: String? = null
     private var pendingAt = 0L
+
+    internal fun resetSlot(account: Int) {
+        if (curAccount == account) curAccount = -1
+        if (pendingAccount == account) {
+            pendingAccount = -1
+            pendingKey = null
+        }
+    }
 
     // entiny: called from the story draw loop; only a confirmed save is remembered, so a failed or early attempt retries
     @JvmStatic
@@ -49,15 +59,20 @@ object StoryAutoSaveHelper {
         lastCheckAt = now
         if (path == null || !path.exists()) return
         attempts++
+        pendingAccount = account
         pendingKey = key
         pendingAt = now
-        MediaController.saveFile(path.toString(), context, if (isVideo) 1 else 0, null, null, Utilities.Callback { _ -> markSaved(key) }, false)
+        val generation = InuHooks.slotGeneration(account)
+        MediaController.saveFile(path.toString(), context, if (isVideo) 1 else 0, null, null, Utilities.Callback { _ -> if (InuHooks.isCurrentSlot(account, generation)) markSaved(key) }, false)
     }
 
     private fun keyOf(account: Int, dialogId: Long, storyId: Int) = "$account:$dialogId:$storyId"
 
     private fun markSaved(key: String) {
-        if (pendingKey == key) pendingKey = null
+        if (pendingKey == key) {
+            pendingAccount = -1
+            pendingKey = null
+        }
         saved.add(key)
         while (saved.size > MAX_REMEMBERED) saved.remove(saved.first())
         InuPrefs.of(PREFS).edit().putString(KEY_IDS, saved.joinToString(",")).apply()

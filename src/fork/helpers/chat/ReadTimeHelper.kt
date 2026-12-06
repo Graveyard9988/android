@@ -1,6 +1,7 @@
 package desu.inugram.helpers.chat
 
 import android.util.SparseArray
+import desu.inugram.InuHooks
 import desu.inugram.InuConfig
 import desu.inugram.helpers.InuDatabaseHelper
 import org.telegram.messenger.MessageObject
@@ -15,14 +16,25 @@ object ReadTimeHelper {
     private val loadedDialogs = SparseArray<HashSet<Long>>()
     private val loadingDialogs = SparseArray<HashSet<Long>>()
 
+    internal fun resetSlot(account: Int) {
+        synchronized(cache) {
+            cache.remove(account)
+            loadedDialogs.remove(account)
+            loadingDialogs.remove(account)
+        }
+    }
+
     @JvmStatic
     fun onReadOutbox(account: Int, userId: Long, maxId: Int, date: Int) {
         if (!InuConfig.SAVE_READ_TIME.value || userId <= 0L || date <= 0) return
+        val generation = InuHooks.slotGeneration(account)
+        if (!InuHooks.isSlotReady(account)) return
         val storage = MessagesStorage.getInstance(account) ?: return
-        ensureDialogLoaded(account, userId)
+        ensureDialogLoaded(account, userId, generation)
         var replacedMaxId = 0
         var readAt = date
         synchronized(cache) {
+            if (!InuHooks.isCurrentSlot(account, generation)) return
             val dialogs = cache.get(account) ?: HashMap<Long, MutableList<Boundary>>().also { cache.put(account, it) }
             val list = dialogs.getOrPut(userId) { ArrayList() }
             val last = list.lastOrNull()
@@ -37,6 +49,7 @@ object ReadTimeHelper {
             list.add(Boundary(maxId, readAt))
         }
         storage.storageQueue.postRunnable {
+            if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
             val db = storage.database ?: return@postRunnable
             if (replacedMaxId != 0) InuDatabaseHelper.deleteReadTime(db, userId, replacedMaxId)
             InuDatabaseHelper.saveReadTime(db, userId, maxId, readAt)
@@ -48,8 +61,12 @@ object ReadTimeHelper {
         if (msg == null || !InuConfig.SAVE_READ_TIME.value || !msg.isOutOwner()) return null
         val dialogId = msg.dialogId
         if (dialogId <= 0L) return null
-        ensureDialogLoaded(msg.currentAccount, dialogId)
+        val account = msg.currentAccount
+        val generation = InuHooks.slotGeneration(account)
+        if (!InuHooks.isSlotReady(account)) return null
+        ensureDialogLoaded(account, dialogId, generation)
         return synchronized(cache) {
+            if (!InuHooks.isCurrentSlot(account, generation)) return@synchronized null
             val list = cache.get(msg.currentAccount)?.get(dialogId) ?: return@synchronized null
             var lo = 0
             var hi = list.size - 1
@@ -67,20 +84,25 @@ object ReadTimeHelper {
         }
     }
 
-    private fun ensureDialogLoaded(account: Int, dialogId: Long) {
+    private fun ensureDialogLoaded(account: Int, dialogId: Long, generation: Long) {
         synchronized(cache) {
+            if (!InuHooks.isCurrentSlot(account, generation)) return
             if (loadedDialogs.get(account)?.contains(dialogId) == true) return
             val loading = loadingDialogs.get(account) ?: HashSet<Long>().also { loadingDialogs.put(account, it) }
             if (!loading.add(dialogId)) return
         }
         val storage = MessagesStorage.getInstance(account)
         if (storage == null) {
-            synchronized(cache) { loadingDialogs.get(account)?.remove(dialogId) }
+            synchronized(cache) {
+                if (InuHooks.isCurrentSlot(account, generation)) loadingDialogs.get(account)?.remove(dialogId)
+            }
             return
         }
         storage.storageQueue.postRunnable {
+            if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
             val rows = storage.database?.let { InuDatabaseHelper.loadReadTimesForDialog(it, dialogId) } ?: emptyList()
             synchronized(cache) {
+                if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
                 val dialogs = cache.get(account) ?: HashMap<Long, MutableList<Boundary>>().also { cache.put(account, it) }
                 val list = dialogs.getOrPut(dialogId) { ArrayList() }
                 for ((maxId, readAt) in rows) {

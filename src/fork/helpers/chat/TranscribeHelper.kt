@@ -1,5 +1,6 @@
 package desu.inugram.helpers.chat
 
+import desu.inugram.InuHooks
 import android.text.TextUtils
 import android.util.Base64
 import desu.inugram.InuConfig
@@ -30,8 +31,23 @@ import java.util.concurrent.Executors
 
 object TranscribeHelper {
 
-    private val inFlight = ConcurrentHashMap<String, Boolean>()
-    private val cancelled = ConcurrentHashMap.newKeySet<String>()
+    private class Job(val account: Int, val generation: Long, val key: String) {
+        var downloadCheck: Runnable? = null
+
+        fun isCurrent() = InuHooks.isCurrentSlot(account, generation) && inFlight[key] === this
+
+        fun finish() {
+            inFlight.remove(key, this)
+            downloadCheck?.let(AndroidUtilities::cancelRunOnUIThread)
+            downloadCheck = null
+        }
+    }
+
+    private val inFlight = ConcurrentHashMap<String, Job>()
+
+    internal fun resetSlot(account: Int) {
+        inFlight.values.filter { it.account == account }.forEach { it.finish() }
+    }
 
     // entiny: dedicated thread pool avoids stalling Utilities.globalQueue during long uploads
     private val worker: ExecutorService = Executors.newFixedThreadPool(2) { r ->
@@ -53,7 +69,7 @@ object TranscribeHelper {
     fun isTranscribing(messageObject: MessageObject?): Boolean {
         if (messageObject == null) return false
         val key = reqKey(messageObject)
-        return inFlight[key] == true
+        return inFlight[key]?.isCurrent() == true
     }
 
     @JvmStatic
@@ -76,9 +92,9 @@ object TranscribeHelper {
     fun transcribe(account: Int, messageObject: MessageObject?, delegate: Any? = null) {
         if (messageObject?.messageOwner == null) return
 
+        val generation = InuHooks.slotGeneration(account)
         val key = reqKey(messageObject)
-        if (inFlight[key] == true) return
-        cancelled.remove(key)
+        if (inFlight[key]?.isCurrent() == true) return
 
         if (!isProviderConfigured()) {
             org.telegram.ui.LaunchActivity.instance?.let { activity ->
@@ -91,52 +107,55 @@ object TranscribeHelper {
             return
         }
 
-        inFlight[key] = true
-        notifyStateChange(account, messageObject)
+        val job = Job(account, generation, key)
+        if (!InuHooks.isCurrentSlot(account, generation) || inFlight.putIfAbsent(key, job) != null) return
+        notifyStateChange(account, messageObject, generation)
 
         val owner = messageObject.messageOwner
         val audioFile = FileLoader.getInstance(account).getPathToMessage(owner)
 
         if (audioFile != null && audioFile.exists() && audioFile.length() > 0) {
-            processAudioFile(account, messageObject, audioFile)
+            processAudioFile(job, messageObject, audioFile)
         } else {
             val doc = messageObject.document
             if (doc != null) {
                 FileLoader.getInstance(account).loadFile(doc, messageObject, 1, 0)
-                pollFileDownload(account, messageObject, doc)
+                pollFileDownload(job, messageObject, doc)
             } else {
-                inFlight.remove(key)
-                notifyStateChange(account, messageObject)
+                job.finish()
+                notifyStateChange(account, messageObject, generation)
                 showError(LocaleController.getString(R.string.InuAiTranscribeErrorNoAudio))
             }
         }
     }
 
-    private fun pollFileDownload(account: Int, messageObject: MessageObject, doc: TLRPC.Document, attempts: Int = 0) {
-        val key = reqKey(messageObject)
+    private fun pollFileDownload(job: Job, messageObject: MessageObject, doc: TLRPC.Document, attempts: Int = 0) {
+        if (!job.isCurrent()) return
         if (attempts > 60) {
-            inFlight.remove(key)
-            notifyStateChange(account, messageObject)
+            job.finish()
+            notifyStateChange(job.account, messageObject, job.generation)
             showError(LocaleController.getString(R.string.InuAiTranscribeErrorDownload))
             return
         }
-
-        AndroidUtilities.runOnUIThread({
-            if (isCancelled(key)) return@runOnUIThread
-            val file = FileLoader.getInstance(account).getPathToAttach(doc, true)
+        val check = Runnable {
+            job.downloadCheck = null
+            if (!job.isCurrent()) return@Runnable
+            val file = FileLoader.getInstance(job.account).getPathToAttach(doc, true)
             if (file != null && file.exists() && file.length() > 0) {
-                processAudioFile(account, messageObject, file)
+                processAudioFile(job, messageObject, file)
             } else {
-                pollFileDownload(account, messageObject, doc, attempts + 1)
+                pollFileDownload(job, messageObject, doc, attempts + 1)
             }
-        }, 500)
+        }
+        job.downloadCheck = check
+        AndroidUtilities.runOnUIThread(check, 500)
     }
 
-    private fun processAudioFile(account: Int, messageObject: MessageObject, file: File) {
-        val key = reqKey(messageObject)
+    private fun processAudioFile(job: Job, messageObject: MessageObject, file: File) {
+        val account = job.account
         worker.execute {
             try {
-                if (isCancelled(key)) return@execute
+                if (!job.isCurrent()) return@execute
                 if (file.length() > MAX_TRANSCRIPTION_BYTES) {
                     throw IOException(LocaleController.getString(R.string.InuAiTranscribeErrorTooLarge))
                 }
@@ -148,6 +167,7 @@ object TranscribeHelper {
                 val customPrompt = InuConfig.AI_TRANSCRIBE_PROMPT.value.trim()
 
                 val transcribedText = withRetry {
+                    if (!job.isCurrent()) throw java.util.concurrent.CancellationException()
                     when (provider.kind) {
                         InuConfig.TRANSCRIBE_PROVIDER_GROQ -> transcribeGroq(provider, file, fileName, mime, customPrompt)
                         InuConfig.TRANSCRIBE_PROVIDER_GEMINI -> transcribeGemini(provider, file, mime, customPrompt)
@@ -159,8 +179,8 @@ object TranscribeHelper {
                 }
 
                 AndroidUtilities.runOnUIThread {
-                    if (isCancelled(key)) return@runOnUIThread
-                    inFlight.remove(key)
+                    if (!job.isCurrent()) return@runOnUIThread
+                    job.finish()
                     if (!TextUtils.isEmpty(transcribedText)) {
                         val owner = messageObject.messageOwner
                         owner.voiceTranscription = transcribedText
@@ -168,34 +188,25 @@ object TranscribeHelper {
                         owner.voiceTranscriptionOpen = true
                         TranscribeButton.openVideoTranscription(messageObject)
                         MessagesStorage.getInstance(account).updateMessageVoiceTranscription(
-                            messageObject.dialogId,
-                            messageObject.id,
-                            transcribedText,
-                            owner
+                            messageObject.dialogId, messageObject.id, transcribedText, owner,
                         )
                         NotificationCenter.getInstance(account).postNotificationName(
-                            NotificationCenter.voiceTranscriptionUpdate,
-                            messageObject,
-                            null,
-                            transcribedText,
-                            true,
-                            true
+                            NotificationCenter.voiceTranscriptionUpdate, messageObject, null, transcribedText, true, true,
                         )
                     } else {
-                        notifyStateChange(account, messageObject)
+                        notifyStateChange(account, messageObject, job.generation)
                         showError(LocaleController.getString(R.string.InuAiTranscribeErrorEmpty))
                     }
                 }
             } catch (e: Exception) {
-                if (isCancelled(key)) return@execute
+                if (!job.isCurrent()) return@execute
                 FileLog.e("TranscribeHelper error", e)
                 AndroidUtilities.runOnUIThread {
-                    inFlight.remove(key)
-                    notifyStateChange(account, messageObject)
+                    if (!job.isCurrent()) return@runOnUIThread
+                    job.finish()
+                    notifyStateChange(account, messageObject, job.generation)
                     showError(e.message?.takeIf { it.isNotBlank() } ?: e.javaClass.simpleName)
                 }
-            } finally {
-                cancelled.remove(key)
             }
         }
     }
@@ -220,10 +231,9 @@ object TranscribeHelper {
 
     private fun languageHint(): String = InuConfig.AI_TRANSCRIBE_LANGUAGE.value.trim()
 
-    private fun isCancelled(key: String): Boolean = cancelled.contains(key)
-
-    private fun notifyStateChange(account: Int, messageObject: MessageObject) {
+    private fun notifyStateChange(account: Int, messageObject: MessageObject, generation: Long) {
         AndroidUtilities.runOnUIThread {
+            if (!InuHooks.isCurrentSlot(account, generation)) return@runOnUIThread
             NotificationCenter.getInstance(account).postNotificationName(
                 NotificationCenter.voiceTranscriptionUpdate,
                 messageObject

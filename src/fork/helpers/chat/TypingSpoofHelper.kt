@@ -1,5 +1,6 @@
 package desu.inugram.helpers.chat
 
+import desu.inugram.InuHooks
 import desu.inugram.InuConfig
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ChatObject
@@ -49,7 +50,7 @@ object TypingSpoofHelper {
 
     @JvmStatic
     fun forgetChat(account: Int, dialogId: Long) {
-        stop(dialogId)
+        stop(account, dialogId)
         InuConfig.TYPING_SPOOF_CHATS.value = InuConfig.TYPING_SPOOF_CHATS.value - "$account:$dialogId"
     }
 
@@ -59,19 +60,30 @@ object TypingSpoofHelper {
     private const val MAX_DURATION_MS = 10 * 60 * 1000L
 
     private class Loop(val account: Int, val dialogId: Long, val threadId: Long, val action: Int) {
+        val generation = InuHooks.slotGeneration(account)
         private var elapsedMs = 0L
         val runnable: Runnable = Runnable {
+            if (!InuHooks.isCurrentSlot(account, generation)) return@Runnable
             MessagesController.getInstance(account).sendTyping(dialogId, threadId, action, 0)
             elapsedMs += RESEND_DELAY_MS
             if (elapsedMs < MAX_DURATION_MS) {
                 AndroidUtilities.runOnUIThread(this@Loop.runnable, RESEND_DELAY_MS)
             } else {
-                stop(dialogId)
+                stop(account, dialogId)
             }
         }
     }
 
-    private val active = HashMap<Long, Loop>()
+    private val active = HashMap<Pair<Int, Long>, Loop>()
+
+    internal fun resetSlot(account: Int) {
+        active.values.removeAll { loop ->
+            if (loop.account != account) false else {
+                AndroidUtilities.cancelRunOnUIThread(loop.runnable)
+                true
+            }
+        }
+    }
 
     // entiny: stock silently no-ops sendTyping for broadcast channels
     @JvmStatic
@@ -84,24 +96,26 @@ object TypingSpoofHelper {
     @JvmStatic
     fun start(account: Int, dialogId: Long, threadId: Long, action: Int) {
         if (!canSpoofTyping(account, dialogId)) return
-        stop(dialogId)
+        stop(account, dialogId)
         val loop = Loop(account, dialogId, threadId, action)
-        active[dialogId] = loop
+        active[account to dialogId] = loop
         AndroidUtilities.runOnUIThread(loop.runnable)
     }
 
     @JvmStatic
-    fun stop(dialogId: Long) {
-        val loop = active.remove(dialogId) ?: return
+    fun stop(account: Int, dialogId: Long) {
+        val loop = active.remove(account to dialogId) ?: return
         AndroidUtilities.cancelRunOnUIThread(loop.runnable)
-        MessagesController.getInstance(loop.account).sendTyping(dialogId, loop.threadId, 2, 0)
+        if (!InuHooks.isCurrentSlot(account, loop.generation)) return
+        MessagesController.getInstance(account).sendTyping(dialogId, loop.threadId, 2, 0)
     }
 
     @JvmStatic
-    fun isActive(dialogId: Long): Boolean = active.containsKey(dialogId)
+    fun isActive(account: Int, dialogId: Long): Boolean = activeAction(account, dialogId) >= 0
 
     @JvmStatic
-    fun activeAction(dialogId: Long): Int = active[dialogId]?.action ?: -1
+    fun activeAction(account: Int, dialogId: Long): Int = active[account to dialogId]
+        ?.takeIf { InuHooks.isCurrentSlot(account, it.generation) }?.action ?: -1
 
     @JvmStatic
     @JvmOverloads
@@ -116,13 +130,15 @@ object TypingSpoofHelper {
         val entries = listOf(-1 to R.string.InuTypingSpoofOff) + modes.map { it.action to it.labelRes }
         val values = entries.map { it.first }.toIntArray()
         val items = entries.map { desu.inugram.ui.settings.RadioDialogBuilder.Item(LocaleController.getString(it.second)) }
-        val current = if (isActive(dialogId)) activeAction(dialogId) else -1
+        val generation = InuHooks.slotGeneration(account)
+        val current = activeAction(account, dialogId)
         fragment.showDialog(
             desu.inugram.ui.settings.RadioDialogBuilder(parent, fragment.resourceProvider)
                 .setTitle(LocaleController.getString(R.string.InuTypingSpoof))
                 .setItems(items, values.indexOf(current).coerceAtLeast(0)) { _, which ->
+                    if (!InuHooks.isCurrentSlot(account, generation)) return@setItems
                     val action = values[which]
-                    if (action == -1) stop(dialogId) else start(account, dialogId, threadId, action)
+                    if (action == -1) stop(account, dialogId) else start(account, dialogId, threadId, action)
                     onChanged?.invoke()
                 }.create()
         )

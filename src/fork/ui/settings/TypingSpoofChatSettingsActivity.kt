@@ -24,8 +24,8 @@ class TypingSpoofChatSettingsActivity(private val dialogId: Long) : SettingsPage
             is TLRPC.Chat -> obj.title ?: "ID $dialogId"
             else -> "ID $dialogId"
         }
-        val active = TypingSpoofHelper.isActive(dialogId)
-        val action = TypingSpoofHelper.activeAction(dialogId)
+        val active = TypingSpoofHelper.isActive(currentAccount, dialogId)
+        val action = TypingSpoofHelper.activeAction(currentAccount, dialogId)
         val current = TypingSpoofHelper.modes.firstOrNull { it.action == action }?.labelRes ?: R.string.InuTypingSpoofOff
         items.add(TypingSpoofChatCell.Factory.of(HEADER, obj, name, LocaleController.getString(current), active, plain = true))
         items.add(UItem.asShadow(null))
@@ -39,7 +39,7 @@ class TypingSpoofChatSettingsActivity(private val dialogId: Long) : SettingsPage
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         when {
-            item.id == OFF -> TypingSpoofHelper.stop(dialogId)
+            item.id == OFF -> TypingSpoofHelper.stop(currentAccount, dialogId)
             item.id in MODE_BASE until MODE_BASE + 100 ->TypingSpoofHelper.start(currentAccount, dialogId, 0L, item.id - MODE_BASE)
         }
     }
