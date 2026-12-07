@@ -113,6 +113,31 @@ index b33bfae115..4098652cc1 100644
      private ContentPreviewViewer.ContentPreviewViewerDelegate contentPreviewViewerDelegate = new ContentPreviewViewer.ContentPreviewViewerDelegate() {
          @Override
          public boolean can() {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
+index eb59c06bdf..fa84c9ba7d 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
+@@ -353,8 +353,20 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+         startHeavyOperations();
+     }
+ 
++    private boolean inu_dropUnreviewableRecording() {
++        if (!desu.inugram.InuConfig.CONFIRM_SEND_VOICE.getValue() || session == null) return false;
++        RoundVideoSession.State state = stateInfo == null ? null : stateInfo.getState();
++        if (state != null && state != RoundVideoSession.State.STARTING && state != RoundVideoSession.State.RECORDING) return false;
++        long duration = getCurrentDurationMs();
++        if (state == RoundVideoSession.State.RECORDING && duration >= MINIMUM_DURATION_MS) return false;
++        NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.audioRecordTooShort, recordingGuid, true, (int) duration);
++        cancel(false);
++        return true;
++    }
++
+     @Override
+     public void togglePause() {
++        if (inu_dropUnreviewableRecording()) return;
+         if (session == null || stateInfo == null) return;
+         if (stateInfo.getState() == RoundVideoSession.State.RECORDING) {
+             pauseForPreview();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.java
 index 5fe3ccfe59..a0ea6a633b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.java

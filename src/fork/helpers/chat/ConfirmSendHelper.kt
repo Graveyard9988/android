@@ -2,6 +2,7 @@ package desu.inugram.helpers.chat
 
 import android.app.Activity
 import android.content.Context
+import desu.inugram.InuConfig
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.Utilities
 import org.telegram.tgnet.TLRPC
@@ -50,6 +51,8 @@ object ConfirmSendHelper {
         dialogId: Long,
         onConfirm: Utilities.Callback<Long>,
     ) {
+        // entiny: with review on, the editor's send button asks for the stars itself
+        if (InuConfig.CONFIRM_SEND_VOICE.value) return
         if (AlertsCreator.needsPaidMessageAlert(currentAccount, dialogId)) {
             AlertsCreator.ensurePaidMessageConfirmation(currentAccount, dialogId, 1, onConfirm)
         }
