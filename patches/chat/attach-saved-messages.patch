@@ -1,0 +1,170 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedDocumentCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedDocumentCell.java
+index 8281c8bec1..d991bdac74 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedDocumentCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedDocumentCell.java
+@@ -316,6 +316,20 @@ public class SharedDocumentCell extends FrameLayout implements Theme.Colorable,
+         setWillNotDraw(!needDivider);
+     }
+ 
++    public void inu_setPhoto(MessageObject messageObject, boolean divider) {
++        setDocument(messageObject, divider);
++        nameTextView.setText(LocaleController.getString(R.string.AttachPhoto));
++        TLRPC.PhotoSize full = FileLoader.getClosestPhotoSizeWithSize(messageObject.photoThumbs, AndroidUtilities.getPhotoSize());
++        TLRPC.PhotoSize big = FileLoader.getClosestPhotoSizeWithSize(messageObject.photoThumbs, 320);
++        TLRPC.PhotoSize small = FileLoader.getClosestPhotoSizeWithSize(messageObject.photoThumbs, 40);
++        Date date = new Date((long) messageObject.messageOwner.date * 1000);
++        dateTextView.setText(String.format("%s, %s", AndroidUtilities.formatFileSize(full == null ? 0 : full.size), LocaleController.formatString("formatDateAtTime", R.string.formatDateAtTime, LocaleController.getInstance().getFormatterYear().format(date), LocaleController.getInstance().getFormatterDay().format(date))));
++        placeholderImageView.setVisibility(INVISIBLE);
++        extTextView.setVisibility(INVISIBLE);
++        thumbImageView.setVisibility(VISIBLE);
++        thumbImageView.setImage(ImageLocation.getForObject(big, messageObject.photoThumbsObject), "40_40", ImageLocation.getForObject(small, messageObject.photoThumbsObject), "40_40_b", null, 0, 1, messageObject);
++    }
++
+     public void setPhotoEntry(MediaController.PhotoEntry entry) {
+         String path;
+         if (entry.thumbPath != null) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 1a780bfd46..1390eb136b 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -15259,7 +15259,8 @@ public class ChatActivity extends BaseFragment implements
+                 SendMessagesHelper.getInstance(currentAccount).sendMessage(params);
+                 caption = null;
+             }
+-            getSendMessagesHelper().sendMessage(fmessages, dialog_id, false, false, true, 0, 0, null, -1, payStars, getSendMonoForumPeerId(), getSendMessageSuggestionParams());
++            final boolean inu_saved = desu.inugram.helpers.chat.SavedMessagesPicker.isOwnSaved(currentAccount, fmessages);
++            getSendMessagesHelper().sendMessage(fmessages, dialog_id, inu_saved, false, !inu_saved || notify, inu_saved ? scheduleDate : 0, inu_saved ? scheduleRepeatPeriod : 0, inu_saved ? getThreadMessage() : null, -1, payStars, getSendMonoForumPeerId(), getSendMessageSuggestionParams());
+             SendMessagesHelper.prepareSendingDocuments(getAccountInstance(), files, files, null, caption, captionEntities, null, dialog_id, replyingMessageObject, getThreadMessage(), null, replyingQuote, editingMessageObject, notify, scheduleDate, scheduleRepeatPeriod, null, getMessageChatSendParams(), effectId, invertMedia, payStars, getSendMonoForumPeerId(), getSendMessageSuggestionParams());
+             afterMessageSend();
+         }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java
+index 4a60246c63..a66323a1c6 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java
+@@ -147,6 +147,7 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
+     private HashMap<String, ListItem> selectedFiles = new HashMap<>();
+     public ArrayList<String> selectedFilesOrder = new ArrayList<>();
+     private HashMap<FilteredSearchView.MessageHashId, MessageObject> selectedMessages = new HashMap<>();
++    private desu.inugram.helpers.chat.SavedMessagesPicker.Adapter inu_savedAdapter;
+     private boolean scrolling;
+     private int maxSelectedFiles = -1;
+     private boolean canSelectOnlyImageFiles;
+@@ -426,6 +427,11 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
+         });
+ 
+         listView.setOnItemClickListener((view, position) -> {
++            if (inu_savedAdapter != null && listView.getAdapter() == inu_savedAdapter) {
++                if (position == 0) inu_closeSaved();
++                else onItemClick(view, inu_savedAdapter.getItem(position));
++                return;
++            }
+             Object object;
+             if (listView.getAdapter() == listAdapter) {
+                 object = listAdapter.getItem(position);
+@@ -486,6 +492,8 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
+                         fragment.setMaxSelectedPhotos(maxSelectedFiles, false);
+                         parentAlert.presentFragment(fragment);
+                         parentAlert.dismiss(true);
++                    } else if (item.icon == R.drawable.msg_saved) {
++                        inu_openSaved();
+                     } else if (item.icon == R.drawable.files_music) {
+                         if (delegate != null) {
+                             delegate.startMusicSelectActivity();
+@@ -533,6 +541,9 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
+         });
+ 
+         listView.setOnItemLongClickListener((view, position) -> {
++            if (inu_savedAdapter != null && listView.getAdapter() == inu_savedAdapter) {
++                return onItemClick(view, inu_savedAdapter.getItem(position));
++            }
+             Object object;
+             if (listView.getAdapter() == listAdapter) {
+                 object = listAdapter.getItem(position);
+@@ -812,12 +823,14 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
+             fmessages.add(selectedMessages.get(hashId));
+         }
+         final ArrayList<String> files = new ArrayList<>(selectedFilesOrder);
++        final boolean inu_saved = desu.inugram.helpers.chat.SavedMessagesPicker.isOwnSaved(parentAlert.currentAccount, fmessages);
++        if (inu_saved) desu.inugram.helpers.chat.SavedMessagesPicker.sortForSend(fmessages);
+ 
+         final CharSequence[] message = new CharSequence[]{ parentAlert.getCommentView().getText() };
+         final ArrayList<TLRPC.MessageEntity> captionEntities = MediaDataController.getInstance(parentAlert.currentAccount).getEntities(message, true);
+         final String caption = message[0].toString();
+ 
+-        return AlertsCreator.ensurePaidMessageConfirmation(parentAlert.currentAccount, parentAlert.getDialogId(), (!TextUtils.isEmpty(caption) ? 1 : 0) + files.size() + parentAlert.getAdditionalMessagesCount(), payStars -> {
++        return AlertsCreator.ensurePaidMessageConfirmation(parentAlert.currentAccount, parentAlert.getDialogId(), (!TextUtils.isEmpty(caption) ? 1 : 0) + files.size() + (inu_saved ? fmessages.size() : 0) + parentAlert.getAdditionalMessagesCount(), payStars -> {
+             sendPressed = true;
+             delegate.didSelectFiles(files, caption, captionEntities, fmessages, notify, scheduleDate, 0, effectId, invertMedia, payStars);
+             parentAlert.dismiss(true);
+@@ -1122,6 +1135,7 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
+         searchAdapter.currentSearchFilters.clear();
+         selectedFilesOrder.clear();
+         listAdapter.history.clear();
++        if (inu_savedAdapter != null && listView.getAdapter() == inu_savedAdapter) listView.setAdapter(listAdapter);
+         listRoots();
+         updateSearchButton();
+         updateEmptyView();
+@@ -1160,6 +1174,8 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
+         boolean visible;
+         if (listView.getAdapter() == searchAdapter) {
+             visible = searchAdapter.searchResult.isEmpty() && searchAdapter.sections.isEmpty();
++        } else if (inu_savedAdapter != null && listView.getAdapter() == inu_savedAdapter) {
++            visible = false;
+         } else {
+             visible = listAdapter.getItemCount() == 1;
+         }
+@@ -1186,7 +1202,39 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
+         return top;
+     }
+ 
++    private boolean inu_canPickSaved() {
++        return desu.inugram.InuConfig.ATTACH_SAVED_MESSAGES.getValue() && parentAlert != null && parentAlert.baseFragment instanceof ChatActivity
++                && !isSoundPicker && !allowMusic && !canSelectOnlyImageFiles && !parentAlert.isPollAttach && maxSelectedFiles < 0 && parentAlert.getEditingMessageObject() == null;
++    }
++
++    private void inu_openSaved() {
++        if (inu_savedAdapter == null) {
++            inu_savedAdapter = new desu.inugram.helpers.chat.SavedMessagesPicker.Adapter(getContext(), resourcesProvider, parentAlert.currentAccount,
++                    message -> selectedMessages.containsKey(new FilteredSearchView.MessageHashId(message.getId(), message.getDialogId())));
++        }
++        listView.setAdapter(inu_savedAdapter);
++        inu_savedAdapter.open();
++        setHeaderTitle(LocaleController.getString(R.string.SavedMessages));
++        searchItem.setVisibility(GONE);
++        sortItem.setVisibility(GONE);
++        emptyView.setVisibility(GONE);
++        layoutManager.scrollToPositionWithOffset(0, 0);
++    }
++
++    private void inu_closeSaved() {
++        listView.setAdapter(listAdapter);
++        setHeaderTitle(LocaleController.getString(R.string.SelectFile));
++        sortItem.setVisibility(headerOwned ? VISIBLE : GONE);
++        updateSearchButton();
++        updateEmptyView();
++        layoutManager.scrollToPositionWithOffset(0, 0);
++    }
++
+     private boolean canClosePicker() {
++        if (inu_savedAdapter != null && listView.getAdapter() == inu_savedAdapter) {
++            inu_closeSaved();
++            return false;
++        }
+         if (listAdapter.history.size() > 0) {
+             prepareAnimation();
+             HistoryEntry he = listAdapter.history.remove(listAdapter.history.size() - 1);
+@@ -1443,6 +1491,14 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
+             fs.file = null;
+             listAdapter.items.add(fs);
+         }
++        if (inu_canPickSaved()) {
++            fs = new ListItem();
++            fs.title = LocaleController.getString(R.string.SavedMessages);
++            fs.subtitle = LocaleController.getString(R.string.InuAttachSavedMessagesInfo);
++            fs.icon = R.drawable.msg_saved;
++            fs.file = null;
++            listAdapter.items.add(fs);
++        }
+         if (!listAdapter.recentItems.isEmpty()) {
+             hasFiles = true;
+         }

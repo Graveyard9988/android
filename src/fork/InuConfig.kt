@@ -430,6 +430,9 @@ object InuConfig {
     val ATTACH_CAMERA_MIRROR_FRONT = BoolItem("attach_camera_mirror_front", false)
 
     @JvmField
+    val ATTACH_SAVED_MESSAGES = BoolItem("attach_saved_messages", false)
+
+    @JvmField
     val ATTACH_CAMERA_RESOLUTION = IntItem("attach_camera_resolution", 0)
 
     @JvmField

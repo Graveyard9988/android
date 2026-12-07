@@ -198,6 +198,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE126 | square camera tile | active | the attach gallery camera takes one cell |
 | FE127 | attach menu hiding | active | hide the camera preview tile, the record button or any attach tab (gallery, camera, files, poll, location and more) from the attach menu, chosen in camera and sound settings |
 | FE128 | camera, player & gestures | active | mirrored front camera, original-quality video playback, tap-to-fullscreen gifs, music sleep timer, halved swipe distances, no pull-down-to-stories |
+| FE178 | saved messages in the attach menu | active | the files tab of the attach menu lists your Saved Messages files, photos, videos and music, and sends the picked ones without the author |
 | FE177 | external media share | active | share photos, not-yet-downloaded media and protected media to other apps via Share, and save not-yet-downloaded photos to the gallery |
 | FE129 | legacy round-video recorder | removed | old camera engine for video messages; removed by Telegram 13.4.0 (2026-12-01) |
 | FE130 | download queue | removed | large files one at a time; caused download problems (2026-11-15) |
@@ -1027,6 +1028,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E480 | selection-top-no-quote | active | expose selection Forward id and reset hide-sender flags inside openForward | inspired by Novagram (azadevs), PR #121 (Graveyard9988) |
 | E481 | message-menu-fit | active | fit the classic message menu inside the visible area and keep it scrollable |  |
 | E482 | light-navigation-bar-flag | active | keep dark system navigation buttons on light backgrounds: keep the legacy flag at startup and also request it through the window insets controller |  |
+| E484 | attach-saved-messages | active | pick Saved Messages items from the files tab of the attach menu |  |
 | E483 | hidden-tabs-chats-position | active | open the Chats page when the bottom tabs are hidden even if another tab is first |  |
 
 ### patches: inugram (549)
