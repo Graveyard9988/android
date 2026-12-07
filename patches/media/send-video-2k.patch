@@ -1,0 +1,41 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
+index 80aa49352f..9a6625ef51 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
+@@ -7184,6 +7184,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+             compressFactor = 0.6f;
+             minCompressFactor = 0.7f;
+         }
++        if (Math.max(height, width) > 1920 && desu.inugram.InuConfig.SEND_VIDEO_2K.getValue()) maxBitrate = 12_000_000;
+         int remeasuredBitrate = (int) (originalBitrate / (Math.min(originalHeight / (float) (height), originalWidth / (float) (width))));
+         remeasuredBitrate *= compressFactor;
+         int minBitrate = (int) (getVideoBitrateWithFactor(minCompressFactor) / (1280f * 720f / (width * height)));
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+index 004f1945f4..cc60b73c61 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+@@ -22032,6 +22032,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+                 maxSize = 1920.0f;
+                 break;
+         }
++        if (selectedCompression == 4) maxSize = 2560.0f;
+         float scale = originalWidth > originalHeight ? maxSize / originalWidth : maxSize / originalHeight;
+         if (selectedCompression == compressionsCount - 1 && scale >= 1f) {
+             resultWidth = originalWidth;
+@@ -22314,7 +22315,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+         SharedPreferences preferences = MessagesController.getGlobalMainSettings();
+         int compressionsCount = this.compressionsCount;
+         int maxCompression = 2;
+-        while (compressionsCount < 5) {
++        while (compressionsCount <= Math.max(4, this.compressionsCount)) {
+             int selectedCompression = preferences.getInt(String.format(Locale.US, "compress_video_%d", compressionsCount), -1);
+             if (selectedCompression >= 0) {
+                 return Math.min(selectedCompression, maxCompression);
+@@ -22335,6 +22336,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+         } else {
+             compressionsCount = 1;
+         }
++        if (maxSize > 1920 && desu.inugram.InuConfig.SEND_VIDEO_2K.getValue()) compressionsCount = 5;
+     }
+ 
+     private void updateAccessibilityOverlayVisibility() {

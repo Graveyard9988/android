@@ -200,6 +200,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE128 | camera, player & gestures | active | mirrored front camera, original-quality video playback, tap-to-fullscreen gifs, music sleep timer, halved swipe distances, no pull-down-to-stories |
 | FE178 | saved messages in the attach menu | active | the files tab of the attach menu lists your Saved Messages files, photos, videos and music, and sends the picked ones without the author |
 | FE179 | forced rotation in the media viewer | active | photos and videos follow the device rotation even when auto-rotate is off |
+| FE180 | 2k video sending | active | an extra 2K step in the video quality slider for videos larger than Full HD |
 | FE177 | external media share | active | share photos, not-yet-downloaded media and protected media to other apps via Share, and save not-yet-downloaded photos to the gallery |
 | FE129 | legacy round-video recorder | removed | old camera engine for video messages; removed by Telegram 13.4.0 (2026-12-01) |
 | FE130 | download queue | removed | large files one at a time; caused download problems (2026-11-15) |
@@ -543,7 +544,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (487)
+### patches: entinyGram (488)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -1034,6 +1035,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E485 | viewer-force-rotation | active | follow the device rotation while the media viewer is open |  |
 | E486 | skip-unsent-date-scan | active | skip the date lookup over chat history when the chat has no unsent messages |  |
 | E487 | folder-tabs-bottom-fab | active | raise the floating buttons above bottom folder tabs that size themselves |  |
+| E488 | send-video-2k | active | add a 2K step with a higher bitrate to the video quality slider |  |
 
 ### patches: inugram (549)
 

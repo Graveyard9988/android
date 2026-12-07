@@ -1231,6 +1231,7 @@ object Schemas {
                 onChange = { _, _ -> ProxyVpnHelper.reconcile() },
             )
             toggle(InuConfig.ALWAYS_SEND_VIDEOS_HD, R.string.InuAlwaysSendVideosHd, R.string.InuAlwaysSendVideosHdInfo)
+            toggle(InuConfig.SEND_VIDEO_2K, R.string.InuSendVideo2k, R.string.InuSendVideo2kInfo)
             custom(
                 "download-directory", R.string.InuDownloadDirectory,
                 build = { _, id ->

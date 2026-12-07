@@ -2119,6 +2119,9 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     val ALWAYS_SEND_VIDEOS_HD = BoolItem("always_send_videos_hd", false)
 
     @JvmField
+    val SEND_VIDEO_2K = BoolItem("send_video_2k", false)
+
+    @JvmField
     val FASTER_UPLOADS = BoolItem("faster_uploads", false)
 
     @JvmField
