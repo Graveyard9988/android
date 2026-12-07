@@ -8,6 +8,7 @@ import android.util.Pair
 import androidx.core.content.edit
 import androidx.core.graphics.withSave
 import desu.inugram.InuConfig
+import desu.inugram.helpers.LocalPremiumHelper
 import desu.inugram.helpers.security.ParanoiaHelper
 import org.telegram.messenger.AccountInstance
 import org.telegram.messenger.AndroidUtilities
@@ -38,11 +39,18 @@ object FolderHelper {
     fun shouldShowTabsAtBottom(): Boolean = InuConfig.FOLDER_TABS_AT_BOTTOM.value && canShowTabsAtBottom()
 
     @JvmStatic
+    fun syncedFolderCount(account: Int): Int =
+        MessagesController.getInstance(account).dialogFilters.count { !it.isDefault && !LocalFoldersHelper.isLocal(it.id) }
+
+    @JvmStatic
     fun isFolderLimitReached(account: Int): Boolean {
-        val controller = MessagesController.getInstance(account)
-        val count = controller.dialogFilters.size
-        return count - 1 >= controller.config.dialogFiltersLimitDefault.get() && !UserConfig.getInstance(account).isPremium ||
-            count >= controller.config.dialogFiltersLimitPremium.get()
+        val config = MessagesController.getInstance(account).config
+        val synced = syncedFolderCount(account)
+        return if (LocalPremiumHelper.isServerPremium(account)) {
+            synced + 1 >= config.dialogFiltersLimitPremium.get()
+        } else {
+            synced >= config.dialogFiltersLimitDefault.get()
+        }
     }
 
     private val folderIcons = mapOf(

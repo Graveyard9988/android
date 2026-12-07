@@ -71,6 +71,59 @@ index 3d113d0152..8930696749 100644
                  count++;
              }
              return count;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/LimitReachedBottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/LimitReachedBottomSheet.java
+index 113c10f6f7..f95f4677a9 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/LimitReachedBottomSheet.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/LimitReachedBottomSheet.java
+@@ -197,6 +197,12 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView imp
+         return null;
+     }
+ 
++    private boolean inu_isLimitPremium() {
++        return type == TYPE_FOLDERS || type == TYPE_SHARED_FOLDERS || type == TYPE_FOLDER_INVITES
++                ? desu.inugram.helpers.LocalPremiumHelper.isServerPremium(currentAccount)
++                : UserConfig.getInstance(currentAccount).isPremium();
++    }
++
+     final int type;
+     ArrayList<TLRPC.Chat> chats = new ArrayList<>();
+     boolean premiumButtonSetSubscribe;
+@@ -1797,7 +1803,7 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView imp
+                 if (premiumLocked) {
+                     descriptionStr = limitParams.descriptionStrLocked;
+                 } else {
+-                    descriptionStr = (UserConfig.getInstance(currentAccount).isPremium() || isVeryLargeFile) ? limitParams.descriptionStrPremium : limitParams.descriptionStr;
++                    descriptionStr = (inu_isLimitPremium() || isVeryLargeFile) ? limitParams.descriptionStrPremium : limitParams.descriptionStr;
+                 }
+             }
+             int defaultLimit = limitParams.defaultLimit;
+@@ -1806,7 +1812,7 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView imp
+             float percent = .5f, position = .5f;
+ 
+             if (type == TYPE_FOLDERS) {
+-                currentValue = MessagesController.getInstance(currentAccount).dialogFilters.size() - 1;
++                currentValue = desu.inugram.helpers.dialogs.FolderHelper.syncedFolderCount(currentAccount);
+             } else if (type == TYPE_ACCOUNTS) {
+                 currentValue = UserConfig.getActivatedAccountsCount();
+             } else if (type == TYPE_PIN_DIALOGS) {
+@@ -1824,7 +1830,7 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView imp
+                 currentValue = pinnedCount;
+             }
+ 
+-            if (UserConfig.getInstance(currentAccount).isPremium() || isVeryLargeFile) {
++            if (inu_isLimitPremium() || isVeryLargeFile) {
+                 currentValue = premiumLimit;
+                 position = 1f;
+             } else {
+@@ -2012,7 +2018,7 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView imp
+                     if (premiumLocked) {
+                         limitPreviewView.setPremiumLocked();
+                     } else {
+-                        if (UserConfig.getInstance(currentAccount).isPremium() || isVeryLargeFile) {
++                        if (inu_isLimitPremium() || isVeryLargeFile) {
+                             limitPreviewView.premiumCount.setVisibility(View.GONE);
+                             if (type == TYPE_LARGE_FILE) {
+                                 limitPreviewView.defaultCount.setText("2 GB");
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ViewPagerFixed.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ViewPagerFixed.java
 index 75019e0dde..9f2a0afee8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ViewPagerFixed.java
@@ -109,27 +162,21 @@ index a393d8dc34..13499cd666 100644
                  if (UserConfig.getInstance(currentAccount).isPremium()) {
                      maxPinnedCount = getMessagesController().maxFolderPinnedDialogsCountPremium;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
-index ab1d6d539a..49fc44e019 100644
+index ab1d6d539a..585d8bbcf7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
-@@ -201,6 +201,16 @@ public class FilterCreateActivity extends BaseFragment {
+@@ -201,6 +201,10 @@ public class FilterCreateActivity extends BaseFragment {
              while (getMessagesController().dialogFiltersById.get(filter.id) != null) {
                  filter.id++;
              }
 +            // entiny: when server folder slots are exhausted, new folders get local ids
-+            if (desu.inugram.InuConfig.LOCAL_FOLDERS.getValue()) {
-+                final int count = getMessagesController().getDialogFilters().size();
-+                boolean serverFull =
-+                    count - 1 >= getMessagesController().config.dialogFiltersLimitDefault.get() && !getUserConfig().isPremium() ||
-+                    count >= getMessagesController().config.dialogFiltersLimitPremium.get();
-+                if (serverFull) {
-+                    filter.id = desu.inugram.helpers.dialogs.LocalFoldersHelper.nextLocalFilterId();
-+                }
++            if (desu.inugram.InuConfig.LOCAL_FOLDERS.getValue() && desu.inugram.helpers.dialogs.FolderHelper.isFolderLimitReached(currentAccount)) {
++                filter.id = desu.inugram.helpers.dialogs.LocalFoldersHelper.nextLocalFilterId();
 +            }
              filter.name = "";
              filter.color = (int) (Math.random() * 8);
              creatingNew = true;
-@@ -631,16 +641,28 @@ public class FilterCreateActivity extends BaseFragment {
+@@ -631,16 +635,28 @@ public class FilterCreateActivity extends BaseFragment {
          itemAnimator.setDurations(350);
          listView.setItemAnimator(itemAnimator);
          listView.setOnScrollListener(new RecyclerView.OnScrollListener() {
@@ -165,7 +212,7 @@ index ab1d6d539a..49fc44e019 100644
                  }
              }
          });
-@@ -847,7 +869,19 @@ public class FilterCreateActivity extends BaseFragment {
+@@ -847,7 +863,19 @@ public class FilterCreateActivity extends BaseFragment {
                  final AlertDialog progressDialogFinal = progressDialog;
                  TLRPC.TL_messages_updateDialogFilter req = new TLRPC.TL_messages_updateDialogFilter();
                  req.id = filter.id;
@@ -186,7 +233,7 @@ index ab1d6d539a..49fc44e019 100644
                      try {
                          if (progressDialogFinal != null) {
                              progressDialogFinal.dismiss();
-@@ -1162,6 +1196,10 @@ public class FilterCreateActivity extends BaseFragment {
+@@ -1162,6 +1190,10 @@ public class FilterCreateActivity extends BaseFragment {
              TLRPC.TL_messages_updateDialogFiltersOrder req = new TLRPC.TL_messages_updateDialogFiltersOrder();
              ArrayList<MessagesController.DialogFilter> filters = fragment.getMessagesController().getDialogFilters();
              for (int a = 0, N = filters.size(); a < N; a++) {
@@ -197,7 +244,7 @@ index ab1d6d539a..49fc44e019 100644
                  req.order.add(filters.get(a).id);
              }
              fragment.getConnectionsManager().sendRequest(req, null);
-@@ -1175,6 +1213,10 @@ public class FilterCreateActivity extends BaseFragment {
+@@ -1175,6 +1207,10 @@ public class FilterCreateActivity extends BaseFragment {
          if (fragment == null || fragment.getParentActivity() == null) {
              return;
          }
@@ -209,9 +256,23 @@ index ab1d6d539a..49fc44e019 100644
          if (progress) {
              progressDialog = new AlertDialog(fragment.getParentActivity(), AlertDialog.ALERT_TYPE_SPINNER);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java
-index 46e71855ad..e9cecb76d2 100644
+index 46e71855ad..d375d48cd7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java
+@@ -680,11 +680,11 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
+             }
+             filtersSectionEnd = items.size();
+ 
+-            if (listView != null) listView.forcedSections.add(AndroidUtilities.pack(filtersSectionStart, filtersSectionEnd - 1 + (dialogFilters.size() < getMessagesController().config.dialogFiltersLimitPremium.get() ? 1 : 0)));
++            if (listView != null) listView.forcedSections.add(AndroidUtilities.pack(filtersSectionStart, filtersSectionEnd - 1 + (desu.inugram.InuConfig.LOCAL_FOLDERS.getValue() || dialogFilters.size() < getMessagesController().config.dialogFiltersLimitPremium.get() ? 1 : 0)));
+         } else {
+             filtersSectionStart = filtersSectionEnd = -1;
+         }
+-        if (dialogFilters.size() < getMessagesController().config.dialogFiltersLimitPremium.get()) {
++        if (desu.inugram.InuConfig.LOCAL_FOLDERS.getValue() || dialogFilters.size() < getMessagesController().config.dialogFiltersLimitPremium.get()) {
+             items.add(ItemInner.asButton(LocaleController.getString(R.string.CreateNewFilter)));
+         }
+         items.add(ItemInner.asShadow(null));
 @@ -726,6 +726,9 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
          ArrayList<MessagesController.DialogFilter> filters = getMessagesController().getDialogFilters();
          for (int a = 0, N = filters.size(); a < N; a++) {
@@ -230,14 +291,16 @@ index 46e71855ad..e9cecb76d2 100644
                      if (req.enabled && !loadedColors) {
                          loadingFiltersForColors = true;
                          loadedColors = true;
-@@ -852,8 +856,10 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
+@@ -850,11 +854,7 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
+     }
+ 
      public void createFolder(INavigationLayout navigationLayout) {
-         final int count = getMessagesController().getDialogFilters().size();
-         if (
-+            !desu.inugram.InuConfig.LOCAL_FOLDERS.getValue() && (
-             count - 1 >= getMessagesController().config.dialogFiltersLimitDefault.get() && !getUserConfig().isPremium() ||
-             count >= getMessagesController().config.dialogFiltersLimitPremium.get()
-+            )
-         ) {
+-        final int count = getMessagesController().getDialogFilters().size();
+-        if (
+-            count - 1 >= getMessagesController().config.dialogFiltersLimitDefault.get() && !getUserConfig().isPremium() ||
+-            count >= getMessagesController().config.dialogFiltersLimitPremium.get()
+-        ) {
++        if (!desu.inugram.InuConfig.LOCAL_FOLDERS.getValue() && desu.inugram.helpers.dialogs.FolderHelper.isFolderLimitReached(currentAccount)) {
              showDialog(new LimitReachedBottomSheet(this, getContext(), LimitReachedBottomSheet.TYPE_FOLDERS, currentAccount, null));
          } else if (navigationLayout != null) {
+             navigationLayout.presentFragment(new FilterCreateActivity());

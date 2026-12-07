@@ -54,6 +54,10 @@ public object LocalPremiumHelper {
     fun isRealPremium(accountId: Int): Boolean = prefs().getBoolean(KEY_REAL_PREMIUM + accountId, false)
 
     @JvmStatic
+    fun isServerPremium(accountId: Int): Boolean =
+        if (InuConfig.LOCAL_PREMIUM.value) isRealPremium(accountId) else UserConfig.getInstance(accountId).isPremium
+
+    @JvmStatic
     fun seedRealPremium(user: TLRPC.User?, accountId: Int) {
         if (user == null || !user.self) return
         prefs().edit().putBoolean(KEY_REAL_PREMIUM + accountId, user.premium).apply()
