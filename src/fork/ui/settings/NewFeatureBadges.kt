@@ -15,6 +15,7 @@ object NewFeatureBadges {
         "ghost-live-anonymous",
         "chat-preview-sheet",
         "calculator",
+        "streamer-mode",
     )
 
     val active: Boolean get() = SLUGS.isNotEmpty()

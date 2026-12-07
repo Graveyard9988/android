@@ -44,6 +44,7 @@ import desu.inugram.ui.spoof.DeviceSpoofSettingsActivity
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.Utilities
 import org.telegram.messenger.ApplicationLoader
+import org.telegram.messenger.FlagSecureReason
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MediaDataController
 import org.telegram.messenger.MessagesController
@@ -555,6 +556,9 @@ object Schemas {
             )
             toggle(InuConfig.NO_JOINED_NOTIFICATIONS, R.string.InuNoJoinedNotifications, R.string.InuNoJoinedNotificationsInfo)
             toggle(InuConfig.PREVIEW_PRIVATE_CHANNELS, R.string.InuPreviewPrivateChannels, R.string.InuPreviewPrivateChannelsInfo)
+            toggle(InuConfig.STREAMER_MODE, R.string.InuStreamerMode, R.string.InuStreamerModeInfo, onChange = { page, _ ->
+                page.parentActivity?.window?.let { FlagSecureReason.inu_update(it) }
+            })
             toggle(InuConfig.DISABLE_DRAFT_UPLOAD, R.string.InuDisableDraftUpload, R.string.InuDisableDraftUploadInfo)
             toggle(InuConfig.DISABLE_SENSITIVE, R.string.InuDisableSensitive, R.string.InuDisableSensitiveInfo)
             toggle(

@@ -1,0 +1,366 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FlagSecureReason.java b/TMessagesProj/src/main/java/org/telegram/messenger/FlagSecureReason.java
+index 40846f7363..b98f0186e4 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/FlagSecureReason.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/FlagSecureReason.java
+@@ -64,6 +64,11 @@ public class FlagSecureReason {
+             return;
+         }
+ 
++        if (desu.inugram.InuConfig.STREAMER_MODE.getValue()) {
++            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
++            return;
++        }
++
+         if (desu.inugram.InuConfig.ALLOW_SCREENSHOTS.getValue()) {
+             window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+             return;
+@@ -78,6 +83,10 @@ public class FlagSecureReason {
+         }
+     }
+ 
++    public static void inu_update(Window window) {
++        updateWindowSecure(window);
++    }
++
+     public static boolean isSecuredNow(Window window) {
+         return currentSecureReasons != null && currentSecureReasons.get(window) != null;
+     }
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
+index 59ee154566..35c98e6dc1 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
+@@ -397,7 +397,7 @@ public class NotificationsController extends BaseController implements Notificat
+                     systemNotificationManager.createNotificationChannel(new NotificationChannel(
+                             channelId, "TON Connect", NotificationManager.IMPORTANCE_DEFAULT));
+                 }
+-                boolean hidePreview = AndroidUtilities.needShowPasscode() || SharedConfig.isWaitingForPasscodeEnter
++                boolean hidePreview = AndroidUtilities.needShowPasscode() || SharedConfig.isWaitingForPasscodeEnter || desu.inugram.InuConfig.STREAMER_MODE.getValue()
+                         || !getAccountInstance().getNotificationsSettings().getBoolean("EnablePreviewAll", true);
+                 String message = TextUtils.isEmpty(dapp) || hidePreview
+                         ? LocaleController.getString(R.string.NotificationWalletTonConnectRequest)
+@@ -573,7 +573,7 @@ public class NotificationsController extends BaseController implements Notificat
+                 }
+                 popupArray.add(0, messageObject);
+             }
+-            if (!popupArray.isEmpty() && !AndroidUtilities.needShowPasscode() && !SharedConfig.isWaitingForPasscodeEnter) {
++            if (!popupArray.isEmpty() && !AndroidUtilities.needShowPasscode() && !SharedConfig.isWaitingForPasscodeEnter && !desu.inugram.InuConfig.STREAMER_MODE.getValue()) {
+                 AndroidUtilities.runOnUIThread(() -> {
+                     popupReplyMessages = popupArray;
+                     Intent popupIntent = new Intent(ApplicationLoader.applicationContext, PopupNotificationActivity.class);
+@@ -1421,7 +1421,7 @@ public class NotificationsController extends BaseController implements Notificat
+                 notifyCheck = isLast;
+             }
+ 
+-            if (!popupArrayAdd.isEmpty() && !AndroidUtilities.needShowPasscode() && !SharedConfig.isWaitingForPasscodeEnter) {
++            if (!popupArrayAdd.isEmpty() && !AndroidUtilities.needShowPasscode() && !SharedConfig.isWaitingForPasscodeEnter && !desu.inugram.InuConfig.STREAMER_MODE.getValue()) {
+                 int popupFinal = popup;
+                 AndroidUtilities.runOnUIThread(() -> {
+                     popupMessages.addAll(0, popupArrayAdd);
+@@ -1962,7 +1962,7 @@ public class NotificationsController extends BaseController implements Notificat
+     }
+ 
+     public String getShortStringForMessage(MessageObject messageObject, String[] userName, boolean[] preview) {
+-        if (AndroidUtilities.needShowPasscode() || SharedConfig.isWaitingForPasscodeEnter) {
++        if (AndroidUtilities.needShowPasscode() || SharedConfig.isWaitingForPasscodeEnter || desu.inugram.InuConfig.STREAMER_MODE.getValue()) {
+             return LocaleController.getString(R.string.NotificationHiddenMessage);
+         }
+         long dialogId = messageObject.messageOwner.dialog_id;
+@@ -2659,7 +2659,7 @@ public class NotificationsController extends BaseController implements Notificat
+     }
+ 
+     private String getStringForMessage(MessageObject messageObject, boolean shortMessage, boolean[] text, boolean[] preview) {
+-        if (AndroidUtilities.needShowPasscode() || SharedConfig.isWaitingForPasscodeEnter) {
++        if (AndroidUtilities.needShowPasscode() || SharedConfig.isWaitingForPasscodeEnter || desu.inugram.InuConfig.STREAMER_MODE.getValue()) {
+             return LocaleController.getString(R.string.YouHaveNewMessage);
+         }
+         if (messageObject.isStoryPush || messageObject.isStoryMentionPush) {
+@@ -4660,7 +4660,7 @@ public class NotificationsController extends BaseController implements Notificat
+             } else {
+                 chatName = UserObject.getUserName(user);
+             }
+-            boolean passcode = AndroidUtilities.needShowPasscode() || SharedConfig.isWaitingForPasscodeEnter;
++            boolean passcode = AndroidUtilities.needShowPasscode() || SharedConfig.isWaitingForPasscodeEnter || desu.inugram.InuConfig.STREAMER_MODE.getValue();
+             final boolean allowSummary = !"samsung".equalsIgnoreCase(Build.MANUFACTURER);
+             if (DialogObject.isEncryptedDialog(dialog_id) || allowSummary && pushDialogs.size() > 1 || passcode) {
+                 if (passcode) {
+@@ -4842,7 +4842,7 @@ public class NotificationsController extends BaseController implements Notificat
+                         intent.putExtra("userId", userId);
+                     }
+                 }
+-                if (AndroidUtilities.needShowPasscode() || SharedConfig.isWaitingForPasscodeEnter) {
++                if (AndroidUtilities.needShowPasscode() || SharedConfig.isWaitingForPasscodeEnter || desu.inugram.InuConfig.STREAMER_MODE.getValue()) {
+                     photoPath = null;
+                 } else {
+                     if (pushDialogs.size() == 1 && Build.VERSION.SDK_INT < 28) {
+@@ -5006,7 +5006,7 @@ public class NotificationsController extends BaseController implements Notificat
+             }
+ 
+             boolean hasCallback = false;
+-            if (!AndroidUtilities.needShowPasscode() && !SharedConfig.isWaitingForPasscodeEnter && lastMessageObject.getDialogId() == 777000) {
++            if (!AndroidUtilities.needShowPasscode() && !SharedConfig.isWaitingForPasscodeEnter && !desu.inugram.InuConfig.STREAMER_MODE.getValue() && lastMessageObject.getDialogId() == 777000) {
+                 if (lastMessageObject.messageOwner.reply_markup instanceof TLRPC.TL_replyInlineMarkup) {
+                     final TLRPC.TL_replyInlineMarkup replyInlineMarkup = (TLRPC.TL_replyInlineMarkup) lastMessageObject.messageOwner.reply_markup;
+                     ArrayList<TL_keyboard.KeyboardInlineButtonRow> rows = replyInlineMarkup.rows;
+@@ -5197,7 +5197,7 @@ public class NotificationsController extends BaseController implements Notificat
+         }
+ 
+         long selfUserId = getUserConfig().getClientUserId();
+-        boolean waitingForPasscode = AndroidUtilities.needShowPasscode() || SharedConfig.isWaitingForPasscodeEnter;
++        boolean waitingForPasscode = AndroidUtilities.needShowPasscode() || SharedConfig.isWaitingForPasscodeEnter || desu.inugram.InuConfig.STREAMER_MODE.getValue();
+         boolean passcode = SharedConfig.passcodeHash.length() > 0;
+         FileLog.d("showExtraNotifications: passcode="+passcode+" waitingForPasscode=" + waitingForPasscode + " selfUserId=" + selfUserId + " useSummaryNotification=" + useSummaryNotification);
+ 
+@@ -5956,7 +5956,7 @@ public class NotificationsController extends BaseController implements Notificat
+                 builder.setLargeIcon(avatarBitmap);
+             }
+ 
+-            if (!AndroidUtilities.needShowPasscode(false) && !SharedConfig.isWaitingForPasscodeEnter) {
++            if (!AndroidUtilities.needShowPasscode(false) && !SharedConfig.isWaitingForPasscodeEnter && !desu.inugram.InuConfig.STREAMER_MODE.getValue()) {
+                 if (rows != null) {
+                     for (int r = 0, rc = rows.size(); r < rc; r++) {
+                         TL_keyboard.KeyboardInlineButtonRow row = rows.get(r);
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/UserObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/UserObject.java
+index 1514086609..942a94d7ae 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/UserObject.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/UserObject.java
+@@ -80,6 +80,9 @@ public class UserObject {
+             return LocaleController.getString(R.string.HiddenName);
+         }
+         String name = AndroidUtilities.removeRTL(AndroidUtilities.removeDiacritics(ContactsController.formatName(user.first_name, user.last_name)));
++        if (name.length() == 0 && !TextUtils.isEmpty(user.phone) && desu.inugram.InuConfig.STREAMER_MODE.getValue()) {
++            return LocaleController.getString(R.string.PhoneHidden);
++        }
+         return name.length() != 0 || TextUtils.isEmpty(user.phone) ? name : PhoneFormat.getInstance().format("+" + user.phone);
+     }
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java
+index 7c5caaa11a..199d5121d8 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java
+@@ -1514,6 +1514,9 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
+     @Override
+     public void onCreate(Bundle savedInstanceState) {
+         super.onCreate(savedInstanceState);
++        if (desu.inugram.InuConfig.STREAMER_MODE.getValue() && getWindow() != null) {
++            getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
++        }
+         inflateContent(true);
+         NotificationCenter.getGlobalInstance().addWeakObserver(this, NotificationCenter.emojiLoaded);
+     }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java
+index 530a446a07..a6dddbefa1 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java
+@@ -1532,6 +1532,9 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet, d
+     @Override
+     protected void onCreate(Bundle savedInstanceState) {
+         super.onCreate(savedInstanceState);
++        if (desu.inugram.InuConfig.STREAMER_MODE.getValue() && getWindow() != null) {
++            getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
++        }
+         onCreateInternal();
+     }
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BubbleActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BubbleActivity.java
+index 43e1272251..039ef5dd77 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/BubbleActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/BubbleActivity.java
+@@ -67,6 +67,9 @@ public class BubbleActivity extends BasePermissionsActivity implements INavigati
+         requestWindowFeature(Window.FEATURE_NO_TITLE);
+         setTheme(R.style.Theme_TMessages);
+         getWindow().setBackgroundDrawable(new ActivityWindowEmptyBackgroundDrawable());
++        if (desu.inugram.InuConfig.STREAMER_MODE.getValue()) {
++            getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
++        }
+         if (!SharedConfig.passcodeHash.isEmpty() && !SharedConfig.allowScreenCapture) {
+             try {
+                 getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 4879810ca6..614a4aed01 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -21471,7 +21471,7 @@ public class ChatActivity extends BaseFragment implements
+                 final boolean spam = isSpamMarkedDialog();
+                 final boolean premium = !spam && getMessagesController().isPremiumUser(currentUser);
+                 final TLRPC.EmojiStatus emojiStatus = !spam && !titleEmojiStatusHidden ? currentUser.emoji_status : null;
+-                if (!TextUtils.isEmpty(currentUser.phone) && !InuConfig.DISABLE_CHAT_TITLE_PHONE.getValue()) {
++                if (!TextUtils.isEmpty(currentUser.phone) && !InuConfig.DISABLE_CHAT_TITLE_PHONE.getValue() && !InuConfig.STREAMER_MODE.getValue()) {
+                     avatarContainer.setTitle(PhoneFormat.getInstance().format("+" + currentUser.phone), currentUser.scam, currentUser.fake, spam, currentUser.verified, premium, emojiStatus, animated);
+                 } else {
+                     avatarContainer.setTitle(AndroidUtilities.removeRTL(AndroidUtilities.removeDiacritics(UserObject.getUserName(currentUser))), currentUser.scam, currentUser.fake, spam, currentUser.verified, premium, emojiStatus, animated);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeViewDialog.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeViewDialog.java
+index 56b493c9e6..5cbae53c13 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeViewDialog.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeViewDialog.java
+@@ -87,6 +87,9 @@ public class PasscodeViewDialog extends Dialog {
+                 AndroidUtilities.logFlagSecure();
+             }
+         }
++        if (desu.inugram.InuConfig.STREAMER_MODE.getValue()) {
++            params.flags |= WindowManager.LayoutParams.FLAG_SECURE;
++        }
+         params.flags |= WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN |
+                 WindowManager.LayoutParams.FLAG_LAYOUT_INSET_DECOR |
+                 WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS |
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ExternalActionActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ExternalActionActivity.java
+index 2cee6f882d..76bf41c8e9 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ExternalActionActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ExternalActionActivity.java
+@@ -77,6 +77,9 @@ public class ExternalActionActivity extends Activity implements INavigationLayou
+         requestWindowFeature(Window.FEATURE_NO_TITLE);
+         setTheme(R.style.Theme_TMessages);
+         getWindow().setBackgroundDrawable(new ActivityWindowEmptyBackgroundDrawable());
++        if (desu.inugram.InuConfig.STREAMER_MODE.getValue()) {
++            getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
++        }
+         if (!SharedConfig.passcodeHash.isEmpty() && !SharedConfig.allowScreenCapture) {
+             try {
+                 getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
+index 4007bbd698..3555710a44 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
+@@ -470,6 +470,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+ 
+         flagSecureReason = new FlagSecureReason(getWindow(), () -> SharedConfig.passcodeHash.length() > 0 && !SharedConfig.allowScreenCapture);
+         flagSecureReason.attach();
++        if (desu.inugram.InuConfig.STREAMER_MODE.getValue()) {
++            FlagSecureReason.inu_update(getWindow());
++        }
+ 
+         super.onCreate(savedInstanceState);
+         if (Build.VERSION.SDK_INT >= 24) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PaymentFormActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/PaymentFormActivity.java
+index fa35b36848..95e389c18d 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/PaymentFormActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/PaymentFormActivity.java
+@@ -578,7 +578,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
+                 if ((currentStep == STEP_PAYMENT_INFO || currentStep == STEP_SET_PASSWORD_EMAIL) && !paymentForm.invoice.test) {
+                     getParentActivity().getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
+                     AndroidUtilities.logFlagSecure();
+-                } else if (SharedConfig.passcodeHash.length() == 0 || SharedConfig.allowScreenCapture) {
++                } else if ((SharedConfig.passcodeHash.length() == 0 || SharedConfig.allowScreenCapture) && !desu.inugram.InuConfig.STREAMER_MODE.getValue()) {
+                     getParentActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                     AndroidUtilities.logFlagSecure();
+                 }
+@@ -3318,7 +3318,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
+             }
+         }
+         try {
+-            if ((currentStep == STEP_PAYMENT_INFO || currentStep == STEP_SET_PASSWORD_EMAIL) && Build.VERSION.SDK_INT >= 23 && (SharedConfig.passcodeHash.length() == 0 || SharedConfig.allowScreenCapture)) {
++            if ((currentStep == STEP_PAYMENT_INFO || currentStep == STEP_SET_PASSWORD_EMAIL) && Build.VERSION.SDK_INT >= 23 && (SharedConfig.passcodeHash.length() == 0 || SharedConfig.allowScreenCapture) && !desu.inugram.InuConfig.STREAMER_MODE.getValue()) {
+                 getParentActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                 AndroidUtilities.logFlagSecure();
+             }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+index cc60b73c61..ab526d6675 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+@@ -17849,6 +17849,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+                 windowLayoutParams.flags &=~ WindowManager.LayoutParams.FLAG_SECURE;
+                 AndroidUtilities.logFlagSecure();
+             }
++            if (desu.inugram.InuConfig.STREAMER_MODE.getValue()) {
++                windowLayoutParams.flags |= WindowManager.LayoutParams.FLAG_SECURE;
++            }
+             windowLayoutParams.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE | WindowManager.LayoutParams.SOFT_INPUT_IS_FORWARD_NAVIGATION;
+             windowView.setFocusable(false);
+             containerView.setFocusable(false);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+index b22fe809d2..40d08c9c81 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+@@ -7706,6 +7706,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+ 
+         } else if (position == phoneRow || position == numberRow) {
+             if (editRow(view, position)) return true;
++            if (desu.inugram.InuConfig.STREAMER_MODE.getValue()) return false;
+ 
+             final TLRPC.User user = getMessagesController().getUser(userId);
+             if (user == null || user.phone == null || user.phone.length() == 0 || getParentActivity() == null) {
+@@ -14136,6 +14137,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+                             text = LocaleController.getString(R.string.PhoneHidden);
+                             phoneNumber = null;
+                         }
++                        if (desu.inugram.InuConfig.STREAMER_MODE.getValue()) {
++                            text = LocaleController.getString(R.string.PhoneHidden);
++                            phoneNumber = null;
++                        }
+                         isFragmentPhoneNumber = phoneNumber != null && phoneNumber.matches("888\\d{8}");
+                         detailCell.setTextAndValue(text, LocaleController.getString(isFragmentPhoneNumber ? R.string.AnonymousNumber : R.string.PhoneMobile), false);
+                     } else if (position == inu_idRow) {
+@@ -14228,7 +14233,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+                     } else if (position == numberRow) {
+                         TLRPC.User user = UserConfig.getInstance(currentAccount).getCurrentUser();
+                         String value;
+-                        if (user != null && user.phone != null && user.phone.length() != 0) {
++                        if (desu.inugram.InuConfig.STREAMER_MODE.getValue()) {
++                            value = LocaleController.getString(R.string.PhoneHidden);
++                        } else if (user != null && user.phone != null && user.phone.length() != 0) {
+                             value = PhoneFormat.getInstance().format("+" + user.phone);
+                         } else {
+                             value = LocaleController.getString(R.string.NumberUnknown);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SecretMediaViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/SecretMediaViewer.java
+index 6c06e14ce3..8f9f1e4291 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/SecretMediaViewer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/SecretMediaViewer.java
+@@ -969,6 +969,9 @@ public class SecretMediaViewer implements NotificationCenter.NotificationCenterD
+             windowLayoutParams.flags |= WindowManager.LayoutParams.FLAG_SECURE;
+             AndroidUtilities.logFlagSecure();
+         }
++        if (desu.inugram.InuConfig.STREAMER_MODE.getValue()) {
++            windowLayoutParams.flags |= WindowManager.LayoutParams.FLAG_SECURE;
++        }
+         centerImage.setParentView(containerView);
+         centerImage.setForceCrossfade(true);
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SecretVoicePlayer.java b/TMessagesProj/src/main/java/org/telegram/ui/SecretVoicePlayer.java
+index b21ab9bdf2..f1c5f7830f 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/SecretVoicePlayer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/SecretVoicePlayer.java
+@@ -245,6 +245,9 @@ public class SecretVoicePlayer extends Dialog {
+                 AndroidUtilities.logFlagSecure();
+             }
+         }
++        if (desu.inugram.InuConfig.STREAMER_MODE.getValue()) {
++            params.flags |= WindowManager.LayoutParams.FLAG_SECURE;
++        }
+         params.flags |= WindowManager.LayoutParams.FLAG_FULLSCREEN;
+         params.flags |= WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
+         window.setAttributes(params);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
+index 4c5b557ad6..5caf8bc8a0 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
+@@ -557,7 +557,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+         titleView.setText(Emoji.replaceEmoji(UserObject.getUserName(user), titleView.getPaint().getFontMetricsInt(), false));
+         final StringBuilder sb = new StringBuilder();
+         if (user != null) {
+-            sb.append(desu.inugram.InuConfig.HIDE_MY_PHONE_NUMBER.getValue() ? getString(R.string.MobileHidden) : PhoneFormat.getInstance().format("+" + user.phone));
++            sb.append(desu.inugram.InuConfig.HIDE_MY_PHONE_NUMBER.getValue() || desu.inugram.InuConfig.STREAMER_MODE.getValue() ? getString(R.string.MobileHidden) : PhoneFormat.getInstance().format("+" + user.phone));
+         }
+         final String username = UserObject.getPublicUsername(user);
+         if (username != null) {
+@@ -773,7 +773,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+                 }
+             ));
+             items.add(UItem.asShadow(null));
+-        } else if (suggestions.contains("VALIDATE_PHONE_NUMBER") && getUserConfig().getCurrentUser() != null) {
++        } else if (suggestions.contains("VALIDATE_PHONE_NUMBER") && getUserConfig().getCurrentUser() != null && !desu.inugram.InuConfig.STREAMER_MODE.getValue()) {
+             items.add(SuggestionCell.Factory.of(
+                 formatString(R.string.CheckPhoneNumber, PhoneFormat.getInstance().format("+" + getUserConfig().getCurrentUser().phone)),
+                 replaceSingleTag(getString(R.string.CheckPhoneNumberInfo), () -> {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
+index cc9c6a82af..eb0fe0b173 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
+@@ -2931,6 +2931,9 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
+             return;
+         }
+         allowScreenshots = !isShowing || allowScreenshots;
++        if (desu.inugram.InuConfig.STREAMER_MODE.getValue()) {
++            allowScreenshots = false;
++        }
+         if (this.allowScreenshots != allowScreenshots) {
+             this.allowScreenshots = allowScreenshots;
+ 

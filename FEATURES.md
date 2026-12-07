@@ -64,6 +64,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE023 | mask app name on the server | removed | changed only what this device showed (2026-11-29) |
 | FE024 | estimated registration date | removed | guessed registration date of users; reason not recorded (4a4956924) (2026-10-22) |
 | FE025 | compact deleted archive view | removed | broken, with its diff toggle (2026-10-20) |
+| FE185 | streamer mode | active | one switch that blocks screen capture of the app, its viewers, sheets and dialogs, hides notification senders and text, and hides phone numbers; it wins over screenshots anywhere. popup menus can still be captured. off by default - *idea from [tele](https://github.com/gettele/android)* |
 
 ### unlocks & restrictions
 
@@ -547,7 +548,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (491)
+### patches: entinyGram (492)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -1042,6 +1043,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E489 | private-channel-preview | active | open a private channel from its invite link for reading and leave it on close |  |
 | E490 | chat-preview-sheet | active | optional bottom sheet chat preview on avatar long-press that sends no read, listened or watched receipts |  |
 | E491 | calculator | active | compute messages that start with = on the device before sending |  |
+| E492 | streamer-mode | active | streamer mode: secure windows, hidden notification content and phone numbers |  |
 
 ### patches: inugram (549)
 

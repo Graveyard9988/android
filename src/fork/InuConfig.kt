@@ -2131,6 +2131,9 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     val CALCULATOR = BoolItem("calculator", false)
 
     @JvmField
+    val STREAMER_MODE = BoolItem("streamer_mode", false)
+
+    @JvmField
     val FASTER_UPLOADS = BoolItem("faster_uploads", false)
 
     @JvmField
