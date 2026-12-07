@@ -14,6 +14,7 @@ object NewFeatureBadges {
         "ios-message-menu-swipe",
         "ghost-live-anonymous",
         "chat-preview-sheet",
+        "calculator",
     )
 
     val active: Boolean get() = SLUGS.isNotEmpty()

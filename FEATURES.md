@@ -187,6 +187,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE120 | live typing drafts | removed | disabled server side (2026-05-19) |
 | FE121 | yandex translate and yandex map preview | plugin | providers now come from plugins (2026-10-07) |
 | FE122 | lingo and transmart translate providers | removed | narrow language lists covered by other providers (2026-09-19) |
+| FE184 | calculator in messages | active | a message or caption like `=2+2*3` is sent as `2+2*3 = 8`, counted on the device; anything that is not a calculation goes as typed. off by default - *idea from [tele](https://github.com/gettele/android)* |
 
 ### media, camera & player
 
@@ -546,7 +547,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (490)
+### patches: entinyGram (491)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -1040,6 +1041,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E488 | send-video-2k | active | add a 2K step with a higher bitrate to the video quality slider |  |
 | E489 | private-channel-preview | active | open a private channel from its invite link for reading and leave it on close |  |
 | E490 | chat-preview-sheet | active | optional bottom sheet chat preview on avatar long-press that sends no read, listened or watched receipts |  |
+| E491 | calculator | active | compute messages that start with = on the device before sending |  |
 
 ### patches: inugram (549)
 

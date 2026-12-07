@@ -2128,6 +2128,9 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     val PREVIEW_PRIVATE_CHANNELS = BoolItem("preview_private_channels", false)
 
     @JvmField
+    val CALCULATOR = BoolItem("calculator", false)
+
+    @JvmField
     val FASTER_UPLOADS = BoolItem("faster_uploads", false)
 
     @JvmField
