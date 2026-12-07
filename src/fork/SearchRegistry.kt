@@ -1,6 +1,7 @@
 package desu.inugram
 
 import android.content.Intent
+import desu.inugram.callrec.CallRecordingSettingsActivity
 import desu.inugram.helpers.security.ParanoiaHelper
 import desu.inugram.helpers.security.PasscodeHelper
 import desu.inugram.ui.BookmarksManagerActivity
@@ -96,6 +97,7 @@ object SearchRegistry {
             add(CameraSoundSettingsActivity.PAGE)
             add(Schemas.MEDIA_VOICE_MUSIC.page)
             add(Schemas.MEDIA_CALLS.page)
+            add(CallRecordingSettingsActivity.PAGE)
             add(Schemas.PRIVACY.page)
             add(GhostModeSettingsActivity.PAGE)
             add(AntiDeletionSettingsActivity.PAGE)
