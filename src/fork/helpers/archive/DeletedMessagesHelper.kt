@@ -420,6 +420,6 @@ object DeletedMessagesHelper {
             LocaleController.getString(R.string.InuSaveDeletedMessages)
         }
         val bulletinFactory = if (activity != null) BulletinFactory.of(activity) else BulletinFactory.global()
-        bulletinFactory?.createSimpleBulletin(R.drawable.msg_delete, text)?.show()
+        bulletinFactory?.createSimpleBulletin(R.raw.ic_delete, text)?.show()
     }
 }
