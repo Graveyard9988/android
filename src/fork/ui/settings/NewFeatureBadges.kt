@@ -16,6 +16,7 @@ object NewFeatureBadges {
         "chat-preview-sheet",
         "calculator",
         "streamer-mode",
+        "merge-messages",
     )
 
     val active: Boolean get() = SLUGS.isNotEmpty()

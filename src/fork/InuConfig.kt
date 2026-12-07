@@ -2134,6 +2134,9 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     val STREAMER_MODE = BoolItem("streamer_mode", false)
 
     @JvmField
+    val MERGE_MESSAGES = BoolItem("merge_messages", false)
+
+    @JvmField
     val FASTER_UPLOADS = BoolItem("faster_uploads", false)
 
     @JvmField

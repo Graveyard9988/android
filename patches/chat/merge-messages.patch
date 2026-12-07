@@ -1,0 +1,49 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+index dadaf2dc8f..3a9d2c7f43 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+@@ -4501,6 +4501,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+         if (desu.inugram.helpers.plugins.telegram.PluginCompose.interceptParams(this, currentAccount, sendMessageParams)) return;
+         desu.inugram.helpers.UrlCleanerHelper.markPendingRedirects(sendMessageParams);
+         desu.inugram.helpers.chat.CalculatorHelper.apply(sendMessageParams);
++        if (desu.inugram.helpers.chat.MergeMessagesHelper.intercept(currentAccount, sendMessageParams)) return;
+         final SendMessageChatArguments sendMessageChatArguments = sendMessageParams.sendMessageChatArguments != null ?
+                 sendMessageParams.sendMessageChatArguments : SendMessageChatArguments.EMPTY;
+         String message = sendMessageParams.message;
+@@ -12530,6 +12531,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+ 
+     public static class SendMessageParams {
+         public int inu_messageId;
++        public boolean inu_mergeTyped;
++        public long inu_mergeTopic;
+         public String message;
+         public String caption;
+         public TLRPC.MessageMedia location;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+index 74a8e09206..a5b3f0466b 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+@@ -8067,6 +8067,14 @@ public class ChatActivityEnterView extends FrameLayout implements
+                 }
+             });
+         }
++        if (containsSendMessage && audioToSend == null && desu.inugram.helpers.chat.MergeMessagesHelper.canSendAsNew(currentAccount, dialog_id, parentFragment != null ? parentFragment.getTopicId() : 0)) {
++            options.add(R.drawable.msg_send, getString(R.string.InuSendAsNewMessage), () -> {
++                sentFromPreview = System.currentTimeMillis();
++                desu.inugram.helpers.chat.MergeMessagesHelper.sendAsNew(() -> dismissSendPreviewSent = !sendMessageInternal(true, 0, 0, 0, true));
++                AndroidUtilities.cancelRunOnUIThread(dismissSendPreview);
++                AndroidUtilities.runOnUIThread(dismissSendPreview, 500);
++            });
++        }
+         desu.inugram.helpers.chat.ChatInputMenuHelper.addPreviewTranslateItem(this, options);
+         options.setupSelectors();
+         if (sendWhenOnlineButton != null) {
+@@ -12814,6 +12822,8 @@ public class ChatActivityEnterView extends FrameLayout implements
+                     setWebPage(null, true);
+                     parentFragment.fallbackFieldPanel();
+                 }
++                params.inu_mergeTyped = true;
++                params.inu_mergeTopic = parentFragment != null ? parentFragment.getTopicId() : 0;
+                 SendMessagesHelper.getInstance(currentAccount).sendMessage(params);
+                 start = end + 1;
+             } while (end != text.length());

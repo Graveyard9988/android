@@ -3619,3 +3619,8 @@ message = "Compute messages that start with an equals sign before sending."
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-08T01:14:28+02:00"
 message = "Add a streamer mode that blocks capture and hides notification content and phone numbers."
+
+[patches."chat/merge-messages.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-08T01:17:08+02:00"
+message = "Merge consecutive own messages by editing the last one."

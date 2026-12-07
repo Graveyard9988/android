@@ -189,6 +189,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE121 | yandex translate and yandex map preview | plugin | providers now come from plugins (2026-10-07) |
 | FE122 | lingo and transmart translate providers | removed | narrow language lists covered by other providers (2026-09-19) |
 | FE184 | calculator in messages | active | a message or caption like `=2+2*3` is sent as `2+2*3 = 8`, counted on the device; anything that is not a calculation goes as typed. off by default - *idea from [tele](https://github.com/gettele/android)* |
+| FE186 | merge my messages | active | text typed within 2 minutes of your own last message is added to it by editing, so others get one bubble; the send menu can send it separately. not in channels, bots, secret chats, replies or paid chats. off by default - *ported from [tele](https://github.com/gettele/android)* |
 
 ### media, camera & player
 
@@ -548,7 +549,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (492)
+### patches: entinyGram (493)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -1044,6 +1045,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E490 | chat-preview-sheet | active | optional bottom sheet chat preview on avatar long-press that sends no read, listened or watched receipts |  |
 | E491 | calculator | active | compute messages that start with = on the device before sending |  |
 | E492 | streamer-mode | active | streamer mode: secure windows, hidden notification content and phone numbers |  |
+| E493 | merge-messages | active | append typed text to your own last message by editing it, with a send as new message entry |  |
 
 ### patches: inugram (549)
 
