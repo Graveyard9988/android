@@ -6,6 +6,7 @@ import android.view.View
 import androidx.core.content.edit
 import desu.inugram.InuConfig
 import desu.inugram.InuHooks
+import desu.inugram.callrec.CallRecordingSettingsActivity
 import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.icons.IconPackHelper
 import desu.inugram.ui.settings.fonts.FontsSettingsActivity
@@ -653,6 +654,7 @@ object Schemas {
             toggle(InuConfig.CALL_ROTATION, R.string.InuCallRotation, R.string.InuCallRotationInfo)
             toggle(InuConfig.DISABLE_CALL_PROXIMITY, R.string.InuDisableCallProximity, R.string.InuDisableCallProximityInfo)
             toggle(InuConfig.DISABLE_CALL_RATING, R.string.InuDisableCallRating, R.string.InuDisableCallRatingInfo)
+            link(R.string.InuCallRecording, R.drawable.entiny_phone, slug = "call-recording-open") { CallRecordingSettingsActivity() }
         }
     }
 

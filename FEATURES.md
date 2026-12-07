@@ -240,6 +240,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE147 | background service | active | optional always-on connection for on-time notifications, at a battery cost |
 | FE148 | notification fixes | active | topic settings stay scoped to their topic, in-app vibration switch takes effect, next and previous for voice messages in the media session |
 | FE149 | calls | active | rotate the call screen, keep the screen on by ignoring the proximity sensor |
+| FE191 | call recording | active | record 1:1 voice and video calls (m4a for audio, mp4 with a picture-in-picture when video is active) from a button on the call screen or automatically, notice to the other person in the chat, video quality and retention settings, recordings list with a player, off by default |
 | FE150 | audio | active | fix playback stuck on pause (miui and some dsps), no preloading or auto-play of the next track or voice message, remembered playback position for short videos and audio |
 
 ### proxy, plugins & performance
@@ -1070,6 +1071,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E509 | classic-channel-button | active | restore the classic bottom button in channels |  |
 | E510 | channel-deletion-archive | active | archive deleted posts cached in News and match deletion events to the correct channel |  |
 | E511 | stop-media-session | active | stop playback from system controls and remove the media notification when playback stops |  |
+| E503 | call-recording | active | hook call audio, video frames and the call screen so calls can be recorded |  |
 
 ### patches: inugram (549)
 
