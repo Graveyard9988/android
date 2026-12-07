@@ -1,0 +1,36 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+index 3b5fbacf18..004f1945f4 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+@@ -9230,6 +9230,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+             PipInstance.destroyPhotoViewer();
+         }
+         openedFullScreenVideo = false;
++        if (desu.inugram.helpers.media.PhotoViewerHelper.restoreRotation(parentActivity)) prevOrientation = -10;
+         PipInstance = Instance;
+         Instance = null;
+         switchingInlineMode = true;
+@@ -9657,6 +9658,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+             WindowManager wm = (WindowManager) parentActivity.getSystemService(Context.WINDOW_SERVICE);
+             wm.addView(windowView, windowLayoutParams);
+             onShowView();
++            desu.inugram.helpers.media.PhotoViewerHelper.forceRotation(parentActivity);
+             if (currentPlaceObject != null && !currentPlaceObject.keepImageReceiverVisible) {
+                 currentPlaceObject.imageReceiver.setVisible(false, false);
+             }
+@@ -17852,6 +17854,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+             containerView.setFocusable(false);
+             wm.addView(windowView, windowLayoutParams);
+             onShowView();
++            desu.inugram.helpers.media.PhotoViewerHelper.forceRotation(parentActivity);
+ 
+             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                 final OnBackInvokedDispatcher dispatcher = windowView.findOnBackInvokedDispatcher();
+@@ -18604,6 +18607,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+             fullscreenedByButton = 0;
+             wasRotated = false;
+         }
++        if (desu.inugram.helpers.media.PhotoViewerHelper.restoreRotation(parentActivity)) prevOrientation = -10;
+         if (!doneButtonPressed && !imagesArrLocals.isEmpty() && currentIndex >= 0 && currentIndex < imagesArrLocals.size()) {
+             Object entry = imagesArrLocals.get(currentIndex);
+             if (entry instanceof MediaController.MediaEditState) {

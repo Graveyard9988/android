@@ -433,6 +433,9 @@ object InuConfig {
     val ATTACH_SAVED_MESSAGES = BoolItem("attach_saved_messages", false)
 
     @JvmField
+    val VIEWER_FORCE_ROTATION = BoolItem("viewer_force_rotation", false)
+
+    @JvmField
     val ATTACH_CAMERA_RESOLUTION = IntItem("attach_camera_resolution", 0)
 
     @JvmField
