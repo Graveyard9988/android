@@ -1031,7 +1031,8 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E482 | light-navigation-bar-flag | active | keep dark system navigation buttons on light backgrounds: keep the legacy flag at startup and also request it through the window insets controller |  |
 | E484 | attach-saved-messages | active | pick Saved Messages items from the files tab of the attach menu |  |
 | E485 | viewer-force-rotation | active | follow the device rotation while the media viewer is open |  |
-| E483 | hidden-tabs-chats-position | active | open the Chats page when the bottom tabs are hidden even if another tab is first |  |
+| E486 | skip-unsent-date-scan | active | skip the date lookup over chat history when the chat has no unsent messages |  |
+| E487 | folder-tabs-bottom-fab | active | raise the floating buttons above bottom folder tabs that size themselves |  |
 
 ### patches: inugram (549)
 

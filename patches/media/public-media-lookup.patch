@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
-index 835319bb9e..15efd8e40e 100644
+index 835319bb9e..3396f909a3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
-@@ -261,6 +261,36 @@ public class FileLoader extends BaseController {
+@@ -261,6 +261,33 @@ public class FileLoader extends BaseController {
          return mediaDirs.get(type);
      }
  
@@ -13,10 +13,7 @@ index 835319bb9e..15efd8e40e 100644
 +            return new File("");
 +        }
 +        File res = new File(dir, fileName);
-+        if (res.exists()) {
-+            return res;
-+        }
-+        if (type != MEDIA_DIR_IMAGE && type != MEDIA_DIR_VIDEO) {
++        if (type != MEDIA_DIR_IMAGE && type != MEDIA_DIR_VIDEO || res.exists()) {
 +            return res;
 +        }
 +        File publicDir = mediaDirs.get(type == MEDIA_DIR_IMAGE ? MEDIA_DIR_IMAGE_PUBLIC : MEDIA_DIR_VIDEO_PUBLIC);
@@ -39,7 +36,7 @@ index 835319bb9e..15efd8e40e 100644
      public static File getDirectory(int type) {
          File dir = mediaDirs.get(type);
          if (dir == null && type != FileLoader.MEDIA_DIR_CACHE) {
-@@ -778,9 +808,15 @@ public class FileLoader extends BaseController {
+@@ -778,9 +805,15 @@ public class FileLoader extends BaseController {
          f = new File(getDirectory(MEDIA_DIR_IMAGE), fileName);
          if (f.exists()) return f;
  
@@ -55,7 +52,7 @@ index 835319bb9e..15efd8e40e 100644
          f = new File(getDirectory(MEDIA_DIR_FILES), fileName);
          if (f.exists()) return f;
  
-@@ -972,6 +1008,16 @@ public class FileLoader extends BaseController {
+@@ -972,6 +1005,16 @@ public class FileLoader extends BaseController {
                          }
                      }
  
@@ -72,7 +69,7 @@ index 835319bb9e..15efd8e40e 100644
                      if (saveCustomPath) {
                          operation.pathSaveData = new FilePathDatabase.PathData(documentId, dcId, type);
                      }
-@@ -1456,7 +1502,8 @@ public class FileLoader extends BaseController {
+@@ -1456,7 +1499,8 @@ public class FileLoader extends BaseController {
                  return new File(path);
              }
          }

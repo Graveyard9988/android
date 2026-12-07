@@ -1,0 +1,32 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
+index 51bd6bb9b6..0d43d47387 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
+@@ -10061,7 +10061,27 @@ public class MessagesStorage extends BaseController {
+         });
+     }
+ 
++    private boolean inu_hasUnsent(long dialogId, long threadMessageId) throws SQLiteException {
++        SQLiteCursor cursor = null;
++        try {
++            if (threadMessageId != 0) {
++                cursor = database.queryFinalized(String.format(Locale.US, "SELECT 1 FROM messages_topics WHERE uid = %d AND topic_id = %d AND mid < 0 LIMIT 1", dialogId, threadMessageId));
++            } else {
++                cursor = database.queryFinalized(String.format(Locale.US, "SELECT 1 FROM messages_v2 WHERE uid = %d AND mid < 0 LIMIT 1", dialogId));
++            }
++            return cursor.next();
++        } finally {
++            if (cursor != null) {
++                cursor.dispose();
++            }
++        }
++    }
++
+     private int inu_queryPositiveMessages(String aggregate, long dialogId, long threadMessageId, int fromMid, int toMid) throws SQLiteException {
++        // entiny: the date bounds only filter unsent (negative id) messages, without any the table scan is wasted
++        if (aggregate.endsWith("(date)") && !inu_hasUnsent(dialogId, threadMessageId)) {
++            return 0;
++        }
+         SQLiteCursor cursor = null;
+         try {
+             if (threadMessageId != 0) {

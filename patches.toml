@@ -3584,3 +3584,8 @@ message = "Pick Saved Messages items from the files tab of the attach menu."
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-08T00:36:45+02:00"
 message = "Follow the device rotation while the media viewer is open."
+
+[patches."storage/skip-unsent-date-scan.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-08T00:36:47+02:00"
+message = "Skip the date lookup over chat history when the chat has no unsent messages."

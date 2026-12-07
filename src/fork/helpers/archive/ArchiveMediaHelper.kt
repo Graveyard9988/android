@@ -680,23 +680,24 @@ object ArchiveMediaHelper {
     private fun restoreToStockPath(owner: Owner, archived: File, stock: File): File {
         if (!owner.isCurrent()) return stock
         if (stock.path.isEmpty() || archived.length() > RESTORE_MAX_BYTES) return archived
-        if (Thread.currentThread() === android.os.Looper.getMainLooper().thread) {
-            mediaQueue.postRunnable { if (owner.isCurrent() && !stock.exists()) restoreToStockPath(owner, archived, stock) }
-            return archived
-        }
+        // entiny: history loading waits on this path, copy in the background
+        mediaQueue.postRunnable { if (owner.isCurrent() && !stock.exists()) copyToStockPath(owner, archived, stock) }
+        return archived
+    }
+
+    private fun copyToStockPath(owner: Owner, archived: File, stock: File) {
         val temporary = File(stock.parentFile, "${stock.name}.${java.util.UUID.randomUUID()}.partial")
-        return try {
+        try {
             stock.parentFile?.mkdirs()
             val copied = archived.inputStream().use { input ->
                 temporary.outputStream().use { copyWhileCurrent(owner, input, it) }
             }
-            if (!copied) return stock
+            if (!copied) return
             check(temporary.length() == archived.length() && temporary.length() > 0)
-            if (!owner.isCurrent() || stock.exists()) return stock
+            if (!owner.isCurrent() || stock.exists()) return
             check(temporary.renameTo(stock))
-            stock
         } catch (e: Throwable) {
-            archived
+            android.util.Log.e(TAG, "restore to stock path failed", e)
         } finally {
             temporary.delete()
         }

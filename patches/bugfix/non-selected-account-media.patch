@@ -12,10 +12,10 @@ index b13bb88980..cce7e7c3ff 100644
          if (f != null && f.exists()) {
              if (parentFragment != null && f.getName().toLowerCase().endsWith("attheme")) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
-index 15efd8e40e..0ffaea9e8e 100644
+index 3396f909a3..b7ab1d48f8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
-@@ -1497,7 +1497,7 @@ public class FileLoader extends BaseController {
+@@ -1494,7 +1494,7 @@ public class FileLoader extends BaseController {
              return new File("");
          }
          if (documentId != 0) {
