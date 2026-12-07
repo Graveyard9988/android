@@ -178,7 +178,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE112 | return after a pinned jump | active | the down button takes you back to where you were reading after jumping to a pinned message |
 | FE113 | no confirmation for links | active | external links open without the "Open link" dialog |
 | FE114 | zalgo filter | active | strips stacked combining marks (glitch text) from message text and captions, under chats and messages, formatting; the original message is not changed |
-| FE177 | no-quote forward next to forward in the selection bar | active | optional top-bar No-Quote forward button beside Forward in message selection mode (off by default, hides the duplicate overflow entry) - *inspired by Novagram (azadevs), PR #121 (Graveyard9988)* |
+| FE182 | no-quote forward next to forward in the selection bar | active | optional top-bar No-Quote forward button beside Forward in message selection mode (off by default, hides the duplicate overflow entry) - *inspired by Novagram (azadevs), PR #121 (Graveyard9988)* |
 | FE115 | forward pro | removed | full-screen forward editor; too hard to maintain (2026-11-29) |
 | FE116 | custom edited and deleted marks | plugin | moved to a [plugin](https://github.com/entinyGram/plugins/tree/main/plugins/features/custom-marks) (2026-11-13) |
 | FE117 | emoji picker in name fields | removed | dropped in the 13.2.1 rebase (2026-11-08) |
