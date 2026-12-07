@@ -225,11 +225,13 @@ object InuHooks {
     @JvmStatic
     fun preInit(context: Context) {
         CrashReporter.install()
+        desu.inugram.helpers.proxy.ProxySubscriptionConfig.register()
         InuConfig.load(context)
         AndroidUtilities.inu_applyTabletMode(InuConfig.TABLET_MODE.value)
         SafeModeHelper.init(context)
         CrashReporter.collectNativeExit(context)
         desu.inugram.helpers.proxy.CensorshipHelper.init()
+        desu.inugram.helpers.proxy.ProxySubscriptionHelper.init()
     }
 
     /**

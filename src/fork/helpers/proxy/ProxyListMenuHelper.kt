@@ -23,12 +23,14 @@ object ProxyListMenuHelper {
     private const val MENU_PING_ALL = 104
     private const val MENU_DELETE_FAILED = 105
     private const val MENU_DELETE_ALL = 106
+    private const val MENU_SUBSCRIPTIONS = 107
 
     @JvmStatic
     fun create(actionBar: SimpleActionBar?): ActionBarMenuItem? {
         if (!InuConfig.PROXY_LIST_MENU.value || actionBar == null) return null
         val item = actionBar.createMenu().addItem(MENU_MORE, R.drawable.ic_ab_other)
         item.contentDescription = LocaleController.getString(R.string.AccDescrMoreOptions)
+        item.addSubItem(MENU_SUBSCRIPTIONS, R.drawable.msg_retry, LocaleController.getString(R.string.InuProxySubscriptions))
         item.addSubItem(MENU_IMPORT, R.drawable.msg_addbot, LocaleController.getString(R.string.InuProxyImportFromClipboard))
         item.addSubItem(MENU_COPY_ALL, R.drawable.msg_copy, LocaleController.getString(R.string.InuCopyAllProxies))
         item.addSubItem(MENU_SHARE_ALL, R.drawable.msg_share, LocaleController.getString(R.string.InuShareAllProxies))
@@ -57,6 +59,7 @@ object ProxyListMenuHelper {
         onDeleted: Utilities.Callback<Boolean>,
     ): Boolean {
         when (id) {
+            MENU_SUBSCRIPTIONS -> ProxySubscriptionMenuHelper.openManager(fragment)
             MENU_IMPORT -> ProxyImportHelper.importFromClipboard(fragment)
             MENU_COPY_ALL -> {
                 if (AndroidUtilities.addToClipboard(links(list)) && AndroidUtilities.shouldShowClipboardToast()) {

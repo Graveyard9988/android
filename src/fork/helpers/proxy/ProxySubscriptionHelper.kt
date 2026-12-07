@@ -1,0 +1,284 @@
+package desu.inugram.helpers.proxy
+
+import android.net.Uri
+import android.util.Base64
+import desu.inugram.helpers.Http
+import org.json.JSONArray
+import org.json.JSONObject
+import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.FileLog
+import org.telegram.messenger.NotificationCenter
+import org.telegram.messenger.SharedConfig
+import org.telegram.messenger.Utilities
+import org.telegram.utils.proxy.ProxySettings
+import java.util.UUID
+import java.util.concurrent.atomic.AtomicBoolean
+
+// entiny: one subscription row. proxyLinks remembers which proxies this subscription owns,
+// so a replace refresh drops exactly those and leaves hand-added proxies alone.
+class ProxySubscription(
+    val id: String,
+    val url: String,
+    var enabled: Boolean = true,
+    var lastRefresh: Long = 0L,
+    var lastError: String? = null,
+    var lastCount: Int = 0,
+    val proxyLinks: MutableSet<String> = linkedSetOf(),
+) {
+    fun toJson(): JSONObject {
+        val obj = JSONObject()
+        obj.put("id", id)
+        obj.put("url", url)
+        obj.put("enabled", enabled)
+        obj.put("lastRefresh", lastRefresh)
+        obj.put("lastError", lastError ?: JSONObject.NULL)
+        obj.put("lastCount", lastCount)
+        obj.put("links", JSONArray(proxyLinks.toList()))
+        return obj
+    }
+
+    companion object {
+        fun fromJson(obj: JSONObject): ProxySubscription {
+            val links = linkedSetOf<String>()
+            val arr = obj.optJSONArray("links")
+            if (arr != null) {
+                for (i in 0 until arr.length()) {
+                    val link = arr.optString(i)
+                    if (link.isNotEmpty()) links.add(link)
+                }
+            }
+            val error = obj.optString("lastError")
+            return ProxySubscription(
+                id = obj.optString("id"),
+                url = obj.optString("url"),
+                enabled = obj.optBoolean("enabled", true),
+                lastRefresh = obj.optLong("lastRefresh", 0L),
+                lastError = if (error.isEmpty() || error == "null") null else error,
+                lastCount = obj.optInt("lastCount", 0),
+                proxyLinks = links,
+            )
+        }
+    }
+}
+
+// entiny: subscription urls hold mtproto proxy links. fetched over http(s), decoded (plain or
+// base64), parsed with the stock ProxySettings.fromUri and folded into SharedConfig.proxyList.
+// network runs on globalQueue; list changes and bulletins bounce back to the ui thread.
+object ProxySubscriptionHelper {
+    private const val CONNECT_TIMEOUT = 15000
+    private const val READ_TIMEOUT = 20000
+    private const val MAX_BODY = 512 * 1024
+    private const val MIN_INTERVAL = 15 * 60 * 1000L
+    private const val FIRST_DELAY = 8000L
+
+    @Volatile
+    private var cache: MutableList<ProxySubscription>? = null
+    private val refreshing = AtomicBoolean(false)
+    private val autoTick = Runnable { tick() }
+
+    @JvmStatic
+    fun init() {
+        if (!ProxySubscriptionConfig.ENABLED.value) return
+        schedule(FIRST_DELAY)
+    }
+
+    @Synchronized
+    fun all(): List<ProxySubscription> = load().toList()
+
+    @Synchronized
+    fun add(rawUrl: String): ProxySubscription? {
+        val url = rawUrl.trim()
+        if (!isHttp(url)) return null
+        val list = load()
+        if (list.any { it.url.equals(url, ignoreCase = true) }) return null
+        val sub = ProxySubscription(UUID.randomUUID().toString(), url)
+        list.add(sub)
+        persist()
+        return sub
+    }
+
+    @Synchronized
+    fun remove(id: String, dropProxies: Boolean) {
+        val list = load()
+        val sub = list.firstOrNull { it.id == id } ?: return
+        if (dropProxies) removeOwned(sub)
+        list.remove(sub)
+        persist()
+    }
+
+    // id == null refreshes every enabled subscription; onDone(added, error) runs on the ui thread
+    fun refresh(id: String?, onDone: ((Int, String?) -> Unit)?) {
+        if (!refreshing.compareAndSet(false, true)) {
+            if (onDone != null) AndroidUtilities.runOnUIThread { onDone(0, "busy") }
+            return
+        }
+        val targets = synchronized(this) {
+            load().filter { (id == null && it.enabled) || it.id == id }
+        }
+        Utilities.globalQueue.postRunnable {
+            var added = 0
+            var error: String? = null
+            for (sub in targets) {
+                try {
+                    added += refreshOne(sub)
+                } catch (e: Throwable) {
+                    val msg = e.message ?: e.javaClass.simpleName
+                    if (error == null) error = msg
+                    synchronized(this) { sub.lastError = msg }
+                    FileLog.e("proxy subscription failed: " + sub.url + " " + msg)
+                }
+            }
+            synchronized(this) { persist() }
+            val total = added
+            val firstError = error
+            AndroidUtilities.runOnUIThread {
+                if (total > 0) {
+                    NotificationCenter.getGlobalInstance()
+                        .postNotificationName(NotificationCenter.proxySettingsChanged)
+                }
+                refreshing.set(false)
+                onDone?.invoke(total, firstError)
+            }
+        }
+    }
+
+    // returns how many NEW proxies this subscription contributed to SharedConfig.proxyList
+    private fun refreshOne(sub: ProxySubscription): Int {
+        val text = decode(fetch(sub.url))
+        val parsed = linkedSetOf<ProxySettings>()
+        for (raw in text.lineSequence()) {
+                val line = raw.trim()
+                if (line.isEmpty()) continue
+                val settings = ProxySettings.fromUri(Uri.parse(line)) ?: continue
+                if (settings.isValid) parsed.add(settings)
+            }
+
+            SharedConfig.loadProxyList()
+            val merge = ProxySubscriptionConfig.MERGE.value
+            synchronized(this) {
+                if (!merge) removeOwned(sub)
+                val known = SharedConfig.proxyList.mapTo(HashSet()) { it.settings }
+                val fresh = mutableListOf<SharedConfig.ProxyInfo>()
+                val newLinks = linkedSetOf<String>()
+                for (settings in parsed) {
+                    newLinks.add(settings.link)
+                    if (!known.add(settings)) continue
+                    fresh.add(SharedConfig.ProxyInfo(settings))
+                }
+                if (fresh.isNotEmpty()) {
+                    SharedConfig.proxyList.addAll(0, fresh)
+                    SharedConfig.saveProxyList()
+                }
+                if (merge) {
+                    sub.proxyLinks.addAll(newLinks)
+                } else {
+                    sub.proxyLinks.clear()
+                    sub.proxyLinks.addAll(newLinks)
+                }
+                sub.lastRefresh = System.currentTimeMillis()
+                sub.lastError = null
+                sub.lastCount = parsed.size
+                return fresh.size
+            }
+    }
+
+    // delete proxies owned by this subscription and not shared with another one
+    private fun removeOwned(sub: ProxySubscription) {
+        if (sub.proxyLinks.isEmpty()) return
+        val others = HashSet<String>()
+        for (s in load()) if (s.id != sub.id) others.addAll(s.proxyLinks)
+        SharedConfig.loadProxyList()
+        for (info in SharedConfig.proxyList.toList()) {
+            val link = info.settings.link
+            if (link in sub.proxyLinks && link !in others) SharedConfig.deleteProxy(info)
+        }
+        sub.proxyLinks.clear()
+    }
+
+    private fun fetch(url: String): String {
+        if (!isHttp(url)) throw IllegalArgumentException("not http(s)")
+        val resp = Http.request(
+            url = url,
+            method = "GET",
+            headers = mapOf("User-Agent" to "entinyGram-proxy-sub"),
+            connectTimeout = CONNECT_TIMEOUT,
+            readTimeout = READ_TIMEOUT,
+        )
+        if (resp.code !in 200..299) throw IllegalStateException("http " + resp.code)
+        if (resp.body.length > MAX_BODY) throw IllegalStateException("response too large")
+        return resp.body
+    }
+
+    // body is either links one per line, or a base64 blob of the same
+    private fun decode(body: String): String {
+        val trimmed = body.trim()
+        if (looksLikeLinks(trimmed)) return trimmed
+        val compact = trimmed.replace("\n", "").replace("\r", "").replace(" ", "")
+        val flags = Base64.DEFAULT or Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING
+        val decoded = try {
+            String(Base64.decode(compact, flags), Charsets.UTF_8)
+        } catch (_: Throwable) {
+            null
+        }
+        return if (decoded != null && looksLikeLinks(decoded)) decoded else trimmed
+    }
+
+    private fun looksLikeLinks(text: String) =
+        text.contains("tg://proxy") || text.contains("/proxy?")
+
+    private fun isHttp(url: String): Boolean {
+        val lower = url.lowercase()
+        return lower.startsWith("http://") || lower.startsWith("https://")
+    }
+
+    fun onAutoSettingsChanged() {
+        AndroidUtilities.cancelRunOnUIThread(autoTick)
+        if (ProxySubscriptionConfig.ENABLED.value && ProxySubscriptionConfig.AUTO.value) {
+            schedule(intervalMs())
+        }
+    }
+
+    private fun schedule(delay: Long) {
+        if (!ProxySubscriptionConfig.ENABLED.value) return
+        AndroidUtilities.cancelRunOnUIThread(autoTick)
+        AndroidUtilities.runOnUIThread(autoTick, delay.coerceAtLeast(1000L))
+    }
+
+    private fun tick() {
+        if (!ProxySubscriptionConfig.ENABLED.value) return
+        if (ProxySubscriptionConfig.AUTO.value) {
+            refresh(null, null)
+            schedule(intervalMs())
+        }
+    }
+
+    private fun intervalMs(): Long {
+        val h = ProxySubscriptionConfig.INTERVAL_H.value.coerceAtLeast(1)
+        return (h * 3600L * 1000L).coerceAtLeast(MIN_INTERVAL)
+    }
+
+    @Synchronized
+    private fun load(): MutableList<ProxySubscription> {
+        val existing = cache
+        if (existing != null) return existing
+        val list = mutableListOf<ProxySubscription>()
+        val raw = ProxySubscriptionConfig.STORE.value
+        if (raw.isNotEmpty()) {
+            try {
+                val arr = JSONArray(raw)
+                for (i in 0 until arr.length()) list.add(ProxySubscription.fromJson(arr.getJSONObject(i)))
+            } catch (e: Throwable) {
+                FileLog.e(e)
+            }
+        }
+        cache = list
+        return list
+    }
+
+    @Synchronized
+    private fun persist() {
+        val arr = JSONArray()
+        cache?.forEach { arr.put(it.toJson()) }
+        ProxySubscriptionConfig.STORE.value = arr.toString()
+    }
+}
