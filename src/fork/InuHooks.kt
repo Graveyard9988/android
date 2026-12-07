@@ -263,6 +263,7 @@ object InuHooks {
             }
         }
         if (BuildConfig.INU_BUILD_TYPE == "debug") SearchRegistry.verifySlugs()
+        desu.inugram.helpers.chat.ChannelPreviewHelper.leaveLeftovers()
         // #if PLUGINS
         PluginManager.init(context)
         // #endif

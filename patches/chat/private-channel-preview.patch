@@ -1,0 +1,44 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 1390eb136b..4879810ca6 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -3472,6 +3472,7 @@ public class ChatActivity extends BaseFragment implements
+         TranscribeButton.stopLocal(dialog_id); // [DICTATION] on-device transcriptions of this chat's voice messages
+         getMessagesController().setSkipPeerDialogOnLoad(classGuid, false);
+         super.onFragmentDestroy();
++        desu.inugram.helpers.chat.ChannelPreviewHelper.onDestroyed(this);
+         if (chatMode == inu_MODE_PLUGIN_HISTORY) {
+             desu.inugram.helpers.plugins.ui.PluginChatHistory.onDestroyed(this);
+         }
+@@ -8978,6 +8979,7 @@ public class ChatActivity extends BaseFragment implements
+             if (getParentActivity() == null || pullingDownOffset != 0) {
+                 return;
+             }
++            if (desu.inugram.helpers.chat.ChannelPreviewHelper.keep(this)) return;
+             if (chatMode == inu_MODE_ARCHIVE) {
+                 desu.inugram.helpers.archive.ArchiveChatHistory.onButtonClick(this);
+             } else if (chatMode == MODE_SAVED) {
+@@ -30528,6 +30530,11 @@ public class ChatActivity extends BaseFragment implements
+ 
+ 
+ 
++        if (desu.inugram.helpers.chat.ChannelPreviewHelper.isPreview(this)) {
++            bottomOverlayChatText.setText(LocaleController.getString(R.string.ChannelJoinNoCaps));
++            bottomOverlayChatText.setEnabled(true);
++            accentTextButton = true;
++        }
+         bottomOverlayChatText.setTextColorKey(accentTextButton ? (NonIslandHelper.chatElements() ? Theme.key_featuredStickers_addButton : Theme.key_featuredStickers_buttonText) : Theme.key_glass_defaultText);
+ 
+         if (desu.inugram.InuConfig.HIDE_PROFILE_GIFT_BUTTON.getValue()) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
+index fdc26d48c0..4007bbd698 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
+@@ -5198,6 +5198,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+                                 });
+                             } else {
+                                 BaseFragment fragment = mainFragmentsStack.get(mainFragmentsStack.size() - 1);
++                                if (!desu.inugram.helpers.chat.ChannelPreviewHelper.offer(intentAccount, invite, group, fragment))
+                                 fragment.showDialog(new JoinGroupAlert(LaunchActivity.this, invite, group, fragment, (fragment instanceof ChatActivity ? ((ChatActivity) fragment).themeDelegate : null)));
+                             }
+                         } else if (error != null && error.text.startsWith("INVITE_HASH_EXPIRED") && getSafeLastFragment() != null) {
