@@ -2137,6 +2137,9 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     val MERGE_MESSAGES = BoolItem("merge_messages", false)
 
     @JvmField
+    val MESSAGE_SHOT = BoolItem("message_shot", false)
+
+    @JvmField
     val FASTER_UPLOADS = BoolItem("faster_uploads", false)
 
     @JvmField

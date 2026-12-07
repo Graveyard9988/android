@@ -17,6 +17,7 @@ object NewFeatureBadges {
         "calculator",
         "streamer-mode",
         "merge-messages",
+        "message-shot",
     )
 
     val active: Boolean get() = SLUGS.isNotEmpty()
