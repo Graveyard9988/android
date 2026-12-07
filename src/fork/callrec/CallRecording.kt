@@ -6,6 +6,7 @@ import android.widget.Toast
 import desu.inugram.InuConfig
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
+import org.telegram.messenger.ChatObject
 import org.telegram.messenger.FileLog
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
@@ -41,10 +42,13 @@ object CallRecording {
         }
     }
 
+    private class Target(val peerId: Long, val name: String, val isGroup: Boolean, val notify: Boolean)
+
     private var callId = 0L
     private var account = 0
     private var peerId = 0L
     private var peerName = ""
+    private var noticeAllowed = true
     private var didStartOnce = false
     private var noticeSentForCall = 0L
     private var asking = false
@@ -67,11 +71,23 @@ object CallRecording {
         for (l in ArrayList(listeners)) l.onCallRecordingChanged()
     }
 
+    private fun targetOf(service: VoIPService): Target? {
+        val chat = service.chat
+        if (chat != null) {
+            if (service.groupCall == null) return null
+            return Target(-chat.id, chat.title.orEmpty(), true, !ChatObject.isChannelAndNotMegaGroup(chat))
+        }
+        val user = service.user ?: return null
+        return Target(user.id, UserObject.getUserName(user), false, true)
+    }
+
+    private fun callKeyOf(service: VoIPService): Long = if (service.chat != null) service.groupCallID else service.callID
+
     @JvmStatic
     fun isAvailable(service: VoIPService?): Boolean {
         if (isRecording()) return true
         if (service == null || !InuConfig.CALL_REC_ENABLED.value) return false
-        if (service.user == null || service.chat != null) return false
+        if (targetOf(service) == null) return false
         return isStateAllowed(service.callState, service.isOutgoing)
     }
 
@@ -93,7 +109,7 @@ object CallRecording {
         AndroidUtilities.runOnUIThread {
             val live = VoIPService.getSharedInstance()
             if (live !== service) return@runOnUIThread
-            val id = service.callID
+            val id = callKeyOf(service)
             if (id != callId) {
                 callId = id
                 didStartOnce = false
@@ -168,12 +184,13 @@ object CallRecording {
 
     private fun start(service: VoIPService) {
         if (isRecording()) return
-        val user = service.user ?: return
+        val target = targetOf(service) ?: return
 
         recoverLeftovers()
         account = service.account
-        peerId = user.id
-        peerName = UserObject.getUserName(user)
+        peerId = target.peerId
+        peerName = target.name
+        noticeAllowed = target.notify
         val name = peerName
         val startDate = System.currentTimeMillis()
         val rec = CallAudioRecorder(
@@ -184,7 +201,7 @@ object CallRecording {
 
         val quality = CallRecordingQuality.current()
         var video: CallVideoRecorder? = null
-        if (quality.recordsVideo) {
+        if (quality.recordsVideo && !target.isGroup) {
             val partial = CallRecordingStorage.newPartialFile(CallRecordingStorage.VIDEO_EXTENSION)
             video = CallVideoRecorder(partial, quality.width, quality.height, quality.framesPerSecond, quality.bitRate) { rec.timelineStartNs }
             try {
@@ -278,7 +295,7 @@ object CallRecording {
     }
 
     private fun sendNoticeIfNeeded() {
-        if (noticeSentForCall == callId || peerId == 0L) return
+        if (!noticeAllowed || noticeSentForCall == callId || peerId == 0L) return
         noticeSentForCall = callId
         try {
             val params = SendMessagesHelper.SendMessageParams.of(
