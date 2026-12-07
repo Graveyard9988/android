@@ -225,6 +225,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE143 | extra pinned chats slider | removed | local pins are unlimited now (2026-11-29) |
 | FE144 | offset for bottom bar | removed | had no effect (2026-11-26) |
 | FE145 | raise fab buttons | removed | had no effect (2026-11-17) |
+| FE183 | chat preview sheet | active | long-press a chat avatar to read the chat in a scrollable bottom sheet with older messages and live updates; nothing is marked as read, listened or watched. off by default - *ported from [Novagram](https://github.com/Novagramorg/android) (@azadevs)* |
 
 ### notifications & calls
 
@@ -545,7 +546,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (489)
+### patches: entinyGram (490)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -1038,6 +1039,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E487 | folder-tabs-bottom-fab | active | raise the floating buttons above bottom folder tabs that size themselves |  |
 | E488 | send-video-2k | active | add a 2K step with a higher bitrate to the video quality slider |  |
 | E489 | private-channel-preview | active | open a private channel from its invite link for reading and leave it on close |  |
+| E490 | chat-preview-sheet | active | optional bottom sheet chat preview on avatar long-press that sends no read, listened or watched receipts |  |
 
 ### patches: inugram (549)
 

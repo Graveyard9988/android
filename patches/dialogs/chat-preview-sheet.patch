@@ -1,0 +1,28 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+index 9ad0d108c8..022cbf86e4 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+@@ -12729,6 +12729,9 @@ public class MessagesController extends BaseController implements NotificationCe
+         if (desu.inugram.helpers.security.SelfDestructHelper.shouldSkipViewed(messageObject)) {
+             return;
+         }
++        if (desu.inugram.helpers.dialogs.ChatPreviewSheetHelper.shouldSkipContentRead(messageObject)) {
++            return;
++        }
+         ArrayList<Integer> arrayList = new ArrayList<>();
+         if (desu.inugram.helpers.DebugLogUtils.isEnabled()) {
+             FileLog.d("InuMn mark content read did=" + messageObject.getDialogId() + " mid=" + messageObject.getId() + " mentioned=" + messageObject.messageOwner.mentioned + " from " + desu.inugram.helpers.DebugLogUtils.getCaller());
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
+index faf62ed6d8..addd89b636 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
+@@ -270,6 +270,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+             if (desu.inugram.helpers.dialogs.CommunityDisplayHelper.handleAvatarLongPress(DialogCell.this, parentFragment, currentAccount)) {
+                 return;
+             }
++            if (desu.inugram.helpers.dialogs.ChatPreviewSheetHelper.handleAvatarLongPress(DialogCell.this, parentFragment, currentAccount)) {
++                return;
++            }
+             delegate.showChatPreview(DialogCell.this);
+         }
+     };
