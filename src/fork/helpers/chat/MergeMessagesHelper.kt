@@ -5,6 +5,7 @@ import desu.inugram.helpers.security.GhostScheduleHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ChatObject
 import org.telegram.messenger.DialogObject
+import org.telegram.messenger.MediaDataController
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.SendMessageChatArguments
@@ -88,6 +89,8 @@ object MergeMessagesHelper {
             chains[key] = chain
             sendEdit(chain)
         }
+        // entiny: stock clears the draft inside the send this one skips
+        MediaDataController.getInstance(account).cleanDraft(params.peer, (params.replyToTopMsg?.id ?: 0).toLong(), false)
         return true
     }
 
@@ -217,10 +220,14 @@ object MergeMessagesHelper {
             it.message = text
             it.entities = entities
         }
-        if (chain.delivered < chain.parts.size) {
+        if (chain.delivered == chain.parts.size) {
+            chains.remove(chain.key)
+        } else if (lastMessage(chain.key)?.id == chain.messageId) {
             sendEdit(chain)
         } else {
+            // entiny: someone wrote meanwhile, appending now would put the text above their message
             chains.remove(chain.key)
+            sendSeparately(chain)
         }
     }
 
