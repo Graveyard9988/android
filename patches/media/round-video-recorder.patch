@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
-index 6d1ab6719c..5e583b878b 100644
+index 6d1ab6719c..eb59c06bdf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
 @@ -62,7 +62,6 @@ import java.util.ArrayList;
@@ -47,20 +47,21 @@ index 6d1ab6719c..5e583b878b 100644
          buttonsLayout.addView(flashButton, LayoutHelper.createLinear(44, 44));
          flashButton.setOnClickListener(view -> toggleFlash());
  
-+        inu_controls = new desu.inugram.helpers.chat.RoundCameraControls(() -> session);
++        inu_controls = new desu.inugram.helpers.chat.RoundCameraControls(this, cameraContainer, resourcesProvider, () -> session);
 +
          buttonIconSize = dp(isNewDesign ? 24 : 28);
          switchCameraDrawable = new RLottieDrawable(
                  R.raw.roundcamera_flip,
-@@ -337,7 +334,6 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+@@ -337,7 +334,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
      public void destroy(boolean async) {
          setRecordingUiFrameClockActive(false);
          cancelCameraFlipAnimation();
 -        if (zoomResetAnimator != null) zoomResetAnimator.cancel();
++        if (inu_controls != null) inu_controls.release();
          if (session != null && isSendFinishing()) {
              // The output is still being produced: the session keeps finishing on its own and
              // the message is sent from onCompleted, so neither the session nor the upload goes.
-@@ -395,14 +391,14 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+@@ -395,14 +392,14 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
          progressView.setProgress(0f);
          showInitialPlaceholder();
          upload = new TelegramRoundVideoUpload(currentAccount, secretChat);
@@ -79,25 +80,40 @@ index 6d1ab6719c..5e583b878b 100644
                  .setCompositionEnabled(SharedSettings.roundVideoComposition.get())
                  .setAppendOnlyOutput(secretChat)
                  .setListener(sessionListener)
-@@ -769,9 +765,6 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+@@ -769,9 +766,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
              if (info.isPreviewPlaying() && getWindowVisibility() != VISIBLE) {
                  AndroidUtilities.runOnUIThread(InstantCameraView2.this::pauseForHiddenWindow);
              }
 -            zoomProgress = info.getZoomProgress();
 -            inu_syncZoomSlider();
 -            RoundRecorderHelper.setSliderVisible(inu_zoomSlider, info.getState() == RoundVideoSession.State.RECORDING);
++            if (inu_controls != null) inu_controls.onState(info, previous);
          }
  
          @Override
-@@ -783,7 +776,6 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+@@ -783,11 +778,12 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
                  SharedSettings.roundVideoLastCamera.set(cameraCapabilities.getActiveFacing());
              }
              updateButtons();
 -            inu_syncZoomSlider();
++            if (inu_controls != null) inu_controls.onCapabilities(cameraCapabilities);
          }
  
          @Override
-@@ -1072,7 +1064,6 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+         public void onCameraSwitchStarted(@NonNull RoundVideoSession.CameraFacing facing) {
++            if (inu_controls != null) inu_controls.onSwitchStarted();
+             startCameraFlipAnimation(facing);
+         }
+ 
+@@ -796,6 +792,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+             cameraFlipSessionReady = true;
+             FileLog.d("RoundVideo camera flip session ready: facing=" + facing
+                     + ", elapsedMs=" + getCameraFlipElapsedMs());
++            if (inu_controls != null) inu_controls.onSwitchCompleted();
+             maybeFinishCameraFlip();
+         }
+ 
+@@ -1072,7 +1069,6 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
              return false;
          }
          if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
@@ -105,7 +121,7 @@ index 6d1ab6719c..5e583b878b 100644
              pinchZoomActive = false;
              zoomPointerId1 = event.getPointerId(0);
              zoomPointerId2 = -1;
-@@ -1088,7 +1079,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+@@ -1088,7 +1084,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
              zoomPointerId2 = event.getPointerId(1);
              pinchStartDistance = pointerDistance(event, 0, 1);
              pinchZoomActive = pinchStartDistance > 0f;
@@ -114,7 +130,7 @@ index 6d1ab6719c..5e583b878b 100644
              return true;
          }
          if (event.getActionMasked() == MotionEvent.ACTION_MOVE && pinchZoomActive) {
-@@ -1098,8 +1089,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+@@ -1098,8 +1094,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
                  finishZoomGesture();
                  return true;
              }
@@ -124,7 +140,7 @@ index 6d1ab6719c..5e583b878b 100644
              return true;
          }
          if (event.getActionMasked() == MotionEvent.ACTION_POINTER_UP && pinchZoomActive) {
-@@ -1127,39 +1117,9 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+@@ -1127,39 +1122,9 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
      private void finishZoomGesture() {
          if (!pinchZoomActive) return;
          pinchZoomActive = false;

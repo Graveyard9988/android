@@ -2,6 +2,7 @@ package desu.inugram.ui.settings
 
 import android.view.View
 import desu.inugram.InuConfig
+import desu.inugram.helpers.chat.RoundRecorderHelper
 import desu.inugram.SearchRegistry
 import desu.inugram.helpers.InuUtils
 import org.telegram.messenger.LocaleController
@@ -54,7 +55,7 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
             UItem.asButton(
                 BUTTON_ROUND_VIDEO_RESOLUTION,
                 LocaleController.getString(R.string.RoundVideoOutputResolution),
-                SharedSettings.roundVideoOutputResolution.get().size.toString() + "p",
+                RoundRecorderHelper.roundSafeResolution(SharedSettings.roundVideoOutputResolution.get()).size.toString() + "p",
             )
         )
         items.add(UItem.asButton(BUTTON_ROUND_CAMERA_RESOLUTION, LocaleController.getString(R.string.RoundVideoCameraResolution), roundCameraResolutionLabel(SharedSettings.roundVideoCameraResolution.get())))
@@ -69,6 +70,14 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
                 R.string.InuRoundRecorderMirrorFrontInfo,
                 InuConfig.ROUND_RECORDER_MIRROR_FRONT.value
             )
+        items.add(
+            mkTwoLineCheckItem(
+                TOGGLE_ROUND_RECORDER_ZOOM_SLIDER,
+                R.string.InuRoundRecorderZoomSlider,
+                R.string.InuRoundRecorderZoomSliderInfo,
+                InuConfig.ROUND_RECORDER_ZOOM_SLIDER.value
+            )
+        )
         )
         if (DualCameraView.roundDualAvailableStatic(this.context)) {
             items.add(
@@ -196,11 +205,13 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
             TOGGLE_ROUND_COMPOSITION -> (view as? TextCheckCell)?.isChecked = SharedSettings.roundVideoComposition.toggle()
             BUTTON_ROUND_VIDEO_RESOLUTION -> {
                 // entiny: Sort the popup choices without changing persisted enum ordinals.
-                val resolutions = RoundVideoSession.OutputResolution.values().sortedByDescending { it.size }
+                val resolutions = RoundVideoSession.OutputResolution.values()
+                    .filter { it != RoundVideoSession.OutputResolution.P720 }
+                    .sortedByDescending { it.size }
                 RadioItemOptions.show(
                     this, view,
                     resolutions.map { it.size.toString() + "p" },
-                    resolutions.indexOf(SharedSettings.roundVideoOutputResolution.get()),
+                    resolutions.indexOf(RoundRecorderHelper.roundSafeResolution(SharedSettings.roundVideoOutputResolution.get())),
                 ) { which ->
                     SharedSettings.roundVideoOutputResolution.set(resolutions[which])
                     listView.adapter.update(true)
@@ -233,6 +244,7 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
                 roundAudioBitrates.indexOf(InuConfig.ROUND_AUDIO_BITRATE.value).coerceAtLeast(0),
             ) { which ->
                 InuConfig.ROUND_AUDIO_BITRATE.value = roundAudioBitrates[which]
+            TOGGLE_ROUND_RECORDER_ZOOM_SLIDER -> view.updateSettingsCheck(InuConfig.ROUND_RECORDER_ZOOM_SLIDER.toggle())
                 listView.adapter.update(true)
             }
             BUTTON_ROUND_AUDIO_SOURCE -> RadioItemOptions.show(
@@ -260,6 +272,7 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
         private val TOGGLE_CONFIRM_SEND_VOICE = InuUtils.generateId()
         private val TOGGLE_ATTACH_CAMERA_SQUARE = InuUtils.generateId()
         private val TOGGLE_ATTACH_CAMERA_MIRROR_FRONT = InuUtils.generateId()
+        private val TOGGLE_ROUND_RECORDER_ZOOM_SLIDER = InuUtils.generateId()
         private val BUTTON_ATTACH_CAMERA_RESOLUTION = InuUtils.generateId()
         private val BUTTON_ATTACH_HIDE_MENU = InuUtils.generateId()
         private val BUTTON_ROUND_DEFAULT_CAMERA = InuUtils.generateId()
@@ -322,6 +335,7 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("attach-camera-mode", R.string.InuAttachCameraMode, BUTTON_ATTACH_CAMERA_MODE),
                 SearchRegistry.Entry("keep-screen-on-recording", R.string.InuKeepScreenOnRecording, TOGGLE_KEEP_SCREEN_ON_RECORDING),
                 SearchRegistry.Entry("chat-voice-in-attach", R.string.InuChatVoiceInAttach, TOGGLE_CHAT_VOICE_IN_ATTACH),
+                SearchRegistry.Entry("round-recorder-zoom-slider", R.string.InuRoundRecorderZoomSlider, TOGGLE_ROUND_RECORDER_ZOOM_SLIDER),
                 SearchRegistry.Entry("confirm-send-voice", R.string.InuConfirmSendVoice, TOGGLE_CONFIRM_SEND_VOICE),
                 SearchRegistry.Entry("attach-camera-square", R.string.InuAttachCameraSquare, TOGGLE_ATTACH_CAMERA_SQUARE),
                 SearchRegistry.Entry("attach-camera-mirror-front", R.string.InuAttachCameraMirrorFront, TOGGLE_ATTACH_CAMERA_MIRROR_FRONT),

@@ -1290,6 +1290,9 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     val ROUND_RECORDER_MIRROR_FRONT = BoolItem("round_recorder_mirror_front", false)
 
     @JvmField
+    val ROUND_RECORDER_ZOOM_SLIDER = BoolItem("round_recorder_zoom_slider", false)
+
+    @JvmField
     val ROUND_RECORDER_DUAL_CAMERA = BoolItem("round_recorder_dual_camera", true)
 
     @JvmField
