@@ -1,0 +1,13 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
+index 0d43d47387..27e99c278f 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
+@@ -12773,7 +12773,7 @@ public class MessagesStorage extends BaseController {
+                 cursor = database.queryFinalized(String.format(Locale.US, "SELECT mid FROM messages_v2 WHERE uid = %d AND mid > %d AND mid < %d", dialogId, fromId, toId));
+                 while (cursor.next()) {
+                     int mid = cursor.intValue(0);
+-                    if (!ids.contains(mid)) {
++                    if (!ids.contains(mid) && !desu.inugram.helpers.archive.DeletedMessagesHelper.isKept(currentAccount, dialogId, mid)) {
+                         update.messages.add(mid);
+                     }
+                 }

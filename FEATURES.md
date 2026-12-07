@@ -550,7 +550,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (493)
+### patches: entinyGram (494)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -1047,6 +1047,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E491 | calculator | active | compute messages that start with = on the device before sending |  |
 | E492 | streamer-mode | active | streamer mode: secure windows, hidden notification content and phone numbers |  |
 | E493 | merge-messages | active | append typed text to your own last message by editing it, with a send as new message entry |  |
+| E494 | skip-kept-history-rows | active | do not delete already kept messages again when channel history is refreshed |  |
 
 ### patches: inugram (549)
 
