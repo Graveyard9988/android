@@ -187,10 +187,13 @@ class CallRecordingsListScreen : SettingsPageActivity() {
         }
 
         fun set(rec: CallRecordingStorage.Recording, divider: Boolean) {
-            val user = if (rec.peerId != 0L && UserConfig.getInstance(rec.peerAccount).isClientActivated) MessagesController.getInstance(rec.peerAccount).getUser(rec.peerId) else null
-            if (user != null) {
-                avatar.setInfo(rec.peerAccount, user)
-                photo.setForUserOrChat(user, avatar)
+            val peer: org.telegram.tgnet.TLObject? = if (rec.peerId != 0L && UserConfig.getInstance(rec.peerAccount).isClientActivated) {
+                val controller = MessagesController.getInstance(rec.peerAccount)
+                if (rec.peerId < 0) controller.getChat(-rec.peerId) else controller.getUser(rec.peerId)
+            } else null
+            if (peer != null) {
+                avatar.setInfo(rec.peerAccount, peer)
+                photo.setForUserOrChat(peer, avatar)
             } else {
                 var hash = 0L
                 for (ch in rec.peerName) hash = (hash * 31 + ch.code) and 0x7fffffffL

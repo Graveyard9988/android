@@ -168,3 +168,14 @@ diff --git a/TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/audio/WebRtcA
          int bytesWritten = audioTrack.write(byteBuffer, sizeInBytes, AudioTrack.WRITE_BLOCKING);
          if (bytesWritten != sizeInBytes) {
            Logging.e(TAG, "AudioTrack.write played invalid number of bytes: " + bytesWritten);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java
+--- a/TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java
+@@ -4694,6 +4694,7 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
+         menuItemsContainer.addView(screenShareItem, LayoutHelper.createLinear(48, 48));
+         menuItemsContainer.addView(pipItem, LayoutHelper.createLinear(48, 48));
+         menuItemsContainer.addView(otherItem, LayoutHelper.createLinear(48, 48));
++        desu.inugram.callrec.GroupCallRecordButton.attach(menuItemsContainer);
+         containerView.addView(menuItemsContainer, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 48, Gravity.TOP | Gravity.RIGHT));
+ 
+         actionBarShadow = new View(context);
