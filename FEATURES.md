@@ -44,7 +44,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE003 | keep removed chats | active | when a group or channel removes or bans you, the chat and its saved messages stay on the device to read. off by default - *inspired by HushTelegram* |
 | FE004 | self-destructing media | active | save view-once photos, videos, video notes and voice notes, keep secret-chat media and timed text playable |
 | FE005 | save user info | active | phone country, registration date, change log of name, username, bio and photo |
-| FE006 | read time | active | when the other side read your private messages |
+| FE006 | read time | active | tap the time of your private message to see when the other side read it |
 | FE007 | presence logger | active | per-contact online and offline history with notifications |
 | FE008 | force relay calls | active | route calls through telegram servers to hide your ip |
 | FE009 | sign-up privacy | active | ask telegram not to tell contacts when you register a new number |
