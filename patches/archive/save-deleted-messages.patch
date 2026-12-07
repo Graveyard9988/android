@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 3ab30d5f56..d2e1810684 100644
+index a6be36e04b..b1b0c99cfc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -7424,13 +7424,21 @@ public class MessagesController extends BaseController implements NotificationCe
@@ -38,7 +38,7 @@ index 3ab30d5f56..d2e1810684 100644
          } else {
              if (taskRequest instanceof TLRPC.TL_channels_deleteMessages) {
                  channelId = ((TLRPC.TL_channels_deleteMessages) taskRequest).channel.channel_id;
-@@ -17069,6 +17077,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -17066,6 +17074,7 @@ public class MessagesController extends BaseController implements NotificationCe
                          messagesArr = new ArrayList<>();
                      }
                      messagesArr.add(message);

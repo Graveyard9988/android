@@ -51,7 +51,7 @@ index 73e5339efd..2618e7d771 100644
              for (int i = 0; i < messageOwner.reactions.results.size(); i++) {
                  TLRPC.ReactionCount reactionCount = messageOwner.reactions.results.get(i);
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 21020281fa..7341388294 100644
+index 2d69da685f..c27abb6e03 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -647,6 +647,9 @@ public class MessagesController extends BaseController implements NotificationCe
@@ -74,7 +74,7 @@ index 21020281fa..7341388294 100644
                      int finalMessageId = messageId;
                      AndroidUtilities.runOnUIThread(() -> callback.accept(finalMessageId));
                  });
-@@ -12369,6 +12375,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12366,6 +12372,9 @@ public class MessagesController extends BaseController implements NotificationCe
                              }
                          }
                          if (currentDialog.unread_reactions_count != value.unread_reactions_count) {
@@ -84,7 +84,7 @@ index 21020281fa..7341388294 100644
                              currentDialog.unread_reactions_count = value.unread_reactions_count;
                              getNotificationCenter().postNotificationName(NotificationCenter.dialogsUnreadReactionsCounterChanged, currentDialog.id, 0L, currentDialog.unread_reactions_count, null);
                          }
-@@ -17763,6 +17772,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -17760,6 +17769,9 @@ public class MessagesController extends BaseController implements NotificationCe
                  boolean isDialogCreated = createdDialogIds.contains(message.dialog_id);
                  MessageObject obj = new MessageObject(currentAccount, message, usersDict, chatsDict, isDialogCreated, isDialogCreated);
                  getTranslateController().invalidateTranslation(obj);
@@ -94,7 +94,7 @@ index 21020281fa..7341388294 100644
  
                  LongSparseArray<ArrayList<MessageObject>> array;
                  if (editingMessages == null) {
-@@ -17834,6 +17846,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -17831,6 +17843,9 @@ public class MessagesController extends BaseController implements NotificationCe
              } else if (baseUpdate instanceof TL_update.TL_updateMessageReactions) {
                  TL_update.TL_updateMessageReactions update = (TL_update.TL_updateMessageReactions) baseUpdate;
                  long dialogId = MessageObject.getPeerId(update.peer);
@@ -104,7 +104,7 @@ index 21020281fa..7341388294 100644
  
                  getMessagesStorage().updateMessageReactions(dialogId, update.msg_id, update.reactions);
  
-@@ -18877,6 +18892,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -18874,6 +18889,9 @@ public class MessagesController extends BaseController implements NotificationCe
                              final StarsController starsController = StarsController.getInstance(currentAccount);
                              MessageObject.addPaidReactions(currentAccount, update.reactions, (int) pendingPaid, starsController.getPaidReactionsDialogId(StarsController.MessageId.from(dialogId, update.msg_id), update.reactions), true);
                          }
@@ -114,7 +114,7 @@ index 21020281fa..7341388294 100644
                          getNotificationCenter().postNotificationName(NotificationCenter.didUpdateReactions, dialogId, update.msg_id, update.reactions);
                      } else if (baseUpdate instanceof TL_update.TL_updateMessageExtendedMedia) {
                          TL_update.TL_updateMessageExtendedMedia extendedMedia = (TL_update.TL_updateMessageExtendedMedia) baseUpdate;
-@@ -19584,6 +19602,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19581,6 +19599,9 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      private void checkUnreadReactionsInternal(long dialogId, long topicId, SparseBooleanArray unreadReactions, boolean isReactions) {
@@ -124,7 +124,7 @@ index 21020281fa..7341388294 100644
          final String tableMentionsForDialogs = isReactions ? "reaction_mentions" : "poll_votes_mentions";
          final String tableMentionsForTopics = isReactions ? "reaction_mentions_topics" : "poll_votes_mentions_topics";
          final boolean isVotes = !isReactions;
-@@ -19658,6 +19679,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19655,6 +19676,9 @@ public class MessagesController extends BaseController implements NotificationCe
                      e.printStackTrace();
                  }
              }
@@ -134,7 +134,7 @@ index 21020281fa..7341388294 100644
              if (isReactions) {
                  checkUnreadReactionsInternal2(dialogId, topicId, needReload, changed, newUnreadCount, newUnreadMessages);
              }
-@@ -19674,16 +19698,25 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19671,16 +19695,25 @@ public class MessagesController extends BaseController implements NotificationCe
                  TLRPC.TL_inputDialogPeer inputDialogPeer = new TLRPC.TL_inputDialogPeer();
                  inputDialogPeer.peer = getInputPeer(dialogId);
                  req.peers.add(inputDialogPeer);
@@ -160,7 +160,7 @@ index 21020281fa..7341388294 100644
                              dialog.unread_reactions_count = count;
                              getMessagesStorage().updateUnreadReactionsCount(dialogId, topicId, count);
                              getNotificationCenter().postNotificationName(NotificationCenter.dialogsUnreadReactionsCounterChanged, dialogId, topicId, count, newUnreadMessages);
-@@ -19730,6 +19763,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19727,6 +19760,9 @@ public class MessagesController extends BaseController implements NotificationCe
                          getMessagesStorage().updateDialogUnreadReactions(dialogId, 0, finalNewUnreadCount, true);
                          return;
                      }
@@ -170,7 +170,7 @@ index 21020281fa..7341388294 100644
                      dialog.unread_reactions_count += finalNewUnreadCount;
                      if (dialog.unread_reactions_count < 0) {
                          dialog.unread_reactions_count = 0;
-@@ -19870,6 +19906,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19867,6 +19903,9 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public void markReactionsAsRead(long dialogId, long topicId) {

@@ -23,7 +23,7 @@ index 9a3d48cfef..e5517961f6 100644
              return null;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index fe09d9884a..50660a6e1a 100644
+index f7bd68e883..ee8d4a81ce 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -4753,6 +4753,7 @@ public class MessagesController extends BaseController implements NotificationCe
@@ -58,7 +58,7 @@ index fe09d9884a..50660a6e1a 100644
                      fullUsers.put(user.id, userFull);
                      final boolean contactBlockedChanged = syncUserContactBlocked(user.id, userFull);
                      getTranslateController().updateDialogFull(user.id);
-@@ -8543,6 +8547,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -8540,6 +8544,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public void putChatFull(TLRPC.ChatFull chatFull) {
@@ -66,7 +66,7 @@ index fe09d9884a..50660a6e1a 100644
          fullChats.put(chatFull.id, chatFull);
          getTranslateController().updateDialogFull(-chatFull.id);
      }
-@@ -8556,6 +8561,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -8553,6 +8558,7 @@ public class MessagesController extends BaseController implements NotificationCe
                  }
              }
              if (info != null) {
@@ -74,7 +74,7 @@ index fe09d9884a..50660a6e1a 100644
                  if (fullChats.get(chatId) == null) {
                      fullChats.put(chatId, info);
                      getTranslateController().updateDialogFull(-chatId);
-@@ -8604,6 +8610,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -8601,6 +8607,7 @@ public class MessagesController extends BaseController implements NotificationCe
                  }
              }
              if (info != null) {

@@ -25,7 +25,7 @@ object PullActionHelper {
     private fun mode(): Int = InuConfig.PULL_DOWN_ACTION.value
 
     @JvmStatic
-    fun hideArchiveRow(): Boolean = when (mode()) {
+    fun hideArchiveRow(): Boolean = InuConfig.HIDE_ARCHIVE_FROM_CHAT_LIST.value || when (mode()) {
         InuConfig.PullDownActionItem.DISABLED,
         InuConfig.PullDownActionItem.SAVED_MESSAGES,
         InuConfig.PullDownActionItem.SEARCH -> true

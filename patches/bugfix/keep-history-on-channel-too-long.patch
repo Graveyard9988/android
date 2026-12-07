@@ -13,10 +13,10 @@ index 1b79a5180f..3f56b5d393 100644
              }
          } else if (id == NotificationCenter.musicDidLoad) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 0b0b1f6435..11ed93c639 100644
+index 2dd5f0ae5a..5f4f76d996 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -9935,6 +9935,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -9932,6 +9932,9 @@ public class MessagesController extends BaseController implements NotificationCe
                          if (res.messages.size() > count) {
                              res.messages.remove(0);
                          }

@@ -28,7 +28,7 @@ index dbabe4881f..11585efc62 100644
              if (user.status instanceof TLRPC.TL_userStatusRecently) {
                  user.status.expires = user.status.by_me ? -1000 : -100;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 97cbbfbb6c..c7a958ec54 100644
+index eeb7379112..73837b15d9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -2006,6 +2006,7 @@ public class MessagesController extends BaseController implements NotificationCe
@@ -39,7 +39,7 @@ index 97cbbfbb6c..c7a958ec54 100644
                  if (d.id == 0) {
                      continue;
                  }
-@@ -11635,6 +11636,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -11632,6 +11633,7 @@ public class MessagesController extends BaseController implements NotificationCe
              for (int a = 0; a < dialogsRes.dialogs.size(); a++) {
                  TLRPC.Dialog d = dialogsRes.dialogs.get(a);
                  DialogObject.initDialog(d);
@@ -47,7 +47,7 @@ index 97cbbfbb6c..c7a958ec54 100644
                  if (d.id == 0) {
                      continue;
                  }
-@@ -12272,6 +12274,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12269,6 +12271,7 @@ public class MessagesController extends BaseController implements NotificationCe
              for (int a = 0; a < dialogsRes.dialogs.size(); a++) {
                  TLRPC.Dialog d = dialogsRes.dialogs.get(a);
                  DialogObject.initDialog(d);
@@ -55,7 +55,7 @@ index 97cbbfbb6c..c7a958ec54 100644
                  if (promoDialogId == 0 || promoDialogId != d.id) {
                      if (DialogObject.isChannel(d)) {
                          TLRPC.Chat chat = chatsDict.get(-d.id);
-@@ -12866,6 +12869,10 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12863,6 +12866,10 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public void markDialogAsRead(long dialogId, int maxPositiveId, int maxNegativeId, int maxDate, boolean popup, long threadId, int countDiff, boolean readNow, int scheduledCount) {
@@ -66,7 +66,7 @@ index 97cbbfbb6c..c7a958ec54 100644
          boolean createReadTask;
  
          if (threadId != 0) {
-@@ -15630,6 +15637,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -15627,6 +15634,7 @@ public class MessagesController extends BaseController implements NotificationCe
                      TLRPC.Dialog d = newPinnedDialogs.get(a);
                      d.pinned = true;
                      DialogObject.initDialog(d);

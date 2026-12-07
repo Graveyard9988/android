@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 4ec9d4c847..9ad0d108c8 100644
+index 08b4687017..ec36dfb936 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -1167,7 +1167,7 @@ public class MessagesController extends BaseController implements NotificationCe
@@ -44,7 +44,7 @@ index 4ec9d4c847..9ad0d108c8 100644
              unreadCounts.reactionMentionCount += dialog.unread_reactions_count;
              unreadCounts.pollVotesMentionCount += dialog.unread_poll_votes_count;
              if (!unreadCounts.hasUnmutedUnreadDialogs && dialog.unread_count > 0) {
-@@ -13472,6 +13472,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -13469,6 +13469,7 @@ public class MessagesController extends BaseController implements NotificationCe
                              }
                          }
                          getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, UPDATE_MASK_READ_DIALOG_MESSAGE);
@@ -52,7 +52,7 @@ index 4ec9d4c847..9ad0d108c8 100644
                      }
                      if (!popup) {
                          getNotificationsController().processReadMessages(null, dialogId, 0, maxPositiveId, false);
-@@ -13523,6 +13524,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -13520,6 +13521,7 @@ public class MessagesController extends BaseController implements NotificationCe
                              }
                          }
                          getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, UPDATE_MASK_READ_DIALOG_MESSAGE);

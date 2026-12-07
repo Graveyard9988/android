@@ -88,7 +88,7 @@ index 9c9f341b18..38defd5929 100644
          if (type == TYPE_GIFT_STARS || type == TYPE_GIFT_THEME_UPDATE || type == TYPE_SUGGEST_BIRTHDAY || type == TYPE_GIFT_OFFER || type == TYPE_SHARING_OFFER || type == TYPE_COMMUNITY_CHANGED) return false;
          return !(messageOwner instanceof TLRPC.TL_message_secret) && !needDrawBluredPreview() && !isLiveLocation() && type != MessageObject.TYPE_PHONE_CALL && !isSponsored() && (!messageOwner.noforwards || desu.inugram.InuConfig.ALLOW_FORWARD_RESTRICTED.getValue());
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index c7a958ec54..0e56e1896a 100644
+index 73837b15d9..8204aff10f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -6370,6 +6370,7 @@ public class MessagesController extends BaseController implements NotificationCe
@@ -108,7 +108,7 @@ index c7a958ec54..0e56e1896a 100644
                              final int id = viewerObject.getId();
                              mids.remove((Integer) id);
                              viewerObject.forceExpired = true;
-@@ -12584,6 +12585,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12581,6 +12582,9 @@ public class MessagesController extends BaseController implements NotificationCe
          if (messageObject.scheduled) {
              return;
          }
@@ -118,7 +118,7 @@ index c7a958ec54..0e56e1896a 100644
          ArrayList<Integer> arrayList = new ArrayList<>();
          if (desu.inugram.helpers.DebugLogUtils.isEnabled()) {
              FileLog.d("InuMn mark content read did=" + messageObject.getDialogId() + " mid=" + messageObject.getId() + " mentioned=" + messageObject.messageOwner.mentioned + " from " + desu.inugram.helpers.DebugLogUtils.getCaller());
-@@ -19477,6 +19481,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19474,6 +19478,7 @@ public class MessagesController extends BaseController implements NotificationCe
                      getNotificationCenter().postNotificationName(NotificationCenter.messagesReadContent, key, value);
                  }
              }

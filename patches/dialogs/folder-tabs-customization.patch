@@ -1,17 +1,3 @@
-diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 8714d2cb85..db87b9f44d 100644
---- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-+++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -7936,6 +7936,9 @@ public class MessagesController extends BaseController implements NotificationCe
-         if (dialogs == null) {
-             return new ArrayList<>();
-         }
-+        if (desu.inugram.InuConfig.HIDE_ARCHIVE_FROM_CHAT_LIST.getValue() && folderId != 1) {
-+            removeFolder(1);
-+        }
-         return dialogs;
-     }
- 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 index c1bbfa1174..fa9cb2c543 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java

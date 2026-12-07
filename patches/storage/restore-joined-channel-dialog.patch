@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index e3732933cd..50c3452629 100644
+index 01bfc0adc7..b751efd909 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -5709,6 +5709,8 @@ public class MessagesController extends BaseController implements NotificationCe
@@ -11,7 +11,7 @@ index e3732933cd..50c3452629 100644
                      }
                  });
              } else {
-@@ -10941,6 +10943,14 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -10938,6 +10940,14 @@ public class MessagesController extends BaseController implements NotificationCe
          getNotificationsController().deleteAllNotificationChannels();
      }
  
@@ -26,7 +26,7 @@ index e3732933cd..50c3452629 100644
      protected void loadUnknownDialog(final TLRPC.InputPeer peer, long taskId) {
          if (peer == null) {
              return;
-@@ -15352,6 +15362,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -15349,6 +15359,7 @@ public class MessagesController extends BaseController implements NotificationCe
              channelPts = channelsPts.get(channelId);
              if (channelPts != 0) {
                  AndroidUtilities.runOnUIThread(() -> {
@@ -34,7 +34,7 @@ index e3732933cd..50c3452629 100644
                      NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.onReceivedChannelDifference, channelId);
                  });
                  return;
-@@ -16363,6 +16374,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -16360,6 +16371,7 @@ public class MessagesController extends BaseController implements NotificationCe
          pushMessages.add(obj);
  
          getMessagesStorage().putMessages(messagesArr, true, true, false, 0, 0, 0);

@@ -23,7 +23,7 @@ index ffc8ce4f24..74d4b2582a 100644
          return messageOwner.reactions != null && !messageOwner.reactions.results.isEmpty();
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 7363c8d72a..e3732933cd 100644
+index cba60f4a6d..01bfc0adc7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -756,7 +756,7 @@ public class MessagesController extends BaseController implements NotificationCe
@@ -35,7 +35,7 @@ index 7363c8d72a..e3732933cd 100644
      }
  
      public int getChatReactionsCount() {
-@@ -13154,7 +13154,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -13151,7 +13151,7 @@ public class MessagesController extends BaseController implements NotificationCe
          if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
              FileLog.d("InuRx edit kept recent reactions did=" + message.dialog_id + " mid=" + message.id + " edit=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(message.reactions) + " recent=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(reactions));
          }
