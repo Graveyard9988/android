@@ -68,7 +68,7 @@ index bf77c02c3c..efd94ef7d0 100755
  # Produce final static-library objects directly. Avoid post-build strip/objcopy,
  # which can invalidate SHT_LLVM_ADDRSIG used by LLD --icf=safe.
 diff --git a/TMessagesProj_App/build.gradle b/TMessagesProj_App/build.gradle
-index 5f3b9fa00f..3a51f16972 100644
+index 7911e1070b..aec1ce2961 100644
 --- a/TMessagesProj_App/build.gradle
 +++ b/TMessagesProj_App/build.gradle
 @@ -227,19 +227,8 @@ def inuNativeProfiles = [debug: 'profiling', release: 'release']
