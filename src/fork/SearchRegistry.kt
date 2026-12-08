@@ -18,8 +18,6 @@ import desu.inugram.ui.settings.ChatHeaderSettingsActivity
 import desu.inugram.ui.settings.DebugSettingsActivity
 import desu.inugram.ui.settings.GhostModeSettingsActivity
 import desu.inugram.ui.settings.InuSettingsActivity
-import desu.inugram.ui.settings.IosProfileSettingsActivity
-import desu.inugram.ui.settings.IosStyleSettingsActivity
 import desu.inugram.ui.settings.Material3SettingsActivity
 import desu.inugram.ui.settings.MessageDesignSettingsActivity
 import desu.inugram.ui.settings.DrawerMenuOrderActivity
@@ -80,8 +78,6 @@ object SearchRegistry {
             add(Schemas.PROFILE.page)
             add(Schemas.STYLE.page)
             add(Schemas.CLEANUP.page)
-            add(IosStyleSettingsActivity.PAGE)
-            add(IosProfileSettingsActivity.PAGE)
             add(Material3SettingsActivity.PAGE)
             add(DrawerMenuOrderActivity.PAGE)
             add(FontsSettingsActivity.PAGE)

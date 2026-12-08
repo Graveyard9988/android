@@ -227,7 +227,7 @@ object ForwardProHelper {
                 }
                 AndroidUtilities.runOnUIThread {
                     if (InuHooks.isCurrentSlot(account, generation) && InuConfig.FORWARD_PRO_ENABLED.value &&
-                        owner.isLastFragment && owner.parentActivity != null && owner.visibleDialog == null && !alert.isDismissed) {
+                        owner.isLastFragment && owner.parentActivity != null && owner.visibleDialog == null && !alert.isDismissed()) {
                         owner.setVisibleDialog(alert)
                         alert.show()
                     } else {

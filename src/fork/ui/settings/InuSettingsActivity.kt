@@ -91,8 +91,6 @@ class InuSettingsActivity : SettingsPageActivity() {
         items.add(mkSubPageButton(CAT_RESTRICTED, R.drawable.entiny_permissions, LocaleController.getString(R.string.InuRestrictedFeatures)))
         items.add(mkSubPageButton(CAT_AI_TRANSLATOR, R.drawable.entiny_ai_translation, LocaleController.getString(R.string.InuAiAndTranslator)))
         items.add(mkSubPageButton(CAT_NETWORK, R.drawable.entiny_network_notifications, LocaleController.getString(R.string.InuNetworkAndNotifications)))
-        items.add(UItem.asShadow(null))
-
         items.add(mkSubPageButton(CAT_SYSTEM, R.drawable.entiny_app_controls, LocaleController.getString(R.string.InuRootSystem)))
         // #if PLUGINS
         items.add(mkSubPageButton(BUTTON_PLUGINS, R.drawable.entiny_plugins, SettingsBadge.title(LocaleController.getString(R.string.InuPlugins), experimental = true)))

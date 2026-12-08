@@ -59,6 +59,8 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
             )
         )
         items.add(UItem.asButton(BUTTON_ROUND_CAMERA_RESOLUTION, LocaleController.getString(R.string.RoundVideoCameraResolution), roundCameraResolutionLabel(SharedSettings.roundVideoCameraResolution.get())))
+        items.add(UItem.asButton(BUTTON_ROUND_AUDIO_BITRATE, LocaleController.getString(R.string.InuRoundAudioBitrate), roundAudioBitrateLabel()))
+        items.add(UItem.asButton(BUTTON_ROUND_AUDIO_SOURCE, LocaleController.getString(R.string.InuRoundAudioSource), roundAudioSourceLabels()[InuConfig.ROUND_AUDIO_SOURCE.value.coerceIn(0, 4)]))
         items.add(
             UItem.asCheck(TOGGLE_ROUND_COMPOSITION, LocaleController.getString(R.string.RoundVideoCompositionEnabled))
                 .setChecked(SharedSettings.roundVideoComposition.get())
@@ -122,22 +124,6 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
                 attachResolutionLabel(),
             )
         )
-        items.add(
-            UItem.asButton(
-                BUTTON_ATTACH_HIDE_MENU,
-                LocaleController.getString(R.string.InuAttachHideMenu),
-                LocaleController.getString(R.string.InuAttachHideMenuInfo),
-            )
-        )
-        items.add(UItem.asHeader(LocaleController.getString(R.string.InuVoiceMessages)))
-        items.add(
-            mkTwoLineCheckItem(
-                TOGGLE_KEEP_SCREEN_ON_RECORDING,
-                R.string.InuKeepScreenOnRecording,
-                R.string.InuKeepScreenOnRecordingInfo,
-                InuConfig.KEEP_SCREEN_ON_RECORDING.value,
-            )
-        )
         if (InuConfig.ATTACH_CAMERA_MODE.value != InuConfig.AttachCameraModeItem.FAB) {
             items.add(
                 mkTwoLineCheckItem(
@@ -150,15 +136,12 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
             )
         }
         items.add(
-            mkTwoLineCheckItem(
-                TOGGLE_CONFIRM_SEND_VOICE,
-                R.string.InuConfirmSendVoice,
-                R.string.InuConfirmSendVoiceInfo,
-                InuConfig.CONFIRM_SEND_VOICE.value
+            UItem.asButton(
+                BUTTON_ATTACH_HIDE_MENU,
+                LocaleController.getString(R.string.InuAttachHideMenu),
+                LocaleController.getString(R.string.InuAttachHideMenuInfo),
             )
         )
-        items.add(UItem.asButton(BUTTON_ROUND_AUDIO_BITRATE, LocaleController.getString(R.string.InuRoundAudioBitrate), roundAudioBitrateLabel()))
-        items.add(UItem.asButton(BUTTON_ROUND_AUDIO_SOURCE, LocaleController.getString(R.string.InuRoundAudioSource), roundAudioSourceLabels()[InuConfig.ROUND_AUDIO_SOURCE.value.coerceIn(0, 4)]))
         items.add(UItem.asShadow(null))
     }
 
@@ -178,9 +161,7 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
                 listView.adapter.update(true)
             }
 
-            TOGGLE_KEEP_SCREEN_ON_RECORDING -> view.updateSettingsCheck(InuConfig.KEEP_SCREEN_ON_RECORDING.toggle())
             TOGGLE_CHAT_VOICE_IN_ATTACH -> view.updateSettingsCheck(InuConfig.CHAT_VOICE_IN_ATTACH.toggle())
-            TOGGLE_CONFIRM_SEND_VOICE -> view.updateSettingsCheck(InuConfig.CONFIRM_SEND_VOICE.toggle())
             TOGGLE_ATTACH_CAMERA_SQUARE -> view.updateSettingsCheck(InuConfig.ATTACH_CAMERA_SQUARE.toggle())
             TOGGLE_ATTACH_CAMERA_MIRROR_FRONT -> view.updateSettingsCheck(InuConfig.ATTACH_CAMERA_MIRROR_FRONT.toggle())
             BUTTON_ATTACH_HIDE_MENU -> presentFragment(AttachMenuHideSettingsActivity())
@@ -269,9 +250,7 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
 
     companion object {
         private val BUTTON_ATTACH_CAMERA_MODE = InuUtils.generateId()
-        private val TOGGLE_KEEP_SCREEN_ON_RECORDING = InuUtils.generateId()
         private val TOGGLE_CHAT_VOICE_IN_ATTACH = InuUtils.generateId()
-        private val TOGGLE_CONFIRM_SEND_VOICE = InuUtils.generateId()
         private val TOGGLE_ATTACH_CAMERA_SQUARE = InuUtils.generateId()
         private val TOGGLE_ATTACH_CAMERA_MIRROR_FRONT = InuUtils.generateId()
         private val BUTTON_ATTACH_CAMERA_RESOLUTION = InuUtils.generateId()
@@ -336,9 +315,7 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
             parentTitleRes = R.string.InuMediaAndCalls,
             entries = listOf(
                 SearchRegistry.Entry("attach-camera-mode", R.string.InuAttachCameraMode, BUTTON_ATTACH_CAMERA_MODE),
-                SearchRegistry.Entry("keep-screen-on-recording", R.string.InuKeepScreenOnRecording, TOGGLE_KEEP_SCREEN_ON_RECORDING),
                 SearchRegistry.Entry("chat-voice-in-attach", R.string.InuChatVoiceInAttach, TOGGLE_CHAT_VOICE_IN_ATTACH),
-                SearchRegistry.Entry("confirm-send-voice", R.string.InuConfirmSendVoice, TOGGLE_CONFIRM_SEND_VOICE),
                 SearchRegistry.Entry("attach-camera-square", R.string.InuAttachCameraSquare, TOGGLE_ATTACH_CAMERA_SQUARE),
                 SearchRegistry.Entry("attach-camera-mirror-front", R.string.InuAttachCameraMirrorFront, TOGGLE_ATTACH_CAMERA_MIRROR_FRONT),
                 SearchRegistry.Entry("attach-camera-resolution", R.string.InuAttachCameraResolution, BUTTON_ATTACH_CAMERA_RESOLUTION),

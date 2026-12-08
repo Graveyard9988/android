@@ -290,8 +290,6 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
         )
         items.add(mkTwoLineCheckItem(TOGGLE_SHOW_SECONDS, R.string.InuShowSeconds, 0, InuConfig.SHOW_SECONDS.value))
         items.add(mkTwoLineCheckItem(TOGGLE_DISABLE_ROUNDING, R.string.InuDisableRounding, R.string.InuDisableRoundingInfo, InuConfig.DISABLE_ROUNDING.value))
-        items.add(UItem.asShadow(null))
-
         items.add(mkTwoLineCheckItem(TOGGLE_CURRENCY_LENS, R.string.InuCurrencyLens, R.string.InuCurrencyLensInfo, InuConfig.CURRENCY_LENS.value, experimental = true))
         if (InuConfig.CURRENCY_LENS.value) {
             items.add(
