@@ -67,7 +67,16 @@ object GhostScheduleHelper {
     // entiny: a message waits for its media upload or a retry, so its time can pass; move it ahead again
     @JvmStatic
     fun keepAhead(account: Int, request: TLObject?, scheduled: Boolean) {
-        if (!scheduled || request == null || !InuConfig.GHOST_SCHEDULE_SEND.value || !GhostHelper.isGhostActive()) return
+        if (!scheduled || request == null || !InuConfig.GHOST_SCHEDULE_SEND.value) return
+        val peer = when (request) {
+            is TLRPC.TL_messages_sendMessage -> request.peer
+            is TLRPC.TL_messages_sendMedia -> request.peer
+            is TLRPC.TL_messages_sendMultiMedia -> request.peer
+            is TLRPC.TL_messages_forwardMessages -> request.to_peer
+            is TLRPC.TL_messages_sendInlineBotResult -> request.peer
+            else -> return
+        }?.let { DialogObject.getPeerDialogId(it) } ?: 0L
+        if (peer == 0L || !GhostHelper.isGhostActiveForDialog(peer)) return
         val now = ConnectionsManager.getInstance(account).currentTime
         val min = now + MIN
         val ahead = now + AHEAD

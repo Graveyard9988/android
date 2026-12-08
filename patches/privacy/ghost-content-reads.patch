@@ -1,0 +1,48 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/LocationController.java b/TMessagesProj/src/main/java/org/telegram/messenger/LocationController.java
+index 6f24de9ac1..55186912bd 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/LocationController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/LocationController.java
+@@ -958,6 +958,7 @@ public class LocationController extends BaseController implements NotificationCe
+             for (int a = 0, N = messages.size(); a < N; a++) {
+                 req.id.add(messages.get(a).id);
+             }
++            desu.inugram.helpers.security.GhostHelper.tagReadContents(req, dialogId);
+             request = req;
+         }
+         getConnectionsManager().sendRequest(request, (response, error) -> {
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+index 8be155234d..c9df137aaf 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+@@ -12756,6 +12756,7 @@ public class MessagesController extends BaseController implements NotificationCe
+             } else {
+                 TLRPC.TL_messages_readMessageContents req = new TLRPC.TL_messages_readMessageContents();
+                 req.id.add(messageObject.getId());
++                desu.inugram.helpers.security.GhostHelper.tagReadContents(req, dialogId);
+                 getConnectionsManager().sendRequest(req, (response, error) -> {
+                     if (error == null) {
+                         TLRPC.TL_messages_affectedMessages res = (TLRPC.TL_messages_affectedMessages) response;
+@@ -12784,6 +12785,7 @@ public class MessagesController extends BaseController implements NotificationCe
+         } else {
+             TLRPC.TL_messages_readMessageContents req = new TLRPC.TL_messages_readMessageContents();
+             req.id.add(mid);
++            desu.inugram.helpers.security.GhostHelper.tagReadContents(req, did);
+             getConnectionsManager().sendRequest(req, (response, error) -> {
+                 if (error == null) {
+                     TLRPC.TL_messages_affectedMessages res = (TLRPC.TL_messages_affectedMessages) response;
+@@ -12879,6 +12881,7 @@ public class MessagesController extends BaseController implements NotificationCe
+         } else {
+             TLRPC.TL_messages_readMessageContents req = new TLRPC.TL_messages_readMessageContents();
+             req.id.add(messageId);
++            desu.inugram.helpers.security.GhostHelper.tagReadContents(req, dialogId);
+             request = req;
+         }
+         final String key = dialogId + "_" + messageId;
+@@ -13271,6 +13274,7 @@ public class MessagesController extends BaseController implements NotificationCe
+         } else {
+             TLRPC.TL_messages_readMessageContents req = new TLRPC.TL_messages_readMessageContents();
+             req.id.add(mid);
++            desu.inugram.helpers.security.GhostHelper.tagReadContents(req, dialogId);
+             getConnectionsManager().sendRequest(req, (response, error) -> {
+                 if (error == null) {
+                     TLRPC.TL_messages_affectedMessages res = (TLRPC.TL_messages_affectedMessages) response;

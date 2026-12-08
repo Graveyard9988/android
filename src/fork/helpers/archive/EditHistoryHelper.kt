@@ -206,6 +206,7 @@ object EditHistoryHelper {
     @JvmOverloads
     fun deleteEditHistoryEntry(account: Int, dialogId: Long, msgId: Int, rowId: Long, onDone: Runnable? = null) {
         if (rowId <= 0L) return
+        val generation = InuHooks.slotGeneration(account)
         synchronized(ArchiveCache.cacheLock) {
             val list = ArchiveCache.editHistoryCache.get(account.toLong())?.get(dialogId)?.get(msgId.toLong())
             list?.removeAll { it.rowId == rowId }
@@ -215,9 +216,20 @@ object EditHistoryHelper {
         }
         val storage = MessagesStorage.getInstance(account) ?: return
         storage.storageQueue.postRunnable {
+            if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
             val db = storage.database ?: return@postRunnable
             ArchiveStore.deleteEditHistoryRevision(db, dialogId, msgId, rowId)
-            AndroidUtilities.runOnUIThread { onDone?.run() }
+            val remaining = db.queryFinalized("SELECT 1 FROM inu_edit_history WHERE dialog_id = ? AND msg_id = ? LIMIT 1", dialogId, msgId).let { cursor ->
+                try { cursor.next() } finally { cursor.dispose() }
+            }
+            if (!remaining) {
+                synchronized(ArchiveCache.cacheLock) {
+                    if (InuHooks.isCurrentSlot(account, generation)) {
+                        ArchiveCache.editHistoryIds.get(account.toLong())?.get(dialogId)?.remove(msgId)
+                    }
+                }
+            }
+            AndroidUtilities.runOnUIThread { if (InuHooks.isCurrentSlot(account, generation)) onDone?.run() }
         }
     }
 

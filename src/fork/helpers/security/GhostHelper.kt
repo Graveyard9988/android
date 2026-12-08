@@ -3,6 +3,7 @@ package desu.inugram.helpers.security
 import desu.inugram.InuHooks
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
+import android.graphics.drawable.Drawable
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import androidx.core.content.ContextCompat
@@ -52,6 +53,8 @@ object GhostHelper {
     private val allowedRequests: MutableSet<TLObject> = Collections.synchronizedSet(Collections.newSetFromMap(IdentityHashMap()))
     private val pendingOffline = HashMap<Int, Runnable>()
     private val responseGenerations = Collections.synchronizedMap(java.util.WeakHashMap<TLObject, Long>())
+    private val ghostTitleDrawables = java.util.WeakHashMap<SimpleTextView, Drawable>()
+    private val readContentDialogs = Collections.synchronizedMap(java.util.WeakHashMap<TLObject, Long>())
 
     internal fun resetSlot(account: Int) {
         synchronized(pendingOffline) { pendingOffline.remove(account)?.let(Utilities.stageQueue::cancelRunnable) }
@@ -67,16 +70,30 @@ object GhostHelper {
         allowedReadContents[mid] = now
     }
 
+    // entiny: a private or basic group content read carries no peer, so the sender names the chat
+    @JvmStatic
+    fun tagReadContents(request: TLObject, dialogId: Long) {
+        readContentDialogs[request] = dialogId
+    }
+
     @JvmStatic
     fun isGhostActive(): Boolean = InuConfig.GHOST_MODE_ENABLED.value
 
     @JvmStatic
     fun setGhostMode(enabled: Boolean) {
         InuConfig.GHOST_MODE_ENABLED.value = enabled
-        syncPresence(UserConfig.selectedAccount)
+        syncPresenceAll()
         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.mainUserInfoChanged)
         // entiny: dialogs list rows only rebind their ghost badge on updateInterfaces, not mainUserInfoChanged
-        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_ALL)
+        postInterfacesUpdate()
+    }
+
+    private fun postInterfacesUpdate() {
+        for (a in 0 until UserConfig.MAX_ACCOUNT_COUNT) {
+            if (UserConfig.getInstance(a).isClientActivated) {
+                NotificationCenter.getInstance(a).postNotificationName(NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_ALL)
+            }
+        }
     }
 
     @JvmStatic
@@ -118,6 +135,9 @@ object GhostHelper {
     @JvmStatic
     fun applyChatTitleGhost(parentFragment: ChatActivity?, titleTextView: SimpleTextView?) {
         if (titleTextView == null) return
+        val current = titleTextView.leftDrawable
+        val owned = ghostTitleDrawables[titleTextView]
+        if (current != null && current !== owned) return
         val dialogId = parentFragment?.dialogId ?: 0L
         if (dialogId != 0L && !InuConfig.GHOST_HIDE_APP_BAR_ICON.value && isHidingActivityForDialog(dialogId)) {
             val ghost = ContextCompat.getDrawable(titleTextView.context, R.drawable.inu_ghost_filled)?.mutate()
@@ -125,9 +145,13 @@ object GhostHelper {
                 ghost.setBounds(0, 0, AndroidUtilities.dp(15f), AndroidUtilities.dp(15f))
                 val color = Theme.getColor(Theme.key_actionBarDefaultSubtitle, parentFragment?.resourceProvider)
                 ghost.setColorFilter(PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN))
+                ghostTitleDrawables[titleTextView] = ghost
+            } else {
+                ghostTitleDrawables.remove(titleTextView)
             }
             titleTextView.setLeftDrawable(ghost)
-        } else {
+        } else if (owned != null) {
+            ghostTitleDrawables.remove(titleTextView)
             titleTextView.setLeftDrawable(null)
         }
     }
@@ -332,7 +356,7 @@ object GhostHelper {
             LocaleController.formatString(R.string.InuGhostOverrideTyping, overrideLabel(o.typing)),
             LocaleController.formatString(R.string.InuGhostOverrideLive, overrideLabel(o.live)),
         )
-        if (shouldSuppress(dialogId, SuppressKind.READ)) rows.add(LocaleController.getString(R.string.InuMarkChatAsRead))
+        if (!DialogObject.isEncryptedDialog(dialogId) && shouldSuppress(dialogId, SuppressKind.READ)) rows.add(LocaleController.getString(R.string.InuMarkChatAsRead))
         fragment.showDialog(
             AlertDialog.Builder(context, fragment.resourceProvider)
                 .setTitle(LocaleController.getString(R.string.InuGhostMode))
@@ -384,7 +408,7 @@ object GhostHelper {
                         else -> setChatOverride(dialogId, latest.read, latest.typing, state)
                     }
                     NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.mainUserInfoChanged)
-                    NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_ALL)
+                    postInterfacesUpdate()
                     onChanged?.run()
                 }
                 .create()
@@ -661,9 +685,14 @@ object GhostHelper {
     private fun extractDialogId(request: TLObject): Long {
         return when (request) {
             is TLRPC.TL_messages_setTyping -> request.peer?.let { DialogObject.getPeerDialogId(it) } ?: 0L
-            is TLRPC.TL_messages_setEncryptedTyping -> request.peer?.chat_id?.toLong() ?: 0L
+            is TLRPC.TL_messages_setEncryptedTyping -> request.peer?.let { DialogObject.makeEncryptedDialogId(it.chat_id.toLong()) } ?: 0L
             is TLRPC.TL_messages_readHistory -> request.peer?.let { DialogObject.getPeerDialogId(it) } ?: 0L
+            is TLRPC.TL_messages_readEncryptedHistory -> request.peer?.let { DialogObject.makeEncryptedDialogId(it.chat_id.toLong()) } ?: 0L
             is TLRPC.TL_messages_readDiscussion -> request.peer?.let { DialogObject.getPeerDialogId(it) } ?: 0L
+            is TLRPC.TL_messages_readSavedHistory -> request.parent_peer?.let { DialogObject.getPeerDialogId(it) }?.takeIf { it != 0L }
+                ?: request.peer?.let { DialogObject.getPeerDialogId(it) } ?: 0L
+            is TLRPC.TL_messages_markDialogUnread -> request.parentPeer?.let { DialogObject.getPeerDialogId(it) }?.takeIf { it != 0L }
+                ?: (request.peer as? TLRPC.TL_inputDialogPeer)?.peer?.let { DialogObject.getPeerDialogId(it) } ?: 0L
             is TLRPC.TL_messages_getMessagesViews -> request.peer?.let { DialogObject.getPeerDialogId(it) } ?: 0L
             is TLRPC.TL_channels_readHistory -> {
                 val channelId = request.channel?.channel_id ?: 0L
@@ -673,6 +702,7 @@ object GhostHelper {
                 val channelId = request.channel?.channel_id ?: 0L
                 if (channelId != 0L) -channelId else 0L
             }
+            is TLRPC.TL_messages_readMessageContents -> readContentDialogs[request] ?: 0L
             is TLRPC.TL_messages_sendMessage -> request.peer?.let { DialogObject.getPeerDialogId(it) } ?: 0L
             is TLRPC.TL_messages_sendMedia -> request.peer?.let { DialogObject.getPeerDialogId(it) } ?: 0L
             is TLRPC.TL_messages_sendMultiMedia -> request.peer?.let { DialogObject.getPeerDialogId(it) } ?: 0L
@@ -684,6 +714,9 @@ object GhostHelper {
             is TLRPC.TL_messages_forwardMessages -> request.to_peer?.let { DialogObject.getPeerDialogId(it) } ?: 0L
             is TLRPC.TL_messages_sendVote -> request.peer?.let { DialogObject.getPeerDialogId(it) } ?: 0L
             is TLRPC.TL_messages_sendQuickReplyMessages -> request.peer?.let { DialogObject.getPeerDialogId(it) } ?: 0L
+            is TLRPC.TL_messages_sendEncrypted -> request.peer?.let { DialogObject.makeEncryptedDialogId(it.chat_id.toLong()) } ?: 0L
+            is TLRPC.TL_messages_sendEncryptedFile -> request.peer?.let { DialogObject.makeEncryptedDialogId(it.chat_id.toLong()) } ?: 0L
+            is TLRPC.TL_messages_sendEncryptedService -> request.peer?.let { DialogObject.makeEncryptedDialogId(it.chat_id.toLong()) } ?: 0L
             is TL_stories.TL_stories_readStories -> request.peer?.let { DialogObject.getPeerDialogId(it) } ?: 0L
             is TL_stories.TL_stories_incrementStoryViews -> request.peer?.let { DialogObject.getPeerDialogId(it) } ?: 0L
             else -> 0L
@@ -725,6 +758,7 @@ object GhostHelper {
 
     @JvmStatic
     fun markDialogAsRead(account: Int, dialogId: Long, maxId: Int = 0) {
+        if (DialogObject.isEncryptedDialog(dialogId)) return
         val generation = InuHooks.slotGeneration(account)
         val controller = MessagesController.getInstance(account) ?: return
         val effectiveMaxId = if (maxId > 0) maxId else {
@@ -755,7 +789,9 @@ object GhostHelper {
                         if (!InuHooks.isCurrentSlot(account, generation)) return@runOnUIThread
                         temporarilyAllowedDialogs.add(dialogId)
                         try {
-                            controller.markDialogAsRead(dialogId, effectiveMaxId, 0, 0, false, 0, 0, true, 0)
+                            if (effectiveMaxId == 0) clearLocalRead(account, dialogId, 0L, Int.MAX_VALUE)
+                            val localMaxId = if (effectiveMaxId > 0) effectiveMaxId else (controller.dialogs_dict.get(dialogId)?.top_message ?: 0).takeIf { it > 0 } ?: 1
+                            controller.markDialogAsRead(dialogId, localMaxId, 0, 0, false, 0, 0, true, 0)
                         } finally {
                             temporarilyAllowedDialogs.remove(dialogId)
                         }
@@ -772,6 +808,12 @@ object GhostHelper {
     fun syncPresence(account: Int) {
         if (!InuConfig.GHOST_MODE_ENABLED.value || presenceMode() == InuConfig.GhostPresenceModeItem.NORMAL) return
         sendStatus(account, offline = true)
+    }
+
+    fun syncPresenceAll() {
+        for (a in 0 until UserConfig.MAX_ACCOUNT_COUNT) {
+            if (UserConfig.getInstance(a).isClientActivated) syncPresence(a)
+        }
     }
 
     @JvmStatic

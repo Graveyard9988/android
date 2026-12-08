@@ -155,7 +155,7 @@ class GhostModeSettingsActivity : SettingsPageActivity() {
                 InuConfig.GHOST_PRESENCE_MODE.value,
             ) { which ->
                 InuConfig.GHOST_PRESENCE_MODE.value = which
-                GhostHelper.syncPresence(currentAccount)
+                GhostHelper.syncPresenceAll()
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.mainUserInfoChanged)
                 listView?.adapter?.update(true)
             }

@@ -552,7 +552,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (496)
+### patches: entinyGram (497)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -1052,6 +1052,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E494 | skip-kept-history-rows | active | do not delete already kept messages again when channel history is refreshed |  |
 | E495 | min-sdk-24 | active | lower the minimum Android version to 7 and bring desugaring back |  |
 | E496 | reply-swipe-both-ways | active | let a message be swiped either way to reply |  |
+| E497 | ghost-content-reads | active | apply ghost mode chat exceptions to listened and viewed marks in private chats and small groups |  |
 
 ### patches: inugram (549)
 

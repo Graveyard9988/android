@@ -32,7 +32,7 @@ object StoryGhostAlert {
         if (bypass || !InuConfig.GHOST_STORY_ALERT.value || !GhostHelper.isGhostActive()) return false
         val dialogId = peerIds?.getOrNull(position) ?: return false
         if (dialogId == UserConfig.getInstance(account).clientUserId) return false
-        if (GhostHelper.shouldSuppress(dialogId, SuppressKind.STORY_READ)) return false
+        if (!GhostHelper.isInGlobalScope(dialogId) || GhostHelper.shouldSuppress(dialogId, SuppressKind.STORY_READ)) return false
         if (!MessagesController.getInstance(account).storiesController.hasUnreadStories(dialogId)) return false
 
         fun reopen() {

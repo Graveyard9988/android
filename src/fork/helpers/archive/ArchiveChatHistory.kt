@@ -144,6 +144,8 @@ object ArchiveChatHistory {
         return when {
             screen.dialogId == 0L || screen.dialogId == UserConfig.getInstance(screen.account).clientUserId ->
                 LocaleController.getString(R.string.SavedMessages)
+            DialogObject.isEncryptedDialog(screen.dialogId) ->
+                controller.getEncryptedChat(DialogObject.getEncryptedChatId(screen.dialogId))?.let { controller.getUser(it.user_id) }?.let { UserObject.getUserName(it) }
             screen.dialogId > 0 -> controller.getUser(screen.dialogId)?.let { UserObject.getUserName(it) }
             else -> controller.getChat(-screen.dialogId)?.title
         } ?: "ID ${screen.dialogId}"
@@ -166,6 +168,9 @@ object ArchiveChatHistory {
                 drawable.setAvatarType(AvatarDrawable.AVATAR_TYPE_SAVED)
                 view.setImageDrawable(drawable)
             }
+            DialogObject.isEncryptedDialog(screen.dialogId) ->
+                controller.getEncryptedChat(DialogObject.getEncryptedChatId(screen.dialogId))?.let { controller.getUser(it.user_id) }
+                    .let { drawable.setInfo(screen.account, it); view.setForUserOrChat(it, drawable) }
             screen.dialogId > 0 -> controller.getUser(screen.dialogId).let { drawable.setInfo(screen.account, it); view.setForUserOrChat(it, drawable) }
             else -> controller.getChat(-screen.dialogId).let { drawable.setInfo(screen.account, it); view.setForUserOrChat(it, drawable) }
         }
@@ -190,7 +195,11 @@ object ArchiveChatHistory {
     fun onButtonClick(activity: ChatActivity) {
         val screen = screens[activity] ?: return
         activity.presentFragment(ChatActivity(Bundle().apply {
-            if (screen.dialogId > 0) putLong("user_id", screen.dialogId) else putLong("chat_id", -screen.dialogId)
+            when {
+                DialogObject.isEncryptedDialog(screen.dialogId) -> putInt("enc_id", DialogObject.getEncryptedChatId(screen.dialogId))
+                screen.dialogId > 0 -> putLong("user_id", screen.dialogId)
+                else -> putLong("chat_id", -screen.dialogId)
+            }
         }))
     }
 
@@ -473,7 +482,14 @@ object ArchiveChatHistory {
         val users = ArrayList<Long>()
         val chats = ArrayList<Long>()
         for (m in messages) MessagesStorage.addUsersAndChatsFromMessage(m, users, chats, null)
-        for (id in peerIds) if (id > 0) users.add(id) else if (id < 0) chats.add(-id)
+        for (id in peerIds) {
+            when {
+                DialogObject.isEncryptedDialog(id) ->
+                    controller.getEncryptedChat(DialogObject.getEncryptedChatId(id))?.user_id?.takeIf { it > 0 }?.let(users::add)
+                id > 0 -> users.add(id)
+                id < 0 -> chats.add(-id)
+            }
+        }
         val userIds = users.filterTo(HashSet()) { it > 0 && controller.getUser(it) == null }
         val chatIds = chats.filterTo(HashSet()) { it > 0 && controller.getChat(it) == null }
         val loadedUsers = ArrayList<TLRPC.User>()
@@ -495,14 +511,29 @@ object ArchiveChatHistory {
 
     private fun ensurePeer(account: Int, dialogId: Long) {
         val controller = MessagesController.getInstance(account)
-        if (dialogId > 0 && controller.getUser(dialogId) != null || dialogId < 0 && controller.getChat(-dialogId) != null || dialogId == 0L) return
+        val encrypted = DialogObject.isEncryptedDialog(dialogId)
+        if (encrypted) {
+            val enc = controller.getEncryptedChat(DialogObject.getEncryptedChatId(dialogId))
+            if (enc != null && controller.getUser(enc.user_id) != null) return
+        } else if (dialogId > 0 && controller.getUser(dialogId) != null || dialogId < 0 && controller.getChat(-dialogId) != null || dialogId == 0L) {
+            return
+        }
         val storage = MessagesStorage.getInstance(account)
         val latch = CountDownLatch(1)
         var user: TLRPC.User? = null
         var chat: TLRPC.Chat? = null
+        var encChat: TLRPC.EncryptedChat? = null
         storage.storageQueue.postRunnable {
             try {
-                if (dialogId > 0) user = storage.getUser(dialogId) else chat = storage.getChat(-dialogId)
+                if (encrypted) {
+                    val enc = controller.getEncryptedChat(DialogObject.getEncryptedChatId(dialogId))
+                        ?: storage.getEncryptedChat(DialogObject.getEncryptedChatId(dialogId).toLong()).also { encChat = it }
+                    if (enc != null && enc.user_id > 0) user = storage.getUser(enc.user_id)
+                } else if (dialogId > 0) {
+                    user = storage.getUser(dialogId)
+                } else {
+                    chat = storage.getChat(-dialogId)
+                }
             } finally {
                 latch.countDown()
             }
@@ -512,6 +543,7 @@ object ArchiveChatHistory {
         } catch (e: InterruptedException) {
             return
         }
+        encChat?.let { controller.putEncryptedChat(it, true) }
         user?.let { controller.putUser(it, true) }
         chat?.let { controller.putChat(it, true) }
     }

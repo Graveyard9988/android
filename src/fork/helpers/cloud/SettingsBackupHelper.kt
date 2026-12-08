@@ -514,6 +514,8 @@ object SettingsBackupHelper {
             InuConfig.ACCOUNT_ORDER.key,
             InuConfig.LINKED_CHATS_LIST.key,
             InuConfig.ARCHIVE_KEPT_MEDIA_PRESENT.key,
+            InuConfig.ARCHIVE_SCOPE_MIGRATED.key,
+            InuConfig.ARCHIVE_SCOPE_KINDS_MIGRATED.key,
             InuConfig.AI_PROVIDER_GROQ_KEY.key,
             InuConfig.AI_PROVIDER_GEMINI_KEY.key,
             InuConfig.AI_PROVIDER_OPENAI_KEY.key,
