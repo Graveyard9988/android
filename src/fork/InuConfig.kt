@@ -409,6 +409,9 @@ object InuConfig {
     val SHORTER_SWIPE_GESTURES = BoolItem("shorter_swipe_gestures", false)
 
     @JvmField
+    val REPLY_SWIPE_BOTH_WAYS = BoolItem("reply_swipe_both_ways", false)
+
+    @JvmField
     val DISABLE_VIDEO_MESSAGE_AUTOPLAY = BoolItem("disable_video_message_autoplay", false)
 
     @JvmField

@@ -191,6 +191,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE184 | calculator in messages | active | a message or caption like `=2+2*3` is sent as `2+2*3 = 8`, counted on the device; anything that is not a calculation goes as typed. off by default - *idea from [tele](https://github.com/gettele/android)* |
 | FE186 | merge my messages | active | text typed within 2 minutes of your own last message is added to it by editing, so others get one bubble; the send menu can send it separately. not in channels, bots, secret chats, replies or paid chats. off by default - *ported from [tele](https://github.com/gettele/android)* |
 | FE187 | save messages as a picture | active | select up to 50 messages and turn them into a picture over the chat wallpaper, then share it or save it to the gallery; album photos become separate bubbles. off by default - *idea from [tele](https://github.com/gettele/android)* |
+| FE189 | reply by swiping either way | active | swiping a message right replies too, instead of going back; off by default |
 
 ### media, camera & player
 
@@ -551,7 +552,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (495)
+### patches: entinyGram (496)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -1050,6 +1051,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E493 | merge-messages | active | append typed text to your own last message by editing it, with a send as new message entry |  |
 | E494 | skip-kept-history-rows | active | do not delete already kept messages again when channel history is refreshed |  |
 | E495 | min-sdk-24 | active | lower the minimum Android version to 7 and bring desugaring back |  |
+| E496 | reply-swipe-both-ways | active | let a message be swiped either way to reply |  |
 
 ### patches: inugram (549)
 

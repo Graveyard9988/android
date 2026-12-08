@@ -18,6 +18,7 @@ object NewFeatureBadges {
         "streamer-mode",
         "merge-messages",
         "message-shot",
+        "reply-swipe-both-ways",
     )
 
     val active: Boolean get() = SLUGS.isNotEmpty()

@@ -1,0 +1,83 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 80dead6fa7..bb10ebb1f8 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -1180,6 +1180,7 @@ public class ChatActivity extends BaseFragment implements
+     private float topicsPanelSwipeX, topicsPanelSwipeY;
+     private VelocityTracker topicsPanelVelocityTracker;
+     private boolean startedTrackingSlidingView;
++    private boolean inu_replySwipeClaimed;
+ 
+     private boolean canShowPagedownButton;
+     private TextSelectionHint textSelectionHint;
+@@ -5110,6 +5111,8 @@ public class ChatActivity extends BaseFragment implements
+                 }
+ 
+                 float translationX = getSlidingNonAnimationTranslationX(false);
++                final boolean inu_swipedRight = slidingViewGetOffsetX() > 0;
++                if (inu_swipedRight) translationX = -slidingViewGetOffsetX();
+                 if (slidingDrawableVisibilityProgress.getValue() == 0) {
+                     slidingFillProgressSpring.cancel();
+                     slidingFillProgressSpring.getSpring().setFinalPosition(0);
+@@ -5146,6 +5149,7 @@ public class ChatActivity extends BaseFragment implements
+                 float iconProgress = slidingDrawableVisibilityProgress.getValue() / springMultiplier;
+                 MessageObject slidingMsg = getSlidingMessageObject();
+                 float x = getMeasuredWidth() + translationX * (slidingMsg != null && slidingMsg.isOut() ? 0.5f : 1f);
++                if (inu_swipedRight) x = -translationX * (slidingMsg != null && slidingMsg.isOut() ? 1f : 0.5f);
+                 float y = slidingView.getTop() + slidingView.getMeasuredHeight() / 2f;
+                 float scale = slidingBeyondMax ? fillProgress : iconProgress;
+ 
+@@ -5371,13 +5375,14 @@ public class ChatActivity extends BaseFragment implements
+                         startedTrackingPointerId = e.getPointerId(0);
+                         maybeStartTrackingSlidingView = true;
+                         inu_swipeDisabledForCurrentTouch = false;
++                        inu_replySwipeClaimed = desu.inugram.InuConfig.REPLY_SWIPE_BOTH_WAYS.getValue();
+                         startedTrackingX = (int) e.getX();
+                         startedTrackingY = (int) e.getY();
+                     }
+                 } else if (slidingView != null && e != null && e.getAction() == MotionEvent.ACTION_MOVE && e.getPointerId(0) == startedTrackingPointerId) {
+-                    int dx = Math.max(AndroidUtilities.dp(-80), Math.min(0, (int) (e.getX() - startedTrackingX)));
++                    int dx = Math.max(AndroidUtilities.dp(-80), Math.min(desu.inugram.InuConfig.REPLY_SWIPE_BOTH_WAYS.getValue() ? AndroidUtilities.dp(80) : 0, (int) (e.getX() - startedTrackingX)));
+                     int dy = Math.abs((int) e.getY() - startedTrackingY);
+-                    if (getScrollState() == SCROLL_STATE_IDLE && maybeStartTrackingSlidingView && !startedTrackingSlidingView && dx <= -AndroidUtilities.getPixelsInCM(0.4f, true) && Math.abs(dx) / 3 > dy) {
++                    if (getScrollState() == SCROLL_STATE_IDLE && maybeStartTrackingSlidingView && !startedTrackingSlidingView && Math.abs(dx) >= AndroidUtilities.getPixelsInCM(0.4f, true) && Math.abs(dx) / 3 > dy) {
+                         MotionEvent event = MotionEvent.obtain(0, 0, MotionEvent.ACTION_CANCEL, 0, 0, 0);
+                         slidingView.onTouchEvent(event);
+                         super.onInterceptTouchEvent(event);
+@@ -5411,7 +5416,7 @@ public class ChatActivity extends BaseFragment implements
+                         invalidate();
+                     }
+                 } else if (slidingView != null && (e == null || e.getPointerId(0) == startedTrackingPointerId && (e.getAction() == MotionEvent.ACTION_CANCEL || e.getAction() == MotionEvent.ACTION_UP || e.getAction() == MotionEvent.ACTION_POINTER_UP))) {
+-                    if (e != null && e.getAction() != MotionEvent.ACTION_CANCEL && !inu_swipeDisabledForCurrentTouch && Math.abs(getSlidingNonAnimationTranslationX(false)) >= desu.inugram.helpers.SwipeSensitivity.adjustDpCompletion(AndroidUtilities.dp(50))) {
++                    if (e != null && e.getAction() != MotionEvent.ACTION_CANCEL && !inu_swipeDisabledForCurrentTouch && Math.abs(slidingViewGetOffsetX() > 0 ? slidingViewGetOffsetX() : getSlidingNonAnimationTranslationX(false)) >= desu.inugram.helpers.SwipeSensitivity.adjustDpCompletion(AndroidUtilities.dp(50))) {
+                         MessageObject message = getSlidingMessageObject();
+                         final boolean allowReplyOnOpenTopic = canSendMessageToTopic(message);
+                         if (
+@@ -5455,6 +5460,7 @@ public class ChatActivity extends BaseFragment implements
+                     invalidate();
+                     maybeStartTrackingSlidingView = false;
+                     startedTrackingSlidingView = false;
++                    inu_replySwipeClaimed = false;
+                     chatLayoutManager.setCanScrollVertically(true);
+                 }
+             }
+@@ -39661,6 +39667,9 @@ public class ChatActivity extends BaseFragment implements
+         if (chatMode == MODE_QUICK_REPLIES && (messages.isEmpty() || threadMessageId == 0)) {
+             return false;
+         }
++        if (inu_replySwipeClaimed && slidingView != null) {
++            return false;
++        }
+         // a swipe to the right takes the topics panel away, not the chat
+         if (topicsPanel != null && topicsPanel.holdsGesture() || topicsPanelSwiping) {
+             return false;
+@@ -39674,6 +39683,9 @@ public class ChatActivity extends BaseFragment implements
+ 
+     @Override
+     public boolean isSwipeBackEnabled(MotionEvent event) {
++        if (event != null && event.getActionMasked() == MotionEvent.ACTION_DOWN) {
++            inu_replySwipeClaimed = false;
++        }
+         if (chatMode == MODE_QUICK_REPLIES && (messages.isEmpty() || threadMessageId == 0)) {
+             return false;
+         }
