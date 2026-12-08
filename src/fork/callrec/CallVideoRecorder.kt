@@ -53,6 +53,8 @@ class CallVideoRecorder(
 
     private val thread = HandlerThread("novagram-call-video")
     private lateinit var handler: Handler
+    @Volatile var paused = false
+
     @Volatile private var running = false
     @Volatile private var layout = Layout(localIsBig = false, pipTop = false, pipLeft = false, localIsScreen = false, mirrorLocal = true, localVideo = false, remoteVideo = false)
     private var shownLocal = false
@@ -190,7 +192,7 @@ class CallVideoRecorder(
     }
 
     override fun onVideoFrame(frame: VideoFrame, side: Int) {
-        if (!running || side !in 1..2) return
+        if (!running || paused || side !in 1..2) return
         frame.retain()
         val old: VideoFrame?
         synchronized(pendingLock) {
@@ -349,6 +351,7 @@ class CallVideoRecorder(
 
     private fun drawIfDue() {
         val egl = eglBase ?: return
+        if (paused) return
         val now = SystemClock.elapsedRealtimeNanos()
         val l = layout
         val hasLocal = l.localVideo && sideWidth[CallVideoTap.SIDE_LOCAL] > 0

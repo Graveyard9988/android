@@ -53,9 +53,39 @@ object CallRecording {
     private var noticeSentForCall = 0L
     private var asking = false
     private var stopping = false
+    private var pausedSince = 0L
+    private var pausedTotalMs = 0L
 
     @JvmStatic
     fun isRecording(): Boolean = startedAt != 0L
+
+    @JvmStatic
+    fun isPaused(): Boolean = pausedSince != 0L
+
+    @JvmStatic
+    fun elapsedMs(): Long {
+        if (startedAt == 0L) return 0L
+        val now = SystemClock.elapsedRealtime()
+        return now - startedAt - pausedTotalMs - if (pausedSince != 0L) now - pausedSince else 0L
+    }
+
+    @JvmStatic
+    fun togglePause() {
+        val rec = recorder ?: return
+        if (stopping) return
+        val now = SystemClock.elapsedRealtime()
+        if (pausedSince == 0L) {
+            pausedSince = now
+            rec.pause()
+            videoRecorder?.paused = true
+        } else {
+            pausedTotalMs += now - pausedSince
+            pausedSince = 0L
+            rec.resume()
+            videoRecorder?.paused = false
+        }
+        notifyChanged()
+    }
 
     @JvmStatic
     fun addListener(l: Listener) {
@@ -133,9 +163,18 @@ object CallRecording {
         }
     }
 
+    private fun autoScopeAllows(service: VoIPService, target: Target): Boolean = when (InuConfig.CALL_REC_AUTO_SCOPE.value) {
+        "group" -> service.chat != null
+        "all" -> true
+        "chats" -> CallRecordingChats.contains(service.account, target.peerId)
+        else -> service.chat == null
+    }
+
     private fun autoStartIfNeeded(service: VoIPService, state: Int) {
         if (!InuConfig.CALL_REC_ENABLED.value || !InuConfig.CALL_REC_AUTO.value) return
-        if (didStartOnce || isRecording() || service.user == null || service.chat != null) return
+        if (didStartOnce || isRecording()) return
+        val target = targetOf(service) ?: return
+        if (!autoScopeAllows(service, target)) return
 
         if (!InuConfig.CALL_REC_WARNED.value) return
         val shouldStart = if (service.isOutgoing) {
@@ -193,17 +232,24 @@ object CallRecording {
         noticeAllowed = target.notify
         val name = peerName
         val startDate = System.currentTimeMillis()
+        val quality = CallRecordingQuality.current()
+        val opus = InuConfig.CALL_REC_OPUS.value && !quality.recordsVideo && CallAudioRecorder.opusAvailable()
         val rec = CallAudioRecorder(
-            partial = CallRecordingStorage.newPartialFile("aac"),
+            partial = CallRecordingStorage.newPartialFile(if (opus) CallRecordingStorage.OPUS_EXTENSION else "aac"),
             finalFileFor = { ext -> CallRecordingStorage.finalFile(name, startDate, ext).also { CallRecordingStorage.rememberPeer(it, account, peerId) } },
             isMicMuted = { VoIPService.getSharedInstance()?.isMicMute ?: false },
+            opus = opus,
         )
 
-        val quality = CallRecordingQuality.current()
+        pausedSince = 0L
+        pausedTotalMs = 0L
         var video: CallVideoRecorder? = null
         if (quality.recordsVideo) {
             val partial = CallRecordingStorage.newPartialFile(CallRecordingStorage.VIDEO_EXTENSION)
-            video = CallVideoRecorder(partial, quality.width, quality.height, quality.framesPerSecond, quality.bitRate) { rec.timelineStartNs }
+            video = CallVideoRecorder(partial, quality.width, quality.height, quality.framesPerSecond, quality.bitRate) {
+                val start = rec.timelineStartNs
+                if (start > 0) start + rec.pausedNs() else start
+            }
             try {
                 video.start()
                 videoPartial = partial
@@ -279,10 +325,14 @@ object CallRecording {
             recorder = null
             startedAt = 0L
             stopping = false
+            pausedSince = 0L
+            pausedTotalMs = 0L
             when (result) {
                 is CallAudioRecorder.Result.Saved -> {
                     FileLog.d("CallRecording: saved ${result.file.name}, ${result.durationMs} ms")
                     toast(LocaleController.getString(R.string.InuCallRecSaved) + " · " + AndroidUtilities.formatShortDuration((result.durationMs / 1000).toInt()))
+                    if (InuConfig.CALL_REC_NOTIFY.value) CallSavedNotice.post(result.file, peerName, result.durationMs)
+                    if (CallRecordingMirror.isSet()) copyToFolder(result.file)
                 }
                 is CallAudioRecorder.Result.Nothing -> toast(LocaleController.getString(R.string.InuCallRecNothing))
                 is CallAudioRecorder.Result.Failed -> {
@@ -291,6 +341,14 @@ object CallRecording {
                 }
             }
             notifyChanged()
+        }
+    }
+
+    private fun copyToFolder(file: java.io.File) {
+        Utilities.globalQueue.postRunnable {
+            if (!CallRecordingMirror.copy(file)) {
+                AndroidUtilities.runOnUIThread { toast(LocaleController.getString(R.string.InuCallRecFolderFailed)) }
+            }
         }
     }
 

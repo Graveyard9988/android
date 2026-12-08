@@ -14,13 +14,14 @@ object CallRecordingStorage {
     class Recording(val file: File, val peerName: String, val date: Long, val size: Long, val peerAccount: Int, val peerId: Long) {
         val durationMs: Long get() = durationOf(file)
         val isVideo: Boolean get() = file.name.endsWith(".$VIDEO_EXTENSION")
-        val mimeType: String get() = if (isVideo) "video/mp4" else "audio/mp4"
+        val mimeType: String get() = mimeOf(file)
     }
 
     val KEEP_DAYS_OPTIONS = intArrayOf(0, 7, 30, 90)
 
     const val EXTENSION = "m4a"
     const val VIDEO_EXTENSION = "mp4"
+    const val OPUS_EXTENSION = "ogg"
     private const val FOLDER = "call_recordings"
     private const val PARTIAL = ".partial"
     private const val DATE_FORMAT = "yyyy-MM-dd HH.mm"
@@ -48,8 +49,14 @@ object CallRecordingStorage {
         return candidate
     }
 
+    fun mimeOf(file: File): String = when (file.extension) {
+        VIDEO_EXTENSION -> "video/mp4"
+        OPUS_EXTENSION -> "audio/ogg"
+        else -> "audio/mp4"
+    }
+
     private fun isRecordingFile(f: File): Boolean =
-        f.isFile && (f.name.endsWith(".$EXTENSION") || f.name.endsWith(".$VIDEO_EXTENSION"))
+        f.isFile && (f.name.endsWith(".$EXTENSION") || f.name.endsWith(".$VIDEO_EXTENSION") || f.name.endsWith(".$OPUS_EXTENSION"))
 
     private fun sanitize(name: String): String =
         name.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), "").trim().take(60)
@@ -85,6 +92,7 @@ object CallRecordingStorage {
         val old = list().filter { it.date < cutoff }
         old.forEach { delete(it) }
         if (old.isNotEmpty()) FileLog.d("CallRecording: pruned ${old.size} recordings older than $days days")
+        CallRecordingMirror.prune(cutoff)
         return old.size
     }
 
@@ -108,8 +116,8 @@ object CallRecordingStorage {
     }
 
     fun recover() {
-        partialDirectory.listFiles { f -> f.isFile && f.name.endsWith(".$VIDEO_EXTENSION") }?.forEach { mp4 ->
-            if (!CallAudioRecorder.isWriting(mp4)) mp4.delete()
+        partialDirectory.listFiles { f -> f.isFile && (f.name.endsWith(".$VIDEO_EXTENSION") || f.name.endsWith(".$OPUS_EXTENSION")) }?.forEach { stale ->
+            if (!CallAudioRecorder.isWriting(stale)) stale.delete()
         }
         val leftovers = partialDirectory.listFiles { f -> f.isFile && f.name.endsWith(".aac") } ?: return
         for (aac in leftovers) {

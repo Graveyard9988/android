@@ -1,5 +1,7 @@
 package desu.inugram.callrec
 
+import android.app.Activity
+import android.content.Intent
 import android.view.View
 import desu.inugram.InuConfig
 import desu.inugram.SearchRegistry
@@ -10,6 +12,8 @@ import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.messenger.Utilities
+import org.telegram.ui.Components.BulletinFactory
+import org.telegram.ui.Components.ItemOptions
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 
@@ -58,6 +62,35 @@ class CallRecordingSettingsActivity : SettingsPageActivity() {
                 UItem.asCheck(TOGGLE_AUTO, LocaleController.getString(R.string.InuCallRecAuto))
                     .setChecked(InuConfig.CALL_REC_AUTO.value)
             )
+            if (InuConfig.CALL_REC_AUTO.value) {
+                val scope = InuConfig.CALL_REC_AUTO_SCOPE.value
+                items.add(UItem.asShadow(null))
+                items.add(UItem.asHeader(LocaleController.getString(R.string.InuCallRecAutoScope)))
+                items.add(
+                    UItem.asRadio(SCOPE_PRIVATE, LocaleController.getString(R.string.InuCallRecScopePrivate))
+                        .setChecked(scope == "private")
+                )
+                items.add(
+                    UItem.asRadio(SCOPE_GROUP, LocaleController.getString(R.string.InuCallRecScopeGroup))
+                        .setChecked(scope == "group")
+                )
+                items.add(
+                    UItem.asRadio(SCOPE_ALL, LocaleController.getString(R.string.InuCallRecScopeAll))
+                        .setChecked(scope == "all")
+                )
+                items.add(
+                    UItem.asRadio(SCOPE_CHATS, LocaleController.getString(R.string.InuCallRecScopeChats))
+                        .setChecked(scope == "chats")
+                )
+                if (scope == "chats") {
+                    items.add(
+                        UItem.asButton(
+                            BUTTON_CHATS, R.drawable.msg_groups,
+                            LocaleController.getString(R.string.InuCallRecChats), CallRecordingChats.list(currentAccount).size.toString(),
+                        )
+                    )
+                }
+            }
             items.add(UItem.asShadow(null))
 
             val quality = CallRecordingQuality.current()
@@ -91,12 +124,78 @@ class CallRecordingSettingsActivity : SettingsPageActivity() {
             )
         )
         items.add(UItem.asShadow(LocaleController.getString(R.string.InuCallRecKeepInfo)))
+
+        if (InuConfig.CALL_REC_ENABLED.value) {
+            items.add(
+                UItem.asButton(
+                    BUTTON_FOLDER, R.drawable.msg_download,
+                    LocaleController.getString(R.string.InuCallRecFolder),
+                    if (CallRecordingMirror.isSet()) CallRecordingMirror.label() else LocaleController.getString(R.string.InuCallRecFolderNone),
+                )
+            )
+            items.add(UItem.asShadow(LocaleController.getString(R.string.InuCallRecFolderInfo)))
+            items.add(
+                UItem.asCheck(TOGGLE_NOTIFY, LocaleController.getString(R.string.InuCallRecNotify))
+                    .setChecked(InuConfig.CALL_REC_NOTIFY.value)
+            )
+            items.add(UItem.asShadow(LocaleController.getString(R.string.InuCallRecNotifyInfo)))
+            if (CallAudioRecorder.opusAvailable()) {
+                items.add(
+                    UItem.asCheck(TOGGLE_OPUS, LocaleController.getString(R.string.InuCallRecOpus))
+                        .setChecked(InuConfig.CALL_REC_OPUS.value)
+                )
+                items.add(UItem.asShadow(LocaleController.getString(R.string.InuCallRecOpusInfo)))
+            }
+        }
+    }
+
+    private fun launchFolderPicker() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(
+            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
+                Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or Intent.FLAG_GRANT_PREFIX_URI_PERMISSION
+        )
+        try {
+            startActivityForResult(intent, REQ_FOLDER)
+        } catch (e: Exception) {
+            BulletinFactory.of(this).createSimpleBulletin(R.raw.info, LocaleController.getString(R.string.ErrorOccurred)).show()
+        }
+    }
+
+    private fun onFolderClick(view: View) {
+        if (!CallRecordingMirror.isSet()) {
+            launchFolderPicker()
+            return
+        }
+        val options = ItemOptions.makeOptions(this, view)
+        options.add(R.drawable.msg_edit, LocaleController.getString(R.string.InuCallRecFolderChange)) { launchFolderPicker() }
+        options.add(R.drawable.msg_delete, LocaleController.getString(R.string.InuCallRecFolderClear)) {
+            CallRecordingMirror.clear()
+            listView?.adapter?.update(true)
+        }
+        options.show()
+    }
+
+    override fun onActivityResultFragment(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode != REQ_FOLDER || resultCode != Activity.RESULT_OK) return
+        val uri = data?.data ?: return
+        if (!CallRecordingMirror.choose(uri)) {
+            BulletinFactory.of(this).createSimpleBulletin(R.raw.info, LocaleController.getString(R.string.ErrorOccurred)).show()
+        }
+        listView?.adapter?.update(true)
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         when (item.id) {
             TOGGLE_ENABLED -> InuConfig.CALL_REC_ENABLED.toggle()
             TOGGLE_AUTO -> InuConfig.CALL_REC_AUTO.toggle()
+            TOGGLE_NOTIFY -> InuConfig.CALL_REC_NOTIFY.toggle()
+            TOGGLE_OPUS -> InuConfig.CALL_REC_OPUS.toggle()
+            SCOPE_PRIVATE -> InuConfig.CALL_REC_AUTO_SCOPE.value = "private"
+            SCOPE_GROUP -> InuConfig.CALL_REC_AUTO_SCOPE.value = "group"
+            SCOPE_ALL -> InuConfig.CALL_REC_AUTO_SCOPE.value = "all"
+            SCOPE_CHATS -> InuConfig.CALL_REC_AUTO_SCOPE.value = "chats"
+            BUTTON_CHATS -> presentFragment(CallRecordingChatsActivity())
+            BUTTON_FOLDER -> onFolderClick(view)
             BUTTON_RECORDINGS -> presentFragment(CallRecordingsListScreen())
             BUTTON_KEEP -> {
                 val options = CallRecordingStorage.KEEP_DAYS_OPTIONS
@@ -124,6 +223,15 @@ class CallRecordingSettingsActivity : SettingsPageActivity() {
         private val QUALITY_HIGH = InuUtils.generateId()
         private val BUTTON_RECORDINGS = InuUtils.generateId()
         private val BUTTON_KEEP = InuUtils.generateId()
+        private val SCOPE_PRIVATE = InuUtils.generateId()
+        private val SCOPE_GROUP = InuUtils.generateId()
+        private val SCOPE_ALL = InuUtils.generateId()
+        private val SCOPE_CHATS = InuUtils.generateId()
+        private val BUTTON_CHATS = InuUtils.generateId()
+        private val BUTTON_FOLDER = InuUtils.generateId()
+        private val TOGGLE_NOTIFY = InuUtils.generateId()
+        private val TOGGLE_OPUS = InuUtils.generateId()
+        private const val REQ_FOLDER = 4180
 
         @JvmField
         val PAGE = SearchRegistry.Page(
@@ -135,7 +243,11 @@ class CallRecordingSettingsActivity : SettingsPageActivity() {
             entries = listOf(
                 SearchRegistry.Entry("call-recording-enabled", R.string.InuCallRecording, TOGGLE_ENABLED),
                 SearchRegistry.Entry("call-recording-auto", R.string.InuCallRecAuto, TOGGLE_AUTO, visible = { InuConfig.CALL_REC_ENABLED.value }),
+                SearchRegistry.Entry("call-recording-scope", R.string.InuCallRecAutoScope, SCOPE_PRIVATE, visible = { InuConfig.CALL_REC_ENABLED.value && InuConfig.CALL_REC_AUTO.value }),
                 SearchRegistry.Entry("call-recording-quality", R.string.InuCallRecVideoQuality, QUALITY_SAVER, visible = { InuConfig.CALL_REC_ENABLED.value }),
+                SearchRegistry.Entry("call-recording-folder", R.string.InuCallRecFolder, BUTTON_FOLDER, visible = { InuConfig.CALL_REC_ENABLED.value }),
+                SearchRegistry.Entry("call-recording-notify", R.string.InuCallRecNotify, TOGGLE_NOTIFY, visible = { InuConfig.CALL_REC_ENABLED.value }),
+                SearchRegistry.Entry("call-recording-opus", R.string.InuCallRecOpus, TOGGLE_OPUS, visible = { InuConfig.CALL_REC_ENABLED.value && CallAudioRecorder.opusAvailable() }),
                 SearchRegistry.Entry("call-recording-list", R.string.InuCallRecordings, BUTTON_RECORDINGS),
                 SearchRegistry.Entry("call-recording-keep", R.string.InuCallRecKeep, BUTTON_KEEP),
             ),
