@@ -552,7 +552,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (498)
+### patches: entinyGram (500)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -1055,6 +1055,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E497 | ghost-content-reads | active | apply ghost mode chat exceptions to listened and viewed marks in private chats and small groups |  |
 | E498 | forward-pro-sheet | active | use the share sheet for configurable Forward Pro entry points and send options | restores FE115 with a new implementation (2026-12-08) |
 | E499 | native-profile-icons | active | use entiny icons for the redesigned profile actions and music pill |  |
+| E500 | ghost-seen-mentions | active | clear unread mention flags when marking all mentions read |  |
 
 ### patches: inugram (549)
 

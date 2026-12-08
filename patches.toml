@@ -3669,3 +3669,8 @@ message = "fix profile bio ripple starting from the middle instead of the touch 
 author = "alina sireneva alina@tei.pet"
 date = "2026-12-08T13:17:33+04:00"
 message = "feat: tablet mode override"
+
+[patches."privacy/ghost-seen-mentions.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-08T20:24:28+02:00"
+message = "Clear unread mention flags when marking all mentions read."

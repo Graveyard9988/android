@@ -1,0 +1,13 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 108e06021e..2c4e99ec83 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -49889,7 +49889,7 @@ public class ChatActivity extends BaseFragment implements
+             onRead = () -> {
+                 for (int a = 0; a < messages.size(); a++) {
+                     MessageObject messageObject = messages.get(a);
+-                    if (messageObject.messageOwner.mentioned && !messageObject.isContentUnread()) {
++                    if (messageObject.messageOwner.mentioned && messageObject.isContentUnread()) {
+                         messageObject.setContentIsRead();
+                     }
+                 }

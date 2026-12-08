@@ -203,7 +203,7 @@ class GhostModeSettingsActivity : SettingsPageActivity() {
             TOGGLE_HIDE_SEEN_MENTIONS -> {
                 val new = InuConfig.GHOST_HIDE_SEEN_MENTIONS.toggle()
                 setCellChecked(view, new)
-                NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_ALL)
+                NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_ALL)
             }
             TOGGLE_HIDE_APP_BAR_ICON -> {
                 val new = InuConfig.GHOST_HIDE_APP_BAR_ICON.toggle()
