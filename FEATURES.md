@@ -278,6 +278,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE174 | **hide channel share button** | active | **hide channel share button** |
 | FE175 | **hide recent and frequent chats** from the app icon… | active | **hide recent and frequent chats** from the app icon long-press menu |
 | FE176 | hide story avatars | active | tapping an avatar opens the profile instead of stories |
+| FE177 | stream voice messages | active | play voice messages while downloading when media streaming is enabled |
 
 ## inugram base
 
@@ -552,7 +553,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (501)
+### patches: entinyGram (502)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -1057,6 +1058,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E499 | native-profile-icons | active | use entiny icons for the redesigned profile actions and music pill |  |
 | E500 | ghost-seen-mentions | active | clear unread mention flags when marking all mentions read |  |
 | E501 | instant-reactions-button | active | mark reactions read immediately when the side button is tapped |  |
+| E502 | stream-voice-messages | active | enable early playback for eligible voice messages in chats and shared audio |  |
 
 ### patches: inugram (549)
 

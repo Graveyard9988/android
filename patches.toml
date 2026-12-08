@@ -3679,3 +3679,8 @@ message = "Clear unread mention flags when marking all mentions read."
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-08T20:24:29+02:00"
 message = "Mark all reactions read when tapping the reactions button."
+
+[patches."media/stream-voice-messages.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-08T20:24:30+02:00"
+message = "Stream eligible voice messages before the download finishes."

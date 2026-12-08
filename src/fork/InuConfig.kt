@@ -708,6 +708,9 @@ object InuConfig {
     val CONFIRM_SEND_VOICE = BoolItem("confirm_send_voice", false)
 
     @JvmField
+    val STREAM_VOICE_MESSAGES = BoolItem("stream_voice_messages", false)
+
+    @JvmField
     val VOICE_ENHANCE = BoolItem("voice_enhance", false)
 
     @JvmField

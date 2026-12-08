@@ -1,0 +1,73 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileStreamLoadOperation.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileStreamLoadOperation.java
+index 1cac1df466..ac4ab7494f 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/FileStreamLoadOperation.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileStreamLoadOperation.java
+@@ -104,6 +104,12 @@ public class FileStreamLoadOperation implements DataSource, FileLoadOperationStr
+         } else if (document.mime_type.startsWith("audio")) {
+             document.attributes.add(new TLRPC.TL_documentAttributeAudio());
+         }
++        if (parentObject instanceof MessageObject) {
++            MessageObject message = (MessageObject) parentObject;
++            if (message.inu_canStreamVoice() && message.getDocument().id == document.id) {
++                document = message.getDocument();
++            }
++        }
+         allStreams.put(document.id, this);
+         currentOffset = dataSpec.position;
+         requestedLength = dataSpec.length;
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
+index 73736d4d5d..41674941bc 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
+@@ -3817,7 +3817,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+             }
+         }
+         final File cacheFile = resolvedFile;
+-        boolean canStream = SharedConfig.streamMedia && (messageObject.isMusic() || messageObject.isRoundVideo() || messageObject.isVideo() && messageObject.canStreamVideo()) && !messageObject.shouldEncryptPhotoOrVideo() && !DialogObject.isEncryptedDialog(messageObject.getDialogId());
++        boolean canStream = messageObject.inu_canStreamVoice() || SharedConfig.streamMedia && (messageObject.isMusic() || messageObject.isRoundVideo() || messageObject.isVideo() && messageObject.canStreamVideo()) && !messageObject.shouldEncryptPhotoOrVideo() && !DialogObject.isEncryptedDialog(messageObject.getDialogId());
+         if (cacheFile != file && !(exists = cacheFile.exists()) && !canStream) {
+             FileLoader.getInstance(messageObject.currentAccount).loadFile(messageObject.getDocument(), messageObject, FileLoader.PRIORITY_LOW, messageObject.shouldEncryptPhotoOrVideo() ? 2 : 0);
+             downloadingCurrentMessage = true;
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
+index 01683bbb8d..a9e3708b8a 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
+@@ -10553,6 +10553,12 @@ public class MessageObject {
+         return getDialogId(messageOwner);
+     }
+ 
++    public boolean inu_canStreamVoice() {
++        return SharedConfig.streamMedia && desu.inugram.InuConfig.STREAM_VOICE_MESSAGES.getValue()
++            && isVoice() && isSent() && getDocument() != null && !isVoiceOnce() && !isSecretMedia()
++            && !shouldEncryptPhotoOrVideo() && !DialogObject.isEncryptedDialog(getDialogId());
++    }
++
+     public boolean canStreamVideo() {
+         if (hasVideoQualities()) return true;
+         TLRPC.Document document = getDocument();
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+index e6c5a69b7a..23373aee48 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+@@ -14850,7 +14850,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+             SharedConfig.streamMedia &&
+             (int) currentMessageObject.getDialogId() != 0 &&
+             !currentMessageObject.isSecretMedia() && (
+-                documentAttachType == DOCUMENT_ATTACH_TYPE_MUSIC ||
++                documentAttachType == DOCUMENT_ATTACH_TYPE_MUSIC || currentMessageObject.inu_canStreamVoice() ||
+                 canStreamVideo && currentPosition != null && (
+                     (currentPosition.flags & MessageObject.POSITION_FLAG_LEFT) == 0 ||
+                     (currentPosition.flags & MessageObject.POSITION_FLAG_RIGHT) == 0
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedAudioCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedAudioCell.java
+index 3a3aeb99b0..f4147fcc2a 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedAudioCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedAudioCell.java
+@@ -511,7 +511,7 @@ public class SharedAudioCell extends FrameLayout implements DownloadController.F
+             return;
+         }
+         boolean fileExists = currentMessageObject.attachPathExists || currentMessageObject.mediaExists;
+-        if (SharedConfig.streamMedia && currentMessageObject.isMusic() && (int) currentMessageObject.getDialogId() != 0) {
++        if (currentMessageObject.inu_canStreamVoice() || SharedConfig.streamMedia && currentMessageObject.isMusic() && (int) currentMessageObject.getDialogId() != 0) {
+             hasMiniProgress = fileExists ? 1 : 2;
+             fileExists = true;
+         } else {
