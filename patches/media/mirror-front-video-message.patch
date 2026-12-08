@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
-index 2251dc6b5f..553accf7b7 100644
+index 2251dc6b5f..82f07209e0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
 @@ -793,6 +793,7 @@ final class RoundVideoCameraController {
@@ -10,7 +10,15 @@ index 2251dc6b5f..553accf7b7 100644
          recordingSurface = glProcessor.start();
          if (dualActiveMode) {
              CameraSelection secondarySelection = selectionForFacing(
-@@ -1469,7 +1470,10 @@ final class RoundVideoCameraController {
+@@ -932,6 +933,7 @@ final class RoundVideoCameraController {
+         activeInputSecondary = !activeInputSecondary;
+         long switchStartedNs = cameraSwitchStartedNs;
+         RoundVideoSession.CameraFacing switchedFacing = facing;
++        glProcessor.setMirrorOutput(desu.inugram.helpers.chat.RoundRecorderHelper.shouldMirrorFront(activeFacing == RoundVideoSession.CameraFacing.FRONT));
+         glProcessor.setSecondaryInputActive(activeInputSecondary, () -> previewView.post(() -> {
+             if (!active || activeFacing != switchedFacing) return;
+             diagnostics.log("camera switch first preview frame: path=DUAL_ACTIVE"
+@@ -1469,7 +1471,10 @@ final class RoundVideoCameraController {
                      try {
                          activeFacing = selectedFacing;
                          repeatingBuilder = createRepeatingRequestBuilder(true);

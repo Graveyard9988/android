@@ -100,6 +100,7 @@ class RoundZoomArc(
             show(false)
             return
         }
+        zoomAnimator?.cancel()
         low = minRatio
         high = maxRatio
         unit = if (frontFacing) minRatio else 1f
@@ -383,7 +384,7 @@ class RoundZoomArc(
                 else if (hypot(event.x - downX, event.y - downY) > slop) beginScrub(event.x, event.y)
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                if (!scrubbing && event.actionMasked == MotionEvent.ACTION_UP) tapAt(event.x, event.y)
+                if (isAttachedToLens && !scrubbing && event.actionMasked == MotionEvent.ACTION_UP) tapAt(event.x, event.y)
                 scrubbing = false
                 if (spread > 0f) postDelayed(collapse, COLLAPSE_DELAY)
             }

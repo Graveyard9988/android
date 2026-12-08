@@ -84,7 +84,10 @@ class RoundCameraControls(
         pinchEngaged = false
     }
 
-    fun release() = hide()
+    fun release() {
+        lens = null
+        hide()
+    }
 
     private fun hide() {
         host.removeCallbacks(settleRetry)
