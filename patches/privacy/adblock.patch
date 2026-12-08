@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index b8a893f690..950afe2a93 100644
+index 565204c990..cd992fc957 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -22824,6 +22824,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -22867,6 +22867,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public boolean isSponsoredDisabled() {
@@ -76,7 +76,7 @@ index 74097592f8..9459102fba 100644
          }
          MessagesController.SponsoredMessagesInfo res = getMessagesController().getSponsoredMessages(dialog_id);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-index a6480e66f6..8461a41368 100644
+index 79b023afea..9fcba65a79 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 @@ -2489,6 +2489,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr

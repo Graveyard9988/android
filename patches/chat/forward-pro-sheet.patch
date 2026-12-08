@@ -22,7 +22,7 @@ index 30b3fc7c89..a4b63a5a04 100644
                  TLRPC.User sendToUser = getMessagesController().getUser(peer);
                  if (sendToUser == null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 4b7a56a83c..96a9b7adb0 100644
+index 818d44974d..108e06021e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -385,6 +385,7 @@ import me.vkryl.core.BitwiseUtils;
@@ -51,7 +51,7 @@ index 4b7a56a83c..96a9b7adb0 100644
          Bundle args = new Bundle();
          args.putBoolean("onlySelect", true);
          args.putInt("dialogsType", DialogsActivity.DIALOGS_TYPE_FORWARD);
-@@ -36171,6 +36183,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -36180,6 +36192,9 @@ public class ChatActivity extends BaseFragment implements
                      selectedObjectGroup = null;
                      return;
                  }
@@ -349,7 +349,7 @@ index d75c688f95..e3052c4136 100644
                  }
                  case 2: {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index 98facd32b6..cd73e9d8cc 100644
+index 569a806a30..b3fe34fb6e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 @@ -5282,6 +5282,21 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N

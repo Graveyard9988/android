@@ -32,10 +32,10 @@ index ebee685438..416eefb5a8 100644
              NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.playerDidStartPlaying, this);
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 79b6ddf772..f50163e834 100644
+index 0756d7a76a..f0c13095cc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -10645,6 +10645,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -10677,6 +10677,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                      }
                  };
                  videoPlayer.setOnQualityChangeListener(this::updateQualityItems);

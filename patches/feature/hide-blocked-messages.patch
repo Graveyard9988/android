@@ -64,10 +64,10 @@ index 686373ed7b..fb401ff5d2 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index df56b7a07e..ba8d6302c4 100644
+index b786b81c40..6c68f29fea 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -7067,6 +7067,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -7068,6 +7068,9 @@ public class MessagesController extends BaseController implements NotificationCe
                  totalBlockedCount = desu.inugram.helpers.security.ParanoiaHelper.adjustBlockedTotal(currentAccount, totalBlockedCount);
                  loadingBlockedPeers = false;
                  getNotificationCenter().postNotificationName(NotificationCenter.blockedUsersDidLoad);

@@ -1,7 +1,16 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 1d5530a3d5..76bc4bfa57 100644
+index 1d5530a3d5..9530472a56 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+@@ -964,7 +964,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+                             RecyclerView.ViewHolder archiveHolder = recyclerView.findViewHolderForLayoutPosition(0);
+                             if (archiveHolder == null) {
+                                 fixScrollYAfterArchiveOpened = false;
+-                            } else if (archiveHolder.itemView.getBottom() <= recyclerView.getPaddingTop() - dp(DialogStoriesCell.HEIGHT_IN_DP)) {
++                            } else if (archiveHolder.itemView.getBottom() <= recyclerView.getPaddingTop() - (hasStories ? dp(DialogStoriesCell.HEIGHT_IN_DP) : getMaxScrollYOffset())) {
+                                 fixScrollYAfterArchiveOpened = false;
+                             } else if (archiveHolder.itemView.getTop() >= recyclerView.getPaddingTop()) {
+                                 fixScrollYAfterArchiveOpened = false;
 @@ -1680,10 +1680,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
      }
@@ -32,7 +41,16 @@ index 1d5530a3d5..76bc4bfa57 100644
                          pos = Math.max(1, pos);
                      }
                      ignoreLayout = true;
-@@ -9090,11 +9089,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2139,6 +2138,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+                     if (hasStories && !dialogStoriesCell.isExpanded()) {
+                         fixScrollYAfterArchiveOpened = true;
+                         offset += dp(DialogStoriesCell.HEIGHT_IN_DP);
++                    } else if (!hasStories && fixScrollYAfterArchiveOpened) {
++                        offset += getMaxScrollYOffset();
+                     }
+                     smoothScrollBy(0, offset, CubicBezierInterpolator.EASE_OUT);
+                     if (action) {
+@@ -9090,11 +9091,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              public void onAnimationEnd(Animator animation) {
                  super.onAnimationEnd(animation);
                  actionBarColorAnimator = null;
@@ -51,7 +69,7 @@ index 1d5530a3d5..76bc4bfa57 100644
                  viewPages[0].setTranslationY(0);
                  for (int i = 0; i < viewPages.length; i++) {
                      if (viewPages[i] != null) {
-@@ -10260,8 +10263,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10260,8 +10265,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      super.onAnimationEnd(animation);
                      actionBarColorAnimator = null;
                      actionModeAdditionalHeight = 0;

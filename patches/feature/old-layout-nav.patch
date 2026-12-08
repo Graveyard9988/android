@@ -117,7 +117,7 @@ index d23fb96461..ab35023c4c 100644
          final @StringRes int title;
          final @DrawableRes int filledIcon;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 21844d0cae..62b7fb4117 100644
+index cc279cc800..4acd7b1c44 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -529,7 +529,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
@@ -138,7 +138,7 @@ index 21844d0cae..62b7fb4117 100644
      private boolean searchWasFullyShowed;
      public boolean whiteActionBar;
      private boolean searchFiltersWasShowed;
-@@ -3425,7 +3425,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3427,7 +3427,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          });
          fragmentSearchFieldWatcher.setDoNotCloseAfterFieldEmpty();
  
@@ -147,7 +147,7 @@ index 21844d0cae..62b7fb4117 100644
              optionsItem = menu.addItem(4, R.drawable.ic_ab_other);
              optionsItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
              optionsItem.setOnClickListener(v -> {
-@@ -3488,6 +3488,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3490,6 +3490,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          } else {
              if (searchString != null || folderId != 0 || communityId != 0) {
                  actionBar.setBackButtonDrawable(backDrawable = new BackDrawable(false));
@@ -156,7 +156,7 @@ index 21844d0cae..62b7fb4117 100644
              }
              if (folderId != 0) {
                  actionBar.setTitle(getString(R.string.ArchivedChats));
-@@ -3881,6 +3883,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3883,6 +3885,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      return;
                  }
                  if (id == -1) {
@@ -168,7 +168,7 @@ index 21844d0cae..62b7fb4117 100644
                      if (rightSlidingDialogContainer != null && rightSlidingDialogContainer.hasFragment()) {
                          if (actionBar.isActionModeShowed()) {
                              if (searchViewPager != null && searchViewPager.getVisibility() == View.VISIBLE && searchViewPager.actionModeShowing()) {
-@@ -5353,7 +5360,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -5355,7 +5362,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
          };
          dialogStoriesCell.setActionBar(actionBar);
@@ -177,7 +177,7 @@ index 21844d0cae..62b7fb4117 100644
          dialogStoriesCell.allowGlobalUpdates = false;
          dialogStoriesCell.setVisibility(View.GONE);
          animateToHasStories = false;
-@@ -5383,7 +5390,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -5385,7 +5392,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          undoView[1] = null;
  
          if (hasMainTabs) {
@@ -186,7 +186,7 @@ index 21844d0cae..62b7fb4117 100644
              ThemeBind.actionBarTitleColor(actionBar, Theme.key_telegram_color_dialogsLogo, getResourceProvider());
          }
  
-@@ -5921,6 +5928,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -5923,6 +5930,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              yoff = -(actionBar.getHeight() - AndroidUtilities.rectTmp2.centerY()) - dp(16);
              xoff = AndroidUtilities.rectTmp2.centerX() - dp(16);
              xoff += dp(4);
@@ -196,7 +196,7 @@ index 21844d0cae..62b7fb4117 100644
              if (animatedStatusView != null) {
                  animatedStatusView.translate(AndroidUtilities.rectTmp2.centerX(), AndroidUtilities.rectTmp2.centerY());
              }
-@@ -6774,7 +6784,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -6776,7 +6786,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          // actionMode.setBackgroundColor(Color.TRANSPARENT);
          // actionMode.drawBlur = false;
  
@@ -206,7 +206,7 @@ index 21844d0cae..62b7fb4117 100644
              actionModeCloseView = new ImageView(getContext());
              actionModeCloseView.setScaleType(ImageView.ScaleType.CENTER);
              actionModeCloseView.setImageDrawable(new BackDrawable(true));
-@@ -6789,7 +6800,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -6791,7 +6802,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          selectedDialogsCountTextView.setTextSize(18);
          selectedDialogsCountTextView.setTypeface(AndroidUtilities.bold());
          selectedDialogsCountTextView.setTextColor(getThemedColor(Theme.key_actionBarActionModeDefaultIcon));
@@ -215,7 +215,7 @@ index 21844d0cae..62b7fb4117 100644
          selectedDialogsCountTextView.setOnTouchListener((v, event) -> true);
  
          pinItem = actionMode.addItemWithWidth(pin, R.drawable.msg_pin, dp(48));
-@@ -9198,6 +9209,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9200,6 +9211,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          selectedDialogs.clear();
          if (backDrawable != null) {
              backDrawable.setRotation(0, true);
@@ -224,7 +224,7 @@ index 21844d0cae..62b7fb4117 100644
          }
          if (filterTabsView != null) {
              filterTabsView.animateColorsTo(Theme.key_actionBarTabLine, Theme.key_actionBarTabActiveText, Theme.key_actionBarTabUnactiveText, Theme.key_actionBarTabSelector, Theme.key_windowBackgroundWhite);
-@@ -10437,6 +10450,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10439,6 +10452,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
              if (backDrawable != null) {
                  backDrawable.setRotation(1, true);
@@ -352,10 +352,10 @@ index 369a020e7c..36171e1462 100644
              updateLayout.updateAppUpdateViews(currentAccount, false);
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 85a9a1af5c..9c58103ca7 100644
+index 9dbfb6de54..d365024c4c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -4458,6 +4458,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -4470,6 +4470,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      case ProfileActionsView.KEY_SETTINGS:
                          presentFragment(new SettingsActivity());
                          break;
@@ -368,7 +368,7 @@ index 85a9a1af5c..9c58103ca7 100644
                  }
              });
          }
-@@ -6169,7 +6175,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -6181,7 +6187,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      actionsView.beginApplyingActions();
                      actionsView.addCameraAction();
                      actionsView.addEditInfo();
@@ -427,7 +427,7 @@ index 0a6b47b9e3..0fb0e1ee22 100644
              mainTabsActivity.prepareDialogsActivity(args);
              presentFragment(mainTabsActivity, true);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ViewPagerActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ViewPagerActivity.java
-index e1956cc09f..4e2c002696 100644
+index 6344499618..5d6dee894f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ViewPagerActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ViewPagerActivity.java
 @@ -33,7 +33,7 @@ public abstract class ViewPagerActivity extends BaseFragment {

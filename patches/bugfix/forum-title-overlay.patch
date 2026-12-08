@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 7ed8463f59..8fe8e82d57 100644
+index 778636c354..5339544f0c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3187,6 +3187,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3189,6 +3189,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
      @Override
      public void setTitleOverlayText(String title, int titleId, Runnable action) {
@@ -12,7 +12,7 @@ index 7ed8463f59..8fe8e82d57 100644
          super.setTitleOverlayText(title, titleId, action);
          if (actionBar != null && selectAnimatedEmojiDialog != null && selectAnimatedEmojiDialog.getContentView() instanceof SelectAnimatedEmojiDialog) {
              SimpleTextView textView = actionBar.getTitleTextView();
-@@ -5648,6 +5651,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -5650,6 +5653,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  updateFilterTabs(false, true);
                  checkUi_searchFieldHint();
                  updateDialogsHint();

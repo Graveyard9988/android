@@ -19,10 +19,10 @@ index 669dcf5f8c..890fc080be 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 8b148b37b6..4bea23d0c1 100644
+index b4afb9a06b..f669503a84 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -6703,8 +6703,12 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -6713,8 +6713,12 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
  
                  if (usedSurfaceView) {
                      Bitmap toBitmap = Bitmap.createBitmap(videoSurfaceView.getWidth(), videoSurfaceView.getHeight(), Bitmap.Config.ARGB_8888);
@@ -37,7 +37,7 @@ index 8b148b37b6..4bea23d0c1 100644
                      });
                  } else {
                      Bitmap src = videoTextureView.getBitmap(videoTextureView.getWidth(), videoTextureView.getHeight());
-@@ -9164,8 +9168,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -9192,8 +9196,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                      try {
                          if (usedSurfaceView) {
                              Bitmap toBitmap = Bitmap.createBitmap(bitmap);
@@ -48,7 +48,7 @@ index 8b148b37b6..4bea23d0c1 100644
                                  animation.replaceAnimatedBitmap(toBitmap);
                                  animation.invalidateInternal();
                              });
-@@ -9240,31 +9244,23 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -9268,31 +9272,23 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  Bitmap bitmap = Bitmaps.createBitmap(videoSurfaceView.getWidth(), videoSurfaceView.getHeight(), Bitmap.Config.ARGB_8888);
                  awaitBeforeAnimation = true;
                  final boolean[] started = new boolean[1];

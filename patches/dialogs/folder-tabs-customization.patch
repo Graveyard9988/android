@@ -35,10 +35,10 @@ index c1bbfa1174..fa9cb2c543 100644
              selectorDrawable.draw(canvas);
              canvas.restore();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index cb00faad88..eeb7502548 100644
+index 6cce7a8014..526313615a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3428,7 +3428,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3430,7 +3430,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          });
          fragmentSearchFieldWatcher.setDoNotCloseAfterFieldEmpty();
  
@@ -47,7 +47,7 @@ index cb00faad88..eeb7502548 100644
              optionsItem = menu.addItem(4, R.drawable.ic_ab_other);
              optionsItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
              optionsItem.setOnClickListener(v -> {
-@@ -6929,6 +6929,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -6931,6 +6931,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
              viewPages[a].listView.setScrollEnabled(true);
              getMessagesController().selectDialogFilter(filter, viewPages[a].dialogsType == 8 ? 1 : 0);
@@ -55,7 +55,7 @@ index cb00faad88..eeb7502548 100644
          }
  
          if (viewPages.length > 1) {
-@@ -11402,10 +11403,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -11404,10 +11405,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          dialogsListFrozen = frozen;
          viewPages[0].dialogsAdapter.setDialogsListFrozen(frozen);
          if (!frozen && notify) {

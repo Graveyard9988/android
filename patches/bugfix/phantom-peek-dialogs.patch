@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index d19a5c7045..47cb78caac 100644
+index ef473f30a4..a0cef03844 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -9867,13 +9867,15 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -9868,13 +9868,15 @@ public class MessagesController extends BaseController implements NotificationCe
                              if (!res.dialogs.isEmpty()) {
                                  TLRPC.Dialog dialog = res.dialogs.get(0);
  

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 33ab04964f..b8a893f690 100644
+index f2669cd91b..565204c990 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -5567,6 +5567,11 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -5568,6 +5568,11 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public void loadChannelAdmins(long chatId, boolean cache) {

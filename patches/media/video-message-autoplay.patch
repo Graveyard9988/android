@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index d6ec5426d3..75a26202be 100644
+index da8c1952e7..9f902c10b9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -2627,6 +2627,10 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -2630,6 +2630,10 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                          voiceMessagesPlaylistMap = null;
                      }
                  }
@@ -106,10 +106,10 @@ index 868e43b9dd..57048930bf 100644
  
          @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 0e0b857aab..123e8f833f 100644
+index fbe02729ab..621b58f4cd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -16002,6 +16002,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -16029,6 +16029,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                          f.presentFragment(set);
                          set.scrollToFlags(LiteMode.FLAG_AUTOPLAY_GIFS);
                      }).withLink("tg://settings/power-saving/gifs"),

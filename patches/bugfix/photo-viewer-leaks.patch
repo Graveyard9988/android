@@ -16,10 +16,10 @@ index 2c240a5ff0..7799462bdc 100644
          this.linkedDrawables = linkedDrawables;
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 4bea23d0c1..e893652388 100644
+index f669503a84..486e9eea6c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -12282,6 +12282,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -12314,6 +12314,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  animatorX.addUpdateListener(animation -> photoPaintView.setOffsetTranslationX((Float) animation.getAnimatedValue()));
                  paintingOverlay.showAll();
                  containerView.invalidate();
@@ -33,7 +33,7 @@ index 4bea23d0c1..e893652388 100644
                  photoPaintView.shutdown();
                  animators.add(animatorY);
                  animators.add(animatorX);
-@@ -18375,6 +18382,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18407,6 +18414,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  editorDoneLayout.setVisibility(View.GONE);
                  photoCropView.setVisibility(View.GONE);
              } else if (currentEditMode == EDIT_MODE_PAINT) {
@@ -47,7 +47,7 @@ index 4bea23d0c1..e893652388 100644
                  photoPaintView.shutdown();
                  containerView.removeView(photoPaintView.getView());
                  photoPaintView = null;
-@@ -18909,6 +18923,12 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18941,6 +18955,12 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              currentThumb = null;
          }
          animatingImageView.setImageBitmap(null);

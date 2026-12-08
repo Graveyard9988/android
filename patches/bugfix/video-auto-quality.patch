@@ -52,7 +52,7 @@ index 76bd466ee8..dafd65140d 100644
                      if (BuildVars.DEBUG_PRIVATE_VERSION && !getUserConfig().isClientActivated() && error != null && error.code == 400 && Objects.equals(error.text, "CONNECTION_NOT_INITED")) {
                          if (BuildVars.LOGS_ENABLED) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
-index 3d72f02789..6322fa96d3 100644
+index b0c38527e9..638e64b16f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
 @@ -42,6 +42,7 @@ import androidx.media3.common.util.UnstableApi;
@@ -63,7 +63,7 @@ index 3d72f02789..6322fa96d3 100644
  import androidx.media3.exoplayer.DefaultLoadControl;
  import androidx.media3.exoplayer.DefaultRenderersFactory;
  import androidx.media3.exoplayer.ExoPlayer;
-@@ -641,22 +642,18 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
+@@ -648,22 +649,18 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
      public int getCurrentQualityIndex() {
          if (selectedQualityIndex == QUALITY_AUTO) {
              try {
@@ -92,7 +92,7 @@ index 3d72f02789..6322fa96d3 100644
                      }
                  }
  
-@@ -2069,6 +2066,13 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
+@@ -2076,6 +2073,13 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
          isStory = true;
      }
  
@@ -107,10 +107,10 @@ index 3d72f02789..6322fa96d3 100644
      public void onTracksChanged(Tracks tracks) {
          Player.Listener.super.onTracksChanged(tracks);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 2204f60e95..2e916a9caf 100644
+index 25a77f4e51..9c09d71da3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -8872,7 +8872,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -8900,7 +8900,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                      }
                      title.setSpan(new ForegroundColorSpan(Theme.multAlpha(0xFFFFFFFF, .5f)), start, title.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                  }

@@ -1,13 +1,15 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
-index 89c504eb8b..ff55d9d537 100644
+index 0d0cb77b63..6af6dabe54 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
-@@ -1930,6 +1930,12 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView,
+@@ -1932,6 +1932,14 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView,
          for (Ghost ghost : ghosts) if (ghost != null) ghost.draw(canvas);
      }
  
 +    public boolean inu_isTextActionAt(float x, float y) {
-+        if (progress < 1f || bodyClip.getVisibility() != VISIBLE) return false;
++        if (progress < 1f) return false;
++        if (translateLine.getVisibility() == VISIBLE && translateLine.hit((int) (x - translateLine.getX()), (int) (y - translateLine.getY())) != null) return true;
++        if (bodyClip.getVisibility() != VISIBLE) return false;
 +        float bx = x - bodyClip.getLeft() - bodyClip.getTranslationX(), by = y - bodyClip.getTop() - bodyClip.getTranslationY();
 +        return by >= 0 && by <= bodyClip.getHeight() && ((FeedPostTextView) body).inu_hasActionAt(bx, by);
 +    }
@@ -37,7 +39,7 @@ index 12b0ff9b5f..78006cb520 100644
          linkDown = false;
          target = TARGET_NONE;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-index 84c13e8849..df6dca8c7b 100644
+index 9751214504..000ea52732 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 @@ -3551,7 +3551,11 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
@@ -47,7 +49,7 @@ index 84c13e8849..df6dca8c7b 100644
 -            return !(child instanceof FeedItemCell && (((FeedItemCell) child).isInGallery(x, y) || ((FeedItemCell) child).inu_footer.isInReactions(x, y))) && super.canHighlightChildAt(child, x, y);
 +            if (child instanceof FeedItemCell) {
 +                FeedItemCell cell = (FeedItemCell) child;
-+                if (cell.isCut() || cell.isInGallery(x, y) || cell.inu_footer.isInReactions(x, y) || cell.inu_isTextActionAt(x, y)) return false;
++                if (cell.isCut() && isShowMoreOnScreen(cell) || cell.isInGallery(x, y) || cell.inu_footer.isInReactions(x, y) || cell.inu_isTextActionAt(x, y)) return false;
 +            }
 +            return super.canHighlightChildAt(child, x, y);
          }

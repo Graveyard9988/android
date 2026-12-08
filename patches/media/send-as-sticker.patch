@@ -73,7 +73,7 @@ index f747855e50..725a85673c 100644
          }).start();
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index c149aa5b0c..f3c50ba852 100644
+index ce867a1a36..e57d674931 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 @@ -7992,11 +7992,12 @@ public class ChatActivityEnterView extends FrameLayout implements
@@ -139,10 +139,10 @@ index 99a7414f1d..4b98877433 100644
                  options.add(R.drawable.input_notify_off, getString(R.string.SendWithoutSound), () -> {
                      final long effectId = messageSendPreview != null ? messageSendPreview.getSelectedEffect() : 0;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index e017a3217d..50bd995bc2 100644
+index 879ac8259f..a03d5ce286 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -7632,6 +7632,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -7655,6 +7655,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              final ItemOptions options = ItemOptions.makeOptions(containerView, new DarkThemeResourceProvider(), view)
                  .addIf(showSendAsFile, R.drawable.msg_sendfile, getString(multipleSelected ? R.string.SendAsFiles : R.string.SendAsFile), () -> sendPressed(true, 0, 0, false, true, false))
                  .addIf(showSendAsRound, R.drawable.entiny_circle, getString(R.string.InuSendAsRoundVideo), this::inu_sendAsRoundVideoPressed)

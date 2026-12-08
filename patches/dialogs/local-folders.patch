@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 2d2e6b084c..d9403ae853 100644
+index aad2d168b2..1195645bb2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -725,7 +725,7 @@ public class MessagesController extends BaseController implements NotificationCe
@@ -45,10 +45,10 @@ index dde996dd9b..7e53d4143b 100644
              if (filter.order != order) {
                  filter.order = order;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-index 5c7ddf9a56..8722479d45 100644
+index 073101f348..fbe57d3b75 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-@@ -1930,6 +1930,9 @@ public class FilterTabsView extends FrameLayout {
+@@ -1934,6 +1934,9 @@ public class FilterTabsView extends FrameLayout {
              ArrayList<MessagesController.DialogFilter> filters = MessagesController.getInstance(UserConfig.selectedAccount).getDialogFilters();
              for (int a = 0, N = filters.size(); a < N; a++) {
                  MessagesController.DialogFilter filter = filters.get(a);
@@ -140,10 +140,10 @@ index a94cb7a120..28e40e06a6 100644
                  }
                  ConnectionsManager.getInstance(UserConfig.selectedAccount).sendRequest(req, (response, error) -> {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 2d3dd9a792..dc1cee16aa 100644
+index 2fc0a9b2ac..5f12b5f7b9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -9204,7 +9204,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9207,7 +9207,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
              int maxPinnedCount;
              if (containsFilter && filter != null) {
@@ -152,7 +152,7 @@ index 2d3dd9a792..dc1cee16aa 100644
              } else if (folderId != 0 || filter != null) {
                  if (getUserConfig().isPremium()) {
                      maxPinnedCount = getMessagesController().maxFolderPinnedDialogsCountPremium;
-@@ -9945,7 +9945,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9948,7 +9948,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
              int maxPinnedCount;
              if (containsFilter && filter != null) {

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index d09369d495..3c6af8f6c7 100644
+index a47507f132..e2a9f2f065 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -8864,13 +8864,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -8866,13 +8866,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  } else {
                      newPinnedCount++;
                  }
@@ -18,7 +18,7 @@ index d09369d495..3c6af8f6c7 100644
              } else if (folderId != 0 || filter != null) {
                  if (getUserConfig().isPremium()) {
                      maxPinnedCount = getMessagesController().maxFolderPinnedDialogsCountPremium;
-@@ -8884,7 +8884,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -8886,7 +8886,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      maxPinnedCount = getMessagesController().config.maxPinnedDialogsCountDefault.get();
                  }
              }
@@ -30,7 +30,7 @@ index d09369d495..3c6af8f6c7 100644
          }
  
          if (hasPinAction[0]) {
-@@ -9493,6 +9496,17 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9495,6 +9498,17 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          return dialog.pinned;
      }
  
@@ -48,7 +48,7 @@ index d09369d495..3c6af8f6c7 100644
      private void performSelectedDialogsAction(ArrayList<Long> selectedDialogs, int action, boolean alert, boolean longPress) {
          performSelectedDialogsAction(selectedDialogs, action, alert, longPress, null);
      }
-@@ -9572,13 +9586,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9574,13 +9588,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  } else {
                      newPinnedCount++;
                  }
@@ -65,7 +65,7 @@ index d09369d495..3c6af8f6c7 100644
              } else if (folderId != 0 || filter != null) {
                  if (UserConfig.getInstance(currentAccount).isPremium()) {
                      maxPinnedCount = getMessagesController().maxFolderPinnedDialogsCountPremium;
-@@ -9588,7 +9602,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9590,7 +9604,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              } else {
                  maxPinnedCount = getUserConfig().isPremium() ? getMessagesController().config.dialogFiltersPinnedLimitPremium.get() : getMessagesController().config.dialogFiltersPinnedLimitDefault.get();
              }

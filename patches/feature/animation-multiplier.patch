@@ -29,10 +29,10 @@ index 88c193acbe..3415142ae6 100644
                  if (transitionInterpolator == null) {
                      value = AndroidUtilities.lerp(startValue, targetValue, t);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 79267502bd..c72cddf57e 100644
+index 63058120df..0eed83e92f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -9475,7 +9475,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9502,7 +9502,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                          if (!ignoreScrollOnFullExpand && view != null /*&& hasActions*/) {
                              justFullyExpanded = true;
                              final int actionBarHeight = ActionBar.getCurrentActionBarHeight() + (actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0);

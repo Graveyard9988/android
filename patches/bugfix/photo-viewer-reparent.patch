@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 50bd995bc2..a801198f24 100644
+index a03d5ce286..5fd671997b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -4856,6 +4856,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -4860,6 +4860,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          animatingImageView.setAnimationValues(animationValues, false, false);
          windowView.addView(animatingImageView, LayoutHelper.createFrame(40, 40));
  

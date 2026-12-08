@@ -12,10 +12,10 @@ index 4c9fedb598..75782c92cf 100644
                  parentFragment.getChatMode() == ChatActivity.MODE_PINNED ||
                  parentFragment.getChatMode() == ChatActivity.MODE_QUICK_REPLIES ||
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 07034bd20f..dd35db0ea6 100644
+index dcdd242655..f4a6bb9a70 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -7232,7 +7232,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -7248,7 +7248,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          if (listView == null) return;
          final FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) avatarContainer.getLayoutParams();
          avatarX = listView.getMeasuredWidth() / 2f - (params.width * avatarScale * 0.5f);
@@ -24,7 +24,7 @@ index 07034bd20f..dd35db0ea6 100644
              avatarX = lerp(prevAvatarTranslation, avatarX, avatarAnimationProgress);
          }
          avatarContainer.setTranslationX(avatarX);
-@@ -11184,9 +11184,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11211,9 +11211,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
  
              if (previousTransitionFragment != null) {
                  ChatAvatarContainer avatarContainer = previousTransitionFragment.getAvatarContainer();
@@ -34,7 +34,7 @@ index 07034bd20f..dd35db0ea6 100644
                  if (avatarContainer != null && avatarContainer.getSubtitleTextView() instanceof SimpleTextView && ((SimpleTextView) avatarContainer.getSubtitleTextView()).getLeftDrawable() != null || avatarContainer.statusMadeShorter[0] || isPreviousTopicsSubtitleDifferent(avatarContainer)) {
                      transitionOnlineText = avatarContainer.getSubtitleTextView();
                      transitionOnlineTextOffsetX = getTransitionOnlineTextOffsetX();
-@@ -11282,7 +11279,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11309,7 +11306,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              if (previousFragment instanceof ChatActivity) {
                  ChatAvatarContainer avatarContainer = ((ChatActivity) previousFragment).getAvatarContainer();
                  AndroidUtilities.doOnPreDraw(avatarContainer, () -> {
@@ -42,7 +42,7 @@ index 07034bd20f..dd35db0ea6 100644
                      fixAvatarImageInCenter();
                  });
                  View subtitleTextView = avatarContainer.getSubtitleTextView();
-@@ -11296,7 +11292,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11323,7 +11319,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  // topics, also in the side panel of the chat list: the avatar goes back to where the header shows it
                  final ChatAvatarContainer avatarContainer = previousTransitionFragment.getAvatarContainer();
                  AndroidUtilities.doOnPreDraw(avatarContainer, () -> {

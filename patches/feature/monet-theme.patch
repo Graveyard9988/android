@@ -453,10 +453,10 @@ index b437f42749..a3a7bc7c01 100644
  
              CharSequence ext = TextUtils.ellipsize(this.ext, tp, dp(34), TextUtils.TruncateAt.END);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 8de999c0c0..01655f9eec 100644
+index 3ca9b80cfd..c1ecc65d20 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -2687,6 +2687,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2689,6 +2689,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
      public DialogsActivity(Bundle args) {
          super(args);
  
@@ -464,7 +464,7 @@ index 8de999c0c0..01655f9eec 100644
          iBlur3SourceColor = glassEngine.createThemedColorSource(() -> getThemedColor(Theme.key_windowBackgroundWhite));
          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
              scrollableViewNoiseSuppressor = new DownscaleScrollableNoiseSuppressor();
-@@ -3973,6 +3974,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3975,6 +3976,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
          ContentView contentView = new ContentView(context);
          fragmentView = contentView;
@@ -472,7 +472,7 @@ index 8de999c0c0..01655f9eec 100644
  
          final PointF tmpPoint = new PointF();
          iBlur3Capture = (canvas, position) -> {
-@@ -4655,7 +4657,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -4657,7 +4659,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
  
          topBubblesFadeView = new DialogsActivityTopBubblesFadeView(context);
@@ -481,7 +481,7 @@ index 8de999c0c0..01655f9eec 100644
          contentView.addView(topBubblesFadeView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 100, Gravity.TOP));
  
          searchViewPagerIndex = contentView.getChildCount();
-@@ -12482,6 +12484,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -12484,6 +12486,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              SimpleThemeDescription.add(arrayList, activeGiftAuctionsHintCell::updateColors, Theme.key_windowBackgroundWhite, Theme.key_windowBackgroundWhiteBlackText, Theme.key_windowBackgroundWhiteGrayText, Theme.key_windowBackgroundWhiteValueText, Theme.key_text_RedBold);
          }
  
@@ -491,7 +491,7 @@ index 8de999c0c0..01655f9eec 100644
          return arrayList;
      }
  
-@@ -13578,6 +13583,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -13580,6 +13585,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
      private void showItemOptions() {
          ItemOptions io = ItemOptions.makeOptions(this, optionsItem);
          io.setColors(getThemedColor(Theme.key_actionBarDefaultTitle), getThemedColor(Theme.key_actionBarDefaultTitle));
@@ -502,7 +502,7 @@ index 8de999c0c0..01655f9eec 100644
          io.setDimAlpha(0x08);
  
          final Activity activity = getParentActivity();
-@@ -14565,7 +14574,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14567,7 +14576,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                          topPanelLayout.updateColors();
                      }
                      if (topBubblesFadeView != null) {

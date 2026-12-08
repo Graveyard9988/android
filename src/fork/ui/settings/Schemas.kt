@@ -1515,6 +1515,7 @@ object Schemas {
             link(R.string.InuMaterial3, R.drawable.entiny_material_three, value = { LocaleController.getString(R.string.InuMaterial3SettingsInfo) }, slug = "material3-open", chevron = true) { Material3SettingsActivity() }
             group("non-island-ui", R.string.InuNonIslandUI, infoRes = R.string.InuNonIslandHint, onChange = { page, changed ->
                 if (InuConfig.NON_ISLAND_HEADERS in changed) page.rebuildAll()
+                if (InuConfig.NON_ISLAND_PHOTO_VIEWER in changed && org.telegram.ui.PhotoViewer.hasInstance()) org.telegram.ui.PhotoViewer.getInstance().destroyPhotoViewer()
                 else if (InuConfig.NON_ISLAND_FOLDERS_BAR in changed || InuConfig.NON_ISLAND_GLOBAL_SEARCH in changed || InuConfig.HIDE_FADE_VIEW in changed) page.rebuildSoft()
                 if (InuConfig.NON_ISLAND_CHAT_ELEMENTS in changed) {
                     if (InuConfig.NON_ISLAND_CHAT_ELEMENTS.value) InuConfig.IOS_INPUT_APPEARANCE.value = false
@@ -1529,6 +1530,7 @@ object Schemas {
                         ExpandableBoolGroup.Option(R.string.InuNonIslandGlobalSearch, InuConfig.NON_ISLAND_GLOBAL_SEARCH),
                         ExpandableBoolGroup.Option(R.string.InuNonIslandChatElements, InuConfig.NON_ISLAND_CHAT_ELEMENTS),
                         ExpandableBoolGroup.Option(R.string.InuNonIslandHeaders, InuConfig.NON_ISLAND_HEADERS),
+                        ExpandableBoolGroup.Option(R.string.InuNonIslandPhotoViewer, InuConfig.NON_ISLAND_PHOTO_VIEWER),
                         ExpandableBoolGroup.Option(R.string.InuHideFadeView, InuConfig.HIDE_FADE_VIEW),
                     ),
                     sectionId = id,

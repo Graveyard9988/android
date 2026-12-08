@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 430e71f8a7..a44f552500 100644
+index ac6d1b995d..a140e4d291 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -16230,7 +16230,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -16257,7 +16257,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  ArrayList<SearchResult> results = new ArrayList<>();
                  ArrayList<MessagesController.FaqSearchResult> faqResults = new ArrayList<>();
                  ArrayList<CharSequence> names = new ArrayList<>();
@@ -11,7 +11,7 @@ index 430e71f8a7..a44f552500 100644
                  String[] translitArgs = new String[searchArgs.length];
                  for (int a = 0; a < searchArgs.length; a++) {
                      translitArgs[a] = LocaleController.getInstance().getTranslitString(searchArgs[a]);
-@@ -16244,7 +16244,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -16271,7 +16271,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      if (result == null) {
                          continue;
                      }
@@ -20,7 +20,7 @@ index 430e71f8a7..a44f552500 100644
                      SpannableStringBuilder stringBuilder = null;
                      for (int i = 0; i < searchArgs.length; i++) {
                          if (searchArgs[i].length() != 0) {
-@@ -16287,7 +16287,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -16314,7 +16314,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  if (faqWebPage != null) {
                      for (int a = 0, N = faqSearchArray.size(); a < N; a++) {
                          MessagesController.FaqSearchResult result = faqSearchArray.get(a);

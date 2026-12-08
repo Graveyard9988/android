@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 45b783c2bf..7e76e4e045 100644
+index 1b824d119e..aacd2e9c3d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 @@ -2124,6 +2124,7 @@ public class MessageObject {
@@ -23,7 +23,7 @@ index 45b783c2bf..7e76e4e045 100644
          return messageOwner.reactions != null && !messageOwner.reactions.results.isEmpty();
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index cc3fe05e46..f3679771e1 100644
+index 9351b3ed86..edc7b6bf66 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -757,7 +757,7 @@ public class MessagesController extends BaseController implements NotificationCe
@@ -35,7 +35,7 @@ index cc3fe05e46..f3679771e1 100644
      }
  
      public int getChatReactionsCount() {
-@@ -13214,7 +13214,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -13276,7 +13276,7 @@ public class MessagesController extends BaseController implements NotificationCe
          if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
              FileLog.d("InuRx edit kept recent reactions did=" + message.dialog_id + " mid=" + message.id + " edit=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(message.reactions) + " recent=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(reactions));
          }
@@ -70,7 +70,7 @@ index 7ddff694e7..aaca829e7c 100644
          if (messageObject.messageOwner.isThreadMessage && messageObject.messageOwner.fwd_from != null) {
              req.peer = getMessagesController().getInputPeer(messageObject.getFromChatId());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 78ad4f2a78..cdeedd0379 100644
+index 456b884b14..880815e1b1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -25307,7 +25307,7 @@ public class ChatActivity extends BaseFragment implements
@@ -91,7 +91,7 @@ index 78ad4f2a78..cdeedd0379 100644
                      messageObject.forceUpdate = true;
                      messageObject.reactionsChanged = true;
                      updateMessageAnimated(messageObject, true);
-@@ -35492,7 +35492,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -35501,7 +35501,7 @@ public class ChatActivity extends BaseFragment implements
      Runnable updateReactionRunnable;
  
      private void showMultipleReactionsPromo(View cell, ReactionsLayoutInBubble.VisibleReaction visibleReaction, int currentChosenReactions) {

@@ -19,7 +19,7 @@ index a6c4c54c40..02e7f69422 100644
              if (media.get(a).ttl > 0) {
                  groupMedia = false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 14c922c89e..0cd83aee87 100644
+index 2f82cd455c..c6c911ea39 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 @@ -365,6 +365,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
@@ -30,7 +30,7 @@ index 14c922c89e..0cd83aee87 100644
  
      private boolean isUnalivePhoto() {
          if (sendPhotoType == SELECT_TYPE_STICKER) return true;
-@@ -7584,11 +7585,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -7607,11 +7608,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              final boolean showSendAsFile = !canEdit && !captionEdit.hasTimer() && (placeProvider == null || placeProvider.canSendAsFile()) && !hasVideoEditsLostAsDocument();
              final boolean showSchedule = !canEdit && canScheduleMessage && !hasTtl;
              final boolean showWithoutSound = !(canEdit && canReplace) && !userIsSelf;
@@ -44,7 +44,7 @@ index 14c922c89e..0cd83aee87 100644
                  .addIf(canReplace, R.drawable.msg_send, getString(R.string.SendAsNewPhoto), () -> sendPressed(true, 0, 0))
                  .addIf(canReplace, R.drawable.msg_replace, getString(R.string.ReplacePhoto), this::replacePressed)
                  .addIf(showSchedule, R.drawable.msg_calendar2, getString(userIsSelf ? R.string.SetReminder : R.string.ScheduleMessage), this::showScheduleDatePickerDialog)
-@@ -8146,6 +8149,53 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -8174,6 +8177,53 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          sendPressed(false, 0, 0, true, false, false);
      }
  
@@ -98,7 +98,7 @@ index 14c922c89e..0cd83aee87 100644
      private void sendPressed(boolean notify, int scheduleDate, int scheduleRepeatPeriod, boolean replace, boolean forceDocument, boolean confirmed) {
          if (isCaptionOpen()) {
              return;
-@@ -10000,36 +10050,46 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -10028,36 +10078,46 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              videoEditedInfo.resultHeight = resultHeight;
              videoEditedInfo.bitrate = muteVideo || sendPhotoType == SELECT_TYPE_AVATAR ? -1 : bitrate;
          }
@@ -173,7 +173,7 @@ index 14c922c89e..0cd83aee87 100644
              }
          }
          if (sendPhotoType == SELECT_TYPE_AVATAR) {
-@@ -10037,6 +10097,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -10065,6 +10125,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              videoEditedInfo.originalBitrate = originalBitrate;
          }
          videoEditedInfo.muted = muteVideo || sendPhotoType == SELECT_TYPE_AVATAR;
@@ -181,7 +181,7 @@ index 14c922c89e..0cd83aee87 100644
          return videoEditedInfo;
      }
  
-@@ -11621,7 +11682,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -11653,7 +11714,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              entry.imagePath = null;
          }
  
@@ -190,7 +190,7 @@ index 14c922c89e..0cd83aee87 100644
              editState.cropState = entry.cropState;
              editState.croppedPaintPath = entry.croppedPaintPath;
              editState.croppedMediaEntities = entry.croppedMediaEntities;
-@@ -14295,6 +14356,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -14327,6 +14388,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          topCaptionEdit.setTimerVisible(false, false);
          rotateItem.setVisibility(View.GONE);
          mirrorItem.setVisibility(View.GONE);
@@ -198,7 +198,7 @@ index 14c922c89e..0cd83aee87 100644
  
          pickerView.getLayoutParams().height = LayoutHelper.WRAP_CONTENT;
          docInfoTextView.setVisibility(View.GONE);
-@@ -15227,6 +15289,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -15259,6 +15321,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                              rotateItem.setTag(null);
                              mirrorItem.setVisibility(View.GONE);
                              mirrorItem.setTag(null);
@@ -206,7 +206,7 @@ index 14c922c89e..0cd83aee87 100644
                              AndroidUtilities.updateViewVisibilityAnimated(muteButton, false, 1f, animated);
                              AndroidUtilities.updateViewVisibilityAnimated(livePhotoButton, false, 1f, animated);
                              AndroidUtilities.updateViewVisibilityAnimated(editCoverButton, false, 1f, animated);
-@@ -15261,6 +15324,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -15293,6 +15356,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                                  rotateItem.setTag(1);
                                  mirrorItem.setVisibility(View.VISIBLE);
                                  mirrorItem.setTag(1);
@@ -214,7 +214,7 @@ index 14c922c89e..0cd83aee87 100644
                                  AndroidUtilities.updateViewVisibilityAnimated(muteButton, false, 1f, animated);
                                  AndroidUtilities.updateViewVisibilityAnimated(livePhotoButton, false, 1f, animated);
                                  AndroidUtilities.updateViewVisibilityAnimated(editCoverButton, false, 1f, animated);
-@@ -15280,6 +15344,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -15312,6 +15376,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  } else {
                      showVideoTimeline(false, animated);
                      videoAvatarTooltip.setVisibility(View.GONE);

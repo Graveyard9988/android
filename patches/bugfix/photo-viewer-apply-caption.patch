@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index bcce93ecd1..deb321ea43 100644
+index 0f19e8d0e3..962bb15604 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -8140,6 +8140,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -8168,6 +8168,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          if (isCaptionOpen()) {
              return;
          }

@@ -413,7 +413,7 @@ index bec50be8af..360457b1be 100644
  
                  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatRightsEditActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatRightsEditActivity.java
-index 0bd42890c4..8daecdb462 100644
+index 80f770d1b0..6147245466 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatRightsEditActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatRightsEditActivity.java
 @@ -1941,6 +1941,9 @@ public class ChatRightsEditActivity extends BaseFragment implements Notification
@@ -567,7 +567,7 @@ index 26d7442d3e..02059b217a 100644
  
      private int calcHeight() {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java
-index 425e264215..b1f05b794f 100644
+index 425e264215..cad087ffb2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java
 @@ -216,7 +216,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
@@ -635,7 +635,8 @@ index 425e264215..b1f05b794f 100644
 +    public ListSectionsDecoration sectionsItemDecoration;
      private Utilities.CallbackReturn<View, Boolean> isSectionView;
      private Utilities.CallbackReturn<Integer, Boolean> isViewTypeSection;
-     private Utilities.Callback5<Canvas, RectF, Float, Float, Float> drawSectionBackground;
+-    private Utilities.Callback5<Canvas, RectF, Float, Float, Float> drawSectionBackground;
++    public Utilities.Callback5<Canvas, RectF, Float, Float, Float> drawSectionBackground;
      public ArrayList<Long> forcedSections;
 -    private float sectionRadius;
 -    private float[] sectionRadiusTop, sectionRadiusBottom;
@@ -644,6 +645,15 @@ index 425e264215..b1f05b794f 100644
      private int sectionPadding;
      private boolean sectionTopPadding;
      public boolean applyPaddingToSections = false;
+@@ -3521,7 +3541,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
+         }
+     }
+ 
+-    private boolean ownSectionsBackground;
++    public boolean ownSectionsBackground;
+ 
+     /**
+      * The cards of the sections drawn by drawer, with their own rounded corners (canvas, rect, top radius, bottom radius,
 @@ -3549,7 +3569,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
          final Utilities.CallbackReturn<View, Boolean> isSectionView =
                  view -> !(view instanceof TextInfoPrivacyCell || view instanceof ShadowSectionCell ||
@@ -989,6 +999,19 @@ index a31f2dcb44..3067906ef1 100644
              buttonText.draw(canvas, textX, getMeasuredHeight() / 2f);
              if (lock != null) {
                  int x = (int) (textX + buttonText.getWidth() + dp(6));
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+index dc7fe59404..5f94996489 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+@@ -1293,7 +1293,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+ 
+         @Override
+         public Paint getPaint(String paintKey) {
+-            if (contentLight > 0f && Theme.key_paint_divider.equals(paintKey)) {
++            if (contentLight > 0f && Theme.key_paint_divider.equals(paintKey) && Theme.dividerPaint.getAlpha() > 0) {
+                 contentDividerPaint.setColor(getContentColor(Theme.key_divider));
+                 return contentDividerPaint;
+             }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java
 index 271182cc7d..5321fd3f6d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java

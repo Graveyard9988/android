@@ -732,10 +732,10 @@ index d4adecefc7..be362c5f42 100644
  
              if (date <= 0) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index bba43dce52..fa4ffa1758 100644
+index f5e8b8ad4f..b984fb70d7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -15413,6 +15413,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -15445,6 +15445,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              navigationBar.setBackgroundColor(fancyShadows ? (sendPhotoType == SELECT_TYPE_STICKER ? 0x66000000 : 0) : (sendPhotoType == SELECT_TYPE_STICKER ? 0xFF000000 : 0x7f000000));
          }
          if (title != null) {
@@ -782,7 +782,7 @@ index 6ebc73d1ab..18ab30c7d9 100644
              botDrawable.setCurrentAccount(account);
              emojiStatusDrawable.setCurrentAccount(account);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/CaptionContainerView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/CaptionContainerView.java
-index 4e4863a540..6fdfd945fc 100644
+index eeab959b95..c2c80593c1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/CaptionContainerView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/CaptionContainerView.java
 @@ -33,6 +33,7 @@ import android.text.Editable;

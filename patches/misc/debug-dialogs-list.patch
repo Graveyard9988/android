@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index d9403ae853..23fb1cf9a0 100644
+index 1195645bb2..4aa3e07abd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -2380,6 +2380,7 @@ public class MessagesController extends BaseController implements NotificationCe
@@ -48,7 +48,7 @@ index 3fa11361f8..8532323155 100644
  
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index dc1cee16aa..29a6a89ad4 100644
+index 5f12b5f7b9..3de7edb914 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -2213,6 +2213,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
@@ -59,7 +59,7 @@ index dc1cee16aa..29a6a89ad4 100644
          }
  
          @Override
-@@ -7194,6 +7195,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7197,6 +7198,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          viewPages[a].dialogsAdapter.setDialogsType(viewPages[a].dialogsType);
          viewPages[a].layoutManager.scrollToPositionWithOffset(viewPages[a].dialogsType == DIALOGS_TYPE_DEFAULT && hasHiddenArchive() && viewPages[a].archivePullViewState == ARCHIVE_ITEM_STATE_HIDDEN ? 1 : 0, (int) scrollYOffset);
          checkListLoad(viewPages[a]);

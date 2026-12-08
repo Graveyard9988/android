@@ -163,6 +163,7 @@ class TranslateProviderSettingsActivity : SettingsPageActivity() {
             if (newProvider != InuConfig.TRANSLATE_PROVIDER.value) {
                 InuConfig.TRANSLATE_PROVIDER.value = newProvider
                 EntinyTranslate.onProviderChanged()
+                org.telegram.messenger.NotificationCenter.getInstance(currentAccount).postNotificationName(org.telegram.messenger.NotificationCenter.newsSettingsUpdated)
                 unlockStockTranslateButton()
             }
             listView.adapter.update(true)
@@ -172,6 +173,7 @@ class TranslateProviderSettingsActivity : SettingsPageActivity() {
                 InuConfig.TRANSLATION_PROVIDER.value = key
                 InuConfig.TRANSLATE_PROVIDER.value = TranslationProviders.PROVIDER_PLUGIN
                 EntinyTranslate.onProviderChanged()
+                org.telegram.messenger.NotificationCenter.getInstance(currentAccount).postNotificationName(org.telegram.messenger.NotificationCenter.newsSettingsUpdated)
                 unlockStockTranslateButton()
             }
             listView.adapter.update(true)

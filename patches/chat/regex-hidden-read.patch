@@ -11,7 +11,7 @@ index da956bb037..c582c554f2 100644
                          boolean isForumCell = localChat != null && localChat.forum && !isTopic;
                          if (localChat != null && (localChat.forum || localChat.monoforum && ChatObject.canManageMonoForum(currentAccount, localChat))) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 840e93e9c7..77ff10cd60 100644
+index 7ff61c5134..d2da017d8d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -18022,6 +18022,12 @@ public class ChatActivity extends BaseFragment implements

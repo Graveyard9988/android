@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 26c057848c..b8031406e5 100644
+index 3e63408f0a..c87a6a6314 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -5524,6 +5524,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -5525,6 +5525,7 @@ public class MessagesController extends BaseController implements NotificationCe
                      }
                  }
              }
@@ -10,7 +10,7 @@ index 26c057848c..b8031406e5 100644
          }
          final TLRPC.ChannelParticipant participant = array.get(uid);
          return participant instanceof TLRPC.TL_channelParticipantAdmin || participant instanceof TLRPC.TL_channelParticipantCreator;
-@@ -5544,6 +5545,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -5545,6 +5546,7 @@ public class MessagesController extends BaseController implements NotificationCe
                      }
                  }
              }

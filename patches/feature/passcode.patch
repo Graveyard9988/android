@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 47cb78caac..38f4b9e381 100644
+index a0cef03844..96fb16942f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -14342,11 +14342,14 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -14382,11 +14382,14 @@ public class MessagesController extends BaseController implements NotificationCe
              if (UserConfig.selectedAccount == currentAccount) {
                  int account = -1;
                  for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
@@ -54,7 +54,7 @@ index 8d4bcffefc..a4b4641df8 100644
          }
          Activity parentActivity = AndroidUtilities.findActivity(getContext());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 62b7fb4117..67ddf52519 100644
+index 4acd7b1c44..5017d5ef7f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -162,6 +162,7 @@ import org.telegram.ui.ActionBar.ThemeDescription;
@@ -65,7 +65,7 @@ index 62b7fb4117..67ddf52519 100644
  import org.telegram.ui.Cells.ActiveGiftAuctionsHintCell;
  import org.telegram.ui.Cells.AnimatedStatusView;
  import org.telegram.ui.Cells.ArchiveHintInnerCell;
-@@ -3873,6 +3874,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3875,6 +3876,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              imageView.getImageReceiver().setCurrentAccount(currentAccount);
              Drawable thumb = user != null && user.photo != null && user.photo.strippedBitmap != null ? user.photo.strippedBitmap : avatarDrawable;
              imageView.setImage(ImageLocation.getForUserOrChat(currentAccount, user, ImageLocation.TYPE_SMALL), "50_50", ImageLocation.getForUserOrChat(user, ImageLocation.TYPE_STRIPPED), "50_50", thumb, user);
@@ -81,7 +81,7 @@ index 62b7fb4117..67ddf52519 100644
          }
  
          actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
-@@ -14514,7 +14524,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14516,7 +14526,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
          accountNumbers.clear();
          for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {

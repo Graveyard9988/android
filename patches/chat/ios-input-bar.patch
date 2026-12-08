@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index cc9a49faf1..0ef0b79759 100644
+index f9d3fc2b08..fa475fe38b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -439,6 +439,8 @@ public class ChatActivity extends BaseFragment implements
@@ -53,7 +53,7 @@ index cc9a49faf1..0ef0b79759 100644
  
          int chatListIndex = contentView.indexOfChild(chatListView);
          chatListIndex = chatListIndex < 0 ? contentView.getChildCount() : (chatListIndex + 1);
-@@ -50051,6 +50072,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -50060,6 +50081,12 @@ public class ChatActivity extends BaseFragment implements
          if (blurredBackgroundColorProviderWhite != null) {
              blurredBackgroundColorProviderWhite.updateColors();
          }
@@ -67,7 +67,7 @@ index cc9a49faf1..0ef0b79759 100644
          if (chatActivityEnterView != null) {
              chatActivityEnterView.updateColors();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index a89339aa85..3d3684bb07 100644
+index 4edbf401b2..1aa086d7b4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 @@ -260,6 +260,9 @@ public class ChatActivityEnterView extends FrameLayout implements

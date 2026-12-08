@@ -36,6 +36,7 @@ pub struct Parser {
     constructor: Regex,
     vector: Regex,
     vector_type: Regex,
+    primitive_vector: Regex,
     scalar: Regex,
     statement: Regex,
     assignment: Regex,
@@ -154,8 +155,9 @@ impl Parser {
             )?,
             vector: Regex::new(r"return\s+Vector\.(?:TLDeserialize|deserialize)\s*\(")?,
             vector_type: Regex::new(r"^((?-u:[\w.$])+)::TLdeserialize")?,
+            primitive_vector: Regex::new(r"return\s+Vector\.TLDeserialize(Int|Long|String)\s*\(")?,
             scalar: Regex::new(
-                r"return\s+((?-u:[\w.$])+)\.(?:TLdeserialize|TLDeserialize(?:Int|Long))\s*\(",
+                r"return\s+((?-u:[\w.$])+)\.TLdeserialize\s*\(",
             )?,
             statement: Regex::new(
                 r"^(?:if|else|for|while|do|switch|return|case|final|int|long|short|byte|float|double|boolean|char|String|var|new)$",
@@ -174,6 +176,9 @@ impl Parser {
 
     // entiny: stands in for the lazy `[^;]*?(?<!::)\b` of the typescript pattern, which regex cannot say
     fn vector_response(&self, body: &str) -> Option<String> {
+        if let Some(found) = self.primitive_vector.captures(body) {
+            return Some(found[1].to_owned());
+        }
         let bytes = body.as_bytes();
         let word = |b: u8| b.is_ascii_alphanumeric() || b == b'_';
         let mut from = 0;

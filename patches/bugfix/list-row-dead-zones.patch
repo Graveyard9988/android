@@ -11,7 +11,7 @@ index ac4bd1b72e..1d12f01c55 100644
          adminTextView.setVisibility(role != null || canAddTag ? VISIBLE : GONE);
          if (role != null || canAddTag) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java
-index fe66a85586..36b737171e 100644
+index 4c28f870a9..8f9e56ddaf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java
 @@ -1273,6 +1273,9 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {

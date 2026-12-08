@@ -113,10 +113,10 @@ index 8070709407..b7bfb95d20 100644
          chatActivityEnterView.setFieldText("");
          hideFieldPanel(false);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 1a6c57f0f0..2204f60e95 100644
+index 6b990faa40..25a77f4e51 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -3020,6 +3020,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -3021,6 +3021,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
  
      public interface PhotoViewerProvider {
          default void inu_spoilerToggled() { }
@@ -124,7 +124,7 @@ index 1a6c57f0f0..2204f60e95 100644
          PlaceProviderObject getPlaceForPhoto(MessageObject messageObject, TLRPC.FileLocation fileLocation, int index, boolean needPreview, boolean closing);
          ImageReceiver.BitmapHolder getThumbForPhoto(MessageObject messageObject, TLRPC.FileLocation fileLocation, int index);
          void willSwitchFromPhoto(MessageObject messageObject, TLRPC.FileLocation fileLocation, int index);
-@@ -7654,6 +7655,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -7677,6 +7678,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                      entry.hasSpoiler = !entry.hasSpoiler;
                      if (placeProvider != null) placeProvider.inu_spoilerToggled();
                  });

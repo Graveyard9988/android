@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 13e3a767c0..e960f7e454 100644
+index f57df80c5f..7cfef08680 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -8247,6 +8247,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -8248,6 +8248,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      protected void deleteDialog(long did, int first, int onlyHistory, int max_id, boolean revoke, TLRPC.InputPeer peer, long taskId) {
@@ -10,7 +10,7 @@ index 13e3a767c0..e960f7e454 100644
          if (onlyHistory == 2) {
              if (did == getUserConfig().getClientUserId()) {
                  getSavedMessagesController().deleteAllDialogs();
-@@ -11851,14 +11852,14 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -11852,14 +11853,14 @@ public class MessagesController extends BaseController implements NotificationCe
                          if (!chat.megagroup) {
                              allowCheck = false;
                          }
@@ -27,7 +27,7 @@ index 13e3a767c0..e960f7e454 100644
                          continue;
                      }
                  }
-@@ -12430,12 +12431,12 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12470,12 +12471,12 @@ public class MessagesController extends BaseController implements NotificationCe
                  if (promoDialogId == 0 || promoDialogId != message.dialog_id) {
                      if (message.peer_id != null && message.peer_id.channel_id != 0) {
                          TLRPC.Chat chat = chatsDict.get(message.peer_id.channel_id);
@@ -42,7 +42,7 @@ index 13e3a767c0..e960f7e454 100644
                              continue;
                          }
                      }
-@@ -12459,12 +12460,12 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12499,12 +12500,12 @@ public class MessagesController extends BaseController implements NotificationCe
                  if (promoDialogId == 0 || promoDialogId != d.id) {
                      if (DialogObject.isChannel(d)) {
                          TLRPC.Chat chat = chatsDict.get(-d.id);
@@ -57,7 +57,7 @@ index 13e3a767c0..e960f7e454 100644
                              continue;
                          }
                      }
-@@ -19217,7 +19218,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19286,7 +19287,7 @@ public class MessagesController extends BaseController implements NotificationCe
                          if (chat != null) {
                              if (dialog == null && chat instanceof TLRPC.TL_channel && !chat.left) {
                                  Utilities.stageQueue.postRunnable(() -> getChannelDifference(update.channel_id, 1, 0, null));
@@ -66,7 +66,7 @@ index 13e3a767c0..e960f7e454 100644
                                  deleteDialog(dialog.id, 0);
                              }
                              if (chat instanceof TLRPC.TL_channelForbidden || chat.kicked) {
-@@ -19256,7 +19257,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19325,7 +19326,7 @@ public class MessagesController extends BaseController implements NotificationCe
                                  }
                              }
                              TLRPC.Dialog dialog = dialogs_dict.get(-chat.id);
@@ -76,7 +76,7 @@ index 13e3a767c0..e960f7e454 100644
                              }
                          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 55bc6cd32a..840e93e9c7 100644
+index b6b9fd4281..7ff61c5134 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -24822,6 +24822,7 @@ public class ChatActivity extends BaseFragment implements

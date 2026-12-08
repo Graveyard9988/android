@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0b3dcce0b4..4b7a56a83c 100644
+index 356633a62a..818d44974d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -1180,6 +1180,7 @@ public class ChatActivity extends BaseFragment implements
@@ -79,7 +79,7 @@ index 0b3dcce0b4..4b7a56a83c 100644
                      chatLayoutManager.setCanScrollVertically(true);
                  }
              }
-@@ -39709,6 +39726,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -39718,6 +39735,9 @@ public class ChatActivity extends BaseFragment implements
          if (chatMode == MODE_QUICK_REPLIES && (messages.isEmpty() || threadMessageId == 0)) {
              return false;
          }
@@ -89,7 +89,7 @@ index 0b3dcce0b4..4b7a56a83c 100644
          // a swipe to the right takes the topics panel away, not the chat
          if (topicsPanel != null && topicsPanel.holdsGesture() || topicsPanelSwiping) {
              return false;
-@@ -39722,6 +39742,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -39731,6 +39751,12 @@ public class ChatActivity extends BaseFragment implements
  
      @Override
      public boolean isSwipeBackEnabled(MotionEvent event) {

@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-index 8461a41368..ec7e3cbf11 100644
+index 9fcba65a79..f2f9faab16 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 @@ -159,6 +159,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
@@ -10,7 +10,7 @@ index 8461a41368..ec7e3cbf11 100644
      private static final String EXPANDED_KEY = "news_expanded";
      private static final float MORPH_STIFFNESS = 460f;
      private final FeedState[] feeds = {new FeedState(), new FeedState(), new FeedState()};
-@@ -174,6 +175,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -174,11 +175,13 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
      private float searchFieldOpen;
      private ValueAnimator searchFieldAnimator;
      private int navigationBarHeight;
@@ -18,7 +18,13 @@ index 8461a41368..ec7e3cbf11 100644
      private ProfileActivity.Button2 saveInterestsPill;
      private ButtonWithCounterView saveInterestsButton;
      private Boolean saveInterestsPillVisible;
-@@ -199,6 +201,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+     private View headerFade;
+     private ActionBarMenuItem modeToggle;
++    private ActionBarMenuItem inu_settingsItem;
+     private boolean searching, searchResultsVisible;
+     private int imeHeight, targetImeHeight;
+     private String searchQuery = "";
+@@ -199,6 +202,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
      private final FeedTelemetry.Timed timed = FeedReports.timed(currentAccount);
      private String timedLink;
      private boolean wasSelected;
@@ -26,7 +32,7 @@ index 8461a41368..ec7e3cbf11 100644
      private int lastSelectedPage = -1;
      // [NEWS-SETTINGS] the tab News shows (FeedSettings.open_added); a switch by the user is saved with feed.setSelectedTab
      private int shownTab;
-@@ -353,9 +356,13 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -353,9 +357,13 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
          searching = searchResultsVisible = false;
          searchQuery = "";
          // A glass header as in Settings: the For you / Added switch in the middle, the "…" pill on the right.
@@ -41,7 +47,7 @@ index 8461a41368..ec7e3cbf11 100644
                  else if (id == -1 && NewsAds.CONSTRUCTOR) showAdsMenu(); // [NEWS-ADS] the trial ads' constructor in the left corner
                  else if (id == -1) openNewsSettings(); // [NEWS-SETTINGS] the gear
              }
-@@ -365,8 +372,13 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -365,8 +373,13 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
          // One button in the corner island: it shows the mode a tap switches to.
          modeToggle = menu.addItem(MODE_TOGGLE, expandedMode ? R.drawable.news_compact : R.drawable.news_expanded);
          updateModeToggle(false);
@@ -57,13 +63,12 @@ index 8461a41368..ec7e3cbf11 100644
              simpleActionBar.setBackButtonImage(R.drawable.msg_palette);
              simpleActionBar.setBackButtonContentDescription("Ad designs");
          } else {
-@@ -374,6 +386,9 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -374,6 +387,8 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
              simpleActionBar.setBackButtonImage(R.drawable.news_customize);
              simpleActionBar.setBackButtonContentDescription(getString(R.string.NewsSettings));
          }
-+        if (inu_standalone || inu_drawerButton || NewsAds.CONSTRUCTOR) {
-+            menu.addItem(inu_NEWS_SETTINGS, R.drawable.news_customize).setContentDescription(getString(R.string.NewsSettings));
-+        }
++        inu_settingsItem = inu_standalone || inu_drawerButton || NewsAds.CONSTRUCTOR ? menu.addItem(inu_NEWS_SETTINGS, R.drawable.news_customize) : null;
++        if (inu_settingsItem != null) inu_settingsItem.setContentDescription(getString(R.string.NewsSettings));
          FrameLayout root = new FrameLayout(context) {
              @Override protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
                  updateListPaddings();
@@ -121,6 +126,15 @@ index 8461a41368..ec7e3cbf11 100644
              saveInterestsPill.setLayoutParams(params);
          }
          for (int i = 0; i < feeds.length; i++) {
+@@ -1877,7 +1902,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+     /** "Settings saved" under the gear (the header glass tooltip). */
+     private void showSettingsSavedHint() {
+         if (destroyed || !(fragmentView instanceof FrameLayout) || simpleActionBar == null || NewsAds.CONSTRUCTOR) return;
+-        View gear = simpleActionBar.getBackButton();
++        View gear = inu_settingsItem != null ? inu_settingsItem : simpleActionBar.getBackButton();
+         if (gear == null || gear.getVisibility() != View.VISIBLE || !gear.isAttachedToWindow()) return;
+         if (settingsHint != null) settingsHint.hide();
+         final org.telegram.ui.Stories.recorder.HintView2 hint = settingsHint = new org.telegram.ui.Stories.recorder.HintView2(getContext(), org.telegram.ui.Stories.recorder.HintView2.DIRECTION_TOP)
 @@ -2207,7 +2232,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
          int[] location = new int[2];
          fragmentView.getLocationInWindow(location);

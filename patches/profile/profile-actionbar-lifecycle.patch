@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 74ce505708..5a01ebdc89 100644
+index 65b3f3ea98..8d47606eff 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -2222,7 +2222,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -2234,7 +2234,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  if (target == listView && sharedMediaLayoutAttached) {
                      RecyclerListView innerListView = sharedMediaLayout.getCurrentListView();
                      int top = sharedMediaLayout.getTop();
@@ -11,7 +11,7 @@ index 74ce505708..5a01ebdc89 100644
                          consumed[1] = dyUnconsumed;
                          innerListView.scrollBy(0, dyUnconsumed);
                      }
-@@ -4743,6 +4743,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -4755,6 +4755,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  return 0;
              }
  
@@ -24,12 +24,3 @@ index 74ce505708..5a01ebdc89 100644
              @Override
              protected void onMoveAnimationUpdate(RecyclerView.ViewHolder holder) {
                  super.onMoveAnimationUpdate(holder);
-@@ -12271,7 +12277,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
-             avatarsViewPager.setPadding(0, 0, 0, getActionsExtraHeight());
-         }
-         if (isPulledDown && listView != null) {
--            final int abh = ActionBar.getCurrentActionBarHeight() + (actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0);
-+            final int abh = actionBar != null ? ActionBar.getCurrentActionBarHeight() + (actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0) : 0;
-             final int target = listView.getMeasuredWidth() + getActionsExtraHeight() - abh;
-             if (target > 0 && extraHeight != target) {
-                 extraHeight = target;

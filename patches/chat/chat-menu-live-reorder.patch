@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
-index 6f420981be..2a3ae9a4d5 100644
+index a8f8b097ec..d79f2bdb6d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
 @@ -938,6 +938,9 @@ public class ActionBarMenuItem extends FrameLayout {
@@ -20,7 +20,7 @@ index 6f420981be..2a3ae9a4d5 100644
  
      public static class Item {
          public int viewType;
-@@ -2925,6 +2929,14 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -2939,6 +2943,14 @@ public class ActionBarMenuItem extends FrameLayout {
              return;
          }
          if (inu_reorderable) {
@@ -35,7 +35,7 @@ index 6f420981be..2a3ae9a4d5 100644
              desu.inugram.helpers.chat.ChatActionsHelper.reorder(lazyList);
          }
          for (int i = 0; i < lazyList.size(); ++i) {
-@@ -2933,6 +2945,22 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -2947,6 +2959,22 @@ public class ActionBarMenuItem extends FrameLayout {
          lazyList.clear();
      }
  

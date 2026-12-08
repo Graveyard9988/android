@@ -11,10 +11,10 @@ index ac1b84f43b..724ff22bc6 100644
          this.actionSize = size;
          this.size = (int) (dp(64) * 1.5f);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index d4d4828b1f..5bf3af4d9b 100644
+index f5f45ee02e..43e5b00285 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -1680,6 +1680,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -1692,6 +1692,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  color1Animated.set(color1, true);
                  color2Animated.set(color2, true);
              }
@@ -25,7 +25,7 @@ index d4d4828b1f..5bf3af4d9b 100644
              invalidate();
              updateContentLight(animated);
          }
-@@ -3714,12 +3718,21 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -3726,12 +3730,21 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                          layout = true;
                      } else if (invalidateScroll || currentPaddingTop != paddingTop) {
                          if (savedScrollPosition >= 0) {
@@ -50,7 +50,7 @@ index d4d4828b1f..5bf3af4d9b 100644
                              layout = true;
                          } else {
                              layoutManager.scrollToPositionWithOffset(0, getHeaderExtraHeight() - paddingTop);
-@@ -4747,7 +4760,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -4759,7 +4772,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              public int scrollVerticallyBy(int dy, RecyclerView.Recycler recycler, RecyclerView.State state) {
                  final View view = layoutManager.findViewByPosition(0);
                  if (view != null && !openingAvatar) {
@@ -59,7 +59,7 @@ index d4d4828b1f..5bf3af4d9b 100644
                      if (!allowPullingDown && canScroll > dy) {
                          dy = canScroll;
                          if (avatarsViewPager.hasImages() && avatarImage.getImageReceiver().hasNotThumb() && !AndroidUtilities.isAccessibilityScreenReaderEnabled() && (!isInLandscapeMode && !AndroidUtilities.isTablet() || hasMainTabs)) {
-@@ -8996,7 +9009,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9023,7 +9036,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              }
          }
          RecyclerListView.Holder holder = child == null ? null : (RecyclerListView.Holder) listView.findContainingViewHolder(child);
@@ -68,7 +68,7 @@ index d4d4828b1f..5bf3af4d9b 100644
          int adapterPosition = holder != null ? holder.getAdapterPosition() : RecyclerView.NO_POSITION;
          if (top >= 0 && adapterPosition == 0) {
              newOffset = top;
-@@ -12176,6 +12189,22 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12203,6 +12216,22 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              musicView.invalidate();
              balanceView.invalidate();
          }
@@ -78,7 +78,7 @@ index d4d4828b1f..5bf3af4d9b 100644
 +        if (avatarsViewPager != null) {
 +            avatarsViewPager.setPadding(0, 0, 0, getActionsExtraHeight());
 +        }
-+        if (isPulledDown && listView != null) {
++        if (isPulledDown && listView != null && actionBar != null) {
 +            final int abh = ActionBar.getCurrentActionBarHeight() + (actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0);
 +            final int target = listView.getMeasuredWidth() + getActionsExtraHeight() - abh;
 +            if (target > 0 && extraHeight != target) {
@@ -91,7 +91,7 @@ index d4d4828b1f..5bf3af4d9b 100644
      }
  
      private Drawable getScamDrawable(int type) {
-@@ -16363,37 +16392,58 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -16390,37 +16419,58 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              listAdapter.notifyDataSetChanged();
          }
          if (savedScrollPosition >= 0) {

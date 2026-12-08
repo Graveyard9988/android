@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 0d22acd074..ca6d3de6fd 100644
+index 38d181b451..06004bb10c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -4061,6 +4061,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -4067,6 +4067,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                          if (Math.abs(currentMusicPlaybackSpeed - 1.0f) > 0.001f) {
                              audioPlayer.setPlaybackSpeed(Math.round(currentMusicPlaybackSpeed * 10f) / 10f);
                          }
@@ -94,10 +94,10 @@ index 1d6e3f367f..b09fefbf18 100644
              if (playingMessageObject != null) {
                  final float left = -dpf2(1);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 6dc29880c2..7ed8463f59 100644
+index 475936659f..778636c354 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -9169,8 +9169,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9171,8 +9171,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
      }
  
@@ -108,7 +108,7 @@ index 6dc29880c2..7ed8463f59 100644
          final float baseTranslationY = top
              - floatingButtonPanOffset;
  
-@@ -14542,7 +14542,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14544,7 +14544,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          } else if (communityId != 0) {
              return navigationBarHeight + dp(12 + 48 + 12);
          } else {
@@ -117,7 +117,7 @@ index 6dc29880c2..7ed8463f59 100644
          }
      }
  
-@@ -14600,7 +14600,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14602,7 +14602,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
      }
  
@@ -160,10 +160,10 @@ index 7474f18ef7..9382453cfb 100644
              return;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index dd35db0ea6..d891f2d823 100644
+index f4a6bb9a70..ae44c68150 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -4374,7 +4374,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -4386,7 +4386,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                              MediaController.getInstance().playMessage(savedMusicList.list.get(0));
                          }
                      }

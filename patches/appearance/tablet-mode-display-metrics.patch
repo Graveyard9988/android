@@ -1,0 +1,48 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
+index f103ef883f..c645703cdc 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
+@@ -321,6 +321,7 @@ public class AndroidUtilities {
+     private static Vibrator vibrator;
+ 
+     private static Boolean isTablet = null, wasTablet = null, isSmallScreen = null;
++    private static int inu_tabletMode;
+     private static int adjustOwnerClassGuid = 0;
+     private static int altFocusableClassGuid = 0;
+ 
+@@ -3097,10 +3098,21 @@ public class AndroidUtilities {
+         return ch == '-' || ch == '~';
+     }
+ 
++    public static void inu_applyTabletMode(int mode) {
++        if (inu_tabletMode == mode) return;
++        inu_tabletMode = mode;
++        resetTabletFlag();
++        resetWasTabletFlag();
++        leftBaseline = isTablet() ? 80 : 72;
++        roundMessageSize = 0;
++        checkDisplaySize(ApplicationLoader.applicationContext, null);
++    }
++
+     public static boolean isTabletForce() {
+-        return desu.inugram.helpers.TabletModeHelper.apply(
+-            ApplicationLoader.applicationContext != null && ApplicationLoader.applicationContext.getResources().getBoolean(R.bool.isTablet)
+-        );
++        if (inu_tabletMode != desu.inugram.InuConfig.TabletModeItem.AUTO) {
++            return inu_tabletMode == desu.inugram.InuConfig.TabletModeItem.ON;
++        }
++        return ApplicationLoader.applicationContext != null && ApplicationLoader.applicationContext.getResources().getBoolean(R.bool.isTablet);
+     }
+ 
+     public static boolean isTabletInternal() {
+@@ -3110,10 +3122,6 @@ public class AndroidUtilities {
+         return isTablet;
+     }
+ 
+-    public static void inu_resetTabletCache() {
+-        isTablet = null;
+-    }
+-
+     public static void resetTabletFlag() {
+         if (wasTablet == null) {
+             wasTablet = isTabletInternal();

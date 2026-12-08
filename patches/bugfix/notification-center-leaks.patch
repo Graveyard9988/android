@@ -22,10 +22,10 @@ index 2ff916af7e..81fa663549 100644
              }
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index b8031406e5..bd8178b5cb 100644
+index c87a6a6314..e08df7a5ea 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -21510,7 +21510,11 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -21553,7 +21553,11 @@ public class MessagesController extends BaseController implements NotificationCe
              loadMessagesInternal(dialogId, 0, true, count, finalMessageId, 0, true, 0, classGuid, 2, 0, 0, 0, -1, 0, 0, 0, false, 0, true, false, false, null, 0L);
          }
  

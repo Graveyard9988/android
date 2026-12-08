@@ -76,10 +76,10 @@ index 1595a13eb5..e7f2510529 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 17580c4d40..bde478b990 100644
+index ba7fa92990..2b3704a406 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -6298,7 +6298,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -6299,7 +6299,7 @@ public class MessagesController extends BaseController implements NotificationCe
          }));
      }
  
@@ -88,7 +88,7 @@ index 17580c4d40..bde478b990 100644
          if (BuildVars.LOGS_ENABLED) {
              FileLog.d("processNewChannelDifferenceParams pts = " + pts + " pts_count = " + pts_count + " channeldId = " + channelId);
          }
-@@ -10397,6 +10397,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -10398,6 +10398,7 @@ public class MessagesController extends BaseController implements NotificationCe
              }
          }
  
@@ -96,7 +96,7 @@ index 17580c4d40..bde478b990 100644
          Timer.done(t1);
          Timer.Task t2 = Timer.start(loaderLogger, "processLoadedMessages: runOnUIThread");
          AndroidUtilities.runOnUIThread(() -> {
-@@ -14998,7 +14999,10 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -15038,7 +15039,10 @@ public class MessagesController extends BaseController implements NotificationCe
                          }
                      }
  
@@ -108,7 +108,7 @@ index 17580c4d40..bde478b990 100644
                          boolean notifyAbountDifference = true;
                          if (res instanceof TLRPC.TL_updates_channelDifference || res instanceof TLRPC.TL_updates_channelDifferenceEmpty) {
                              if (!res.new_messages.isEmpty()) {
-@@ -15040,6 +15044,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -15080,6 +15084,7 @@ public class MessagesController extends BaseController implements NotificationCe
                                      }
                                      arr.add(obj);
                                  }
@@ -116,7 +116,7 @@ index 17580c4d40..bde478b990 100644
  
                                  AndroidUtilities.runOnUIThread(() -> {
                                      for (int a = 0; a < messages.size(); a++) {
-@@ -15109,7 +15114,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -15151,7 +15156,7 @@ public class MessagesController extends BaseController implements NotificationCe
                                  NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.onReceivedChannelDifference, channelId);
                              });
                          }
@@ -125,7 +125,7 @@ index 17580c4d40..bde478b990 100644
                  });
              } else if (error != null) {
                  AndroidUtilities.runOnUIThread(() -> {
-@@ -15256,7 +15261,10 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -15299,7 +15304,10 @@ public class MessagesController extends BaseController implements NotificationCe
                              }
                          }
  
@@ -137,7 +137,7 @@ index 17580c4d40..bde478b990 100644
                              if (!res.new_messages.isEmpty() || !res.new_encrypted_messages.isEmpty()) {
                                  LongSparseArray<ArrayList<MessageObject>> messages = new LongSparseArray<>();
                                  for (int b = 0; b < res.new_encrypted_messages.size(); b++) {
-@@ -15319,6 +15327,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -15362,6 +15370,7 @@ public class MessagesController extends BaseController implements NotificationCe
                                      }
                                      arr.add(obj);
                                  }
@@ -145,7 +145,7 @@ index 17580c4d40..bde478b990 100644
  
                                  getMessagesStorage().getStorageQueue().postRunnable(() -> {
                                      if (!pushMessages.isEmpty()) {
-@@ -15374,7 +15383,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -15417,7 +15426,7 @@ public class MessagesController extends BaseController implements NotificationCe
                              if (BuildVars.LOGS_ENABLED) {
                                  FileLog.d("received difference with date = " + getMessagesStorage().getLastDateValue() + " pts = " + getMessagesStorage().getLastPtsValue() + " seq = " + getMessagesStorage().getLastSeqValue() + " messages = " + res.new_messages.size() + " users = " + res.users.size() + " chats = " + res.chats.size() + " other updates = " + res.other_updates.size());
                              }
@@ -154,7 +154,7 @@ index 17580c4d40..bde478b990 100644
                      });
                  }
              } else {
-@@ -16171,13 +16180,69 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -16214,13 +16223,69 @@ public class MessagesController extends BaseController implements NotificationCe
          });
      }
  
@@ -225,7 +225,7 @@ index 17580c4d40..bde478b990 100644
                      processMessageIDUpdate((TL_update.TL_updateMessageID) update);
                      updates.updates.remove(i--);
                      hasMessageIdUpdates = true;
-@@ -16292,60 +16357,14 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -16335,60 +16400,14 @@ public class MessagesController extends BaseController implements NotificationCe
                  needGetDiff = true;
              } else {
                  if (getMessagesStorage().getLastPtsValue() + updates.pts_count == updates.pts) {
@@ -288,7 +288,7 @@ index 17580c4d40..bde478b990 100644
                      ArrayList<TLRPC.Message> arr = new ArrayList<>();
                      arr.add(message);
                      if (updates instanceof TLRPC.TL_updateShortMessage) {
-@@ -16820,6 +16839,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -16863,6 +16882,9 @@ public class MessagesController extends BaseController implements NotificationCe
                  FileLog.d("process update " + baseUpdate.getClass().getSimpleName());
              }
              desu.inugram.InuHooks.onUpdate(baseUpdate, currentAccount);
@@ -298,7 +298,7 @@ index 17580c4d40..bde478b990 100644
              if (baseUpdate instanceof TL_update.TL_updateNewMessage || baseUpdate instanceof TL_update.TL_updateNewChannelMessage || baseUpdate instanceof TL_update.TL_updateNewScheduledMessage) {
                  TLRPC.Message message;
                  if (baseUpdate instanceof TL_update.TL_updateNewMessage) {
-@@ -18243,6 +18265,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -18286,6 +18308,7 @@ public class MessagesController extends BaseController implements NotificationCe
          LongSparseIntArray importingActionsFinal = importingActions;
          ArrayList<TLRPC.Message> finalMessageActionNoForwardsToggles = messageActionNoForwardsToggles;
          ArrayList<Long> finalGuestBotCalledByUser = guestBotCalledByUser;
@@ -540,6 +540,34 @@ index 54c239aa16..44c2978133 100644
          native_bindRequestToGuid(currentAccount, requestToken, guid);
      }
  
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
+index 6f420981be..a8f8b097ec 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
+@@ -2803,9 +2803,23 @@ public class ActionBarMenuItem extends FrameLayout {
+                     view.setOnClickListener(overrideClickListener);
+                 }
+             }
++            if (inu_cellBinder != null) {
++                inu_bindCell(inu_cellBinder);
++            }
+             return view;
+         }
+ 
++        private Utilities.Callback<ActionBarMenuSubItem> inu_cellBinder;
++
++        public void inu_bindCell(@Nullable Utilities.Callback<ActionBarMenuSubItem> binder) {
++            if (binder != null && view instanceof ActionBarMenuSubItem) {
++                inu_cellBinder = null;
++                binder.run((ActionBarMenuSubItem) view);
++            } else {
++                inu_cellBinder = binder;
++            }
++        }
++
+         public void setVisibility(int visibility) {
+             this.visibility = visibility;
+             if (view != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 index b64e78f7ba..1b2b3285d1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java

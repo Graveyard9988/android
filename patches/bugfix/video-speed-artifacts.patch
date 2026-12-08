@@ -1,3 +1,17 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
+index 22b469feb2..e2ab6812d7 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
+@@ -3840,6 +3840,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+                 clearPlaylist();
+             }
+             videoPlayer = new VideoPlayer();
++            if (isVideo) {
++                videoPlayer.inu_enableAudioTrackPlaybackParams((long) (messageObject.getDuration() * 1000));
++            }
+             videoPlayer.setLooping(silent);
+             int tag = ++playerNum;
+             videoPlayer.setDelegate(new VideoPlayer.VideoPlayerDelegate() {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/video/VideoPlayerRewinder.java b/TMessagesProj/src/main/java/org/telegram/messenger/video/VideoPlayerRewinder.java
 index 043e11f905..63f31dccc5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/video/VideoPlayerRewinder.java
@@ -12,17 +26,24 @@ index 043e11f905..63f31dccc5 100644
              setPlaybackSpeed(playSpeed);
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
-index 416eefb5a8..074dc0f6cb 100644
+index 416eefb5a8..fca2a8c8a4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
-@@ -207,6 +207,30 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
+@@ -207,6 +207,37 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
  
      boolean audioDisabled;
  
++    private boolean inu_audioTrackPlaybackParams;
 +    private long inu_mediaDurationMs;
 +
-+    public void inu_setMediaDurationMs(long durationMs) {
-+        inu_mediaDurationMs = durationMs;
++    /**
++     * Must be called before preparing. AudioTrack can't be paused once the end of the stream is
++     * written to it, and the enlarged buffer makes that happen seconds before the actual end,
++     * so don't use for voice, round and music.
++     */
++    public void inu_enableAudioTrackPlaybackParams(long mediaDurationMs) {
++        inu_audioTrackPlaybackParams = true;
++        inu_mediaDurationMs = mediaDurationMs;
 +    }
 +
 +    /**
@@ -46,7 +67,7 @@ index 416eefb5a8..074dc0f6cb 100644
      public VideoPlayer() {
          this(true, false);
      }
-@@ -264,10 +288,11 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
+@@ -264,10 +295,11 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
              if (audioVisualizerDelegate != null) {
                  factory = new AudioVisualizerRenderersFactory(ApplicationLoader.applicationContext);
              } else {
@@ -55,11 +76,11 @@ index 416eefb5a8..074dc0f6cb 100644
              }
              factory.setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON);
              // factory.setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER);
-+            factory.setEnableAudioTrackPlaybackParams(true);
++            factory.setEnableAudioTrackPlaybackParams(inu_audioTrackPlaybackParams);
              ExoPlayer.Builder builder = new ExoPlayer.Builder(ApplicationLoader.applicationContext).setRenderersFactory(factory)
                      .setTrackSelector(trackSelector)
                      .setLoadControl(loadControl);
-@@ -1484,7 +1509,7 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
+@@ -1484,7 +1516,7 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
      public void setPlaybackSpeed(float speed) {
          try {
              if (player != null) {
@@ -68,7 +89,7 @@ index 416eefb5a8..074dc0f6cb 100644
              }
          } catch (Exception ignore) {}
      }
-@@ -1829,25 +1854,42 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
+@@ -1829,25 +1861,42 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
          return repeatCount;
      }
  
@@ -123,14 +144,14 @@ index 416eefb5a8..074dc0f6cb 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 3e663639ca..bf8bdc34b0 100644
+index 3744078b4f..6b6a3a5830 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -10827,6 +10827,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -10859,6 +10859,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  }
              }
  
-+            videoPlayer.inu_setMediaDurationMs(currentMessageObject != null ? (long) (currentMessageObject.getDuration() * 1000) : 0);
++            videoPlayer.inu_enableAudioTrackPlaybackParams(currentMessageObject != null ? (long) (currentMessageObject.getDuration() * 1000) : 0);
              if (videoUrises != null) {
                  videoPlayer.preparePlayer(videoUrises, VideoPlayer.getSavedQuality(videoUrises, currentMessageObject));
              } else {

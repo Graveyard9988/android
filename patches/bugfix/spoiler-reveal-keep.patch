@@ -23,10 +23,10 @@ index da8fe1eae8..bc3e0369f0 100644
          if (messageOwner.media != null && old.messageOwner.media != null) {
              messageOwner.media.storyItem = old.messageOwner.media.storyItem;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 40f188a8cf..da77a65e20 100644
+index cd9af9a74e..f4740233aa 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -19254,6 +19254,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19297,6 +19297,7 @@ public class MessagesController extends BaseController implements NotificationCe
                                      updateDialogs = true;
                                      break;
                                  } else if (oldObject.getDialogId() == newMessage.getDialogId() && oldObject.messageOwner.action instanceof TLRPC.TL_messageActionPinMessage && oldObject.replyMessageObject != null && oldObject.replyMessageObject.getId() == newMessage.getId()) {

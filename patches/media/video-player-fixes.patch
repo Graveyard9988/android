@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
-index 074dc0f6cb..3d72f02789 100644
+index fca2a8c8a4..b0c38527e9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
-@@ -215,9 +215,9 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
+@@ -222,9 +222,9 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
  
      /**
       * The platform never starts a MODE_STREAM AudioTrack whose buffer has not filled, so a buffer
@@ -15,7 +15,7 @@ index 074dc0f6cb..3d72f02789 100644
       */
      private final DefaultAudioSink.AudioTrackBufferSizeProvider inu_bufferSizeProvider =
              (minBufferSizeInBytes, encoding, outputMode, pcmFrameSize, sampleRate, bitrate, maxAudioTrackPlaybackSpeed) -> {
-@@ -227,8 +227,11 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
+@@ -234,8 +234,11 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
                      return size;
                  }
                  final int unscaled = provider.getBufferSizeInBytes(minBufferSizeInBytes, encoding, outputMode, pcmFrameSize, sampleRate, bitrate, 1.0);
@@ -28,12 +28,3 @@ index 074dc0f6cb..3d72f02789 100644
              };
  
      public VideoPlayer() {
-@@ -292,7 +295,7 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
-             }
-             factory.setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON);
-             // factory.setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER);
--            factory.setEnableAudioTrackPlaybackParams(true);
-+            factory.setEnableAudioTrackPlaybackParams(false); // entiny: playback-params path leaves audio playing after pause near stream end on MIUI (HAL drains deep buffer)
-             ExoPlayer.Builder builder = new ExoPlayer.Builder(ApplicationLoader.applicationContext).setRenderersFactory(factory)
-                     .setTrackSelector(trackSelector)
-                     .setLoadControl(loadControl);

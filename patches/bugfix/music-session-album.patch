@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 6c82c899db..db8143218d 100644
+index 9415337a41..22b469feb2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -1892,6 +1892,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -1895,6 +1895,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                          try {
                              File cacheFile = FileLoader.getInstance(UserConfig.selectedAccount).getPathToMessage(playingMessageObject.messageOwner);
                              audioInfo = AudioInfo.getAudioInfo(cacheFile);

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 6ed44e2b3c..8b148b37b6 100644
+index 8be59b4114..b4afb9a06b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -15885,7 +15885,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -15917,7 +15917,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
  
          int prevIndex = currentIndex;
          currentIndex = index;
@@ -11,7 +11,7 @@ index 6ed44e2b3c..8b148b37b6 100644
  
          boolean isVideo = false;
          boolean isLivePhoto = false;
-@@ -15906,7 +15906,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -15938,7 +15938,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              }
              MessageObject newMessageObject = imagesArr.get(currentIndex);
              final boolean noforwards = newMessageObject != null && (MessagesController.getInstance(currentAccount).isPeerNoForwards(newMessageObject.getDialogId()) || (newMessageObject.messageOwner != null && newMessageObject.messageOwner.noforwards) || newMessageObject.hasRevealedExtendedMedia());

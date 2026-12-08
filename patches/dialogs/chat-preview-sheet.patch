@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 8af714288b..4cd02f95ab 100644
+index c665df116d..cd107eb0e9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -12780,6 +12780,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12820,6 +12820,9 @@ public class MessagesController extends BaseController implements NotificationCe
          if (desu.inugram.helpers.security.SelfDestructHelper.shouldSkipViewed(messageObject)) {
              return;
          }

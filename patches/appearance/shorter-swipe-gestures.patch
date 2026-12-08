@@ -79,7 +79,7 @@ index ae5f0ff76d..6e3451f725 100644
                  }
                  processTouchEvent(e);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index 16aa739fb9..d1fbce2bc3 100644
+index c7c8a3c398..a6fe47852f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 @@ -5849,13 +5849,20 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
@@ -105,7 +105,7 @@ index 16aa739fb9..d1fbce2bc3 100644
              float dx;
              ValueAnimator invalidate = ValueAnimator.ofFloat(0, 1);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 44d3b9accb..18e341d1fe 100644
+index 3a7519395d..a7403a80d6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -1503,14 +1503,21 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
@@ -132,7 +132,7 @@ index 44d3b9accb..18e341d1fe 100644
                              }
                          }
                          float dx;
-@@ -2727,7 +2734,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2729,7 +2736,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
          @Override
          public float getSwipeThreshold(RecyclerView.ViewHolder viewHolder) {
@@ -142,10 +142,10 @@ index 44d3b9accb..18e341d1fe 100644
  
          @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 377fa5c54e..e7ce061a87 100644
+index 88e30aa229..32013fec5a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -19796,7 +19796,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19828,7 +19828,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  zooming = false;
                  moving = false;
              } else if (draggingDown) {

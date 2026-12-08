@@ -58,10 +58,10 @@ index 9a19b0ce7a..01236fdc6d 100644
  
      public boolean canEditMedia() {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 950afe2a93..9f41b92d1b 100644
+index cd992fc957..f84887936d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -4636,6 +4636,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -4637,6 +4637,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public boolean isChatNoForwards(TLRPC.Chat chat) {
@@ -69,7 +69,7 @@ index 950afe2a93..9f41b92d1b 100644
          if (chat == null) {
              return false;
          }
-@@ -4661,6 +4662,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -4662,6 +4663,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public boolean isUserNoForwards(TLRPC.UserFull userFull) {
@@ -131,10 +131,10 @@ index 518c4b2a2c..0922a16051 100644
                  if (isPinnedChat && !isRepliesChat && !messageObject.isSponsored()) {
                      if (currentMessagesGroup != null && currentPosition != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
-index 2ecf3e170c..4fe19dde81 100644
+index c0a772ab3d..0147883eec 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
-@@ -858,7 +858,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+@@ -859,7 +859,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
          final FeedPostTextView postText = (FeedPostTextView) body;
          postText.setAccentColor(nameColor);
          postText.setPostText(hasBody ? withLineSpacing(new SpannableStringBuilder(bodyEmoji), body.getPaint(), dp(1)) : null,
@@ -332,7 +332,7 @@ index 0af48315f8..70831096e1 100644
                          openInPhotoViewer = openInPhotoViewer || noforwards;
                      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index 0ecb38aace..0a4312d45e 100644
+index 2e47114257..5d9db80cbf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 @@ -3757,7 +3757,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
@@ -358,10 +358,10 @@ index c9e6d5156e..8d37b7dfb3 100644
          }
          span.copyToClipboard();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index f1f771c7a8..380a03fe29 100644
+index 32f9f0907c..5abc41e696 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -4709,8 +4709,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -4713,8 +4713,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  if (f == null || !f.exists()) {
                      f = FileLoader.getInstance(currentAccount).getPathToAttach(getFileLocation(currentFileLocationVideo), getFileLocationExt(currentFileLocationVideo), false);
                  }
@@ -372,7 +372,7 @@ index f1f771c7a8..380a03fe29 100644
              }
              if (f != null && !f.exists()) {
                  f = new File(FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE), f.getName());
-@@ -14347,7 +14349,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -14379,7 +14381,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
  
          animatorPollAttachButtonsVisibility.setValue(sendPhotoTypeIsPollMediaEdit, false);
  
@@ -381,7 +381,7 @@ index f1f771c7a8..380a03fe29 100644
          if (messageObject != null && messages == null) {
              if (messageObject.messageOwner != null && MessageObject.getMedia(messageObject.messageOwner) instanceof TLRPC.TL_messageMediaWebPage && MessageObject.getMedia(messageObject.messageOwner).webpage != null) {
                  TLRPC.WebPage webPage = MessageObject.getMedia(messageObject.messageOwner).webpage;
-@@ -14800,7 +14802,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -14832,7 +14834,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              desu.inugram.helpers.media.PhotoViewerHelper.setFooter(menuItem, newMessageObject);
  
              boolean isInvoice = newMessageObject.isInvoice();
@@ -390,7 +390,7 @@ index f1f771c7a8..380a03fe29 100644
              if ((isVideo || desu.inugram.helpers.media.PhotoViewerHelper.gifAsVideo(newMessageObject)) && !isLivePhoto) {
                  bottomLayout.setVisibility(View.VISIBLE);
                  bottomLayout.setTag(1);
-@@ -15928,7 +15930,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -15960,7 +15962,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  return;
              }
              MessageObject newMessageObject = imagesArr.get(currentIndex);
@@ -399,7 +399,7 @@ index f1f771c7a8..380a03fe29 100644
              sameImage = (init || force) && currentMessageObject != null && currentMessageObject.getId() == newMessageObject.getId();
              if (sameImage) {
                  newMessageObject.putInDownloadsStore = currentMessageObject.putInDownloadsStore;
-@@ -17721,7 +17723,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -17753,7 +17755,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              if (chatActivity != null && chatActivity.getCurrentEncryptedChat() != null ||
                  avatarsDialogId != 0 && MessagesController.getInstance(currentAccount).isPeerNoForwards(avatarsDialogId) ||
                  messageObject != null && (MessagesController.getInstance(currentAccount).isPeerNoForwards(messageObject.getDialogId()) ||
@@ -408,7 +408,7 @@ index f1f771c7a8..380a03fe29 100644
                  isPageBlocksNoForwards(pageBlocksAdapter)
              ) {
                  windowLayoutParams.flags |= WindowManager.LayoutParams.FLAG_SECURE;
-@@ -19823,7 +19825,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19855,7 +19857,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          final Object parent = adapter.getParentObject();
          if (parent instanceof MessageObject && ((MessageObject) parent).messageOwner != null) {
              final MessageObject messageObject = (MessageObject) parent;
@@ -420,10 +420,10 @@ index f1f771c7a8..380a03fe29 100644
          return false;
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 5a01ebdc89..ac26a26131 100644
+index 8d47606eff..63142d3701 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -15335,7 +15335,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -15362,7 +15362,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      } else {
                          setLoadingSpan(null);
                          String urlFinal = getMessagesController().linkPrefix + "/" + usernameRaw;

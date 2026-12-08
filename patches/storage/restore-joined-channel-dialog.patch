@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index f3679771e1..173ed1fadf 100644
+index edc7b6bf66..fb66881075 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -5771,6 +5771,8 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -5772,6 +5772,8 @@ public class MessagesController extends BaseController implements NotificationCe
                              dialog.view_forum_as_messages = res.full_chat.view_forum_as_messages;
                              getMessagesStorage().setDialogViewThreadAsMessages(dialogId, res.full_chat.view_forum_as_messages);
                          }
@@ -11,7 +11,7 @@ index f3679771e1..173ed1fadf 100644
                      }
                  });
              } else {
-@@ -11001,6 +11003,14 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -11002,6 +11004,14 @@ public class MessagesController extends BaseController implements NotificationCe
          getNotificationsController().deleteAllNotificationChannels();
      }
  
@@ -26,7 +26,7 @@ index f3679771e1..173ed1fadf 100644
      protected void loadUnknownDialog(final TLRPC.InputPeer peer, long taskId) {
          if (peer == null) {
              return;
-@@ -15414,6 +15424,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -15476,6 +15486,7 @@ public class MessagesController extends BaseController implements NotificationCe
              channelPts = channelsPts.get(channelId);
              if (channelPts != 0) {
                  AndroidUtilities.runOnUIThread(() -> {
@@ -34,7 +34,7 @@ index f3679771e1..173ed1fadf 100644
                      NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.onReceivedChannelDifference, channelId);
                  });
                  return;
-@@ -16425,6 +16436,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -16490,6 +16501,7 @@ public class MessagesController extends BaseController implements NotificationCe
          pushMessages.add(obj);
  
          getMessagesStorage().putMessages(messagesArr, true, true, false, 0, 0, 0);

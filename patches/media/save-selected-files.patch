@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index b99f0fe042..1b3d2f4b93 100644
+index 5473901cde..ffee95f396 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -6406,7 +6406,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -6412,7 +6412,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                  "<?xpacket end=\"w\"?>";
      }
  
@@ -46,7 +46,7 @@ index 36b9d6c7ad..d979d2ba0b 100644
              if (parent == null || parent.getParentActivity() == null) {
                  return;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index d1fbce2bc3..c23f71a6a6 100644
+index a6fe47852f..f426992f38 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 @@ -1604,6 +1604,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
@@ -80,10 +80,10 @@ index d1fbce2bc3..c23f71a6a6 100644
              if (isAnyStoryPageType(getSelectedTab()) || getSelectedTab() == TAB_BOT_PREVIEWS) {
                  if (selectedFiles[0] != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 203d8fd2c7..c98f34c6ba 100644
+index 5c740f7723..6d6bfdef76 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3960,7 +3960,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3962,7 +3962,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
              @Override
              public void onItemClick(int id) {

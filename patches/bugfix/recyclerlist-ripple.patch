@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java
-index b1f05b794f..fe66a85586 100644
+index cad087ffb2..4c28f870a9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java
 @@ -1310,10 +1310,13 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
@@ -240,7 +240,7 @@ index b1f05b794f..fe66a85586 100644
              itemsEnterAnimator.onDetached();
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index a8aed602c9..b39660c9f4 100644
+index a2ae1b73f7..0d35fa4c85 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -1739,6 +1739,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.

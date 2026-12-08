@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 37275ee437..bef23daeec 100644
+index 1b07c9e5ae..eeec4260a3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -1571,6 +1571,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
@@ -13,7 +13,7 @@ index 37275ee437..bef23daeec 100644
                                  viewPages[1].setVisibility(View.GONE);
                                  showScrollbars(true);
                                  tabsAnimationInProgress = false;
-@@ -2972,6 +2976,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2974,6 +2978,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
      private Drawable premiumStar;
  
      public void updateStatus(TLRPC.User user, boolean animated) {
@@ -21,7 +21,7 @@ index 37275ee437..bef23daeec 100644
          if (dialogStoriesCell != null) {
              dialogStoriesCell.updateStatus(user, animated);
          }
-@@ -3509,7 +3514,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3511,7 +3516,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  statusDrawable.center = true;
                  if (desu.inugram.helpers.security.ParanoiaHelper.isDisguised()) {
                  } else {
@@ -30,7 +30,7 @@ index 37275ee437..bef23daeec 100644
                  }
                  logoDrawable = context.getResources().getDrawable(R.drawable.telegram_logo_2).mutate();
                  logoDrawable.setBounds(0, dp(2), logoDrawable.getIntrinsicWidth(), dp(2) + logoDrawable.getIntrinsicHeight());
-@@ -3665,6 +3670,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3667,6 +3672,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                          checkListLoad(viewPages[0]);
                          viewPages[0].dialogsAdapter.resume();
                          viewPages[1].dialogsAdapter.pause();
@@ -38,7 +38,7 @@ index 37275ee437..bef23daeec 100644
                      }
                  }
  
-@@ -6909,6 +6915,45 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -6911,6 +6917,45 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          switchToCurrentSelectedMode(false);
      }
  
@@ -84,7 +84,7 @@ index 37275ee437..bef23daeec 100644
      public void switchToCurrentSelectedMode(boolean animated) {
          for (int a = 0; a < viewPages.length; a++) {
              viewPages[a].listView.stopScroll();
-@@ -6936,6 +6981,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -6938,6 +6983,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              viewPages[1].isLocked = filter.locked;
          }
  
@@ -95,7 +95,7 @@ index 37275ee437..bef23daeec 100644
          viewPages[a].dialogsAdapter.setDialogsType(viewPages[a].dialogsType);
          viewPages[a].layoutManager.scrollToPositionWithOffset(viewPages[a].dialogsType == DIALOGS_TYPE_DEFAULT && hasHiddenArchive() && viewPages[a].archivePullViewState == ARCHIVE_ITEM_STATE_HIDDEN ? 1 : 0, (int) scrollYOffset);
          checkListLoad(viewPages[a]);
-@@ -7027,6 +7076,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7029,6 +7078,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  FolderHelper.refreshSelectedTab(filterTabsView, viewPages[0].selectedType, filters.size());
                  if (updateCurrentTab) {
                      switchToCurrentSelectedMode(false);

@@ -39,10 +39,10 @@ index a5f4c81371..835319bb9e 100644
                  }
              } else if (MessageObject.getMedia(message) instanceof TLRPC.TL_messageMediaWebPage) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index db8143218d..0d22acd074 100644
+index e2ab6812d7..38d181b451 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -3789,7 +3789,14 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -3792,7 +3792,14 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                  file = null;
              }
          }
@@ -88,10 +88,10 @@ index 2274fd7a6d..7dd1b5aeb9 100644
          if (type == TYPE_GIFT_STARS || type == TYPE_GIFT_THEME_UPDATE || type == TYPE_SUGGEST_BIRTHDAY || type == TYPE_GIFT_OFFER || type == TYPE_SHARING_OFFER || type == TYPE_COMMUNITY_CHANGED) return false;
          return !(messageOwner instanceof TLRPC.TL_message_secret) && !needDrawBluredPreview() && !isLiveLocation() && type != MessageObject.TYPE_PHONE_CALL && !isSponsored() && (!messageOwner.noforwards || desu.inugram.InuConfig.ALLOW_FORWARD_RESTRICTED.getValue());
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index fb7d92dd25..bf3103ddd4 100644
+index d321e022f7..e680dcf549 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -6432,6 +6432,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -6433,6 +6433,7 @@ public class MessagesController extends BaseController implements NotificationCe
                  if (task != null) {
                      for (int a = 0, N = task.size(); a < N; a++) {
                          ArrayList<Integer> mids = task.valueAt(a);
@@ -99,7 +99,7 @@ index fb7d92dd25..bf3103ddd4 100644
                          deleteMessages(mids, null, null, task.keyAt(a), 0, true, 0, !mids.isEmpty() && mids.get(0) > 0);
                      }
                  }
-@@ -6441,7 +6442,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -6442,7 +6443,7 @@ public class MessagesController extends BaseController implements NotificationCe
                      for (int a = 0, N = taskMedia.size(); a < N; a++) {
                          long dialogId = taskMedia.keyAt(a);
                          ArrayList<Integer> mids = taskMedia.valueAt(a);
@@ -108,7 +108,7 @@ index fb7d92dd25..bf3103ddd4 100644
                              final int id = viewerObject.getId();
                              mids.remove((Integer) id);
                              viewerObject.forceExpired = true;
-@@ -12644,6 +12645,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12684,6 +12685,9 @@ public class MessagesController extends BaseController implements NotificationCe
          if (messageObject.scheduled) {
              return;
          }
@@ -118,7 +118,7 @@ index fb7d92dd25..bf3103ddd4 100644
          ArrayList<Integer> arrayList = new ArrayList<>();
          if (desu.inugram.helpers.DebugLogUtils.isEnabled()) {
              FileLog.d("InuMn mark content read did=" + messageObject.getDialogId() + " mid=" + messageObject.getId() + " mentioned=" + messageObject.messageOwner.mentioned + " from " + desu.inugram.helpers.DebugLogUtils.getCaller());
-@@ -19546,6 +19550,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19589,6 +19593,7 @@ public class MessagesController extends BaseController implements NotificationCe
                      getNotificationCenter().postNotificationName(NotificationCenter.messagesReadContent, key, value);
                  }
              }

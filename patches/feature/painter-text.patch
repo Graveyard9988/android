@@ -29,18 +29,10 @@ index 2afbd7e3a7..081d164503 100644
  
              editText.measure(View.MeasureSpec.makeMeasureSpec(entity.viewWidth, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(entity.viewHeight, View.MeasureSpec.EXACTLY));
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/EditTextOutline.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/EditTextOutline.java
-index a4e4f0710d..b2849338cf 100644
+index a4e4f0710d..f884ec5a7c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/EditTextOutline.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/EditTextOutline.java
-@@ -12,6 +12,7 @@ import android.graphics.Paint;
- import android.graphics.Path;
- import android.graphics.PorterDuff;
- import android.graphics.RectF;
-+import android.graphics.Typeface;
- import android.text.InputType;
- import android.text.Layout;
- import android.text.StaticLayout;
-@@ -25,10 +26,12 @@ import org.telegram.ui.Components.EditTextBoldCursor;
+@@ -25,10 +25,8 @@ import org.telegram.ui.Components.EditTextBoldCursor;
  
  public class EditTextOutline extends EditTextBoldCursor {
  
@@ -48,14 +40,10 @@ index a4e4f0710d..b2849338cf 100644
      private TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
      private Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 -    private Bitmap mCache;
-+    // inu: anti-aliasing fix for outlined text style
-+    private StaticLayout inu_strokeLayout;
-+    private Typeface inu_strokeTypeface;
-+    private float inu_strokeTextSize;
      private boolean mUpdateCachedBitmap;
      private int mStrokeColor;
      private float mStrokeWidth;
-@@ -66,16 +69,8 @@ public class EditTextOutline extends EditTextBoldCursor {
+@@ -66,16 +64,8 @@ public class EditTextOutline extends EditTextBoldCursor {
  
      protected void onSizeChanged(int w, int h, int oldw, int oldh) {
          super.onSizeChanged(w, h, oldw, oldh);
@@ -74,7 +62,7 @@ index a4e4f0710d..b2849338cf 100644
      }
  
      @Override
-@@ -136,14 +131,13 @@ public class EditTextOutline extends EditTextBoldCursor {
+@@ -136,37 +126,20 @@ public class EditTextOutline extends EditTextBoldCursor {
  
      @SuppressLint("DrawAllocation")
      protected void onDraw(Canvas canvas) {
@@ -83,22 +71,21 @@ index a4e4f0710d..b2849338cf 100644
 -                final int w = getMeasuredWidth() - getPaddingLeft() - getPaddingRight();
 -                final int h = getMeasuredHeight();
 -                final CharSequence text = getText();
-+        if (getMeasuredWidth() > 0 && mStrokeColor != Color.TRANSPARENT) {
-+            if (mUpdateCachedBitmap || inu_strokeLayout == null || inu_strokeTypeface != getTypeface() || inu_strokeTextSize != getTextSize()) {
-+                inu_strokeTypeface = getTypeface();
-+                inu_strokeTextSize = getTextSize();
- 
+-
 -                mCanvas.setBitmap(mCache);
 -                mCanvas.drawColor(0, PorterDuff.Mode.CLEAR);
-+                final int w = Math.max(0, getMeasuredWidth() - getPaddingLeft() - getPaddingRight());
-+                final CharSequence text = getText();
- 
-                 float strokeWidth = mStrokeWidth > 0 ? mStrokeWidth : (float) Math.ceil(getTextSize() / 11.5f);
-                 textPaint.setStrokeWidth(strokeWidth);
-@@ -156,17 +150,15 @@ public class EditTextOutline extends EditTextBoldCursor {
-                 if (getLayout() != null) {
-                     alignment = getLayout().getAlignment();
-                 }
+-
+-                float strokeWidth = mStrokeWidth > 0 ? mStrokeWidth : (float) Math.ceil(getTextSize() / 11.5f);
+-                textPaint.setStrokeWidth(strokeWidth);
+-                textPaint.setColor(mStrokeColor);
+-                textPaint.setTextSize(getTextSize());
+-                textPaint.setTypeface(getTypeface());
+-                textPaint.setStyle(Paint.Style.FILL_AND_STROKE);
+-
+-                Layout.Alignment alignment = Layout.Alignment.ALIGN_NORMAL;
+-                if (getLayout() != null) {
+-                    alignment = getLayout().getAlignment();
+-                }
 -                StaticLayout sl = new StaticLayout(text, textPaint, w, alignment, 1, 0, true);
 -
 -                mCanvas.save();
@@ -106,16 +93,24 @@ index a4e4f0710d..b2849338cf 100644
 -                mCanvas.translate(getPaddingLeft(), ty + getPaddingTop());
 -                sl.draw(mCanvas);
 -                mCanvas.restore();
-+                inu_strokeLayout = new StaticLayout(text, textPaint, w, alignment, 1, 0, true);
- 
-                 mUpdateCachedBitmap = false;
-             }
+-
+-                mUpdateCachedBitmap = false;
+-            }
 -            canvas.drawBitmap(mCache, 0, 0, textPaint);
-+            final float ty = (getMeasuredHeight() - getPaddingTop() - getPaddingBottom() - inu_strokeLayout.getHeight()) / 2.0f;
++        final Layout strokeLayout = getLayout();
++        if (strokeLayout != null && mStrokeColor != Color.TRANSPARENT) {
++            final TextPaint layoutPaint = strokeLayout.getPaint();
++            textPaint.set(layoutPaint);
++            layoutPaint.setStyle(Paint.Style.FILL_AND_STROKE);
++            layoutPaint.setStrokeWidth(mStrokeWidth > 0 ? mStrokeWidth : (float) Math.ceil(getTextSize() / 11.5f));
++            layoutPaint.setColor(mStrokeColor);
++
++            final int ty = Math.max(0, getMeasuredHeight() - getPaddingTop() - getPaddingBottom() - strokeLayout.getHeight()) / 2;
 +            canvas.save();
-+            canvas.translate(getPaddingLeft(), ty + getPaddingTop());
-+            inu_strokeLayout.draw(canvas);
++            canvas.translate(getPaddingLeft(), getPaddingTop() + ty);
++            strokeLayout.draw(canvas);
 +            canvas.restore();
++            layoutPaint.set(textPaint);
          }
          if (mFrameColor != 0) {
              canvas.save();

@@ -33,10 +33,10 @@ index 486beb5588..487df7f56c 100644
      }
      @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 90cd07c682..3c72540011 100644
+index dfa02cb2b3..a98913c4c3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3306,6 +3306,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3308,6 +3308,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              fragmentSearchField.updateColors();
          }
  
@@ -47,7 +47,7 @@ index 90cd07c682..3c72540011 100644
          fragmentSearchField.setCloseButtonOnClickListener(() -> {
              if (searchViewPager != null && searchViewPager.actionModeShowing()) {
                  searchViewPager.hideActionMode();
-@@ -3326,6 +3330,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3328,6 +3332,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              @Override
              public void onSearchExpand() {
                  searching = true;
@@ -55,7 +55,7 @@ index 90cd07c682..3c72540011 100644
                  if (switchItem != null) {
                      switchItem.setVisibility(View.GONE);
                  }
-@@ -3389,6 +3394,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3391,6 +3396,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  }
  
                  searching = false;
@@ -63,7 +63,7 @@ index 90cd07c682..3c72540011 100644
                  searchWas = false;
                  if (viewPages[0] != null) {
                      viewPages[0].listView.setEmptyView(folderId == 0 ? viewPages[0].progressView : null);
-@@ -5535,6 +5541,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -5537,6 +5543,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
              @Override
              public void openAnimationStarted(boolean open) {

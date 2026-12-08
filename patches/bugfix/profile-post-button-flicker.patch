@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index a44f552500..7532605413 100644
+index a140e4d291..bd50d31ed0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -3990,6 +3990,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -4002,6 +4002,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
  
          if (myProfile) {
              bottomButtonsContainer = new FrameLayout(context);
@@ -10,7 +10,7 @@ index a44f552500..7532605413 100644
  
              bottomButtonContainer = new FrameLayout[2];
              bottomButton = new ButtonWithCounterView[2];
-@@ -6879,7 +6880,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -6895,7 +6896,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          } else {
              buttonsTranslationY = dp(72);
          }

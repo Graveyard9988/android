@@ -65,10 +65,10 @@ index 72b360c20e..f5e95438af 100644
              AndroidUtilities.runOnUIThread(pendingGalleryRunnable, 500);
              return;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index fa4ffa1758..90b950a391 100644
+index b984fb70d7..6e8d9a28ae 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -19647,6 +19647,22 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19679,6 +19679,22 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          return imagesArrLocals;
      }
  

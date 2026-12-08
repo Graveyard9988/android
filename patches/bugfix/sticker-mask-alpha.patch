@@ -159,10 +159,10 @@ index beb72ef62c..49adf4c909 100644
          Bitmap bluredBitmap = Bitmap.createBitmap(srcBitmap.getWidth(), srcBitmap.getHeight(), Bitmap.Config.ARGB_8888);
          Canvas canvas = new Canvas(bluredBitmap);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 4a8fd6ce04..fc6801b0fa 100644
+index 42ccb45150..3b5cc72214 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -11683,6 +11683,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -11715,6 +11715,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
  
              photoPaintView.onCleanupEntities();
          } else if (currentEditMode == EDIT_MODE_STICKER_MASK) {

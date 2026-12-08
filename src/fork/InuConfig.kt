@@ -305,7 +305,7 @@ object InuConfig {
     @JvmField
     val PREDICTIVE_BACK_MODE = PredictiveBackModeItem()
 
-    class TabletModeItem : IntItem("tablet_mode", AUTO) {
+    class TabletModeItem : IntItem("tablet_mode", AUTO, exportable = false) {
         companion object {
             const val AUTO = 0
             const val ON = 1
@@ -1335,6 +1335,9 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
 
     @JvmField
     val NON_ISLAND_HEADERS = BoolItem("non_island_headers", false)
+
+    @JvmField
+    val NON_ISLAND_PHOTO_VIEWER = BoolItem("non_island_photo_viewer", false)
 
     @JvmField
     val HIDE_FADE_VIEW = BoolItem("hide_fade_view", false)

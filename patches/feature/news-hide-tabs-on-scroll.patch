@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 29a6a89ad4..eebff8e304 100644
+index 3de7edb914..3fa1eb6bbb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -14435,10 +14435,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14438,10 +14438,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              && filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE;
      }
  
@@ -82,10 +82,10 @@ index c5daee3949..261a7b19c2 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-index 6dfa2894a5..dcd040cf65 100644
+index f843793e50..6fcfeb6d1e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-@@ -207,6 +207,12 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -208,6 +208,12 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
      // [NEWS-SETTINGS] the tab News shows (FeedSettings.open_added); a switch by the user is saved with feed.setSelectedTab
      private int shownTab;
      private boolean restoringTab, tabChosen;

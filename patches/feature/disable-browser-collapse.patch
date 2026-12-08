@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
-index 25fe403a5d..571e889796 100644
+index f70cdd904d..e3675bc3a2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
-@@ -15290,6 +15290,9 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+@@ -15304,6 +15304,9 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
              });
              swipeContainer.setTopActionBarOffsetY(dp(sheet != null && !sheet.halfSize() ? 0 : 56) + AndroidUtilities.statusBarHeight);
  //            swipeContainer.setIsKeyboardVisible(obj -> windowView.getKeyboardHeight() >= dp(20));

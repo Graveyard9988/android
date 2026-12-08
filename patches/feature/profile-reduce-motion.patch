@@ -14,7 +14,7 @@ index 0adeb7424e..d23fb96461 100644
              hideUnusedGlass();
              return;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index 0420187d34..0dbd2fd202 100644
+index 949a48881d..c167c89cc5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 @@ -6829,6 +6829,9 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
@@ -43,10 +43,10 @@ index 4d611fbd42..e6d6b12752 100644
  
              lockView = new PremiumLockIconView(context, PremiumLockIconView.TYPE_GIFT_LOCK, resourcesProvider);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 2cba436c78..ee5fd32815 100644
+index be306836f5..2e6226927e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -1833,7 +1833,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -1845,7 +1845,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                          canvas.clipRect(0, 0, getMeasuredWidth(), y1);
                          float atop = actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0;
                          float maxExpand = getHeaderOnlyExtraHeight() + atop + (actionBar.getHeight() - atop) / 2f;
@@ -56,7 +56,7 @@ index 2cba436c78..ee5fd32815 100644
                          canvas.restore();
                      }
                  }
-@@ -4736,7 +4737,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -4748,7 +4749,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  updateBottomButtonY();
              }
          };
@@ -65,7 +65,7 @@ index 2cba436c78..ee5fd32815 100644
          defaultItemAnimator.setMoveDelay(0);
          defaultItemAnimator.setMoveDuration(320);
          defaultItemAnimator.setRemoveDuration(320);
-@@ -6744,6 +6745,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -6760,6 +6761,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              avatarGooey.setVisibility(pullUpProgress >= 1.0f ? View.GONE : View.VISIBLE);
          } else {
              avatarGooey.setHideProgress(pullUpProgress);
@@ -76,7 +76,7 @@ index 2cba436c78..ee5fd32815 100644
          }
          if (storyView != null && playProfileAnimation != 2) {
              storyView.setAlpha(pullUpProgress > 0 ? lerp(1.0f, 0.0f, ilerp(pullUpProgress, 0, 0.5f)) : 1.0f);
-@@ -9415,7 +9420,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9442,7 +9447,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                          + ActionBar.getCurrentActionBarHeight()
                          - dp(21)
                          + actionBar.getTranslationY();
@@ -85,7 +85,7 @@ index 2cba436c78..ee5fd32815 100644
              } else {
                  avatarY = endNameY;
              }
-@@ -9685,6 +9690,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9712,6 +9717,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      avatarScale = lerp(intoSize, 96, diff) / 100f;
                      pullUpProgress = 1.0f - diff;
                  }
@@ -96,7 +96,7 @@ index 2cba436c78..ee5fd32815 100644
  
                  if (actionsView != null) {
                      if (openAnimationInProgress) {
-@@ -9698,7 +9707,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9725,7 +9734,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      storyView.invalidate();
                  }
                  if (giftsView != null) {
@@ -105,7 +105,7 @@ index 2cba436c78..ee5fd32815 100644
                  }
                  final float nameScale = openAnimationInProgress ? AndroidUtilities.lerp(getPreviousHeaderTextScale(PREVIOUS_HEADER_TITLE), 1.12f, diff) : 1.0f + 0.12f * diff;
                  if (expandAnimator == null || !expandAnimator.isRunning()) {
-@@ -9776,6 +9785,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9803,6 +9812,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          if (diff >= 1f) {
              avatarImage.setAlpha(1f);
          }
@@ -113,7 +113,7 @@ index 2cba436c78..ee5fd32815 100644
      }
  
      private void updateExtraViews(float newTop) {
-@@ -9786,7 +9796,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9813,7 +9823,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              overlaysView.requestLayout();
          }
          if (topView != null) {
@@ -122,7 +122,7 @@ index 2cba436c78..ee5fd32815 100644
              if (topView.backgroundGradient != null) {
                  topView.backgroundGradient.setLocalMatrix(topView.backgroundGradientMatrix);
              }
-@@ -12351,7 +12361,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12378,7 +12388,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              return;
          }
          final int newTop = ActionBar.getCurrentActionBarHeight() + (actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0);
@@ -131,7 +131,7 @@ index 2cba436c78..ee5fd32815 100644
  
          if (openAnimationInProgress && playProfileAnimation == 2 && avatarContainer != null) {
              float vh = avatarContainer.getHeight() * avatarContainer.getScaleY();
-@@ -12577,11 +12587,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12604,11 +12614,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  }
                  if (user != null && !MessagesController.isSupportUser(user) && DialogObject.getEmojiStatusDocumentId(emojiStatus) != 0) {
                      rightIconIsStatus = true;
@@ -145,7 +145,7 @@ index 2cba436c78..ee5fd32815 100644
                      nameTextViewRightDrawableContentDescription = LocaleController.getString(R.string.AccDescrPremium);
                  } else {
                      nameTextView.setRightDrawable(null);
-@@ -17594,7 +17604,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -17621,7 +17631,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          if (collectibleHint != null) {
              collectibleHint.hide();
          }

@@ -595,7 +595,7 @@ index 2ab3987983..2642df68ea 100644
          iBlur3PositionActionBar.set(0, -additionalList, fragmentView.getMeasuredWidth(), actionBar.getMeasuredHeight() + additionalList + additionalSearch );
          iBlur3PositionMainTabs.set(0, mainTabTop, fragmentView.getMeasuredWidth(), mainTabBottom);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ViewPagerActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ViewPagerActivity.java
-index c81a913249..e1956cc09f 100644
+index c81a913249..6344499618 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ViewPagerActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ViewPagerActivity.java
 @@ -209,7 +209,7 @@ public abstract class ViewPagerActivity extends BaseFragment {
@@ -603,7 +603,7 @@ index c81a913249..e1956cc09f 100644
      public void clearViews() {
          if (viewPager != null) {
 -            initialFragmentPosition = viewPager.getCurrentPosition();
-+            initialFragmentPosition = desu.inugram.helpers.dialogs.MainTabsHelper.isHidden() ? 0 : viewPager.getCurrentPosition();
++            initialFragmentPosition = desu.inugram.helpers.dialogs.MainTabsHelper.isHidden() ? getStartPosition() : viewPager.getCurrentPosition();
          }
          for (int a = 0, N = fragmentsArr.size(); a < N; a++) {
              final FragmentState state = fragmentsArr.valueAt(a);

@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
-index 4fe19dde81..89c504eb8b 100644
+index 0147883eec..0d0cb77b63 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
 @@ -65,6 +65,7 @@ import org.telegram.ui.Components.BackupImageView;
@@ -28,7 +28,7 @@ index 4fe19dde81..89c504eb8b 100644
      }
  
      private final int currentAccount;
-@@ -134,6 +137,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+@@ -135,6 +138,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
      private final ArrayList<TextView> galleryDurations = new ArrayList<>();
      /** Album messages with a picture, in order; the gallery shows all of them, the compact row the first three. */
      private final ArrayList<MessageObject> media = new ArrayList<>();
@@ -36,7 +36,7 @@ index 4fe19dde81..89c504eb8b 100644
      private Host host;
      private MessageObject message;
      /** The post's messages (an album's, or the message alone), for what its links act on (a reminder forwards them all). */
-@@ -318,6 +322,11 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+@@ -319,6 +323,11 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
              TextView duration = durations[i] = durationLabel(context);
              addView(duration);
          }
@@ -48,7 +48,7 @@ index 4fe19dde81..89c504eb8b 100644
          swipeTextPaint.setTextSize(dp(12));
          swipeTextPaint.setTypeface(AndroidUtilities.bold());
          swipeTextPaint.setColor(0xffffffff);
-@@ -749,6 +758,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+@@ -750,6 +759,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
          }
          bindGallery();
          setContentDescription(name + ", " + date.getText() + ", " + preview.getText());
@@ -56,7 +56,7 @@ index 4fe19dde81..89c504eb8b 100644
          if (host != null) {
              progress = Math.max(0f, Math.min(1f, host.getExpandProgress(message)));
              moreProgress = Math.max(0f, Math.min(1f, host.getShowMoreProgress(message)));
-@@ -1463,12 +1473,14 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+@@ -1465,12 +1475,14 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
          // [NEWS-TRANSLATE] a cached row back on screen: a translation that came meanwhile shows at once
          updateTranslation(false);
          if (galleryLoaded) tickVideos();
@@ -71,7 +71,7 @@ index 4fe19dde81..89c504eb8b 100644
      }
  
      /**
-@@ -1654,6 +1666,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+@@ -1656,6 +1668,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
          gallery.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(galleryHeight, MeasureSpec.EXACTLY));
          int contentBottom = expandedBodyTop + (hasBody ? bodyVisible + moreHeight : 0);
          if (galleryHeight > 0) contentBottom = galleryTop(bodyVisible + moreHeight) + galleryHeight;
@@ -79,7 +79,7 @@ index 4fe19dde81..89c504eb8b 100644
          expandedHeight = Math.max(dp(12 + expandedAvatarDp() + 12), contentBottom + dp(12));
  
          // [NEWS-MORPH] The avatar keeps its expanded box and only scales (compact size at p=0): a size measured in whole
-@@ -1789,6 +1802,8 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+@@ -1791,6 +1804,8 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
          int moreHeight = cut ? Math.round((Math.max(dp(20), more.getMeasuredHeight()) + dp(4)) * (1f - moreProgress)) : 0;
          int galleryTop = galleryTop(bodyClip.getMeasuredHeight() + moreHeight);
          gallery.layout(0, galleryTop, width, galleryTop + gallery.getMeasuredHeight());
@@ -88,7 +88,7 @@ index 4fe19dde81..89c504eb8b 100644
          boolean galleryVisible = p > 0 && !media.isEmpty();
          gallery.setVisibility(galleryVisible ? VISIBLE : INVISIBLE);
          // Back in compact the thumbnails keep the gallery's pictures: reloading the small ones would flash a blur.
-@@ -1869,6 +1884,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+@@ -1871,6 +1886,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
          if (offset == 0) {
              super.dispatchDraw(canvas);
              drawGhosts(canvas);
@@ -96,7 +96,7 @@ index 4fe19dde81..89c504eb8b 100644
              drawDivider(canvas);
              return;
          }
-@@ -1904,6 +1920,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+@@ -1906,6 +1922,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
          canvas.drawRect(0, 0, width, height, swipePaint);
          super.dispatchDraw(canvas);
          drawGhosts(canvas);
@@ -104,7 +104,7 @@ index 4fe19dde81..89c504eb8b 100644
          drawDivider(canvas);
          canvas.restore();
      }
-@@ -1913,6 +1930,32 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+@@ -1915,6 +1932,32 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
          for (Ghost ghost : ghosts) if (ghost != null) ghost.draw(canvas);
      }
  
@@ -138,10 +138,10 @@ index 4fe19dde81..89c504eb8b 100644
  
      // Lifted into a menu: gone from the screen, still in the list for the glass over it (see the feed list's drawChild).
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-index dcd040cf65..84c13e8849 100644
+index 6fcfeb6d1e..9751214504 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-@@ -275,6 +275,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -276,6 +276,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
          // [NEWS-SETTINGS] the saved settings without loading a feed; News opens on the tab the user left it on
          shownTab = NewsSettings.isOpenAdded(currentAccount) ? 1 : 0;
          NewsSettings.load(currentAccount);
@@ -149,7 +149,7 @@ index dcd040cf65..84c13e8849 100644
          for (int i = 0; i < reads.length; i++) reads[i] = new FeedReports.Reads(currentAccount, surface(i));
          AndroidUtilities.runOnUIThread(telemetryTick, 100);
          FeedReports.resume(currentAccount);
-@@ -308,6 +309,8 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -309,6 +310,8 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
                  update(feeds[1]);
              }
              loadArchiveForSources();

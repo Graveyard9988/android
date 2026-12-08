@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index b664a72a8b..ea21cf7097 100644
+index ec18f42e5d..92621091df 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -4818,6 +4818,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -4819,6 +4819,7 @@ public class MessagesController extends BaseController implements NotificationCe
          desu.inugram.helpers.profile.LocalNameHelper.applyTo(user, currentAccount);
          fromCache = fromCache && user.id / 1000 != 333 && user.id != 777000;
          TLRPC.User oldUser = users.get(user.id);
@@ -10,7 +10,7 @@ index b664a72a8b..ea21cf7097 100644
          if (oldUser == user && !force) {
              return false;
          }
-@@ -5830,6 +5831,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -5831,6 +5832,7 @@ public class MessagesController extends BaseController implements NotificationCe
                          }
                      }
                      desu.inugram.helpers.profile.LocalNameHelper.applyTo(userFull, currentAccount);
@@ -18,7 +18,7 @@ index b664a72a8b..ea21cf7097 100644
                      fullUsers.put(user.id, userFull);
                      final boolean contactBlockedChanged = syncUserContactBlocked(user.id, userFull);
                      getTranslateController().updateDialogFull(user.id);
-@@ -6115,6 +6117,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -6116,6 +6118,7 @@ public class MessagesController extends BaseController implements NotificationCe
              settings.business_bot_manage_url = "https://telegram.org/";
          }
          editor.apply();
@@ -26,7 +26,7 @@ index b664a72a8b..ea21cf7097 100644
          userPeerSettings.put(dialogId, settings);
          if (spamChanged) {
              getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
-@@ -6254,9 +6257,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -6255,9 +6258,9 @@ public class MessagesController extends BaseController implements NotificationCe
      public TLRPC.PeerSettings getPeerSettings(long dialogId) {
          TLRPC.UserFull userFull = getUserFull(dialogId);
          if (userFull != null && userFull.settings != null) {

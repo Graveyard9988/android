@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 6c8754932e..15c948a000 100644
+index c406f6d08c..1a9cb03aee 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -724,6 +724,7 @@ public class ChatActivity extends BaseFragment implements
@@ -192,7 +192,7 @@ index 6c8754932e..15c948a000 100644
              FileLog.d("ChatActivity didReceiveNewMessages start");
              long did = (Long) args[0];
              ArrayList<MessageObject> arr = (ArrayList<MessageObject>) args[1];
-@@ -30093,6 +30160,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -30102,6 +30169,10 @@ public class ChatActivity extends BaseFragment implements
              if (chatActivityEnterView != null) {
                  chatActivityEnterView.hidePopup(false);
              }
@@ -203,7 +203,7 @@ index 6c8754932e..15c948a000 100644
          } else if (chatMode == MODE_SAVED && getSavedDialogId() != getUserConfig().getClientUserId()) {
              if (getSavedDialogId() == UserObject.ANONYMOUS) {
                  forceNoBottom = true;
-@@ -30376,6 +30447,23 @@ public class ChatActivity extends BaseFragment implements
+@@ -30385,6 +30456,23 @@ public class ChatActivity extends BaseFragment implements
              } else if (isInsideContainer || forceNoBottom) {
                  bottomChannelButtonsLayout.setVisibility(View.GONE);
                  chatActivityEnterView.setVisibility(View.GONE);
@@ -227,7 +227,7 @@ index 6c8754932e..15c948a000 100644
              } else if (isReport()) {
                  bottomChannelButtonsLayout.setVisibility(View.VISIBLE);
                  chatActivityEnterView.setVisibility(View.INVISIBLE);
-@@ -35426,6 +35514,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -35435,6 +35523,9 @@ public class ChatActivity extends BaseFragment implements
              AccountFrozenAlert.show(currentAccount);
              return;
          }
@@ -237,7 +237,7 @@ index 6c8754932e..15c948a000 100644
          if (visibleReaction != null && visibleReaction.isStar) {
              closeMenu();
              if (cell == null) {
-@@ -38138,6 +38229,15 @@ public class ChatActivity extends BaseFragment implements
+@@ -38147,6 +38238,15 @@ public class ChatActivity extends BaseFragment implements
          return UserObject.isBotForum(currentUser);
      }
  
@@ -253,7 +253,7 @@ index 6c8754932e..15c948a000 100644
      public MessageObject getThreadMessage() {
          return threadMessageObject;
      }
-@@ -40290,6 +40390,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -40299,6 +40399,7 @@ public class ChatActivity extends BaseFragment implements
                      messageCell.setSponsoredMessageVisible(true, false);
                      messageCell.isBotForum = UserObject.isBotForum(currentUser);
                      messageCell.isReportChat = isReport();

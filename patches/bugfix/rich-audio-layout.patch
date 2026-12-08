@@ -255,10 +255,10 @@ index 9f7a301acd..7b4ee8251f 100644
              NotificationCenter.getInstance(root.currentAccount).removeObserver(this, NotificationCenter.messagePlayingDidStart);
              NotificationCenter.getInstance(root.currentAccount).removeObserver(this, NotificationCenter.messagePlayingDidReset);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
-index cfc1bf72af..7193630eab 100644
+index 7984bbde83..9ae462d47a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
-@@ -8513,7 +8513,9 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+@@ -8527,7 +8527,9 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
  
                  String author = currentMessageObject.getMusicAuthor(false);
                  String title = currentMessageObject.getMusicTitle(false);

@@ -39,10 +39,10 @@ index 67c446f0e3..b2780385b1 100644
                  createUndoView();
                  if (undoView != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index a71671f876..21844d0cae 100644
+index 229fbeefb9..cc279cc800 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -12338,6 +12338,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -12340,6 +12340,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          final boolean multipleMedia = sharedMediaEntries != null && sharedMediaEntries.size() > 1;
  
          ItemOptions.makeOptions(this, view)

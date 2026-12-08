@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index a4b3e306be..17580c4d40 100644
+index 4de2aede19..ba7fa92990 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -12139,6 +12139,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12179,6 +12179,9 @@ public class MessagesController extends BaseController implements NotificationCe
                      long dialogId = dialogsMentionsToUpdate.keyAt(a);
                      TLRPC.Dialog currentDialog = dialogs_dict.get(dialogId);
                      if (currentDialog != null) {
@@ -12,7 +12,7 @@ index a4b3e306be..17580c4d40 100644
                          currentDialog.unread_mentions_count = dialogsMentionsToUpdate.valueAt(a);
                          if (createdDialogMainThreadIds.contains(currentDialog.id)) {
                              getNotificationCenter().postNotificationName(NotificationCenter.updateMentionsCount, currentDialog.id, 0L, currentDialog.unread_mentions_count);
-@@ -12429,6 +12432,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12469,6 +12472,9 @@ public class MessagesController extends BaseController implements NotificationCe
                          }
                          currentDialog.unread_count = value.unread_count;
                          if (currentDialog.unread_mentions_count != value.unread_mentions_count) {
@@ -22,7 +22,7 @@ index a4b3e306be..17580c4d40 100644
                              currentDialog.unread_mentions_count = value.unread_mentions_count;
                              if (createdDialogMainThreadIds.contains(currentDialog.id)) {
                                  getNotificationCenter().postNotificationName(NotificationCenter.updateMentionsCount, currentDialog.id, 0L, currentDialog.unread_mentions_count);
-@@ -12635,6 +12641,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12675,6 +12681,9 @@ public class MessagesController extends BaseController implements NotificationCe
              return;
          }
          ArrayList<Integer> arrayList = new ArrayList<>();
@@ -32,7 +32,7 @@ index a4b3e306be..17580c4d40 100644
          if (messageObject.messageOwner.mentioned) {
              getMessagesStorage().markMentionMessageAsRead(-messageObject.messageOwner.peer_id.channel_id, messageObject.getId(), messageObject.getDialogId());
          }
-@@ -12669,6 +12678,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12709,6 +12718,9 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public void markMentionMessageAsRead(int mid, long channelId, long did) {
@@ -42,7 +42,7 @@ index a4b3e306be..17580c4d40 100644
          getMessagesStorage().markMentionMessageAsRead(-channelId, mid, did);
          if (channelId != 0) {
              TLRPC.TL_channels_readMessageContents req = new TLRPC.TL_channels_readMessageContents();
-@@ -12899,6 +12911,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12939,6 +12951,9 @@ public class MessagesController extends BaseController implements NotificationCe
          if (DialogObject.isEncryptedDialog(dialogId) || dialogId == getUserConfig().getClientUserId()) {
              return;
          }
@@ -52,7 +52,7 @@ index a4b3e306be..17580c4d40 100644
          getMessagesStorage().resetMentionsCount(dialogId, topicId, 0);
          TLRPC.TL_messages_readMentions req = new TLRPC.TL_messages_readMentions();
          req.peer = getInputPeer(dialogId);
-@@ -17048,6 +17063,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -17091,6 +17106,9 @@ public class MessagesController extends BaseController implements NotificationCe
                  stakeDiceInfo = ((TL_update.TL_updateEmojiGameInfo) baseUpdate).info;
              } else if (baseUpdate instanceof TL_update.TL_updateReadMessagesContents) {
                  TL_update.TL_updateReadMessagesContents update = (TL_update.TL_updateReadMessagesContents) baseUpdate;
@@ -62,7 +62,7 @@ index a4b3e306be..17580c4d40 100644
                  markContentAsReadMessagesDate = update.date;
                  if (markContentAsReadMessages == null) {
                      markContentAsReadMessages = new LongSparseArray<>();
-@@ -17060,6 +17078,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -17103,6 +17121,9 @@ public class MessagesController extends BaseController implements NotificationCe
                  ids.addAll(update.messages);
              } else if (baseUpdate instanceof TL_update.TL_updateChannelReadMessagesContents) {
                  TL_update.TL_updateChannelReadMessagesContents update = (TL_update.TL_updateChannelReadMessagesContents) baseUpdate;

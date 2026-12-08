@@ -3555,11 +3555,6 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-06T14:37:44+02:00"
 message = "Keep the light navigation bar flag when edge-to-edge is set up."
 
-[patches."dialogs/hidden-tabs-chats-position.patch"]
-author = "Oleksii Kulinich entaytion@gmail.com"
-date = "2026-12-06T15:53:22+02:00"
-message = "Open the Chats page when the bottom tabs are hidden even if another tab is first."
-
 [patches."chat/attach-saved-messages.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-08T00:36:44+02:00"
@@ -3574,11 +3569,6 @@ message = "Follow the device rotation while the media viewer is open."
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-08T00:36:47+02:00"
 message = "Skip the date lookup over chat history when the chat has no unsent messages."
-
-[patches."dialogs/folder-tabs-bottom-fab.patch"]
-author = "Oleksii Kulinich entaytion@gmail.com"
-date = "2026-12-08T00:36:49+02:00"
-message = "Raise the floating buttons above bottom folder tabs that size themselves."
 
 [patches."media/send-video-2k.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
@@ -3639,3 +3629,43 @@ message = "Add an optional Forward Pro sheet to the standard forward flow."
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-08T17:37:29+02:00"
 message = "Use entiny icons for the redesigned profile actions and music pill."
+
+[patches."storage/scheduled-overwrites-history.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-08T19:49:52+04:00"
+message = "fix scheduled messages and quick replies overwriting cached history"
+
+[patches."plugins/vector-long-response.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-08T12:42:05+04:00"
+message = "fix: vector<long> rpc responses parsed as ints"
+
+[patches."dialogs/forum-mark-as-read.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-08T13:20:12+04:00"
+message = "fix missing mark as read for forums with unread topics"
+
+[patches."appearance/gift-sheet-swipe-dismiss.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-08T14:02:39+04:00"
+message = "fix gift sheet closing mid-swipe on sideways drift"
+
+[patches."media/photo-paint-quality.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-08T14:24:34+04:00"
+message = "fix blurry drawings and text on photos sent in HD"
+
+[patches."chat/emoji-suggestion-icons.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-08T17:15:26+04:00"
+message = "fix missing emoji icons in : suggestions"
+
+[patches."profile/about-ripple-origin.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-08T19:41:39+04:00"
+message = "fix profile bio ripple starting from the middle instead of the touch point"
+
+[patches."appearance/tablet-mode-display-metrics.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-08T13:17:33+04:00"
+message = "feat: tablet mode override"

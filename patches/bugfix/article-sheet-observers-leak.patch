@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
-index a34831af00..8bee16b97e 100644
+index f99ef7874a..34b51230ae 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
-@@ -16054,6 +16054,15 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+@@ -16068,6 +16068,15 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
          @Override
          public void release() {
              released = true;

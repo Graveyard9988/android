@@ -89,10 +89,10 @@ index e81bb719bb..ec2664e470 100644
                      getNotificationCenter().postNotificationName(NotificationCenter.reloadHints);
                      getNotificationCenter().postNotificationName(NotificationCenter.reloadInlineHints);
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 38f4b9e381..40f188a8cf 100644
+index 96fb16942f..cd9af9a74e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -5777,7 +5777,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -5778,7 +5778,7 @@ public class MessagesController extends BaseController implements NotificationCe
                          getMediaDataController().putBotInfo(user.id, userFull.bot_info);
                      }
                      int index = blockePeers.indexOfKey(user.id);
@@ -101,7 +101,7 @@ index 38f4b9e381..40f188a8cf 100644
                          if (index < 0) {
                              blockePeers.put(user.id, 1);
                              getNotificationCenter().postNotificationName(NotificationCenter.blockedUsersDidLoad);
-@@ -6826,7 +6826,10 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -6827,7 +6827,10 @@ public class MessagesController extends BaseController implements NotificationCe
          if (blockePeers.indexOfKey(id) >= 0) {
              return;
          }
@@ -113,7 +113,7 @@ index 38f4b9e381..40f188a8cf 100644
          if (user != null) {
              if (user.bot) {
                  getMediaDataController().removeInline(id);
-@@ -6834,7 +6837,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -6835,7 +6838,7 @@ public class MessagesController extends BaseController implements NotificationCe
                  getMediaDataController().removePeer(id);
              }
          }
@@ -122,7 +122,7 @@ index 38f4b9e381..40f188a8cf 100644
              totalBlockedCount++;
          }
          getNotificationCenter().postNotificationName(NotificationCenter.blockedUsersDidLoad);
-@@ -7019,8 +7022,10 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -7020,8 +7023,10 @@ public class MessagesController extends BaseController implements NotificationCe
                  return;
              }
          }
@@ -135,7 +135,7 @@ index 38f4b9e381..40f188a8cf 100644
          if (user != null) {
              req.id = getInputPeer(user);
          } else {
-@@ -7040,7 +7045,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -7041,7 +7046,7 @@ public class MessagesController extends BaseController implements NotificationCe
          }
          loadingBlockedPeers = true;
          TLRPC.TL_contacts_getBlocked req = new TLRPC.TL_contacts_getBlocked();
@@ -144,7 +144,7 @@ index 38f4b9e381..40f188a8cf 100644
          req.limit = reset ? 20 : 100;
          getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
              if (response != null) {
-@@ -7050,13 +7055,16 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -7051,13 +7056,16 @@ public class MessagesController extends BaseController implements NotificationCe
                  getMessagesStorage().putUsersAndChats(res.users, res.chats, true, true);
                  if (reset) {
                      blockePeers.clear();
@@ -161,7 +161,7 @@ index 38f4b9e381..40f188a8cf 100644
                  loadingBlockedPeers = false;
                  getNotificationCenter().postNotificationName(NotificationCenter.blockedUsersDidLoad);
              }
-@@ -7762,7 +7770,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -7763,7 +7771,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public ArrayList<TLRPC.Dialog> getAllDialogs() {
@@ -170,7 +170,7 @@ index 38f4b9e381..40f188a8cf 100644
      }
  
      public void putDialogsEndReachedAfterRegistration() {
-@@ -7783,7 +7791,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -7784,7 +7792,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public boolean hasHiddenArchive() {
@@ -179,7 +179,7 @@ index 38f4b9e381..40f188a8cf 100644
      }
  
  
-@@ -8610,7 +8618,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -8611,7 +8619,7 @@ public class MessagesController extends BaseController implements NotificationCe
                      StarsController.getInstance(currentAccount).invalidateProfileGifts(info);
  
                      int index = blockePeers.indexOfKey(user.id);
@@ -188,7 +188,7 @@ index 38f4b9e381..40f188a8cf 100644
                          if (index < 0) {
                              blockePeers.put(user.id, 1);
                              getNotificationCenter().postNotificationName(NotificationCenter.blockedUsersDidLoad);
-@@ -17433,7 +17441,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -17476,7 +17484,7 @@ public class MessagesController extends BaseController implements NotificationCe
                  TL_update.TL_updatePeerBlocked finalUpdate = (TL_update.TL_updatePeerBlocked) baseUpdate;
                  getMessagesStorage().getStorageQueue().postRunnable(() -> AndroidUtilities.runOnUIThread(() -> {
                      long id = MessageObject.getPeerId(finalUpdate.peer_id);
@@ -197,7 +197,7 @@ index 38f4b9e381..40f188a8cf 100644
                          if (blockePeers.indexOfKey(id) < 0) {
                              blockePeers.put(id, 1);
                          }
-@@ -20464,6 +20472,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -20507,6 +20515,7 @@ public class MessagesController extends BaseController implements NotificationCe
          }
          for (int a = 0, N = allDialogs.size(); a < N; a++) {
              TLRPC.Dialog d = allDialogs.get(a);
@@ -205,7 +205,7 @@ index 38f4b9e381..40f188a8cf 100644
              final boolean isCommunity = d instanceof TLRPC.TL_dialogCommunity;
              if (d instanceof TLRPC.TL_dialog || isCommunity) {
                  long dialogId = d.id;
-@@ -20700,6 +20709,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -20743,6 +20752,7 @@ public class MessagesController extends BaseController implements NotificationCe
                  }
                  for (int a = 0, N = allDialogs.size(); a < N; a++) {
                      final TLRPC.Dialog d = allDialogs.get(a);
@@ -213,7 +213,7 @@ index 38f4b9e381..40f188a8cf 100644
                      final boolean isCommunity = d instanceof TLRPC.TL_dialogCommunity;
                      if (d instanceof TLRPC.TL_dialog || isCommunity) {
                          long dialogId = d.id;
-@@ -20742,6 +20752,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -20785,6 +20795,7 @@ public class MessagesController extends BaseController implements NotificationCe
          }
          for (int a = 0, N = allDialogs.size(); a < N; a++) {
              TLRPC.Dialog d = allDialogs.get(a);
@@ -221,7 +221,7 @@ index 38f4b9e381..40f188a8cf 100644
              if (d instanceof TLRPC.TL_dialog) {
                  ArrayList<MessageObject> messageObjects = dialogMessage.get(d.id);
                  if (messageObjects != null) {
-@@ -20872,6 +20883,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -20915,6 +20926,9 @@ public class MessagesController extends BaseController implements NotificationCe
          }
  
          hasArchivedChats = dialogsByFolder.get(1, null) != null;
@@ -451,7 +451,7 @@ index 7132ddc0ac..94d5a5e30f 100644
          } else if (object instanceof TLRPC.TL_webAuthorization) {
              TLRPC.TL_webAuthorization session = (TLRPC.TL_webAuthorization) object;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index 17bca6a369..b3b491f28e 100644
+index a03b2da5ac..c3fa527ff5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 @@ -1690,7 +1690,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
@@ -504,10 +504,10 @@ index 17bca6a369..b3b491f28e 100644
                      tabs.add(new Pair(TAB_ARCHIVED_STORIES, getString(R.string.ProfileArchivedStories)));
                      scrollSlidingTextTabStrip.animationDuration = 420;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 67ddf52519..d09369d495 100644
+index 5017d5ef7f..a47507f132 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -6944,7 +6944,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -6946,7 +6946,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              filterOptions = null;
          }
          final ArrayList<MessagesController.DialogFilter> filters = getMessagesController().getDialogFilters();
@@ -516,7 +516,7 @@ index 67ddf52519..d09369d495 100644
              if (force || filterTabsView.getVisibility() != View.VISIBLE) {
                  boolean animatedUpdateItems = animated;
                  if (filterTabsView.getVisibility() != View.VISIBLE) {
-@@ -8668,7 +8668,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -8670,7 +8670,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              getMessagesController().config.filtersEnabled.get() &&
              getMessagesController().dialogFiltersLoaded &&
              getMessagesController().dialogFilters != null &&
@@ -605,10 +605,10 @@ index 446c95ae27..76751b85a1 100644
              req.rules.add(new TLRPC.TL_inputPrivacyValueAllowAll());
          } else if (currentType == TYPE_NOBODY) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 9c58103ca7..645fac1496 100644
+index d365024c4c..dc7fe59404 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -11726,7 +11726,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11753,7 +11753,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              }
          }
          if (!hasMedia && userInfo != null) {

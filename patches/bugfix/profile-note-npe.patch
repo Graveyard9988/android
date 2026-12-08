@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index ee2debad5f..f1b869ab84 100644
+index aaa1c28b30..6852f5b804 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -14525,8 +14525,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -14552,8 +14552,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                          TLRPC.Chat c = chatId != 0 ? getMessagesController().getChat(chatId) : null;
                          detailCell.setTextAndValue(ProfileHelper.getRegDateValue(userId, c), ProfileHelper.getRegDateSubtitle(userId, c, u), false);
                      } else if (position == noteRow) {
@@ -12,7 +12,7 @@ index ee2debad5f..f1b869ab84 100644
                          TLRPC.TL_textWithEntities note = userInfo.note;
                          CharSequence text;
                          if (!UserConfig.getInstance(currentAccount).isPremium()) {
-@@ -17302,8 +17301,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -17329,8 +17328,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          final ItemOptions o = ItemOptions.makeOptions(this, view);
          o.setScrimViewBackground(listView.getClipBackground(view));
          o.setLongPressSelectionEnabled(false);
@@ -23,7 +23,7 @@ index ee2debad5f..f1b869ab84 100644
              final CharSequence text = MessageObject.formatTextWithEntities(userInfo.note, false);
              AndroidUtilities.addToClipboard(text);
              BulletinFactory.of(ProfileActivity.this)
-@@ -17321,11 +17320,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -17348,11 +17347,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  .setTitle(getString(R.string.ProfileNotesRemoveTitle))
                  .setMessage(getString(R.string.ProfileNotesRemoveText))
                  .setPositiveButton(getString(R.string.Delete), (di, w) -> {

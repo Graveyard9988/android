@@ -1201,7 +1201,11 @@ pub fn generate(root: &Path, candidates: Option<&Path>) -> Result<bool> {
                     .resolve(&class.container, response)
                     .filter(|target| graph.keeps.contains(target))
                     .map_or_else(
-                        || "tl.TypeTlObject".to_owned(),
+                        || match response.as_str() {
+                            "Int" => "number",
+                            "Long" | "String" => "string",
+                            _ => "tl.TypeTlObject",
+                        }.to_owned(),
                         |target| graph.nodes[target].reference(),
                     );
                 let array = if class.response_vector { "[]" } else { "" };

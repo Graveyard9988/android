@@ -135,7 +135,7 @@ index 8b11a17c50..087e7d33d8 100644
              }
              super.dispatchDraw(canvas);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index ac26a26131..94bf990694 100644
+index 63142d3701..e466d0106f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 @@ -1106,6 +1106,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
@@ -150,7 +150,7 @@ index ac26a26131..94bf990694 100644
              }
  
              canvas.save();
-@@ -5868,6 +5873,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -5880,6 +5885,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              }
          };
          avatarImage.createBlurEffect(getActionsExtraHeight());
@@ -158,7 +158,7 @@ index ac26a26131..94bf990694 100644
          avatarImage.getImageReceiver().setAllowDecodeSingleFrame(true);
          avatarImage.setRoundRadiusForExpand(getSmallAvatarRoundRadius());
          avatarImage.setPivotX(0);
-@@ -7218,6 +7224,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -7234,6 +7240,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
      }
  
      private int getSmallAvatarRoundRadius() {

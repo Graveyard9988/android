@@ -68,10 +68,10 @@ index 04f4c73888..c228153b71 100644
  
          @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 92f375ebbd..c5c976d7d8 100644
+index 65913b4379..9a4f70c1a2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -8737,6 +8737,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -8739,6 +8739,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              });
          }
  
@@ -90,7 +90,7 @@ index 92f375ebbd..c5c976d7d8 100644
          if (!isCommunityCell) {
              ActionBarMenuSubItem markAsUnreadItem = new ActionBarMenuSubItem(getParentActivity(), !hasFolders, false);
              if (cell.getHasUnread()) {
-@@ -8939,7 +8951,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -8941,7 +8953,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              } else {
                  presentFragmentAsPreviewWithMenu(previewActivity[0] = chatActivity1, previewMenu[0]);
                  if (chatActivity1 != null) {

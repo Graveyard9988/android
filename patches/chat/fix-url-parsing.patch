@@ -33,10 +33,10 @@ index 890fc080be..8da1ae8b0c 100644
              if (oldSpans != null && oldSpans.length > 0) {
                  for (int b = 0; b < oldSpans.length; b++) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index acab777ba8..74ce505708 100644
+index aa45391f93..65b3f3ea98 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -14692,19 +14692,19 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -14719,19 +14719,19 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      AboutLinkCell aboutLinkCell = (AboutLinkCell) holder.itemView;
                      if (position == userInfoRow) {
                          TLRPC.User user = userInfo.user != null ? userInfo.user : getMessagesController().getUser(userInfo.id);

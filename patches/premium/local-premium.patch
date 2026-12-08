@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index e98c409eaa..6287217e2f 100644
+index c65ab4097a..57960826c4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -746,7 +746,7 @@ public class MessagesController extends BaseController implements NotificationCe
@@ -35,7 +35,7 @@ index e98c409eaa..6287217e2f 100644
                  getNotificationCenter().postNotificationName(NotificationCenter.userEmojiStatusUpdated, user);
              }
          } else {
-@@ -4801,6 +4806,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -4802,6 +4807,7 @@ public class MessagesController extends BaseController implements NotificationCe
          if (user == null) {
              return false;
          }

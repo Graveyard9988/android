@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 7532605413..296c4c4fff 100644
+index bd50d31ed0..cc0751ec33 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -10586,6 +10586,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10613,6 +10613,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          if (listAdapter != null) {
              // saveScrollPosition();
              firstLayout = true;
@@ -10,7 +10,7 @@ index 7532605413..296c4c4fff 100644
              listAdapter.notifyDataSetChanged();
          }
          if (!parentLayout.isInPreviewMode() && blurredView != null && blurredView.getVisibility() == View.VISIBLE) {
-@@ -11918,6 +11919,25 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11945,6 +11946,25 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      }
                  }
                  infoStartRow = rowCount;
@@ -36,7 +36,7 @@ index 7532605413..296c4c4fff 100644
                  if (!isBot && (hasPhone || !hasInfo)) {
                      phoneRow = rowCount++;
                  }
-@@ -11929,6 +11949,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11956,6 +11976,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  }
                  if (ProfileHelper.shouldShowIdRow()) inu_idRow = rowCount++;
                  if (ProfileHelper.shouldShowRegDateRow(userId, currentChat)) inu_regDateRow = rowCount++;

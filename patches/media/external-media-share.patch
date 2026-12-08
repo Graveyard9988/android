@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 3ada48e2b1..6c3963b66b 100644
+index 1d4a3f586e..905092c8f7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -36271,34 +36271,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -36280,34 +36280,7 @@ public class ChatActivity extends BaseFragment implements
                  break;
              }
              case OPTION_SHARE: {
@@ -38,7 +38,7 @@ index 3ada48e2b1..6c3963b66b 100644
                  break;
              }
              case OPTION_SAVE_TO_GALLERY2: {
-@@ -48814,6 +48787,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -48823,6 +48796,10 @@ public class ChatActivity extends BaseFragment implements
                              items.add(LocaleController.getString(R.string.SaveToDownloads));
                              options.add(OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC);
                              icons.add(R.drawable.msg_download);
@@ -50,10 +50,10 @@ index 3ada48e2b1..6c3963b66b 100644
                      }
                  } else if (type == 3 && !noforwardsOrPaidMedia) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 8b4ec8d97f..4ab284c8e6 100644
+index ce76884beb..89f1861f74 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -4696,20 +4696,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -4700,20 +4700,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              boolean isVideo = false;
  
              if (currentMessageObject != null) {
@@ -76,7 +76,7 @@ index 8b4ec8d97f..4ab284c8e6 100644
              } else if (currentFileLocationVideo != null) {
                  f = FileLoader.getInstance(currentAccount).getPathToAttach(getFileLocation(currentFileLocationVideo), getFileLocationExt(currentFileLocationVideo), avatarsDialogId != 0 || isEvent);
                  if (f == null || !f.exists()) {
-@@ -4724,30 +4712,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -4728,30 +4716,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  f = new File(FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE), f.getName());
              }
  
@@ -108,7 +108,7 @@ index 8b4ec8d97f..4ab284c8e6 100644
                  showDownloadAlert();
              }
          } catch (Exception e) {
-@@ -14993,7 +14958,6 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -15025,7 +14990,6 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                      menuItem.hideSubItem(gallery_menu_hide_translation);
                  }
                  allowShare = !noforwards;
@@ -116,7 +116,7 @@ index 8b4ec8d97f..4ab284c8e6 100644
                  if (newMessageObject.isNewGif() && allowShare && !DialogObject.isEncryptedDialog(newMessageObject.getDialogId())) {
                      menuItem.showSubItem(gallery_menu_savegif);
                  }
-@@ -15185,6 +15149,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -15217,6 +15181,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  galleryGap.setVisibility(View.VISIBLE);
                  menuItem.showSubItem(gallery_menu_share);
              }
@@ -124,7 +124,7 @@ index 8b4ec8d97f..4ab284c8e6 100644
              groupedPhotosListView.fillList();
          } else if (!secureDocuments.isEmpty()) {
              allowShare = false;
-@@ -15266,7 +15231,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -15298,7 +15263,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              }
              allowShare = !noforwards;
              desu.inugram.helpers.media.PhotoViewerHelper.updateMenuItems(menuItem, allowShare, false, false);

@@ -245,7 +245,7 @@ index 22cd0b3356..1eb69a8094 100644
              imageView.setLayoutParams(compact ?
                  LayoutHelper.createFrame(24, 24, Gravity.CENTER) :
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 3c72540011..256e5080d1 100644
+index a98913c4c3..a4db85f55d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -286,6 +286,7 @@ import desu.inugram.InuHooks;
@@ -301,7 +301,7 @@ index 3c72540011..256e5080d1 100644
                  t += dp(SEARCH_FIELD_HEIGHT);
              }
              additionalPadding = 0;
-@@ -4280,13 +4281,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -4282,13 +4283,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                                      viewsH += viewPage.dialogsAdapter.getItemHeight(i);
                                  }
                                  int canScrollDy = -(view.getTop() - pTop) + viewsH;
@@ -317,7 +317,7 @@ index 3c72540011..256e5080d1 100644
                                      canScrollDy += dp(SEARCH_FIELD_HEIGHT);
                                  }
                                  int positiveDy = Math.abs(dy);
-@@ -4653,7 +4654,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -4655,7 +4656,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                          }
                          if (applyScrollY) {
                              int maxScrollYOffset = getMaxScrollYOffset();
@@ -326,7 +326,7 @@ index 3c72540011..256e5080d1 100644
                                  maxScrollYOffset = dp(SEARCH_FIELD_HEIGHT);
                              }
                              if (newTranslation < -maxScrollYOffset) {
-@@ -5862,7 +5863,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -5864,7 +5865,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
      }
  
      private int getMaxScrollYOffset() {
@@ -335,7 +335,7 @@ index 3c72540011..256e5080d1 100644
              return getMaxScrollYOffsetWithoutSearch();
          }
          if (hasStories) {
-@@ -5872,6 +5873,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -5874,6 +5875,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
      }
  
@@ -350,7 +350,7 @@ index 3c72540011..256e5080d1 100644
      public boolean isStarsSubscriptionHintVisible() {
          if (folderId != 0 || communityId != 0) {
              return false;
-@@ -7442,7 +7451,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7444,7 +7453,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      (filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE ? filterTabsView.getMeasuredHeight() : 0) +
                      (topPanelLayout != null ? topPanelLayout.getHeight() : 0) +
                      (dialogStoriesCell != null && dialogStoriesCellVisible ? (int) ((1f - dialogStoriesCell.getCollapsedProgress()) * dp(DialogStoriesCell.HEIGHT_IN_DP)) : 0) +
@@ -359,7 +359,7 @@ index 3c72540011..256e5080d1 100644
                  );
              }
  
-@@ -9363,7 +9372,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9365,7 +9374,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  viewPages[i].listView.cancelClickRunnables(true);
              }
          }
@@ -368,7 +368,7 @@ index 3c72540011..256e5080d1 100644
          float finalTranslateListHeight = translateListHeight;
          actionBarColorAnimator = ValueAnimator.ofFloat(progressToActionMode, 0);
          actionBarColorAnimator.addUpdateListener(valueAnimator -> {
-@@ -9390,7 +9399,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9392,7 +9401,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  if (actionModeFullyShowed) {
                      actionModeFullyShowed = false;
                      fixScrollYAfterArchiveOpened = true;
@@ -377,7 +377,7 @@ index 3c72540011..256e5080d1 100644
                  } else {
                      scrollAdditionalOffset = 0;
                  }
-@@ -10560,7 +10569,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10562,7 +10571,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      viewPages[i].listView.cancelClickRunnables(true);
                  }
              }
@@ -386,7 +386,7 @@ index 3c72540011..256e5080d1 100644
              if (translateListHeight != 0) {
                  actionModeAdditionalHeight = (int) translateListHeight;
                  fragmentView.requestLayout();
-@@ -10586,9 +10595,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10588,9 +10597,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      super.onAnimationEnd(animation);
                      actionBarColorAnimator = null;
                      actionModeAdditionalHeight = 0;
@@ -398,7 +398,7 @@ index 3c72540011..256e5080d1 100644
                      } else {
                          scrollAdditionalOffset = 0;
                      }
-@@ -14357,7 +14366,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14359,7 +14368,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
  
          final int maxScrollWithoutSearch = getMaxScrollYOffsetWithoutSearch();
@@ -408,7 +408,7 @@ index 3c72540011..256e5080d1 100644
  
          final float actionModeVisible = Math.max(progressToActionMode, animatorActionModeVisible.getFloatValue());
          final float searchFieldVisible = animatorSearchVisible.getFloatValue();
-@@ -14447,7 +14457,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14449,7 +14459,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          final float factor2 = 1f - getRightSlidingProgress();
          final float factor3 = 1f - animatorDoneButtonVisible.getFloatValue();
          final float factor = factor0 * factor1 * factor2 * factor3;

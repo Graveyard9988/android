@@ -1038,11 +1038,11 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E480 | selection-top-no-quote | active | expose selection Forward id and reset hide-sender flags inside openForward | inspired by Novagram (azadevs), PR #121 (Graveyard9988) |
 | E481 | message-menu-fit | active | fit the classic message menu inside the visible area and keep it scrollable |  |
 | E482 | light-navigation-bar-flag | active | keep dark system navigation buttons on light backgrounds: keep the legacy flag at startup and also request it through the window insets controller |  |
-| E483 | hidden-tabs-chats-position | active | open the Chats page when the bottom tabs are hidden even if another tab is first |  |
+| E483 | hidden-tabs-chats-position | replaced | open the Chats page when the bottom tabs are hidden even if another tab is first | superseded by inugram feature/bottom-tabs (2026-12-08) |
 | E484 | attach-saved-messages | active | pick Saved Messages items from the files tab of the attach menu |  |
 | E485 | viewer-force-rotation | active | follow the device rotation while the media viewer is open |  |
 | E486 | skip-unsent-date-scan | active | skip the date lookup over chat history when the chat has no unsent messages |  |
-| E487 | folder-tabs-bottom-fab | active | raise the floating buttons above bottom folder tabs that size themselves |  |
+| E487 | folder-tabs-bottom-fab | replaced | raise the floating buttons above bottom folder tabs that size themselves | superseded by inugram feature/folder-tabs-bottom (2026-12-08) |
 | E488 | send-video-2k | active | add a 2K step with a higher bitrate to the video quality slider |  |
 | E489 | private-channel-preview | active | open a private channel from its invite link for reading and leave it on close |  |
 | E490 | chat-preview-sheet | active | optional bottom sheet chat preview on avatar long-press that sends no read, listened or watched receipts |  |
@@ -1609,6 +1609,14 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | I547 | news-post-bottom-gap | active | fix the empty space under the newest post opened from news |  |
 | I548 | news-post-footer | active | reactions bar and comments button under expanded news posts |  |
 | I549 | news-text-action-ripple | active | stop news posts lighting up when a tap does not open them |  |
+| I550 | scheduled-overwrites-history | active | prevent scheduled messages and quick replies from overwriting chat history |  |
+| I551 | vector-long-response | active | decode 64-bit vector RPC responses without truncating values |  |
+| I552 | forum-mark-as-read | active | mark forums with unread topics as read from the chat list |  |
+| I553 | gift-sheet-swipe-dismiss | active | keep the gift sheet gesture active during sideways drift |  |
+| I554 | photo-paint-quality | active | preserve drawing and text quality when sending HD photos |  |
+| I555 | emoji-suggestion-icons | active | refresh emoji icons in keyword suggestions |  |
+| I556 | about-ripple-origin | active | start profile bio ripples at the touch point |  |
+| I557 | tablet-mode-display-metrics | active | refresh display metrics when applying the tablet mode override |  |
 
 ## docs
 

@@ -162,7 +162,7 @@ index ffa7f556db..c492784df5 100644
          icon.setColorFilter(useBlackText ? filterColorBlack : filterColorWhite);
          iconPaint.setColor(textColor);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 5bf3af4d9b..2cba436c78 100644
+index 43e5b00285..be306836f5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 @@ -1060,6 +1060,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
@@ -182,7 +182,7 @@ index 5bf3af4d9b..2cba436c78 100644
                  canvas.translate(inset, inset + thisHeight);
                  float fraction = !isPulledDown && !blurView.isUsingRenderNode() && avatarsViewPager.getRealPosition() != 0 ? 1f : (1f - blurSizeFraction);
                  blurView.draw(canvas, this, thisWidth - inset * 2f, thisHeight - inset * 2f, true, fraction, alpha);
-@@ -1740,11 +1741,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -1752,11 +1753,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          private void updateBackgroundPaint() {
              final int color1 = color1Animated.set(this.color1);
              final int color2 = color2Animated.set(this.color2);
@@ -197,7 +197,7 @@ index 5bf3af4d9b..2cba436c78 100644
              }
              if (buttonsGlass != null) {
                  buttonsGlass.setButtonColor(btnColor, hasColorById);
-@@ -2029,14 +2031,17 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -2041,14 +2043,17 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              for (int i = 0; i < 2; i++) {
                  if (pressedOverlayAlpha[i] > 0f) {
                      pressedOverlayGradient[i].setAlpha((int) (pressedOverlayAlpha[i] * 255));
@@ -217,7 +217,7 @@ index 5bf3af4d9b..2cba436c78 100644
  
              int count = avatarsViewPager.getRealCount();
              selectedPosition = avatarsViewPager.getRealPosition();
-@@ -3610,6 +3615,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -3622,6 +3627,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                          if (giftsView != null) {
                              giftsView.setExpandProgress(1f);
                          }
@@ -225,7 +225,7 @@ index 5bf3af4d9b..2cba436c78 100644
                          if (actionsView != null) {
                              actionsView.setParentExpanded(1f);
                          }
-@@ -12356,7 +12362,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12383,7 +12389,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              actionsView.clipHeight = -1;
              float bottom = extraHeight + newTop - dp(hasMusic || hasBalance ? 25 : 0);
              float height = Math.min(dp(74), bottom - newTop);
@@ -234,7 +234,7 @@ index 5bf3af4d9b..2cba436c78 100644
          }
  
          if (callToActionItem != null && callToActionItem.getTag() != null) {
-@@ -12390,7 +12396,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12417,7 +12423,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
  //            musicView.clipHeight = -1;
              float bottom = extraHeight + newTop + dp(74);
              float height = Math.min(getActionsExtraHeight(), bottom - newTop);

@@ -19,10 +19,10 @@ index de52eb0cf0..e72e373f22 100644
                  final TL_iv.pageTableRow row = block.rows.get(r);
                  int cols = 0;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
-index 8e45489145..a34831af00 100644
+index 7a9aeeb33e..f99ef7874a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
-@@ -9784,15 +9784,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+@@ -9798,15 +9798,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
              tableLayout.setStriped(currentBlock.striped);
              tableLayout.setRtl(adapter != null && adapter.isRtl);
  

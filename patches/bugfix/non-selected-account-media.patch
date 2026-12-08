@@ -206,10 +206,10 @@ index d979d2ba0b..09fa8edf72 100644
  
          itemAnimator = new DefaultItemAnimator();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index b832879959..c95c04042a 100644
+index bd890cb2e8..421d38906a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -4814,7 +4814,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -4818,7 +4818,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          Theme.createChatResources(activity, false);
          this.resourcesProvider = resourcesProvider;
          this.parentFragment = fragment;

@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index 9efec2c095..16aa739fb9 100644
+index 843ddee391..c7c8a3c398 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 @@ -11043,6 +11043,15 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
@@ -19,10 +19,10 @@ index 9efec2c095..16aa739fb9 100644
  
          @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 3e4ec75828..6c43129b45 100644
+index dde964515b..4b01ff04b9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -4981,10 +4981,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -4993,10 +4993,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  ReportBottomSheet.openChat(ProfileActivity.this, getDialogId());
              } else if (position >= membersStartRow && position < membersEndRow) {
                  TLRPC.ChatParticipant participant;
@@ -36,7 +36,7 @@ index 3e4ec75828..6c43129b45 100644
                  }
                  onMemberClick(participant, false, view);
              } else if (position == addMemberRow) {
-@@ -5531,8 +5531,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -5543,8 +5543,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      return true;
                  } else if (position >= membersStartRow && position < membersEndRow) {
                      final TLRPC.ChatParticipant participant;

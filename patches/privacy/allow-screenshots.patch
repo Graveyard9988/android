@@ -15,10 +15,10 @@ index 9b56bbf25a..40846f7363 100644
              window.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
              AndroidUtilities.logFlagSecure();
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 2bf86db8e3..3d3f5c8330 100644
+index 227f545f40..a75c38e7e7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -1858,7 +1858,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -1861,7 +1861,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
          }
          if (send) {
              if (lastSecretChat != null) {
@@ -47,10 +47,10 @@ index 4b2287a26a..56b493c9e6 100644
          params.flags |= WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN |
                  WindowManager.LayoutParams.FLAG_LAYOUT_INSET_DECOR |
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 380a03fe29..3e663639ca 100644
+index 5abc41e696..3744078b4f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -17726,8 +17726,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -17758,8 +17758,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  (messageObject.messageOwner != null && desu.inugram.helpers.restrictions.RestrictedFeaturesHelper.noforwards(messageObject.messageOwner))) || messageObject != null && messageObject.hasRevealedExtendedMedia() ||
                  isPageBlocksNoForwards(pageBlocksAdapter)
              ) {

@@ -1,0 +1,29 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/Vector.java b/TMessagesProj/src/main/java/org/telegram/tgnet/Vector.java
+index da6ce8f2c4..abc89d379e 100644
+--- a/TMessagesProj/src/main/java/org/telegram/tgnet/Vector.java
++++ b/TMessagesProj/src/main/java/org/telegram/tgnet/Vector.java
+@@ -102,7 +102,7 @@ public class Vector<T extends TLObject> extends TLObject {
+         }
+ 
+         public static Long TLDeserialize(InputSerializedData stream, int constructor, boolean exception) {
+-            return new Long(constructor, stream.readInt32(exception));
++            return new Long(stream.readInt32(exception), constructor);
+         }
+ 
+         @Override
+@@ -116,13 +116,13 @@ public class Vector<T extends TLObject> extends TLObject {
+         }
+     }
+ 
+-    public static Vector<Int> TLDeserializeLong(InputSerializedData stream, int constructor, boolean exception) {
++    public static Vector<Long> TLDeserializeLong(InputSerializedData stream, int constructor, boolean exception) {
+         if (constructor != Vector.constructor) {
+             TLParseException.doThrowOrLog(stream, "Vector", constructor, exception);
+             return null;
+         }
+ 
+-        Vector<Int> vector = new Vector<Int>(Int::TLDeserialize);
++        Vector<Long> vector = new Vector<Long>(Long::TLDeserialize);
+         vector.readParams(stream, exception);
+         return vector;
+     }
