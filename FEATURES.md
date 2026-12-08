@@ -552,7 +552,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (500)
+### patches: entinyGram (501)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -689,7 +689,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E131 | feed-bottom-tab | merged | add Feed as a selectable bottom tab | squashed into a bigger patch (2026-09-17, b7b5ac938) |
 | E132 | recent-chats | active | add a Recent Chats quick-switcher |  |
 | E133 | expired-media-refresh | merged | refresh the chat row when a self-destruct/once-view message is force-expired | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
-| E134 | instant-mark-reactions-read | active | skip the confirm popup on long-press mark-reactions-read |  |
+| E134 | instant-mark-reactions-read | active | mark all reactions read immediately by tapping or holding the reactions button |  |
 | E135 | pill-stack | active | pill stack |  |
 | E136 | translate-restrictions | merged | restrict translation to allowed languages, without the premium gate | squashed into a bigger patch (2026-10-03, 8ff75e826) |
 | E137 | dialog-avatar-tap-profile | merged | add an option to open a chat's profile by tapping its avatar in the chat list | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
@@ -1056,6 +1056,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E498 | forward-pro-sheet | active | use the share sheet for configurable Forward Pro entry points and send options | restores FE115 with a new implementation (2026-12-08) |
 | E499 | native-profile-icons | active | use entiny icons for the redesigned profile actions and music pill |  |
 | E500 | ghost-seen-mentions | active | clear unread mention flags when marking all mentions read |  |
+| E501 | instant-reactions-button | active | mark reactions read immediately when the side button is tapped |  |
 
 ### patches: inugram (549)
 

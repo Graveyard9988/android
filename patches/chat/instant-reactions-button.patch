@@ -1,0 +1,55 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 2c4e99ec83..ffdbefecf1 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -49740,17 +49740,32 @@ public class ChatActivity extends BaseFragment implements
+         }
+     }
+ 
++    private void inu_markAllReactionsRead() {
++        for (MessageObject message : messages) {
++            message.markReactionsAsRead();
++        }
++        inu_pendingJumpReactionsMid = 0;
++        reactionsMentionCount = 0;
++        updateReactionsMentionButton(true);
++        getMessagesController().markReactionsAsRead(dialog_id, getTopicId());
++    }
++
+     private void onSideControlButtonOnClick(int buttonId, View v) {
+         if (buttonId == ChatActivitySideControlsButtonsLayout.BUTTON_PAGE_DOWN) {
+             onPageDownClicked();
+         } else if (buttonId == ChatActivitySideControlsButtonsLayout.BUTTON_MENTION) {
+             loadLastUnreadMention();
+         } else if (buttonId == ChatActivitySideControlsButtonsLayout.BUTTON_REACTIONS) {
++            if (desu.inugram.InuConfig.INSTANT_MARK_REACTIONS_READ.getValue()) {
++                inu_markAllReactionsRead();
++                return;
++            }
+             if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
+                 FileLog.d("InuRx[" + classGuid + "] jump click did=" + dialog_id + " count=" + reactionsMentionCount + " pending=" + inu_pendingJumpReactionsMid);
+             }
+             wasManualScroll = true;
+             getMessagesController().getNextReactionMention(dialog_id, getTopicId(), reactionsMentionCount, (messageId) -> {
++                if (desu.inugram.InuConfig.INSTANT_MARK_REACTIONS_READ.getValue() && reactionsMentionCount == 0) return;
+                 if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
+                     FileLog.d("InuRx[" + classGuid + "] jump result did=" + dialog_id + " mid=" + messageId + " count=" + reactionsMentionCount + " pending=" + inu_pendingJumpReactionsMid);
+                 }
+@@ -49903,15 +49918,8 @@ public class ChatActivity extends BaseFragment implements
+             };
+         } else if (buttonId == ChatActivitySideControlsButtonsLayout.BUTTON_REACTIONS) {
+             if (desu.inugram.InuConfig.INSTANT_MARK_REACTIONS_READ.getValue()) {
+-                for (int i = 0; i < messages.size(); i++) {
+-                    messages.get(i).markReactionsAsRead();
+-                }
+-                reactionsMentionCount = 0;
+-                updateReactionsMentionButton(true);
+-                getMessagesController().markReactionsAsRead(dialog_id, getTopicId());
+-                try {
+-                    view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
+-                } catch (Exception ignored) {}
++                inu_markAllReactionsRead();
++                view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+                 return true;
+             }
+             type = ReadAllMentionsMenu.TYPE_REACTIONS;
