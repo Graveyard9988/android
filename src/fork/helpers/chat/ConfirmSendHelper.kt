@@ -36,7 +36,7 @@ object ConfirmSendHelper {
         viewer.setParentActivity(activity)
         viewer.setDelegate(delegate)
         viewer.open(
-            document, null, emoji, null, if (document != null) null else inlineResult,
+            document, null, emoji, null, inlineResult,
             if (isGif) ContentPreviewViewer.CONTENT_TYPE_GIF else ContentPreviewViewer.CONTENT_TYPE_STICKER,
             false, parent, resourcesProvider, 1
         )

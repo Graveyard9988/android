@@ -130,8 +130,12 @@ class MessageShotSheet(
         val folder = AndroidUtilities.getSharingDirectory()
         folder.mkdirs()
         val file = File(folder, "shot_${System.currentTimeMillis()}.png")
-        FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        file
+        if (FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }) {
+            file
+        } else {
+            file.delete()
+            null
+        }
     } catch (e: Exception) {
         FileLog.e(e)
         null

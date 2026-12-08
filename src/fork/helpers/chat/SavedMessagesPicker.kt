@@ -21,11 +21,8 @@ import org.telegram.ui.Components.RecyclerListView
 
 object SavedMessagesPicker {
     @JvmStatic
-    fun isOwnSaved(account: Int, messages: ArrayList<MessageObject>): Boolean {
-        if (!InuConfig.ATTACH_SAVED_MESSAGES.value || messages.isEmpty()) return false
-        val self = UserConfig.getInstance(account).clientUserId
-        return messages.all { it.dialogId == self }
-    }
+    fun isOwnSaved(account: Int, message: MessageObject): Boolean =
+        InuConfig.ATTACH_SAVED_MESSAGES.value && message.dialogId == UserConfig.getInstance(account).clientUserId
 
     // entiny: selection is a hash map, send in message order so albums stay together
     @JvmStatic

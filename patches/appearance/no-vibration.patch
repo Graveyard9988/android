@@ -519,7 +519,7 @@ index 2cf869bebb..aa3b124491 100644
  import android.view.SoundEffectConstants;
  import android.view.View;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index edba8a5bab..0d6ead23a6 100644
+index 17195cbde0..8064429d5f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 @@ -72,7 +72,7 @@ import android.util.Property;
@@ -1078,7 +1078,7 @@ index 80d99ec384..38c2238192 100644
  import android.view.ViewTreeObserver;
  import android.view.animation.DecelerateInterpolator;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.java
-index f457bbdb7b..fb14aa8130 100644
+index f2ebd96f6b..4cc9861f06 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.java
 @@ -37,7 +37,7 @@ import android.text.StaticLayout;
@@ -1090,7 +1090,7 @@ index f457bbdb7b..fb14aa8130 100644
  import android.view.KeyEvent;
  import android.view.MotionEvent;
  import android.view.View;
-@@ -1541,6 +1541,7 @@ public class ContentPreviewViewer {
+@@ -1540,6 +1540,7 @@ public class ContentPreviewViewer {
      VibrationEffect vibrationEffect;
  
      protected void runSmoothHaptic() {

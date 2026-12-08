@@ -1,7 +1,10 @@
 package desu.inugram.helpers.chat
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Build
+import android.os.SystemClock
 import android.util.Log
 import android.util.SparseArray
 import org.telegram.messenger.AndroidUtilities
@@ -11,8 +14,10 @@ import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MediaController
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.R
+import org.telegram.tgnet.TLRPC
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.Components.BulletinFactory
+import java.lang.ref.WeakReference
 
 object SaveSelectedFilesHelper {
     private const val DOWNLOAD_TIMEOUT_MS = 15 * 60 * 1000L
@@ -26,22 +31,32 @@ object SaveSelectedFilesHelper {
 
     @JvmStatic
     fun save(fragment: BaseFragment, messages: Collection<MessageObject>) {
-        val appContext = (fragment.parentActivity ?: return).applicationContext
+        val activity = fragment.parentActivity ?: return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+            activity.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
+        ) {
+            activity.requestPermissions(arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE), 4)
+            return
+        }
+        val appContext = activity.applicationContext
+        val host = WeakReference(fragment)
         val list = ArrayList(messages)
         Thread {
             list.forEach { requestLoad(it) }
+            val deadline = SystemClock.elapsedRealtime() + DOWNLOAD_TIMEOUT_MS
             var saved = 0
             for (message in list) {
                 try {
-                    if (saveOne(message, appContext)) saved++
+                    if (saveOne(message, appContext, deadline)) saved++
                 } catch (e: Throwable) {
                     Log.d("SaveSelectedFiles", "failed to save", e)
                 }
             }
             AndroidUtilities.runOnUIThread {
-                val factory = BulletinFactory.of(fragment)
+                val origin = host.get()?.takeIf { it.parentActivity != null && !it.isFinished } ?: return@runOnUIThread
+                val factory = BulletinFactory.of(origin)
                 if (saved > 0) {
-                    factory.createDownloadBulletin(BulletinFactory.FileType.UNKNOWN, saved, fragment.resourceProvider).show()
+                    factory.createDownloadBulletin(BulletinFactory.FileType.UNKNOWN, saved, origin.resourceProvider).show()
                 } else {
                     factory.createErrorBulletin(LocaleController.getString(R.string.ErrorOccurred)).show()
                 }
@@ -59,20 +74,22 @@ object SaveSelectedFilesHelper {
             loader.loadFile(document, message, FileLoader.PRIORITY_NORMAL, 0)
             return
         }
-        val photo = owner.media?.photo ?: return
-        val size = FileLoader.getClosestPhotoSizeWithSize(photo.sizes, AndroidUtilities.getPhotoSize()) ?: return
+        val media = MessageObject.getMedia(owner)
+        if (media !is TLRPC.TL_messageMediaPhoto) return
+        val photo = media.photo ?: return
+        val size = FileLoader.getClosestPhotoSizeWithSize(photo.sizes, AndroidUtilities.getPhotoSize(true), false, null, true) ?: return
         loader.loadFile(ImageLocation.getForPhoto(size, photo), message, "jpg", FileLoader.PRIORITY_NORMAL, 0)
     }
 
-    private fun saveOne(message: MessageObject, context: Context): Boolean {
+    private fun saveOne(message: MessageObject, context: Context, deadline: Long): Boolean {
         val owner = message.messageOwner ?: return false
         val document = message.document
-        if (document == null && owner.media?.photo == null) return false
+        val media = MessageObject.getMedia(owner)
+        if (document == null && media !is TLRPC.TL_messageMediaPhoto) return false
         val loader = FileLoader.getInstance(message.currentAccount)
         var file = loader.getPathToMessage(owner)
         if (file == null || !file.exists()) {
-            val deadline = System.currentTimeMillis() + DOWNLOAD_TIMEOUT_MS
-            while (System.currentTimeMillis() < deadline) {
+            while (SystemClock.elapsedRealtime() < deadline) {
                 Thread.sleep(500)
                 file = loader.getPathToMessage(owner)
                 if (file != null && file.exists()) break

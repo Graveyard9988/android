@@ -20,7 +20,7 @@ index 25984d764c..c9f37bf8ff 100644
          public String quick_reply_shortcut;
          @Deprecated // use SendMessageChatArguments
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 74a8e09206..a5b3f0466b 100644
+index e040ca9c84..9393863d31 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 @@ -8067,6 +8067,14 @@ public class ChatActivityEnterView extends FrameLayout implements
@@ -38,7 +38,7 @@ index 74a8e09206..a5b3f0466b 100644
          desu.inugram.helpers.chat.ChatInputMenuHelper.addPreviewTranslateItem(this, options);
          options.setupSelectors();
          if (sendWhenOnlineButton != null) {
-@@ -12814,6 +12822,8 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -12830,6 +12838,8 @@ public class ChatActivityEnterView extends FrameLayout implements
                      setWebPage(null, true);
                      parentFragment.fallbackFieldPanel();
                  }

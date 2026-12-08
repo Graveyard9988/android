@@ -45,11 +45,13 @@ import org.telegram.ui.Components.LayoutHelper
 import org.telegram.ui.Components.RadialProgressView
 import org.telegram.ui.Components.RecyclerListView
 import org.telegram.ui.Components.URLSpanNoUnderline
+import org.telegram.ui.DialogsActivity
 import org.telegram.ui.PhotoViewer
 import kotlin.math.abs
 
 class ChatPreviewSheet(
     private val activity: Activity,
+    private val fragment: DialogsActivity,
     private val currentAccount: Int,
     private val dialogId: Long,
 ) : BottomSheet(activity, true) {
@@ -232,6 +234,7 @@ class ChatPreviewSheet(
         nc.addObserver(audioDelegate, NotificationCenter.messagePlayingPlayStateChanged)
         nc.addObserver(audioDelegate, NotificationCenter.messagePlayingDidSeek)
         nc.addObserver(messagesDelegate, NotificationCenter.messagesDidLoad)
+        nc.addObserver(messagesDelegate, NotificationCenter.loadingMessagesFailed)
         nc.addObserver(messagesDelegate, NotificationCenter.didReceiveNewMessages)
         nc.addObserver(messagesDelegate, NotificationCenter.replaceMessagesObjects)
         nc.addObserver(messagesDelegate, NotificationCenter.messagesDeleted)
@@ -247,7 +250,7 @@ class ChatPreviewSheet(
         ) {
             val messageId = (args[0] as Number).toInt()
             val playing = MediaController.getInstance().playingMessageObject
-            if (playing != null && playing.id == messageId) {
+            if (playing != null && playing.currentAccount == currentAccount && playing.dialogId == dialogId && playing.id == messageId) {
                 updatePlayingCell(messageId, playing)
             }
         }
@@ -263,6 +266,12 @@ class ChatPreviewSheet(
                     val isEnd = args[9] as Boolean
                     if (!initialLoaded) handleInitialLoad(loaded, isEnd)
                     else handlePaginationLoad(loaded, isEnd)
+                }
+            }
+            NotificationCenter.loadingMessagesFailed -> {
+                if (args[0] as Int == classGuid) {
+                    loadingMore = false
+                    if (progressView?.visibility == View.VISIBLE) dismiss()
                 }
             }
             NotificationCenter.didReceiveNewMessages -> {
@@ -536,7 +545,7 @@ class ChatPreviewSheet(
                     val media = ArrayList(messages.filter { (it.isPhoto || it.isVideo) && !it.needDrawBluredPreview() })
                     val index = media.indexOf(message)
                     if (index < 0) return
-                    PhotoViewer.getInstance().setParentActivity(activity)
+                    PhotoViewer.getInstance().setParentActivity(activity, fragment, resourcesProvider)
                     PhotoViewer.getInstance().openPhoto(
                         media, index, 0, 0, 0,
                         object : PhotoViewer.EmptyPhotoViewerProvider() {
@@ -574,8 +583,7 @@ class ChatPreviewSheet(
                 }
 
                 override fun needPlayMessage(cell: ChatMessageCell, messageObject: MessageObject, muted: Boolean): Boolean {
-                    MediaController.getInstance().playMessage(messageObject)
-                    return true
+                    return MediaController.getInstance().playMessage(messageObject)
                 }
 
                 override fun didPressUrl(cell: ChatMessageCell?, url: CharacterStyle?, longPress: Boolean) {
@@ -595,7 +603,7 @@ class ChatPreviewSheet(
             val cell = holder.itemView as ChatMessageCell
             val messageObject = messages[position]
             val playing = MediaController.getInstance().playingMessageObject
-            if (playing != null && playing.id == messageObject.id) {
+            if (playing != null && playing.currentAccount == currentAccount && playing.equals(messageObject)) {
                 messageObject.audioProgress = playing.audioProgress
                 messageObject.audioProgressSec = playing.audioProgressSec
             }
@@ -624,6 +632,7 @@ class ChatPreviewSheet(
         nc.removeObserver(audioDelegate, NotificationCenter.messagePlayingPlayStateChanged)
         nc.removeObserver(audioDelegate, NotificationCenter.messagePlayingDidSeek)
         nc.removeObserver(messagesDelegate, NotificationCenter.messagesDidLoad)
+        nc.removeObserver(messagesDelegate, NotificationCenter.loadingMessagesFailed)
         nc.removeObserver(messagesDelegate, NotificationCenter.didReceiveNewMessages)
         nc.removeObserver(messagesDelegate, NotificationCenter.replaceMessagesObjects)
         nc.removeObserver(messagesDelegate, NotificationCenter.messagesDeleted)

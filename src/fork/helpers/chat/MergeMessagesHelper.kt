@@ -21,7 +21,12 @@ object MergeMessagesHelper {
     private const val SEPARATOR = "\n"
     private const val MAX_ENTITIES = 100
 
-    private data class ThreadKey(val account: Int, val dialogId: Long, val topicId: Long)
+    private data class ThreadKey(
+        val account: Int,
+        val dialogId: Long,
+        val topicId: Long,
+        val userId: Long = UserConfig.getInstance(account).clientUserId,
+    )
 
     private class Part(val text: String, val entities: List<TLRPC.MessageEntity>)
 
@@ -47,13 +52,16 @@ object MergeMessagesHelper {
 
     @JvmStatic
     fun sendAsNew(send: Runnable) {
+        val previous = skip
         skip = true
         try {
             send.run()
         } finally {
-            skip = false
+            skip = previous
         }
     }
+
+    fun preserveSendAsNew(send: Runnable): Runnable = if (skip) Runnable { sendAsNew(send) } else send
 
     @JvmStatic
     fun canSendAsNew(account: Int, dialogId: Long, topicId: Long): Boolean {
@@ -67,6 +75,7 @@ object MergeMessagesHelper {
         params.inu_mergeTyped = false
         if (skip || !InuConfig.MERGE_MESSAGES.value) return false
         if (!isPlainText(params) || !isPeerAllowed(account, params.peer)) return false
+        if (params.entities.isNullOrEmpty() && MessagesController.getInstance(account).diceEmojies.contains(params.message.replace("\uFE0F", ""))) return false
         if (GhostScheduleHelper.paramsDate(account, params) != 0) return false
 
         val key = ThreadKey(account, params.peer, params.inu_mergeTopic)
@@ -107,6 +116,7 @@ object MergeMessagesHelper {
         if (params.scheduleDate != 0 || params.ttl != 0 || !params.notify) return false
         if (params.effect_id != 0L || params.stars != 0L || params.payStars != 0L || params.monoForumPeer != 0L) return false
         if (params.quick_reply_shortcut != null || params.quick_reply_shortcut_id != 0) return false
+        if (params.replyToTopMsg != null && params.replyToTopMsg.id.toLong() != params.inu_mergeTopic) return false
         val reply = params.replyToMsg
         return reply == null || (params.inu_mergeTopic != 0L && reply.id.toLong() == params.inu_mergeTopic)
     }
@@ -210,12 +220,17 @@ object MergeMessagesHelper {
 
         ConnectionsManager.getInstance(account).sendRequest(request) { response, _ ->
             val updates = response as? TLRPC.Updates
-            if (updates != null) controller.processUpdates(updates, false)
+            if (updates != null && UserConfig.getInstance(account).clientUserId == chain.key.userId) controller.processUpdates(updates, false)
             AndroidUtilities.runOnUIThread { onEdited(chain, updates != null, text.toString(), entities) }
         }
     }
 
     private fun onEdited(chain: Chain, success: Boolean, text: String, entities: ArrayList<TLRPC.MessageEntity>) {
+        if (chains[chain.key] !== chain) return
+        if (UserConfig.getInstance(chain.key.account).clientUserId != chain.key.userId) {
+            chains.remove(chain.key)
+            return
+        }
         if (!success) {
             chains.remove(chain.key)
             sendSeparately(chain)
@@ -247,6 +262,7 @@ object MergeMessagesHelper {
             params.entities = if (part.entities.isEmpty()) null else ArrayList(part.entities)
             params.notify = true
             params.searchLinks = true
+            params.replyToMsg = chain.topicRoot
             params.replyToTopMsg = chain.topicRoot
             params.sendMessageChatArguments = chain.chatArguments
             helper.sendMessage(params)

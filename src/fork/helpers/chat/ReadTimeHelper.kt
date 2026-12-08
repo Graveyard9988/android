@@ -8,8 +8,6 @@ import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MessagesStorage
 
 object ReadTimeHelper {
-    private const val MERGE_WINDOW_SEC = 60
-
     private class Boundary(val maxId: Int, val readAt: Int)
 
     private val cache = SparseArray<HashMap<Long, MutableList<Boundary>>>()
@@ -31,34 +29,23 @@ object ReadTimeHelper {
         if (!InuHooks.isSlotReady(account)) return
         val storage = MessagesStorage.getInstance(account) ?: return
         ensureDialogLoaded(account, userId, generation)
-        var replacedMaxId = 0
-        var readAt = date
         synchronized(cache) {
             if (!InuHooks.isCurrentSlot(account, generation)) return
             val dialogs = cache.get(account) ?: HashMap<Long, MutableList<Boundary>>().also { cache.put(account, it) }
             val list = dialogs.getOrPut(userId) { ArrayList() }
-            val last = list.lastOrNull()
-            if (last != null) {
-                if (last.maxId >= maxId) return
-                if (date - last.readAt < MERGE_WINDOW_SEC) {
-                    list.removeAt(list.size - 1)
-                    replacedMaxId = last.maxId
-                    readAt = last.readAt
-                }
-            }
-            list.add(Boundary(maxId, readAt))
+            if (list.lastOrNull()?.let { it.maxId >= maxId } == true) return
+            list.add(Boundary(maxId, date))
         }
         storage.storageQueue.postRunnable {
             if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
             val db = storage.database ?: return@postRunnable
-            if (replacedMaxId != 0) InuDatabaseHelper.deleteReadTime(db, userId, replacedMaxId)
-            InuDatabaseHelper.saveReadTime(db, userId, maxId, readAt)
+            InuDatabaseHelper.saveReadTime(db, userId, maxId, date)
         }
     }
 
     @JvmStatic
     fun readAt(msg: MessageObject?): Int? {
-        if (msg == null || !InuConfig.SAVE_READ_TIME.value || !msg.isOutOwner()) return null
+        if (msg == null || !InuConfig.SAVE_READ_TIME.value || !msg.isOutOwner() || msg.id <= 0 || msg.scheduled) return null
         val dialogId = msg.dialogId
         if (dialogId <= 0L) return null
         val account = msg.currentAccount
@@ -80,7 +67,7 @@ object ReadTimeHelper {
                     lo = mid + 1
                 }
             }
-            found
+            found?.takeIf { it >= msg.messageOwner.date }
         }
     }
 

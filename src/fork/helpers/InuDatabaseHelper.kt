@@ -37,10 +37,6 @@ object InuDatabaseHelper {
         db.exec("INSERT OR REPLACE INTO inu_read_times(dialog_id, max_id, read_at) VALUES(?, ?, ?)", dialogId, maxId, readAt)
     }
 
-    fun deleteReadTime(db: SQLiteDatabase, dialogId: Long, maxId: Int) {
-        db.exec("DELETE FROM inu_read_times WHERE dialog_id = ? AND max_id = ?", dialogId, maxId)
-    }
-
     fun loadReadTimesForDialog(db: SQLiteDatabase, dialogId: Long): List<Pair<Int, Int>> {
         val list = ArrayList<Pair<Int, Int>>()
         val cursor = db.queryFinalized("SELECT max_id, read_at FROM inu_read_times WHERE dialog_id = ? ORDER BY max_id", dialogId)

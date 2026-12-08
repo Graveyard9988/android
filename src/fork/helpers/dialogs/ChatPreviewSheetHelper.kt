@@ -25,7 +25,7 @@ object ChatPreviewSheetHelper {
         if (dialogId == 0L || cell.isDialogFolder || cell.isDialogCommunity) return false
         if (DialogObject.isEncryptedDialog(dialogId) || ChatObject.isForum(currentAccount, dialogId)) return false
         cell.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-        val sheet = ChatPreviewSheet(activity, currentAccount, dialogId)
+        val sheet = ChatPreviewSheet(activity, fragment, currentAccount, dialogId)
         if (fragment.showDialog(sheet) != null) sheet.start()
         return true
     }
