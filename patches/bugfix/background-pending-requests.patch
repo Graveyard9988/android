@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp b/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
-index c0137891a5..a10547aaa7 100644
+index ee20e22b35..42fcf2fa67 100644
 --- a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
 +++ b/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
 @@ -264,10 +264,11 @@ void ConnectionsManager::select() {
@@ -33,7 +33,7 @@ index c0137891a5..a10547aaa7 100644
          }
      }
      if (networkPaused) {
-@@ -4072,6 +4073,7 @@ void ConnectionsManager::resumeNetwork(bool partial) {
+@@ -4074,6 +4075,7 @@ void ConnectionsManager::resumeNetwork(bool partial) {
          } else {
              lastPauseTime = 0;
              lastMonotonicPauseTime = 0;
@@ -41,7 +41,7 @@ index c0137891a5..a10547aaa7 100644
              lastSystemPauseTime = 0;
              networkPaused = false;
              if (LOGS_ENABLED) DEBUG_D("wakeup network account%u", instanceNum);
-@@ -4098,7 +4100,7 @@ void ConnectionsManager::pauseNetwork() {
+@@ -4100,7 +4102,7 @@ void ConnectionsManager::pauseNetwork() {
      if (lastPauseTime != 0) {
          return;
      }

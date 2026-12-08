@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index c4c7b551e1..8cfc3b26bf 100644
+index bdfaca5f3c..6cdd1fff90 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -70,6 +70,7 @@ dependencies {
+@@ -73,6 +73,7 @@ dependencies {
      compileOnly 'org.checkerframework:checker-compat-qual:2.5.0'
      compileOnly 'com.google.j2objc:j2objc-annotations:2.8'
  
@@ -28,10 +28,10 @@ index 0db89d7363..98faf72866 100644
  
  </manifest>
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-index 0973419756..a153839e95 100644
+index e1a0eb686e..1550567082 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-@@ -112,6 +112,9 @@ public class ApplicationLoader extends Application {
+@@ -113,6 +113,9 @@ public class ApplicationLoader extends Application {
      }
  
      public static PushListenerController.IPushListenerServiceProvider getPushProvider() {

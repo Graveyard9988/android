@@ -37,7 +37,7 @@ index cfb9f16da6..e817260d4d 100644
              chatActivity.getConnectionsManager().cancelRequest(reactionsRequests.get(i), true);
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 73e5339efd..2618e7d771 100644
+index 486e886fba..694cf5d104 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 @@ -807,6 +807,9 @@ public class MessageObject {
@@ -51,10 +51,10 @@ index 73e5339efd..2618e7d771 100644
              for (int i = 0; i < messageOwner.reactions.results.size(); i++) {
                  TLRPC.ReactionCount reactionCount = messageOwner.reactions.results.get(i);
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 2d69da685f..c27abb6e03 100644
+index 6287217e2f..a4b3e306be 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -647,6 +647,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -648,6 +648,9 @@ public class MessagesController extends BaseController implements NotificationCe
                      if (isVotes) {
                          getMessagesStorage().markMessagePollVotesAsRead(dialogId, topicId, messageId);
                      }
@@ -64,7 +64,7 @@ index 2d69da685f..c27abb6e03 100644
                      int finalMessageId = messageId;
                      AndroidUtilities.runOnUIThread(() -> callback.accept(finalMessageId));
                  }
-@@ -678,6 +681,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -679,6 +682,9 @@ public class MessagesController extends BaseController implements NotificationCe
                      if (error == null && res != null && res.messages != null && !res.messages.isEmpty()) {
                          messageId = res.messages.get(0).id;
                      }
@@ -74,7 +74,7 @@ index 2d69da685f..c27abb6e03 100644
                      int finalMessageId = messageId;
                      AndroidUtilities.runOnUIThread(() -> callback.accept(finalMessageId));
                  });
-@@ -12366,6 +12372,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12429,6 +12435,9 @@ public class MessagesController extends BaseController implements NotificationCe
                              }
                          }
                          if (currentDialog.unread_reactions_count != value.unread_reactions_count) {
@@ -84,7 +84,7 @@ index 2d69da685f..c27abb6e03 100644
                              currentDialog.unread_reactions_count = value.unread_reactions_count;
                              getNotificationCenter().postNotificationName(NotificationCenter.dialogsUnreadReactionsCounterChanged, currentDialog.id, 0L, currentDialog.unread_reactions_count, null);
                          }
-@@ -17760,6 +17769,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -17825,6 +17834,9 @@ public class MessagesController extends BaseController implements NotificationCe
                  boolean isDialogCreated = createdDialogIds.contains(message.dialog_id);
                  MessageObject obj = new MessageObject(currentAccount, message, usersDict, chatsDict, isDialogCreated, isDialogCreated);
                  getTranslateController().invalidateTranslation(obj);
@@ -94,7 +94,7 @@ index 2d69da685f..c27abb6e03 100644
  
                  LongSparseArray<ArrayList<MessageObject>> array;
                  if (editingMessages == null) {
-@@ -17831,6 +17843,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -17896,6 +17908,9 @@ public class MessagesController extends BaseController implements NotificationCe
              } else if (baseUpdate instanceof TL_update.TL_updateMessageReactions) {
                  TL_update.TL_updateMessageReactions update = (TL_update.TL_updateMessageReactions) baseUpdate;
                  long dialogId = MessageObject.getPeerId(update.peer);
@@ -104,7 +104,7 @@ index 2d69da685f..c27abb6e03 100644
  
                  getMessagesStorage().updateMessageReactions(dialogId, update.msg_id, update.reactions);
  
-@@ -18874,6 +18889,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -18941,6 +18956,9 @@ public class MessagesController extends BaseController implements NotificationCe
                              final StarsController starsController = StarsController.getInstance(currentAccount);
                              MessageObject.addPaidReactions(currentAccount, update.reactions, (int) pendingPaid, starsController.getPaidReactionsDialogId(StarsController.MessageId.from(dialogId, update.msg_id), update.reactions), true);
                          }
@@ -114,7 +114,7 @@ index 2d69da685f..c27abb6e03 100644
                          getNotificationCenter().postNotificationName(NotificationCenter.didUpdateReactions, dialogId, update.msg_id, update.reactions);
                      } else if (baseUpdate instanceof TL_update.TL_updateMessageExtendedMedia) {
                          TL_update.TL_updateMessageExtendedMedia extendedMedia = (TL_update.TL_updateMessageExtendedMedia) baseUpdate;
-@@ -19581,6 +19599,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19653,6 +19671,9 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      private void checkUnreadReactionsInternal(long dialogId, long topicId, SparseBooleanArray unreadReactions, boolean isReactions) {
@@ -124,7 +124,7 @@ index 2d69da685f..c27abb6e03 100644
          final String tableMentionsForDialogs = isReactions ? "reaction_mentions" : "poll_votes_mentions";
          final String tableMentionsForTopics = isReactions ? "reaction_mentions_topics" : "poll_votes_mentions_topics";
          final boolean isVotes = !isReactions;
-@@ -19655,6 +19676,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19727,6 +19748,9 @@ public class MessagesController extends BaseController implements NotificationCe
                      e.printStackTrace();
                  }
              }
@@ -134,7 +134,7 @@ index 2d69da685f..c27abb6e03 100644
              if (isReactions) {
                  checkUnreadReactionsInternal2(dialogId, topicId, needReload, changed, newUnreadCount, newUnreadMessages);
              }
-@@ -19671,16 +19695,25 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19743,16 +19767,25 @@ public class MessagesController extends BaseController implements NotificationCe
                  TLRPC.TL_inputDialogPeer inputDialogPeer = new TLRPC.TL_inputDialogPeer();
                  inputDialogPeer.peer = getInputPeer(dialogId);
                  req.peers.add(inputDialogPeer);
@@ -160,7 +160,7 @@ index 2d69da685f..c27abb6e03 100644
                              dialog.unread_reactions_count = count;
                              getMessagesStorage().updateUnreadReactionsCount(dialogId, topicId, count);
                              getNotificationCenter().postNotificationName(NotificationCenter.dialogsUnreadReactionsCounterChanged, dialogId, topicId, count, newUnreadMessages);
-@@ -19727,6 +19760,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19799,6 +19832,9 @@ public class MessagesController extends BaseController implements NotificationCe
                          getMessagesStorage().updateDialogUnreadReactions(dialogId, 0, finalNewUnreadCount, true);
                          return;
                      }
@@ -170,7 +170,7 @@ index 2d69da685f..c27abb6e03 100644
                      dialog.unread_reactions_count += finalNewUnreadCount;
                      if (dialog.unread_reactions_count < 0) {
                          dialog.unread_reactions_count = 0;
-@@ -19867,6 +19903,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19939,6 +19975,9 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public void markReactionsAsRead(long dialogId, long topicId) {
@@ -250,7 +250,7 @@ index 5bd193ae4e..555ebed54c 100644
          final String mentionsCounterFieldForTopics = isReactions ? "unread_reactions" : "unread_poll_votes";
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 1d9578446a..15a0d52e80 100644
+index 02e7f69422..c6c24d9999 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 @@ -4066,7 +4066,14 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
@@ -269,10 +269,10 @@ index 1d9578446a..15a0d52e80 100644
                  getMessagesController().processUpdates((TLRPC.Updates) response, false);
                  if (callback != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index c9e5d7df47..57fe3df6d8 100644
+index ec80d528fe..f63d64a234 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -6779,6 +6779,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -6778,6 +6778,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                  } else {
                      reactionsLayoutInBubble.setMessage(null, false, false, resourcesProvider);
                  }
@@ -282,10 +282,10 @@ index c9e5d7df47..57fe3df6d8 100644
  
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index bdecc71f32..b00b3f304f 100644
+index b3ea955652..1d0b1986f7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -9128,6 +9128,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -9149,6 +9149,9 @@ public class ChatActivity extends BaseFragment implements
                  updatePollVotesMentionButton(false);
              }
          }
@@ -295,7 +295,7 @@ index bdecc71f32..b00b3f304f 100644
  
          if (getDialogId() == getUserConfig().getClientUserId() && chatMode != MODE_SAVED) {
              savedMessagesHint = new HintView2(context, HintView2.DIRECTION_TOP);
-@@ -11430,6 +11433,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -11451,6 +11454,9 @@ public class ChatActivity extends BaseFragment implements
              return;
          }
          BaseCell cell = findMessageCell(messageId, false);
@@ -305,7 +305,7 @@ index bdecc71f32..b00b3f304f 100644
          if (cell instanceof ChatMessageCell) {
              final ChatMessageCell messageCell = (ChatMessageCell) cell;
              final TLRPC.MessagePeerReaction reaction = messageCell.getMessageObject().getRandomUnreadReaction();
-@@ -17175,6 +17181,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -17192,6 +17198,7 @@ public class ChatActivity extends BaseFragment implements
                      updatePollVotesMentionButton(true);
                  }
                  if (messageObject != null && fragmentOpened && openAnimationEnded && !inPreviewMode && (chatListItemAnimator == null || !chatListItemAnimator.isRunning()) && messageCell.checkUnreadReactions(clipTop, chatListView.getMeasuredHeight() - blurredViewBottomOffset)) {
@@ -313,7 +313,7 @@ index bdecc71f32..b00b3f304f 100644
                      reactionsMentionCount--;
                      getMessagesStorage().markMessageReactionsAsRead(getDialogId(), getTopicId(), messageObject.getId());
                      if (reactionsMentionCount <= 0) {
-@@ -17194,6 +17201,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -17211,6 +17218,7 @@ public class ChatActivity extends BaseFragment implements
                      }
                      updateReactionsMentionButton(true);
                  }
@@ -321,7 +321,7 @@ index bdecc71f32..b00b3f304f 100644
                  getDownloadController().checkUnviewedDownloads(messageCell.getId(), dialog_id);
                  boolean allowPlayEffect = messageObject.getEffect() != null || ((messageObject.messageOwner.media != null && !messageObject.messageOwner.media.nopremium) || (messageObject.isAnimatedEmojiStickerSingle() && dialog_id > 0));
                  if ((chatListItemAnimator == null || !chatListItemAnimator.isRunning()) && (!messageObject.isOutOwner() || messageObject.forcePlayEffect) && allowPlayEffect && !messageObject.messageOwner.premiumEffectWasPlayed && (messageObject.isPremiumSticker() || messageCell.getEffect() != null || messageObject.isAnimatedEmojiStickerSingle()) && !walletReceiveAnimationPlaying && emojiAnimationsOverlay.isIdle() && emojiAnimationsOverlay.checkPosition(messageCell, chatListViewPaddingTop, chatListView.getMeasuredHeight() - blurredViewBottomOffset)) {
-@@ -17209,6 +17217,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -17226,6 +17234,7 @@ public class ChatActivity extends BaseFragment implements
                  }
                  hasTopicSeparator = cell.topicSeparator != null;
                  if (messageObject != null && fragmentOpened && openAnimationEnded && !inPreviewMode && (chatListItemAnimator == null || !chatListItemAnimator.isRunning()) && cell.checkUnreadReactions(clipTop, chatListView.getMeasuredHeight() - blurredViewBottomOffset)) {
@@ -329,7 +329,7 @@ index bdecc71f32..b00b3f304f 100644
                      reactionsMentionCount--;
                      getMessagesStorage().markMessageReactionsAsRead(getDialogId(), getTopicId(), messageObject.getId());
                      if (reactionsMentionCount <= 0) {
-@@ -24766,6 +24775,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -24793,6 +24802,9 @@ public class ChatActivity extends BaseFragment implements
                      }
                  }
                  MessageObject messageObject = messagesDict[did == dialog_id ? 0 : 1].get(msgId);
@@ -339,7 +339,7 @@ index bdecc71f32..b00b3f304f 100644
                  if (messageObject != null) {
                      MessageObject.updateReactions(messageObject.messageOwner, (TLRPC.TL_messageReactions) args[2]);
                      messageObject.forceUpdate = true;
-@@ -25830,6 +25842,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -25857,6 +25869,9 @@ public class ChatActivity extends BaseFragment implements
              long topicId = (long) args[1];
              if (dialogId == dialog_id && ((!isTopic && (!ChatObject.isMonoForum(currentChat) || getTopicId() == 0)) || topicId == getTopicId())) {
                  reactionsMentionCount = (int) args[2];
@@ -349,7 +349,7 @@ index bdecc71f32..b00b3f304f 100644
                  ArrayList<Integer> messages = null;
                  if (args[2] != null) {
                      messages = (ArrayList<Integer>) args[3];
-@@ -25838,6 +25853,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -25865,6 +25880,9 @@ public class ChatActivity extends BaseFragment implements
                      for (int i = 0; i < messages.size(); i++) {
                          int messageId = messages.get(i);
                          BaseCell cell = findMessageCell(messageId, true);
@@ -359,7 +359,7 @@ index bdecc71f32..b00b3f304f 100644
                          if (cell != null && reactionsMentionCount > 0) {
                              reactionsMentionCount--;
                              getMessagesStorage().markMessageReactionsAsRead(getDialogId(), getTopicId(), messageId);
-@@ -28579,6 +28597,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -28606,6 +28624,7 @@ public class ChatActivity extends BaseFragment implements
                  }
                  if (messageObject.type >= 0) {
                      messageObject.reactionsChanged |= old.isBotPendingDraft && !messageObject.isBotPendingDraft;
@@ -367,7 +367,7 @@ index bdecc71f32..b00b3f304f 100644
                      messageObject.copyStableParams(old);
                      messages.set(index, messageObject);
                      if (chatAdapter != null && !chatAdapter.isFiltered) {
-@@ -34787,6 +34806,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -34821,6 +34840,9 @@ public class ChatActivity extends BaseFragment implements
          chatMessagesMetadataController.cancelReactionsRequests();
          final int currentChosenReactions = primaryMessage.getChoosenReactions().size();
          final boolean added = primaryMessage.selectReaction(visibleReaction, bigEmoji, fromDoubleTap);
@@ -377,7 +377,7 @@ index bdecc71f32..b00b3f304f 100644
          int messageIdForCell = primaryMessage.getId();
          if (groupedMessagesMap.get(primaryMessage.getGroupId()) != null) {
              int flags = primaryMessage.shouldDrawReactionsInLayout() ? MessageObject.POSITION_FLAG_BOTTOM | MessageObject.POSITION_FLAG_LEFT : MessageObject.POSITION_FLAG_BOTTOM | MessageObject.POSITION_FLAG_RIGHT;
-@@ -48685,8 +48707,14 @@ public class ChatActivity extends BaseFragment implements
+@@ -48714,8 +48736,14 @@ public class ChatActivity extends BaseFragment implements
          } else if (buttonId == ChatActivitySideControlsButtonsLayout.BUTTON_MENTION) {
              loadLastUnreadMention();
          } else if (buttonId == ChatActivitySideControlsButtonsLayout.BUTTON_REACTIONS) {

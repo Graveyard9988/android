@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index ab11af6074..0759ae7885 100644
+index 668f83af20..d70b156208 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 @@ -212,11 +212,17 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
@@ -30,7 +30,7 @@ index ab11af6074..0759ae7885 100644
              delegate.showChatPreview(DialogCell.this);
          }
      };
-@@ -4870,7 +4879,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -4872,7 +4881,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                  storyParams.forceState = s;
              }
  

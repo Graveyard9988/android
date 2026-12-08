@@ -93,10 +93,10 @@ index 836a2b9422..4eb506d090 100644
          backgroundDrawable.draw(canvas);
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 1719d3b80a..346d6fe308 100644
+index 5c968c256b..0ed87aaf47 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -9102,6 +9102,16 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9078,6 +9078,16 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          if (blurredView == null) {
              return;
          }
@@ -113,7 +113,7 @@ index 1719d3b80a..346d6fe308 100644
          int w = (int) (fragmentView.getMeasuredWidth() / 9.0f);
          int h = (int) (fragmentView.getMeasuredHeight() / 9.0f);
          Bitmap bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-@@ -14669,7 +14679,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14645,7 +14655,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                          searchTabsAndFiltersLayout.updateColors();
                      }
                      if (blurredView != null) {
@@ -172,10 +172,10 @@ index fb8f6a2698..66c114f15c 100644
                  if (!open && sendButton != null) {
                      sendButton.setAlpha(0f);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java b/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
-index 03461e209d..c89b585880 100644
+index 2642df68ea..d395c8a3fc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
-@@ -4063,6 +4063,18 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
+@@ -4015,6 +4015,18 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
          if (blurredView == null || parentLayout == null) {
              return;
          }

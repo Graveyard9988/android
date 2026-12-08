@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 7017869bcb..fb98b1e629 100644
+index 890aaf357d..6edfb8fb43 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -358,6 +358,7 @@ import java.io.FileWriter;
@@ -18,7 +18,7 @@ index 7017869bcb..fb98b1e629 100644
      private int createUnreadMessageAfterId;
      private boolean createUnreadMessageAfterIdLoading;
      private boolean loadingFromOldPosition;
-@@ -11340,6 +11342,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -11361,6 +11363,12 @@ public class ChatActivity extends BaseFragment implements
          final Runnable inCaseLoading = () -> {
              sideControlsButtonsLayout.setButtonLoading(ChatActivitySideControlsButtonsLayout.BUTTON_PAGE_DOWN, true, true);
          };
@@ -31,7 +31,7 @@ index 7017869bcb..fb98b1e629 100644
          if (createUnreadMessageAfterId != 0) {
              scrollToMessageId(createUnreadMessageAfterId, 0, false, returnToLoadIndex, true, 0, null, inCaseLoading);
          } else if (returnToMessageId > 0) {
-@@ -11354,6 +11362,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -11375,6 +11383,12 @@ public class ChatActivity extends BaseFragment implements
          }
      }
  
@@ -44,7 +44,7 @@ index 7017869bcb..fb98b1e629 100644
      public ActionBarMenuItem getHeaderItem() {
          return headerItem;
      }
-@@ -18264,6 +18278,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -18337,6 +18351,10 @@ public class ChatActivity extends BaseFragment implements
                  showFloatingTopicView(false);
              }
          }
@@ -55,7 +55,7 @@ index 7017869bcb..fb98b1e629 100644
          returnToMessageId = fromMessageId;
          returnToLoadIndex = loadIndex;
          needSelectFromMessageId = select;
-@@ -18301,6 +18319,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -18374,6 +18392,8 @@ public class ChatActivity extends BaseFragment implements
          } else {
              returnToMessageId = 0;
              newUnreadMessageCount = 0;
@@ -64,7 +64,7 @@ index 7017869bcb..fb98b1e629 100644
          }
  
          // [DICTATION] hidden while dictating (the growing field scrolls the list), without dropping what it returns to
-@@ -48534,6 +48554,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -48563,6 +48583,8 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private void goToNextOrPrevSearchMessage(boolean searchUp) {
@@ -73,7 +73,7 @@ index 7017869bcb..fb98b1e629 100644
          if (chatMode == MODE_SEARCH) {
              HashtagSearchController.getInstance(currentAccount).jumpToMessage(classGuid, hashtagSearchSelectedIndex + (searchUp ? 1 : -1), searchType);
          } else {
-@@ -48594,6 +48616,13 @@ public class ChatActivity extends BaseFragment implements
+@@ -48623,6 +48645,13 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private boolean onSideControlButtonOnLongClick(int buttonId, View view) {

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java
-index 14e8fbcd1a..7c5caaa11a 100644
+index 40944440c2..2594fa8b15 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java
-@@ -1084,7 +1084,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
+@@ -1119,7 +1119,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
                      if (buttonsWidth > 0) buttonsWidth += dp(8);
                      buttonsWidth += paint.measureText(neutralButtonText, 0, neutralButtonText.length()) + dp(12 + 12);
                  }

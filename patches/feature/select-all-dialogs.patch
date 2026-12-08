@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 5c61c755bf..2a9ed7dd85 100644
+index b39660c9f4..a91de94e4e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -722,6 +722,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
@@ -10,7 +10,7 @@ index 5c61c755bf..2a9ed7dd85 100644
  
      private final static int ARCHIVE_ITEM_STATE_PINNED = 0;
      private final static int ARCHIVE_ITEM_STATE_SHOWED = 1;
-@@ -4057,6 +4058,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -4037,6 +4038,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                          undoView.showWithAction(did, UndoView.ACTION_REMOVED_FROM_FOLDER, neverShow.size(), filter, null, null);
                      }
                      hideActionMode(false);
@@ -26,7 +26,7 @@ index 5c61c755bf..2a9ed7dd85 100644
                  } else if (id == pin || id == read || id == delete || id == clear || id == mute || id == archive || id == block || id == archive2 || id == pin2) {
                      performSelectedDialogsAction(selectedDialogs, id, true, false);
                  }
-@@ -6852,6 +6862,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -6828,6 +6838,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          readItem = otherItem.addSubItem(read, R.drawable.msg_markread, LocaleController.getString(R.string.MarkAsRead));
          clearItem = otherItem.addSubItem(clear, R.drawable.msg_clear, LocaleController.getString(R.string.ClearHistory));
          blockItem = otherItem.addSubItem(block, R.drawable.msg_block, LocaleController.getString(R.string.BlockUser));

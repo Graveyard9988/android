@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0bd81a904f..cd43f1b746 100644
+index 9de87b5f9d..4b45341dc4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -16222,6 +16222,13 @@ public class ChatActivity extends BaseFragment implements
+@@ -16243,6 +16243,13 @@ public class ChatActivity extends BaseFragment implements
                  if (messagePreviewParams.isEmpty() && editingMessageObject == null) {
                      messagePreviewParams = null;
                  }

@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 63152064d7..3fbd47c07b 100644
+index d3dca491d2..b43d0b6eb6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 @@ -345,10 +345,11 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
@@ -15,7 +15,7 @@ index 63152064d7..3fbd47c07b 100644
  
          tabs = new GlassTabView[INDEX_PROFILE + 1];
          tabs[INDEX_CHATS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CHATS, R.string.MainTabsChats);
-@@ -1002,7 +1003,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -1018,7 +1019,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          }
  
          if (!M3MainTabsHelper.applyTabsInsets(tabsViewWrapper, tabsView, systemInsets.left, systemInsets.right, navigationBarHeight)) {

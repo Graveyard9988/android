@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 464b9d8d18..550b7a1431 100644
+index f12eb1e7e3..d065b5ed91 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -35309,6 +35309,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -35343,6 +35343,10 @@ public class ChatActivity extends BaseFragment implements
      }
  
      public void saveMessageToGallery(MessageObject messageObject) {
@@ -13,7 +13,7 @@ index 464b9d8d18..550b7a1431 100644
          String path = messageObject.messageOwner.attachPath;
          if (!TextUtils.isEmpty(path)) {
              File temp = new File(path);
-@@ -35352,11 +35356,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -35386,11 +35390,11 @@ public class ChatActivity extends BaseFragment implements
                  }
              }
              if (!TextUtils.isEmpty(videoPath)) {
@@ -28,10 +28,10 @@ index 464b9d8d18..550b7a1431 100644
  
      public void processSelectedOption(int option) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index 5637d056fc..4d4eb83cbb 100644
+index 367079473a..fc2ac4f1b9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-@@ -769,6 +769,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -768,6 +768,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
      private ActionBarMenuItem gotoItem;
      private ActionBarMenuItem pinItem;
      private ActionBarMenuItem unpinItem;
@@ -39,7 +39,7 @@ index 5637d056fc..4d4eb83cbb 100644
      private int searchItemState;
      private Drawable pinnedHeaderShadowDrawable;
      private boolean ignoreSearchCollapse;
-@@ -2062,6 +2063,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -2045,6 +2046,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
              updateForwardItem();
          }
          deleteItem = createActionModeItem(context, delete, R.drawable.msg_delete, getString("Delete", R.string.Delete));
@@ -66,7 +66,7 @@ index 5637d056fc..4d4eb83cbb 100644
                      fragment1.finishFragment();
                      UndoView undoView = null;
                      if (profileActivity instanceof ProfileActivity) {
-@@ -6070,6 +6074,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -6084,6 +6088,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
      }
  
      private void updateStoriesPinButton() {

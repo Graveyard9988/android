@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 878d80fb6e..9ed156f49f 100644
+index 3bb6f9241d..17faaaa359 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -34291,7 +34291,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -34325,7 +34325,7 @@ public class ChatActivity extends BaseFragment implements
              businessLinksEmptyView = new BusinessLinksEmptyView(getContext(), this, businessLink, getResourceProvider());
              businessLinksEmptyView.setBackground(Theme.createServiceDrawable(AndroidUtilities.dp(24), businessLinksEmptyView, contentView, getThemedPaint(Theme.key_paint_chatActionBackground)));
              emptyViewContainer.addView(businessLinksEmptyView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER));
@@ -11,7 +11,7 @@ index 878d80fb6e..9ed156f49f 100644
              greetingsViewContainer = new ChatGreetingsView(getContext(), currentUser, currentAccount, preloadedGreetingsSticker, themeDelegate) {
                  @Override
                  protected void onLayout(boolean changed, int l, int t, int r, int b) {
-@@ -34301,6 +34301,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -34335,6 +34335,7 @@ public class ChatActivity extends BaseFragment implements
              };
              updateGreetingLock();
              greetingsViewContainer.setListener((sticker) -> {
@@ -19,7 +19,7 @@ index 878d80fb6e..9ed156f49f 100644
                  animatingDocuments.put(sticker, 0);
                  SendMessagesHelper.getInstance(currentAccount).sendSticker(sticker, null, dialog_id, null, null, null, replyingQuote, null, true, 0, 0, false, null, getMessageChatSendParams(), 0, getSendMonoForumPeerId(), getSendMessageSuggestionParams());
              });
-@@ -34339,6 +34340,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -34373,6 +34374,8 @@ public class ChatActivity extends BaseFragment implements
                      emptyMessage = LocaleController.getString(R.string.GotAQuestion);
                  } else if (chatMode != MODE_SUGGESTIONS && (currentUser == null || currentUser.self || currentUser.deleted || userBlocked)) {
                      emptyMessage = LocaleController.getString(R.string.NoMessages);
@@ -28,7 +28,7 @@ index 878d80fb6e..9ed156f49f 100644
                  }
                  if (emptyMessage == null) {
                      greetingsViewContainer = new ChatGreetingsView(getContext(), currentUser, currentAccount, preloadedGreetingsSticker, themeDelegate) {
-@@ -34350,6 +34353,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -34384,6 +34387,7 @@ public class ChatActivity extends BaseFragment implements
                      };
                      updateGreetingLock();
                      greetingsViewContainer.setListener((sticker) -> {

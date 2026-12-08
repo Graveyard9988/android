@@ -19,10 +19,10 @@ index 3dfe47f254..5b2533a28a 100644
              TLRPC.UserFull userFull = getMessagesController().getUserFull(dialogId);
              if (userFull != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 349fc72a83..7017869bcb 100644
+index 30b838f6fc..890aaf357d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -44838,6 +44838,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -44867,6 +44867,11 @@ public class ChatActivity extends BaseFragment implements
          if (themeDelegate == null || parentThemeDelegate != null) {
              return;
          }

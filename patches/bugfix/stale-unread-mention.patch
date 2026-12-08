@@ -261,10 +261,10 @@ index ce5a6a6b5e..ffe3b41db0 100644
                              cursor.dispose();
                              cursor = null;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 1185287246..e2a5c72785 100644
+index 043a5fd255..67c446f0e3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -48755,7 +48755,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -48784,7 +48784,7 @@ public class ChatActivity extends BaseFragment implements
      private void loadLastUnreadMention() {
          wasManualScroll = true;
          if (hasAllMentionsLocal) {

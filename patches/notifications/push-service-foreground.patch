@@ -25,10 +25,10 @@ index 98faf72866..9bbd834f1f 100644
              android:name=".NotificationRepeat"
              android:exported="false"
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-index a153839e95..0311ad832b 100644
+index 1550567082..ac0e626bc0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-@@ -422,14 +422,24 @@ public class ApplicationLoader extends Application {
+@@ -433,14 +433,24 @@ public class ApplicationLoader extends Application {
          } else {
              enabled = MessagesController.getMainSettings(UserConfig.selectedAccount).getBoolean("keepAliveService", false);
          }

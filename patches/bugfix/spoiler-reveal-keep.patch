@@ -11,7 +11,7 @@ index ec2664e470..22466f5ebf 100644
                          m.applyTimestampsHighlightForReplyMsg();
                          if (m.messageOwner.action instanceof TLRPC.TL_messageActionPinMessage) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 9387224b8b..22079009f6 100644
+index da8fe1eae8..bc3e0369f0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 @@ -810,6 +810,7 @@ public class MessageObject {
@@ -23,10 +23,10 @@ index 9387224b8b..22079009f6 100644
          if (messageOwner.media != null && old.messageOwner.media != null) {
              messageOwner.media.storyItem = old.messageOwner.media.storyItem;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index dbacfd9027..6f23be07ab 100644
+index 40f188a8cf..da77a65e20 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -19182,6 +19182,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19254,6 +19254,7 @@ public class MessagesController extends BaseController implements NotificationCe
                                      updateDialogs = true;
                                      break;
                                  } else if (oldObject.getDialogId() == newMessage.getDialogId() && oldObject.messageOwner.action instanceof TLRPC.TL_messageActionPinMessage && oldObject.replyMessageObject != null && oldObject.replyMessageObject.getId() == newMessage.getId()) {
@@ -35,10 +35,10 @@ index dbacfd9027..6f23be07ab 100644
                                      oldObject.generatePinMessageText(null, null);
                                      updateDialogs = true;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index d534b0493f..b7e0027a87 100644
+index 49aaadc1cc..98a6a152da 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -26873,6 +26873,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -26900,6 +26900,7 @@ public class ChatActivity extends BaseFragment implements
                  if (update == null) {
                      object.replyMessageObject = emptyMessage;
                  } else {

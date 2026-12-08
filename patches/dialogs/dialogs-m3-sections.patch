@@ -11,10 +11,10 @@ index ddb068973f..a7206a9583 100644
              holder.itemView.setAlpha(1f);
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 328b038eab..9702492809 100644
+index 42b94b9b0e..8501397459 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -2047,7 +2047,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2023,7 +2023,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                              canvas.save();
                          }
                          canvas.translate(view.getX(), view.getY());
@@ -23,7 +23,7 @@ index 328b038eab..9702492809 100644
                          view.draw(canvas);
                          canvas.restore();
                      }
-@@ -4198,6 +4198,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -4178,6 +4178,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              viewPage.listView.setAnimateEmptyView(true, RecyclerListView.EMPTY_VIEW_ANIMATION_TYPE_ALPHA);
              viewPage.listView.setClipToPadding(false);
              viewPage.listView.setPivotY(0);

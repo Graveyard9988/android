@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 846b84548b..a621751078 100644
+index 34dd41b13f..0e0b857aab 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -15645,6 +15645,29 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -16276,6 +16276,29 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              MessagesController.getGlobalMainSettings().edit().putStringSet("settingsSearchRecent2", toSave).commit();
          }
  
@@ -33,10 +33,10 @@ index 846b84548b..a621751078 100644
              recentSearches.clear();
              MessagesController.getGlobalMainSettings().edit().remove("settingsSearchRecent2").commit();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index a1dc93114b..e370236bbd 100644
+index 3d43bde3b2..35c51ce95d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -308,7 +308,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -307,7 +307,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
  
              @Override
              public void onTextChanged(EditText editText) {
@@ -45,7 +45,7 @@ index a1dc93114b..e370236bbd 100644
              }
          });
          searchItem.setSearchFieldHint(getString(R.string.Search));
-@@ -1044,6 +1044,10 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -1023,6 +1023,10 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
              return true;
          }
  

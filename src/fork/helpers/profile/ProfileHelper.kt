@@ -94,7 +94,7 @@ object ProfileHelper {
     fun preferMediaTab(): Boolean = InuConfig.PROFILE_PREFER_MEDIA_TAB.value
 
     @JvmStatic
-    fun useMaterialProfileActions(): Boolean = InuConfig.MATERIAL_PROFILE_ACTIONS.value || InuConfig.IOS_PROFILE_ROUND_ACTIONS.value
+    fun useMaterialProfileActions(): Boolean = InuConfig.MATERIAL_PROFILE_ACTIONS.value
 
     @JvmStatic
     fun applyReduceMotionAlpha(openAnimationInProgress: Boolean, diff: Float, vararg views: View?) {

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 5b45ca7409..a3ef7759c3 100644
+index 732467317d..c149aa5b0c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -13512,6 +13512,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -13501,6 +13501,7 @@ public class ChatActivityEnterView extends FrameLayout implements
      protected void updateRecordInterface(int recordState, boolean animated) {
          sendAppearSuppressUntil = SystemClock.uptimeMillis() + 1500; // [DICTATION]
          voiceLiveOnRecordState(recordState); // [VOICE-LIVE]

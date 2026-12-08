@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index e18a492f20..c5babf4856 100644
+index ee5fd32815..85a9a1af5c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -1272,6 +1272,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -1651,6 +1651,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          private final Paint backgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
  
          public void setBackgroundColorId(MessagesController.PeerColor peerColor, boolean animated) {
@@ -10,7 +10,7 @@ index e18a492f20..c5babf4856 100644
              if (peerColor != null) {
                  hasColorById = true;
                  color1 = peerColor.getBgColor1(Theme.isCurrentThemeDark());
-@@ -1298,9 +1299,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -1677,9 +1678,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      btnColor = Theme.multAlpha(PeerColorActivity.adaptProfileEmojiColor(getThemedColor(Theme.key_actionBarDefault)), .15f);
                  }
              }

@@ -135,10 +135,10 @@ index 8b11a17c50..087e7d33d8 100644
              }
              super.dispatchDraw(canvas);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 5be2e9db2a..d8424432e6 100644
+index ac26a26131..94bf990694 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -1102,6 +1102,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -1106,6 +1106,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  AndroidUtilities.rectTmp.set(inset, inset, thisWidth - inset, thisHeight - inset);
                  clipPath.addRoundRect(AndroidUtilities.rectTmp, r, r, Path.Direction.CW);
                  canvas.clipPath(clipPath);
@@ -150,7 +150,7 @@ index 5be2e9db2a..d8424432e6 100644
              }
  
              canvas.save();
-@@ -5404,6 +5409,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -5868,6 +5873,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              }
          };
          avatarImage.createBlurEffect(getActionsExtraHeight());
@@ -158,7 +158,7 @@ index 5be2e9db2a..d8424432e6 100644
          avatarImage.getImageReceiver().setAllowDecodeSingleFrame(true);
          avatarImage.setRoundRadiusForExpand(getSmallAvatarRoundRadius());
          avatarImage.setPivotX(0);
-@@ -6664,6 +6670,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -7218,6 +7224,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
      }
  
      private int getSmallAvatarRoundRadius() {
@@ -177,36 +177,6 @@ index 5be2e9db2a..d8424432e6 100644
          if (isTopic) {
              return 0;
          }
-diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
-index 76ca8cf426..94ce4f1a10 100644
---- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
-+++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
-@@ -972,6 +972,7 @@ public class ProfileActivity2 extends BaseFragment implements
-         public AvatarImage(Context context, Theme.ResourcesProvider resourcesProvider) {
-             super(context);
-             this.resourcesProvider = resourcesProvider;
-+            imageReceiver.inu_isAvatarImage = true;
-         }
- 
-         @Override
-@@ -1008,7 +1009,8 @@ public class ProfileActivity2 extends BaseFragment implements
-             final float avatarCy =     lerp3(dpf2(28), dpf2(59), expandedHeight / 2.0f, relativeTop);
-             final float avatarW =      lerp3(dpf2(42), dpf2(90), getWidth(), relativeTop);
-             final float avatarH =      lerp3(dpf2(42), dpf2(90), expandedHeight, relativeTop);
--            final float avatarRadius = lerp3(avatarW / 2.0f, avatarW / 2.0f, 0, relativeTop);
-+            final float baseRadius =   desu.inugram.InuConfig.AVATAR_CORNERS.getValue() < 28.0f ? desu.inugram.helpers.theme.AvatarShapeHelper.resolveRadius((int) (avatarW / 2.0f)) : avatarW / 2.0f;
-+            final float avatarRadius = lerp3(baseRadius, baseRadius, 0, relativeTop);
- 
-             avatarRect.set(
-                 avatarCx - avatarW / 2.0f,
-@@ -1017,6 +1019,7 @@ public class ProfileActivity2 extends BaseFragment implements
-                 avatarCy + avatarH / 2.0f
-             );
- 
-+            avatarDrawable.setRoundRadius((int) avatarRadius);
-             imageReceiver.setImageCoords(avatarRect);
-             imageReceiver.setRoundRadius((int) avatarRadius);
-             imageReceiver.draw(canvas);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/ProfileStoriesView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/ProfileStoriesView.java
 index 13b5fc1f19..80ca8a113e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/ProfileStoriesView.java

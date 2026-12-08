@@ -159,7 +159,7 @@ index beb72ef62c..49adf4c909 100644
          Bitmap bluredBitmap = Bitmap.createBitmap(srcBitmap.getWidth(), srcBitmap.getHeight(), Bitmap.Config.ARGB_8888);
          Canvas canvas = new Canvas(bluredBitmap);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 8d9ce3dd03..90bbd40b01 100644
+index 4a8fd6ce04..fc6801b0fa 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 @@ -11683,6 +11683,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat

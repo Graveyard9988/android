@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 0e73d2f254..3efb2f2d6e 100644
+index 84fb28954f..5a3961b8c2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -3731,6 +3731,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -3725,6 +3725,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                  }
                  desu.inugram.helpers.chat.LinkPreviewSpoilerHelper.onTextSpoilerRevealed(this);
                  invalidate();
@@ -10,7 +10,7 @@ index 0e73d2f254..3efb2f2d6e 100644
              }));
              if (explanationLayout != null) {
                  for (MessageObject.TextLayoutBlock block : explanationLayout.textLayoutBlocks) {
-@@ -14502,6 +14503,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -14468,6 +14469,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
  
                      if (needDrawTextDefault) {
                          SpoilerEffect.renderWithRipple(this, invalidateSpoilersParent, blockSpoilersColor, 0, block.spoilersPatchedTextLayout, 0, block.textLayout, block.spoilers, canvas, currentPosition != null);

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 649058091d..659fb9a184 100644
+index 8e1220c237..13e3a767c0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -14563,6 +14563,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -14626,6 +14626,9 @@ public class MessagesController extends BaseController implements NotificationCe
                      getNotificationCenter().postNotificationName(NotificationCenter.joinedGroup, chatId);
                  });
              }
@@ -13,10 +13,10 @@ index 649058091d..659fb9a184 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 47b2ad81fd..6c93b02a70 100644
+index 137903d86f..6c8754932e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -26677,6 +26677,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -26704,6 +26704,7 @@ public class ChatActivity extends BaseFragment implements
          } else if (id == NotificationCenter.joinedGroup) {
              final long chatId = (long) args[0];
              if (getDialogId() != -chatId || currentChat == null) return;
@@ -24,7 +24,7 @@ index 47b2ad81fd..6c93b02a70 100644
  
              final boolean admin = currentChat.admin_rights != null;
              final boolean owner = currentChat.creator;
-@@ -43535,6 +43536,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -43568,6 +43569,7 @@ public class ChatActivity extends BaseFragment implements
                          getNotificationCenter().postNotificationName(NotificationCenter.channelRecommendationsLoaded, cell.channelRecommendationsCell.chatId);
                      }
                      getMessagesController().addUserToChat(chat.id, getUserConfig().getCurrentUser(), 0, null, ChatActivity.this, () -> {
@@ -151,10 +151,10 @@ index b483075b59..ff7b180173 100644
                          shownToast = true;
                          final TLRPC.Chat chat = getMessagesController().getChat(chatId);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index 5ab3bb38ef..3eb076fff6 100644
+index c23f71a6a6..619a9c5380 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-@@ -10280,6 +10280,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -10294,6 +10294,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                      }
                      profileActivity.getNotificationCenter().postNotificationName(NotificationCenter.channelRecommendationsLoaded, -dialog_id);
                      profileActivity.getMessagesController().addUserToChat(chat.id, profileActivity.getUserConfig().getCurrentUser(), 0, null, profileActivity, () -> {

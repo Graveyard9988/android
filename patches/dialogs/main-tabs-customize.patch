@@ -41,10 +41,10 @@ index 21141b3d69..fb20a7c115 100644
  
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 5ce610877d..420efd6778 100644
+index eeb7502548..a0cd53172f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -14009,7 +14009,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -13985,7 +13985,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  }
              }
          }
@@ -54,7 +54,7 @@ index 5ce610877d..420efd6778 100644
                  presentFragment(new SettingsActivity());
              });
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 329856e702..1fc851ff95 100644
+index 3fdae2afc1..22ea0b2323 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 @@ -97,50 +97,17 @@ import me.vkryl.android.animator.FactorAnimator;
@@ -164,7 +164,7 @@ index 329856e702..1fc851ff95 100644
          tabs[INDEX_CONTACTS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CONTACTS, R.string.MainTabsContacts);
          tabs[INDEX_SETTINGS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.SETTINGS, R.string.Settings);
          tabs[INDEX_CALLS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CALLS, R.string.MainTabsCalls);
-@@ -404,16 +360,17 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -405,16 +361,17 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          desu.inugram.helpers.LongPressDragMenuHelper.attach(tabs[INDEX_CHATS], v -> desu.inugram.helpers.dialogs.MainTabsHelper.openChatsLongPressMenu(this, v));
  
          tabsView.addTabToIgnoreClick(tabs[INDEX_CHATS]);
@@ -185,7 +185,7 @@ index 329856e702..1fc851ff95 100644
              final GlassTabView view = tabs[index];
  
              final int tabIndex = index;
-@@ -440,9 +397,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -441,9 +398,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
              });
  
              tabsView.addView(tabs[index]);
@@ -196,7 +196,7 @@ index 329856e702..1fc851ff95 100644
  
          selectTab(viewPager.getCurrentPosition(), false);
  
-@@ -502,7 +458,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -503,7 +459,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
              return;
          }
  
@@ -205,7 +205,7 @@ index 329856e702..1fc851ff95 100644
          if (unreadCount > 0) {
              final String unreadCountFmt = LocaleController.formatNumber(unreadCount, ',');
              tabs[INDEX_CHATS].setCounter(unreadCountFmt, false, animated);
-@@ -536,10 +492,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -552,10 +508,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          if (getContext() == null || getParentActivity() == null) return false;
          final ItemOptions o = ItemOptions.makeOptions(this, anchor);
          o.add(R.drawable.menu_call_create, getString(R.string.GroupCallCreate2), () -> CallLogActivity.openCreateCall(this));
@@ -216,7 +216,7 @@ index 329856e702..1fc851ff95 100644
          o.setBlur(true);
          o.translate(0, -dp(4));
          final ShapeDrawable bg = Theme.createRoundRectDrawable(dp(28), getThemedColor(Theme.key_windowBackgroundWhite));
-@@ -680,15 +632,15 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -696,15 +648,15 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
      }
  
      private void openFolder(int folderId) {
@@ -235,7 +235,7 @@ index 329856e702..1fc851ff95 100644
          }
      }
  
-@@ -816,21 +768,15 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -832,21 +784,15 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
  
          if (viewPager != null) {
              final int currentPosition = viewPager.getCurrentPosition();
@@ -259,7 +259,7 @@ index 329856e702..1fc851ff95 100644
      }
  
      @Override
-@@ -858,7 +804,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -874,7 +820,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
  
      @Override
      protected int getStartPosition() {
@@ -268,7 +268,7 @@ index 329856e702..1fc851ff95 100644
      }
  
      private DialogsActivity dialogsActivity;
-@@ -886,38 +832,35 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -902,38 +848,35 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          bundle.putBoolean("hasMainTabs", true);
          dialogsActivity = new DialogsActivity(bundle);
          dialogsActivity.setMainTabsActivityController(new MainTabsActivityControllerImpl());
@@ -318,7 +318,7 @@ index 329856e702..1fc851ff95 100644
              Bundle args = new Bundle();
              args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
              args.putBoolean("my_profile", true);
-@@ -1110,91 +1053,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -1126,91 +1069,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
              }
          } else if (id == NotificationCenter.contactsPermissionBadgeCheck) {
              checkContactsTabBadge();
@@ -410,7 +410,7 @@ index 329856e702..1fc851ff95 100644
          }
      }
  
-@@ -1211,16 +1069,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -1227,16 +1085,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
              .add(NotificationCenter.updateInterfaces)
              .add(NotificationCenter.mainUserInfoChanged)
              .add(NotificationCenter.contactsPermissionBadgeCheck)
@@ -427,7 +427,7 @@ index 329856e702..1fc851ff95 100644
  
          return super.onFragmentCreate();
      }
-@@ -1259,7 +1111,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -1275,7 +1127,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          }
  
          final float animatedPosition = viewPager.getPositionAnimated();

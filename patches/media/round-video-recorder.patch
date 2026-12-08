@@ -182,7 +182,7 @@ index 6d1ab6719c..eb59c06bdf 100644
  
      private void setScreenFlashEnabled(boolean enabled) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
-index ea299e4950..2251dc6b5f 100644
+index ee38d234a4..58156cc55e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
 @@ -135,7 +135,8 @@ final class RoundVideoCameraController {
@@ -195,7 +195,7 @@ index ea299e4950..2251dc6b5f 100644
      private static final long FRAME_METRICS_PERIOD_NS = 5_000_000_000L;
      private static final long FRAME_GAP_WARNING_NS = 50_000_000L;
      private static final long FRAME_GAP_SEVERE_NS = 100_000_000L;
-@@ -184,6 +185,9 @@ final class RoundVideoCameraController {
+@@ -185,6 +186,9 @@ final class RoundVideoCameraController {
      private long timelineOffsetUs;
      private volatile float zoomProgress;
      private float maximumZoomRatio = 1f;
@@ -205,7 +205,7 @@ index ea299e4950..2251dc6b5f 100644
      private boolean torchEnabled;
      private boolean torchVerificationPending;
      private int torchVerificationFrames;
-@@ -349,6 +353,7 @@ final class RoundVideoCameraController {
+@@ -377,6 +381,7 @@ final class RoundVideoCameraController {
  
      boolean setZoom(float progress) {
          zoomProgress = clamp(progress, 0f, 1f);
@@ -213,7 +213,7 @@ index ea299e4950..2251dc6b5f 100644
          Handler handler = cameraHandler;
          if (!active || handler == null) return false;
          handler.removeCallbacks(applyZoomRunnable);
-@@ -356,6 +361,24 @@ final class RoundVideoCameraController {
+@@ -384,6 +389,24 @@ final class RoundVideoCameraController {
          return true;
      }
  
@@ -238,7 +238,7 @@ index ea299e4950..2251dc6b5f 100644
      boolean setTorchEnabled(boolean enabled) {
          Handler handler = cameraHandler;
          if (!active || handler == null) return false;
-@@ -562,7 +585,7 @@ final class RoundVideoCameraController {
+@@ -590,7 +613,7 @@ final class RoundVideoCameraController {
       * concurrently, so the first zoom ends dual-active and is applied once the standby closed.
       */
      private void applyZoomRequest() {
@@ -247,7 +247,7 @@ index ea299e4950..2251dc6b5f 100644
              if (!active || switchingCamera || captureSession == null
                      || !activeDualSessionConfigured) {
                  return;
-@@ -822,6 +845,7 @@ final class RoundVideoCameraController {
+@@ -851,6 +874,7 @@ final class RoundVideoCameraController {
          torchEnabled = false;
          torchVerificationPending = false;
          zoomProgress = 0f;
@@ -255,7 +255,7 @@ index ea299e4950..2251dc6b5f 100644
          callback.onCameraSwitchStarted(facing);
          cameraSwitchStartedNs = SystemClock.elapsedRealtimeNanos();
          diagnostics.log("camera device switch started: from=" + activeFacing + ", to=" + facing);
-@@ -1887,7 +1911,7 @@ final class RoundVideoCameraController {
+@@ -1926,7 +1950,7 @@ final class RoundVideoCameraController {
  
      private void applyZoom(@NonNull CaptureRequest.Builder builder) {
          // Zoom is applied only after dual-active ended, see applyZoomRequest().
@@ -264,7 +264,7 @@ index ea299e4950..2251dc6b5f 100644
          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
              Range<Float> range = characteristics == null
                      ? null
-@@ -2039,6 +2063,7 @@ final class RoundVideoCameraController {
+@@ -2078,6 +2102,7 @@ final class RoundVideoCameraController {
          sourceCropSize = pair.cropSize;
          activeCameraResolution = pair.cameraResolution;
          maximumZoomRatio = readMaximumZoomRatio(selectedCharacteristics);
@@ -272,7 +272,7 @@ index ea299e4950..2251dc6b5f 100644
          long recordingMinFrameDurationNs = getMinimumFrameDurationNs(
                  selectedCharacteristics,
                  recordingSize
-@@ -2104,6 +2129,7 @@ final class RoundVideoCameraController {
+@@ -2143,6 +2168,7 @@ final class RoundVideoCameraController {
          activeFpsRange = selection.fpsRange;
          regularFallbackPair = selection.regularFallbackPair;
          maximumZoomRatio = selection.maximumZoomRatio;
@@ -280,7 +280,7 @@ index ea299e4950..2251dc6b5f 100644
          frameRateFallbackAttempted = false;
          resetCaptureFpsMeasurement();
      }
-@@ -2245,6 +2271,14 @@ final class RoundVideoCameraController {
+@@ -2290,6 +2316,14 @@ final class RoundVideoCameraController {
          return clamp(maximum, 1f, MAXIMUM_UI_ZOOM_RATIO);
      }
  
@@ -295,7 +295,7 @@ index ea299e4950..2251dc6b5f 100644
      private boolean isTorchAvailable() {
          return activeFacing == RoundVideoSession.CameraFacing.BACK
                  && characteristics != null
-@@ -2848,6 +2882,11 @@ final class RoundVideoCameraController {
+@@ -2903,6 +2937,11 @@ final class RoundVideoCameraController {
          if (cameraResolution == RoundVideoSession.CameraResolution.LOW) {
              return outputResolution.getSize();
          }

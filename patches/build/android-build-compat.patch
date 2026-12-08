@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index d4463a3211..c6d83f385b 100644
+index 203cc39186..74bcc42abd 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -243,10 +243,10 @@ android {
+@@ -249,10 +249,10 @@ android {
      ndkVersion "27.2.12479018"
  
      sourceSets.main.jniLibs.srcDirs = ['./jni/']
@@ -15,7 +15,7 @@ index d4463a3211..c6d83f385b 100644
      // end inu
  
      externalNativeBuild {
-@@ -292,9 +292,6 @@ android {
+@@ -298,9 +298,6 @@ android {
                  arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-26' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
                  arguments += ["-DINU_RUST_BUNDLE_DIR=${inuRustBundleDir.absolutePath.replace('\\', '/')}"]
                  targets 'tmessages.49', 'twidget'
@@ -26,10 +26,10 @@ index d4463a3211..c6d83f385b 100644
                      arguments += ["-DCMAKE_C_COMPILER_LAUNCHER=${rootProject.ext.ccachePath}", "-DCMAKE_CXX_COMPILER_LAUNCHER=${rootProject.ext.ccachePath}"]
                  }
 diff --git a/TMessagesProj/jni/CMakeLists.txt b/TMessagesProj/jni/CMakeLists.txt
-index 31c9925d9b..95811c8a4c 100644
+index 404bdb14fc..7efef45868 100644
 --- a/TMessagesProj/jni/CMakeLists.txt
 +++ b/TMessagesProj/jni/CMakeLists.txt
-@@ -188,9 +188,6 @@ set_property(TARGET sqlite PROPERTY INTERFACE_COMPILE_OPTIONS
+@@ -189,9 +189,6 @@ set_property(TARGET sqlite PROPERTY INTERFACE_COMPILE_OPTIONS
          -fno-strict-aliasing -Oz)
  set_property(TARGET sqlite PROPERTY INTERFACE_COMPILE_DEFINITIONS
          NULL=0 SOCKLEN_T=socklen_t LOCALE_NOT_USED ANDROID_NDK DISABLE_IMPORTGL AVOID_TABLES ANDROID_TILE_BASED_DECODE HAVE_STRCHRNUL=0 ANDROID_ARMV6_IDCT)
@@ -92,7 +92,7 @@ index 7911e1070b..aec1ce2961 100644
          environment 'PATH', (cargoPathDirs + [System.getenv('PATH') ?: '']).join(File.pathSeparator)
          def prebuilt = file("${androidComponents.sdkComponents.ndkDirectory.get().asFile}/toolchains/llvm/prebuilt")
 diff --git a/gradle.properties b/gradle.properties
-index f057a2d4d0..342cd5f83d 100644
+index e0c13b4a45..bc4d48b39e 100644
 --- a/gradle.properties
 +++ b/gradle.properties
 @@ -26,7 +26,6 @@ org.gradle.parallel=true

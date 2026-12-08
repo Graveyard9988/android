@@ -202,10 +202,10 @@ index ab35023c4c..2b965e4146 100644
          }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 22e8d4bdef..a127055fbc 100644
+index 528e2cd033..762f695897 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -404,6 +404,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -408,6 +408,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
      private FrameLayout avatarContainer;
      private FrameLayout avatarContainer2;
      private ProfileActionsView actionsView;
@@ -214,7 +214,7 @@ index 22e8d4bdef..a127055fbc 100644
      private MessagesController.SavedMusicList savedMusicList;
      private ProfileMusicView musicView;
      private ProfileBalanceView balanceView;
-@@ -2564,6 +2566,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -2987,6 +2989,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
  
      @Override
      public View createView(Context context) {
@@ -223,7 +223,7 @@ index 22e8d4bdef..a127055fbc 100644
          Theme.createProfileResources(context);
          Theme.createChatResources(context, false);
          BaseFragment lastFragment = parentLayout.getLastFragment();
-@@ -3901,7 +3905,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -4362,7 +4366,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  }
              });
  
@@ -232,7 +232,7 @@ index 22e8d4bdef..a127055fbc 100644
              setActionsMode();
              updateNotifications(false);
  
-@@ -5527,7 +5531,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -5991,7 +5995,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              avatarsViewPager.setChatInfo(chatInfo);
          }
          avatarContainer2.addView(avatarsViewPager);
@@ -241,7 +241,7 @@ index 22e8d4bdef..a127055fbc 100644
          avatarContainer2.addView(overlaysView);
          if (actionsView != null) {
              avatarContainer2.addView(actionsView, LayoutHelper.createFrame(-1, -1));
-@@ -6262,7 +6266,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -6816,7 +6820,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
      private int getActionsExtraHeight(boolean withPills) {
          if (userId != 0 && imageUpdater != null && !myProfile)
              return 0;
@@ -250,7 +250,7 @@ index 22e8d4bdef..a127055fbc 100644
      }
  
      private int getHeaderExtraHeight() {
-@@ -11788,17 +11792,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12416,17 +12420,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              return;
          }
          final int newTop = ActionBar.getCurrentActionBarHeight() + (actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0);
@@ -272,7 +272,7 @@ index 22e8d4bdef..a127055fbc 100644
              actionsView.updatePosition(bottom - height + ProfileHelper.expandedActionsOffset(playProfileAnimation, avatarAnimationProgress, currentExpandAnimatorValue, openAnimationInProgress), height);
          }
  
-@@ -11818,22 +11823,23 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12446,22 +12451,23 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              return;
          }
          final int newTop = ActionBar.getCurrentActionBarHeight() + (actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0);

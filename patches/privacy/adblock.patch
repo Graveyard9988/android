@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index a39102cc0f..050e4ef45c 100644
+index b8a893f690..950afe2a93 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -22752,6 +22752,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -22824,6 +22824,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public boolean isSponsoredDisabled() {
@@ -37,7 +37,7 @@ index b78c4f2309..da8c181fc2 100644
              } else {
                  final TLRPC.TL_contacts_getSponsoredPeers req = new TLRPC.TL_contacts_getSponsoredPeers();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index b708099040..fedc9735c5 100644
+index 5dd2673fee..384bb9997f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 @@ -2736,6 +2736,10 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
@@ -51,7 +51,7 @@ index b708099040..fedc9735c5 100644
          if (checkMessage) {
              if (messageString == null) {
                  messageString = "";
-@@ -6029,6 +6033,10 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -6031,6 +6035,10 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
      public SpannableStringBuilder getMessageStringFormatted(int messageFormatType, String restrictionReason, CharSequence messageNameString, boolean applyThumbs) {
          SpannableStringBuilder stringBuilder;
          MessageObject captionMessage = getCaptionMessage();
@@ -63,10 +63,10 @@ index b708099040..fedc9735c5 100644
          applyName = true;
          if (!TextUtils.isEmpty(restrictionReason)) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index a1330331da..5cbe38ba33 100644
+index 74097592f8..9459102fba 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -26578,7 +26578,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -26605,7 +26605,7 @@ public class ChatActivity extends BaseFragment implements
      private Pattern sponsoredUrlPattern;
      private MessageObject botSponsoredMessage;
      private void addSponsoredMessages(boolean animated) {
@@ -76,10 +76,10 @@ index a1330331da..5cbe38ba33 100644
          }
          MessagesController.SponsoredMessagesInfo res = getMessagesController().getSponsoredMessages(dialog_id);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-index c030cc552a..3369f5b9ad 100644
+index a6480e66f6..8461a41368 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-@@ -1813,6 +1813,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -2489,6 +2489,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
      // MARK: [NEWS-ADS] sponsored posts from the server
  
      private NewsAds.Queue adQueue(int page) {

@@ -35,7 +35,7 @@ index 8e5e6d4aed..b3db947399 100644
      if (jclass_ConnectionsManager_onIntegrityCheckClassic == 0) {
          return JNI_FALSE;
 diff --git a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp b/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
-index 5586ce3b90..ccaa9fbb3a 100644
+index dfb044bae0..5d268cde3f 100644
 --- a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
 +++ b/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
 @@ -1260,6 +1260,9 @@ bool ConnectionsManager::processRequestResult(Request *request, std::unique_ptr<

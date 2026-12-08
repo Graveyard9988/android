@@ -102,7 +102,7 @@ index 6caa2a947f..53cf8e1360 100644
              imageView.setLayoutParams(compact ?
                  LayoutHelper.createFrame(24, 24, Gravity.CENTER) :
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 7c00240732..63152064d7 100644
+index c21a8570ca..d3dca491d2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 @@ -91,6 +91,7 @@ import java.util.HashSet;
@@ -121,7 +121,7 @@ index 7c00240732..63152064d7 100644
  
          tabs = new GlassTabView[INDEX_PROFILE + 1];
          tabs[INDEX_CHATS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CHATS, R.string.MainTabsChats);
-@@ -365,6 +367,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -366,6 +368,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          tabsView.addTabToIgnoreClick(tabs[INDEX_PROFILE]);
  
          for (GlassTabView tab : tabs) {
@@ -129,7 +129,7 @@ index 7c00240732..63152064d7 100644
              tab.setMainTabsCompact(compact || !MainTabsHelper.getShowTitles());
          }
  
-@@ -416,6 +419,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -417,6 +420,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          tabsViewBackground = iBlur3FactoryGlass.create(tabsView, BlurredBackgroundProviderImpl.mainTabs(resourceProvider));
          tabsViewBackground.setRadius(dp(MainTabsHelper.getMainTabsHeight() / 2f));
          tabsViewBackground.setPadding(dp(mainTabsMargin - 0.334f));
@@ -137,7 +137,7 @@ index 7c00240732..63152064d7 100644
          tabsView.setBackground(tabsViewBackground);
  
          BlurredBackgroundDrawableViewFactory iBlur3FactoryFade = new BlurredBackgroundDrawableViewFactory(iBlur3SourceColor);
-@@ -438,6 +442,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -439,6 +443,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          tabsViewWrapper.setOnClickListener(v -> {});
          tabsViewWrapper.addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, MainTabsHelper.getMainTabsHeightWithMargins(), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
          tabsViewWrapper.setClipToPadding(false);
@@ -145,7 +145,7 @@ index 7c00240732..63152064d7 100644
          contentView.addView(tabsViewWrapper, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
  
          updateLayoutWrapper = new UpdateLayoutWrapper(context);
-@@ -481,8 +486,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -482,8 +487,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          o.setBlur(true);
          o.translate(0, -dp(4));
          o.setGravity(Gravity.LEFT);
@@ -155,7 +155,7 @@ index 7c00240732..63152064d7 100644
          o.setScrimViewBackground(bg);
          o.show();
          return true;
-@@ -494,8 +498,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -510,8 +514,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          o.add(R.drawable.menu_call_create, getString(R.string.GroupCallCreate2), () -> CallLogActivity.openCreateCall(this));
          o.setBlur(true);
          o.translate(0, -dp(4));
@@ -165,7 +165,7 @@ index 7c00240732..63152064d7 100644
          o.setScrimViewBackground(bg);
          o.show();
          return true;
-@@ -554,8 +557,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -570,8 +573,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
  //        o.setBlur(true);
          o.translate(-dp(8), -dp(4));
          o.setMaxHeight(dp(400));
@@ -175,7 +175,7 @@ index 7c00240732..63152064d7 100644
          o.setScrimViewBackground(bg);
          o.setGravity(Gravity.LEFT);
          o.show();
-@@ -701,8 +703,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -717,8 +719,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
  
          o.setBlur(true);
          o.translate(0, -dp(4));
@@ -185,7 +185,7 @@ index 7c00240732..63152064d7 100644
          o.setScrimViewBackground(bg);
  
          HintsController.Hint.AccountSwitchHint.doNotShowAgain();
-@@ -1000,7 +1001,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -1016,7 +1017,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
              }
          }
  
@@ -196,7 +196,7 @@ index 7c00240732..63152064d7 100644
  
          final WindowInsetsCompat consumed = isUpdateLayoutVisible ?
              insets.inset(0, 0, 0, navigationBarHeight) : insets;
-@@ -1324,6 +1327,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -1340,6 +1343,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          if (tabsView != null) {
              tabsView.invalidate();
          }

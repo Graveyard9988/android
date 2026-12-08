@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
-index 244f297b18..54ef70417e 100644
+index ce3b99c001..1f801df764 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
 @@ -3908,18 +3908,11 @@ public class ChatActionCell extends BaseCell implements DownloadController.FileD
@@ -25,10 +25,10 @@ index 244f297b18..54ef70417e 100644
          if (currentMessageObject == null || !currentMessageObject.isRepostPreview) {
              canvas.drawPath(backgroundPath, backgroundPaint);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 7b6eaece09..89c22232a4 100644
+index 2d38f0c154..f6b3eef643 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -7303,7 +7303,6 @@ public class ChatActivity extends BaseFragment implements
+@@ -7320,7 +7320,6 @@ public class ChatActivity extends BaseFragment implements
              protected void onDraw(Canvas canvas) {
                  if (scrimBlurBitmap != null) return;
                  float clipTop = chatListView.getY() + chatListViewPaddingTop - getY();
@@ -36,7 +36,7 @@ index 7b6eaece09..89c22232a4 100644
                  if (actionBar.getVisibility() == View.VISIBLE || parentChatActivity != null) {
                      // the header buttons don't reach the bottom of the action bar: hide the date under them, not below them
                      clipTop -= ActionBar.getCurrentActionBarHeight() / 2f;
-@@ -12770,7 +12769,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -12791,7 +12790,7 @@ public class ChatActivity extends BaseFragment implements
          }
  
          if (floatingDateView != null) {
@@ -45,7 +45,7 @@ index 7b6eaece09..89c22232a4 100644
          }
          updateFloatingTopicView();
  
-@@ -17645,7 +17644,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -17662,7 +17661,7 @@ public class ChatActivity extends BaseFragment implements
          }
          if (floatingDateView != null) {
              floatingDateView.setTranslationX(getSideMenuWidth() / 2f);

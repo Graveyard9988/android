@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index 1fc5c82d2f..d4463a3211 100644
+index a073654c46..203cc39186 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -45,6 +45,7 @@ configurations.all {
+@@ -48,6 +48,7 @@ configurations.all {
  dependencies {
      testImplementation 'junit:junit:4.13.2'
      implementation project(':InuCore')
@@ -11,10 +11,10 @@ index 1fc5c82d2f..d4463a3211 100644
      // Used directly (MutableIntList etc.). Since AGP 9 the compile classpath is no longer aligned
      // with the runtime one, so the version that ships in the APK has to be declared here.
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetEngineService.java b/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetEngineService.java
-index 08c5a7b059..43add13c37 100644
+index b64f891752..f945408bad 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetEngineService.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetEngineService.java
-@@ -102,7 +102,7 @@ public class WidgetEngineService extends Service {
+@@ -99,7 +99,7 @@ public class WidgetEngineService extends Service {
              }
              processName = name;
          }

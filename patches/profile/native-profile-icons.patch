@@ -1,0 +1,122 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java
+index b94759646e..a83a6651a3 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java
+@@ -72,6 +72,7 @@ public class ProfileActionsView extends View {
+     private int activeCount = 0;
+     private final int targetHeight;
+     private final boolean inu_materialLayout;
++    private final boolean inu_entinyIcons = SharedConfig.profileNewDesign;
+     private float currentHeight = 0;
+ 
+     private OnActionClickListener onActionClickListener = null;
+@@ -438,7 +439,9 @@ public class ProfileActionsView extends View {
+         if (action.iconScale != 1f) {
+             canvas.scale(action.iconScale, action.iconScale, action.bounds.centerX(), action.bounds.centerY());
+         }
+-        if (!isAnimatingCallAction || action.key != KEY_CALL) {
++        if (inu_entinyIcons) {
++            drawActionDrawable(canvas, action.drawableOutline, alpha);
++        } else if (!isAnimatingCallAction || action.key != KEY_CALL) {
+             final float outlineAlpha = (useMaterialFilledIcon ? 0f : 1f - useFilledWhiteIcon) * alpha;
+             final float filledAlpha = (useMaterialFilledIcon ? 1f : useFilledWhiteIcon) * alpha;
+             if (action.drawableAnimated != null) {
+@@ -560,7 +563,7 @@ public class ProfileActionsView extends View {
+                         hit.isLoading = true;
+                         invalidate();
+                     }
+-                    if (hit.supportsAnimate != 0 && (hit.inu_button == null || desu.inugram.helpers.icons.IconPackHelper.shouldPlayLottie(hit.supportsAnimate, hit.inu_button.filledIcon, hit.inu_button.outlineIcon))) {
++                    if (!inu_entinyIcons && hit.supportsAnimate != 0 && (hit.inu_button == null || desu.inugram.helpers.icons.IconPackHelper.shouldPlayLottie(hit.supportsAnimate, hit.inu_button.filledIcon, hit.inu_button.outlineIcon))) {
+                         hit.updateDrawable(true, hit.supportsAnimate);
+                     }
+                     hit.startTime = System.currentTimeMillis();
+@@ -680,7 +683,7 @@ public class ProfileActionsView extends View {
+     }
+ 
+     private void updateNotification(Action notificationAction, boolean animated) {
+-        if (animated && desu.inugram.helpers.icons.IconPackHelper.shouldPlayLottie(
++        if (!inu_entinyIcons && animated && desu.inugram.helpers.icons.IconPackHelper.shouldPlayLottie(
+             isNotificationsEnabled ? R.raw.profile_unmuting : R.raw.profile_muting,
+             ActionButton.NOTIFICATION_MUTE.filledIcon, ActionButton.NOTIFICATION_MUTE.outlineIcon,
+             ActionButton.NOTIFICATION_UNMUTE.filledIcon, ActionButton.NOTIFICATION_UNMUTE.outlineIcon
+@@ -1199,7 +1202,7 @@ public class ProfileActionsView extends View {
+ 
+         public void update(ActionButton button) {
+             inu_button = button;
+-            updateDrawable(0, button.filledIcon, button.outlineIcon);
++            updateDrawable(0, inu_entinyIcons ? 0 : button.filledIcon, inu_entinyIcons ? button.inu_icon : button.outlineIcon);
+             setText(getString(button.title));
+         }
+ 
+@@ -1221,35 +1224,37 @@ public class ProfileActionsView extends View {
+     }
+ 
+     public enum ActionButton {
+-        MESSAGE(R.string.ProfileActionsMessage, R.drawable.filled_profile_message_24, R.drawable.outline_profile_message_24),
+-        NOTIFICATION_MUTE(R.string.ProfileButtonMute, R.drawable.filled_profile_mute_24, R.drawable.outline_profile_mute_24),
+-        NOTIFICATION_UNMUTE(R.string.ProfileButtonUnmute, R.drawable.filled_profile_unmute_24, R.drawable.outline_profile_unmute_24),
+-        DISCUSS(R.string.ProfileActionsDiscuss, R.drawable.filled_profile_message_24, R.drawable.outline_profile_message_24),
+-        GIFT(R.string.ProfileActionsGift, R.drawable.gift, R.drawable.input_gift_s),
+-        SHARE(R.string.ProfileActionsShare, R.drawable.action_share, R.drawable.msg_share),
+-        CALL(R.string.ProfileActionsCall, R.drawable.filled_profile_call_24, R.drawable.outline_profile_call_24),
+-        VIDEO(R.string.ProfileActionsVideo, R.drawable.filled_profile_video_24, R.drawable.outline_profile_video_24),
+-        JOIN(R.string.ProfileActionsJoin, R.drawable.filled_profile_member_24, R.drawable.outline_profile_member_24),
+-        REPORT(R.string.ProfileActionsReport, R.drawable.report, R.drawable.msg_report),
+-        LEAVE(R.string.ProfileActionsLeave, R.drawable.leave, R.drawable.leave),
+-        VOICE_CHAT(R.string.ProfileActionsVoiceChat, R.drawable.live_stream, R.drawable.live_stream),
+-        STREAM(R.string.ProfileActionsLiveStream, R.drawable.live_stream, R.drawable.live_stream),
+-        STORY(R.string.ProfileActionsAddStory, R.drawable.filled_profile_story, R.drawable.outline_profile_story),
+-        STOP(R.string.ProfileActionsStop, R.drawable.filled_profile_stop_24, R.drawable.outline_profile_stop_24),
+-        SET_PHOTO(R.string.ProfileActionsEditPhoto2, R.drawable.filled_profile_photo, R.drawable.outline_profile_photo),
+-        EDIT_USERNAME(R.string.ProfileActionsEditUsername, R.drawable.filled_profile_edit_24, R.drawable.outline_profile_edit_24),
+-        EDIT_INFO(R.string.ProfileActionsEditInfo, R.drawable.filled_profile_edit_24, R.drawable.outline_profile_edit_24),
+-        SETTINGS(R.string.Settings, R.drawable.filled_profile_settings, R.drawable.outline_profile_settings),
+-        QR(R.string.QrCode, R.drawable.header_qr_24, R.drawable.outline_header_qr_24),;
++        MESSAGE(R.string.ProfileActionsMessage, R.drawable.filled_profile_message_24, R.drawable.outline_profile_message_24, R.drawable.entiny_message),
++        NOTIFICATION_MUTE(R.string.ProfileButtonMute, R.drawable.filled_profile_mute_24, R.drawable.outline_profile_mute_24, R.drawable.entiny_bell_off),
++        NOTIFICATION_UNMUTE(R.string.ProfileButtonUnmute, R.drawable.filled_profile_unmute_24, R.drawable.outline_profile_unmute_24, R.drawable.entiny_bell),
++        DISCUSS(R.string.ProfileActionsDiscuss, R.drawable.filled_profile_message_24, R.drawable.outline_profile_message_24, R.drawable.entiny_message),
++        GIFT(R.string.ProfileActionsGift, R.drawable.gift, R.drawable.input_gift_s, R.drawable.entiny_gift),
++        SHARE(R.string.ProfileActionsShare, R.drawable.action_share, R.drawable.msg_share, R.drawable.entiny_share),
++        CALL(R.string.ProfileActionsCall, R.drawable.filled_profile_call_24, R.drawable.outline_profile_call_24, R.drawable.entiny_phone),
++        VIDEO(R.string.ProfileActionsVideo, R.drawable.filled_profile_video_24, R.drawable.outline_profile_video_24, R.drawable.entiny_video),
++        JOIN(R.string.ProfileActionsJoin, R.drawable.filled_profile_member_24, R.drawable.outline_profile_member_24, R.drawable.entiny_users_plus),
++        REPORT(R.string.ProfileActionsReport, R.drawable.report, R.drawable.msg_report, R.drawable.entiny_flag),
++        LEAVE(R.string.ProfileActionsLeave, R.drawable.leave, R.drawable.leave, R.drawable.entiny_logout),
++        VOICE_CHAT(R.string.ProfileActionsVoiceChat, R.drawable.live_stream, R.drawable.live_stream, R.drawable.entiny_mic),
++        STREAM(R.string.ProfileActionsLiveStream, R.drawable.live_stream, R.drawable.live_stream, R.drawable.entiny_broadcast),
++        STORY(R.string.ProfileActionsAddStory, R.drawable.filled_profile_story, R.drawable.outline_profile_story, R.drawable.entiny_story_add),
++        STOP(R.string.ProfileActionsStop, R.drawable.filled_profile_stop_24, R.drawable.outline_profile_stop_24, R.drawable.entiny_stop),
++        SET_PHOTO(R.string.ProfileActionsEditPhoto2, R.drawable.filled_profile_photo, R.drawable.outline_profile_photo, R.drawable.entiny_add_photo),
++        EDIT_USERNAME(R.string.ProfileActionsEditUsername, R.drawable.filled_profile_edit_24, R.drawable.outline_profile_edit_24, R.drawable.entiny_edit),
++        EDIT_INFO(R.string.ProfileActionsEditInfo, R.drawable.filled_profile_edit_24, R.drawable.outline_profile_edit_24, R.drawable.entiny_edit),
++        SETTINGS(R.string.Settings, R.drawable.filled_profile_settings, R.drawable.outline_profile_settings, R.drawable.entiny_settings),
++        QR(R.string.QrCode, R.drawable.header_qr_24, R.drawable.outline_header_qr_24, R.drawable.entiny_qr_code);
+ 
+         final @StringRes int title;
+         final @DrawableRes int filledIcon;
+         final @DrawableRes int outlineIcon;
++        final @DrawableRes int inu_icon;
+ 
+-        ActionButton(@StringRes int title, @DrawableRes int filledIcon, @DrawableRes int outlineIcon) {
++        ActionButton(@StringRes int title, @DrawableRes int filledIcon, @DrawableRes int outlineIcon, @DrawableRes int inu_icon) {
+             this.title = title;
+             this.filledIcon = filledIcon;
+             this.outlineIcon = outlineIcon;
++            this.inu_icon = inu_icon;
+         }
+     }
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileMusicView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileMusicView.java
+index c492784df5..545a0f9d85 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileMusicView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileMusicView.java
+@@ -81,7 +81,7 @@ public class ProfileMusicView extends View {
+         super(context);
+         this.resourcesProvider = resourcesProvider;
+ 
+-        icon = context.getResources().getDrawable(R.drawable.files_music).mutate();
++        icon = context.getResources().getDrawable(SharedConfig.profileNewDesign ? R.drawable.entiny_music : R.drawable.files_music).mutate();
+ 
+         arrowPaint.setStyle(Paint.Style.STROKE);
+         arrowPaint.setStrokeCap(Paint.Cap.ROUND);

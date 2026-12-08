@@ -14,10 +14,10 @@ index d6ec5426d3..75a26202be 100644
                      MessageObject nextVoiceMessage = voiceMessagesPlaylist.get(index);
                      playMessage(nextVoiceMessage);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index feb68b229b..b26dca5c74 100644
+index 7c7aae46a8..736f1a2dae 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -8709,7 +8709,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -8708,7 +8708,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                      photoImage.setAllowStartAnimation(true);
                  } else if (messageObject.isRoundVideo()) {
                      MessageObject playingMessage = MediaController.getInstance().getPlayingMessageObject();
@@ -26,7 +26,7 @@ index feb68b229b..b26dca5c74 100644
                  } else {
                      photoImage.setAllowStartAnimation(messageObject.gifState == 0);
                  }
-@@ -10713,7 +10713,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -10712,7 +10712,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          } else {
              if (allowStart) {
                  MessageObject playingMessage = MediaController.getInstance().getPlayingMessageObject();
@@ -35,7 +35,7 @@ index feb68b229b..b26dca5c74 100644
              }
              photoImage.setAllowStartAnimation(allowStart);
              if (thumb != null) {
-@@ -15446,9 +15446,14 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -15412,9 +15412,14 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              if (!currentMessageObject.needDrawBluredPreview() && !autoPlayingMedia && documentAttach != null && !desu.inugram.helpers.chat.LinkPreviewSpoilerHelper.isMediaCovered(currentMessageObject)) {
                  if (documentAttachType == DOCUMENT_ATTACH_TYPE_ROUND) {
                      photoImage.setImage(ImageLocation.getForDocument(documentAttach), ImageLoader.AUTOPLAY_FILTER, ImageLocation.getForObject(currentPhotoObject, photoParentObject), currentPhotoObject instanceof TLRPC.TL_photoStrippedSize || currentPhotoObject != null && "s".equals(currentPhotoObject.type) ? currentPhotoFilterThumb : currentPhotoFilter, ImageLocation.getForObject(currentPhotoObjectThumb, photoParentObject), currentPhotoFilterThumb, currentPhotoObjectThumbStripped, documentAttach.size, null, currentMessageObject, 0);
@@ -54,7 +54,7 @@ index feb68b229b..b26dca5c74 100644
                      animatingNoSound = 2;
                      if (currentMessageObject.cachedQuality != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LiteModeSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LiteModeSettingsActivity.java
-index 61934efc99..24831a128b 100644
+index 868e43b9dd..57048930bf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LiteModeSettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LiteModeSettingsActivity.java
 @@ -130,6 +130,12 @@ public class LiteModeSettingsActivity extends BaseFragment {
@@ -106,10 +106,10 @@ index 61934efc99..24831a128b 100644
  
          @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index a621751078..8d196368be 100644
+index 0e0b857aab..123e8f833f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -15371,6 +15371,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -16002,6 +16002,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                          f.presentFragment(set);
                          set.scrollToFlags(LiteMode.FLAG_AUTOPLAY_GIFS);
                      }).withLink("tg://settings/power-saving/gifs"),

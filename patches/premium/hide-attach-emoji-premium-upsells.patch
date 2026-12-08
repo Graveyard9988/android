@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-index 0a9a9e8d25..69c06813be 100644
+index e3178de712..99a7414f1d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -4339,6 +4339,9 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -4331,6 +4331,9 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
      }
  
      private void showCaptionLimitBulletin(BaseFragment parentFragment) {
@@ -12,7 +12,7 @@ index 0a9a9e8d25..69c06813be 100644
          if (!(parentFragment instanceof ChatActivity) || !ChatObject.isChannelAndNotMegaGroup(((ChatActivity) parentFragment).getCurrentChat())) {
              return;
          }
-@@ -8571,7 +8574,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -8563,7 +8566,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                      naturalWidths.put(position, (int) attachButton.glassTabView.measureAttachTabWidth());
                      attachButton.glassTabView.setAdditionalWidth(getAdditionalWidth(position));
                      attachButton.glassTabView.setCounter(err ? "!" : null, err, false);

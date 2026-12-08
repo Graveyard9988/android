@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 87f9773c42..49e04fda70 100644
+index 9382453cfb..2e86104979 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 @@ -311,7 +311,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
@@ -11,7 +11,7 @@ index 87f9773c42..49e04fda70 100644
              }
          };
  
-@@ -523,7 +523,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -525,7 +525,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
              tabsBarContainer.addView(searchTabContainer, searchParams);
          }
          tabsBarContainer.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> repositionSearchButton());
@@ -20,7 +20,7 @@ index 87f9773c42..49e04fda70 100644
          tabsViewWrapper.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> repositionSearchButton());
          tabsViewWrapper.setClipToPadding(false);
          M3MainTabsHelper.applyTabsWrapper(tabsViewWrapper);
-@@ -882,7 +882,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -899,7 +899,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
  
      @Override
      protected int getStartPosition() {
@@ -29,7 +29,7 @@ index 87f9773c42..49e04fda70 100644
      }
  
      private DialogsActivity dialogsActivity;
-@@ -1094,7 +1094,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -1111,7 +1111,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
  
          if (!M3MainTabsHelper.applyTabsInsets(tabsViewWrapper, tabsView, systemInsets.left, systemInsets.right, navigationBarHeight)) {
              final int iosSidePadding = MainTabsHelper.getIosSidePaddingExtra();

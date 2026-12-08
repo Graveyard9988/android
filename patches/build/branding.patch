@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index 7092020622..45ce394c56 100644
+index 3bff1b90ec..36d33c2cba 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -118,7 +118,9 @@ dependencies {
+@@ -121,7 +121,9 @@ dependencies {
      api project(':TMessagesProj_Modules:webrtc')
  
      // inu
@@ -13,7 +13,7 @@ index 7092020622..45ce394c56 100644
      implementation 'com.caverock:androidsvg-aar:1.4'
      // end inu
  
-@@ -194,6 +196,12 @@ android {
+@@ -197,6 +199,12 @@ android {
      sourceSets.main.jniLibs.srcDirs = ['./jni/']
      sourceSets.main.kotlin.srcDir inuGeneratedSources
  
@@ -450,10 +450,10 @@ index e7805d3410..ebf8b52827 100644
                  uriToInsert = MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
                  contentValues.put(MediaStore.Audio.Media.DISPLAY_NAME, filename);
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
-index 604718a57a..3a356005c2 100644
+index f0c98d105f..c8e78e6563 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
-@@ -1537,10 +1537,10 @@ public class SharedConfig {
+@@ -1539,10 +1539,10 @@ public class SharedConfig {
      public static void checkSaveToGalleryFiles() {
          Utilities.globalQueue.postRunnable(() -> {
              try {
@@ -486,10 +486,10 @@ index 969ef6d321..4a60246c63 100644
                  fs.icon = R.drawable.files_folder;
                  fs.file = telegramPath;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 6754bfedb6..7fe7d917a8 100644
+index c986ae7d64..3edfc34b73 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3458,6 +3458,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3438,6 +3438,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              } else {
                  statusDrawable = new AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable(null, dp(26));
                  statusDrawable.center = true;
@@ -500,7 +500,7 @@ index 6754bfedb6..7fe7d917a8 100644
                  logoDrawable = context.getResources().getDrawable(R.drawable.telegram_logo_2).mutate();
                  logoDrawable.setBounds(0, dp(2), logoDrawable.getIntrinsicWidth(), dp(2) + logoDrawable.getIntrinsicHeight());
                  // a new drawable (also when the view is recreated after a theme switch made elsewhere): remember its tint, the
-@@ -14677,4 +14681,4 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14653,4 +14657,4 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          keys.add(Theme.key_actionBarDefaultSubmenuItem);
          keys.add(Theme.key_actionBarDefaultSubmenuBackground);
      }
@@ -635,10 +635,10 @@ index 81ccaa52af..57267f1177 100644
          if (subtitleOverlayContainer != null) {
              subtitleOverlayContainer.setAlpha(progress);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java
-index 0bd5687444..dcad4c3195 100644
+index 9001597674..a81181732e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java
-@@ -956,6 +956,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
+@@ -954,6 +954,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
          getNotificationCenter().addWeakObserver(this, NotificationCenter.themeUploadedToServer);
          getNotificationCenter().addWeakObserver(this, NotificationCenter.themeUploadError);
          getNotificationCenter().addWeakObserver(this, NotificationCenter.webBrowserSettingsUpdate);
@@ -646,7 +646,7 @@ index 0bd5687444..dcad4c3195 100644
          if (currentType == THEME_TYPE_BASIC) {
              Theme.loadRemoteThemes(currentAccount, true);
              Theme.checkCurrentRemoteTheme(true);
-@@ -980,6 +981,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
+@@ -978,6 +979,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
          getNotificationCenter().removeObserver(this, NotificationCenter.themeUploadedToServer);
          getNotificationCenter().removeObserver(this, NotificationCenter.themeUploadError);
          getNotificationCenter().removeObserver(this, NotificationCenter.webBrowserSettingsUpdate);
@@ -654,7 +654,7 @@ index 0bd5687444..dcad4c3195 100644
          Theme.saveAutoNightThemeConfig();
      }
  
-@@ -1000,6 +1002,10 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
+@@ -998,6 +1000,10 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
              if (listAdapter != null && themeAccentListRow != -1) {
                  listAdapter.notifyItemChanged(themeAccentListRow, new Object());
              }
@@ -665,7 +665,7 @@ index 0bd5687444..dcad4c3195 100644
          } else if (id == NotificationCenter.themeListUpdated) {
              updateRows(true);
          } else if (id == NotificationCenter.themeUploadedToServer) {
-@@ -2644,6 +2650,8 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
+@@ -2637,6 +2643,8 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                          cell.setText(getString("ChatListSwipeGestureInfo", R.string.ChatListSwipeGestureInfo));
                      } else if (position == liteModeInfoRow) {
                          cell.setText(getString("LiteModeInfo", R.string.LiteModeInfo));
@@ -674,7 +674,7 @@ index 0bd5687444..dcad4c3195 100644
                      } else {
                          cell.setFixedSize(12);
                          cell.setText("");
-@@ -2854,11 +2862,11 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
+@@ -2845,11 +2853,11 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                      position == contactsReimportRow || position == contactsSortRow ||
                      position == bluetoothScoRow || position == searchEngineRow) {
                  return TYPE_TEXT_SETTING;
@@ -883,7 +883,7 @@ index acec6de2c4..b1e124784b 100644
          <item name="android:windowSplashScreenBackground">?android:windowBackground</item>
      </style>
 diff --git a/TMessagesProj/src/main/res/values/strings.xml b/TMessagesProj/src/main/res/values/strings.xml
-index 9f392dedca..af1314e70b 100644
+index da8c1b75a2..c13787ef5b 100644
 --- a/TMessagesProj/src/main/res/values/strings.xml
 +++ b/TMessagesProj/src/main/res/values/strings.xml
 @@ -1,7 +1,7 @@

@@ -20,10 +20,10 @@ index ebf8b52827..6c698b5c75 100644
  
          // UI thread only: returns true if isLivePhoto() won't block, otherwise parses it once on a background queue and calls onLoaded on the UI thread
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index cee4b6b33e..965f904904 100644
+index 4576166eec..fd2dd10b22 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -11026,6 +11026,9 @@ public class MessageObject {
+@@ -11029,6 +11029,9 @@ public class MessageObject {
          if (getMedia(message) instanceof TLRPC.TL_messageMediaWebPage) {
              return isVideoDocument(getMedia(message).webpage.document);
          }
@@ -33,7 +33,7 @@ index cee4b6b33e..965f904904 100644
          return getMedia(message) != null && isVideoDocument(getMedia(message).document);
      }
  
-@@ -11551,7 +11554,8 @@ public class MessageObject {
+@@ -11554,7 +11557,8 @@ public class MessageObject {
      }
  
      public boolean isDocument() {
@@ -43,7 +43,7 @@ index cee4b6b33e..965f904904 100644
      }
  
      public boolean isVoice() {
-@@ -11571,6 +11575,7 @@ public class MessageObject {
+@@ -11574,6 +11578,7 @@ public class MessageObject {
      }
  
      public boolean isLivePhoto() {

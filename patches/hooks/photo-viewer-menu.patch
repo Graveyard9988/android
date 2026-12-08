@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index c8899135d9..6b09fbb682 100644
+index ba7a4bab94..f590838524 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 @@ -889,7 +889,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
@@ -110,7 +110,7 @@ index c8899135d9..6b09fbb682 100644
              if (isVideo) {
                  if (allowShare) {
                      menuItem.showSubItem(gallery_menu_openin);
-@@ -24062,6 +24073,38 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -24061,6 +24072,38 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      private boolean windowViewSkipRender;
      private boolean textureViewSkipRender;
  

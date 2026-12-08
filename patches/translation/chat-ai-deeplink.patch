@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 89c22232a4..9178e4fa83 100644
+index f6b3eef643..7cf62c9862 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -38620,6 +38620,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -38654,6 +38654,10 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private void processExternalUrl(int type, String url, CharacterStyle span, ChatMessageCell cell, boolean forceAlert, boolean forceNoIV) {
@@ -13,7 +13,7 @@ index 89c22232a4..9178e4fa83 100644
          try {
              String host = AndroidUtilities.getHostAuthority(url);
              if ((currentEncryptedChat == null || getMessagesController().secretWebpagePreview == 1) && getMessagesController().config.authDomains.get().contains(host)) {
-@@ -44458,6 +44462,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -44487,6 +44491,11 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private boolean openLinkInternally(String urlFinal, ChatMessageCell cell, CharacterStyle span, int fromMessageId, int fromMessageProgressType) {

@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-index 8feaf694a0..373a2f87b0 100644
+index b098f94260..5337b9e45e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 @@ -50,6 +50,8 @@ import android.view.animation.Interpolator;
@@ -11,7 +11,7 @@ index 8feaf694a0..373a2f87b0 100644
  import androidx.annotation.NonNull;
  import androidx.core.graphics.ColorUtils;
  import androidx.recyclerview.widget.RecyclerView;
-@@ -432,7 +434,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -436,7 +438,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
              MenuDrawable menuDrawable = (MenuDrawable) drawable;
              menuDrawable.setBackColor(actionBarColor);
              menuDrawable.setIconColor(itemsColor);
@@ -20,7 +20,7 @@ index 8feaf694a0..373a2f87b0 100644
              backButtonImageView.setColorFilter(new PorterDuffColorFilter(itemsColor, PorterDuff.Mode.SRC_IN));
          }
          if (mAlwaysApplyColorFilterToBackButton) {
-@@ -2022,7 +2024,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -2010,7 +2012,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                  Drawable drawable = backButtonImageView.getDrawable();
                  if (drawable instanceof BackDrawable) {
                      ((BackDrawable) drawable).setRotatedColor(color);
@@ -29,7 +29,7 @@ index 8feaf694a0..373a2f87b0 100644
                      backButtonImageView.setColorFilter(new PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN));
                  }
              }
-@@ -2035,7 +2037,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -2023,7 +2025,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                          ((BackDrawable) drawable).setColor(color);
                      } else if (drawable instanceof MenuDrawable) {
                          ((MenuDrawable) drawable).setIconColor(color);

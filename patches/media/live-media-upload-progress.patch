@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index e58f3e8aa4..0522b1dfa1 100644
+index 9c88221848..89b5a1722b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 @@ -264,6 +264,7 @@ public class MessageObject {
@@ -11,10 +11,10 @@ index e58f3e8aa4..0522b1dfa1 100644
      public long actionDeleteGroupEventId = -1;
      public HashSet<Integer> expandedQuotes;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 64e8421272..a0bc4d51a9 100644
+index 1a59ece7cd..bbd561b66f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -1291,6 +1291,24 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -1286,6 +1286,24 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
      AnimatedTextView.AnimatedTextDrawable animatedInfoLayout;
      AnimatedTextView.AnimatedTextDrawable animatedInfoLayout2;
      StaticLayout loadingProgressLayout;
@@ -39,7 +39,7 @@ index 64e8421272..a0bc4d51a9 100644
      private long loadingProgressLayoutHash;
      private int infoX;
      int infoWidth;
-@@ -15667,6 +15685,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -15633,6 +15651,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              lastLoadingSizeTotal = totalSize;
          }
          createLoadingProgressLayout(uploadedSize, totalSize);
@@ -47,7 +47,7 @@ index 64e8421272..a0bc4d51a9 100644
      }
  
      private void createLoadingProgressLayout(TLRPC.Document document) {
-@@ -23004,7 +23023,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -22967,7 +22986,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                          updatePlayingMessageProgress();
                      }
  
@@ -57,7 +57,7 @@ index 64e8421272..a0bc4d51a9 100644
                          boolean drawLoadingProgress;
                          float alpha = 0;
                          boolean drawDocTitleLayout;
-@@ -23046,10 +23066,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -23009,10 +23029,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                              } else {
                                  imageW = 0;
                              }
@@ -71,7 +71,7 @@ index 64e8421272..a0bc4d51a9 100644
                              } else {
                                  infoW = infoWidth;
                              }
-@@ -23077,7 +23097,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -23040,7 +23060,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                                  photoImage.setAlpha(wasAlpha);
                                  canvas.restore();
                                  canvas.drawRoundRect(rect, r, r, getThemedPaint(Theme.key_paint_chatTimeBackground));
@@ -80,7 +80,7 @@ index 64e8421272..a0bc4d51a9 100644
                                  canvas.scale(loadingProgressAlpha, loadingProgressAlpha, x1, y1);
                                  canvas.drawRoundRect(rect, r, r, getThemedPaint(Theme.key_paint_chatTimeBackground));
                              } else {
-@@ -23103,14 +23123,14 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -23066,14 +23086,14 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                                  noSoundCenterX += offset + size / 2;
                                  canvas.restore();
                              }
@@ -98,7 +98,7 @@ index 64e8421272..a0bc4d51a9 100644
                                  canvas.restore();
                              } else if (drawDocTitleLayout) {
                                  Theme.chat_infoPaint.setAlpha((int) (255 * controlsAlpha * alpha));
-@@ -23154,7 +23174,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -23117,7 +23137,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                      invalidate();
                  }
  
@@ -108,10 +108,10 @@ index 64e8421272..a0bc4d51a9 100644
                      animatingLoadingProgressProgress = 0f;
                  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 440e780e45..ded6ba290c 100644
+index 9b7189e79c..c78e96a7ac 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -24829,11 +24829,26 @@ public class ChatActivity extends BaseFragment implements
+@@ -24856,11 +24856,26 @@ public class ChatActivity extends BaseFragment implements
          } else if (id == NotificationCenter.fileNewChunkAvailable) {
              MessageObject messageObject = (MessageObject) args[0];
              long finalSize = (Long) args[3];

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 1dac62ada7..f0335cadcc 100644
+index e378fee1ee..9b21a95033 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -416,7 +416,11 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -417,7 +417,11 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          for (final int index : TABS_ORDER) {
              final GlassTabView view = tabs[index];
  

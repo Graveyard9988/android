@@ -108,7 +108,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE051 | ios-style design | active | compact bottom bar, compact header pill with adjustable avatar placement, ios input bar, taller chat list rows, message menu as a card over a blurred chat, unread counter on the header back button - *inspired by iOs_pop_up (Gabiitha)* |
 | FE052 | liquid glass controls | active | live preview, separate ios bottom-bar transparency, and a reset for glass settings - *inspired by LiquidGram and Easygram* |
 | FE053 | ios glass details | active | a brief highlight on the selected tab, denser glass behind message actions, and a soft blur under the chat header |
-| FE054 | ios profile | active | header colored from the avatar when no profile color is set (auto, vivid, dark, muted palettes), tinted page and cards, round action buttons with labels underneath, equalizer in the music pill and an avatar pulse to the beat, gifts in draggable floating bubbles - *inspired by iOS Profile V2 (@nufxa)* |
+| FE054 | ios profile | replaced | Telegram 13.4.6's native redesign with entiny icons is available under Profile → New profile design (2026-12-08) |
 | FE055 | ios message menu gestures | active | open the ios-style message menu on long press, with selection moved to a Select item, and slide your finger to an action - *inspired by iOS Message Menu (@nufxa)* |
 | FE056 | themes & chrome | active | standalone amoled, Tele Material You colors for Monet themes, liquid-glass refraction, tint and blur strength, avatar corner radius, action button colors, chat input text size, optional font scaling for messages |
 | FE057 | adjustable backdrop blur behind message menus -… | active | adjustable backdrop blur behind message menus - *inspired by NagramXF* |
@@ -347,7 +347,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 | FI053 | community display modes | inherited | 🐶 community display modes: regular / open on avatar long-tap / invisible |
 | FI054 | "select all" in the chat selection three-dot menu | inherited | "select all" in the chat selection three-dot menu (selects all loaded chats in the current folder tab) |
 | FI216 | news in the navigation drawer | inherited | 🐶 news item, opens the news feed as a standalone page |
-| FI217 | remembered news feed | inherited | 🐶 news tab remembers the last selected feed (for you / added) |
+| FI217 | remembered news feed | upstream | Telegram 13.4.6 remembers the last selected feed (For You / Added) in News settings (2026-12-08) |
 | FI218 | news reactions and comments | inherited | 🐶 news: interactive reactions bar and comments button under expanded posts |
 | FI219 | save not yet downloaded media | inherited | "Save to Gallery" / "Save to Downloads" for not yet downloaded media (downloads first, also in albums and selection mode) |
 | FI220 | disable telemetry | inherited | 🐶 disable telemetry (read metrics and feed events; likes/dislikes still go) |
@@ -444,7 +444,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 | FI135 | edit text messages that are still sending | inherited | 🐶 edit text messages that are still sending: the queued request is rewritten in place (keeps order), or the edit is applied right after the send lands |
 | FI136 | hide "send as" picker | inherited | hide "send as" picker (long-tap stickers button to reveal) |
 | FI137 | round recorder: | inherited | round recorder:<br>· zoom slider below the video feed<br>· keep zoom on pinch release<br>· gentler exponential zoom curve (like in normal camera apps)<br>· toggle to disable dual-camera mode<br>· 640p output and up to 4 Mbps bitrate in recorder settings |
-| FI138 | stock experimental voice/round recorder settings visible… | inherited | stock experimental voice/round recorder settings visible in release builds |
+| FI138 | stock experimental voice/round recorder settings visible… | upstream | available through the stock debug menu in release builds since Telegram 13.4.6 (2026-12-08) |
 
 ### photo viewer
 
@@ -1012,7 +1012,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E454 | settings-title-lifecycle | active | cancel the settings title animation when its views are cleared |  |
 | E455 | cast-button-crash | active | fix a crash when opening a video on devices where AppCompat fails its vector drawable check |  |
 | E456 | attach-menu-hide | active | hides the camera preview, record button and attach tabs from the attach menu |  |
-| E457 | ios-profile | active | add an iOS-style profile with an avatar backdrop, tinted page, round actions, music equalizer… |  |
+| E457 | ios-profile | replaced | add an iOS-style profile with an avatar backdrop, tinted page, round actions, music equalizer… | replaced with Telegram 13.4.6's native profile redesign (2026-12-08) |
 | E458 | ios-message-menu-gestures | merged | open the iOS-style message menu on long press and pick its actions by sliding | squashed into a bigger patch (2026-12-01, 0f2c59ac8) |
 | E459 | null-entities-guard | active | guard against messages without a formatting list |  |
 | E460 | profile-name-marquee | merged | stop the profile name marquee once the name fits again, and fade the scrolling name next to a… | squashed into `entiny/auto-marquee` (2026-12-05) |
@@ -1054,6 +1054,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E496 | reply-swipe-both-ways | active | let a message be swiped either way to reply |  |
 | E497 | ghost-content-reads | active | apply ghost mode chat exceptions to listened and viewed marks in private chats and small groups |  |
 | E498 | forward-pro-sheet | active | use the share sheet for configurable Forward Pro entry points and send options | restores FE115 with a new implementation (2026-12-08) |
+| E499 | native-profile-icons | active | use entiny icons for the redesigned profile actions and music pill |  |
 
 ### patches: inugram (549)
 
@@ -1489,7 +1490,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | I428 | settings-camera-button-clip | active | fix settings camera button clipping on fractional density |  |
 | I429 | settings-header-avatar | active | fix settings avatar resolution |  |
 | I430 | animated-avatars | active | add animated avatar controls to power saving |  |
-| I431 | experimental-settings-in-release | active | show stock "experimental" settings in release builds |  |
+| I431 | experimental-settings-in-release | upstream | show stock "experimental" settings in release builds | Telegram 13.4.6 moved these settings to its debug menu and removed the flag (2026-12-08) |
 | I432 | attach-sheet-ime-insets | dropped | fix chat dropping keyboard insets while attach sheet dismissal is deferred | gone after a rebase or sync (2026-10-26, 631eb5f80) |
 | I433 | round-recorder-ae-lock-toggle | removed | round recorder: AE lock button ignored the setting it was toggling | telegram removed the old camera engine (2026-12-01, 2548327e2) |
 | I434 | article-sheet-observers-leak | active | fix instant view sheets never unregistering observers |  |
@@ -1603,7 +1604,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | I542 | news-feed-offthread-messages | active | build news feed messages off the main thread |  |
 | I543 | news-post-text-redraw | active | stop animated emoji redrawing whole news posts every frame |  |
 | I544 | disable-telemetry | active | toggle to disable news read metrics and feed events |  |
-| I545 | news-remember-feed | active | remember the selected news feed |  |
+| I545 | news-remember-feed | upstream | remember the selected news feed | Telegram 13.4.6 saves the tab in News settings (2026-12-08) |
 | I546 | news-hide-tabs-on-scroll | active | hide bottom tabs while scrolling the news feed |  |
 | I547 | news-post-bottom-gap | active | fix the empty space under the newest post opened from news |  |
 | I548 | news-post-footer | active | reactions bar and comments button under expanded news posts |  |

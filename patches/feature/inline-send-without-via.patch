@@ -20,7 +20,7 @@ index 95663960b5..af7f2410f3 100644
                          notifyDataSetChanged();
                          delegate.needChangePanelVisibility(true);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 24a7ad4531..4e3edb69f8 100644
+index 8070709407..b7bfb95d20 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -388,6 +388,7 @@ import desu.inugram.helpers.chat.ChatHelper;
@@ -55,7 +55,7 @@ index 24a7ad4531..4e3edb69f8 100644
          }
      };
  
-@@ -7696,6 +7712,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -7713,6 +7729,9 @@ public class ChatActivity extends BaseFragment implements
                      return;
                  }
                  TLRPC.BotInlineResult result = (TLRPC.BotInlineResult) object;
@@ -65,7 +65,7 @@ index 24a7ad4531..4e3edb69f8 100644
                  if (currentEncryptedChat != null) {
                      int error = 0;
                      if (result.send_message instanceof TLRPC.TL_botInlineMessageMediaAuto && "game".equals(result.type)) {
-@@ -7780,6 +7799,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -7797,6 +7816,10 @@ public class ChatActivity extends BaseFragment implements
                  int len = mentionContainer.getAdapter().getResultLength();
                  return ChatHelper.maybeHandleMentionLongTap(this, chatActivityEnterView, (TLRPC.User) object, start, len);
              }
@@ -76,7 +76,7 @@ index 24a7ad4531..4e3edb69f8 100644
              if (!mentionContainer.getAdapter().isLongClickEnabled()) {
                  return false;
              }
-@@ -13319,7 +13342,24 @@ public class ChatActivity extends BaseFragment implements
+@@ -13340,7 +13363,24 @@ public class ChatActivity extends BaseFragment implements
          }
      }
  
@@ -101,7 +101,7 @@ index 24a7ad4531..4e3edb69f8 100644
          if (mentionContainer == null) {
              return;
          }
-@@ -13329,6 +13369,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -13350,6 +13390,10 @@ public class ChatActivity extends BaseFragment implements
          params.put("query_id", "" + result.query_id);
          params.put("bot", "" + uid);
          params.put("bot_name", mentionContainer.getAdapter().getContextBotName());
@@ -113,7 +113,7 @@ index 24a7ad4531..4e3edb69f8 100644
          chatActivityEnterView.setFieldText("");
          hideFieldPanel(false);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index d4bd9d94d1..f84aeda146 100644
+index 1a6c57f0f0..2204f60e95 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 @@ -3020,6 +3020,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat

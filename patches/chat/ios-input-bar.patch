@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index b51da4c46d..28762d8d0b 100644
+index cc9a49faf1..0ef0b79759 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -439,6 +439,8 @@ public class ChatActivity extends BaseFragment implements
@@ -11,7 +11,7 @@ index b51da4c46d..28762d8d0b 100644
  
      private final ReferenceList<View> glassAttachedViews = new ReferenceList<>();
      private final ReferenceList<BlurredBackgroundDrawable> glassAttachedDrawables = new ReferenceList<>();
-@@ -3773,6 +3775,18 @@ public class ChatActivity extends BaseFragment implements
+@@ -3784,6 +3786,18 @@ public class ChatActivity extends BaseFragment implements
                  return super.getBackgroundColor();
              }
          };
@@ -30,7 +30,7 @@ index b51da4c46d..28762d8d0b 100644
  
          if (textSelectionHelper == null) {
              Timer.Task t1 = Timer.start(t, "new ChatActivityTextSelectionHelper");
-@@ -8225,6 +8239,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -8240,6 +8254,10 @@ public class ChatActivity extends BaseFragment implements
              public void setVisibility(int visibility) {
                  super.setVisibility(visibility);
                  bottomViewsVisibilityController.setViewVisible(MESSAGE_INPUT_CONTAINER, visibility == VISIBLE, getMeasuredWidth() > 0 && !restoringFirstViewPageVisibility);
@@ -41,7 +41,7 @@ index b51da4c46d..28762d8d0b 100644
                  updateEnterViewGestureExclusionRects();
              }
  
-@@ -8446,7 +8464,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -8461,7 +8479,10 @@ public class ChatActivity extends BaseFragment implements
          chatActivityEnterView.setViewParentForEmoji(chatInputInAppContainer);
          checkSendButtonBlockedByTyping(false);
  
@@ -53,7 +53,7 @@ index b51da4c46d..28762d8d0b 100644
  
          int chatListIndex = contentView.indexOfChild(chatListView);
          chatListIndex = chatListIndex < 0 ? contentView.getChildCount() : (chatListIndex + 1);
-@@ -50023,6 +50044,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -50051,6 +50072,12 @@ public class ChatActivity extends BaseFragment implements
          if (blurredBackgroundColorProviderWhite != null) {
              blurredBackgroundColorProviderWhite.updateColors();
          }
@@ -67,7 +67,7 @@ index b51da4c46d..28762d8d0b 100644
          if (chatActivityEnterView != null) {
              chatActivityEnterView.updateColors();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 13372af9c3..17195cbde0 100644
+index a89339aa85..3d3684bb07 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 @@ -260,6 +260,9 @@ public class ChatActivityEnterView extends FrameLayout implements
@@ -513,7 +513,7 @@ index 13372af9c3..17195cbde0 100644
          boolean result = super.drawChild(canvas, child, drawingTime);
          if (clip) {
              canvas.restore();
-@@ -7339,6 +7485,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -7337,6 +7483,7 @@ public class ChatActivityEnterView extends FrameLayout implements
      @Override
      protected void onDraw(Canvas canvas) {
          drawBackground(canvas, true);
@@ -521,8 +521,8 @@ index 13372af9c3..17195cbde0 100644
      }
  
      public void drawBackground(Canvas canvas, boolean withComposeShadowDrawable) {
-@@ -7371,10 +7518,102 @@ public class ChatActivityEnterView extends FrameLayout implements
-         }
+@@ -7360,10 +7507,102 @@ public class ChatActivityEnterView extends FrameLayout implements
+         canvas.drawRect(0, bottom, getWidth(), getHeight(), backgroundPaint);
      }
  
 +    public boolean isIosButtonPlacement() {
@@ -625,7 +625,7 @@ index 13372af9c3..17195cbde0 100644
          }
          return getMeasuredHeight() - top;
      }
-@@ -7546,6 +7785,11 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -7535,6 +7774,11 @@ public class ChatActivityEnterView extends FrameLayout implements
          };
          messageSendPreview.setOnDismissListener(di -> {
              messageSendPreview = null;
@@ -637,7 +637,7 @@ index 13372af9c3..17195cbde0 100644
          });
  
          final boolean containsSendMessage = audioToSendMessageObject != null || messageEditText != null && !TextUtils.isEmpty(messageEditText.getText());
-@@ -8906,6 +9150,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8895,6 +9139,9 @@ public class ChatActivityEnterView extends FrameLayout implements
              }
          }
          shownAiButton = show;
@@ -647,7 +647,7 @@ index 13372af9c3..17195cbde0 100644
          aiButton.setVisibility(View.VISIBLE);
          aiButton.animate()
              .alpha(show ? 1.0f : 0.0f)
-@@ -8913,6 +9160,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8902,6 +9149,7 @@ public class ChatActivityEnterView extends FrameLayout implements
              .scaleY(show ? 1.0f : 0.6f)
              .setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT)
              .setDuration(420)
@@ -655,7 +655,7 @@ index 13372af9c3..17195cbde0 100644
              .withEndAction(() -> {
                  if (!show) {
                      aiButton.setVisibility(View.GONE);
-@@ -8970,7 +9218,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8959,7 +9207,7 @@ public class ChatActivityEnterView extends FrameLayout implements
      }
      private void showRichButton(boolean show_) {
          final boolean dictating = dictation != null && dictation.isActive(); // [DICTATION] no expand button during voice-to-text
@@ -664,7 +664,7 @@ index 13372af9c3..17195cbde0 100644
  
          if (shownRichButton == show) return;
          shownRichButton = show;
-@@ -9020,6 +9268,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -9009,6 +9257,7 @@ public class ChatActivityEnterView extends FrameLayout implements
              preferences.edit().putBoolean(isChannel ? "currentModeVideoChannel" : "currentModeVideo", visible).apply();
          }
          audioVideoSendButton.setState(isInVideoMode() ? ChatActivityEnterViewAnimatedIconView.State.VIDEO : ChatActivityEnterViewAnimatedIconView.State.VOICE, animated);
@@ -672,7 +672,7 @@ index 13372af9c3..17195cbde0 100644
          audioVideoSendButton.setContentDescription(getString(isInVideoMode() ? R.string.AccDescrVideoMessage : R.string.AccDescrVoiceMessage));
          audioVideoButtonContainer.setContentDescription(dictHold() ? getString(R.string.AccDescrHoldToDictate) : getString(isInVideoMode() ? R.string.AccDescrVideoMessage : R.string.AccDescrVoiceMessage)); // [DICT-HOLD]
          dictPinRecordPanel(); // [DICT-HOLD] dictation ⇄ round video
-@@ -10740,6 +10989,10 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -10729,6 +10978,10 @@ public class ChatActivityEnterView extends FrameLayout implements
          return slowModeTimer > 0 && editingMessageObject == null ? slowModeButton.getText() : null;
      }
  
@@ -683,7 +683,7 @@ index 13372af9c3..17195cbde0 100644
      private void updateSlowModeText() {
          int serverTime = ConnectionsManager.getInstance(currentAccount).getCurrentTime();
          AndroidUtilities.cancelRunOnUIThread(updateSlowModeRunnable);
-@@ -10770,6 +11023,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -10759,6 +11012,7 @@ public class ChatActivityEnterView extends FrameLayout implements
              if (delegate != null) {
                  delegate.onUpdateSlowModeButton(slowModeButton, false, slowModeButton.getText());
              }
@@ -691,7 +691,7 @@ index 13372af9c3..17195cbde0 100644
              AndroidUtilities.runOnUIThread(updateSlowModeRunnable = this::updateSlowModeText, 100);
          } else {
              slowModeTimer = 0;
-@@ -10982,17 +11236,19 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -10971,17 +11225,19 @@ public class ChatActivityEnterView extends FrameLayout implements
  
      private boolean resizeForTopViewLastShow;
      private void resizeForTopView(boolean show) {
@@ -716,7 +716,7 @@ index 13372af9c3..17195cbde0 100644
          if (stickersExpanded) {
              if (searchingType == 0) {
                  setStickersExpanded(false, true, false);
-@@ -11085,6 +11341,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -11074,6 +11330,7 @@ public class ChatActivityEnterView extends FrameLayout implements
          sendPlainEnabled = true;
          sendRoundEnabled = true;
          sendVoiceEnabled = true;
@@ -724,7 +724,7 @@ index 13372af9c3..17195cbde0 100644
  
          if (chat != null) {
              audioVideoButtonContainerForbidden = !(ChatObject.canSendVoice(chat) || (ChatObject.canSendRoundVideo(chat) && hasRecordVideo));
-@@ -11103,6 +11360,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -11092,6 +11349,9 @@ public class ChatActivityEnterView extends FrameLayout implements
          } else if (userFull != null) {
              audioVideoButtonContainerForbidden = userFull.voice_messages_forbidden;
              userInfo = userFull;
@@ -734,7 +734,7 @@ index 13372af9c3..17195cbde0 100644
          }
          // [DICT-HOLD] forbidden voice → the dictation button where a model for the keyboard's languages exists; round
          // videos, where allowed (a group may forbid voices only), stay the button's other mode
-@@ -11122,11 +11382,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -11111,11 +11371,9 @@ public class ChatActivityEnterView extends FrameLayout implements
  
          audioVideoButtonContainer.setAlpha(audioVideoButtonContainerForbidden ? 0.5f : 1.0f);
          audioVideoButtonContainer.invalidate();
@@ -747,7 +747,7 @@ index 13372af9c3..17195cbde0 100644
          if (!sendRoundEnabled && currentModeVideo) {
              currentModeVideo = false;
          }
-@@ -11135,11 +11393,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -11124,11 +11382,7 @@ public class ChatActivityEnterView extends FrameLayout implements
              currentModeVideo = MessagesController.getGlobalMainSettings().getBoolean("currentModeVideo", false);
          }
          if (!sendVoiceEnabled && !currentModeVideo && !dictHoldMode) { // [DICT-HOLD] the voice slot dictates: it stays
@@ -760,7 +760,7 @@ index 13372af9c3..17195cbde0 100644
          }
          if (dictHoldMode && !dictVideoAllowed) currentModeVideo = false; // [DICT-VOICE] video messages are forbidden too: always the voice flow
          setRecordVideoButtonVisible(currentModeVideo, false);
-@@ -11186,6 +11440,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -11175,6 +11429,9 @@ public class ChatActivityEnterView extends FrameLayout implements
  
      public void onResume() {
          isPaused = false;
@@ -770,7 +770,7 @@ index 13372af9c3..17195cbde0 100644
          // [VOICE-FIELD-KEEP] a paused voice restored in this chat brings its field text back (the draft may land a bit later)
          if (org.telegram.ui.VoiceLive.VoiceLive.isFieldMode()) {
              for (long d : new long[]{150, 500, 1200}) {
-@@ -11314,6 +11571,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -11303,6 +11560,7 @@ public class ChatActivityEnterView extends FrameLayout implements
          }
          if (slowModeButton != null) {
              slowModeButton.setPremiumMode(ChatObject.isPossibleRemoveChatRestrictionsByBoosts(chatInfo));
@@ -778,7 +778,7 @@ index 13372af9c3..17195cbde0 100644
          }
          if (ChatObject.isIgnoredChatRestrictionsForBoosters(chatInfo)) {
              return;
-@@ -11359,11 +11617,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -11348,11 +11606,7 @@ public class ChatActivityEnterView extends FrameLayout implements
              currentModeVideo = false;
          }
          if (!sendVoiceEnabled && !currentModeVideo) {
@@ -791,7 +791,7 @@ index 13372af9c3..17195cbde0 100644
          }
          setRecordVideoButtonVisible(currentModeVideo, false);
      }
-@@ -12624,7 +12878,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -12613,7 +12867,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                          attachButtonAnimator = null;
                      }
  
@@ -800,7 +800,7 @@ index 13372af9c3..17195cbde0 100644
                          runningAnimation2 = new AnimatorSet();
                          ArrayList<Animator> animators = new ArrayList<>();
                          animators.add(ObjectAnimator.ofFloat(attachLayout, ATTACH_LAYOUT_ALPHA, 0.0f));
-@@ -12704,6 +12958,11 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -12693,6 +12947,11 @@ public class ChatActivityEnterView extends FrameLayout implements
                          animators.add(ObjectAnimator.ofFloat(cancelBotButton, View.SCALE_Y, 0.1f));
                          animators.add(ObjectAnimator.ofFloat(cancelBotButton, View.ALPHA, 0.0f));
                      }
@@ -812,7 +812,7 @@ index 13372af9c3..17195cbde0 100644
                      animators.add(ObjectAnimator.ofFloat(slowModeButton, View.SCALE_X, 1.0f));
                      animators.add(ObjectAnimator.ofFloat(slowModeButton, View.SCALE_Y, 1.0f));
                      animators.add(ObjectAnimator.ofFloat(slowModeButton, View.ALPHA, 1.0f));
-@@ -12761,7 +13020,12 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -12750,7 +13009,12 @@ public class ChatActivityEnterView extends FrameLayout implements
                          expandStickersButton.setAlpha(0.0f);
                          expandStickersButton.setVisibility(GONE);
                      }
@@ -826,7 +826,7 @@ index 13372af9c3..17195cbde0 100644
                          attachLayout.setVisibility(GONE);
                          if (delegate != null && getVisibility() == VISIBLE) {
                              delegate.onAttachButtonHidden();
-@@ -12805,7 +13069,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -12794,7 +13058,7 @@ public class ChatActivityEnterView extends FrameLayout implements
              } else {
                  color = getThemedColor(Theme.key_chat_messagePanelSend);
              }
@@ -835,7 +835,7 @@ index 13372af9c3..17195cbde0 100644
  
              if (color != sendButtonBackgroundColor) {
                  sendButtonBackgroundColor = color;
-@@ -12826,7 +13090,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -12815,7 +13079,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                          runningAnimation2 = null;
                      }
  
@@ -844,7 +844,7 @@ index 13372af9c3..17195cbde0 100644
                          runningAnimation2 = new AnimatorSet();
                          ArrayList<Animator> animators = new ArrayList<>();
                          animators.add(ObjectAnimator.ofFloat(attachLayout, ATTACH_LAYOUT_ALPHA, 0.0f));
-@@ -12903,6 +13167,11 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -12892,6 +13156,11 @@ public class ChatActivityEnterView extends FrameLayout implements
                          animators.add(ObjectAnimator.ofFloat(expandStickersButton, View.SCALE_Y, 0.1f));
                          animators.add(ObjectAnimator.ofFloat(expandStickersButton, View.ALPHA, 0.0f));
                      }
@@ -856,7 +856,7 @@ index 13372af9c3..17195cbde0 100644
                      if (slowModeButton.getVisibility() == VISIBLE) {
                          animators.add(ObjectAnimator.ofFloat(slowModeButton, View.SCALE_X, 0.1f));
                          animators.add(ObjectAnimator.ofFloat(slowModeButton, View.SCALE_Y, 0.1f));
-@@ -12995,7 +13264,12 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -12984,7 +13253,12 @@ public class ChatActivityEnterView extends FrameLayout implements
                          expandStickersButton.setAlpha(0.0f);
                          expandStickersButton.setVisibility(GONE);
                      }
@@ -870,7 +870,7 @@ index 13372af9c3..17195cbde0 100644
                          attachLayout.setVisibility(GONE);
                          if (delegate != null && getVisibility() == VISIBLE) {
                              delegate.onAttachButtonHidden();
-@@ -13309,6 +13583,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -13298,6 +13572,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                  }
  
                  audioVideoButtonContainer.setVisibility(VISIBLE);
@@ -878,7 +878,7 @@ index 13372af9c3..17195cbde0 100644
                  runningAnimation = new AnimatorSet();
                  runningAnimationType = 2;
  
-@@ -13350,6 +13625,13 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -13339,6 +13614,13 @@ public class ChatActivityEnterView extends FrameLayout implements
                      @Override
                      public void onAnimationEnd(Animator animation) {
                          if (animation.equals(runningAnimation)) {
@@ -892,7 +892,7 @@ index 13372af9c3..17195cbde0 100644
                              setSlowModeButtonVisible(false);
                              runningAnimation = null;
                              runningAnimationType = 0;
-@@ -13357,6 +13639,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -13346,6 +13628,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                              if (audioVideoButtonContainer != null) {
                                  audioVideoButtonContainer.setVisibility(VISIBLE);
                              }
@@ -900,7 +900,7 @@ index 13372af9c3..17195cbde0 100644
                          }
                      }
  
-@@ -13391,6 +13674,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -13380,6 +13663,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                  audioVideoSendButton.setScaleY(1.0f);
                  audioVideoSendButton.setAlpha(1.0f);
                  audioVideoButtonContainer.setVisibility(VISIBLE);
@@ -908,7 +908,7 @@ index 13372af9c3..17195cbde0 100644
                  if (attachLayout != null) {
                      if (getVisibility() == VISIBLE) {
                          delegate.onAttachButtonShow();
-@@ -13439,20 +13723,29 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -13428,20 +13712,29 @@ public class ChatActivityEnterView extends FrameLayout implements
  
      private void setSlowModeButtonVisible(boolean visible) {
          slowModeButton.setVisibility(visible ? VISIBLE : GONE);
@@ -940,7 +940,7 @@ index 13372af9c3..17195cbde0 100644
          if (isStories && isLiveComment) {
              layoutParams.rightMargin = dp(suggestButtonVisible ? 50 : 2) + Math.max(0, sendButton.width() - dp(DEFAULT_HEIGHT));
          } else if ((attachVisible == 1 || attachVisible == 2/* && layoutParams.rightMargin != dp(2)*/) && !dictTypingIntoField()) {
-@@ -13499,7 +13792,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -13488,7 +13781,9 @@ public class ChatActivityEnterView extends FrameLayout implements
          View inu_menuBtn = desu.inugram.helpers.chat.ChatInputMenuHelper.getMenuButton(this);
          if (inu_menuBtn != null) {
              boolean hasScheduled = scheduledButton != null && scheduledButton.getTag() != null;
@@ -951,7 +951,7 @@ index 13372af9c3..17195cbde0 100644
          }
      }
  
-@@ -15258,12 +15553,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -15247,12 +15542,7 @@ public class ChatActivityEnterView extends FrameLayout implements
              botKeyboardView.updateColors();
          }
          // emojiButton / deleteRichDraftButton / sendOutlineView icon colors are ThemeBind bindings
@@ -965,7 +965,7 @@ index 13372af9c3..17195cbde0 100644
          final int selectorColor = getThemedColor(Theme.key_listSelector);
          if (!emojiSelectorApplied || selectorColor != lastEmojiSelectorColor) {
              emojiSelectorApplied = true;
-@@ -15322,6 +15612,54 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -15311,6 +15601,54 @@ public class ChatActivityEnterView extends FrameLayout implements
          }
      }
  
@@ -1020,7 +1020,7 @@ index 13372af9c3..17195cbde0 100644
      private void updateRecordedDeleteIconColors() {
          int dotColor = getThemedColor(Theme.key_chat_recordedVoiceDot);
          int background = getThemedColor(Theme.key_chat_messagePanelBackground);
-@@ -19572,7 +19910,8 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -19561,7 +19899,8 @@ public class ChatActivityEnterView extends FrameLayout implements
      @Override
      protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
          int wasHeight = textFieldContainer.getMeasuredHeight();
@@ -1030,7 +1030,7 @@ index 13372af9c3..17195cbde0 100644
              botCommandsMenuButton.measure(widthMeasureSpec, heightMeasureSpec);
              ((MarginLayoutParams) emojiButton.getLayoutParams()).leftMargin = dp(10) + (botCommandsMenuButton == null ? 0 : botCommandsMenuButton.getMeasuredWidth());
              if (deleteRichDraftButton != null) {
-@@ -19636,6 +19975,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -19625,6 +19964,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                  view.animate()
                      .translationY(0)
                      .setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT).setDuration(420)
@@ -1038,7 +1038,7 @@ index 13372af9c3..17195cbde0 100644
                      .start();
              }
              if (aiHint != null) {
-@@ -19783,7 +20123,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -19772,7 +20112,7 @@ public class ChatActivityEnterView extends FrameLayout implements
          emojiButtonPaddingAlpha = progress;
          updateEmojiButtonParams();
          emojiButton.setTranslationX(-leftPadding);
@@ -1047,7 +1047,7 @@ index 13372af9c3..17195cbde0 100644
          if (recordDeleteImageView != null) {
              recordDeleteImageView.setTranslationX(-leftPadding);
          }
-@@ -19938,7 +20278,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -19927,7 +20267,7 @@ public class ChatActivityEnterView extends FrameLayout implements
      private void updateAttachLayoutParams() {
          updateAttachButtonTranslationX();
          if (attachLayout != null) {
@@ -1056,7 +1056,7 @@ index 13372af9c3..17195cbde0 100644
              attachLayout.setAlpha(SystemClock.uptimeMillis() < clipHoldUntil ? 0f : attachLayoutAlpha * attachLayoutPaddingAlpha); // [CLIP-WITH-MIC] hold
              attachLayout.setVisibility(attachLayout.getAlpha() > 0 ? View.VISIBLE : View.GONE);
              if (attachButton != null && isStories) {
-@@ -19956,6 +20296,10 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -19945,6 +20285,10 @@ public class ChatActivityEnterView extends FrameLayout implements
  
      private void updateAttachButtonTranslationX() {
          if (attachButton == null || VoiceRecorderHelper.isMovedToAttach()) return;
@@ -1067,7 +1067,7 @@ index 13372af9c3..17195cbde0 100644
          attachButton.setTranslationX(VoiceRecorderHelper.attachTranslationXOffset() + attachLayoutPaddingTranslationX + attachLayoutTranslationX + clipReturnDx + (sendButton != null ? (
              -Math.max(0, sendButton.width() - dp(DEFAULT_HEIGHT + 12)) * sendButton.getAlpha()
          ) : 0));
-@@ -20358,7 +20702,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -20347,7 +20691,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                  if (left > 0) postInvalidateDelayed(left + 16);
              }
              // user 11-25: no halo around the send button while Always-AI rewrites (aiFx.drawGlow)
@@ -1076,7 +1076,7 @@ index 13372af9c3..17195cbde0 100644
                  canvas.drawRoundRect(backgroundRect, dp(RADIUS), dp(RADIUS), backgroundPaint);
              } else if (inu_isFilled()) {
                  canvas.drawCircle(getMeasuredWidth() - getMeasuredHeight() / 2f, getMeasuredHeight() / 2f, dp(RADIUS), backgroundPaint);
-@@ -20475,7 +20819,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -20464,7 +20808,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                      blurredBackgroundDrawable.draw(canvas);
                  }
  
@@ -1085,7 +1085,7 @@ index 13372af9c3..17195cbde0 100644
                      canvas.drawPath(path, backgroundPaint);
                  }
                  canvas.clipPath(path);
-@@ -20616,6 +20960,15 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -20605,6 +20949,15 @@ public class ChatActivityEnterView extends FrameLayout implements
          }
  
          private BlurredBackgroundDrawable blurredBackgroundDrawable;
@@ -1101,7 +1101,7 @@ index 13372af9c3..17195cbde0 100644
  
          public void setBlurredBackgroundDrawable(BlurredBackgroundDrawable blurredBackgroundDrawable) {
              this.blurredBackgroundDrawable = blurredBackgroundDrawable;
-@@ -20623,6 +20976,10 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -20612,6 +20965,10 @@ public class ChatActivityEnterView extends FrameLayout implements
              this.blurredBackgroundDrawable.setPadding(dp(4));
          }
  
@@ -1112,7 +1112,7 @@ index 13372af9c3..17195cbde0 100644
          public boolean newCounterPos;
  
          public int width() {
-@@ -20657,10 +21014,29 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -20646,10 +21003,29 @@ public class ChatActivityEnterView extends FrameLayout implements
  
          private int drawableColor, inactiveDrawableColor, drawableInverseColor;
  
@@ -1144,7 +1144,7 @@ index 13372af9c3..17195cbde0 100644
              if (color != drawableColor || c != inactiveDrawableColor || inverseColor != drawableInverseColor) {
                  drawableColor = color;
                  inactiveDrawableColor = c;
-@@ -20669,7 +21045,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -20658,7 +21034,9 @@ public class ChatActivityEnterView extends FrameLayout implements
                  inactiveDrawable.setColorFilter(new PorterDuffColorFilter(Color.argb(0xb4, Color.red(c), Color.green(c), Color.blue(c)), PorterDuff.Mode.SRC_IN));
                  drawableInverse.setColorFilter(new PorterDuffColorFilter(inverseColor, PorterDuff.Mode.SRC_IN));
              }
@@ -1155,7 +1155,7 @@ index 13372af9c3..17195cbde0 100644
                  backgroundPaint.setColor(Theme.getColor(Theme.key_chat_messagePanelSend, resourcesProvider));
              } else if (shouldDrawBackground()) {
                  backgroundPaint.setColor(getFillColor());
-@@ -20737,7 +21115,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -20726,7 +21104,7 @@ public class ChatActivityEnterView extends FrameLayout implements
          private static final int RADIUS = 19;
  
          private void checkBackgroundRect() {
@@ -1164,7 +1164,7 @@ index 13372af9c3..17195cbde0 100644
              final float height = dpf2(38);
              final float width = lerp(
                  Math.max(height, dpf2(10 + 10) + priceText.getCurrentWidth()),
-@@ -20926,7 +21304,8 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -20915,7 +21293,8 @@ public class ChatActivityEnterView extends FrameLayout implements
              (animatorTopViewVisibility.getValue() ? 1 : 0):
              animatorTopViewVisibility.getFloatValue();
  

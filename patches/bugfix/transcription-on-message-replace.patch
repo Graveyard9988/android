@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 07b7286208..e688e6d444 100644
+index 572d007d8e..eb72b5a7f0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -28755,6 +28755,15 @@ public class ChatActivity extends BaseFragment implements
+@@ -28782,6 +28782,15 @@ public class ChatActivity extends BaseFragment implements
                          messageObject.messageOwner.attachPath = old.messageOwner.attachPath;
                          messageObject.attachPathExists = old.attachPathExists;
                          messageObject.mediaExists = old.mediaExists;

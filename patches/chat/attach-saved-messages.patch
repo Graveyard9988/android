@@ -24,10 +24,10 @@ index 8281c8bec1..d991bdac74 100644
          String path;
          if (entry.thumbPath != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 1a780bfd46..edf0aa9d58 100644
+index f299709968..14b7673492 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -15249,8 +15249,18 @@ public class ChatActivity extends BaseFragment implements
+@@ -15270,8 +15270,18 @@ public class ChatActivity extends BaseFragment implements
      public void didSelectFiles(ArrayList<String> files, String caption, ArrayList<TLRPC.MessageEntity> captionEntities, ArrayList<MessageObject> fmessages, boolean notify, int scheduleDate, int scheduleRepeatPeriod, long effectId, boolean invertMedia, long payStars) {
          fillEditingMediaWithCaption(caption, null);
          if (checkSlowModeAlert()) {
@@ -47,7 +47,7 @@ index 1a780bfd46..edf0aa9d58 100644
                  params.sendMessageChatArguments = getMessageChatSendParams();
                  params.invert_media = invertMedia;
                  params.payStars = payStars;
-@@ -15259,7 +15269,13 @@ public class ChatActivity extends BaseFragment implements
+@@ -15280,7 +15290,13 @@ public class ChatActivity extends BaseFragment implements
                  SendMessagesHelper.getInstance(currentAccount).sendMessage(params);
                  caption = null;
              }

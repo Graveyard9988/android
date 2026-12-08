@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index fcf8e2ef42..04e38d68a3 100644
+index 61d9696969..b3c4210335 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 @@ -2113,9 +2113,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
@@ -31,7 +31,7 @@ index fcf8e2ef42..04e38d68a3 100644
      }
  
      int topMessageTopicStartIndex;
-@@ -6095,7 +6092,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -6097,7 +6094,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                  stringBuilder = SpannableStringBuilder.valueOf(mess);
              }
              if (applyThumbs) {
@@ -41,10 +41,10 @@ index fcf8e2ef42..04e38d68a3 100644
          } else if (captionMessage != null && captionMessage.caption != null) {
              MessageObject message = captionMessage;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index cd0d4b18eb..0ec3ca7f9d 100644
+index 746bf273e4..10337835d4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -12923,7 +12923,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -12944,7 +12944,7 @@ public class ChatActivity extends BaseFragment implements
          }
  
          final float paddingBottom;
@@ -53,7 +53,7 @@ index cd0d4b18eb..0ec3ca7f9d 100644
              paddingBottom = AndroidUtilities.navigationBarHeight;
          } else {
              paddingBottom = blurredViewBottomOffset + dp(NonIslandHelper.chatElements() ? 3 : 9 + 7)
-@@ -47586,7 +47586,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -47614,7 +47614,7 @@ public class ChatActivity extends BaseFragment implements
                  removeTag.setColorKeys(Theme.key_color_red, Theme.key_color_red);
                  popupLayout.addView(removeTag);
                  scrimPopupContainerLayout.addView(popupLayout);
@@ -62,7 +62,7 @@ index cd0d4b18eb..0ec3ca7f9d 100644
                  final boolean canDeleteReactions = ChatObject.canUserDoAdminAction(currentChat, ChatObject.ACTION_DELETE_MESSAGES)
                      && (reaction.count > 1 || !reaction.chosen);
  
-@@ -48776,7 +48776,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -48804,7 +48804,7 @@ public class ChatActivity extends BaseFragment implements
              parentChatActivity.checkUi_messagesSearchListPadding();
          }
  

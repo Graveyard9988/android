@@ -32,7 +32,7 @@ index ebee685438..416eefb5a8 100644
              NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.playerDidStartPlaying, this);
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index bc8bda5b74..ef48ad08a6 100644
+index 79b6ddf772..f50163e834 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 @@ -10645,6 +10645,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 5ae9a833b7..8714d2cb85 100644
+index 68bd249662..e98c409eaa 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -1167,6 +1167,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -1168,6 +1168,9 @@ public class MessagesController extends BaseController implements NotificationCe
              if (alwaysShow.contains(dialogId)) {
                  return true;
              }
@@ -13,10 +13,10 @@ index 5ae9a833b7..8714d2cb85 100644
                  return false;
              }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 0789ec4126..877c1c0a0e 100644
+index 1f8cb88db2..0134330167 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3966,7 +3966,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3946,7 +3946,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      FiltersListBottomSheet sheet = new FiltersListBottomSheet(DialogsActivity.this, selectedDialogs);
                      sheet.setDelegate((filter, checked) -> {
                          ArrayList<Long> alwaysShow = FiltersListBottomSheet.getDialogsCount(DialogsActivity.this, filter, selectedDialogs, true, false);
@@ -27,7 +27,7 @@ index 0789ec4126..877c1c0a0e 100644
                              int currentCount;
                              if (filter != null) {
                                  currentCount = filter.alwaysShow.size();
-@@ -3984,6 +3986,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3964,6 +3966,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                                  for (int a = 0; a < selectedDialogs.size(); a++) {
                                      filter.neverShow.add(selectedDialogs.get(a));
                                      filter.alwaysShow.remove(selectedDialogs.get(a));
@@ -35,7 +35,7 @@ index 0789ec4126..877c1c0a0e 100644
                                  }
                                  FilterCreateActivity.saveFilterToServer(filter, filter.flags, filter.name, filter.entities, filter.title_noanimate, filter.color, filter.alwaysShow, filter.neverShow, filter.pinnedDialogs, false, false, true, true, false, DialogsActivity.this, null);
                                  long did;
-@@ -4001,7 +4004,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3981,7 +3984,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                                      for (int a = 0; a < alwaysShow.size(); a++) {
                                          filter.neverShow.remove(alwaysShow.get(a));
                                      }
@@ -51,7 +51,7 @@ index 0789ec4126..877c1c0a0e 100644
                                      FilterCreateActivity.saveFilterToServer(filter, filter.flags, filter.name, filter.entities, filter.title_noanimate, filter.color, filter.alwaysShow, filter.neverShow, filter.pinnedDialogs, false, false, true, true, false, DialogsActivity.this, null);
                                  }
                                  long did;
-@@ -4041,6 +4051,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -4021,6 +4031,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                              Long did = neverShow.get(a);
                              filter.alwaysShow.remove(did);
                              filter.pinnedDialogs.delete(did);
@@ -59,7 +59,7 @@ index 0789ec4126..877c1c0a0e 100644
                          }
                          if (filter.isChatlist()) {
                              filter.neverShow.clear();
-@@ -10378,7 +10389,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10354,7 +10365,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
          }
          if (addToFolderItem != null) {

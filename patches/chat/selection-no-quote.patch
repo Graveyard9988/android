@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index cbc1cca74c..bdecc71f32 100644
+index f3c44bcbcc..b3ea955652 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -8326,6 +8326,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -8341,6 +8341,10 @@ public class ChatActivity extends BaseFragment implements
          actionsButtonsLayout = new ChatActivityActionsButtonsLayout(context, resourceProvider, blurredBackgroundButtonsColorProvider, glassBackgroundDrawableFactory);
          actionsButtonsLayout.setForwardButtonOnClickListener(v -> openForward(false));
          actionsButtonsLayout.setReplyButtonOnClickListener(v -> {
@@ -13,7 +13,7 @@ index cbc1cca74c..bdecc71f32 100644
              MessageObject messageObject = null;
              for (int a = 1; a >= 0; a--) {
                  if (messageObject == null && selectedMessagesIds[a].size() != 0) {
-@@ -20662,6 +20666,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -20689,6 +20693,9 @@ public class ChatActivity extends BaseFragment implements
                      }
                      if (actionsButtonsLayout != null) {
                          actionsButtonsLayout.setForwardButtonEnabled(cantForwardMessagesCount == 0 || noforwards, true);
@@ -23,7 +23,7 @@ index cbc1cca74c..bdecc71f32 100644
                      }
                      forwardButtonAnimation.playTogether(animators);
                      forwardButtonAnimation.setDuration(100);
-@@ -20683,6 +20690,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -20710,6 +20717,9 @@ public class ChatActivity extends BaseFragment implements
                      }
                      if (actionsButtonsLayout != null) {
                          actionsButtonsLayout.setForwardButtonEnabled(cantForwardMessagesCount == 0 || noforwards, false);
@@ -33,7 +33,7 @@ index cbc1cca74c..bdecc71f32 100644
                      }
                  }
                  if (saveItem != null) {
-@@ -20769,7 +20779,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -20796,7 +20806,11 @@ public class ChatActivity extends BaseFragment implements
                              }
                          }
                      }

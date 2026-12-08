@@ -11,10 +11,10 @@ index b7ce6a6500..6615c3d2d2 100644
              url = uri.getHost();
              return checkHostForPunycode(url);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
-index 6b0697122b..3a6357bd85 100644
+index a13caa253e..74b975d4df 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
-@@ -1786,7 +1786,7 @@ public class AlertsCreator {
+@@ -1788,7 +1788,7 @@ public class AlertsCreator {
      public static void showOpenUrlAlert(Context context, String url, boolean punycode, boolean tryTelegraph, boolean ask, boolean forceNotInternalForApps, long inlineReturn, Browser.Progress progress, @Nullable TLRPC.WebPage webPage, Theme.ResourcesProvider resourcesProvider) {
          if (!AndroidUtilities.isContextSafe(context)) return;
          final String scheme = url == null ? null : Uri.parse(url).getScheme();

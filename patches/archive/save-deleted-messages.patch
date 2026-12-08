@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index a6be36e04b..b1b0c99cfc 100644
+index 24129b9f67..8274570f0d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -7424,13 +7424,21 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -7486,13 +7486,21 @@ public class MessagesController extends BaseController implements NotificationCe
          deleteMessages(messages, randoms, encryptedChat, dialogId, forAll, mode, cacheOnly, taskId, taskRequest, topicId, false, 0);
      }
  
@@ -25,7 +25,7 @@ index a6be36e04b..b1b0c99cfc 100644
              }
              messages = new ArrayList<>(messages.subList(0, 100));
          }
-@@ -7479,10 +7487,10 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -7541,10 +7549,10 @@ public class MessagesController extends BaseController implements NotificationCe
                  } else {
                      markDialogMessageAsDeleted(dialogId, messages);
                  }
@@ -38,7 +38,7 @@ index a6be36e04b..b1b0c99cfc 100644
          } else {
              if (taskRequest instanceof TLRPC.TL_channels_deleteMessages) {
                  channelId = ((TLRPC.TL_channels_deleteMessages) taskRequest).channel.channel_id;
-@@ -17066,6 +17074,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -17131,6 +17139,7 @@ public class MessagesController extends BaseController implements NotificationCe
                          messagesArr = new ArrayList<>();
                      }
                      messagesArr.add(message);
@@ -212,7 +212,7 @@ index 31fdbe16ba..e855f05882 100644
  
                              MessagesController.getInstance(currentAccount).deleteMessagesByPush(dialogId, ids, channel_id);
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 37d10ba366..6afef1ccb8 100644
+index 9d9c24548e..741b42c11f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 @@ -1708,7 +1708,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
@@ -225,10 +225,10 @@ index 37d10ba366..6afef1ccb8 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 1df05546b7..480dc0b4c4 100644
+index fed9fab334..d801903cb1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -3254,7 +3254,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -3248,7 +3248,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
      }
  
      private boolean checkDateMotionEvent(MotionEvent event) {
@@ -237,7 +237,7 @@ index 1df05546b7..480dc0b4c4 100644
              return false;
          }
          int x = (int) getEventX(event);
-@@ -3272,7 +3272,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -3266,7 +3266,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                  if (timePressed) {
                      timePressed = false;
                      playSoundEffect(SoundEffectConstants.CLICK);
@@ -248,7 +248,7 @@ index 1df05546b7..480dc0b4c4 100644
                      invalidate();
                      result = true;
                  }
-@@ -6406,6 +6408,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -6405,6 +6407,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                  currentMessageObject.richLayout.detach(this);
              }
              currentMessageObject = messageObject;
@@ -256,7 +256,7 @@ index 1df05546b7..480dc0b4c4 100644
              currentMessagesGroup = groupedMessages;
              wasAllChats = isAllChats;
              lastTime = -2;
-@@ -24220,6 +24223,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -24183,6 +24186,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
  
      @Override
      public void setAlpha(float alpha) {
@@ -265,10 +265,10 @@ index 1df05546b7..480dc0b4c4 100644
              invalidate();
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0dd29eea4c..003f5b2c34 100644
+index aaf7209809..8a5fcd5ec4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -24088,6 +24088,19 @@ public class ChatActivity extends BaseFragment implements
+@@ -24115,6 +24115,19 @@ public class ChatActivity extends BaseFragment implements
              ArrayList<Integer> sentMessages = null;
              if (args.length > 6) sentMessages = (ArrayList<Integer>) args[6];
              boolean movedToScheduled = args.length > 4 && (boolean) args[4] || sentMessages != null && !sentMessages.isEmpty();
@@ -289,10 +289,10 @@ index 0dd29eea4c..003f5b2c34 100644
              MessageObject conversionMessage = null;
              boolean conversion = false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
-index 7f721d362b..6b0697122b 100644
+index 6117492ccd..a13caa253e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
-@@ -7780,7 +7780,7 @@ public class AlertsCreator {
+@@ -7782,7 +7782,7 @@ public class AlertsCreator {
                              if (mergeDialogId != 0 && selectedMessage.messageOwner.peer_id != null && selectedMessage.messageOwner.peer_id.chat_id == -mergeDialogId) {
                                  thisDialogId = mergeDialogId;
                              }
@@ -301,7 +301,7 @@ index 7f721d362b..6b0697122b 100644
                          } else {
                              for (int a = 1; a >= 0; a--) {
                                  ids = new ArrayList<>();
-@@ -7797,7 +7797,7 @@ public class AlertsCreator {
+@@ -7799,7 +7799,7 @@ public class AlertsCreator {
                                          }
                                      }
                                  }
@@ -310,7 +310,7 @@ index 7f721d362b..6b0697122b 100644
                                  selectedMessages[a].clear();
                              }
                          }
-@@ -8115,7 +8115,7 @@ public class AlertsCreator {
+@@ -8117,7 +8117,7 @@ public class AlertsCreator {
                      thisDialogId = mergeDialogId;
                  }
                  if (!ids.isEmpty()) {
@@ -319,7 +319,7 @@ index 7f721d362b..6b0697122b 100644
                  }
                  for (MessageObject msg: ephemeralMessages) {
                      MessagesController.getInstance(currentAccount).deleteEphemeralMessage(thisDialogId, topicId, msg);
-@@ -8136,7 +8136,7 @@ public class AlertsCreator {
+@@ -8138,7 +8138,7 @@ public class AlertsCreator {
                              }
                          }
                      }

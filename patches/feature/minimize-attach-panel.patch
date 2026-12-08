@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 2a187cfff0..41779ed257 100644
+index 732058eab3..8723d14e72 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -14457,8 +14457,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -14478,8 +14478,11 @@ public class ChatActivity extends BaseFragment implements
              chatAttachAlert.setMaxSelectedPhotos(-1, true);
          }
          chatAttachAlert.enableDefaultMode();
@@ -16,7 +16,7 @@ index 2a187cfff0..41779ed257 100644
          chatAttachAlert.parentThemeDelegate = themeDelegate;
          showDialog(chatAttachAlert);
      }
-@@ -31669,6 +31672,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -31703,6 +31706,7 @@ public class ChatActivity extends BaseFragment implements
      public void onResume() {
          super.onResume();
          checkShowBlur(false);
@@ -25,7 +25,7 @@ index 2a187cfff0..41779ed257 100644
          if (wasPaused && currentUser != null && currentUser.bot && chatMode == MODE_DEFAULT) {
              // the chat was kept open (back stack, app in background): the bot's description is not pushed by the server
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index dfef475007..6250fd07a9 100644
+index 59ee42b04b..b8f207d720 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 @@ -733,6 +733,7 @@ public class ChatActivityEnterView extends FrameLayout implements
@@ -50,10 +50,10 @@ index dfef475007..6250fd07a9 100644
              attachButton.setScaleType(ImageView.ScaleType.CENTER);
              ThemeBind.colorFilter(attachButton, Theme.key_glass_defaultIcon, resourcesProvider, PorterDuff.Mode.MULTIPLY);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-index b0d7485f6b..0a9a9e8d25 100644
+index 195676cc3e..e3178de712 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -7862,6 +7862,8 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -7854,6 +7854,8 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
              resetForOpen();
              resetKeyboardMetrics();
          }
@@ -62,7 +62,7 @@ index b0d7485f6b..0a9a9e8d25 100644
          writeButton.setEffect(effectId = 0);
          botButtonWasVisible = false;
          botButtonProgressWasVisible = false;
-@@ -9000,6 +9002,28 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -8992,6 +8994,28 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
          scheduleDatePicker = picker != null ? picker.create() : null;
      }
      protected boolean allowPassConfirmationAlert = false;
@@ -91,7 +91,7 @@ index b0d7485f6b..0a9a9e8d25 100644
  
      public void dismiss(boolean passConfirmationAlert) {
          if (passConfirmationAlert) {
-@@ -9029,7 +9053,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -9021,7 +9045,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                  return;
              }
              confirmationAlertShown = true;
@@ -100,7 +100,7 @@ index b0d7485f6b..0a9a9e8d25 100644
                  new AlertDialog.Builder(baseFragment.getParentActivity(), resourcesProvider)
                      .setTitle(getString(R.string.DiscardSelectionAlertTitle))
                      .setMessage(getString(R.string.DiscardSelectionAlertMessage))
-@@ -9045,8 +9069,16 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -9037,8 +9061,16 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                          if (dismissPrompt == di) {
                              dismissPrompt = null;
                          }

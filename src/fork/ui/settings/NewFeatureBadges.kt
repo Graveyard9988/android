@@ -9,7 +9,7 @@ object NewFeatureBadges {
         "voice-enhance",
         "bottom-tabs-open",
         "settings-web-links",
-        "ios-profile-open",
+        "profile-new-design",
         "ios-message-menu-trigger",
         "ios-message-menu-swipe",
         "ghost-live-anonymous",

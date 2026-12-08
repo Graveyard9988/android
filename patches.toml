@@ -28,7 +28,7 @@ message = "remove play services stuff only available for official apps\n"
 [patches."misc/settings-ui.patch"]
 author = "alina sireneva alina@tei.su"
 date = "2026-04-09T03:23:55+03:00"
-message = "settings ui\n"
+message = "settings ui"
 
 [patches."misc/defaults.patch"]
 author = "alina sireneva alina@tei.su"
@@ -493,7 +493,7 @@ message = "prevent web preview from being limited to 6 lines for twitter-like we
 [patches."feature/chats-long-tap-folders.patch"]
 author = "alina sireneva alina@tei.su"
 date = "2026-04-29T16:53:25+03:00"
-message = "show folders as a menu when long-tapping the \"Chats\" tab in the main page\n"
+message = "show folders as a menu when long-tapping the \"Chats\" tab in the main page"
 
 [patches."debloat/disable-scrim-blur.patch"]
 author = "alina sireneva alina@tei.su"
@@ -568,7 +568,7 @@ message = "tweaks for the forwarded header: show time + compact one-line mode\n"
 [patches."debloat/profile-photo-blur.patch"]
 author = "alina sireneva alina@tei.su"
 date = "2026-05-11T20:53:33+02:00"
-message = "disable profile photo blur, replacing it with a simple fade gradient\n"
+message = "disable profile photo blur, replacing it with a simple fade gradient"
 
 [patches."bugfix/reaction-sending-race.patch"]
 author = "alina sireneva alina@tei.pet"
@@ -778,7 +778,7 @@ message = "use AUDIOFOCUS_GAIN_TRANSIENT for voice/round when \"pause music on m
 [patches."feature/md3-sections.patch"]
 author = "alina sireneva alina@tei.su"
 date = "2026-05-28T22:18:07+04:00"
-message = "md3-style sections redesign\n"
+message = "md3-style sections redesign"
 
 [patches."debloat/quick-share.patch"]
 author = "alina sireneva alina@tei.su"
@@ -1263,7 +1263,7 @@ message = "Handle tg://settings deeplinks in chat messages and enlarge the AI st
 [patches."translation/translator.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-10-08T15:09:30+03:00"
-message = "Translation providers, language controls and banner preferences\n"
+message = "Translation providers, language controls and banner preferences"
 
 [patches."appearance/colorful-icons-and-popups.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
@@ -2485,11 +2485,6 @@ author = "Dubzer me@dubzer.dev"
 date = "2026-10-21T09:28:11+04:00"
 message = "add animated avatar controls to power saving"
 
-[patches."misc/experimental-settings-in-release.patch"]
-author = "alina sireneva alina@tei.pet"
-date = "2026-10-21T10:49:16+04:00"
-message = "show stock \"experimental\" settings in release builds"
-
 [patches."bugfix/suggest-photo-notification.patch"]
 author = "alina sireneva alina@tei.pet"
 date = "2026-10-22T06:23:45+04:00"
@@ -3385,11 +3380,6 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-11-26T20:27:47+02:00"
 message = "Hides the camera preview, record button and attach tabs from the attach menu."
 
-[patches."profile/ios-profile.patch"]
-author = "Oleksii Kulinich entaytion@gmail.com"
-date = "2026-11-29T10:44:06+02:00"
-message = "Add an iOS-style profile with an avatar backdrop, tinted page, round actions, music equalizer and gift bubbles."
-
 [patches."chat/incoming-album-time-width.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-11-30T19:22:03+02:00"
@@ -3514,11 +3504,6 @@ message = "fix: animated emoji redrawing whole news posts every frame"
 author = "alina sireneva alina@tei.pet"
 date = "2026-12-04T20:32:36+04:00"
 message = "disable telemetry: read metrics and feed events"
-
-[patches."feature/news-remember-feed.patch"]
-author = "alina sireneva alina@tei.pet"
-date = "2026-12-04T21:29:07+04:00"
-message = "feat: remember selected news feed"
 
 [patches."feature/news-hide-tabs-on-scroll.patch"]
 author = "alina sireneva alina@tei.pet"
@@ -3649,3 +3634,8 @@ message = "Name the chat of a content read so ghost exceptions apply to it."
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-08T15:30:45+02:00"
 message = "Add an optional Forward Pro sheet to the standard forward flow."
+
+[patches."profile/native-profile-icons.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-08T17:37:29+02:00"
+message = "Use entiny icons for the redesigned profile actions and music pill."

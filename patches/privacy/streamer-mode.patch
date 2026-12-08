@@ -134,10 +134,10 @@ index 1514086609..942a94d7ae 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java
-index 7c5caaa11a..199d5121d8 100644
+index 2594fa8b15..2fd5fb0c4b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java
-@@ -1514,6 +1514,9 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
+@@ -1579,6 +1579,9 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
      @Override
      public void onCreate(Bundle savedInstanceState) {
          super.onCreate(savedInstanceState);
@@ -148,7 +148,7 @@ index 7c5caaa11a..199d5121d8 100644
          NotificationCenter.getGlobalInstance().addWeakObserver(this, NotificationCenter.emojiLoaded);
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java
-index 530a446a07..a6dddbefa1 100644
+index 179d8066dd..318b7c0db3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java
 @@ -1532,6 +1532,9 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet, d
@@ -176,10 +176,10 @@ index 43e1272251..039ef5dd77 100644
              try {
                  getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 927f2b6b3d..462dd6cacf 100644
+index 008302a3be..0b3dcce0b4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -21486,7 +21486,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -21513,7 +21513,7 @@ public class ChatActivity extends BaseFragment implements
                  final boolean spam = isSpamMarkedDialog();
                  final boolean premium = !spam && getMessagesController().isPremiumUser(currentUser);
                  final TLRPC.EmojiStatus emojiStatus = !spam && !titleEmojiStatusHidden ? currentUser.emoji_status : null;
@@ -253,7 +253,7 @@ index fa35b36848..95e389c18d 100644
                  AndroidUtilities.logFlagSecure();
              }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index cc60b73c61..ab526d6675 100644
+index 2eff9ef574..88a42deb76 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 @@ -17849,6 +17849,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
@@ -267,10 +267,10 @@ index cc60b73c61..ab526d6675 100644
              windowView.setFocusable(false);
              containerView.setFocusable(false);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index b22fe809d2..40d08c9c81 100644
+index 95b6aba37b..c898767b9a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -7706,6 +7706,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -8242,6 +8242,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
  
          } else if (position == phoneRow || position == numberRow) {
              if (editRow(view, position)) return true;
@@ -278,7 +278,7 @@ index b22fe809d2..40d08c9c81 100644
  
              final TLRPC.User user = getMessagesController().getUser(userId);
              if (user == null || user.phone == null || user.phone.length() == 0 || getParentActivity() == null) {
-@@ -14136,6 +14137,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -14742,6 +14743,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                              text = LocaleController.getString(R.string.PhoneHidden);
                              phoneNumber = null;
                          }
@@ -289,7 +289,7 @@ index b22fe809d2..40d08c9c81 100644
                          isFragmentPhoneNumber = phoneNumber != null && phoneNumber.matches("888\\d{8}");
                          detailCell.setTextAndValue(text, LocaleController.getString(isFragmentPhoneNumber ? R.string.AnonymousNumber : R.string.PhoneMobile), false);
                      } else if (position == inu_idRow) {
-@@ -14228,7 +14233,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -14834,7 +14839,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      } else if (position == numberRow) {
                          TLRPC.User user = UserConfig.getInstance(currentAccount).getCurrentUser();
                          String value;
@@ -329,10 +329,10 @@ index b21ab9bdf2..f1c5f7830f 100644
          params.flags |= WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
          window.setAttributes(params);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index 4c5b557ad6..5caf8bc8a0 100644
+index 2abf36c2d4..791bbd6c0b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -557,7 +557,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -556,7 +556,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
          titleView.setText(Emoji.replaceEmoji(UserObject.getUserName(user), titleView.getPaint().getFontMetricsInt(), false));
          final StringBuilder sb = new StringBuilder();
          if (user != null) {
@@ -341,7 +341,7 @@ index 4c5b557ad6..5caf8bc8a0 100644
          }
          final String username = UserObject.getPublicUsername(user);
          if (username != null) {
-@@ -773,7 +773,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -772,7 +772,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                  }
              ));
              items.add(UItem.asShadow(null));

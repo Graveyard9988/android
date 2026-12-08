@@ -112,7 +112,7 @@ index d1d4d93202..77b29f8e89 100644
              checkNeedRebuild();
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java
-index 94b78a85a8..530a446a07 100644
+index 36f37e540c..179d8066dd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java
 @@ -86,7 +86,7 @@ import org.telegram.utils.glass.GlassEngine;
@@ -373,10 +373,10 @@ index 3fa7042628..8c58fe377f 100644
      public void onBackPressed() {
          if (actionBar != null && actionBar.isSearchFieldVisible()) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-index c6070ead9c..fde05a5a1e 100644
+index 90a1604388..9fe0ba8e21 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -8842,6 +8842,14 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -8834,6 +8834,14 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
          }
      }
  
@@ -424,10 +424,10 @@ index 3a63c34e24..60b05fc264 100644
      public void onBackPressed() {
          if (viewPager.getCurrentPosition() > 0) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
-index 65c2a91193..80a1d96b66 100644
+index 415cbf6e0b..de3d4b3c11 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
-@@ -2654,6 +2654,11 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -2627,6 +2627,11 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
          }
      }
  
@@ -456,10 +456,10 @@ index eb57ab8c5e..69d24ed36a 100644
      public void onBackPressed() {
          if (ContentPreviewViewer.getInstance().isVisible()) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftMessageBottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftMessageBottomSheet.java
-index cd40271626..eea31b354f 100644
+index cfe790ca38..e56b84c885 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftMessageBottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftMessageBottomSheet.java
-@@ -509,6 +509,11 @@ public class GiftMessageBottomSheet extends BottomSheet {
+@@ -508,6 +508,11 @@ public class GiftMessageBottomSheet extends BottomSheet {
          return false;
      }
  
@@ -530,7 +530,7 @@ index 94ab499755..2f676c61c6 100644
          } else if (Build.VERSION.SDK_INT >= 33) {
              if (onBackInvokedCallback == null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 5e8a953218..80f2a8beb8 100644
+index 3dee56038f..bba43dce52 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 @@ -347,7 +347,7 @@ import me.vkryl.core.reference.ReferenceList;

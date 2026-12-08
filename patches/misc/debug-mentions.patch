@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index c27abb6e03..46bdee1624 100644
+index a4b3e306be..17580c4d40 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -12076,6 +12076,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12139,6 +12139,9 @@ public class MessagesController extends BaseController implements NotificationCe
                      long dialogId = dialogsMentionsToUpdate.keyAt(a);
                      TLRPC.Dialog currentDialog = dialogs_dict.get(dialogId);
                      if (currentDialog != null) {
@@ -12,7 +12,7 @@ index c27abb6e03..46bdee1624 100644
                          currentDialog.unread_mentions_count = dialogsMentionsToUpdate.valueAt(a);
                          if (createdDialogMainThreadIds.contains(currentDialog.id)) {
                              getNotificationCenter().postNotificationName(NotificationCenter.updateMentionsCount, currentDialog.id, 0L, currentDialog.unread_mentions_count);
-@@ -12366,6 +12369,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12429,6 +12432,9 @@ public class MessagesController extends BaseController implements NotificationCe
                          }
                          currentDialog.unread_count = value.unread_count;
                          if (currentDialog.unread_mentions_count != value.unread_mentions_count) {
@@ -22,7 +22,7 @@ index c27abb6e03..46bdee1624 100644
                              currentDialog.unread_mentions_count = value.unread_mentions_count;
                              if (createdDialogMainThreadIds.contains(currentDialog.id)) {
                                  getNotificationCenter().postNotificationName(NotificationCenter.updateMentionsCount, currentDialog.id, 0L, currentDialog.unread_mentions_count);
-@@ -12572,6 +12578,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12635,6 +12641,9 @@ public class MessagesController extends BaseController implements NotificationCe
              return;
          }
          ArrayList<Integer> arrayList = new ArrayList<>();
@@ -32,7 +32,7 @@ index c27abb6e03..46bdee1624 100644
          if (messageObject.messageOwner.mentioned) {
              getMessagesStorage().markMentionMessageAsRead(-messageObject.messageOwner.peer_id.channel_id, messageObject.getId(), messageObject.getDialogId());
          }
-@@ -12606,6 +12615,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12669,6 +12678,9 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public void markMentionMessageAsRead(int mid, long channelId, long did) {
@@ -42,7 +42,7 @@ index c27abb6e03..46bdee1624 100644
          getMessagesStorage().markMentionMessageAsRead(-channelId, mid, did);
          if (channelId != 0) {
              TLRPC.TL_channels_readMessageContents req = new TLRPC.TL_channels_readMessageContents();
-@@ -12836,6 +12848,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12899,6 +12911,9 @@ public class MessagesController extends BaseController implements NotificationCe
          if (DialogObject.isEncryptedDialog(dialogId) || dialogId == getUserConfig().getClientUserId()) {
              return;
          }
@@ -52,7 +52,7 @@ index c27abb6e03..46bdee1624 100644
          getMessagesStorage().resetMentionsCount(dialogId, topicId, 0);
          TLRPC.TL_messages_readMentions req = new TLRPC.TL_messages_readMentions();
          req.peer = getInputPeer(dialogId);
-@@ -16983,6 +16998,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -17048,6 +17063,9 @@ public class MessagesController extends BaseController implements NotificationCe
                  stakeDiceInfo = ((TL_update.TL_updateEmojiGameInfo) baseUpdate).info;
              } else if (baseUpdate instanceof TL_update.TL_updateReadMessagesContents) {
                  TL_update.TL_updateReadMessagesContents update = (TL_update.TL_updateReadMessagesContents) baseUpdate;
@@ -62,7 +62,7 @@ index c27abb6e03..46bdee1624 100644
                  markContentAsReadMessagesDate = update.date;
                  if (markContentAsReadMessages == null) {
                      markContentAsReadMessages = new LongSparseArray<>();
-@@ -16995,6 +17013,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -17060,6 +17078,9 @@ public class MessagesController extends BaseController implements NotificationCe
                  ids.addAll(update.messages);
              } else if (baseUpdate instanceof TL_update.TL_updateChannelReadMessagesContents) {
                  TL_update.TL_updateChannelReadMessagesContents update = (TL_update.TL_updateChannelReadMessagesContents) baseUpdate;
@@ -213,10 +213,10 @@ index 555ebed54c..fa1e828be1 100644
                          LongSparseIntArray sparseArray = new LongSparseIntArray(1);
                          sparseArray.put(dialogId, mentionCountUpdate);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index b00b3f304f..9051f87f0b 100644
+index 1d0b1986f7..5f8c7f5ed3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -22253,6 +22253,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -22280,6 +22280,9 @@ public class ChatActivity extends BaseFragment implements
          } else if (first) {
              hasAllMentionsLocal = true;
          }
@@ -226,7 +226,7 @@ index b00b3f304f..9051f87f0b 100644
          if (load_type == 4) {
              startLoadFromMessageId = loaded_max_id;
  
-@@ -25224,6 +25227,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -25251,6 +25254,9 @@ public class ChatActivity extends BaseFragment implements
                  MessageObject currentMessage = messagesDict[0].get(mid);
                  if (currentMessage != null) {
                      currentMessage.setContentIsRead();
@@ -236,7 +236,7 @@ index b00b3f304f..9051f87f0b 100644
                      if (currentMessage.messageOwner.mentioned) {
                          newMentionsCount--;
                          if (newMentionsCount <= 0) {
-@@ -25708,6 +25714,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -25735,6 +25741,9 @@ public class ChatActivity extends BaseFragment implements
              long topicId = (Long) args[1];
              if (dialog_id == dialogId && this.getTopicId() == topicId) {
                  int count = (int) args[2];
@@ -246,7 +246,7 @@ index b00b3f304f..9051f87f0b 100644
                  if (newMentionsCount > count) {
                      newMentionsCount = count;
                      if (newMentionsCount <= 0) {
-@@ -27325,6 +27334,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -27352,6 +27361,9 @@ public class ChatActivity extends BaseFragment implements
  
                  if (threadMessageId == 0 || isTopic) {
                      if (obj.messageOwner.mentioned && obj.isContentUnread()) {
@@ -256,7 +256,7 @@ index b00b3f304f..9051f87f0b 100644
                          newMentionsCount++;
                      }
                  }
-@@ -27700,6 +27712,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -27727,6 +27739,9 @@ public class ChatActivity extends BaseFragment implements
                  }
                  if (threadMessageId == 0 || isTopic) {
                      if (!obj.isOut() && obj.messageOwner.mentioned && obj.isContentUnread()) {
@@ -266,7 +266,7 @@ index b00b3f304f..9051f87f0b 100644
                          newMentionsCount++;
                      }
                  }
-@@ -31606,6 +31621,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -31640,6 +31655,9 @@ public class ChatActivity extends BaseFragment implements
                  }
                  if (message != null && message.messageOwner != null && message.messageOwner.media_unread && message.messageOwner.mentioned) {
                      if (!message.isVoice() && !message.isRoundVideo()) {
@@ -276,7 +276,7 @@ index b00b3f304f..9051f87f0b 100644
                          newMentionsCount--;
                          if (newMentionsCount <= 0) {
                              newMentionsCount = 0;
-@@ -40206,6 +40224,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -40240,6 +40258,9 @@ public class ChatActivity extends BaseFragment implements
                  if (message != null && message.messageOwner != null && message.messageOwner.media_unread && message.messageOwner.mentioned) {
                      if (!inPreviewMode && chatMode == 0) {
                          if (!message.isVoice() && !message.isRoundVideo()) {
@@ -286,7 +286,7 @@ index b00b3f304f..9051f87f0b 100644
                              newMentionsCount--;
                              if (newMentionsCount <= 0) {
                                  newMentionsCount = 0;
-@@ -48765,6 +48786,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -48794,6 +48815,9 @@ public class ChatActivity extends BaseFragment implements
  
      private void loadLastUnreadMention() {
          wasManualScroll = true;
@@ -296,7 +296,7 @@ index b00b3f304f..9051f87f0b 100644
          if (hasAllMentionsLocal) {
              getMessagesStorage().getUnreadMention(dialog_id, getTopicId(), newMentionsCount, param -> {
                  if (param == 0) {
-@@ -48786,6 +48810,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -48815,6 +48839,9 @@ public class ChatActivity extends BaseFragment implements
              req.add_offset = newMentionsCount - 1;
              getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
                  TLRPC.messages_Messages res = (TLRPC.messages_Messages) response;

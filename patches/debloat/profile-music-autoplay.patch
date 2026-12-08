@@ -26,10 +26,10 @@ index 3d3f5c8330..6c82c899db 100644
          if (messageObject == null) {
              return false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index d8424432e6..b981a906b1 100644
+index 94bf990694..788f35409d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -3905,8 +3905,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -4366,8 +4366,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      MediaController.getInstance().currentSavedMusicList = savedMusicList;
                      MediaController.getInstance().getPlaylist().clear();
                      MediaController.getInstance().getPlaylist().addAll(savedMusicList.list);

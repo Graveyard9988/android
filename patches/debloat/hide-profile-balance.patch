@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index a3b0c81586..427822383d 100644
+index 311da6e7a7..76b3f16ef4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -11255,7 +11255,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11863,7 +11863,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          balanceDividerRow = -1;
          hasMusic = false;
          hasBalance = userId != 0 && userInfo != null && userInfo.wallet_card != null

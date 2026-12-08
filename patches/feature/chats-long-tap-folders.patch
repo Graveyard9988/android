@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 926ab54e24..1719d3b80a 100644
+index c5c976d7d8..5c968c256b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -6851,6 +6851,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -6827,6 +6827,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
      }
  
@@ -19,14 +19,15 @@ index 926ab54e24..1719d3b80a 100644
          for (int a = 0; a < viewPages.length; a++) {
              viewPages[a].listView.stopScroll();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 44002cafb3..1dac62ada7 100644
+index f9a99a05cc..e378fee1ee 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -398,10 +398,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -398,11 +398,11 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          tabs[INDEX_SETTINGS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.SETTINGS, R.string.Settings);
          tabs[INDEX_CALLS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CALLS, R.string.MainTabsCalls);
          tabs[INDEX_PROFILE] = GlassTabView.createAvatar(context, resourceProvider, currentAccount, R.string.MainTabsProfile);
 -        tabs[INDEX_CHATS].setOnLongClickListener(this::openFoldersSelector);
+         tabs[INDEX_NEWS].setOnLongClickListener(this::openNewsSettings);
          tabs[INDEX_CONTACTS].setOnLongClickListener(this::openContactsSelector);
          tabs[INDEX_CALLS].setOnLongClickListener(this::openCallsSelector);
          desu.inugram.helpers.LongPressDragMenuHelper.attach(tabs[INDEX_PROFILE], this::openAccountSelector);
@@ -34,7 +35,7 @@ index 44002cafb3..1dac62ada7 100644
  
          tabsView.addTabToIgnoreClick(tabs[INDEX_CHATS]);
          tabsView.addTabToIgnoreClick(tabs[INDEX_NEWS]);
-@@ -953,6 +953,16 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -969,6 +969,16 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          }
      }
  

@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index f1b45e5ccb..39d3108f01 100644
+index da956bb037..c582c554f2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 @@ -3443,6 +3443,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
@@ -11,10 +11,10 @@ index f1b45e5ccb..39d3108f01 100644
                          boolean isForumCell = localChat != null && localChat.forum && !isTopic;
                          if (localChat != null && (localChat.forum || localChat.monoforum && ChatObject.canManageMonoForum(currentAccount, localChat))) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 23f497a37f..e4db57713e 100644
+index 840e93e9c7..77ff10cd60 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -18005,6 +18005,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -18022,6 +18022,12 @@ public class ChatActivity extends BaseFragment implements
          invalidateChatListViewTopPadding();
          if (!firstLoading && !paused && !inPreviewMode && (chatMode == 0 || chatMode == MODE_SUGGESTIONS) && !getMessagesController().ignoreSetOnline) {
              int scheduledRead = 0;

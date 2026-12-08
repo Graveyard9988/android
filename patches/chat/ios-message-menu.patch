@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
-index 67d201a54e..1b1afee2fb 100644
+index cf8a69715f..78bf5f5bd8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
 @@ -476,11 +476,13 @@ public class ActionBarPopupWindow extends PopupWindow {
@@ -25,7 +25,7 @@ index 67d201a54e..1b1afee2fb 100644
                      if (shownFromBottom && !inu_pinning) {
                          final int height = getMeasuredHeight();
                          AndroidUtilities.rectTmp2.set(0, (int) (height * (1.0f - backScaleY)), (int) (getMeasuredWidth() * backScaleX), height);
-@@ -1166,4 +1167,4 @@ public class ActionBarPopupWindow extends PopupWindow {
+@@ -1227,4 +1228,4 @@ public class ActionBarPopupWindow extends PopupWindow {
              }
          }
      }
@@ -33,7 +33,7 @@ index 67d201a54e..1b1afee2fb 100644
 \ No newline at end of file
 +}
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 003f5b2c34..a48c8af78c 100644
+index 8a5fcd5ec4..6380c60936 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -1068,6 +1068,9 @@ public class ChatActivity extends BaseFragment implements
@@ -62,7 +62,7 @@ index 003f5b2c34..a48c8af78c 100644
              createMenu(view, true, false, x, y, false);
          }
  
-@@ -11693,6 +11698,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -11714,6 +11719,9 @@ public class ChatActivity extends BaseFragment implements
                      if (cell != null) {
                          cell.invalidate();
                      }
@@ -72,7 +72,7 @@ index 003f5b2c34..a48c8af78c 100644
                      setScrimView(null);
                      scrimViewTask = null;
                      scrimViewReaction = null;
-@@ -18982,6 +18990,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -19028,6 +19036,7 @@ public class ChatActivity extends BaseFragment implements
              if (messageMetricsView != null) {
                  messageMetricsView.setIsUserActive();
              }
@@ -80,7 +80,7 @@ index 003f5b2c34..a48c8af78c 100644
  
              float expandY;
              if (AndroidUtilities.isInMultiwindow || isInBubbleMode()) {
-@@ -19414,6 +19423,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -19460,6 +19469,11 @@ public class ChatActivity extends BaseFragment implements
                      }
                  } else {
                      float listTop = chatListView.getY() + chatListViewPaddingTop - chatListViewPaddingVisibleOffset - AndroidUtilities.dp(4);
@@ -92,7 +92,7 @@ index 003f5b2c34..a48c8af78c 100644
                      MessageObject.GroupedMessages scrimGroup;
                      if (scrimView instanceof ChatMessageCell) {
                          scrimGroup = ((ChatMessageCell) scrimView).getCurrentMessagesGroup();
-@@ -19512,6 +19526,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -19558,6 +19572,10 @@ public class ChatActivity extends BaseFragment implements
                          }
                          viewClipTop += clipTop;
                          viewClipBottom -= clipBottom;
@@ -103,7 +103,7 @@ index 003f5b2c34..a48c8af78c 100644
  
                          if (cell == null || !cell.getTransitionParams().animateBackgroundBoundsInner) {
                              viewClipLeft = Math.max(viewClipLeft, chatListView.getLeft() + child.getX());
-@@ -19716,6 +19734,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -19762,6 +19780,7 @@ public class ChatActivity extends BaseFragment implements
                          }
                          drawReactionsAfter.clear();
                      }
@@ -111,7 +111,7 @@ index 003f5b2c34..a48c8af78c 100644
                  }
  
                  if (scrimViewReaction == null && scrimViewAlpha < 1f) {
-@@ -32970,6 +32989,43 @@ public class ChatActivity extends BaseFragment implements
+@@ -33003,6 +33022,43 @@ public class ChatActivity extends BaseFragment implements
          return createMenu(v, single, listView, x, y, searchGroup, longpress, false);
      }
  
@@ -155,7 +155,7 @@ index 003f5b2c34..a48c8af78c 100644
      private boolean inu_needExpandReactions = false;
      public boolean inu_createMenuExpanded(View v, float x, float y) {
          inu_needExpandReactions = true;
-@@ -33184,7 +33240,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -33217,7 +33273,7 @@ public class ChatActivity extends BaseFragment implements
  
          // an on-chain offer's card has its Decline in this menu: a long press opens it too, not the selection mode
          final boolean onchainOfferCard = message.messageOwner != null && message.messageOwner.action instanceof TLRPC.TL_messageActionStarGiftOnchainOffer;
@@ -164,7 +164,7 @@ index 003f5b2c34..a48c8af78c 100644
              if (getParentActivity() == null) {
                  return false;
              }
-@@ -33371,10 +33427,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -33404,10 +33460,11 @@ public class ChatActivity extends BaseFragment implements
  
              updateScrimSourceBitmap();
  
@@ -179,7 +179,7 @@ index 003f5b2c34..a48c8af78c 100644
  
              boolean addGap = false;
  
-@@ -34549,7 +34606,20 @@ public class ChatActivity extends BaseFragment implements
+@@ -34582,7 +34639,20 @@ public class ChatActivity extends BaseFragment implements
              if (reactionsLayout != null) {
                  reactionsLayout.setParentLayout(scrimPopupContainerLayout);
              }
@@ -201,7 +201,7 @@ index 003f5b2c34..a48c8af78c 100644
                  @Override
                  public void dismiss() {
                      super.dismiss();
-@@ -34576,7 +34646,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -34609,7 +34679,8 @@ public class ChatActivity extends BaseFragment implements
  
                  @Override
                  public void dismiss(boolean animated) {
@@ -211,7 +211,7 @@ index 003f5b2c34..a48c8af78c 100644
                      if (finalReactionsLayout1 != null) {
                          finalReactionsLayout1.dismissParent(animated);
                      }
-@@ -34640,7 +34711,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -34673,7 +34744,7 @@ public class ChatActivity extends BaseFragment implements
              } else {
                  popupY = inBubbleMode ? 0 : AndroidUtilities.statusBarHeight;
              }
@@ -220,7 +220,7 @@ index 003f5b2c34..a48c8af78c 100644
                  popupY = ChatHelper.reserveMenuRoomAbove(scrimPopupContainerLayout, popupY);
              }
              final int finalPopupX = scrimPopupX = popupX;
-@@ -34651,10 +34722,21 @@ public class ChatActivity extends BaseFragment implements
+@@ -34684,10 +34755,21 @@ public class ChatActivity extends BaseFragment implements
                  if (scrimPopupWindow == null || fragmentView == null || scrimPopupWindow.isShowing() || !AndroidUtilities.isActivityRunning(getParentActivity())) {
                      return;
                  }
@@ -244,7 +244,7 @@ index 003f5b2c34..a48c8af78c 100644
                  }
                  AndroidUtilities.runOnUIThread(() -> {
                      if (scrimPopupWindowItems != null && scrimPopupWindowItems.length > 0 && scrimPopupWindowItems[0] != null) {
-@@ -34672,7 +34754,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -34705,7 +34787,7 @@ public class ChatActivity extends BaseFragment implements
              }
              chatListView.stopScroll();
              chatLayoutManager.setCanScrollVertically(false);
@@ -253,7 +253,7 @@ index 003f5b2c34..a48c8af78c 100644
              hideHints(false);
              if (topUndoView != null) {
                  topUndoView.hide(true, 1);
-@@ -43102,6 +43184,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -43135,6 +43217,7 @@ public class ChatActivity extends BaseFragment implements
  
          @Override
          public void didLongPress(ChatMessageCell cell, float x, float y) {
@@ -262,10 +262,10 @@ index 003f5b2c34..a48c8af78c 100644
              startMultiselect(chatListView.getChildAdapterPosition(cell));
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
-index 59453e1ac8..fde4719cb5 100644
+index b209ca4b6c..4db5c59416 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
-@@ -2270,7 +2270,7 @@ public class ItemOptions {
+@@ -2437,7 +2437,7 @@ public class ItemOptions {
          }
      }
  

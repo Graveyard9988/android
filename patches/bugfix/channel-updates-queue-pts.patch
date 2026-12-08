@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 682e26ceef..eeb7379112 100644
+index bde478b990..f5f36e10b8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -14547,6 +14547,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -14612,6 +14612,7 @@ public class MessagesController extends BaseController implements NotificationCe
              }
              if (updateState == 0) {
                  processUpdates(updates, true);

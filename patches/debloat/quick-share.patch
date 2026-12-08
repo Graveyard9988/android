@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index c60de7f1ee..93a2ef08be 100644
+index 51217fe892..dc21b3df21 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -10949,7 +10949,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -10948,7 +10948,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              } else if (sideButtonPressed) {
                  if (pressedSideButton != SIDE_BUTTON_SPONSORED_CLOSE &&
                      pressedSideButton != SIDE_BUTTON_SPONSORED_MORE &&

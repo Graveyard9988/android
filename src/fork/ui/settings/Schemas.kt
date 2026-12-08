@@ -101,6 +101,10 @@ object Schemas {
         "center-titles" to listOf("center-title-chats", "center-title-dialogs", "center-title-pages"),
         "non-island-ui" to listOf("non-island-folders-bar", "non-island-shared-media-tabs", "non-island-global-search", "non-island-chat-elements", "hide-fade-view"),
         "profile-photo-gradient-fade" to listOf("disable-profile-avatar-blur"),
+        "profile-new-design" to listOf(
+            "ios-profile-avatar-backdrop", "ios-profile-palette", "ios-profile-tinted-cards", "ios-profile-round-actions",
+            "ios-profile-lowercase-labels", "ios-profile-music-react", "ios-profile-avatar-pulse", "ios-profile-gift-bubbles",
+        ),
         "hide-stories" to listOf("hide-story-avatars", "disable-overscroll-story", "hide-repost-to-story", "hide-profile-story-button", "hide-profile-stories-tab", "hide-profile-menu-archived-stories"),
         "hide-profile" to listOf("hide-stars-rating", "hide-verification-badge", "hide-profile-colorful-background", "hide-gifts-around-avatar", "hide-profile-icons", "hide-profile-live-actions-button"),
         "hide-gifts" to listOf("hide-profile-gifts-tab", "hide-profile-gift-button", "hide-profile-menu-send-gift", "hide-gift-button-input", "hide-gift-cards-in-chat", "hide-gift-auctions-hint", "hide-giveaways"),
@@ -640,6 +644,14 @@ object Schemas {
 
     val PROFILE = schema("profile", R.string.InuProfilePage, R.drawable.entiny_profile_accounts, R.string.InuRootInterface) {
         section(R.string.InuUserProfile) {
+            custom(
+                "profile-new-design", R.string.InuNewProfileDesign,
+                build = { _, id -> UItem.asCheck(id, LocaleController.getString(R.string.InuNewProfileDesign)).setChecked(SharedConfig.profileNewDesign) },
+                click = { page, _ ->
+                    SharedConfig.toggleProfileNewDesign()
+                    page.refresh()
+                },
+            )
             toggle(InuConfig.PROFILE_PHOTO_GRADIENT_FADE, R.string.InuProfilePhotoGradientFade)
             toggle(InuConfig.REDUCE_PROFILE_MOTION, R.string.InuReduceProfileMotion)
             toggle(InuConfig.DISABLE_PROFILE_SCROLL_SNAP, R.string.InuDisableProfileScrollSnap)
@@ -666,43 +678,6 @@ object Schemas {
                 slug = "local-names",
             ) { LocalNamesSettingsActivity() }
             link(R.string.InuProfileInfoRowsOrder, R.drawable.entiny_profile_info_order, slug = "profile-info-rows-order") { ProfileInfoMenuOrderActivity() }
-        }
-        section(R.string.InuIosProfile) {
-            toggle(
-                InuConfig.IOS_PROFILE_AVATAR_BACKDROP, R.string.InuIosProfileAvatarBackdrop, R.string.InuIosProfileAvatarBackdropInfo,
-                onChange = { page, _ -> page.refresh() },
-            )
-            choice(
-                InuConfig.IOS_PROFILE_PALETTE, R.string.InuIosProfilePalette,
-                listOf(
-                    R.string.InuIosProfilePaletteAuto,
-                    R.string.InuIosProfilePaletteVivid,
-                    R.string.InuIosProfilePaletteDark,
-                    R.string.InuIosProfilePaletteMuted,
-                ),
-                visible = { InuConfig.IOS_PROFILE_AVATAR_BACKDROP.value },
-            )
-            toggle(InuConfig.IOS_PROFILE_TINTED_CARDS, R.string.InuIosProfileTintedCards, R.string.InuIosProfileTintedCardsInfo)
-            toggle(
-                InuConfig.IOS_PROFILE_ROUND_ACTIONS, R.string.InuIosProfileRoundActions, R.string.InuIosProfileRoundActionsInfo,
-                onChange = { page, on ->
-                    if (on) InuConfig.MATERIAL_PROFILE_ACTIONS.value = false
-                    page.refresh()
-                },
-            )
-            toggle(
-                InuConfig.IOS_PROFILE_LOWERCASE_LABELS, R.string.InuIosProfileLowercaseLabels, R.string.InuIosProfileLowercaseLabelsInfo,
-                visible = { InuConfig.IOS_PROFILE_ROUND_ACTIONS.value },
-            )
-            toggle(
-                InuConfig.IOS_PROFILE_MUSIC_REACT, R.string.InuIosProfileMusicReact, R.string.InuIosProfileMusicReactInfo,
-                onChange = { page, _ -> page.refresh() },
-            )
-            toggle(
-                InuConfig.IOS_PROFILE_AVATAR_PULSE, R.string.InuIosProfileAvatarPulse, R.string.InuIosProfileAvatarPulseInfo,
-                visible = { InuConfig.IOS_PROFILE_MUSIC_REACT.value },
-            )
-            toggle(InuConfig.IOS_PROFILE_GIFT_BUBBLES, R.string.InuIosProfileGiftBubbles, R.string.InuIosProfileGiftBubblesInfo)
         }
         section(R.string.InuAccountsSection) {
             toggle(InuConfig.SETTINGS_SHOW_ACCOUNTS, R.string.InuSettingsShowAccounts)

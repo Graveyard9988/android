@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index e6b715c6f5..a422f9e464 100644
+index 28dc4e11db..b252e6e98d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 @@ -4447,14 +4447,12 @@ public class ChatActivityEnterView extends FrameLayout implements
@@ -76,7 +76,7 @@ index e6b715c6f5..a422f9e464 100644
                                      return true;
                                  }
                                  if (recordingAudioVideo && isInScheduleMode()) {
-@@ -17166,6 +17158,10 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -17155,6 +17147,10 @@ public class ChatActivityEnterView extends FrameLayout implements
                          }
                          return;
                      }
@@ -87,7 +87,7 @@ index e6b715c6f5..a422f9e464 100644
                      AlertsCreator.ensurePaidMessageConfirmation(currentAccount, dialog_id, 1, stars -> {
                          Runnable runnable = () -> {
                              if (stickersExpanded) {
-@@ -17508,6 +17504,10 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -17497,6 +17493,10 @@ public class ChatActivityEnterView extends FrameLayout implements
          if (isInScheduleMode() && scheduleDate == 0) {
              AlertsCreator.createScheduleDatePickerDialog(parentActivity, parentFragment.getDialogId(), (n, s, r) -> onStickerSelected(sticker, query, parent, sendAnimationData, clearsInputField, n, s, r), resourcesProvider);
          } else {

@@ -75,10 +75,10 @@ index 882d6f4b07..76e330bffa 100644
          }
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
-index 6e54896466..5468c920ed 100644
+index 7bb995bd9e..43f933b2d8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
-@@ -2182,7 +2182,6 @@ public class ItemOptions {
+@@ -2349,7 +2349,6 @@ public class ItemOptions {
  
      private View.OnTouchListener hoverReleaseListener;
      private View hoveredItem;
@@ -86,7 +86,7 @@ index 6e54896466..5468c920ed 100644
  
      private void installHoverReleaseListener() {
          if (scrimView == null) return;
-@@ -2227,17 +2226,13 @@ public class ItemOptions {
+@@ -2394,17 +2393,13 @@ public class ItemOptions {
          View hit = findItemAt(layout, rawX, rawY);
          if (hit != hoveredItem) {
              if (hoveredItem != null) {
@@ -106,7 +106,7 @@ index 6e54896466..5468c920ed 100644
      }
  
      private void releaseHover(int rawX, int rawY) {
-@@ -2245,14 +2240,14 @@ public class ItemOptions {
+@@ -2412,14 +2407,14 @@ public class ItemOptions {
          if (hoveredItem != null) {
              View target = hoveredItem;
              hoveredItem = null;
@@ -124,11 +124,11 @@ index 6e54896466..5468c920ed 100644
          }
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index b55d4905a8..73410b4030 100644
+index c0df64457f..2a97772f37 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -401,7 +401,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
-         tabs[INDEX_CHATS].setOnLongClickListener(this::openFoldersSelector);
+@@ -402,7 +402,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+         tabs[INDEX_NEWS].setOnLongClickListener(this::openNewsSettings);
          tabs[INDEX_CONTACTS].setOnLongClickListener(this::openContactsSelector);
          tabs[INDEX_CALLS].setOnLongClickListener(this::openCallsSelector);
 -        tabs[INDEX_PROFILE].setOnLongClickListener(this::openAccountSelector);
@@ -136,7 +136,7 @@ index b55d4905a8..73410b4030 100644
  
          tabsView.addTabToIgnoreClick(tabs[INDEX_CHATS]);
          tabsView.addTabToIgnoreClick(tabs[INDEX_NEWS]);
-@@ -688,7 +688,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -704,7 +704,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          }
      }
  
@@ -145,7 +145,7 @@ index b55d4905a8..73410b4030 100644
          final ArrayList<Integer> accountNumbers = new ArrayList<>();
  
          accountNumbers.clear();
-@@ -758,11 +758,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -774,11 +774,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          final ShapeDrawable bg = Theme.createRoundRectDrawable(dp(28), getThemedColor(Theme.key_windowBackgroundWhite));
          bg.getPaint().setShadowLayer(dp(6), 0, dp(1), Theme.multAlpha(0xFF000000, 0.15f));
          o.setScrimViewBackground(bg);

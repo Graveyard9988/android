@@ -28,10 +28,10 @@ index 7cdc39941e..e18de10774 100644
          icon.setBounds(0, (int) cy - size / 2, size, (int) cy - size / 2 + size);
          icon.setAlpha((int) (255 * alpha));
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileButtonsGlass.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileButtonsGlass.java
-index 6ad79b16bd..d22c0b5b0d 100644
+index 1b9aee8ab0..fa019057c5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileButtonsGlass.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileButtonsGlass.java
-@@ -248,6 +248,7 @@ public final class ProfileButtonsGlass {
+@@ -306,6 +306,7 @@ public final class ProfileButtonsGlass {
          private final Paint dimPaint = new Paint();
          private RadialGradient gradient;
          private int gradientColor;
@@ -39,7 +39,7 @@ index 6ad79b16bd..d22c0b5b0d 100644
          private float gradientRadius;
  
          private Source(@Nullable GlassSource simpleSource) {
-@@ -262,6 +263,7 @@ public final class ProfileButtonsGlass {
+@@ -320,6 +321,7 @@ public final class ProfileButtonsGlass {
          @Override
          public void draw(@NonNull Canvas canvas, float left, float top, float right, float bottom) {
              final float simple = simpleSource != null ? simpleProgress : 0f;
@@ -47,7 +47,7 @@ index 6ad79b16bd..d22c0b5b0d 100644
              if (simple < 1f) {
                  // the photo ignores the blur setting: the button color over the photo is a blot (white in the light theme)
                  final boolean photo = photoSource != null && canvas.isHardwareAccelerated();
-@@ -331,6 +333,7 @@ public final class ProfileButtonsGlass {
+@@ -389,6 +391,7 @@ public final class ProfileButtonsGlass {
          @Override
          public void drawDownsampled(@NonNull Canvas canvas, @NonNull RectF boundsRelativeRoot, int targetDownsample, float targetOriginX, float targetOriginY) {
              final float simple = simpleSource != null ? simpleProgress : 0f;
@@ -55,14 +55,20 @@ index 6ad79b16bd..d22c0b5b0d 100644
              if (simple < 1f) {
                  photoDownsampled().drawDownsampled(canvas, boundsRelativeRoot, targetDownsample, targetOriginX, targetOriginY);
                  final float fill = 1f - photoProgress;
-@@ -356,13 +359,17 @@ public final class ProfileButtonsGlass {
- 
-         /** The button over the colored header, as {@link ProfileActionsView} had it; the rect goes beyond its bounds by outset. */
+@@ -417,7 +420,10 @@ public final class ProfileButtonsGlass {
+          * beyond its bounds by outset.
+          */
          private void drawFill(Canvas canvas, float left, float top, float right, float bottom, float alpha, float outset) {
+-            if (hasColorById && coloredSource != null) {
 +            final boolean inu_fadeActions = this == actionsSource && desu.inugram.helpers.profile.ProfileHelper.useProfilePhotoGradientFade();
 +            final int buttonColor = inu_fadeActions ? desu.inugram.helpers.profile.ProfileHelper.adjustChipColor(ProfileButtonsGlass.this.buttonColor, Theme.getColor(Theme.key_windowBackgroundWhite), photoProgress) : ProfileButtonsGlass.this.buttonColor;
 +            final int centerColor = inu_fadeActions ? androidx.core.graphics.ColorUtils.blendARGB(Theme.multAlpha(buttonColor, 0.8f), buttonColor, photoProgress) : Theme.multAlpha(buttonColor, 0.8f);
-             if (hasColorById) {
++            if (!inu_fadeActions && hasColorById && coloredSource != null) {
+                 final float l = left - outset, t = top - outset, r = right + outset, b = bottom + outset;
+                 if (alpha < 1f) {
+                     canvas.saveLayerAlpha(l, t, r, b, (int) (0xFF * alpha));
+@@ -429,10 +435,11 @@ public final class ProfileButtonsGlass {
+             } else if (hasColorById) {
                  final float width = right - left;
                  final float radius = Math.max(1f, width * 0.65f);
 -                if (gradient == null || gradientColor != buttonColor || gradientRadius != radius) {
@@ -76,7 +82,7 @@ index 6ad79b16bd..d22c0b5b0d 100644
                  canvas.save();
                  canvas.translate((left + right) / 2f, (top + bottom) / 2f);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileGalleryBlurView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileGalleryBlurView.java
-index 5150709244..65395131ca 100644
+index 724ff22bc6..9ba082c18b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileGalleryBlurView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileGalleryBlurView.java
 @@ -47,6 +47,7 @@ public class ProfileGalleryBlurView extends View {
@@ -96,7 +102,7 @@ index 5150709244..65395131ca 100644
                  if (Math.abs(position - currentPosition) == 1) {
                      if (position > currentPosition) {
                          swap(0, 1, 1);
-@@ -397,7 +398,8 @@ public class ProfileGalleryBlurView extends View {
+@@ -396,7 +397,8 @@ public class ProfileGalleryBlurView extends View {
  
      @Override
      protected void onDraw(Canvas canvas) {
@@ -106,7 +112,7 @@ index 5150709244..65395131ca 100644
      }
  
      public void draw(Canvas canvas, ProfileActivity.AvatarImageView avatarImageView, float width, float height, boolean translate, float fraction, float alpha) {
-@@ -405,6 +407,8 @@ public class ProfileGalleryBlurView extends View {
+@@ -404,6 +406,8 @@ public class ProfileGalleryBlurView extends View {
              return;
          }
  
@@ -116,7 +122,7 @@ index 5150709244..65395131ca 100644
              if (canvas.isHardwareAccelerated()) {
                  if (avatarImageView == null && getVisibility() == View.VISIBLE && getAlpha() > 0f) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileGalleryView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileGalleryView.java
-index a4cb76d739..9ff292b421 100644
+index 67da9cfbb1..f954da1f66 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileGalleryView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileGalleryView.java
 @@ -377,7 +377,7 @@ public class ProfileGalleryView extends CircularViewPager implements Notificatio
@@ -156,10 +162,10 @@ index ffa7f556db..c492784df5 100644
          icon.setColorFilter(useBlackText ? filterColorBlack : filterColorWhite);
          iconPaint.setColor(textColor);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index ba1f09f936..40dd30c2b5 100644
+index 5bf3af4d9b..2cba436c78 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -1056,6 +1056,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -1060,6 +1060,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              blurSizeFraction = value;
              this.avatarScale = avatarScale;
              this.isPulledDown = isPulledDown;
@@ -167,7 +173,7 @@ index ba1f09f936..40dd30c2b5 100644
          }
  
          public void setRoundRadiusCollapse(int roundRadiusCollapse) {
-@@ -1158,7 +1159,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -1162,7 +1163,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  }
              }
  
@@ -176,7 +182,7 @@ index ba1f09f936..40dd30c2b5 100644
                  canvas.translate(inset, inset + thisHeight);
                  float fraction = !isPulledDown && !blurView.isUsingRenderNode() && avatarsViewPager.getRealPosition() != 0 ? 1f : (1f - blurSizeFraction);
                  blurView.draw(canvas, this, thisWidth - inset * 2f, thisHeight - inset * 2f, true, fraction, alpha);
-@@ -1360,11 +1361,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -1740,11 +1741,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          private void updateBackgroundPaint() {
              final int color1 = color1Animated.set(this.color1);
              final int color2 = color2Animated.set(this.color2);
@@ -191,7 +197,7 @@ index ba1f09f936..40dd30c2b5 100644
              }
              if (buttonsGlass != null) {
                  buttonsGlass.setButtonColor(btnColor, hasColorById);
-@@ -1606,14 +1608,17 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -2029,14 +2031,17 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              for (int i = 0; i < 2; i++) {
                  if (pressedOverlayAlpha[i] > 0f) {
                      pressedOverlayGradient[i].setAlpha((int) (pressedOverlayAlpha[i] * 255));
@@ -211,7 +217,7 @@ index ba1f09f936..40dd30c2b5 100644
  
              int count = avatarsViewPager.getRealCount();
              selectedPosition = avatarsViewPager.getRealPosition();
-@@ -3147,6 +3152,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -3610,6 +3615,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                          if (giftsView != null) {
                              giftsView.setExpandProgress(1f);
                          }
@@ -219,7 +225,7 @@ index ba1f09f936..40dd30c2b5 100644
                          if (actionsView != null) {
                              actionsView.setParentExpanded(1f);
                          }
-@@ -11728,7 +11734,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12356,7 +12362,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              actionsView.clipHeight = -1;
              float bottom = extraHeight + newTop - dp(hasMusic || hasBalance ? 25 : 0);
              float height = Math.min(dp(74), bottom - newTop);
@@ -228,7 +234,7 @@ index ba1f09f936..40dd30c2b5 100644
          }
  
          if (callToActionItem != null && callToActionItem.getTag() != null) {
-@@ -11762,7 +11768,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12390,7 +12396,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
  //            musicView.clipHeight = -1;
              float bottom = extraHeight + newTop + dp(74);
              float height = Math.min(getActionsExtraHeight(), bottom - newTop);

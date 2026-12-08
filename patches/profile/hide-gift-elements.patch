@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index a2bd0f76a4..a9bde86ee3 100644
+index d55339c0f3..3d9d4862f6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -29608,6 +29608,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -29635,6 +29635,9 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private void checkGroupEmojiPackHint() {
@@ -12,7 +12,7 @@ index a2bd0f76a4..a9bde86ee3 100644
          if (groupEmojiPackHint == null && ChatObject.isMegagroup(currentChat)) {
              final TLRPC.ChatFull chatFull = getMessagesController().getChatFull(currentChat.id);
              if (chatFull == null || chatActivityEnterView == null || getContext() == null) {
-@@ -30278,6 +30281,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -30310,6 +30313,10 @@ public class ChatActivity extends BaseFragment implements
  
          bottomOverlayChatText.setTextColorKey(accentTextButton ? (NonIslandHelper.chatElements() ? Theme.key_featuredStickers_addButton : Theme.key_featuredStickers_buttonText) : Theme.key_glass_defaultText);
  
@@ -22,12 +22,12 @@ index a2bd0f76a4..a9bde86ee3 100644
 +
          bottomChannelButtonsLayout.setCenterAccentBackground(accentTextButton && !NonIslandHelper.chatElements(), animated);
          bottomChannelButtonsLayout.updateWrappingVisible(animated);
-         bottomChannelButtonsLayout.showButton(ChatActivityChannelButtonsLayout.BUTTON_SEARCH, showSearchButton && bottomChannelButtonsLayout.getVisibility() == View.VISIBLE, animated);
+         // [CHANNEL-BAR] a button that comes or goes after the chat is open slides in while the others make room
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 3ee31612a9..13372af9c3 100644
+index d7848ee8a0..a89339aa85 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -15859,6 +15859,15 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -15848,6 +15848,15 @@ public class ChatActivityEnterView extends FrameLayout implements
      }
  
      public void updateGiftButton(boolean animated) {
@@ -56,10 +56,10 @@ index 75782c92cf..d168c8e9a1 100644
              if (titleTextView.getRightDrawable() instanceof AnimatedEmojiDrawable.WrapSizeDrawable &&
                  ((AnimatedEmojiDrawable.WrapSizeDrawable) titleTextView.getRightDrawable()).getDrawable() instanceof AnimatedEmojiDrawable) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 6a3c4ce711..edc32ccd36 100644
+index 08293906cc..5a58c88230 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -5676,6 +5676,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -6146,6 +6146,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          checkPhotoDescriptionAlpha();
          avatarContainer2.addView(animatedStatusView);
  
@@ -67,7 +67,7 @@ index 6a3c4ce711..edc32ccd36 100644
          ratingView = new StarRatingView(context);
          ratingView.setLayoutParams(LayoutHelper.createFrame(32, 32, Gravity.LEFT, 109 - 6, -2, 0, 0));
          ratingView.setResourcesProvider(resourcesProvider);
-@@ -5690,6 +5691,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -6160,6 +6161,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          }
  
          avatarContainer2.addView(ratingView);
@@ -75,18 +75,23 @@ index 6a3c4ce711..edc32ccd36 100644
  
          storyView = new ProfileStoriesView(context, currentAccount, getDialogId(), isTopic, avatarContainer, avatarImage, resourcesProvider) {
              @Override
-@@ -5722,8 +5724,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -6192,6 +6194,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              avatarImage.setHasStories(needInsetForStories());
          }
          avatarContainer2.addView(storyView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 +        if (!desu.inugram.InuConfig.HIDE_GIFTS_AROUND_AVATAR.getValue()) {
          giftsView = new ProfileGiftsView(context, currentAccount, getDialogId(), avatarContainer, avatarImage, resourcesProvider);
+         giftsView.setBubbles(newDesign);
          avatarContainer2.addView(giftsView, 0, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+@@ -6200,6 +6203,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+             // the bubbles in front of the avatar: right above it, under the name
+             avatarContainer2.addView(giftsFrontLayer, avatarContainer2.indexOfChild(avatarGooey) + 1, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+         }
 +        }
          updateProfileData(true);
  
          writeButton = new RLottieImageView(context);
-@@ -9621,9 +9625,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10220,9 +10224,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  }
                  if (chatId != 0) {
                      boolean gift = !getMessagesController().premiumPurchaseBlocked() && chatInfo != null && chatInfo.stargifts_available;
@@ -98,7 +103,7 @@ index 6a3c4ce711..edc32ccd36 100644
                      }
                  }
              }
-@@ -10054,6 +10058,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10653,6 +10657,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          }
  
          updateProfileData(true);
@@ -106,7 +111,7 @@ index 6a3c4ce711..edc32ccd36 100644
          fixLayout();
          if (nameTextView != null) {
              setParentActivityTitle(nameTextView.getText());
-@@ -10959,9 +10964,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11585,9 +11590,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          inu_fetchLinkedChannelMessage();
          if (chatId != 0) {
              boolean gift = !getMessagesController().premiumPurchaseBlocked() && chatInfo != null && chatInfo.stargifts_available;
@@ -118,7 +123,7 @@ index 6a3c4ce711..edc32ccd36 100644
              }
          }
      }
-@@ -11798,6 +11803,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12424,6 +12429,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
      }
  
      private Drawable getPremiumCrossfadeDrawable() {
@@ -128,7 +133,7 @@ index 6a3c4ce711..edc32ccd36 100644
          if (premiumCrossfadeDrawable == null) {
              premiumStarDrawable = ContextCompat.getDrawable(getParentActivity(), R.drawable.msg_premium_liststar).mutate();
              premiumStarDrawable.setColorFilter(dontApplyPeerColor(getThemedColor(Theme.key_profile_verifiedBackground)), PorterDuff.Mode.MULTIPLY);
-@@ -11992,7 +12000,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12620,7 +12628,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  photoBig = user.photo.photo_big;
              }
              avatarDrawable.setInfo(currentAccount, user);
@@ -138,7 +143,7 @@ index 6a3c4ce711..edc32ccd36 100644
  
              final MessagesController.PeerColor wasPeerColor = peerColor;
              peerColor = MessagesController.PeerColor.fromCollectible(emojiStatus);
-@@ -12001,11 +12010,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12629,11 +12638,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  final MessagesController.PeerColors peerColors = MessagesController.getInstance(currentAccount).profilePeerColors;
                  peerColor = peerColors == null ? null : peerColors.getColor(colorId);
              }
@@ -154,7 +159,7 @@ index 6a3c4ce711..edc32ccd36 100644
              }
              if (ratingView != null) {
                  ratingView.updateColors(peerColor);
-@@ -12134,7 +12146,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12762,7 +12774,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      rightIconIsStatus = true;
                      nameTextView.setRightDrawable(getEmojiStatusDrawable(emojiStatus, true, !ProfileHelper.reduceMotion()));
                      nameTextViewRightDrawableContentDescription = LocaleController.getString(R.string.AccDescrPremium);
@@ -163,7 +168,7 @@ index 6a3c4ce711..edc32ccd36 100644
                      rightIconIsPremium = true;
                      nameTextView.setRightDrawable(getEmojiStatusDrawable(null, true, !ProfileHelper.reduceMotion()));
                      nameTextViewRightDrawableContentDescription = LocaleController.getString(R.string.AccDescrPremium);
-@@ -12142,7 +12154,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12770,7 +12782,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      nameTextView.setRightDrawable(null);
                      nameTextViewRightDrawableContentDescription = null;
                  }
@@ -172,7 +177,7 @@ index 6a3c4ce711..edc32ccd36 100644
                      nameTextView.setLeftDrawableOutside(true);
                      leftIcon = getBotVerificationDrawable(user.bot_verification_icon, false);
                      if (desu.inugram.helpers.badges.BadgeRegistry.hasBadge(user.id)) {
-@@ -12259,20 +12271,24 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12887,20 +12899,24 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  flagSecure.invalidate();
              }
  
@@ -200,7 +205,7 @@ index 6a3c4ce711..edc32ccd36 100644
  
              if (isTopic) {
                  topic = getMessagesController().getTopicsController().findTopic(chatId, topicId);
-@@ -12423,7 +12439,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -13051,7 +13067,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  } else {
                      nameTextView.setRightDrawable(null);
                  }
@@ -209,7 +214,7 @@ index 6a3c4ce711..edc32ccd36 100644
                      nameTextView.setLeftDrawableOutside(true);
                      nameTextView.setLeftDrawable(getBotVerificationDrawable(chat.bot_verification_icon, false));
                      if (desu.inugram.helpers.badges.BadgeRegistry.hasBadge(-chat.id)) {
-@@ -12767,7 +12783,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -13395,7 +13411,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  if (!UserObject.isDeleted(user) && !isBot && currentEncryptedChat == null && !userBlocked && userId != 333000 && userId != 777000 && userId != 42777) {
                      if (!user.self && !user.bot && !MessagesController.isSupportUser(user) && !getMessagesController().premiumPurchaseBlocked()) {
                          StarsController.getInstance(currentAccount).loadStarGifts();
@@ -219,7 +224,7 @@ index 6a3c4ce711..edc32ccd36 100644
                          giftAction = true;
                      }
                      if (getMessagesController().config.walletAvailable.get() && !MessagesController.isSupportUser(user) && !UserObject.isService(user.id)) {
-@@ -12823,10 +12841,13 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -13451,10 +13469,13 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      callItemVisible = call != null;
                      voiceChatAction = call != null || voiceChatAction;
                  }
@@ -233,7 +238,7 @@ index 6a3c4ce711..edc32ccd36 100644
                      otherItem.addSubItem(channel_stories, R.drawable.msg_archive, LocaleController.getString(R.string.OpenChannelArchiveStories));
                  }
                  if (chat.megagroup) {
-@@ -12859,8 +12880,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -13487,8 +13508,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      }
                      if (!getMessagesController().premiumPurchaseBlocked()) {
                          StarsController.getInstance(currentAccount).loadStarGifts();
@@ -244,7 +249,7 @@ index 6a3c4ce711..edc32ccd36 100644
                          giftAction = true;
                      }
                      if (chatInfo != null && chatInfo.linked_chat_id != 0) {
-@@ -12948,11 +12971,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -13576,11 +13599,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              actionsView.set(ProfileActionsView.KEY_VIDEO, videoCallItemVisible);
              actionsView.set(ProfileActionsView.KEY_DISCUSS, discussAction);
              actionsView.set(ProfileActionsView.KEY_LEAVE, leaveAction);
@@ -260,7 +265,7 @@ index 6a3c4ce711..edc32ccd36 100644
              callItemVisible = videoCallItemVisible = false;
              if (!discussAction) {
                  if (isTopic) {
-@@ -17584,7 +17607,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -18218,7 +18241,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              themeDelegateThemeColors();
              updateThemeColorsExtra();
              applyProfileHeaderColors();

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index 42e8c46303..07040e1646 100644
+index 47bae77589..f40058426e 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -119,6 +119,7 @@ dependencies {
+@@ -122,6 +122,7 @@ dependencies {
          implementation 'org.maplibre.gl:android-sdk:13.1.0'
      }
      implementation 'com.caverock:androidsvg-aar:1.4'
@@ -51,7 +51,7 @@ index a19705634e..d89edafb01 100644
                  needRestore = true;
                  canvas.save();
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java b/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
-index fa9bf7f84e..96f48d4aa1 100644
+index 3fe8b7a1c1..9b25bb0edc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
 @@ -232,6 +232,8 @@ public class RichMessageLayout {
@@ -72,7 +72,7 @@ index fa9bf7f84e..96f48d4aa1 100644
          isPart = false;
  
          richMessage = null;
-@@ -7690,6 +7694,7 @@ public class RichMessageLayout {
+@@ -7693,6 +7697,7 @@ public class RichMessageLayout {
              this.currentMessageObject = root.audioBlocks.get(block);
              this.currentDocument = currentMessageObject != null ? currentMessageObject.getDocument() : null;
              this.observerTag = DownloadController.getInstance(root.currentAccount).generateObserverTag();
@@ -80,7 +80,7 @@ index fa9bf7f84e..96f48d4aa1 100644
  
              radialProgress = new RadialProgress2(null);
              radialProgress.setCircleRadius(dp(24));
-@@ -8075,6 +8080,7 @@ public class RichMessageLayout {
+@@ -8078,6 +8083,7 @@ public class RichMessageLayout {
              this.previewX = root.padLeft + dp(10);
              this.hasPreview = MessageObject.isDocumentHasThumb(document);
              observerTag = DownloadController.getInstance(root.currentAccount).generateObserverTag();
@@ -89,10 +89,10 @@ index fa9bf7f84e..96f48d4aa1 100644
              radialProgress.setCircleRadius(buttonSize / 2);
              final int progressX = hasPreview ? previewX + (dp(86) - buttonSize) / 2 : buttonX;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java
-index e6098666f0..07e83d5754 100644
+index 4df6d8cea2..a911a72011 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java
-@@ -145,6 +145,7 @@ public class SimpleTextView extends View implements Drawable.Callback {
+@@ -147,6 +147,7 @@ public class SimpleTextView extends View implements Drawable.Callback {
      public SimpleTextView(Context context) {
          super(context);
          textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
@@ -101,10 +101,10 @@ index e6098666f0..07e83d5754 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-index 582429f72b..91f220c9fb 100644
+index 124e57e8f6..262eea26ad 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-@@ -7583,8 +7583,10 @@ public class Theme {
+@@ -7602,8 +7602,10 @@ public class Theme {
          if (dialogs_countTextPaint == null) {
              dialogs_countTextPaint = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
              dialogs_countTextPaint.setTypeface(AndroidUtilities.bold());
@@ -115,7 +115,7 @@ index 582429f72b..91f220c9fb 100644
              dialogs_countPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
              dialogs_onlineCirclePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
              dialogs_tagPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-@@ -7704,6 +7706,7 @@ public class Theme {
+@@ -7723,6 +7725,7 @@ public class Theme {
          dialogs_tagTextPaint.setTextSize(dp(10));
          dialogs_searchNamePaint.setTextSize(dp(16));
          dialogs_searchNameEncryptedPaint.setTextSize(dp(16));
@@ -123,7 +123,7 @@ index 582429f72b..91f220c9fb 100644
      }
  
      public static void applyDialogsTheme() {
-@@ -7957,6 +7960,7 @@ public class Theme {
+@@ -7976,6 +7979,7 @@ public class Theme {
              addChatPaint(key_paint_chatComposeBackground, chat_composeBackgroundPaint, key_chat_messagePanelBackground);
              addChatPaint(key_paint_chatTimeBackground, chat_timeBackgroundPaint, key_chat_mediaTimeBackground);
          }
@@ -131,7 +131,7 @@ index 582429f72b..91f220c9fb 100644
      }
  
      public static void createChatResources(Context context, boolean fontsOnly) {
-@@ -8692,6 +8696,7 @@ public class Theme {
+@@ -8711,6 +8715,7 @@ public class Theme {
          }
  
          profile_aboutTextPaint.setTextSize(dp(16));
@@ -140,7 +140,7 @@ index 582429f72b..91f220c9fb 100644
  
      private static ColorFilter currentShareColorFilter;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index ecf279abe1..61891f8c38 100644
+index 81d8fea09a..a39133bcb1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 @@ -3727,10 +3727,11 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava

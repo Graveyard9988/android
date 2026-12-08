@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-index bab99d4ab7..c13aaf4df0 100644
+index 690df85f4b..1986208868 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-@@ -294,7 +294,6 @@ public class ApplicationLoader extends Application {
+@@ -295,7 +295,6 @@ public class ApplicationLoader extends Application {
              try {
                  thread.join();
              } catch (InterruptedException ignore) {
@@ -10,7 +10,7 @@ index bab99d4ab7..c13aaf4df0 100644
              }
          }
  
-@@ -341,6 +340,7 @@ public class ApplicationLoader extends Application {
+@@ -342,6 +341,7 @@ public class ApplicationLoader extends Application {
          if (user != null) {
              MessagesController.getInstance(a).putUser(user, true);
              SendMessagesHelper.getInstance(a).checkUnsentMessages();

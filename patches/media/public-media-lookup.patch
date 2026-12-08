@@ -80,10 +80,10 @@ index 835319bb9e..3396f909a3 100644
  
      public FilePathDatabase getFileDatabase() {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index b648063041..992a3ea0db 100644
+index 533ae22d33..f718e7bd06 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -12406,6 +12406,9 @@ public class MessageObject {
+@@ -12409,6 +12409,9 @@ public class MessageObject {
                  if (!mediaExists) {
                      mediaExists = FilePathDatabase.fileExists(file);
                  }

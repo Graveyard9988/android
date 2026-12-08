@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-index 57705f18f0..0973419756 100644
+index e3a699589b..e1a0eb686e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-@@ -277,8 +277,10 @@ public class ApplicationLoader extends Application {
+@@ -278,8 +278,10 @@ public class ApplicationLoader extends Application {
  
          MediaController.getInstance();
          for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) { //TODO improve account
@@ -15,7 +15,7 @@ index 57705f18f0..0973419756 100644
          }
          BillingController.getInstance().startConnection();
          // HTML widgets: the isolated engine's process up front, after the app's own start, so that a widget's first
-@@ -297,6 +299,9 @@ public class ApplicationLoader extends Application {
+@@ -298,6 +300,9 @@ public class ApplicationLoader extends Application {
  
      private static void initAccount(int a) {
          UserConfig.getInstance(a).loadConfig();

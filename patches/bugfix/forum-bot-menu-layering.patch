@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 550b7a1431..3279a10eb3 100644
+index d065b5ed91..5df3c8e970 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -18829,7 +18829,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -18890,7 +18890,8 @@ public class ChatActivity extends BaseFragment implements
          @Override
          public void addView(View child, int index, ViewGroup.LayoutParams params) {
              if (chatActivityEnterView != null && child == chatActivityEnterView.botCommandsMenuContainer) {

@@ -158,10 +158,10 @@ index 6de2fce25f..9413c834a6 100644
                  linkIcon.draw(canvas);
              }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index e15fac9ada..35aa8cad37 100644
+index c30f4d6444..147d1f3492 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -441,6 +441,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -440,6 +440,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
          cameraImageView = new ImageView(context);
          cameraImageView.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
          cameraImageView.setImageResource(R.drawable.filled_premium_camera);

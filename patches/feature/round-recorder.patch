@@ -172,10 +172,10 @@ index 74870def1b..ced136d823 100644
              }
              showChoice(
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
-index a12c892348..ea299e4950 100644
+index cd7d2ab72b..ee38d234a4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
-@@ -2109,6 +2109,7 @@ final class RoundVideoCameraController {
+@@ -2148,6 +2148,7 @@ final class RoundVideoCameraController {
      }
  
      private void prepareDualActiveSupport() {
@@ -183,7 +183,7 @@ index a12c892348..ea299e4950 100644
          if (dualDisabled) {
              return;
          }
-@@ -2847,6 +2848,9 @@ final class RoundVideoCameraController {
+@@ -2902,6 +2903,9 @@ final class RoundVideoCameraController {
          if (cameraResolution == RoundVideoSession.CameraResolution.LOW) {
              return outputResolution.getSize();
          }

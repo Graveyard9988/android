@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 3834ae0128..cb16d3023a 100644
+index 3a70222bb6..33ab04964f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -2247,6 +2247,17 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -2248,6 +2248,17 @@ public class MessagesController extends BaseController implements NotificationCe
                      }
                      sortDialogs(null);
                      getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);

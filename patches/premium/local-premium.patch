@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 8714d2cb85..2d69da685f 100644
+index e98c409eaa..6287217e2f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -745,7 +745,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -746,7 +746,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public int getMaxUserReactionsCount() {
@@ -11,7 +11,7 @@ index 8714d2cb85..2d69da685f 100644
      }
  
      public int getChatReactionsCount() {
-@@ -761,10 +761,13 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -762,10 +762,13 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public boolean isPremiumUser(TLRPC.User currentUser) {
@@ -26,7 +26,7 @@ index 8714d2cb85..2d69da685f 100644
          return transcribeButtonPressed >= 2;
      }
  
-@@ -2459,6 +2462,8 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -2468,6 +2471,8 @@ public class MessagesController extends BaseController implements NotificationCe
              TLRPC.User user = getUserConfig().getCurrentUser();
              if (user != null) {
                  user.emoji_status = new_emoji_status;
@@ -35,7 +35,7 @@ index 8714d2cb85..2d69da685f 100644
                  getNotificationCenter().postNotificationName(NotificationCenter.userEmojiStatusUpdated, user);
              }
          } else {
-@@ -4739,6 +4744,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -4801,6 +4806,7 @@ public class MessagesController extends BaseController implements NotificationCe
          if (user == null) {
              return false;
          }
@@ -79,19 +79,19 @@ index c3c7917b15..52a795db2b 100644
              statusDrawable.setColor(colorFilter);
          } else {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PeerColorActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/PeerColorActivity.java
-index 0649b8f60a..0915bba6a0 100644
+index 3067906ef1..c4cc70adec 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PeerColorActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PeerColorActivity.java
-@@ -2054,6 +2054,8 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
-                 }
-                 getMessagesController().updateEmojiStatus(0, new_emoji_status, gift);
+@@ -2065,6 +2065,8 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
+             for (TL_account.updateColor req : colorRequests) {
+                 sendColorRequest(req);
              }
 +            desu.inugram.helpers.LocalPremiumHelper.onSelfColorsApplied(me, currentAccount);
 +            desu.inugram.helpers.LocalPremiumHelper.persistEmojiStatus(me.emoji_status, currentAccount);
              getMessagesController().putUser(me, false);
              getUserConfig().saveConfig(true);
              finishFragment();
-@@ -4207,4 +4209,4 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
+@@ -4225,4 +4227,4 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
              v.invalidate();
          }
      }
@@ -99,10 +99,10 @@ index 0649b8f60a..0915bba6a0 100644
 \ No newline at end of file
 +}
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index cf404ed20d..43528e0518 100644
+index 010fbee200..428accbaa1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -1199,7 +1199,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -1178,7 +1178,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
              emojiStatusDrawable.setColor(Theme.getColor(Theme.key_profile_verifiedBackground, resourcesProvider));
              if (emojiStatusId != null) {
                  emojiStatusDrawable.set(emojiStatusId, false);

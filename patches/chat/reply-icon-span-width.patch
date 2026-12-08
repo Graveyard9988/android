@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 6a19286d9e..48deb0ae8c 100644
+index 01236fdc6d..6fb6b2f7a9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -13037,7 +13037,10 @@ public class MessageObject {
+@@ -13040,7 +13040,10 @@ public class MessageObject {
          if (userSpan[a] == null) {
              userSpan[a] = new SpannableStringBuilder("u");
              ColoredImageSpan span = new ColoredImageSpan(R.drawable.mini_reply_user);

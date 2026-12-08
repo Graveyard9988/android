@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileChannelCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileChannelCell.java
-index 22494d2c86..6a1b320290 100644
+index c22a2bfaf8..f626c93c72 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileChannelCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileChannelCell.java
-@@ -302,6 +302,9 @@ public class ProfileChannelCell extends FrameLayout implements Theme.Colorable {
+@@ -306,6 +306,9 @@ public class ProfileChannelCell extends FrameLayout implements Theme.Colorable {
                          }
                      }
                      cursor.dispose();
@@ -12,7 +12,7 @@ index 22494d2c86..6a1b320290 100644
  
                      if (!messages.isEmpty()) {
                          if (!usersToLoad.isEmpty()) {
-@@ -371,7 +374,7 @@ public class ProfileChannelCell extends FrameLayout implements Theme.Colorable {
+@@ -375,7 +378,7 @@ public class ProfileChannelCell extends FrameLayout implements Theme.Colorable {
  
                              if (!res.messages.isEmpty()) {
                                  messageObjects.clear();

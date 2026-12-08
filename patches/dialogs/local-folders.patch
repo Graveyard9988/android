@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 0bc035b23d..98af22d3e4 100644
+index 2d2e6b084c..d9403ae853 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -724,7 +724,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -725,7 +725,7 @@ public class MessagesController extends BaseController implements NotificationCe
  
      public void lockFiltersInternal() {
          boolean changed = false;
@@ -11,7 +11,7 @@ index 0bc035b23d..98af22d3e4 100644
              int n = dialogFilters.size() - 1 - config.dialogFiltersLimitDefault.get();
              ArrayList<DialogFilter> filtersSortedById = new ArrayList<>(dialogFilters);
              Collections.reverse(filtersSortedById);
-@@ -2351,7 +2351,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -2352,7 +2352,7 @@ public class MessagesController extends BaseController implements NotificationCe
                  });
              } else if (response instanceof TLRPC.TL_messages_dialogFilters) {
                  TLRPC.TL_messages_dialogFilters res = (TLRPC.TL_messages_dialogFilters) response;
@@ -125,7 +125,7 @@ index 113c10f6f7..f95f4677a9 100644
                              if (type == TYPE_LARGE_FILE) {
                                  limitPreviewView.defaultCount.setText("2 GB");
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ViewPagerFixed.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ViewPagerFixed.java
-index 75019e0dde..9f2a0afee8 100644
+index a94cb7a120..28e40e06a6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ViewPagerFixed.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ViewPagerFixed.java
 @@ -2320,7 +2320,9 @@ public class ViewPagerFixed extends FrameLayout {
@@ -140,10 +140,10 @@ index 75019e0dde..9f2a0afee8 100644
                  }
                  ConnectionsManager.getInstance(UserConfig.selectedAccount).sendRequest(req, (response, error) -> {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index a393d8dc34..13499cd666 100644
+index 2d3dd9a792..dc1cee16aa 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -9228,7 +9228,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9204,7 +9204,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
              int maxPinnedCount;
              if (containsFilter && filter != null) {
@@ -152,7 +152,7 @@ index a393d8dc34..13499cd666 100644
              } else if (folderId != 0 || filter != null) {
                  if (getUserConfig().isPremium()) {
                      maxPinnedCount = getMessagesController().maxFolderPinnedDialogsCountPremium;
-@@ -9969,7 +9969,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9945,7 +9945,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
              int maxPinnedCount;
              if (containsFilter && filter != null) {

@@ -120,10 +120,10 @@ index 68658ce2ad..6686fd3239 100644
      public final int top;
      public final int bottom;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
-index c05defb4ba..97283fa071 100644
+index fca7d6006f..6edb42c5bb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
-@@ -268,7 +268,7 @@ public class ItemOptions {
+@@ -297,7 +297,7 @@ public class ItemOptions {
          this.resourcesProvider = fragment.getResourceProvider();
          this.context = fragment.getContext();
          this.scrimView = scrimView;
@@ -132,8 +132,8 @@ index c05defb4ba..97283fa071 100644
          this.swipeback = swipeback;
          this.useScrollView = useScrollView;
          this.shownFromBottom = shownFromBottom;
-@@ -289,7 +289,7 @@ public class ItemOptions {
-         this.resourcesProvider = resourcesProvider;
+@@ -321,7 +321,7 @@ public class ItemOptions {
+         this.resourcesProvider = Theme.getWindowsProvider(resourcesProvider);
          this.context = container.getContext();
          this.scrimView = scrimView;
 -        this.dimAlpha = AndroidUtilities.computePerceivedBrightness(Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider)) > .705 ? 0x66 : 0x33;
@@ -142,10 +142,10 @@ index c05defb4ba..97283fa071 100644
          this.shownFromBottom = shownFromBottom;
          this.useScrollView = useScrollView;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index 35aa8cad37..7b2ba96905 100644
+index 147d1f3492..1dfdbb44d9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -792,7 +792,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -791,7 +791,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
          }
  
          if (!desu.inugram.helpers.security.ParanoiaHelper.shouldHideSettings()) {
@@ -154,7 +154,7 @@ index 35aa8cad37..7b2ba96905 100644
              items.add(UItem.asShadow(null));
          }
  
-@@ -1354,6 +1354,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -1333,6 +1333,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
              iconBackground.setColor(iconColorTop, iconColorBottom);
              iconView.setImageResource(icon);
              titleView.setText(title);
@@ -162,7 +162,7 @@ index 35aa8cad37..7b2ba96905 100644
              subtitleView.setVisibility((twoLines = !TextUtils.isEmpty(subtitle)) ? View.VISIBLE : View.GONE);
              subtitleView.setText(subtitle);
              setValue(value);
-@@ -1393,6 +1394,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -1372,6 +1373,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
              }
  
              public void setColor(int topColor, int bottomColor) {

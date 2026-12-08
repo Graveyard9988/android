@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 28eec569aa..cc8997c3b5 100644
+index d218809a06..0c3d490ed7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -7986,7 +7986,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -7985,7 +7985,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                              if (MessageObject.isVoiceDocument(document)) {
                                  createDocumentLayout(backgroundWidth - dp(10), messageObject);
                                  mediaOffsetY = (linkPreviewAbove ? 0 : currentMessageObject.textHeight(transitionParams)) + dp(8) + linkPreviewHeight;
@@ -11,7 +11,7 @@ index 28eec569aa..cc8997c3b5 100644
                                  linkPreviewHeight += dp(44 + (hasLinkPreview ? 4 : 0));
  
                                  maxWidth = maxWidth - dp(86);
-@@ -7999,7 +7999,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -7998,7 +7998,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                              } else if (MessageObject.isMusicDocument(document)) {
                                  int durationWidth = createDocumentLayout(backgroundWidth - dp(10), messageObject);
                                  mediaOffsetY = (linkPreviewAbove ? 0 : currentMessageObject.textHeight(transitionParams)) + dp(8) + linkPreviewHeight;

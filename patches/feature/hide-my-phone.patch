@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index a0204cb956..09e936a873 100644
+index c72cddf57e..91f6a942de 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -13779,7 +13779,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -14410,7 +14410,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                          if (user != null && !TextUtils.isEmpty(vcardPhone)) {
                              text = PhoneFormat.getInstance().format("+" + vcardPhone);
                              phoneNumber = vcardPhone;
@@ -12,10 +12,10 @@ index a0204cb956..09e936a873 100644
                              phoneNumber = user.phone;
                          } else {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index e17378a806..23529d216a 100644
+index 18ab30c7d9..edba124bf7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -535,7 +535,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -534,7 +534,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
          titleView.setText(Emoji.replaceEmoji(UserObject.getUserName(user), titleView.getPaint().getFontMetricsInt(), false));
          final StringBuilder sb = new StringBuilder();
          if (user != null) {

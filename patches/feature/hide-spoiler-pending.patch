@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 3e5dc560f1..0b9f0b4230 100644
+index d667d9c4b4..8a614e2438 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 @@ -2073,10 +2073,10 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
@@ -32,10 +32,10 @@ index 3e5dc560f1..0b9f0b4230 100644
          }
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 4b76540809..349fc72a83 100644
+index 996d136df6..30b838f6fc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -21175,6 +21175,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -21202,6 +21202,7 @@ public class ChatActivity extends BaseFragment implements
                  info.entities = entry.entities;
                  info.masks = entry.stickers;
                  info.ttl = entry.ttl;
@@ -44,10 +44,10 @@ index 4b76540809..349fc72a83 100644
                  info.canDeleteAfter = entry.canDeleteAfter;
                  info.highQuality = entry.isHighQuality();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 5e6a4e24a5..e1bbb00c8f 100644
+index e695c07a22..f2a7043508 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -8202,6 +8202,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8191,6 +8191,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                      info.entities = photoEntry.entities;
                      info.masks = photoEntry.stickers;
                      info.ttl = photoEntry.ttl;
@@ -55,7 +55,7 @@ index 5e6a4e24a5..e1bbb00c8f 100644
                      info.videoEditedInfo = videoEditedInfo;
                      info.canDeleteAfter = true;
                      photos.add(info);
-@@ -17092,7 +17093,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -17081,7 +17082,7 @@ public class ChatActivityEnterView extends FrameLayout implements
  
                                      SendMessagesHelper.prepareSendingMedia(AccountInstance.getInstance(currentAccount), photos, dialog_id, replyingMessageObject, getThreadMessage(), null, replyingQuote, false, false, editingMessageObject, notify, scheduleDate, scheduleRepeatPeriod, 0, false, null, parentFragment != null ? parentFragment.getMessageChatSendParams() : null, effectId, invertMedia, stars, getSendMonoForumPeerId(),  getSendMessageSuggestionParams());
                                  } else {
@@ -125,7 +125,7 @@ index 358e4c4456..72b360c20e 100644
              });
              if (parentAlert.getCurrentAttachLayout() != this) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 6b09fbb682..bcf6fcd850 100644
+index f590838524..5113962281 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 @@ -3012,6 +3012,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat

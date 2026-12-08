@@ -12,10 +12,10 @@ index b2fa4579ed..876336162d 100644
                  hintsFinal.add(hints.get(a));
                  if (hintsFinal.size() == maxShortcuts - 2) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 64d650dab5..a2b15772a7 100644
+index b7c5881dab..82fa6e17a6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -9183,6 +9183,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -9204,6 +9204,10 @@ public class ChatActivity extends BaseFragment implements
              FileLog.d("InuRx[" + classGuid + "] init did=" + dialog_id + " topic=" + getTopicId() + " reactions=" + reactionsMentionCount);
          }
  
@@ -26,7 +26,7 @@ index 64d650dab5..a2b15772a7 100644
          if (getDialogId() == getUserConfig().getClientUserId() && chatMode != MODE_SAVED) {
              savedMessagesHint = new HintView2(context, HintView2.DIRECTION_TOP);
              savedMessagesHint.setMultilineText(true);
-@@ -9326,6 +9330,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -9347,6 +9351,7 @@ public class ChatActivity extends BaseFragment implements
              });
          }
  
@@ -35,10 +35,10 @@ index 64d650dab5..a2b15772a7 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index d896c87fcd..32e89a8ced 100644
+index d8e7a708ff..90cd07c682 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -2134,12 +2134,16 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2110,12 +2110,16 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  additionalPadding += h;
              }
  
@@ -56,7 +56,7 @@ index d896c87fcd..32e89a8ced 100644
              if (t != topPadding || b != getPaddingBottom()) {
                  setTopGlowOffset(t);
                  setPadding(0, t, 0, b);
-@@ -5763,6 +5767,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -5739,6 +5743,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          glassEngine.setGlassInvalidationListener(this::invalidateBlurCaptures);
  
          ViewCompat.setOnApplyWindowInsetsListener(fragmentView, this::onApplyWindowInsets);

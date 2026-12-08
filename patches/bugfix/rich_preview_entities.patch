@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index b2cff4d064..9c9f341b18 100644
+index e7f2510529..2274fd7a6d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 @@ -106,6 +106,7 @@ import org.telegram.ui.Stars.StarsIntroActivity;
@@ -10,7 +10,7 @@ index b2cff4d064..9c9f341b18 100644
  import org.telegram.ui.community.CommunityUtils;
  import org.telegram.ui.web.BotWebViewContainer;
  import org.telegram.utils.code.highlight.CodeHighlighting;
-@@ -6719,6 +6720,15 @@ public class MessageObject {
+@@ -6722,6 +6723,15 @@ public class MessageObject {
                      return out;
                  }
              }
@@ -27,7 +27,7 @@ index b2cff4d064..9c9f341b18 100644
          if (out.length() > start && flags != 0) {
              final TextStyleSpan.TextStyleRun run = new TextStyleSpan.TextStyleRun();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 306502e3f9..16f2b6aa76 100644
+index 355c11d62f..acf5eb345f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 @@ -1697,7 +1697,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
@@ -39,7 +39,7 @@ index 306502e3f9..16f2b6aa76 100644
                          } else if (draftVoice) {
                              mess = getString(R.string.AttachAudio);
                          } else if (draftMessage != null) {
-@@ -6117,7 +6117,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -6119,7 +6119,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                  final TL_iv.PageBlock block = message.messageOwner.rich_message.blocks.get(0);
                  accentColor = MessageObject.isBlueBlock(block);
              }

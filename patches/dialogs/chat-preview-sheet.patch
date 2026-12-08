@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index ec36dfb936..8be155234d 100644
+index 8af714288b..4cd02f95ab 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -12726,6 +12726,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12780,6 +12780,9 @@ public class MessagesController extends BaseController implements NotificationCe
          if (desu.inugram.helpers.security.SelfDestructHelper.shouldSkipViewed(messageObject)) {
              return;
          }
@@ -13,7 +13,7 @@ index ec36dfb936..8be155234d 100644
          if (desu.inugram.helpers.DebugLogUtils.isEnabled()) {
              FileLog.d("InuMn mark content read did=" + messageObject.getDialogId() + " mid=" + messageObject.getId() + " mentioned=" + messageObject.messageOwner.mentioned + " from " + desu.inugram.helpers.DebugLogUtils.getCaller());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index faf62ed6d8..addd89b636 100644
+index 49ee3ed58f..cb6129b410 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 @@ -270,6 +270,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava

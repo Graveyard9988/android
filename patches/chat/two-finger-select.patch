@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 956e1ed04c..2a0785c350 100644
+index 2e37da41c8..b5ec9a141c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -5290,6 +5290,14 @@ public class ChatActivity extends BaseFragment implements
+@@ -5311,6 +5311,14 @@ public class ChatActivity extends BaseFragment implements
                  }
              }
  
@@ -17,7 +17,7 @@ index 956e1ed04c..2a0785c350 100644
              @Override
              public boolean onTouchEvent(MotionEvent e) {
                  textSelectionHelper.checkSelectionCancel(e);
-@@ -11006,6 +11014,14 @@ public class ChatActivity extends BaseFragment implements
+@@ -11027,6 +11035,14 @@ public class ChatActivity extends BaseFragment implements
          return INavigationLayout.BackButtonState.BACK;
      }
  

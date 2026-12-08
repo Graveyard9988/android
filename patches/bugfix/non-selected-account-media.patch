@@ -74,7 +74,7 @@ index 590dc2d548..028bc22bab 100644
      private String lastFoundChannel;
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
-index 8839e65f5f..e4b01d73bc 100644
+index 1e80356c01..38900df32c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
 @@ -652,6 +652,12 @@ public class ChatActionCell extends BaseCell implements DownloadController.FileD
@@ -91,10 +91,10 @@ index 8839e65f5f..e4b01d73bc 100644
          // a recycled cell doesn't carry the previous message's loading border over to this one
          if (currentMessageObject != messageObject) loadingDrawable = null;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index a0bc4d51a9..b946ff6798 100644
+index bbd561b66f..e1f7df2368 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -1929,6 +1929,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -1923,6 +1923,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          blurredPhotoImage = new ImageReceiver(this);
          blurredPhotoImage.setAllowLoadingOnAttachedOnly(true);
          blurredPhotoImage.setUseRoundForThumbDrawable(true);
@@ -106,7 +106,7 @@ index a0bc4d51a9..b946ff6798 100644
          radialProgress = new RadialProgress2(this, resourcesProvider);
          videoRadialProgress = new RadialProgress2(this, resourcesProvider);
          videoRadialProgress.setDrawBackground(false);
-@@ -2019,6 +2024,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -2013,6 +2018,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          commentAvatarImagesVisible = new boolean[3];
          for (int a = 0; a < commentAvatarImages.length; a++) {
              commentAvatarImages[a] = new ImageReceiver(this);
@@ -194,10 +194,10 @@ index eb812ae284..730a008578 100644
                      && !messageObject.isBotPendingDraft
                      && BotForumHelper.isBotForum(currentAccount, messageObject.getDialogId())
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchViewPager.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchViewPager.java
-index c386f47d0e..f52320113c 100644
+index d979d2ba0b..09fa8edf72 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchViewPager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchViewPager.java
-@@ -167,6 +167,7 @@ public class SearchViewPager extends ViewPagerFixed implements FilteredSearchVie
+@@ -166,6 +166,7 @@ public class SearchViewPager extends ViewPagerFixed implements FilteredSearchVie
          this.folderId = folderId;
          this.communityId = communityId;
          parent = fragment;
@@ -206,7 +206,7 @@ index c386f47d0e..f52320113c 100644
  
          itemAnimator = new DefaultItemAnimator();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 54b0f1ff76..cebc64360e 100644
+index b832879959..c95c04042a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 @@ -4814,7 +4814,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat

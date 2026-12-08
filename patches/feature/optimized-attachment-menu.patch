@@ -65,7 +65,7 @@ index 733e01b903..59776c9f55 100644
  
      @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 0968028a85..8d9ce3dd03 100644
+index a077930452..4a8fd6ce04 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 @@ -2331,7 +2331,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
@@ -276,8 +276,8 @@ index 0968028a85..8d9ce3dd03 100644
 +        }
          return !textureViewSkipRender
              && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-             && SharedConfig.useNewBlur
-@@ -22585,7 +22662,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+             && SharedConfig.getDevicePerformanceClass() >= SharedConfig.PERFORMANCE_CLASS_HIGH
+@@ -22584,7 +22661,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      }
  
      public void drawCaptionBlur(Canvas canvas, BlurringShader.StoryBlurDrawer drawer, int bgColor, int overlayColor, boolean clip, boolean allowTransparent, boolean allowCrossfade, boolean glass) {
@@ -288,7 +288,7 @@ index 0968028a85..8d9ce3dd03 100644
              bgColor = Theme.multAlpha(bgColor, 0.75f);
          }
          if (BLUR_RENDERNODE()) {
-@@ -22606,7 +22685,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -22605,7 +22684,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              }
              return;
          }
@@ -297,7 +297,7 @@ index 0968028a85..8d9ce3dd03 100644
  
          drawer.paint.setShader(null);
          if (bgColor != 0) {
-@@ -22615,7 +22694,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -22614,7 +22693,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              canvas.drawPaint(drawer.paint);
          }
  
@@ -306,7 +306,7 @@ index 0968028a85..8d9ce3dd03 100644
              blurAlpha.set(0, true);
              if (overlayColor != 0) {
                  drawer.paint.setColor(overlayColor);
-@@ -23173,6 +23252,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -23172,6 +23251,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          if (stickerMakerView != null && stickerMakerView.isThanosInProgress) {
              return;
          }
@@ -316,7 +316,7 @@ index 0968028a85..8d9ce3dd03 100644
          if (!BLUR_RENDERNODE() && !SharedConfig.photoViewerBlurEnabled()) {
              return;
          }
-@@ -24546,6 +24628,12 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -24545,6 +24627,12 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              // setMeasuredDimension(widthSize, heightSize);
              ViewGroup.LayoutParams layoutParams = animatingImageView.getLayoutParams();
              animatingImageView.measure(MeasureSpec.makeMeasureSpec(layoutParams.width, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(layoutParams.height, MeasureSpec.AT_MOST));

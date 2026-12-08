@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index a48c8af78c..8143e74ba9 100644
+index 6380c60936..ae5f0ff76d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -13206,6 +13206,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -13227,6 +13227,7 @@ public class ChatActivity extends BaseFragment implements
          args.putBoolean("onlySelect", true);
          args.putInt("dialogsType", DialogsActivity.DIALOGS_TYPE_FORWARD);
          args.putInt("messagesCount", canForwardMessagesCount);
@@ -11,7 +11,7 @@ index a48c8af78c..8143e74ba9 100644
          args.putBoolean("hasInvoice", hasInvoice);
          args.putBoolean("canSelectTopics", true);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 2c821e4c3a..bea39e8fef 100644
+index d384603557..44d3b9accb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -559,6 +559,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
@@ -22,7 +22,7 @@ index 2c821e4c3a..bea39e8fef 100644
      private int hasPoll;
      private boolean hasInvoice;
  
-@@ -2857,6 +2858,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2837,6 +2838,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
              resetDelegate = arguments.getBoolean("resetDelegate", true);
              messagesCount = arguments.getInt("messagesCount", 0);
@@ -30,7 +30,7 @@ index 2c821e4c3a..bea39e8fef 100644
              hasPoll = arguments.getInt("hasPoll", 0);
              hasInvoice = arguments.getBoolean("hasInvoice", false);
              showSetPasswordConfirm = arguments.getBoolean("showSetPasswordConfirm", showSetPasswordConfirm);
-@@ -10551,7 +10553,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10527,7 +10529,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
      }
  
      private boolean validateSlowModeDialog(long dialogId) {

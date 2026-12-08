@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index e934ccaff3..3038cffc01 100644
+index 375b0f0c7b..a09151400a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -16172,7 +16172,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -16193,7 +16193,7 @@ public class ChatActivity extends BaseFragment implements
                  }
                  if (replyObjectText != null) {
                      if (replyObjectText instanceof Spannable && sourceText != null) {

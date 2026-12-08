@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 05c74deaa6..3ebc559bad 100644
+index 54ee2eaebf..3e4ec75828 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -507,6 +507,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -511,6 +511,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
      private boolean loadingUsers;
      private LongSparseArray<TLRPC.ChatParticipant> participantsMap = new LongSparseArray<>();
      private boolean usersEndReached;
@@ -10,7 +10,7 @@ index 05c74deaa6..3ebc559bad 100644
  
      private long banFromGroup;
      private float backwardTransitionFromExtraHeight;
-@@ -7976,10 +7977,56 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -8530,10 +8531,56 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              loadingUsers = false;
              saveScrollPosition();
              updateListAnimated(true);
@@ -67,7 +67,7 @@ index 05c74deaa6..3ebc559bad 100644
      private AnimatorSet headerAnimatorSet;
      private AnimatorSet headerShadowAnimatorSet;
      private float mediaHeaderAnimationProgress;
-@@ -9616,6 +9663,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10215,6 +10262,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  if (currentChat.megagroup && (loadChannelParticipants || !byChannelUsers)) {
                      getChannelParticipants(true);
                  }

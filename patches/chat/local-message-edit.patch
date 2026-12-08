@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index e579a72c30..b648063041 100644
+index 80c49b062e..533ae22d33 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 @@ -2114,6 +2114,7 @@ public class MessageObject {
@@ -11,7 +11,7 @@ index e579a72c30..b648063041 100644
          eventId = eid;
          wasUnread = !messageOwner.out && messageOwner.unread;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index e688e6d444..47aecdc725 100644
+index eb72b5a7f0..aaf0764eff 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -495,7 +495,7 @@ public class ChatActivity extends BaseFragment implements

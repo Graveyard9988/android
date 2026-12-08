@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index c6d83f385b..14118aad05 100644
+index 74bcc42abd..90dc6e44b2 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -45,6 +45,7 @@ configurations.all {
+@@ -48,6 +48,7 @@ configurations.all {
  dependencies {
      testImplementation 'junit:junit:4.13.2'
      implementation project(':InuCore')
@@ -10,7 +10,7 @@ index c6d83f385b..14118aad05 100644
      if (!rootProject.ext.inuPluginless) api project(':InuPluginGuard')
      implementation 'androidx.core:core:1.16.0'
      // Used directly (MutableIntList etc.). Since AGP 9 the compile classpath is no longer aligned
-@@ -270,6 +271,7 @@ android {
+@@ -276,6 +277,7 @@ android {
      compileOptions {
          sourceCompatibility JavaVersion.VERSION_17
          targetCompatibility JavaVersion.VERSION_17
@@ -18,7 +18,7 @@ index c6d83f385b..14118aad05 100644
      }
  
  
-@@ -289,7 +291,7 @@ android {
+@@ -295,7 +297,7 @@ android {
          externalNativeBuild {
              cmake {
                  version '3.22.1'

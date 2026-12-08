@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index a2b15772a7..151aa31b87 100644
+index 82fa6e17a6..f792c99706 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -15338,6 +15338,22 @@ public class ChatActivity extends BaseFragment implements
+@@ -15359,6 +15359,22 @@ public class ChatActivity extends BaseFragment implements
          }
      }
  
@@ -25,7 +25,7 @@ index a2b15772a7..151aa31b87 100644
      private void requestLinkPreview(TL_account.getWebPagePreview req, Utilities.Callback2<Boolean, TLRPC.WebPage> done) {
          cancelSearchLinks();
          linkSearchRequestId = getConnectionsManager().sendRequestTyped(req, AndroidUtilities::runOnUIThread, (response, error) -> {
-@@ -29624,9 +29640,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -29651,9 +29667,9 @@ public class ChatActivity extends BaseFragment implements
          if (chat && encryptedChat == null) {
              menu.add(R.id.menu_groupbolditalic, R.id.menu_date, order++, LocaleController.getString(R.string.FormattedDate));
          }
@@ -39,7 +39,7 @@ index a2b15772a7..151aa31b87 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index a422f9e464..4cf7abd53f 100644
+index b252e6e98d..e5a25a55ac 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 @@ -4277,6 +4277,7 @@ public class ChatActivityEnterView extends FrameLayout implements
@@ -50,7 +50,7 @@ index a422f9e464..4cf7abd53f 100644
  
          aiButton = new ImageView(context);
          aiButton.setImageDrawable(aiButtonIcon = new AiButtonDrawable(context));
-@@ -10673,6 +10674,12 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -10662,6 +10663,12 @@ public class ChatActivityEnterView extends FrameLayout implements
          setRecordVideoButtonVisible(!isInVideoMode(), true);
      }
  
@@ -63,7 +63,7 @@ index a422f9e464..4cf7abd53f 100644
      public void inu_startRecordingLocked(boolean video) {
          createRecordCircle();
          setRecordVideoButtonVisible(video, false);
-@@ -11996,6 +12003,25 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -11985,6 +11992,25 @@ public class ChatActivityEnterView extends FrameLayout implements
                  return;
              }
              CharSequence message = messageEditText == null ? "" : messageEditText.getTextToUse();
@@ -89,7 +89,7 @@ index a422f9e464..4cf7abd53f 100644
              if (parentFragment != null) {
                  TLRPC.Chat chat = parentFragment.getCurrentChat();
                  if (chat != null && chat.slowmode_enabled && !ChatObject.hasAdminRights(chat)) {
-@@ -13394,6 +13420,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -13383,6 +13409,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                  suggestButton.setTranslationX(shownSendButton ? -Math.max(0, sendButton.width() - dp(64)) : dp(42));
              }
          }
@@ -97,7 +97,7 @@ index a422f9e464..4cf7abd53f 100644
      }
  
      private void setSlowModeButtonVisible(boolean visible) {
-@@ -13426,8 +13453,15 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -13415,8 +13442,15 @@ public class ChatActivityEnterView extends FrameLayout implements
              if (suggestButtonVisible) {
                  layoutParams.rightMargin += dp(48);
              }
@@ -114,7 +114,7 @@ index a422f9e464..4cf7abd53f 100644
                  layoutParams.rightMargin = dp(50);
              } else {
                  layoutParams.rightMargin = dp(2);
-@@ -13448,6 +13482,15 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -13437,6 +13471,15 @@ public class ChatActivityEnterView extends FrameLayout implements
              layoutParams2.rightMargin = editingMessageObject == null ? Math.max(0, sendButton.width() - dp(DEFAULT_HEIGHT)) : 0;
              recordedAudioPanel.setLayoutParams(layoutParams2);
          }

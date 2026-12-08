@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
-index ef8493102a..ef5467f455 100644
+index ff467fa9ed..36a054a150 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
-@@ -1376,7 +1376,8 @@ public class SharedConfig {
+@@ -1382,7 +1382,8 @@ public class SharedConfig {
  
      /** Compact mode of a dialog: the app's setting, and agent bot chats are always compact. */
      public static boolean isCompactMode(int currentAccount, long dialogId) {
@@ -13,10 +13,10 @@ index ef8493102a..ef5467f455 100644
  
      public static void toggleCompactMode() {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 4e3edb69f8..a2bd0f76a4 100644
+index b7bfb95d20..d55339c0f3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -3227,7 +3227,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -3237,7 +3237,7 @@ public class ChatActivity extends BaseFragment implements
          }
  
  

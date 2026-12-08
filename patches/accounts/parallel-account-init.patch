@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-index d9f41f633e..57705f18f0 100644
+index 1736bfc0f4..e3a699589b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-@@ -253,18 +253,18 @@ public class ApplicationLoader extends Application {
+@@ -254,18 +254,18 @@ public class ApplicationLoader extends Application {
  
          SharedConfig.loadConfig();
          SharedPrefsHelper.init(applicationContext);
@@ -33,7 +33,7 @@ index d9f41f633e..57705f18f0 100644
                  FeedReports.resume(a);
              }
          }
-@@ -295,6 +295,21 @@ public class ApplicationLoader extends Application {
+@@ -296,6 +296,21 @@ public class ApplicationLoader extends Application {
          }
      }
  

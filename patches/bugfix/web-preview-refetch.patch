@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 9c1c5049b8..75910efd16 100644
+index 821253a844..d1b4f9010a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -14865,6 +14865,15 @@ public class ChatActivity extends BaseFragment implements
+@@ -14886,6 +14886,15 @@ public class ChatActivity extends BaseFragment implements
          }
      }
  
@@ -18,7 +18,7 @@ index 9c1c5049b8..75910efd16 100644
      private void editResetMediaManual() {
          if (editingMessageObject != null && editingMessageObject.messageOwner != null && editingMessageObject.messageOwner.media != null) {
              editingMessageObject.messageOwner.media.manual = false;
-@@ -14907,7 +14916,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -14928,7 +14937,7 @@ public class ChatActivity extends BaseFragment implements
              return;
          }
          checkEditLinkRemoved(charSequence);
@@ -27,7 +27,7 @@ index 9c1c5049b8..75910efd16 100644
              if (foundWebPage.url != null) {
                  int index = TextUtils.indexOf(charSequence, foundWebPage.url);
                  char lastChar = 0;
-@@ -14940,12 +14949,6 @@ public class ChatActivity extends BaseFragment implements
+@@ -14961,12 +14970,6 @@ public class ChatActivity extends BaseFragment implements
          }
          final MessagesController messagesController = getMessagesController();
          Utilities.searchQueue.postRunnable(() -> {
@@ -40,7 +40,7 @@ index 9c1c5049b8..75910efd16 100644
              ArrayList<CharSequence> urls = null;
              CharSequence textToCheck;
              try {
-@@ -14979,10 +14982,14 @@ public class ChatActivity extends BaseFragment implements
+@@ -15000,10 +15003,14 @@ public class ChatActivity extends BaseFragment implements
                              clear = false;
                          }
                      }
@@ -56,7 +56,7 @@ index 9c1c5049b8..75910efd16 100644
                  foundUrls = urls;
                  if (urls == null) {
                      AndroidUtilities.runOnUIThread(() -> {
-@@ -15002,9 +15009,14 @@ public class ChatActivity extends BaseFragment implements
+@@ -15023,9 +15030,14 @@ public class ChatActivity extends BaseFragment implements
                      });
                      return;
                  }
@@ -71,7 +71,7 @@ index 9c1c5049b8..75910efd16 100644
  
              if (currentEncryptedChat != null && messagesController.secretWebpagePreview == 2) {
                  AndroidUtilities.runOnUIThread(() -> {
-@@ -15040,6 +15052,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -15061,6 +15073,10 @@ public class ChatActivity extends BaseFragment implements
                  if (waitingForWebpageId != myId) {
                      return;
                  }
@@ -83,10 +83,10 @@ index 9c1c5049b8..75910efd16 100644
                      foundWebPage = webpage;
                      foundWebPage.display_url = req.message;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index f09aa569c9..d5af62b030 100644
+index 85fb1d8841..c2a7290614 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -12386,7 +12386,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -12375,7 +12375,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                  }
                  if (parentFragment != null) {
                      parentFragment.editingMessageObject = null;

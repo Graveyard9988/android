@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/LiteMode.java b/TMessagesProj/src/main/java/org/telegram/messenger/LiteMode.java
-index 37619e6c1a..19146e3732 100644
+index 3841a88c32..9459f38eac 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/LiteMode.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/LiteMode.java
 @@ -58,35 +58,23 @@ public class LiteMode {
@@ -44,10 +44,10 @@ index 37619e6c1a..19146e3732 100644
      public static int PRESET_POWER_SAVER = 0;
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
-index 3a356005c2..e337e880dd 100644
+index c8e78e6563..fe73658612 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
-@@ -629,7 +629,7 @@ public class SharedConfig {
+@@ -631,7 +631,7 @@ public class SharedConfig {
              streamAllVideo = preferences.getBoolean("streamAllVideo", BuildVars.DEBUG_VERSION);
              streamMkv = preferences.getBoolean("streamMkv", false);
              suggestStickers = preferences.getInt("suggestStickers", 0);
@@ -56,7 +56,7 @@ index 3a356005c2..e337e880dd 100644
              overrideDevicePerformanceClass = preferences.getInt("overrideDevicePerformanceClass", -1);
              devicePerformanceClass = preferences.getInt("devicePerformanceClass", -1);
              sortContactsByName = preferences.getBoolean("sortContactsByName", false);
-@@ -679,7 +679,7 @@ public class SharedConfig {
+@@ -680,7 +680,7 @@ public class SharedConfig {
              callEncryptionHintDisplayedCount = preferences.getInt("callEncryptionHintDisplayedCount", 0);
              debugVideoQualities = preferences.getBoolean("debugVideoQualities", false);
              debugViewMetrics = preferences.getBoolean("debugViewMetrics", false);
@@ -66,10 +66,10 @@ index 3a356005c2..e337e880dd 100644
  
              loadDebugConfig(preferences);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-index aff06d07ec..6d505a79ad 100644
+index d504a8a78c..be2e114257 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-@@ -327,7 +327,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -328,7 +328,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
      private boolean checkPermissions = true;
      private boolean checkShowPermissions = true;
      private boolean newAccount;
@@ -78,7 +78,7 @@ index aff06d07ec..6d505a79ad 100644
      private boolean testBackend = false;
  
      @ActivityMode
-@@ -711,7 +711,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -712,7 +712,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
          }
          if (savedInstanceState != null) {
              currentViewNum = savedInstanceState.getInt("currentViewNum", 0);
@@ -87,7 +87,7 @@ index aff06d07ec..6d505a79ad 100644
              if (currentViewNum >= VIEW_CODE_MESSAGE && currentViewNum <= VIEW_CODE_CALL) {
                  int time = savedInstanceState.getInt("open");
                  if (time != 0 && Math.abs(System.currentTimeMillis() / 1000 - time) >= 24 * 60 * 60) {
-@@ -2388,7 +2388,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -2390,7 +2390,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                  });
              }
  

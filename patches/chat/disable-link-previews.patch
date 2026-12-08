@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index eddef18dde..afb03f3ba7 100644
+index 97bee8dfea..b527aaa2b6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 @@ -3650,7 +3650,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
@@ -25,10 +25,10 @@ index eddef18dde..afb03f3ba7 100644
              peer = -sendMessageChatArguments.welcomeMessageChatId;
              user = null;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index dbbc12c77d..0119774f0d 100644
+index 6e3451f725..fa9b20bea0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -15143,6 +15143,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -15164,6 +15164,9 @@ public class ChatActivity extends BaseFragment implements
      }
  
      public void searchLinks(final CharSequence charSequence, final boolean force, final boolean inu_force) {

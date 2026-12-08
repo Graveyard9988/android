@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 76f6c6638e..a7ddc97876 100644
+index 67d1282a83..471038b5e6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -21565,6 +21565,17 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -21528,6 +21528,17 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              invalidate();
          }
          canvas.restore();

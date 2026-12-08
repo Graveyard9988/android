@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 427822383d..703a677745 100644
+index 76b3f16ef4..1a04b6e4b8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -2069,7 +2069,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -2492,7 +2492,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              }
              overlaysView.invalidate();
              final float textWidth = textPaint.measureText(getCurrentTitle());
@@ -13,7 +13,7 @@ index 427822383d..703a677745 100644
              indicatorRect.left = indicatorRect.right - (textWidth + dpf2(16f));
              indicatorRect.top = (actionBar != null && actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0) + dp(15f);
              indicatorRect.bottom = indicatorRect.top + dp(26);
-@@ -8267,6 +8269,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -8803,6 +8805,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          if (sharedMediaLayout != null) {
              sharedMediaLayout.setSimpleMenuItemsAllowed(mediaHeaderVisible, animated, animated && !optionsSwap);
          }

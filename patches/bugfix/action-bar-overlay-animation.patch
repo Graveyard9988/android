@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-index 373a2f87b0..ec0600ecae 100644
+index 5337b9e45e..5692bc0ae8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-@@ -1944,8 +1944,23 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -1932,8 +1932,23 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
              requestLayout();
              centerScale = true;
              animator.setDuration(220).setListener(new AnimatorListenerAdapter() {

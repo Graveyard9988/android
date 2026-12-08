@@ -12,10 +12,10 @@ index 2bab71d657..04214d1525 100644
          if (cachedBitrate != null) return cachedBitrate;
          try {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index f1bedd3c95..1692da62db 100644
+index db80fb91d5..298c991335 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -11315,6 +11315,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -11317,6 +11317,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                                  if (videoEditedInfo.resultWidth != videoEditedInfo.originalWidth) {
                                      originalPath += "_" + videoEditedInfo.resultWidth;
                                  }
@@ -25,7 +25,7 @@ index f1bedd3c95..1692da62db 100644
                                  startTime = videoEditedInfo.startTime >= 0 ? videoEditedInfo.startTime : 0;
                              }
                              TLRPC.TL_document document = null;
-@@ -12156,6 +12159,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -12158,6 +12161,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                          if (videoEditedInfo.resultWidth != videoEditedInfo.originalWidth) {
                              originalPath += "_" + videoEditedInfo.resultWidth;
                          }
@@ -199,7 +199,7 @@ index e611af3687..12d9be25a4 100644
          this.disabled = false;
          textDrawable.setText(highQuality ? "HD" : "SD");
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index d4b3df3e38..c01cf5483e 100644
+index deb321ea43..91dfb0ecf8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 @@ -6276,6 +6276,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat

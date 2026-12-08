@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 16f2b6aa76..347d641fd0 100644
+index acf5eb345f..e4599acdc3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 @@ -2208,7 +2208,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
@@ -12,7 +12,7 @@ index 16f2b6aa76..347d641fd0 100644
                  }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 47aecdc725..9c936e9423 100644
+index aaf0764eff..5befc63083 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -1992,7 +1992,6 @@ public class ChatActivity extends BaseFragment implements
@@ -32,7 +32,7 @@ index 47aecdc725..9c936e9423 100644
                  return;
              }
              MessageObject messageObject;
-@@ -33248,7 +33247,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -33282,7 +33281,7 @@ public class ChatActivity extends BaseFragment implements
              final boolean isEphemeral = message != null && message.isEphemeral();
              final boolean isReactionsViewAvailable = !isEphemeral && !suggestEdit && !isSecretChat() && !isInScheduleMode() && currentUser == null && primaryMessage.hasReactions() && (!ChatObject.isChannel(currentChat) || currentChat.megagroup) && !ChatObject.isMonoForum(currentChat) && !availableReacts.isEmpty() && primaryMessage.messageOwner.reactions.can_see_list && !primaryMessage.isSecretMedia();
              final boolean isReactionsAvailable;

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-index 1b27e1bfee..3417435932 100644
+index 4f88ddea4a..e779539b4c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-@@ -2083,6 +2083,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -2071,6 +2071,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                  ellipsizeSpanAnimator.removeView(titleTextView[0]);
              }
          } else if (titleTextView[0] != null) {
@@ -10,7 +10,7 @@ index 1b27e1bfee..3417435932 100644
              titleTextView[0].animate().cancel();
              if (titleTextView[1] != null) {
                  titleTextView[1].animate().cancel();
-@@ -2102,7 +2103,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -2090,7 +2091,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
              }
              overlayTitleAnimationInProgress = true;
              // the new title keeps the alpha the title had, e.g. hidden under the topics opened in the side panel
@@ -20,10 +20,10 @@ index 1b27e1bfee..3417435932 100644
              titleTextView[1] = titleTextView[0];
              titleTextView[0] = tmp;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index d71187ecda..2f3c955afa 100644
+index 1917be1646..18ea8b6fe7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -1723,6 +1723,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -1699,6 +1699,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              actionBar.setTranslationY(0);
          }
          final float inu_preSearchAlpha = containersAlpha;

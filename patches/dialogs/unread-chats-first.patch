@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index b1b0c99cfc..b96a4615b7 100644
+index 8274570f0d..a077623aa1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -1485,6 +1485,8 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -1486,6 +1486,8 @@ public class MessagesController extends BaseController implements NotificationCe
                  return 0;
              }
          }
@@ -11,7 +11,7 @@ index b1b0c99cfc..b96a4615b7 100644
          MediaDataController mediaDataController = getMediaDataController();
          long date1 = DialogObject.getLastMessageOrDraftDate(dialog1, mediaDataController.getDraft(dialog1.id, 0));
          long date2 = DialogObject.getLastMessageOrDraftDate(dialog2, mediaDataController.getDraft(dialog2.id, 0));
-@@ -1521,6 +1523,8 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -1522,6 +1524,8 @@ public class MessagesController extends BaseController implements NotificationCe
                  return 0;
              }
          }
@@ -20,7 +20,7 @@ index b1b0c99cfc..b96a4615b7 100644
          MediaDataController mediaDataController = getMediaDataController();
          long date1 = DialogObject.getLastMessageOrDraftDate(dialog1, mediaDataController.getDraft(dialog1.id, 0));
          long date2 = DialogObject.getLastMessageOrDraftDate(dialog2, mediaDataController.getDraft(dialog2.id, 0));
-@@ -12212,6 +12216,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12275,6 +12279,7 @@ public class MessagesController extends BaseController implements NotificationCe
                      }
                  }
              }

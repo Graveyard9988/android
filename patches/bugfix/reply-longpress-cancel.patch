@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index c2f277ba76..479a9dfb53 100644
+index ea8fd5a6a5..83be22d220 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -4344,6 +4344,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -4338,6 +4338,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                  }
              }
          } else if (event.getAction() == MotionEvent.ACTION_CANCEL) {
@@ -10,7 +10,7 @@ index c2f277ba76..479a9dfb53 100644
              replyPressed = false;
              replySelectorPressed = false;
              if (replySelector != null) {
-@@ -4355,6 +4356,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -4349,6 +4350,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              }
          } else if (event.getAction() == MotionEvent.ACTION_MOVE) {
              if (!(x >= replyStartX && x <= replyEnd && y >= replyStartY && y <= replyStartY + replyHeight)) {

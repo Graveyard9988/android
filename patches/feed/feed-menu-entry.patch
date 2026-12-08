@@ -11,10 +11,10 @@ index fd4cb61338..22cd0b3356 100644
          GRAM(R.raw.gram, R.raw.gram_reverse),
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index d8ab927433..c1480852c1 100644
+index efe177b7a8..53d86f2152 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -14037,6 +14037,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14013,6 +14013,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
              presentFragment(new ChatActivity(args));
          });
@@ -24,7 +24,7 @@ index d8ab927433..c1480852c1 100644
              ApplicationLoader.applicationLoaderInstance.addItemOptions(io);
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 3fbd47c07b..48a1b2e925 100644
+index b43d0b6eb6..d8e51cde0a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 @@ -105,6 +105,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
@@ -35,7 +35,7 @@ index 3fbd47c07b..48a1b2e925 100644
  
      private static int indexToPosition(int index) {
          return MainTabsHelper.indexToPosition(index);
-@@ -351,12 +352,13 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -351,19 +352,21 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          M3MainTabsHelper.applyTabsLayout(tabsView);
          MainTabsHelper.applyIosTabsLayout(tabsView);
  
@@ -46,11 +46,29 @@ index 3fbd47c07b..48a1b2e925 100644
          tabs[INDEX_SETTINGS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.SETTINGS, R.string.Settings);
          tabs[INDEX_CALLS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CALLS, R.string.MainTabsCalls);
          tabs[INDEX_PROFILE] = GlassTabView.createAvatar(context, resourceProvider, currentAccount, R.string.MainTabsProfile);
+-        tabs[INDEX_NEWS].setOnLongClickListener(this::openNewsSettings);
 +        tabs[inu_INDEX_FEED] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.INU_FEED, R.string.NewsTitle);
++        tabs[inu_INDEX_FEED].setOnLongClickListener(this::openNewsSettings);
          tabs[INDEX_CONTACTS].setOnLongClickListener(this::openContactsSelector);
          tabs[INDEX_CALLS].setOnLongClickListener(this::openCallsSelector);
          desu.inugram.helpers.LongPressDragMenuHelper.attach(tabs[INDEX_PROFILE], this::openAccountSelector);
-@@ -861,6 +863,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+         desu.inugram.helpers.LongPressDragMenuHelper.attach(tabs[INDEX_CHATS], v -> desu.inugram.helpers.dialogs.MainTabsHelper.openChatsLongPressMenu(this, v));
+ 
+         tabsView.addTabToIgnoreClick(tabs[INDEX_CHATS]);
++        tabsView.addTabToIgnoreClick(tabs[inu_INDEX_FEED]);
+         tabsView.addTabToIgnoreClick(tabs[INDEX_CONTACTS]);
+         tabsView.addTabToIgnoreClick(tabs[INDEX_CALLS]);
+         tabsView.addTabToIgnoreClick(tabs[INDEX_PROFILE]);
+@@ -496,7 +499,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+ 
+     /** [NEWS-SETTINGS] A long press on News opens its settings, through the feed when it is open (it follows a change). */
+     private boolean openNewsSettings(View anchor) {
+-        if (getContext() == null || getParentActivity() == null || !newsTabShown) return false;
++        if (getContext() == null || getParentActivity() == null || indexToPosition(inu_INDEX_FEED) < 0) return false;
+         anchor.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS, android.view.HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
+         for (int a = 0, N = fragmentsArr.size(); a < N; a++) {
+             final BaseFragment fragment = fragmentsArr.valueAt(a).fragment;
+@@ -877,6 +880,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
              dialogsActivity = new DialogsActivity(args);
              dialogsActivity.setMainTabsActivityController(new MainTabsActivityControllerImpl());
              return dialogsActivity;

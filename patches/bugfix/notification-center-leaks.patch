@@ -22,10 +22,10 @@ index 2ff916af7e..81fa663549 100644
              }
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 63f3f68d76..f631dd4bb6 100644
+index b8031406e5..bd8178b5cb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -21438,7 +21438,11 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -21510,7 +21510,11 @@ public class MessagesController extends BaseController implements NotificationCe
              loadMessagesInternal(dialogId, 0, true, count, finalMessageId, 0, true, 0, classGuid, 2, 0, 0, 0, -1, 0, 0, 0, false, 0, true, false, false, null, 0L);
          }
  
@@ -39,10 +39,10 @@ index 63f3f68d76..f631dd4bb6 100644
  
      public int getChatPendingRequestsOnClosed(long chatId) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 71538321ff..a5b65751dd 100644
+index c0aa4eb9b6..8201ae8229 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -3417,6 +3417,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -3428,6 +3428,10 @@ public class ChatActivity extends BaseFragment implements
          TranscribeButton.stopLocal(dialog_id); // [DICTATION] on-device transcriptions of this chat's voice messages
          getMessagesController().setSkipPeerDialogOnLoad(classGuid, false);
          super.onFragmentDestroy();
@@ -53,7 +53,7 @@ index 71538321ff..a5b65751dd 100644
          ReactionsEffectOverlay.dismissByFragment(this);
          if (messageMetricsView != null) {
              messageMetricsView.finish();
-@@ -37783,6 +37787,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -37817,6 +37821,7 @@ public class ChatActivity extends BaseFragment implements
      private int commentMessagesRequestId;
      private int commentLoadingMessageId;
      private boolean hideCommentLoading;
@@ -61,7 +61,7 @@ index 71538321ff..a5b65751dd 100644
      private long commentLoadingStartedAt;
      private TLRPC.TL_messages_discussionMessage savedDiscussionMessage;
      private TLRPC.messages_Messages savedHistory;
-@@ -37880,9 +37885,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -37914,9 +37919,11 @@ public class ChatActivity extends BaseFragment implements
                                      chatActivity.didReceivedNotification(id, account, args);
                                  }, 50);
                                  NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.messagesDidLoad);

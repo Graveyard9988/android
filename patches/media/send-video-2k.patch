@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 80aa49352f..9a6625ef51 100644
+index bdaa758914..0186b9fe86 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -7184,6 +7184,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -7183,6 +7183,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
              compressFactor = 0.6f;
              minCompressFactor = 0.7f;
          }
@@ -11,7 +11,7 @@ index 80aa49352f..9a6625ef51 100644
          remeasuredBitrate *= compressFactor;
          int minBitrate = (int) (getVideoBitrateWithFactor(minCompressFactor) / (1280f * 720f / (width * height)));
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 004f1945f4..cc60b73c61 100644
+index 397a9a4e55..2eff9ef574 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 @@ -22032,6 +22032,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat

@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 25984d764c..c9f37bf8ff 100644
+index 23a276e9cb..30b3fc7c89 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 @@ -4503,6 +4503,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
@@ -10,7 +10,7 @@ index 25984d764c..c9f37bf8ff 100644
          String message = sendMessageParams.message;
          sendMessageParams.scheduleDate = desu.inugram.helpers.security.GhostScheduleHelper.paramsDate(currentAccount, sendMessageParams);
          String caption = sendMessageParams.caption;
-@@ -12568,6 +12569,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -12570,6 +12571,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          public ChatActivity.ReplyQuote replyQuote;
          public SendMessageChatArguments sendMessageChatArguments;
          public boolean invert_media;
@@ -20,10 +20,10 @@ index 25984d764c..c9f37bf8ff 100644
          public String quick_reply_shortcut;
          @Deprecated // use SendMessageChatArguments
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index e040ca9c84..9393863d31 100644
+index 7b7dcf10cb..62d975daa9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -8067,6 +8067,14 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8056,6 +8056,14 @@ public class ChatActivityEnterView extends FrameLayout implements
                  }
              });
          }
@@ -38,7 +38,7 @@ index e040ca9c84..9393863d31 100644
          desu.inugram.helpers.chat.ChatInputMenuHelper.addPreviewTranslateItem(this, options);
          options.setupSelectors();
          if (sendWhenOnlineButton != null) {
-@@ -12830,6 +12838,8 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -12819,6 +12827,8 @@ public class ChatActivityEnterView extends FrameLayout implements
                      setWebPage(null, true);
                      parentFragment.fallbackFieldPanel();
                  }

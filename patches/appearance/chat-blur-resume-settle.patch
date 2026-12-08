@@ -1,12 +1,11 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 62054101b1..c85fefd76b 100644
+index 136f92872a..7c0b53db31 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -31931,6 +31931,26 @@ public class ChatActivity extends BaseFragment implements
+@@ -31965,6 +31965,25 @@ public class ChatActivity extends BaseFragment implements
          }
          if (contentView != null) {
              contentView.onResume();
-+            contentView.invalidateBlur();
 +            // entiny: re-settle blur/glass captures and insets after returning from background
 +            contentView.post(() -> {
 +                if (isFinished || fragmentView == null) return;

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-index 9e2e06983f..dd74ed8afe 100644
+index aad49aa909..765b8ae858 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-@@ -8044,6 +8044,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -8046,6 +8046,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                  TLRPC.TL_auth_firebasePnvSignUp req = new TLRPC.TL_auth_firebasePnvSignUp();
                  req.first_name = firstNameField.getText().toString();
                  req.last_name = lastNameField.getText().toString();
@@ -10,7 +10,7 @@ index 9e2e06983f..dd74ed8afe 100644
                  request = req;
              } else {
                  TLRPC.TL_auth_signUp req = new TLRPC.TL_auth_signUp();
-@@ -8051,6 +8052,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -8053,6 +8054,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                  req.phone_number = requestPhone;
                  req.first_name = firstNameField.getText().toString();
                  req.last_name = lastNameField.getText().toString();

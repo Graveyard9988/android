@@ -12,7 +12,7 @@ index d1945fd342..5429057b90 100644
          }
          boolean found = false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index afb03f3ba7..f82010fd71 100644
+index b527aaa2b6..6093d300b9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 @@ -2217,7 +2217,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
@@ -24,7 +24,7 @@ index afb03f3ba7..f82010fd71 100644
              sendMessageParams.replyToStoryItem = storyItem;
              sendMessageParams.replyQuote = quote;
              sendMessageParams.sendMessageChatArguments = sendMessageChatArguments;
-@@ -9150,6 +9150,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -9152,6 +9152,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
              newMedia.document.size = sentMedia.document.size;
              newMedia.document.mime_type = sentMedia.document.mime_type;
  
@@ -33,10 +33,10 @@ index afb03f3ba7..f82010fd71 100644
                  if (MessageObject.isNewGifDocument(sentMedia.document)) {
                      boolean save;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index e40c3636ba..ee9d299eab 100644
+index fab8d9d68f..a88da378a2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -9149,7 +9149,13 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -9148,7 +9148,13 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                          flipImage = true;
                      }
                      if (messageObject.getDocument() != null) {

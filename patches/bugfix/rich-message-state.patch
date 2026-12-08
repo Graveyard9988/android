@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java b/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
-index 2c568bfe84..fe583a51c1 100644
+index e72e373f22..8af769fe14 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
 @@ -454,6 +454,7 @@ public class RichMessageLayout {
@@ -140,10 +140,10 @@ index 2c568bfe84..fe583a51c1 100644
          if (oldText == null || newText == null) return false;
          if (oldText.length() > newText.length()) return false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 397443ab2f..eef3b8707b 100644
+index fd85f408aa..8fa2d4f513 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -28709,6 +28709,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -28736,6 +28736,9 @@ public class ChatActivity extends BaseFragment implements
                      messageObject.reactionsChanged |= old.isBotPendingDraft && !messageObject.isBotPendingDraft;
                      desu.inugram.helpers.chat.ReactionDebugHelper.onMessageObjectReplaced(old, messageObject);
                      messageObject.copyStableParams(old);

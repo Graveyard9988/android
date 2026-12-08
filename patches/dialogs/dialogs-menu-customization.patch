@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index c1480852c1..d896c87fcd 100644
+index 53d86f2152..d8e7a708ff 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -13983,42 +13983,44 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -13959,42 +13959,44 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          } else {
              isCurrentThemeDark = Theme.isCurrentThemeDark();
          }
@@ -78,7 +78,7 @@ index c1480852c1..d896c87fcd 100644
          io.add(R.drawable.msg_contacts, getString(R.string.Contacts), () -> {
              presentFragment(new ContactsActivity(null));
          });
-@@ -14027,23 +14029,25 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14003,23 +14005,25 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          });
          io.addGap();
          final boolean inu_needNewMessage = !DialogsFabHelper.hasNewMessage();
@@ -117,7 +117,7 @@ index c1480852c1..d896c87fcd 100644
                  presentFragment(new WalletActivity());
              });
          } else {
-@@ -14072,7 +14076,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14048,7 +14052,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  }
              }
          }
@@ -127,7 +127,7 @@ index c1480852c1..d896c87fcd 100644
              io.add(R.drawable.msg_settings_old, getString(R.string.Settings), () -> {
                  presentFragment(new SettingsActivity());
              });
-@@ -14093,7 +14098,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14069,7 +14074,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              final boolean proxyVisible = proxyEnabled && !TextUtils.isEmpty(proxyAddress)
                      || getMessagesController().blockedCountry && !SharedConfig.proxyList.isEmpty();
  

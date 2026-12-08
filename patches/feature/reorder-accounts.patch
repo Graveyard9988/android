@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
-index 397b37facc..5bafdb7d72 100644
+index 23c85311d7..7183c7b933 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
-@@ -7650,7 +7650,12 @@ public class AlertsCreator {
+@@ -7652,7 +7652,12 @@ public class AlertsCreator {
  
          final LinearLayout linearLayout = new LinearLayout(parentActivity);
          linearLayout.setOrientation(LinearLayout.VERTICAL);
@@ -16,10 +16,10 @@ index 397b37facc..5bafdb7d72 100644
              if (u != null) {
                  AccountSelectCell cell = new AccountSelectCell(parentActivity, false);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index f0335cadcc..1a90a14003 100644
+index 9b21a95033..369a020e7c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -701,16 +701,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -717,16 +717,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                  accountNumbers.add(a);
              }
          }
@@ -38,10 +38,10 @@ index f0335cadcc..1a90a14003 100644
          ItemOptions o = ItemOptions.makeOptions(this, button);
          if (UserConfig.getActivatedAccountsCount() < UserConfig.MAX_ACCOUNT_COUNT) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index 1a534319aa..a1c2a5f7ce 100644
+index 30e23a2194..0038261a29 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -280,6 +280,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -279,6 +279,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                      }
                  } else if (id == 2) {
                      presentSettingFragment(new LogoutActivity());
@@ -50,7 +50,7 @@ index 1a534319aa..a1c2a5f7ce 100644
                  }
              }
          });
-@@ -312,6 +314,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -311,6 +313,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
  
          otherItem = menu.addItem(1, R.drawable.ic_ab_other);
          otherItem.setContentDescription(getString(R.string.AccDescrMoreOptions));
@@ -60,7 +60,7 @@ index 1a534319aa..a1c2a5f7ce 100644
          otherItem.addSubItem(2, R.drawable.msg_leave, getString(R.string.LogOut));
  
          search = new ProfileActivity.SearchAdapter(this, context) {
-@@ -734,16 +739,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -733,16 +738,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                  accountNumbers.add(a);
              }
          }

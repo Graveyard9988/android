@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 5882f60d87..e214076dec 100644
+index 123fb8c7f6..1595a13eb5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -12046,6 +12046,7 @@ public class MessageObject {
+@@ -12049,6 +12049,7 @@ public class MessageObject {
      }
  
      public boolean canForwardMessage() {
@@ -11,10 +11,10 @@ index 5882f60d87..e214076dec 100644
          if (type == TYPE_GIFT_STARS || type == TYPE_GIFT_THEME_UPDATE || type == TYPE_SUGGEST_BIRTHDAY || type == TYPE_GIFT_OFFER || type == TYPE_SHARING_OFFER || type == TYPE_COMMUNITY_CHANGED) return false;
          return !(messageOwner instanceof TLRPC.TL_message_secret) && !needDrawBluredPreview() && !isLiveLocation() && type != MessageObject.TYPE_PHONE_CALL && !isSponsored() && (!messageOwner.noforwards || desu.inugram.InuConfig.ALLOW_FORWARD_RESTRICTED.getValue());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 57fe3df6d8..6541a54e29 100644
+index f63d64a234..b64e78f7ba 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -17424,7 +17424,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -17390,7 +17390,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              return;
          }
  
@@ -24,10 +24,10 @@ index 57fe3df6d8..6541a54e29 100644
              float y = getY() + getPaddingTop();
              if (currentMessagesGroup != null && currentMessagesGroup.messages.size() > 1) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 38be228ee1..39d74a92cc 100644
+index 3ed98aa461..ce5a6f3966 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -11198,6 +11198,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -11219,6 +11219,7 @@ public class ChatActivity extends BaseFragment implements
                              messageObject = group.findPrimaryMessageObject();
                              if (messageObject == null) continue;
                          }
@@ -35,7 +35,7 @@ index 38be228ee1..39d74a92cc 100644
                          if (messageObject.hasReaction(visibleReaction) == remove) {
                              selectReaction(findMessageCell(messageObject.getId(), false), messageObject, null, null, 0, 0, visibleReaction, false, false, false, true);
                              if (!remove) {
-@@ -12982,7 +12983,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -13003,7 +13004,7 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private boolean canSaveSelectedMessage(MessageObject messageObject) {
@@ -44,7 +44,7 @@ index 38be228ee1..39d74a92cc 100644
      }
  
      private boolean hasSelectedNoforwardsMessage() {
-@@ -20628,7 +20629,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -20655,7 +20656,7 @@ public class ChatActivity extends BaseFragment implements
                      if ((messageObject.type == MessageObject.TYPE_TEXT || messageObject.isAnimatedEmoji() || messageObject.caption != null) && !(messageObject.messageOwner != null && messageObject.messageOwner.noforwards)) {
                          selectedMessagesCanCopyIds[index].put(messageObject.getId(), messageObject);
                      }
@@ -53,7 +53,7 @@ index 38be228ee1..39d74a92cc 100644
                          selectedMessagesCanStarIds[index].put(messageObject.getId(), messageObject);
                      }
                      if (messageObject.canEditMessage(currentChat)) {
-@@ -20672,6 +20673,15 @@ public class ChatActivity extends BaseFragment implements
+@@ -20699,6 +20700,15 @@ public class ChatActivity extends BaseFragment implements
                  ActionBarMenuItem tagItem = actionBar.createActionMode().getItem(tag_message);
                  ActionBarMenuItem shareItem = actionBar.createActionMode().getItem(share);
  
@@ -69,7 +69,7 @@ index 38be228ee1..39d74a92cc 100644
                  boolean noforwards = isPeerNoForwards() || hasSelectedNoforwardsMessage();
                  if (prevCantForwardCount == 0 && cantForwardMessagesCount != 0 || prevCantForwardCount != 0 && cantForwardMessagesCount == 0) {
                      forwardButtonAnimation = new AnimatorSet();
-@@ -20717,6 +20727,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -20744,6 +20754,9 @@ public class ChatActivity extends BaseFragment implements
                          }
                      }
                  }
@@ -79,7 +79,7 @@ index 38be228ee1..39d74a92cc 100644
                  if (saveItem != null) {
                      saveItem.setVisibility(((canSaveMusicCount > 0 && canSaveDocumentsCount == 0) || (canSaveMusicCount == 0 && canSaveDocumentsCount > 0)) && cantSaveMessagesCount == 0 ? View.VISIBLE : View.GONE);
                      saveItem.setContentDescription(canSaveMusicCount > 0 ? LocaleController.getString(R.string.SaveToMusic) : LocaleController.getString(R.string.SaveToDownloads));
-@@ -20801,11 +20814,15 @@ public class ChatActivity extends BaseFragment implements
+@@ -20828,11 +20841,15 @@ public class ChatActivity extends BaseFragment implements
                              }
                          }
                      }
@@ -96,7 +96,7 @@ index 38be228ee1..39d74a92cc 100644
                  }
  
                  if (editItem != null) {
-@@ -20831,7 +20848,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -20858,7 +20875,7 @@ public class ChatActivity extends BaseFragment implements
                  }
  
                  if (tagItem != null) {
@@ -105,7 +105,7 @@ index 38be228ee1..39d74a92cc 100644
                          (editItem != null && editItem.getVisibility() == View.VISIBLE ? 1 : 0) +
                          (forwardItem != null && forwardItem.getVisibility() == View.VISIBLE ? 1 : 0) +
                          (saveItem != null && saveItem.getVisibility() == View.VISIBLE ? 1 : 0) +
-@@ -20909,7 +20926,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -20936,7 +20953,7 @@ public class ChatActivity extends BaseFragment implements
          if (message != null && message.isAnyGift()) {
              return;
          }
@@ -114,7 +114,7 @@ index 38be228ee1..39d74a92cc 100644
              return;
          }
          if (message != null && (message.isSponsored() || message.isEphemeral())) {
-@@ -32895,7 +32912,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -32929,7 +32946,7 @@ public class ChatActivity extends BaseFragment implements
  
          // an on-chain offer's card has its Decline in this menu: a long press opens it too, not the selection mode
          final boolean onchainOfferCard = message.messageOwner != null && message.messageOwner.action instanceof TLRPC.TL_messageActionStarGiftOnchainOffer;
