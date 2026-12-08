@@ -42,7 +42,7 @@ object CallRecording {
         }
     }
 
-    private class Target(val peerId: Long, val name: String, val isGroup: Boolean, val notify: Boolean)
+    private class Target(val peerId: Long, val name: String, val notify: Boolean)
 
     private var callId = 0L
     private var account = 0
@@ -75,10 +75,10 @@ object CallRecording {
         val chat = service.chat
         if (chat != null) {
             if (service.groupCall == null) return null
-            return Target(-chat.id, chat.title.orEmpty(), true, !ChatObject.isChannelAndNotMegaGroup(chat))
+            return Target(-chat.id, chat.title.orEmpty(), !ChatObject.isChannelAndNotMegaGroup(chat))
         }
         val user = service.user ?: return null
-        return Target(user.id, UserObject.getUserName(user), false, true)
+        return Target(user.id, UserObject.getUserName(user), true)
     }
 
     private fun callKeyOf(service: VoIPService): Long = if (service.chat != null) service.groupCallID else service.callID
@@ -201,7 +201,7 @@ object CallRecording {
 
         val quality = CallRecordingQuality.current()
         var video: CallVideoRecorder? = null
-        if (quality.recordsVideo && !target.isGroup) {
+        if (quality.recordsVideo) {
             val partial = CallRecordingStorage.newPartialFile(CallRecordingStorage.VIDEO_EXTENSION)
             video = CallVideoRecorder(partial, quality.width, quality.height, quality.framesPerSecond, quality.bitRate) { rec.timelineStartNs }
             try {
@@ -242,7 +242,7 @@ object CallRecording {
         val localIsScreen = service?.isScreencast ?: false
 
         val localVideo = service != null && (service.getVideoState(false) == Instance.VIDEO_STATE_ACTIVE || service.getVideoState(true) == Instance.VIDEO_STATE_ACTIVE)
-        val remoteVideo = service != null && service.remoteVideoState == Instance.VIDEO_STATE_ACTIVE
+        val remoteVideo = service != null && (service.remoteVideoState == Instance.VIDEO_STATE_ACTIVE || service.chat != null && CallVideoTap.hasGroupVideo())
         return CallVideoRecorder.Layout(
             localIsBig = localIsScreen || (screen != null && screen[2] == 1),
             pipTop = screen != null && screen[0] == 1,

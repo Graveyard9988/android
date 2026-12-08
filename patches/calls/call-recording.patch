@@ -10,7 +10,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService
  		@Override
  		synchronized public void onFrame(VideoFrame frame) {
 +			if (inu_recordSide != 0) {
-+				desu.inugram.callrec.CallVideoTap.onFrame(frame, inu_recordSide);
++				desu.inugram.callrec.CallVideoTap.onFrame(frame, inu_recordSide, this);
 +			}
  			if (target != null) {
  				target.onFrame(frame);
@@ -24,7 +24,23 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService
  		}
  		try {
  			AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
-@@ -4451,6 +4457,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+@@ -1538,6 +1544,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+ 		if (background != null) {
+ 			sink.setBackground(background);
+ 		}
++		sink.inu_recordSide = desu.inugram.callrec.CallVideoTap.SIDE_GROUP;
+ 		remoteSinks.put(endpointId, sink);
+ 		sink.nativeInstance = addIncomingVideoOutput(endpointId, screencast ? participant.presentation : participant.video, sink, DialogObject.getPeerDialogId(participant.peer));
+ 		return sink;
+@@ -1924,6 +1931,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+ 				}
+ 			});
+ 			rtmpStreamPlayer.setNetworkClass(ApplicationLoader.isConnectedToWiFi());
++			rtmpStreamPlayer.inu_tapAudio = true;
+ 			// the call's tiles and PiP take WebRTC frames
+ 			rtmpStreamVideoSinks = new RtmpStreamVideoSinks();
+ 			rtmpStreamPlayer.setVideoOutput(rtmpStreamVideoSinks, null);
+@@ -4451,6 +4459,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  		if (BuildVars.LOGS_ENABLED) {
  			FileLog.d("=============== VoIPService STOPPING ===============");
  		}
@@ -32,7 +48,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService
  		stopForeground(true);
  		stopRinging();
  		if (currentAccount >= 0) {
-@@ -5127,6 +5134,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+@@ -5127,6 +5136,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  			FileLog.d("== Call " + getCallID() + " state changed to " + state + " ==");
  		}
  		currentState = state;
@@ -179,3 +195,42 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java 
          containerView.addView(menuItemsContainer, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 48, Gravity.TOP | Gravity.RIGHT));
  
          actionBarShadow = new View(context);
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/broadcast/RtmpStreamPlayer.java b/TMessagesProj/src/main/java/org/telegram/messenger/broadcast/RtmpStreamPlayer.java
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/broadcast/RtmpStreamPlayer.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/broadcast/RtmpStreamPlayer.java
+@@ -89,6 +89,7 @@ public final class RtmpStreamPlayer implements BroadcastController.Host {
+     private final BroadcastNetwork network;
+     private final Listener listener;
+     private final boolean callAudio;
++    public boolean inu_tapAudio;
+     private final BroadcastController controller;
+ 
+     private ExoPlayer player;
+@@ -219,7 +220,7 @@ public final class RtmpStreamPlayer implements BroadcastController.Host {
+             .setBufferDurationsMs(1000, 30_000, BUFFER_FOR_PLAYBACK_MS, BUFFER_FOR_PLAYBACK_MS)
+             .setBufferDurationsMsForLocalPlayback(1000, 30_000, BUFFER_FOR_PLAYBACK_MS, BUFFER_FOR_PLAYBACK_MS)
+             .build();
+-        player = new ExoPlayer.Builder(ApplicationLoader.applicationContext, new StreamRenderersFactory(ApplicationLoader.applicationContext))
++        player = new ExoPlayer.Builder(ApplicationLoader.applicationContext, new StreamRenderersFactory(ApplicationLoader.applicationContext, inu_tapAudio))
+             .setLooper(thread.getLooper())
+             .setLoadControl(loadControl)
+             .build();
+@@ -334,13 +335,16 @@ public final class RtmpStreamPlayer implements BroadcastController.Host {
+      * has nothing to overlap the first frame with: a click at every part.
+      */
+     private static final class StreamRenderersFactory extends DefaultRenderersFactory {
+-        StreamRenderersFactory(Context context) {
++        private final boolean inu_tapAudio;
++
++        StreamRenderersFactory(Context context, boolean inu_tapAudio) {
+             super(context);
++            this.inu_tapAudio = inu_tapAudio;
+         }
+ 
+         @Override
+         protected void buildAudioRenderers(Context context, int extensionRendererMode, MediaCodecSelector mediaCodecSelector, boolean enableDecoderFallback, AudioSink audioSink, Handler eventHandler, AudioRendererEventListener eventListener, ArrayList<Renderer> out) {
+-            out.add(new MediaCodecAudioRenderer(context, getCodecAdapterFactory(), mediaCodecSelector, enableDecoderFallback, eventHandler, eventListener, audioSink) {
++            out.add(new MediaCodecAudioRenderer(context, getCodecAdapterFactory(), mediaCodecSelector, enableDecoderFallback, eventHandler, eventListener, inu_tapAudio ? new desu.inugram.callrec.StreamAudioTap(audioSink) : audioSink) {
+                 @Override
+                 protected DecoderReuseEvaluation canReuseCodec(MediaCodecInfo codecInfo, Format oldFormat, Format newFormat, boolean isAdaptiveFormatChange) {
+                     final DecoderReuseEvaluation evaluation = super.canReuseCodec(codecInfo, oldFormat, newFormat, isAdaptiveFormatChange);
