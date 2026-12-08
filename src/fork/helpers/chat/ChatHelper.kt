@@ -1682,6 +1682,7 @@ object ChatHelper {
         localFile: File?,
         requireLocalMedia: Boolean = false,
         allowRich: Boolean = false,
+        preserveMediaSpoilers: Boolean = false,
     ): Runnable? {
         if (target.isAnyKindOfSticker) {
             // entiny: stickers in public sets can be referenced by ID even in protected chats without re-upload
@@ -1700,6 +1701,7 @@ object ChatHelper {
         params.monoForumPeer = mono
         params.suggestionParams = suggest
         params.payStars = payStars
+        if (preserveMediaSpoilers) params.hasMediaSpoilers = target.messageOwner.media?.spoiler == true
         return Runnable { helper.sendMessage(params) }
     }
 

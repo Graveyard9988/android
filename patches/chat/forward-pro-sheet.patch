@@ -1,0 +1,376 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+index c9f37bf8ff..e143def677 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+@@ -2293,6 +2293,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                 });
+                 return 0;
+             }
++            final boolean inu_copy = messages instanceof desu.inugram.helpers.chat.ForwardProHelper.CopyList;
+             if (desu.inugram.InuConfig.ALLOW_FORWARD_RESTRICTED.getValue()) {
+                 messages = new ArrayList<>(messages);
+                 ArrayList<MessageObject> inu_restricted = desu.inugram.helpers.restrictions.RestrictedFeaturesHelper.splitRestrictedForward(messages, getMessagesController());
+@@ -2303,6 +2304,10 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                     }
+                 }
+             }
++            if (inu_copy) {
++                desu.inugram.helpers.chat.ForwardProHelper.sendCopies(this, currentAccount, messages, peer, notify, scheduleDate, scheduleRepeatPeriod, replyToTopMsg, monoForumPeerId, hideCaption, payStars);
++                return 0;
++            }
+             if (DialogObject.isUserDialog(peer)) {
+                 TLRPC.User sendToUser = getMessagesController().getUser(peer);
+                 if (sendToUser == null) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index e19ab6ef77..8acca8196f 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -385,6 +385,7 @@ import me.vkryl.core.BitwiseUtils;
+ import me.vkryl.core.reference.ReferenceList;
+ import desu.inugram.InuConfig;
+ import desu.inugram.helpers.chat.ChatHelper;
++import desu.inugram.helpers.chat.ForwardProHelper;
+ import desu.inugram.helpers.chat.ChatActionsHelper;
+ import desu.inugram.helpers.chat.MentionHelper;
+ import desu.inugram.helpers.search.SearchFilterHelper;
+@@ -13439,6 +13440,17 @@ public class ChatActivity extends BaseFragment implements
+             selectionReactionsOverlay.setHiddenByScroll(true);
+         }
+         ChatHelper.prepareForward(hideAuthor);
++        ForwardProHelper.Entry inu_entry = fromActionBar ? ForwardProHelper.Entry.SELECTION_TOP : ForwardProHelper.Entry.SELECTION_BOTTOM;
++        if (ForwardProHelper.enabled(inu_entry)) {
++            ArrayList<MessageObject> inu_messages = new ArrayList<>();
++            for (int a = 1; a >= 0; a--) {
++                for (int b = 0; b < selectedMessagesIds[a].size(); b++) inu_messages.add(selectedMessagesIds[a].valueAt(b));
++            }
++            if (ForwardProHelper.open(this, inu_entry, inu_messages, hideAuthor, this::clearSelectionMode)) {
++                ChatHelper.clearForwardFlags();
++                return;
++            }
++        }
+         Bundle args = new Bundle();
+         args.putBoolean("onlySelect", true);
+         args.putInt("dialogsType", DialogsActivity.DIALOGS_TYPE_FORWARD);
+@@ -36138,6 +36150,9 @@ public class ChatActivity extends BaseFragment implements
+                     selectedObjectGroup = null;
+                     return;
+                 }
++                if (ForwardProHelper.enabled(ForwardProHelper.Entry.MENU) &&
++                        ForwardProHelper.open(this, ForwardProHelper.Entry.MENU,
++                            selectedObjectGroup == null ? Collections.singletonList(selectedObject) : selectedObjectGroup.messages, false, null)) break;
+                 forwardingMessage = selectedObject;
+                 forwardingMessageGroup = selectedObjectGroup;
+                 Bundle args = new Bundle();
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchViewPager.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchViewPager.java
+index f52320113c..996ae3434b 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchViewPager.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchViewPager.java
+@@ -987,6 +987,11 @@ public class SearchViewPager extends ViewPagerFixed implements FilteredSearchVie
+             MessageObject messageObject = selectedFiles.values().iterator().next();
+             goToMessage(messageObject);
+         } else if (id == forwardItemId) {
++            if (desu.inugram.helpers.chat.ForwardProHelper.open(parent,
++                    desu.inugram.helpers.chat.ForwardProHelper.Entry.SEARCH, selectedFiles.values(), false, () -> {
++                        selectedFiles.clear();
++                        showActionMode(false);
++                    })) return;
+             Bundle args = new Bundle();
+             args.putBoolean("onlySelect", true);
+             args.putInt("dialogsType", DialogsActivity.DIALOGS_TYPE_FORWARD);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
+index 9a1e1fce44..9ec77ec3e8 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
+@@ -93,6 +93,8 @@ import org.telegram.tgnet.NativeByteBuffer;
+ import org.telegram.tgnet.TLObject;
+ import org.telegram.tgnet.TLRPC;
+ import org.telegram.tgnet.tl.TL_stories;
++import desu.inugram.helpers.chat.ForwardProHelper;
++
+ import org.telegram.ui.ActionBar.ActionBar;
+ import org.telegram.ui.ActionBar.ActionBarMenuSubItem;
+ import org.telegram.ui.ActionBar.ActionBarPopupWindow;
+@@ -142,6 +144,8 @@ import java.util.concurrent.atomic.AtomicReference;
+ import me.vkryl.core.BitwiseUtils;
+ 
+ public class ShareAlert extends BottomSheet implements NotificationCenter.NotificationCenterDelegate {
++    private final ForwardProHelper.Sheet inu_forwardPro;
++    private final int inu_forwardProHeight;
+ 
+     private FrameLayout frameLayout;
+     private FrameLayout frameLayout2;
+@@ -388,7 +392,14 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+     }
+ 
+     public ShareAlert(final Context context, ChatActivity fragment, ArrayList<MessageObject> messages, final String text, final String text2, boolean channel, final String copyLink, final String copyLink2, boolean fullScreen, boolean forCall, boolean includeStory, Integer video_timestamp, Theme.ResourcesProvider theme) {
++        this(context, fragment, messages, text, text2, channel, copyLink, copyLink2, fullScreen, forCall, includeStory, video_timestamp, theme, null);
++    }
++
++    public ShareAlert(final Context context, ChatActivity fragment, ArrayList<MessageObject> messages, final String text, final String text2, boolean channel, final String copyLink, final String copyLink2, boolean fullScreen, boolean forCall, boolean includeStory, Integer video_timestamp, Theme.ResourcesProvider theme, ForwardProHelper.Sheet forwardPro) {
+         super(context, true, theme);
++        inu_forwardPro = forwardPro;
++        inu_forwardProHeight = forwardPro == null ? 0 : forwardPro.getHeaderHeight();
++        if (forwardPro != null) currentAccount = forwardPro.getAccount();
+         AndroidUtilities.enableEdgeToEdge(getWindow());
+ 
+         iBlur3SourceColor = glassEngine.createThemedColorSource(() -> getThemedColor(Theme.key_windowBackgroundWhite));
+@@ -458,7 +469,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+         isFullscreen = fullScreen;
+         linkToCopy[0] = copyLink;
+         linkToCopy[1] = copyLink2;
+-        if (copyLink == null && copyLink2 == null && messages != null && messages.size() > 0) {
++        if (inu_forwardPro == null && copyLink == null && copyLink2 == null && messages != null && messages.size() > 0) {
+             final MessageObject message = messages.get(0);
+             final String username = DialogObject.getPublicUsername(MessagesController.getInstance(currentAccount).getUserOrChat(message.getDialogId()));
+             if (!TextUtils.isEmpty(username)) {
+@@ -694,9 +705,9 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+                 int availableHeight = totalHeight - getPaddingTop();
+ 
+                 int size = Math.max(searchAdapter.getItemCount(), listAdapter.getItemCount() - 1);
+-                int contentSize = dp(103) + dp(48) + Math.max(2, (int) Math.ceil(size / 4.0f)) * dp(103) + backgroundPaddingTop;
++                int contentSize = dp(103) + dp(48 + inu_forwardProHeight) + Math.max(2, (int) Math.ceil(size / 4.0f)) * dp(103) + backgroundPaddingTop;
+                 if (topicsGridView.getVisibility() != View.GONE) {
+-                    int topicsSize = dp(103) + dp(48) + Math.max(2, (int) Math.ceil((shareTopicsAdapter.getItemCount() - 1) / 4.0f)) * dp(103) + backgroundPaddingTop;
++                    int topicsSize = dp(103) + dp(48 + inu_forwardProHeight) + Math.max(2, (int) Math.ceil((shareTopicsAdapter.getItemCount() - 1) / 4.0f)) * dp(103) + backgroundPaddingTop;
+                     if (topicsSize > contentSize) {
+                         contentSize = AndroidUtilities.lerp(contentSize, topicsSize, topicsGridView.getAlpha());
+                     }
+@@ -1180,14 +1191,14 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+ 
+             @Override
+             protected boolean allowSelectChildAtPosition(float x, float y) {
+-                return y >= scrollOffsetY + dp(darkTheme && linkToCopy[1] != null ? 111 : 58);
++                return y >= scrollOffsetY + dp(inu_headerHeight());
+             }
+ 
+             @Override
+             public void draw(Canvas canvas) {
+                 if (topicsGridView.getVisibility() != View.GONE) {
+                     canvas.save();
+-                    canvas.clipRect(0, scrollOffsetY + dp(darkTheme && linkToCopy[1] != null ? 111 : 58), getWidth(), getHeight());
++                    canvas.clipRect(0, scrollOffsetY + dp(inu_headerHeight()), getWidth(), getHeight());
+                 }
+                 super.draw(canvas);
+                 if (topicsGridView.getVisibility() != View.GONE) {
+@@ -1260,14 +1271,14 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+ 
+             @Override
+             protected boolean allowSelectChildAtPosition(float x, float y) {
+-                return y >= scrollOffsetY + dp(darkTheme && linkToCopy[1] != null ? 111 : 58);
++                return y >= scrollOffsetY + dp(inu_headerHeight());
+             }
+ 
+             @Override
+             public void draw(Canvas canvas) {
+                 if (topicsGridView.getVisibility() != View.GONE) {
+                     canvas.save();
+-                    canvas.clipRect(0, scrollOffsetY + dp(darkTheme && linkToCopy[1] != null ? 111 : 58), getWidth(), getHeight());
++                    canvas.clipRect(0, scrollOffsetY + dp(inu_headerHeight()), getWidth(), getHeight());
+                 }
+                 super.draw(canvas);
+                 if (topicsGridView.getVisibility() != View.GONE) {
+@@ -1345,7 +1356,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+         searchGridView.setEmptyView(searchEmptyView);
+         searchGridView.setHideIfEmpty(false);
+         searchGridView.setAnimateEmptyView(true, RecyclerListView.EMPTY_VIEW_ANIMATION_TYPE_ALPHA);
+-        containerView.addView(searchEmptyView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.TOP | Gravity.LEFT, 0, 52, 0, 0));
++        containerView.addView(searchEmptyView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.TOP | Gravity.LEFT, 0, 52 + inu_forwardProHeight, 0, 0));
+         containerView.addView(searchGridView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.TOP | Gravity.LEFT, 0, 0, 0, 0));
+ 
+         bottomFadeView = new View(context) {
+@@ -1361,14 +1372,20 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+         containerView.addView(bottomFadeView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 300, Gravity.BOTTOM));
+ 
+         FrameLayout.LayoutParams frameLayoutParams = new FrameLayout.LayoutParams(LayoutHelper.MATCH_PARENT, AndroidUtilities.getShadowHeight(), Gravity.TOP | Gravity.LEFT);
+-        frameLayoutParams.topMargin = dp(darkTheme && linkToCopy[1] != null ? 111 : 58);
++        frameLayoutParams.topMargin = dp(inu_headerHeight());
+         shadow[0] = new View(context);
+         ThemeBind.backgroundColor(shadow[0], Theme.key_dialogShadowLine, resourcesProvider);
+         shadow[0].setAlpha(0.0f);
+         shadow[0].setTag(1);
+         containerView.addView(shadow[0], frameLayoutParams);
+ 
+-        containerView.addView(frameLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, darkTheme && linkToCopy[1] != null ? 111 : 58, Gravity.LEFT | Gravity.TOP));
++        containerView.addView(frameLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, inu_headerHeight(), Gravity.LEFT | Gravity.TOP));
++        if (inu_forwardPro != null) {
++            frameLayout.addView(inu_forwardPro.controls(this, () -> {
++                listAdapter.fetchDialogs();
++                layoutManager.scrollToPositionWithOffset(0, scrollOffsetY - gridView.getPaddingTop());
++            }), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, inu_forwardProHeight, Gravity.TOP));
++        }
+ 
+         frameLayoutParams = new FrameLayout.LayoutParams(LayoutHelper.MATCH_PARENT, AndroidUtilities.getShadowHeight(), Gravity.BOTTOM | Gravity.LEFT);
+         frameLayoutParams.bottomMargin = dp(48);
+@@ -2278,6 +2295,10 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+         return containerView.getMeasuredHeight() - containerViewTop;
+     }
+ 
++    private int inu_headerHeight() {
++        return (darkTheme && linkToCopy[1] != null ? 111 : 58) + inu_forwardProHeight;
++    }
++
+     private boolean showSendersName = true;
+     private ActionBarPopupWindow sendPopupWindow;
+     private boolean onSendLongClick(View view) {
+@@ -2286,7 +2307,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+         }
+         LinearLayout layout = new LinearLayout(getContext());
+         layout.setOrientation(LinearLayout.VERTICAL);
+-        if (sendingMessageObjects != null) {
++        if (sendingMessageObjects != null && inu_forwardPro == null) {
+             ActionBarPopupWindow.ActionBarPopupWindowLayout sendPopupLayout1 = new ActionBarPopupWindow.ActionBarPopupWindowLayout(parentActivity, resourcesProvider);
+             if (darkTheme) {
+                 ThemeBind.backgroundColor(sendPopupLayout1, Theme.key_voipgroup_inviteMembersBackground, resourcesProvider);
+@@ -2433,15 +2454,24 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+     }
+ 
+     protected void sendInternal(boolean withSound) {
++        final boolean inu_rawComment = frameLayout2.getTag() != null && commentTextView.length() > 0;
++        final ForwardProHelper.Payload inu_payload = inu_forwardPro == null ? null : inu_forwardPro.prepare(inu_rawComment ? commentTextView.getText() : null);
++        if (inu_forwardPro != null && (inu_payload == null || selectedDialogs.isEmpty())) return;
++        final ForwardProHelper.Content inu_comment = inu_payload == null ? null : inu_payload.getComment();
++        final boolean inu_hasComment = inu_payload == null ? inu_rawComment : inu_comment != null;
++        final boolean inu_notify = inu_forwardPro == null ? withSound : inu_forwardPro.notify(withSound);
+         for (int a = 0; a < selectedDialogs.size(); a++) {
+             long key = selectedDialogs.keyAt(a);
+-            if (AlertsCreator.checkSlowMode(getContext(), currentAccount, key, frameLayout2.getTag() != null && commentTextView.length() > 0)) {
++            if (inu_payload != null && !inu_payload.canSend(key)) return;
++            if (AlertsCreator.checkSlowMode(getContext(), currentAccount, key, inu_payload == null ? inu_hasComment : inu_payload.getUnits() + (inu_hasComment ? 1 : 0) > 1)) {
+                 return;
+             }
+         }
+ 
+-        CharSequence[] text = new CharSequence[] { commentTextView.getText() };
+-        ArrayList<TLRPC.MessageEntity> entities = MediaDataController.getInstance(currentAccount).getEntities(text, true);
++        CharSequence[] text = new CharSequence[] { inu_payload == null ? commentTextView.getText() : inu_comment == null ? "" : inu_comment.getText() };
++        ArrayList<TLRPC.MessageEntity> entities = inu_payload == null
++            ? MediaDataController.getInstance(currentAccount).getEntities(text, true)
++            : inu_comment == null ? null : inu_comment.getEntities();
+         final int video_timestamp;
+         if (timestampCheckbox != null && timestampCheckbox.isChecked()) {
+             video_timestamp = timestamp;
+@@ -2459,12 +2489,13 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+                 if (thisPrice <= 0) {
+                     thisPrice = DialogObject.getMessagesStarsPrice(MessagesController.getInstance(currentAccount).isUserContactBlocked(did));
+                 }
+-                if (frameLayout2.getTag() != null && commentTextView.length() > 0) {
++                if (inu_hasComment) {
+                     if (thisPrice > 0) messagesCount++;
+                     totalPrice += thisPrice;
+                 }
+-                if (thisPrice > 0) messagesCount++;
+-                totalPrice += thisPrice;
++                int inu_count = inu_payload == null ? 1 : inu_payload.getCount();
++                if (thisPrice > 0) messagesCount += inu_count;
++                totalPrice += thisPrice * inu_count;
+                 if (thisPrice > 0 && !paidDialogIds.contains(did)) {
+                     paidDialogIds.add(did);
+                 }
+@@ -2521,6 +2552,10 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+                 List<Long> removeKeys = new ArrayList<>();
+                 for (int a = 0; a < selectedDialogs.size(); a++) {
+                     long key = selectedDialogs.keyAt(a);
++                    if (inu_payload != null && !inu_payload.canSend(key)) {
++                        removeKeys.add(key);
++                        continue;
++                    }
+                     boolean isMonoForum = MessagesController.getInstance(currentAccount).isMonoForum(key);
+                     final Long price = prices == null ? (Long) 0L : prices.get(key);
+                     if (price != null && price > 0) hadPaid = true;
+@@ -2532,13 +2567,15 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+                         replyTopMsg.isTopicMainMessage = true;
+                     }
+                     int result;
+-                    if (frameLayout2.getTag() != null && commentTextView.length() > 0) {
+-                        SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(text[0] == null ? null : text[0].toString(), key, replyTopMsg, replyTopMsg, null, true, entities, null, null, withSound, 0, 0, null, false);
++                    if (inu_payload == null ? frameLayout2.getTag() != null && commentTextView.length() > 0 : inu_hasComment) {
++                        SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(text[0] == null ? null : text[0].toString(), key, replyTopMsg, replyTopMsg, null, inu_payload == null || inu_payload.getPreviewCommentLinks(), entities, null, null, inu_notify, 0, 0, null, false);
+                         params.payStars = price == null ? 0 : price;
+                         params.monoForumPeer = monoForumPeerId;
+                         SendMessagesHelper.getInstance(currentAccount).sendMessage(params);
+                     }
+-                    result = SendMessagesHelper.getInstance(currentAccount).sendMessage(sendingMessageObjects, key, !showSendersName,false, withSound, 0, 0, replyTopMsg, video_timestamp, price == null ? 0 : price, monoForumPeerId, null);
++                    result = inu_payload == null
++                        ? SendMessagesHelper.getInstance(currentAccount).sendMessage(sendingMessageObjects, key, !showSendersName,false, withSound, 0, 0, replyTopMsg, video_timestamp, price == null ? 0 : price, monoForumPeerId, null)
++                        : inu_payload.send(key, inu_notify, replyTopMsg, video_timestamp, price == null ? 0 : price, monoForumPeerId);
+                     if (result != 0) {
+                         removeKeys.add(key);
+                     }
+@@ -2558,6 +2595,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+                     }
+                 }
+                 if (!selectedDialogs.isEmpty()) {
++                    if (inu_forwardPro != null) inu_forwardPro.accepted(writeButton);
+                     onSend(selectedDialogs, sendingMessageObjects.size(), selectedDialogs.size() == 1 ? selectedDialogTopics.get(selectedDialogs.valueAt(0)) : null, !hadPaid);
+                 }
+             } else {
+@@ -2998,6 +3036,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+                 }
+             }
+             dialogs.addAll(archivedDialogs);
++            if (inu_forwardPro != null) inu_forwardPro.filter(dialogs);
+             if (parentFragment != null) {
+                 switch (parentFragment.shareAlertDebugMode) {
+                     case ChatActivity.DEBUG_SHARE_ALERT_MODE_LESS:
+@@ -3018,7 +3057,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+         @Override
+         public int getItemCount() {
+             int count = dialogs.size();
+-            if (count != 0) {
++            if (count != 0 || inu_forwardPro != null) {
+                 count++;
+             }
+             return count;
+@@ -3060,7 +3099,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+                 case 1:
+                 default: {
+                     view = new View(context);
+-                    view.setLayoutParams(new RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, dp(darkTheme && linkToCopy[1] != null ? 109 : 56)));
++                    view.setLayoutParams(new RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, dp(inu_headerHeight() - 2)));
+                     break;
+                 }
+             }
+@@ -3134,7 +3173,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+                 case 1:
+                 default: {
+                     view = new View(context);
+-                    view.setLayoutParams(new RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, ActionBar.getCurrentActionBarHeight()));
++                    view.setLayoutParams(new RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, ActionBar.getCurrentActionBarHeight() + dp(inu_forwardProHeight)));
+                     break;
+                 }
+             }
+@@ -3607,7 +3646,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+                 default:
+                 case 1: {
+                     view = new View(context);
+-                    view.setLayoutParams(new RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, dp(darkTheme && linkToCopy[1] != null ? 109 : 56)));
++                    view.setLayoutParams(new RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, dp(inu_headerHeight() - 2)));
+                     break;
+                 }
+                 case 2: {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
+index 537d61344f..7788b90c01 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
+@@ -5282,6 +5282,21 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+                 return;
+             }
+ 
++            if (desu.inugram.helpers.chat.ForwardProHelper.enabled(desu.inugram.helpers.chat.ForwardProHelper.Entry.PROFILE)) {
++                ArrayList<MessageObject> inu_messages = new ArrayList<>();
++                for (int a = 1; a >= 0; a--) {
++                    for (int b = 0; b < selectedFiles[a].size(); b++) inu_messages.add(selectedFiles[a].valueAt(b));
++                }
++                if (desu.inugram.helpers.chat.ForwardProHelper.open(profileActivity,
++                        desu.inugram.helpers.chat.ForwardProHelper.Entry.PROFILE, inu_messages, false, () -> {
++                            selectedFiles[0].clear();
++                            selectedFiles[1].clear();
++                            cantDeleteMessagesCount = 0;
++                            showActionMode(false);
++                            if (savedDialogsAdapter != null) savedDialogsAdapter.unselectAll();
++                            updateRowsSelection(true);
++                        })) return;
++            }
+             Bundle args = new Bundle();
+             args.putBoolean("onlySelect", true);
+             args.putBoolean("canSelectTopics", true);

@@ -640,6 +640,20 @@ object InuConfig {
     @JvmField
     val CHAT_REMEMBER_ALL_REPLIES = BoolItem("chat_remember_all_replies", true)
 
+    val FORWARD_PRO_ENABLED = BoolItem("forward_pro_enabled", false)
+    val FORWARD_PRO_MENU = BoolItem("forward_pro_menu", true)
+    val FORWARD_PRO_SELECTION_BOTTOM = BoolItem("forward_pro_selection_bottom", true)
+    val FORWARD_PRO_SELECTION_TOP = BoolItem("forward_pro_selection_top", true)
+    val FORWARD_PRO_PROFILE = BoolItem("forward_pro_profile", true)
+    val FORWARD_PRO_SEARCH = BoolItem("forward_pro_search", true)
+    val FORWARD_PRO_EDIT = BoolItem("forward_pro_edit", true)
+    val FORWARD_PRO_SILENT = BoolItem("forward_pro_silent", true)
+    val FORWARD_PRO_LINKS = BoolItem("forward_pro_links", true)
+    val FORWARD_PRO_CAPTION = BoolItem("forward_pro_caption", true)
+    val FORWARD_PRO_SENDER = BoolItem("forward_pro_sender", true)
+    val FORWARD_PRO_HAPTICS = BoolItem("forward_pro_haptics", true)
+    val FORWARD_PRO_NOTICE = BoolItem("forward_pro_notice", true)
+
     @JvmField
     val INSTANT_MARK_REACTIONS_READ = BoolItem("instant_mark_reactions_read", false)
 

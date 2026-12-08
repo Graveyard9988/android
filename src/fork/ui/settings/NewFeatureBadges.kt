@@ -19,6 +19,7 @@ object NewFeatureBadges {
         "merge-messages",
         "message-shot",
         "reply-swipe-both-ways",
+        "forward-pro-open",
     )
 
     val active: Boolean get() = SLUGS.isNotEmpty()

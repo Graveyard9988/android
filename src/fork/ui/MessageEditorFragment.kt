@@ -44,6 +44,7 @@ import kotlin.math.max
 class MessageEditorFragment(
     private val items: List<Item>,
     private val titleRes: Int,
+    private val compareFormatting: Boolean = false,
     private val onResult: (Map<Int, CharSequence>?) -> Unit,
 ) : BaseFragment() {
 
@@ -53,6 +54,7 @@ class MessageEditorFragment(
         val original: CharSequence,
         val initial: CharSequence,
         val isMedia: Boolean,
+        val resultKey: Int = carrier.id,
     )
 
     private val multi = items.size > 1
@@ -140,7 +142,10 @@ class MessageEditorFragment(
         }
     }
 
-    private fun isDirty() = items.indices.any { texts[it].toString() != items[it].initial.toString() }
+    private fun isDirty() = items.indices.any { differs(texts[it], items[it].initial) }
+
+    private fun differs(text: CharSequence, baseline: CharSequence): Boolean =
+        if (compareFormatting) text != baseline else text.toString() != baseline.toString()
 
     private fun confirmDiscard() {
         val ctx = parentActivity ?: return
@@ -177,8 +182,8 @@ class MessageEditorFragment(
         finished = true
         val result = LinkedHashMap<Int, CharSequence>()
         for (i in items.indices) {
-            if (items[i].editable && texts[i].toString() != items[i].original.toString()) {
-                result[items[i].carrier.id] = SpannableStringBuilder(texts[i])
+            if (items[i].editable && differs(texts[i], items[i].original)) {
+                result[items[i].resultKey] = SpannableStringBuilder(texts[i])
             }
         }
         finishFragment()

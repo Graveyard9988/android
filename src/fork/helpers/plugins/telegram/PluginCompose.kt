@@ -320,6 +320,7 @@ object PluginCompose {
         suggestionParams: MessageSuggestionParams?,
     ): Boolean {
         if (!PluginManager.anyRunning || resuming || messages.isNullOrEmpty() || DialogObject.isEncryptedDialog(peer)) return false
+        if (messages is desu.inugram.helpers.chat.ForwardProHelper.CopyList) return false
         if (Looper.myLooper() != Looper.getMainLooper()) return false
         val call = ForwardCall(ArrayList(messages), scheduleRepeatPeriod, videoTimestamp, payStars, monoForumPeerId, suggestionParams)
         val forward = createForward(account, messages, forwardFromMyName, hideCaption)

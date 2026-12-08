@@ -77,6 +77,7 @@ object SearchRegistry {
             Schemas.DIALOGS.page,
             Schemas.BOTTOM_TABS.page,
             Schemas.CHATS.page,
+            Schemas.FORWARD_PRO.page,
             Schemas.MEDIA.page,
             Schemas.PRIVACY.page,
             Schemas.RESTRICTED.page,

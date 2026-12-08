@@ -180,7 +180,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE113 | no confirmation for links | active | external links open without the "Open link" dialog |
 | FE114 | zalgo filter | active | strips stacked combining marks (glitch text) from message text and captions, under chats and messages, formatting; the original message is not changed |
 | FE182 | no-quote forward next to forward in the selection bar | active | optional top-bar No-Quote forward button beside Forward in message selection mode (off by default, hides the duplicate overflow entry) - *inspired by Novagram (azadevs), PR #121 (Graveyard9988)* |
-| FE115 | forward pro | removed | full-screen forward editor; too hard to maintain (2026-11-29) |
+| FE115 | forward pro | active | optional forward sheet with chat categories and text, caption, sender, link and sound controls; returned 2026-12-08, inspired by fox77e's Forward Pro+ |
 | FE116 | custom edited and deleted marks | plugin | moved to a [plugin](https://github.com/entinyGram/plugins/tree/main/plugins/features/custom-marks) (2026-11-13) |
 | FE117 | emoji picker in name fields | removed | dropped in the 13.2.1 rebase (2026-11-08) |
 | FE118 | hijri and persian calendar | plugin | calendar systems moved to plugins (2026-10-07) |
@@ -552,7 +552,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (497)
+### patches: entinyGram (498)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -1053,6 +1053,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E495 | min-sdk-24 | active | lower the minimum Android version to 7 and bring desugaring back |  |
 | E496 | reply-swipe-both-ways | active | let a message be swiped either way to reply |  |
 | E497 | ghost-content-reads | active | apply ghost mode chat exceptions to listened and viewed marks in private chats and small groups |  |
+| E498 | forward-pro-sheet | active | use the share sheet for configurable Forward Pro entry points and send options | restores FE115 with a new implementation (2026-12-08) |
 
 ### patches: inugram (549)
 

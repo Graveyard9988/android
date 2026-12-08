@@ -85,7 +85,7 @@ object Schemas {
         "hide-archive-from-chat-list" to listOf("hide-archive"),
         "dialogs-title-text" to listOf("title-text"),
         "dialogs-title-text-override-archive" to listOf("title-text-override-archive"),
-        "chat-remember-all-replies" to listOf("forward-pro", "forward-pro-replace"),
+        "forward-pro-enabled" to listOf("forward-pro-replace"),
         "force-no-vibration" to listOf("mask-server-app-name"),
         "memory-trim" to listOf("lock-max-refresh-rate"),
         "bottom-tabs-open" to listOf("dialogs-bottom-tabs-open"),
@@ -375,6 +375,7 @@ object Schemas {
             )
         }
         section(R.string.InuForwardAndReplies) {
+            link(R.string.InuForwardPro, R.drawable.msg_forward, slug = "forward-pro-open") { SchemaPageActivity(FORWARD_PRO) }
             toggle(InuConfig.CHAT_REMEMBER_ALL_REPLIES, R.string.InuChatRememberAllReplies)
         }
         section(R.string.InuDoubleTapActions, R.string.InuDoubleTapInfo) {
@@ -454,6 +455,30 @@ object Schemas {
                 InuConfig.ZALGO_FILTER, R.string.InuZalgoFilter, R.string.InuZalgoFilterInfo,
                 onChange = { _, _ -> NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.reloadInterface) },
             )
+        }
+    }
+
+    val FORWARD_PRO = schema("forward-pro", R.string.InuForwardPro, R.drawable.msg_forward) {
+        section {
+            toggle(InuConfig.FORWARD_PRO_ENABLED, R.string.InuForwardProEnabled)
+        }
+        section(R.string.InuForwardProEntryPoints) {
+            toggle(InuConfig.FORWARD_PRO_MENU, R.string.InuForwardProMenu)
+            toggle(InuConfig.FORWARD_PRO_SELECTION_BOTTOM, R.string.InuForwardProSelectionBottom)
+            toggle(InuConfig.FORWARD_PRO_SELECTION_TOP, R.string.InuForwardProSelectionTop)
+            toggle(InuConfig.FORWARD_PRO_PROFILE, R.string.InuForwardProProfile)
+            toggle(InuConfig.FORWARD_PRO_SEARCH, R.string.InuForwardProSearch)
+        }
+        section(R.string.InuForwardProControls) {
+            toggle(InuConfig.FORWARD_PRO_EDIT, R.string.InuForwardProEdit)
+            toggle(InuConfig.FORWARD_PRO_SENDER, R.string.InuForwardProSender)
+            toggle(InuConfig.FORWARD_PRO_CAPTION, R.string.InuForwardProCaption)
+            toggle(InuConfig.FORWARD_PRO_LINKS, R.string.InuForwardProLinks)
+            toggle(InuConfig.FORWARD_PRO_SILENT, R.string.InuForwardProSilent)
+        }
+        section {
+            toggle(InuConfig.FORWARD_PRO_HAPTICS, R.string.InuForwardProHaptics)
+            toggle(InuConfig.FORWARD_PRO_NOTICE, R.string.InuForwardProNotice)
         }
     }
 
