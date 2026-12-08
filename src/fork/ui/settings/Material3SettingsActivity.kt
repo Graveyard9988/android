@@ -237,6 +237,7 @@ class Material3SettingsActivity : SettingsPageActivity() {
             titleRes = R.string.InuMaterial3,
             iconRes = R.drawable.entiny_grid,
             factory = ::Material3SettingsActivity,
+            parentTitleRes = R.string.InuRootInterface,
             entries = listOf(
                 SearchRegistry.Entry("dialogs-m3-margin", R.string.InuDialogsSectionsMargin, BUTTON_DIALOGS_MARGIN,
                     visible = { InuConfig.DIALOGS_M3_SECTIONS.value },

@@ -212,6 +212,7 @@ class TranslatorSettingsActivity : SettingsPageActivity() {
             titleRes = R.string.InuTranslator,
             iconRes = R.drawable.entiny_translator,
             factory = ::TranslatorSettingsActivity,
+            parentTitleRes = R.string.InuAiAndTranslator,
             entries = listOf(
                 SearchRegistry.Entry("translate-provider", R.string.InuTranslateProvider, BUTTON_PROVIDER),
                 SearchRegistry.Entry("auto-translate-all", R.string.InuAutoTranslateAll, TOGGLE_AUTO_TRANSLATE_ALL),

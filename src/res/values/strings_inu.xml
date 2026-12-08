@@ -23,10 +23,10 @@
     <string name="InuAiAddProviderFirst">No provider is ready yet. Add one in Providers first.</string>
     <string name="InuAiAllowInsecure">Allow insecure AI endpoints</string>
     <string name="InuAiAllowInsecureInfo">Send AI requests over plain HTTP when the provider has no TLS. Only for trusted local networks — the API key and prompts travel unencrypted.</string>
-    <string name="InuAiAndTranslator">AI and translator</string>
+    <string name="InuAiAndTranslator">Translation and AI</string>
     <string name="InuAiApiKeyHint">API Key</string>
     <string name="InuAiChatCustomInfo">Any OpenAI-compatible API, e.g. https://host/v1 (a full /chat/completions URL works too). The API key is optional for local routers.</string>
-    <string name="InuAiChatTitle">AI Chat</string>
+    <string name="InuAiChatTitle">AI</string>
     <string name="InuAiEditorButtonInfo">Shows AI actions next to the message field for rewriting, continuing, summarizing, and fixing text.</string>
     <string name="InuAiEditorButtonSetupInfo">Add an API key in AI Services first; this button works while composing.</string>
     <string name="InuAiEditorTitle">AI editor</string>
@@ -122,7 +122,6 @@
     <string name="InuAnimationSpeed">Animation speed</string>
     <string name="InuAnimationSpeedInfo">Note: spring-based animations (bottom sheets, popups, some transitions) and some other animations are not affected.</string>
     <string name="InuAnimationSpeedInstant">Instant</string>
-    <string name="InuAnnoyances">Hide clutter</string>
     <string name="InuAnnoyancesAi">Hide AI</string>
     <string name="InuAnnoyancesChannels">Hide in channels</string>
     <string name="InuAnnoyancesChats">Hide in chats</string>
@@ -132,7 +131,7 @@
     <string name="InuAnnoyancesPremium">Hide in Telegram Premium</string>
     <string name="InuAnnoyancesProfile">Hide in profile</string>
     <string name="InuAnnoyancesStories">Hide in stories</string>
-    <string name="InuAntiDeletion">Message preservation</string>
+    <string name="InuAntiDeletion">Deleted and edited</string>
     <string name="InuAppFont">App font</string>
     <string name="InuAppFontInfo">Only custom (imported) fonts can be set as the app font.</string>
     <string name="InuAppFontStack">Font stack</string>
@@ -332,7 +331,7 @@
     <string name="InuBotTokenLoginHint">123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11</string>
     <string name="InuBotTokenLoginInfo">Log in as a bot with a token from @BotFather; limited to Bot API capabilities.</string>
     <string name="InuBotTokenLoginTitle">Bot token</string>
-    <string name="InuBottomTabs">Bottom tabs</string>
+    <string name="InuBottomTabs">Bottom bar</string>
     <string name="InuBottomTabsDisableProfileSwipe">Disable swipe up on Profile</string>
     <string name="InuBottomTabsDisableProfileSwipeInfo">The account menu will still open with a long press.</string>
     <string name="InuBottomTabsHide">Hide bottom tabs</string>
@@ -397,7 +396,7 @@
     <string name="InuCallRotation">Rotate the call screen</string>
     <string name="InuCallRotationInfo">Lets the call screen follow the device rotation instead of staying in portrait. The layout is designed for portrait and may look cramped in landscape</string>
     <string name="InuCallsSection">Calls</string>
-    <string name="InuCameraSound">Camera and sound</string>
+    <string name="InuCameraSound">Camera and rounds</string>
     <string name="InuCategoryAppearance">Design</string>
     <string name="InuCenterTitleChats">Title in chats</string>
     <string name="InuCenterTitleDialogs">Chat list title</string>
@@ -464,7 +463,6 @@
     <string name="InuChatPreviewSheetInfo">Long-press an avatar to read the chat in a bottom sheet. Nothing is marked as read, listened or watched</string>
     <string name="InuChatRememberAllReplies">Remember all clicked replies</string>
     <string name="InuChats">Chats</string>
-    <string name="InuChatsAndMessages">Chats and messages</string>
     <string name="InuChatSnowflakes">Snowflakes in chats</string>
     <string name="InuChatTitleMarquee">Text marquee for long titles</string>
     <string name="InuChatTitleMarqueeInfo">Auto-scrolls chat header titles and subtitles, screen titles and profile names when they do not fit horizontally</string>
@@ -736,7 +734,6 @@
     <string name="InuDownloadDirectory">Download folder</string>
     <string name="InuDownloadDirectoryApplied">Applies to newly downloaded files only</string>
     <string name="InuDownloadingStory">Downloading story…</string>
-    <string name="InuDownloadsAndNetwork">Downloads and network</string>
     <string name="InuDownloadStickerPackZip">Download pack as ZIP</string>
     <string name="InuDrawerBackGesture">Open drawer with back gesture</string>
     <string name="InuDrawerBackGestureInfo">Swiping back from the left edge of the chat list opens the drawer instead of leaving the app.</string>
@@ -858,7 +855,7 @@
     <string name="InuForwardAllDone">Forwarded %1$d messages</string>
     <string name="InuForwardAllStarted">Forwarding messages…</string>
     <string name="InuForwardAllTitle">Forward all messages?</string>
-    <string name="InuForwardAndReplies">Replies and forwarding</string>
+    <string name="InuForwardAndReplies">Forwarding and replies</string>
     <string name="InuForwardChannel">Protected forwarding</string>
     <string name="InuForwardHeaderMode">Forward header</string>
     <string name="InuForwardHeaderModeCompact">Compact</string>
@@ -970,11 +967,10 @@
     <string name="InuHideBottomBarNonJoinedGroups">Non-joined groups</string>
     <string name="InuHideBottomBarPinned">Pinned messages</string>
     <string name="InuHideBottomBarReplies">Replies</string>
-    <string name="InuHideBotWebView">Bot Web App</string>
     <string name="InuHideBusinessBotBanner">Hide business bot banner</string>
     <string name="InuHideBusinessBotBannerInfo">Hides the business bot panel above the chat. Start or stop the bot from the chat menu</string>
     <string name="InuHideCacheHint">\"Free up space\" card</string>
-    <string name="InuHideCallActionButton">Call button in title</string>
+    <string name="InuHideCallActionButton">Hide call button in header</string>
     <string name="InuHideCaptionLimitUpsell">Caption limit upsell</string>
     <string name="InuHideChannelRecommendations">Similar channels card in chat</string>
     <string name="InuHideChannelShareButton">Channel share button</string>
@@ -1062,7 +1058,6 @@
     <string name="InuHideTitle">Hide title</string>
     <string name="InuHideTrendingStickers">Trending stickers</string>
     <string name="InuHideVerificationBadge">Organization verification badge</string>
-    <string name="InuHomeAndChatList">Chat list and home screen</string>
     <string name="InuIconPackBundled">bundled</string>
     <string name="InuIconPackByAuthor">By %1$s · %2$s</string>
     <string name="InuIconPackDelete">Delete icon pack</string>
@@ -1143,7 +1138,7 @@
     <string name="InuIosProfileLowercaseLabels">Lowercase labels</string>
     <string name="InuIosProfileLowercaseLabelsInfo">Button labels in lowercase, like on iOS</string>
     <string name="InuIosProfileActionsFooter">Turns off Material profile action buttons, and the other way round.</string>
-    <string name="InuIosSettingsInfo">Title centering, bottom bar, input field, chat header and liquid glass.</string>
+    <string name="InuIosSettingsInfo">Chat list and message menu in iOS style.</string>
     <string name="InuIosStyle">iOS style</string>
     <string name="InuJoinDate">Joined: %s</string>
     <string name="InuJumpToBeginning">Jump to the beginning</string>
@@ -1379,13 +1374,13 @@
     <string name="InuMenuSlotDelete">Delete / Copy link</string>
     <string name="InuMenuSlotEditForward">Edit / Forward</string>
     <string name="InuMenuThemeToggle">Switch theme</string>
-    <string name="InuMessageDesign">Message appearance</string>
+    <string name="InuMessageDesign">Messages</string>
     <string name="InuMessageDetails">Details</string>
     <string name="InuMessageEditorEmptyNotice">Message text can\'t be empty</string>
     <string name="InuMessageEditorPlaceholder">Message text</string>
     <string name="InuMessageEditorTapToEdit">Tap on message to edit it</string>
     <string name="InuMessageHidden">Message hidden</string>
-    <string name="InuMessageInput">Message input</string>
+    <string name="InuMessageInput">Input bar</string>
     <string name="InuMessageMenuBottomGroup">Quick actions row</string>
     <string name="InuMessageMenuBottomRow">Show quick actions row</string>
     <string name="InuMessageMenuBottomRowInfo">A reachable row of quick actions in the message menu.</string>
@@ -1932,8 +1927,6 @@
     <string name="InuPreviewSendFile">Send File</string>
     <string name="InuPreviewSendPhoto">Send Photo</string>
     <string name="InuPreviewSendVideo">Send Video</string>
-    <string name="InuPrivacyAndFreedom">Privacy and freedom</string>
-    <string name="InuProfileAndAccounts">Profile and accounts</string>
     <string name="InuProfileId">ID</string>
     <string name="InuProfileIdCopied">ID copied to clipboard</string>
     <string name="InuProfileIdMode">Show ID in profile</string>
@@ -1983,7 +1976,6 @@
     <string name="InuWsTunnelInfo">Connects through Telegram Web endpoints, no third-party servers. Replaces your proxy while on</string>
     <string name="InuLeakGuard">Block direct connections</string>
     <string name="InuLeakGuardInfo">Extra requests go only through your SOCKS5 proxy. Can break loading of media, previews and updates, so turn it off if something does not load</string>
-    <string name="InuProxyRelatedHeader">Related settings</string>
     <string name="InuPingAllProxies">Ping All Proxies</string>
     <string name="InuDeleteFailedProxies">Delete Failed Proxies</string>
     <string name="InuDeleteFailedProxiesConfirm">Are you sure you want to delete all unavailable proxies?</string>
@@ -2101,8 +2093,8 @@
     <string name="InuRestartNow">Restart</string>
     <string name="InuRestartRequired">Restart required to apply changes</string>
     <string name="InuRestrictedContentMode">Protected chats</string>
-    <string name="InuRestrictedFeatures">Restricted features</string>
-    <string name="InuRootSystem">App management</string>
+    <string name="InuRestrictedFeatures">Restrictions bypass</string>
+    <string name="InuRootSystem">System</string>
     <string name="InuRoundAudioBitrate">Round audio bitrate</string>
     <string name="InuRoundAudioSource">Round audio source</string>
     <string name="InuRoundAudioSourceCamcorder">Camcorder</string>
@@ -2493,8 +2485,6 @@
     <string name="InuPinLimitEnable">Enable</string>
     <string name="InuLocalReactions">Local reactions</string>
     <string name="InuLocalReactionsInfo">Lets you put up to 3 reactions on a message without Premium. Telegram only accepts one, so the extra ones are kept on this device and nobody else sees them.</string>
-    <string name="InuSlopFeatures">Slop Features</string>
-    <string name="InuSlopFeaturesInfo">Features that no longer fit entinyGram. Some are still available separately.</string>
     <string name="InuSlopOnlineDots">Colored online dots</string>
     <string name="InuSlopMovedToPlugin">This feature is available as an official entinyGram plugin.</string>
     <string name="InuSlopPluginless">Switch to the build with plugins to install the official entinyGram plugin.</string>
@@ -2556,4 +2546,26 @@
     <string name="InuForwardProBots">Bots</string>
     <string name="InuForwardProQueued">Forward queued</string>
     <string name="InuForwardProInvalid">The remaining text is empty, too long, or cannot be sent as a copy.</string>
+    <string name="InuRootInterface">Interface</string>
+    <string name="InuRootChats">Chats</string>
+    <string name="InuRootPrivacy">Privacy</string>
+    <string name="InuStylePage">Style</string>
+    <string name="InuCleanup">Cleanup</string>
+    <string name="InuProfilePage">Profile</string>
+    <string name="InuChatHeaderElements">Header elements</string>
+    <string name="InuChatGestures">Menus and gestures</string>
+    <string name="InuChatReactionsStickers">Reactions and stickers</string>
+    <string name="InuChatLinksSearch">Links, search, maps</string>
+    <string name="InuChatFilters">Filters</string>
+    <string name="InuMediaPhotosVideo">Photos and video</string>
+    <string name="InuMediaVoiceMusic">Voice and music</string>
+    <string name="InuPrivacySecurity">Passcodes and biometrics</string>
+    <string name="InuPrivacyAnonymity">Anonymity</string>
+    <string name="InuNotificationsPage">Notifications</string>
+    <string name="InuDownloadsPage">Downloads</string>
+    <string name="InuPerformanceAndAnimations">Performance and animations</string>
+    <string name="InuLogsAndDebug">Logs and debugging</string>
+    <string name="InuPluginsMovedSection">Moved to plugins</string>
+    <string name="InuHideBotWebViewDialogs">Hide bot Web App in chat list</string>
+    <string name="InuHideBotWebViewInput">Hide bot Web App in input bar</string>
 </resources>

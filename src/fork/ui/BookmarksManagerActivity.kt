@@ -248,6 +248,7 @@ class BookmarksManagerActivity : SettingsPageActivity() {
             titleRes = R.string.InuBookmarks,
             iconRes = R.drawable.entiny_bookmarks,
             factory = ::BookmarksManagerActivity,
+            parentTitleRes = R.string.InuRootInterface,
             entries = listOf(SearchRegistry.Entry("bookmarks-master", R.string.InuBookmarks, TOGGLE_MASTER)),
             autoCollect = false,
         )

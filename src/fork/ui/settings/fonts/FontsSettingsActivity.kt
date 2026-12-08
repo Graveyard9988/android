@@ -330,6 +330,7 @@ class FontsSettingsActivity : SettingsPageActivity(), NotificationCenter.Notific
             iconRes = R.drawable.msg_text_outlined,
             factory = ::FontsSettingsActivity,
             aliases = listOf("thicken-bold-text"),
+            parentTitleRes = R.string.InuRootInterface,
             entries = listOf(
                 SearchRegistry.Entry("font-reset-order", R.string.InuFontResetOrder, BUTTON_RESET),
                 SearchRegistry.Entry("app-font", R.string.InuAppFont, BUTTON_APP_FONT),

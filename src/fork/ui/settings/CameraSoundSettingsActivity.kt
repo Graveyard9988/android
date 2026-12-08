@@ -333,6 +333,7 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
             iconRes = R.drawable.entiny_camera,
             factory = ::CameraSoundSettingsActivity,
             aliases = listOf("camera", "round video", "voice", "round-new-recorder"),
+            parentTitleRes = R.string.InuMediaAndCalls,
             entries = listOf(
                 SearchRegistry.Entry("attach-camera-mode", R.string.InuAttachCameraMode, BUTTON_ATTACH_CAMERA_MODE),
                 SearchRegistry.Entry("keep-screen-on-recording", R.string.InuKeepScreenOnRecording, TOGGLE_KEEP_SCREEN_ON_RECORDING),

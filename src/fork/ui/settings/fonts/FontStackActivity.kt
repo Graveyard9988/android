@@ -415,6 +415,7 @@ class FontStackActivity : SettingsPageActivity() {
             titleRes = R.string.InuAppFont,
             iconRes = R.drawable.msg_text_outlined,
             factory = ::FontStackActivity,
+            parentTitleRes = R.string.InuRootInterface,
             entries = listOf(
                 SearchRegistry.Entry("font-stack-mono", R.string.InuMonoFont, BUTTON_MONO),
                 SearchRegistry.Entry("add-fallback", R.string.InuFontStackAdd, BUTTON_ADD),

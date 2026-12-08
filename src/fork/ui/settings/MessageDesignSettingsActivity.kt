@@ -8,9 +8,12 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import desu.inugram.InuConfig
+import desu.inugram.InuHooks
 import desu.inugram.SearchRegistry
 import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.chat.WidePostLayout
+import desu.inugram.helpers.pillstack.ExchangeRates
+import desu.inugram.helpers.pillstack.PillCurrencies
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.LocaleController
@@ -26,27 +29,44 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
 
     private enum class Tab(val title: Int) {
         BUBBLES(R.string.InuBubbles),
-        STICKERS(R.string.InuStickers),
         TEXT(R.string.InuMessageDesignTextAndTime),
     }
 
     override fun getTitle(): CharSequence = LocaleController.getString(R.string.InuMessageDesign)
 
     private var messagePreview: MessageDesignPreviewCell? = null
-    private var stickerShapeCell: StickerShapeCell? = null
     private var widePostsPreview: WideChannelPostsPreviewCell? = null
     private var widePostsInsetSlider: SliderCell? = null
-    private var stickerSizeSlider: SliderCell? = null
-    private var reactionsInRowSlider: SliderCell? = null
     private var chatInputTextSizeSlider: SliderCell? = null
     private var messageTimeSizeSlider: SliderCell? = null
     private var selectedTab = Tab.TEXT
     private var tabs: FrameLayout? = null
     private var textDivider: View? = null
 
+    private val customizeMessagesGroup = ExpandableBoolGroup(
+        LocaleController.getString(R.string.InuCustomizeMessages),
+        listOf(
+            ExpandableBoolGroup.Option(R.string.InuHideReplyBackground, InuConfig.HIDE_REPLY_BACKGROUND),
+            ExpandableBoolGroup.Option(R.string.InuDisableReplyCustomColors, InuConfig.DISABLE_REPLY_CUSTOM_COLORS),
+            ExpandableBoolGroup.Option(R.string.InuHideReplyBackgroundEmoji, InuConfig.HIDE_REPLY_BACKGROUND_EMOJI),
+        ),
+        sectionId = SECTION_CUSTOMIZE_MESSAGES,
+    )
+
+    private val compactModeGroup = ExpandableBoolGroup(
+        LocaleController.getString(R.string.CompactMode),
+        listOf(
+            ExpandableBoolGroup.Option(R.string.InuCompactModeChannels, InuConfig.COMPACT_MODE_CHANNELS),
+            ExpandableBoolGroup.Option(R.string.InuCompactModeGroups, InuConfig.COMPACT_MODE_GROUPS),
+            ExpandableBoolGroup.Option(R.string.InuCompactModeDms, InuConfig.COMPACT_MODE_DMS),
+        ),
+        sectionId = SECTION_COMPACT_MODE,
+    ).apply { expanded = true }
+
+    override val expandableGroups: List<ExpandableBoolGroup> get() = listOf(customizeMessagesGroup, compactModeGroup)
+
     override fun withHighlight(itemId: Int): SettingsPageActivity {
         selectedTab = when (itemId) {
-            BUTTON_STICKER_TIME_MODE, SLIDER_STICKER_SIZE, STICKER_SHAPE -> Tab.STICKERS
             TOGGLE_HIDE_ONLINE_DOT, TOGGLE_BUBBLE_TAILS, TOGGLE_COMPACT_EDITED,
             BUTTON_EDITED_MESSAGE_DATE_MODE, TOGGLE_SHOW_FORWARD_TIME, BUTTON_FORWARD_HEADER_MODE,
             TOGGLE_SHOW_FORWARDS_COUNT, TOGGLE_SHOW_MEDIA_SIZE, TOGGLE_SMALL_GIFS -> Tab.BUBBLES
@@ -64,7 +84,6 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
 
         when (selectedTab) {
             Tab.BUBBLES -> addBubbleControls(items)
-            Tab.STICKERS -> addStickerControls(context, items)
             Tab.TEXT -> addTextControls(context, items)
         }
         addAdditionalControls(context, items)
@@ -125,46 +144,6 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
                 dp(11f), backgroundColor, Theme.blendOver(backgroundColor, ripple)
             )
         }
-    }
-
-    private fun addStickerControls(context: Context, items: ArrayList<UItem>) {
-        if (stickerSizeSlider == null) {
-            stickerSizeSlider = SliderCell(
-                context,
-                min = 4f,
-                max = 20f,
-                defaultValue = InuConfig.STICKER_SIZE.default,
-                initialValue = InuConfig.STICKER_SIZE.value,
-                title = LocaleController.getString(R.string.InuStickerSize),
-                format = { "%.1f".format(it) },
-                onChanged = {
-                    InuConfig.STICKER_SIZE.value = it
-                    messagePreview?.invalidate()
-                },
-            )
-        } else {
-            stickerSizeSlider?.updateColors()
-        }
-        if (stickerShapeCell == null) stickerShapeCell = StickerShapeCell(context) {
-            messagePreview?.invalidate()
-            reloadChats()
-        }
-        items.add(UItem.asCustom(SLIDER_STICKER_SIZE, stickerSizeSlider))
-        items.add(
-            UItem.asButton(
-                BUTTON_STICKER_TIME_MODE,
-                LocaleController.getString(R.string.InuStickerTimeMode),
-                when (InuConfig.STICKER_TIME_MODE.value) {
-                    InuConfig.StickerTimeModeItem.HIDE_TIME -> LocaleController.getString(R.string.InuStickerTimeModeHideTime)
-                    InuConfig.StickerTimeModeItem.HIDE_FULL -> LocaleController.getString(R.string.InuStickerTimeModeHideCompletely)
-                    InuConfig.StickerTimeModeItem.HIDE_INCOMING -> LocaleController.getString(R.string.InuStickerTimeModeHideIncoming)
-                    else -> LocaleController.getString(R.string.InuStickerTimeModeShow)
-                }
-            )
-        )
-        items.add(UItem.asHeader(LocaleController.getString(R.string.InuStickerShape)))
-        items.add(UItem.asCustom(STICKER_SHAPE, stickerShapeCell))
-        items.add(UItem.asShadow(null))
     }
 
     private fun addBubbleControls(items: ArrayList<UItem>) {
@@ -255,41 +234,74 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
             ).setChecked(InuConfig.WIDE_CHANNEL_POSTS.value)
         )
         if (InuConfig.WIDE_CHANNEL_POSTS.value) items.add(UItem.asCustom(widePostsInsetSlider))
-        items.add(UItem.asShadow(LocaleController.getString(R.string.InuWideChannelPostsFooter)))
-
-        if (reactionsInRowSlider == null) reactionsInRowSlider = SliderCell(
-            context,
-            min = 6f,
-            max = InuConfig.REACTIONS_IN_ROW.maxFit().toFloat(),
-            defaultValue = InuConfig.REACTIONS_IN_ROW.default.toFloat(),
-            initialValue = InuConfig.REACTIONS_IN_ROW.value.toFloat(),
-            step = 1f,
-            title = LocaleController.getString(R.string.InuReactionsInRow),
-            format = { it.toInt().toString() },
-            onChanged = {
-                InuConfig.REACTIONS_IN_ROW.value = it.toInt()
-            },
-        )
-        items.add(UItem.asHeader(LocaleController.getString(R.string.InuReactions)))
-        items.add(UItem.asCustom(reactionsInRowSlider))
-        items.add(
-            mkTwoLineCheckItem(
-                TOGGLE_REACTION_BAR_BELOW,
-                R.string.InuReactionBarBelow,
-                R.string.InuReactionBarBelowInfo,
-                InuConfig.REACTION_BAR_BELOW.value,
-                experimental = true
-            )
-        )
         items.add(
             mkTwoLineCheckItem(
                 TOGGLE_CHAT_VIEWS_BOTTOM,
                 R.string.InuChatViewsBottom,
                 R.string.InuChatViewsBottomInfo,
                 InuConfig.CHAT_VIEWS_BOTTOM.value,
-                experimental = true
+                experimental = true,
             )
         )
+        items.add(UItem.asShadow(LocaleController.getString(R.string.InuWideChannelPostsFooter)))
+
+        customizeMessagesGroup.addTo(items) { listView?.adapter?.update(true) }
+        items.add(UItem.asShadow(null))
+
+        items.add(UItem.asHeader(LocaleController.getString(R.string.InuSpoilers)))
+        items.add(mkTwoLineCheckItem(TOGGLE_SHOW_SPOILERS_DIRECTLY, R.string.InuShowSpoilersDirectly, R.string.InuShowSpoilersDirectlyInfo, InuConfig.SHOW_SPOILERS_DIRECTLY.value))
+        if (!InuConfig.SHOW_SPOILERS_DIRECTLY.value) {
+            items.add(
+                UItem.asButton(
+                    BUTTON_TEXT_SPOILER_MODE,
+                    LocaleController.getString(R.string.InuTextSpoilerMode),
+                    LocaleController.getString(TEXT_SPOILER_MODES[InuConfig.TEXT_SPOILER_MODE.value.coerceIn(TEXT_SPOILER_MODES.indices)]),
+                )
+            )
+            items.add(mkTwoLineCheckItem(TOGGLE_SPOILER_EXTEND_TO_LINE_END, R.string.InuSpoilerExtendToLineEnd, R.string.InuSpoilerExtendToLineEndInfo, InuConfig.SPOILER_EXTEND_TO_LINE_END.value))
+            items.add(
+                UItem.asButton(
+                    BUTTON_MEDIA_SPOILER_MODE,
+                    LocaleController.getString(R.string.InuMediaSpoilerMode),
+                    LocaleController.getString(MEDIA_SPOILER_MODES[InuConfig.MEDIA_SPOILER_MODE.value.coerceIn(MEDIA_SPOILER_MODES.indices)]),
+                )
+            )
+            items.add(mkTwoLineCheckItem(TOGGLE_LINK_PREVIEW_SPOILER, R.string.InuLinkPreviewSpoiler, R.string.InuLinkPreviewSpoilerInfo, InuConfig.LINK_PREVIEW_SPOILER.value))
+        }
+        items.add(UItem.asShadow(null))
+
+        items.add(UItem.asHeader(LocaleController.getString(R.string.CompactMode)))
+        compactModeGroup.addTo(items) { listView?.adapter?.update(true) }
+        items.add(UItem.asShadow(null))
+
+        items.add(UItem.asHeader(LocaleController.getString(R.string.InuChatBackgroundSection)))
+        items.add(mkTwoLineCheckItem(TOGGLE_DISABLE_CHAT_BACKGROUNDS, R.string.InuDisableChatBackgrounds, 0, InuConfig.DISABLE_CHAT_BACKGROUNDS.value))
+        items.add(mkTwoLineCheckItem(TOGGLE_DISABLE_CHAT_THEMES, R.string.InuDisableChatThemes, 0, InuConfig.DISABLE_CHAT_THEMES.value))
+        items.add(mkTwoLineCheckItem(TOGGLE_DISABLE_BG_PARALLAX, R.string.InuDisableBgParallax, 0, InuConfig.DISABLE_BG_PARALLAX.value))
+        items.add(UItem.asShadow(null))
+
+        items.add(UItem.asHeader(LocaleController.getString(R.string.InuFormatting)))
+        items.add(
+            UItem.asButton(
+                BUTTON_CLOCK_FORMAT,
+                LocaleController.getString(R.string.InuClockFormat),
+                LocaleController.getString(CLOCK_FORMATS[InuConfig.CLOCK_FORMAT.value.coerceIn(CLOCK_FORMATS.indices)]),
+            )
+        )
+        items.add(mkTwoLineCheckItem(TOGGLE_SHOW_SECONDS, R.string.InuShowSeconds, 0, InuConfig.SHOW_SECONDS.value))
+        items.add(mkTwoLineCheckItem(TOGGLE_DISABLE_ROUNDING, R.string.InuDisableRounding, R.string.InuDisableRoundingInfo, InuConfig.DISABLE_ROUNDING.value))
+        items.add(UItem.asShadow(null))
+
+        items.add(mkTwoLineCheckItem(TOGGLE_CURRENCY_LENS, R.string.InuCurrencyLens, R.string.InuCurrencyLensInfo, InuConfig.CURRENCY_LENS.value, experimental = true))
+        if (InuConfig.CURRENCY_LENS.value) {
+            items.add(
+                UItem.asButton(
+                    BUTTON_CURRENCY_LENS_TARGET,
+                    LocaleController.getString(R.string.InuCurrencyLensTarget),
+                    PillCurrencies.getTargetCurrencyLabel(InuConfig.CURRENCY_LENS_TARGET.value),
+                )
+            )
+        }
         items.add(UItem.asShadow(null))
     }
 
@@ -335,26 +347,9 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
+        if (customizeMessagesGroup.handleClick(item, view) { listView.adapter.update(true) }) return
+        if (compactModeGroup.handleClick(item, view) { listView.adapter.update(true) }) return
         when (item.id) {
-            BUTTON_STICKER_TIME_MODE -> RadioItemOptions.show(
-                this, view,
-                listOf(
-                    LocaleController.getString(R.string.InuStickerTimeModeShow),
-                    LocaleController.getString(R.string.InuStickerTimeModeHideTime),
-                    LocaleController.getString(R.string.InuStickerTimeModeHideIncoming),
-                    LocaleController.getString(R.string.InuStickerTimeModeHideCompletely),
-                ),
-                InuConfig.STICKER_TIME_MODE.value - 1,
-            ) { which ->
-                InuConfig.STICKER_TIME_MODE.value = which + 1
-                messagePreview?.invalidate()
-            }
-
-            TOGGLE_REACTION_BAR_BELOW -> {
-                val new = InuConfig.REACTION_BAR_BELOW.toggle()
-                view.updateSettingsCheck(new)
-            }
-
             TOGGLE_CHAT_VIEWS_BOTTOM -> {
                 val new = InuConfig.CHAT_VIEWS_BOTTOM.toggle()
                 view.updateSettingsCheck(new)
@@ -439,6 +434,71 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
                 reloadChats()
                 listView.adapter.update(true)
             }
+
+            TOGGLE_SHOW_SPOILERS_DIRECTLY -> {
+                view.updateSettingsCheck(InuConfig.SHOW_SPOILERS_DIRECTLY.toggle())
+                NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.reloadInterface)
+                listView.adapter.update(true)
+            }
+
+            BUTTON_TEXT_SPOILER_MODE -> RadioItemOptions.show(
+                this, view,
+                TEXT_SPOILER_MODES.map { LocaleController.getString(it) },
+                InuConfig.TEXT_SPOILER_MODE.value.coerceIn(TEXT_SPOILER_MODES.indices),
+            ) { which ->
+                InuConfig.TEXT_SPOILER_MODE.value = which
+                listView.adapter.update(true)
+            }
+
+            TOGGLE_SPOILER_EXTEND_TO_LINE_END -> view.updateSettingsCheck(InuConfig.SPOILER_EXTEND_TO_LINE_END.toggle())
+
+            BUTTON_MEDIA_SPOILER_MODE -> RadioItemOptions.show(
+                this, view,
+                MEDIA_SPOILER_MODES.map { LocaleController.getString(it) },
+                InuConfig.MEDIA_SPOILER_MODE.value.coerceIn(MEDIA_SPOILER_MODES.indices),
+            ) { which ->
+                InuConfig.MEDIA_SPOILER_MODE.value = which
+                listView.adapter.update(true)
+            }
+
+            TOGGLE_LINK_PREVIEW_SPOILER -> view.updateSettingsCheck(InuConfig.LINK_PREVIEW_SPOILER.toggle())
+
+            TOGGLE_DISABLE_CHAT_BACKGROUNDS -> view.updateSettingsCheck(InuConfig.DISABLE_CHAT_BACKGROUNDS.toggle())
+
+            TOGGLE_DISABLE_CHAT_THEMES -> view.updateSettingsCheck(InuConfig.DISABLE_CHAT_THEMES.toggle())
+
+            TOGGLE_DISABLE_BG_PARALLAX -> view.updateSettingsCheck(InuConfig.DISABLE_BG_PARALLAX.toggle())
+
+            BUTTON_CLOCK_FORMAT -> RadioItemOptions.show(
+                this, view,
+                CLOCK_FORMATS.map { LocaleController.getString(it) },
+                InuConfig.CLOCK_FORMAT.value.coerceIn(CLOCK_FORMATS.indices),
+            ) { which ->
+                InuConfig.CLOCK_FORMAT.value = which
+                InuHooks.syncClockFormat()
+                listView.adapter.update(true)
+                NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.reloadInterface)
+            }
+
+            TOGGLE_SHOW_SECONDS -> view.updateSettingsCheck(InuConfig.SHOW_SECONDS.toggle())
+
+            TOGGLE_DISABLE_ROUNDING -> view.updateSettingsCheck(InuConfig.DISABLE_ROUNDING.toggle())
+
+            TOGGLE_CURRENCY_LENS -> {
+                view.updateSettingsCheck(InuConfig.CURRENCY_LENS.toggle())
+                listView.adapter.update(true)
+            }
+
+            BUTTON_CURRENCY_LENS_TARGET -> {
+                fun pick() {
+                    CurrencyPickerActivity.present(this, CurrencyPickerActivity.MODE_TARGET, InuConfig.CURRENCY_LENS_TARGET.value, null) { code ->
+                        InuConfig.CURRENCY_LENS_TARGET.value = code
+                        listView?.adapter?.update(true)
+                    }
+                }
+                if (ExchangeRates.getCached() != null) pick()
+                else ExchangeRates.fetch { if (parentActivity != null) pick() }
+            }
         }
     }
 
@@ -448,12 +508,8 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
     }
 
     companion object {
-        private val SLIDER_STICKER_SIZE = InuUtils.generateId()
-        private val STICKER_SHAPE = InuUtils.generateId()
         private val SLIDER_CHAT_INPUT_TEXT_SIZE = InuUtils.generateId()
         private val SLIDER_MESSAGE_TIME_SIZE = InuUtils.generateId()
-        private val BUTTON_STICKER_TIME_MODE = InuUtils.generateId()
-        private val TOGGLE_REACTION_BAR_BELOW = InuUtils.generateId()
         private val TOGGLE_CHAT_VIEWS_BOTTOM = InuUtils.generateId()
         private val TOGGLE_SHOW_FORWARD_TIME = InuUtils.generateId()
         private val BUTTON_FORWARD_HEADER_MODE = InuUtils.generateId()
@@ -465,6 +521,37 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
         private val TOGGLE_BUBBLE_TAILS = InuUtils.generateId()
         private val TOGGLE_SMALL_GIFS = InuUtils.generateId()
         private val TOGGLE_WIDE_CHANNEL_POSTS = InuUtils.generateId()
+        private val SECTION_CUSTOMIZE_MESSAGES = InuUtils.generateId()
+        private val SECTION_COMPACT_MODE = InuUtils.generateId()
+        private val TOGGLE_SHOW_SPOILERS_DIRECTLY = InuUtils.generateId()
+        private val BUTTON_TEXT_SPOILER_MODE = InuUtils.generateId()
+        private val TOGGLE_SPOILER_EXTEND_TO_LINE_END = InuUtils.generateId()
+        private val BUTTON_MEDIA_SPOILER_MODE = InuUtils.generateId()
+        private val TOGGLE_LINK_PREVIEW_SPOILER = InuUtils.generateId()
+        private val TOGGLE_DISABLE_CHAT_BACKGROUNDS = InuUtils.generateId()
+        private val TOGGLE_DISABLE_CHAT_THEMES = InuUtils.generateId()
+        private val TOGGLE_DISABLE_BG_PARALLAX = InuUtils.generateId()
+        private val BUTTON_CLOCK_FORMAT = InuUtils.generateId()
+        private val TOGGLE_SHOW_SECONDS = InuUtils.generateId()
+        private val TOGGLE_DISABLE_ROUNDING = InuUtils.generateId()
+        private val TOGGLE_CURRENCY_LENS = InuUtils.generateId()
+        private val BUTTON_CURRENCY_LENS_TARGET = InuUtils.generateId()
+
+        private val TEXT_SPOILER_MODES = intArrayOf(
+            R.string.InuTextSpoilerModeDefault,
+            R.string.InuTextSpoilerModeSimple,
+            R.string.InuTextSpoilerModeEpstein,
+        )
+        private val MEDIA_SPOILER_MODES = intArrayOf(
+            R.string.InuMediaSpoilerModeTelegram,
+            R.string.InuMediaSpoilerModePill,
+            R.string.InuMediaSpoilerModeCircle,
+        )
+        private val CLOCK_FORMATS = intArrayOf(
+            R.string.InuClockFormatSystem,
+            R.string.InuClockFormat12Hour,
+            R.string.InuClockFormat24Hour,
+        )
 
         private fun editedMessageDateModeLabel(value: Int): String = when (value) {
             InuConfig.EditedMessageDateModeItem.EDIT_DATE -> LocaleController.getString(R.string.InuEditedMessageDateModeEdit)
@@ -482,16 +569,12 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
         val PAGE = SearchRegistry.Page(
             slug = "message-design",
             titleRes = R.string.InuMessageDesign,
-            iconRes = R.drawable.msg_discussion,
+            iconRes = R.drawable.entiny_message_design,
             factory = ::MessageDesignSettingsActivity,
+            parentTitleRes = R.string.InuRootChats,
             entries = listOf(
-                // entiny: slugs kept verbatim from MessagesSettingsActivity / CategoryChatsSettingsActivity so old deeplinks keep resolving
-                SearchRegistry.Entry("sticker-time-mode", R.string.InuStickerTimeMode, BUTTON_STICKER_TIME_MODE),
-                SearchRegistry.Entry("sticker-size", R.string.InuStickerSize, SLIDER_STICKER_SIZE),
-                SearchRegistry.Entry("sticker-shape", R.string.InuStickerShape, STICKER_SHAPE),
                 SearchRegistry.Entry("chat-input-text-size", R.string.InuChatInputTextSize, SLIDER_CHAT_INPUT_TEXT_SIZE),
                 SearchRegistry.Entry("message-time-size", R.string.InuMessageTimeSize, SLIDER_MESSAGE_TIME_SIZE),
-                SearchRegistry.Entry("reaction-bar-below", R.string.InuReactionBarBelow, TOGGLE_REACTION_BAR_BELOW),
                 SearchRegistry.Entry("chat-views-bottom", R.string.InuChatViewsBottom, TOGGLE_CHAT_VIEWS_BOTTOM),
                 SearchRegistry.Entry("show-forward-time", R.string.InuShowForwardTime, TOGGLE_SHOW_FORWARD_TIME),
                 SearchRegistry.Entry("compact-forwarded", R.string.InuForwardHeaderMode, BUTTON_FORWARD_HEADER_MODE),
@@ -505,6 +588,21 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("small-gifs", R.string.InuSmallGifs, TOGGLE_SMALL_GIFS),
                 SearchRegistry.Entry("wide-channel-posts", R.string.InuWideChannelPosts, TOGGLE_WIDE_CHANNEL_POSTS),
                 SearchRegistry.Entry("wide-channel-posts-inset", R.string.InuWideChannelPostsInset, TOGGLE_WIDE_CHANNEL_POSTS),
+                SearchRegistry.Entry("customize-messages", R.string.InuCustomizeMessages, SECTION_CUSTOMIZE_MESSAGES, Schemas.LEGACY_ENTRY_SLUGS["customize-messages"].orEmpty()),
+                SearchRegistry.Entry("show-spoilers-directly", R.string.InuShowSpoilersDirectly, TOGGLE_SHOW_SPOILERS_DIRECTLY),
+                SearchRegistry.Entry("text-spoiler-mode", R.string.InuTextSpoilerMode, BUTTON_TEXT_SPOILER_MODE),
+                SearchRegistry.Entry("spoiler-extend-to-line-end", R.string.InuSpoilerExtendToLineEnd, TOGGLE_SPOILER_EXTEND_TO_LINE_END),
+                SearchRegistry.Entry("media-spoiler-mode", R.string.InuMediaSpoilerMode, BUTTON_MEDIA_SPOILER_MODE),
+                SearchRegistry.Entry("link-preview-spoiler", R.string.InuLinkPreviewSpoiler, TOGGLE_LINK_PREVIEW_SPOILER),
+                SearchRegistry.Entry("compact-mode-chat-types", R.string.CompactMode, SECTION_COMPACT_MODE),
+                SearchRegistry.Entry("disable-chat-backgrounds", R.string.InuDisableChatBackgrounds, TOGGLE_DISABLE_CHAT_BACKGROUNDS),
+                SearchRegistry.Entry("disable-chat-themes", R.string.InuDisableChatThemes, TOGGLE_DISABLE_CHAT_THEMES),
+                SearchRegistry.Entry("disable-bg-parallax", R.string.InuDisableBgParallax, TOGGLE_DISABLE_BG_PARALLAX),
+                SearchRegistry.Entry("clock-format", R.string.InuClockFormat, BUTTON_CLOCK_FORMAT),
+                SearchRegistry.Entry("show-seconds", R.string.InuShowSeconds, TOGGLE_SHOW_SECONDS),
+                SearchRegistry.Entry("disable-rounding", R.string.InuDisableRounding, TOGGLE_DISABLE_ROUNDING),
+                SearchRegistry.Entry("currency-lens", R.string.InuCurrencyLens, TOGGLE_CURRENCY_LENS),
+                SearchRegistry.Entry("currency-lens-target", R.string.InuCurrencyLensTarget, BUTTON_CURRENCY_LENS_TARGET),
             ),
         )
     }

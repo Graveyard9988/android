@@ -84,17 +84,13 @@ class InuSettingsActivity : SettingsPageActivity() {
         items.add(mkSubPageButton(BUTTON_WHATS_NEW, R.drawable.entiny_sparkles, SettingsBadge.title(whatsNewTitle, isNew = NewFeatureBadges.active)))
         items.add(UItem.asShadow(null))
 
-        items.add(mkSubPageButton(CAT_APPEARANCE, R.drawable.entiny_appearance, LocaleController.getString(R.string.InuCategoryAppearance)))
-        items.add(mkSubPageButton(CAT_HOME, R.drawable.entiny_home, LocaleController.getString(R.string.InuHomeAndChatList)))
-        items.add(mkSubPageButton(CAT_CHATS, R.drawable.entiny_message_menu, LocaleController.getString(R.string.InuChatsAndMessages)))
+        items.add(mkSubPageButton(CAT_INTERFACE, R.drawable.entiny_appearance, LocaleController.getString(R.string.InuRootInterface)))
+        items.add(mkSubPageButton(CAT_CHATS, R.drawable.entiny_message_menu, LocaleController.getString(R.string.InuRootChats)))
         items.add(mkSubPageButton(CAT_MEDIA, R.drawable.entiny_phone, LocaleController.getString(R.string.InuMediaAndCalls)))
-        items.add(mkSubPageButton(CAT_PROFILE_ACCOUNTS, R.drawable.entiny_profile_accounts, LocaleController.getString(R.string.InuProfileAndAccounts)))
-        items.add(mkSubPageButton(CAT_PRIVACY, R.drawable.entiny_privacy, LocaleController.getString(R.string.InuPrivacyAndFreedom)))
-        items.add(mkSubPageButton(CAT_RESTRICTED, R.drawable.entiny_ghost, LocaleController.getString(R.string.InuRestrictedFeatures)))
-        items.add(mkSubPageButton(CAT_ANNOYANCES, R.drawable.entiny_hide_clutter, LocaleController.getString(R.string.InuAnnoyances)))
+        items.add(mkSubPageButton(CAT_PRIVACY, R.drawable.entiny_privacy, LocaleController.getString(R.string.InuRootPrivacy)))
+        items.add(mkSubPageButton(CAT_RESTRICTED, R.drawable.entiny_permissions, LocaleController.getString(R.string.InuRestrictedFeatures)))
+        items.add(mkSubPageButton(CAT_AI_TRANSLATOR, R.drawable.entiny_ai_translation, LocaleController.getString(R.string.InuAiAndTranslator)))
         items.add(mkSubPageButton(CAT_NETWORK, R.drawable.entiny_network_notifications, LocaleController.getString(R.string.InuNetworkAndNotifications)))
-        items.add(mkSubPageButton(BUTTON_AI, R.drawable.entiny_ai_translation, LocaleController.getString(R.string.InuAiAndTranslator)))
-        items.add(mkSubPageButton(CAT_SLOP, R.drawable.entiny_ai_slop, LocaleController.getString(R.string.InuSlopFeatures)))
         items.add(UItem.asShadow(null))
 
         items.add(mkSubPageButton(CAT_SYSTEM, R.drawable.entiny_app_controls, LocaleController.getString(R.string.InuRootSystem)))
@@ -116,17 +112,13 @@ class InuSettingsActivity : SettingsPageActivity() {
         }
         val ctx = context ?: return
         when (item.id) {
-            CAT_APPEARANCE -> presentFragment(SchemaPageActivity(Schemas.APPEARANCE))
-            CAT_HOME -> presentFragment(SchemaPageActivity(Schemas.HOME))
+            CAT_INTERFACE -> presentFragment(SchemaPageActivity(Schemas.INTERFACE))
             CAT_CHATS -> presentFragment(SchemaPageActivity(Schemas.CHATS))
             CAT_MEDIA -> presentFragment(SchemaPageActivity(Schemas.MEDIA))
-            BUTTON_AI -> presentFragment(AiSettingsActivity())
-            CAT_PROFILE_ACCOUNTS -> presentFragment(SchemaPageActivity(Schemas.PROFILE))
             CAT_PRIVACY -> presentFragment(SchemaPageActivity(Schemas.PRIVACY))
             CAT_RESTRICTED -> presentFragment(SchemaPageActivity(Schemas.RESTRICTED))
+            CAT_AI_TRANSLATOR -> presentFragment(SchemaPageActivity(Schemas.AI_TRANSLATOR))
             CAT_NETWORK -> presentFragment(SchemaPageActivity(Schemas.NETWORK))
-            CAT_SLOP -> presentFragment(SchemaPageActivity(Schemas.SLOP))
-            CAT_ANNOYANCES -> presentFragment(SchemaPageActivity(Schemas.ANNOYANCES))
             CAT_SYSTEM -> presentFragment(SchemaPageActivity(Schemas.SYSTEM))
             BUTTON_WHATS_NEW -> presentFragment(WhatsNewActivity())
             CAT_ABOUT -> presentFragment(AdditionalSettingsActivity())
@@ -138,17 +130,13 @@ class InuSettingsActivity : SettingsPageActivity() {
 
     companion object {
         private val SAFE_MODE_BANNER = InuUtils.generateId()
-        private val CAT_APPEARANCE = InuUtils.generateId()
+        private val CAT_INTERFACE = InuUtils.generateId()
         private val CAT_CHATS = InuUtils.generateId()
         private val CAT_MEDIA = InuUtils.generateId()
-        private val BUTTON_AI = InuUtils.generateId()
-        private val CAT_PROFILE_ACCOUNTS = InuUtils.generateId()
         private val CAT_PRIVACY = InuUtils.generateId()
-        private val CAT_SLOP = InuUtils.generateId()
-        private val CAT_ANNOYANCES = InuUtils.generateId()
         private val CAT_RESTRICTED = InuUtils.generateId()
+        private val CAT_AI_TRANSLATOR = InuUtils.generateId()
         private val CAT_NETWORK = InuUtils.generateId()
-        private val CAT_HOME = InuUtils.generateId()
         private val CAT_SYSTEM = InuUtils.generateId()
         private val BUTTON_PLUGINS = InuUtils.generateId()
         private val CAT_ABOUT = InuUtils.generateId()
@@ -161,7 +149,6 @@ class InuSettingsActivity : SettingsPageActivity() {
             iconRes = R.drawable.icon_settings_inu,
             factory = ::InuSettingsActivity,
             entries = listOf(
-                SearchRegistry.Entry("ai-settings-open", R.string.InuAiAndTranslator, BUTTON_AI),
                 SearchRegistry.Entry("plugins-open", R.string.InuPlugins, BUTTON_PLUGINS),
                 SearchRegistry.Entry("whats-new", R.string.InuWhatsNew, BUTTON_WHATS_NEW),
             ),

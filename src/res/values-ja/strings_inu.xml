@@ -23,10 +23,10 @@
     <string name="InuAiAddProviderFirst">利用可能なプロバイダーがありません。先に「プロバイダー」で追加してください。</string>
     <string name="InuAiAllowInsecure">安全でないAIエンドポイントを許可</string>
     <string name="InuAiAllowInsecureInfo">プロバイダーがTLSに対応していない場合、平文のHTTPでAIリクエストを送信します。信頼できるローカルネットワーク専用です。APIキーとプロンプトは暗号化されずに送信されます。</string>
-    <string name="InuAiAndTranslator">AIと翻訳</string>
+    <string name="InuAiAndTranslator">翻訳とAI</string>
     <string name="InuAiApiKeyHint">API キー</string>
     <string name="InuAiChatCustomInfo">OpenAI互換のAPIならどれでも使えます（例: https://host/v1。/chat/completions の完全なURLも可）。ローカルルーターではAPIキーは不要です。</string>
-    <string name="InuAiChatTitle">AI チャット</string>
+    <string name="InuAiChatTitle">AI</string>
     <string name="InuAiEditorButtonInfo">メッセージ入力欄の横に、文章の書き直し・続きの作成・要約・校正を行う AI アクションを表示します。</string>
     <string name="InuAiEditorButtonSetupInfo">まずAIサービスでAPIキーを追加してください。このボタンはメッセージ作成時に機能します。</string>
     <string name="InuAiEditorTitle">AIエディター</string>
@@ -121,7 +121,6 @@
     <string name="InuAnimationSpeed">アニメーション速度</string>
     <string name="InuAnimationSpeedInfo">注：スプリングベースのアニメーション（ボトムシート、ポップアップ、一部の遷移）と一部のアニメーションは影響を受けません。</string>
     <string name="InuAnimationSpeedInstant">瞬時</string>
-    <string name="InuAnnoyances">煩わしい要素</string>
     <string name="InuAnnoyancesAi">人工知能 (AI)</string>
     <string name="InuAnnoyancesChannels">チャンネルとおすすめ</string>
     <string name="InuAnnoyancesChats">チャット</string>
@@ -131,7 +130,7 @@
     <string name="InuAnnoyancesPremium">Telegram Premium</string>
     <string name="InuAnnoyancesProfile">プロフィール</string>
     <string name="InuAnnoyancesStories">ストーリー</string>
-    <string name="InuAntiDeletion">メッセージの保存</string>
+    <string name="InuAntiDeletion">削除・編集済み</string>
     <string name="InuAppFont">アプリのフォント</string>
     <string name="InuAppFontInfo">アプリ全体のインターフェースで使用するフォントです。アプリのフォントに設定できるのはカスタム（インポートした）フォントのみです。</string>
     <string name="InuAppFontStack">フォントスタック</string>
@@ -331,7 +330,7 @@
     <string name="InuBotTokenLoginHint">123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11</string>
     <string name="InuBotTokenLoginInfo">@BotFatherのトークンでボットとしてログインします。Bot APIの機能に限られます。</string>
     <string name="InuBotTokenLoginTitle">ボットトークン</string>
-    <string name="InuBottomTabs">下部タブ</string>
+    <string name="InuBottomTabs">下部バー</string>
     <string name="InuBottomTabsDisableProfileSwipe">プロフィールの上スワイプを無効にする</string>
     <string name="InuBottomTabsDisableProfileSwipeInfo">長押しでアカウントメニューを開くことは引き続きできます。</string>
     <string name="InuBottomTabsHide">下部タブを非表示</string>
@@ -395,7 +394,7 @@
     <string name="InuCallRotation">通話画面の回転</string>
     <string name="InuCallRotationInfo">通話画面を縦向きに固定せず、端末の回転に追従させます。レイアウトは縦向き用のため、横向きでは窮屈に見える場合があります</string>
     <string name="InuCallsSection">通話</string>
-    <string name="InuCameraSound">カメラとサウンド</string>
+    <string name="InuCameraSound">カメラとビデオメッセージ</string>
     <string name="InuCategoryAppearance">デザイン</string>
     <string name="InuCenterTitleChats">チャット内のタイトル</string>
     <string name="InuCenterTitleDialogs">チャット一覧のタイトル</string>
@@ -461,7 +460,6 @@
     <string name="InuChatPreviewSheetInfo">アイコンを長押しすると、下部シートでチャットを読めます。既読、再生済み、視聴済みにはなりません</string>
     <string name="InuChatRememberAllReplies">タップしたすべての返信を記憶</string>
     <string name="InuChats">チャット</string>
-    <string name="InuChatsAndMessages">チャットとメッセージ</string>
     <string name="InuChatSnowflakes">チャットに雪を降らせる</string>
     <string name="InuChatTitleMarquee">長いタイトルのマーキースクロール</string>
     <string name="InuChatTitleMarqueeInfo">チャットヘッダーのタイトルとサブタイトル、画面タイトル、プロフィール名が収まらない場合に自動でスクロールします</string>
@@ -732,7 +730,6 @@
     <string name="InuDownloadDirectory">ダウンロードフォルダー</string>
     <string name="InuDownloadDirectoryApplied">新しくダウンロードするファイルにのみ適用されます</string>
     <string name="InuDownloadingStory">ストーリーをダウンロード中…</string>
-    <string name="InuDownloadsAndNetwork">ダウンロードとネットワーク</string>
     <string name="InuDownloadStickerPackZip">パックをZIPでダウンロード</string>
     <string name="InuDrawerBackGesture">戻るジェスチャーでドロワーを開く</string>
     <string name="InuDrawerBackGestureInfo">チャットリストの左端から戻るスワイプをすると、アプリを終了せずにドロワーを開きます。</string>
@@ -851,7 +848,7 @@
     <string name="InuForwardAllDone">%1$d 件のメッセージを転送しました</string>
     <string name="InuForwardAllStarted">メッセージを転送中…</string>
     <string name="InuForwardAllTitle">すべてのメッセージを転送しますか？</string>
-    <string name="InuForwardAndReplies">返信と転送</string>
+    <string name="InuForwardAndReplies">転送と返信</string>
     <string name="InuForwardChannel">保護された転送</string>
     <string name="InuForwardHeaderMode">転送ヘッダー</string>
     <string name="InuForwardHeaderModeCompact">コンパクト</string>
@@ -963,11 +960,10 @@
     <string name="InuHideBottomBarNonJoinedGroups">未参加のグループ</string>
     <string name="InuHideBottomBarPinned">ピン留めメッセージ</string>
     <string name="InuHideBottomBarReplies">返信</string>
-    <string name="InuHideBotWebView">ボットのウェブアプリを非表示</string>
     <string name="InuHideBusinessBotBanner">ビジネスボットのバナーを非表示</string>
     <string name="InuHideBusinessBotBannerInfo">チャット上部のビジネスボットのパネルを非表示にします。ボットの開始・停止はチャットメニューから行えます</string>
     <string name="InuHideCacheHint">「空き容量を増やす」カードを非表示</string>
-    <string name="InuHideCallActionButton">タイトルの通話ボタンを非表示</string>
+    <string name="InuHideCallActionButton">ヘッダーの通話ボタンを非表示</string>
     <string name="InuHideCaptionLimitUpsell">キャプション文字数制限のPremiumプロモを非表示</string>
     <string name="InuHideChannelRecommendations">チャット内の似ているチャンネルカードを非表示</string>
     <string name="InuHideChannelShareButton">チャンネルの共有ボタンを非表示</string>
@@ -1055,7 +1051,6 @@
     <string name="InuHideTitle">タイトルを非表示</string>
     <string name="InuHideTrendingStickers">人気のスタンプを非表示</string>
     <string name="InuHideVerificationBadge">組織の認証バッジを非表示</string>
-    <string name="InuHomeAndChatList">チャット一覧とホーム画面</string>
     <string name="InuIconPackBundled">内蔵</string>
     <string name="InuIconPackByAuthor">作者: %1$s · %2$s</string>
     <string name="InuIconPackDelete">アイコンパックを削除</string>
@@ -1135,7 +1130,7 @@
     <string name="InuIosProfileLowercaseLabels">小文字のラベル</string>
     <string name="InuIosProfileLowercaseLabelsInfo">iOSのようにボタンのラベルを小文字にします</string>
     <string name="InuIosProfileActionsFooter">Materialのプロフィールボタンをオフにします（逆も同様）。</string>
-    <string name="InuIosSettingsInfo">タイトルの中央揃え、下部バー、入力欄、チャットヘッダー、liquid glass。</string>
+    <string name="InuIosSettingsInfo">iOS風のチャット一覧とメッセージメニュー。</string>
     <string name="InuIosStyle">iOS スタイル</string>
     <string name="InuJoinDate">参加日: %s</string>
     <string name="InuJumpToBeginning">最初へ移動</string>
@@ -1371,13 +1366,13 @@
     <string name="InuMenuSlotDelete">削除 / リンクをコピー</string>
     <string name="InuMenuSlotEditForward">編集 / 転送</string>
     <string name="InuMenuThemeToggle">テーマを切り替え</string>
-    <string name="InuMessageDesign">メッセージの見た目</string>
+    <string name="InuMessageDesign">メッセージ</string>
     <string name="InuMessageDetails">詳細</string>
     <string name="InuMessageEditorEmptyNotice">メッセージのテキストを空にすることはできません</string>
     <string name="InuMessageEditorPlaceholder">メッセージのテキスト</string>
     <string name="InuMessageEditorTapToEdit">メッセージをタップして編集</string>
     <string name="InuMessageHidden">メッセージを非表示にしました</string>
-    <string name="InuMessageInput">メッセージ入力欄</string>
+    <string name="InuMessageInput">入力欄</string>
     <string name="InuMessageMenuBottomGroup">クイックアクション行</string>
     <string name="InuMessageMenuBottomRow">クイックアクション行を表示</string>
     <string name="InuMessageMenuBottomRowInfo">メッセージメニュー内の、手の届くクイックアクション行です。</string>
@@ -1921,8 +1916,6 @@
     <string name="InuPreviewSendFile">ファイルを送信</string>
     <string name="InuPreviewSendPhoto">写真を送信</string>
     <string name="InuPreviewSendVideo">動画を送信</string>
-    <string name="InuPrivacyAndFreedom">プライバシーと自由</string>
-    <string name="InuProfileAndAccounts">プロフィールとアカウント</string>
     <string name="InuProfileId">ID</string>
     <string name="InuProfileIdCopied">ID をクリップボードにコピーしました</string>
     <string name="InuProfileIdMode">プロフィールに ID を表示</string>
@@ -1971,7 +1964,6 @@
     <string name="InuWsTunnelInfo">Telegram Webのエンドポイント経由で接続します。外部サーバーは使いません。有効中はプロキシの代わりに使われます。</string>
     <string name="InuLeakGuard">直接接続をブロック</string>
     <string name="InuLeakGuardInfo">追加リクエストはSOCKS5プロキシ経由のみで送信されます。メディア、プレビュー、アップデートが読み込めなくなることがあるので、何かが読み込まれない場合はオフにしてください</string>
-    <string name="InuProxyRelatedHeader">関連する設定</string>
     <string name="InuPingAllProxies">すべてのプロキシに Ping</string>
     <string name="InuDeleteFailedProxies">接続できないプロキシを削除</string>
     <string name="InuDeleteFailedProxiesConfirm">利用できないすべてのプロキシを削除してもよろしいですか？</string>
@@ -2089,7 +2081,7 @@
     <string name="InuRestartNow">再起動</string>
     <string name="InuRestartRequired">変更を適用するには再起動が必要です</string>
     <string name="InuRestrictedContentMode">保護されたチャット</string>
-    <string name="InuRestrictedFeatures">制限された機能</string>
+    <string name="InuRestrictedFeatures">制限の回避</string>
     <string name="InuRootSystem">システム</string>
     <string name="InuRoundAudioBitrate">丸型ビデオの音声ビットレート</string>
     <string name="InuRoundAudioSource">丸型ビデオの音声ソース</string>
@@ -2481,8 +2473,6 @@
     <string name="InuPinLimitEnable">有効にする</string>
     <string name="InuLocalReactions">ローカルリアクション</string>
     <string name="InuLocalReactionsInfo">Premiumなしでも1つのメッセージに最大3つのリアクションを付けられます。Telegramが受け付けるのは1つだけなので、残りはこの端末にのみ保存され、他の人には見えません。</string>
-    <string name="InuSlopFeatures">廃止された機能</string>
-    <string name="InuSlopFeaturesInfo">entinyGram の方針に合わなくなった機能です。一部は個別に利用できます。</string>
     <string name="InuSlopOnlineDots">色付きオンラインマーク</string>
     <string name="InuSlopMovedToPlugin">この機能は entinyGram の公式プラグインとして利用できます。</string>
     <string name="InuSlopPluginless">entinyGram の公式プラグインをインストールするには、プラグイン対応版に切り替えてください。</string>
@@ -2544,4 +2534,26 @@
     <string name="InuForwardProBots">ボット</string>
     <string name="InuForwardProQueued">転送をキューに追加しました</string>
     <string name="InuForwardProInvalid">残りのテキストが空か長すぎるか、コピーとして送信できません。</string>
+    <string name="InuRootInterface">インターフェース</string>
+    <string name="InuRootChats">チャット</string>
+    <string name="InuRootPrivacy">プライバシー</string>
+    <string name="InuStylePage">スタイル</string>
+    <string name="InuCleanup">整理</string>
+    <string name="InuProfilePage">プロフィール</string>
+    <string name="InuChatHeaderElements">ヘッダー要素</string>
+    <string name="InuChatGestures">メニューとジェスチャー</string>
+    <string name="InuChatReactionsStickers">リアクションとスタンプ</string>
+    <string name="InuChatLinksSearch">リンク・検索・地図</string>
+    <string name="InuChatFilters">フィルター</string>
+    <string name="InuMediaPhotosVideo">写真と動画</string>
+    <string name="InuMediaVoiceMusic">音声と音楽</string>
+    <string name="InuPrivacySecurity">パスコードと生体認証</string>
+    <string name="InuPrivacyAnonymity">匿名性</string>
+    <string name="InuNotificationsPage">通知</string>
+    <string name="InuDownloadsPage">ダウンロード</string>
+    <string name="InuPerformanceAndAnimations">パフォーマンスとアニメーション</string>
+    <string name="InuLogsAndDebug">ログとデバッグ</string>
+    <string name="InuPluginsMovedSection">プラグインへ移動</string>
+    <string name="InuHideBotWebViewDialogs">チャット一覧のボットWebアプリを非表示</string>
+    <string name="InuHideBotWebViewInput">入力欄のボットWebアプリを非表示</string>
 </resources>

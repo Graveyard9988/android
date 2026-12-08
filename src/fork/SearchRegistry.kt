@@ -15,6 +15,7 @@ import desu.inugram.ui.settings.CacheManagementSettingsActivity
 import desu.inugram.ui.settings.CameraSoundSettingsActivity
 import desu.inugram.ui.settings.Schemas
 import desu.inugram.ui.settings.ChatHeaderSettingsActivity
+import desu.inugram.ui.settings.DebugSettingsActivity
 import desu.inugram.ui.settings.GhostModeSettingsActivity
 import desu.inugram.ui.settings.InuSettingsActivity
 import desu.inugram.ui.settings.IosProfileSettingsActivity
@@ -24,6 +25,9 @@ import desu.inugram.ui.settings.MessageDesignSettingsActivity
 import desu.inugram.ui.settings.DrawerMenuOrderActivity
 import desu.inugram.ui.settings.PillStackSettingsActivity
 import desu.inugram.ui.settings.ParanoiaActivity
+// #if PLUGINS
+import desu.inugram.ui.settings.PluginsActivity
+// #endif
 import desu.inugram.ui.settings.RegexFilterSettingsActivity
 import desu.inugram.ui.settings.SettingsPageActivity
 import desu.inugram.ui.settings.TranslatorSettingsActivity
@@ -57,52 +61,73 @@ object SearchRegistry {
         val entries: List<Entry> = emptyList(),
         val aliases: List<String> = emptyList(),
         val autoCollect: Boolean = true,
+        val parentTitleRes: Int = 0,
     )
 
     private val pages: List<Page> by lazy {
-        listOf(
-            AdditionalSettingsActivity.PAGE,
-            desu.inugram.ui.spoof.DeviceSpoofSettingsActivity.PAGE,
-            CacheManagementSettingsActivity.PAGE,
-            InuSettingsActivity.PAGE,
-            Schemas.APPEARANCE.page,
-            ChatHeaderSettingsActivity.PAGE,
-            IosStyleSettingsActivity.PAGE,
-            IosProfileSettingsActivity.PAGE,
-            Material3SettingsActivity.PAGE,
-            MessageDesignSettingsActivity.PAGE,
-            DrawerMenuOrderActivity.PAGE,
-            FontsSettingsActivity.PAGE,
-            FontStackActivity.PAGE,
-            Schemas.DIALOGS.page,
-            Schemas.BOTTOM_TABS.page,
-            Schemas.CHATS.page,
-            Schemas.FORWARD_PRO.page,
-            Schemas.MEDIA.page,
-            Schemas.PRIVACY.page,
-            Schemas.RESTRICTED.page,
-            Schemas.NETWORK.page,
-            Schemas.PROXY.page,
-            Schemas.PROFILE.page,
-            Schemas.HOME.page,
-            Schemas.SYSTEM.page,
-            CameraSoundSettingsActivity.PAGE,
-            AiSettingsActivity.PAGE,
-            AiVoiceSettingsActivity.PAGE,
-            AiEditorSettingsActivity.PAGE,
-            AiSummarySettingsActivity.PAGE,
-            Schemas.SLOP.page,
-            Schemas.ANNOYANCES.page,
-            GhostModeSettingsActivity.PAGE,
-            PillStackSettingsActivity.PAGE,
-            BookmarksManagerActivity.PAGE,
-            WeatherLocationActivity.PAGE,
-            AntiDeletionSettingsActivity.PAGE,
-            RegexFilterSettingsActivity.PAGE,
-            TranslatorSettingsActivity.PAGE,
-            ParanoiaActivity.PAGE,
-            BackupSettingsActivity.PAGE,
-        )
+        buildList {
+            add(AdditionalSettingsActivity.PAGE)
+            add(desu.inugram.ui.spoof.DeviceSpoofSettingsActivity.PAGE)
+            add(CacheManagementSettingsActivity.PAGE)
+            add(DebugSettingsActivity.PAGE)
+            add(InuSettingsActivity.PAGE)
+            add(Schemas.INTERFACE.page)
+            add(ChatHeaderSettingsActivity.PAGE)
+            add(Schemas.DIALOGS.page)
+            add(Schemas.FOLDERS.page)
+            add(Schemas.BOTTOM_TABS.page)
+            add(Schemas.SIDE_MENU.page)
+            add(Schemas.PROFILE.page)
+            add(Schemas.STYLE.page)
+            add(Schemas.CLEANUP.page)
+            add(IosStyleSettingsActivity.PAGE)
+            add(IosProfileSettingsActivity.PAGE)
+            add(Material3SettingsActivity.PAGE)
+            add(DrawerMenuOrderActivity.PAGE)
+            add(FontsSettingsActivity.PAGE)
+            add(FontStackActivity.PAGE)
+            add(Schemas.CHATS.page)
+            add(MessageDesignSettingsActivity.PAGE)
+            add(Schemas.CHAT_INPUT.page)
+            add(Schemas.CHAT_GESTURES.page)
+            add(Schemas.CHAT_FORWARDING.page)
+            add(Schemas.FORWARD_PRO.page)
+            add(Schemas.CHAT_REACTIONS_STICKERS.page)
+            add(Schemas.CHAT_LINKS_SEARCH.page)
+            add(Schemas.CHAT_FILTERS.page)
+            add(Schemas.MEDIA.page)
+            add(Schemas.MEDIA_PHOTOS_VIDEO.page)
+            add(CameraSoundSettingsActivity.PAGE)
+            add(Schemas.MEDIA_VOICE_MUSIC.page)
+            add(Schemas.MEDIA_CALLS.page)
+            add(Schemas.PRIVACY.page)
+            add(GhostModeSettingsActivity.PAGE)
+            add(AntiDeletionSettingsActivity.PAGE)
+            add(Schemas.PRIVACY_SECURITY.page)
+            add(Schemas.PRIVACY_ANONYMITY.page)
+            add(Schemas.RESTRICTED.page)
+            add(Schemas.AI_TRANSLATOR.page)
+            add(TranslatorSettingsActivity.PAGE)
+            add(AiSettingsActivity.PAGE)
+            add(AiVoiceSettingsActivity.PAGE)
+            add(AiEditorSettingsActivity.PAGE)
+            add(AiSummarySettingsActivity.PAGE)
+            add(Schemas.NETWORK.page)
+            add(Schemas.NOTIFICATIONS.page)
+            add(Schemas.DOWNLOADS.page)
+            add(Schemas.PROXY.page)
+            add(Schemas.SYSTEM.page)
+            add(BackupSettingsActivity.PAGE)
+            add(Schemas.PERFORMANCE.page)
+            // #if PLUGINS
+            add(PluginsActivity.PAGE)
+            // #endif
+            add(PillStackSettingsActivity.PAGE)
+            add(BookmarksManagerActivity.PAGE)
+            add(WeatherLocationActivity.PAGE)
+            add(RegexFilterSettingsActivity.PAGE)
+            add(ParanoiaActivity.PAGE)
+        }
     }
 
     private data class Target(val page: Page, val entry: Entry?)
@@ -163,14 +188,17 @@ object SearchRegistry {
     ): Array<ProfileActivity.SearchAdapter.SearchResult> {
         if (ParanoiaHelper.shouldHideSettings()) return stock
         val extra = ArrayList<ProfileActivity.SearchAdapter.SearchResult>()
+        val rootTitle = LocaleController.getString(R.string.InuSettings)
         for (page in pages) {
             val pageTitle = LocaleController.getString(page.titleRes)
-            val parent = "${LocaleController.getString(R.string.InuSettings)} → $pageTitle"
+            val sectionTitle = if (page.parentTitleRes != 0) LocaleController.getString(page.parentTitleRes) else null
+            val pageParent = if (sectionTitle != null) "$rootTitle → $sectionTitle" else rootTitle
+            val parent = if (sectionTitle != null) "$rootTitle → $sectionTitle → $pageTitle" else "$rootTitle → $pageTitle"
             extra.add(
                 ProfileActivity.SearchAdapter.SearchResult(
                     guidFor(page.slug),
                     pageTitle,
-                    LocaleController.getString(R.string.InuSettings),
+                    pageParent,
                     page.iconRes,
                 ) { f.presentFragment(page.factory()) }.withLink(linkFor(page.slug))
             )

@@ -91,6 +91,7 @@ class DrawerMenuOrderActivity : MenuOrderActivity<DrawerMenuConfig.Item>() {
             titleRes = R.string.InuDrawerMenuOrder,
             iconRes = R.drawable.entiny_side_menu,
             factory = ::DrawerMenuOrderActivity,
+            parentTitleRes = R.string.InuRootInterface,
             entries = listOf(
                 SearchRegistry.Entry("drawer-add-divider", R.string.InuDrawerMenuAddDivider, BUTTON_ADD_DIVIDER),
                 // entiny: legacy slug of the former standalone drawer toggle

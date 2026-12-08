@@ -172,6 +172,7 @@ class DeviceSpoofSettingsActivity : SettingsPageActivity() {
             titleRes = R.string.InuDeviceSpoof,
             iconRes = R.drawable.entiny_device_spoof,
             factory = ::DeviceSpoofSettingsActivity,
+            parentTitleRes = R.string.InuRootPrivacy,
             entries = listOf(
                 SearchRegistry.Entry("device-spoof-model", R.string.InuDeviceSpoofModel, BUTTON_MODEL,
                     visible = { InuConfig.DEVICE_SPOOF.value && DevicePresets.find(InuConfig.DEVICE_SPOOF_PRESET.value) == null },

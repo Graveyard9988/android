@@ -23,7 +23,7 @@ const SAME_SPELLING: &[(&str, &str)] = &[
         InuChats InuClownAvatarEmoji InuCommunityDisplayModeInvisible InuContactFieldBio
         InuGhostPresenceModeNormal InuLocalNameWas InuMarketTagChat InuMd3PlayerInstrumental
         InuMsgDetailMono InuNo InuParanoiaCount InuPillStackProxy
-        InuPillStackRateBase InuPluginsDevChip InuSystemFolderBots InuTextSpoilerModeSimple
+        InuPillStackRateBase InuPluginsDevChip InuRootChats InuSystemFolderBots InuTextSpoilerModeSimple
         InuTypingSpoofChats InuVersionBetaSuffix",
     ),
     (
@@ -34,9 +34,10 @@ const SAME_SPELLING: &[(&str, &str)] = &[
         InuEditFieldMedia InuEditFieldTimer InuLayout InuLogs InuMarketTagMedia
         InuMarketTagPrivacy InuMsgDetailBitrate InuMsgDetailMono InuMsgDetailStereo
         InuMsgDetailVideoStandard InuNo InuPillStackProxy InuPillStackRateBase
-        InuPluginAssetsCount_one InuPluginGrantSqlite InuPluginsDevChip
+        InuPluginAssetsCount_one InuPluginGrantSqlite InuPluginsDevChip InuRootPrivacy
         InuRoundAudioSourceStandard InuUnifiedPushGateway InuVersionBetaSuffix",
     ),
+    ("ja", "InuAiChatTitle"),
     ("ru", "InuPluginsDevChip"),
     (
         "tr",
@@ -45,7 +46,8 @@ const SAME_SPELLING: &[(&str, &str)] = &[
         InuFontScriptLatin InuGhostPresenceModeNormal InuMsgDetailMono InuMsgDetailStereo
         InuMsgDetailVideoStandard InuPillStackProxy InuTranslateLlmModel InuVersionBetaSuffix",
     ),
-    ("uk", "InuPluginsDevChip"),
+    ("uk", "InuAiChatTitle InuPluginsDevChip"),
+    ("zh-rCN", "InuAiChatTitle"),
 ];
 
 struct Strings {

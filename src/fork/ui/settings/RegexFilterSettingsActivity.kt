@@ -225,6 +225,7 @@ class RegexFilterSettingsActivity : SettingsPageActivity(), NotificationCenter.N
             titleRes = R.string.InuRegexFilter,
             iconRes = R.drawable.entiny_regex_filter,
             factory = ::RegexFilterSettingsActivity,
+            parentTitleRes = R.string.InuRootChats,
             entries = listOf(
                 SearchRegistry.Entry("regex-filter-enabled", R.string.InuRegexFilterEnabled, TOGGLE_REGEX_FILTER_ENABLED),
                 SearchRegistry.Entry("regex-filter-mode", R.string.InuRegexFilterMode, BUTTON_REGEX_FILTER_MODE),

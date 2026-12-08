@@ -395,6 +395,7 @@ class CacheManagementSettingsActivity : SettingsPageActivity() {
             titleRes = R.string.InuCacheManagement,
             iconRes = R.drawable.entiny_trash,
             factory = ::CacheManagementSettingsActivity,
+            parentTitleRes = R.string.InuRootSystem,
             entries = listOf(
                 SearchRegistry.Entry("cache-clear-all", R.string.InuCacheClearAll, BUTTON_CLEAR_ALL),
                 SearchRegistry.Entry("cache-ttl", R.string.InuCacheTtl, BUTTON_MESSAGES_TTL),

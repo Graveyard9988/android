@@ -164,6 +164,7 @@ class IosProfileSettingsActivity : SettingsPageActivity() {
             titleRes = R.string.InuIosProfile,
             iconRes = R.drawable.menu_profile_colors,
             factory = ::IosProfileSettingsActivity,
+            parentTitleRes = R.string.InuRootInterface,
             entries = listOf(
                 SearchRegistry.Entry("ios-profile-avatar-backdrop", R.string.InuIosProfileAvatarBackdrop, TOGGLE_AVATAR_BACKDROP),
                 SearchRegistry.Entry("ios-profile-palette", R.string.InuIosProfilePalette, BUTTON_PALETTE),

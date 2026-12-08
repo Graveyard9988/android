@@ -69,6 +69,7 @@ class AiSummarySettingsActivity : AiTaskSettingsActivity(
             titleRes = R.string.InuAiSummary,
             iconRes = R.drawable.entiny_ai_summary,
             factory = ::AiSummarySettingsActivity,
+            parentTitleRes = R.string.InuAiAndTranslator,
             entries = listOf(
                 SearchRegistry.Entry("ai-summary", R.string.InuAiSummary, TOGGLE_ENABLED),
                 SearchRegistry.Entry("ai-summary-provider", R.string.InuAiFeatureProvider, BUTTON_PROVIDER),

@@ -6,11 +6,8 @@ import android.view.View
 import androidx.core.content.edit
 import desu.inugram.InuConfig
 import desu.inugram.InuHooks
-import desu.inugram.ui.settings.SlopFeatures.movedToPlugin
 import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.icons.IconPackHelper
-import desu.inugram.helpers.pillstack.ExchangeRates
-import desu.inugram.helpers.pillstack.PillCurrencies
 import desu.inugram.ui.settings.fonts.FontsSettingsActivity
 import desu.inugram.helpers.LocalPremiumHelper
 import desu.inugram.helpers.ProxyVpnHelper
@@ -112,39 +109,94 @@ object Schemas {
         "hide-channels" to listOf("hide-similar-channels-tab", "hide-channel-recommendations", "hide-channel-share-button", "hide-psa-promo-chat"),
         "allow-forward-restricted" to listOf("restricted-content", "allow-copy-restricted"),
         "customize-messages" to listOf("hide-reply-background", "disable-reply-custom-colors", "hide-reply-background-emoji"),
+        "auto-disable-proxy-on-vpn" to listOf("proxy-vpn-open"),
+        "hide-proxy-sponsor-chat" to listOf("proxy-sponsor-open"),
     )
 
     val LEGACY_PAGE_SLUGS: Map<String, List<String>> = mapOf(
+        "interface" to listOf("appearance", "home", "main-screen", "menus"),
+        "dialogs" to listOf("recent-chats"),
+        "profile" to listOf("profile-accounts", "user-profile"),
+        "cleanup" to listOf("annoyances"),
         "bottom-tabs" to listOf("ios-bottom-tabs-open", "material3-bottom-tabs-open"),
         "chats-messages" to listOf("chats", "behavior", "messages", "messages-open"),
-        "home" to listOf("main-screen", "side-menu", "menus", "recent-chats"),
-        "privacy-freedom" to listOf("tos", "stalker-pack", "anti-censorship", "privacy-security"),
-        "profile-accounts" to listOf("user-profile"),
+        "privacy-freedom" to listOf("tos", "stalker-pack", "anti-censorship"),
+        "plugins" to listOf("slop-features"),
     )
 
     private val DOWNLOAD_DIRECTORIES = listOf("entinyGram", "Telegram")
 
-    val CHATS = schema("chats-messages", R.string.InuChatsAndMessages, R.drawable.entiny_message_menu) {
+    val INTERFACE = schema("interface", R.string.InuRootInterface, R.drawable.entiny_appearance) {
         section {
-            toggle(InuConfig.CURRENCY_LENS, R.string.InuCurrencyLens, R.string.InuCurrencyLensInfo, experimental = true, onChange = { page, _ -> page.refresh() })
+            link(R.string.InuChatHeaderSettings, R.drawable.entiny_chat_header, slug = "chat-header-settings") { ChatHeaderSettingsActivity() }
+            link(R.string.InuChatList, R.drawable.entiny_chat_list, slug = "chat-list-open") { SchemaPageActivity(DIALOGS) }
+            link(R.string.InuFolders, R.drawable.settings_folders, slug = "folders-open") { SchemaPageActivity(FOLDERS) }
+            link(R.string.InuBottomTabs, R.drawable.entiny_dock_bottom, slug = "bottom-tabs-open") { SchemaPageActivity(BOTTOM_TABS) }
+            link(R.string.InuSideMenu, R.drawable.entiny_side_menu, slug = "side-menu-open") { SchemaPageActivity(SIDE_MENU) }
+            link(R.string.InuProfilePage, R.drawable.entiny_profile_accounts, slug = "profile-open") { SchemaPageActivity(PROFILE) }
+            link(R.string.InuStylePage, R.drawable.entiny_appearance, slug = "style-open") { SchemaPageActivity(STYLE) }
+            link(R.string.InuCleanup, R.drawable.entiny_hide_clutter, slug = "cleanup-open") { SchemaPageActivity(CLEANUP) }
+        }
+    }
+
+    val CHATS = schema("chats-messages", R.string.InuRootChats, R.drawable.entiny_message_menu) {
+        section {
+            link(R.string.InuMessageDesign, R.drawable.entiny_message_design, slug = "message-design-open") { MessageDesignSettingsActivity() }
+            link(R.string.InuMessageInput, R.drawable.msg_edit, slug = "chat-input-open") { SchemaPageActivity(CHAT_INPUT) }
+            link(R.string.InuChatGestures, R.drawable.entiny_options_menu, slug = "chat-gestures-open") { SchemaPageActivity(CHAT_GESTURES) }
+            link(R.string.InuForwardAndReplies, R.drawable.msg_forward, slug = "chat-forwarding-open") { SchemaPageActivity(CHAT_FORWARDING) }
+            link(R.string.InuChatReactionsStickers, R.drawable.entiny_smile, slug = "chat-reactions-stickers-open") { SchemaPageActivity(CHAT_REACTIONS_STICKERS) }
+            link(R.string.InuChatLinksSearch, R.drawable.entiny_link, slug = "chat-links-search-open") { SchemaPageActivity(CHAT_LINKS_SEARCH) }
+            link(R.string.InuChatFilters, R.drawable.entiny_regex_filter, slug = "chat-filters-open") { SchemaPageActivity(CHAT_FILTERS) }
+        }
+    }
+
+    val CHAT_INPUT = schema("chat-input", R.string.InuMessageInput, R.drawable.msg_edit, R.string.InuRootChats) {
+        section(footerRes = R.string.InuActionButtonStyleInfo) {
             custom(
-                "currency-lens-target", R.string.InuCurrencyLensTarget,
-                visible = { InuConfig.CURRENCY_LENS.value },
-                build = { _, id ->
-                    UItem.asButton(
-                        id, LocaleController.getString(R.string.InuCurrencyLensTarget),
-                        PillCurrencies.getTargetCurrencyLabel(InuConfig.CURRENCY_LENS_TARGET.value),
-                    )
+                null, R.string.InuMessageInput,
+                build = ScreenSettingsHelpers::inputBarPreviewItem,
+            )
+            toggle(
+                InuConfig.IOS_INPUT_APPEARANCE, R.string.InuIosInputAppearance,
+                onChange = { page, on ->
+                    if (on) InuConfig.NON_ISLAND_CHAT_ELEMENTS.value = false
+                    InuHooks.syncChatInputRowHeight()
+                    ScreenSettingsHelpers.updateInputPreview(page)
+                    page.refresh()
                 },
-                click = { page, _ ->
-                    fun pick() {
-                        CurrencyPickerActivity.present(page, CurrencyPickerActivity.MODE_TARGET, InuConfig.CURRENCY_LENS_TARGET.value, null) { code ->
-                            InuConfig.CURRENCY_LENS_TARGET.value = code
-                            page.refresh()
-                        }
-                    }
-                    if (ExchangeRates.getCached() != null) pick()
-                    else ExchangeRates.fetch { if (page.parentActivity != null) pick() }
+            )
+            toggle(
+                InuConfig.IOS_INPUT_BUTTON_PLACEMENT, R.string.InuIosButtonPlacement,
+                onChange = { page, _ ->
+                    ScreenSettingsHelpers.updateInputPreview(page)
+                    page.refresh()
+                },
+            )
+            custom(
+                "action-button-style", R.string.InuActionButtonStyle,
+                build = { _, id ->
+                    UItem.asButton(id, LocaleController.getString(R.string.InuActionButtonStyle), ScreenSettingsHelpers.actionButtonStyleLabel())
+                },
+                click = { page, _ -> ScreenSettingsHelpers.showActionButtonStyle(page) },
+            )
+            toggle(
+                InuConfig.COMPACT_INPUT_SIZE, R.string.InuCompactInputSize, R.string.InuCompactInputSizeInfo,
+                visible = { InuConfig.IOS_INPUT_APPEARANCE.value },
+                onChange = { page, _ ->
+                    InuHooks.syncChatInputRowHeight()
+                    ScreenSettingsHelpers.updateInputPreview(page)
+                },
+            )
+            custom(
+                "commands-near-stickers", R.string.InuCommandsNearStickers,
+                visible = { InuConfig.IOS_INPUT_APPEARANCE.value && InuConfig.IOS_INPUT_BUTTON_PLACEMENT.value },
+                build = { page, id ->
+                    page.twoLineCheck(id, R.string.InuCommandsNearStickers, R.string.InuCommandsNearStickersInfo, InuConfig.IOS_INPUT_COMMANDS_NEAR_STICKERS.value, false)
+                },
+                click = { page, view ->
+                    view.updateSettingsCheck(InuConfig.IOS_INPUT_COMMANDS_NEAR_STICKERS.toggle())
+                    ScreenSettingsHelpers.updateInputPreview(page)
                 },
             )
         }
@@ -171,23 +223,191 @@ object Schemas {
             toggle(InuConfig.DISABLE_LINK_PREVIEWS, R.string.InuDisableLinkPreviews, R.string.InuDisableLinkPreviewsInfo)
             toggle(InuConfig.CALCULATOR, R.string.InuCalculator, R.string.InuCalculatorInfo)
             toggle(InuConfig.MERGE_MESSAGES, R.string.InuMergeMessages, R.string.InuMergeMessagesInfo)
-            toggle(InuConfig.MESSAGE_SHOT, R.string.InuMessageShot, R.string.InuMessageShotInfo)
         }
+        section(R.string.InuAnnoyancesChats) {
+            group("hide-bottom-bar", R.string.InuHideBottomBar) { id ->
+                ExpandableBoolGroup(
+                    LocaleController.getString(R.string.InuHideBottomBar),
+                    listOf(
+                        ExpandableBoolGroup.Option(R.string.InuHideBottomBarJoined, InuConfig.HIDE_BOTTOM_BAR_JOINED),
+                        ExpandableBoolGroup.Option(R.string.InuHideBottomBarNonJoinedGroups, InuConfig.HIDE_BOTTOM_BAR_NON_JOINED_GROUPS),
+                        ExpandableBoolGroup.Option(R.string.InuHideBottomBarReplies, InuConfig.HIDE_BOTTOM_BAR_REPLIES),
+                        ExpandableBoolGroup.Option(R.string.InuHideBottomBarPinned, InuConfig.HIDE_BOTTOM_BAR_PINNED),
+                    ),
+                    sectionId = id,
+                )
+            }
+            toggle(InuConfig.HIDE_BOTTOM_BAR_NON_JOINED, R.string.InuHideJoinBar, R.string.InuHideJoinBarInfo)
+            group("hide-bot-slash", R.string.InuHideBotSlash) { id ->
+                ExpandableBoolGroup(
+                    LocaleController.getString(R.string.InuHideBotSlash),
+                    listOf(
+                        ExpandableBoolGroup.Option(R.string.InuHideBotSlashGroups, InuConfig.HIDE_BOT_SLASH_GROUPS),
+                        ExpandableBoolGroup.Option(R.string.InuHideBotSlashBots, InuConfig.HIDE_BOT_SLASH_BOTS),
+                    ),
+                    sectionId = id,
+                )
+            }
+            toggle(InuConfig.HIDE_BOT_WEBVIEW_INPUT, R.string.InuHideBotWebViewInput)
+            toggle(InuConfig.HIDE_SEND_AS_PICKER, R.string.InuHideSendAsPicker, R.string.InuHideSendAsPickerInfo)
+        }
+    }
+
+    val CHAT_GESTURES = schema("chat-gestures", R.string.InuChatGestures, R.drawable.entiny_options_menu, R.string.InuRootChats) {
         section(R.string.InuMenus) {
             link(R.string.InuChatMenuOrder, R.drawable.entiny_options_menu, slug = "chat-menu-order") { ChatMenuOrderActivity() }
             link(R.string.InuMessageMenuOrder, R.drawable.entiny_message_menu, slug = "message-menu-order") { MessageMenuOrderActivity() }
+        }
+        section(R.string.InuDoubleTapActions, R.string.InuDoubleTapInfo) {
+            custom(
+                "double-tap-incoming", R.string.InuIncomingMessages,
+                build = { _, id ->
+                    UItem.asButton(id, LocaleController.getString(R.string.InuIncomingMessages), DoubleTapAction.fromValue(InuConfig.DOUBLE_TAP_ACTION_INCOMING.value, DoubleTapContext.INCOMING).label())
+                },
+                click = { page, view -> showDoubleTapSelector(page, view, DoubleTapContext.INCOMING) },
+            )
+            custom(
+                "double-tap-outgoing", R.string.InuOutgoingMessages,
+                build = { _, id ->
+                    UItem.asButton(id, LocaleController.getString(R.string.InuOutgoingMessages), DoubleTapAction.fromValue(InuConfig.DOUBLE_TAP_ACTION_OUTGOING.value, DoubleTapContext.OUTGOING).label())
+                },
+                click = { page, view -> showDoubleTapSelector(page, view, DoubleTapContext.OUTGOING) },
+            )
+            custom(
+                "double-tap-channel", R.string.InuChannelMessages,
+                build = { _, id ->
+                    UItem.asButton(id, LocaleController.getString(R.string.InuChannelMessages), channelActionLabel())
+                },
+                click = { page, view -> showDoubleTapSelector(page, view, DoubleTapContext.CHANNEL) },
+            )
+            slider(
+                InuConfig.DOUBLE_TAP_DELAY, R.string.InuDelay, 75f, 300f,
+                format = { "${it.toInt()} ms" },
+                onChanged = { InuHooks.syncDoubleTapDelay() },
+            )
         }
         section(R.string.InuChatNavigation) {
             toggle(InuConfig.DISABLE_PULL_TO_NEXT, R.string.InuDisablePullToNext)
             toggle(InuConfig.CHAT_ALWAYS_SHOW_DOWN, R.string.InuChatAlwaysShowDown, R.string.InuChatAlwaysShowDownInfo)
             toggle(InuConfig.PINNED_JUMP_RETURN, R.string.InuPinnedJumpReturn, R.string.InuPinnedJumpReturnInfo)
             toggle(InuConfig.CHAT_TWO_FINGER_SELECT, R.string.InuChatTwoFingerSelect, R.string.InuChatTwoFingerSelectInfo)
-            toggle(InuConfig.SELECTION_TOP_NO_QUOTE, R.string.InuSelectionTopNoQuote, R.string.InuSelectionTopNoQuoteInfo)
-            toggle(InuConfig.SELECTION_BOTTOM_NO_QUOTE, R.string.InuSelectionBottomNoQuote, R.string.InuSelectionBottomNoQuoteInfo)
             toggle(InuConfig.SHORTER_SWIPE_GESTURES, R.string.InuShorterSwipeGestures, R.string.InuShorterSwipeGesturesInfo)
-            toggle(InuConfig.REPLY_SWIPE_BOTH_WAYS, R.string.InuReplySwipeBothWays, R.string.InuReplySwipeBothWaysInfo)
             toggle(InuConfig.KEEP_CHATS_IN_STACK, R.string.InuKeepChatsInStack, R.string.InuKeepChatsInStackInfo)
             toggle(InuConfig.DISABLE_INTRO_STICKER, R.string.InuDisableIntroSticker, R.string.InuDisableIntroStickerInfo)
+        }
+        section(R.string.InuChatActions) {
+            group("delete-for-both", R.string.InuDeleteForBoth) { id ->
+                ExpandableBoolGroup(
+                    LocaleController.getString(R.string.InuDeleteForBoth),
+                    listOf(
+                        ExpandableBoolGroup.Option(R.string.InuDeleteForBothMessages, InuConfig.DELETE_FOR_BOTH_MESSAGES),
+                        ExpandableBoolGroup.Option(R.string.InuDeleteForBothDms, InuConfig.DELETE_FOR_BOTH_DMS),
+                        ExpandableBoolGroup.Option(R.string.InuDeleteForBothGroups, InuConfig.DELETE_FOR_BOTH_GROUPS),
+                    ),
+                    sectionId = id,
+                )
+            }
+            toggle(InuConfig.CHAT_EXPORT, R.string.InuChatExport, R.string.InuChatExportInfo, experimental = true)
+            toggle(InuConfig.MESSAGE_SHOT, R.string.InuMessageShot, R.string.InuMessageShotInfo)
+        }
+    }
+
+    val CHAT_FORWARDING = schema("chat-forwarding", R.string.InuForwardAndReplies, R.drawable.msg_forward, R.string.InuRootChats) {
+        section(R.string.InuForwardAndReplies) {
+            link(R.string.InuForwardPro, R.drawable.msg_forward, slug = "forward-pro-open") { SchemaPageActivity(FORWARD_PRO) }
+            toggle(InuConfig.SELECTION_TOP_NO_QUOTE, R.string.InuSelectionTopNoQuote, R.string.InuSelectionTopNoQuoteInfo)
+            toggle(InuConfig.SELECTION_BOTTOM_NO_QUOTE, R.string.InuSelectionBottomNoQuote, R.string.InuSelectionBottomNoQuoteInfo)
+            toggle(InuConfig.CHAT_REMEMBER_ALL_REPLIES, R.string.InuChatRememberAllReplies)
+            toggle(InuConfig.REPLY_SWIPE_BOTH_WAYS, R.string.InuReplySwipeBothWays, R.string.InuReplySwipeBothWaysInfo)
+        }
+        section(R.string.InuSideButtonAction, R.string.InuSideButtonActionInfo) {
+            custom(
+                "side-button-action", R.string.InuSideButtonAction,
+                build = { _, id ->
+                    UItem.asButton(id, LocaleController.getString(R.string.InuSideButtonAction), SideButtonAction.fromValue(InuConfig.SIDE_BUTTON_ACTION.value).label())
+                },
+                click = { page, view ->
+                    val actions = SideButtonAction.entries
+                    RadioItemOptions.show(
+                        page, view,
+                        actions.map { it.label() },
+                        actions.indexOfFirst { it.value == InuConfig.SIDE_BUTTON_ACTION.value }.coerceAtLeast(0),
+                    ) { which ->
+                        InuConfig.SIDE_BUTTON_ACTION.value = actions.getOrNull(which)?.value ?: return@show
+                        page.refresh()
+                    }
+                },
+            )
+        }
+    }
+
+    val CHAT_REACTIONS_STICKERS = schema("chat-reactions-stickers", R.string.InuChatReactionsStickers, R.drawable.entiny_smile, R.string.InuRootChats) {
+        section(R.string.InuStickerShape) {
+            custom("sticker-shape", R.string.InuStickerShape, build = ScreenSettingsHelpers::stickerShapeItem)
+            custom("sticker-size", R.string.InuStickerSize, build = ScreenSettingsHelpers::stickerSizeItem)
+            custom(
+                "sticker-time-mode", R.string.InuStickerTimeMode,
+                build = { _, id ->
+                    UItem.asButton(id, LocaleController.getString(R.string.InuStickerTimeMode), ScreenSettingsHelpers.stickerTimeModeLabel())
+                },
+                click = ScreenSettingsHelpers::showStickerTimeMode,
+            )
+        }
+        section(R.string.InuStickers) {
+            toggle(InuConfig.SHOW_ALL_RECENT_STICKERS, R.string.InuShowAllRecentStickers)
+            toggle(InuConfig.SUGGEST_CUSTOM_EMOJI_AFTER, R.string.InuSuggestCustomEmojiAfter, R.string.InuSuggestCustomEmojiAfterInfo)
+            toggle(InuConfig.SORT_ALBUMS_BY_SIZE, R.string.InuSortAlbumsBySize, R.string.InuSortAlbumsBySizeInfo)
+            toggle(
+                InuConfig.USE_SYSTEM_EMOJI, R.string.InuUseSystemEmoji, R.string.InuUseSystemEmojiInfo,
+                onChange = { _, value ->
+                    SharedConfig.useSystemEmoji = value
+                    NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.emojiLoaded)
+                    NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.reloadInterface)
+                },
+            )
+        }
+        section(R.string.InuReactions) {
+            link(R.string.InuPinnedReactions, R.drawable.entiny_smile, slug = "pinned-reactions") { PinnedReactionsActivity() }
+            slider(InuConfig.REACTIONS_IN_ROW, R.string.InuReactionsInRow, 6f, InuConfig.REACTIONS_IN_ROW.maxFit().toFloat(), step = 1f)
+            toggle(InuConfig.REACTION_BAR_BELOW, R.string.InuReactionBarBelow, R.string.InuReactionBarBelowInfo, experimental = true)
+            toggle(InuConfig.INSTANT_MARK_REACTIONS_READ, R.string.InuInstantMarkReactionsRead)
+            toggle(InuConfig.HIDE_REACTIONS_DISPLAY, R.string.InuHideReactionsDisplay, R.string.InuHideReactionsDisplayInfo)
+            toggle(InuConfig.HIDE_REACTIONS_SET, R.string.InuHideReactionsSet, R.string.InuHideReactionsSetInfo)
+            toggle(InuConfig.HIDE_REACTIONS_BADGES, R.string.InuHideReactionsBadges, R.string.InuHideReactionsBadgesInfo)
+            toggle(InuConfig.HIDE_REACTIONS_ENTRY, R.string.InuHideReactionEntry, R.string.InuHideReactionEntryInfo)
+            toggle(InuConfig.CONFIRM_REACTION_NON_MEMBER, R.string.InuConfirmReactionNonMember, R.string.InuConfirmReactionNonMemberInfo)
+        }
+        section(R.string.InuConfirmationsSection) {
+            group("confirm-before-sending", R.string.InuConfirmBeforeSending) { id ->
+                ExpandableBoolGroup(
+                    LocaleController.getString(R.string.InuConfirmBeforeSending),
+                    listOf(
+                        ExpandableBoolGroup.Option(R.string.InuConfirmSendSticker, InuConfig.CONFIRM_SEND_STICKER),
+                        ExpandableBoolGroup.Option(R.string.InuConfirmSendGif, InuConfig.CONFIRM_SEND_GIF),
+                    ),
+                    sectionId = id,
+                ).apply { expanded = true }
+            }
+        }
+    }
+
+    val CHAT_LINKS_SEARCH = schema("chat-links-search", R.string.InuChatLinksSearch, R.drawable.entiny_link, R.string.InuRootChats) {
+        section(R.string.InuLinksAndBrowser) {
+            toggle(InuConfig.CONFIRM_INTERNAL_LINKS, R.string.InuConfirmInternalLinks, R.string.InuConfirmInternalLinksInfo)
+            toggle(InuConfig.SKIP_LINK_CONFIRM, R.string.InuSkipLinkConfirm, R.string.InuSkipLinkConfirmInfo)
+            toggle(InuConfig.DISABLE_BROWSER_SWIPE_COLLAPSE, R.string.InuDisableBrowserSwipeCollapse)
+            link(
+                R.string.InuWebPreviewReplacements,
+                badge = {
+                    if (InuConfig.WEB_PREVIEW_REPLACEMENTS_ENABLED.value) WebPreviewHelper.load().size.toString()
+                    else null
+                },
+                value = {
+                    if (InuConfig.WEB_PREVIEW_REPLACEMENTS_ENABLED.value) null
+                    else LocaleController.getString(R.string.SlowmodeOff)
+                },
+                slug = "web-preview-replacements",
+            ) { WebPreviewReplacementsActivity() }
         }
         section(R.string.InuMentionsAndSearch) {
             custom(
@@ -232,54 +452,6 @@ object Schemas {
             toggle(InuConfig.SEARCH_FROM_GLOBAL, R.string.InuSearchFromGlobal, R.string.InuSearchFromGlobalInfo)
             toggle(InuConfig.SEND_TO_DISCUSS_WITHOUT_JOIN, R.string.InuSendToDiscussWithoutJoin, R.string.InuSendToDiscussWithoutJoinInfo)
         }
-        section(R.string.InuStickers) {
-            toggle(InuConfig.SHOW_ALL_RECENT_STICKERS, R.string.InuShowAllRecentStickers)
-            toggle(InuConfig.SUGGEST_CUSTOM_EMOJI_AFTER, R.string.InuSuggestCustomEmojiAfter, R.string.InuSuggestCustomEmojiAfterInfo)
-            toggle(InuConfig.SORT_ALBUMS_BY_SIZE, R.string.InuSortAlbumsBySize, R.string.InuSortAlbumsBySizeInfo)
-            toggle(
-                InuConfig.USE_SYSTEM_EMOJI, R.string.InuUseSystemEmoji, R.string.InuUseSystemEmojiInfo,
-                onChange = { _, value ->
-                    SharedConfig.useSystemEmoji = value
-                    NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.emojiLoaded)
-                    NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.reloadInterface)
-                },
-            )
-        }
-        section(R.string.CompactMode) {
-            group("compact-mode-chat-types", R.string.CompactMode) { id ->
-                ExpandableBoolGroup(
-                    LocaleController.getString(R.string.CompactMode),
-                    listOf(
-                        ExpandableBoolGroup.Option(R.string.InuCompactModeChannels, InuConfig.COMPACT_MODE_CHANNELS),
-                        ExpandableBoolGroup.Option(R.string.InuCompactModeGroups, InuConfig.COMPACT_MODE_GROUPS),
-                        ExpandableBoolGroup.Option(R.string.InuCompactModeDms, InuConfig.COMPACT_MODE_DMS),
-                    ),
-                    sectionId = id,
-                ).apply { expanded = true }
-            }
-        }
-        section(R.string.InuChatBackgroundSection) {
-            toggle(InuConfig.DISABLE_CHAT_BACKGROUNDS, R.string.InuDisableChatBackgrounds)
-            toggle(InuConfig.DISABLE_CHAT_THEMES, R.string.InuDisableChatThemes)
-            toggle(InuConfig.DISABLE_BG_PARALLAX, R.string.InuDisableBgParallax)
-        }
-        section(R.string.InuLinksAndBrowser) {
-            toggle(InuConfig.CONFIRM_INTERNAL_LINKS, R.string.InuConfirmInternalLinks, R.string.InuConfirmInternalLinksInfo)
-            toggle(InuConfig.SKIP_LINK_CONFIRM, R.string.InuSkipLinkConfirm, R.string.InuSkipLinkConfirmInfo)
-            toggle(InuConfig.DISABLE_BROWSER_SWIPE_COLLAPSE, R.string.InuDisableBrowserSwipeCollapse)
-            link(
-                R.string.InuWebPreviewReplacements,
-                badge = {
-                    if (InuConfig.WEB_PREVIEW_REPLACEMENTS_ENABLED.value) WebPreviewHelper.load().size.toString()
-                    else null
-                },
-                value = {
-                    if (InuConfig.WEB_PREVIEW_REPLACEMENTS_ENABLED.value) null
-                    else LocaleController.getString(R.string.SlowmodeOff)
-                },
-                slug = "web-preview-replacements",
-            ) { WebPreviewReplacementsActivity() }
-        }
         section(R.string.InuMapsHeader) {
             val providers = buildList {
                 add(InuConfig.MapProviderItem.GOOGLE to R.string.InuMapProviderGoogle)
@@ -302,52 +474,11 @@ object Schemas {
                 ),
             ) { page -> MapsHelper.syncMapProvider(page.messagesController) }
         }
-        section(R.string.InuReactions) {
-            link(R.string.InuPinnedReactions, R.drawable.entiny_smile, slug = "pinned-reactions") { PinnedReactionsActivity() }
-            toggle(InuConfig.INSTANT_MARK_REACTIONS_READ, R.string.InuInstantMarkReactionsRead)
-            toggle(InuConfig.HIDE_REACTIONS_DISPLAY, R.string.InuHideReactionsDisplay, R.string.InuHideReactionsDisplayInfo)
-            toggle(InuConfig.HIDE_REACTIONS_SET, R.string.InuHideReactionsSet, R.string.InuHideReactionsSetInfo)
-            toggle(InuConfig.HIDE_REACTIONS_BADGES, R.string.InuHideReactionsBadges, R.string.InuHideReactionsBadgesInfo)
-            toggle(InuConfig.CONFIRM_REACTION_NON_MEMBER, R.string.InuConfirmReactionNonMember, R.string.InuConfirmReactionNonMemberInfo)
-        }
-        section(R.string.InuConfirmationsSection) {
-            group("confirm-before-sending", R.string.InuConfirmBeforeSending) { id ->
-                ExpandableBoolGroup(
-                    LocaleController.getString(R.string.InuConfirmBeforeSending),
-                    listOf(
-                        ExpandableBoolGroup.Option(R.string.InuConfirmSendSticker, InuConfig.CONFIRM_SEND_STICKER),
-                        ExpandableBoolGroup.Option(R.string.InuConfirmSendGif, InuConfig.CONFIRM_SEND_GIF),
-                    ),
-                    sectionId = id,
-                ).apply { expanded = true }
-            }
-        }
-        section(R.string.InuSpoilers) {
-            toggle(
-                InuConfig.SHOW_SPOILERS_DIRECTLY, R.string.InuShowSpoilersDirectly, R.string.InuShowSpoilersDirectlyInfo,
-                onChange = { page, _ ->
-                    NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.reloadInterface)
-                    page.refresh()
-                },
-            )
-            choice(
-                InuConfig.TEXT_SPOILER_MODE, R.string.InuTextSpoilerMode,
-                listOf(R.string.InuTextSpoilerModeDefault, R.string.InuTextSpoilerModeSimple, R.string.InuTextSpoilerModeEpstein),
-                visible = { !InuConfig.SHOW_SPOILERS_DIRECTLY.value },
-            )
-            toggle(
-                InuConfig.SPOILER_EXTEND_TO_LINE_END, R.string.InuSpoilerExtendToLineEnd, R.string.InuSpoilerExtendToLineEndInfo,
-                visible = { !InuConfig.SHOW_SPOILERS_DIRECTLY.value },
-            )
-            choice(
-                InuConfig.MEDIA_SPOILER_MODE, R.string.InuMediaSpoilerMode,
-                listOf(R.string.InuMediaSpoilerModeTelegram, R.string.InuMediaSpoilerModePill, R.string.InuMediaSpoilerModeCircle),
-                visible = { !InuConfig.SHOW_SPOILERS_DIRECTLY.value },
-            )
-            toggle(
-                InuConfig.LINK_PREVIEW_SPOILER, R.string.InuLinkPreviewSpoiler, R.string.InuLinkPreviewSpoilerInfo,
-                visible = { !InuConfig.SHOW_SPOILERS_DIRECTLY.value },
-            )
+    }
+
+    val CHAT_FILTERS = schema("chat-filters", R.string.InuChatFilters, R.drawable.entiny_regex_filter, R.string.InuRootChats) {
+        section {
+            link(R.string.InuRegexFilter, R.drawable.entiny_regex_filter, slug = "regex-filter-open") { RegexFilterSettingsActivity() }
         }
         section(R.string.InuBlockedMessagesSection) {
             choice(
@@ -374,83 +505,7 @@ object Schemas {
                 onChange = { page, _ -> BlockedMessagesHelper.notifyChanged(page.currentAccount) },
             )
         }
-        section(R.string.InuForwardAndReplies) {
-            link(R.string.InuForwardPro, R.drawable.msg_forward, slug = "forward-pro-open") { SchemaPageActivity(FORWARD_PRO) }
-            toggle(InuConfig.CHAT_REMEMBER_ALL_REPLIES, R.string.InuChatRememberAllReplies)
-        }
-        section(R.string.InuDoubleTapActions, R.string.InuDoubleTapInfo) {
-            custom(
-                "double-tap-incoming", R.string.InuIncomingMessages,
-                build = { _, id ->
-                    UItem.asButton(id, LocaleController.getString(R.string.InuIncomingMessages), DoubleTapAction.fromValue(InuConfig.DOUBLE_TAP_ACTION_INCOMING.value, DoubleTapContext.INCOMING).label())
-                },
-                click = { page, view -> showDoubleTapSelector(page, view, DoubleTapContext.INCOMING) },
-            )
-            custom(
-                "double-tap-outgoing", R.string.InuOutgoingMessages,
-                build = { _, id ->
-                    UItem.asButton(id, LocaleController.getString(R.string.InuOutgoingMessages), DoubleTapAction.fromValue(InuConfig.DOUBLE_TAP_ACTION_OUTGOING.value, DoubleTapContext.OUTGOING).label())
-                },
-                click = { page, view -> showDoubleTapSelector(page, view, DoubleTapContext.OUTGOING) },
-            )
-            custom(
-                "double-tap-channel", R.string.InuChannelMessages,
-                build = { _, id ->
-                    UItem.asButton(id, LocaleController.getString(R.string.InuChannelMessages), channelActionLabel())
-                },
-                click = { page, view -> showDoubleTapSelector(page, view, DoubleTapContext.CHANNEL) },
-            )
-            slider(
-                InuConfig.DOUBLE_TAP_DELAY, R.string.InuDelay, 75f, 300f,
-                format = { "${it.toInt()} ms" },
-                onChanged = { InuHooks.syncDoubleTapDelay() },
-            )
-        }
-        section(R.string.InuSideButtonAction, R.string.InuSideButtonActionInfo) {
-            custom(
-                "side-button-action", R.string.InuSideButtonAction,
-                build = { _, id ->
-                    UItem.asButton(id, LocaleController.getString(R.string.InuSideButtonAction), SideButtonAction.fromValue(InuConfig.SIDE_BUTTON_ACTION.value).label())
-                },
-                click = { page, view ->
-                    val actions = SideButtonAction.entries
-                    RadioItemOptions.show(
-                        page, view,
-                        actions.map { it.label() },
-                        actions.indexOfFirst { it.value == InuConfig.SIDE_BUTTON_ACTION.value }.coerceAtLeast(0),
-                    ) { which ->
-                        InuConfig.SIDE_BUTTON_ACTION.value = actions.getOrNull(which)?.value ?: return@show
-                        page.refresh()
-                    }
-                },
-            )
-        }
-        section(R.string.InuChatActions) {
-            group("delete-for-both", R.string.InuDeleteForBoth) { id ->
-                ExpandableBoolGroup(
-                    LocaleController.getString(R.string.InuDeleteForBoth),
-                    listOf(
-                        ExpandableBoolGroup.Option(R.string.InuDeleteForBothMessages, InuConfig.DELETE_FOR_BOTH_MESSAGES),
-                        ExpandableBoolGroup.Option(R.string.InuDeleteForBothDms, InuConfig.DELETE_FOR_BOTH_DMS),
-                        ExpandableBoolGroup.Option(R.string.InuDeleteForBothGroups, InuConfig.DELETE_FOR_BOTH_GROUPS),
-                    ),
-                    sectionId = id,
-                )
-            }
-            toggle(InuConfig.CHAT_EXPORT, R.string.InuChatExport, R.string.InuChatExportInfo, experimental = true)
-            toggle(InuConfig.NOTIFY_BELL_IN_MENU, R.string.InuNotifyBellInMenu, R.string.InuNotifyBellInMenuInfo)
-        }
-        section(R.string.InuFormatting) {
-            choice(
-                InuConfig.CLOCK_FORMAT, R.string.InuClockFormat,
-                listOf(R.string.InuClockFormatSystem, R.string.InuClockFormat12Hour, R.string.InuClockFormat24Hour),
-            ) { page ->
-                InuHooks.syncClockFormat()
-                page.refresh()
-                NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.reloadInterface)
-            }
-            toggle(InuConfig.SHOW_SECONDS, R.string.InuShowSeconds)
-            toggle(InuConfig.DISABLE_ROUNDING, R.string.InuDisableRounding, R.string.InuDisableRoundingInfo)
+        section {
             toggle(
                 InuConfig.ZALGO_FILTER, R.string.InuZalgoFilter, R.string.InuZalgoFilterInfo,
                 onChange = { _, _ -> NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.reloadInterface) },
@@ -484,10 +539,17 @@ object Schemas {
 
     val MEDIA = schema("media-calls", R.string.InuMediaAndCalls, R.drawable.entiny_phone) {
         section {
-            link(R.string.InuCameraSound, R.drawable.entiny_camera_sound, slug = "camera-sound-open") { CameraSoundSettingsActivity() }
-            toggle(InuConfig.ATTACH_SAVED_MESSAGES, R.string.InuAttachSavedMessages, R.string.InuAttachSavedMessagesInfo)
+            link(R.string.InuMediaPhotosVideo, R.drawable.msg_photos, slug = "media-photos-video-open") { SchemaPageActivity(MEDIA_PHOTOS_VIDEO) }
+            link(R.string.InuCameraSound, R.drawable.entiny_camera, slug = "camera-sound-open") { CameraSoundSettingsActivity() }
+            link(R.string.InuMediaVoiceMusic, R.drawable.entiny_voice_to_text, slug = "media-voice-music-open") { SchemaPageActivity(MEDIA_VOICE_MUSIC) }
+            link(R.string.InuCallsSection, R.drawable.entiny_phone, slug = "media-calls-open") { SchemaPageActivity(MEDIA_CALLS) }
         }
+    }
+
+    val MEDIA_PHOTOS_VIDEO = schema("media-photos-video", R.string.InuMediaPhotosVideo, R.drawable.msg_photos, R.string.InuMediaAndCalls) {
         section(R.string.InuMediaVideoGif) {
+            toggle(InuConfig.ALWAYS_SEND_VIDEOS_HD, R.string.InuAlwaysSendVideosHd, R.string.InuAlwaysSendVideosHdInfo)
+            toggle(InuConfig.SEND_VIDEO_2K, R.string.InuSendVideo2k, R.string.InuSendVideo2kInfo)
             toggle(InuConfig.GIF_SEEKBAR, R.string.InuGifSeekbar, R.string.InuGifSeekbarInfo)
             toggle(InuConfig.ALTERNATIVE_GIF_BEHAVIOR, R.string.InuAlternativeGifBehavior, R.string.InuAlternativeGifBehaviorInfo)
             toggle(InuConfig.PLAY_ORIGINAL_VIDEO, R.string.InuPlayOriginalVideo, R.string.InuPlayOriginalVideoInfo)
@@ -505,6 +567,14 @@ object Schemas {
                 visible = { Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE },
             )
         }
+        section(R.string.InuMediaSaving) {
+            toggle(InuConfig.ATTACH_SAVED_MESSAGES, R.string.InuAttachSavedMessages, R.string.InuAttachSavedMessagesInfo)
+            toggle(InuConfig.SAVE_SELECTED_FILES, R.string.InuSaveSelectedFiles, R.string.InuSaveSelectedFilesInfo)
+            toggle(InuConfig.DISABLE_QUICK_SHARE, R.string.InuDisableQuickShare, R.string.InuDisableQuickShareInfo)
+        }
+    }
+
+    val MEDIA_VOICE_MUSIC = schema("media-voice-music", R.string.InuMediaVoiceMusic, R.drawable.entiny_voice_to_text, R.string.InuMediaAndCalls) {
         section(R.string.InuMediaVoice) {
             toggle(InuConfig.QUIET_VOICE_WHEN_LOCKED, R.string.InuQuietVoiceWhenLocked, R.string.InuQuietVoiceWhenLockedInfo)
             toggle(InuConfig.DISABLE_PROFILE_MUSIC_AUTOPLAY, R.string.InuDisableProfileMusicAutoplay, R.string.InuDisableProfileMusicAutoplayInfo)
@@ -515,20 +585,21 @@ object Schemas {
             toggle(InuConfig.REMEMBER_SHORT_POSITION, R.string.InuRememberShortPosition, R.string.InuRememberShortPositionInfo)
             toggle(InuConfig.VOICE_ENHANCE, R.string.InuVoiceEnhance, R.string.InuVoiceEnhanceInfo)
         }
-        section(R.string.InuMediaSaving) {
-            toggle(InuConfig.SAVE_SELECTED_FILES, R.string.InuSaveSelectedFiles, R.string.InuSaveSelectedFilesInfo)
-            toggle(InuConfig.DISABLE_QUICK_SHARE, R.string.InuDisableQuickShare, R.string.InuDisableQuickShareInfo)
-        }
+    }
+
+    val MEDIA_CALLS = schema("media-calls-settings", R.string.InuCallsSection, R.drawable.entiny_phone, R.string.InuMediaAndCalls) {
         section(R.string.InuCallsSection) {
             toggle(InuConfig.CALL_CONFIRMATION, R.string.InuCallConfirmation)
             toggle(InuConfig.HD_BLUETOOTH_CALL_AUDIO, R.string.InuHdBluetoothCallAudio, R.string.InuHdBluetoothCallAudioInfo)
             toggle(InuConfig.CALL_ROTATION, R.string.InuCallRotation, R.string.InuCallRotationInfo)
             toggle(InuConfig.DISABLE_CALL_PROXIMITY, R.string.InuDisableCallProximity, R.string.InuDisableCallProximityInfo)
+            toggle(InuConfig.DISABLE_CALL_RATING, R.string.InuDisableCallRating, R.string.InuDisableCallRatingInfo)
         }
     }
 
-    val PROFILE = schema("profile-accounts", R.string.InuProfileAndAccounts, R.drawable.entiny_profile_accounts) {
+    val PROFILE = schema("profile", R.string.InuProfilePage, R.drawable.entiny_profile_accounts, R.string.InuRootInterface) {
         section(R.string.InuUserProfile) {
+            link(R.string.InuIosProfile, R.drawable.menu_profile_colors, slug = "ios-profile-open") { IosProfileSettingsActivity() }
             toggle(InuConfig.PROFILE_PHOTO_GRADIENT_FADE, R.string.InuProfilePhotoGradientFade)
             toggle(InuConfig.REDUCE_PROFILE_MOTION, R.string.InuReduceProfileMotion)
             toggle(InuConfig.DISABLE_PROFILE_SCROLL_SNAP, R.string.InuDisableProfileScrollSnap)
@@ -555,26 +626,70 @@ object Schemas {
                 slug = "local-names",
             ) { LocalNamesSettingsActivity() }
         }
-        section(R.string.InuMenus) {
-            toggle(InuConfig.ACCENT_ICONS, R.string.InuAccentIcons) { page, _ -> page.rebuildAll() }
-            toggle(InuConfig.COMPACT_SETTINGS, R.string.InuCompactSettings) { page, _ -> page.rebuildAll() }
-            link(R.string.InuProfileSettingsRowsOrder, R.drawable.entiny_profile_settings_order, slug = "profile-settings-rows-order") { ProfileSettingsMenuOrderActivity() }
-            link(R.string.InuProfileInfoRowsOrder, R.drawable.entiny_profile_info_order, slug = "profile-info-rows-order") { ProfileInfoMenuOrderActivity() }
-        }
-        section(R.string.InuAccountsSection) {
-            toggle(InuConfig.SETTINGS_SHOW_ACCOUNTS, R.string.InuSettingsShowAccounts)
-            toggle(
-                InuConfig.ACCOUNT_SWITCH_SHORTCUT, R.string.InuAccountSwitchShortcut, R.string.InuAccountSwitchShortcutInfo,
-                visible = { UserConfig.getActivatedAccountsCount() > 1 },
-                onChange = { page, _ -> page.parentActivity?.let { ShortcutHelper.sync(it) } },
-            )
+        section {
+            group("hide-profile", R.string.InuAnnoyancesProfile) { id ->
+                ExpandableBoolGroup(
+                    LocaleController.getString(R.string.InuAnnoyancesProfile),
+                    listOf(
+                        ExpandableBoolGroup.Option(R.string.InuHideStarsRating, InuConfig.HIDE_STARS_RATING),
+                        ExpandableBoolGroup.Option(R.string.InuHideVerificationBadge, InuConfig.HIDE_VERIFICATION_BADGE),
+                        ExpandableBoolGroup.Option(R.string.InuHideProfileColorfulBackground, InuConfig.HIDE_PROFILE_COLORFUL_BACKGROUND),
+                        ExpandableBoolGroup.Option(R.string.InuHideGiftsAroundAvatar, InuConfig.HIDE_GIFTS_AROUND_AVATAR),
+                        ExpandableBoolGroup.Option(R.string.InuHideProfileIcons, InuConfig.HIDE_PROFILE_ICONS),
+                        ExpandableBoolGroup.Option(R.string.InuHideProfileLiveActionsButton, InuConfig.HIDE_PROFILE_LIVE_ACTIONS_BUTTON),
+                    ),
+                    sectionId = id,
+                )
+            }
         }
     }
 
-    val PRIVACY = schema("privacy-freedom", R.string.InuPrivacyAndFreedom, R.drawable.entiny_privacy) {
+    val PRIVACY = schema("privacy-freedom", R.string.InuRootPrivacy, R.drawable.entiny_privacy) {
+        section {
+            link(R.string.InuGhostMode, R.drawable.entiny_ghost, slug = "ghost-mode-open") { GhostModeSettingsActivity() }
+            link(R.string.InuAntiDeletion, R.drawable.entiny_saved_messages, slug = "anti-deletion-open") { AntiDeletionSettingsActivity() }
+            link(R.string.InuPrivacySecurity, R.drawable.entiny_account_passcode, slug = "privacy-security-open") { SchemaPageActivity(PRIVACY_SECURITY) }
+            link(R.string.InuPrivacyAnonymity, R.drawable.entiny_eye_off, slug = "privacy-anonymity-open") { SchemaPageActivity(PRIVACY_ANONYMITY) }
+        }
+    }
+
+    val PRIVACY_SECURITY = schema("privacy-security", R.string.InuPrivacySecurity, R.drawable.entiny_account_passcode, R.string.InuRootPrivacy) {
         section {
             link(R.string.InuPerAccountPasscode, R.drawable.entiny_account_passcode, visible = { !PasscodeHelper.isSettingsHidden() }, slug = "account-passcode-open") { PasscodeSettingsActivity() }
             link(R.string.InuParanoiaMode, R.drawable.entiny_paranoia, visible = { !ParanoiaHelper.isParanoia() }, slug = "paranoia-open") { ParanoiaActivity() }
+        }
+        section(R.string.InuBiometricConfirm, visible = { BiometricHelper.isSupported() }) {
+            toggle(InuConfig.BIOMETRIC_CONFIRM_DELETE_CHAT, R.string.InuBiometricConfirmDeleteChat, R.string.InuBiometricConfirmDeleteChatInfo)
+            toggle(InuConfig.BIOMETRIC_CONFIRM_LOGOUT, R.string.InuBiometricConfirmLogout, R.string.InuBiometricConfirmLogoutInfo)
+            toggle(InuConfig.BIOMETRIC_ALLOW_DEVICE_CREDENTIAL, R.string.InuBiometricAllowDeviceCredential, R.string.InuBiometricAllowDeviceCredentialInfo)
+            toggle(
+                InuConfig.BIOMETRIC_LOCK_ARCHIVE, R.string.InuBiometricLockArchive, R.string.InuBiometricLockArchiveInfo,
+                onChange = { page, _ -> page.refresh() },
+            )
+            toggle(
+                InuConfig.BIOMETRIC_LOCK_ARCHIVE_EVERY_TIME, R.string.InuBiometricLockArchiveEveryTime, R.string.InuBiometricLockArchiveEveryTimeInfo,
+                visible = { InuConfig.BIOMETRIC_LOCK_ARCHIVE.value },
+            )
+        }
+        section(0, R.string.InuBiometricExplicitConfirmationInfo, visible = { BiometricHelper.isSupported() && BiometricHelper.hasPassiveBiometricSensor() }) {
+            group("biometric-require-confirmation", R.string.InuBiometricExplicitConfirmation) { id ->
+                ExpandableBoolGroup(
+                    LocaleController.getString(R.string.InuBiometricExplicitConfirmation),
+                    listOf(
+                        ExpandableBoolGroup.Option(R.string.InuBiometricRequireConfirmationPasscode, InuConfig.BIOMETRIC_REQUIRE_CONFIRMATION_PASSCODE),
+                        ExpandableBoolGroup.Option(R.string.InuBiometricRequireConfirmationBots, InuConfig.BIOMETRIC_REQUIRE_CONFIRMATION_BOTS),
+                        ExpandableBoolGroup.Option(R.string.InuBiometricRequireConfirmationActions, InuConfig.BIOMETRIC_REQUIRE_CONFIRMATION_ACTIONS),
+                    ),
+                    sectionId = id,
+                )
+            }
+        }
+    }
+
+    val PRIVACY_ANONYMITY = schema("privacy-anonymity", R.string.InuPrivacyAnonymity, R.drawable.entiny_eye_off, R.string.InuRootPrivacy) {
+        section {
+            link(R.string.InuDeviceSpoof, R.drawable.entiny_device_spoof, slug = "device-spoof-open") { DeviceSpoofSettingsActivity() }
+            link(R.string.InuTypingSpoof, R.drawable.entiny_typing_status, slug = "typing-spoof-open") { TypingSpoofQuickListSettingsActivity() }
         }
         section(R.string.PrivacyTitle) {
             toggle(InuConfig.HIDE_MY_PHONE_NUMBER, R.string.InuHideMyPhoneNumber)
@@ -608,44 +723,9 @@ object Schemas {
                 build = { page, id -> UItem.asCustom(id, trackingSourceRow(page, id)) },
             )
         }
-        section(R.string.InuBiometricConfirm, visible = { BiometricHelper.isSupported() }) {
-            toggle(InuConfig.BIOMETRIC_CONFIRM_DELETE_CHAT, R.string.InuBiometricConfirmDeleteChat, R.string.InuBiometricConfirmDeleteChatInfo)
-            toggle(InuConfig.BIOMETRIC_CONFIRM_LOGOUT, R.string.InuBiometricConfirmLogout, R.string.InuBiometricConfirmLogoutInfo)
-            toggle(InuConfig.BIOMETRIC_ALLOW_DEVICE_CREDENTIAL, R.string.InuBiometricAllowDeviceCredential, R.string.InuBiometricAllowDeviceCredentialInfo)
-            toggle(
-                InuConfig.BIOMETRIC_LOCK_ARCHIVE, R.string.InuBiometricLockArchive, R.string.InuBiometricLockArchiveInfo,
-                onChange = { page, _ -> page.refresh() },
-            )
-            toggle(
-                InuConfig.BIOMETRIC_LOCK_ARCHIVE_EVERY_TIME, R.string.InuBiometricLockArchiveEveryTime, R.string.InuBiometricLockArchiveEveryTimeInfo,
-                visible = { InuConfig.BIOMETRIC_LOCK_ARCHIVE.value },
-            )
-        }
-        section(0, R.string.InuBiometricExplicitConfirmationInfo, visible = { BiometricHelper.isSupported() && BiometricHelper.hasPassiveBiometricSensor() }) {
-            group("biometric-require-confirmation", R.string.InuBiometricExplicitConfirmation) { id ->
-                ExpandableBoolGroup(
-                    LocaleController.getString(R.string.InuBiometricExplicitConfirmation),
-                    listOf(
-                        ExpandableBoolGroup.Option(R.string.InuBiometricRequireConfirmationPasscode, InuConfig.BIOMETRIC_REQUIRE_CONFIRMATION_PASSCODE),
-                        ExpandableBoolGroup.Option(R.string.InuBiometricRequireConfirmationBots, InuConfig.BIOMETRIC_REQUIRE_CONFIRMATION_BOTS),
-                        ExpandableBoolGroup.Option(R.string.InuBiometricRequireConfirmationActions, InuConfig.BIOMETRIC_REQUIRE_CONFIRMATION_ACTIONS),
-                    ),
-                    sectionId = id,
-                )
-            }
-        }
     }
 
-    val RESTRICTED = schema("restricted-features", R.string.InuRestrictedFeatures, R.drawable.entiny_ghost) {
-        section {
-            link(R.string.InuGhostMode, R.drawable.entiny_ghost, slug = "ghost-mode-open") { GhostModeSettingsActivity() }
-            link(R.string.InuAntiDeletion, R.drawable.entiny_saved_messages, slug = "anti-deletion-open") { AntiDeletionSettingsActivity() }
-            link(R.string.InuDeviceSpoof, R.drawable.entiny_device_spoof, slug = "device-spoof-open") { DeviceSpoofSettingsActivity() }
-            link(R.string.InuTypingSpoof, R.drawable.entiny_typing_status, slug = "typing-spoof-open") { TypingSpoofQuickListSettingsActivity() }
-        }
-        section {
-            toggle(InuConfig.ENABLE_LOCAL_SPEECH_TO_TEXT, R.string.SpeechToTextOnDevice2)
-        }
+    val RESTRICTED = schema("restricted-features", R.string.InuRestrictedFeatures, R.drawable.entiny_permissions) {
         section(R.string.InuContentProtectionBypass) {
             toggle(InuConfig.SAVE_ANY_STORY, R.string.InuSaveAnyStory, R.string.InuSaveAnyStoryInfo)
             toggle(InuConfig.AUTO_SAVE_STORIES, R.string.InuAutoSaveStories, R.string.InuAutoSaveStoriesInfo)
@@ -667,14 +747,6 @@ object Schemas {
             toggle(InuConfig.ALLOW_SCREENSHOTS, R.string.InuDisableFlagSecure, R.string.InuDisableFlagSecureInfo, onChange = { page, _ -> page.rebuildSoft() })
             toggle(InuConfig.SUPPRESS_SCREENSHOT_NOTIFICATION, R.string.InuSuppressScreenshotNotification, R.string.InuSuppressScreenshotNotificationInfo, visible = { InuConfig.ALLOW_SCREENSHOTS.value })
             toggle(InuConfig.BYPASS_GIF_RESTRICTIONS, R.string.InuBypassGifRestrictions, R.string.InuBypassGifRestrictionsInfo)
-        }
-        section(R.string.InuStalkerSaved) {
-            toggle(InuConfig.SAVE_USER_INFO, R.string.InuSaveUserInfo, R.string.InuSaveUserInfoInfo, experimental = true)
-            toggle(InuConfig.SAVE_READ_TIME, R.string.InuSaveReadTime, R.string.InuSaveReadTimeInfo, experimental = true)
-        }
-        section(R.string.InuStalkerPresence) {
-            link(R.string.InuPresenceWatchList, R.drawable.entiny_watch_list, slug = "presence-watch-list-open") { PresenceWatchListSettingsActivity() }
-            toggle(InuConfig.PRESENCE_LOGGER_NOTIFY, R.string.InuPresenceLoggerNotify, R.string.InuPresenceLoggerNotifyInfo)
         }
         section(R.string.InuPremiumUnlock) {
             toggle(
@@ -708,7 +780,14 @@ object Schemas {
         }
     }
 
-    val DIALOGS = schema("dialogs", R.string.InuChatList, R.drawable.entiny_chat_list) {
+    val AI_TRANSLATOR = schema("ai-translator", R.string.InuAiAndTranslator, R.drawable.entiny_ai_translation) {
+        section {
+            link(R.string.InuTranslator, R.drawable.entiny_translator, slug = "open-translator") { TranslatorSettingsActivity() }
+            link(R.string.InuAiChatTitle, R.drawable.entiny_ai_translation, slug = "ai-settings-open") { AiSettingsActivity() }
+        }
+    }
+
+    val FOLDERS = schema("folders", R.string.InuFolders, R.drawable.settings_folders, R.string.InuRootInterface) {
         section(R.string.InuFolders) {
             custom(
                 "folders-preview", R.string.InuFolders,
@@ -763,12 +842,14 @@ object Schemas {
             toggle(InuConfig.FOLDERS_INFINITE_SWIPE, R.string.InuFoldersInfiniteSwipe, R.string.InuFoldersInfiniteSwipeInfo)
             toggle(InuConfig.ADD_TO_FOLDER_IN_FOLDER, R.string.InuAddToFolderInFolder, R.string.InuAddToFolderInFolderInfo)
             toggle(InuConfig.ADD_TO_FOLDER_IN_CHAT, R.string.InuAddToFolderInChat, R.string.InuAddToFolderInChatInfo)
-            toggle(InuConfig.HIDE_ARCHIVE_FROM_CHAT_LIST, R.string.InuHideArchive, onChange = { page, _ -> page.rebuildAll() })
         }
-        section(R.string.InuUnreadSection) {
-            toggle(InuConfig.UNREAD_CHATS_FIRST, R.string.InuUnreadChatsFirst, onChange = { _, _ -> UnreadFirstHelper.refresh() })
-            toggle(InuConfig.UNREAD_CHATS_FIRST_PINNED, R.string.InuUnreadChatsFirstPinned, onChange = { _, _ -> UnreadFirstHelper.refresh() })
-            toggle(InuConfig.UNREAD_CHATS_ALPHABETICAL, R.string.InuUnreadChatsAlphabetical, R.string.InuUnreadChatsAlphabeticalInfo, onChange = { _, _ -> UnreadFirstHelper.refresh() })
+    }
+
+    val DIALOGS = schema("dialogs", R.string.InuChatList, R.drawable.entiny_chat_list, R.string.InuRootInterface) {
+        section {
+            link(R.string.InuPillStack, R.drawable.entiny_layers, slug = "pill-stack-open") { PillStackSettingsActivity() }
+            link(R.string.InuBookmarks, R.drawable.entiny_bookmarks, slug = "bookmarks-open") { BookmarksManagerActivity() }
+            link(R.string.InuDialogsMenuOrder, R.drawable.entiny_compact_view, slug = "dialogs-menu-order") { DialogsMenuOrderActivity() }
         }
         section(R.string.InuChatList) {
             custom(
@@ -786,7 +867,8 @@ object Schemas {
             )
             toggle(InuConfig.DISABLE_SWIPE_TO_UNARCHIVE, R.string.InuDisableSwipeToUnarchive)
             toggle(InuConfig.DISABLE_SWIPE_TO_HIDE_GENERAL_TOPIC, R.string.InuDisableSwipeToHideGeneralTopic)
-            toggle(InuConfig.HIDE_BOT_WEBVIEW_DIALOGS, R.string.InuHideBotWebView, onChange = { page, _ -> page.rebuildAll() })
+            toggle(InuConfig.HIDE_ARCHIVE_FROM_CHAT_LIST, R.string.InuHideArchive, onChange = { page, _ -> page.rebuildAll() })
+            toggle(InuConfig.HIDE_BOT_WEBVIEW_DIALOGS, R.string.InuHideBotWebViewDialogs, onChange = { page, _ -> page.rebuildAll() })
             toggle(InuConfig.INTERACTIVE_CHAT_PREVIEW, R.string.InuDisableChatPreviewExpand, R.string.InuDisableChatPreviewExpandInfo)
             toggle(InuConfig.CHAT_PREVIEW_BUTTONS, R.string.InuChatPreviewButtons, R.string.InuChatPreviewButtonsInfo)
             toggle(InuConfig.CHAT_PREVIEW_SHEET, R.string.InuChatPreviewSheet, R.string.InuChatPreviewSheetInfo)
@@ -853,9 +935,86 @@ object Schemas {
             toggle(InuConfig.DIALOGS_FAB_HIDE_ON_SCROLL, R.string.InuDialogsFabHideOnScroll)
             toggle(InuConfig.DIALOGS_FAB_LEFT_SIDE, R.string.InuDialogsFabLeftSide, onChange = { page, _ -> page.rebuildAll() })
         }
+        section(R.string.InuUnreadSection) {
+            toggle(InuConfig.UNREAD_CHATS_FIRST, R.string.InuUnreadChatsFirst, onChange = { _, _ -> UnreadFirstHelper.refresh() })
+            toggle(InuConfig.UNREAD_CHATS_FIRST_PINNED, R.string.InuUnreadChatsFirstPinned, onChange = { _, _ -> UnreadFirstHelper.refresh() })
+            toggle(InuConfig.UNREAD_CHATS_ALPHABETICAL, R.string.InuUnreadChatsAlphabetical, R.string.InuUnreadChatsAlphabeticalInfo, onChange = { _, _ -> UnreadFirstHelper.refresh() })
+        }
+        section(R.string.InuRecentChats, R.string.InuRecentChatsStyleInfo) {
+            toggle(
+                InuConfig.RECENT_CHATS_ENABLED, R.string.InuRecentChats,
+                onChange = { page, on ->
+                    if (on) RecentChatsHelper.showInMenus()
+                    page.refresh()
+                    RecentChatsHelper.notifyChanged()
+                },
+            )
+            choice(
+                InuConfig.RECENT_CHATS_STYLE, R.string.InuRecentChatsStyle,
+                listOf(
+                    R.string.InuRecentChatsStylePopup,
+                    R.string.InuRecentChatsStyleSidebar,
+                    R.string.InuRecentChatsStylePage,
+                    R.string.InuRecentChatsStyleStrip,
+                ),
+                visible = { InuConfig.RECENT_CHATS_ENABLED.value },
+                onChange = { RecentChatsHelper.notifyChanged() },
+            )
+            custom(
+                "recent-chats-limit", R.string.InuRecentChatsLimit,
+                visible = { InuConfig.RECENT_CHATS_ENABLED.value },
+                build = { _, id ->
+                    UItem.asButton(id, LocaleController.getString(R.string.InuRecentChatsLimit), recentLimitLabel(InuConfig.RECENT_CHATS_LIMIT.value))
+                },
+                click = { page, view ->
+                    RadioItemOptions.show(
+                        page, view,
+                        RECENT_LIMITS.map { recentLimitLabel(it) },
+                        RECENT_LIMITS.indexOf(InuConfig.RECENT_CHATS_LIMIT.value).coerceAtLeast(0),
+                    ) { which -> InuConfig.RECENT_CHATS_LIMIT.value = RECENT_LIMITS[which] }
+                },
+            )
+            toggle(
+                InuConfig.HIDE_RECENT_CHATS_SHORTCUTS, R.string.InuHideRecentChatsShortcuts, R.string.InuHideRecentChatsShortcutsInfo,
+                visible = { InuConfig.RECENT_CHATS_ENABLED.value },
+                onChange = { page, _ -> MediaDataController.getInstance(page.currentAccount).buildShortcuts() },
+            )
+            custom(
+                "clear-recent-chats", R.string.InuClearRecentChats,
+                visible = { InuConfig.RECENT_CHATS_ENABLED.value },
+                build = { _, id ->
+                    UItem.asButton(id, R.drawable.entiny_clear_recent_chats, LocaleController.getString(R.string.InuClearRecentChats)).also { it.red = true }
+                },
+                click = { page, _ ->
+                    val ctx = page.parentActivity
+                    if (ctx != null) {
+                        AlertDialog.Builder(ctx, page.resourceProvider)
+                            .setTitle(LocaleController.getString(R.string.InuClearRecentChats))
+                            .setMessage(LocaleController.getString(R.string.InuClearRecentChatsAlert))
+                            .setPositiveButton(LocaleController.getString(R.string.ClearButton).uppercase()) { _, _ ->
+                                RecentChatsHelper.clearRecentDialogs(page.currentAccount)
+                            }
+                            .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+                            .makeRed(AlertDialog.BUTTON_POSITIVE)
+                            .show()
+                    }
+                },
+            )
+        }
+        section(R.string.InuMutualContactSection) {
+            toggle(InuConfig.SHOW_MUTUAL_CONTACT_ICON, R.string.InuShowMutualContactIcon, R.string.InuShowMutualContactIconInfo)
+            toggle(
+                InuConfig.SHOW_MUTUAL_CONTACT_IN_CHATS, R.string.InuShowMutualContactInChats, R.string.InuShowMutualContactInChatsInfo,
+                visible = { InuConfig.SHOW_MUTUAL_CONTACT_ICON.value },
+            )
+            toggle(
+                InuConfig.MUTUAL_CONTACT_ICON_LEFT, R.string.InuMutualContactIconLeft, R.string.InuMutualContactIconLeftInfo,
+                visible = { InuConfig.SHOW_MUTUAL_CONTACT_ICON.value },
+            )
+        }
     }
 
-    val BOTTOM_TABS = schema("bottom-tabs", R.string.InuBottomTabs, R.drawable.entiny_dock_bottom) {
+    val BOTTOM_TABS = schema("bottom-tabs", R.string.InuBottomTabs, R.drawable.entiny_dock_bottom, R.string.InuRootInterface) {
         section {
             custom(
                 null, R.string.InuBottomTabs,
@@ -968,89 +1127,7 @@ object Schemas {
         }
     }
 
-    val HOME = schema("home", R.string.InuHomeAndChatList, R.drawable.entiny_home) {
-        section {
-            link(R.string.InuChatList, R.drawable.entiny_chat_list, slug = "chat-list-open") { SchemaPageActivity(DIALOGS) }
-            link(R.string.InuPillStack, R.drawable.entiny_layers, slug = "pill-stack-open") { PillStackSettingsActivity() }
-            link(R.string.InuBookmarks, R.drawable.entiny_bookmarks, slug = "bookmarks-open") { BookmarksManagerActivity() }
-            link(R.string.InuBottomTabs, R.drawable.entiny_dock_bottom, slug = "bottom-tabs-open") { SchemaPageActivity(BOTTOM_TABS) }
-        }
-        section(R.string.InuMenus) {
-            link(R.string.InuSideMenu, R.drawable.entiny_side_menu, slug = "drawer-menu-open") { DrawerMenuOrderActivity() }
-            link(R.string.InuDialogsMenuOrder, R.drawable.entiny_compact_view, slug = "dialogs-menu-order") { DialogsMenuOrderActivity() }
-        }
-        section(R.string.InuRecentChats, R.string.InuRecentChatsStyleInfo) {
-            toggle(
-                InuConfig.RECENT_CHATS_ENABLED, R.string.InuRecentChats,
-                onChange = { page, on ->
-                    if (on) RecentChatsHelper.showInMenus()
-                    page.refresh()
-                    RecentChatsHelper.notifyChanged()
-                },
-            )
-            choice(
-                InuConfig.RECENT_CHATS_STYLE, R.string.InuRecentChatsStyle,
-                listOf(
-                    R.string.InuRecentChatsStylePopup,
-                    R.string.InuRecentChatsStyleSidebar,
-                    R.string.InuRecentChatsStylePage,
-                    R.string.InuRecentChatsStyleStrip,
-                ),
-                visible = { InuConfig.RECENT_CHATS_ENABLED.value },
-                onChange = { RecentChatsHelper.notifyChanged() },
-            )
-            custom(
-                "recent-chats-limit", R.string.InuRecentChatsLimit,
-                visible = { InuConfig.RECENT_CHATS_ENABLED.value },
-                build = { _, id ->
-                    UItem.asButton(id, LocaleController.getString(R.string.InuRecentChatsLimit), recentLimitLabel(InuConfig.RECENT_CHATS_LIMIT.value))
-                },
-                click = { page, view ->
-                    RadioItemOptions.show(
-                        page, view,
-                        RECENT_LIMITS.map { recentLimitLabel(it) },
-                        RECENT_LIMITS.indexOf(InuConfig.RECENT_CHATS_LIMIT.value).coerceAtLeast(0),
-                    ) { which -> InuConfig.RECENT_CHATS_LIMIT.value = RECENT_LIMITS[which] }
-                },
-            )
-            toggle(
-                InuConfig.HIDE_RECENT_CHATS_SHORTCUTS, R.string.InuHideRecentChatsShortcuts, R.string.InuHideRecentChatsShortcutsInfo,
-                visible = { InuConfig.RECENT_CHATS_ENABLED.value },
-                onChange = { page, _ -> MediaDataController.getInstance(page.currentAccount).buildShortcuts() },
-            )
-            custom(
-                "clear-recent-chats", R.string.InuClearRecentChats,
-                visible = { InuConfig.RECENT_CHATS_ENABLED.value },
-                build = { _, id ->
-                    UItem.asButton(id, R.drawable.entiny_clear_recent_chats, LocaleController.getString(R.string.InuClearRecentChats)).also { it.red = true }
-                },
-                click = { page, _ ->
-                    val ctx = page.parentActivity
-                    if (ctx != null) {
-                        AlertDialog.Builder(ctx, page.resourceProvider)
-                            .setTitle(LocaleController.getString(R.string.InuClearRecentChats))
-                            .setMessage(LocaleController.getString(R.string.InuClearRecentChatsAlert))
-                            .setPositiveButton(LocaleController.getString(R.string.ClearButton).uppercase()) { _, _ ->
-                                RecentChatsHelper.clearRecentDialogs(page.currentAccount)
-                            }
-                            .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
-                            .makeRed(AlertDialog.BUTTON_POSITIVE)
-                            .show()
-                    }
-                },
-            )
-        }
-        section(R.string.InuMutualContactSection) {
-            toggle(InuConfig.SHOW_MUTUAL_CONTACT_ICON, R.string.InuShowMutualContactIcon, R.string.InuShowMutualContactIconInfo)
-            toggle(
-                InuConfig.SHOW_MUTUAL_CONTACT_IN_CHATS, R.string.InuShowMutualContactInChats, R.string.InuShowMutualContactInChatsInfo,
-                visible = { InuConfig.SHOW_MUTUAL_CONTACT_ICON.value },
-            )
-            toggle(
-                InuConfig.MUTUAL_CONTACT_ICON_LEFT, R.string.InuMutualContactIconLeft, R.string.InuMutualContactIconLeftInfo,
-                visible = { InuConfig.SHOW_MUTUAL_CONTACT_ICON.value },
-            )
-        }
+    val SIDE_MENU = schema("side-menu", R.string.InuSideMenu, R.drawable.entiny_side_menu, R.string.InuRootInterface) {
         section(R.string.InuSideMenu) {
             toggle(
                 InuConfig.NAVIGATION_DRAWER, R.string.InuNavigationDrawer, R.string.InuNavigationDrawerInfo,
@@ -1060,6 +1137,7 @@ object Schemas {
                     if (needsRestart) page.showRestart()
                 },
             )
+            link(R.string.InuDrawerMenuOrder, R.drawable.entiny_side_menu, slug = "drawer-menu-open") { DrawerMenuOrderActivity() }
             toggle(
                 InuConfig.DRAWER_BACK_GESTURE, R.string.InuDrawerBackGesture, R.string.InuDrawerBackGestureInfo,
                 visible = { Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && InuConfig.NAVIGATION_DRAWER.value },
@@ -1103,15 +1181,34 @@ object Schemas {
                 onChange = { _, _ -> NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.mainUserInfoChanged) },
             )
         }
+        section(R.string.InuAccountsSection) {
+            toggle(InuConfig.SETTINGS_SHOW_ACCOUNTS, R.string.InuSettingsShowAccounts)
+            toggle(
+                InuConfig.ACCOUNT_SWITCH_SHORTCUT, R.string.InuAccountSwitchShortcut, R.string.InuAccountSwitchShortcutInfo,
+                visible = { UserConfig.getActivatedAccountsCount() > 1 },
+                onChange = { page, _ -> page.parentActivity?.let { ShortcutHelper.sync(it) } },
+            )
+        }
+        section(R.string.InuMenus) {
+            toggle(InuConfig.ACCENT_ICONS, R.string.InuAccentIcons) { page, _ -> page.rebuildAll() }
+            toggle(InuConfig.COMPACT_SETTINGS, R.string.InuCompactSettings) { page, _ -> page.rebuildAll() }
+            link(R.string.InuProfileSettingsRowsOrder, R.drawable.entiny_profile_settings_order, slug = "profile-settings-rows-order") { ProfileSettingsMenuOrderActivity() }
+            link(R.string.InuProfileInfoRowsOrder, R.drawable.entiny_profile_info_order, slug = "profile-info-rows-order") { ProfileInfoMenuOrderActivity() }
+        }
     }
 
     val SYSTEM = schema("system", R.string.InuRootSystem, R.drawable.entiny_app_controls) {
         section {
             link(R.string.InuBackupSettings, R.drawable.entiny_cloud, slug = "backup-settings-open") { BackupSettingsActivity() }
-            toggle(InuConfig.SYSTEM_MESSAGE_FONT_SCALE, R.string.InuSystemMessageFontScale, R.string.InuSystemMessageFontScaleInfo)
             link(R.string.InuCacheManagement, R.drawable.entiny_trash, slug = "additional-cache-management") { CacheManagementSettingsActivity() }
+            link(R.string.InuPerformanceAndAnimations, R.drawable.entiny_activity, slug = "performance-animations-open") { SchemaPageActivity(PERFORMANCE) }
+            link(R.string.InuLogsAndDebug, R.drawable.entiny_terminal, slug = "debug-open") { DebugSettingsActivity() }
         }
+    }
+
+    val PERFORMANCE = schema("performance-animations", R.string.InuPerformanceAndAnimations, R.drawable.entiny_activity, R.string.InuRootSystem) {
         section(R.string.InuDeviceSection) {
+            toggle(InuConfig.SYSTEM_MESSAGE_FONT_SCALE, R.string.InuSystemMessageFontScale, R.string.InuSystemMessageFontScaleInfo)
             toggle(InuConfig.FORCE_NO_VIBRATION, R.string.InuForceNoVibration, R.string.InuForceNoVibrationInfo)
             toggle(InuConfig.DISABLE_CHAT_BUBBLES, R.string.InuDisableChatBubbles)
             toggle(InuConfig.MEMORY_TRIM, R.string.InuMemoryTrim, R.string.InuMemoryTrimInfo)
@@ -1198,6 +1295,14 @@ object Schemas {
     }
 
     val NETWORK = schema("network-notifications", R.string.InuNetworkAndNotifications, R.drawable.entiny_network_notifications) {
+        section {
+            link(R.string.InuNotificationsPage, R.drawable.entiny_service_notification, slug = "notifications-open") { SchemaPageActivity(NOTIFICATIONS) }
+            link(R.string.InuDownloadsPage, R.drawable.entiny_download_folder, slug = "downloads-open") { SchemaPageActivity(DOWNLOADS) }
+            link(R.string.InuProxyPage, R.drawable.entiny_proxy, slug = "proxy-open") { SchemaPageActivity(PROXY) }
+        }
+    }
+
+    val NOTIFICATIONS = schema("notifications", R.string.InuNotificationsPage, R.drawable.entiny_service_notification, R.string.InuNetworkAndNotifications) {
         section(R.string.InuPushHeader) {
             custom(
                 "additional-unified-push", R.string.InuUnifiedPush,
@@ -1254,19 +1359,15 @@ object Schemas {
                 },
                 click = { page, _ -> PushSettingsHelper.editGateway(page) },
             )
-
         }
+    }
+
+    val DOWNLOADS = schema("downloads", R.string.InuDownloadsPage, R.drawable.entiny_download_folder, R.string.InuNetworkAndNotifications) {
         section(R.string.InuFasterDownloadsSection) {
             toggle(InuConfig.FASTER_DOWNLOADS, R.string.InuFasterDownloads)
             toggle(InuConfig.FASTER_UPLOADS, R.string.InuFasterUploads)
         }
-        section(R.string.InuDownloadsAndNetwork) {
-            toggle(
-                InuConfig.AUTO_DISABLE_PROXY_ON_VPN, R.string.InuAutoDisableProxyOnVpn,
-                onChange = { _, _ -> ProxyVpnHelper.reconcile() },
-            )
-            toggle(InuConfig.ALWAYS_SEND_VIDEOS_HD, R.string.InuAlwaysSendVideosHd, R.string.InuAlwaysSendVideosHdInfo)
-            toggle(InuConfig.SEND_VIDEO_2K, R.string.InuSendVideo2k, R.string.InuSendVideo2kInfo)
+        section(R.string.InuDownloadsPage) {
             custom(
                 "download-directory", R.string.InuDownloadDirectory,
                 build = { _, id ->
@@ -1289,8 +1390,19 @@ object Schemas {
         }
     }
 
-    val PROXY = schema("proxy", R.string.InuProxyPage, R.drawable.entiny_proxy) {
+    val PROXY = schema("proxy", R.string.InuProxyPage, R.drawable.entiny_proxy, R.string.InuNetworkAndNotifications) {
         notice(R.string.InuProxyDisclaimer)
+        section {
+            custom(
+                "proxy-list-open", R.string.ProxySettings,
+                build = { _, id -> UItem.asButton(id, R.drawable.entiny_proxy_list, LocaleController.getString(R.string.ProxySettings)) },
+                click = { page, _ -> page.presentFragment(ProxyListActivity()) },
+            )
+            toggle(
+                InuConfig.AUTO_DISABLE_PROXY_ON_VPN, R.string.InuAutoDisableProxyOnVpn,
+                onChange = { _, _ -> ProxyVpnHelper.reconcile() },
+            )
+        }
         section(R.string.InuProxyListHeader) {
             toggle(InuConfig.PROXY_LIST_TOOLS, R.string.InuProxyListTools, R.string.InuProxyListToolsInfo)
             toggle(InuConfig.PROXY_LIST_MENU, R.string.InuProxyListMenu, R.string.InuProxyListMenuInfo)
@@ -1315,66 +1427,33 @@ object Schemas {
                 onChange = { _, on -> CensorshipHelper.setLeakGuardEnabled(on) },
             )
         }
-        section(R.string.InuProxyRelatedHeader) {
-            custom(
-                "proxy-list-open", R.string.ProxySettings,
-                build = { _, id -> UItem.asButton(id, R.drawable.entiny_proxy_list, LocaleController.getString(R.string.ProxySettings)) },
-                click = { page, _ -> page.presentFragment(ProxyListActivity()) },
-            )
-            link(R.string.InuAutoDisableProxyOnVpn, R.drawable.entiny_proxy_vpn, slug = "proxy-vpn-open") {
-                SchemaPageActivity(NETWORK).withHighlight(toggleId(NETWORK, InuConfig.AUTO_DISABLE_PROXY_ON_VPN))
-            }
-            link(R.string.InuHideProxySponsorChat, R.drawable.entiny_proxy_sponsor, slug = "proxy-sponsor-open") {
-                SchemaPageActivity(RESTRICTED).withHighlight(toggleId(RESTRICTED, InuConfig.HIDE_PROXY_SPONSOR_CHAT))
-            }
-        }
     }
-
-    private fun toggleId(schema: Schema, item: InuConfig.BoolItem): Int =
-        schema.rows.firstOrNull { it is Row.Toggle && it.item === item }?.id ?: -1
 
     private val AVATAR_PREVIEW_KEY = InuUtils.generateId()
 
-    val APPEARANCE = schema("appearance", R.string.InuCategoryAppearance, R.drawable.entiny_appearance) {
-        section(R.string.InuTypographyAndIcons) {
-            link(R.string.InuFonts, R.drawable.entiny_fonts, slug = "font") { FontsSettingsActivity() }
-            link(
-                R.string.InuIconReplacement, R.drawable.entiny_icon_pack,
-                value = { IconPackHelper.getActivePacksSummary() },
-                slug = "icon-replacement",
-                chevron = true,
-            ) { IconPacksActivity() }
-            choice(
-                InuConfig.NOTIFICATION_ICON, R.string.InuNotificationIcon,
-                listOf(R.string.InuNotificationIconTelegram, R.string.InuNotificationIconEntinygram, R.string.InuNotificationIconOldEntinygram),
-                values = intArrayOf(
-                    InuConfig.NotificationIconItem.TELEGRAM,
-                    InuConfig.NotificationIconItem.ENTINYGRAM,
-                    InuConfig.NotificationIconItem.OLD_ENTINYGRAM,
-                ),
-                onChange = { page -> page.showRestart() },
+    val STYLE = schema("style", R.string.InuStylePage, R.drawable.entiny_appearance, R.string.InuRootInterface) {
+        section {
+            custom(
+                null, 0,
+                build = { page, _ ->
+                    UItem.asCustom(page.remember(AVATAR_PREVIEW_KEY) { AvatarCornerPreviewCell(page.context!!) }.also { it.updatePreview() })
+                },
+            )
+            toggle(
+                InuConfig.UNIFIED_AVATAR_RADIUS, R.string.InuUnifiedCornerRadius, R.string.InuUnifiedCornerRadiusInfo,
+                onChange = { page, _ -> page.peek<AvatarCornerPreviewCell>(AVATAR_PREVIEW_KEY)?.updatePreview() },
+            )
+            toggle(
+                InuConfig.HIDE_DIVIDERS, R.string.InuHideDividers, R.string.InuHideDividersInfo,
+                onChange = { page, _ ->
+                    page.rebuildAll()
+                    page.rebuildSoft()
+                },
             )
         }
         section(R.string.InuDesignStyle) {
-            link(R.string.InuIosSettings, R.drawable.entiny_ios_settings, value = { LocaleController.getString(R.string.InuIosSettingsInfo) }, slug = "ios-style-open") { IosStyleSettingsActivity() }
-            link(R.string.InuMaterial3, R.drawable.entiny_material_three, value = { LocaleController.getString(R.string.InuMaterial3SettingsInfo) }, slug = "material3-open") { Material3SettingsActivity() }
-            link(R.string.InuChatHeaderSettings, R.drawable.entiny_chat_header, slug = "chat-header-settings") { ChatHeaderSettingsActivity() }
-            link(R.string.InuMessageDesign, R.drawable.entiny_message_design, slug = "message-design-open") { MessageDesignSettingsActivity() }
-            group("center-titles", R.string.InuCenterTitles, onChange = { page, changed ->
-                if (InuConfig.CENTER_TITLE_CHATS in changed && !InuConfig.CENTER_TITLE_CHATS.value) InuConfig.IOS_CHAT_HEADER.value = false
-                if (InuConfig.CENTER_TITLE_PAGES in changed) page.rebuildAll()
-                else if (InuConfig.CENTER_TITLE_DIALOGS in changed) page.rebuildSoft()
-            }) { id ->
-                ExpandableBoolGroup(
-                    LocaleController.getString(R.string.InuCenterTitles),
-                    listOf(
-                        ExpandableBoolGroup.Option(R.string.InuCenterTitleDialogs, InuConfig.CENTER_TITLE_DIALOGS),
-                        ExpandableBoolGroup.Option(R.string.InuCenterTitleChats, InuConfig.CENTER_TITLE_CHATS),
-                        ExpandableBoolGroup.Option(R.string.InuCenterTitlePages, InuConfig.CENTER_TITLE_PAGES),
-                    ),
-                    sectionId = id,
-                )
-            }
+            link(R.string.InuIosSettings, R.drawable.entiny_ios_settings, value = { LocaleController.getString(R.string.InuIosSettingsInfo) }, slug = "ios-style-open", chevron = true) { IosStyleSettingsActivity() }
+            link(R.string.InuMaterial3, R.drawable.entiny_material_three, value = { LocaleController.getString(R.string.InuMaterial3SettingsInfo) }, slug = "material3-open", chevron = true) { Material3SettingsActivity() }
             group("non-island-ui", R.string.InuNonIslandUI, infoRes = R.string.InuNonIslandHint, onChange = { page, changed ->
                 if (InuConfig.NON_ISLAND_HEADERS in changed) page.rebuildAll()
                 else if (InuConfig.NON_ISLAND_FOLDERS_BAR in changed || InuConfig.NON_ISLAND_GLOBAL_SEARCH in changed || InuConfig.HIDE_FADE_VIEW in changed) page.rebuildSoft()
@@ -1407,23 +1486,42 @@ object Schemas {
                 )
             }
         }
-        section {
+        section(R.string.InuLiquidGlass) {
+            custom(null, R.string.InuLiquidGlass, build = ScreenSettingsHelpers::glassPreviewItem)
             custom(
-                null, 0,
-                build = { page, _ ->
-                    UItem.asCustom(page.remember(AVATAR_PREVIEW_KEY) { AvatarCornerPreviewCell(page.context!!) }.also { it.updatePreview() })
+                "disable-glass-glare", R.string.InuGlassGlare,
+                build = { _, id ->
+                    UItem.asButton(id, LocaleController.getString(R.string.InuGlassGlare), ScreenSettingsHelpers.glassGlareLabel())
                 },
+                click = { page, _ -> ScreenSettingsHelpers.showGlassGlare(page) },
             )
-            toggle(
-                InuConfig.UNIFIED_AVATAR_RADIUS, R.string.InuUnifiedCornerRadius, R.string.InuUnifiedCornerRadiusInfo,
-                onChange = { page, _ -> page.peek<AvatarCornerPreviewCell>(AVATAR_PREVIEW_KEY)?.updatePreview() },
+            custom("liquid-glass-angle", R.string.InuLiquidGlassAngle, build = { page, id -> ScreenSettingsHelpers.glassSliderItem(page, id, R.string.InuLiquidGlassAngle, InuConfig.LIQUID_GLASS_ANGLE, 0..360, "°") })
+            custom("liquid-glass-intensity", R.string.InuLiquidGlassIntensity, build = { page, id -> ScreenSettingsHelpers.glassSliderItem(page, id, R.string.InuLiquidGlassIntensity, InuConfig.LIQUID_GLASS_INTENSITY, 0..150) })
+            custom("liquid-glass-tint", R.string.InuLiquidGlassTint, build = { page, id -> ScreenSettingsHelpers.glassSliderItem(page, id, R.string.InuLiquidGlassTint, InuConfig.LIQUID_GLASS_TINT, 0..100) })
+            custom("liquid-glass-blur", R.string.InuLiquidGlassBlur, build = { page, id -> ScreenSettingsHelpers.glassSliderItem(page, id, R.string.InuLiquidGlassBlur, InuConfig.LIQUID_GLASS_BLUR, 10..200) })
+            custom(
+                "liquid-glass-reset", R.string.InuLiquidGlassReset,
+                build = { _, id -> UItem.asButton(id, LocaleController.getString(R.string.InuLiquidGlassReset)) },
+                click = { page, _ -> ScreenSettingsHelpers.resetGlass(page) },
             )
-            toggle(
-                InuConfig.HIDE_DIVIDERS, R.string.InuHideDividers, R.string.InuHideDividersInfo,
-                onChange = { page, _ ->
-                    page.rebuildAll()
-                    page.rebuildSoft()
-                },
+        }
+        section(R.string.InuTypographyAndIcons) {
+            link(R.string.InuFonts, R.drawable.entiny_fonts, slug = "font") { FontsSettingsActivity() }
+            link(
+                R.string.InuIconReplacement, R.drawable.entiny_icon_pack,
+                value = { IconPackHelper.getActivePacksSummary() },
+                slug = "icon-replacement",
+                chevron = true,
+            ) { IconPacksActivity() }
+            choice(
+                InuConfig.NOTIFICATION_ICON, R.string.InuNotificationIcon,
+                listOf(R.string.InuNotificationIconTelegram, R.string.InuNotificationIconEntinygram, R.string.InuNotificationIconOldEntinygram),
+                values = intArrayOf(
+                    InuConfig.NotificationIconItem.TELEGRAM,
+                    InuConfig.NotificationIconItem.ENTINYGRAM,
+                    InuConfig.NotificationIconItem.OLD_ENTINYGRAM,
+                ),
+                onChange = { page -> page.showRestart() },
             )
         }
         section(R.string.InuLayout, R.string.InuTabletModeInfo) {
@@ -1438,62 +1536,8 @@ object Schemas {
         }
     }
 
-    val SLOP = schema("slop-features", R.string.InuSlopFeatures, R.drawable.entiny_ai_slop) {
-        notice(R.string.InuSlopFeaturesInfo)
+    val CLEANUP = schema("cleanup", R.string.InuCleanup, R.drawable.entiny_hide_clutter, R.string.InuRootInterface) {
         section {
-            link(R.string.InuProxyPage, R.drawable.entiny_proxy, slug = "proxy-open") { SchemaPageActivity(PROXY) }
-        }
-        section(R.string.InuAiFeatures) {
-            movedToPlugin("colored-online-dots", R.string.InuSlopOnlineDots, "presence-dots")
-            movedToPlugin("blocked-avatars", R.string.InuSlopBlockedAvatars, "blocked-avatars")
-        }
-    }
-
-    val ANNOYANCES = schema("annoyances", R.string.InuAnnoyances, R.drawable.entiny_hide_clutter) {
-        section {
-            link(R.string.InuRegexFilter, R.drawable.entiny_regex_filter, slug = "regex-filter-open") { RegexFilterSettingsActivity() }
-        }
-        section(R.string.InuAnnoyancesChats) {
-            group("hide-bottom-bar", R.string.InuHideBottomBar) { id ->
-                ExpandableBoolGroup(
-                    LocaleController.getString(R.string.InuHideBottomBar),
-                    listOf(
-                        ExpandableBoolGroup.Option(R.string.InuHideBottomBarJoined, InuConfig.HIDE_BOTTOM_BAR_JOINED),
-                        ExpandableBoolGroup.Option(R.string.InuHideBottomBarNonJoinedGroups, InuConfig.HIDE_BOTTOM_BAR_NON_JOINED_GROUPS),
-                        ExpandableBoolGroup.Option(R.string.InuHideBottomBarReplies, InuConfig.HIDE_BOTTOM_BAR_REPLIES),
-                        ExpandableBoolGroup.Option(R.string.InuHideBottomBarPinned, InuConfig.HIDE_BOTTOM_BAR_PINNED),
-                    ),
-                    sectionId = id,
-                )
-            }
-            toggle(InuConfig.HIDE_BOTTOM_BAR_NON_JOINED, R.string.InuHideJoinBar, R.string.InuHideJoinBarInfo)
-            group("hide-bot-slash", R.string.InuHideBotSlash) { id ->
-                ExpandableBoolGroup(
-                    LocaleController.getString(R.string.InuHideBotSlash),
-                    listOf(
-                        ExpandableBoolGroup.Option(R.string.InuHideBotSlashGroups, InuConfig.HIDE_BOT_SLASH_GROUPS),
-                        ExpandableBoolGroup.Option(R.string.InuHideBotSlashBots, InuConfig.HIDE_BOT_SLASH_BOTS),
-                    ),
-                    sectionId = id,
-                )
-            }
-            toggle(InuConfig.HIDE_BOT_WEBVIEW_INPUT, R.string.InuHideBotWebView)
-            toggle(InuConfig.HIDE_SEND_AS_PICKER, R.string.InuHideSendAsPicker, R.string.InuHideSendAsPickerInfo)
-            toggle(InuConfig.HIDE_CALL_ACTION_BUTTON, R.string.InuHideCallActionButton)
-            toggle(InuConfig.HIDE_REACTIONS_ENTRY, R.string.InuHideReactionEntry, R.string.InuHideReactionEntryInfo)
-        }
-        section {
-            group("customize-messages", R.string.InuCustomizeMessages) { id ->
-                ExpandableBoolGroup(
-                    LocaleController.getString(R.string.InuCustomizeMessages),
-                    listOf(
-                        ExpandableBoolGroup.Option(R.string.InuHideReplyBackground, InuConfig.HIDE_REPLY_BACKGROUND),
-                        ExpandableBoolGroup.Option(R.string.InuDisableReplyCustomColors, InuConfig.DISABLE_REPLY_CUSTOM_COLORS),
-                        ExpandableBoolGroup.Option(R.string.InuHideReplyBackgroundEmoji, InuConfig.HIDE_REPLY_BACKGROUND_EMOJI),
-                    ),
-                    sectionId = id,
-                )
-            }
             group("hide-stories", R.string.InuAnnoyancesStories, onChange = { page, _ -> page.notifyAllAccounts(NotificationCenter.storiesUpdated) }) { id ->
                 ExpandableBoolGroup(
                     LocaleController.getString(R.string.InuAnnoyancesStories),
@@ -1505,20 +1549,6 @@ object Schemas {
                         ExpandableBoolGroup.Option(R.string.InuHideProfileStoryButton, InuConfig.HIDE_PROFILE_STORY_BUTTON),
                         ExpandableBoolGroup.Option(R.string.InuHideProfileStoriesTab, InuConfig.HIDE_PROFILE_STORIES_TAB),
                         ExpandableBoolGroup.Option(R.string.InuHideProfileMenuArchivedStories, InuConfig.HIDE_PROFILE_MENU_ARCHIVED_STORIES),
-                    ),
-                    sectionId = id,
-                )
-            }
-            group("hide-profile", R.string.InuAnnoyancesProfile) { id ->
-                ExpandableBoolGroup(
-                    LocaleController.getString(R.string.InuAnnoyancesProfile),
-                    listOf(
-                        ExpandableBoolGroup.Option(R.string.InuHideStarsRating, InuConfig.HIDE_STARS_RATING),
-                        ExpandableBoolGroup.Option(R.string.InuHideVerificationBadge, InuConfig.HIDE_VERIFICATION_BADGE),
-                        ExpandableBoolGroup.Option(R.string.InuHideProfileColorfulBackground, InuConfig.HIDE_PROFILE_COLORFUL_BACKGROUND),
-                        ExpandableBoolGroup.Option(R.string.InuHideGiftsAroundAvatar, InuConfig.HIDE_GIFTS_AROUND_AVATAR),
-                        ExpandableBoolGroup.Option(R.string.InuHideProfileIcons, InuConfig.HIDE_PROFILE_ICONS),
-                        ExpandableBoolGroup.Option(R.string.InuHideProfileLiveActionsButton, InuConfig.HIDE_PROFILE_LIVE_ACTIONS_BUTTON),
                     ),
                     sectionId = id,
                 )
@@ -1608,7 +1638,6 @@ object Schemas {
             toggle(InuConfig.HIDE_CACHE_HINT, R.string.InuHideCacheHint)
             toggle(InuConfig.DISABLE_CONTACTS_PERMISSION_NAG, R.string.InuDisableContactsPermissionNag, R.string.InuDisableContactsPermissionNagInfo)
             toggle(InuConfig.DISABLE_LOCKSCREEN_PERMISSION_NAG, R.string.InuDisableLockscreenPermissionNag, R.string.InuDisableLockscreenPermissionNagInfo)
-            toggle(InuConfig.DISABLE_CALL_RATING, R.string.InuDisableCallRating, R.string.InuDisableCallRatingInfo)
             custom(
                 "clear-hints", R.string.InuClearHints,
                 build = { _, id -> UItem.asButton(id, LocaleController.getString(R.string.InuClearHints)) },

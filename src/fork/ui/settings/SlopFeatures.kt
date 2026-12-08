@@ -11,14 +11,7 @@ import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.AlertDialog
 
 internal object SlopFeatures {
-    fun SectionBuilder.movedToPlugin(slug: String, titleRes: Int, pluginSlug: String) {
-        custom(slug, titleRes,
-            build = { page, id -> page.mkSubPageButton(id, getString(titleRes)) },
-            click = { page, _ -> openPlugin(page, titleRes, pluginSlug) },
-        )
-    }
-
-    private fun openPlugin(page: SchemaPageActivity, titleRes: Int, pluginSlug: String) {
+    fun openPlugin(page: SettingsPageActivity, titleRes: Int, pluginSlug: String) {
         val context = page.parentActivity ?: return
         // #if PLUGINS
         val plugin = PluginManager.plugins().firstOrNull { it.manifest.declaredId == "entinygram.$pluginSlug" }

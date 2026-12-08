@@ -16,6 +16,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import desu.inugram.InuConfig
+import desu.inugram.SearchRegistry
 import desu.inugram.helpers.dialogs.MainTabsHelper
 import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.LocaleHelper
@@ -228,6 +229,10 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
         }
 
         items.add(UItem.asShadow(null))
+        items.add(UItem.asHeader(LocaleController.getString(R.string.InuPluginsMovedSection)))
+        items.add(mkSubPageButton(BUTTON_ONLINE_DOTS, LocaleController.getString(R.string.InuSlopOnlineDots)))
+        items.add(mkSubPageButton(BUTTON_BLOCKED_AVATARS, LocaleController.getString(R.string.InuSlopBlockedAvatars)))
+        items.add(UItem.asShadow(null))
         items.add(
             mkTwoLineCheckItem(
                 DEV_TOGGLE,
@@ -316,6 +321,8 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
             }
             BUTTON_LOAD -> launchLoad()
             BUTTON_REPOS -> presentFragment(MarketActivity())
+            BUTTON_ONLINE_DOTS -> SlopFeatures.openPlugin(this, R.string.InuSlopOnlineDots, "presence-dots")
+            BUTTON_BLOCKED_AVATARS -> SlopFeatures.openPlugin(this, R.string.InuSlopBlockedAvatars, "blocked-avatars")
             // plugin rows handle their own clicks (see PluginRow's background comment)
         }
     }
@@ -427,11 +434,31 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
         private val SAFE_MODE_BANNER = InuUtils.generateId()
         private val DEV_BANNER = InuUtils.generateId()
         private val DEV_TOGGLE = InuUtils.generateId()
+        private val BUTTON_ONLINE_DOTS = InuUtils.generateId()
+        private val BUTTON_BLOCKED_AVATARS = InuUtils.generateId()
         private const val MENU_COMPACT = 1
         private const val MENU_REMOVE_ALL = 2
         private const val MENU_REVIEW = 3
         private const val ITEM_BASE = 20000
         private const val REQ_LOAD = 31010
+
+        @JvmField
+        val PAGE = SearchRegistry.Page(
+            slug = "plugins",
+            aliases = Schemas.LEGACY_PAGE_SLUGS["plugins"].orEmpty(),
+            titleRes = R.string.InuPlugins,
+            iconRes = R.drawable.entiny_plugins,
+            factory = { PluginsActivity() },
+            autoCollect = false,
+            entries = listOf(
+                SearchRegistry.Entry("plugins-engine", R.string.InuPluginsEnableEngine, ENGINE_TOGGLE),
+                SearchRegistry.Entry("plugins-market", R.string.InuMarket, BUTTON_REPOS),
+                SearchRegistry.Entry("plugins-load", R.string.InuPluginsLoadFromDisk, BUTTON_LOAD),
+                SearchRegistry.Entry("plugins-dev-mode", R.string.InuPluginsDevMode, DEV_TOGGLE),
+                SearchRegistry.Entry("colored-online-dots", R.string.InuSlopOnlineDots, BUTTON_ONLINE_DOTS),
+                SearchRegistry.Entry("blocked-avatars", R.string.InuSlopBlockedAvatars, BUTTON_BLOCKED_AVATARS),
+            ),
+        )
     }
 }
 

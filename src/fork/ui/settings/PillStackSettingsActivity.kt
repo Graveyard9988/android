@@ -327,6 +327,7 @@ class PillStackSettingsActivity : SettingsPageActivity() {
             titleRes = R.string.InuPillStack,
             iconRes = R.drawable.outline_search_1_24,
             factory = ::PillStackSettingsActivity,
+            parentTitleRes = R.string.InuRootInterface,
             entries = listOf(
                 SearchRegistry.Entry("pill-stack-add-rate", R.string.InuPillStackAddRate, BUTTON_ADD_RATE,
                     visible = { InuConfig.PILL_STACK_ENABLED.value && RateInstances.canAddMore() },

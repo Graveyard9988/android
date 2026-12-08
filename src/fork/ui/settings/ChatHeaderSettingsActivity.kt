@@ -14,6 +14,18 @@ class ChatHeaderSettingsActivity : SettingsPageActivity() {
 
     private var previewCell: ChatHeaderPreviewCell? = null
 
+    private val centerTitlesGroup = ExpandableBoolGroup(
+        LocaleController.getString(R.string.InuCenterTitles),
+        listOf(
+            ExpandableBoolGroup.Option(R.string.InuCenterTitleDialogs, InuConfig.CENTER_TITLE_DIALOGS),
+            ExpandableBoolGroup.Option(R.string.InuCenterTitleChats, InuConfig.CENTER_TITLE_CHATS),
+            ExpandableBoolGroup.Option(R.string.InuCenterTitlePages, InuConfig.CENTER_TITLE_PAGES),
+        ),
+        sectionId = SECTION_CENTER_TITLES,
+    )
+
+    override val expandableGroups: List<ExpandableBoolGroup> get() = listOf(centerTitlesGroup)
+
     override fun getTitle(): CharSequence = LocaleController.getString(R.string.InuChatHeaderSettings)
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
@@ -95,6 +107,7 @@ class ChatHeaderSettingsActivity : SettingsPageActivity() {
         items.add(UItem.asShadow(null))
 
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuTitleText)))
+        centerTitlesGroup.addTo(items) { changed -> onCenterTitlesChanged(changed.map { it.config }) }
         items.add(
             mkTwoLineCheckItem(
                 TOGGLE_CHAT_TITLE_MARQUEE,
@@ -102,6 +115,25 @@ class ChatHeaderSettingsActivity : SettingsPageActivity() {
                 R.string.InuChatTitleMarqueeInfo,
                 InuConfig.CHAT_TITLE_MARQUEE.value,
                 experimental = true,
+            )
+        )
+        items.add(UItem.asShadow(null))
+
+        items.add(UItem.asHeader(LocaleController.getString(R.string.InuChatHeaderElements)))
+        items.add(
+            mkTwoLineCheckItem(
+                TOGGLE_HIDE_CALL_ACTION_BUTTON,
+                R.string.InuHideCallActionButton,
+                0,
+                InuConfig.HIDE_CALL_ACTION_BUTTON.value,
+            )
+        )
+        items.add(
+            mkTwoLineCheckItem(
+                TOGGLE_NOTIFY_BELL_IN_MENU,
+                R.string.InuNotifyBellInMenu,
+                R.string.InuNotifyBellInMenuInfo,
+                InuConfig.NOTIFY_BELL_IN_MENU.value,
             )
         )
         items.add(UItem.asShadow(null))
@@ -130,7 +162,18 @@ class ChatHeaderSettingsActivity : SettingsPageActivity() {
 
     }
 
+    private fun onCenterTitlesChanged(changed: List<InuConfig.BoolItem>) {
+        if (InuConfig.CENTER_TITLE_CHATS in changed && !InuConfig.CENTER_TITLE_CHATS.value) InuConfig.IOS_CHAT_HEADER.value = false
+        if (InuConfig.CENTER_TITLE_PAGES in changed) rebuildAll()
+        else if (InuConfig.CENTER_TITLE_DIALOGS in changed) softRebuild()
+        refreshAll()
+    }
+
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
+        if (centerTitlesGroup.handleClick(item, view) { opt ->
+            if (opt != null) onCenterTitlesChanged(listOf(opt.config))
+            else refreshAll()
+        }) return
         when (item.id) {
             TOGGLE_HIDE_CHAT_AVATAR -> {
                 view.updateSettingsCheck(InuConfig.HIDE_CHAT_AVATAR.toggle())
@@ -183,6 +226,10 @@ class ChatHeaderSettingsActivity : SettingsPageActivity() {
                 view.updateSettingsCheck(InuConfig.UNREAD_BADGE_ON_BACK_BUTTON_IOS.toggle())
                 refreshAll()
             }
+
+            TOGGLE_HIDE_CALL_ACTION_BUTTON -> view.updateSettingsCheck(InuConfig.HIDE_CALL_ACTION_BUTTON.toggle())
+
+            TOGGLE_NOTIFY_BELL_IN_MENU -> view.updateSettingsCheck(InuConfig.NOTIFY_BELL_IN_MENU.toggle())
         }
     }
 
@@ -202,6 +249,9 @@ class ChatHeaderSettingsActivity : SettingsPageActivity() {
         private val TOGGLE_CHAT_TITLE_MARQUEE = InuUtils.generateId()
         private val TOGGLE_UNREAD_BADGE_ON_BACK_BUTTON = InuUtils.generateId()
         private val TOGGLE_UNREAD_BADGE_ON_BACK_BUTTON_IOS = InuUtils.generateId()
+        private val SECTION_CENTER_TITLES = InuUtils.generateId()
+        private val TOGGLE_HIDE_CALL_ACTION_BUTTON = InuUtils.generateId()
+        private val TOGGLE_NOTIFY_BELL_IN_MENU = InuUtils.generateId()
 
         @JvmField
         val PAGE = SearchRegistry.Page(
@@ -209,8 +259,8 @@ class ChatHeaderSettingsActivity : SettingsPageActivity() {
             titleRes = R.string.InuChatHeaderSettings,
             iconRes = R.drawable.entiny_chat_header,
             factory = ::ChatHeaderSettingsActivity,
+            parentTitleRes = R.string.InuRootInterface,
             entries = listOf(
-                // entiny: slugs kept verbatim from AppearanceSettingsActivity so old deeplinks keep resolving
                 SearchRegistry.Entry("hide-chat-avatar", R.string.InuHideChatAvatar, TOGGLE_HIDE_CHAT_AVATAR),
                 SearchRegistry.Entry("center-title-right-avatar", R.string.InuCenterTitleRightAvatar, TOGGLE_CENTER_TITLE_RIGHT_AVATAR),
                 SearchRegistry.Entry("ios-chat-header", R.string.InuIosChatHeader, TOGGLE_IOS_CHAT_HEADER),
@@ -219,6 +269,9 @@ class ChatHeaderSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("ios-chat-header-avatar-static", R.string.InuIosChatHeaderAvatarStatic, TOGGLE_IOS_CHAT_HEADER_AVATAR_STATIC),
                 SearchRegistry.Entry("chat-header-no-pill", R.string.InuChatHeaderNoPill, TOGGLE_CHAT_HEADER_NO_PILL),
                 SearchRegistry.Entry("chat-title-marquee", R.string.InuChatTitleMarquee, TOGGLE_CHAT_TITLE_MARQUEE),
+                SearchRegistry.Entry("center-titles", R.string.InuCenterTitles, SECTION_CENTER_TITLES, Schemas.LEGACY_ENTRY_SLUGS["center-titles"].orEmpty()),
+                SearchRegistry.Entry("hide-call-action-button", R.string.InuHideCallActionButton, TOGGLE_HIDE_CALL_ACTION_BUTTON),
+                SearchRegistry.Entry("notify-bell-in-menu", R.string.InuNotifyBellInMenu, TOGGLE_NOTIFY_BELL_IN_MENU),
                 SearchRegistry.Entry("unread-badge-on-back-button", R.string.InuUnreadBadgeOnBackButton, TOGGLE_UNREAD_BADGE_ON_BACK_BUTTON),
                 SearchRegistry.Entry("unread-badge-on-back-button-ios", R.string.InuUnreadBadgeOnBackButtonIos, TOGGLE_UNREAD_BADGE_ON_BACK_BUTTON_IOS),
             ),

@@ -491,6 +491,7 @@ class BackupSettingsActivity : SettingsPageActivity(), NotificationCenter.Notifi
             titleRes = R.string.InuBackupSettings,
             iconRes = R.drawable.entiny_cloud,
             factory = ::BackupSettingsActivity,
+            parentTitleRes = R.string.InuRootSystem,
             entries = listOf(
                 SearchRegistry.Entry("cloud-sync-now", R.string.InuCloudSyncNow, BUTTON_SYNC_NOW),
                 SearchRegistry.Entry("cloud-restore", R.string.InuCloudRestore, BUTTON_RESTORE),

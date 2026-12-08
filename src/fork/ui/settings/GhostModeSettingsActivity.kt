@@ -100,6 +100,11 @@ class GhostModeSettingsActivity : SettingsPageActivity() {
         items.add(mkTwoLineCheckItem(TOGGLE_MARK_READ_LOCALLY, R.string.InuGhostMarkReadLocally, R.string.InuGhostMarkReadLocallyInfo, InuConfig.GHOST_MARK_READ_LOCALLY.value))
         items.add(mkTwoLineCheckItem(TOGGLE_HIDE_SEEN_MENTIONS, R.string.InuGhostHideSeenMentions, R.string.InuGhostHideSeenMentionsInfo, InuConfig.GHOST_HIDE_SEEN_MENTIONS.value))
         items.add(UItem.asShadow(null))
+
+        items.add(UItem.asHeader(LocaleController.getString(R.string.InuStalkerPresence)))
+        items.add(mkSubPageButton(BUTTON_PRESENCE_WATCH_LIST, R.drawable.entiny_watch_list, LocaleController.getString(R.string.InuPresenceWatchList)))
+        items.add(mkTwoLineCheckItem(TOGGLE_PRESENCE_LOGGER_NOTIFY, R.string.InuPresenceLoggerNotify, R.string.InuPresenceLoggerNotifyInfo, InuConfig.PRESENCE_LOGGER_NOTIFY.value))
+        items.add(UItem.asShadow(null))
     }
 
     // entiny: the main title listens for mainUserInfoChanged, chat list rows only rebind their ghost icon on updateInterfaces
@@ -211,6 +216,8 @@ class GhostModeSettingsActivity : SettingsPageActivity() {
                 setCellChecked(view, new)
                 parentActivity?.let { desu.inugram.helpers.ShortcutHelper.sync(it) }
             }
+            BUTTON_PRESENCE_WATCH_LIST -> presentFragment(PresenceWatchListSettingsActivity())
+            TOGGLE_PRESENCE_LOGGER_NOTIFY -> view.updateSettingsCheck(InuConfig.PRESENCE_LOGGER_NOTIFY.toggle())
         }
     }
 
@@ -234,6 +241,8 @@ class GhostModeSettingsActivity : SettingsPageActivity() {
         private val BUTTON_SILENT_SEND = InuUtils.generateId()
         private val TOGGLE_STORY_ALERT = InuUtils.generateId()
         private val TOGGLE_SCHEDULE_SEND = InuUtils.generateId()
+        private val BUTTON_PRESENCE_WATCH_LIST = InuUtils.generateId()
+        private val TOGGLE_PRESENCE_LOGGER_NOTIFY = InuUtils.generateId()
 
         @JvmField
         val PAGE = SearchRegistry.Page(
@@ -241,6 +250,7 @@ class GhostModeSettingsActivity : SettingsPageActivity() {
             titleRes = R.string.InuGhostMode,
             iconRes = R.drawable.entiny_ghost,
             factory = ::GhostModeSettingsActivity,
+            parentTitleRes = R.string.InuRootPrivacy,
             entries = listOf(
                 SearchRegistry.Entry("ghost-mode-master", R.string.InuGhostModeMaster, TOGGLE_MASTER),
                 SearchRegistry.Entry("ghost-mode-section", R.string.InuGhostMode, SECTION_GHOST_MODE),
@@ -262,6 +272,8 @@ class GhostModeSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("ghost-hide-app-bar-icon", R.string.InuGhostHideAppBarIcon, TOGGLE_HIDE_APP_BAR_ICON),
                 SearchRegistry.Entry("ghost-launcher-shortcut", R.string.InuGhostModeLauncherShortcut, TOGGLE_LAUNCHER_SHORTCUT),
                 SearchRegistry.Entry("ghost-chat-overrides", R.string.InuGhostOverrides, BUTTON_MANAGE_OVERRIDES),
+                SearchRegistry.Entry("presence-watch-list-open", R.string.InuPresenceWatchList, BUTTON_PRESENCE_WATCH_LIST),
+                SearchRegistry.Entry("presence-logger-notify", R.string.InuPresenceLoggerNotify, TOGGLE_PRESENCE_LOGGER_NOTIFY),
             ),
         )
     }

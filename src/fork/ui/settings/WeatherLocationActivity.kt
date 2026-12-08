@@ -127,6 +127,7 @@ class WeatherLocationActivity : SettingsPageActivity() {
             titleRes = R.string.InuWeatherLocation,
             iconRes = R.drawable.entiny_cloud,
             factory = ::WeatherLocationActivity,
+            parentTitleRes = R.string.InuRootInterface,
             entries = listOf(
                 SearchRegistry.Entry("weather-use-current-location", R.string.InuWeatherUseCurrentLocation, ROW_USE_CURRENT),
                 SearchRegistry.Entry("weather-select-on-map", R.string.InuWeatherSelectOnMap, ROW_SELECT_ON_MAP),

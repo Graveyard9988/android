@@ -130,6 +130,7 @@ class AiEditorSettingsActivity : AiTaskSettingsActivity(
             titleRes = R.string.InuAiEditorTitle,
             iconRes = R.drawable.entiny_ai_editor,
             factory = ::AiEditorSettingsActivity,
+            parentTitleRes = R.string.InuAiAndTranslator,
             entries = listOf(
                 SearchRegistry.Entry("ai-editor-button", R.string.InuAiEditorTitle, TOGGLE_ENABLED),
                 SearchRegistry.Entry("ai-editor-provider", R.string.InuAiFeatureProvider, BUTTON_PROVIDER),

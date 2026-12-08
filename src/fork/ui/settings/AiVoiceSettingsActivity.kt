@@ -49,12 +49,23 @@ class AiVoiceSettingsActivity : AiTaskSettingsActivity(
             )
         )
         items.add(UItem.asShadow(LocaleController.getString(R.string.InuAiTranscribePromptInfo)))
+
+        items.add(
+            mkTwoLineCheckItem(
+                TOGGLE_LOCAL_STT,
+                R.string.SpeechToTextOnDevice2,
+                0,
+                InuConfig.ENABLE_LOCAL_SPEECH_TO_TEXT.value,
+            )
+        )
+        items.add(UItem.asShadow(null))
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         if (onTaskClick(item.id)) return
         when (item.id) {
             TOGGLE_ENABLED -> view.updateSettingsCheck(InuConfig.AI_TRANSCRIBE_ENABLED.toggle())
+            TOGGLE_LOCAL_STT -> view.updateSettingsCheck(InuConfig.ENABLE_LOCAL_SPEECH_TO_TEXT.toggle())
             BUTTON_LANGUAGE -> showInputDialog(
                 this,
                 LocaleController.getString(R.string.InuAiTranscribeLanguage),
@@ -86,6 +97,7 @@ class AiVoiceSettingsActivity : AiTaskSettingsActivity(
         private val BUTTON_MODEL = InuUtils.generateId()
         private val BUTTON_LANGUAGE = InuUtils.generateId()
         private val BUTTON_PROMPT = InuUtils.generateId()
+        private val TOGGLE_LOCAL_STT = InuUtils.generateId()
 
         @JvmField
         val PAGE = SearchRegistry.Page(
@@ -93,12 +105,14 @@ class AiVoiceSettingsActivity : AiTaskSettingsActivity(
             titleRes = R.string.InuAiTranscribe,
             iconRes = R.drawable.entiny_voice_to_text,
             factory = ::AiVoiceSettingsActivity,
+            parentTitleRes = R.string.InuAiAndTranslator,
             entries = listOf(
                 SearchRegistry.Entry("ai-transcribe-enabled", R.string.InuAiTranscribe, TOGGLE_ENABLED),
                 SearchRegistry.Entry("ai-voice-provider", R.string.InuAiFeatureProvider, BUTTON_PROVIDER),
                 SearchRegistry.Entry("ai-voice-model", R.string.InuAiTranscribeModel, BUTTON_MODEL),
                 SearchRegistry.Entry("ai-transcribe-language", R.string.InuAiTranscribeLanguage, BUTTON_LANGUAGE),
                 SearchRegistry.Entry("ai-transcribe-prompt", R.string.InuAiTranscribePrompt, BUTTON_PROMPT),
+                SearchRegistry.Entry("enable-local-speech-to-text", R.string.SpeechToTextOnDevice2, TOGGLE_LOCAL_STT),
             ),
         )
     }

@@ -23,10 +23,10 @@
     <string name="InuAiAddProviderFirst">还没有可用的提供商。请先在“提供商”中添加。</string>
     <string name="InuAiAllowInsecure">允许不安全的 AI 端点</string>
     <string name="InuAiAllowInsecureInfo">当提供商不支持 TLS 时，通过纯 HTTP 发送 AI 请求。仅用于可信的本地网络——API 密钥和提示词将以未加密方式传输。</string>
-    <string name="InuAiAndTranslator">AI 与翻译</string>
+    <string name="InuAiAndTranslator">翻译与 AI</string>
     <string name="InuAiApiKeyHint">API 密钥</string>
     <string name="InuAiChatCustomInfo">任何兼容 OpenAI 的 API，例如 https://host/v1（也可填写完整的 /chat/completions 地址）。本地路由器可不填 API 密钥。</string>
-    <string name="InuAiChatTitle">AI 聊天</string>
+    <string name="InuAiChatTitle">AI</string>
     <string name="InuAiEditorButtonInfo">在消息输入框旁显示 AI 操作按钮，用于重写、续写、总结和修复文本。</string>
     <string name="InuAiEditorButtonSetupInfo">请先在 AI 服务中添加 API 密钥；此按钮在撰写消息时生效。</string>
     <string name="InuAiEditorTitle">AI 编辑器</string>
@@ -121,7 +121,6 @@
     <string name="InuAnimationSpeed">动画速度</string>
     <string name="InuAnimationSpeedInfo">注意：基于弹簧的动画（底部弹层、弹窗、部分过渡）和某些动画不受影响。</string>
     <string name="InuAnimationSpeedInstant">瞬间</string>
-    <string name="InuAnnoyances">烦人项</string>
     <string name="InuAnnoyancesAi">人工智能</string>
     <string name="InuAnnoyancesChannels">频道与推荐</string>
     <string name="InuAnnoyancesChats">聊天</string>
@@ -131,7 +130,7 @@
     <string name="InuAnnoyancesPremium">Telegram Premium</string>
     <string name="InuAnnoyancesProfile">个人资料</string>
     <string name="InuAnnoyancesStories">动态</string>
-    <string name="InuAntiDeletion">消息保存</string>
+    <string name="InuAntiDeletion">已删除与已编辑</string>
     <string name="InuAppFont">应用字体</string>
     <string name="InuAppFontInfo">整个应用界面使用的字体。只有自定义（导入的）字体才能设为应用字体。</string>
     <string name="InuAppFontStack">字体栈</string>
@@ -331,7 +330,7 @@
     <string name="InuBotTokenLoginHint">123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11</string>
     <string name="InuBotTokenLoginInfo">使用 @BotFather 的令牌以机器人身份登录，仅限 Bot API 能力。</string>
     <string name="InuBotTokenLoginTitle">机器人令牌</string>
-    <string name="InuBottomTabs">底部标签</string>
+    <string name="InuBottomTabs">底部栏</string>
     <string name="InuBottomTabsDisableProfileSwipe">禁用个人资料标签的上滑手势</string>
     <string name="InuBottomTabsDisableProfileSwipeInfo">仍可通过长按打开账号菜单。</string>
     <string name="InuBottomTabsHide">隐藏底部标签</string>
@@ -395,7 +394,7 @@
     <string name="InuCallRotation">旋转通话屏幕</string>
     <string name="InuCallRotationInfo">让通话屏幕跟随设备旋转，而不是固定为竖屏。布局针对竖屏设计，横屏下可能显得拥挤</string>
     <string name="InuCallsSection">通话</string>
-    <string name="InuCameraSound">相机与声音</string>
+    <string name="InuCameraSound">相机与视频消息</string>
     <string name="InuCategoryAppearance">设计</string>
     <string name="InuCenterTitleChats">聊天内的标题</string>
     <string name="InuCenterTitleDialogs">聊天列表标题</string>
@@ -461,7 +460,6 @@
     <string name="InuChatPreviewSheetInfo">长按头像即可在底部面板中阅读聊天。不会标记为已读、已听或已看</string>
     <string name="InuChatRememberAllReplies">记住所有点击过的回复</string>
     <string name="InuChats">聊天</string>
-    <string name="InuChatsAndMessages">聊天和消息</string>
     <string name="InuChatSnowflakes">聊天中的雪花</string>
     <string name="InuChatTitleMarquee">长标题跑马灯滚动</string>
     <string name="InuChatTitleMarqueeInfo">聊天页头标题与副标题、屏幕标题和资料名称放不下时自动滚动显示</string>
@@ -732,7 +730,6 @@
     <string name="InuDownloadDirectory">下载文件夹</string>
     <string name="InuDownloadDirectoryApplied">仅适用于新下载的文件</string>
     <string name="InuDownloadingStory">正在下载故事…</string>
-    <string name="InuDownloadsAndNetwork">下载与网络</string>
     <string name="InuDownloadStickerPackZip">以 ZIP 下载贴纸包</string>
     <string name="InuDrawerBackGesture">用返回手势打开抽屉</string>
     <string name="InuDrawerBackGestureInfo">从聊天列表左边缘向内滑动返回时打开抽屉，而不是退出应用。</string>
@@ -851,7 +848,7 @@
     <string name="InuForwardAllDone">已转发 %1$d 条消息</string>
     <string name="InuForwardAllStarted">正在转发消息…</string>
     <string name="InuForwardAllTitle">转发所有消息？</string>
-    <string name="InuForwardAndReplies">回复与转发</string>
+    <string name="InuForwardAndReplies">转发与回复</string>
     <string name="InuForwardChannel">受保护的转发</string>
     <string name="InuForwardHeaderMode">转发标题</string>
     <string name="InuForwardHeaderModeCompact">紧凑</string>
@@ -963,11 +960,10 @@
     <string name="InuHideBottomBarNonJoinedGroups">未加入的群组</string>
     <string name="InuHideBottomBarPinned">置顶消息</string>
     <string name="InuHideBottomBarReplies">回复</string>
-    <string name="InuHideBotWebView">隐藏机器人小程序</string>
     <string name="InuHideBusinessBotBanner">隐藏商务机器人横幅</string>
     <string name="InuHideBusinessBotBannerInfo">隐藏聊天上方的商务机器人面板。可在聊天菜单中启动或停止机器人</string>
     <string name="InuHideCacheHint">隐藏\"释放空间\"卡片</string>
-    <string name="InuHideCallActionButton">隐藏标题中的通话按钮</string>
+    <string name="InuHideCallActionButton">隐藏标题栏中的通话按钮</string>
     <string name="InuHideCaptionLimitUpsell">隐藏字幕限制推销</string>
     <string name="InuHideChannelRecommendations">隐藏聊天中的相似频道卡片</string>
     <string name="InuHideChannelShareButton">隐藏频道分享按钮</string>
@@ -1055,7 +1051,6 @@
     <string name="InuHideTitle">隐藏标题</string>
     <string name="InuHideTrendingStickers">隐藏热门贴纸</string>
     <string name="InuHideVerificationBadge">隐藏组织认证徽章</string>
-    <string name="InuHomeAndChatList">聊天列表与主屏幕</string>
     <string name="InuIconPackBundled">内置</string>
     <string name="InuIconPackByAuthor">作者 %1$s · %2$s</string>
     <string name="InuIconPackDelete">删除图标包</string>
@@ -1135,7 +1130,7 @@
     <string name="InuIosProfileLowercaseLabels">小写标签</string>
     <string name="InuIosProfileLowercaseLabelsInfo">像 iOS 一样使用小写按钮标签</string>
     <string name="InuIosProfileActionsFooter">会关闭 Material 资料操作按钮，反之亦然。</string>
-    <string name="InuIosSettingsInfo">标题居中、底部栏、输入框、聊天标题栏和 liquid glass。</string>
+    <string name="InuIosSettingsInfo">iOS 风格的聊天列表与消息菜单。</string>
     <string name="InuIosStyle">iOS 风格</string>
     <string name="InuJoinDate">加入于: %s</string>
     <string name="InuJumpToBeginning">跳到开头</string>
@@ -1371,13 +1366,13 @@
     <string name="InuMenuSlotDelete">删除 / 复制链接</string>
     <string name="InuMenuSlotEditForward">编辑 / 转发</string>
     <string name="InuMenuThemeToggle">切换主题</string>
-    <string name="InuMessageDesign">消息外观</string>
+    <string name="InuMessageDesign">消息</string>
     <string name="InuMessageDetails">详情</string>
     <string name="InuMessageEditorEmptyNotice">消息文本不能为空</string>
     <string name="InuMessageEditorPlaceholder">消息文本</string>
     <string name="InuMessageEditorTapToEdit">点按消息进行编辑</string>
     <string name="InuMessageHidden">消息已隐藏</string>
-    <string name="InuMessageInput">消息输入框</string>
+    <string name="InuMessageInput">输入栏</string>
     <string name="InuMessageMenuBottomGroup">快捷操作栏</string>
     <string name="InuMessageMenuBottomRow">显示快捷操作栏</string>
     <string name="InuMessageMenuBottomRowInfo">消息菜单中一个可触及的快捷操作栏。</string>
@@ -1921,8 +1916,6 @@
     <string name="InuPreviewSendFile">发送文件</string>
     <string name="InuPreviewSendPhoto">发送照片</string>
     <string name="InuPreviewSendVideo">发送视频</string>
-    <string name="InuPrivacyAndFreedom">隐私与自由</string>
-    <string name="InuProfileAndAccounts">个人资料与账号</string>
     <string name="InuProfileId">ID</string>
     <string name="InuProfileIdCopied">ID 已复制到剪贴板</string>
     <string name="InuProfileIdMode">在资料中显示 ID</string>
@@ -1971,7 +1964,6 @@
     <string name="InuWsTunnelInfo">通过 Telegram Web 端点连接，不使用第三方服务器。启用时会替代你的代理。</string>
     <string name="InuLeakGuard">阻止直接连接</string>
     <string name="InuLeakGuardInfo">额外请求只经由你的 SOCKS5 代理发送。可能导致媒体、预览和更新无法加载，如有内容加载不出来请关闭</string>
-    <string name="InuProxyRelatedHeader">相关设置</string>
     <string name="InuPingAllProxies">Ping 所有代理</string>
     <string name="InuDeleteFailedProxies">删除失效代理</string>
     <string name="InuDeleteFailedProxiesConfirm">确定要删除所有不可用的代理吗？</string>
@@ -2089,7 +2081,7 @@
     <string name="InuRestartNow">重启</string>
     <string name="InuRestartRequired">需要重启以应用更改</string>
     <string name="InuRestrictedContentMode">受保护的聊天</string>
-    <string name="InuRestrictedFeatures">受限功能</string>
+    <string name="InuRestrictedFeatures">解除限制</string>
     <string name="InuRootSystem">系统</string>
     <string name="InuRoundAudioBitrate">圆形视频音频码率</string>
     <string name="InuRoundAudioSource">圆形视频音频来源</string>
@@ -2481,8 +2473,6 @@
     <string name="InuPinLimitEnable">开启</string>
     <string name="InuLocalReactions">本地回应</string>
     <string name="InuLocalReactionsInfo">没有 Premium 也能给一条消息添加最多 3 个回应。Telegram 只接受一个，其余的只保存在本设备上，其他人看不到。</string>
-    <string name="InuSlopFeatures">已移除的功能</string>
-    <string name="InuSlopFeaturesInfo">不再符合 entinyGram 定位的功能。部分功能仍可单独使用。</string>
     <string name="InuSlopOnlineDots">彩色在线圆点</string>
     <string name="InuSlopMovedToPlugin">此功能可以通过 entinyGram 官方插件使用。</string>
     <string name="InuSlopPluginless">切换到支持插件的版本，即可安装 entinyGram 官方插件。</string>
@@ -2544,4 +2534,26 @@
     <string name="InuForwardProBots">机器人</string>
     <string name="InuForwardProQueued">转发已加入队列</string>
     <string name="InuForwardProInvalid">剩余文字为空、过长或无法作为副本发送。</string>
+    <string name="InuRootInterface">界面</string>
+    <string name="InuRootChats">聊天</string>
+    <string name="InuRootPrivacy">隐私</string>
+    <string name="InuStylePage">样式</string>
+    <string name="InuCleanup">界面清理</string>
+    <string name="InuProfilePage">个人资料</string>
+    <string name="InuChatHeaderElements">标题栏元素</string>
+    <string name="InuChatGestures">菜单与手势</string>
+    <string name="InuChatReactionsStickers">回应与贴纸</string>
+    <string name="InuChatLinksSearch">链接、搜索与地图</string>
+    <string name="InuChatFilters">过滤器</string>
+    <string name="InuMediaPhotosVideo">照片与视频</string>
+    <string name="InuMediaVoiceMusic">语音与音乐</string>
+    <string name="InuPrivacySecurity">密码与生物识别</string>
+    <string name="InuPrivacyAnonymity">匿名性</string>
+    <string name="InuNotificationsPage">通知</string>
+    <string name="InuDownloadsPage">下载</string>
+    <string name="InuPerformanceAndAnimations">性能与动画</string>
+    <string name="InuLogsAndDebug">日志与调试</string>
+    <string name="InuPluginsMovedSection">已移至插件</string>
+    <string name="InuHideBotWebViewDialogs">在聊天列表中隐藏机器人 Web App</string>
+    <string name="InuHideBotWebViewInput">在输入栏中隐藏机器人 Web App</string>
 </resources>

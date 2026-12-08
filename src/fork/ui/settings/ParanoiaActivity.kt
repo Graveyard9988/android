@@ -276,6 +276,7 @@ class ParanoiaActivity : SettingsPageActivity() {
             titleRes = R.string.InuParanoiaMode,
             iconRes = R.drawable.entiny_paranoia,
             factory = ::ParanoiaActivity,
+            parentTitleRes = R.string.InuRootPrivacy,
             entries = listOf(
                 SearchRegistry.Entry("paranoia-hide-stars", R.string.InuParanoiaHideStars, TOGGLE_HIDE_STARS),
                 SearchRegistry.Entry("paranoia-hide-gram", R.string.InuParanoiaHideGram, TOGGLE_HIDE_GRAM),
