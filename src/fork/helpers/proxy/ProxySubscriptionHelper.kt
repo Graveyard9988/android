@@ -70,6 +70,7 @@ object ProxySubscriptionHelper {
     private const val MAX_BODY = 512 * 1024
     private const val MIN_INTERVAL = 15 * 60 * 1000L
     private const val FIRST_DELAY = 8000L
+    private const val USER_AGENT = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36"
 
     @Volatile
     private var cache: MutableList<ProxySubscription>? = null
@@ -106,6 +107,8 @@ object ProxySubscriptionHelper {
         persist()
     }
 
+    private class Fetched(val sub: ProxySubscription, val parsed: Set<ProxySettings>?, val error: String?)
+
     // id == null refreshes every enabled subscription; onDone(added, error) runs on the ui thread
     fun refresh(id: String?, onDone: ((Int, String?) -> Unit)?) {
         if (!refreshing.compareAndSet(false, true)) {
@@ -116,81 +119,90 @@ object ProxySubscriptionHelper {
             load().filter { (id == null && it.enabled) || it.id == id }
         }
         Utilities.globalQueue.postRunnable {
-            var added = 0
-            var error: String? = null
-            for (sub in targets) {
+            val results = targets.map { sub ->
                 try {
-                    added += refreshOne(sub)
+                    Fetched(sub, parse(decode(fetch(sub.url))), null)
                 } catch (e: Throwable) {
                     val msg = e.message ?: e.javaClass.simpleName
-                    if (error == null) error = msg
-                    synchronized(this) { sub.lastError = msg }
                     FileLog.e("proxy subscription failed: " + sub.url + " " + msg)
+                    Fetched(sub, null, msg)
                 }
             }
-            synchronized(this) { persist() }
-            val total = added
-            val firstError = error
+            // entiny: the proxy ui reads SharedConfig.proxyList on the ui thread, so every change to it happens there
             AndroidUtilities.runOnUIThread {
-                if (total > 0) {
-                    NotificationCenter.getGlobalInstance()
-                        .postNotificationName(NotificationCenter.proxySettingsChanged)
+                var added = 0
+                var firstError: String? = null
+                try {
+                    synchronized(this) {
+                        for (r in results) {
+                            if (r.parsed != null) {
+                                added += applyResult(r.sub, r.parsed)
+                            } else {
+                                r.sub.lastError = r.error
+                                if (firstError == null) firstError = r.error
+                            }
+                        }
+                        persist()
+                    }
+                    if (added > 0) {
+                        NotificationCenter.getGlobalInstance()
+                            .postNotificationName(NotificationCenter.proxySettingsChanged)
+                    }
+                } finally {
+                    refreshing.set(false)
                 }
-                refreshing.set(false)
-                onDone?.invoke(total, firstError)
+                onDone?.invoke(added, firstError)
             }
         }
     }
 
-    // returns how many NEW proxies this subscription contributed to SharedConfig.proxyList
-    private fun refreshOne(sub: ProxySubscription): Int {
-        val text = decode(fetch(sub.url))
+    // an empty result is an error, so a 200 error page can never wipe the list in replace mode
+    private fun parse(text: String): Set<ProxySettings> {
         val parsed = linkedSetOf<ProxySettings>()
         for (raw in text.lineSequence()) {
-                val line = raw.trim()
-                if (line.isEmpty()) continue
-                val settings = ProxySettings.fromUri(Uri.parse(line)) ?: continue
-                if (settings.isValid) parsed.add(settings)
-            }
-
-            SharedConfig.loadProxyList()
-            val merge = ProxySubscriptionConfig.MERGE.value
-            synchronized(this) {
-                if (!merge) removeOwned(sub)
-                val known = SharedConfig.proxyList.mapTo(HashSet()) { it.settings }
-                val fresh = mutableListOf<SharedConfig.ProxyInfo>()
-                val newLinks = linkedSetOf<String>()
-                for (settings in parsed) {
-                    newLinks.add(settings.link)
-                    if (!known.add(settings)) continue
-                    fresh.add(SharedConfig.ProxyInfo(settings))
-                }
-                if (fresh.isNotEmpty()) {
-                    SharedConfig.proxyList.addAll(0, fresh)
-                    SharedConfig.saveProxyList()
-                }
-                if (merge) {
-                    sub.proxyLinks.addAll(newLinks)
-                } else {
-                    sub.proxyLinks.clear()
-                    sub.proxyLinks.addAll(newLinks)
-                }
-                sub.lastRefresh = System.currentTimeMillis()
-                sub.lastError = null
-                sub.lastCount = parsed.size
-                return fresh.size
-            }
+            val line = raw.trim()
+            if (line.isEmpty()) continue
+            val settings = ProxySettings.fromUri(Uri.parse(line)) ?: continue
+            if (settings.isValid) parsed.add(settings)
+        }
+        if (parsed.isEmpty()) throw IllegalStateException("no proxy links")
+        return parsed
     }
 
-    // delete proxies owned by this subscription and not shared with another one
-    private fun removeOwned(sub: ProxySubscription) {
+    // ui thread. returns how many NEW proxies this subscription contributed to SharedConfig.proxyList
+    private fun applyResult(sub: ProxySubscription, parsed: Set<ProxySettings>): Int {
+        SharedConfig.loadProxyList()
+        val merge = ProxySubscriptionConfig.MERGE.value
+        val links = parsed.mapTo(linkedSetOf()) { it.link }
+        // entiny: replace drops only owned proxies missing from the new list, so the proxy in use is never deleted and re-added
+        if (!merge) removeOwned(sub, links)
+        val known = SharedConfig.proxyList.mapTo(HashSet()) { it.settings }
+        val fresh = mutableListOf<SharedConfig.ProxyInfo>()
+        for (settings in parsed) {
+            if (!known.add(settings)) continue
+            fresh.add(SharedConfig.ProxyInfo(settings))
+        }
+        if (fresh.isNotEmpty()) {
+            SharedConfig.proxyList.addAll(0, fresh)
+            SharedConfig.saveProxyList()
+        }
+        if (!merge) sub.proxyLinks.clear()
+        sub.proxyLinks.addAll(links)
+        sub.lastRefresh = System.currentTimeMillis()
+        sub.lastError = null
+        sub.lastCount = parsed.size
+        return fresh.size
+    }
+
+    // delete proxies owned by this subscription, not shared with another one and not in keep
+    private fun removeOwned(sub: ProxySubscription, keep: Set<String> = emptySet()) {
         if (sub.proxyLinks.isEmpty()) return
         val others = HashSet<String>()
         for (s in load()) if (s.id != sub.id) others.addAll(s.proxyLinks)
         SharedConfig.loadProxyList()
         for (info in SharedConfig.proxyList.toList()) {
             val link = info.settings.link
-            if (link in sub.proxyLinks && link !in others) SharedConfig.deleteProxy(info)
+            if (link in sub.proxyLinks && link !in others && link !in keep) SharedConfig.deleteProxy(info)
         }
         sub.proxyLinks.clear()
     }
@@ -200,7 +212,7 @@ object ProxySubscriptionHelper {
         val resp = Http.request(
             url = url,
             method = "GET",
-            headers = mapOf("User-Agent" to "entinyGram-proxy-sub"),
+            headers = mapOf("User-Agent" to USER_AGENT),
             connectTimeout = CONNECT_TIMEOUT,
             readTimeout = READ_TIMEOUT,
         )
@@ -209,18 +221,20 @@ object ProxySubscriptionHelper {
         return resp.body
     }
 
-    // body is either links one per line, or a base64 blob of the same
+    // body is either links one per line, or a base64 blob of the same: standard alphabet first, then url-safe
     private fun decode(body: String): String {
         val trimmed = body.trim()
         if (looksLikeLinks(trimmed)) return trimmed
-        val compact = trimmed.replace("\n", "").replace("\r", "").replace(" ", "")
-        val flags = Base64.DEFAULT or Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING
-        val decoded = try {
-            String(Base64.decode(compact, flags), Charsets.UTF_8)
-        } catch (_: Throwable) {
-            null
+        val compact = trimmed.filterNot { it.isWhitespace() }
+        for (flags in intArrayOf(Base64.DEFAULT, Base64.URL_SAFE)) {
+            val decoded = try {
+                String(Base64.decode(compact, flags), Charsets.UTF_8)
+            } catch (ignored: Throwable) {
+                null
+            }
+            if (decoded != null && looksLikeLinks(decoded)) return decoded
         }
-        return if (decoded != null && looksLikeLinks(decoded)) decoded else trimmed
+        return trimmed
     }
 
     private fun looksLikeLinks(text: String) =

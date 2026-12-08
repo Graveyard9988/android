@@ -4,6 +4,7 @@ import android.text.InputType
 import desu.inugram.helpers.LocaleHelper
 import desu.inugram.ui.showInputDialog
 import org.telegram.messenger.LocaleController
+import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.BaseFragment
@@ -30,25 +31,67 @@ object ProxySubscriptionMenuHelper {
         if (subs.isEmpty()) {
             b.setMessage(LocaleController.getString(R.string.InuProxySubscriptionsEmpty))
         } else {
-            val items = subs.map { sub ->
+            val rows = ArrayList<CharSequence>()
+            rows.add(LocaleController.getString(R.string.InuProxySubscriptionRefreshAll))
+            for (sub in subs) {
                 val state = when {
                     sub.lastError != null -> LocaleController.getString(R.string.InuProxySubscriptionError)
                     sub.lastRefresh == 0L -> LocaleController.getString(R.string.InuProxySubscriptionNever)
                     else -> LocaleHelper.formatPluralString(R.plurals.InuProxyImported, sub.lastCount)
                 }
-                (sub.url + "\n" + state) as CharSequence
-            }.toTypedArray()
-            b.setItems(items) { _, idx ->
-                subs.getOrNull(idx)?.let { showItemActions(fragment, it.id, it.url) }
+                rows.add(sub.url + "\n" + state)
+            }
+            b.setItems(rows.toTypedArray()) { _, idx ->
+                if (idx == 0) doRefresh(fragment, null)
+                else subs.getOrNull(idx - 1)?.let { showItemActions(fragment, it.id, it.url) }
             }
         }
         b.setPositiveButton(LocaleController.getString(R.string.InuProxySubscriptionAdd)) { _, _ ->
             showAddDialog(fragment)
         }
-        b.setNeutralButton(LocaleController.getString(R.string.InuProxySubscriptionRefreshAll)) { _, _ ->
-            doRefresh(fragment, null)
+        b.setNeutralButton(LocaleController.getString(R.string.InuProxySubscriptionSettings)) { _, _ ->
+            showSettings(fragment)
         }
         b.setNegativeButton(LocaleController.getString(R.string.Close), null)
+        fragment.showDialog(b.create())
+    }
+
+    private val intervals = intArrayOf(1, 3, 6, 12, 24)
+
+    private fun showSettings(fragment: BaseFragment) {
+        val activity = fragment.parentActivity ?: return
+        val merge = ProxySubscriptionConfig.MERGE.value
+        val auto = ProxySubscriptionConfig.AUTO.value
+        val hours = ProxySubscriptionConfig.INTERVAL_H.value
+        val rows = arrayOf<CharSequence>(
+            LocaleController.formatString(
+                R.string.InuProxySubscriptionModeRow,
+                LocaleController.getString(if (merge) R.string.InuProxySubscriptionModeMerge else R.string.InuProxySubscriptionModeReplace),
+            ),
+            LocaleController.formatString(
+                R.string.InuProxySubscriptionAutoRow,
+                LocaleController.getString(if (auto) R.string.InuProxySubscriptionOn else R.string.InuProxySubscriptionOff),
+            ),
+            LocaleController.formatString(R.string.InuProxySubscriptionIntervalRow, hours),
+        )
+        val b = AlertDialog.Builder(activity)
+        b.setTitle(LocaleController.getString(R.string.InuProxySubscriptionSettings))
+        b.setItems(rows) { _, which ->
+            when (which) {
+                0 -> ProxySubscriptionConfig.MERGE.value = !merge
+                1 -> {
+                    ProxySubscriptionConfig.AUTO.value = !auto
+                    ProxySubscriptionHelper.onAutoSettingsChanged()
+                }
+                2 -> {
+                    val next = intervals.firstOrNull { it > hours } ?: intervals.first()
+                    ProxySubscriptionConfig.INTERVAL_H.value = next
+                    ProxySubscriptionHelper.onAutoSettingsChanged()
+                }
+            }
+            showSettings(fragment)
+        }
+        b.setNegativeButton(LocaleController.getString(R.string.Close)) { _, _ -> showList(fragment) }
         fragment.showDialog(b.create())
     }
 
@@ -92,15 +135,25 @@ object ProxySubscriptionMenuHelper {
         val b = AlertDialog.Builder(activity)
         b.setTitle(LocaleController.getString(R.string.InuProxySubscriptionRemove))
         b.setMessage(LocaleController.getString(R.string.InuProxySubscriptionRemoveConfirm))
-        b.setPositiveButton(LocaleController.getString(R.string.Remove)) { _, _ ->
-            ProxySubscriptionHelper.remove(id, true)
-            BulletinFactory.of(fragment).createSimpleBulletin(
-                R.raw.contact_check,
-                LocaleController.getString(R.string.InuProxySubscriptionRemoved)
-            ).show()
+        b.setPositiveButton(LocaleController.getString(R.string.InuProxySubscriptionRemoveProxies)) { _, _ ->
+            removeSubscription(fragment, id, true)
+        }
+        b.setNeutralButton(LocaleController.getString(R.string.InuProxySubscriptionKeepProxies)) { _, _ ->
+            removeSubscription(fragment, id, false)
         }
         b.setNegativeButton(LocaleController.getString(R.string.Cancel), null)
         fragment.showDialog(b.create())
+    }
+
+    private fun removeSubscription(fragment: BaseFragment, id: String, dropProxies: Boolean) {
+        ProxySubscriptionHelper.remove(id, dropProxies)
+        if (dropProxies) {
+            NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxySettingsChanged)
+        }
+        BulletinFactory.of(fragment).createSimpleBulletin(
+            R.raw.contact_check,
+            LocaleController.getString(R.string.InuProxySubscriptionRemoved)
+        ).show()
     }
 
     private fun doRefresh(fragment: BaseFragment, id: String?) {

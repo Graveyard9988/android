@@ -267,6 +267,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE169 | fast resend login code | removed | skipped the login code countdown; dropped in the settings refactor (2026-10-01) |
 | FE170 | delete failed proxies action | removed | dropped after the translator audit commit (2026-09-19) |
 | FE188 | android 7 support | active | the app installs and runs on Android 7.0 and 7.1; plugins still need Android 8 |
+| FE190 | proxy subscriptions | active | add MTProto proxy subscription urls (plain text or base64) from the proxy list menu, refresh by hand or on a timer, merge or replace mode, keep or remove the proxies when a subscription is deleted, off by default; adapted from mei-mei |
 
 ### debloat & premium noise
 
