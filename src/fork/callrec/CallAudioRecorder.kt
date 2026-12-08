@@ -2,7 +2,10 @@ package desu.inugram.callrec
 
 import android.media.MediaCodec
 import android.media.MediaCodecInfo
+import android.media.MediaCodecList
 import android.media.MediaFormat
+import android.media.MediaMuxer
+import android.os.Build
 import android.os.SystemClock
 import org.telegram.messenger.FileLog
 import java.io.BufferedOutputStream
@@ -16,6 +19,7 @@ class CallAudioRecorder(
     private val partial: File,
     private val finalFileFor: (extension: String) -> File,
     private val isMicMuted: () -> Boolean,
+    private val opus: Boolean = false,
 ) : CallAudioTap.Sink {
     interface AacSink {
         fun onAacFormat(format: MediaFormat)
@@ -48,19 +52,56 @@ class CallAudioRecorder(
 
     val durationMs: Long get() = producedFrames * 1000 / SAMPLE_RATE
 
+    private val pauseLock = Any()
+    private var pausedAtNs = 0L
+    private var pausedTotalNs = 0L
+
+    @Volatile var paused = false
+        private set
+
+    private var muxer: MediaMuxer? = null
+    private var muxerTrack = -1
+    private var muxerStarted = false
+
+    fun pause() {
+        synchronized(pauseLock) {
+            if (!running || paused) return
+            pausedAtNs = SystemClock.elapsedRealtimeNanos()
+            paused = true
+        }
+    }
+
+    fun resume() {
+        synchronized(pauseLock) {
+            if (!paused) return
+            pausedTotalNs += SystemClock.elapsedRealtimeNanos() - pausedAtNs
+            paused = false
+        }
+    }
+
+    fun pausedNs(): Long = synchronized(pauseLock) {
+        pausedTotalNs + if (paused) SystemClock.elapsedRealtimeNanos() - pausedAtNs else 0L
+    }
+
+    private fun clockNs(): Long = synchronized(pauseLock) {
+        val raw = SystemClock.elapsedRealtimeNanos()
+        raw - pausedTotalNs - if (paused) raw - pausedAtNs else 0L
+    }
+
     override fun onMic(buffer: ByteBuffer, bytes: Int, sampleRate: Int, channels: Int) {
-        if (!running) return
+        if (!running || paused) return
         micConverter.feed(buffer, bytes, channels, sampleRate, mic)
     }
 
     override fun onPlayout(buffer: ByteBuffer, bytes: Int, sampleRate: Int, channels: Int) {
-        if (!running) return
+        if (!running || paused) return
         playoutConverter.feed(buffer, bytes, channels, sampleRate, playout)
     }
 
     fun start() {
         check(thread == null) { "started twice" }
-        val out = BufferedOutputStream(FileOutputStream(partial), 64 * 1024)
+        val out = if (opus) null else BufferedOutputStream(FileOutputStream(partial), 64 * 1024)
+        if (opus) muxer = MediaMuxer(partial.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_OGG)
         synchronized(writing) { writing.add(partial.absolutePath) }
         running = true
         CallAudioTap.attach(this)
@@ -72,9 +113,10 @@ class CallAudioRecorder(
                 failure = e.javaClass.simpleName
                 running = false
                 try {
-                    out.close()
+                    out?.close()
                 } catch (ignored: Exception) {
                 }
+                releaseMuxer()
                 return@Thread
             }
             work(codec, out)
@@ -85,13 +127,41 @@ class CallAudioRecorder(
     }
 
     private fun createEncoder(): MediaCodec {
-        val codec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC)
-        val format = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_AAC, SAMPLE_RATE, 1)
-        format.setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC)
-        format.setInteger(MediaFormat.KEY_BIT_RATE, BIT_RATE)
+        val mime = if (opus) MediaFormat.MIMETYPE_AUDIO_OPUS else MediaFormat.MIMETYPE_AUDIO_AAC
+        val codec = MediaCodec.createEncoderByType(mime)
+        val format = MediaFormat.createAudioFormat(mime, SAMPLE_RATE, 1)
+        if (opus) {
+            format.setInteger(MediaFormat.KEY_BIT_RATE, OPUS_BIT_RATE)
+        } else {
+            format.setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC)
+            format.setInteger(MediaFormat.KEY_BIT_RATE, BIT_RATE)
+        }
         format.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, CHUNK_FRAMES * 2 * 4)
         codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
         return codec
+    }
+
+    private fun startMuxer(format: MediaFormat) {
+        val m = muxer ?: return
+        muxerTrack = m.addTrack(format)
+        m.start()
+        muxerStarted = true
+    }
+
+    private fun releaseMuxer() {
+        val m = muxer ?: return
+        muxer = null
+        try {
+            if (muxerStarted) m.stop()
+        } catch (e: Throwable) {
+            FileLog.e(e)
+            failure = failure ?: e.javaClass.simpleName
+        }
+        muxerStarted = false
+        try {
+            m.release()
+        } catch (ignored: Exception) {
+        }
     }
 
     fun stop(videoFile: File?, onDone: (Result) -> Unit) {
@@ -122,6 +192,17 @@ class CallAudioRecorder(
             videoFile?.delete()
             return Result.Nothing
         }
+        if (opus) {
+            val target = finalFileFor(CallRecordingStorage.OPUS_EXTENSION)
+            return if (partial.renameTo(target)) {
+                CallRecordingStorage.rememberDuration(target, duration)
+                Result.Saved(target, duration)
+            } else {
+                target.delete()
+                partial.delete()
+                Result.Failed("rename")
+            }
+        }
         if (videoFile != null && videoFile.length() > 0) {
             val target = finalFileFor("mp4")
             if (videoFile.renameTo(target)) {
@@ -149,7 +230,7 @@ class CallAudioRecorder(
         }
     }
 
-    private fun work(codec: MediaCodec, out: BufferedOutputStream) {
+    private fun work(codec: MediaCodec, out: BufferedOutputStream?) {
         val info = MediaCodec.BufferInfo()
         val pcm = ByteBuffer.allocateDirect(CHUNK_FRAMES * 2).order(ByteOrder.LITTLE_ENDIAN)
         val mixed = ShortArray(CHUNK_FRAMES)
@@ -164,7 +245,12 @@ class CallAudioRecorder(
                     } catch (ignored: InterruptedException) {
                     }
                 }
-                val now = SystemClock.elapsedRealtimeNanos()
+                if (paused && !stopRequested) {
+                    mic.drop(mic.available())
+                    playout.drop(playout.available())
+                    continue
+                }
+                val now = clockNs()
                 if (startedAt < 0) {
                     if (mic.available() == 0 && playout.available() == 0) {
                         if (stopRequested) break
@@ -199,8 +285,8 @@ class CallAudioRecorder(
         } finally {
             running = false
             try {
-                out.flush()
-                out.close()
+                out?.flush()
+                out?.close()
             } catch (ignored: Exception) {
             }
             try {
@@ -211,6 +297,7 @@ class CallAudioRecorder(
                 codec.release()
             } catch (ignored: Exception) {
             }
+            releaseMuxer()
         }
     }
 
@@ -232,7 +319,7 @@ class CallAudioRecorder(
         }
     }
 
-    private fun encode(codec: MediaCodec, info: MediaCodec.BufferInfo, out: BufferedOutputStream, pcm: ByteBuffer, samples: ShortArray, n: Int, end: Boolean) {
+    private fun encode(codec: MediaCodec, info: MediaCodec.BufferInfo, out: BufferedOutputStream?, pcm: ByteBuffer, samples: ShortArray, n: Int, end: Boolean) {
         var queued = false
         while (!queued) {
             val index = codec.dequeueInputBuffer(CODEC_TIMEOUT_US)
@@ -258,7 +345,7 @@ class CallAudioRecorder(
 
     private fun presentationUs(): Long = producedFrames * 1_000_000L / SAMPLE_RATE
 
-    private fun drain(codec: MediaCodec, info: MediaCodec.BufferInfo, out: BufferedOutputStream, untilEnd: Boolean) {
+    private fun drain(codec: MediaCodec, info: MediaCodec.BufferInfo, out: BufferedOutputStream?, untilEnd: Boolean) {
         val header = ByteArray(ADTS_HEADER)
 
         var waits = 0
@@ -268,7 +355,7 @@ class CallAudioRecorder(
                 if (untilEnd && ++waits <= 30) continue else return
             }
             if (index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
-                aacSink?.onAacFormat(codec.outputFormat)
+                if (opus) startMuxer(codec.outputFormat) else aacSink?.onAacFormat(codec.outputFormat)
                 continue
             }
             if (index < 0) continue
@@ -276,16 +363,20 @@ class CallAudioRecorder(
             if (buffer != null && info.size > 0 && (info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0) {
                 buffer.position(info.offset)
                 buffer.limit(info.offset + info.size)
-                adtsHeader(header, info.size + ADTS_HEADER)
-                out.write(header)
-                val bytes = ByteArray(info.size)
-                buffer.get(bytes)
-                out.write(bytes)
-                aacSink?.let { sink ->
-                    val copy = ByteBuffer.wrap(bytes)
-                    val ci = MediaCodec.BufferInfo()
-                    ci.set(0, bytes.size, info.presentationTimeUs, info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM.inv())
-                    sink.onAacFrame(copy, ci)
+                if (opus) {
+                    if (muxerStarted) muxer?.writeSampleData(muxerTrack, buffer, info)
+                } else {
+                    adtsHeader(header, info.size + ADTS_HEADER)
+                    out?.write(header)
+                    val bytes = ByteArray(info.size)
+                    buffer.get(bytes)
+                    out?.write(bytes)
+                    aacSink?.let { sink ->
+                        val copy = ByteBuffer.wrap(bytes)
+                        val ci = MediaCodec.BufferInfo()
+                        ci.set(0, bytes.size, info.presentationTimeUs, info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM.inv())
+                        sink.onAacFrame(copy, ci)
+                    }
                 }
             }
             codec.releaseOutputBuffer(index, false)
@@ -306,6 +397,7 @@ class CallAudioRecorder(
     companion object {
         const val SAMPLE_RATE = 48_000
         private const val BIT_RATE = 64_000
+        private const val OPUS_BIT_RATE = 32_000
         private const val CHANNELS = 1
         private const val AAC_LC = 2
         private const val FREQ_INDEX_48K = 3
@@ -324,6 +416,17 @@ class CallAudioRecorder(
         private val writing: MutableSet<String> = Collections.synchronizedSet(HashSet())
 
         fun isWriting(file: File): Boolean = synchronized(writing) { writing.contains(file.absolutePath) }
+
+        fun opusAvailable(): Boolean {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
+            return try {
+                MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.any { codec ->
+                    codec.isEncoder && codec.supportedTypes.any { it.equals(MediaFormat.MIMETYPE_AUDIO_OPUS, ignoreCase = true) }
+                }
+            } catch (e: Throwable) {
+                false
+            }
+        }
     }
 }
 
