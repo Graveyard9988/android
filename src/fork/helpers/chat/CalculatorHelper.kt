@@ -11,7 +11,7 @@ import kotlin.math.floor
 import kotlin.math.ln
 import kotlin.math.log10
 import kotlin.math.pow
-import kotlin.math.round
+import kotlin.math.sign
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.math.tan
@@ -130,7 +130,7 @@ object CalculatorHelper {
                 "sin" -> ::sin
                 "cos" -> ::cos
                 "tan" -> ::tan
-                "round" -> ::round
+                "round" -> { x -> sign(x) * floor(abs(x) + 0.5) }
                 "floor" -> ::floor
                 "ceil" -> ::ceil
                 else -> throw Invalid()

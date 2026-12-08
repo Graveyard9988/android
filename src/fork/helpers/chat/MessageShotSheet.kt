@@ -1,11 +1,14 @@
 package desu.inugram.helpers.chat
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Rect
 import android.graphics.drawable.BitmapDrawable
+import android.os.Build
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
@@ -13,6 +16,7 @@ import android.widget.ScrollView
 import androidx.core.content.FileProvider
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
+import org.telegram.messenger.BuildVars
 import org.telegram.messenger.FileLog
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MediaController
@@ -60,7 +64,9 @@ class MessageShotSheet(
         scroll.addView(column, LayoutHelper.createScroll(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP))
 
         val shareButton = button(LocaleController.getString(R.string.ShareFile), true) { export(::share) }
-        val saveButton = button(LocaleController.getString(R.string.SaveToGallery), false) { export(::saveToGallery) }
+        val saveButton = button(LocaleController.getString(R.string.SaveToGallery), false) {
+            if (canWriteGallery()) export(::saveToGallery)
+        }
 
         val root = object : LinearLayout(context) {
             override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -145,6 +151,14 @@ class MessageShotSheet(
             FileLog.e(e)
             fail()
         }
+    }
+
+    private fun canWriteGallery(): Boolean {
+        val activity = fragment.parentActivity ?: return false
+        if (Build.VERSION.SDK_INT > 28 && !BuildVars.NO_SCOPED_STORAGE) return true
+        if (activity.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED) return true
+        activity.requestPermissions(arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE), 4)
+        return false
     }
 
     private fun saveToGallery(file: File) {

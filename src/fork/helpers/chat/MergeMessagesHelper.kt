@@ -73,6 +73,8 @@ object MergeMessagesHelper {
         val part = Part(params.message, copyEntities(params.entities))
         val active = chains[key]
         val chain = active ?: run {
+            // entiny: a merge has no pending bubble, offline the typed text would just vanish
+            if (!isOnline(account)) return false
             val target = findTarget(key) ?: return false
             Chain(
                 key, target.id, target.messageOwner.message, copyEntities(target.messageOwner.entities),
@@ -121,6 +123,11 @@ object MergeMessagesHelper {
         val chat = controller.getChat(-dialogId) ?: return false
         if (chat.left || chat.kicked || ChatObject.isMonoForum(chat)) return false
         return !ChatObject.isChannel(chat) || chat.megagroup
+    }
+
+    private fun isOnline(account: Int): Boolean {
+        val state = ConnectionsManager.getInstance(account).connectionState
+        return state == ConnectionsManager.ConnectionStateConnected || state == ConnectionsManager.ConnectionStateUpdating
     }
 
     private fun lastMessage(key: ThreadKey): MessageObject? =
