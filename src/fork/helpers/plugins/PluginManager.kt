@@ -1,6 +1,7 @@
 package desu.inugram.helpers.plugins
 
 import android.content.Context
+import android.os.Build
 import android.os.SystemClock
 import desu.inugram.InuConfig
 import desu.inugram.core.plugins.FsQuota
@@ -119,7 +120,11 @@ object PluginManager {
     // the plugins page and an info page can be mounted at once, and the revealed fragment resumes before the other pauses
     private val changeListeners = CopyOnWriteArrayList<() -> Unit>()
 
+    // entiny: the engine needs android 8 classes, older devices run without it
+    val isSupported: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+
     fun init(context: Context) {
+        if (!isSupported && InuConfig.PLUGINS_ENABLED.value) InuConfig.PLUGINS_ENABLED.toggle()
         if (!isEngineEnabled()) return
         startHosting(context)
     }
@@ -139,7 +144,7 @@ object PluginManager {
 
     /** the plugins page needs this with the engine disabled too */
     fun ensureLoaded() {
-        if (loaded) return
+        if (loaded || !isSupported) return
         loaded = true
         val stored = PluginStore.load()
         plugins.addAll(stored.orEmpty())
@@ -249,6 +254,7 @@ object PluginManager {
     }
 
     fun toggleEngine(): Boolean {
+        if (!isSupported) return false
         val enabled = InuConfig.PLUGINS_ENABLED.toggle()
         ApplicationLoader.applicationContext?.let { ShortcutHelper.sync(it) }
         if (enabled) ApplicationLoader.applicationContext?.let { startHosting(it) }
@@ -460,6 +466,7 @@ object PluginManager {
     /** also the install flow's gate. `@plugin-api` reads like minSdkVersion: a shipped level never breaks */
     @JvmOverloads
     fun incompatibility(manifest: PluginManifest, checkDependencies: Boolean = true): String? {
+        if (!isSupported) return getString(R.string.InuPluginsErrorAndroidVersion)
         val wanted = manifest.pluginApi
         if (wanted != null && wanted > PLUGIN_API_VERSION) {
             return formatString(R.string.InuPluginsErrorApiVersion, wanted, PLUGIN_API_VERSION)

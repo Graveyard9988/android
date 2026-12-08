@@ -1,12 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt">
-    <background>
-        <aapt:attr name="android:drawable">
-            <color android:color="#58A3DD" />
-        </aapt:attr>
-    </background>
-    <foreground>
+    <item
+        android:width="48dp"
+        android:height="48dp">
+        <shape android:shape="oval">
+            <solid android:color="#58A3DD" />
+        </shape>
+    </item>
+    <item
+        android:width="80dp"
+        android:height="80dp"
+        android:bottom="-16dp"
+        android:left="-16dp"
+        android:right="-16dp"
+        android:top="-16dp">
         <aapt:attr name="android:drawable">
             <vector
                 android:width="108dp"
@@ -28,5 +36,5 @@
                 </group>
             </vector>
         </aapt:attr>
-    </foreground>
-</adaptive-icon>
+    </item>
+</layer-list>

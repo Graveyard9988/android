@@ -118,6 +118,7 @@ object PhotoViewerHelper {
     }
 
     private fun setHdrMode(viewer: PhotoViewer, enabled: Boolean) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val params = viewer.windowLayoutParams ?: return
         if (enabled) {
             if (params.colorMode == ActivityInfo.COLOR_MODE_HDR) return

@@ -72,13 +72,17 @@ object FontLibrary {
             }
 
             val base: Typeface = try {
-                val builder = Typeface.Builder(file).setTtcIndex(pick.ttcIndex)
-                if (pick.variable && pick.wghtMin != pick.wghtMax) {
-                    val w = weight.coerceIn(pick.wghtMin, pick.wghtMax)
-                    builder.setFontVariationSettings("'wght' $w")
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) builder.setWeight(w)
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+                    Typeface.createFromFile(file)
+                } else {
+                    val builder = Typeface.Builder(file).setTtcIndex(pick.ttcIndex)
+                    if (pick.variable && pick.wghtMin != pick.wghtMax) {
+                        val w = weight.coerceIn(pick.wghtMin, pick.wghtMax)
+                        builder.setFontVariationSettings("'wght' $w")
+                        builder.setWeight(w)
+                    }
+                    builder.build()
                 }
-                builder.build()
             } catch (e: Throwable) {
                 FileLog.e("$TAG: resolve: Typeface.Builder threw for ${file.name} (family=$id)", e)
                 return null
@@ -156,11 +160,15 @@ object FontLibrary {
             val seen = HashSet<String>()
             return faces.filter { seen.add(faceLabel(it)) }.map { f ->
                 val tf = try {
-                    val b = Typeface.Builder(faceFile(f)).setTtcIndex(f.ttcIndex)
-                    if (f.variable && f.wghtMin != f.wghtMax) {
-                        b.setFontVariationSettings("'wght' ${f.weight.coerceIn(f.wghtMin, f.wghtMax)}")
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+                        Typeface.createFromFile(faceFile(f))
+                    } else {
+                        val b = Typeface.Builder(faceFile(f)).setTtcIndex(f.ttcIndex)
+                        if (f.variable && f.wghtMin != f.wghtMax) {
+                            b.setFontVariationSettings("'wght' ${f.weight.coerceIn(f.wghtMin, f.wghtMax)}")
+                        }
+                        b.build()
                     }
-                    b.build()
                 } catch (e: Throwable) {
                     FileLog.e("$TAG: faceInfos: Typeface.Builder failed for ${f.file} (family=$id)", e)
                     null

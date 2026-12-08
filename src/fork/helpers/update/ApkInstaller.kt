@@ -74,7 +74,7 @@ object ApkInstaller {
     fun installFromFile(activity: Activity, apk: File) {
         if (!apk.exists()) return
         if (dialog?.isShowing == true) return
-        if (!activity.packageManager.canRequestPackageInstalls()) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !activity.packageManager.canRequestPackageInstalls()) {
             AlertsCreator.createApkRestrictedDialog(activity, null).show()
             return
         }

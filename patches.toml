@@ -3629,3 +3629,8 @@ message = "Merge consecutive own messages by editing the last one."
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-08T01:52:19+02:00"
 message = "Skip kept messages when channel history is checked for missing rows."
+
+[patches."build/min-sdk-24.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-08T10:04:26+02:00"
+message = "Lower the minimum Android version to 7 and bring desugaring back."

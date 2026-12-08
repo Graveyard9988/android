@@ -8,9 +8,11 @@ import android.graphics.Outline
 import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.Region
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
+import android.os.Build
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -81,7 +83,12 @@ object NonIslandHelper {
         dimHolePath.rewind()
         dimHoleRectF.set(dimHoleRect)
         dimHolePath.addRoundRect(dimHoleRectF, radius, radius, Path.Direction.CW)
-        canvas.clipOutPath(dimHolePath)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            canvas.clipOutPath(dimHolePath)
+        } else {
+            @Suppress("DEPRECATION")
+            canvas.clipPath(dimHolePath, Region.Op.DIFFERENCE)
+        }
     }
 
     @JvmStatic

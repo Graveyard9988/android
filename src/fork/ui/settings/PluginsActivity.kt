@@ -286,6 +286,10 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
             ENGINE_TOGGLE -> {
                 // the switch has to animate before the rebind below sets it non-animated: an
                 // already-checked Switch ignores the second setChecked, so the animation survives
+                if (!PluginManager.isSupported) {
+                    BulletinFactory.of(this).createErrorBulletin(LocaleController.getString(R.string.InuPluginsErrorAndroidVersion)).show()
+                    return
+                }
                 view.updateSettingsCheck(PluginManager.toggleEngine())
                 listView.adapter.update(true)
             }

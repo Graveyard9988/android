@@ -131,6 +131,7 @@ pub fn fork_links() -> Vec<Link> {
         res("drawable-xxhdpi/*", "drawable-xxhdpi"),
         res("drawable/solar/*", "drawable"),
         res("drawable/*.xml", "drawable"),
+        res("drawable-anydpi-v26/*.xml", "drawable-anydpi-v26"),
         dir(
             "src/res/assets/icon_packs",
             "TMessagesProj/src/main/assets/icon_packs",
@@ -141,6 +142,7 @@ pub fn fork_links() -> Vec<Link> {
         res("launcher/generated/mipmap/*", "mipmap-anydpi-v26"),
         res("launcher/concepts/webp/*", "drawable-nodpi"),
         res("launcher/concepts/generated/mipmap/*", "mipmap-anydpi-v26"),
+        res("launcher/legacy/*", "mipmap-anydpi-v21"),
         link(
             "src/res/launcher/generated/mipmap-debug/*",
             "TMessagesProj_App/src/debug/res/mipmap-anydpi-v26",

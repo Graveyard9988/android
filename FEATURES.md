@@ -265,6 +265,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE168 | per-category log capture | removed | dropped in the settings refactor (2026-10-01) |
 | FE169 | fast resend login code | removed | skipped the login code countdown; dropped in the settings refactor (2026-10-01) |
 | FE170 | delete failed proxies action | removed | dropped after the translator audit commit (2026-09-19) |
+| FE188 | android 7 support | active | the app installs and runs on Android 7.0 and 7.1; plugins still need Android 8 |
 
 ### debloat & premium noise
 
@@ -550,7 +551,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (494)
+### patches: entinyGram (495)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -1048,6 +1049,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E492 | streamer-mode | active | streamer mode: secure windows, hidden notification content and phone numbers |  |
 | E493 | merge-messages | active | append typed text to your own last message by editing it, with a send as new message entry |  |
 | E494 | skip-kept-history-rows | active | do not delete already kept messages again when channel history is refreshed |  |
+| E495 | min-sdk-24 | active | lower the minimum Android version to 7 and bring desugaring back |  |
 
 ### patches: inugram (549)
 

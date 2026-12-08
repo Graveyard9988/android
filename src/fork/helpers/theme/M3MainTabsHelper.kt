@@ -6,10 +6,12 @@ import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.RectF
+import android.graphics.Region
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.DrawableWrapper
 import android.graphics.drawable.RippleDrawable
 import android.graphics.drawable.ShapeDrawable
+import android.os.Build
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -194,7 +196,12 @@ object M3MainTabsHelper {
                     return
                 }
                 canvas.save()
-                canvas.clipOutRect(span.left, -Float.MAX_VALUE / 2, span.right, Float.MAX_VALUE / 2)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    canvas.clipOutRect(span.left, -Float.MAX_VALUE / 2, span.right, Float.MAX_VALUE / 2)
+                } else {
+                    @Suppress("DEPRECATION")
+                    canvas.clipRect(span.left, -Float.MAX_VALUE / 2, span.right, Float.MAX_VALUE / 2, Region.Op.DIFFERENCE)
+                }
                 super.draw(canvas)
                 canvas.restore()
             }

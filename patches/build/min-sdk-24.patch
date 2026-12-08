@@ -1,0 +1,73 @@
+diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
+index c6d83f385b..14118aad05 100644
+--- a/TMessagesProj/build.gradle
++++ b/TMessagesProj/build.gradle
+@@ -45,6 +45,7 @@ configurations.all {
+ dependencies {
+     testImplementation 'junit:junit:4.13.2'
+     implementation project(':InuCore')
++    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
+     if (!rootProject.ext.inuPluginless) api project(':InuPluginGuard')
+     implementation 'androidx.core:core:1.16.0'
+     // Used directly (MutableIntList etc.). Since AGP 9 the compile classpath is no longer aligned
+@@ -270,6 +271,7 @@ android {
+     compileOptions {
+         sourceCompatibility JavaVersion.VERSION_17
+         targetCompatibility JavaVersion.VERSION_17
++        coreLibraryDesugaringEnabled true
+     }
+ 
+ 
+@@ -289,7 +291,7 @@ android {
+         externalNativeBuild {
+             cmake {
+                 version '3.22.1'
+-                arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-26' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
++                arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-24' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
+                 arguments += ["-DINU_RUST_BUNDLE_DIR=${inuRustBundleDir.absolutePath.replace('\\', '/')}"]
+                 targets 'tmessages.49', 'twidget'
+                 if (rootProject.ext.ccachePath) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsService.java b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsService.java
+index e9e42e2f76..9434df60bd 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsService.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsService.java
+@@ -93,7 +93,9 @@ public class NotificationsService extends Service {
+     private Notification inu_getNotification() {
+         if (inu_notification == null) {
+             NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+-            notificationManager.createNotificationChannel(new NotificationChannel(inu_channelId, LocaleController.getString(R.string.NotificationsService), NotificationManager.IMPORTANCE_LOW));
++            if (Build.VERSION.SDK_INT >= 26) {
++                notificationManager.createNotificationChannel(new NotificationChannel(inu_channelId, LocaleController.getString(R.string.NotificationsService), NotificationManager.IMPORTANCE_LOW));
++            }
+             inu_notification = new NotificationCompat.Builder(this, inu_channelId)
+                     .setShowWhen(false)
+                     .setOngoing(true)
+diff --git a/TMessagesProj_App/build.gradle b/TMessagesProj_App/build.gradle
+index aec1ce2961..b8a6f8c533 100644
+--- a/TMessagesProj_App/build.gradle
++++ b/TMessagesProj_App/build.gradle
+@@ -21,6 +21,7 @@ configurations {
+ 
+ dependencies {
+     implementation project(':TMessagesProj')
++    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
+     implementation files('../TMessagesProj/libs/libgsaverification-client.aar')
+     implementation 'androidx.core:core:1.16.0'
+     if (!rootProject.ext.inuPluginless) {
+@@ -62,6 +63,7 @@ android {
+     compileOptions {
+         sourceCompatibility JavaVersion.VERSION_17
+         targetCompatibility JavaVersion.VERSION_17
++        coreLibraryDesugaringEnabled true
+     }
+ 
+     androidResources {
+@@ -129,7 +131,7 @@ android {
+ 
+     defaultConfig {
+         buildConfigField "boolean", "INU_PLUGINLESS", rootProject.ext.inuPluginless.toString()
+-        minSdk 26
++        minSdk 24
+         targetSdk 37
+         versionName rootProject.ext.verName
+         ndkVersion "29.0.14206865"
