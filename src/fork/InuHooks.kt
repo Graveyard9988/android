@@ -231,7 +231,6 @@ object InuHooks {
         SafeModeHelper.init(context)
         CrashReporter.collectNativeExit(context)
         desu.inugram.helpers.proxy.CensorshipHelper.init()
-        desu.inugram.helpers.proxy.ProxySubscriptionHelper.init()
     }
 
     /**
@@ -245,6 +244,7 @@ object InuHooks {
         if (InuConfig.ANIMATION_SPEED.value != 1f) syncAnimationSpeed()
         syncChatInputRowHeight()
         desu.inugram.helpers.archive.ArchiveScope.init()
+        desu.inugram.helpers.proxy.ProxySubscriptionHelper.init()
         (context.applicationContext as? android.app.Application)?.let { desu.inugram.helpers.MemoryTrimHelper.init(it) }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             MonetHelper.registerOverlayChangeReceiver(context)

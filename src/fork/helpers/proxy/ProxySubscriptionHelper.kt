@@ -174,6 +174,7 @@ object ProxySubscriptionHelper {
         SharedConfig.loadProxyList()
         val merge = ProxySubscriptionConfig.MERGE.value
         val links = parsed.mapTo(linkedSetOf()) { it.link }
+        val owned = HashSet(sub.proxyLinks)
         // entiny: replace drops only owned proxies missing from the new list, so the proxy in use is never deleted and re-added
         if (!merge) removeOwned(sub, links)
         val known = SharedConfig.proxyList.mapTo(HashSet()) { it.settings }
@@ -186,8 +187,11 @@ object ProxySubscriptionHelper {
             SharedConfig.proxyList.addAll(0, fresh)
             SharedConfig.saveProxyList()
         }
-        if (!merge) sub.proxyLinks.clear()
-        sub.proxyLinks.addAll(links)
+        // entiny: own only what this subscription brought in. a proxy that was already in the list, added
+        // by hand or by another subscription, stays unowned so replace and delete never touch it
+        sub.proxyLinks.clear()
+        sub.proxyLinks.addAll(owned.filter { merge || it in links })
+        fresh.mapTo(sub.proxyLinks) { it.settings.link }
         sub.lastRefresh = System.currentTimeMillis()
         sub.lastError = null
         sub.lastCount = parsed.size

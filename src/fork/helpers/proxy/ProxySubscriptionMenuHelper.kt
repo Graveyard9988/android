@@ -162,7 +162,9 @@ object ProxySubscriptionMenuHelper {
             LocaleController.getString(R.string.InuProxySubscriptionRefreshing)
         ).show()
         ProxySubscriptionHelper.refresh(id) { added, error ->
-            val failed = error != null && error != "busy"
+            // a refresh is already running and its own bulletin is up, so there is nothing to report here
+            if (error == "busy") return@refresh
+            val failed = error != null
             val text = when {
                 failed -> LocaleController.getString(R.string.InuProxySubscriptionFailed)
                 added > 0 -> LocaleHelper.formatPluralString(R.plurals.InuProxyImported, added)
