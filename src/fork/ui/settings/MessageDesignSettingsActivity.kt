@@ -310,7 +310,7 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
             min = ChatInputSizeHelper.MIN_SIZE,
             max = ChatInputSizeHelper.MAX_SIZE,
             defaultValue = InuConfig.CHAT_INPUT_TEXT_SIZE.default.toFloat(),
-            initialValue = InuConfig.CHAT_INPUT_TEXT_SIZE.value.toFloat(),
+            initialValue = ChatInputSizeHelper.clamp(InuConfig.CHAT_INPUT_TEXT_SIZE.value.toFloat()),
             step = 1f,
             title = LocaleController.getString(R.string.InuChatInputTextSize),
             format = { it.toInt().toString() },
