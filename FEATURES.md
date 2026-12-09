@@ -192,6 +192,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE186 | merge my messages | active | text typed within 2 minutes of your own last message is added to it by editing, so others get one bubble; the send menu can send it separately. not in channels, bots, secret chats, replies or paid chats. off by default - *ported from [tele](https://github.com/gettele/android)* |
 | FE187 | save messages as a picture | active | select up to 50 messages and turn them into a picture over the chat wallpaper, then share it or save it to the gallery; album photos become separate bubbles. off by default - *idea from [tele](https://github.com/gettele/android)* |
 | FE189 | reply by swiping either way | active | swiping a message right replies too, instead of going back; off by default |
+| FE196 | advanced in-chat search | active | regex toggle with a per-message time limit, case-sensitive toggle, operators `from:` `type:` `ext:` `after:` `before:`, "exact phrases" and `-exclusions`, matching inside hidden link targets and document file names, and three new filter items (links, stickers, forwarded) - *tracks [HushTelegram#139](https://github.com/SysAdminDoc/HushTelegram/issues/139)* |
 
 ### media, camera & player
 

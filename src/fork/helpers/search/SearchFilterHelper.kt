@@ -48,9 +48,16 @@ class SearchFilterHelper(
         VOICE(R.string.InuSearchFilterVoice),
         ROUND(R.string.InuSearchFilterRound),
         POLL(R.string.InuSearchFilterPoll),
+        LINKS(R.string.InuSearchFilterLinks),
+        STICKERS(R.string.InuSearchFilterStickers),
+        FORWARDED(R.string.InuSearchFilterForwarded),
     }
 
     private val selection: MutableSet<FilterItem> = mutableSetOf()
+    var regexMode: Boolean = false
+        private set
+    var caseSensitive: Boolean = false
+        private set
     private var replyGuid = 0
     private var pageCache: SearchMediaScan.PageCache? = null
     private var cacheContext: SearchContext? = null
@@ -64,6 +71,8 @@ class SearchFilterHelper(
         val reactionEmoji: String?,
         val reactionDocumentId: Long?,
         val reactionPaid: Boolean,
+        val regexMode: Boolean,
+        val caseSensitive: Boolean,
     )
 
     val button: ImageView = ImageView(searchContainer.context).also { b ->
@@ -93,6 +102,8 @@ class SearchFilterHelper(
             applyOnlyMatches()
         }
         selection.clear()
+        regexMode = false
+        caseSensitive = false
     }
 
     fun cancelScan() {
@@ -152,6 +163,9 @@ class SearchFilterHelper(
         setOf(FilterItem.VOICE) -> TLRPC.TL_inputMessagesFilterVoice()
         setOf(FilterItem.ROUND) -> TLRPC.TL_inputMessagesFilterRoundVideo()
         setOf(FilterItem.POLL) -> TLRPC.TL_inputMessagesFilterPoll()
+        setOf(FilterItem.LINKS) -> TLRPC.TL_inputMessagesFilterUrl()
+        // Stickers and forwarded have no server-side filter: fetched as empty, narrowed in acceptPage.
+        setOf(FilterItem.STICKERS), setOf(FilterItem.FORWARDED) -> TLRPC.TL_inputMessagesFilterEmpty()
         setOf(FilterItem.PHOTOS, FilterItem.VIDEOS) -> TLRPC.TL_inputMessagesFilterPhotoVideo()
         setOf(FilterItem.VOICE, FilterItem.ROUND) -> TLRPC.TL_inputMessagesFilterRoundVoice()
         else -> TLRPC.TL_inputMessagesFilterEmpty()
@@ -251,10 +265,19 @@ class SearchFilterHelper(
         val onlyMatchesSub = options.addChecked()
         moveCheckRight(onlyMatchesSub)
         onlyMatchesSub.setText(LocaleController.getString(R.string.InuSearchFilterOnlyMatches))
+        options.addGap()
+        val regexSub = options.addChecked()
+        moveCheckRight(regexSub)
+        regexSub.setText(LocaleController.getString(R.string.InuSearchRegex))
+        val caseSub = options.addChecked()
+        moveCheckRight(caseSub)
+        caseSub.setText(LocaleController.getString(R.string.InuSearchCaseSensitive))
 
         val update = Runnable {
             for ((item, sub) in subItems) sub.setChecked(item in selection)
             onlyMatchesSub.setChecked(onlyMatches)
+            regexSub.setChecked(regexMode)
+            caseSub.setChecked(caseSensitive)
         }
         update.run()
 
@@ -269,6 +292,18 @@ class SearchFilterHelper(
             onlyMatches = !onlyMatches
             applyOnlyMatches()
             options.dismiss()
+        }
+        regexSub.setOnClickListener {
+            regexMode = !regexMode
+            clearCache()
+            update.run()
+            rerunSearch()
+        }
+        caseSub.setOnClickListener {
+            caseSensitive = !caseSensitive
+            clearCache()
+            update.run()
+            rerunSearch()
         }
 
         options.show()
@@ -311,43 +346,76 @@ class SearchFilterHelper(
         }
 
         @JvmStatic
+        fun advancedFor(guid: Int): AdvancedSearchQuery? {
+            val helper = registry[guid]?.get() ?: return null
+            return AdvancedSearchQuery.parse(
+                helper.fragment.searchingQuery,
+                helper.regexMode,
+                helper.caseSensitive,
+            )
+        }
+
+        @JvmStatic
         fun createScan(
             query: String, dialogId: Long, mergeDialogId: Long, guid: Int, threadId: Long,
             user: TLRPC.User?, chat: TLRPC.Chat?, reaction: ReactionsLayoutInBubble.VisibleReaction?,
             jumpToMessage: Boolean,
         ): SearchMediaScan? {
             val helper = registry[guid]?.get() ?: return null
-            if (user == null && chat == null) {
+            val advanced = advancedFor(guid)
+            // entiny: a scan still needs a sender, as before, unless an advanced query gives it work to do
+            if (user == null && chat == null && advanced == null) {
                 helper.clearCache()
                 return null
             }
-            val sender: TLRPC.InputPeer
+            val sender: TLRPC.InputPeer?
             val senderId: Long
             if (user != null) {
                 sender = MessagesController.getInputPeer(user)
                 senderId = user.id
-            } else {
-                sender = MessagesController.getInputPeer(chat!!)
+            } else if (chat != null) {
+                sender = MessagesController.getInputPeer(chat)
                 senderId = -chat.id
+            } else {
+                sender = null
+                senderId = 0L
             }
             val context = SearchContext(
                 query, dialogId, mergeDialogId, threadId, senderId,
                 reaction?.emojicon, reaction?.documentId, reaction?.isStar == true,
+                helper.regexMode, helper.caseSensitive,
             )
             if (helper.cacheContext != context) {
                 helper.clearCache()
                 helper.cacheContext = context
             }
-            if (helper.selection.isEmpty()) return null
+            // entiny: no media selection and no advanced query still means no scan, as before
+            if (helper.selection.isEmpty() && advanced == null) return null
             var cache = helper.pageCache
             if (cache == null) {
                 cache = SearchMediaScan.PageCache()
                 helper.pageCache = cache
             }
+            val fromQuery = helper.selection.isEmpty()
+            val types = if (fromQuery) advanced?.types.orEmpty() else helper.selection.toSet()
+            val filter = if (fromQuery && types.isNotEmpty()) serverFilterForTypes(types) else helper.selectedFilter()
             return SearchMediaScan(
                 helper.fragment.currentAccount, guid, query, dialogId, mergeDialogId, threadId,
-                sender, senderId, helper.selectedFilter(), helper.selection.toSet(), reaction, jumpToMessage, cache,
+                sender, senderId, filter, types, reaction, jumpToMessage, cache, advanced,
             )
+        }
+
+        private fun serverFilterForTypes(types: Set<FilterItem>): MessagesFilter = when {
+            types.size == 1 && FilterItem.LINKS in types -> TLRPC.TL_inputMessagesFilterUrl()
+            types.size == 1 && FilterItem.PHOTOS in types -> TLRPC.TL_inputMessagesFilterPhotos()
+            types.size == 1 && FilterItem.VIDEOS in types -> TLRPC.TL_inputMessagesFilterVideo()
+            types.size == 1 && FilterItem.VOICE in types -> TLRPC.TL_inputMessagesFilterVoice()
+            types.size == 1 && FilterItem.ROUND in types -> TLRPC.TL_inputMessagesFilterRoundVideo()
+            types.size == 1 && FilterItem.FILES in types -> TLRPC.TL_inputMessagesFilterDocument()
+            types.size == 1 && FilterItem.GIFS in types -> TLRPC.TL_inputMessagesFilterGif()
+            types.size == 1 && FilterItem.MUSIC in types -> TLRPC.TL_inputMessagesFilterMusic()
+            types.size == 1 && FilterItem.POLL in types -> TLRPC.TL_inputMessagesFilterPoll()
+            else -> TLRPC.TL_inputMessagesFilterEmpty()
         }
 
         @JvmStatic
@@ -374,6 +442,9 @@ class SearchFilterHelper(
             FilterItem.GIFS,
             FilterItem.MUSIC,
             FilterItem.POLL,
+            FilterItem.LINKS,
+            FilterItem.STICKERS,
+            FilterItem.FORWARDED,
         )
 
         private val VALID_COMBOS: Set<Set<FilterItem>> = setOf(
@@ -386,6 +457,9 @@ class SearchFilterHelper(
             setOf(FilterItem.VOICE),
             setOf(FilterItem.ROUND),
             setOf(FilterItem.POLL),
+            setOf(FilterItem.LINKS),
+            setOf(FilterItem.STICKERS),
+            setOf(FilterItem.FORWARDED),
             setOf(FilterItem.PHOTOS, FilterItem.VIDEOS),
             setOf(FilterItem.VOICE, FilterItem.ROUND),
         )
