@@ -70,6 +70,7 @@ object ProxySubscriptionHelper {
     private const val MAX_BODY = 512 * 1024
     private const val MIN_INTERVAL = 15 * 60 * 1000L
     private const val FIRST_DELAY = 8000L
+    private const val STALE_DELAY = 3000L
     private const val USER_AGENT = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36"
 
     @Volatile
@@ -252,8 +253,22 @@ object ProxySubscriptionHelper {
     fun onAutoSettingsChanged() {
         AndroidUtilities.cancelRunOnUIThread(autoTick)
         if (ProxySubscriptionConfig.ENABLED.value && ProxySubscriptionConfig.AUTO.value) {
-            schedule(intervalMs())
+            schedule(nextDelay())
         }
+    }
+
+    // entiny: a stale or never refreshed subscription is due now, so switching auto on does not wait a whole interval
+    @Synchronized
+    private fun nextDelay(): Long {
+        val interval = intervalMs()
+        val now = System.currentTimeMillis()
+        var wait = interval
+        for (sub in load()) {
+            if (!sub.enabled) continue
+            val left = if (sub.lastRefresh == 0L) 0L else sub.lastRefresh + interval - now
+            wait = minOf(wait, left)
+        }
+        return if (wait <= 0L) STALE_DELAY else wait
     }
 
     private fun schedule(delay: Long) {

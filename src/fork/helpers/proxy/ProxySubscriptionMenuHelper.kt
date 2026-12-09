@@ -39,7 +39,14 @@ object ProxySubscriptionMenuHelper {
                     sub.lastRefresh == 0L -> LocaleController.getString(R.string.InuProxySubscriptionNever)
                     else -> LocaleHelper.formatPluralString(R.plurals.InuProxyImported, sub.lastCount)
                 }
-                rows.add(sub.url + "\n" + state)
+                // entiny: after a failed refresh lastRefresh still holds the last good one, so both show together
+                val updated = if (sub.lastRefresh > 0L) {
+                    LocaleController.formatString(
+                        R.string.InuProxySubscriptionUpdated,
+                        LocaleController.formatDateTime(sub.lastRefresh / 1000, true),
+                    )
+                } else null
+                rows.add(sub.url + "\n" + listOfNotNull(state, updated).joinToString(" · "))
             }
             b.setItems(rows.toTypedArray()) { _, idx ->
                 if (idx == 0) doRefresh(fragment, null)
