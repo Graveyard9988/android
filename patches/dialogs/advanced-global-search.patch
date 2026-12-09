@@ -1,0 +1,88 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java
+index 371ba83bbe..9317004802 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java
+@@ -144,6 +144,8 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+     public DialogsSearchAdapterDelegate delegate;
+     private int needMessagesSearch;
+     private boolean messagesSearchEndReached;
++    private MessageObject inu_rawLast;
++    private int inu_emptyPages;
+     private boolean localMessagesSearchEndReached;
+     public int localMessagesLoadingRow = -1;
+     private String lastMessagesSearchString;
+@@ -565,16 +567,21 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+         req.filter = new TLRPC.TL_inputMessagesFilterEmpty();
+         req.flags |= 1;
+         req.folder_id = folderId;
++        final desu.inugram.helpers.search.AdvancedGlobalSearch inu_adv = desu.inugram.helpers.search.AdvancedGlobalSearch.plan(currentAccount, query);
++        if (inu_adv != null) inu_adv.apply(req);
++        else inu_rawLast = null;
+         if (!query.equals(lastMessagesSearchString)) {
+             forceLoadingMessages = false;
+         }
+-        if (query.equals(lastMessagesSearchString) && lastMessagesSearchFilterFlags == currentMessagesFilter.flags && !searchResultMessages.isEmpty() && lastMessagesSearchId == lastSearchId) {
+-            MessageObject lastMessage = searchResultMessages.get(searchResultMessages.size() - 1);
++        if (query.equals(lastMessagesSearchString) && lastMessagesSearchFilterFlags == currentMessagesFilter.flags && (!searchResultMessages.isEmpty() || inu_rawLast != null) && lastMessagesSearchId == lastSearchId) {
++            MessageObject lastMessage = inu_rawLast != null ? inu_rawLast : searchResultMessages.get(searchResultMessages.size() - 1);
+             req.offset_id = lastMessage.getId();
+             req.offset_rate = nextSearchRate;
+             long id = MessageObject.getPeerId(lastMessage.messageOwner.peer_id);
+             req.offset_peer = MessagesController.getInstance(currentAccount).getInputPeer(id);
+         } else {
++            inu_rawLast = null;
++            inu_emptyPages = 0;
+             req.offset_rate = 0;
+             req.offset_id = 0;
+             req.offset_peer = new TLRPC.TL_inputPeerEmpty();
+@@ -601,7 +608,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+                     TLRPC.Message message = res.messages.get(a);
+                     MessageObject messageObject = new MessageObject(currentAccount, message, usersMap, chatsMap, false, true);
+                     messageObjects.add(messageObject);
+-                    messageObject.setQuery(query);
++                    messageObject.setQuery(inu_adv != null ? inu_adv.serverQuery : query);
+                 }
+             }
+             HashSet<Pair<Boolean, Long>> dialogIdsToGetMaxRead = new HashSet<>();
+@@ -630,8 +637,10 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+                             searchResultMessages.clear();
+                         }
+                         nextSearchRate = res.next_rate;
++                        final int inu_before = searchResultMessages.size();
+                         for (int a = 0; a < res.messages.size(); a++) {
+                             TLRPC.Message message = res.messages.get(a);
++                            if (inu_adv != null) inu_rawLast = messageObjects.get(a);
+                             long did = MessageObject.getDialogId(message);
+                             if (desu.inugram.helpers.security.ParanoiaHelper.isHidden(currentAccount, did)) continue;
+                             int maxId = MessagesController.getInstance(currentAccount).deletedHistory.get(did);
+@@ -639,6 +648,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+                                 continue;
+                             }
+                             MessageObject msg = messageObjects.get(a);
++                            if (inu_adv != null && !inu_adv.accepts(message, msg)) continue;
+                             if (!searchForumResultMessages.isEmpty()) {
+                                 boolean foundDuplicate = false;
+                                 for (int i = 0; i < searchForumResultMessages.size(); ++i) {
+@@ -661,7 +671,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+                             }
+                         }
+                         searchWas = true;
+-                        messagesSearchEndReached = res.messages.size() != 20;
++                        messagesSearchEndReached = res.messages.size() != req.limit;
+                         if (searchId > 0) {
+                             lastMessagesSearchId = searchId;
+                             if (lastLocalSearchId != searchId) {
+@@ -683,6 +693,13 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+                             messagesEmptyLayout.setQuery(lastMessagesSearchString);
+                         }
+                         notifyDataSetChanged();
++                        if (inu_adv != null) {
++                            if (searchResultMessages.size() != inu_before) {
++                                inu_emptyPages = 0;
++                            } else if (!messagesSearchEndReached && ++inu_emptyPages < desu.inugram.helpers.search.AdvancedGlobalSearch.MAX_EMPTY_PAGES) {
++                                AndroidUtilities.runOnUIThread(() -> searchMessagesInternal(query, searchId));
++                            }
++                        }
+                     }
+                 }
+                 reqId = 0;

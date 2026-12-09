@@ -7,11 +7,13 @@ import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
+import desu.inugram.InuConfig
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MediaDataController
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.MessagesStorage
+import org.telegram.messenger.UserConfig
 import org.telegram.messenger.R
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.TLRPC
@@ -48,6 +50,9 @@ class SearchFilterHelper(
         VOICE(R.string.InuSearchFilterVoice),
         ROUND(R.string.InuSearchFilterRound),
         POLL(R.string.InuSearchFilterPoll),
+        LINKS(R.string.InuSearchFilterLinks),
+        STICKERS(R.string.InuSearchFilterStickers),
+        FORWARDED(R.string.InuSearchFilterForwarded),
     }
 
     private val selection: MutableSet<FilterItem> = mutableSetOf()
@@ -64,6 +69,7 @@ class SearchFilterHelper(
         val reactionEmoji: String?,
         val reactionDocumentId: Long?,
         val reactionPaid: Boolean,
+        val advancedKey: Int,
     )
 
     val button: ImageView = ImageView(searchContainer.context).also { b ->
@@ -108,14 +114,14 @@ class SearchFilterHelper(
 
     fun invalidateCacheForEdits(messages: List<MessageObject>) {
         val senderId = cacheContext?.senderId ?: return
-        if (messages.any { it.fromChatId == senderId }) clearCache()
+        if (senderId == 0L || messages.any { it.fromChatId == senderId }) clearCache()
     }
 
     fun invalidateCacheForDeletion(messageIds: List<Int>) {
         val senderId = cacheContext?.senderId ?: return
         val cache = pageCache ?: return
         for (page in cache.pages.snapshot().values) {
-            if (page.messages.any { it.id in messageIds && MessageObject.getFromChatId(it) == senderId }) {
+            if (page.messages.any { it.id in messageIds && (senderId == 0L || MessageObject.getFromChatId(it) == senderId) }) {
                 clearCache()
                 return
             }
@@ -152,6 +158,7 @@ class SearchFilterHelper(
         setOf(FilterItem.VOICE) -> TLRPC.TL_inputMessagesFilterVoice()
         setOf(FilterItem.ROUND) -> TLRPC.TL_inputMessagesFilterRoundVideo()
         setOf(FilterItem.POLL) -> TLRPC.TL_inputMessagesFilterPoll()
+        setOf(FilterItem.LINKS) -> TLRPC.TL_inputMessagesFilterUrl()
         setOf(FilterItem.PHOTOS, FilterItem.VIDEOS) -> TLRPC.TL_inputMessagesFilterPhotoVideo()
         setOf(FilterItem.VOICE, FilterItem.ROUND) -> TLRPC.TL_inputMessagesFilterRoundVoice()
         else -> TLRPC.TL_inputMessagesFilterEmpty()
@@ -252,11 +259,35 @@ class SearchFilterHelper(
         moveCheckRight(onlyMatchesSub)
         onlyMatchesSub.setText(LocaleController.getString(R.string.InuSearchFilterOnlyMatches))
 
+        val modeItems = if (AdvancedSearchSupport.enabled()) listOf(
+            R.string.InuSearchRegex to InuConfig.SEARCH_REGEX,
+            R.string.InuSearchExactPhrase to InuConfig.SEARCH_EXACT_PHRASE,
+            R.string.InuSearchCaseSensitive to InuConfig.SEARCH_CASE_SENSITIVE,
+            R.string.InuSearchLinksAndFiles to InuConfig.SEARCH_LINKS_AND_FILES,
+        ) else emptyList()
+        if (modeItems.isNotEmpty()) options.addGap()
+        val modeSubs = modeItems.map { (label, item) ->
+            val sub = options.addChecked()
+            moveCheckRight(sub)
+            sub.setText(LocaleController.getString(label))
+            item to sub
+        }
+
         val update = Runnable {
             for ((item, sub) in subItems) sub.setChecked(item in selection)
             onlyMatchesSub.setChecked(onlyMatches)
+            for ((item, sub) in modeSubs) sub.setChecked(item.value)
         }
         update.run()
+
+        for ((item, sub) in modeSubs) {
+            sub.setOnClickListener {
+                item.value = !item.value
+                clearCache()
+                update.run()
+                rerunSearch()
+            }
+        }
 
         for ((item, sub) in subItems) {
             sub.setOnClickListener {
@@ -315,38 +346,82 @@ class SearchFilterHelper(
             query: String, dialogId: Long, mergeDialogId: Long, guid: Int, threadId: Long,
             user: TLRPC.User?, chat: TLRPC.Chat?, reaction: ReactionsLayoutInBubble.VisibleReaction?,
             jumpToMessage: Boolean,
+        ): SearchMediaScan? = createScan(
+            query, dialogId, mergeDialogId, guid, threadId, user, chat, reaction, jumpToMessage, true,
+        )
+
+        private fun createScan(
+            query: String, dialogId: Long, mergeDialogId: Long, guid: Int, threadId: Long,
+            user: TLRPC.User?, chat: TLRPC.Chat?, reaction: ReactionsLayoutInBubble.VisibleReaction?,
+            jumpToMessage: Boolean, allowAdvanced: Boolean,
         ): SearchMediaScan? {
             val helper = registry[guid]?.get() ?: return null
-            if (user == null && chat == null) {
-                helper.clearCache()
-                return null
-            }
-            val sender: TLRPC.InputPeer
-            val senderId: Long
+            val account = helper.fragment.currentAccount
+            val parsed = if (allowAdvanced && reaction == null && helper.fragment.chatMode != ChatActivity.MODE_SEARCH) {
+                AdvancedSearchSupport.parse(query)
+            } else null
+            val fromName = parsed?.from
+            var sender: TLRPC.InputPeer? = null
+            var senderId = 0L
             if (user != null) {
                 sender = MessagesController.getInputPeer(user)
                 senderId = user.id
-            } else {
-                sender = MessagesController.getInputPeer(chat!!)
+            } else if (chat != null) {
+                sender = MessagesController.getInputPeer(chat)
                 senderId = -chat.id
+            } else if (fromName != null) {
+                when (val found = AdvancedSearchSupport.resolveSender(account, fromName)) {
+                    is TLRPC.User -> {
+                        sender = MessagesController.getInputPeer(found)
+                        senderId = found.id
+                    }
+                    is TLRPC.Chat -> {
+                        sender = MessagesController.getInputPeer(found)
+                        senderId = -found.id
+                    }
+                }
+            }
+            // entiny: stickers and forwarded have no server filter, so they are narrowed on the device
+            val localOnly = helper.selection.any { it == FilterItem.STICKERS || it == FilterItem.FORWARDED }
+            if (sender == null && parsed == null && !localOnly) {
+                helper.clearCache()
+                return null
+            }
+            val filter: MessagesFilter = when {
+                helper.selection.isNotEmpty() -> helper.selectedFilter()
+                parsed != null -> AdvancedSearchSupport.serverFilter(parsed.types) ?: TLRPC.TL_inputMessagesFilterEmpty()
+                else -> TLRPC.TL_inputMessagesFilterEmpty()
+            }
+            val history = (parsed != null && (
+                parsed.needsFullScan ||
+                    (!parsed.hasTextTerms && filter is TLRPC.TL_inputMessagesFilterEmpty && (sender == null || dialogId > 0))
+                )) || (parsed == null && localOnly && sender == null && query.isBlank())
+            if (history) {
+                val self = UserConfig.getInstance(account).clientUserId
+                // entiny: saved and monoforum sub-dialogs have no plain history request, so they keep the stock search
+                if (threadId != 0L && (dialogId == self || MessagesStorage.getInstance(account).isMonoForum(dialogId))) {
+                    return if (allowAdvanced) createScan(query, dialogId, mergeDialogId, guid, threadId, user, chat, reaction, jumpToMessage, false) else null
+                }
             }
             val context = SearchContext(
                 query, dialogId, mergeDialogId, threadId, senderId,
                 reaction?.emojicon, reaction?.documentId, reaction?.isStar == true,
+                if (parsed != null) AdvancedSearchSupport.optionsKey() + 1 else 0,
             )
             if (helper.cacheContext != context) {
                 helper.clearCache()
                 helper.cacheContext = context
             }
-            if (helper.selection.isEmpty()) return null
+            if (parsed == null && helper.selection.isEmpty()) return null
             var cache = helper.pageCache
             if (cache == null) {
                 cache = SearchMediaScan.PageCache()
                 helper.pageCache = cache
             }
             return SearchMediaScan(
-                helper.fragment.currentAccount, guid, query, dialogId, mergeDialogId, threadId,
-                sender, senderId, helper.selectedFilter(), helper.selection.toSet(), reaction, jumpToMessage, cache,
+                account, guid, query, dialogId, mergeDialogId, threadId,
+                sender, senderId, filter, helper.selection.toSet(), reaction, jumpToMessage, cache,
+                parsed, history,
             )
         }
 
@@ -374,6 +449,9 @@ class SearchFilterHelper(
             FilterItem.GIFS,
             FilterItem.MUSIC,
             FilterItem.POLL,
+            FilterItem.LINKS,
+            FilterItem.STICKERS,
+            FilterItem.FORWARDED,
         )
 
         private val VALID_COMBOS: Set<Set<FilterItem>> = setOf(
@@ -386,6 +464,9 @@ class SearchFilterHelper(
             setOf(FilterItem.VOICE),
             setOf(FilterItem.ROUND),
             setOf(FilterItem.POLL),
+            setOf(FilterItem.LINKS),
+            setOf(FilterItem.STICKERS),
+            setOf(FilterItem.FORWARDED),
             setOf(FilterItem.PHOTOS, FilterItem.VIDEOS),
             setOf(FilterItem.VOICE, FilterItem.ROUND),
         )

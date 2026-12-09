@@ -10,6 +10,7 @@ import org.telegram.messenger.MessagesController
 import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.ConnectionsManager
+import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
 import org.telegram.ui.Components.Reactions.ReactionsLayoutInBubble
 
@@ -20,16 +21,18 @@ class SearchMediaScan internal constructor(
     @JvmField val dialogId: Long,
     private val mergeDialogId: Long,
     private val threadId: Long,
-    private val sender: TLRPC.InputPeer,
+    private val sender: TLRPC.InputPeer?,
     private val senderId: Long,
     private val filter: TLRPC.MessagesFilter,
     private val types: Set<SearchFilterHelper.FilterItem>,
     private val reaction: ReactionsLayoutInBubble.VisibleReaction?,
     private val jumpToMessage: Boolean,
     private val cache: PageCache,
+    private val advanced: AdvancedSearchQuery? = null,
+    private val history: Boolean = false,
 ) {
     internal class PageCache {
-        data class Key(val peerId: Long, val offsetId: Int, val filter: Class<out TLRPC.MessagesFilter>?)
+        data class Key(val peerId: Long, val offsetId: Int, val filter: Class<out TLRPC.MessagesFilter>?, val history: Boolean)
 
         // Sender-only pages use a null filter and can be reused across media selections.
         // Each page contains at most 100 raw messages; eviction only causes a refetch.
@@ -56,8 +59,16 @@ class SearchMediaScan internal constructor(
     private var nextMatchIndex = -1
     private var targetMatches = 20
 
+    private val serverQuery = advanced?.serverQuery ?: query
+
     fun start() {
         controller.inu_publishSearchScan(this, arrayListOf(), false)
+        if (advanced?.regexInvalid == true) {
+            loading = false
+            finished = true
+            controller.inu_publishSearchScan(this, arrayListOf(), false)
+            return
+        }
         startPeer()
     }
 
@@ -104,9 +115,15 @@ class SearchMediaScan internal constructor(
     private fun startPeer() {
         offsetId = 0
         filterBySender = false
-        if (peerId > 0) {
+        if (history || sender == null || peerId > 0) {
             // Sender search in private chats is handled locally.
             send(false, ::acceptPage)
+            return
+        }
+        if (types.isEmpty() && filter is TLRPC.TL_inputMessagesFilterEmpty) {
+            // entiny: nothing to compare, so skip the unfiltered probe
+            filterBySender = true
+            send(true, ::acceptPage)
             return
         }
         send(true) { bySender ->
@@ -126,7 +143,7 @@ class SearchMediaScan internal constructor(
     }
 
     private fun send(bySender: Boolean, onResult: (TLRPC.messages_Messages) -> Unit) {
-        val key = PageCache.Key(peerId, offsetId, if (bySender) null else filter.javaClass)
+        val key = PageCache.Key(peerId, offsetId, if (bySender) null else filter.javaClass, history)
         val cached = cache.pages.get(key)
         if (cached != null) {
             schedule { onResult(cached) }
@@ -137,11 +154,15 @@ class SearchMediaScan internal constructor(
             schedule(delay) { send(bySender, onResult) }
             return
         }
-        val req = TLRPC.TL_messages_search().apply {
+        val req: TLObject = if (history) historyRequest() else TLRPC.TL_messages_search().apply {
             peer = MessagesController.getInstance(account).getInputPeer(peerId)
-            q = query
+            q = serverQuery
             limit = 100
             offset_id = offsetId
+            if (advanced != null) {
+                min_date = advanced.after
+                max_date = if (advanced.before != 0) advanced.before - 1 else 0
+            }
             filter = if (bySender) TLRPC.TL_inputMessagesFilterEmpty() else this@SearchMediaScan.filter
             if (bySender) {
                 from_id = sender
@@ -189,6 +210,26 @@ class SearchMediaScan internal constructor(
         }, ConnectionsManager.RequestFlagFailOnServerErrors)
     }
 
+    private fun historyRequest(): TLObject {
+        val inputPeer = MessagesController.getInstance(account).getInputPeer(peerId)
+        val date = if (offsetId == 0 && advanced != null && advanced.before != 0) advanced.before else 0
+        if (threadId != 0L) {
+            return TLRPC.TL_messages_getReplies().apply {
+                peer = inputPeer
+                msg_id = threadId.toInt()
+                offset_id = offsetId
+                offset_date = date
+                limit = 100
+            }
+        }
+        return TLRPC.TL_messages_getHistory().apply {
+            peer = inputPeer
+            offset_id = offsetId
+            offset_date = date
+            limit = 100
+        }
+    }
+
     private fun acceptPage(response: TLRPC.messages_Messages) {
         val messages = response.messages
         if (messages.isEmpty()) {
@@ -213,35 +254,56 @@ class SearchMediaScan internal constructor(
         MessagesController.getInstance(account).putUsers(response.users, false)
         MessagesController.getInstance(account).putChats(response.chats, false)
         val matches = ArrayList<MessageObject>()
-        val trimmedQuery = query.trim()
-        val highlightWords = !trimmedQuery.startsWith("#") && !trimmedQuery.startsWith("$")
+        val highlightQuery = serverQuery.trim()
+        val highlightWords = !highlightQuery.startsWith("#") && !highlightQuery.startsWith("$")
+        val textMode = types.isEmpty()
         for (message in messages) {
             if (offsetId != 0 && message.id >= offsetId) continue
             if (message is TLRPC.TL_messageEmpty || message.action is TLRPC.TL_messageActionHistoryClear) continue
             if (message is TLRPC.TL_messageService) continue
-            if (MessageObject.getFromChatId(message) != senderId) continue
-            val media = MessageObject.getMedia(message)
-            if (media is TLRPC.TL_messageMediaWebPage) continue
-            // Rich messages can contain photos or videos without ordinary media.
-            if (message.rich_message == null && (media == null || media is TLRPC.TL_messageMediaEmpty)) continue
-            val obj = MessageObject(account, message, false, true)
-            val type = when {
-                obj.isGif -> SearchFilterHelper.FilterItem.GIFS
-                obj.isRoundVideo -> SearchFilterHelper.FilterItem.ROUND
-                obj.isVoice -> SearchFilterHelper.FilterItem.VOICE
-                obj.isMusic -> SearchFilterHelper.FilterItem.MUSIC
-                obj.isVideo -> SearchFilterHelper.FilterItem.VIDEOS
-                obj.isPhoto -> SearchFilterHelper.FilterItem.PHOTOS
-                obj.isPoll -> SearchFilterHelper.FilterItem.POLL
-                obj.isDocument -> SearchFilterHelper.FilterItem.FILES
-                else -> null
+            if (senderId != 0L && MessageObject.getFromChatId(message) != senderId) continue
+            val obj: MessageObject
+            if (textMode) {
+                // entiny: no media selection, so plain text messages are valid matches
+                if (advanced != null && !advanced.matches(AdvancedSearchSupport.candidate(account, message, MessageObject(account, message, false, false)))) continue
+                obj = MessageObject(account, message, false, true)
+            } else {
+                val media = MessageObject.getMedia(message)
+                val wantLinks = SearchFilterHelper.FilterItem.LINKS in types
+                val wantForwarded = SearchFilterHelper.FilterItem.FORWARDED in types
+                if (media is TLRPC.TL_messageMediaWebPage && !wantLinks) continue
+                // Rich messages can contain photos or videos without ordinary media.
+                if (message.rich_message == null && (media == null || media is TLRPC.TL_messageMediaEmpty) && !wantLinks && !wantForwarded) continue
+                obj = MessageObject(account, message, false, true)
+                val type = when {
+                    obj.isGif -> SearchFilterHelper.FilterItem.GIFS
+                    obj.isRoundVideo -> SearchFilterHelper.FilterItem.ROUND
+                    obj.isVoice -> SearchFilterHelper.FilterItem.VOICE
+                    obj.isMusic -> SearchFilterHelper.FilterItem.MUSIC
+                    obj.isVideo -> SearchFilterHelper.FilterItem.VIDEOS
+                    obj.isPhoto -> SearchFilterHelper.FilterItem.PHOTOS
+                    obj.isPoll -> SearchFilterHelper.FilterItem.POLL
+                    obj.isDocument -> SearchFilterHelper.FilterItem.FILES
+                    else -> null
+                }
+                val candidate = AdvancedSearchSupport.candidate(account, message, obj)
+                val kinds = candidate.kinds
+                val passes = type in types ||
+                    (wantLinks && AdvancedSearchQuery.Kind.LINK in kinds) ||
+                    (wantForwarded && AdvancedSearchQuery.Kind.FORWARDED in kinds) ||
+                    (SearchFilterHelper.FilterItem.STICKERS in types && AdvancedSearchQuery.Kind.STICKER in kinds)
+                if (!passes) continue
+                if (advanced != null && !advanced.matches(candidate)) continue
             }
-            if (type !in types) continue
             if (obj.hasValidGroupId()) obj.isPrimaryGroupMessage = true
-            obj.setQuery(query, highlightWords)
+            obj.setQuery(highlightQuery, highlightWords)
             matches.add(obj)
         }
         offsetId = nextOffset
+        // entiny: history pages run newest to oldest, so nothing past the after: date can match
+        if (history && advanced != null && advanced.after != 0 && messages.last().date < advanced.after) {
+            finished = true
+        }
         if (matches.isNotEmpty() && (peerId == UserConfig.getInstance(account).clientUserId || SearchFilterHelper.isOnlyMatchesForGuid(guid))) {
             SearchFilterHelper.loadRepliesForGuid(account, matches, peerId, threadId, {
                 publishPage(matches)
@@ -254,7 +316,7 @@ class SearchMediaScan internal constructor(
     private fun publishPage(matches: ArrayList<MessageObject>) {
         if (cancelled) return
         val wasLoading = loading
-        loading = controller.foundMessageObjects.size + matches.size < targetMatches
+        loading = !finished && controller.foundMessageObjects.size + matches.size < targetMatches
         val jump = jumpToMessage && !jumped && nextMatchIndex < 0 && matches.isNotEmpty()
         if (matches.isNotEmpty()) jumped = true
         if (matches.isNotEmpty() || loading != wasLoading) {

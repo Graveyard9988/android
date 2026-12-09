@@ -1398,6 +1398,21 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     val SEARCH_FROM_GLOBAL = BoolItem("search_from_global", true)
 
     @JvmField
+    val SEARCH_ADVANCED = BoolItem("search_advanced", false)
+
+    @JvmField
+    val SEARCH_REGEX = BoolItem("search_regex", false)
+
+    @JvmField
+    val SEARCH_EXACT_PHRASE = BoolItem("search_exact_phrase", false)
+
+    @JvmField
+    val SEARCH_CASE_SENSITIVE = BoolItem("search_case_sensitive", false)
+
+    @JvmField
+    val SEARCH_LINKS_AND_FILES = BoolItem("search_links_and_files", false)
+
+    @JvmField
     val HIDE_MY_PHONE_NUMBER = BoolItem("hide_my_phone_number", false)
 
     @JvmField

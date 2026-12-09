@@ -279,6 +279,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE175 | **hide recent and frequent chats** from the app icon… | active | **hide recent and frequent chats** from the app icon long-press menu |
 | FE176 | hide story avatars | active | tapping an avatar opens the profile instead of stories |
 | FE177 | stream voice messages | active | play voice messages while downloading when media streaming is enabled |
+| FE190 | advanced search | active | off by default, switched on in settings → mentions and search. adds regex, exact phrase, case-sensitive and links-and-files switches and links, stickers and forwarded items to the search filter menu, plus operators `from:`, `type:`, `ext:`, `after:` and `before:` in chat search and global search. regex and deep-text searches page through the cloud history of the chat in pages of 100 and match on the device; global regex uses its longest plain part as the server query. *idea from [HushTelegram #139](https://github.com/SysAdminDoc/HushTelegram/issues/139)* |
 
 ## inugram base
 

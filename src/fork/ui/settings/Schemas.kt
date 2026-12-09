@@ -491,6 +491,11 @@ object Schemas {
                 visible = { InuConfig.MENTION_SEPARATOR.value.isNotEmpty() },
             )
             toggle(InuConfig.SEARCH_FROM_GLOBAL, R.string.InuSearchFromGlobal, R.string.InuSearchFromGlobalInfo)
+            toggle(InuConfig.SEARCH_ADVANCED, R.string.InuAdvancedSearch, R.string.InuAdvancedSearchInfo, onChange = { page, _ -> page.rebuildSoft() })
+            toggle(InuConfig.SEARCH_REGEX, R.string.InuSearchRegex, R.string.InuSearchRegexInfo, visible = { InuConfig.SEARCH_ADVANCED.value })
+            toggle(InuConfig.SEARCH_EXACT_PHRASE, R.string.InuSearchExactPhrase, R.string.InuSearchExactPhraseInfo, visible = { InuConfig.SEARCH_ADVANCED.value })
+            toggle(InuConfig.SEARCH_CASE_SENSITIVE, R.string.InuSearchCaseSensitive, R.string.InuSearchCaseSensitiveInfo, visible = { InuConfig.SEARCH_ADVANCED.value })
+            toggle(InuConfig.SEARCH_LINKS_AND_FILES, R.string.InuSearchLinksAndFiles, R.string.InuSearchLinksAndFilesInfo, visible = { InuConfig.SEARCH_ADVANCED.value })
             toggle(InuConfig.SEND_TO_DISCUSS_WITHOUT_JOIN, R.string.InuSendToDiscussWithoutJoin, R.string.InuSendToDiscussWithoutJoinInfo)
         }
         section(R.string.InuMapsHeader) {
