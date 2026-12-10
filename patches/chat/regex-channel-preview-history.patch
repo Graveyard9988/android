@@ -1,0 +1,49 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
+index df678bd7fc..d83676abf1 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
+@@ -512,6 +512,11 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+     public boolean insideCommunityListNoDialog;
+     public boolean isHiddenInCommunity;
+     private int lastMessageDate;
++    private final Runnable inu_refreshFilteredPreview = () -> {
++        if (this.isDialogCell && this.currentDialogId != 0) {
++            update(0, false);
++        }
++    };
+     private int unreadCount;
+     private boolean markUnread;
+     private int mentionCount;
+@@ -3449,7 +3454,11 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+                         groupMessages = MessagesController.getInstance(currentAccount).dialogMessage.get(dialog.id);
+                         message = groupMessages != null && groupMessages.size() > 0 ? groupMessages.get(0) : null;
+                         lastUnreadState = message != null && message.isUnread();
+-                        message = desu.inugram.helpers.chat.BlockedMessagesHelper.dialogPreviewMessage(message);
++                        final MessageObject topMessage = message;
++                        message = desu.inugram.helpers.chat.BlockedMessagesHelper.dialogPreviewMessage(topMessage, inu_refreshFilteredPreview);
++                        if (message != topMessage) {
++                            groupMessages = null;
++                        }
+                         TLRPC.Chat localChat = MessagesController.getInstance(currentAccount).getChat(-dialog.id);
+                         boolean isForumCell = localChat != null && localChat.forum && !isTopic;
+                         if (localChat != null && (localChat.forum || localChat.monoforum && ChatObject.canManageMonoForum(currentAccount, localChat))) {
+@@ -3481,7 +3490,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+                             mentionCount = 0;
+                         }
+                         markUnread = dialog.unread_mark;
+-                        currentEditDate = message != null ? message.messageOwner.edit_date : 0;
++                        currentEditDate = topMessage != null ? topMessage.messageOwner.edit_date : 0;
+                         lastMessageDate = dialog.last_message_date;
+                         if (dialogsType == 7 || dialogsType == 8) {
+                             MessagesController.DialogFilter filter = MessagesController.getInstance(currentAccount).selectedDialogFilter[dialogsType == 8 ? 1 : 0];
+@@ -3489,8 +3498,8 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+                         } else {
+                             drawPin = currentDialogFolderId == 0 && (dialog.pinned || desu.inugram.helpers.dialogs.PinHelper.isLocallyPinned(currentAccount, currentDialogFolderId, null, dialog.id));
+                         }
+-                        if (message != null) {
+-                            lastSendState = message.messageOwner.send_state;
++                        if (topMessage != null) {
++                            lastSendState = topMessage.messageOwner.send_state;
+                         }
+                     }
+                 } else {

@@ -1065,6 +1065,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E504 | dialogs-options-menu-order | active | build the chats options menu in the configured order and hide disabled items | GitHub #140 |
 | E505 | ios-input-back-gesture | active | allow system back swipes beside the iOS-style chat input |  |
 | E506 | profile-channel-empty-preview | active | finish loading profile channel previews when the server returns no posts |  |
+| E507 | regex-channel-preview-history | active | find the latest unfiltered channel preview in local history | GitHub #154 |
 
 ### patches: inugram (549)
 
