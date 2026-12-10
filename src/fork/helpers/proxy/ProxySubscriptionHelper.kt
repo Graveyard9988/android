@@ -5,6 +5,7 @@ import android.util.Base64
 import desu.inugram.helpers.Http
 import org.json.JSONArray
 import org.json.JSONObject
+import org.json.JSONTokener
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.FileLog
 import org.telegram.messenger.NotificationCenter
@@ -72,6 +73,7 @@ object ProxySubscriptionHelper {
     private const val FIRST_DELAY = 8000L
     private const val STALE_DELAY = 3000L
     private const val USER_AGENT = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36"
+    private val TME_PROXY = Regex("^https?://(?:t\\.me|telegram\\.me|telegram\\.dog)/proxy\\?", RegexOption.IGNORE_CASE)
 
     @Volatile
     private var cache: MutableList<ProxySubscription>? = null
@@ -161,7 +163,7 @@ object ProxySubscriptionHelper {
     private fun parse(text: String): Set<ProxySettings> {
         val parsed = linkedSetOf<ProxySettings>()
         for (raw in text.lineSequence()) {
-            val line = raw.trim()
+            val line = TME_PROXY.replaceFirst(raw.trim(), "tg://proxy?")
             if (line.isEmpty()) continue
             val settings = ProxySettings.fromUri(Uri.parse(line)) ?: continue
             if (settings.isValid) parsed.add(settings)
@@ -230,6 +232,7 @@ object ProxySubscriptionHelper {
     private fun decode(body: String): String {
         // entiny: some servers start the body with a byte order mark, which would break the first link
         val trimmed = body.removePrefix("\uFEFF").trim()
+        if (trimmed.startsWith("[") || trimmed.startsWith("{")) jsonToLinks(trimmed)?.let { return it }
         if (looksLikeLinks(trimmed)) return trimmed
         val compact = trimmed.filterNot { it.isWhitespace() }
         for (flags in intArrayOf(Base64.DEFAULT, Base64.URL_SAFE)) {
@@ -241,6 +244,34 @@ object ProxySubscriptionHelper {
             if (decoded != null && looksLikeLinks(decoded)) return decoded
         }
         return trimmed
+    }
+
+    // entiny: json lists (array, or object with a "proxies" array) become tg://proxy lines so ProxySettings.fromUri stays the only parser
+    private fun jsonToLinks(text: String): String? {
+        val items = try {
+            when (val root = JSONTokener(text).nextValue()) {
+                is JSONArray -> root
+                is JSONObject -> root.optJSONArray("proxies")
+                else -> null
+            }
+        } catch (ignored: Throwable) {
+            null
+        } ?: return null
+        val lines = ArrayList<String>(items.length())
+        for (i in 0 until items.length()) {
+            val item = items.opt(i)
+            if (item is String) {
+                if (looksLikeLinks(item)) lines.add(item)
+                continue
+            }
+            if (item !is JSONObject) continue
+            val server = if (item.isNull("server")) "" else item.optString("server").trim()
+            val secret = if (item.isNull("secret")) "" else item.optString("secret").trim()
+            val port = item.optInt("port", 0)
+            if (server.isEmpty() || secret.isEmpty() || port !in 1..65535) continue
+            lines.add("tg://proxy?server=" + Uri.encode(server) + "&port=" + port + "&secret=" + Uri.encode(secret))
+        }
+        return if (lines.isEmpty()) null else lines.joinToString("\n")
     }
 
     private fun looksLikeLinks(text: String) =
