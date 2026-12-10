@@ -1,4 +1,3 @@
-mod badges;
 mod changed;
 mod checker;
 mod collate;
@@ -54,7 +53,6 @@ const USAGE: &str = "usage: entiny <command>
   generate-icon-packs
   preview-icons
   push-theme [light|dark|amoled ...] [-s <serial>] [--watch] [--clear]
-  sync-badges-bundle
   generate-splash-art
   rebase-conflicts
   forced-indexes
@@ -98,7 +96,6 @@ fn run() -> Result<ExitCode> {
         "generate-icon-packs" => icon_packs::generate(&root),
         "preview-icons" => preview::generate(&root),
         "push-theme" => theme::push(&root, rest),
-        "sync-badges-bundle" => badges::sync(&root),
         "generate-splash-art" => splash::generate(&root),
         "rebase-conflicts" => conflicts::stopped(&root),
         "forced-indexes" => conflicts::forced_indexes(&root),

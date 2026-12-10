@@ -5,7 +5,6 @@ import desu.inugram.InuConfig
 import desu.inugram.helpers.InuDatabaseHelper
 import org.json.JSONObject
 import org.telegram.messenger.AndroidUtilities
-import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.MessagesStorage
@@ -30,22 +29,19 @@ object BadgeRegistry {
     )
 
     private const val ENDPOINT = "https://entaytion.is-a.dev/api/entinygram/badges"
-    private const val TTL_MS = 60L * 60 * 1000 // 1 hour, matches Vercel edge max-age=3600
 
     private const val KV_MANIFEST = "badges:manifest"
     private const val KV_ETAG = "badges:etag"
-    private const val KV_FETCHED_AT = "badges:fetched_at"
 
     // entiny: retain all historical badge emoji ids so revoked badges can still be recognized and cleared
     private const val KV_OWNED_IDS = "badges:owned_ids"
 
     @Volatile
-    private var holders: Map<Long, Badge> = bundledHolders()
+    private var holders: Map<Long, Badge> = emptyMap()
 
     @Volatile
-    private var ownedEmojiIds: Set<Long> = holders.values.mapNotNull { it.emojiId.takeIf { id -> id != 0L } }.toSet()
+    private var ownedEmojiIds: Set<Long> = emptySet()
 
-    @Volatile
     private var loaded = false
 
     // entiny: fold users, chats, and channel offsets to bare ids before manifest lookup
@@ -127,89 +123,62 @@ object BadgeRegistry {
     }
 
     @JvmStatic
+    @Synchronized
     fun init(account: Int) {
         if (loaded) return
         val storage = MessagesStorage.getInstance(account) ?: return
         // entiny: flip only after storage exists, else a null during startup would kill badge loading for the whole process
         loaded = true
         storage.storageQueue.postRunnable {
-            val db = storage.database ?: return@postRunnable
-            val cached = runCatching { InuDatabaseHelper.readKv(db, KV_MANIFEST) }.getOrNull()
-            val etag = runCatching { InuDatabaseHelper.readKv(db, KV_ETAG) }.getOrNull()
-            val fetchedAt = runCatching { InuDatabaseHelper.readKv(db, KV_FETCHED_AT) }
-                .getOrNull()?.toLongOrNull() ?: 0L
-            val owned = runCatching { InuDatabaseHelper.readKv(db, KV_OWNED_IDS) }.getOrNull()
-
-            if (!cached.isNullOrEmpty()) {
-                parse(cached)?.let { publish(it, owned) }
-            } else if (!owned.isNullOrEmpty()) {
-                ownedEmojiIds = parseOwned(owned)
+            val db = storage.database
+            val cachedBody = db?.let { runCatching { InuDatabaseHelper.readKv(it, KV_MANIFEST) }.getOrNull() }
+            val cached = cachedBody?.let(::parse)
+            val etag = db?.takeIf { cached != null }?.let {
+                runCatching { InuDatabaseHelper.readKv(it, KV_ETAG) }.getOrNull()?.takeIf(String::isNotEmpty)
             }
-
-            if (System.currentTimeMillis() - fetchedAt >= TTL_MS) {
-                Utilities.globalQueue.postRunnable { refresh(account, etag) }
+            val owned = db?.let { runCatching { InuDatabaseHelper.readKv(it, KV_OWNED_IDS) }.getOrNull() }
+            val cachedOwned = buildSet {
+                owned?.split(',')?.mapNotNullTo(this) { it.trim().toLongOrNull() }
+                addAll(emojiIds(cached.orEmpty()))
+            }
+            publish(cached.orEmpty(), cachedOwned)
+            Utilities.globalQueue.postRunnable {
+                refresh(storage, cachedBody, etag, cachedOwned)
             }
         }
     }
 
-    private fun refresh(account: Int, etag: String?) {
-        val (status, body, newEtag) = runCatching { fetch(etag) }.getOrElse {
-            return
-        }
-        if (status == 304) {
-            touchFetchedAt(account)
-            return
-        }
-        if (status != 200 || body.isNullOrEmpty()) return
+    private fun refresh(storage: MessagesStorage, cachedBody: String?, etag: String?, cachedOwned: Set<Long>) {
+        val (body, newEtag) = runCatching { fetch(etag) }.getOrNull() ?: return
+        if (body == cachedBody && newEtag == etag) return
         val parsed = parse(body) ?: return
+        val owned = cachedOwned + emojiIds(parsed)
 
-        val storage = MessagesStorage.getInstance(account) ?: return
+        publish(parsed, owned)
         storage.storageQueue.postRunnable {
             val db = storage.database ?: return@postRunnable
-            val owned = mergeOwned(
-                runCatching { InuDatabaseHelper.readKv(db, KV_OWNED_IDS) }.getOrNull(),
-                parsed.values.map { it.emojiId },
-            )
             runCatching {
-                InuDatabaseHelper.writeKv(db, KV_MANIFEST, body)
-                InuDatabaseHelper.writeKv(db, KV_FETCHED_AT, System.currentTimeMillis().toString())
+                InuDatabaseHelper.writeKv(db, KV_ETAG, "")
                 InuDatabaseHelper.writeKv(db, KV_OWNED_IDS, owned.joinToString(","))
+                InuDatabaseHelper.writeKv(db, KV_MANIFEST, body)
                 if (!newEtag.isNullOrEmpty()) InuDatabaseHelper.writeKv(db, KV_ETAG, newEtag)
             }
-            publish(parsed, owned.joinToString(","))
         }
     }
 
-    private fun touchFetchedAt(account: Int) {
-        val storage = MessagesStorage.getInstance(account) ?: return
-        storage.storageQueue.postRunnable {
-            val db = storage.database ?: return@postRunnable
-            runCatching {
-                InuDatabaseHelper.writeKv(db, KV_FETCHED_AT, System.currentTimeMillis().toString())
-            }
-        }
-    }
-
-    private fun publish(parsed: Map<Long, Badge>, owned: String?) {
-        val ids = mergeOwned(owned, parsed.values.map { it.emojiId })
+    private fun publish(parsed: Map<Long, Badge>, owned: Set<Long>) {
         AndroidUtilities.runOnUIThread {
-            ownedEmojiIds = ids
+            if (holders == parsed && ownedEmojiIds == owned) return@runOnUIThread
+            ownedEmojiIds = owned
             holders = parsed
+            refreshCached()
         }
     }
 
-    private fun mergeOwned(stored: String?, incoming: List<Long>): Set<Long> {
-        val set = HashSet(parseOwned(stored))
-        for (id in incoming) if (id != 0L) set.add(id)
-        return set
-    }
+    private fun emojiIds(badges: Map<Long, Badge>): List<Long> =
+        badges.values.mapNotNull { badge -> badge.emojiId.takeIf { it != 0L } }
 
-    private fun parseOwned(stored: String?): Set<Long> {
-        if (stored.isNullOrEmpty()) return emptySet()
-        return stored.split(',').mapNotNull { it.trim().toLongOrNull() }.toSet()
-    }
-
-    private fun fetch(etag: String?): Triple<Int, String?, String?> {
+    private fun fetch(etag: String?): Pair<String, String?>? {
         val connection = URL(ENDPOINT).openConnection() as HttpURLConnection
         try {
             connection.requestMethod = "GET"
@@ -218,12 +187,10 @@ object BadgeRegistry {
             connection.setRequestProperty("Accept", "application/json")
             if (!etag.isNullOrEmpty()) connection.setRequestProperty("If-None-Match", etag)
 
-            val status = connection.responseCode
-            if (status == 304) return Triple(status, null, etag)
-            if (status != 200) return Triple(status, null, null)
+            if (connection.responseCode != HttpURLConnection.HTTP_OK) return null
 
             val body = connection.inputStream.bufferedReader().use(BufferedReader::readText)
-            return Triple(status, body, connection.getHeaderField("ETag"))
+            return body to connection.getHeaderField("ETag")
         } finally {
             connection.disconnect()
         }
@@ -255,7 +222,7 @@ object BadgeRegistry {
             val badge = bySlug[o.optString("badge")] ?: continue
             result[normalizeId(id)] = badge
         }
-        if (result.isEmpty()) null else result
+        if (holdersJson.length() == 0 || result.isNotEmpty()) result else null
     }.getOrNull()
 
     private fun localeStrings(obj: JSONObject?): Map<String, String> {
@@ -266,16 +233,5 @@ object BadgeRegistry {
             if (value.isNotEmpty()) map[locale] = value
         }
         return map
-    }
-
-    private fun bundledHolders(): Map<Long, Badge> {
-        val json = runCatching {
-            ApplicationLoader.applicationContext
-                ?.resources
-                ?.openRawResource(org.telegram.messenger.R.raw.inu_badges_bundled)
-                ?.bufferedReader()
-                ?.use(BufferedReader::readText)
-        }.getOrNull()
-        return json?.let { parse(it) }.orEmpty()
     }
 }
