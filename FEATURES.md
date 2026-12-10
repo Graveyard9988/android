@@ -280,6 +280,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE176 | hide story avatars | active | tapping an avatar opens the profile instead of stories |
 | FE177 | stream voice messages | active | play voice messages while downloading when media streaming is enabled |
 | FE190 | hide menu items | active | discover profile, context, and popup actions and manage built-in menu switches from one settings page |
+| FE191 | classic channel button | active | restore Join and the direct notification toggle in the channel bottom bar |
 
 ## inugram base
 
@@ -1066,6 +1067,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E505 | ios-input-back-gesture | active | allow system back swipes beside the iOS-style chat input |  |
 | E506 | profile-channel-empty-preview | active | finish loading profile channel previews when the server returns no posts |  |
 | E507 | regex-channel-preview-history | active | find the latest unfiltered channel preview in local history | GitHub #154 |
+| E509 | classic-channel-button | active | restore the classic bottom button in channels |  |
 
 ### patches: inugram (549)
 

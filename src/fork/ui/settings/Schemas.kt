@@ -242,6 +242,7 @@ object Schemas {
                 )
             }
             toggle(InuConfig.HIDE_BOTTOM_BAR_NON_JOINED, R.string.InuHideJoinBar, R.string.InuHideJoinBarInfo)
+            toggle(InuConfig.CLASSIC_CHANNEL_BUTTON, R.string.InuClassicChannelButton, R.string.InuClassicChannelButtonInfo)
             group("hide-bot-slash", R.string.InuHideBotSlash) { id ->
                 ExpandableBoolGroup(
                     LocaleController.getString(R.string.InuHideBotSlash),

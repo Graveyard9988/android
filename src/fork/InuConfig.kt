@@ -666,6 +666,9 @@ object InuConfig {
     val HIDE_BOTTOM_BAR_JOINED = BoolItem("hide_bottom_bar_joined", false)
 
     @JvmField
+    val CLASSIC_CHANNEL_BUTTON = BoolItem("classic_channel_button", false)
+
+    @JvmField
     val HIDE_BOTTOM_BAR_NON_JOINED = BoolItem("hide_bottom_bar_non_joined", false)
 
     @JvmField
