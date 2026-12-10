@@ -331,7 +331,7 @@ object CallRecording {
                 is CallAudioRecorder.Result.Saved -> {
                     FileLog.d("CallRecording: saved ${result.file.name}, ${result.durationMs} ms")
                     toast(LocaleController.getString(R.string.InuCallRecSaved) + " · " + AndroidUtilities.formatShortDuration((result.durationMs / 1000).toInt()))
-                    if (InuConfig.CALL_REC_NOTIFY.value) CallSavedNotice.post(result.file, peerName, result.durationMs)
+                    if (InuConfig.CALL_REC_NOTIFY.value) CallSavedNotice.post(result.file, peerName, result.durationMs, account)
                     if (CallRecordingMirror.isSet()) copyToFolder(result.file)
                 }
                 is CallAudioRecorder.Result.Nothing -> toast(LocaleController.getString(R.string.InuCallRecNothing))

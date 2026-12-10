@@ -14,8 +14,9 @@ import java.io.File
 
 object CallRecordingActions {
     // entiny: Telegram refuses to upload from the private data dir, so a copy in the sharing cache is sent
-    fun sendToSavedMessages(source: File, mime: String) {
-        val account = UserConfig.selectedAccount
+    fun sendToSavedMessages(source: File, mime: String, callAccount: Int = UserConfig.selectedAccount) {
+        // entiny: the account that took the call, unless it has since been signed out
+        val account = if (callAccount in 0 until UserConfig.MAX_ACCOUNT_COUNT && UserConfig.getInstance(callAccount).isClientActivated) callAccount else UserConfig.selectedAccount
         val self = UserConfig.getInstance(account).getClientUserId()
         Utilities.globalQueue.postRunnable {
             val copy = try {

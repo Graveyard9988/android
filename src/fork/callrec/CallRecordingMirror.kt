@@ -56,15 +56,29 @@ object CallRecordingMirror {
 
     fun copy(file: File): Boolean {
         val tree = tree() ?: return true
+        var doc: Uri? = null
         try {
             val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
-            val doc = DocumentsContract.createDocument(resolver, parent, CallRecordingStorage.mimeOf(file), file.name) ?: return false
-            val out = resolver.openOutputStream(doc) ?: return false
+            doc = DocumentsContract.createDocument(resolver, parent, CallRecordingStorage.mimeOf(file), file.name) ?: return false
+            val out = resolver.openOutputStream(doc)
+            if (out == null) {
+                discard(doc)
+                return false
+            }
             out.use { sink -> FileInputStream(file).use { it.copyTo(sink) } }
             return true
         } catch (e: Exception) {
             FileLog.e(e)
+            // entiny: a failed copy would otherwise leave a truncated recording in the user's folder
+            doc?.let { discard(it) }
             return false
+        }
+    }
+
+    private fun discard(doc: Uri) {
+        try {
+            DocumentsContract.deleteDocument(resolver, doc)
+        } catch (ignored: Exception) {
         }
     }
 

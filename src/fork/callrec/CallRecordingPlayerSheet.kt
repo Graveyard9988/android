@@ -32,6 +32,7 @@ import org.telegram.messenger.FileLog
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MediaController
 import org.telegram.messenger.R
+import org.telegram.messenger.UserConfig
 import org.telegram.messenger.Utilities
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.BaseFragment
@@ -93,7 +94,7 @@ object CallRecordingPlayerSheet {
         row(LocaleController.getString(R.string.InuCallRecShare), R.drawable.msg_share) { share(context, rec) }
         row(LocaleController.getString(R.string.InuCallRecSaveToDevice), R.drawable.msg_download) { saveToDevice(context, rec) }
         row(LocaleController.getString(R.string.InuCallRecSendToSaved), R.drawable.msg_saved) {
-            CallRecordingActions.sendToSavedMessages(rec.file, rec.mimeType)
+            CallRecordingActions.sendToSavedMessages(rec.file, rec.mimeType, if (rec.peerId != 0L) rec.peerAccount else UserConfig.selectedAccount)
             sheet.dismiss()
         }
         row(LocaleController.getString(R.string.InuCallRecDelete), R.drawable.msg_delete, red = true) {
