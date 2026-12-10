@@ -1,116 +1,157 @@
 package desu.inugram.ui.appicons
 
 import android.content.Context
-import android.graphics.Canvas
-import android.text.TextUtils
-import android.util.TypedValue
+import android.graphics.Rect
 import android.view.Gravity
-import android.view.ViewGroup
-import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.recyclerview.widget.RecyclerView
 import org.telegram.messenger.AndroidUtilities
-import org.telegram.messenger.LocaleController
+import org.telegram.messenger.AndroidUtilities.dp
+import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ActionBar.Theme
-import org.telegram.ui.Components.LayoutHelper
+import org.telegram.ui.ActionBar.ThemeBind
+import org.telegram.ui.Components.AppIconBulletinLayout
+import org.telegram.ui.Components.Bulletin
+import org.telegram.ui.Components.BulletinFactory
+import org.telegram.ui.Components.Premium.PremiumFeatureBottomSheet
 import org.telegram.ui.LauncherIconController.LauncherIcon
+import org.telegram.ui.PremiumPreviewFragment
+import java.util.WeakHashMap
 
-class AppIconRowCell(context: Context, private val fragment: BaseFragment) : FrameLayout(context) {
-    private val titleView = TextView(context)
-    private val badgeLayout = LinearLayout(context)
-    private val preview = IconPreviewView(context, 0)
-    private val badgeText = TextView(context)
-    private var shown: LauncherIcon? = null
+class AppIconRowCell(context: Context, private val fragment: BaseFragment) : LinearLayout(context) {
+    private val provider = fragment.resourceProvider
+    private val icons = LinearLayout(context)
+    private val toggle = TextView(context)
+    private val tiles = ArrayList<AppIconCell>()
+    private var choices = emptyList<LauncherIcon>()
+    private var columns = 0
+    private var active = AppIcons.current()
+    private var expanded = expandedByFragment[fragment] == true
+    private val iconChanged: () -> Unit = ::refreshIcons
 
     init {
-        layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, AndroidUtilities.dp(50f))
-        setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite))
-        foreground = Theme.createSelectorDrawable(Theme.getColor(Theme.key_listSelector), Theme.RIPPLE_MASK_ALL)
+        orientation = VERTICAL
+        setPadding(dp(12f), dp(12f), dp(12f), dp(4f))
+        ThemeBind.backgroundColor(this, Theme.key_windowBackgroundWhite, provider)
 
-        val isRtl = LocaleController.isRTL
-        val titleGravity = (if (isRtl) Gravity.RIGHT else Gravity.LEFT) or Gravity.CENTER_VERTICAL
-        val badgeGravity = (if (isRtl) Gravity.LEFT else Gravity.RIGHT) or Gravity.CENTER_VERTICAL
+        val heading = TextView(context).apply {
+            text = getString(R.string.AppIcon)
+            textSize = 15f
+            typeface = AndroidUtilities.bold()
+            setPadding(dp(8f), 0, dp(8f), dp(8f))
+            ThemeBind.textColor(this, Theme.key_windowBackgroundWhiteBlackText, provider)
+        }
+        addView(heading, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
 
-        titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16f)
-        titleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText))
-        titleView.text = LocaleController.getString(R.string.AppIcon)
-        titleView.maxLines = 1
-        titleView.ellipsize = TextUtils.TruncateAt.END
-        addView(
-            titleView,
-            LayoutHelper.createFrame(
-                LayoutHelper.WRAP_CONTENT.toFloat(),
-                LayoutHelper.WRAP_CONTENT.toFloat(),
-                titleGravity,
-                if (isRtl) 0f else 21f,
-                0f,
-                if (isRtl) 21f else 0f,
-                0f
-            )
-        )
+        icons.orientation = VERTICAL
+        addView(icons, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
 
-        badgeLayout.orientation = LinearLayout.HORIZONTAL
-        badgeLayout.gravity = Gravity.CENTER_VERTICAL
-        badgeLayout.setPadding(AndroidUtilities.dp(6f), AndroidUtilities.dp(4f), AndroidUtilities.dp(10f), AndroidUtilities.dp(4f))
-
-        badgeLayout.addView(preview, LayoutHelper.createLinear(22, 22, Gravity.CENTER_VERTICAL))
-
-        badgeText.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13f)
-        badgeText.typeface = AndroidUtilities.bold()
-        badgeText.maxLines = 1
-        badgeText.ellipsize = TextUtils.TruncateAt.END
-        badgeLayout.addView(
-            badgeText,
-            LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL, 6, 0, 0, 0)
-        )
-
-        addView(
-            badgeLayout,
-            LayoutHelper.createFrame(
-                LayoutHelper.WRAP_CONTENT.toFloat(),
-                LayoutHelper.WRAP_CONTENT.toFloat(),
-                badgeGravity,
-                if (isRtl) 16f else 0f,
-                0f,
-                if (isRtl) 0f else 16f,
-                0f
-            )
-        )
-
-        setOnClickListener { fragment.presentFragment(AppIconsActivity()) }
-        refresh()
+        toggle.gravity = Gravity.CENTER
+        toggle.minHeight = dp(48f)
+        toggle.textSize = 14f
+        toggle.typeface = AndroidUtilities.bold()
+        toggle.isFocusable = true
+        toggle.background = Theme.createSelectorDrawable(Theme.getColor(Theme.key_listSelector, provider))
+        ThemeBind.textColor(toggle, Theme.key_windowBackgroundWhiteBlueText, provider)
+        toggle.setOnClickListener {
+            expanded = !expanded
+            expandedByFragment[fragment] = expanded
+            bindGrid()
+            if (!expanded) {
+                post { requestRectangleOnScreen(Rect(0, 0, width, height), true) }
+            }
+        }
+        addView(toggle, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
     }
 
-    private fun refresh() {
-        val icon = AppIcons.current()
-        if (icon != shown) {
-            shown = icon
-            preview.setIcon(icon, false)
-            badgeText.text = AppIcons.title(icon)
-        }
-        val accentColor = Theme.getColor(Theme.key_featuredStickers_addButton)
-        badgeLayout.background = Theme.createRoundRectDrawable(
-            AndroidUtilities.dp(8f),
-            Theme.multAlpha(accentColor, 0.12f)
-        )
-        badgeText.setTextColor(accentColor)
-        titleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText))
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        AppIcons.addChangeListener(iconChanged)
+        refreshIcons()
+    }
+
+    override fun onDetachedFromWindow() {
+        AppIcons.removeChangeListener(iconChanged)
+        super.onDetachedFromWindow()
+    }
+
+    private fun refreshIcons() {
+        val current = AppIcons.current()
+        val available = AppIcons.available(fragment.currentAccount)
+        val isExpanded = expandedByFragment[fragment] == true
+        val needsGrid = available != choices || expanded != isExpanded || !isExpanded && current != active
+        choices = available
+        active = current
+        expanded = isExpanded
+        if (needsGrid) bindGrid() else refreshSelection()
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val width = MeasureSpec.getSize(widthMeasureSpec)
-        val height = AndroidUtilities.dp(50f)
-        super.onMeasure(
-            MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
-            MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY)
-        )
+        val availableWidth = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
+        val count = (availableWidth / dp(78f)).coerceIn(2, 6)
+        if (columns != count) {
+            columns = count
+            bindGrid()
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
-    override fun dispatchDraw(canvas: Canvas) {
-        refresh()
-        super.dispatchDraw(canvas)
+    private fun bindGrid() {
+        if (columns == 0) return
+        val canExpand = choices.size > columns
+        toggle.visibility = if (canExpand) VISIBLE else GONE
+        toggle.text = getString(if (expanded) R.string.ShowLess else R.string.ShowMore)
+
+        val visible = if (!canExpand || expanded) choices else {
+            val firstRow = choices.take(columns)
+            if (active in choices && active !in firstRow) firstRow.dropLast(1) + active else firstRow
+        }
+        val reusable = tiles.associateBy { it.icon }
+        icons.removeAllViews()
+        tiles.clear()
+        for (rowIcons in visible.chunked(columns)) {
+            val row = LinearLayout(context)
+            for (icon in rowIcons) {
+                val tile = reusable[icon] ?: AppIconCell(context, provider, icon).apply {
+                    setOnClickListener { selectIcon(icon) }
+                }
+                (tile.parent as? LinearLayout)?.removeView(tile)
+                tiles.add(tile)
+                row.addView(tile, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+            }
+            row.weightSum = columns.toFloat()
+            icons.addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        }
+        refreshSelection()
+    }
+
+    private fun refreshSelection() {
+        for (tile in tiles) {
+            tile.isEnabled = !AppIcons.isApplying
+            tile.bindSelection(tile.icon == active)
+        }
+    }
+
+    private fun selectIcon(icon: LauncherIcon) {
+        if (AppIcons.isApplying || icon == active) return
+        if (AppIcons.locked(icon)) {
+            fragment.showDialog(PremiumFeatureBottomSheet(fragment, PremiumPreviewFragment.PREMIUM_FEATURE_APPLICATION_ICONS, true))
+            return
+        }
+        AppIcons.apply(icon) { applied ->
+            if (!fragment.isLastFragment || fragment.parentActivity == null) return@apply
+            if (applied) {
+                Bulletin.make(fragment, AppIconBulletinLayout(context, icon, provider), Bulletin.DURATION_SHORT).show()
+            } else {
+                BulletinFactory.of(fragment).createSimpleBulletin(R.raw.error, getString(R.string.ErrorOccurred)).show()
+            }
+        }
+        refreshSelection()
+    }
+
+    private companion object {
+        val expandedByFragment = WeakHashMap<BaseFragment, Boolean>()
     }
 }
