@@ -94,6 +94,7 @@ object ForwardProHelper {
         val account = owner.currentAccount
         private val generation = InuHooks.slotGeneration(account)
         private val edits = HashMap<Int, CharSequence>()
+        private val refreshers = ArrayList<() -> Unit>()
         private var category = Category.RECENT
         private var silent = false
         private var hideCaption = false
@@ -142,6 +143,7 @@ object ForwardProHelper {
                 tabs.addView(view, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 36))
             }
             if (headerHeight == 48) return controls
+            refreshers.clear()
             val buttons = row(context, controls)
             fun button(
                 visible: Boolean,
@@ -151,21 +153,25 @@ object ForwardProHelper {
                 toggle: () -> Unit,
             ) {
                 if (!visible) return
-                val button = ImageButton(context).apply {
+                val button = ImageButton(context)
+                // entiny: also run after the editor returns, since Edit changes its state only then
+                val refresh = {
+                    button.isSelected = active()
+                    button.imageTintList = ColorStateList.valueOf(if (button.isSelected) accent else textColor)
+                    button.background = Theme.createCircleDrawable(dp(40f), if (button.isSelected) activeBackground else 0)
+                }
+                button.apply {
                     contentDescription = getString(label)
                     setImageResource(icon)
                     scaleType = android.widget.ImageView.ScaleType.CENTER
                     setOnClickListener {
                         haptic(this)
                         toggle()
-                        isSelected = active()
-                        imageTintList = ColorStateList.valueOf(if (isSelected) accent else textColor)
-                        background = Theme.createCircleDrawable(dp(40f), if (isSelected) activeBackground else 0)
+                        refresh()
                     }
-                    isSelected = active()
-                    imageTintList = ColorStateList.valueOf(if (isSelected) accent else textColor)
-                    background = Theme.createCircleDrawable(dp(40f), if (isSelected) activeBackground else 0)
                 }
+                refresh()
+                refreshers.add(refresh)
                 buttons.addView(button, LayoutHelper.createLinear(48, 48))
             }
             button(InuConfig.FORWARD_PRO_SENDER.value, R.string.InuForwardProSender, R.drawable.msg_contact, { hideAuthor }) { hideAuthor = !hideAuthor }
@@ -224,6 +230,7 @@ object ForwardProHelper {
                 if (result != null) {
                     edits.clear()
                     edits.putAll(result)
+                    refreshers.forEach { it() }
                 }
                 AndroidUtilities.runOnUIThread {
                     if (InuHooks.isCurrentSlot(account, generation) && InuConfig.FORWARD_PRO_ENABLED.value &&
