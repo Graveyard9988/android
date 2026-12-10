@@ -12,13 +12,11 @@ import android.widget.HorizontalScrollView
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import desu.inugram.InuConfig
 import desu.inugram.InuHooks
 import desu.inugram.helpers.restrictions.RestrictedFeaturesHelper
 import desu.inugram.helpers.vibration.VibrationHelper
 import desu.inugram.ui.MessageEditorFragment
-import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.ChatObject
 import org.telegram.messenger.DialogObject
@@ -34,6 +32,7 @@ import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.Components.AlertsCreator
+import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.LayoutHelper
 import org.telegram.ui.Components.ShareAlert
 import org.telegram.ui.Components.URLSpanReplacement
@@ -98,6 +97,7 @@ object ForwardProHelper {
         private var silent = false
         private var hideCaption = false
         private var stripLinks = false
+        private var refreshEditButton: (() -> Unit)? = null
         private val controller get() = owner.messagesController
         private val canEdit = messages.any { editable(it) }
         val headerHeight = if (
@@ -149,28 +149,30 @@ object ForwardProHelper {
                 icon: Int,
                 active: () -> Boolean,
                 toggle: () -> Unit,
-            ) {
-                if (!visible) return
+            ): (() -> Unit)? {
+                if (!visible) return null
                 val button = ImageButton(context).apply {
                     contentDescription = getString(label)
                     setImageResource(icon)
                     scaleType = android.widget.ImageView.ScaleType.CENTER
-                    setOnClickListener {
-                        haptic(this)
-                        toggle()
-                        isSelected = active()
-                        imageTintList = ColorStateList.valueOf(if (isSelected) accent else textColor)
-                        background = Theme.createCircleDrawable(dp(40f), if (isSelected) activeBackground else 0)
-                    }
-                    isSelected = active()
-                    imageTintList = ColorStateList.valueOf(if (isSelected) accent else textColor)
-                    background = Theme.createCircleDrawable(dp(40f), if (isSelected) activeBackground else 0)
                 }
+                val refresh = {
+                    button.isSelected = active()
+                    button.imageTintList = ColorStateList.valueOf(if (button.isSelected) accent else textColor)
+                    button.background = Theme.createCircleDrawable(dp(40f), if (button.isSelected) activeBackground else 0)
+                }
+                button.setOnClickListener {
+                    haptic(button)
+                    toggle()
+                    refresh()
+                }
+                refresh()
                 buttons.addView(button, LayoutHelper.createLinear(48, 48))
+                return refresh
             }
             button(InuConfig.FORWARD_PRO_SENDER.value, R.string.InuForwardProSender, R.drawable.msg_contact, { hideAuthor }) { hideAuthor = !hideAuthor }
             button(InuConfig.FORWARD_PRO_CAPTION.value, R.string.InuForwardProCaption, R.drawable.msg_photos, { hideCaption }) { hideCaption = !hideCaption }
-            button(InuConfig.FORWARD_PRO_EDIT.value && canEdit, R.string.InuForwardProEdit, R.drawable.msg_edit, { edits.isNotEmpty() }) { edit(alert) }
+            refreshEditButton = button(InuConfig.FORWARD_PRO_EDIT.value && canEdit, R.string.InuForwardProEdit, R.drawable.msg_edit, { edits.isNotEmpty() }) { edit(alert) }
             button(InuConfig.FORWARD_PRO_LINKS.value, R.string.InuForwardProLinks, R.drawable.msg_link, { stripLinks }) { stripLinks = !stripLinks }
             button(InuConfig.FORWARD_PRO_SILENT.value, R.string.InuForwardProSilent, R.drawable.msg_mute, { silent }) { silent = !silent }
             return controls
@@ -205,7 +207,9 @@ object ForwardProHelper {
             onSend?.run()
             haptic(view, HapticFeedbackConstants.LONG_PRESS)
             if (InuConfig.FORWARD_PRO_NOTICE.value) {
-                Toast.makeText(view.context, getString(R.string.InuForwardProQueued), Toast.LENGTH_SHORT).show()
+                BulletinFactory.of(owner).createSimpleBulletin(R.raw.forward, getString(R.string.InuForwardProQueued))
+                    .hideAfterBottomSheet(false)
+                    .show()
             }
         }
 
@@ -220,19 +224,23 @@ object ForwardProHelper {
                 MessageEditorFragment.Item(message, true, original, edits[index] ?: original, hasMedia(message), index)
             }
             if (items.isEmpty()) return
-            val fragment = MessageEditorFragment(items, R.string.InuForwardProEdit, compareFormatting = true) { result ->
+            val fragment = MessageEditorFragment(
+                items,
+                R.string.InuForwardProEdit,
+                compareFormatting = true,
+                maxEditorLines = InuConfig.FORWARD_PRO_EDITOR_MAX_LINES.value.coerceIn(3, 24),
+            ) { result ->
                 if (result != null) {
                     edits.clear()
                     edits.putAll(result)
+                    refreshEditButton?.invoke()
                 }
-                AndroidUtilities.runOnUIThread {
-                    if (InuHooks.isCurrentSlot(account, generation) && InuConfig.FORWARD_PRO_ENABLED.value &&
-                        owner.isLastFragment && owner.parentActivity != null && owner.visibleDialog == null && !alert.isDismissed()) {
-                        owner.setVisibleDialog(alert)
-                        alert.show()
-                    } else {
-                        alert.dismiss()
-                    }
+                if (InuHooks.isCurrentSlot(account, generation) && InuConfig.FORWARD_PRO_ENABLED.value &&
+                    owner.isLastFragment && owner.parentActivity != null && owner.visibleDialog == null && !alert.isDismissed()) {
+                    owner.setVisibleDialog(alert)
+                    alert.show()
+                } else {
+                    alert.dismiss()
                 }
             }
             fragment.setCurrentAccount(account)

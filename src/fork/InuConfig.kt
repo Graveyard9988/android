@@ -644,6 +644,7 @@ object InuConfig {
     val FORWARD_PRO_PROFILE = BoolItem("forward_pro_profile", true)
     val FORWARD_PRO_SEARCH = BoolItem("forward_pro_search", true)
     val FORWARD_PRO_EDIT = BoolItem("forward_pro_edit", true)
+    val FORWARD_PRO_EDITOR_MAX_LINES = IntItem("forward_pro_editor_max_lines", 10)
     val FORWARD_PRO_SILENT = BoolItem("forward_pro_silent", true)
     val FORWARD_PRO_LINKS = BoolItem("forward_pro_links", true)
     val FORWARD_PRO_CAPTION = BoolItem("forward_pro_caption", true)

@@ -21,6 +21,7 @@ object NewFeatureBadges {
         "message-shot",
         "reply-swipe-both-ways",
         "forward-pro-open",
+        "forward-pro-editor-max-lines",
     )
 
     val active: Boolean get() = SLUGS.isNotEmpty()

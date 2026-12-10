@@ -567,6 +567,7 @@ object Schemas {
         }
         section(R.string.InuForwardProControls) {
             toggle(InuConfig.FORWARD_PRO_EDIT, R.string.InuForwardProEdit)
+            slider(InuConfig.FORWARD_PRO_EDITOR_MAX_LINES, R.string.InuForwardProEditorMaxLines, 3f, 24f, step = 1f)
             toggle(InuConfig.FORWARD_PRO_SENDER, R.string.InuForwardProSender)
             toggle(InuConfig.FORWARD_PRO_CAPTION, R.string.InuForwardProCaption)
             toggle(InuConfig.FORWARD_PRO_LINKS, R.string.InuForwardProLinks)
