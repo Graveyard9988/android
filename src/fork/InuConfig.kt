@@ -2235,6 +2235,9 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     val GHOST_HIDE_APP_BAR_ICON = BoolItem("ghost_hide_app_bar_icon", false)
 
     @JvmField
+    val GHOST_HIDE_DIALOG_LIST_ICON = BoolItem("ghost_hide_dialog_list_icon", false)
+
+    @JvmField
     val GHOST_MODE_LAUNCHER_SHORTCUT = BoolItem("ghost_mode_launcher_shortcut", false)
 
     // entiny: per-chat overrides as "dialogId:read:typing[:live]" (0 default, 1 always, 2 never)

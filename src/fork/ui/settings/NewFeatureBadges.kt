@@ -13,6 +13,7 @@ object NewFeatureBadges {
         "ios-message-menu-trigger",
         "ios-message-menu-swipe",
         "ghost-live-anonymous",
+        "ghost-hide-dialog-list-icon",
         "chat-preview-sheet",
         "calculator",
         "streamer-mode",
