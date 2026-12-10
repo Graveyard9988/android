@@ -1697,6 +1697,11 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
 
     @JvmField
     val SAVE_SELECTED_FILES = BoolItem("save_selected_files", false)
+    val DOWNLOAD_MANAGER = BoolItem("download_manager", false)
+    val DOWNLOAD_PARALLEL = IntItem("download_parallel", 1)
+    val DOWNLOAD_WIFI_ONLY = BoolItem("download_wifi_only", false)
+    val DOWNLOAD_SAVE_PUBLIC = BoolItem("download_save_public", false)
+    val DOWNLOAD_BACKGROUND = BoolItem("download_background", true)
 
     @JvmField
     val LOCAL_NAMES = BoolItem("local_names", false)

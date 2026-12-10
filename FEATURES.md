@@ -208,6 +208,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE180 | 2k video sending | active | an extra 2K step in the video quality slider for videos larger than Full HD |
 | FE181 | private channel preview | active | an invite link opens the channel to read; Join keeps it, closing it leaves. admins see the join and the leave. idea from [HushTelegram](https://github.com/SysAdminDoc/HushTelegram) via [wbydc/TelegramPatches](https://github.com/wbydc/TelegramPatches), own implementation |
 | FE177 | external media share | active | share photos, not-yet-downloaded media and protected media to other apps via Share, and save not-yet-downloaded photos to the gallery |
+| FE190 | download manager | active | opt-in download queue for files picked from a chat selection or profile media: pause, resume, retry, survives restarts, parallel limit, Wi-Fi only, optional save to Downloads and a foreground notification. never touches automatic downloads, unlike the removed FE130 |
 | FE129 | legacy round-video recorder | removed | old camera engine for video messages; removed by Telegram 13.4.0 (2026-12-01) |
 | FE130 | download queue | removed | large files one at a time; caused download problems (2026-11-15) |
 | FE131 | keep downloads in background | removed | caused download problems (2026-11-15) |
@@ -553,7 +554,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (502)
+### patches: entinyGram (505)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -1059,6 +1060,9 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E500 | ghost-seen-mentions | active | clear unread mention flags when marking all mentions read |  |
 | E501 | instant-reactions-button | active | mark reactions read immediately when the side button is tapped |  |
 | E502 | stream-voice-messages | active | enable early playback for eligible voice messages in chats and shared audio |  |
+| E503 | download-queue-profile | active | add profile media files to the download queue from the selection bar |  |
+| E504 | download-queue-service | active | declare the foreground service that keeps the download queue running |  |
+| E505 | download-queue-tests | active | unit tests for the download queue rules |  |
 
 ### patches: inugram (549)
 

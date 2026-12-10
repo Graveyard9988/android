@@ -20,6 +20,9 @@ import desu.inugram.helpers.security.ParanoiaHelper
 import desu.inugram.helpers.security.PasscodeHelper
 import desu.inugram.helpers.security.SystemAccountHelper
 import desu.inugram.helpers.chat.BlockedMessagesHelper
+import desu.inugram.helpers.download.DownloadManager
+import desu.inugram.helpers.download.DownloadService
+import desu.inugram.ui.DownloadsActivity
 import desu.inugram.helpers.chat.DoubleTapAction
 import desu.inugram.helpers.chat.DoubleTapActionHelper
 import desu.inugram.helpers.chat.DoubleTapContext
@@ -612,6 +615,37 @@ object Schemas {
             toggle(InuConfig.ATTACH_SAVED_MESSAGES, R.string.InuAttachSavedMessages, R.string.InuAttachSavedMessagesInfo)
             toggle(InuConfig.SAVE_SELECTED_FILES, R.string.InuSaveSelectedFiles, R.string.InuSaveSelectedFilesInfo)
             toggle(InuConfig.DISABLE_QUICK_SHARE, R.string.InuDisableQuickShare, R.string.InuDisableQuickShareInfo)
+        }
+        section(R.string.InuDownloadManager) {
+            toggle(
+                InuConfig.DOWNLOAD_MANAGER, R.string.InuDownloadManager, R.string.InuDownloadManagerInfo,
+                onChange = { _, _ -> DownloadManager.refreshAll() },
+            )
+            custom(
+                "download-queue-open", R.string.InuDownloadsOpenQueue,
+                visible = { InuConfig.DOWNLOAD_MANAGER.value },
+                build = { _, id -> UItem.asButton(id, LocaleController.getString(R.string.InuDownloadsOpenQueue)) },
+                click = { page, _ -> page.presentFragment(DownloadsActivity()) },
+            )
+            slider(
+                InuConfig.DOWNLOAD_PARALLEL, R.string.InuDownloadParallel, 1f, 4f,
+                visible = { InuConfig.DOWNLOAD_MANAGER.value },
+                onReleased = { DownloadManager.refreshAll() },
+            )
+            toggle(
+                InuConfig.DOWNLOAD_WIFI_ONLY, R.string.InuDownloadWifiOnly, R.string.InuDownloadWifiOnlyInfo,
+                visible = { InuConfig.DOWNLOAD_MANAGER.value },
+                onChange = { _, _ -> DownloadManager.refreshAll() },
+            )
+            toggle(
+                InuConfig.DOWNLOAD_SAVE_PUBLIC, R.string.InuDownloadSavePublic, R.string.InuDownloadSavePublicInfo,
+                visible = { InuConfig.DOWNLOAD_MANAGER.value },
+            )
+            toggle(
+                InuConfig.DOWNLOAD_BACKGROUND, R.string.InuDownloadBackground, R.string.InuDownloadBackgroundInfo,
+                visible = { InuConfig.DOWNLOAD_MANAGER.value },
+                onChange = { _, _ -> DownloadService.sync() },
+            )
         }
     }
 

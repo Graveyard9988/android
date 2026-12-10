@@ -301,6 +301,8 @@ object InuHooks {
 
     @JvmStatic
     fun onAppBoot() {
+        // entiny: the download queue keeps its state on the UI thread
+        org.telegram.messenger.AndroidUtilities.runOnUIThread { desu.inugram.helpers.download.DownloadManager.resumeAll() }
         // #if PLUGINS
         PluginManager.onAppBoot()
         // #endif

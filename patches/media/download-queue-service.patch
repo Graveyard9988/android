@@ -1,0 +1,16 @@
+diff --git a/TMessagesProj/src/main/AndroidManifest.xml b/TMessagesProj/src/main/AndroidManifest.xml
+index 2ae6d07c3f..1003f71199 100644
+--- a/TMessagesProj/src/main/AndroidManifest.xml
++++ b/TMessagesProj/src/main/AndroidManifest.xml
+@@ -932,6 +932,11 @@
+             android:exported="false"
+             android:foregroundServiceType="dataSync"
+         />
++        <service
++            android:name="desu.inugram.helpers.download.DownloadService"
++            android:exported="false"
++            android:foregroundServiceType="dataSync"
++        />
+         <service
+             android:name=".VideoEncodingService"
+             android:enabled="true"

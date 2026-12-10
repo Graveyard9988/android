@@ -1,0 +1,34 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
+index b3fe34fb6e..d50a2c1104 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
+@@ -1605,6 +1605,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+ 
+     private final static int forward = 100;
+     private final static int inu_saveFiles = 1905;
++    private final static int inu_queueFiles = 1906;
+     private final static int delete = 101;
+     private final static int gotochat = 102;
+     private final static int pin = 103;
+@@ -2039,6 +2040,9 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+                 if (desu.inugram.InuConfig.SAVE_SELECTED_FILES.getValue()) {
+                     createActionModeItem(context, inu_saveFiles, R.drawable.msg_download, getString(R.string.SaveToDownloads));
+                 }
++                if (desu.inugram.helpers.download.DownloadEntryPoints.enabled()) {
++                    createActionModeItem(context, inu_queueFiles, R.drawable.inu_download_arrow, getString(R.string.InuDownloadsAdd));
++                }
+             }
+ 
+             pinItem = createActionModeItem(context, pin, R.drawable.msg_pin, getString(R.string.PinMessage));
+@@ -5133,6 +5137,11 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+             closeActionMode(false);
+             return;
+         }
++        if (id == inu_queueFiles) {
++            desu.inugram.helpers.download.DownloadEntryPoints.add(profileActivity, selectedFiles);
++            closeActionMode(false);
++            return;
++        }
+         if (id == delete) {
+             if (isAnyStoryPageType(getSelectedTab()) || getSelectedTab() == TAB_BOT_PREVIEWS) {
+                 if (selectedFiles[0] != null) {

@@ -1,0 +1,124 @@
+diff --git a/TMessagesProj/src/test/java/desu/inugram/helpers/download/DownloadQueueLogicTest.java b/TMessagesProj/src/test/java/desu/inugram/helpers/download/DownloadQueueLogicTest.java
+new file mode 100644
+index 0000000000..46e3d16ba6
+--- /dev/null
++++ b/TMessagesProj/src/test/java/desu/inugram/helpers/download/DownloadQueueLogicTest.java
+@@ -0,0 +1,118 @@
++package desu.inugram.helpers.download;
++
++import static org.junit.Assert.assertEquals;
++import static org.junit.Assert.assertFalse;
++import static org.junit.Assert.assertTrue;
++
++import java.util.Arrays;
++import java.util.Collections;
++import java.util.List;
++
++import org.junit.Test;
++
++public class DownloadQueueLogicTest {
++    private static final DownloadQueueLogic LOGIC = DownloadQueueLogic.INSTANCE;
++
++    private static final class Item {
++        final String name;
++        final int status;
++
++        Item(String name, int status) {
++            this.name = name;
++            this.status = status;
++        }
++    }
++
++    private static List<String> names(List<Item> items) {
++        String[] result = new String[items.size()];
++        for (int i = 0; i < result.length; i++) {
++            result[i] = items.get(i).name;
++        }
++        return Arrays.asList(result);
++    }
++
++    @Test
++    public void concurrencyLimitIsClampedToSupportedRange() {
++        assertEquals(1, LOGIC.concurrencyLimit(1, false, false));
++        assertEquals(1, LOGIC.concurrencyLimit(0, false, true));
++        assertEquals(DownloadQueueLogic.MAX_PARALLEL, LOGIC.concurrencyLimit(99, false, true));
++    }
++
++    @Test
++    public void wifiOnlyBlocksEverythingOffWifi() {
++        assertEquals(0, LOGIC.concurrencyLimit(3, true, false));
++        assertEquals(3, LOGIC.concurrencyLimit(3, true, true));
++    }
++
++    @Test
++    public void failureRetriesUntilAttemptsRunOut() {
++        assertEquals(DownloadStatus.QUEUED, LOGIC.statusAfterFailure(1));
++        assertEquals(DownloadStatus.QUEUED, LOGIC.statusAfterFailure(DownloadQueueLogic.MAX_ATTEMPTS - 1));
++        assertEquals(DownloadStatus.FAILED, LOGIC.statusAfterFailure(DownloadQueueLogic.MAX_ATTEMPTS));
++    }
++
++    @Test
++    public void restartOnlyRequeuesWhatWasRunning() {
++        assertEquals(DownloadStatus.QUEUED, LOGIC.statusAfterRestart(DownloadStatus.DOWNLOADING));
++        assertEquals(DownloadStatus.PAUSED, LOGIC.statusAfterRestart(DownloadStatus.PAUSED));
++        assertEquals(DownloadStatus.COMPLETED, LOGIC.statusAfterRestart(DownloadStatus.COMPLETED));
++        assertEquals(DownloadStatus.FAILED, LOGIC.statusAfterRestart(DownloadStatus.FAILED));
++    }
++
++    @Test
++    public void pendingMeansQueuedOrDownloading() {
++        assertTrue(LOGIC.isPending(DownloadStatus.QUEUED));
++        assertTrue(LOGIC.isPending(DownloadStatus.DOWNLOADING));
++        assertFalse(LOGIC.isPending(DownloadStatus.PAUSED));
++        assertFalse(LOGIC.isPending(DownloadStatus.COMPLETED));
++        assertFalse(LOGIC.isPending(DownloadStatus.FAILED));
++    }
++
++    @Test
++    public void pickToStartFillsFreeSlotsInQueueOrder() {
++        List<Item> items = Arrays.asList(
++            new Item("running", DownloadStatus.DOWNLOADING),
++            new Item("paused", DownloadStatus.PAUSED),
++            new Item("a", DownloadStatus.QUEUED),
++            new Item("done", DownloadStatus.COMPLETED),
++            new Item("b", DownloadStatus.QUEUED),
++            new Item("c", DownloadStatus.QUEUED)
++        );
++        assertEquals(Arrays.asList("a"), names(LOGIC.pickToStart(items, i -> i.status, 2)));
++        assertEquals(Arrays.asList("a", "b"), names(LOGIC.pickToStart(items, i -> i.status, 3)));
++    }
++
++    @Test
++    public void pickToStartStartsNothingWithoutFreeSlots() {
++        List<Item> items = Arrays.asList(
++            new Item("running", DownloadStatus.DOWNLOADING),
++            new Item("a", DownloadStatus.QUEUED)
++        );
++        assertEquals(Collections.<String>emptyList(), names(LOGIC.pickToStart(items, i -> i.status, 1)));
++        assertEquals(Collections.<String>emptyList(), names(LOGIC.pickToStart(items, i -> i.status, 0)));
++    }
++
++    @Test
++    public void excessRunningNeverGoesNegative() {
++        assertEquals(0, LOGIC.excessRunning(1, 2));
++        assertEquals(0, LOGIC.excessRunning(2, 2));
++        assertEquals(2, LOGIC.excessRunning(3, 1));
++        assertEquals(1, LOGIC.excessRunning(1, 0));
++    }
++
++    @Test
++    public void progressIsClampedAndSafeForUnknownSize() {
++        assertEquals(0.5f, LOGIC.progress(50L, 100L), 0.0001f);
++        assertEquals(0f, LOGIC.progress(10L, 0L), 0f);
++        assertEquals(1f, LOGIC.progress(200L, 100L), 0f);
++        assertEquals(0f, LOGIC.progress(-5L, 100L), 0f);
++    }
++
++    @Test
++    public void categoriesRoundTripThroughTheirId() {
++        for (DownloadCategory category : DownloadCategory.values()) {
++            assertEquals(category, DownloadCategory.Companion.fromId(category.getId()));
++        }
++        assertEquals(DownloadCategory.OTHER, DownloadCategory.Companion.fromId(999));
++    }
++}

@@ -3684,3 +3684,18 @@ message = "Mark all reactions read when tapping the reactions button."
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-08T20:24:30+02:00"
 message = "Stream eligible voice messages before the download finishes."
+
+[patches."media/download-queue-profile.patch"]
+author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
+date = "2026-12-10T07:04:35+00:00"
+message = "Add profile media files to the download queue from the selection bar."
+
+[patches."media/download-queue-service.patch"]
+author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
+date = "2026-12-10T07:04:42+00:00"
+message = "Declare the foreground service that keeps the download queue running."
+
+[patches."media/download-queue-tests.patch"]
+author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
+date = "2026-12-10T07:04:42+00:00"
+message = "Add unit tests for the download queue rules."

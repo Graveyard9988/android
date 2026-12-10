@@ -2,6 +2,7 @@ package desu.inugram.helpers.chat
 
 import desu.inugram.helpers.archive.ArchiveChatHistory
 import desu.inugram.helpers.archive.ArchiveCache
+import desu.inugram.helpers.download.DownloadEntryPoints
 import android.Manifest
 import android.app.Activity
 import android.content.pm.PackageManager
@@ -87,6 +88,7 @@ object ChatActionsHelper {
     const val ACTION_SEL_SELECT_ALL = 1509
     const val ACTION_NO_QUOTE_FORWARD = 1510
     const val ACTION_SEL_SHOT = 1511
+    const val ACTION_SEL_QUEUE = 1512
     private const val SELECT_ALL_LIMIT = 100
     private const val SELECTION_RENDER_DEBOUNCE_MS = 32L
 
@@ -614,7 +616,7 @@ object ChatActionsHelper {
             ACTION_SELECT_RANGE -> fillSelectionGaps(activity)
             ACTION_NO_QUOTE_FORWARD -> forwardSelectionNoQuote(activity)
             ACTION_SEL_SELECT_ALL -> selectAllLoaded(activity)
-            ACTION_SEL_SAVE, ACTION_SEL_FORWARD_NO_QUOTE, ACTION_SEL_GALLERY, ACTION_SEL_DOWNLOADS, ACTION_SEL_SHOT ->
+            ACTION_SEL_SAVE, ACTION_SEL_FORWARD_NO_QUOTE, ACTION_SEL_GALLERY, ACTION_SEL_DOWNLOADS, ACTION_SEL_QUEUE, ACTION_SEL_SHOT ->
                 return selectionMenus[activity]?.let { handleSelectionClick(it, id) } ?: false
             ACTION_SEL_TRANSLATE -> translateSelection(activity)
             ACTION_SEL_PIN -> pinSelection(activity)
@@ -936,6 +938,11 @@ object ChatActionsHelper {
             R.drawable.msg_download,
             LocaleController.getString(R.string.SaveToDownloads),
         )
+        overflow.addSubItem(
+            ACTION_SEL_QUEUE,
+            R.drawable.inu_download_arrow,
+            LocaleController.getString(R.string.InuDownloadsAdd),
+        )
         if (menu.chat != null) {
             overflow.addSubItem(
                 ACTION_SEL_PIN,
@@ -994,6 +1001,7 @@ object ChatActionsHelper {
             ACTION_SEL_FORWARD_NO_QUOTE -> menu.forwardWithoutQuote.run()
             ACTION_SEL_GALLERY -> saveSelectionToGallery(menu)
             ACTION_SEL_DOWNLOADS -> saveSelectionToDownloads(menu)
+            ACTION_SEL_QUEUE -> queueSelection(menu)
             ACTION_SEL_SHOT -> shootSelection(menu)
             // #if PLUGINS
             else -> return dispatchSelectionPluginItem(menu, id)
@@ -1064,6 +1072,7 @@ object ChatActionsHelper {
         val canTranslate = chat != null && hasText && InuConfig.IN_PLACE_TRANSLATION.value
         val canSaveToGallery = hasMedia && canForward
         val canSaveToDownloads = hasFiles && canForward
+        val canQueue = DownloadEntryPoints.enabled() && (hasFiles || hasMedia) && canForward
         val showOverflowNoQuote = canForward && !(chat != null && isNoQuoteForwardItemShown(chat))
         val canShoot = chat != null && InuConfig.MESSAGE_SHOT.value && messages.size in 1..MessageShotSheet.MAX_MESSAGES
         overflow.setSubItemShown(ACTION_SEL_SHOT, canShoot)
@@ -1071,12 +1080,13 @@ object ChatActionsHelper {
         overflow.setSubItemShown(ACTION_SEL_FORWARD_NO_QUOTE, showOverflowNoQuote)
         overflow.setSubItemShown(ACTION_SEL_GALLERY, canSaveToGallery)
         overflow.setSubItemShown(ACTION_SEL_DOWNLOADS, canSaveToDownloads)
+        overflow.setSubItemShown(ACTION_SEL_QUEUE, canQueue)
         if (chat != null) {
             overflow.setSubItemShown(ACTION_SEL_TRANSLATE, canTranslate)
             overflow.setSubItemShown(ACTION_SEL_PIN, canPin)
             overflow.setSubItemShown(ACTION_SEL_UNPIN, canUnpin)
         }
-        val anyShown = messages.none { it.isSendError } && (canSave || showOverflowNoQuote || canTranslate || canSaveToGallery || canSaveToDownloads || canShoot || canPin || canUnpin || chat == null)
+        val anyShown = messages.none { it.isSendError } && (canSave || showOverflowNoQuote || canTranslate || canSaveToGallery || canSaveToDownloads || canQueue || canShoot || canPin || canUnpin || chat == null)
         overflow.visibility = if (anyShown) View.VISIBLE else View.GONE
         // #if PLUGINS
         updateSelectionPluginItems(menu)
@@ -1263,6 +1273,13 @@ object ChatActionsHelper {
                 BulletinFactory.of(fragment).createDownloadBulletin(type, count, fragment.resourceProvider).show()
             }
         }
+        menu.clearSelection.run()
+    }
+
+    private fun queueSelection(menu: SelectionMenu) {
+        val files = collectSelected(menu).filter { it.isPhoto || it.isVideo || it.isDocument || it.isMusic }
+        if (files.isEmpty()) return
+        DownloadEntryPoints.add(menu.fragment, files)
         menu.clearSelection.run()
     }
 

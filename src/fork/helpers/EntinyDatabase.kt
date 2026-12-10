@@ -5,7 +5,7 @@ import org.telegram.messenger.MessagesStorage
 
 // entiny: bump VERSION after any change; new columns go last, nullable or with a constant default; a changed index takes a new name and the old one goes to REMOVED_INDEXES
 object EntinyDatabase {
-    private const val VERSION = "33"
+    private const val VERSION = "34"
 
     private val TABLES = mapOf(
         "inu_kv" to listOf("key TEXT PRIMARY KEY", "value TEXT"),
@@ -50,6 +50,12 @@ object EntinyDatabase {
         ),
         "inu_presence_watch" to listOf("user_id INTEGER PRIMARY KEY"),
         "inu_presence_logs" to listOf("user_id INTEGER NOT NULL", "status_type TEXT NOT NULL", "timestamp INTEGER NOT NULL"),
+        "inu_download_queue" to listOf(
+            "dialog_id INTEGER NOT NULL", "msg_id INTEGER NOT NULL", "status INTEGER NOT NULL DEFAULT 0",
+            "attempts INTEGER NOT NULL DEFAULT 0", "created_at INTEGER NOT NULL", "name TEXT", "size INTEGER NOT NULL DEFAULT 0",
+            "category INTEGER NOT NULL DEFAULT 0", "message BLOB",
+            "PRIMARY KEY(dialog_id, msg_id)",
+        ),
     )
 
     private val INDEXES = listOf(
@@ -66,6 +72,7 @@ object EntinyDatabase {
         "idx_inu_contact_changes_user ON inu_contact_changes(user_id)",
         "idx_inu_presence_logs_user ON inu_presence_logs(user_id)",
         "idx_inu_presence_logs_ts ON inu_presence_logs(timestamp)",
+        "idx_inu_download_queue_order ON inu_download_queue(created_at)",
     )
 
     private val REMOVED_TABLES = listOf("inu_deleted_reactions", "inu_feed_cache", "inu_last_seen", "inu_preserved_messages")
