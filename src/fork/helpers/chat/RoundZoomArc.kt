@@ -127,7 +127,7 @@ class RoundZoomArc(
             duration = 180
             addUpdateListener {
                 shownFraction = it.animatedValue as Float
-                if (shownFraction <= 0f) visibility = GONE
+                if (target == 0f && shownFraction <= 0f) visibility = GONE
                 invalidate()
             }
             start()
