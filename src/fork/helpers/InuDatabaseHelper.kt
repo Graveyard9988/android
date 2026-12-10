@@ -1,5 +1,6 @@
 package desu.inugram.helpers
 
+import org.telegram.SQLite.SQLiteCursor
 import org.telegram.SQLite.SQLiteDatabase
 import org.telegram.messenger.MessagesStorage
 
@@ -9,16 +10,10 @@ object InuDatabaseHelper {
         EntinyDatabase.sync(messagesStorage)
     }
 
-    fun loadBookmarks(db: SQLiteDatabase): List<Pair<Long, Int>> {
-        val list = ArrayList<Pair<Long, Int>>()
-        val cursor = db.queryFinalized("SELECT dialog_id, msg_id FROM inu_bookmarks ORDER BY added_at, msg_id")
-        try {
-            while (cursor.next()) list.add(cursor.longValue(0) to cursor.intValue(1))
-        } finally {
-            cursor.dispose()
+    fun loadBookmarks(db: SQLiteDatabase): List<Pair<Long, Int>> =
+        db.readList("SELECT dialog_id, msg_id FROM inu_bookmarks ORDER BY added_at, msg_id") { cursor ->
+            cursor.longValue(0) to cursor.intValue(1)
         }
-        return list
-    }
 
     fun addBookmarks(db: SQLiteDatabase, dialogId: Long, msgIds: List<Int>) {
         val now = (System.currentTimeMillis() / 1000).toInt()
@@ -229,13 +224,16 @@ object InuDatabaseHelper {
         db.exec("DELETE FROM inu_recent_dialogs")
     }
 
-    fun loadRecentDialogs(db: SQLiteDatabase): List<Long> {
-        val list = ArrayList<Long>()
-        val cursor = db.queryFinalized("SELECT dialog_id FROM inu_recent_dialogs ORDER BY opened_at DESC")
+    fun loadRecentDialogs(db: SQLiteDatabase): List<Long> =
+        db.readList("SELECT dialog_id FROM inu_recent_dialogs ORDER BY opened_at DESC") { cursor ->
+            cursor.longValue(0)
+        }
+
+    private inline fun <T> SQLiteDatabase.readList(sql: String, readRow: (SQLiteCursor) -> T): List<T> {
+        val list = ArrayList<T>()
+        val cursor = queryFinalized(sql)
         try {
-            while (cursor.next()) {
-                list.add(cursor.longValue(0))
-            }
+            while (cursor.next()) list.add(readRow(cursor))
         } finally {
             cursor.dispose()
         }
