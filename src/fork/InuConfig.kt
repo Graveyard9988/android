@@ -915,6 +915,9 @@ object InuConfig {
     val DISABLE_CALL_RATING = BoolItem("disable_call_rating", false)
 
     @JvmField
+    val DISABLE_CALL_DEBUG_UPLOAD = BoolItem("disable_call_debug_upload", false)
+
+    @JvmField
     val HIDE_GROUP_STICKER_PACK = BoolItem("hide_group_sticker_pack", false)
 
     @JvmField

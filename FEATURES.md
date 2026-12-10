@@ -241,6 +241,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE148 | notification fixes | active | topic settings stay scoped to their topic, in-app vibration switch takes effect, next and previous for voice messages in the media session |
 | FE149 | calls | active | rotate the call screen, keep the screen on by ignoring the proximity sensor |
 | FE191 | call recording | active | record 1:1 voice and video calls (m4a for audio, mp4 with a picture-in-picture when video is active) from a button on the call screen or automatically, and record group voice chats and live streams (with the picture of one video source) from a button in the top right row of their screen, notice to the other person in the chat, pause and resume from the REC capsule, automatic recording limited to private calls, voice chats and streams, all calls or chosen chats (picked in settings or with Record calls here in the chat list selection menu), optional Opus (.ogg) for audio-only recordings, an extra copy in a folder picked with the system folder picker, a notification with play, share and send to Saved Messages after a recording is saved, video quality and retention settings, recordings list with a player, off by default |
+| FE192 | call debug upload | active | stop calls from sending their debug log to telegram, including the follow-up log file upload; off by default |
 | FE150 | audio | active | fix playback stuck on pause (miui and some dsps), no preloading or auto-play of the next track or voice message, remembered playback position for short videos and audio |
 
 ### proxy, plugins & performance
@@ -556,7 +557,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (504)
+### patches: entinyGram (505)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -1075,6 +1076,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E503 | call-recording | active | hook call audio, video frames, the call screen and the voice chat screen so calls, voice chats and live streams can be recorded |  |
 | E503 | call-recording | active | hook call audio, the live stream audio sink, video frames, the call screen and the voice chat screen so calls, voice chats and live streams can be recorded |  |
 | E506 | call-recording-chat-list | active | add Record calls here to the more menu of the chat list selection |  |
+| E507 | disable-call-debug-upload | active | skip the call debug log upload to telegram when the setting is on |  |
 
 ### patches: inugram (549)
 

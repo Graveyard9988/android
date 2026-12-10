@@ -3739,3 +3739,8 @@ message = "Record 1:1 voice and video calls to private storage with settings, a 
 author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
 date = "2026-12-10T19:13:27+00:00"
 message = "Add Record calls here to the chat list selection menu."
+
+[patches."calls/disable-call-debug-upload.patch"]
+author = "Claude noreply@anthropic.com"
+date = "2026-12-10T22:56:28+03:30"
+message = "Skip sending call debug logs to Telegram when the setting is on."

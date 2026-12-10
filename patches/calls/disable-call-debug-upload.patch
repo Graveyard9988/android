@@ -1,0 +1,13 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPDebugToSend.java b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPDebugToSend.java
+index 9ae2aab038..42ef88fbfb 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPDebugToSend.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPDebugToSend.java
+@@ -51,7 +51,7 @@ public class VoIPDebugToSend {
+ 
+     public void done(long callId, boolean need_debug) {
+         final Data data = pending.remove(callId);
+-        if (data == null || !need_debug) return;
++        if (data == null || !need_debug || desu.inugram.InuConfig.DISABLE_CALL_DEBUG_UPLOAD.getValue()) return;
+ 
+         TL_phone.saveCallDebug req = new TL_phone.saveCallDebug();
+         req.debug = new TLRPC.TL_dataJSON();
