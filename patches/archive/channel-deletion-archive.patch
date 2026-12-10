@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 16f898cafe..d46f9e8956 100644
+index 16f898cafe..aa8ad85590 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -24458,10 +24458,12 @@ public class ChatActivity extends BaseFragment implements
@@ -19,22 +19,7 @@ index 16f898cafe..d46f9e8956 100644
                  });
                  if (inuKeptIds != null) {
                      markAsDeletedMessages = inuKeptIds;
-@@ -28738,22 +28740,21 @@ public class ChatActivity extends BaseFragment implements
-     public void processDeletedMessages(ArrayList<Integer> markAsDeletedMessages, long channelId, boolean sent) {
-         processDeletedMessages(markAsDeletedMessages, channelId, sent, true);
-     }
-+
-+    private int inu_deletedMessagesLoadIndex(long channelId) {
-+        if (ChatObject.isChannel(currentChat)) {
-+            if (channelId == 0 && mergeDialogId != 0) return 1;
-+            return channelId == -dialog_id ? 0 : -1;
-+        }
-+        return channelId == 0 ? 0 : -1;
-+    }
-+
-     private void processDeletedMessages(ArrayList<Integer> markAsDeletedMessages, long channelId, boolean sent, boolean thanos) {
-+        final int loadIndex = inu_deletedMessagesLoadIndex(channelId);
-+        if (loadIndex < 0) return;
+@@ -28742,18 +28744,8 @@ public class ChatActivity extends BaseFragment implements
          ArrayList<Integer> removedIndexes = new ArrayList<>();
          ArrayList<Integer> thanosMessagesIndexes = new ArrayList<>();
          final int currentTime = getConnectionsManager().getCurrentTime();
@@ -50,6 +35,23 @@ index 16f898cafe..d46f9e8956 100644
 -        } else if (channelId != 0) {
 -            return;
 -        }
++        final int loadIndex = inu_deletedMessagesLoadIndex(channelId);
++        if (loadIndex < 0) return;
          if (replyingMessageObject != null && markAsDeletedMessages.contains(replyingMessageObject.getId())) {
              replyingMessageObject = null;
              replyingQuote = null;
+@@ -29094,6 +29086,14 @@ public class ChatActivity extends BaseFragment implements
+         }
+     }
+ 
++    private int inu_deletedMessagesLoadIndex(long channelId) {
++        if (ChatObject.isChannel(currentChat)) {
++            if (channelId == 0 && mergeDialogId != 0) return 1;
++            return channelId == -dialog_id ? 0 : -1;
++        }
++        return channelId == 0 ? 0 : -1;
++    }
++
+     private final BotForumHelper.BotDraftAnimationsPool botDraftAnimationsPool = new BotForumHelper.BotDraftAnimationsPool();
+     private final ChatActivityDraftMessageMeasureController botDraftHeightController = new ChatActivityDraftMessageMeasureController();
+ 
