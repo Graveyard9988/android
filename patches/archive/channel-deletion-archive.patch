@@ -1,0 +1,55 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 16f898cafe..d46f9e8956 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -24458,10 +24458,12 @@ public class ChatActivity extends BaseFragment implements
+             ArrayList<Integer> sentMessages = null;
+             if (args.length > 6) sentMessages = (ArrayList<Integer>) args[6];
+             boolean movedToScheduled = args.length > 4 && (boolean) args[4] || sentMessages != null && !sentMessages.isEmpty();
+-            if (chatMode == MODE_DEFAULT && !movedToScheduled) {
+-                ArrayList<Integer> inuKeptIds = desu.inugram.helpers.archive.DeletedMessagesHelper.filterInChat(currentAccount, dialog_id, markAsDeletedMessages, args.length > 7 && (Boolean) args[7], mid -> {
+-                    MessageObject object = messagesDict[0].get(mid);
+-                    return object != null ? object : messagesDict[1].get(mid);
++            final int inuDeletionLoadIndex = inu_deletedMessagesLoadIndex(channelId);
++            if (chatMode == MODE_DEFAULT && !movedToScheduled && inuDeletionLoadIndex >= 0) {
++                final long inuDeletionDialogId = inuDeletionLoadIndex == 0 ? dialog_id : mergeDialogId;
++                ArrayList<Integer> inuKeptIds = desu.inugram.helpers.archive.DeletedMessagesHelper.filterInChat(currentAccount, inuDeletionDialogId, markAsDeletedMessages, args.length > 7 && (Boolean) args[7], mid -> {
++                    MessageObject filtered = chatAdapter != null && chatAdapter.isFiltered ? filteredMessagesDict.get(mid) : null;
++                    return filtered != null && filtered.getDialogId() == inuDeletionDialogId ? filtered : messagesDict[inuDeletionLoadIndex].get(mid);
+                 });
+                 if (inuKeptIds != null) {
+                     markAsDeletedMessages = inuKeptIds;
+@@ -28738,22 +28740,21 @@ public class ChatActivity extends BaseFragment implements
+     public void processDeletedMessages(ArrayList<Integer> markAsDeletedMessages, long channelId, boolean sent) {
+         processDeletedMessages(markAsDeletedMessages, channelId, sent, true);
+     }
++
++    private int inu_deletedMessagesLoadIndex(long channelId) {
++        if (ChatObject.isChannel(currentChat)) {
++            if (channelId == 0 && mergeDialogId != 0) return 1;
++            return channelId == -dialog_id ? 0 : -1;
++        }
++        return channelId == 0 ? 0 : -1;
++    }
++
+     private void processDeletedMessages(ArrayList<Integer> markAsDeletedMessages, long channelId, boolean sent, boolean thanos) {
++        final int loadIndex = inu_deletedMessagesLoadIndex(channelId);
++        if (loadIndex < 0) return;
+         ArrayList<Integer> removedIndexes = new ArrayList<>();
+         ArrayList<Integer> thanosMessagesIndexes = new ArrayList<>();
+         final int currentTime = getConnectionsManager().getCurrentTime();
+-        int loadIndex = 0;
+-        if (ChatObject.isChannel(currentChat)) {
+-            if (channelId == 0 && mergeDialogId != 0) {
+-                loadIndex = 1;
+-            } else if (channelId == -dialog_id) {
+-                loadIndex = 0;
+-            } else {
+-                return;
+-            }
+-        } else if (channelId != 0) {
+-            return;
+-        }
+         if (replyingMessageObject != null && markAsDeletedMessages.contains(replyingMessageObject.getId())) {
+             replyingMessageObject = null;
+             replyingQuote = null;

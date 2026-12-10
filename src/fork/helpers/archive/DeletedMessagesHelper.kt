@@ -4,8 +4,10 @@ import desu.inugram.InuConfig
 import desu.inugram.InuHooks
 import java.io.File
 import org.telegram.SQLite.SQLiteDatabase
+import org.telegram.SQLite.SQLiteException
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.DialogObject
+import org.telegram.messenger.FileLog
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MessagesController
@@ -130,9 +132,14 @@ object DeletedMessagesHelper {
             cursor.dispose()
         }
         val restored = ArrayList<TLRPC.Message>()
+        val missingFromNews = ArrayList<Int>()
         for (id in ids) {
             if (id in existing) continue
-            val message = ArchiveCache.messageSnapshot(account, dialogId, id) ?: continue
+            val message = ArchiveCache.messageSnapshot(account, dialogId, id)
+            if (message == null) {
+                if (!userInitiated && id > 0 && DialogObject.isChatDialog(dialogId)) missingFromNews.add(id)
+                continue
+            }
             val did = if (dialogId != 0L) dialogId else MessageObject.getDialogId(message)
             if (did == 0L) continue
             if (keepInChat(account, did, message, userInitiated)) {
@@ -142,6 +149,15 @@ object DeletedMessagesHelper {
             }
         }
         if (restored.isNotEmpty()) storage.putMessages(restored, true, false, false, 0, 0, 0)
+        val cachedNews = try {
+            ArchiveStore.cachedNewsMessages(db, dialogId, missingFromNews)
+        } catch (error: SQLiteException) {
+            FileLog.e(error)
+            return
+        }
+        for (message in cachedNews.values) {
+            archiveMessage(db, account, dialogId, message)
+        }
     }
 
     // entiny: a message that arrived while the process was dead exists only as a push row; queued before the notification cleanup erases it

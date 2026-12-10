@@ -5,6 +5,7 @@ import desu.inugram.helpers.InuDatabaseHelper
 import desu.inugram.helpers.exec
 import desu.inugram.helpers.savepoint
 import org.telegram.SQLite.SQLiteDatabase
+import org.telegram.messenger.MessageObject
 import org.telegram.tgnet.NativeByteBuffer
 import org.telegram.tgnet.TLRPC
 
@@ -172,6 +173,27 @@ object ArchiveStore {
                     it.dialog_id = dialogId
                     result[mid] = it
                 }
+            }
+        } finally {
+            cursor.dispose()
+        }
+        return result
+    }
+
+    fun cachedNewsMessages(db: SQLiteDatabase, dialogId: Long, mids: Collection<Int>): Map<Int, TLRPC.Message> {
+        if (mids.isEmpty()) return emptyMap()
+        val result = HashMap<Int, TLRPC.Message>()
+        val cursor = db.queryFinalized(
+            "SELECT mid, data FROM news_feed_messages WHERE uid = ? AND mid IN (${mids.joinToString(",")}) ORDER BY date DESC, feed_type DESC",
+            dialogId,
+        )
+        try {
+            while (cursor.next()) {
+                val mid = cursor.intValue(0)
+                if (mid in result) continue
+                val message = readMessageBlob(cursor, 1) ?: continue
+                if (message is TLRPC.TL_messageEmpty || message.id != mid || MessageObject.getDialogId(message) != dialogId) continue
+                result[mid] = message
             }
         } finally {
             cursor.dispose()
