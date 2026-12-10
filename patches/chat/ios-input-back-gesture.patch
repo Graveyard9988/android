@@ -1,0 +1,12 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index ffdbefecf1..d44c77c5fb 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -49672,6 +49672,7 @@ public class ChatActivity extends BaseFragment implements
+         boolean shouldExclude = false;
+         if (containerW > 0 && containerH > 0
+                 && chatActivityEnterView != null
++                && !chatActivityEnterView.isIosInputAppearance()
+                 && chatActivityEnterView.getVisibility() == View.VISIBLE
+                 && chatActivityEnterView.getAlpha() > 0f
+                 && chatActivityEnterView.sendButtonContainer != null
