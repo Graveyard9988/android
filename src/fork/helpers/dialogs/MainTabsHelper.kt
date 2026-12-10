@@ -100,7 +100,7 @@ object MainTabsHelper {
 
     @JvmStatic
     val showTitles: Boolean
-        get() = !isCompact && InuConfig.BOTTOM_TABS_SHOW_TITLES.value
+        get() = !isCompact
 
     // entiny: snapshot order for process lifetime so mid-session toggle preview does not desync ViewPager and crash
     fun configuredOrder(): List<MainTabsMenuConfig.Item> =

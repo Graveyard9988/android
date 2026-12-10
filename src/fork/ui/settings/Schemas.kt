@@ -90,8 +90,7 @@ object Schemas {
         "unlimited-pinned-chats" to listOf("unlimited-pinned-chats-count"),
         "bottom-tabs-style" to listOf("bottom-tabs-v2", "m3-bottom-tabs", "ios-bottom-bar", "ios-bottom-navigation-bar"),
         "ios-chats-tab-returns-to-first-folder" to listOf("ios-chats-tab-first-folder"),
-        "bottom-tabs-hide-compact-mode" to listOf("compact-mode"),
-        "bottom-tabs-show-titles" to listOf("show-tab-titles"),
+        "bottom-tabs-hide-compact-mode" to listOf("compact-mode", "bottom-tabs-show-titles", "show-tab-titles"),
         "bottom-tabs-search-separate" to listOf("separate-search-tab"),
         "bottom-tabs-reset" to listOf("customize-bottom-tabs"),
         "fab-main-action" to listOf("dialogs-fab-main-action"),
@@ -1133,14 +1132,6 @@ object Schemas {
                 visible = { MainTabsHelper.isCompact && !MainTabsHelper.isMaterial },
                 onChanged = BottomTabsSettings::refreshPreview,
                 onReleased = { page -> page.showRestart() },
-            )
-            toggle(
-                InuConfig.BOTTOM_TABS_SHOW_TITLES, R.string.InuShowTabTitles,
-                visible = { !MainTabsHelper.isCompact },
-                onChange = { page, _ ->
-                    BottomTabsSettings.refreshPreview(page)
-                    page.showRestart()
-                },
             )
             choice(
                 InuConfig.BOTTOM_TABS_WIDTH, R.string.InuBottomTabsWidth,
