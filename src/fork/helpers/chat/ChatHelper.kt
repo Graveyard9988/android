@@ -59,6 +59,7 @@ import desu.inugram.helpers.font.FontImportHelper
 import desu.inugram.helpers.media.MediaShareHelper
 import desu.inugram.helpers.icons.IconPackHelper
 import desu.inugram.helpers.menu.MessageMenuConfig
+import desu.inugram.helpers.menu.MenuItemVisibilityHelper
 import desu.inugram.helpers.menu.reorderByMenu
 import desu.inugram.helpers.security.GhostHelper
 import desu.inugram.helpers.security.SelfDestructHelper
@@ -793,7 +794,12 @@ object ChatHelper {
     ) {
         data class Row(val label: CharSequence, val option: Int, val icon: Int)
 
-        val rows = options.indices.map { Row(items[it], options[it], icons[it]) }
+        val rows = options.indices.map { Row(items[it], options[it], icons[it]) }.filter {
+            val item = MessageMenuConfig.Item.forOption(it.option)
+            MenuItemVisibilityHelper.registerOrdered(
+                InuConfig.MESSAGE_MENU_ITEMS, item, it.option, it.label, it.icon,
+            ) || item != null
+        }
         val entries = InuConfig.MESSAGE_MENU_ITEMS.value
         val enabledRows = reorderByMenu(rows, entries) {
             MessageMenuConfig.Item.forOption(it.option)

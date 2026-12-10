@@ -8,8 +8,6 @@ import desu.inugram.ui.FormattingPopupConfig
 import desu.inugram.helpers.InuUtils
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
-import org.telegram.ui.ActionBar.Theme
-import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 
@@ -40,10 +38,6 @@ class FormattingPopupActivity : SettingsPageActivity() {
     }
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
-        items.add(
-            UItem.asRippleCheck(TOGGLE_ENABLED, LocaleController.getString(R.string.Enable))
-                .setChecked(InuConfig.FORMATTING_POPUP.value)
-        )
         items.add(UItem.asShadow(LocaleController.getString(R.string.InuFormattingPopupItemsInfo)))
 
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuFormattingPopupItems)))
@@ -68,15 +62,6 @@ class FormattingPopupActivity : SettingsPageActivity() {
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         when (item.id) {
-            TOGGLE_ENABLED -> {
-                val new = InuConfig.FORMATTING_POPUP.toggle()
-                (view as? TextCheckCell)?.setChecked(new)
-                (view as? TextCheckCell)?.setBackgroundColorAnimated(
-                    new,
-                    Theme.getColor(if (new) Theme.key_windowBackgroundChecked else Theme.key_windowBackgroundUnchecked)
-                )
-            }
-
             BUTTON_RESET -> {
                 InuConfig.FORMATTING_POPUP_ITEMS.resetToDefault()
                 entries = FormattingPopupConfig.DEFAULT.toMutableList()
@@ -95,7 +80,6 @@ class FormattingPopupActivity : SettingsPageActivity() {
     }
 
     companion object {
-        private val TOGGLE_ENABLED = InuUtils.generateId()
         private val BUTTON_RESET = InuUtils.generateId()
         private const val ITEM_BASE = 10000
     }

@@ -855,7 +855,6 @@ object Schemas {
                     listOf(
                         ExpandableBoolGroup.Option(R.string.InuHideMessageSummary, InuConfig.HIDE_MESSAGE_SUMMARY),
                         ExpandableBoolGroup.Option(R.string.InuHideIvSummary, InuConfig.HIDE_IV_SUMMARY),
-                        ExpandableBoolGroup.Option(R.string.InuHideAiRewriteMenu, InuConfig.HIDE_AI_REWRITE_MENU),
                     ),
                     sectionId = id,
                 )
@@ -1582,6 +1581,9 @@ object Schemas {
     }
 
     val CLEANUP = schema("cleanup", R.string.InuCleanup, R.drawable.entiny_hide_clutter, R.string.InuRootInterface) {
+        section(R.string.InuMenus) {
+            link(R.string.InuMenuItemsVisibility, R.drawable.entiny_options_menu, slug = "menu-items-visibility") { MenuItemVisibilityActivity() }
+        }
         section {
             group("hide-stories", R.string.InuAnnoyancesStories, onChange = { page, _ -> page.notifyAllAccounts(NotificationCenter.storiesUpdated) }) { id ->
                 ExpandableBoolGroup(
@@ -1593,7 +1595,6 @@ object Schemas {
                         ExpandableBoolGroup.Option(R.string.InuHideRepostToStory, InuConfig.HIDE_REPOST_TO_STORY),
                         ExpandableBoolGroup.Option(R.string.InuHideProfileStoryButton, InuConfig.HIDE_PROFILE_STORY_BUTTON),
                         ExpandableBoolGroup.Option(R.string.InuHideProfileStoriesTab, InuConfig.HIDE_PROFILE_STORIES_TAB),
-                        ExpandableBoolGroup.Option(R.string.InuHideProfileMenuArchivedStories, InuConfig.HIDE_PROFILE_MENU_ARCHIVED_STORIES),
                     ),
                     sectionId = id,
                 )
@@ -1604,7 +1605,6 @@ object Schemas {
                     listOf(
                         ExpandableBoolGroup.Option(R.string.InuHideProfileGiftsTab, InuConfig.HIDE_PROFILE_GIFTS_TAB),
                         ExpandableBoolGroup.Option(R.string.InuHideProfileGiftButton, InuConfig.HIDE_PROFILE_GIFT_BUTTON),
-                        ExpandableBoolGroup.Option(R.string.InuHideProfileMenuSendGift, InuConfig.HIDE_PROFILE_MENU_SEND_GIFT),
                         ExpandableBoolGroup.Option(R.string.InuHideGiftButtonInput, InuConfig.HIDE_GIFT_BUTTON_INPUT),
                         ExpandableBoolGroup.Option(R.string.InuHideGiftCardsInChat, InuConfig.HIDE_GIFT_CARDS_IN_CHAT),
                         ExpandableBoolGroup.Option(R.string.InuHideGiftAuctionsHint, InuConfig.HIDE_GIFT_AUCTIONS_HINT),

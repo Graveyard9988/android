@@ -9,6 +9,7 @@ import desu.inugram.helpers.dialogs.DialogsFabHelper
 import desu.inugram.helpers.dialogs.DrawerHelper
 import desu.inugram.helpers.dialogs.PullActionHelper
 import desu.inugram.helpers.menu.DrawerMenuConfig
+import desu.inugram.helpers.menu.MenuItemVisibilityHelper
 // #if PLUGINS
 import desu.inugram.helpers.plugins.ui.PluginActions
 // #endif
@@ -110,7 +111,11 @@ class DrawerLayoutAdapter(
         if (!UserConfig.getInstance(UserConfig.selectedAccount).isClientActivated()) return
 
         for (entry in InuConfig.DRAWER_MENU_ITEMS.value) {
-            if (!entry.enabled) continue
+            if (!MenuItemVisibilityHelper.registerOrdered(
+                    InuConfig.DRAWER_MENU_ITEMS, entry.item, 0,
+                    if (entry.item.isFeatureOn && !entry.item.isDivider) entry.item.label else null, entry.item.iconRes,
+                )
+            ) continue
             when (entry.item) {
                 DrawerMenuConfig.Item.MY_PROFILE ->
                     items.add(Item(16, LocaleController.getString(R.string.MyProfile), R.drawable.left_status_profile))

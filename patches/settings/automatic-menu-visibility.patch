@@ -1,0 +1,680 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
+index 3c30c59358..3e490b00cf 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
+@@ -493,6 +493,7 @@ public class ActionBarMenuItem extends FrameLayout {
+         rect = new Rect();
+         location = new int[2];
+         popupLayout = new ActionBarPopupWindow.ActionBarPopupWindowLayout(getContext(), R.drawable.popup_fixed_alert4, resourcesProvider, ActionBarPopupWindow.ActionBarPopupWindowLayout.FLAG_USE_SWIPEBACK);
++        popupLayout.inu_menuVisibilityManaged = true;
+ 
+         if (subMenuFactory != null) {
+             popupLayout.setBackground(subMenuFactory.create(popupLayout, true)
+@@ -520,6 +521,8 @@ public class ActionBarMenuItem extends FrameLayout {
+     }
+ 
+     public void removeAllSubItems() {
++        inu_requestedSubItemVisibility.clear();
++        inu_hiddenSubItems.clear();
+         if (popupLayout == null) {
+             return;
+         }
+@@ -562,6 +565,7 @@ public class ActionBarMenuItem extends FrameLayout {
+             }
+         });
+         view.setBackgroundDrawable(Theme.getSelectorDrawable(false));
++        inu_registerSubItem(id, view, 0);
+     }
+ 
+     public TextView addSubItem(int id, CharSequence text) {
+@@ -607,6 +611,7 @@ public class ActionBarMenuItem extends FrameLayout {
+                 delegate.onItemClick((Integer) view.getTag());
+             }
+         });
++        inu_registerSubItem(id, text, 0);
+         return textView;
+     }
+ 
+@@ -691,6 +696,7 @@ public class ActionBarMenuItem extends FrameLayout {
+                 delegate.onItemClick((Integer) view.getTag());
+             }
+         });
++        inu_registerSubItem(id, text, icon);
+         return cell;
+     }
+ 
+@@ -714,6 +720,7 @@ public class ActionBarMenuItem extends FrameLayout {
+                 delegate.onItemClick((Integer) view.getTag());
+             }
+         });
++        inu_registerSubItem(id, cell, 0);
+         return cell;
+     }
+ 
+@@ -746,6 +753,13 @@ public class ActionBarMenuItem extends FrameLayout {
+         return cell;
+     }
+ 
++    public ActionBarMenuSubItem inu_addSwipeBackItem(int id, int icon, Drawable iconDrawable, String text, View viewToSwipeBack) {
++        ActionBarMenuSubItem cell = addSwipeBackItem(icon, iconDrawable, text, viewToSwipeBack);
++        cell.setTag(id);
++        inu_registerSubItem(id, text, icon);
++        return cell;
++    }
++
+     public View addDivider(int color) {
+         createPopupLayout();
+ 
+@@ -899,6 +913,7 @@ public class ActionBarMenuItem extends FrameLayout {
+         if (subMenuDelegate != null) {
+             subMenuDelegate.onShowSubMenu();
+         }
++        if (!inu_refreshSubItemVisibility()) return true;
+         overlay.open(host, this, getPopupLayout());
+         return true;
+     }
+@@ -959,6 +974,7 @@ public class ActionBarMenuItem extends FrameLayout {
+         if (subMenuDelegate != null) {
+             subMenuDelegate.onShowSubMenu();
+         }
++        if (!inu_refreshSubItemVisibility()) return;
+         if (popupLayout.getParent() != null) {
+             ((ViewGroup) popupLayout.getParent()).removeView(popupLayout);
+         }
+@@ -2175,6 +2191,7 @@ public class ActionBarMenuItem extends FrameLayout {
+     }
+ 
+     public void hideSubItem(int id) {
++        inu_requestedSubItemVisibility.put(id, false);
+         Item lazyItem = findLazyItem(id);
+         if (lazyItem != null) {
+             lazyItem.setVisibility(GONE);
+@@ -2183,7 +2200,7 @@ public class ActionBarMenuItem extends FrameLayout {
+             return;
+         }
+         View view = popupLayout.findViewWithTag(id);
+-        if (view != null && view.getVisibility() != GONE) {
++        if (view != null && (view.getVisibility() != GONE || view instanceof ActionBarMenuSubItem && ((ActionBarMenuSubItem) view).inu_isMenuHidden())) {
+             view.setVisibility(GONE);
+             measurePopup = true;
+         }
+@@ -2222,7 +2239,12 @@ public class ActionBarMenuItem extends FrameLayout {
+             return;
+         }
+         for (int a = 0, N = popupLayout.getItemsCount(); a < N; a++) {
+-            popupLayout.getItemAt(a).setVisibility(GONE);
++            View item = popupLayout.getItemAt(a);
++            Object tag = item.getTag();
++            if (tag instanceof Integer && inu_requestedSubItemVisibility.containsKey((Integer) tag)) {
++                inu_requestedSubItemVisibility.put((Integer) tag, false);
++            }
++            item.setVisibility(GONE);
+         }
+         measurePopup = true;
+         checkHideMenuItem();
+@@ -2244,6 +2266,7 @@ public class ActionBarMenuItem extends FrameLayout {
+         return popupLayout.findViewWithTag(id);
+     }
+     public void showSubItem(int id, boolean animated) {
++        inu_requestedSubItemVisibility.put(id, true);
+         Item lazyItem = findLazyItem(id);
+         if (lazyItem != null) {
+             lazyItem.setVisibility(VISIBLE);
+@@ -2258,15 +2281,91 @@ public class ActionBarMenuItem extends FrameLayout {
+             view.setVisibility(VISIBLE);
+             measurePopup = true;
+         }
++        inu_applySubItemVisibility(id, view);
+     }
+ 
+     public void setSubItemShown(int id, boolean show) {
++        inu_requestedSubItemVisibility.put(id, show);
+         if (show)
+             showSubItem(id);
+         else
+             hideSubItem(id);
+     }
+ 
++    private String inu_visibilitySurface;
++    private String inu_fallbackVisibilitySurface;
++
++    public void inu_setVisibilitySurface(String surface) {
++        inu_visibilitySurface = surface;
++    }
++
++    public String inu_getVisibilitySurface() {
++        if (inu_visibilitySurface != null && !inu_visibilitySurface.isEmpty()) return inu_visibilitySurface;
++        BaseFragment fragment = parentMenu != null && parentMenu.parentActionBar != null
++                ? parentMenu.parentActionBar.parentFragment : null;
++        if (fragment != null) return fragment.getClass().getSimpleName();
++        if (inu_fallbackVisibilitySurface == null) {
++            String surface = desu.inugram.helpers.menu.MenuItemVisibilityHelper.sourceSurface(ActionBarMenuItem.class);
++            inu_fallbackVisibilitySurface = surface.isEmpty() ? getContext().getClass().getSimpleName() : surface;
++        }
++        return inu_fallbackVisibilitySurface;
++    }
++
++    public String inu_getVisibilityMenuScope() {
++        Object tag = getTag();
++        return tag instanceof Integer ? tag.toString() : "0";
++    }
++
++    private void inu_registerSubItem(int id, View item, int iconRes) {
++        CharSequence title = item instanceof ActionBarMenuSubItem
++                ? ((ActionBarMenuSubItem) item).textView.getText()
++                : item instanceof TextView ? ((TextView) item).getText() : null;
++        inu_registerSubItem(id, title, iconRes);
++    }
++
++    private void inu_registerSubItem(int id, CharSequence title, int iconRes) {
++        inu_requestedSubItemVisibility.putIfAbsent(id, true);
++        desu.inugram.helpers.menu.MenuItemVisibilityHelper.onActionBarItemAdded(this, id, title, iconRes);
++    }
++
++    public boolean inu_refreshSubItemVisibility() {
++        if (popupLayout == null) return false;
++        boolean hasHidden = false;
++        boolean hasVisibleItems = false;
++        for (int i = 0; i < popupLayout.getItemsCount(); i++) {
++            View item = popupLayout.getItemAt(i);
++            Object tag = item != null ? item.getTag() : null;
++            if (tag instanceof Integer && inu_requestedSubItemVisibility.containsKey((Integer) tag)) {
++                inu_applySubItemVisibility((Integer) tag, item);
++            } else if (item instanceof ActionBarMenuSubItem) {
++                desu.inugram.helpers.menu.MenuItemVisibilityHelper.filterAnonymousActionBarRow(this, (ActionBarMenuSubItem) item);
++            }
++            if (item == null || item instanceof ActionBarPopupWindow.GapView) continue;
++            if (item instanceof ActionBarMenuSubItem) {
++                hasHidden |= ((ActionBarMenuSubItem) item).inu_isMenuHidden();
++            } else if (tag instanceof Integer) {
++                hasHidden |= inu_hiddenSubItems.contains((Integer) tag);
++            }
++            hasVisibleItems |= item.getVisibility() == VISIBLE;
++        }
++        popupLayout.inu_trimMenuGaps(hasHidden);
++        desu.inugram.helpers.menu.MenuItemVisibilityHelper.flush();
++        return !hasHidden || hasVisibleItems;
++    }
++
++    private void inu_applySubItemVisibility(int id, View view) {
++        if (view == null) return;
++        int previousVisibility = view.getVisibility();
++        boolean hidden = desu.inugram.helpers.menu.MenuItemVisibilityHelper.actionBarItemHidden(this, id);
++        if (view instanceof ActionBarMenuSubItem) {
++            ((ActionBarMenuSubItem) view).inu_setMenuHidden(hidden);
++        } else if (hidden || inu_hiddenSubItems.remove(id)) {
++            if (hidden) inu_hiddenSubItems.add(id);
++            view.setVisibility(hidden || !inu_requestedSubItemVisibility.getOrDefault(id, true) ? GONE : VISIBLE);
++        }
++        if (previousVisibility != view.getVisibility()) measurePopup = true;
++    }
++
+     public int getVisibleSubItemsCount() {
+         int count = 0;
+         for (int i = 0; i < popupLayout.getItemsCount(); ++i) {
+@@ -2661,6 +2760,8 @@ public class ActionBarMenuItem extends FrameLayout {
+ 
+     private ArrayList<Item> lazyList;
+     private HashMap<Integer, Item> lazyMap;
++    private final HashMap<Integer, Boolean> inu_requestedSubItemVisibility = new HashMap<>();
++    private final java.util.HashSet<Integer> inu_hiddenSubItems = new java.util.HashSet<>();
+     public boolean inu_reorderable = false;
+     private ArrayList<Item> inu_lazyItemsAll;
+ 
+@@ -2954,7 +3055,12 @@ public class ActionBarMenuItem extends FrameLayout {
+             desu.inugram.helpers.chat.ChatActionsHelper.reorder(lazyList);
+         }
+         for (int i = 0; i < lazyList.size(); ++i) {
+-            lazyList.get(i).add(this);
++            Item item = lazyList.get(i);
++            View view = item.add(this);
++            if (item.viewType == VIEW_TYPE_SUBITEM || item.viewType == VIEW_TYPE_SWIPEBACKITEM && item.id != 0) {
++                if (view != null) view.setTag(item.id);
++                inu_registerSubItem(item.id, item.text, item.icon);
++            }
+         }
+         lazyList.clear();
+     }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuSubItem.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuSubItem.java
+index b254770c8c..07cd06ef68 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuSubItem.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuSubItem.java
+@@ -33,6 +33,29 @@ import org.telegram.ui.Components.RLottieImageView;
+ import java.util.HashSet;
+ 
+ public class ActionBarMenuSubItem extends FrameLayout implements Theme.Colorable {
++    private boolean inu_menuHidden;
++    private int inu_menuRequestedVisibility = VISIBLE;
++    public boolean inu_skipMenuVisibility;
++
++    public boolean inu_isMenuHidden() {
++        return inu_menuHidden;
++    }
++
++    public void inu_setMenuHidden(boolean hidden) {
++        if (inu_menuHidden == hidden) return;
++        if (hidden) inu_menuRequestedVisibility = getVisibility();
++        inu_menuHidden = hidden;
++        super.setVisibility(hidden ? GONE : inu_menuRequestedVisibility);
++    }
++
++    @Override
++    public void setVisibility(int visibility) {
++        if (inu_menuHidden) {
++            inu_menuRequestedVisibility = visibility;
++        } else {
++            super.setVisibility(visibility);
++        }
++    }
+ 
+     public AnimatedEmojiSpan.TextViewEmojis textView;
+     public TextView subtextView;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
+index 2a689d6ca0..e63668ed6f 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
+@@ -101,6 +101,44 @@ public class ActionBarPopupWindow extends PopupWindow {
+     }
+ 
+     public static class ActionBarPopupWindowLayout extends FrameLayout {
++        public boolean inu_menuVisibilityManaged;
++
++        public boolean inu_filterDirectMenu(Class<?> caller, View anchor) {
++            return inu_menuVisibilityManaged || desu.inugram.helpers.menu.MenuItemVisibilityHelper.filterOptions(
++                    this, desu.inugram.helpers.menu.MenuItemVisibilityHelper.source(caller), null, anchor);
++        }
++
++        private final java.util.ArrayList<View> inu_hiddenMenuGaps = new java.util.ArrayList<>();
++
++        public void inu_trimMenuGaps(boolean hasHiddenRows) {
++            if (!inu_hiddenMenuGaps.isEmpty()) {
++                for (View gap : inu_hiddenMenuGaps) gap.setVisibility(VISIBLE);
++                inu_hiddenMenuGaps.clear();
++            }
++            if (!hasHiddenRows) return;
++            boolean hasVisibleRow = false;
++            View pendingGap = null;
++            for (int i = 0; i < getItemsCount(); i++) {
++                View row = getItemAt(i);
++                if (row.getVisibility() != VISIBLE) continue;
++                if (row instanceof GapView) {
++                    if (hasVisibleRow && pendingGap == null) {
++                        pendingGap = row;
++                    } else {
++                        inu_hideMenuGap(row);
++                    }
++                } else {
++                    hasVisibleRow = true;
++                    pendingGap = null;
++                }
++            }
++            if (pendingGap != null) inu_hideMenuGap(pendingGap);
++        }
++
++        private void inu_hideMenuGap(View gap) {
++            gap.setVisibility(GONE);
++            inu_hiddenMenuGaps.add(gap);
++        }
+         public final static int FLAG_USE_SWIPEBACK = 1;
+         public final static int FLAG_SHOWN_FROM_BOTTOM = 2;
+         public final static int FLAG_DONT_USE_SCROLLVIEW = 4;
+@@ -438,6 +476,7 @@ public class ActionBarPopupWindow extends PopupWindow {
+         }
+ 
+         public void removeInnerViews() {
++            inu_trimMenuGaps(false);
+             linearLayout.removeAllViews();
+         }
+ 
+@@ -914,6 +953,7 @@ public class ActionBarPopupWindow extends PopupWindow {
+ 
+     @Override
+     public void showAsDropDown(View anchor, int xoff, int yoff) {
++        if (!inu_filterDirectMenu(anchor)) return;
+         try {
+             super.showAsDropDown(anchor, xoff, yoff);
+             registerListener(anchor);
+@@ -922,6 +962,11 @@ public class ActionBarPopupWindow extends PopupWindow {
+         }
+     }
+ 
++    private boolean inu_filterDirectMenu(View anchor) {
++        return !(getContentView() instanceof ActionBarPopupWindowLayout) ||
++                ((ActionBarPopupWindowLayout) getContentView()).inu_filterDirectMenu(ActionBarPopupWindow.class, anchor);
++    }
++
+     public static AnimatorSet startAnimation(ActionBarPopupWindowLayout content) {
+         content.startAnimationPending = true;
+         content.setTranslationY(0);
+@@ -1098,6 +1143,7 @@ public class ActionBarPopupWindow extends PopupWindow {
+ 
+     @Override
+     public void showAtLocation(View parent, int gravity, int x, int y) {
++        if (!inu_filterDirectMenu(parent)) return;
+         super.showAtLocation(parent, gravity, x, y);
+         unregisterListener();
+     }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
+index f33b338aa7..1450c24ae7 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
+@@ -492,6 +492,7 @@ public abstract class BaseFragment {
+             if (parentLayout != null && useSimpleActionBar()) {
+                 if (simpleActionBar == null) {
+                     simpleActionBar = createSimpleActionBar(parentLayout.getView().getContext());
++                    simpleActionBar.inu_setVisibilitySurface(getClass().getSimpleName());
+                     simpleActionBar.setMenuOverlayProvider(this::getSimpleMenuOverlay);
+                 }
+             } else if (parentLayout != null && actionBar == null) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleActionBar.java
+index 88902056f0..9c1e312196 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleActionBar.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleActionBar.java
+@@ -64,6 +64,7 @@ import me.vkryl.android.animator.FactorAnimator;
+  * menu pill morphs into the search field and into the action mode pill.
+  */
+ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Target, NotificationCenter.NotificationCenterDelegate, Theme.Colorable, MenuOverlayHost, ItemOptions.ScrimOccluder {
++    String inu_visibilitySurface = desu.inugram.helpers.menu.MenuItemVisibilityHelper.sourceSurface(SimpleActionBar.class);
+     static final long DURATION = 380;
+     /** The search fading in place when there is no menu button to morph from. */
+     private static final long SEARCH_FADE_DURATION = 220;
+@@ -408,6 +409,10 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
+      * Opens the sub menu of {@code owner}, a button outside of this bar (one floating over a sheet while the bar is
+      * hidden), out of {@code item} of the menu, as if it were {@code item}'s own sub menu.
+      */
++    public void inu_setVisibilitySurface(String surface) {
++        inu_visibilitySurface = surface;
++    }
++
+     public void openMenu(SimpleActionBarMenuItem item, ActionBarMenuItem owner) {
+         final SimpleActionBarMenuOverlay overlay = getMenuOverlay();
+         if (desu.inugram.helpers.theme.MenuMotionHelper.getEnabled()) {
+@@ -424,6 +429,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
+             return;
+         }
+         owner.prepareSubMenu();
++        if (!owner.inu_refreshSubItemVisibility()) return;
+         owner.lendSubMenu(overlay, item);
+         overlay.open(this, item, owner.getPopupLayout());
+     }
+@@ -438,7 +444,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
+             overlay.close(true);
+             return;
+         }
+-        overlay.open(this, content);
++        if (content.inu_filterDirectMenu(SimpleActionBar.class, this)) overlay.open(this, content);
+     }
+ 
+     /**
+@@ -451,7 +457,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
+         if (desu.inugram.helpers.theme.MenuMotionHelper.getEnabled() || overlay == null || item == null || item.getParent() != menu) {
+             return false;
+         }
+-        overlay.open(this, item, content);
++        if (content.inu_filterDirectMenu(SimpleActionBar.class, item)) overlay.open(this, item, content);
+         return true;
+     }
+ 
+@@ -491,7 +497,8 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
+ 
+     public void inu_openTitleMenu(ActionBarMenuItem owner) {
+         if (!desu.inugram.helpers.theme.MenuMotionHelper.getEnabled()) {
+-            openTitleMenu(owner.getPopupLayout());
++            owner.prepareSubMenu();
++            if (owner.inu_refreshSubItemVisibility()) openTitleMenu(owner.getPopupLayout());
+             return;
+         }
+         if (titleLayout.titleViews[0] == null || getTitlesAlpha() <= 0) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleActionBarMenu.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleActionBarMenu.java
+index 5ea17379b1..5ed4a11f64 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleActionBarMenu.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleActionBarMenu.java
+@@ -80,6 +80,7 @@ public class SimpleActionBarMenu extends LinearLayout {
+         final SimpleActionBarMenuItem item = new SimpleActionBarMenuItem(getContext(), this,
+             parentBar.getItemsBackgroundColor(isActionMode), parentBar.getItemsColor(isActionMode), text != null, parentBar.resourcesProvider);
+         item.setTag(id);
++        item.inu_setVisibilitySurface(parentBar.inu_visibilitySurface);
+         final LinearLayout.LayoutParams lp;
+         if (text != null) {
+             item.textView.setText(text);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index d44c77c5fb..801ae40e85 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -10592,9 +10592,11 @@ public class ChatActivity extends BaseFragment implements
+     private void showSidebarMenu(View button) {
+         if (headerItem == null || topicsPanel == null) return;
+         headerItem.prepareSubMenu();
++        if (!headerItem.inu_refreshSubItemVisibility()) return;
+         final ActionBarPopupWindow.ActionBarPopupWindowLayout layout = headerItem.getPopupLayout();
+         // in the screen's overlay: its dim is over the sidebar too (the panel's elevation would lift it over a dim inside)
+         final ItemOptions o = ItemOptions.makeOptions(this, button, true);
++        o.inu_setVisibilityManagedByOwner();
+         boolean lastWasGap = true;
+         for (int i = 0; i < layout.getItemsCount(); i++) {
+             final View child = layout.getItemAt(i);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+index 988e58b585..24ff3ee1f8 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+@@ -7967,7 +7967,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+                 AndroidUtilities.runOnUIThread(() -> showAutoRewriteHint(false), 320);
+             });
+             aiItem = true;
+-        } else if (canOpenAiEditor() && !desu.inugram.InuConfig.HIDE_AI_REWRITE_MENU.getValue()) {
++        } else if (canOpenAiEditor()) {
+             options.add(0, menuAiIcon(), getString(R.string.AIRewriteWithAI), Theme.key_actionBarDefaultSubmenuItemIcon, Theme.key_actionBarDefaultSubmenuItem, () -> {
+                 if (messageSendPreview != null) {
+                     messageSendPreview.dismiss(false);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
+index 4db5c59416..ff792a9f93 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
+@@ -94,6 +94,7 @@ import org.telegram.ui.Stories.recorder.HintView2;
+ 
+ import java.lang.ref.WeakReference;
+ import java.util.ArrayList;
++import java.util.HashMap;
+ import java.util.HashSet;
+ 
+ public class ItemOptions {
+@@ -131,6 +132,8 @@ public class ItemOptions {
+     private ViewGroup container;
+     private ViewGroup pointContainer;
+     private BaseFragment fragment;
++    private final String inu_menuSource = desu.inugram.helpers.menu.MenuItemVisibilityHelper.source(ItemOptions.class);
++    private boolean inu_visibilityManagedByOwner;
+     private Theme.ResourcesProvider resourcesProvider;
+ 
+     private Context context;
+@@ -357,6 +360,7 @@ public class ItemOptions {
+                 dismiss();
+             }
+         });
++        lastLayout.inu_menuVisibilityManaged = true;
+         layout = lastLayout;
+     }
+ 
+@@ -371,6 +375,7 @@ public class ItemOptions {
+     }
+ 
+     public void openSwipeback(ItemOptions options) {
++        if (!options.inu_applyMenuVisibility(options.linearLayout)) return;
+         dontDismiss();
+         lastLayout.getSwipeBack().openForeground(options.foregroundIndex);
+     }
+@@ -456,7 +461,6 @@ public class ItemOptions {
+         if (context == null) {
+             return this;
+         }
+-
+         ActionBarMenuSubItem subItem = new ActionBarMenuSubItem(context, false, false, resourcesProvider);
+         subItem.setPadding(dp(18), 0, dp(18), 0);
+         if (iconResId != 0 || iconDrawable != null) {
+@@ -532,6 +536,19 @@ public class ItemOptions {
+         }
+     }
+ 
++    private boolean inu_applyMenuVisibility(ViewGroup menuRoot) {
++        return inu_visibilityManagedByOwner || menuRoot == null || desu.inugram.helpers.menu.MenuItemVisibilityHelper.filterOptions(menuRoot, inu_menuSource, fragment, scrimView);
++    }
++
++    public void inu_markConfiguredRows() {
++        ViewGroup root = linearLayout != null ? linearLayout : layout;
++        if (root != null) desu.inugram.helpers.menu.MenuItemVisibilityHelper.markConfiguredRows(root);
++    }
++
++    public void inu_setVisibilityManagedByOwner() {
++        inu_visibilityManagedByOwner = true;
++    }
++
+     public ItemOptions addCheckedIf(boolean condition, boolean checked, CharSequence text, Runnable onClickListener) {
+         if (!condition) return this;
+         return addChecked(checked, text, onClickListener);
+@@ -565,7 +582,6 @@ public class ItemOptions {
+         if (context == null) {
+             return this;
+         }
+-
+         final int textColorKey = Theme.key_actionBarDefaultSubmenuItem;
+         final int iconColorKey = Theme.key_actionBarDefaultSubmenuItemIcon;
+ 
+@@ -668,6 +684,7 @@ public class ItemOptions {
+         final int textColorKey = Theme.key_actionBarDefaultSubmenuItem;
+ 
+         ActionBarMenuSubItem subItem = new ActionBarMenuSubItem(context, false, false, resourcesProvider);
++        subItem.inu_skipMenuVisibility = true;
+         subItem.setPadding(dp(18), 0, dp(18), 0);
+ 
+         CharSequence text;
+@@ -738,6 +755,7 @@ public class ItemOptions {
+         final int iconColorKey = Theme.key_actionBarDefaultSubmenuItemIcon;
+ 
+         ActionBarMenuSubItem subItem = new ActionBarMenuSubItem(context, false, false, resourcesProvider);
++        subItem.inu_skipMenuVisibility = true;
+         subItem.setPadding(dp(18), 0, dp(18), 0);
+         NotificationCenter.listenEmojiLoading(subItem.textView);
+         if (obj instanceof TLRPC.Chat) {
+@@ -816,6 +834,7 @@ public class ItemOptions {
+         final TLRPC.User user = UserConfig.getInstance(account).getCurrentUser();
+ 
+         ActionBarMenuSubItem subItem = new ActionBarMenuSubItem(context, false, false, resourcesProvider);
++        subItem.inu_skipMenuVisibility = true;
+         subItem.setPadding(dp(18), 0, dp(18), 0);
+         NotificationCenter.listenEmojiLoading(subItem.textView);
+         subItem.setText(Emoji.replaceEmoji(UserObject.getUserName(user), subItem.textView.getPaint().getFontMetricsInt(), false));
+@@ -1004,6 +1023,7 @@ public class ItemOptions {
+             layout.addView(lastLayout, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, maxHeight > 0 ? maxHeight / AndroidUtilities.density : LayoutHelper.WRAP_CONTENT, Gravity.TOP));
+         }
+         lastLayout = new ActionBarPopupWindow.ActionBarPopupWindowLayout(context, R.drawable.popup_fixed_alert4, resourcesProvider, !vertical ? ActionBarPopupWindow.ActionBarPopupWindowLayout.FLAG_DONT_USE_SCROLLVIEW : 0);
++        lastLayout.inu_menuVisibilityManaged = true;
+         lastLayout.setDispatchKeyEventListener(keyEvent -> {
+             if (keyEvent.getKeyCode() == KeyEvent.KEYCODE_BACK && keyEvent.getRepeatCount() == 0 && actionBarPopupWindow != null && actionBarPopupWindow.isShowing()) {
+                 dismiss();
+@@ -1041,6 +1061,7 @@ public class ItemOptions {
+ 
+     /** Detaches the rows built so far, for a host that lays them out itself instead of showing the popup. */
+     public java.util.ArrayList<View> takeItems() {
++        inu_applyMenuVisibility(linearLayout != null ? linearLayout : layout);
+         final java.util.ArrayList<View> items = new java.util.ArrayList<>();
+         if (linearLayout != null) {
+             for (int i = 0; i < linearLayout.getChildCount(); ++i) {
+@@ -1389,6 +1410,7 @@ public class ItemOptions {
+     }
+ 
+     public ViewGroup getLayout() {
++        inu_applyMenuVisibility(layout);
+         return layout;
+     }
+ 
+@@ -1517,6 +1539,8 @@ public class ItemOptions {
+             return this;
+         }
+ 
++        if (!inu_applyMenuVisibility(layout)) return this;
++
+         if (getItemsCount() <= 0) {
+             return this;
+         }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+index 49fe5c8ba4..43f44d315f 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+@@ -603,6 +603,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+     private final static int add_member = 18;
+     private final static int statistics = 19;
+     private final static int start_secret_chat = 20;
++    private final static int inu_auto_delete = -10541;
+     private final static int gallery_menu_save = 21;
+     private final static int view_discussion = 22;
+     private final static int delete_topic = 23;
+@@ -8717,6 +8718,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+             simpleActionBar.setAlpha(0f);
+         }
+         simpleActionBar.setOccupyStatusBar(actionBar.getOccupyStatusBar());
++        simpleActionBar.inu_setVisibilitySurface(ProfileActivity.class.getSimpleName());
+         simpleActionBar.setMenuOverlayProvider(this::getSimpleMenuOverlay);
+         if (hasMainTabs) {
+             simpleActionBar.setBackButtonImage(R.drawable.outline_header_qr_24);
+@@ -10259,7 +10261,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+                 }
+                 if (chatId != 0) {
+                     boolean gift = !getMessagesController().premiumPurchaseBlocked() && chatInfo != null && chatInfo.stargifts_available;
+-                    otherItem.setSubItemShown(gift_premium, gift && !desu.inugram.InuConfig.HIDE_PROFILE_MENU_SEND_GIFT.getValue());
++                    otherItem.setSubItemShown(gift_premium, gift);
+                     if (actionsView != null) {
+                         actionsView.set(ProfileActionsView.KEY_GIFT, gift && desu.inugram.InuConfig.SHOW_PROFILE_GIFT_BUTTON.getValue() && !desu.inugram.InuConfig.HIDE_PROFILE_GIFT_BUTTON.getValue());
+                     }
+@@ -11666,7 +11668,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+         inu_fetchLinkedChannelMessage();
+         if (chatId != 0) {
+             boolean gift = !getMessagesController().premiumPurchaseBlocked() && chatInfo != null && chatInfo.stargifts_available;
+-            otherItem.setSubItemShown(gift_premium, gift && !desu.inugram.InuConfig.HIDE_PROFILE_MENU_SEND_GIFT.getValue());
++            otherItem.setSubItemShown(gift_premium, gift);
+             if (actionsView != null) {
+                 actionsView.set(ProfileActionsView.KEY_GIFT, gift && desu.inugram.InuConfig.SHOW_PROFILE_GIFT_BUTTON.getValue() && !desu.inugram.InuConfig.HIDE_PROFILE_GIFT_BUTTON.getValue());
+             }
+@@ -13488,9 +13490,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+                 if (!UserObject.isDeleted(user) && !isBot && currentEncryptedChat == null && !userBlocked && userId != 333000 && userId != 777000 && userId != 42777) {
+                     if (!user.self && !user.bot && !MessagesController.isSupportUser(user) && !getMessagesController().premiumPurchaseBlocked()) {
+                         StarsController.getInstance(currentAccount).loadStarGifts();
+-                        if (!desu.inugram.InuConfig.HIDE_PROFILE_MENU_SEND_GIFT.getValue()) {
+                         otherItem.addSubItem(gift_premium, R.drawable.msg_gift_premium, LocaleController.getString(R.string.ProfileSendAGift));
+-                        }
+                         giftAction = true;
+                     }
+                     if (getMessagesController().config.walletAvailable.get() && !MessagesController.isSupportUser(user) && !UserObject.isService(user.id)) {
+@@ -13546,13 +13546,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+                     callItemVisible = call != null;
+                     voiceChatAction = call != null || voiceChatAction;
+                 }
+-                final boolean inu_hideArchivedStories = desu.inugram.InuConfig.HIDE_PROFILE_MENU_ARCHIVED_STORIES.getValue();
+                 if (getMessagesController().getStoriesController().canPostStories(chat)) {
+-                    if (!inu_hideArchivedStories)
+                     otherItem.addSubItem(channel_stories, R.drawable.msg_archive, LocaleController.getString(R.string.OpenChannelArchiveStories));
+                     addStoryAction = true;
+                 } else if (getMessagesController().getStoriesController().canEditStories(chat)) {
+-                    if (!inu_hideArchivedStories)
+                     otherItem.addSubItem(channel_stories, R.drawable.msg_archive, LocaleController.getString(R.string.OpenChannelArchiveStories));
+                 }
+                 if (chat.megagroup) {
+@@ -13585,10 +13582,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+                     }
+                     if (!getMessagesController().premiumPurchaseBlocked()) {
+                         StarsController.getInstance(currentAccount).loadStarGifts();
+-                        if (!desu.inugram.InuConfig.HIDE_PROFILE_MENU_SEND_GIFT.getValue()) {
+                         otherItem.addSubItem(gift_premium, R.drawable.msg_gift_premium, LocaleController.getString(R.string.ProfileSendAGiftToChannel));
+                         otherItem.setSubItemShown(gift_premium, chatInfo != null && chatInfo.stargifts_available);
+-                        }
+                         giftAction = true;
+                     }
+                     if (chatInfo != null && chatInfo.linked_chat_id != 0) {
+@@ -13731,7 +13726,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+             ttl = userInfo != null ? userInfo.ttl_period : chatInfo.ttl_period;
+         }
+         autoDeleteItemDrawable = TimerDrawable.getTtlIcon(ttl);
+-        autoDeleteItem = otherItem.addSwipeBackItem(0, autoDeleteItemDrawable, LocaleController.getString(R.string.AutoDeletePopupTitle), autoDeletePopupWrapper.windowLayout);
++        autoDeleteItem = otherItem.inu_addSwipeBackItem(inu_auto_delete, 0, autoDeleteItemDrawable, LocaleController.getString(R.string.AutoDeletePopupTitle), autoDeletePopupWrapper.windowLayout);
+         otherItem.addColoredGap();
+         updateAutoDeleteItem();
+     }

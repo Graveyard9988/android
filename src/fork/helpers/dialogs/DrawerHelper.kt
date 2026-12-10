@@ -1006,6 +1006,7 @@ object DrawerHelper {
                 else -> stockItems[entry.item]?.run()
             }
         }
+        io.inu_markConfiguredRows()
 
         // #if PLUGINS
         if (!InuConfig.NAVIGATION_DRAWER.value && PluginActions.hasRows(PluginActions.KIND_GLOBAL)) {

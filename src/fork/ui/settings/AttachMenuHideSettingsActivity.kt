@@ -1,8 +1,8 @@
 package desu.inugram.ui.settings
 
 import android.view.View
-import desu.inugram.InuConfig
 import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.chat.AttachHideHelper
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.ui.Cells.TextCheckCell
@@ -15,10 +15,10 @@ class AttachMenuHideSettingsActivity : SettingsPageActivity() {
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuAttachHideMenu)))
-        ITEMS.forEachIndexed { index, (key, textRes) ->
+        AttachHideHelper.items.forEachIndexed { index, (key, textRes) ->
             items.add(
                 UItem.asCheck(BASE_ID + index, LocaleController.getString(textRes))
-                    .setChecked(key in InuConfig.ATTACH_HIDDEN.value)
+                    .setChecked(AttachHideHelper.isHidden(key))
             )
         }
         items.add(UItem.asShadow(null))
@@ -26,35 +26,14 @@ class AttachMenuHideSettingsActivity : SettingsPageActivity() {
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         val index = item.id - BASE_ID
-        if (index !in ITEMS.indices) return
-        val key = ITEMS[index].first
-        val hidden = InuConfig.ATTACH_HIDDEN.value.toMutableSet()
-        val nowHidden = key !in hidden
-        if (nowHidden) hidden.add(key) else hidden.remove(key)
-        InuConfig.ATTACH_HIDDEN.value = hidden
+        if (index !in AttachHideHelper.items.indices) return
+        val key = AttachHideHelper.items[index].first
+        val nowHidden = !AttachHideHelper.isHidden(key)
+        AttachHideHelper.setHidden(key, nowHidden)
         (view as? TextCheckCell)?.isChecked = nowHidden
     }
 
     companion object {
         private val BASE_ID = InuUtils.generateId()
-
-        private val ITEMS = listOf(
-            "preview" to R.string.InuAttachHidePreview,
-            "record" to R.string.InuAttachHideRecord,
-            "gallery" to R.string.ChatGallery,
-            "camera" to R.string.InuAttachCamera,
-            "document" to R.string.ChatDocument,
-            "money" to R.string.WalletAttachMoney,
-            "music" to R.string.AttachMusic,
-            "poll" to R.string.Poll,
-            "contact" to R.string.AttachContact,
-            "quick_replies" to R.string.AttachQuickReplies,
-            "todo" to R.string.Todo,
-            "sticker" to R.string.ChatSticker,
-            "links" to R.string.ChatLink,
-            "emoji" to R.string.ChatEmoji,
-            "rich" to R.string.AttachArticle,
-            "location" to R.string.ChatLocation,
-        )
     }
 }

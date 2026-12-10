@@ -6,6 +6,7 @@ import org.telegram.messenger.BuildConfig
 
 object ConfigSanitizer {
     private val stateKeys = setOf(
+        "menu_visibility_catalog",
         "profile_settings_discovered",
         "poll_last_multiple",
         "poll_last_open_answers",

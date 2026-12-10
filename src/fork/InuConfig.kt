@@ -879,9 +879,6 @@ object InuConfig {
     val HIDE_IV_SUMMARY = BoolItem("hide_iv_summary", false)
 
     @JvmField
-    val HIDE_AI_REWRITE_MENU = BoolItem("hide_ai_rewrite_menu", false)
-
-    @JvmField
     val HIDE_REPOST_TO_STORY = BoolItem("hide_repost_to_story", true)
 
     @JvmField
@@ -1558,10 +1555,7 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     val DIALOGS_MENU_ITEMS = DialogsMenuConfig("dialogs_menu_items")
 
     @JvmField
-    val HIDE_PROFILE_MENU_SEND_GIFT = BoolItem("hide_profile_menu_send_gift", false)
-
-    @JvmField
-    val HIDE_PROFILE_MENU_ARCHIVED_STORIES = BoolItem("hide_profile_menu_archived_stories", false)
+    val HIDDEN_MENU_ITEMS = StringSetItem("hidden_menu_actions")
 
     class ForwardLongTapItem : IntItem("forward_long_tap_action", OFF) {
         companion object {
