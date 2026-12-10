@@ -62,6 +62,9 @@ class GhostModeSettingsActivity : SettingsPageActivity() {
             notifyGhostChanged()
             listView?.adapter?.update(true)
         }
+        items.add(mkSubPageButton(BUTTON_MANAGE_OVERRIDES, LocaleController.getString(R.string.InuGhostOverrides)))
+        items.add(UItem.asShadow(LocaleController.getString(R.string.InuGhostOverridesHint)))
+
         items.add(
             UItem.asButton(
                 BUTTON_PRESENCE_MODE,
@@ -78,6 +81,8 @@ class GhostModeSettingsActivity : SettingsPageActivity() {
             ).setEnabled(liveFallbackEnabled())
         )
         items.add(UItem.asShadow(LocaleController.getString(R.string.InuGhostLiveInfo)))
+
+        items.add(UItem.asHeader(LocaleController.getString(R.string.InuSettingsSectionSending)))
         items.add(
             UItem.asButton(
                 BUTTON_SILENT_SEND,
@@ -86,7 +91,21 @@ class GhostModeSettingsActivity : SettingsPageActivity() {
             )
         )
         items.add(mkTwoLineCheckItem(TOGGLE_SCHEDULE_SEND, R.string.InuGhostScheduleSend, R.string.InuGhostScheduleSendInfo, InuConfig.GHOST_SCHEDULE_SEND.value))
+        items.add(UItem.asShadow(null))
+
+        items.add(UItem.asHeader(LocaleController.getString(R.string.InuGhostOverrideReadTitle)))
+        items.add(
+            UItem.asCheck(
+                TOGGLE_READ_ON_SEND,
+                LocaleController.getString(R.string.InuGhostReadOnSend),
+            ).setChecked(InuConfig.GHOST_READ_ON_SEND.value)
+        )
+        items.add(mkTwoLineCheckItem(TOGGLE_MARK_READ_LOCALLY, R.string.InuGhostMarkReadLocally, R.string.InuGhostMarkReadLocallyInfo, InuConfig.GHOST_MARK_READ_LOCALLY.value))
+        items.add(mkTwoLineCheckItem(TOGGLE_HIDE_SEEN_MENTIONS, R.string.InuGhostHideSeenMentions, R.string.InuGhostHideSeenMentionsInfo, InuConfig.GHOST_HIDE_SEEN_MENTIONS.value))
         items.add(mkTwoLineCheckItem(TOGGLE_STORY_ALERT, R.string.InuGhostStoryAlert, R.string.InuGhostStoryAlertInfo, InuConfig.GHOST_STORY_ALERT.value))
+        items.add(UItem.asShadow(null))
+
+        items.add(UItem.asHeader(LocaleController.getString(R.string.InuCategoryAppearance)))
         items.add(mkTwoLineCheckItem(TOGGLE_HIDE_APP_BAR_ICON, R.string.InuGhostHideAppBarIcon, R.string.InuGhostHideAppBarIconInfo, InuConfig.GHOST_HIDE_APP_BAR_ICON.value))
         items.add(
             mkTwoLineCheckItem(
@@ -98,16 +117,6 @@ class GhostModeSettingsActivity : SettingsPageActivity() {
             )
         )
         items.add(mkTwoLineCheckItem(TOGGLE_LAUNCHER_SHORTCUT, R.string.InuGhostModeLauncherShortcut, R.string.InuGhostModeLauncherShortcutInfo, InuConfig.GHOST_MODE_LAUNCHER_SHORTCUT.value))
-        items.add(mkSubPageButton(BUTTON_MANAGE_OVERRIDES, LocaleController.getString(R.string.InuGhostOverrides)))
-        items.add(UItem.asShadow(LocaleController.getString(R.string.InuGhostOverridesHint)))
-        items.add(
-            UItem.asCheck(
-                TOGGLE_READ_ON_SEND,
-                LocaleController.getString(R.string.InuGhostReadOnSend),
-            ).setChecked(InuConfig.GHOST_READ_ON_SEND.value)
-        )
-        items.add(mkTwoLineCheckItem(TOGGLE_MARK_READ_LOCALLY, R.string.InuGhostMarkReadLocally, R.string.InuGhostMarkReadLocallyInfo, InuConfig.GHOST_MARK_READ_LOCALLY.value))
-        items.add(mkTwoLineCheckItem(TOGGLE_HIDE_SEEN_MENTIONS, R.string.InuGhostHideSeenMentions, R.string.InuGhostHideSeenMentionsInfo, InuConfig.GHOST_HIDE_SEEN_MENTIONS.value))
         items.add(UItem.asShadow(null))
 
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuStalkerPresence)))
