@@ -1,0 +1,112 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+index c7b24e3f77..1aadfc55d0 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+@@ -278,6 +278,7 @@ import java.io.File;
+ import java.util.ArrayList;
+ import java.util.Arrays;
+ import java.util.Collections;
++import java.util.EnumMap;
+ import java.util.HashSet;
+ import java.util.List;
+ import java.util.concurrent.ConcurrentHashMap;
+@@ -286,6 +287,7 @@ import desu.inugram.InuHooks;
+ import desu.inugram.helpers.dialogs.DialogsFabHelper;
+ import desu.inugram.helpers.dialogs.FolderHelper;
+ import desu.inugram.helpers.dialogs.MainTabsHelper;
++import desu.inugram.helpers.menu.DialogsMenuConfig;
+ import desu.inugram.InuConfig;
+ import desu.inugram.helpers.theme.NonIslandHelper;
+ import me.vkryl.android.animator.BoolAnimator;
+@@ -14221,7 +14223,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+         } else {
+             isCurrentThemeDark = Theme.isCurrentThemeDark();
+         }
+-        if (desu.inugram.helpers.menu.DialogsMenuHelper.isEnabled(desu.inugram.helpers.menu.DialogsMenuConfig.Item.THEME_TOGGLE)) {
++        EnumMap<DialogsMenuConfig.Item, Runnable> stockItems = new EnumMap<>(DialogsMenuConfig.Item.class);
++        stockItems.put(DialogsMenuConfig.Item.THEME_TOGGLE, () -> {
+             io.add(isCurrentThemeDark ? R.drawable.menu_day_mode_24 : R.drawable.menu_night_mode_24,
+                     getString(isCurrentThemeDark ? R.string.SwitchThemeToDay : R.string.SwitchThemeToNight), () -> {
+                 if (switchingTheme) {
+@@ -14257,37 +14260,27 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+                     presentFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_NIGHT));
+                 });
+             });
+-            io.addGap();
+-        }
+-        io.add(R.drawable.msg_contacts, getString(R.string.Contacts), () -> {
+-            presentFragment(new ContactsActivity(null));
+-        });
+-        io.add(R.drawable.msg_calls, getString(R.string.Calls), () -> {
+-            presentFragment(new CallLogActivity());
+         });
+-        io.addGap();
+         final boolean inu_needNewMessage = !DialogsFabHelper.hasNewMessage();
+-        if (desu.inugram.helpers.menu.DialogsMenuHelper.isEnabled(desu.inugram.helpers.menu.DialogsMenuConfig.Item.COMPOSE)) {
++        stockItems.put(DialogsMenuConfig.Item.COMPOSE, () -> {
+             io.addIf(!inu_needNewMessage, R.drawable.outline_groups_24, getString(R.string.NewGroup), () -> {
+                 Bundle args = new Bundle();
+                 presentFragment(new GroupCreateActivity(args));
+             });
+             io.addIf(inu_needNewMessage, R.drawable.msg_topic_create, getString(R.string.NewMessageTitle), this::openWriteContacts);
+-        }
+-        if (desu.inugram.helpers.menu.DialogsMenuHelper.isEnabled(desu.inugram.helpers.menu.DialogsMenuConfig.Item.SAVED_MESSAGES)) {
+-            io.add(R.drawable.outline_saved_24, getString(R.string.SavedMessages), () -> {
+-                Bundle args = new Bundle();
+-                args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
+-                presentFragment(new ChatActivity(args));
+-            });
+-        }
++        });
++        stockItems.put(DialogsMenuConfig.Item.SAVED_MESSAGES, () -> io.add(R.drawable.outline_saved_24, getString(R.string.SavedMessages), () -> {
++            Bundle args = new Bundle();
++            args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
++            presentFragment(new ChatActivity(args));
++        }));
+         if (ApplicationLoader.applicationLoaderInstance != null) {
+             ApplicationLoader.applicationLoaderInstance.addItemOptions(io);
+         }
+         if (getMessagesController().config.walletAvailable.get()) {
+-            io.addIf(desu.inugram.helpers.menu.DialogsMenuHelper.isEnabled(desu.inugram.helpers.menu.DialogsMenuConfig.Item.WALLET), R.drawable.inu_ic_gram, LocaleController.getString(R.string.WalletAttachMoney), () -> {
++            stockItems.put(DialogsMenuConfig.Item.WALLET, () -> io.add(R.drawable.inu_ic_gram, LocaleController.getString(R.string.WalletAttachMoney), () -> {
+                 presentFragment(new WalletActivity());
+-            });
++            }));
+         } else {
+             TLRPC.TL_attachMenuBots menuBots = MediaDataController.getInstance(UserConfig.selectedAccount).getAttachMenuBots();
+             if (launchActivity != null && menuBots != null && menuBots.bots != null && !menuBots.bots.isEmpty()) {
+@@ -14314,13 +14307,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+                 }
+             }
+         }
+-        if (!MainTabsHelper.isEnabled(desu.inugram.helpers.menu.MainTabsMenuConfig.Item.SETTINGS.getIndex())
+-                && desu.inugram.helpers.menu.DialogsMenuHelper.isEnabled(desu.inugram.helpers.menu.DialogsMenuConfig.Item.SETTINGS)) {
+-            io.add(R.drawable.msg_settings_old, getString(R.string.Settings), () -> {
+-                presentFragment(new SettingsActivity());
+-            });
+-        }
+-
+         if (proxyMenuSubItem != null) {
+             ThemeBind.textColor(proxyMenuSubItem.subtextView, Theme.key_groupcreate_sectionText, getResourceProvider());
+             proxyMenuSubItem.setOnClickListener(v -> {
+@@ -14336,15 +14322,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+             final boolean proxyVisible = proxyEnabled && !TextUtils.isEmpty(proxyAddress)
+                     || getMessagesController().blockedCountry && !SharedConfig.proxyList.isEmpty();
+ 
+-            if (proxyVisible && desu.inugram.helpers.menu.DialogsMenuHelper.isEnabled(desu.inugram.helpers.menu.DialogsMenuConfig.Item.PROXY)) {
+-                io.addGap();
+-                io.add(proxyMenuSubItem);
++            if (proxyVisible) {
++                stockItems.put(DialogsMenuConfig.Item.PROXY, () -> io.add(proxyMenuSubItem));
+             }
+         }
+ 
+-        desu.inugram.helpers.dialogs.DrawerHelper.addDialogsActivityOptions(this, io, () -> {
+-        io.show();
+-        io.setTranslationY(-dp(64));
++        desu.inugram.helpers.dialogs.DrawerHelper.addDialogsActivityOptions(this, io, stockItems, () -> {
++            io.show();
++            io.setTranslationY(-dp(64));
+         });
+     }
+ 
