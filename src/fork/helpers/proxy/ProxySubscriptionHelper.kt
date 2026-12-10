@@ -228,7 +228,8 @@ object ProxySubscriptionHelper {
 
     // body is either links one per line, or a base64 blob of the same: standard alphabet first, then url-safe
     private fun decode(body: String): String {
-        val trimmed = body.trim()
+        // entiny: some servers start the body with a byte order mark, which would break the first link
+        val trimmed = body.removePrefix("\uFEFF").trim()
         if (looksLikeLinks(trimmed)) return trimmed
         val compact = trimmed.filterNot { it.isWhitespace() }
         for (flags in intArrayOf(Base64.DEFAULT, Base64.URL_SAFE)) {
