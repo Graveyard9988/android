@@ -1,0 +1,17 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileChannelCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileChannelCell.java
+index f626c93c72..c062090b3e 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileChannelCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileChannelCell.java
+@@ -390,11 +390,8 @@ public class ProfileChannelCell extends FrameLayout implements Theme.Colorable {
+                                 } else {
+                                     messageObjects.add(new MessageObject(currentAccount, lastMessage, false, true));
+                                 }
+-
+-                                if (!messageObjects.isEmpty()) {
+-                                    done(false);
+-                                }
+                             }
++                            done(false);
+                         } else {
+                             if (thisSearchId != searchId) return;
+                             done(true);

@@ -1062,6 +1062,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E503 | dialog-name-paint-crash | active | use the chat name layout's paint to avoid a crash during theme resource reloads |  |
 | E504 | dialogs-options-menu-order | active | build the chats options menu in the configured order and hide disabled items | GitHub #140 |
 | E505 | ios-input-back-gesture | active | allow system back swipes beside the iOS-style chat input |  |
+| E506 | profile-channel-empty-preview | active | finish loading profile channel previews when the server returns no posts |  |
 
 ### patches: inugram (549)
 
