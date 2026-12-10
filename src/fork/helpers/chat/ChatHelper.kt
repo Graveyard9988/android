@@ -2711,7 +2711,7 @@ object ChatHelper {
     }
 
     @JvmStatic
-    fun getChatInputTextSize(): Float = InuConfig.CHAT_INPUT_TEXT_SIZE.value.toFloat()
+    fun getChatInputTextSize(): Float = ChatInputSizeHelper.clamp(InuConfig.CHAT_INPUT_TEXT_SIZE.value.toFloat())
 
     @JvmStatic
     fun getDialogsTitle(fragment: BaseFragment?, account: Int): CharSequence {

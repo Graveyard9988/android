@@ -11,6 +11,7 @@ import desu.inugram.InuConfig
 import desu.inugram.InuHooks
 import desu.inugram.SearchRegistry
 import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.chat.ChatInputSizeHelper
 import desu.inugram.helpers.chat.WidePostLayout
 import desu.inugram.helpers.pillstack.ExchangeRates
 import desu.inugram.helpers.pillstack.PillCurrencies
@@ -306,16 +307,17 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
     private fun addTextControls(context: Context, items: ArrayList<UItem>) {
         if (chatInputTextSizeSlider == null) chatInputTextSizeSlider = SliderCell(
             context,
-            min = 12f,
-            max = 24f,
+            min = ChatInputSizeHelper.MIN_SIZE,
+            max = ChatInputSizeHelper.MAX_SIZE,
             defaultValue = InuConfig.CHAT_INPUT_TEXT_SIZE.default.toFloat(),
-            initialValue = InuConfig.CHAT_INPUT_TEXT_SIZE.value.toFloat(),
+            initialValue = ChatInputSizeHelper.clamp(InuConfig.CHAT_INPUT_TEXT_SIZE.value.toFloat()),
             step = 1f,
             title = LocaleController.getString(R.string.InuChatInputTextSize),
             format = { it.toInt().toString() },
             onChanged = {
                 InuConfig.CHAT_INPUT_TEXT_SIZE.value = it.toInt()
                 messagePreview?.updateInputTextSize()
+                ChatInputSizeHelper.applyToOpenChats()
             },
         )
         chatInputTextSizeSlider?.updateColors()
