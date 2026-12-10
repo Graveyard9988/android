@@ -1059,6 +1059,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E500 | ghost-seen-mentions | active | clear unread mention flags when marking all mentions read |  |
 | E501 | instant-reactions-button | active | mark reactions read immediately when the side button is tapped |  |
 | E502 | stream-voice-messages | active | enable early playback for eligible voice messages in chats and shared audio |  |
+| E503 | dialog-name-paint-crash | active | use the chat name layout's paint to avoid a crash during theme resource reloads |  |
 
 ### patches: inugram (549)
 

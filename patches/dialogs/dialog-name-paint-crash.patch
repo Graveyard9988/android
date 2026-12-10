@@ -1,0 +1,27 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
+index cb6129b410..df678bd7fc 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
+@@ -4312,17 +4312,18 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+                     canvas.saveLayerAlpha(0, 0, getMeasuredWidth(), getMeasuredHeight(), 255, Canvas.ALL_SAVE_FLAG);
+                     canvas.clipRect(nameLeft, 0, nameLeft + nameWidth, getMeasuredHeight());
+                 }
++                final TextPaint namePaint = nameLayout.getPaint();
+                 if (currentDialogFolderId != 0) {
+-                    Theme.dialogs_namePaint[paintIndex].setColor(Theme.dialogs_namePaint[paintIndex].linkColor = Theme.getColor(Theme.key_chats_nameArchived, resourcesProvider));
++                    namePaint.setColor(namePaint.linkColor = Theme.getColor(Theme.key_chats_nameArchived, resourcesProvider));
+                 } else if (encryptedChat != null || customDialog != null && customDialog.type == 2) {
+-                    Theme.dialogs_namePaint[paintIndex].setColor(Theme.dialogs_namePaint[paintIndex].linkColor = Theme.getColor(Theme.key_chats_secretName, resourcesProvider));
++                    namePaint.setColor(namePaint.linkColor = Theme.getColor(Theme.key_chats_secretName, resourcesProvider));
+                 } else {
+-                    Theme.dialogs_namePaint[paintIndex].setColor(Theme.dialogs_namePaint[paintIndex].linkColor = Theme.getColor(Theme.key_chats_name, resourcesProvider));
++                    namePaint.setColor(namePaint.linkColor = Theme.getColor(Theme.key_chats_name, resourcesProvider));
+                 }
+                 canvas.save();
+                 canvas.translate(nameLeft + nameLayoutTranslateX, nameTop);
+                 nameLayout.draw(canvas);
+-                AnimatedEmojiSpan.drawAnimatedEmojis(canvas, nameLayout, animatedEmojiStackName, -.075f, null, 0, 0, 0, 1f, getAdaptiveEmojiColorFilter(0, nameLayout.getPaint().getColor()));
++                AnimatedEmojiSpan.drawAnimatedEmojis(canvas, nameLayout, animatedEmojiStackName, -.075f, null, 0, 0, 0, 1f, getAdaptiveEmojiColorFilter(0, namePaint.getColor()));
+                 canvas.restore();
+                 if (nameLayoutEllipsizeByGradient && !nameLayoutFits) {
+                     canvas.save();
