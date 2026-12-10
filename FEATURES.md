@@ -1069,6 +1069,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E507 | regex-channel-preview-history | active | find the latest unfiltered channel preview in local history | GitHub #154 |
 | E509 | classic-channel-button | active | restore the classic bottom button in channels |  |
 | E510 | channel-deletion-archive | active | archive deleted posts cached in News and match deletion events to the correct channel |  |
+| E511 | stop-media-session | active | stop playback from system controls and remove the media notification when playback stops |  |
 
 ### patches: inugram (549)
 
