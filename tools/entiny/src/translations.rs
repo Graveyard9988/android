@@ -29,7 +29,7 @@ const SAME_SPELLING: &[(&str, &str)] = &[
     (
         "it",
         "
-        InuAiProviderTagChat InuAiRoleDefaultEditor InuBetaPill InuChatExportMediaProgress
+        InuAiProviderTagChat InuAiRoleDefaultEditor InuBetaPill InuCallRecVideo InuChatExportMediaProgress
         InuChatExportSectionMedia InuClownAvatarEmoji InuClownAvatarEmojiClown InuContactFieldBio
         InuEditFieldMedia InuEditFieldTimer InuLayout InuLogs InuMarketTagMedia
         InuMarketTagPrivacy InuMsgDetailBitrate InuMsgDetailMono InuMsgDetailStereo
@@ -42,7 +42,7 @@ const SAME_SPELLING: &[(&str, &str)] = &[
     (
         "tr",
         "
-        InuAiTranscribeModel InuBetaPill InuClownAvatarEmoji InuEditFieldSpoiler
+        InuAiTranscribeModel InuBetaPill InuCallRecVideo InuClownAvatarEmoji InuEditFieldSpoiler
         InuFontScriptLatin InuGhostPresenceModeNormal InuMsgDetailMono InuMsgDetailStereo
         InuMsgDetailVideoStandard InuPillStackProxy InuTranslateLlmModel InuVersionBetaSuffix",
     ),
