@@ -126,7 +126,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE069 | messages appearance | active | hide reply background, custom reply colors, show spoilers directly, forum topics as material 3 cards, snowflakes over the chat |
 | FE070 | wide channel posts | active | posts and albums stretch to chat width with adjustable side padding - *inspired by [exteraless](https://github.com/exteraless/exteraless)* |
 | FE071 | tablet mode | active | force tablet layout on or off, or follow screen size |
-| FE072 | settings screen | active | accent-colored row icons, compact rows without descriptions, reorder and hide rows, hide the accounts list, custom my profile rows, downloads button mode, expandable app icon grid with direct selection, launch splash that follows the chosen icon, clock format independent of telegram language |
+| FE072 | settings screen | active | accent-colored row icons, compact rows without descriptions, reorder and hide rows, hide the accounts list, custom my profile rows, downloads button mode, expandable app icon grid with direct selection and a Telegram launcher preset, launch splash that follows the chosen icon, clock format independent of telegram language |
 | FE073 | menu shortcuts | active | clear cache and restart in the chats menu, restart and plugin settings in the side menu |
 | FE074 | **disable vibration** across the app | active | **disable vibration** across the app, calls and notifications |
 | FE075 | sticker shape | active | crop stickers in chat to default, rounded or message-bubble corners |
@@ -809,7 +809,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E249 | last-seen | removed | keep the last seen time visible after a contact hides their status | could show a wrong time (2026-11-29, a7ac14d2d) |
 | E250 | contact-changes | merged | log name, username, bio and photo changes of contacts | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
 | E251 | md3-player | active | md3 player |  |
-| E252 | app-icon-picker | active | app icon picker |  |
+| E252 | app-icon-picker | active | app icon picker with a Telegram launcher preset | issue #152 |
 | E253 | system-folders | active | system folders with recommended folder entries |  |
 | E254 | proxy-menu | removed | proxy list menu with ping, delete and copy actions | dropped in 13.2.1 rebase (2026-11-08, f452a5c3f) |
 | E255 | notifications-channel-scope | active | scope system notification channel mutes |  |

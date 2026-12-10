@@ -75,7 +75,9 @@ object AppIcons {
         listeners.remove(listener)
     }
 
-    fun title(icon: LauncherIcon): CharSequence = LocaleController.getString(icon.title)
+    fun title(icon: LauncherIcon): CharSequence = LocaleController.getString(
+        if (icon == LauncherIcon.DISGUISE && !ParanoiaHelper.isDisguised()) R.string.InuDisguiseName else icon.title,
+    )
 
     fun description(icon: LauncherIcon): CharSequence? {
         val text = LocaleController.getString(descriptions[icon] ?: return null)
@@ -86,6 +88,9 @@ object AppIcons {
     fun available(account: Int): List<LauncherIcon> {
         val icons = ArrayList(LauncherIcon.values().asList())
         ParanoiaHelper.filterLauncherIcons(icons)
+        if (LauncherIcon.DISGUISE !in icons) {
+            icons.add(icons.indexOf(LauncherIcon.STOCK) + 1, LauncherIcon.DISGUISE)
+        }
         if (MessagesController.getInstance(account).premiumFeaturesBlocked()) {
             icons.removeAll { it.premium }
         }
