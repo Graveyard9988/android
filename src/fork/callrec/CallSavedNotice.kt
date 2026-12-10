@@ -3,6 +3,7 @@ package desu.inugram.callrec
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.ClipData
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -16,6 +17,7 @@ import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.FileLog
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
+import org.telegram.messenger.UserConfig
 import java.io.File
 
 object CallSavedNotice : BroadcastReceiver() {
@@ -23,10 +25,11 @@ object CallSavedNotice : BroadcastReceiver() {
     private const val ACTION_SAVED_MESSAGES = "desu.inugram.CALL_REC_SEND_SAVED"
     private const val EXTRA_PATH = "path"
     private const val EXTRA_ID = "id"
+    private const val EXTRA_ACCOUNT = "account"
     private var nextId = 0x1e90
     private var registered = false
 
-    fun post(file: File, title: String, durationMs: Long) {
+    fun post(file: File, title: String, durationMs: Long, account: Int) {
         val context = ApplicationLoader.applicationContext
         try {
             val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -43,8 +46,10 @@ object CallSavedNotice : BroadcastReceiver() {
             val grant = Intent.FLAG_GRANT_READ_URI_PERMISSION
             val view = Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime).addFlags(grant or Intent.FLAG_ACTIVITY_NEW_TASK)
             val send = Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, uri).addFlags(grant)
+            // entiny: without ClipData the chosen app may not receive the read grant for the file
+            send.clipData = ClipData.newRawUri("", uri)
             val chooser = Intent.createChooser(send, file.name).addFlags(grant or Intent.FLAG_ACTIVITY_NEW_TASK)
-            val saved = Intent(ACTION_SAVED_MESSAGES).setPackage(context.packageName).putExtra(EXTRA_PATH, file.absolutePath).putExtra(EXTRA_ID, id)
+            val saved = Intent(ACTION_SAVED_MESSAGES).setPackage(context.packageName).putExtra(EXTRA_PATH, file.absolutePath).putExtra(EXTRA_ID, id).putExtra(EXTRA_ACCOUNT, account)
             val notification = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.notification)
                 .setContentTitle(LocaleController.getString(R.string.InuCallRecSaved))
@@ -76,7 +81,7 @@ object CallSavedNotice : BroadcastReceiver() {
             false
         }
         if (!inFolder || !file.isFile) return
-        CallRecordingActions.sendToSavedMessages(file, CallRecordingStorage.mimeOf(file))
+        CallRecordingActions.sendToSavedMessages(file, CallRecordingStorage.mimeOf(file), intent.getIntExtra(EXTRA_ACCOUNT, UserConfig.selectedAccount))
         (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(intent.getIntExtra(EXTRA_ID, 0))
     }
 }
