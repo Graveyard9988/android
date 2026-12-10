@@ -1,4 +1,45 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/broadcast/RtmpStreamPlayer.java b/TMessagesProj/src/main/java/org/telegram/messenger/broadcast/RtmpStreamPlayer.java
+index dadd8c09fd..4fcfb5b3cc 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/broadcast/RtmpStreamPlayer.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/broadcast/RtmpStreamPlayer.java
+@@ -89,6 +89,7 @@ public final class RtmpStreamPlayer implements BroadcastController.Host {
+     private final BroadcastNetwork network;
+     private final Listener listener;
+     private final boolean callAudio;
++    public boolean inu_tapAudio;
+     private final BroadcastController controller;
+ 
+     private ExoPlayer player;
+@@ -219,7 +220,7 @@ public final class RtmpStreamPlayer implements BroadcastController.Host {
+             .setBufferDurationsMs(1000, 30_000, BUFFER_FOR_PLAYBACK_MS, BUFFER_FOR_PLAYBACK_MS)
+             .setBufferDurationsMsForLocalPlayback(1000, 30_000, BUFFER_FOR_PLAYBACK_MS, BUFFER_FOR_PLAYBACK_MS)
+             .build();
+-        player = new ExoPlayer.Builder(ApplicationLoader.applicationContext, new StreamRenderersFactory(ApplicationLoader.applicationContext))
++        player = new ExoPlayer.Builder(ApplicationLoader.applicationContext, new StreamRenderersFactory(ApplicationLoader.applicationContext, inu_tapAudio))
+             .setLooper(thread.getLooper())
+             .setLoadControl(loadControl)
+             .build();
+@@ -334,13 +335,16 @@ public final class RtmpStreamPlayer implements BroadcastController.Host {
+      * has nothing to overlap the first frame with: a click at every part.
+      */
+     private static final class StreamRenderersFactory extends DefaultRenderersFactory {
+-        StreamRenderersFactory(Context context) {
++        private final boolean inu_tapAudio;
++
++        StreamRenderersFactory(Context context, boolean inu_tapAudio) {
+             super(context);
++            this.inu_tapAudio = inu_tapAudio;
+         }
+ 
+         @Override
+         protected void buildAudioRenderers(Context context, int extensionRendererMode, MediaCodecSelector mediaCodecSelector, boolean enableDecoderFallback, AudioSink audioSink, Handler eventHandler, AudioRendererEventListener eventListener, ArrayList<Renderer> out) {
+-            out.add(new MediaCodecAudioRenderer(context, getCodecAdapterFactory(), mediaCodecSelector, enableDecoderFallback, eventHandler, eventListener, audioSink) {
++            out.add(new MediaCodecAudioRenderer(context, getCodecAdapterFactory(), mediaCodecSelector, enableDecoderFallback, eventHandler, eventListener, inu_tapAudio ? new desu.inugram.callrec.StreamAudioTap(audioSink) : audioSink) {
+                 @Override
+                 protected DecoderReuseEvaluation canReuseCodec(MediaCodecInfo codecInfo, Format oldFormat, Format newFormat, boolean isAdaptiveFormatChange) {
+                     final DecoderReuseEvaluation evaluation = super.canReuseCodec(codecInfo, oldFormat, newFormat, isAdaptiveFormatChange);
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
+index f85b9538b8..baf31aea3a 100755
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
 @@ -724,9 +724,13 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
@@ -56,7 +97,20 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService
  		if (currentState == STATE_ESTABLISHED) {
  			destroyConverting();
  		}
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java
+index 68c2568e48..7f5c761306 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java
+@@ -4694,6 +4694,7 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
+         menuItemsContainer.addView(screenShareItem, LayoutHelper.createLinear(48, 48));
+         menuItemsContainer.addView(pipItem, LayoutHelper.createLinear(48, 48));
+         menuItemsContainer.addView(otherItem, LayoutHelper.createLinear(48, 48));
++        desu.inugram.callrec.GroupCallRecordButton.attach(menuItemsContainer);
+         containerView.addView(menuItemsContainer, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 48, Gravity.TOP | Gravity.RIGHT));
+ 
+         actionBarShadow = new View(context);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java b/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java
+index b2652ffe21..47a3c47f4f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java
 @@ -179,6 +179,7 @@ public class VoIPFragment implements
@@ -163,6 +217,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java b/TMe
              emojiLayout.animate().alpha(1f).translationY(0).setDuration(150).setInterpolator(CubicBezierInterpolator.DEFAULT).start();
              buttonsLayout.animate().alpha(1f).translationY(0).setDuration(150).setInterpolator(CubicBezierInterpolator.DEFAULT).start();
 diff --git a/TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/audio/WebRtcAudioRecord.java b/TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/audio/WebRtcAudioRecord.java
+index 2a59e364d7..0cfe0ed2a1 100644
 --- a/TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/audio/WebRtcAudioRecord.java
 +++ b/TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/audio/WebRtcAudioRecord.java
 @@ -142,6 +142,7 @@ class WebRtcAudioRecord {
@@ -174,6 +229,7 @@ diff --git a/TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/audio/WebRtcA
            // failed to join this thread. To be a bit safer, try to avoid calling any native methods
            // in case they've been unregistered after stopRecording() returned.
 diff --git a/TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/audio/WebRtcAudioTrack.java b/TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/audio/WebRtcAudioTrack.java
+index 8e96107790..506176c66e 100644
 --- a/TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/audio/WebRtcAudioTrack.java
 +++ b/TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/audio/WebRtcAudioTrack.java
 @@ -120,6 +120,7 @@ class WebRtcAudioTrack {
@@ -184,53 +240,3 @@ diff --git a/TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/audio/WebRtcA
          int bytesWritten = audioTrack.write(byteBuffer, sizeInBytes, AudioTrack.WRITE_BLOCKING);
          if (bytesWritten != sizeInBytes) {
            Logging.e(TAG, "AudioTrack.write played invalid number of bytes: " + bytesWritten);
-diff --git a/TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java
---- a/TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java
-+++ b/TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java
-@@ -4694,6 +4694,7 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
-         menuItemsContainer.addView(screenShareItem, LayoutHelper.createLinear(48, 48));
-         menuItemsContainer.addView(pipItem, LayoutHelper.createLinear(48, 48));
-         menuItemsContainer.addView(otherItem, LayoutHelper.createLinear(48, 48));
-+        desu.inugram.callrec.GroupCallRecordButton.attach(menuItemsContainer);
-         containerView.addView(menuItemsContainer, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 48, Gravity.TOP | Gravity.RIGHT));
- 
-         actionBarShadow = new View(context);
-diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/broadcast/RtmpStreamPlayer.java b/TMessagesProj/src/main/java/org/telegram/messenger/broadcast/RtmpStreamPlayer.java
---- a/TMessagesProj/src/main/java/org/telegram/messenger/broadcast/RtmpStreamPlayer.java
-+++ b/TMessagesProj/src/main/java/org/telegram/messenger/broadcast/RtmpStreamPlayer.java
-@@ -89,6 +89,7 @@ public final class RtmpStreamPlayer implements BroadcastController.Host {
-     private final BroadcastNetwork network;
-     private final Listener listener;
-     private final boolean callAudio;
-+    public boolean inu_tapAudio;
-     private final BroadcastController controller;
- 
-     private ExoPlayer player;
-@@ -219,7 +220,7 @@ public final class RtmpStreamPlayer implements BroadcastController.Host {
-             .setBufferDurationsMs(1000, 30_000, BUFFER_FOR_PLAYBACK_MS, BUFFER_FOR_PLAYBACK_MS)
-             .setBufferDurationsMsForLocalPlayback(1000, 30_000, BUFFER_FOR_PLAYBACK_MS, BUFFER_FOR_PLAYBACK_MS)
-             .build();
--        player = new ExoPlayer.Builder(ApplicationLoader.applicationContext, new StreamRenderersFactory(ApplicationLoader.applicationContext))
-+        player = new ExoPlayer.Builder(ApplicationLoader.applicationContext, new StreamRenderersFactory(ApplicationLoader.applicationContext, inu_tapAudio))
-             .setLooper(thread.getLooper())
-             .setLoadControl(loadControl)
-             .build();
-@@ -334,13 +335,16 @@ public final class RtmpStreamPlayer implements BroadcastController.Host {
-      * has nothing to overlap the first frame with: a click at every part.
-      */
-     private static final class StreamRenderersFactory extends DefaultRenderersFactory {
--        StreamRenderersFactory(Context context) {
-+        private final boolean inu_tapAudio;
-+
-+        StreamRenderersFactory(Context context, boolean inu_tapAudio) {
-             super(context);
-+            this.inu_tapAudio = inu_tapAudio;
-         }
- 
-         @Override
-         protected void buildAudioRenderers(Context context, int extensionRendererMode, MediaCodecSelector mediaCodecSelector, boolean enableDecoderFallback, AudioSink audioSink, Handler eventHandler, AudioRendererEventListener eventListener, ArrayList<Renderer> out) {
--            out.add(new MediaCodecAudioRenderer(context, getCodecAdapterFactory(), mediaCodecSelector, enableDecoderFallback, eventHandler, eventListener, audioSink) {
-+            out.add(new MediaCodecAudioRenderer(context, getCodecAdapterFactory(), mediaCodecSelector, enableDecoderFallback, eventHandler, eventListener, inu_tapAudio ? new desu.inugram.callrec.StreamAudioTap(audioSink) : audioSink) {
-                 @Override
-                 protected DecoderReuseEvaluation canReuseCodec(MediaCodecInfo codecInfo, Format oldFormat, Format newFormat, boolean isAdaptiveFormatChange) {
-                     final DecoderReuseEvaluation evaluation = super.canReuseCodec(codecInfo, oldFormat, newFormat, isAdaptiveFormatChange);
