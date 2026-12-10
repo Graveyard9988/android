@@ -1,0 +1,48 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+index c7b24e3f77..bb422fe7ab 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+@@ -607,6 +607,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+     private ActionBarMenuSubItem readItem;
+     @Nullable
+     private ActionBarMenuSubItem blockItem;
++    private ActionBarMenuSubItem inu_recordCallsItem;
+ 
+     private float additionalFloatingTranslation;
+     private float floatingButtonPanOffset;
+@@ -729,6 +730,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+     private final static int remove_from_folder = 110;
+     private final static int community_ungroup = 111;
+     private final static int inu_select_all = 900;
++    private final static int inu_record_calls = 901;
+     private desu.inugram.helpers.dialogs.LinkedChatsHelper.Observer inu_linkedChatsObserver;
+ 
+     private final static int ARCHIVE_ITEM_STATE_PINNED = 0;
+@@ -4178,6 +4180,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+                         undoView.showWithAction(did, UndoView.ACTION_REMOVED_FROM_FOLDER, neverShow.size(), filter, null, null);
+                     }
+                     hideActionMode(false);
++                } else if (id == inu_record_calls) {
++                    desu.inugram.callrec.CallRecordingDialogsAction.toggle(DialogsActivity.this, currentAccount, new ArrayList<>(selectedDialogs));
++                    hideActionMode(false);
+                 } else if (id == inu_select_all) {
+                     for (TLRPC.Dialog d : getDialogsArray(currentAccount, viewPages[0].dialogsType, folderId, false)) {
+                         if (!DialogObject.isFolderDialogId(d.id) && !selectedDialogs.contains(d.id)) {
+@@ -7043,6 +7048,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+         clearItem = otherItem.addSubItem(clear, R.drawable.msg_clear, LocaleController.getString(R.string.ClearHistory));
+         blockItem = otherItem.addSubItem(block, R.drawable.msg_block, LocaleController.getString(R.string.BlockUser));
+         otherItem.addSubItem(inu_select_all, R.drawable.msg_select, LocaleController.getString(R.string.SelectAll));
++        inu_recordCallsItem = otherItem.addSubItem(inu_record_calls, R.drawable.msg_calls, LocaleController.getString(R.string.InuCallRecHere));
+ 
+         muteItem.setOnLongClickListener(e -> {
+             performSelectedDialogsAction(selectedDialogs, mute, true, true);
+@@ -10674,6 +10680,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+                 blockItem.setVisibility(View.VISIBLE);
+             }
+         }
++        if (inu_recordCallsItem != null) {
++            desu.inugram.callrec.CallRecordingDialogsAction.update(inu_recordCallsItem, currentAccount, selectedDialogs);
++        }
+         if (removeFromFolderItem != null) {
+             boolean cantRemoveFromFolder = filterTabsView == null || filterTabsView.getVisibility() != View.VISIBLE || filterTabsView.currentTabIsDefault();
+             if (!cantRemoveFromFolder) {
