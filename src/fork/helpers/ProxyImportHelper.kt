@@ -2,7 +2,7 @@ package desu.inugram.helpers
 
 import android.content.ClipboardManager
 import android.content.Context
-import android.net.Uri
+import desu.inugram.helpers.proxy.ProxyLinkParser
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import org.telegram.messenger.LocaleController
@@ -11,7 +11,6 @@ import org.telegram.messenger.R
 import org.telegram.messenger.SharedConfig
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.Components.BulletinFactory
-import org.telegram.utils.proxy.ProxySettings
 
 object ProxyImportHelper {
     @JvmStatic
@@ -37,12 +36,11 @@ object ProxyImportHelper {
         return parse(bytes.toString("UTF-8").removePrefix("\uFEFF"))
     }
 
+    // entiny: also socks5://, http:// and https:// links and PAC scripts, see ProxyLinkParser
     private fun parse(text: String): List<ProxySettings> =
-        text.lineSequence()
-            .mapNotNull { ProxySettings.fromUri(Uri.parse(it.trim())) }
+        ProxyLinkParser.parseAll(text)
             .filter { it.isValid }
             .distinct()
-            .toList()
 
     fun add(fragment: BaseFragment, proxies: List<ProxySettings>) {
         SharedConfig.loadProxyList()

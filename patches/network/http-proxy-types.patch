@@ -1,0 +1,237 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
+index 33e6fc4a87..19929a8c40 100644
+--- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
++++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
+@@ -735,6 +735,11 @@ public class ConnectionsManager extends BaseController {
+                 int localPort = WebProxyTransport.start(proxySettings.getAddress(), proxySettings.getSecret());
+                 native_setProxySettings(currentAccount, "127.0.0.1", localPort != 0 ? localPort : 9, "", "",
+                         proxySettings.getSecret());
++            } else if (!desu.inugram.helpers.proxy.CensorshipHelper.isTunnelActive() && desu.inugram.helpers.proxy.HttpProxyBridge.isBridged(proxySettings)) {
++                // entiny: HTTP and HTTPS proxies are reached through a local SOCKS5 bridge
++                desu.inugram.helpers.proxy.HttpProxyBridge bridge = desu.inugram.helpers.proxy.HttpProxyBridge.active(proxySettings);
++                native_setProxySettings(currentAccount, "127.0.0.1", bridge != null ? bridge.getPort() : 9,
++                        bridge != null ? bridge.getUser() : "", bridge != null ? bridge.getPassword() : "", "");
+             } else {
+                 native_setProxySettings(currentAccount, proxySettings.getAddress(), proxySettings.getPort(),
+                         proxySettings.getUser(), proxySettings.getPassword(), proxySettings.getSecret());
+@@ -850,6 +855,22 @@ public class ConnectionsManager extends BaseController {
+             WebProxyConnectionTester.getInstance().checkProxy(settings, requestTimeDelegate, this::checkWebProxyInternal);
+             return 0;
+         }
++        if (desu.inugram.helpers.proxy.HttpProxyBridge.isBridged(settings)) {
++            // entiny: check through a short-lived local SOCKS5 bridge
++            final desu.inugram.helpers.proxy.HttpProxyBridge bridge = desu.inugram.helpers.proxy.HttpProxyBridge.forCheck(settings);
++            if (bridge == null) {
++                if (requestTimeDelegate != null) {
++                    requestTimeDelegate.run(-1);
++                }
++                return 0;
++            }
++            return native_checkProxy(currentAccount, "127.0.0.1", bridge.getPort(), bridge.getUser(), bridge.getPassword(), "", time -> {
++                bridge.close();
++                if (requestTimeDelegate != null) {
++                    requestTimeDelegate.run(time);
++                }
++            });
++        }
+ 
+         return native_checkProxy(currentAccount, settings.getAddress(), settings.getPort(), settings.getUser(), settings.getPassword(), settings.getSecret(), requestTimeDelegate);
+     }
+@@ -1076,12 +1097,24 @@ public class ConnectionsManager extends BaseController {
+                 port = localPort != 0 ? localPort : 9;
+                 username = "";
+                 password = "";
++            } else if (desu.inugram.helpers.proxy.HttpProxyBridge.isBridged(settings)) {
++                // entiny: HTTP and HTTPS proxies are reached through a local SOCKS5 bridge
++                desu.inugram.helpers.proxy.HttpProxyBridge bridge = desu.inugram.helpers.proxy.HttpProxyBridge.active(settings);
++                WebProxyTransport.stop();
++                address = "127.0.0.1";
++                port = bridge != null ? bridge.getPort() : 9;
++                username = bridge != null ? bridge.getUser() : "";
++                password = bridge != null ? bridge.getPassword() : "";
++                secret = "";
+             } else {
+                 WebProxyTransport.stop();
+             }
+         } else {
+             WebProxyTransport.stop();
+         }
++        if (!enabled || !desu.inugram.helpers.proxy.HttpProxyBridge.isBridged(settings)) {
++            desu.inugram.helpers.proxy.HttpProxyBridge.stopActive();
++        }
+ 
+         for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+             if (enabled && settings != null && settings.isValid()) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java
+index e3aaaa5e03..5897692c91 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java
+@@ -199,7 +199,8 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+         public void setProxy(SharedConfig.ProxyInfo proxyInfo) {
+             textView.setText(proxyInfo.settings.getType() == ProxySettings.Type.WEB
+                     ? proxyInfo.settings.getAddress() + " (WEB)"
+-                    : proxyInfo.settings.getAddress() + ":" + proxyInfo.settings.getPort());
++                    : proxyInfo.settings.getAddress() + ":" + proxyInfo.settings.getPort()
++                    + (proxyInfo.settings.getType() == ProxySettings.Type.HTTP ? " (HTTP)" : proxyInfo.settings.getType() == ProxySettings.Type.HTTPS ? " (HTTPS)" : ""));
+             currentInfo = proxyInfo;
+         }
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProxySettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProxySettingsActivity.java
+index ebd2c071ee..c722b9ceb5 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ProxySettingsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ProxySettingsActivity.java
+@@ -100,7 +100,7 @@ public class ProxySettingsActivity extends BaseFragment {
+     private TextSettingsCell shareCell;
+     private TextSettingsCell pasteCell;
+     private SimpleActionBarDoneButton doneItem;
+-    private RadioCell[] typeCell = new RadioCell[3];
++    private RadioCell[] typeCell = new RadioCell[5];
+     private ProxySettings.Type currentType;
+ 
+     private ProxySettings pasteProxySettings;
+@@ -227,9 +227,9 @@ public class ProxySettingsActivity extends BaseFragment {
+                         .setType(currentType)
+                         .setAddress(inputFields[FIELD_IP].getText().toString())
+                         .setPort(currentType == ProxySettings.Type.WEB ? 0 : Utilities.parseInt(inputFields[FIELD_PORT].getText().toString()))
+-                        .setUser(currentType == ProxySettings.Type.SOCKS5 ? inputFields[FIELD_USER].getText().toString() : "")
+-                        .setPassword(currentType == ProxySettings.Type.SOCKS5 ? inputFields[FIELD_PASSWORD].getText().toString() : "")
+-                        .setSecret(currentType != ProxySettings.Type.SOCKS5 ? inputFields[FIELD_SECRET].getText().toString() : "")
++                        .setUser(ProxySettings.hasCredentials(currentType) ? inputFields[FIELD_USER].getText().toString() : "")
++                        .setPassword(ProxySettings.hasCredentials(currentType) ? inputFields[FIELD_PASSWORD].getText().toString() : "")
++                        .setSecret(!ProxySettings.hasCredentials(currentType) ? inputFields[FIELD_SECRET].getText().toString() : "")
+                         .build();
+ 
+                     if (addingNewProxy && !inu_connectImmediately) {
+@@ -296,7 +296,7 @@ public class ProxySettingsActivity extends BaseFragment {
+ 
+         final View.OnClickListener typeCellClickListener = view -> setProxyType(ProxySettings.intToType((Integer) view.getTag()), true);
+ 
+-        for (int a = 0; a < 3; a++) {
++        for (int a = 0; a < typeCell.length; a++) {
+             ProxySettings.Type t = ProxySettings.intToType(a);
+ 
+             typeCell[a] = new RadioCell(context);
+@@ -306,8 +306,12 @@ public class ProxySettingsActivity extends BaseFragment {
+                 typeCell[a].setText(LocaleController.getString(R.string.UseProxySocks5), t == currentType, true);
+             } else if (a == 1) {
+                 typeCell[a].setText(LocaleController.getString(R.string.UseProxyTelegram), t == currentType, true);
++            } else if (a == 2) {
++                typeCell[a].setText(LocaleController.getString(R.string.UseProxyWeb), t == currentType, true);
++            } else if (a == 3) {
++                typeCell[a].setText(LocaleController.getString(R.string.InuUseProxyHttp), t == currentType, true);
+             } else {
+-                typeCell[a].setText(LocaleController.getString(R.string.UseProxyWeb), t == currentType, false);
++                typeCell[a].setText(LocaleController.getString(R.string.InuUseProxyHttps), t == currentType, false);
+             }
+             linearLayout2.addView(typeCell[a], LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 50));
+             typeCell[a].setOnClickListener(typeCellClickListener);
+@@ -592,6 +596,18 @@ public class ProxySettingsActivity extends BaseFragment {
+                         .getLink());
+                     return;
+                 }
++                if (currentType == ProxySettings.Type.HTTP || currentType == ProxySettings.Type.HTTPS) {
++                    // entiny: there is no t.me link for these, share a plain http(s):// proxy link
++                    showShareQrCode(context, ProxySettings.builder()
++                        .setType(currentType)
++                        .setAddress(address)
++                        .setPort(Utilities.parseInt(port))
++                        .setUser(user)
++                        .setPassword(password)
++                        .build()
++                        .getLink());
++                    return;
++                }
+                 if (!TextUtils.isEmpty(address)) {
+                     params.append("server=").append(URLEncoder.encode(address, "UTF-8"));
+                 }
+@@ -786,7 +802,7 @@ public class ProxySettingsActivity extends BaseFragment {
+ 
+                 TransitionManager.beginDelayedTransition(linearLayout2, transitionSet);
+             }
+-            if (currentType == ProxySettings.Type.SOCKS5) {
++            if (ProxySettings.hasCredentials(currentType)) {
+                 bottomCells[0].setVisibility(View.VISIBLE);
+                 bottomCells[1].setVisibility(View.GONE);
+                 ((View) inputFields[FIELD_SECRET].getParent()).setVisibility(View.GONE);
+@@ -814,6 +830,8 @@ public class ProxySettingsActivity extends BaseFragment {
+             typeCell[0].setChecked(currentType == ProxySettings.Type.SOCKS5, animated);
+             typeCell[1].setChecked(currentType == ProxySettings.Type.MTPROTO, animated);
+             typeCell[2].setChecked(currentType == ProxySettings.Type.WEB, animated);
++            typeCell[3].setChecked(currentType == ProxySettings.Type.HTTP, animated);
++            typeCell[4].setChecked(currentType == ProxySettings.Type.HTTPS, animated);
+             checkShareDone(animated);
+         }
+     }
+diff --git a/TMessagesProj/src/main/java/org/telegram/utils/proxy/ProxySettings.java b/TMessagesProj/src/main/java/org/telegram/utils/proxy/ProxySettings.java
+index 1914e5c9b6..3e4070b285 100644
+--- a/TMessagesProj/src/main/java/org/telegram/utils/proxy/ProxySettings.java
++++ b/TMessagesProj/src/main/java/org/telegram/utils/proxy/ProxySettings.java
+@@ -27,7 +27,9 @@ public final class ProxySettings {
+     public enum Type {
+         SOCKS5,
+         MTPROTO,
+-        WEB
++        WEB,
++        HTTP,
++        HTTPS
+     }
+ 
+     private final @NonNull Type type;
+@@ -51,7 +53,7 @@ public final class ProxySettings {
+             port = builder.port;
+             user = "";
+             password = "";
+-        } else if (type == Type.SOCKS5) {
++        } else if (type == Type.SOCKS5 || type == Type.HTTP || type == Type.HTTPS) {
+             secret = "";
+             port = builder.port;
+             user = builder.user;
+@@ -100,6 +102,9 @@ public final class ProxySettings {
+     }
+ 
+     public String getLink() {
++        if (type == Type.HTTP || type == Type.HTTPS) {
++            return desu.inugram.helpers.proxy.ProxyLinkParser.toLink(this);
++        }
+         StringBuilder url;
+         switch (type) {
+             case MTPROTO:
+@@ -187,6 +192,8 @@ public final class ProxySettings {
+         editor.putString("proxy_ip", address);
+         switch (type) {
+             case SOCKS5:
++            case HTTP:
++            case HTTPS:
+                 editor.putInt("proxy_port", port);
+                 editor.remove("proxy_secret");
+                 if (TextUtils.isEmpty(password)) {
+@@ -523,10 +530,18 @@ public final class ProxySettings {
+                 return 1;
+             case WEB:
+                 return 2;
++            case HTTP:
++                return 3;
++            case HTTPS:
++                return 4;
+         }
+         return 0;
+     }
+ 
++    public static boolean hasCredentials(Type type) {
++        return type == Type.SOCKS5 || type == Type.HTTP || type == Type.HTTPS;
++    }
++
+     public static Type intToType(int type) {
+         switch (type) {
+             case 0:
+@@ -535,6 +550,10 @@ public final class ProxySettings {
+                 return Type.MTPROTO;
+             case 2:
+                 return Type.WEB;
++            case 3:
++                return Type.HTTP;
++            case 4:
++                return Type.HTTPS;
+         }
+         return Type.SOCKS5;
+     }

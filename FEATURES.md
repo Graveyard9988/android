@@ -272,9 +272,10 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE169 | fast resend login code | removed | skipped the login code countdown; dropped in the settings refactor (2026-10-01) |
 | FE170 | delete failed proxies action | removed | dropped after the translator audit commit (2026-09-19) |
 | FE188 | android 7 support | active | the app installs and runs on Android 7.0 and 7.1; plugins still need Android 8 |
-| FE206 | proxy subscriptions | active | add MTProto proxy subscription urls (plain text, base64 or json, t.me/proxy and tg://proxy links) from the proxy list menu, refresh by hand or on a timer, merge or replace mode, keep or remove the proxies when a subscription is deleted, last update time in the list, a stale subscription refreshes soon after auto refresh is switched on, off by default; adapted from mei-mei |
+| FE206 | proxy subscriptions | active | add proxy subscription urls (plain text, base64, json or a PAC script; t.me/proxy and tg://proxy links, socks5://, http:// and https:// links) from the proxy list menu, refresh by hand or on a timer, merge or replace mode, keep or remove the proxies when a subscription is deleted, last update time in the list, a stale subscription refreshes soon after auto refresh is switched on, off by default; adapted from mei-mei |
 | FE194 | downloadable plugin engines | active | choose inugram for JavaScript or exteraGram for Python in Plugins on ARM64 devices with Android 8 or later. install and update compatible stable engines independently of app builds, manage Python plugins through adb developer mode, download engines from Telegram by default with GitHub as a fallback, verify each download, see Xposed startup errors and keep plugins when removing the engine |
 | FE195 | supporter badges | active | open support options and manage your badge from About or by tapping a supporter badge in a profile |
+| FE207 | http and https proxies | active | add HTTP and HTTPS proxy types (user and password supported) next to SOCKS5, MTProto and web proxies, reached through a local SOCKS5 bridge with random credentials; shareable as http(s):// links; import socks5://, http:// and https:// links and the servers named in a PAC script from subscriptions and the clipboard; PAC rules are not evaluated |
 
 ### debloat & premium noise
 
@@ -564,7 +565,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (529)
+### patches: entinyGram (530)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -1105,6 +1106,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E535 | custom-feed-glass-fix | active | avoid synchronous glass invalidation recursion between ChatActivity and MainTabsActivity in the custom channel feed | |
 | E536 | external-engine-host-build-fixes | active | apply host.pro in library R8 release builds and fix custom-feed anchor and FragmentState visibility in MainTabsActivity | |
 | E537 | local-folders-pins-and-tabs | active | prevent sharing local folders, skip local pins when reordering server pins, keep tab badges clear of labels and guard the debug canvas action | |
+| E541 | http-proxy-types | active | add HTTP and HTTPS proxy types to the proxy settings, list and connection setup via a local SOCKS5 bridge |  |
 
 ### patches: inugram (549)
 

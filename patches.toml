@@ -3854,3 +3854,8 @@ message = "Keep host.pro in library R8 and fix custom feed compile anchors."
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-13T22:49:24+02:00"
 message = "Keep local folders and pins out of server actions, adjust tab badges and guard the debug canvas action."
+
+[patches."network/http-proxy-types.patch"]
+author = "Claude noreply@anthropic.com"
+date = "2026-12-11T16:22:17+03:30"
+message = "Add HTTP and HTTPS proxy types bridged through a local SOCKS5 server."

@@ -176,7 +176,8 @@ object ProxySubscriptionHelper {
         for (raw in text.lineSequence()) {
             val line = TME_PROXY.replaceFirst(raw.trim(), "tg://proxy?")
             if (line.isEmpty()) continue
-            val settings = ProxySettings.fromUri(Uri.parse(line)) ?: continue
+            // entiny: socks5://, http:// and https:// links are not t.me links, ProxyLinkParser reads those
+            val settings = ProxySettings.fromUri(Uri.parse(line)) ?: ProxyLinkParser.parse(line) ?: continue
             if (settings.isValid) parsed.add(settings)
         }
         if (parsed.isEmpty()) throw IllegalStateException("no proxy links")
@@ -245,6 +246,8 @@ object ProxySubscriptionHelper {
         // entiny: some servers start the body with a byte order mark, which would break the first link
         val trimmed = body.removePrefix("\uFEFF").trim()
         if (trimmed.startsWith("[") || trimmed.startsWith("{")) jsonToLinks(trimmed)?.let { return it }
+        // entiny: a PAC script becomes one link per proxy it names, its rules are not evaluated
+        ProxyLinkParser.fromPac(trimmed).takeIf { it.isNotEmpty() }?.let { list -> return list.joinToString("\n") { it.link } }
         if (looksLikeLinks(trimmed)) return trimmed
         val compact = trimmed.filterNot { it.isWhitespace() }
         for (flags in intArrayOf(Base64.DEFAULT, Base64.URL_SAFE)) {
@@ -277,17 +280,44 @@ object ProxySubscriptionHelper {
                 continue
             }
             if (item !is JSONObject) continue
-            val server = if (item.isNull("server")) "" else item.optString("server").trim()
-            val secret = if (item.isNull("secret")) "" else item.optString("secret").trim()
+            val server = jsonString(item, "server", "host", "address", "ip")
+            val secret = jsonString(item, "secret")
             val port = item.optInt("port", 0)
-            if (server.isEmpty() || secret.isEmpty() || port !in 1..65535) continue
-            lines.add("tg://proxy?server=" + Uri.encode(server) + "&port=" + port + "&secret=" + Uri.encode(secret))
+            if (server.isEmpty() || port !in 1..65535) continue
+            if (secret.isNotEmpty()) {
+                lines.add("tg://proxy?server=" + Uri.encode(server) + "&port=" + port + "&secret=" + Uri.encode(secret))
+                continue
+            }
+            // entiny: entries without a secret are socks5, http or https proxies, named by "type"
+            val type = when (jsonString(item, "type", "protocol", "scheme").lowercase()) {
+                "http" -> ProxySettings.Type.HTTP
+                "https" -> ProxySettings.Type.HTTPS
+                "socks", "socks5", "socks5h" -> ProxySettings.Type.SOCKS5
+                else -> continue
+            }
+            val settings = ProxySettings.builder()
+                .setType(type)
+                .setAddress(server)
+                .setPort(port)
+                .setUser(jsonString(item, "user", "username"))
+                .setPassword(jsonString(item, "pass", "password"))
+                .build()
+            lines.add(if (type == ProxySettings.Type.SOCKS5) settings.link else ProxyLinkParser.toLink(settings))
         }
         return if (lines.isEmpty()) null else lines.joinToString("\n")
     }
 
+    private fun jsonString(item: JSONObject, vararg keys: String): String {
+        for (key in keys) {
+            if (!item.isNull(key)) item.optString(key).trim().takeIf { it.isNotEmpty() }?.let { return it }
+        }
+        return ""
+    }
+
     private fun looksLikeLinks(text: String) =
-        text.contains("tg://proxy") || text.contains("/proxy?")
+        text.contains("tg://proxy") || text.contains("/proxy?") ||
+            text.contains("tg://socks") || text.contains("/socks?") ||
+            ProxyLinkParser.containsLinks(text)
 
     private fun isHttp(url: String): Boolean {
         val lower = url.lowercase()
