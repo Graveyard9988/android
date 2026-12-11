@@ -560,6 +560,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 
 ### patches: entinyGram (519)
 ### patches: entinyGram (503)
+### patches: entinyGram (502)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -659,7 +660,6 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E094 | amoled-theme | merged | add a standalone true-black AMOLED theme (independent of Monet) | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
 | E095 | customizable-settings-rows | active | let the Settings screen and My Profile info rows be reordered and hidden |  |
 | E096 | disable-call-rating | active | allow disabling the post-call rating prompt |  |
-| E507 | disable-call-debug-upload | active | skip the call debug report and log file upload that the server requests after a call |  |
 | E097 | hide-attach-emoji-premium-upsells | active | add toggles to hide premium upsells in the attach menu and emoji panel |  |
 | E098 | hide-dialogs-banners | merged | allow hiding chat-list banners, PSA promo, and startup permission nags | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
 | E099 | hide-gift-elements | active | allow hiding gift, premium and story elements across profile and chat |  |
@@ -1083,6 +1083,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E517 | allocate-folder-id-in-editor-account | active | allocate a new folder from the account that owns the editor | |
 | E518 | restore-chat-list-membership | active | list joined channels and returning chats, and sort sent messages by their confirmed time | |
 | E519 | hide-forum-topics | active | hide and restore local forum topics while preserving pinned order and topic pickers | |
+| E512 | disable-call-debug-upload | active | skip the call debug report and log file upload that the server requests after a call |  |
 
 ### patches: inugram (549)
 
