@@ -1,0 +1,29 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPDebugToSend.java b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPDebugToSend.java
+index 9ae2aab038..7c21848e77 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPDebugToSend.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPDebugToSend.java
+@@ -52,6 +52,7 @@ public class VoIPDebugToSend {
+     public void done(long callId, boolean need_debug) {
+         final Data data = pending.remove(callId);
+         if (data == null || !need_debug) return;
++        if (desu.inugram.InuConfig.DISABLE_CALL_DEBUG_UPLOAD.getValue()) return;
+ 
+         TL_phone.saveCallDebug req = new TL_phone.saveCallDebug();
+         req.debug = new TLRPC.TL_dataJSON();
+@@ -63,14 +64,14 @@ public class VoIPDebugToSend {
+             if (BuildVars.LOGS_ENABLED) {
+                 FileLog.d("Sent debug logs, response = " + response);
+             }
+-            if (response instanceof TLRPC.TL_boolFalse && !TextUtils.isEmpty(data.logPath)) {
++            if (response instanceof TLRPC.TL_boolFalse && !TextUtils.isEmpty(data.logPath) && !desu.inugram.InuConfig.DISABLE_CALL_DEBUG_UPLOAD.getValue()) {
+                 final File gzippedLog = new File(data.logPath + ".gzip");
+                 Utilities.searchQueue.postRunnable(() -> {
+                     if (!AndroidUtilities.gzip(new File(data.logPath), gzippedLog))
+                         return;
+                     AndroidUtilities.runOnUIThread(() -> {
+                         FileLoader.getInstance(currentAccount).uploadFile(gzippedLog.getAbsolutePath(), file -> {
+-                            if (file == null) return;
++                            if (file == null || desu.inugram.InuConfig.DISABLE_CALL_DEBUG_UPLOAD.getValue()) return;
+ 
+                             final TL_phone.saveCallLog req2 = new TL_phone.saveCallLog();
+                             req2.peer = req.peer;
