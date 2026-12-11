@@ -594,7 +594,8 @@ object ChatHelper {
             icons.add(R.drawable.msg_seen)
         }
 
-        if (GhostHelper.shouldSuppressRead(activity.dialogId)) {
+        // entiny: a secret chat reads through its own service message, which this does not send
+        if (GhostHelper.shouldSuppressRead(activity.dialogId) && !DialogObject.isEncryptedDialog(activity.dialogId)) {
             items.add(LocaleController.getString(R.string.InuMarkChatAsRead))
             options.add(OPTION_MARK_AS_READ)
             icons.add(R.drawable.msg_markread)
@@ -1214,11 +1215,17 @@ object ChatHelper {
             }
 
             OPTION_MARK_AS_READ -> {
-                GhostHelper.markDialogAsRead(activity.currentAccount, activity.dialogId, selectedObject.id)
-                BulletinFactory.of(activity).createSimpleBulletin(
-                    R.raw.contact_check,
-                    LocaleController.getString(R.string.InuMarkChatAsReadDone),
-                ).show()
+                if (GhostHelper.markDialogAsRead(activity.currentAccount, activity.dialogId, selectedObject.id)) {
+                    BulletinFactory.of(activity).createSimpleBulletin(
+                        R.raw.contact_check,
+                        LocaleController.getString(R.string.InuMarkChatAsReadDone),
+                    ).show()
+                } else {
+                    BulletinFactory.of(activity).createSimpleBulletin(
+                        R.raw.error,
+                        LocaleController.getString(R.string.InuMarkChatAsReadFailed),
+                    ).show()
+                }
             }
 
             OPTION_EDIT_HISTORY -> {

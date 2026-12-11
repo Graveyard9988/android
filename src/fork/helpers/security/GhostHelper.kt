@@ -760,10 +760,11 @@ object GhostHelper {
     }
 
     @JvmStatic
-    fun markDialogAsRead(account: Int, dialogId: Long, maxId: Int = 0) {
-        if (DialogObject.isEncryptedDialog(dialogId)) return
+    // entiny: false when no read could be built or queued, so the menu can say so instead of reporting success
+    fun markDialogAsRead(account: Int, dialogId: Long, maxId: Int = 0): Boolean {
+        if (DialogObject.isEncryptedDialog(dialogId)) return false
         val generation = InuHooks.slotGeneration(account)
-        val controller = MessagesController.getInstance(account) ?: return
+        val controller = MessagesController.getInstance(account) ?: return false
         val effectiveMaxId = if (maxId > 0) maxId else {
             // entiny: right after a send the top message is our own local one (negative id); 0 makes the server read everything
             (controller.dialogs_dict.get(dialogId)?.top_message ?: 0).coerceAtLeast(0)
@@ -771,13 +772,13 @@ object GhostHelper {
 
         val chat = if (DialogObject.isChatDialog(dialogId)) controller.getChat(-dialogId) else null
         val req: TLObject = if (chat != null && ChatObject.isChannel(chat)) {
-            val inputChannel = controller.getInputChannel(-dialogId) ?: return
+            val inputChannel = controller.getInputChannel(-dialogId) ?: return false
             TLRPC.TL_channels_readHistory().apply {
                 channel = inputChannel
                 max_id = effectiveMaxId
             }
         } else {
-            val inputPeer = controller.getInputPeer(dialogId) ?: return
+            val inputPeer = controller.getInputPeer(dialogId) ?: return false
             TLRPC.TL_messages_readHistory().apply {
                 peer = inputPeer
                 max_id = effectiveMaxId
@@ -801,8 +802,10 @@ object GhostHelper {
                     }
                 }
             }
+            return true
         } catch (_: Exception) {
             allowedRequests.remove(req)
+            return false
         }
     }
 
