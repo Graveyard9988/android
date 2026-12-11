@@ -390,9 +390,15 @@ class SearchFilterHelper(
                 cache = SearchMediaScan.PageCache()
                 helper.pageCache = cache
             }
-            val fromQuery = helper.selection.isEmpty()
-            val types = if (fromQuery) advanced?.types.orEmpty() else helper.selection.toSet()
-            val filter = if (fromQuery && types.isNotEmpty()) serverFilterForTypes(types) else helper.selectedFilter()
+            // entiny: the menu selection and type: in the query add up, a message matching either is kept
+            val queryTypes = advanced?.types.orEmpty()
+            val types = helper.selection.toSet() + queryTypes
+            val filter = when {
+                queryTypes.isEmpty() -> helper.selectedFilter()
+                // a valid menu combo has its own server filter, narrower than the empty one
+                types == helper.selection.toSet() -> helper.selectedFilter()
+                else -> serverFilterForTypes(types)
+            }
             return SearchMediaScan(
                 helper.fragment.currentAccount, guid, query, dialogId, mergeDialogId, threadId,
                 sender, senderId, filter, types, reaction, jumpToMessage, cache, advanced,
