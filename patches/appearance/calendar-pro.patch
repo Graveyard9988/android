@@ -1,0 +1,44 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
+index 7197d8252e..eeb11d8e9c 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
+@@ -2798,6 +2798,8 @@ public class LocaleController {
+     }
+ 
+     public static String formatYearMonthDay(long date, boolean alwaysShowYear) {
++        final String inu_calendar = desu.inugram.helpers.calendar.CalendarPro.dayMonth(date);
++        if (inu_calendar != null) return inu_calendar;
+         try {
+             date *= 1000;
+             Calendar rightNow = Calendar.getInstance();
+@@ -2833,6 +2835,8 @@ public class LocaleController {
+     }
+ 
+     public static String formatYearMont(long date, boolean alwaysShowYear) {
++        final String inu_calendar = desu.inugram.helpers.calendar.CalendarPro.month(date);
++        if (inu_calendar != null) return inu_calendar;
+         try {
+             date *= 1000;
+             Calendar rightNow = Calendar.getInstance();
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/time/FastDateFormat.java b/TMessagesProj/src/main/java/org/telegram/messenger/time/FastDateFormat.java
+index 497edca089..3c4a5a9786 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/time/FastDateFormat.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/time/FastDateFormat.java
+@@ -418,6 +418,8 @@ public class FastDateFormat extends Format implements DateParser, DatePrinter {
+      */
+     @Override
+     public String format(final long millis) {
++        final String inu_calendar = desu.inugram.helpers.calendar.CalendarPro.convertMillis(printer.getPattern(), millis);
++        if (inu_calendar != null) return inu_calendar;
+         return printer.format(millis);
+     }
+ 
+@@ -429,6 +431,8 @@ public class FastDateFormat extends Format implements DateParser, DatePrinter {
+      */
+     @Override
+     public String format(final Date date) {
++        final String inu_calendar = desu.inugram.helpers.calendar.CalendarPro.convertDate(printer.getPattern(), date);
++        if (inu_calendar != null) return inu_calendar;
+         return printer.format(date);
+     }
+ 

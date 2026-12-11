@@ -1252,6 +1252,11 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
 
     @JvmField
     val SHOW_PROFILE_REG_DATE = BoolItem("show_profile_reg_date", true)
+    val CALENDAR_REGION = StringItem("calendar_region", "off")
+    val CALENDAR_WEEKDAY = BoolItem("calendar_weekday", false)
+    val CALENDAR_YEAR = BoolItem("calendar_year", true)
+    val CALENDAR_DUAL = BoolItem("calendar_dual", false)
+    val CALENDAR_TODAY = BoolItem("calendar_today", true)
 
     // entiny: brings back the accounts list on the settings screen that customizable-settings-rows hid
     @JvmField

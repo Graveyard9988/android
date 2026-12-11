@@ -133,6 +133,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE076 | message appearance preview | active | one sample chat updates as you tune bubbles, stickers, input text, and time counters from three tabs |
 | FE077 | message time size | active | slider for the size of the time, views and forwards in message bubbles, 10 to 18, default 12 |
 | FE078 | convenient link copying | active | copy links to settings as `t.me/entinySettings` links that are easy to share, off by default |
+| FE193 | calendar pro | active | show every date the app prints in Persian, Hijri or another calendar picked by region, with weekday, year, Gregorian companion and Today/Yesterday options. off by default. ported from the Calendar Pro plugin |
 | FE079 | custom channel feed | removed | all subscribed channels in one chat-style timeline; replaced by Telegram News (2026-12-04) |
 | FE080 | blocked avatars | plugin | replaced avatars of blocked users; moved to a [plugin](https://github.com/entinyGram/plugins/tree/main/plugins/features/blocked-avatars) (2026-12-02) |
 | FE081 | colored online dots | plugin | colored presence dots; moved to a [plugin](https://github.com/entinyGram/plugins/tree/main/plugins/features/presence-dots) (2026-12-02) |
@@ -553,7 +554,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (502)
+### patches: entinyGram (503)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -1059,6 +1060,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E500 | ghost-seen-mentions | active | clear unread mention flags when marking all mentions read |  |
 | E501 | instant-reactions-button | active | mark reactions read immediately when the side button is tapped |  |
 | E502 | stream-voice-messages | active | enable early playback for eligible voice messages in chats and shared audio |  |
+| E508 | calendar-pro | active | let the date formatters ask Calendar Pro for text before they print, so dates can use another calendar |  |
 
 ### patches: inugram (549)
 

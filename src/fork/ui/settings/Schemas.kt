@@ -19,6 +19,8 @@ import desu.inugram.helpers.security.BiometricHelper
 import desu.inugram.helpers.security.ParanoiaHelper
 import desu.inugram.helpers.security.PasscodeHelper
 import desu.inugram.helpers.security.SystemAccountHelper
+import desu.inugram.helpers.calendar.CalendarPro
+import desu.inugram.helpers.calendar.CalendarRegions
 import desu.inugram.helpers.chat.BlockedMessagesHelper
 import desu.inugram.helpers.chat.DoubleTapAction
 import desu.inugram.helpers.chat.DoubleTapActionHelper
@@ -141,6 +143,7 @@ object Schemas {
             link(R.string.InuProfilePage, R.drawable.entiny_profile_accounts, slug = "profile-open") { SchemaPageActivity(PROFILE) }
             link(R.string.InuStylePage, R.drawable.entiny_appearance, slug = "style-open") { SchemaPageActivity(STYLE) }
             link(R.string.InuCleanup, R.drawable.entiny_hide_clutter, slug = "cleanup-open") { SchemaPageActivity(CLEANUP) }
+            link(R.string.InuCalendarPro, R.drawable.msg_calendar2, slug = "calendar-pro-open") { SchemaPageActivity(CALENDAR_PRO) }
         }
     }
 
@@ -1587,6 +1590,81 @@ object Schemas {
                 },
             )
         }
+    }
+
+    val CALENDAR_PRO = schema("calendar-pro", R.string.InuCalendarPro, R.drawable.msg_calendar2, R.string.InuRootInterface) {
+        section(R.string.InuCalendarSection, R.string.InuCalendarProInfo) {
+            custom(
+                "calendar-region", R.string.InuCalendarSystem,
+                build = { _, id ->
+                    val region = CalendarRegions.current()
+                    UItem.asButton(
+                        id,
+                        if (region == null) R.drawable.msg_settings else CalendarRegions.glyphRes(region.calendar),
+                        LocaleController.getString(R.string.InuCalendarSystem),
+                        if (region == null) LocaleController.getString(R.string.InuCalendarOff) else CalendarRegions.displayName(region),
+                    )
+                },
+                click = { page, _ -> page.presentFragment(SchemaPageActivity(CALENDAR_REGIONS)) },
+            )
+        }
+        section(headerRes = R.string.InuCalendarWordToday, visible = { CalendarRegions.currentCalendar().isNotEmpty() }) {
+            custom(
+                null, R.string.InuCalendarWordToday,
+                build = { _, id ->
+                    UItem.asButton(
+                        id,
+                        LocaleController.getString(R.string.InuCalendarWordToday),
+                        CalendarPro.previewToday(
+                            CalendarRegions.currentCalendar(), InuConfig.CALENDAR_WEEKDAY.value,
+                            InuConfig.CALENDAR_YEAR.value, InuConfig.CALENDAR_DUAL.value,
+                        ),
+                    )
+                },
+            )
+        }
+        section(R.string.InuCalendarOptions) {
+            toggle(InuConfig.CALENDAR_WEEKDAY, R.string.InuCalendarWeekday, R.string.InuCalendarWeekdayInfo, onChange = { page, _ -> page.refresh() })
+            toggle(InuConfig.CALENDAR_YEAR, R.string.InuCalendarYear, R.string.InuCalendarYearInfo, onChange = { page, _ -> page.refresh() })
+            toggle(InuConfig.CALENDAR_DUAL, R.string.InuCalendarDual, R.string.InuCalendarDualInfo, onChange = { page, _ -> page.refresh() })
+            toggle(InuConfig.CALENDAR_TODAY, R.string.InuCalendarTodayYesterday, R.string.InuCalendarTodayYesterdayInfo, onChange = { page, _ -> page.refresh() })
+        }
+    }
+
+    // entiny: the picker behind Calendar Pro, one row per region under its group, a check marks the active one
+    val CALENDAR_REGIONS = schema("calendar-regions", R.string.InuCalendarSystem, R.drawable.msg_calendar2, R.string.InuCalendarPro) {
+        section { calendarRegionRow(null) }
+        for (group in CalendarRegions.Group.values()) {
+            section(group.titleRes) {
+                for (region in CalendarRegions.REGIONS) if (region.group == group) calendarRegionRow(region)
+            }
+        }
+    }
+
+    private fun SectionBuilder.calendarRegionRow(region: CalendarRegions.Region?) {
+        custom(
+            null, if (region == null) R.string.InuCalendarOff else R.string.InuCalendarSystem,
+            build = { _, id ->
+                val selected = CalendarRegions.current()?.id == region?.id
+                UItem.asButton(
+                    id,
+                    if (region == null) R.drawable.entiny_eye_off else CalendarRegions.glyphRes(region.calendar),
+                    if (region == null) LocaleController.getString(R.string.InuCalendarOff) else CalendarRegions.displayName(region),
+                    if (selected) "✓" else null,
+                )
+            },
+            click = { page, _ -> pickCalendarRegion(page, region) },
+        )
+    }
+
+    private fun pickCalendarRegion(page: SchemaPageActivity, region: CalendarRegions.Region?) {
+        InuConfig.CALENDAR_REGION.value = region?.id ?: CalendarRegions.OFF_ID
+        page.refresh()
+        val calendar = CalendarRegions.currentCalendar()
+        if (calendar.isEmpty()) return
+        val sample = CalendarPro.previewToday(calendar, InuConfig.CALENDAR_WEEKDAY.value, InuConfig.CALENDAR_YEAR.value, false)
+        if (sample.isEmpty()) return
+        BulletinFactory.of(page).createSimpleBulletin(R.raw.contact_check, LocaleController.getString(R.string.InuCalendarApplied), sample).show()
     }
 
     val CLEANUP = schema("cleanup", R.string.InuCleanup, R.drawable.entiny_hide_clutter, R.string.InuRootInterface) {

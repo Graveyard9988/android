@@ -78,6 +78,7 @@ object SearchRegistry {
             add(Schemas.PROFILE.page)
             add(Schemas.STYLE.page)
             add(Schemas.CLEANUP.page)
+            add(Schemas.CALENDAR_PRO.page)
             add(Material3SettingsActivity.PAGE)
             add(DrawerMenuOrderActivity.PAGE)
             add(FontsSettingsActivity.PAGE)
