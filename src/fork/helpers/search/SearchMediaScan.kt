@@ -279,8 +279,12 @@ class SearchMediaScan internal constructor(
                 if (!advanced.matchesText(advanced.haystackFor(message, fileName))) continue
             }
             if (obj.hasValidGroupId()) obj.isPrimaryGroupMessage = true
-            // Do not highlight when the raw query is a regex pattern: spans would land on noise.
-            if (advanced?.regex == null) obj.setQuery(query, highlightWords)
+            // Do not highlight a regex pattern or operators like from:bob: spans would land on noise.
+            if (advanced == null) {
+                obj.setQuery(query, highlightWords)
+            } else if (advanced.regex == null && advanced.serverQuery.isNotEmpty()) {
+                obj.setQuery(advanced.serverQuery, highlightWords)
+            }
             matches.add(obj)
         }
         offsetId = nextOffset

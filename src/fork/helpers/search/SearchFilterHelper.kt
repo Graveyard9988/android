@@ -345,15 +345,9 @@ class SearchFilterHelper(
             }
         }
 
-        @JvmStatic
-        fun advancedFor(guid: Int): AdvancedSearchQuery? {
-            val helper = registry[guid]?.get() ?: return null
-            return AdvancedSearchQuery.parse(
-                helper.fragment.searchingQuery,
-                helper.regexMode,
-                helper.caseSensitive,
-            )
-        }
+        // entiny: parse the query this search was started with, not whatever the field holds by now
+        private fun advancedFor(helper: SearchFilterHelper, query: String): AdvancedSearchQuery? =
+            AdvancedSearchQuery.parse(query, helper.regexMode, helper.caseSensitive)
 
         @JvmStatic
         fun createScan(
@@ -362,7 +356,7 @@ class SearchFilterHelper(
             jumpToMessage: Boolean,
         ): SearchMediaScan? {
             val helper = registry[guid]?.get() ?: return null
-            val advanced = advancedFor(guid)
+            val advanced = advancedFor(helper, query)
             // entiny: a scan still needs a sender, as before, unless an advanced query gives it work to do
             if (user == null && chat == null && advanced == null) {
                 helper.clearCache()

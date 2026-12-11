@@ -136,22 +136,36 @@ class AdvancedSearchQuery private constructor(
             val exclude = mutableListOf<String>()
             val regexTokens = mutableListOf<String>()
 
-            for (token in tokenize(raw.orEmpty())) {
+            val source = raw.orEmpty()
+            // spans of the operator tokens, cut out of the regex source so the pattern keeps its own spacing
+            val operatorSpans = mutableListOf<IntRange>()
+            for ((span, token) in tokenize(source)) {
                 val colon = token.indexOf(':')
                 val key = if (colon > 0) token.substring(0, colon).lowercase() else null
-                val value = if (colon > 0) token.substring(colon + 1) else ""
-                when {
-                    key != null && key in OPERATOR_KEYS && value.isNotEmpty() -> when (key) {
-                        "from" -> {
-                            val v = value.removePrefix("@")
-                            val asId = v.toLongOrNull()
-                            if (asId != null) fromId = asId else fromUsername = v
+                // entiny: from:"name" works too
+                val value = if (colon > 0) token.substring(colon + 1).trim('"') else ""
+                // an operator with a value we cannot read (type:nonsense, after:tomorrow) stays plain text, so it is never silently dropped
+                val isOperator = key != null && key in OPERATOR_KEYS && value.isNotEmpty() && when (key) {
+                    "from" -> {
+                        val v = value.removePrefix("@")
+                        val asId = v.toLongOrNull()
+                        when {
+                            v.isEmpty() -> false
+                            asId != null -> { fromId = asId; true }
+                            else -> { fromUsername = v; true }
                         }
-                        "type" -> typeOf(value)?.let(types::add)
-                        "ext" -> exts.add(value.removePrefix(".").lowercase())
-                        "after" -> parseDay(value)?.let { after = it }
-                        "before" -> parseDay(value)?.let { before = it }
                     }
+                    "type" -> typeOf(value)?.let { types.add(it) } != null
+                    "ext" -> {
+                        val e = value.removePrefix(".").lowercase()
+                        if (e.isEmpty()) false else { exts.add(e); true }
+                    }
+                    "after" -> parseDay(value)?.let { after = it } != null
+                    "before" -> parseDay(value)?.let { before = it } != null
+                    else -> false
+                }
+                when {
+                    isOperator -> operatorSpans.add(span)
                     regexMode -> regexTokens.add(token)
                     token.length > 1 && token.startsWith('"') && token.endsWith('"') ->
                         phrases.add(token.substring(1, token.length - 1))
@@ -163,7 +177,7 @@ class AdvancedSearchQuery private constructor(
             var pattern: Pattern? = null
             var error = false
             if (regexMode) {
-                val src = regexTokens.joinToString(" ")
+                val src = withoutSpans(source, operatorSpans).trim()
                 if (src.isNotEmpty()) {
                     try {
                         var flags = Pattern.MULTILINE
@@ -197,26 +211,39 @@ class AdvancedSearchQuery private constructor(
             else -> null
         }
 
-        /** Splits on whitespace, keeping "quoted phrases" (quotes kept) as a single token. */
-        private fun tokenize(s: String): List<String> {
-            val out = mutableListOf<String>()
+        /** Splits on whitespace, keeping "quoted phrases" (quotes kept) as a single token, with where each one sits in the input. */
+        private fun tokenize(s: String): List<Pair<IntRange, String>> {
+            val out = mutableListOf<Pair<IntRange, String>>()
             val sb = StringBuilder()
             var inQuote = false
-            for (c in s) {
-                when {
-                    c == '"' -> { sb.append(c); inQuote = !inQuote }
-                    c.isWhitespace() && !inQuote ->
-                        if (sb.isNotEmpty()) { out.add(sb.toString()); sb.setLength(0) }
-                    else -> sb.append(c)
+            var start = 0
+            fun flush(end: Int) {
+                if (sb.isNotEmpty()) {
+                    out.add((start until end) to sb.toString())
+                    sb.setLength(0)
                 }
             }
-            if (sb.isNotEmpty()) out.add(sb.toString())
+            for ((i, c) in s.withIndex()) {
+                when {
+                    c == '"' -> { if (sb.isEmpty()) start = i; sb.append(c); inQuote = !inQuote }
+                    c.isWhitespace() && !inQuote -> flush(i)
+                    else -> { if (sb.isEmpty()) start = i; sb.append(c) }
+                }
+            }
+            flush(s.length)
             return out
+        }
+
+        private fun withoutSpans(s: String, spans: List<IntRange>): String {
+            if (spans.isEmpty()) return s
+            val sb = StringBuilder(s)
+            for (span in spans.sortedByDescending { it.first }) sb.delete(span.first, span.last + 1)
+            return sb.toString()
         }
 
         /** `after:` is inclusive from 00:00 local; `before:` is exclusive from 00:00. */
         private fun parseDay(value: String): Int? = try {
-            LocalDate.parse(value).atStartOfDay(ZoneId.systemDefault()).toEpochSecond().toInt()
+            LocalDate.parse(value).atStartOfDay(ZoneId.systemDefault()).toEpochSecond().coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
         } catch (_: Exception) {
             null
         }
