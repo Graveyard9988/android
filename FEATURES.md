@@ -1072,7 +1072,6 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E509 | classic-channel-button | active | restore the classic bottom button in channels |  |
 | E510 | channel-deletion-archive | active | archive deleted posts cached in News and match deletion events to the correct channel |  |
 | E511 | stop-media-session | active | stop playback from system controls and remove the media notification when playback stops |  |
-| E513 | call-recording | active | hook call audio, video frames, the call screen and the voice chat screen so calls, voice chats and live streams can be recorded |  |
 | E513 | call-recording | active | hook call audio, the live stream audio sink, video frames, the call screen and the voice chat screen so calls, voice chats and live streams can be recorded |  |
 | E514 | call-recording-chat-list | active | add Record calls here to the more menu of the chat list selection |  |
 | E515 | disable-call-debug-upload | active | skip the call debug log upload to telegram when the setting is on |  |
