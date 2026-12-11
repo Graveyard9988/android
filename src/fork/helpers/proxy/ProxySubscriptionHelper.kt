@@ -118,8 +118,14 @@ object ProxySubscriptionHelper {
             if (onDone != null) AndroidUtilities.runOnUIThread { onDone(0, "busy") }
             return
         }
-        val targets = synchronized(this) {
-            load().filter { (id == null && it.enabled) || it.id == id }
+        val targets = try {
+            synchronized(this) {
+                load().filter { (id == null && it.enabled) || it.id == id }
+            }
+        } catch (e: Throwable) {
+            // entiny: the flag must not stay set, or every later refresh would answer "busy"
+            refreshing.set(false)
+            throw e
         }
         Utilities.globalQueue.postRunnable {
             val results = targets.map { sub ->
@@ -134,12 +140,17 @@ object ProxySubscriptionHelper {
             // entiny: the proxy ui reads SharedConfig.proxyList on the ui thread, so every change to it happens there
             AndroidUtilities.runOnUIThread {
                 var added = 0
+                var changed = false
                 var firstError: String? = null
                 try {
                     synchronized(this) {
                         for (r in results) {
                             if (r.parsed != null) {
-                                added += applyResult(r.sub, r.parsed)
+                                val before = SharedConfig.proxyList.size
+                                val fresh = applyResult(r.sub, r.parsed)
+                                added += fresh
+                                // entiny: replace mode can delete proxies without adding any, the list ui must hear about that too
+                                if (fresh > 0 || SharedConfig.proxyList.size != before + fresh) changed = true
                             } else {
                                 r.sub.lastError = r.error
                                 if (firstError == null) firstError = r.error
@@ -147,7 +158,7 @@ object ProxySubscriptionHelper {
                         }
                         persist()
                     }
-                    if (added > 0) {
+                    if (changed) {
                         NotificationCenter.getGlobalInstance()
                             .postNotificationName(NotificationCenter.proxySettingsChanged)
                     }
@@ -222,6 +233,7 @@ object ProxySubscriptionHelper {
             headers = mapOf("User-Agent" to USER_AGENT),
             connectTimeout = CONNECT_TIMEOUT,
             readTimeout = READ_TIMEOUT,
+            maxChars = MAX_BODY,
         )
         if (resp.code !in 200..299) throw IllegalStateException("http " + resp.code)
         if (resp.body.length > MAX_BODY) throw IllegalStateException("response too large")
