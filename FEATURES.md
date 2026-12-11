@@ -267,7 +267,8 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE169 | fast resend login code | removed | skipped the login code countdown; dropped in the settings refactor (2026-10-01) |
 | FE170 | delete failed proxies action | removed | dropped after the translator audit commit (2026-09-19) |
 | FE188 | android 7 support | active | the app installs and runs on Android 7.0 and 7.1; plugins still need Android 8 |
-| FE193 | proxy subscriptions | active | add MTProto proxy subscription urls (plain text, base64 or json, t.me/proxy and tg://proxy links) from the proxy list menu, refresh by hand or on a timer, merge or replace mode, keep or remove the proxies when a subscription is deleted, last update time in the list, a stale subscription refreshes soon after auto refresh is switched on, off by default; adapted from mei-mei |
+| FE193 | proxy subscriptions | active | add proxy subscription urls (plain text, base64, json or a PAC script; t.me/proxy and tg://proxy links, socks5://, http:// and https:// links) from the proxy list menu, refresh by hand or on a timer, merge or replace mode, keep or remove the proxies when a subscription is deleted, last update time in the list, a stale subscription refreshes soon after auto refresh is switched on, off by default; adapted from mei-mei |
+| FE196 | http and https proxies | active | add HTTP and HTTPS proxy types (user and password supported) next to SOCKS5, MTProto and web proxies, reached through a local SOCKS5 bridge with random credentials; shareable as http(s):// links; import socks5://, http:// and https:// links and the servers named in a PAC script from subscriptions and the clipboard; PAC rules are not evaluated |
 
 ### debloat & premium noise
 
@@ -556,7 +557,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (502)
+### patches: entinyGram (503)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -1071,6 +1072,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E509 | classic-channel-button | active | restore the classic bottom button in channels |  |
 | E510 | channel-deletion-archive | active | archive deleted posts cached in News and match deletion events to the correct channel |  |
 | E511 | stop-media-session | active | stop playback from system controls and remove the media notification when playback stops |  |
+| E512 | http-proxy-types | active | add HTTP and HTTPS proxy types to the proxy settings, list and connection setup via a local SOCKS5 bridge |  |
 
 ### patches: inugram (549)
 

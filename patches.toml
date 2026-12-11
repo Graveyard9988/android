@@ -3729,3 +3729,8 @@ message = "Match channel deletions to the correct history."
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-10T23:33:38+02:00"
 message = "Stop playback from system media controls and clear its notification."
+
+[patches."network/http-proxy-types.patch"]
+author = "Claude noreply@anthropic.com"
+date = "2026-12-11T16:22:17+03:30"
+message = "Add HTTP and HTTPS proxy types bridged through a local SOCKS5 server."

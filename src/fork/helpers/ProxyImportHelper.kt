@@ -2,14 +2,13 @@ package desu.inugram.helpers
 
 import android.content.ClipboardManager
 import android.content.Context
-import android.net.Uri
+import desu.inugram.helpers.proxy.ProxyLinkParser
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.messenger.SharedConfig
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.Components.BulletinFactory
-import org.telegram.utils.proxy.ProxySettings
 
 object ProxyImportHelper {
     @JvmStatic
@@ -20,8 +19,8 @@ object ProxyImportHelper {
 
         SharedConfig.loadProxyList()
         val known = SharedConfig.proxyList.mapTo(HashSet()) { it.settings }
-        val imported = text.lineSequence()
-            .mapNotNull { ProxySettings.fromUri(Uri.parse(it.trim())) }
+        // entiny: also socks5://, http:// and https:// links and PAC scripts, see ProxyLinkParser
+        val imported = ProxyLinkParser.parseAll(text)
             .filter { it.isValid && known.add(it) }
             .map { SharedConfig.ProxyInfo(it) }
             .toList()
