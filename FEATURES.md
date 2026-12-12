@@ -279,7 +279,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE174 | **hide channel share button** | active | **hide channel share button** |
 | FE175 | **hide recent and frequent chats** from the app icon… | active | **hide recent and frequent chats** from the app icon long-press menu |
 | FE176 | hide story avatars | active | tapping an avatar opens the profile instead of stories |
-| FE177 | stream voice messages | active | play voice messages while downloading when media streaming is enabled |
+| FE177 | stream voice messages | active | play voice messages while downloading when media streaming is enabled. voice messages kept after deletion play from a local copy or offer a download if the file is missing |
 | FE190 | hide menu items | active | discover profile, context, and popup actions and manage built-in menu switches from one settings page |
 | FE191 | classic channel button | active | restore Join and the direct notification toggle in the channel bottom bar, also used when all News entry points are hidden |
 | FE192 | spring animations | active | spring motion for navigation, menus, sheets, tabs, lists, switches, media viewers and the player |
@@ -1083,6 +1083,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E520 | chat-glass-transitions | active | keep header buttons visible, fit long names during profile transitions and merge the recording panel as it reacts to speech | |
 | E521 | ios-message-menu-placement | active | align the message, actions and reactions when the menu changes size or scrolls | |
 | E522 | shared-spring-motion | active | apply the spring setting to shared animations, controls, gestures after release and media transitions | |
+| E523 | kept-voice-playback | active | use saved files for deleted voice messages and show the download state in chats and shared audio | |
 
 ### patches: inugram (549)
 

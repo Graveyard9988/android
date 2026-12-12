@@ -702,8 +702,14 @@ object ArchiveMediaHelper {
             timer = check
             AndroidUtilities.runOnUIThread(check, FETCH_CHECK_MS)
             try {
-                if (target.document != null) loader.loadFile(target.document, message, FileLoader.PRIORITY_LOW, 0)
-                else loader.loadFile(ImageLocation.getForPhoto(target.photoSize, target.media.photo), message, "jpg", FileLoader.PRIORITY_LOW, 0)
+                if (target.document != null) {
+                    val parent: Any = if (MessageObject.isVoiceDocument(target.document)) {
+                        MessageObject(owner.account, message, false, false)
+                    } else message
+                    loader.loadFile(target.document, parent, FileLoader.PRIORITY_LOW, 0)
+                } else {
+                    loader.loadFile(ImageLocation.getForPhoto(target.photoSize, target.media.photo), message, "jpg", FileLoader.PRIORITY_LOW, 0)
+                }
             } catch (e: Throwable) {
                 FileLog.e("Archive fetch failed to start", e)
                 complete(target, null)
@@ -867,8 +873,25 @@ object ArchiveMediaHelper {
     fun restoreArchived(account: Int, message: TLRPC.Message, stock: File): File {
         if (!DeletedMessagesHelper.isSaveDeletedEnabled()) return stock
         val generation = InuHooks.slotGeneration(account)
-        val archived = getArchivedMediaPath(account, message) ?: return stock
-        return restoreToStockPath(Owner(account, generation), archived, stock)
+        val archived = getArchivedMediaPath(account, message)
+        if (archived != null) return restoreToStockPath(Owner(account, generation), archived, stock)
+        return cachedKeptVoice(account, message) ?: stock
+    }
+
+    @JvmStatic
+    fun hasKeptVoiceFile(message: MessageObject): Boolean {
+        if (!DeletedMessagesHelper.isSaveDeletedEnabled() || !message.isVoice || !DeletedMessagesHelper.isKept(message)) return false
+        return getArchivedMediaPath(message.currentAccount, message.messageOwner) != null ||
+            cachedKeptVoice(message.currentAccount, message.messageOwner) != null
+    }
+
+    private fun cachedKeptVoice(account: Int, message: TLRPC.Message): File? {
+        val media = MessageObject.getMedia(message) ?: return null
+        val document = media.document ?: return null
+        if (media.ttl_seconds != 0 || document.key != null || !MessageObject.isVoiceDocument(document)) return null
+        val dialogId = MessageObject.getDialogId(message)
+        if (DialogObject.isEncryptedDialog(dialogId) || !ArchiveCache.isKept(account, dialogId, message.id)) return null
+        return FileLoader.getInstance(account).getPathToAttach(document, null, true, false).takeIf { isUsable(it, message) }
     }
 
     private fun getArchivedMediaPath(account: Int, message: TLRPC.Message): File? {
