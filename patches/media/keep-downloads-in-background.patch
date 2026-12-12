@@ -1,0 +1,15 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+index 23373aee48..7faca3028f 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+@@ -6315,6 +6315,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+         if (photoImage != null) {
+             photoImage.setFileLoadingPriority(FileLoader.PRIORITY_LOW);
+         }
++        // entiny: keep a started document download alive when its cell scrolls away
++        if (desu.inugram.helpers.media.DownloadKeepAliveHelper.keepOnDetach(currentAccount, messageObject)) {
++            return;
++        }
+         cancelLoading(messageObject);
+     }
+ 

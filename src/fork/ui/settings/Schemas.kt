@@ -1460,6 +1460,13 @@ object Schemas {
         section(R.string.InuFasterDownloadsSection) {
             toggle(InuConfig.FASTER_DOWNLOADS, R.string.InuFasterDownloads)
             toggle(InuConfig.FASTER_UPLOADS, R.string.InuFasterUploads)
+            toggle(
+                InuConfig.KEEP_DOWNLOADS_IN_BACKGROUND, R.string.InuKeepDownloadsInBackground, R.string.InuKeepDownloadsInBackgroundInfo,
+            )
+            toggle(
+                InuConfig.BLOCK_SLEEP_WHILE_DOWNLOADING, R.string.InuBlockSleepWhileDownloading, R.string.InuBlockSleepWhileDownloadingInfo,
+                onChange = { _, on -> if (on) desu.inugram.helpers.media.DownloadKeepAliveHelper.startPolling() },
+            )
         }
         section(R.string.InuDownloadsPage) {
             custom(
