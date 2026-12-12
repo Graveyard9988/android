@@ -3,6 +3,7 @@ package desu.inugram
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.view.WindowManager
 import desu.inugram.helpers.CrashReporter
 import desu.inugram.helpers.LoginHelper
 import desu.inugram.helpers.ProxyVpnHelper
@@ -32,6 +33,7 @@ import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.BuildConfig
 import org.telegram.messenger.FileLog
+import org.telegram.messenger.FlagSecureReason
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MessagesController
@@ -424,6 +426,12 @@ object InuHooks {
     @JvmStatic
     fun onFragmentResume(fragment: BaseFragment) {
         LinkedChatsHelper.onFragmentResume(fragment)
+        if (InuConfig.ALLOW_SCREENSHOTS.value && !InuConfig.STREAMER_MODE.value) {
+            val window = fragment.parentActivity?.window
+            if (window != null && window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0) {
+                FlagSecureReason.inu_update(window)
+            }
+        }
     }
 
     @JvmStatic
