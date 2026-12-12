@@ -9,6 +9,8 @@ import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable
 import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundColorProviderThemed
 
 class IosInputGlass {
+    @JvmField val recording = IosRecordingGlass()
+
     private var factory: BlurredBackgroundDrawableViewFactory? = null
     private var colorProvider: BlurredBackgroundColorProviderThemed? = null
     private var whiteSendProvider: BlurredBackgroundColorProviderThemed? = null

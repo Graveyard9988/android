@@ -105,7 +105,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE048 | Telegram News | active | optional bottom bar tab, drawer item and chat list menu entry, all off by default |
 | FE049 | what's new | active | a settings page under the header with the last 12 releases from the changelog in your language. settings added in the current release cycle get a `new` pill on the right, on their rows and on the group they sit in |
 | FE050 | hide fab | active | hide chat-list buttons with a separate toggle, keep your chosen actions |
-| FE051 | ios-style design | active | compact bottom bar, compact header pill with adjustable avatar placement, ios input bar, taller chat list rows, message menu as a card over a blurred chat, unread counter on the header back button - *inspired by iOs_pop_up (Gabiitha)* |
+| FE051 | ios-style design | active | compact bottom bar, compact header pill with adjustable avatar placement, ios input bar that merges into a voice-reactive recording panel, taller chat list rows, message menu as a card over a blurred chat, unread counter on the header back button - *inspired by iOs_pop_up (Gabiitha)* |
 | FE052 | liquid glass controls | active | live preview, separate ios bottom-bar transparency, and a reset for glass settings - *inspired by LiquidGram and Easygram* |
 | FE053 | ios glass details | active | a brief highlight on the selected tab, denser glass behind message actions, and a soft blur under the chat header |
 | FE054 | ios profile | replaced | Telegram 13.4.6's native redesign with entiny icons is available under Profile → New profile design (2026-12-08) |
@@ -1080,6 +1080,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E517 | allocate-folder-id-in-editor-account | active | allocate a new folder from the account that owns the editor | |
 | E518 | restore-chat-list-membership | active | list joined channels and returning chats, and sort sent messages by their confirmed time | |
 | E519 | hide-forum-topics | active | hide and restore local forum topics while preserving pinned order and topic pickers | |
+| E520 | chat-glass-transitions | active | keep header buttons visible, fit long names during profile transitions and merge the recording panel as it reacts to speech | |
 
 ### patches: inugram (549)
 
