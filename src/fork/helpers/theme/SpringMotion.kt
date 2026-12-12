@@ -43,5 +43,8 @@ object SpringMotion {
     fun menuEnabled(): Boolean = !InuConfig.REDUCE_MENU_MOTION.value && enabled()
 
     @JvmStatic
+    fun selectMenu(fallback: Interpolator): Interpolator = if (menuEnabled()) CURVE else fallback
+
+    @JvmStatic
     fun select(fallback: Interpolator): Interpolator = if (enabled()) CURVE else fallback
 }

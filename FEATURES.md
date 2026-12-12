@@ -1081,6 +1081,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E518 | restore-chat-list-membership | active | list joined channels and returning chats, and sort sent messages by their confirmed time | |
 | E519 | hide-forum-topics | active | hide and restore local forum topics while preserving pinned order and topic pickers | |
 | E520 | chat-glass-transitions | active | keep header buttons visible, fit long names during profile transitions and merge the recording panel as it reacts to speech | |
+| E521 | ios-message-menu-placement | active | align the message, actions and reactions when the menu changes size or scrolls | |
 
 ### patches: inugram (549)
 
