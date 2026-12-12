@@ -282,7 +282,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE177 | stream voice messages | active | play voice messages while downloading when media streaming is enabled |
 | FE190 | hide menu items | active | discover profile, context, and popup actions and manage built-in menu switches from one settings page |
 | FE191 | classic channel button | active | restore Join and the direct notification toggle in the channel bottom bar, also used when all News entry points are hidden |
-| FE192 | spring animations | active | spring motion for screen transitions, the drawer, bottom tabs, sheets and popup menus |
+| FE192 | spring animations | active | spring motion for navigation, menus, sheets, tabs, lists, switches, media viewers and the player |
 
 ## inugram base
 
@@ -1082,6 +1082,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E519 | hide-forum-topics | active | hide and restore local forum topics while preserving pinned order and topic pickers | |
 | E520 | chat-glass-transitions | active | keep header buttons visible, fit long names during profile transitions and merge the recording panel as it reacts to speech | |
 | E521 | ios-message-menu-placement | active | align the message, actions and reactions when the menu changes size or scrolls | |
+| E522 | shared-spring-motion | active | apply the spring setting to shared animations, controls, gestures after release and media transitions | |
 
 ### patches: inugram (549)
 

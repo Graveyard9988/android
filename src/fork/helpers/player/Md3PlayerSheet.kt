@@ -33,6 +33,7 @@ import androidx.annotation.RequiresApi
 import androidx.core.graphics.ColorUtils
 import desu.inugram.InuConfig
 import desu.inugram.helpers.media.SleepTimerHelper
+import desu.inugram.helpers.theme.SpringMotion
 import desu.inugram.ui.SleepTimerDialog
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
@@ -706,7 +707,7 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
                 }
             })
             duration = (250 * clamp01(backProgress)).toLong()
-            interpolator = CubicBezierInterpolator.DEFAULT
+            interpolator = SpringMotion.select(CubicBezierInterpolator.DEFAULT)
             start()
         }
     }
@@ -753,7 +754,7 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
                 }
             })
             this.duration = duration
-            interpolator = EMPHASIZED
+            interpolator = SpringMotion.select(EMPHASIZED)
             start()
         }
     }
@@ -1031,7 +1032,7 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
         val scale = if (playing) 1f else 0.92f
         if (cover.scaleX != scale) {
             if (animated) {
-                cover.animate().scaleX(scale).scaleY(scale).setDuration(450).setInterpolator(EMPHASIZED).start()
+                cover.animate().scaleX(scale).scaleY(scale).setDuration(450).setInterpolator(SpringMotion.spatial(EMPHASIZED)).start()
             } else {
                 cover.scaleX = scale
                 cover.scaleY = scale
@@ -1083,7 +1084,7 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
                 }
             })
             duration = 360
-            interpolator = EMPHASIZED
+            interpolator = SpringMotion.select(EMPHASIZED)
             start()
         }
     }
@@ -1320,13 +1321,13 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
 
     private fun finishCoverDrag(dx: Float) {
         if (abs(dx) < dp(70f)) {
-            cover.animate().translationX(0f).rotation(0f).alpha(1f).setDuration(450).setInterpolator(EMPHASIZED).start()
+            cover.animate().translationX(0f).rotation(0f).alpha(1f).setDuration(450).setInterpolator(SpringMotion.select(EMPHASIZED)).start()
             return
         }
         val next = dx < 0
         val out = (if (next) -1 else 1) * layout.width.toFloat()
         coverAnimating = true
-        cover.animate().translationX(out).rotation(out / dp(40f) / 4f).alpha(0f).setDuration(180).setInterpolator(CubicBezierInterpolator.EASE_IN).withEndAction {
+        cover.animate().translationX(out).rotation(out / dp(40f) / 4f).alpha(0f).setDuration(180).setInterpolator(SpringMotion.select(CubicBezierInterpolator.EASE_IN)).withEndAction {
             if (next) {
                 MediaController.getInstance().playNextMessage()
             } else {
@@ -1335,7 +1336,7 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
             }
             cover.translationX = -out * 0.35f
             cover.rotation = 0f
-            cover.animate().translationX(0f).alpha(1f).setDuration(450).setInterpolator(EMPHASIZED).withEndAction { coverAnimating = false }.start()
+            cover.animate().translationX(0f).alpha(1f).setDuration(450).setInterpolator(SpringMotion.select(EMPHASIZED)).withEndAction { coverAnimating = false }.start()
         }.start()
     }
 
@@ -1350,7 +1351,7 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
         colorAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
             addUpdateListener { applyColors(Md3PlayerColors.lerp(from, target, it.animatedValue as Float)) }
             duration = 600
-            interpolator = EMPHASIZED
+            interpolator = SpringMotion.select(EMPHASIZED)
             start()
         }
     }

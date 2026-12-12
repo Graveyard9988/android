@@ -1,10 +1,17 @@
 package desu.inugram.helpers.theme
 
+import android.animation.Animator
+import android.animation.TimeInterpolator
 import android.animation.ValueAnimator
 import android.os.Build
+import android.view.animation.AccelerateDecelerateInterpolator
+import android.view.animation.AccelerateInterpolator
+import android.view.animation.DecelerateInterpolator
 import android.view.animation.Interpolator
+import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import desu.inugram.InuConfig
 import org.telegram.messenger.SharedConfig
+import org.telegram.ui.Components.CubicBezierInterpolator
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.exp
@@ -47,4 +54,34 @@ object SpringMotion {
 
     @JvmStatic
     fun select(fallback: Interpolator): Interpolator = if (enabled()) CURVE else fallback
+
+    @JvmStatic
+    fun spatial(fallback: Interpolator): Interpolator = if (enabled()) SPATIAL else fallback
+
+    @JvmStatic
+    fun useShared(fallback: TimeInterpolator?): Boolean {
+        if (!enabled()) return false
+        return when (fallback) {
+            is DecelerateInterpolator, is AccelerateDecelerateInterpolator, is AccelerateInterpolator,
+            is FastOutSlowInInterpolator, CubicBezierInterpolator.DEFAULT, CubicBezierInterpolator.EASE_OUT,
+            CubicBezierInterpolator.EASE_OUT_QUINT, CubicBezierInterpolator.EASE_IN, CubicBezierInterpolator.EASE_BOTH,
+            CubicBezierInterpolator.Emphasized, CubicBezierInterpolator.EmphasizedAccelerate,
+            CubicBezierInterpolator.EmphasizedDecelerate, CubicBezierInterpolator.StandardDecelerate -> true
+            else -> false
+        }
+    }
+
+    @JvmStatic
+    fun shared(fallback: TimeInterpolator?): TimeInterpolator? = if (useShared(fallback)) CURVE else fallback
+
+    @JvmStatic
+    fun list(fallback: TimeInterpolator?): TimeInterpolator? = when (fallback) {
+        null, is CubicBezierInterpolator -> if (enabled()) CURVE else fallback
+        else -> shared(fallback)
+    }
+
+    @JvmStatic
+    fun applyTo(animator: Animator) {
+        if (enabled()) animator.interpolator = CURVE
+    }
 }
