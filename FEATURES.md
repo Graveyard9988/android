@@ -558,8 +558,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (519)
-### patches: entinyGram (504)
+### patches: entinyGram (521)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -1082,13 +1081,8 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E517 | allocate-folder-id-in-editor-account | active | allocate a new folder from the account that owns the editor | |
 | E518 | restore-chat-list-membership | active | list joined channels and returning chats, and sort sent messages by their confirmed time | |
 | E519 | hide-forum-topics | active | hide and restore local forum topics while preserving pinned order and topic pickers | |
-| E503 | call-recording | active | hook call audio, video frames and the call screen so calls can be recorded |  |
-| E503 | call-recording | active | hook call audio, video frames, the call screen and the voice chat screen so calls, voice chats and live streams can be recorded |  |
-| E503 | call-recording | active | hook call audio, the live stream audio sink, video frames, the call screen and the voice chat screen so calls, voice chats and live streams can be recorded |  |
-| E506 | call-recording-chat-list | active | add Record calls here to the more menu of the chat list selection |  |
-| E513 | call-recording | active | hook call audio, video frames, the call screen and the voice chat screen so calls, voice chats and live streams can be recorded |  |
-| E513 | call-recording | active | hook call audio, the live stream audio sink, video frames, the call screen and the voice chat screen so calls, voice chats and live streams can be recorded |  |
-| E514 | call-recording-chat-list | active | add Record calls here to the more menu of the chat list selection |  |
+| E521 | call-recording | active | hook call audio, the live stream audio sink, video frames, the call screen and the voice chat screen so calls, voice chats and live streams can be recorded |  |
+| E522 | call-recording-chat-list | active | add Record calls here to the more menu of the chat list selection |  |
 
 ### patches: inugram (549)
 
