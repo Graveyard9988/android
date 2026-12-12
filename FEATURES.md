@@ -47,7 +47,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE006 | read time | active | tap the time of your private message to see when the other side read it |
 | FE007 | presence logger | active | per-contact online and offline history with notifications |
 | FE008 | force relay calls | active | route calls through telegram servers to hide your ip |
-| FE192 | call debug upload | active | stop the phone from sending call problem reports and call log files to telegram when its server asks for them after a call, off by default |
+| FE195 | call debug upload | active | stop the phone from sending call problem reports and call log files to telegram when its server asks for them after a call, off by default |
 | FE009 | sign-up privacy | active | ask telegram not to tell contacts when you register a new number |
 | FE010 | hide account in system | active | removes entinyGram from android's system accounts list and stops creating it; contacts are not synced to the phone book while it is on. off by default - *inspired by Nagram* |
 | FE011 | chat preview buttons | active | open chat and close buttons in the press-and-hold chat preview menu |
@@ -558,9 +558,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (519)
-### patches: entinyGram (503)
-### patches: entinyGram (502)
+### patches: entinyGram (520)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -1083,7 +1081,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E517 | allocate-folder-id-in-editor-account | active | allocate a new folder from the account that owns the editor | |
 | E518 | restore-chat-list-membership | active | list joined channels and returning chats, and sort sent messages by their confirmed time | |
 | E519 | hide-forum-topics | active | hide and restore local forum topics while preserving pinned order and topic pickers | |
-| E512 | disable-call-debug-upload | active | skip the call debug report and log file upload that the server requests after a call |  |
+| E523 | disable-call-debug-upload | active | skip the call debug report and log file upload that the server requests after a call |  |
 
 ### patches: inugram (549)
 
