@@ -797,7 +797,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E228 | hide-message | merged | hide message | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
 | E229 | inapp-notification-vibration | active | in-app notification vibration |  |
 | E230 | agp-9 | merged | aGP 9.4.0, Gradle 9.6.0, target SDK 37 | squashed into a bigger patch (2026-10-08, 2dca54fd8) |
-| E231 | concept-launcher-icons | active | launcher icons: concept set, round icon, old alias and splash theme |  |
+| E231 | concept-launcher-icons | active | launcher icons: concept set, round icon, old alias and splash theme | atomic icon switching on Android 13+ and per-icon press feedback |
 | E232 | forum-search-back | merged | forum search back | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
 | E233 | topic-icon-inset | merged | topic icon inset in header | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
 | E234 | no-vibration | active | disable vibration across the app |  |

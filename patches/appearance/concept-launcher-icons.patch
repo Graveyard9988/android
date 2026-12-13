@@ -363,12 +363,47 @@ index 3da3294a13..2df9c2dd0c 100644
      private List<LauncherIconController.LauncherIcon> availableIcons = new ArrayList<>();
      private LinearLayoutManager linearLayoutManager;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LauncherIconController.java b/TMessagesProj/src/main/java/org/telegram/ui/LauncherIconController.java
-index 0b3309d64c..5c890c0ede 100644
+index 0b3309d64c..bb317ba528 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LauncherIconController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LauncherIconController.java
-@@ -31,11 +31,34 @@ public class LauncherIconController {
-             pm.setComponentEnabledSetting(i.getComponentName(ctx), i == icon ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED :
-                     PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+@@ -3,10 +3,13 @@ package org.telegram.ui;
+ import android.content.ComponentName;
+ import android.content.Context;
+ import android.content.pm.PackageManager;
++import android.os.Build;
+ 
+ import org.telegram.messenger.ApplicationLoader;
+ import org.telegram.messenger.R;
+ 
++import java.util.ArrayList;
++
+ public class LauncherIconController {
+     public static void tryFixLauncherIconIfNeeded() {
+         for (LauncherIcon icon : LauncherIcon.values()) {
+@@ -27,15 +30,52 @@ public class LauncherIconController {
+     public static void setIcon(LauncherIcon icon) {
+         Context ctx = ApplicationLoader.applicationContext;
+         PackageManager pm = ctx.getPackageManager();
+-        for (LauncherIcon i : LauncherIcon.values()) {
+-            pm.setComponentEnabledSetting(i.getComponentName(ctx), i == icon ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED :
+-                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
++        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
++            ArrayList<PackageManager.ComponentEnabledSetting> changes = new ArrayList<>();
++            for (LauncherIcon i : LauncherIcon.values()) {
++                if (isEnabled(i) == (i == icon)) continue;
++                int state = i == icon ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
++                changes.add(new PackageManager.ComponentEnabledSetting(i.getComponentName(ctx), state, PackageManager.DONT_KILL_APP));
++            }
++            if (!changes.isEmpty()) {
++                pm.setComponentEnabledSettings(changes);
++            }
++        } else {
++            pm.setComponentEnabledSetting(icon.getComponentName(ctx), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
++            for (LauncherIcon i : LauncherIcon.values()) {
++                if (i != icon && isEnabled(i)) {
++                    pm.setComponentEnabledSetting(i.getComponentName(ctx), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
++                }
++            }
          }
 +        desu.inugram.helpers.SplashThemeHelper.apply(LaunchActivity.instance);
      }
@@ -401,7 +436,7 @@ index 0b3309d64c..5c890c0ede 100644
          STOCK("StockIcon", R.drawable.icon_background_sa, R.mipmap.icon_foreground_sa, R.string.InuAppIconStock),
          VINTAGE("VintageIcon", R.drawable.icon_6_background_sa, R.mipmap.icon_6_foreground_sa, R.string.AppIconVintage),
          AQUA("AquaIcon", R.drawable.icon_4_background_sa, R.mipmap.icon_foreground_sa, R.string.AppIconAqua),
-@@ -49,6 +72,7 @@ public class LauncherIconController {
+@@ -49,6 +89,7 @@ public class LauncherIconController {
          public final int foreground;
          public final int title;
          public final boolean premium;
@@ -409,7 +444,7 @@ index 0b3309d64c..5c890c0ede 100644
  
          private ComponentName componentName;
  
-@@ -64,6 +88,11 @@ public class LauncherIconController {
+@@ -64,6 +105,11 @@ public class LauncherIconController {
          }
  
          LauncherIcon(String key, int background, int foreground, int title, boolean premium) {
@@ -421,3 +456,16 @@ index 0b3309d64c..5c890c0ede 100644
              this.key = key;
              this.background = background;
              this.foreground = foreground;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java
+index a81181732e..337af1b196 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java
+@@ -2197,7 +2197,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
+             int type = holder.getItemViewType();
+             return type == 0 || type == TYPE_TEXT_SETTING || type == TYPE_THEME_TYPE || type == TYPE_TEXT_CHECK ||
+                     type == TYPE_NIGHT_THEME || type == TYPE_THEME_LIST || type == TYPE_THEME_ACCENT_LIST ||
+-                    type == TYPE_TEXT_PREFERENCE || type == 18 || type == TYPE_APP_ICON || type == TYPE_CHOOSE_COLOR;
++                    type == TYPE_TEXT_PREFERENCE || type == 18 || type == TYPE_CHOOSE_COLOR;
+         }
+ 
+         private void showOptionsForTheme(Theme.ThemeInfo themeInfo) {
