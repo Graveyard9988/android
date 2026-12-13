@@ -192,6 +192,7 @@ object ChatHelper {
     const val OPTION_CONVERT_PRICES = 539
     const val OPTION_POLL_PREVIEW = 540
     const val OPTION_HIDE_SENDER = 541
+    const val OPTION_BURN = 542
 
     @JvmStatic
     fun timeAdditionsHash(msg: MessageObject?): Int = ChatMessageMetadata.timeAdditionsHash(msg)
@@ -293,6 +294,24 @@ object ChatHelper {
         align: Int = ColoredImageSpan.ALIGN_DEFAULT,
         overrideColor: Int = 0,
     ) = ChatMessageMetadata.appendTimeIcon(sb, icon, sizeDp, translateYDp, align, overrideColor)
+
+    // entiny: deletes your own message for the other side; the keep path holds your local copy
+    private fun burnMessage(activity: ChatActivity, message: MessageObject) {
+        val context = activity.parentActivity ?: return
+        AlertDialog.Builder(context, activity.resourceProvider)
+            .setTitle(LocaleController.getString(R.string.InuBurnMessage))
+            .setMessage(LocaleController.getString(R.string.InuBurnConfirm))
+            .setPositiveButton(LocaleController.getString(R.string.InuBurnDo)) { _, _ ->
+                val account = message.currentAccount
+                val dialogId = message.getDialogId()
+                desu.inugram.helpers.archive.BurnHelper.mark(account, dialogId, message.id)
+                DeletedMessagesHelper.markAsPreview(message)
+                MessagesController.getInstance(account).deleteMessages(arrayListOf(message.id), null, null, dialogId, activity.topicId.toInt(), true, 0)
+                BulletinFactory.of(activity).createSimpleBulletin(R.raw.ic_delete, LocaleController.getString(R.string.InuBurnDone)).show()
+            }
+            .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+            .show()
+    }
 
     @JvmStatic
     @Suppress("DEPRECATION")
@@ -439,6 +458,14 @@ object ChatHelper {
             items.add(LocaleController.getString(if (marked) R.string.InuBookmarkRemove else R.string.InuBookmarkAdd))
             options.add(OPTION_BOOKMARK)
             icons.add(R.drawable.msg_fave)
+        }
+
+        if (InuConfig.BURN_MESSAGE.value && selectedObject.isOut && selectedObject.id > 0 && !selectedObject.scheduled &&
+            selectedObjectGroup == null && !DialogObject.isEncryptedDialog(dialogId) && !DeletedMessagesHelper.isKept(selectedObject)
+        ) {
+            items.add(LocaleController.getString(R.string.InuBurnMessage))
+            options.add(OPTION_BURN)
+            icons.add(R.drawable.msg_delete)
         }
 
         val localEditTarget = LocalEditHelper.target(selectedObject, selectedObjectGroup)
@@ -1105,6 +1132,8 @@ object ChatHelper {
             OPTION_LOCAL_EDIT -> LocalEditHelper.target(selectedObject, selectedObjectGroup)?.let { LocalEditHelper.edit(activity, it) }
 
             OPTION_LOCAL_EDIT_RESET -> LocalEditHelper.target(selectedObject, selectedObjectGroup)?.let { LocalEditHelper.reset(activity, it) }
+
+            OPTION_BURN -> burnMessage(activity, selectedObject)
 
             OPTION_HIDE_MESSAGE -> {
                 val messages = selectedObjectGroup?.messages ?: listOf(selectedObject)

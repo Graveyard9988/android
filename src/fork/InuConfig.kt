@@ -2110,6 +2110,12 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     val BOOKMARKS_ENABLED = BoolItem("bookmarks_enabled", false)
 
     @JvmField
+    val BURN_MESSAGE = BoolItem("burn_message", false)
+
+    @JvmField
+    val MESSAGE_INSIGHTS = BoolItem("message_insights", false)
+
+    @JvmField
     val HIDE_RECENT_CHATS_SHORTCUTS = BoolItem("hide_recent_chats_shortcuts", false)
 
     class RecentChatsStyleItem : IntItem("recent_chats_style", POPUP) {
