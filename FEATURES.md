@@ -1088,6 +1088,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E523 | kept-voice-playback | active | use saved files for deleted voice messages and show the download state in chats and shared audio | |
 | E524 | external-engines | active | keep the plugin bridge and ARM64 ShadowHook initialization probe in the APK and load signed engines separately | |
 | E525 | m3-tab-springs | active | animate the Material 3 tab indicator with separate size and opacity springs | |
+| E527 | system-pip-close | active | hide the chat during system picture-in-picture and close the video without reopening the viewer window | |
 | E528 | poll-preview | active | prevent a second vote while previewing poll results | |
 
 ### patches: inugram (549)
