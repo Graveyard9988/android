@@ -886,6 +886,16 @@ object Schemas {
     }
 
     val FOLDERS = schema("folders", R.string.InuFolders, R.drawable.settings_folders, R.string.InuRootInterface) {
+        section {
+            toggle(
+                InuConfig.FOLDER_GROUPS, R.string.InuFolderGroups, R.string.InuFolderGroupsInfo,
+                onChange = { page, _ -> page.notifyAllAccounts(NotificationCenter.dialogFiltersUpdated) },
+            )
+            link(
+                R.string.InuFolderGroupsManage, R.drawable.settings_folders,
+                visible = { InuConfig.FOLDER_GROUPS.value }, slug = "folder-groups-manage", chevron = true,
+            ) { FolderGroupsActivity() }
+        }
         section(R.string.TopicsLayoutTabs) {
             custom(
                 "folders-preview", R.string.InuFolders,

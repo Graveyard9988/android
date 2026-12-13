@@ -22,6 +22,8 @@ object NewFeatureBadges {
         "reply-swipe-both-ways",
         "forward-pro-open",
         "forward-pro-editor-max-lines",
+        "folder-groups",
+        "folder-groups-manage",
     )
 
     val active: Boolean get() = SLUGS.isNotEmpty()

@@ -232,6 +232,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE145 | raise fab buttons | removed | had no effect (2026-11-17) |
 | FE183 | chat preview sheet | active | long-press a chat avatar to read the chat in a scrollable bottom sheet with older messages and live updates; nothing is marked as read, listened or watched. off by default - *ported from [Novagram](https://github.com/Novagramorg/android) (@azadevs)* |
 | FE193 | hidden forum topics | active | hide selected topics locally in the forum list, tabs and side panel. restore one or all from Hidden topics or by holding All. separate for each account and forum |
+| FE196 | folder groups | active | group two or more chat folders under one tab on this device. switch between the combined list and individual folders, reorder them or remove the group without changing the folders. separate for each account and off by default |
 
 ### notifications & calls
 
@@ -559,7 +560,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (525)
+### patches: entinyGram (529)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -1088,6 +1089,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E523 | kept-voice-playback | active | use saved files for deleted voice messages and show the download state in chats and shared audio | |
 | E524 | external-engines | active | keep the plugin bridge and ARM64 ShadowHook initialization probe in the APK and load signed engines separately | |
 | E525 | m3-tab-springs | active | animate the Material 3 tab indicator with separate size and opacity springs | |
+| E526 | folder-groups | active | show local folder groups and their subfolders in the chat list and Chats menu | |
 | E527 | system-pip-close | active | hide the chat during system picture-in-picture and close the video without reopening the viewer window | |
 | E528 | poll-preview | active | prevent a second vote while previewing poll results | |
 | E529 | saved-last-seen | active | label the last known offline time when Telegram shows an approximate status | |

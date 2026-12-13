@@ -1124,6 +1124,9 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     val FOLDERS_INFINITE_SWIPE = BoolItem("folders_infinite_swipe", false)
 
     @JvmField
+    val FOLDER_GROUPS = BoolItem("folder_groups", false)
+
+    @JvmField
     val TAB_INDICATOR_STROKE = BoolItem("tab_indicator_stroke", false)
 
     @JvmField
