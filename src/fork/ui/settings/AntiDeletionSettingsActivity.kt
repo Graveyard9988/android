@@ -114,7 +114,10 @@ class AntiDeletionSettingsActivity : SettingsPageActivity() {
         items.add(UItem.asShadow(null))
 
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuStalkerSaved)))
-        items.add(mkTwoLineCheckItem(TOGGLE_SAVE_LAST_SEEN, R.string.InuSaveLastSeen, R.string.InuSaveLastSeenInfo, InuConfig.SAVE_LAST_SEEN.value))
+        items.add(mkTwoLineCheckItem(
+            TOGGLE_SAVE_LAST_SEEN, R.string.InuSaveLastSeen, R.string.InuSaveLastSeenInfo,
+            InuConfig.SAVE_LAST_SEEN.value, slug = "save-confirmed-last-seen",
+        ))
         items.add(mkTwoLineCheckItem(TOGGLE_SAVE_USER_INFO, R.string.InuSaveUserInfo, R.string.InuSaveUserInfoInfo, InuConfig.SAVE_USER_INFO.value, experimental = true))
         items.add(mkTwoLineCheckItem(TOGGLE_SAVE_READ_TIME, R.string.InuSaveReadTime, R.string.InuSaveReadTimeInfo, InuConfig.SAVE_READ_TIME.value, experimental = true))
         items.add(UItem.asShadow(null))

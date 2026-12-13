@@ -137,7 +137,7 @@ class FeedExcludedChannelsSettingsActivity : SettingsPageActivity() {
                     .setChecked(!isCustom)
             )
             items.add(
-                UItem.asRadio(MODE_CUSTOM_FEED, LocaleController.getString(R.string.InuFeedModeCustom))
+                UItem.asRadio(MODE_CUSTOM_FEED, SettingsBadge.title(LocaleController.getString(R.string.InuFeedModeCustom), slug = "feed-mode"))
                     .setChecked(isCustom)
             )
             items.add(UItem.asShadow(LocaleController.getString(R.string.InuFeedModeInfo)))
