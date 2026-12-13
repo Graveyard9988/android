@@ -463,7 +463,9 @@ object ChatHelper {
             icons.add(R.drawable.msg_select)
         }
 
-        if (options.contains(ChatActivity.OPTION_FORWARD)) {
+        if (options.contains(ChatActivity.OPTION_FORWARD) &&
+            !(ForwardProHelper.enabled(ForwardProHelper.Entry.MENU) && InuConfig.FORWARD_PRO_SENDER.value)
+        ) {
             items.add(LocaleController.getString(R.string.InuForwardNoQuote))
             options.add(OPTION_FORWARD_NO_QUOTE)
             icons.add(R.drawable.msg_forward_noquote)
@@ -1187,10 +1189,7 @@ object ChatHelper {
                 )
             }
 
-            OPTION_FORWARD_NO_QUOTE -> {
-                activity.processSelectedOption(ChatActivity.OPTION_FORWARD)
-                pendingHideAuthor = true
-            }
+            OPTION_FORWARD_NO_QUOTE -> forwardWithoutAuthor(activity, selectedObject, selectedObjectGroup)
 
             OPTION_REPLY_IN_DMS -> {
                 if (!replyInDms(activity, selectedObject)) {
@@ -2391,6 +2390,15 @@ object ChatHelper {
         return false
     }
 
+    private fun forwardWithoutAuthor(activity: ChatActivity, message: MessageObject, group: MessageObject.GroupedMessages?) {
+        if (ForwardProHelper.enabled(ForwardProHelper.Entry.MENU)) {
+            clearForwardFlags()
+            if (ForwardProHelper.open(activity, ForwardProHelper.Entry.MENU, group?.messages ?: listOf(message), true, null)) return
+        }
+        activity.processSelectedOption(ChatActivity.OPTION_FORWARD)
+        pendingHideAuthor = true
+    }
+
     @JvmStatic
     fun onMenuOptionLongClick(
         activity: ChatActivity,
@@ -2417,8 +2425,7 @@ object ChatHelper {
                 InuConfig.ForwardLongTapItem.OFF -> false
 
                 InuConfig.ForwardLongTapItem.WITHOUT_AUTHOR -> {
-                    activity.processSelectedOption(ChatActivity.OPTION_FORWARD)
-                    pendingHideAuthor = true
+                    forwardWithoutAuthor(activity, message, group)
                     true
                 }
 

@@ -363,8 +363,14 @@ object Schemas {
     val CHAT_FORWARDING = schema("chat-forwarding", R.string.InuForwardAndReplies, R.drawable.msg_forward, R.string.InuRootChats) {
         section(R.string.InuForwardAndReplies) {
             link(R.string.InuForwardPro, R.drawable.msg_forward, slug = "forward-pro-open") { SchemaPageActivity(FORWARD_PRO) }
-            toggle(InuConfig.SELECTION_TOP_NO_QUOTE, R.string.InuSelectionTopNoQuote, R.string.InuSelectionTopNoQuoteInfo)
-            toggle(InuConfig.SELECTION_BOTTOM_NO_QUOTE, R.string.InuSelectionBottomNoQuote, R.string.InuSelectionBottomNoQuoteInfo)
+            toggle(
+                InuConfig.SELECTION_TOP_NO_QUOTE.setting, R.string.InuSelectionTopNoQuote, R.string.InuSelectionTopNoQuoteInfo,
+                visible = { InuConfig.SELECTION_TOP_NO_QUOTE.available },
+            )
+            toggle(
+                InuConfig.SELECTION_BOTTOM_NO_QUOTE.setting, R.string.InuSelectionBottomNoQuote, R.string.InuSelectionBottomNoQuoteInfo,
+                visible = { InuConfig.SELECTION_BOTTOM_NO_QUOTE.available },
+            )
             toggle(InuConfig.CHAT_REMEMBER_ALL_REPLIES, R.string.InuChatRememberAllReplies)
             toggle(InuConfig.REPLY_SWIPE_BOTH_WAYS, R.string.InuReplySwipeBothWays, R.string.InuReplySwipeBothWaysInfo)
         }
@@ -375,7 +381,9 @@ object Schemas {
                     UItem.asButton(id, LocaleController.getString(R.string.InuSideButtonAction), SideButtonAction.fromValue(InuConfig.SIDE_BUTTON_ACTION.value).label())
                 },
                 click = { page, view ->
-                    val actions = SideButtonAction.entries
+                    val actions = SideButtonAction.entries.filter {
+                        it != SideButtonAction.FORWARD_PRO || InuConfig.FORWARD_PRO_ENABLED.value
+                    }
                     RadioItemOptions.show(
                         page, view,
                         actions.map { it.label() },

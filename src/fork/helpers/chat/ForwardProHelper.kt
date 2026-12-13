@@ -1,7 +1,6 @@
 package desu.inugram.helpers.chat
 
 import android.content.Context
-import android.content.res.ColorStateList
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.util.Patterns
@@ -9,20 +8,21 @@ import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.widget.HorizontalScrollView
-import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import desu.inugram.InuConfig
 import desu.inugram.InuHooks
+import desu.inugram.helpers.dialogs.FolderHelper
 import desu.inugram.helpers.restrictions.RestrictedFeaturesHelper
 import desu.inugram.helpers.vibration.VibrationHelper
 import desu.inugram.ui.MessageEditorFragment
+import org.telegram.messenger.AccountInstance
 import org.telegram.messenger.AndroidUtilities.dp
-import org.telegram.messenger.ChatObject
 import org.telegram.messenger.DialogObject
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.MediaDataController
 import org.telegram.messenger.MessageObject
+import org.telegram.messenger.MessagesController
 import org.telegram.messenger.R
 import org.telegram.messenger.SendMessagesHelper
 import org.telegram.tgnet.SerializedData
@@ -39,6 +39,7 @@ import org.telegram.ui.Components.URLSpanReplacement
 
 object ForwardProHelper {
     enum class Entry(val setting: InuConfig.BoolItem) {
+        SIDE(InuConfig.FORWARD_PRO_ENABLED),
         MENU(InuConfig.FORWARD_PRO_MENU),
         SELECTION_BOTTOM(InuConfig.FORWARD_PRO_SELECTION_BOTTOM),
         SELECTION_TOP(InuConfig.FORWARD_PRO_SELECTION_TOP),
@@ -76,14 +77,6 @@ object ForwardProHelper {
         return owner.showDialog(alert) != null
     }
 
-    private enum class Category(val title: Int) {
-        RECENT(R.string.InuForwardProRecent),
-        PEOPLE(R.string.InuForwardProPeople),
-        GROUPS(R.string.InuForwardProGroups),
-        CHANNELS(R.string.InuForwardProChannels),
-        BOTS(R.string.InuForwardProBots),
-    }
-
     class Sheet(
         val owner: BaseFragment,
         private val messages: ArrayList<MessageObject>,
@@ -93,18 +86,19 @@ object ForwardProHelper {
         val account = owner.currentAccount
         private val generation = InuHooks.slotGeneration(account)
         private val edits = HashMap<Int, CharSequence>()
-        private var category = Category.RECENT
+        private val folders = owner.messagesController.getDialogFilters().filterNot { it.isDefault || it.locked }
+        private var folder: MessagesController.DialogFilter? = null
         private var silent = false
         private var hideCaption = false
         private var stripLinks = false
         private var refreshEditButton: (() -> Unit)? = null
         private val controller get() = owner.messagesController
         private val canEdit = messages.any { editable(it) }
-        val headerHeight = if (
+        private val hasButtons =
             InuConfig.FORWARD_PRO_SENDER.value || InuConfig.FORWARD_PRO_CAPTION.value ||
             InuConfig.FORWARD_PRO_LINKS.value || InuConfig.FORWARD_PRO_SILENT.value ||
             InuConfig.FORWARD_PRO_EDIT.value && canEdit
-        ) 96 else 48
+        val headerHeight = (if (folders.isEmpty()) 0 else 48) + (if (hasButtons) 48 else 0)
 
         fun controls(alert: ShareAlert, refreshDialogs: Runnable): View {
             val context = alert.context
@@ -113,35 +107,37 @@ object ForwardProHelper {
             val textColor = Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, provider)
             val activeBackground = (accent and 0x00ffffff) or 0x24000000
             val controls = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-            val tabs = row(context, controls)
-            val tabViews = LinkedHashMap<Category, TextView>()
-            for (tab in Category.entries) {
-                val view = TextView(context).apply {
-                    text = getString(tab.title)
-                    textSize = 14f
-                    gravity = Gravity.CENTER
-                    setPadding(dp(12f), 0, dp(12f), 0)
-                    background = Theme.createRoundRectDrawable(dp(18f), activeBackground)
-                    setOnClickListener {
-                        if (category != tab) {
-                            category = tab
+            if (folders.isNotEmpty()) {
+                val tabs = row(context, controls)
+                fun styleTab(tab: TextView, selected: Boolean) {
+                    tab.isSelected = selected
+                    tab.setTextColor(if (selected) accent else textColor)
+                    tab.background = if (selected) Theme.createRoundRectDrawable(dp(18f), activeBackground) else null
+                }
+                var selectedTab: TextView? = null
+                for (filter in listOf(null) + folders) {
+                    val tab = TextView(context).apply {
+                        text = if (filter == null) getString(R.string.FilterAllChats) else FolderHelper.getTabInfo(filter).first
+                        textSize = 14f
+                        gravity = Gravity.CENTER
+                        setSingleLine()
+                        setPadding(dp(12f), 0, dp(12f), 0)
+                        styleTab(this, filter == folder)
+                        if (isSelected) selectedTab = this
+                        setOnClickListener {
+                            if (folder == filter) return@setOnClickListener
+                            folder = filter
                             haptic(this)
-                            for ((key, label) in tabViews) {
-                                label.isSelected = key == tab
-                                label.setTextColor(if (label.isSelected) accent else textColor)
-                                label.background.alpha = if (label.isSelected) 255 else 0
-                            }
+                            selectedTab?.let { styleTab(it, false) }
+                            selectedTab = this
+                            styleTab(this, true)
                             refreshDialogs.run()
                         }
                     }
-                    isSelected = tab == category
-                    setTextColor(if (isSelected) accent else textColor)
-                    background.alpha = if (isSelected) 255 else 0
+                    tabs.addView(tab, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 36))
                 }
-                tabViews[tab] = view
-                tabs.addView(view, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 36))
             }
-            if (headerHeight == 48) return controls
+            if (!hasButtons) return controls
             val buttons = row(context, controls)
             fun button(
                 visible: Boolean,
@@ -151,15 +147,26 @@ object ForwardProHelper {
                 toggle: () -> Unit,
             ): (() -> Unit)? {
                 if (!visible) return null
-                val button = ImageButton(context).apply {
-                    contentDescription = getString(label)
-                    setImageResource(icon)
-                    scaleType = android.widget.ImageView.ScaleType.CENTER
+                val glyph = context.getDrawable(icon)?.mutate()?.apply {
+                    setBounds(0, 0, dp(20f), dp(20f))
+                }
+                val button = TextView(context).apply {
+                    text = getString(label)
+                    textSize = 14f
+                    gravity = Gravity.CENTER
+                    setSingleLine()
+                    includeFontPadding = false
+                    setPadding(dp(12f), 0, dp(12f), 0)
+                    compoundDrawablePadding = dp(6f)
+                    setCompoundDrawablesRelative(glyph, null, null, null)
                 }
                 val refresh = {
                     button.isSelected = active()
-                    button.imageTintList = ColorStateList.valueOf(if (button.isSelected) accent else textColor)
-                    button.background = Theme.createCircleDrawable(dp(40f), if (button.isSelected) activeBackground else 0)
+                    val color = if (button.isSelected) accent else textColor
+                    glyph?.setTint(color)
+                    button.setTextColor(color)
+                    val fill = if (button.isSelected) activeBackground else ((textColor and 0x00ffffff) or 0x10000000)
+                    button.background = Theme.createRoundRectDrawable(dp(18f), fill)
                 }
                 button.setOnClickListener {
                     haptic(button)
@@ -167,7 +174,7 @@ object ForwardProHelper {
                     refresh()
                 }
                 refresh()
-                buttons.addView(button, LayoutHelper.createLinear(48, 48))
+                buttons.addView(button, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 36, 3f, 0f, 3f, 0f))
                 return refresh
             }
             button(InuConfig.FORWARD_PRO_SENDER.value, R.string.InuForwardProSender, R.drawable.msg_contact, { hideAuthor }) { hideAuthor = !hideAuthor }
@@ -192,13 +199,9 @@ object ForwardProHelper {
         }
 
         fun filter(dialogs: MutableList<TLRPC.Dialog>) {
-            when (category) {
-                Category.RECENT -> dialogs.sortByDescending { it.last_message_date }
-                Category.PEOPLE -> dialogs.retainAll { DialogObject.isUserDialog(it.id) && controller.getUser(it.id)?.bot == false }
-                Category.BOTS -> dialogs.retainAll { DialogObject.isUserDialog(it.id) && controller.getUser(it.id)?.bot == true }
-                Category.GROUPS -> dialogs.retainAll { DialogObject.isChatDialog(it.id) && controller.getChat(-it.id)?.let { chat -> !ChatObject.isChannel(chat) || chat.megagroup } == true }
-                Category.CHANNELS -> dialogs.retainAll { DialogObject.isChatDialog(it.id) && controller.getChat(-it.id)?.let { chat -> ChatObject.isChannel(chat) && !chat.megagroup } == true }
-            }
+            val selected = folder ?: return
+            val instance = AccountInstance.getInstance(account)
+            dialogs.retainAll { selected.includesDialog(instance, it.id, it) }
         }
 
         fun notify(default: Boolean): Boolean = default && !silent

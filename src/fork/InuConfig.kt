@@ -2303,11 +2303,17 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     @JvmField
     val OPEN_BY_USER_ID = BoolItem("open_by_user_id", true)
 
-    @JvmField
-    val SELECTION_TOP_NO_QUOTE = BoolItem("selection_top_no_quote", false)
+    class SelectionNoQuote(key: String, private val proEntry: BoolItem) {
+        val setting = BoolItem(key, false)
+        val available get() = !(FORWARD_PRO_ENABLED.value && proEntry.value && FORWARD_PRO_SENDER.value)
+        val value get() = setting.value && available
+    }
 
     @JvmField
-    val SELECTION_BOTTOM_NO_QUOTE = BoolItem("selection_bottom_no_quote", false)
+    val SELECTION_TOP_NO_QUOTE = SelectionNoQuote("selection_top_no_quote", FORWARD_PRO_SELECTION_TOP)
+
+    @JvmField
+    val SELECTION_BOTTOM_NO_QUOTE = SelectionNoQuote("selection_bottom_no_quote", FORWARD_PRO_SELECTION_BOTTOM)
 
     @JvmField
     val ENABLE_LOCAL_SPEECH_TO_TEXT = BoolItem("enable_local_speech_to_text", false)
