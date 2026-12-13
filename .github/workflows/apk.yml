@@ -137,12 +137,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: entinyGram/engine
-          ref: 2858faa9ba1beace57c036c949857f4acf0eadbd
+          ref: 067cbe446c1e724c9255ab09822f9e98126e5fcc
           path: engine
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /bridge/
+            /scanner/host/
             /inugram/types/grants.json
             /inugram/types/package.json
             /exteragram/lib/

@@ -448,12 +448,6 @@ pub fn run(root: &Path, args: &[String]) -> Result<bool> {
     );
     let mut bun = Command::new("bun");
     bun.current_dir(root).args(["-e", &script]);
-    if env::var_os("ENTINY_ENGINE_CACHE").is_none() {
-        let default_cache = root.join("extera-plugins/var/cache");
-        if default_cache.is_dir() {
-            bun.env("ENTINY_ENGINE_CACHE", default_cache);
-        }
-    }
     run_cmd(bun, "prepare-host.ts")?;
 
     let track = if opts.beta { "beta" } else { "release" };
