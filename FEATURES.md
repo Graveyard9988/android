@@ -130,7 +130,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE073 | menu shortcuts | active | clear cache and restart in the chats menu, restart and plugin settings in the side menu |
 | FE074 | **disable vibration** across the app | active | **disable vibration** across the app, calls and notifications |
 | FE075 | sticker shape | active | crop stickers in chat to default, rounded or message-bubble corners |
-| FE076 | message appearance preview | active | one sample chat updates as you tune bubbles, stickers, input text, and time counters from three tabs |
+| FE076 | message appearance preview | active | a sample chat with a square cat sticker updates as you tune sticker shape, size and time, input text, timestamps and bubbles |
 | FE077 | message time size | active | slider for the size of the time, views and forwards in message bubbles, 10 to 18, default 12 |
 | FE078 | convenient link copying | active | copy links to settings as `t.me/entinySettings` links that are easy to share, off by default |
 | FE079 | custom channel feed | removed | all subscribed channels in one chat-style timeline; replaced by Telegram News (2026-12-04) |

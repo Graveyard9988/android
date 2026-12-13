@@ -398,17 +398,6 @@ object Schemas {
     }
 
     val CHAT_REACTIONS_STICKERS = schema("chat-reactions-stickers", R.string.InuChatReactionsStickers, R.drawable.entiny_smile, R.string.InuRootChats) {
-        section(R.string.InuStickerShape) {
-            custom("sticker-shape", R.string.InuStickerShape, build = ScreenSettingsHelpers::stickerShapeItem)
-            custom("sticker-size", R.string.InuStickerSize, build = ScreenSettingsHelpers::stickerSizeItem)
-            custom(
-                "sticker-time-mode", R.string.InuStickerTimeMode,
-                build = { _, id ->
-                    UItem.asButton(id, LocaleController.getString(R.string.InuStickerTimeMode), ScreenSettingsHelpers.stickerTimeModeLabel())
-                },
-                click = ScreenSettingsHelpers::showStickerTimeMode,
-            )
-        }
         section(R.string.InuStickers) {
             toggle(InuConfig.SHOW_ALL_RECENT_STICKERS, R.string.InuShowAllRecentStickers)
             toggle(InuConfig.SUGGEST_CUSTOM_EMOJI_AFTER, R.string.InuSuggestCustomEmojiAfter, R.string.InuSuggestCustomEmojiAfterInfo)
