@@ -15,6 +15,7 @@ import android.os.Build
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import desu.inugram.InuConfig
 import desu.inugram.helpers.dialogs.MainTabsHelper
 import me.vkryl.android.AnimatorUtils
 import org.telegram.messenger.AndroidUtilities.dp
@@ -68,9 +69,37 @@ object M3MainTabsHelper {
 
     private val indicatorRect = RectF()
 
+    class Indicator(view: View, initial: Float) {
+        internal val size = SpringFloat(initial) { view.invalidate() }
+        internal val opacity = SpringFloat(initial, SpringTokens.EFFECT_STIFFNESS, SpringTokens.EFFECT_DAMPING) { view.invalidate() }
+
+        fun select(selected: Boolean, animated: Boolean) {
+            val target = if (selected) 1f else 0f
+            if (animated && SpringMotion.animationsAllowed()) {
+                size.animateTo(target)
+                opacity.animateTo(target)
+            } else {
+                size.snapTo(target)
+                opacity.snapTo(target)
+            }
+        }
+    }
+
     @JvmStatic
-    fun drawIndicator(canvas: Canvas, paint: Paint, viewWidth: Float, color: Int, selectedFactor: Float) {
-        val alpha = AnimatorUtils.DECELERATE_INTERPOLATOR.getInterpolation(selectedFactor)
+    fun updateIndicator(view: View, current: Indicator?, initial: Float, selected: Boolean, animated: Boolean): Indicator? {
+        if (!InuConfig.SPRING_ANIMATIONS.value) {
+            current?.select(selected, false)
+            return null
+        }
+        return (current ?: Indicator(view, initial)).also { it.select(selected, animated && view.isAttachedToWindow) }
+    }
+
+    @JvmStatic
+    @JvmOverloads
+    fun drawIndicator(canvas: Canvas, paint: Paint, viewWidth: Float, color: Int, selectedFactor: Float, indicator: Indicator? = null) {
+        val alpha = indicator?.opacity?.value?.coerceIn(0f, 1f) ?: AnimatorUtils.DECELERATE_INTERPOLATOR.getInterpolation(selectedFactor)
+        if (alpha <= 0f) return
+        val size = indicator?.size?.value ?: selectedFactor
         val width = dpf2(INDICATOR_WIDTH)
         val height = dpf2(INDICATOR_HEIGHT)
         val cx = viewWidth / 2f
@@ -78,7 +107,7 @@ object M3MainTabsHelper {
         indicatorRect.set(cx - width / 2f, cy - height / 2f, cx + width / 2f, cy + height / 2f)
         paint.color = Theme.multAlpha(color, INDICATOR_ALPHA * alpha)
         canvas.save()
-        canvas.scale(lerp(INDICATOR_APPEAR_SCALE_X, 1f, selectedFactor), 1f, cx, cy)
+        canvas.scale(lerp(INDICATOR_APPEAR_SCALE_X, 1f, size), 1f, cx, cy)
         canvas.drawRoundRect(indicatorRect, height / 2f, height / 2f, paint)
         canvas.restore()
     }
