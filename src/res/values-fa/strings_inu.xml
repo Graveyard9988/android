@@ -1951,9 +1951,9 @@
     <string name="InuProxyAggressiveRotationInfo">هنگام اتصال، با هر مهلت چرخش به پروکسی بعدی می‌رود، حتی پیش از پایان بررسی‌ها. نیاز به روشن بودن چرخش پروکسی در فهرست پروکسی دارد</string>
     <string name="InuProxyTunnelHeader">تونل</string>
     <string name="InuWsTunnel">تونل WebSocket</string>
-    <string name="InuWsTunnelInfo">از طریق نقاط پایانی Telegram Web متصل می‌شود، بدون سرور شخص ثالث. تا وقتی روشن است جایگزین پروکسی شما می‌شود</string>
+    <string name="InuWsTunnelInfo">جایگزین پروکسی برای اتصال تلگرام می‌شود. ابتدا تلگرام وب و در صورت شکست WebSocket اتصال مستقیم TCP را امتحان می‌کند. نیازی به SOCKS5 نیست.</string>
     <string name="InuLeakGuard">مسدود کردن اتصال‌های مستقیم</string>
-    <string name="InuLeakGuardInfo">درخواست‌های اضافی فقط از طریق پروکسی SOCKS5 شما می‌روند. ممکن است بارگیری رسانه، پیش‌نمایش‌ها و به‌روزرسانی‌ها را خراب کند، پس اگر چیزی بار نشد خاموشش کنید</string>
+    <string name="InuLeakGuardInfo">درخواست‌های جانبی که از انتخابگر پروکسی سیستم استفاده می‌کنند از SOCKS5 می‌گذرند و بدون SOCKS5 فعال مسدود می‌شوند. تونل و همهٔ ترافیک برنامه را پوشش نمی‌دهد.</string>
     <string name="InuPingAllProxies">پینگ همه پروکسی‌ها</string>
     <string name="InuDeleteFailedProxies">حذف پروکسی‌های ناموفق</string>
     <string name="InuDeleteFailedProxiesConfirm">مطمئن هستید که می‌خواهید همه پروکسی‌های در دسترس‌نبودنی را حذف کنید؟</string>

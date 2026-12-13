@@ -1531,7 +1531,16 @@ object Schemas {
         section(R.string.InuProxyTunnelHeader) {
             toggle(
                 InuConfig.ANTICENSOR_WS_TUNNEL, R.string.InuWsTunnel, R.string.InuWsTunnelInfo,
-                onChange = { _, on -> CensorshipHelper.setTunnelEnabled(on) },
+                onChange = { page, on ->
+                    CensorshipHelper.setTunnelEnabled(on)
+                    page.refreshTunnelStatus()
+                },
+            )
+            custom(
+                null, 0, visible = { InuConfig.ANTICENSOR_WS_TUNNEL.value },
+                build = { _, id ->
+                    UItem.asButton(id, LocaleController.getString(R.string.ProxyStatus), CensorshipHelper.tunnelStatus()).setEnabled(false)
+                },
             )
             toggle(
                 InuConfig.LEAK_GUARD, R.string.InuLeakGuard, R.string.InuLeakGuardInfo,

@@ -1947,9 +1947,9 @@
     <string name="InuProxyAggressiveRotationInfo">While connecting, switches to the next proxy on every rotation timeout, even before checks finish. Needs proxy rotation on in the proxy list</string>
     <string name="InuProxyTunnelHeader">Tunnel</string>
     <string name="InuWsTunnel">WebSocket tunnel</string>
-    <string name="InuWsTunnelInfo">Connects through Telegram Web endpoints, no third-party servers. Replaces your proxy while on</string>
+    <string name="InuWsTunnelInfo">Replaces your proxy for Telegram connections. Tries Telegram Web first, then direct TCP if WebSocket fails. No SOCKS5 required.</string>
     <string name="InuLeakGuard">Block direct connections</string>
-    <string name="InuLeakGuardInfo">Extra requests go only through your SOCKS5 proxy. Can break loading of media, previews and updates, so turn it off if something does not load</string>
+    <string name="InuLeakGuardInfo">Route extra requests that use the system proxy selector through SOCKS5. Without an active SOCKS5 proxy, these requests are blocked. Does not cover the tunnel or all app traffic.</string>
     <string name="InuPingAllProxies">Ping All Proxies</string>
     <string name="InuDeleteFailedProxies">Delete Failed Proxies</string>
     <string name="InuDeleteFailedProxiesConfirm">Are you sure you want to delete all unavailable proxies?</string>

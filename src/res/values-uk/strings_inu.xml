@@ -1967,9 +1967,9 @@
     <string name="InuProxyAggressiveRotationInfo">Поки триває підключення, перемикає на наступний проксі за кожним тайм-аутом ротації, не чекаючи перевірок. Потрібна увімкнена ротація у списку проксі</string>
     <string name="InuProxyTunnelHeader">Тунель</string>
     <string name="InuWsTunnel">WebSocket-тунель</string>
-    <string name="InuWsTunnelInfo">Підключається через вузли Telegram Web, без сторонніх серверів. Замінює ваш проксі, поки увімкнено</string>
+    <string name="InuWsTunnelInfo">Замінює ваш проксі для з\'єднань Telegram. Спочатку пробує Telegram Web, у разі збою переходить на пряме TCP-з\'єднання. SOCKS5 не потрібен.</string>
     <string name="InuLeakGuard">Блокувати прямі з\'єднання</string>
-    <string name="InuLeakGuardInfo">Додаткові запити йдуть лише через ваш SOCKS5-проксі. Може зламати завантаження медіа, прев\'ю та оновлень, тож вимкніть, якщо щось не вантажиться</string>
+    <string name="InuLeakGuardInfo">Спрямовує додаткові запити, що використовують системний вибір проксі, через SOCKS5. Без активного SOCKS5 такі запити блокуються. Не охоплює тунель і весь трафік застосунку.</string>
     <string name="InuPingAllProxies">Пінг усіх проксі</string>
     <string name="InuDeleteFailedProxies">Видалити недоступні проксі</string>
     <string name="InuDeleteFailedProxiesConfirm">Ви впевнені, що хочете видалити всі недоступні проксі?</string>

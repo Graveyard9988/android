@@ -1944,9 +1944,9 @@
     <string name="InuProxyAggressiveRotationInfo">Bağlanırken, kontroller bitmeden bile her rotasyon zaman aşımında sonraki proxy\'ye geçer. Proxy listesinde rotasyonun açık olması gerekir</string>
     <string name="InuProxyTunnelHeader">Tünel</string>
     <string name="InuWsTunnel">WebSocket tüneli</string>
-    <string name="InuWsTunnelInfo">Telegram Web uç noktaları üzerinden bağlanır, üçüncü taraf sunucu yok. Açıkken proxy\'nizin yerine geçer</string>
+    <string name="InuWsTunnelInfo">Telegram bağlantılarında mevcut proxy yerine önce Telegram Web, WebSocket başarısız olursa doğrudan TCP kullanılır. SOCKS5 gerekmez.</string>
     <string name="InuLeakGuard">Doğrudan bağlantıları engelle</string>
-    <string name="InuLeakGuardInfo">Ek istekler yalnızca SOCKS5 proxy\'nizden geçer. Medya, önizleme ve güncellemelerin yüklenmesini bozabilir, bir şey yüklenmezse kapatın</string>
+    <string name="InuLeakGuardInfo">Sistem proxy seçicisini kullanan ek istekleri SOCKS5 üzerinden gönderir. Etkin SOCKS5 yoksa bu istekler engellenir. Tüneli ve uygulamanın tüm trafiğini kapsamaz.</string>
     <string name="InuPingAllProxies">Tüm proxy\'lere ping at</string>
     <string name="InuDeleteFailedProxies">Kullanılamayan Vekil Sunucuları Sil</string>
     <string name="InuDeleteFailedProxiesConfirm">Tüm kullanılamayan vekil sunucuları silmek istediğinizden emin misiniz?</string>
