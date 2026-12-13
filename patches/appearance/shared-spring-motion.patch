@@ -545,7 +545,7 @@ index 3415142ae6..3073a9d271 100644
              return getTransitionProgress();
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedTextView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedTextView.java
-index 7ebbcae67f..e04e9abb0e 100644
+index 31483e8d6e..0c7b91a9ff 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedTextView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedTextView.java
 @@ -163,6 +163,7 @@ public class AnimatedTextView extends View {
@@ -564,7 +564,7 @@ index 7ebbcae67f..e04e9abb0e 100644
              return animateInterpolator == null ? progress : animateInterpolator.getInterpolation(progress);
          }
  
-@@ -546,6 +548,7 @@ public class AnimatedTextView extends View {
+@@ -547,6 +549,7 @@ public class AnimatedTextView extends View {
                  }
  
                  this.moveDown = moveDown;
@@ -572,7 +572,7 @@ index 7ebbcae67f..e04e9abb0e 100644
                  animator = ValueAnimator.ofFloat(rawT = t = 0f, 1f);
                  if (widthUpdatedListener != null) {
                      widthUpdatedListener.run();
-@@ -1112,7 +1115,7 @@ public class AnimatedTextView extends View {
+@@ -1113,7 +1116,7 @@ public class AnimatedTextView extends View {
                      }
                  });
                  colorAnimator.setDuration(240);
@@ -581,7 +581,7 @@ index 7ebbcae67f..e04e9abb0e 100644
                  colorAnimator.start();
              }
          }
-@@ -1153,7 +1156,7 @@ public class AnimatedTextView extends View {
+@@ -1154,7 +1157,7 @@ public class AnimatedTextView extends View {
                      }
                  });
                  emojiColorAnimator.setDuration(240);
@@ -667,7 +667,7 @@ index 0028d1132b..1f03266973 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-index 61491c2f82..44b4cbd324 100644
+index e6d2c03d6d..0a45fe553d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 @@ -874,7 +874,7 @@ public class FilterTabsView extends FrameLayout {

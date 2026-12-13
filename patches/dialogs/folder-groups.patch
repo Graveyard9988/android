@@ -64,7 +64,7 @@ index 0492d52fc0..c09637786a 100644
              if (hidChats) {
                  getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-index 44b4cbd324..14cca47a34 100644
+index 0a45fe553d..02f033edc8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 @@ -109,6 +109,10 @@ public class FilterTabsView extends FrameLayout {
@@ -615,7 +615,7 @@ index 1aadfc55d0..e3fad0510c 100644
              if (communityId != 0 && communityAvatarImage != null) {
                  if ((mask & MessagesController.UPDATE_MASK_CHAT) != 0 || (mask & MessagesController.UPDATE_MASK_AVATAR) != 0 || (mask & MessagesController.UPDATE_MASK_CHAT_AVATAR) != 0 || (mask & MessagesController.UPDATE_MASK_CHAT_NAME) != 0) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 261a7b19c2..8cdbbb6511 100644
+index e0453ad84f..c7dfb13228 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 @@ -733,7 +733,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC

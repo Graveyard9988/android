@@ -14,6 +14,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import desu.inugram.InuConfig
+import desu.inugram.helpers.chat.ZalgoFilter
 import desu.inugram.helpers.theme.SpringMotion
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
@@ -135,7 +136,7 @@ object RecentChatsSidebar {
             label.maxLines = 2
             label.gravity = Gravity.CENTER
             label.ellipsize = TextUtils.TruncateAt.END
-            label.text = name
+            label.text = ZalgoFilter.plain(name)
             cell.addView(label, LinearLayout.LayoutParams(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT))
         }
 

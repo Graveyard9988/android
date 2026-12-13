@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index a9e3708b8a..6862a51f03 100644
+index 20d094c244..b317627053 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -10556,7 +10556,8 @@ public class MessageObject {
+@@ -10557,7 +10557,8 @@ public class MessageObject {
      public boolean inu_canStreamVoice() {
          return SharedConfig.streamMedia && desu.inugram.InuConfig.STREAM_VOICE_MESSAGES.getValue()
              && isVoice() && isSent() && getDocument() != null && !isVoiceOnce() && !isSecretMedia()
@@ -13,7 +13,7 @@ index a9e3708b8a..6862a51f03 100644
  
      public boolean canStreamVideo() {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 23373aee48..9730ac3317 100644
+index 52f3bb6ca2..47c34bb34c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 @@ -14819,6 +14819,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
@@ -37,7 +37,7 @@ index 23373aee48..9730ac3317 100644
          if (currentMessageObject.isSendError() || TextUtils.isEmpty(fileName) && (currentMessageObject.isAnyKindOfSticker() || !currentMessageObject.isSending() && !currentMessageObject.isEditing())) {
              radialProgress.setIcon(MediaActionDrawable.ICON_NONE, ifSame, false);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedAudioCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedAudioCell.java
-index f4147fcc2a..1c82883031 100644
+index 705d27073b..74d8b2ec72 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedAudioCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedAudioCell.java
 @@ -502,7 +502,8 @@ public class SharedAudioCell extends FrameLayout implements DownloadController.F

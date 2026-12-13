@@ -178,7 +178,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE111 | long-press to close the pinned panel | active | until a new pin, or always in this chat |
 | FE112 | return after a pinned jump | active | the down button takes you back to where you were reading after jumping to a pinned message |
 | FE113 | no confirmation for links | active | external links open without the "Open link" dialog |
-| FE114 | zalgo filter | active | strips stacked combining marks (glitch text) from message text and captions, under chats and messages, formatting; the original message is not changed |
+| FE114 | zalgo filter | active | limits stacked marks in messages, captions, names, profiles, previews, stories and notifications without editing the original text |
 | FE182 | no-quote forward next to forward in the selection bar | active | optional top-bar No-Quote forward button beside Forward in message selection mode (off by default, hidden when Forward Pro offers the same sender control) - *inspired by Novagram (azadevs), PR #121 (Graveyard9988)* |
 | FE115 | forward pro | active | optional share sheet with synced and local folders, labeled controls, a post share button action, a resizable text and caption editor, sender, link and sound controls, and an optional send notice; returned 2026-12-08, inspired by fox77e's Forward Pro+ |
 | FE116 | custom edited and deleted marks | plugin | moved to a [plugin](https://github.com/entinyGram/plugins/tree/main/plugins/features/custom-marks) (2026-11-13) |
@@ -989,7 +989,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E422 | deleted-media-dead-refs | removed | stop requesting media of a saved deleted message once the server refuses to refresh its file… | caused download problems (2026-11-15, 21f4b60ab) |
 | E423 | accent-icons-compact-settings | merged | accent-colored settings icons draw flat rounded plates in monet tones, compact settings rows… | squashed into `entiny/colorful-icons-and-popups` (2026-12-05) |
 | E424 | system-emoji-config | active | system emoji setting is read from the fork config instead of the stock preference |  |
-| E425 | regex-text-cleaner | active | routes message text and caption rewrites through the regex text cleaner |  |
+| E425 | regex-text-cleaner | active | rewrites message text and captions and applies the Zalgo filter across display surfaces and notifications |  |
 | E426 | sticker-shape | active | crops stickers in chat to a rounded or message-bubble shape when sticker shape is set |  |
 | E427 | kept-media | active | keep the media of archived deleted messages out of the stock cache cleanup |  |
 | E428 | keep-removed-chats | active | keep chats you were removed or banned from, with their saved history, when the toggle is on |  |

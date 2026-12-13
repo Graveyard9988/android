@@ -16,6 +16,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import desu.inugram.InuHooks
 import desu.inugram.InuConfig
+import desu.inugram.helpers.chat.ZalgoFilter
 import desu.inugram.helpers.InuDatabaseHelper
 import desu.inugram.ui.RecentChatsActivity
 import org.telegram.messenger.AndroidUtilities
@@ -317,7 +318,7 @@ object RecentChatsHelper {
                 avatarDrawable.setInfo(chat)
                 chat.photo?.strippedBitmap?.let { thumb = it }
                 imageView.setImage(ImageLocation.getForChat(chat, ImageLocation.TYPE_SMALL), "50_50", thumb, chat)
-                titleView.text = Emoji.replaceEmoji(chat.title, titleView.paint.fontMetricsInt, false)
+                titleView.text = Emoji.replaceEmoji(ZalgoFilter.plain(chat.title), titleView.paint.fontMetricsInt, false)
             } else if (user != null) {
                 val name: String
                 user.photo?.strippedBitmap?.let { thumb = it }
@@ -334,7 +335,7 @@ object RecentChatsHelper {
                     avatarDrawable.setInfo(user)
                     imageView.setImage(ImageLocation.getForUser(user, ImageLocation.TYPE_SMALL), "50_50", thumb, user)
                 }
-                titleView.text = Emoji.replaceEmoji(name, titleView.paint.fontMetricsInt, false)
+                titleView.text = Emoji.replaceEmoji(ZalgoFilter.plain(name), titleView.paint.fontMetricsInt, false)
             }
 
             cell.background = Theme.getSelectorDrawable(Theme.getColor(Theme.key_listSelector), false)
