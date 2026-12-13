@@ -133,7 +133,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE076 | message appearance preview | active | a sample chat with a square cat sticker updates as you tune sticker shape, size and time, input text, timestamps and bubbles |
 | FE077 | message time size | active | slider for the size of the time, views and forwards in message bubbles, 10 to 18, default 12 |
 | FE078 | convenient link copying | active | copy links to settings as `t.me/entinySettings` links that are easy to share, off by default |
-| FE079 | custom channel feed | removed | all subscribed channels in one chat-style timeline; replaced by Telegram News (2026-12-04) |
+| FE079 | custom channel feed | active | all subscribed channels in one chat-style timeline with categories, folders, Liquid Glass and a mode switch alongside Telegram News |
 | FE080 | blocked avatars | plugin | replaced avatars of blocked users; moved to a [plugin](https://github.com/entinyGram/plugins/tree/main/plugins/features/blocked-avatars) (2026-12-02) |
 | FE081 | colored online dots | plugin | colored presence dots; moved to a [plugin](https://github.com/entinyGram/plugins/tree/main/plugins/features/presence-dots) (2026-12-02) |
 | FE082 | disable profile avatar blur | removed | duplicate of the profile photo blur switch (2026-11-30) |
@@ -1095,6 +1095,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E528 | poll-preview | active | prevent a second vote while previewing poll results | |
 | E529 | saved-last-seen | active | label the last known offline time when Telegram shows an approximate status | |
 | E530 | proxy-list-actions | active | keep bulk actions in the proxy menu, import and export TXT lists and sort by ping or addition order | |
+| E531 | custom-feed | active | embed the custom channel feed in ChatActivity search mode with Liquid Glass support and a dual-mode switch with Telegram News | |
 
 ### patches: inugram (549)
 

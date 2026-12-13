@@ -805,7 +805,7 @@ object DrawerHelper {
             }
 
             ITEM_NEWS -> {
-                nav.presentFragment(NewsActivity().apply { inu_standalone = true })
+                nav.presentFragment(desu.inugram.helpers.feed.FeedHelper.openFeed(false))
                 close()
             }
 
@@ -989,7 +989,7 @@ object DrawerHelper {
                     showClearCacheOptions(instance)
                 }
                 DialogsMenuConfig.Item.FEED -> io.add(R.drawable.msg_channel, getString(R.string.NewsTitle)) {
-                    instance.presentFragment(NewsActivity().apply { inu_standalone = true })
+                    instance.presentFragment(desu.inugram.helpers.feed.FeedHelper.openFeed(false))
                 }
                 DialogsMenuConfig.Item.GHOST_MODE -> {
                     val isGhostOn = GhostHelper.isGhostActive()
