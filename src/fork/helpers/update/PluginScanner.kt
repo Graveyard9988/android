@@ -16,8 +16,8 @@ internal object PluginScanner {
     val installed get() = ScannerModule.installed(context)
     val disabled get() = InuConfig.PLUGIN_SCANNER_DISABLED.value
 
-    fun disable(remove: Boolean): Boolean {
-        if (busy || remove && !ScannerModule.remove(context)) return false
+    fun disable(): Boolean {
+        if (busy || !ScannerModule.remove(context)) return false
         InuConfig.PLUGIN_SCANNER_DISABLED.value = true
         return true
     }

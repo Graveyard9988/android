@@ -326,7 +326,7 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
             }
             SCANNER_TOGGLE -> {
                 if (PluginScanner.busy) return
-                if (!PluginScanner.disabled) confirmScannerOff(false)
+                if (!PluginScanner.disabled) confirmScannerOff()
                 else downloadScanner()
             }
             MIRROR_TOGGLE -> {
@@ -422,14 +422,10 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
         }
         items.add(mkTwoLineCheckItem(SCANNER_TOGGLE, R.string.InuScannerTitle, scannerInfo,
             !PluginScanner.disabled))
-        if (!PluginScanner.busy && (PluginScanner.installed || !PluginScanner.disabled)) {
+        if (!PluginScanner.busy && !PluginScanner.installed && !PluginScanner.disabled) {
             val actions = RowActions(context)
-            if (PluginScanner.installed) {
-                actions.addAction(R.string.InuPluginsRemove, red = true).setOnClickListener { confirmScannerOff(true) }
-            } else {
-                actions.addAction(R.string.InuExternalEngineDownload, red = false).setOnClickListener {
-                    downloadScanner()
-                }
+            actions.addAction(R.string.InuExternalEngineDownload, red = false).setOnClickListener {
+                downloadScanner()
             }
             items.add(UItem.asCustom(SCANNER_ACTIONS, actions))
         }
@@ -458,17 +454,18 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
         BulletinFactory.of(this).createErrorBulletin(LocaleController.getString(R.string.InuScannerError)).show()
     }
 
-    private fun confirmScannerOff(remove: Boolean) {
+    private fun confirmScannerOff() {
         if (PluginScanner.busy) return
-        val action = LocaleController.getString(if (remove) R.string.Remove else R.string.Disable)
+        val action = LocaleController.getString(R.string.Disable)
         val deadline = android.os.SystemClock.elapsedRealtime() + 10_000L
         val dialog = AlertDialog.Builder(context ?: return, resourceProvider)
             .setTitle(LocaleController.getString(R.string.InuScannerTitle))
-            .setMessage(LocaleController.getString(R.string.InuScannerWarning))
+            .setMessage(LocaleController.getString(R.string.InuScannerWarning) +
+                if (PluginScanner.installed) "\n\n" + LocaleController.getString(R.string.InuScannerRemoveInfo) else "")
             .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
             .setPositiveButton(action) { _, _ ->
                 if (android.os.SystemClock.elapsedRealtime() >= deadline) {
-                    if (!PluginScanner.disable(remove)) scannerError()
+                    if (!PluginScanner.disable()) scannerError()
                     listView.adapter.update(true)
                 }
             }.create()
