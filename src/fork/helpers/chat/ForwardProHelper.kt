@@ -18,6 +18,7 @@ import desu.inugram.helpers.vibration.VibrationHelper
 import desu.inugram.ui.MessageEditorFragment
 import org.telegram.messenger.AccountInstance
 import org.telegram.messenger.AndroidUtilities.dp
+import org.telegram.messenger.ChatObject
 import org.telegram.messenger.DialogObject
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.MediaDataController
@@ -45,6 +46,17 @@ object ForwardProHelper {
         SELECTION_TOP(InuConfig.FORWARD_PRO_SELECTION_TOP),
         PROFILE(InuConfig.FORWARD_PRO_PROFILE),
         SEARCH(InuConfig.FORWARD_PRO_SEARCH),
+    }
+
+    @JvmStatic
+    fun canSchedule(account: Int, did: Long, hasTopic: Boolean): Boolean {
+        if (!InuConfig.FORWARD_PRO_ENABLED.value || !InuHooks.isSlotReady(account)) return false
+        val controller = MessagesController.getInstance(account)
+        if (DialogObject.isEncryptedDialog(did) || controller.isMonoForum(did) || controller.isForum(did) && !hasTopic) return false
+        if (controller.getSendPaidMessagesStars(did) > 0 || DialogObject.getMessagesStarsPrice(controller.isUserContactBlocked(did)) > 0) return false
+        if (DialogObject.isUserDialog(did)) return controller.getUser(did)?.bot == false
+        val chat = controller.getChat(-did) ?: return false
+        return ChatObject.canWriteToChat(chat)
     }
 
     @JvmStatic
@@ -364,11 +376,15 @@ object ForwardProHelper {
             return true
         }
 
-        fun send(did: Long, notify: Boolean, topic: MessageObject?, timestamp: Int, stars: Long, mono: Long): Int {
+        @JvmOverloads
+        fun send(
+            did: Long, notify: Boolean, topic: MessageObject?, timestamp: Int, stars: Long, mono: Long,
+            scheduleDate: Int = 0, repeat: Int = 0,
+        ): Int {
             val sender = SendMessagesHelper.getInstance(account)
             for (batch in batches) {
                 val outgoing = if (batch.copy) CopyList(batch.messages) else batch.messages
-                val result = sender.sendMessage(outgoing, did, hideAuthor, hideCaption, notify, 0, 0, topic, timestamp, stars, mono, null)
+                val result = sender.sendMessage(outgoing, did, hideAuthor, hideCaption, notify, scheduleDate, repeat, topic, timestamp, stars, mono, null)
                 if (result != 0) return result
             }
             return 0

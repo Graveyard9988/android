@@ -180,7 +180,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE113 | no confirmation for links | active | external links open without the "Open link" dialog |
 | FE114 | zalgo filter | active | limits stacked marks in messages, captions, names, profiles, previews, stories and notifications without editing the original text |
 | FE182 | no-quote forward next to forward in the selection bar | active | optional top-bar No-Quote forward button beside Forward in message selection mode (off by default, hidden when Forward Pro offers the same sender control) - *inspired by Novagram (azadevs), PR #121 (Graveyard9988)* |
-| FE115 | forward pro | active | optional share sheet with synced and local folders, labeled controls, a post share button action, a resizable text and caption editor, sender, link and sound controls, and an optional send notice; returned 2026-12-08, inspired by fox77e's Forward Pro+ |
+| FE115 | forward pro | active | optional share sheet with scheduled forwarding, synced and local folders, labeled controls, a post share button action, a resizable text and caption editor, sender, link and sound controls, and an optional send notice; returned 2026-12-08, inspired by fox77e's Forward Pro+ |
 | FE116 | custom edited and deleted marks | plugin | moved to a [plugin](https://github.com/entinyGram/plugins/tree/main/plugins/features/custom-marks) (2026-11-13) |
 | FE117 | emoji picker in name fields | removed | dropped in the 13.2.1 rebase (2026-11-08) |
 | FE118 | hijri and persian calendar | plugin | calendar systems moved to plugins (2026-10-07) |
