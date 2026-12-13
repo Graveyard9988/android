@@ -79,6 +79,7 @@ object ProfileHelper {
     const val ACTION_EXPORT_CHAT = 513
     const val ACTION_EDIT_LOCAL_NAME = 514
     const val ACTION_SHOW_CONTACT_CHANGES = 515
+    const val ACTION_PROFILE_INSIGHTS = 516
     const val ACTION_DEBUG_CLEAR_CACHE = 599
 
     private const val GRADIENT_FADE_DARK = 0x80000000.toInt()
@@ -311,6 +312,13 @@ object ProfileHelper {
                 LocaleController.getString(R.string.InuContactChanges),
             )
         }
+        if (InuConfig.MESSAGE_INSIGHTS.value && dialogId > 0L) {
+            otherItem.addSubItem(
+                ACTION_PROFILE_INSIGHTS,
+                R.drawable.msg_info,
+                LocaleController.getString(R.string.InuPiTitle),
+            )
+        }
         if (InuConfig.LOCAL_NAMES.value && dialogId != 0L && !DialogObject.isEncryptedDialog(dialogId)) {
             otherItem.addSubItem(
                 ACTION_EDIT_LOCAL_NAME,
@@ -467,6 +475,10 @@ object ProfileHelper {
             ACTION_SHOW_CONTACT_CHANGES -> {
                 val fragment = LaunchActivity.getLastFragment() ?: return true
                 ContactChangesHelper.showLog(fragment, currentAccount, dialogId)
+            }
+            ACTION_PROFILE_INSIGHTS -> {
+                val fragment = LaunchActivity.getLastFragment() ?: return true
+                ProfileInsights.show(fragment, currentAccount, dialogId)
             }
             ACTION_TOGGLE_GHOST_DIALOG -> {
                 val fragment = LaunchActivity.getLastFragment() ?: return true
