@@ -60,7 +60,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE019 | ghost mode "apply to" | active | apply ghost mode to selected chat types; removed before: limited ghost mode by chat type; one mode for all chats is simpler (2026-11-30); restored (2026-12-05) |
 | FE020 | ghost mode launcher shortcut | active | toggle ghost mode from a launcher shortcut; removed before: duplicated the drawer switch (2026-11-30); restored (2026-12-05) |
 | FE021 | hide seen mentions | active | hide mention indicators after reading locally; removed before: cosmetic only (2026-11-30); restored (2026-12-05) |
-| FE022 | save last seen | removed | kept last seen after a contact hid it; could show a wrong time (2026-11-29) |
+| FE022 | save last seen | active | restored 2026-12-13 with labeled, confirmed offline timestamps only (inaccurate version removed 2026-11-29) |
 | FE023 | mask app name on the server | removed | changed only what this device showed (2026-11-29) |
 | FE024 | estimated registration date | removed | guessed registration date of users; reason not recorded (4a4956924) (2026-10-22) |
 | FE025 | compact deleted archive view | removed | broken, with its diff toggle (2026-10-20) |
@@ -1090,6 +1090,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E525 | m3-tab-springs | active | animate the Material 3 tab indicator with separate size and opacity springs | |
 | E527 | system-pip-close | active | hide the chat during system picture-in-picture and close the video without reopening the viewer window | |
 | E528 | poll-preview | active | prevent a second vote while previewing poll results | |
+| E529 | saved-last-seen | active | label the last known offline time when Telegram shows an approximate status | |
 
 ### patches: inugram (549)
 

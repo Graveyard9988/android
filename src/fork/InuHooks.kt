@@ -77,6 +77,7 @@ import desu.inugram.helpers.search.SearchFromHelper
 import desu.inugram.helpers.restrictions.RestrictedFeaturesHelper
 import desu.inugram.helpers.restrictions.RestrictedReferenceSender
 import desu.inugram.helpers.security.GhostHelper
+import desu.inugram.helpers.security.SavedLastSeen
 import desu.inugram.helpers.security.PresenceHelper
 
 
@@ -156,6 +157,7 @@ object InuHooks {
         FolderMembershipHelper.resetSlot(account)
         RecentChatsHelper.resetSlot(account)
         BookmarksHelper.resetSlot(account)
+        SavedLastSeen.resetSlot(account)
         PresenceHelper.resetSlot(account)
         ReadTimeHelper.resetSlot(account)
         UserInfoSaverHelper.resetSlot(account)
@@ -201,6 +203,7 @@ object InuHooks {
         FolderMembershipHelper.load(account)
         RecentChatsHelper.load(account)
         BookmarksHelper.load(account)
+        SavedLastSeen.load(account)
         PresenceHelper.load(account)
         storage.storageQueue.postRunnable {
             AndroidUtilities.runOnUIThread {
@@ -348,6 +351,7 @@ object InuHooks {
     @JvmStatic
     fun onUpdate(update: TLObject?, account: Int) {
         if (update is TL_update.TL_updateUserStatus) {
+            SavedLastSeen.record(account, update.user_id, update.status)
             desu.inugram.helpers.security.PresenceHelper.onStatusUpdate(update, account)
         }
         LoginHelper.onUpdate(update, account)

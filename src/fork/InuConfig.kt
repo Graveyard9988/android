@@ -1814,6 +1814,9 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     // #endif
 
     @JvmField
+    val SAVE_LAST_SEEN = BoolItem("save_confirmed_last_seen", false)
+
+    @JvmField
     val SAVE_USER_INFO = BoolItem("save_user_info", false)
 
     @JvmField
