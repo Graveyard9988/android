@@ -113,26 +113,44 @@ a settings export posted in a chat may belong to someone else. do not reason fro
 
 ## 6. building on this windows machine
 
-**trap.** `cargo entiny gradle`, `bash ./gradlew` from powershell, or a release build with the default version.
+**trap.** running `cargo entiny gradle`, `bash ./gradlew`, or bare `./gradlew TMessagesProj_App:assembleRelease` directly inside `worktree/` without the external-engine host flags.
 
 **how it bites.**
 
-- `cargo entiny gradle` calls `gradlew.bat`, which `worktree/` does not have. it fails at once.
+- bare `./gradlew TMessagesProj_App:assembleRelease` builds with `inu.external.engines=false` — it bundles `libinu_native.so` (legacy monolithic inu-plugins-only APK) and omits the downloadable JS + Python engine bridge (`ExternalPythonHost`, `host.pro`, `INU_ENGINE_HOST_BUILD`, `INU_ENGINE_PUBLIC_KEY`). `engine/bridge/check_host_apk.py` rejects it.
+- running `prepare-host.ts --apply` directly in the main repo dirties `src/fork/InuHooks.kt`, `src/fork/helpers/plugins/PythonEngineBridge.kt`, and `worktree/` in a shared workspace (and `prepare-host.ts` blocks `--apply` outside `GITHUB_ACTIONS=true` for that reason).
+- `cargo entiny gradle` calls `gradlew.bat`, which `worktree/` does not have.
 - `bash` in powershell resolves to wsl, which has no distribution here, and exits with a wsl help text.
-- the release build takes about 9 minutes, with r8 on unless `INU_BUILD_TYPE=beta`.
+- the release build takes about 8–10 minutes (2–4 minutes incremental in a warm staging copy), with r8 on unless `INU_BUILD_TYPE=beta`.
 - the release `versionCode` is `YYYYMMDD * 100 + counter * 10`. a hand-picked code such as `2026111501` is lower than `2026111510`, so the in-app updater and `adb install -r` can treat it as a downgrade.
 
 **instead.**
 
+1. stage a disposable copy in `out/b/` (copy `src/`, `worktree/` preserving symlinks into `out/b/src/`, and copy `engine/bridge/host.pro` into `out/b/tools/engine-packs/host.pro`), then apply `prepare(resolve("out/b"), false, false)` from `engine/bridge/prepare-host.ts` inside `out/b/` — never modify the shared root `src/` or `worktree/` with host-bridge overlays.
+2. run preflight checks from repo root:
+   - `node engine/bridge/trust.mjs`
+   - `python -B engine/bridge/check_inugram_boundary.py`
+3. choose `hostBuild` (40 hex chars):
+   - for a published release commit, use the full 40-char Android commit SHA (and publish matching signed packs under `engines-<hostBuild>` on `entinyGram/engine`).
+   - for a local preview APK that should download an existing signed engine release from `entinyGram/engine/releases` (check with `gh release list --repo entinyGram/engine --limit 5`), pass that release's `hostBuild` and verify link compatibility against its `extera-*.egengine` with `check_host_apk.py --extera ... --sdk ...`.
+4. build inside `out/b/worktree` via Git Bash with all three external-engine properties:
+
 ```powershell
 $env:INU_BUILD = "<versionCode>"
 $env:ABI_FILTERS = "arm64-v8a"
-Set-Location worktree
-& "C:\Program Files\Git\bin\bash.exe" ./gradlew TMessagesProj_App:assembleRelease --console=plain
+$key = (Get-Content src/engine/public-key.spki -Raw).Trim()
+Set-Location out/b/worktree
+& "C:\Program Files\Git\bin\bash.exe" ./gradlew --no-daemon :TMessagesProj_App:assembleRelease `
+  "-Pinu.external.engines=true" `
+  "-Pinu.engine.hostBuild=<40-hex-hostBuild>" `
+  "-Pinu.engine.publicKey=$key" `
+  --console=plain
 ```
 
-- the apk lands in `TMessagesProj_App/build/outputs/apk/release/app.apk`. check it with `aapt2 dump badging` and `apksigner verify --print-certs` instead of installing blind.
-- file name for hand-built betas: `entinygram-beta-arm64-<base>-<versionCode>.apk`.
+5. verify the built APK before sharing or keeping it:
+   - `python -B engine/bridge/check_host_apk.py out/b/worktree/TMessagesProj_App/build/outputs/apk/release/app.apk` (must report `Bridge present, no bundled engine`; add `--extera <extera.egengine> --sdk "$env:LOCALAPPDATA\Android\Sdk"` to verify provider link compatibility when targeting an existing pack).
+   - `aapt2 dump badging` (confirm package `ua.entaytion.entinygram`, `versionCode`, `arm64-v8a`) and `apksigner verify --print-certs`.
+- copy the verified APK to `out/entinygram-release-arm64-<base>-<versionCode>-<shortSha>.apk` (or `-beta-` for beta builds).
 - a local build runs only when the user asks for it.
 
 ## 7. changing the stack and the tree together

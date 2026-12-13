@@ -3,7 +3,6 @@ package desu.inugram.helpers.feed
 import desu.inugram.InuConfig
 import desu.inugram.ui.feed.FeedActivity
 import desu.inugram.ui.settings.FeedExcludedChannelsSettingsActivity
-import org.telegram.messenger.LocaleController
 import org.telegram.messenger.UserConfig
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.Components.glass.GlassTabView
@@ -42,7 +41,12 @@ object FeedHelper {
     fun unreadBadge(account: Int): String? {
         if (!isCustomFeed() || !InuConfig.FEED_UNREAD_COUNTER.value || InuConfig.BOTTOM_TABS_HIDE_BADGES.value) return null
         val count = FeedController.getInstance(account).getUnreadCount()
-        return if (count > 0) LocaleController.formatNumber(count.toLong(), ',') else null
+        return when {
+            count <= 0 -> null
+            count < 1000 -> count.toString()
+            count < 1_000_000 -> "${count / 1000}K"
+            else -> "${count / 1_000_000}M"
+        }
     }
 
     // entiny: called after feed reads are applied, the main tabs only redraw the badge on their own events

@@ -265,12 +265,12 @@ object ProfileHelper {
                 LocaleController.getString(label),
             )
         }
-        if ((BlockedMessagesHelper.isEnabled() || BlockedMessagesHelper.isShadowBanEnabled()) && canHideMessagesFrom(currentAccount, dialogId)) {
+        if (BlockedMessagesHelper.isShadowBanEnabled() && canHideMessagesFrom(currentAccount, dialogId)) {
             val hidden = BlockedMessagesHelper.isExtraHidden(currentAccount, dialogId)
-            val label = if (hidden) R.string.InuShowHiddenMessages else R.string.InuHideMessages
+            val label = if (hidden) R.string.InuShadowUnbanUser else R.string.InuShadowBanUser
             otherItem.addSubItem(
                 ACTION_TOGGLE_HIDE_MESSAGES,
-                R.drawable.menu_hide_gift,
+                R.drawable.entiny_user_x,
                 LocaleController.getString(label),
             )
         }
@@ -446,6 +446,9 @@ object ProfileHelper {
             ACTION_TOGGLE_HIDE_THEME -> ChatHelper.toggleRemoveTheme(currentAccount, dialogId)
             ACTION_TOGGLE_HIDE_MESSAGES -> {
                 val added = BlockedMessagesHelper.toggleExtraHidden(currentAccount, dialogId)
+                (otherItem?.getSubItem(ACTION_TOGGLE_HIDE_MESSAGES) as? ActionBarMenuSubItem)?.setText(
+                    LocaleController.getString(if (added) R.string.InuShadowUnbanUser else R.string.InuShadowBanUser),
+                )
                 val name = when {
                     dialogId > 0 -> MessagesController.getInstance(currentAccount).getUser(dialogId)?.let(UserObject::getUserName)
                     dialogId < 0 -> MessagesController.getInstance(currentAccount).getChat(-dialogId)?.title
