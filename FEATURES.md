@@ -192,6 +192,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE186 | merge my messages | active | text typed within 2 minutes of your own last message is added to it by editing, so others get one bubble; the send menu can send it separately. not in channels, bots, secret chats, replies or paid chats. off by default - *ported from [tele](https://github.com/gettele/android)* |
 | FE187 | save messages as a picture | active | select up to 50 messages and turn them into a picture over the chat wallpaper, then share it or save it to the gallery; album photos become separate bubbles. off by default - *idea from [tele](https://github.com/gettele/android)* |
 | FE189 | reply by swiping either way | active | swiping a message right replies too, instead of going back; off by default |
+| FE197 | shadow ban | active | hide messages from selected users, bots and channels across groups, comments and notifications without blocking them on Telegram, straight from the message menu, profile menu or the Shadow ban list; off by default |
 
 ### media, camera & player
 

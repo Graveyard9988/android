@@ -387,6 +387,9 @@ object InuConfig {
     @JvmField
     val BLOCKED_MESSAGES_HIDE_REPLIES = BoolItem("blocked_messages_hide_replies", false)
 
+    @JvmField
+    val SHADOW_BAN = BoolItem("shadow_ban", false)
+
     class AttachCameraModeItem : IntItem("attach_camera_mode", INSTANT) {
         companion object {
             const val INSTANT = 0

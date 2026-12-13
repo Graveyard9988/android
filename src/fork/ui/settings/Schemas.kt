@@ -57,7 +57,6 @@ import org.telegram.ui.Components.ItemOptions
 import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.HintsController
 import org.telegram.ui.Components.UItem
-import org.telegram.ui.GroupCreateActivity
 import org.telegram.ui.ProxyListActivity
 
 object Schemas {
@@ -67,6 +66,7 @@ object Schemas {
         "allow-screenshots" to listOf("disable-flag-secure"),
         "anticensor-ws-tunnel" to listOf("ws-tunnel"),
         "blocked-messages-hide-replies" to listOf("blocked-messages-replies"),
+        "shadow-ban-list" to listOf("blocked-messages-extra"),
         "clown-avatar-blocked" to listOf("blocked-avatars"),
         "clown-avatar-blocked-me" to listOf("blocked-avatars"),
         "clown-avatar-emoji" to listOf("blocked-avatars"),
@@ -530,28 +530,37 @@ object Schemas {
         section {
             link(R.string.InuRegexFilter, R.drawable.entiny_regex_filter, slug = "regex-filter-open") { RegexFilterSettingsActivity() }
         }
+        section(R.string.InuShadowBanSection) {
+            toggle(
+                InuConfig.SHADOW_BAN, R.string.InuShadowBan, R.string.InuShadowBanInfo,
+                onChange = { page, _ ->
+                    BlockedMessagesHelper.notifyChanged(page.currentAccount)
+                    page.refresh()
+                },
+            )
+            custom(
+                "shadow-ban-list", R.string.InuShadowBanList,
+                visible = { BlockedMessagesHelper.isShadowBanEnabled() || BlockedMessagesHelper.isEnabled() },
+                build = { page, id ->
+                    UItem.asButton(
+                        id,
+                        R.drawable.entiny_user_x,
+                        LocaleController.getString(R.string.InuShadowBanList),
+                        LocaleController.formatString(R.string.InuBlockedMessagesExtraCount, BlockedMessagesHelper.getExtraHidden(page.currentAccount).size),
+                    )
+                },
+                click = { page, _ -> page.presentFragment(HiddenSendersSettingsActivity()) },
+            )
+        }
         section(R.string.InuBlockedMessagesSection) {
             choice(
                 InuConfig.BLOCKED_MESSAGES_MODE, R.string.InuBlockedMessagesMode,
                 listOf(R.string.InuBlockedMessagesModeOff, R.string.InuBlockedMessagesModeSpoiler, R.string.InuBlockedMessagesModeHide),
                 onChange = { page -> page.refresh() },
             )
-            custom(
-                "blocked-messages-extra", R.string.InuBlockedMessagesExtra,
-                visible = { BlockedMessagesHelper.isEnabled() },
-                build = { page, id ->
-                    UItem.asButton(
-                        id,
-                        R.drawable.entiny_user_x,
-                        LocaleController.getString(R.string.InuBlockedMessagesExtra),
-                        LocaleController.formatString(R.string.InuBlockedMessagesExtraCount, BlockedMessagesHelper.getExtraHidden(page.currentAccount).size),
-                    )
-                },
-                click = { page, _ -> openBlockedExtraPicker(page) },
-            )
             toggle(
                 InuConfig.BLOCKED_MESSAGES_HIDE_REPLIES, R.string.InuBlockedMessagesHideReplies, R.string.InuBlockedMessagesHideRepliesInfo,
-                visible = { BlockedMessagesHelper.isEnabled() },
+                visible = { BlockedMessagesHelper.isEnabled() || BlockedMessagesHelper.isShadowBanEnabled() },
                 onChange = { page, _ -> BlockedMessagesHelper.notifyChanged(page.currentAccount) },
             )
         }
@@ -1798,21 +1807,6 @@ object Schemas {
         ": " -> LocaleController.getString(R.string.InuMentionSepColon)
         "" -> LocaleController.getString(R.string.InuMentionSepSpace)
         else -> value.trim()
-    }
-
-    private fun openBlockedExtraPicker(page: SchemaPageActivity) {
-        val args = Bundle().apply {
-            putBoolean("isNeverShare", true)
-            putInt("chatAddType", 2)
-            putBoolean("inu_allowChannels", true)
-        }
-        val fragment = GroupCreateActivity(args)
-        fragment.select(ArrayList(BlockedMessagesHelper.getExtraHidden(page.currentAccount)), false, false)
-        fragment.setDelegate { _, _, ids ->
-            BlockedMessagesHelper.setExtraHidden(page.currentAccount, ids)
-            page.refresh()
-        }
-        page.presentFragment(fragment)
     }
 
     private fun showDoubleTapSelector(page: SchemaPageActivity, anchor: View, context: DoubleTapContext) {

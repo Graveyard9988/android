@@ -191,6 +191,7 @@ object ChatHelper {
     const val OPTION_SELECT = 538
     const val OPTION_CONVERT_PRICES = 539
     const val OPTION_POLL_PREVIEW = 540
+    const val OPTION_HIDE_SENDER = 541
 
     @JvmStatic
     fun timeAdditionsHash(msg: MessageObject?): Int = ChatMessageMetadata.timeAdditionsHash(msg)
@@ -442,6 +443,16 @@ object ChatHelper {
             items.add(LocaleController.getString(R.string.InuHideMessage))
             options.add(OPTION_HIDE_MESSAGE)
             icons.add(R.drawable.entiny_eye_off)
+        }
+
+        if (BlockedMessagesHelper.isShadowBanEnabled() &&
+            isMenuItemEnabled(MessageMenuConfig.Item.HIDE_SENDER) &&
+            canShadowBanMessage(activity, selectedObject)
+        ) {
+            val hidden = BlockedMessagesHelper.isExtraHidden(activity.currentAccount, selectedObject.fromChatId)
+            items.add(LocaleController.getString(if (hidden) R.string.InuShadowUnbanUser else R.string.InuShadowBanUser))
+            options.add(OPTION_HIDE_SENDER)
+            icons.add(R.drawable.entiny_user_x)
         }
 
         if (MessageMenuGestureHelper.opensOnLongPress() && isMenuItemEnabled(MessageMenuConfig.Item.SELECT) &&
@@ -1087,6 +1098,29 @@ object ChatHelper {
                     LocaleController.getString(R.string.InuMessageHidden),
                     LocaleController.getString(R.string.Undo),
                 ) { BlockedMessagesHelper.unhideManually(activity.chatAdapter, messages) }.show()
+            }
+
+            OPTION_HIDE_SENDER -> {
+                val senderId = selectedObject.fromChatId
+                if (senderId == 0L) return true
+                val account = activity.currentAccount
+                val name = peerDisplayName(account, senderId)
+                val wasHidden = BlockedMessagesHelper.isExtraHidden(account, senderId)
+                if (wasHidden) {
+                    BlockedMessagesHelper.removeExtraHidden(account, senderId)
+                    BulletinFactory.of(activity).createSimpleBulletin(
+                        R.raw.info,
+                        LocaleController.formatString(R.string.InuShadowBanRemoved, name),
+                        LocaleController.getString(R.string.Undo),
+                    ) { BlockedMessagesHelper.addExtraHidden(account, senderId) }.show()
+                } else {
+                    BlockedMessagesHelper.addExtraHidden(account, senderId)
+                    BulletinFactory.of(activity).createSimpleBulletin(
+                        R.raw.info,
+                        LocaleController.formatString(R.string.InuShadowBanAdded, name),
+                        LocaleController.getString(R.string.Undo),
+                    ) { BlockedMessagesHelper.removeExtraHidden(account, senderId) }.show()
+                }
             }
 
             OPTION_SELECT -> activity.inu_selectMessage(selectedObject)
@@ -2823,6 +2857,23 @@ object ChatHelper {
         fragment.getThemedPaint(Theme.key_paint_chatActionBackgroundSelected),
         fragment.getThemedPaint(Theme.key_paint_chatActionBackgroundDarken),
     )
+
+    private fun canShadowBanMessage(activity: ChatActivity, message: MessageObject): Boolean {
+        if (message.messageOwner == null || message.isForwardedChannelPost) return false
+        val senderId = message.fromChatId
+        if (senderId == 0L || senderId == activity.dialogId) return false
+        return senderId != UserConfig.getInstance(activity.currentAccount).clientUserId
+    }
+
+    private fun peerDisplayName(account: Int, peerId: Long): String {
+        val controller = MessagesController.getInstance(account)
+        val name = when {
+            peerId > 0 -> controller.getUser(peerId)?.let(UserObject::getUserName)
+            peerId < 0 -> controller.getChat(-peerId)?.title
+            else -> null
+        }
+        return if (name.isNullOrBlank()) "ID $peerId" else name
+    }
 
     private fun getFirstNameOrDefault(user: TLRPC.User?): String {
         if (user == null) return LocaleController.getString(R.string.AppName)
