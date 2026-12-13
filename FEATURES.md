@@ -120,7 +120,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE063 | floating pill bottom bar | active | the active tab stretches into a pill with icon and label in one row, the rest show icons only; replaces the material 3, ios and compact bar looks, off by default |
 | FE064 | system folders | active | administrator, bots, unread, groups and channels tabs in the folder bar, each switchable on this device |
 | FE065 | pill stack | active | interactive status pills in the chats search bar |
-| FE066 | recent chats | active | popup, side panel or full page with tabs, search and a history limit |
+| FE066 | recent chats | active | preview the popup, side panel, full page or strip under folders and choose a history limit |
 | FE067 | material 3 music player | active | full-screen player with cover-based colors, wavy seek bar, queue, synced lyrics and mini player |
 | FE068 | online dots | active | hide the standard online indicator |
 | FE069 | messages appearance | active | hide reply background, custom reply colors, show spoilers directly, forum topics as material 3 cards, snowflakes over the chat |

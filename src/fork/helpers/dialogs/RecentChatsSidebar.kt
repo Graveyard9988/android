@@ -14,6 +14,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import desu.inugram.InuConfig
+import desu.inugram.helpers.theme.SpringMotion
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.MessagesController
@@ -24,6 +25,7 @@ import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.AvatarDrawable
 import org.telegram.ui.Components.BackupImageView
+import org.telegram.ui.Components.CubicBezierInterpolator
 import org.telegram.ui.Components.LayoutHelper
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.DialogsActivity
@@ -107,7 +109,7 @@ object RecentChatsSidebar {
         val cell = LinearLayout(context)
         cell.orientation = LinearLayout.VERTICAL
         cell.gravity = Gravity.CENTER_HORIZONTAL
-        cell.setPadding(dp(2f), dp(6f), dp(2f), dp(4f))
+        cell.setPadding(dp(4f), dp(6f), dp(4f), dp(6f))
 
         val avatar = BackupImageView(context)
         val size = if (withLabel) 40f else 44f
@@ -175,7 +177,7 @@ object RecentChatsSidebar {
             overScrollMode = OVER_SCROLL_NEVER
             column.orientation = LinearLayout.VERTICAL
             addView(column, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
-            rebuild()
+            visibility = GONE
         }
 
         override fun onAttachedToWindow() {
@@ -185,33 +187,58 @@ object RecentChatsSidebar {
         }
 
         override fun onDetachedFromWindow() {
+            animate().cancel()
             RecentChatsHelper.removeListener(refresh)
             super.onDetachedFromWindow()
         }
 
         private fun rebuild() {
+            if (!expanded || !RecentChatsHelper.isEnabled() || InuConfig.RECENT_CHATS_STYLE.value != InuConfig.RecentChatsStyleItem.SIDEBAR) {
+                expanded = false
+                applyState()
+                return
+            }
             column.removeAllViews()
             val items = resolved(fragment, excludeDialogId)
             for ((dialogId, obj) in items) {
                 column.addView(avatarCell(context, fragment, dialogId, obj, true), LinearLayout.LayoutParams(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT))
             }
-            hasItems = items.isNotEmpty()
+            expanded = items.isNotEmpty()
             background = bubbleBackground()
             applyState()
         }
 
-        private var hasItems = false
-
         fun setExpanded(value: Boolean) {
+            if (expanded == value) return
             expanded = value
             rebuild()
-            applyState()
         }
 
         private fun applyState() {
-            val on = InuConfig.RECENT_CHATS_STYLE.value == InuConfig.RecentChatsStyleItem.SIDEBAR && hasItems
-            if (!on) expanded = false
-            visibility = if (on && expanded) VISIBLE else GONE
+            animate().cancel()
+            if (!SpringMotion.animationsAllowed() || !isAttachedToWindow || (!expanded && visibility == GONE)) {
+                visibility = if (expanded) VISIBLE else GONE
+                alpha = if (expanded) 1f else 0f
+                translationX = 0f
+                if (!expanded) column.removeAllViews()
+                return
+            }
+            val offset = dp(18f).toFloat()
+            if (visibility != VISIBLE) {
+                alpha = 0f
+                translationX = offset
+                visibility = VISIBLE
+            }
+            animate().alpha(if (expanded) 1f else 0f)
+                .translationX(if (expanded) 0f else offset)
+                .setDuration(if (expanded) 220L else 140L)
+                .setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT)
+                .withEndAction {
+                    if (!expanded) {
+                        visibility = GONE
+                        column.removeAllViews()
+                    }
+                }.start()
         }
     }
 
@@ -224,6 +251,7 @@ object RecentChatsSidebar {
         var shown = false
             private set
         private val refresh = Runnable { rebuild() }
+        private val location = IntArray(2)
         private val preDraw = ViewTreeObserver.OnPreDrawListener {
             reposition()
             true
@@ -235,7 +263,7 @@ object RecentChatsSidebar {
             row.orientation = LinearLayout.HORIZONTAL
             row.gravity = Gravity.CENTER_VERTICAL
             addView(row, FrameLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
-            rebuild()
+            visibility = GONE
         }
 
         override fun onAttachedToWindow() {
@@ -253,7 +281,8 @@ object RecentChatsSidebar {
 
         private fun rebuild() {
             row.removeAllViews()
-            val items = resolved(fragment, 0)
+            if (!RecentChatsHelper.isEnabled() || InuConfig.RECENT_CHATS_STYLE.value != InuConfig.RecentChatsStyleItem.STRIP) shown = false
+            val items = if (shown) resolved(fragment, 0) else emptyList()
             for ((dialogId, obj) in items) {
                 row.addView(avatarCell(context, fragment, dialogId, obj, false), LinearLayout.LayoutParams(LayoutHelper.WRAP_CONTENT, LayoutHelper.MATCH_PARENT))
             }
@@ -269,13 +298,12 @@ object RecentChatsSidebar {
             shown && hasItems && InuConfig.RECENT_CHATS_STYLE.value == InuConfig.RecentChatsStyleItem.STRIP
 
         fun setShown(value: Boolean) {
+            if (shown == value) return
             shown = value
             rebuild()
-            applyState()
         }
 
         private fun applyState() {
-            if (InuConfig.RECENT_CHATS_STYLE.value != InuConfig.RecentChatsStyleItem.STRIP) shown = false
             val now = active()
             visibility = if (now) VISIBLE else GONE
             if (now != wasActive) {
@@ -292,13 +320,12 @@ object RecentChatsSidebar {
         private fun reposition() {
             if (visibility != VISIBLE) return
             val tabs = fragment.filterTabsView
-            val rootLoc = IntArray(2)
-            root.getLocationOnScreen(rootLoc)
+            root.getLocationOnScreen(location)
+            val rootY = location[1]
             val y: Int
             if (tabs != null && tabs.visibility == VISIBLE && tabs.height > 0) {
-                val tabsLoc = IntArray(2)
-                tabs.getLocationOnScreen(tabsLoc)
-                val tabsTop = tabsLoc[1] - rootLoc[1]
+                tabs.getLocationOnScreen(location)
+                val tabsTop = location[1] - rootY
                 y = if (FolderHelper.atBottom()) tabsTop - dp(STRIP_HEIGHT_DP.toFloat()) else tabsTop + tabs.height
             } else {
                 y = (fragment.actionBar?.bottom ?: 0) + dp(60f)

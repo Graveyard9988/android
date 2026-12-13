@@ -1070,39 +1070,24 @@ object Schemas {
             toggle(InuConfig.UNREAD_CHATS_FIRST_PINNED, R.string.InuUnreadChatsFirstPinned, onChange = { _, _ -> UnreadFirstHelper.refresh() })
             toggle(InuConfig.UNREAD_CHATS_ALPHABETICAL, R.string.InuUnreadChatsAlphabetical, R.string.InuUnreadChatsAlphabeticalInfo, onChange = { _, _ -> UnreadFirstHelper.refresh() })
         }
-        section(R.string.InuRecentChats, R.string.InuRecentChatsStyleInfo) {
+        section {
             toggle(
-                InuConfig.RECENT_CHATS_ENABLED, R.string.InuRecentChats,
+                InuConfig.RECENT_CHATS_ENABLED, R.string.InuRecentChats, R.string.InuRecentChatsStyleInfo,
                 onChange = { page, on ->
                     if (on) RecentChatsHelper.showInMenus()
                     page.refresh()
                     RecentChatsHelper.notifyChanged()
                 },
             )
-            choice(
-                InuConfig.RECENT_CHATS_STYLE, R.string.InuRecentChatsStyle,
-                listOf(
-                    R.string.InuRecentChatsStylePopup,
-                    R.string.InuRecentChatsStyleSidebar,
-                    R.string.InuRecentChatsStylePage,
-                    R.string.InuRecentChatsStyleStrip,
-                ),
+            custom(
+                "recent-chats-style", R.string.InuRecentChatsStyle,
                 visible = { InuConfig.RECENT_CHATS_ENABLED.value },
-                onChange = { RecentChatsHelper.notifyChanged() },
+                build = { page, id -> RecentChatsPicker.item(page, id, styles = true) },
             )
             custom(
                 "recent-chats-limit", R.string.InuRecentChatsLimit,
                 visible = { InuConfig.RECENT_CHATS_ENABLED.value },
-                build = { _, id ->
-                    UItem.asButton(id, LocaleController.getString(R.string.InuRecentChatsLimit), recentLimitLabel(InuConfig.RECENT_CHATS_LIMIT.value))
-                },
-                click = { page, view ->
-                    RadioItemOptions.show(
-                        page, view,
-                        RECENT_LIMITS.map { recentLimitLabel(it) },
-                        RECENT_LIMITS.indexOf(InuConfig.RECENT_CHATS_LIMIT.value).coerceAtLeast(0),
-                    ) { which -> InuConfig.RECENT_CHATS_LIMIT.value = RECENT_LIMITS[which] }
-                },
+                build = { page, id -> RecentChatsPicker.item(page, id, styles = false) },
             )
             toggle(
                 InuConfig.HIDE_RECENT_CHATS_SHORTCUTS, R.string.InuHideRecentChatsShortcuts, R.string.InuHideRecentChatsShortcutsInfo,
@@ -1112,8 +1097,9 @@ object Schemas {
             custom(
                 "clear-recent-chats", R.string.InuClearRecentChats,
                 visible = { InuConfig.RECENT_CHATS_ENABLED.value },
-                build = { _, id ->
-                    UItem.asButton(id, R.drawable.entiny_clear_recent_chats, LocaleController.getString(R.string.InuClearRecentChats)).also { it.red = true }
+                build = { page, id ->
+                    val count = RecentChatsHelper.count(page.currentAccount)
+                    UItem.asButton(id, R.drawable.entiny_clear_recent_chats, LocaleController.getString(R.string.InuClearRecentChats), count?.toString()).also { it.red = true }
                 },
                 click = { page, _ ->
                     val ctx = page.parentActivity
@@ -1123,6 +1109,7 @@ object Schemas {
                             .setMessage(LocaleController.getString(R.string.InuClearRecentChatsAlert))
                             .setPositiveButton(LocaleController.getString(R.string.ClearButton).uppercase()) { _, _ ->
                                 RecentChatsHelper.clearRecentDialogs(page.currentAccount)
+                                page.refresh()
                             }
                             .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
                             .makeRed(AlertDialog.BUTTON_POSITIVE)
@@ -1919,11 +1906,6 @@ object Schemas {
             }
         }
     }
-
-    private val RECENT_LIMITS = listOf(25, 100, 500, 0)
-
-    private fun recentLimitLabel(limit: Int): String =
-        if (limit <= 0) LocaleController.getString(R.string.InuRecentChatsLimitUnlimited) else limit.toString()
 
     private fun performanceClassLabel(value: Int): String = when (value) {
         SharedConfig.PERFORMANCE_CLASS_HIGH -> LocaleController.getString(R.string.InuPerformanceClassHigh)
