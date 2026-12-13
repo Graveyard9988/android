@@ -232,6 +232,7 @@ object InuHooks {
 
     @JvmStatic
     fun preInit(context: Context) {
+        desu.inugram.helpers.FullWipeHelper.runIfRequested(context)
         CrashReporter.install()
         InuConfig.load(context)
         AndroidUtilities.inu_applyTabletMode(InuConfig.TABLET_MODE.value)

@@ -1,0 +1,32 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java
+index 4db1b319b8..4e06b8320f 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java
+@@ -214,6 +214,7 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+     private static final int other_id = 2;
+     private static final int clear_database_id = 3;
+     private static final int reset_database_id = 4;
++    private static final int inu_full_wipe_id = 5;
+     private boolean loadingDialogs;
+     private SiblingRecyclerPagerLayout scrollCoordinator;
+ 
+@@ -1232,6 +1233,8 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+                     clearDatabase(false);
+                 } else if (id == reset_database_id) {
+                     clearDatabase(true);
++                } else if (id == inu_full_wipe_id) {
++                    desu.inugram.helpers.FullWipeHelper.confirm(CacheControlActivity.this);
+                 }
+             }
+         });
+@@ -1245,6 +1248,10 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+         clearDatabaseItem.setIconColor(Theme.getColor(Theme.key_text_RedRegular));
+         clearDatabaseItem.setTextColor(Theme.getColor(Theme.key_text_RedBold));
+         clearDatabaseItem.setSelectorColorKey(Theme.key_text_RedRegular, .12f);
++        ActionBarMenuSubItem inu_fullWipeItem = otherItem.addSubItem(inu_full_wipe_id, R.drawable.msg_delete, LocaleController.getString(R.string.InuFullWipe));
++        inu_fullWipeItem.setIconColor(Theme.getColor(Theme.key_text_RedRegular));
++        inu_fullWipeItem.setTextColor(Theme.getColor(Theme.key_text_RedBold));
++        inu_fullWipeItem.setSelectorColorKey(Theme.key_text_RedRegular, .12f);
+ 
+         if (BuildVars.DEBUG_PRIVATE_VERSION) {
+             resetDatabaseItem = otherItem.addSubItem(reset_database_id, R.drawable.msg_delete, "Full Reset Database");
