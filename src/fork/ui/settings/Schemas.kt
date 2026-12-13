@@ -663,6 +663,7 @@ object Schemas {
             toggle(InuConfig.CALL_ROTATION, R.string.InuCallRotation, R.string.InuCallRotationInfo)
             toggle(InuConfig.DISABLE_CALL_PROXIMITY, R.string.InuDisableCallProximity, R.string.InuDisableCallProximityInfo)
             toggle(InuConfig.DISABLE_CALL_RATING, R.string.InuDisableCallRating, R.string.InuDisableCallRatingInfo)
+            toggle(InuConfig.CALL_INSIGHTS, R.string.InuCallInfo, R.string.InuCallInfoSettingInfo)
         }
     }
 

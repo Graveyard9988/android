@@ -245,6 +245,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE147 | background service | active | optional always-on connection for on-time notifications, at a battery cost |
 | FE148 | notification fixes | active | topic settings stay scoped to their topic, in-app vibration switch takes effect, next and previous for voice messages in the media session |
 | FE149 | calls | active | rotate the call screen, keep the screen on by ignoring the proximity sensor |
+| FE202 | call insights | active | a "Call details" item in the group call menu and a long press on the encryption key emojis of a private call open what the call screen hides: ids, dates, protocol, Telegram relay servers, every participant's record and call settings. the other person's address is always masked and relay credentials are never shown (2026-12-13) |
 | FE150 | audio | active | fix playback stuck on pause (miui and some dsps), no preloading or auto-play of the next track or voice message, remembered playback position for short videos and audio |
 
 ### proxy, plugins & performance
@@ -563,7 +564,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (529)
+### patches: entinyGram (530)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -1104,6 +1105,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E535 | custom-feed-glass-fix | active | avoid synchronous glass invalidation recursion between ChatActivity and MainTabsActivity in the custom channel feed | |
 | E536 | external-engine-host-build-fixes | active | apply host.pro in library R8 release builds and fix custom-feed anchor and FragmentState visibility in MainTabsActivity | |
 | E537 | local-folders-pins-and-tabs | active | prevent sharing local folders, skip local pins when reordering server pins, keep tab badges clear of labels and guard the debug canvas action | |
+| E538 | call-insights | active | add a call details item to the group call menu and open it with a long press on the private call key | 2026-12-13 |
 
 ### patches: inugram (549)
 
