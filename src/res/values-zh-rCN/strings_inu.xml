@@ -118,6 +118,7 @@
     <string name="InuAlwaysShowDownloads">下载按钮</string>
     <string name="InuAlwaysShowDownloadsInfo">始终在聊天列表标题栏显示下载按钮</string>
     <string name="InuAnimatedAvatars">动态头像</string>
+    <string name="InuSpringAnimations">弹簧动画</string>
     <string name="InuAnimationSpeed">动画速度</string>
     <string name="InuAnimationSpeedInfo">注意：基于弹簧的动画（底部弹层、弹窗、部分过渡）和某些动画不受影响。</string>
     <string name="InuAnimationSpeedInstant">瞬间</string>
@@ -196,8 +197,10 @@
     <string name="InuArchiveLimitMobile">移动数据下的大小限制</string>
     <string name="InuArchiveLimitWifi">Wi-Fi 下的大小限制</string>
     <string name="InuArchiveQuota">存档大小上限</string>
+    <string name="InuArchiveQuotaPause">暂停</string>
+    <string name="InuArchiveQuotaPauseInfo">当此账号的附件副本占用 %1$s 时，归档将暂停创建新副本。已保存的文件、消息和编辑记录仍可使用。</string>
     <string name="InuArchiveQuotaOff">关闭</string>
-    <string name="InuArchiveQuotaInfo">当此账号保存的附件超出上限时，会删除最旧的附件。消息及其文本仍保留在存档中。</string>
+    <string name="InuArchiveQuotaInfo">此上限按账号分别计算。超出上限后，最早保存的附件将被永久删除。消息和编辑记录仍会保留在归档中。</string>
     <string name="InuArchiveMediaDeleteSelected">删除选中的文件？这些文件也会从归档中移除。</string>
     <string name="InuArchiveMediaPublic">在公开群组和频道中下载</string>
     <string name="InuArchiveMediaPublicInfo">默认关闭：公开聊天最耗流量。设备上已有的文件仍会保存</string>
@@ -368,7 +371,8 @@
     <string name="InuArchiveMediaCounting">正在计算…</string>
     <string name="InuArchiveMediaNoAccess">无法访问</string>
     <string name="InuArchiveMediaPartialAccess">%1$s（部分文件夹无法访问）</string>
-    <string name="InuArchiveMediaSpaceOffer">此账号保存的附件占用 %1$s。你可以查看附件，或选择文件以释放空间。</string>
+    <string name="InuArchiveMediaSpaceOffer">此账号的附件副本占用 %1$s。你可以查看文件或删除所有副本。</string>
+    <string name="InuArchiveMediaClearCopies">删除账号 %1$s 的附件副本（%2$s）？消息、编辑记录和 Telegram 文件夹中的原始文件将保留。删除的副本无法恢复。</string>
     <string name="InuArchiveMediaReview">查看</string>
     <string name="InuArchiveMediaFreeSpace">释放空间</string>
     <string name="InuArchiveMediaLater">稍后</string>
@@ -744,15 +748,6 @@
     <string name="InuEditedMessageDateModeEdit">编辑时间</string>
     <string name="InuEditedMessageDateModeSend">发送时间</string>
     <string name="InuEditedMessageDateModeTelegram">默认</string>
-    <string name="InuEditFieldCaption">说明文字</string>
-    <string name="InuEditFieldEmoji">自定义表情</string>
-    <string name="InuEditFieldFormatting">格式</string>
-    <string name="InuEditFieldLinkPreview">链接预览</string>
-    <string name="InuEditFieldMedia">媒体</string>
-    <string name="InuEditFieldPoll">投票</string>
-    <string name="InuEditFieldSpoiler">剧透</string>
-    <string name="InuEditFieldText">文本</string>
-    <string name="InuEditFieldTimer">计时器</string>
     <string name="InuEditHistory">编辑历史</string>
     <string name="InuEditHistoryDiff">高亮显示更改</string>
     <string name="InuEditHistoryDiffInfo">在编辑历史中为新增的词加下划线，为删除的词加删除线</string>
@@ -2535,4 +2530,8 @@
     <string name="InuSearchFilterLinks">链接</string>
     <string name="InuSearchFilterStickers">贴纸</string>
     <string name="InuSearchRegex">正则表达式 (.*)</string>
+    <string name="InuHiddenForumTopics">已隐藏的话题</string>
+    <string name="InuHideForumTopicsLocally">本地隐藏</string>
+    <string name="InuShowAllHiddenForumTopics">显示所有隐藏的话题</string>
+    <string name="InuForumTopicNumber">话题 %1$d</string>
 </resources>

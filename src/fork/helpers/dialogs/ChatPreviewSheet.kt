@@ -391,9 +391,15 @@ class ChatPreviewSheet(
     }
 
     private fun replaceExisting(newMsgs: List<MessageObject>) {
+        val positions = if (messages.size >= 16 && newMsgs.size >= 16) {
+            HashMap<Int, Int>(messages.size).apply {
+                messages.forEachIndexed { index, message -> putIfAbsent(message.id, index) }
+            }
+        } else null
         var changed = false
         for (obj in newMsgs) {
-            val index = messages.indexOfFirst { it.id == obj.id }
+            val id = obj.id
+            val index = if (positions != null) positions[id] ?: -1 else messages.indexOfFirst { it.id == id }
             if (index != -1) {
                 messages[index] = obj
                 changed = true

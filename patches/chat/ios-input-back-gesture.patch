@@ -1,12 +1,21 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index ffdbefecf1..d44c77c5fb 100644
+index ffdbefecf1..e3f0537429 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -49672,6 +49672,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -2530,6 +2530,7 @@ public class ChatActivity extends BaseFragment implements
+ 
+         @Override
+         public void onAudioVideoInterfaceUpdated() {
++            updateEnterViewGestureExclusionRects();
+             updatePagedownButtonVisibility(true);
+         }
+ 
+@@ -49672,6 +49673,8 @@ public class ChatActivity extends BaseFragment implements
          boolean shouldExclude = false;
          if (containerW > 0 && containerH > 0
                  && chatActivityEnterView != null
 +                && !chatActivityEnterView.isIosInputAppearance()
++                && chatActivityEnterView.isRecordingAudioVideo()
                  && chatActivityEnterView.getVisibility() == View.VISIBLE
                  && chatActivityEnterView.getAlpha() > 0f
                  && chatActivityEnterView.sendButtonContainer != null

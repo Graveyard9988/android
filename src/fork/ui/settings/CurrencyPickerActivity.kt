@@ -38,26 +38,24 @@ class CurrencyPickerActivity : SettingsPageActivity() {
 
     private fun allCodes(): List<String> =
         if (pickerMode == MODE_BASE) RateInstances.getBases()
-        else PillCurrencies.getTargetCurrencies(excludeCode).toList()
+        else PillCurrencies.getTargetCurrencies(excludeCode).asList()
 
     private fun labelFor(code: String): CharSequence =
         if (pickerMode == MODE_BASE) RateInstances.getBaseLabel(code)
         else PillCurrencies.getTargetCurrencyLabel(code)
 
-    private fun matches(code: String): Boolean {
-        if (query.isEmpty()) return true
-        val haystack = code.lowercase(Locale.getDefault()) + " " + labelFor(code).toString().lowercase(Locale.getDefault())
-        return haystack.contains(query)
-    }
-
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         codesById.clear()
         val isBase = pickerMode == MODE_BASE
+        val locale = Locale.getDefault()
         for (code in allCodes()) {
-            if (!matches(code)) continue
+            val label = labelFor(code)
+            if (query.isNotEmpty()) {
+                val searchable = code.lowercase(locale) + " " + label.toString().lowercase(locale)
+                if (query !in searchable) continue
+            }
             val id = InuUtils.generateId()
             codesById[id] = code
-            val label = labelFor(code)
             val value = if (isBase || code == PillCurrencies.AUTO) null else code
             items.add(UItem.asRadio(id, label, value).also { it.checked = code == currentCode })
         }

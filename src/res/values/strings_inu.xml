@@ -119,6 +119,7 @@
     <string name="InuAlwaysShowDownloads">Downloads button</string>
     <string name="InuAlwaysShowDownloadsInfo">Always show the downloads button in the chats header</string>
     <string name="InuAnimatedAvatars">Animated avatars</string>
+    <string name="InuSpringAnimations">Spring animations</string>
     <string name="InuAnimationSpeed">Animation speed</string>
     <string name="InuAnimationSpeedInfo">Note: spring-based animations (bottom sheets, popups, some transitions) and some other animations are not affected.</string>
     <string name="InuAnimationSpeedInstant">Instant</string>
@@ -197,8 +198,10 @@
     <string name="InuArchiveLimitMobile">Size limit on mobile data</string>
     <string name="InuArchiveLimitWifi">Size limit on Wi-Fi</string>
     <string name="InuArchiveQuota">Archive size limit</string>
+    <string name="InuArchiveQuotaPause">Pause</string>
+    <string name="InuArchiveQuotaPauseInfo">At %1$s per account, the archive stops making new attachment copies. Existing files, messages and edit history stay available.</string>
     <string name="InuArchiveQuotaOff">Off</string>
-    <string name="InuArchiveQuotaInfo">When saved attachments of this account take more space, the oldest ones are removed. The messages and their text stay in the archive.</string>
+    <string name="InuArchiveQuotaInfo">This limit applies separately to each account. If an account exceeds it, the oldest attachments are permanently deleted. Messages and edit history stay in the archive.</string>
     <string name="InuArchiveMediaDeleteSelected">Delete the selected files? They will be removed from the archive too.</string>
     <string name="InuArchiveMediaPublic">Download in public groups and channels</string>
     <string name="InuArchiveMediaPublicInfo">Off by default: public chats use the most traffic. Files already on the device are saved anyway</string>
@@ -370,7 +373,8 @@
     <string name="InuArchiveMediaCounting">Calculating…</string>
     <string name="InuArchiveMediaNoAccess">No access</string>
     <string name="InuArchiveMediaPartialAccess">%1$s (some folders inaccessible)</string>
-    <string name="InuArchiveMediaSpaceOffer">This account has %1$s of saved attachments. Review them or select files to free up space.</string>
+    <string name="InuArchiveMediaSpaceOffer">Attachment copies for this account take up %1$s. You can review files or clear all copies.</string>
+    <string name="InuArchiveMediaClearCopies">Delete the attachment copies for account %1$s (%2$s)? You will keep the messages, edit history and original files in Telegram folders. Deleted copies cannot be recovered.</string>
     <string name="InuArchiveMediaReview">Review</string>
     <string name="InuArchiveMediaFreeSpace">Free up space</string>
     <string name="InuArchiveMediaLater">Later</string>
@@ -750,15 +754,6 @@
     <string name="InuEditedMessageDateModeEdit">Edit date</string>
     <string name="InuEditedMessageDateModeSend">Send date</string>
     <string name="InuEditedMessageDateModeTelegram">Default</string>
-    <string name="InuEditFieldCaption">caption</string>
-    <string name="InuEditFieldEmoji">custom emoji</string>
-    <string name="InuEditFieldFormatting">formatting</string>
-    <string name="InuEditFieldLinkPreview">link preview</string>
-    <string name="InuEditFieldMedia">media</string>
-    <string name="InuEditFieldPoll">poll</string>
-    <string name="InuEditFieldSpoiler">spoiler</string>
-    <string name="InuEditFieldText">text</string>
-    <string name="InuEditFieldTimer">timer</string>
     <string name="InuEditHistory">Edit history</string>
     <string name="InuEditHistoryDiff">Highlight changes</string>
     <string name="InuEditHistoryDiffInfo">Underlines added words and strikes out removed ones in edit history</string>
@@ -2547,4 +2542,8 @@
     <string name="InuSearchFilterLinks">Links</string>
     <string name="InuSearchFilterStickers">Stickers</string>
     <string name="InuSearchRegex">Regex (.*)</string>
+    <string name="InuHiddenForumTopics">Hidden topics</string>
+    <string name="InuHideForumTopicsLocally">Hide locally</string>
+    <string name="InuShowAllHiddenForumTopics">Show all hidden topics</string>
+    <string name="InuForumTopicNumber">Topic %1$d</string>
 </resources>

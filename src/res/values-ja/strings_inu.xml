@@ -118,6 +118,7 @@
     <string name="InuAlwaysShowDownloads">ダウンロードボタン</string>
     <string name="InuAlwaysShowDownloadsInfo">チャット一覧のヘッダーにダウンロードボタンを常に表示します</string>
     <string name="InuAnimatedAvatars">アニメーションアバター</string>
+    <string name="InuSpringAnimations">スプリングアニメーション</string>
     <string name="InuAnimationSpeed">アニメーション速度</string>
     <string name="InuAnimationSpeedInfo">注：スプリングベースのアニメーション（ボトムシート、ポップアップ、一部の遷移）と一部のアニメーションは影響を受けません。</string>
     <string name="InuAnimationSpeedInstant">瞬時</string>
@@ -196,8 +197,10 @@
     <string name="InuArchiveLimitMobile">モバイルデータのサイズ上限</string>
     <string name="InuArchiveLimitWifi">Wi-Fiのサイズ上限</string>
     <string name="InuArchiveQuota">アーカイブのサイズ上限</string>
+    <string name="InuArchiveQuotaPause">一時停止</string>
+    <string name="InuArchiveQuotaPauseInfo">このアカウントの添付ファイルのコピーが %1$s に達すると、新しいコピーの作成を停止します。保存済みのファイル、メッセージ、編集履歴は引き続き利用できます。</string>
     <string name="InuArchiveQuotaOff">オフ</string>
-    <string name="InuArchiveQuotaInfo">このアカウントで保存した添付ファイルが上限を超えると、古いものから削除されます。メッセージとその本文はアーカイブに残ります。</string>
+    <string name="InuArchiveQuotaInfo">上限は各アカウントに個別に適用されます。上限を超えると、古い添付ファイルから順に完全に削除されます。メッセージと編集履歴はアーカイブに残ります。</string>
     <string name="InuArchiveMediaDeleteSelected">選択したファイルを削除しますか？アーカイブからも削除されます。</string>
     <string name="InuArchiveMediaPublic">公開グループとチャンネルでもダウンロード</string>
     <string name="InuArchiveMediaPublicInfo">デフォルトはオフ: 公開チャットは最も通信量を使います。端末にあるファイルはどちらでも保存されます</string>
@@ -368,7 +371,8 @@
     <string name="InuArchiveMediaCounting">計算中…</string>
     <string name="InuArchiveMediaNoAccess">アクセスできません</string>
     <string name="InuArchiveMediaPartialAccess">%1$s（一部のフォルダーにアクセスできません）</string>
-    <string name="InuArchiveMediaSpaceOffer">このアカウントの保存済み添付ファイルは %1$s を使用しています。内容を確認するか、空き容量を増やすためにファイルを選択してください。</string>
+    <string name="InuArchiveMediaSpaceOffer">このアカウントの添付ファイルのコピーは %1$s を使用しています。ファイルを確認するか、すべてのコピーを削除できます。</string>
+    <string name="InuArchiveMediaClearCopies">アカウント %1$s の添付ファイルのコピー（%2$s）を削除しますか？メッセージ、編集履歴、Telegram フォルダ内の元のファイルは残ります。削除したコピーは復元できません。</string>
     <string name="InuArchiveMediaReview">確認する</string>
     <string name="InuArchiveMediaFreeSpace">空き容量を増やす</string>
     <string name="InuArchiveMediaLater">後で</string>
@@ -744,15 +748,6 @@
     <string name="InuEditedMessageDateModeEdit">編集日時</string>
     <string name="InuEditedMessageDateModeSend">送信日時</string>
     <string name="InuEditedMessageDateModeTelegram">デフォルト</string>
-    <string name="InuEditFieldCaption">キャプション</string>
-    <string name="InuEditFieldEmoji">カスタム絵文字</string>
-    <string name="InuEditFieldFormatting">書式</string>
-    <string name="InuEditFieldLinkPreview">リンクプレビュー</string>
-    <string name="InuEditFieldMedia">メディア</string>
-    <string name="InuEditFieldPoll">投票</string>
-    <string name="InuEditFieldSpoiler">スポイラー</string>
-    <string name="InuEditFieldText">テキスト</string>
-    <string name="InuEditFieldTimer">タイマー</string>
     <string name="InuEditHistory">編集履歴</string>
     <string name="InuEditHistoryDiff">変更をハイライト</string>
     <string name="InuEditHistoryDiffInfo">編集履歴で追加された単語に下線、削除された単語に取り消し線を付けます</string>
@@ -2535,4 +2530,8 @@
     <string name="InuSearchFilterLinks">リンク</string>
     <string name="InuSearchFilterStickers">ステッカー</string>
     <string name="InuSearchRegex">正規表現 (.*)</string>
+    <string name="InuHiddenForumTopics">非表示のトピック</string>
+    <string name="InuHideForumTopicsLocally">この端末で非表示</string>
+    <string name="InuShowAllHiddenForumTopics">非表示のトピックをすべて表示</string>
+    <string name="InuForumTopicNumber">トピック %1$d</string>
 </resources>

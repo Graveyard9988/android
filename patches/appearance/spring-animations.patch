@@ -1,0 +1,53 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
+index 3384a459f0..6d0001fea0 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
+@@ -2007,7 +2007,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+                         interpolated = CubicBezierInterpolator.EASE_OUT_QUINT.getInterpolation(animationProgress);
+                     }
+                 } else {
+-                    interpolated = decelerateInterpolator.getInterpolation(animationProgress);
++                    interpolated = desu.inugram.helpers.theme.SpringMotion.select(decelerateInterpolator).getInterpolation(animationProgress);
+                 }
+                 if (open && !desu.inugram.helpers.theme.Material3NavigationAnimation.applyOpenFrame(ActionBarLayout.this, animationProgress, preview)) {
+                     float clampedInterpolated = MathUtils.clamp(interpolated, 0, 1);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
+index e63668ed6f..a4c1ffeb6f 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
+@@ -1097,6 +1097,9 @@ public class ActionBarPopupWindow extends PopupWindow {
+                     ObjectAnimator.ofFloat(content, "backScaleY", 0.0f, finalScaleY),
+                     ObjectAnimator.ofInt(content, "backAlpha", 0, 255));
+             windowAnimatorSet.setDuration(150 + 16 * visibleCount);
++            if (!desu.inugram.InuConfig.REDUCE_MENU_MOTION.getValue() && desu.inugram.helpers.theme.SpringMotion.enabled()) {
++                windowAnimatorSet.setInterpolator(desu.inugram.helpers.theme.SpringMotion.CURVE);
++            }
+             }
+             windowAnimatorSet.addListener(new AnimatorListenerAdapter() {
+                 @Override
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java
+index 6b854e0068..91f670da05 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java
+@@ -2036,7 +2036,8 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet, d
+                 currentSheetAnimation.setInterpolator(openInterpolator);
+             }
+             currentSheetAnimation.setStartDelay(waitingKeyboard ? 0 : 20);
+-            currentSheetAnimation.setInterpolator(openInterpolator);
++            currentSheetAnimation.setInterpolator(!transitionFromRight && openInterpolator == CubicBezierInterpolator.EASE_OUT_QUINT
++                    ? desu.inugram.helpers.theme.SpringMotion.select(openInterpolator) : openInterpolator);
+             int finalAccount = currentAccount;
+             notificationsLocker.lock();
+             currentSheetAnimation.addListener(new AnimatorListenerAdapter() {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
+index 98557fcd1a..78dfb9a8b7 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
+@@ -292,6 +292,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+     }
+ 
+     public void setSelected(boolean selected, boolean animated) {
++        isSelectedAnimator.setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(AnimatorUtils.DECELERATE_INTERPOLATOR));
+         isSelectedAnimator.setValue(selected, animated);
+         checkPlayAnimation(animated);
+         if (inu_v2) requestLayout();

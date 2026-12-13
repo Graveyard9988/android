@@ -3729,3 +3729,43 @@ message = "Match channel deletions to the correct history."
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-10T23:33:38+02:00"
 message = "Stop playback from system media controls and clear its notification."
+
+[patches."appearance/spring-animations.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-11T11:44:35+02:00"
+message = "Add optional spring motion to shared interface transitions."
+
+[patches."chat/ios-recording-transitions.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-11T12:37:34+02:00"
+message = "Coordinate recording transitions in the iOS input bar."
+
+[patches."dialogs/ignore-stale-dialog-diffs.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-11T15:14:29+02:00"
+message = "Ignore stale asynchronous dialog list updates."
+
+[patches."media/save-photo-albums-from-cache.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-11T16:08:28+02:00"
+message = "Save ordinary albums from the media cache."
+
+[patches."dialogs/preserve-local-folder-order.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-11T16:17:08+02:00"
+message = "Preserve local folder positions when syncing folder order."
+
+[patches."dialogs/allocate-folder-id-in-editor-account.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-11T17:40:30+02:00"
+message = "Allocate folder IDs for the editor account."
+
+[patches."dialogs/restore-chat-list-membership.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-12T09:28:42+02:00"
+message = "Restore joined and returning chats and update their order after sending."
+
+[patches."dialogs/hide-forum-topics.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-12T09:45:31+02:00"
+message = "Hide selected forum topics locally and let users restore them."

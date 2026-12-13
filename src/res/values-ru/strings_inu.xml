@@ -118,6 +118,7 @@
     <string name="InuAlwaysShowDownloads">Кнопка загрузок</string>
     <string name="InuAlwaysShowDownloadsInfo">Всегда показывать кнопку загрузок в шапке чатов</string>
     <string name="InuAnimatedAvatars">Анимированные аватары</string>
+    <string name="InuSpringAnimations">Пружинные анимации</string>
     <string name="InuAnimationSpeed">Скорость анимаций</string>
     <string name="InuAnimationSpeedInfo">Примечание: пружинные анимации (нижние шторки, всплывающие окна, некоторые переходы) и часть других анимаций не затрагиваются.</string>
     <string name="InuAnimationSpeedInstant">Мгновенно</string>
@@ -196,8 +197,10 @@
     <string name="InuArchiveLimitMobile">Лимит размера на мобильных данных</string>
     <string name="InuArchiveLimitWifi">Лимит размера по Wi-Fi</string>
     <string name="InuArchiveQuota">Лимит размера архива</string>
+    <string name="InuArchiveQuotaPause">Пауза</string>
+    <string name="InuArchiveQuotaPauseInfo">Когда копии вложений этого аккаунта займут %1$s, архив перестанет создавать новые. Сохранённые файлы, сообщения и история правок останутся доступны.</string>
     <string name="InuArchiveQuotaOff">Выключен</string>
-    <string name="InuArchiveQuotaInfo">Когда сохранённые вложения этого аккаунта занимают больше, самые старые удаляются. Сообщения и их текст остаются в архиве.</string>
+    <string name="InuArchiveQuotaInfo">Лимит действует для каждого аккаунта отдельно. При превышении старые вложения удаляются без возможности восстановления. Сообщения и история правок остаются в архиве.</string>
     <string name="InuArchiveMediaDeleteSelected">Удалить выбранные файлы? Они пропадут и из архива.</string>
     <string name="InuArchiveMediaPublic">Загружать в публичных группах и каналах</string>
     <string name="InuArchiveMediaPublicInfo">По умолчанию выключено: публичные чаты тратят больше всего трафика. Файлы, которые уже есть на устройстве, сохраняются в любом случае</string>
@@ -374,7 +377,8 @@
     <string name="InuArchiveMediaCounting">Подсчёт…</string>
     <string name="InuArchiveMediaNoAccess">Нет доступа</string>
     <string name="InuArchiveMediaPartialAccess">%1$s (некоторые папки недоступны)</string>
-    <string name="InuArchiveMediaSpaceOffer">Сохранённые вложения этого аккаунта занимают %1$s. Просмотрите их или выберите файлы, чтобы освободить место.</string>
+    <string name="InuArchiveMediaSpaceOffer">Копии вложений этого аккаунта занимают %1$s. Можно просмотреть файлы или удалить все копии.</string>
+    <string name="InuArchiveMediaClearCopies">Удалить копии вложений аккаунта %1$s (%2$s)? Сообщения, история правок и оригиналы в папках Telegram останутся. Восстановить удалённые копии будет невозможно.</string>
     <string name="InuArchiveMediaReview">Просмотреть</string>
     <string name="InuArchiveMediaFreeSpace">Освободить место</string>
     <string name="InuArchiveMediaLater">Позже</string>
@@ -752,15 +756,6 @@
     <string name="InuEditedMessageDateModeEdit">Дата изменения</string>
     <string name="InuEditedMessageDateModeSend">Дата отправки</string>
     <string name="InuEditedMessageDateModeTelegram">По умолчанию</string>
-    <string name="InuEditFieldCaption">подпись</string>
-    <string name="InuEditFieldEmoji">кастомные эмодзи</string>
-    <string name="InuEditFieldFormatting">форматирование</string>
-    <string name="InuEditFieldLinkPreview">превью ссылки</string>
-    <string name="InuEditFieldMedia">медиа</string>
-    <string name="InuEditFieldPoll">опрос</string>
-    <string name="InuEditFieldSpoiler">спойлер</string>
-    <string name="InuEditFieldText">текст</string>
-    <string name="InuEditFieldTimer">таймер</string>
     <string name="InuEditHistory">История редактирования</string>
     <string name="InuEditHistoryDiff">Подсвечивать изменения</string>
     <string name="InuEditHistoryDiffInfo">Подчёркивает добавленные слова и зачёркивает удалённые в истории правок</string>
@@ -2567,4 +2562,8 @@
     <string name="InuSearchFilterLinks">Ссылки</string>
     <string name="InuSearchFilterStickers">Стикеры</string>
     <string name="InuSearchRegex">Регулярное выражение (.*)</string>
+    <string name="InuHiddenForumTopics">Скрытые темы</string>
+    <string name="InuHideForumTopicsLocally">Скрыть локально</string>
+    <string name="InuShowAllHiddenForumTopics">Показать все скрытые темы</string>
+    <string name="InuForumTopicNumber">Тема %1$d</string>
 </resources>

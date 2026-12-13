@@ -49,7 +49,7 @@ object CacheStatsHelper {
                 scan(emptyList(), emptyList())
                 return@postRunnable
             }
-            val paths = runCatching { ArchiveStore.savedMediaPaths(db) }.onFailure { FileLog.e(it) }.getOrDefault(emptyList())
+            val paths = runCatching { ArchiveStore.externalMediaPaths(db) }.onFailure { FileLog.e(it) }.getOrDefault(emptyList())
             val rows = runCatching {
                 val deleted = InuDatabaseHelper.getTableStat(db, "inu_deleted_messages", "text", 250L)
                 val edits = InuDatabaseHelper.getTableStat(db, "inu_edit_history", "text", 150L)

@@ -124,17 +124,10 @@ abstract class MenuOrderActivity<I : MenuOrderItem> : SettingsPageActivity() {
         }
         infoText()?.let { items.add(UItem.asShadow(it)) }
         items.add(UItem.asHeader(LocaleController.getString(headerStringRes)))
+        val showActions = showsActionRow()
+        val builtIns = entries.filter { visibleMainRow(it, showActions) }
         // #if PLUGINS
         val kind = pluginActionKind
-        val showActions = kind == null || InuConfig.PLUGINS_ENABLED.value &&
-            renderedPluginRows.any { !PluginActions.isPinned(it.key) }
-        // #else
-        val showActions = false
-        // #endif
-        val builtIns = entries.filter {
-            !it.bottom && mainRowVisible(it) && it.item.isFeatureOn && (it.item.key != "actions" || showActions)
-        }
-        // #if PLUGINS
         val pinned = if (kind == null || !InuConfig.PLUGINS_ENABLED.value) {
             emptyList()
         } else {
@@ -201,37 +194,43 @@ abstract class MenuOrderActivity<I : MenuOrderItem> : SettingsPageActivity() {
         return id
     }
 
-    @Suppress("UNCHECKED_CAST")
-    protected fun applyReorder(items: List<UItem>, toBottom: Boolean) {
-        val byItem = entries.associateBy { it.item }
-        val reordered = items.mapNotNull { byItem[it.`object` as? I] }
-        val visible = entries.filter { it.bottom == toBottom && rowVisible(it) && isAvailable(it.item) }
-        if (reordered.size != visible.size) return
-        val next = reordered.iterator()
-        entries = entries.map { if (it in visible) next.next() else it }.toMutableList()
-        config.value = entries
-        previewCell?.let { refreshPreviewCell(it) }
-    }
-
-    @Suppress("UNCHECKED_CAST")
-    private fun applyMainReorder(items: List<UItem>) {
-        val reordered = items.mapNotNull { it.`object` as? I }
+    private fun showsActionRow(): Boolean {
         // #if PLUGINS
-        val showActions = pluginActionKind == null || InuConfig.PLUGINS_ENABLED.value &&
+        return pluginActionKind == null || InuConfig.PLUGINS_ENABLED.value &&
             renderedPluginRows.any { !PluginActions.isPinned(it.key) }
         // #else
-        val showActions = false
+        return false
         // #endif
-        val visible = entries.filter {
-            !it.bottom && mainRowVisible(it) && it.item.isFeatureOn && (it.item.key != "actions" || showActions)
+    }
+
+    private fun visibleMainRow(entry: MenuOrderEntry<I>, showActions: Boolean): Boolean =
+        !entry.bottom && mainRowVisible(entry) && entry.item.isFeatureOn && (entry.item.key != "actions" || showActions)
+
+    private inline fun reorderEntries(items: List<UItem>, visible: (MenuOrderEntry<I>) -> Boolean): Boolean {
+        val slots = entries.indices.filter { visible(entries[it]) }
+        val remaining = slots.associateByTo(HashMap<MenuOrderItem, MenuOrderEntry<I>>(slots.size), { entries[it].item }, { entries[it] })
+        val reordered = entries.toMutableList()
+        var next = 0
+        for (row in items) {
+            val item = row.`object` as? MenuOrderItem ?: continue
+            if (next >= slots.size) return false
+            reordered[slots[next++]] = remaining.remove(item) ?: return false
         }
-        if (reordered.size != visible.size) return
-        val byItem = entries.associateBy { it.item }
-        val reorderedEntries = reordered.mapNotNull(byItem::get).iterator()
-        entries = entries.map {
-            if (!it.bottom && it in visible) reorderedEntries.next() else it
-        }.toMutableList()
+        if (next != slots.size) return false
+        entries = reordered
         config.value = entries
+        return true
+    }
+
+    protected fun applyReorder(items: List<UItem>, toBottom: Boolean) {
+        if (reorderEntries(items) { it.bottom == toBottom && rowVisible(it) && isAvailable(it.item) }) {
+            previewCell?.let { refreshPreviewCell(it) }
+        }
+    }
+
+    private fun applyMainReorder(items: List<UItem>) {
+        val showActions = showsActionRow()
+        if (!reorderEntries(items) { visibleMainRow(it, showActions) }) return
         // #if PLUGINS
         val kind = pluginActionKind ?: return
         PluginActions.setMainOrder(kind, items.mapNotNull {

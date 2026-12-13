@@ -2,7 +2,6 @@ package desu.inugram.ui
 
 import android.content.Context
 import android.view.View
-import desu.inugram.InuHooks
 import desu.inugram.InuConfig
 import desu.inugram.SearchRegistry
 import desu.inugram.helpers.InuUtils
@@ -178,20 +177,16 @@ class BookmarksManagerActivity : SettingsPageActivity() {
         }
 
         val selected = if (tab == TAB_ALL) all else byTab.getValue(tab)
-        val shown = selected.filter { (dialogId, obj) ->
-            query.isEmpty() || (obj?.let(::titleOf) ?: dialogId.toString()).lowercase(Locale.getDefault()).contains(query)
-        }
-        if (shown.isEmpty()) {
-            items.add(UItem.asShadow(getString(R.string.InuBookmarksEmpty)))
-            return
-        }
-        for ((index, pair) in shown.withIndex()) {
-            val id = ROW_BASE + index
-            rows[id] = pair.first
-            val row = pair.second?.let { UItem.asProfileCell(it) } ?: UItem.asButton(id, pair.first.toString())
+        for ((dialogId, obj) in selected) {
+            if (query.isNotEmpty() && !(obj?.let(::titleOf) ?: dialogId.toString()).lowercase(Locale.getDefault()).contains(query)) continue
+
+            val id = ROW_BASE + rows.size
+            rows[id] = dialogId
+            val row = obj?.let { UItem.asProfileCell(it) } ?: UItem.asButton(id, dialogId.toString())
             row.id = id
             items.add(row)
         }
+        if (rows.isEmpty()) items.add(UItem.asShadow(getString(R.string.InuBookmarksEmpty)))
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
@@ -220,8 +215,7 @@ class BookmarksManagerActivity : SettingsPageActivity() {
         val dialogId = rows[item.id] ?: return false
         ItemOptions.makeOptions(this, view)
             .add(R.drawable.msg_delete, getString(R.string.Remove), true) {
-                if (!InuHooks.requireSlotReady(currentAccount)) return@add
-                for (id in BookmarksHelper.ids(currentAccount, dialogId)) BookmarksHelper.remove(currentAccount, dialogId, id)
+                if (!BookmarksHelper.removeForChat(currentAccount, dialogId)) return@add
                 listView?.adapter?.update(true)
             }
             .show()

@@ -29,6 +29,7 @@ import androidx.core.graphics.ColorUtils
 import desu.inugram.InuConfig
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import desu.inugram.helpers.dialogs.DrawerHelper
+import desu.inugram.helpers.theme.SpringMotion
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ActionBar.DrawerLayoutContainer
@@ -169,7 +170,7 @@ class DrawerSwipeController(private val host: DrawerLayoutContainer) {
         cancelCurrentAnimation()
         val animatorSet = AnimatorSet()
         animatorSet.playTogether(ObjectAnimator.ofFloat(this, DRAWER_POSITION, layout.measuredWidth.toFloat()))
-        animatorSet.interpolator = DecelerateInterpolator()
+        animatorSet.interpolator = SpringMotion.select(DecelerateInterpolator())
         animatorSet.duration = if (fast) maxOf((200f / layout.measuredWidth * (layout.measuredWidth - drawerPosition)).toInt(), 50).toLong() else 250L
         animatorSet.addListener(object : AnimatorListenerAdapter() {
             override fun onAnimationEnd(a: Animator) {
@@ -183,7 +184,7 @@ class DrawerSwipeController(private val host: DrawerLayoutContainer) {
     fun closeDrawer(fast: Boolean) {
         val layout = drawerLayout ?: return
         val duration = if (fast) maxOf((200f / layout.measuredWidth * drawerPosition).toInt(), 50).toLong() else 250L
-        animateClose(duration, DecelerateInterpolator())
+        animateClose(duration, SpringMotion.select(DecelerateInterpolator()))
     }
 
     // mirrors MDC MaterialSideContainerBackHelper

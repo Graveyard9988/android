@@ -53,16 +53,18 @@ object DeletedMessagesHelper {
     // entiny: with save-deleted on the row stays in messages_v2; this decision keeps or drops it
     @JvmStatic
     fun filterInChat(account: Int, dialogId: Long, ids: ArrayList<Int>, userInitiated: Boolean, lookup: (Int) -> MessageObject?): ArrayList<Int>? {
-        if (ids.isEmpty()) return null
-        // entiny: without the feature nothing is kept, so the whole-archive index load is pure waste here
-        if (isSaveDeletedEnabled() || userInitiated) ArchiveCache.ensureAccountLoaded(account)
+        if (ids.isEmpty() || !userInitiated && !isSaveDeletedEnabled()) return null
+        if (userInitiated) {
+            synchronized(ArchiveCache.cacheLock) { for (id in ids) ArchiveCache.forgetKept(account, dialogId, id) }
+            return null
+        }
+        ArchiveCache.ensureAccountLoaded(account)
         val now = System.currentTimeMillis() / 1000L
         var keptAny = false
         val result = ArrayList<Int>(ids.size)
         for (id in ids) {
             val owner = lookup(id)?.messageOwner
-            if (userInitiated) synchronized(ArchiveCache.cacheLock) { ArchiveCache.forgetKept(account, dialogId, id) }
-            if (!userInitiated && keepInChat(account, dialogId, owner, false)) {
+            if (keepInChat(account, dialogId, owner, false)) {
                 ArchiveCache.rememberKept(account, dialogId, id, now)
                 if (owner != null && DialogObject.isEncryptedDialog(dialogId)) {
                     owner.ttl = 0
@@ -81,10 +83,7 @@ object DeletedMessagesHelper {
     fun isKept(account: Int, dialogId: Long, msgId: Int): Boolean {
         if (!isSaveDeletedEnabled() && !InuConfig.SAVE_TIMED_MESSAGES.value && !InuConfig.SAVE_SELF_DESTRUCT_TEXT.value) return false
         ArchiveCache.ensureAccountLoaded(account)
-        if (!InuHooks.isSlotReady(account)) return false
-        return synchronized(ArchiveCache.cacheLock) {
-            InuHooks.isSlotReady(account) && ArchiveCache.deletedMessageIds.get(account.toLong())?.get(dialogId)?.contains(msgId) == true
-        }
+        return ArchiveCache.isKept(account, dialogId, msgId)
     }
 
     @Volatile
@@ -206,7 +205,8 @@ object DeletedMessagesHelper {
         val was = ArchiveStore.isDeletedMessageArchived(db, dialogId, message.id)
         if (was && userInitiated) {
             ArchiveStore.deleteDeletedMessageEntries(db, dialogId, listOf(message.id))
-            KeptMedia.release(account, db)
+            ArchiveCache.forgetKept(account, dialogId, message.id)
+            KeptMedia.releaseSoon(account, InuHooks.slotGeneration(account))
             return false
         }
         val archived = was || archiveMessage(db, account, dialogId, message)
@@ -217,7 +217,8 @@ object DeletedMessagesHelper {
     @JvmStatic
     fun idsToDelete(ids: String, messages: ArrayList<Int>, kept: ArrayList<Int>?): String {
         if (kept.isNullOrEmpty()) return ids
-        val rest = messages.filter { it !in kept }
+        val keptIds = if (kept.size < 8) kept else kept.toHashSet()
+        val rest = messages.filter { it !in keptIds }
         return if (rest.isEmpty()) "0" else rest.joinToString(",")
     }
 
@@ -248,12 +249,13 @@ object DeletedMessagesHelper {
         }
         ArchiveStore.saveDeletedMessage(db, dialogId, msgId, fromId, text, date, deletedAt, savedPath, message)
         ArchiveCache.rememberKept(account, dialogId, msgId, deletedAt.toLong())
-        if (hasArchivableMedia(message)) KeptMedia.protect(account, db, dialogId, msgId, message)
+        val hasMedia = hasArchivableMedia(message)
+        if (hasMedia) KeptMedia.protect(account, db, dialogId, msgId, message)
         if (savedPath != null) {
             ArchiveCache.rememberDeletedMediaPath(account, dialogId, msgId, savedPath)
             return
         }
-        if (!hasArchivableMedia(message)) return
+        if (!hasMedia) return
         ArchiveStore.putMediaTask(db, dialogId, msgId)
         saveMedia(account, dialogId, msgId, message)
     }
@@ -274,20 +276,17 @@ object DeletedMessagesHelper {
                 synchronized(ArchiveCache.cacheLock) {
                     if (InuHooks.isCurrentSlot(account, generation)) ArchiveCache.rememberDeletedMediaPath(account, dialogId, msgId, copied)
                 }
-                File(copied).takeIf(ArchiveMediaHelper::isTelegramMediaFile)?.let { KeptMedia.recordPath(account, copyDb, dialogId, msgId, it) }
-                ArchiveQuota.schedule(account, generation)
+                File(copied).takeIf(ArchiveMediaHelper::isTelegramMediaFile)?.let {
+                    KeptMedia.recordPath(account, copyDb, dialogId, msgId, it)
+                    ArchiveQuota.schedule(account, generation)
+                }
             }
             stored
         }
         val mediaCopy = ArchiveMediaHelper.planMediaCopy(account, message, ArchiveScope.Kind.DELETED)
         if (mediaCopy != null) {
             ArchiveMediaHelper.keepOrCopy(account, key, mediaCopy, store, generation)
-        } else if (!ArchiveMediaHelper.fetchThenStore(
-                account, key, message, store,
-                wanted = { db -> ArchiveStore.hasMediaTask(db, dialogId, msgId) },
-                onStart = { db -> ArchiveStore.bumpMediaTask(db, dialogId, msgId) },
-                generation = generation,
-            )) {
+        } else if (!ArchiveMediaHelper.fetchThenStore(account, key, message, store, generation)) {
             val storage = MessagesStorage.getInstance(account)
             storage.storageQueue.postRunnable {
                 if (InuHooks.isCurrentSlot(account, generation)) storage.database?.let { ArchiveStore.deleteMediaTask(it, dialogId, msgId) }
@@ -302,30 +301,29 @@ object DeletedMessagesHelper {
     fun resumePendingMedia(account: Int, db: SQLiteDatabase) =
         resumePendingMedia(account, db, InuHooks.slotGeneration(account))
 
-    internal fun resumePendingMedia(account: Int, db: SQLiteDatabase, generation: Long) {
-        if (!isSaveDeletedEnabled()) return
-        var after = 0L
-        while (InuHooks.isCurrentSlot(account, generation)) {
-            val tasks = try {
-                ArchiveStore.loadMediaTasks(db, MEDIA_TASK_PAGE, after)
-            } catch (e: Throwable) {
-                return
+    internal fun resumePendingMedia(account: Int, db: SQLiteDatabase, generation: Long, after: Long = 0L) {
+        if (!isSaveDeletedEnabled() || !InuHooks.isCurrentSlot(account, generation)) return
+        val tasks = runCatching { ArchiveStore.loadMediaTasks(db, MEDIA_TASK_PAGE, after) }.getOrElse { return }
+        for (task in tasks) {
+            if (!InuHooks.isCurrentSlot(account, generation)) return
+            val message = task.message
+            if (message == null || task.attempts >= MAX_MEDIA_ATTEMPTS || !hasArchivableMedia(message) ||
+                task.mediaPath?.let { ArchiveMediaHelper.isUsable(File(it), message) } == true
+            ) {
+                ArchiveStore.deleteMediaTask(db, task.dialogId, task.msgId)
+                continue
             }
-            for (task in tasks) {
-                if (!InuHooks.isCurrentSlot(account, generation)) return
-                after = task.rowId
-                val message = task.message
-                val done = message == null || task.attempts >= MAX_MEDIA_ATTEMPTS || !hasArchivableMedia(message) ||
-                    task.mediaPath?.let { ArchiveMediaHelper.isUsable(File(it), message) } == true
-                if (done) {
-                    ArchiveStore.deleteMediaTask(db, task.dialogId, task.msgId)
-                    continue
-                }
-                message!!.id = task.msgId
-                message.dialog_id = task.dialogId
-                saveMedia(account, task.dialogId, task.msgId, message, generation)
+            message.id = task.msgId
+            message.dialog_id = task.dialogId
+            saveMedia(account, task.dialogId, task.msgId, message, generation)
+        }
+        if (tasks.size < MEDIA_TASK_PAGE) return
+        val last = tasks.last().rowId
+        ArchiveMediaHelper.afterMediaBatch(account, generation) {
+            val storage = MessagesStorage.getInstance(account)
+            storage.storageQueue.postRunnable {
+                if (storage.database === db) resumePendingMedia(account, db, generation, last)
             }
-            if (tasks.size < MEDIA_TASK_PAGE) return
         }
     }
 
@@ -351,23 +349,22 @@ object DeletedMessagesHelper {
     fun purgeInStorage(account: Int, storage: MessagesStorage, db: SQLiteDatabase, dialogId: Long, msgIds: List<Int>) =
         purgeInStorage(account, storage, db, dialogId, msgIds, InuHooks.slotGeneration(account))
 
-    internal fun purgeInStorage(account: Int, storage: MessagesStorage, db: SQLiteDatabase, dialogId: Long, msgIds: List<Int>, generation: Long) {
+    internal fun purgeInStorage(account: Int, storage: MessagesStorage, db: SQLiteDatabase, dialogId: Long, msgIds: List<Int>, generation: Long, releaseMedia: Boolean = true) {
         if (msgIds.isEmpty() || !InuHooks.isCurrentSlot(account, generation)) return
         ArchiveStore.deleteDeletedMessageEntries(db, dialogId, msgIds)
-        KeptMedia.release(account, db)
+        if (releaseMedia) KeptMedia.release(account, db)
         ArchiveStore.deleteSavedMessages(db, dialogId, msgIds)
         if (!InuHooks.isCurrentSlot(account, generation)) return
+        synchronized(ArchiveCache.cacheLock) {
+            if (!InuHooks.isCurrentSlot(account, generation)) return
+            for (msgId in msgIds) {
+                ArchiveCache.forgetKept(account, dialogId, msgId)
+            }
+        }
         val channelId = ArchiveCache.getChannelId(account, dialogId)
         storage.updateDialogsWithDeletedMessages(dialogId, channelId, ArrayList(msgIds), null)
         AndroidUtilities.runOnUIThread {
             if (!InuHooks.isCurrentSlot(account, generation)) return@runOnUIThread
-            synchronized(ArchiveCache.cacheLock) {
-                val mediaPaths = ArchiveCache.deletedMessageMediaPaths.get(account.toLong())?.get(dialogId)
-                for (msgId in msgIds) {
-                    ArchiveCache.forgetKept(account, dialogId, msgId)
-                    mediaPaths?.remove(msgId.toLong())
-                }
-            }
             val controller = MessagesController.getInstance(account)
             val idSet = msgIds.toHashSet()
             for (msgId in msgIds) {
@@ -421,9 +418,7 @@ object DeletedMessagesHelper {
     @JvmStatic
     fun getDeletedDate(account: Int, dialogId: Long, msgId: Int): Long {
         ArchiveCache.ensureAccountLoaded(account)
-        return synchronized(ArchiveCache.cacheLock) {
-            ArchiveCache.deletedMessageIds.get(account.toLong())?.get(dialogId)?.dateOf(msgId) ?: 0L
-        }
+        return ArchiveCache.deletedDate(account, dialogId, msgId)
     }
 
     @JvmStatic

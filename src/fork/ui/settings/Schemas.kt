@@ -1326,6 +1326,7 @@ object Schemas {
             )
         }
         section(R.string.InuMotion, R.string.InuAnimationSpeedInfo) {
+            toggle(InuConfig.SPRING_ANIMATIONS, R.string.InuSpringAnimations)
             toggle(InuConfig.DISABLE_SCRIM_BLUR, R.string.InuDisableScrimBlur, R.string.InuDisableScrimBlurInfo, onChange = { page, _ -> page.refresh() })
             slider(
                 InuConfig.SCRIM_BLUR_STRENGTH, R.string.InuScrimBlurStrength, 20f, 150f, 5f,

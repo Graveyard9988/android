@@ -57,15 +57,19 @@ class Md3PlayerColors private constructor(val dark: Boolean, private val c: IntA
     }
 
     companion object {
+        private val palettes = LruCache<Long, Md3PlayerColors>(8)
+
         @JvmStatic
         fun fromSeed(seed: Int, dark: Boolean): Md3PlayerColors {
+            val key = (seed.toLong() shl 1) + if (dark) 1L else 0L
+            palettes.get(key)?.let { return it }
             val hue = Hct.fromInt(seed).hue
             fun tone(chroma: Double, t: Double): Int = Hct.from(hue, chroma, t).toInt()
             val p = 36.0
             val s = 16.0
             val n = 6.0
             val nv = 8.0
-            return if (dark) {
+            val palette = if (dark) {
                 Md3PlayerColors(true, intArrayOf(
                     tone(n, 6.0), tone(n, 10.0), tone(n, 12.0), tone(n, 17.0),
                     tone(n, 90.0), tone(nv, 80.0), tone(nv, 30.0),
@@ -80,6 +84,8 @@ class Md3PlayerColors private constructor(val dark: Boolean, private val c: IntA
                     tone(s, 90.0), tone(s, 10.0),
                 ))
             }
+            palettes.put(key, palette)
+            return palette
         }
 
         @JvmStatic
@@ -125,10 +131,11 @@ class Md3PlayerColors private constructor(val dark: Boolean, private val c: IntA
                 var best = fallback
                 var bestScore = Double.NEGATIVE_INFINITY
                 for (swatch in swatches) {
-                    val hct = Hct.fromInt(swatch.rgb)
                     val proportion = swatch.population / total
-                    if (hct.chroma < 5.0 || proportion < 0.01f) continue
-                    val chromaScore = (hct.chroma - 48.0) * if (hct.chroma < 48.0) 0.1 else 0.3
+                    if (proportion < 0.01f) continue
+                    val chroma = Hct.fromInt(swatch.rgb).chroma
+                    if (chroma < 5.0) continue
+                    val chromaScore = (chroma - 48.0) * if (chroma < 48.0) 0.1 else 0.3
                     val score = proportion * 100.0 * 0.7 + chromaScore
                     if (score > bestScore) {
                         bestScore = score

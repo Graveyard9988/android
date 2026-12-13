@@ -178,7 +178,7 @@ object IconPackHelper {
 
     fun isIconPackFileName(name: String) = name.endsWith(EXTENSION, ignoreCase = true)
 
-    private class ImportPreview(val info: PackInfo, val iconCount: Int, val icons: List<Drawable>)
+    private class ImportPreview(val id: String, val name: String, val author: String, val iconCount: Int, val icons: List<Drawable>)
 
     fun startImportFromUri(fragment: BaseFragment, uri: Uri, onInstalled: (() -> Unit)?) {
         Utilities.globalQueue.postRunnable {
@@ -220,13 +220,13 @@ object IconPackHelper {
     fun startImportFromFile(fragment: BaseFragment, file: File, onInstalled: (() -> Unit)? = null) {
         Utilities.globalQueue.postRunnable {
             val preview = try {
-                IconPack.open(file).use { ImportPreview(PackInfo(it.id, it.name, it.author, false, emptyList()), it.iconCount, loadPreviewIcons(it, PREVIEW_ICONS, PREVIEW_COLUMNS * PREVIEW_ROWS)) }
+                IconPack.open(file).use { ImportPreview(it.id, it.name, it.author, it.iconCount, loadPreviewIcons(it, PREVIEW_ICONS, PREVIEW_COLUMNS * PREVIEW_ROWS)) }
             } catch (e: Exception) {
                 FileLog.e("$TAG: invalid pack ${file.name}", e)
                 null
             }
             AndroidUtilities.runOnUIThread {
-                if (preview == null || preview.info.id in bundledIds) {
+                if (preview == null || preview.id in bundledIds) {
                     BulletinFactory.of(fragment).createErrorBulletin(LocaleController.getString(R.string.InuIconPackInvalid)).show()
                     return@runOnUIThread
                 }
@@ -237,13 +237,11 @@ object IconPackHelper {
 
     private fun loadPreviewIcons(pack: IconPack, preferred: List<String>, count: Int): List<Drawable> {
         val context = ApplicationLoader.applicationContext
-        val names = (preferred.filter { it in pack.iconNames } + pack.iconNames.sorted()).distinct()
-        return names.asSequence()
-            .map { context.resources.getIdentifier(it, "drawable", context.packageName) }
-            .filter { it != 0 }
-            .mapNotNull { pack.loadDrawable(context.resources, it, 0, null) }
-            .take(count)
-            .toList()
+        val names = preferred.asSequence().filter { it in pack.iconNames } + pack.iconNames.asSequence().sorted()
+        return names.distinct().mapNotNull { name ->
+            val id = context.resources.getIdentifier(name, "drawable", context.packageName)
+            if (id == 0) null else pack.loadDrawable(context.resources, id, 0, null)
+        }.take(count).toList()
     }
 
     // app context resources give stock icons, activity ones are replaced by the active packs
@@ -257,16 +255,15 @@ object IconPackHelper {
 
     private fun showInstallConfirm(fragment: BaseFragment, file: File, preview: ImportPreview, onInstalled: (() -> Unit)?) {
         val ctx = fragment.parentActivity ?: return
-        val info = preview.info
         val details = LocaleHelper.formatPluralString(R.plurals.InuIconPackIcons, preview.iconCount)
         val builder = AlertDialog.Builder(ctx, fragment.resourceProvider)
-            .setTitle(info.name)
-            .setMessage(if (info.author.isEmpty()) details else InuUtils.linkUsernames(LocaleController.formatString(R.string.InuIconPackByAuthor, info.author, details)) {
+            .setTitle(preview.name)
+            .setMessage(if (preview.author.isEmpty()) details else InuUtils.linkUsernames(LocaleController.formatString(R.string.InuIconPackByAuthor, preview.author, details)) {
                 fragment.dismissCurrentDialog()
                 fragment.messagesController.openByUserName(it, fragment, 0)
             })
             .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
-            .setPositiveButton(LocaleController.getString(R.string.InuIconPackInstall)) { _, _ -> install(fragment, file, info.id, onInstalled) }
+            .setPositiveButton(LocaleController.getString(R.string.InuIconPackInstall)) { _, _ -> install(fragment, file, preview.id, onInstalled) }
         if (preview.icons.isNotEmpty()) builder.setView(createPreviewGrid(ctx, preview.icons, fragment.getThemedColor(Theme.key_dialogIcon)))
         fragment.showDialog(builder.create())
     }

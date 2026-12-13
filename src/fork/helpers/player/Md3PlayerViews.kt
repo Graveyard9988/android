@@ -429,6 +429,15 @@ class Md3RingPlayButton(context: Context, radiusDp: Float, strokeDp: Float, icon
         removeCallbacks(waveFrame)
     }
 
+    private object RingDirections {
+        const val STEP = 3
+        val x = FloatArray(360 / STEP) { cos(Math.toRadians((it * STEP - 90).toDouble())).toFloat() }
+        val y = FloatArray(360 / STEP) { sin(Math.toRadians((it * STEP - 90).toDouble())).toFloat() }
+    }
+
+    private fun radiusAt(degrees: Float): Float =
+        if (amplitude == 0f) radius else radius + amplitude * sin(waves * Math.toRadians(degrees.toDouble()) - phase).toFloat()
+
     override fun onDraw(canvas: Canvas) {
         val now = SystemClock.elapsedRealtime()
         val dt = if (lastFrame == 0L) 0.016f else min(0.05f, (now - lastFrame) / 1000f)
@@ -446,24 +455,17 @@ class Md3RingPlayButton(context: Context, radiusDp: Float, strokeDp: Float, icon
         val sweep = 360f * progress
         if (sweep > 0.5f) {
             path.rewind()
-            var deg = 0f
-            var first = true
-            while (true) {
-                val last = deg >= sweep
-                val d = if (last) sweep else deg
-                val th = Math.toRadians((d - 90f).toDouble())
-                val r = radius + amplitude * sin(waves * Math.toRadians(d.toDouble()) - phase).toFloat()
-                val x = cx + r * cos(th).toFloat()
-                val y = cy + r * sin(th).toFloat()
-                if (first) {
-                    path.moveTo(x, y)
-                    first = false
-                } else {
-                    path.lineTo(x, y)
-                }
-                if (last) break
-                deg += 3f
+            for (i in RingDirections.x.indices) {
+                val degrees = (i * RingDirections.STEP).toFloat()
+                if (degrees >= sweep) break
+                val r = radiusAt(degrees)
+                val x = cx + r * RingDirections.x[i]
+                val y = cy + r * RingDirections.y[i]
+                if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
             }
+            val end = Math.toRadians((sweep - 90f).toDouble())
+            val r = radiusAt(sweep)
+            path.lineTo(cx + r * cos(end).toFloat(), cy + r * sin(end).toFloat())
             ringPaint.color = ringColor
             canvas.drawPath(path, ringPaint)
         }
@@ -626,24 +628,21 @@ class Md3WavySeekBar(context: Context) : View(context) {
         val x = left + p * (right - left)
         val gap = dp(6f).toFloat()
         val waveEnd = x - gap - thumbW / 2f
-        val lambda = dp(34f).toFloat()
-        val step = dp(2f).toFloat()
         if (waveEnd > left) {
             path.rewind()
-            var px = left
-            var first = true
-            while (true) {
-                val last = px >= waveEnd
-                val cx = if (last) waveEnd else px
-                val y = cy + amplitude * sin(TAU * cx / lambda - phase)
-                if (first) {
-                    path.moveTo(cx, y)
-                    first = false
-                } else {
-                    path.lineTo(cx, y)
-                }
-                if (last) break
-                px += step
+            if (amplitude == 0f) {
+                path.moveTo(left, cy)
+                path.lineTo(waveEnd, cy)
+            } else {
+                val lambda = dp(34f).toFloat()
+                val step = dp(2f).toFloat()
+                fun yAt(px: Float) = cy + amplitude * sin(TAU * px / lambda - phase)
+                var px = left
+                path.moveTo(px, yAt(px))
+                do {
+                    px = min(px + step, waveEnd)
+                    path.lineTo(px, yAt(px))
+                } while (px < waveEnd)
             }
             canvas.drawPath(path, wavePaint)
         }

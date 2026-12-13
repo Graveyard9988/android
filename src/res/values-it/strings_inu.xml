@@ -119,6 +119,7 @@
     <string name="InuAlwaysShowDownloads">Pulsante download</string>
     <string name="InuAlwaysShowDownloadsInfo">Mostra sempre il pulsante dei download nell\'intestazione delle chat</string>
     <string name="InuAnimatedAvatars">Avatar animati</string>
+    <string name="InuSpringAnimations">Animazioni a molla</string>
     <string name="InuAnimationSpeed">Velocità delle animazioni</string>
     <string name="InuAnimationSpeedInfo">Nota: le animazioni basate su molle (pannelli inferiori, popup, alcune transizioni) e altre animazioni non sono interessate.</string>
     <string name="InuAnimationSpeedInstant">Istantanea</string>
@@ -197,8 +198,10 @@
     <string name="InuArchiveLimitMobile">Limite di dimensione con dati mobili</string>
     <string name="InuArchiveLimitWifi">Limite di dimensione con Wi-Fi</string>
     <string name="InuArchiveQuota">Limite di dimensione dell\'archivio</string>
+    <string name="InuArchiveQuotaPause">Pausa</string>
+    <string name="InuArchiveQuotaPauseInfo">Quando le copie degli allegati di questo account occupano %1$s, l’archivio smette di crearne di nuove. I file salvati, i messaggi e la cronologia delle modifiche restano disponibili.</string>
     <string name="InuArchiveQuotaOff">Disattivato</string>
-    <string name="InuArchiveQuotaInfo">Quando gli allegati salvati di questo account occupano di più, vengono rimossi i più vecchi. I messaggi e il loro testo restano nell\'archivio.</string>
+    <string name="InuArchiveQuotaInfo">Il limite si applica separatamente a ciascun account. Se viene superato, gli allegati più vecchi vengono eliminati definitivamente. I messaggi e la cronologia delle modifiche restano disponibili.</string>
     <string name="InuArchiveMediaDeleteSelected">Eliminare i file selezionati? Verranno rimossi anche dall’archivio.</string>
     <string name="InuArchiveMediaPublic">Scarica nei gruppi e canali pubblici</string>
     <string name="InuArchiveMediaPublicInfo">Disattivato per impostazione predefinita: le chat pubbliche consumano più dati. I file già sul dispositivo vengono salvati comunque</string>
@@ -375,7 +378,8 @@
     <string name="InuArchiveMediaCounting">Calcolo in corso…</string>
     <string name="InuArchiveMediaNoAccess">Accesso non disponibile</string>
     <string name="InuArchiveMediaPartialAccess">%1$s (alcune cartelle non sono accessibili)</string>
-    <string name="InuArchiveMediaSpaceOffer">Gli allegati salvati di questo account occupano %1$s. Esaminali o seleziona i file per liberare spazio.</string>
+    <string name="InuArchiveMediaSpaceOffer">Le copie degli allegati di questo account occupano %1$s. Puoi controllare i file o eliminare tutte le copie.</string>
+    <string name="InuArchiveMediaClearCopies">Eliminare le copie degli allegati dell’account %1$s (%2$s)? I messaggi, la cronologia delle modifiche e gli originali nelle cartelle di Telegram rimarranno disponibili. Non potrai recuperare le copie eliminate.</string>
     <string name="InuArchiveMediaReview">Esamina</string>
     <string name="InuArchiveMediaFreeSpace">Libera spazio</string>
     <string name="InuArchiveMediaLater">Più tardi</string>
@@ -761,15 +765,6 @@ Sistema: %6$s
     <string name="InuEditedMessageDateModeEdit">Data di modifica</string>
     <string name="InuEditedMessageDateModeSend">Data di invio</string>
     <string name="InuEditedMessageDateModeTelegram">Predefinito</string>
-    <string name="InuEditFieldCaption">didascalia</string>
-    <string name="InuEditFieldEmoji">emoji personalizzata</string>
-    <string name="InuEditFieldFormatting">formattazione</string>
-    <string name="InuEditFieldLinkPreview">anteprima del link</string>
-    <string name="InuEditFieldMedia">media</string>
-    <string name="InuEditFieldPoll">sondaggio</string>
-    <string name="InuEditFieldSpoiler">contenuto nascosto</string>
-    <string name="InuEditFieldText">testo</string>
-    <string name="InuEditFieldTimer">timer</string>
     <string name="InuEditHistory">Cronologia delle modifiche</string>
     <string name="InuEditHistoryDiff">Evidenzia le modifiche</string>
     <string name="InuEditHistoryDiffInfo">Sottolinea le parole aggiunte e barra quelle rimosse nella cronologia delle modifiche</string>
@@ -2572,4 +2567,8 @@ Anche concedendoli, un plugin può comunque:</string>
     <string name="InuSearchFilterLinks">Link</string>
     <string name="InuSearchFilterStickers">Sticker</string>
     <string name="InuSearchRegex">Espressione regolare (.*)</string>
+    <string name="InuHiddenForumTopics">Argomenti nascosti</string>
+    <string name="InuHideForumTopicsLocally">Nascondi localmente</string>
+    <string name="InuShowAllHiddenForumTopics">Mostra tutti gli argomenti nascosti</string>
+    <string name="InuForumTopicNumber">Argomento %1$d</string>
 </resources>

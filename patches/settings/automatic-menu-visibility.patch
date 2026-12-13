@@ -438,10 +438,10 @@ index 5ea17379b1..5ed4a11f64 100644
          if (text != null) {
              item.textView.setText(text);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index d44c77c5fb..801ae40e85 100644
+index e3f0537429..7e850e7d16 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -10592,9 +10592,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -10593,9 +10593,11 @@ public class ChatActivity extends BaseFragment implements
      private void showSidebarMenu(View button) {
          if (headerItem == null || topicsPanel == null) return;
          headerItem.prepareSubMenu();

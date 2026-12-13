@@ -56,7 +56,6 @@ object ProfileSettingsHelper {
     @JvmStatic
     fun reorder(items: MutableList<UItem>, from: Int) {
         if (from < 0 || from >= items.size) return
-        val head = ArrayList(items.subList(0, from))
         val rows = ArrayList<UItem>(items.size - from)
         for (i in from until items.size) {
             val it = items[i]
@@ -79,13 +78,10 @@ object ProfileSettingsHelper {
             rebuilt.add(row)
             lastGroup = group
         }
-        if (rebuilt.isNotEmpty() && lastGroup != -1 &&
-            rebuilt[rebuilt.size - 1].viewType != UniversalAdapter.VIEW_TYPE_SHADOW
-        ) {
+        if (lastGroup >= 0 && rebuilt.last().viewType != UniversalAdapter.VIEW_TYPE_SHADOW) {
             rebuilt.add(UItem.asShadow(null))
         }
-        items.clear()
-        items.addAll(head)
+        items.subList(from, items.size).clear()
         items.addAll(rebuilt)
     }
 

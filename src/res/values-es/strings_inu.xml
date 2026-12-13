@@ -119,6 +119,7 @@
     <string name="InuAlwaysShowDownloads">Botón de descargas</string>
     <string name="InuAlwaysShowDownloadsInfo">Mostrar siempre el botón de descargas en el encabezado de chats</string>
     <string name="InuAnimatedAvatars">Avatares animados</string>
+    <string name="InuSpringAnimations">Animaciones de resorte</string>
     <string name="InuAnimationSpeed">Velocidad de animación</string>
     <string name="InuAnimationSpeedInfo">Nota: las animaciones basadas en resortes y algunas otras no se ven afectadas.</string>
     <string name="InuAnimationSpeedInstant">Instantánea</string>
@@ -197,8 +198,10 @@
     <string name="InuArchiveLimitMobile">Límite de tamaño con datos móviles</string>
     <string name="InuArchiveLimitWifi">Límite de tamaño con Wi-Fi</string>
     <string name="InuArchiveQuota">Límite de tamaño del archivo</string>
+    <string name="InuArchiveQuotaPause">Pausa</string>
+    <string name="InuArchiveQuotaPauseInfo">Al llegar a %1$s por cuenta, el archivo dejará de crear copias de adjuntos. Se conservarán los archivos guardados, los mensajes y el historial de ediciones.</string>
     <string name="InuArchiveQuotaOff">Desactivado</string>
-    <string name="InuArchiveQuotaInfo">Cuando los adjuntos guardados de esta cuenta ocupan más, se eliminan los más antiguos. Los mensajes y su texto se quedan en el archivo.</string>
+    <string name="InuArchiveQuotaInfo">El límite se aplica por separado a cada cuenta. Al superarlo, se eliminan definitivamente los adjuntos más antiguos. Los mensajes y el historial de ediciones se conservan en el archivo.</string>
     <string name="InuArchiveMediaDeleteSelected">¿Eliminar los archivos seleccionados? También se eliminarán del archivo.</string>
     <string name="InuArchiveMediaPublic">Descargar en grupos y canales públicos</string>
     <string name="InuArchiveMediaPublicInfo">Desactivado por defecto: los chats públicos gastan más datos. Los archivos que ya están en el dispositivo se guardan igualmente</string>
@@ -375,7 +378,8 @@
     <string name="InuArchiveMediaCounting">Calculando…</string>
     <string name="InuArchiveMediaNoAccess">Sin acceso</string>
     <string name="InuArchiveMediaPartialAccess">%1$s (algunas carpetas son inaccesibles)</string>
-    <string name="InuArchiveMediaSpaceOffer">Los archivos adjuntos guardados de esta cuenta ocupan %1$s. Revísalos o selecciona archivos para liberar espacio.</string>
+    <string name="InuArchiveMediaSpaceOffer">Las copias de adjuntos de esta cuenta ocupan %1$s. Puedes revisar los archivos o borrar todas las copias.</string>
+    <string name="InuArchiveMediaClearCopies">¿Borrar las copias de adjuntos de la cuenta %1$s (%2$s)? Se conservarán los mensajes, el historial de ediciones y los originales en las carpetas de Telegram. No podrás recuperar las copias borradas.</string>
     <string name="InuArchiveMediaReview">Revisar</string>
     <string name="InuArchiveMediaFreeSpace">Liberar espacio</string>
     <string name="InuArchiveMediaLater">Más tarde</string>
@@ -761,15 +765,6 @@ Sistema: %6$s
     <string name="InuEditedMessageDateModeEdit">Fecha de edición</string>
     <string name="InuEditedMessageDateModeSend">Fecha de envío</string>
     <string name="InuEditedMessageDateModeTelegram">Predeterminado</string>
-    <string name="InuEditFieldCaption">leyenda</string>
-    <string name="InuEditFieldEmoji">emoji personalizado</string>
-    <string name="InuEditFieldFormatting">formato</string>
-    <string name="InuEditFieldLinkPreview">vista previa del enlace</string>
-    <string name="InuEditFieldMedia">multimedia</string>
-    <string name="InuEditFieldPoll">encuesta</string>
-    <string name="InuEditFieldSpoiler">contenido oculto</string>
-    <string name="InuEditFieldText">texto</string>
-    <string name="InuEditFieldTimer">temporizador</string>
     <string name="InuEditHistory">Historial de ediciones</string>
     <string name="InuEditHistoryDiff">Resaltar cambios</string>
     <string name="InuEditHistoryDiffInfo">Subraya las palabras añadidas y tacha las eliminadas en el historial de ediciones</string>
@@ -2571,4 +2566,8 @@ Aunque los concedas, un plugin todavía puede:</string>
     <string name="InuSearchFilterLinks">Enlaces</string>
     <string name="InuSearchFilterStickers">Pegatinas</string>
     <string name="InuSearchRegex">Expresión regular (.*)</string>
+    <string name="InuHiddenForumTopics">Temas ocultos</string>
+    <string name="InuHideForumTopicsLocally">Ocultar localmente</string>
+    <string name="InuShowAllHiddenForumTopics">Mostrar todos los temas ocultos</string>
+    <string name="InuForumTopicNumber">Tema %1$d</string>
 </resources>

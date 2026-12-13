@@ -1,6 +1,5 @@
 package desu.inugram.helpers.archive
 
-import androidx.collection.LongSparseArray
 import desu.inugram.InuConfig
 import desu.inugram.InuHooks
 import org.telegram.SQLite.SQLiteDatabase
@@ -16,7 +15,12 @@ import org.telegram.ui.Components.BulletinFactory
 
 object EditHistoryHelper {
     private const val TAG = "EditHistoryHelper"
-    private const val MAX_EDIT_CACHE_DIALOGS = 64
+    private data class Pending(val account: Int, val generation: Long, val dialogId: Long, val msgId: Int, val date: Long)
+    private val pending = HashSet<Pending>()
+
+    internal fun invalidateSlot(account: Int) {
+        synchronized(ArchiveCache.cacheLock) { pending.removeAll { it.account == account } }
+    }
 
     // entiny: history preview objects avoid stamping history rows with current message's deleted state
     private val historyPreviewObjects: MutableSet<MessageObject> =
@@ -66,9 +70,9 @@ object EditHistoryHelper {
         ArchiveCache.updateShadow(account, newMessage)
         val old = source?.let { revisionOf(it) }
         if (old == null || newMessage.edit_date <= old.timestamp) return
-        val changed = changes(old, revisionOf(newMessage))
-        if (changed.isEmpty()) return
-        record(account, dialogId, newMessage.id, old, source, R.string.InuEditFieldMedia in changed, messageAuthor(account, newMessage))
+        val change = change(old, revisionOf(newMessage))
+        if (change == Change.NONE) return
+        record(account, dialogId, newMessage.id, old, source, change == Change.MEDIA, messageAuthor(account, newMessage))
     }
 
     // entiny: a history page overwrites stored rows without an edit update, so the old version is compared before stock replaces it
@@ -91,82 +95,62 @@ object EditHistoryHelper {
         val owner = obj?.messageOwner ?: return
         val old = revisionOf(owner)
         val edited = EditEntry(0L, newText ?: old.text, null, newEntities ?: owner.entities, newMedia ?: owner.media)
-        if (changes(old, edited).isEmpty()) return
+        if (change(old, edited) == Change.NONE) return
         record(account, obj.dialogId, obj.id, old, owner, false, messageAuthor(account, owner))
     }
 
     private fun record(account: Int, dialogId: Long, msgId: Int, revision: EditEntry, source: TLRPC.Message?, copyMedia: Boolean, authorId: Long) {
         if (!ArchiveScope.allows(account, dialogId, source, ArchiveScope.Kind.EDITED)) return
         if (revision.text.isEmpty() && !hasMedia(revision.media)) return
+        val storage = MessagesStorage.getInstance(account) ?: return
         val generation = InuHooks.slotGeneration(account)
+        val key = Pending(account, generation, dialogId, msgId, revision.timestamp)
         val kept = revision.copy(
-            entities = if (revision.entities.isNullOrEmpty()) null else ArrayList(revision.entities),
+            entities = revision.entities?.takeIf { it.isNotEmpty() }?.let { ArrayList(it) },
             media = ArchiveStore.cloneMedia(revision.media),
             fromId = authorId,
         )
         synchronized(ArchiveCache.cacheLock) {
-            if (!InuHooks.isCurrentSlot(account, generation)) return
-            val list = cachedRevisions(account, dialogId, msgId)
-            if (list.any { it.timestamp == kept.timestamp }) return
-            list.add(kept)
-            val ids = ArchiveCache.editHistoryIds.get(account.toLong())
-                ?: LongSparseArray<ArchiveCache.DeletedIdSet>().also { ArchiveCache.editHistoryIds.put(account.toLong(), it) }
-            (ids.get(dialogId) ?: ArchiveCache.DeletedIdSet().also { ids.put(dialogId, it) }).add(msgId, 0L)
+            if (!InuHooks.isCurrentSlot(account, generation) || !pending.add(key)) return
         }
-        val storage = MessagesStorage.getInstance(account) ?: return
         val persist = Runnable {
-            if (!InuHooks.isCurrentSlot(account, generation)) return@Runnable
-            val db = storage.database ?: return@Runnable
             try {
-                val rowId = ArchiveStore.saveEditHistory(db, dialogId, msgId, kept.text, kept.timestamp.toInt(), null, kept.entities, kept.media, kept.fromId)
+                if (!InuHooks.isCurrentSlot(account, generation)) return@Runnable
+                val db = storage.database ?: return@Runnable
+                val rowId = ArchiveStore.saveEditHistory(db, dialogId, msgId, kept, copyMedia)
                 synchronized(ArchiveCache.cacheLock) {
                     if (!InuHooks.isCurrentSlot(account, generation)) return@Runnable
-                    ArchiveCache.editHistoryCache.get(account.toLong())?.get(dialogId)?.remove(msgId.toLong())
+                    ArchiveCache.rememberEdit(account, dialogId, msgId)
                 }
-                if (rowId <= 0 || !copyMedia) return@Runnable
-                val mediaCopy = ArchiveMediaHelper.planMediaCopy(account, source, ArchiveScope.Kind.EDITED) ?: return@Runnable
-                ArchiveMediaHelper.copyThenStore(account, "e:$account:$rowId", mediaCopy.pin(), generation) { copyDb, copied ->
-                    val stored = ArchiveMediaHelper.updateMediaPath(copyDb, "inu_edit_history", "rowid = $rowId", copied)
-                    if (stored) {
-                        synchronized(ArchiveCache.cacheLock) { ArchiveCache.editHistoryCache.get(account.toLong())?.get(dialogId)?.remove(msgId.toLong()) }
-                        ArchiveQuota.schedule(account, generation)
-                    }
-                    stored
+                if (rowId <= 0L) return@Runnable
+                val plan = ArchiveMediaHelper.planMediaCopy(account, source, ArchiveScope.Kind.EDITED) ?: return@Runnable
+                ArchiveMediaHelper.copyThenStore(account, "e:$account:$rowId", plan.pin(), generation) { copyDb, copied ->
+                    ArchiveMediaHelper.updateMediaPath(copyDb, "inu_edit_history", "rowid = $rowId", copied)
                 }
             } catch (e: Throwable) {
-                android.util.Log.d(TAG, "edit history save failed", e)
+                org.telegram.messenger.FileLog.e("Edit history save failed", e)
+            } finally {
+                synchronized(ArchiveCache.cacheLock) { pending.remove(key) }
             }
         }
         if (Thread.currentThread() === storage.storageQueue) persist.run() else storage.storageQueue.postRunnable(persist)
     }
 
-    private fun cachedRevisions(account: Int, dialogId: Long, msgId: Int): ArrayList<EditEntry> {
-        val accMap = ArchiveCache.editHistoryCache.get(account.toLong())
-            ?: LongSparseArray<LongSparseArray<ArrayList<EditEntry>>>().also { ArchiveCache.editHistoryCache.put(account.toLong(), it) }
-        // entiny: the cache is only a view over the db (hasEditHistory falls back to editHistoryIds), so drop it wholesale instead of growing per edited message
-        if (accMap.get(dialogId) == null && accMap.size() >= MAX_EDIT_CACHE_DIALOGS) accMap.clear()
-        val dialogMap = accMap.get(dialogId) ?: LongSparseArray<ArrayList<EditEntry>>().also { accMap.put(dialogId, it) }
-        return dialogMap.get(msgId.toLong()) ?: ArrayList<EditEntry>().also { dialogMap.put(msgId.toLong(), it) }
-    }
-
     private fun hasMedia(media: TLRPC.MessageMedia?): Boolean = media != null && media !is TLRPC.TL_messageMediaEmpty
 
-    // entiny: the one definition of "what changed", shared by recording and the history screen
-    @JvmStatic
-    fun changes(a: EditEntry, b: EditEntry): List<Int> {
-        val changed = ArrayList<Int>()
-        val withMedia = listOf(a.media, b.media).any { hasMedia(it) && it !is TLRPC.TL_messageMediaWebPage }
-        if (a.text != b.text) changed.add(if (withMedia) R.string.InuEditFieldCaption else R.string.InuEditFieldText)
+    internal enum class Change { NONE, CONTENT, MEDIA }
+
+    internal fun change(a: EditEntry, b: EditEntry): Change {
+        if (mediaKey(a) != mediaKey(b)) return Change.MEDIA
+        if (a.text != b.text || (a.media?.ttl_seconds ?: 0) != (b.media?.ttl_seconds ?: 0) ||
+            (a.media?.spoiler == true) != (b.media?.spoiler == true) ||
+            (a.media as? TLRPC.TL_messageMediaWebPage)?.webpage?.url != (b.media as? TLRPC.TL_messageMediaWebPage)?.webpage?.url ||
+            pollKey(a) != pollKey(b)
+        ) return Change.CONTENT
+        if (a.entities === b.entities || a.entities.isNullOrEmpty() && b.entities.isNullOrEmpty()) return Change.NONE
         val (formatA, emojiA) = splitEntities(a.entities)
         val (formatB, emojiB) = splitEntities(b.entities)
-        if (!sameEntities(formatA, formatB)) changed.add(R.string.InuEditFieldFormatting)
-        if (!sameEntities(emojiA, emojiB)) changed.add(R.string.InuEditFieldEmoji)
-        if (mediaKey(a) != mediaKey(b)) changed.add(R.string.InuEditFieldMedia)
-        if ((a.media as? TLRPC.TL_messageMediaWebPage)?.webpage?.url != (b.media as? TLRPC.TL_messageMediaWebPage)?.webpage?.url) changed.add(R.string.InuEditFieldLinkPreview)
-        if (pollKey(a) != pollKey(b)) changed.add(R.string.InuEditFieldPoll)
-        if ((a.media?.ttl_seconds ?: 0) != (b.media?.ttl_seconds ?: 0)) changed.add(R.string.InuEditFieldTimer)
-        if ((a.media?.spoiler == true) != (b.media?.spoiler == true)) changed.add(R.string.InuEditFieldSpoiler)
-        return changed
+        return if (sameEntities(formatA, formatB) && sameEntities(emojiA, emojiB)) Change.NONE else Change.CONTENT
     }
 
     private fun splitEntities(entities: List<TLRPC.MessageEntity>?): Pair<List<TLRPC.MessageEntity>, List<TLRPC.MessageEntity>> =
@@ -192,11 +176,12 @@ object EditHistoryHelper {
     }
 
     private fun serialized(value: org.telegram.tgnet.TLObject): ByteArray {
-        val buffer = org.telegram.tgnet.NativeByteBuffer(value.objectSize)
+        val size = value.objectSize
+        val buffer = org.telegram.tgnet.NativeByteBuffer(size)
         return try {
             value.serializeToStream(buffer)
             buffer.position(0)
-            buffer.readData(value.objectSize, true)
+            buffer.readData(size, true)
         } finally {
             buffer.reuse()
         }
@@ -207,26 +192,14 @@ object EditHistoryHelper {
     fun deleteEditHistoryEntry(account: Int, dialogId: Long, msgId: Int, rowId: Long, onDone: Runnable? = null) {
         if (rowId <= 0L) return
         val generation = InuHooks.slotGeneration(account)
-        synchronized(ArchiveCache.cacheLock) {
-            val list = ArchiveCache.editHistoryCache.get(account.toLong())?.get(dialogId)?.get(msgId.toLong())
-            list?.removeAll { it.rowId == rowId }
-            if (list != null && list.isEmpty()) {
-                ArchiveCache.editHistoryIds.get(account.toLong())?.get(dialogId)?.remove(msgId)
-            }
-        }
         val storage = MessagesStorage.getInstance(account) ?: return
         storage.storageQueue.postRunnable {
             if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
             val db = storage.database ?: return@postRunnable
             ArchiveStore.deleteEditHistoryRevision(db, dialogId, msgId, rowId)
-            val remaining = db.queryFinalized("SELECT 1 FROM inu_edit_history WHERE dialog_id = ? AND msg_id = ? LIMIT 1", dialogId, msgId).let { cursor ->
-                try { cursor.next() } finally { cursor.dispose() }
-            }
-            if (!remaining) {
+            if (!ArchiveStore.hasEditHistory(db, dialogId, msgId)) {
                 synchronized(ArchiveCache.cacheLock) {
-                    if (InuHooks.isCurrentSlot(account, generation)) {
-                        ArchiveCache.editHistoryIds.get(account.toLong())?.get(dialogId)?.remove(msgId)
-                    }
+                    if (InuHooks.isCurrentSlot(account, generation)) ArchiveCache.forgetEdit(account, dialogId, msgId)
                 }
             }
             AndroidUtilities.runOnUIThread { if (InuHooks.isCurrentSlot(account, generation)) onDone?.run() }
@@ -240,10 +213,9 @@ object EditHistoryHelper {
         if (!InuHooks.isSlotReady(account)) return false
         return synchronized(ArchiveCache.cacheLock) {
             if (!InuHooks.isSlotReady(account)) return@synchronized false
-            if (ArchiveCache.editHistoryCache.get(account.toLong())?.get(dialogId)?.get(msgId.toLong())?.isNotEmpty() == true) {
-                return@synchronized true
+            ArchiveCache.hasEdit(account, dialogId, msgId) || pending.any {
+                it.account == account && it.dialogId == dialogId && it.msgId == msgId && InuHooks.isCurrentSlot(account, it.generation)
             }
-            ArchiveCache.editHistoryIds.get(account.toLong())?.get(dialogId)?.contains(msgId) == true
         }
     }
 

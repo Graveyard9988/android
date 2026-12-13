@@ -118,6 +118,7 @@
     <string name="InuAlwaysShowDownloads">Кнопка завантажень</string>
     <string name="InuAlwaysShowDownloadsInfo">Завжди показувати кнопку завантажень у шапці чатів</string>
     <string name="InuAnimatedAvatars">Анімовані аватари</string>
+    <string name="InuSpringAnimations">Пружинні анімації</string>
     <string name="InuAnimationSpeed">Швидкість анімацій</string>
     <string name="InuAnimationSpeedInfo">Примітка: пружинні анімації не підпадають під цю настройку.</string>
     <string name="InuAnimationSpeedInstant">Миттєво</string>
@@ -196,8 +197,10 @@
     <string name="InuArchiveLimitMobile">Ліміт розміру на мобільних даних</string>
     <string name="InuArchiveLimitWifi">Ліміт розміру в Wi-Fi</string>
     <string name="InuArchiveQuota">Ліміт розміру архіву</string>
+    <string name="InuArchiveQuotaPause">Пауза</string>
+    <string name="InuArchiveQuotaPauseInfo">Коли копії вкладень цього акаунта займуть %1$s, архів перестане створювати нові. Збережені файли, повідомлення й історія змін залишаться доступними.</string>
     <string name="InuArchiveQuotaOff">Вимкнено</string>
-    <string name="InuArchiveQuotaInfo">Коли збережені вкладення цього акаунта займають більше, найстаріші видаляються. Повідомлення та їхній текст лишаються в архіві.</string>
+    <string name="InuArchiveQuotaInfo">Ліміт діє для кожного акаунта окремо. Після перевищення ліміту найстаріші вкладення видаляються без можливості відновлення. Повідомлення й історія редагувань залишаються в архіві.</string>
     <string name="InuArchiveMediaDeleteSelected">Видалити вибрані файли? Вони зникнуть і з архіву.</string>
     <string name="InuArchiveMediaPublic">Завантажувати в публічних групах і каналах</string>
     <string name="InuArchiveMediaPublicInfo">За замовчуванням вимкнено: публічні чати витрачають найбільше трафіку. Файли, які вже є на пристрої, зберігаються однаково</string>
@@ -374,7 +377,8 @@
     <string name="InuArchiveMediaCounting">Рахуємо…</string>
     <string name="InuArchiveMediaNoAccess">Немає доступу</string>
     <string name="InuArchiveMediaPartialAccess">%1$s (частина папок недоступна)</string>
-    <string name="InuArchiveMediaSpaceOffer">Збережені вкладення цього акаунта займають %1$s. Перегляньте їх або виберіть файли, щоб звільнити місце.</string>
+    <string name="InuArchiveMediaSpaceOffer">Копії вкладень цього акаунта займають %1$s. Можна переглянути файли або видалити всі копії.</string>
+    <string name="InuArchiveMediaClearCopies">Видалити копії вкладень акаунта %1$s (%2$s)? Повідомлення, історія змін і оригінали в папках Telegram залишаться. Відновити видалені копії буде неможливо.</string>
     <string name="InuArchiveMediaReview">Переглянути</string>
     <string name="InuArchiveMediaFreeSpace">Звільнити місце</string>
     <string name="InuArchiveMediaLater">Пізніше</string>
@@ -752,15 +756,6 @@
     <string name="InuEditedMessageDateModeEdit">Дата редагування</string>
     <string name="InuEditedMessageDateModeSend">Дата надсилання</string>
     <string name="InuEditedMessageDateModeTelegram">За замовчуванням</string>
-    <string name="InuEditFieldCaption">підпис</string>
-    <string name="InuEditFieldEmoji">емодзі</string>
-    <string name="InuEditFieldFormatting">форматування</string>
-    <string name="InuEditFieldLinkPreview">превʼю посилання</string>
-    <string name="InuEditFieldMedia">медіа</string>
-    <string name="InuEditFieldPoll">опитування</string>
-    <string name="InuEditFieldSpoiler">спойлер</string>
-    <string name="InuEditFieldText">текст</string>
-    <string name="InuEditFieldTimer">таймер</string>
     <string name="InuEditHistory">Історія редагувань</string>
     <string name="InuEditHistoryDiff">Підсвічувати зміни</string>
     <string name="InuEditHistoryDiffInfo">Підкреслює додані слова й закреслює видалені в історії редагувань</string>
@@ -2567,4 +2562,8 @@
     <string name="InuSearchFilterLinks">Посилання</string>
     <string name="InuSearchFilterStickers">Стікери</string>
     <string name="InuSearchRegex">Регулярний вираз (.*)</string>
+    <string name="InuHiddenForumTopics">Приховані теми</string>
+    <string name="InuHideForumTopicsLocally">Приховати локально</string>
+    <string name="InuShowAllHiddenForumTopics">Показати всі приховані теми</string>
+    <string name="InuForumTopicNumber">Тема %1$d</string>
 </resources>

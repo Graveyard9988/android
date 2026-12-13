@@ -13,6 +13,7 @@ import desu.inugram.helpers.CacheStatsHelper.Kind
 import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.archive.ArchiveCache
 import desu.inugram.helpers.archive.ArchiveMediaHelper
+import desu.inugram.helpers.archive.ArchiveQuota
 import desu.inugram.helpers.security.PresenceHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
@@ -142,27 +143,55 @@ class CacheManagementSettingsActivity : SettingsPageActivity() {
     private fun showArchiveOffer() {
         if (InuConfig.ARCHIVE_MEDIA_SPACE_OFFER_SHOWN.value || parentLayout?.lastFragment !== this || visibleDialog != null) return
         val largest = media?.accounts?.maxByOrNull { it.value.copyBytes } ?: return
-        if (largest.value.copyBytes <= 10L * 1024 * 1024 * 1024) return
-        val dialog = AlertDialog.Builder(parentActivity ?: return)
-            .setTitle(kindTitle(Kind.MEDIA))
-            .setMessage(LocaleController.formatString(R.string.InuArchiveMediaSpaceOffer,
-                AndroidUtilities.formatFileSize(largest.value.copyBytes)))
+        if (largest.value.copyBytes < ArchiveQuota.PAUSE_BYTES) return
+        if (offerCopies(largest.key, largest.value)) InuConfig.ARCHIVE_MEDIA_SPACE_OFFER_SHOWN.value = true
+    }
+
+    private fun offerCopies(id: Long, usage: ArchiveMediaHelper.FolderUsage): Boolean {
+        val size = AndroidUtilities.formatFileSize(usage.copyBytes)
+        val folder = ArchiveMediaHelper.SavedFolder(id)
+        val paused = InuConfig.ARCHIVE_MEDIA_QUOTA_GB.value == ArchiveQuota.PAUSE && usage.copyBytes >= ArchiveQuota.PAUSE_BYTES
+        val message = LocaleController.formatString(R.string.InuArchiveMediaSpaceOffer, size)
+        val dialog = AlertDialog.Builder(parentActivity ?: return false)
+            .setTitle("${kindTitle(Kind.MEDIA)} · $id")
+            .setMessage(if (paused) message + "\n\n" + ArchiveQuota.pauseInfo() else message)
             .setPositiveButton(LocaleController.getString(R.string.InuArchiveMediaReview)) { _, _ ->
-                presentFragment(ArchiveMediaActivity(largest.key))
+                presentFragment(ArchiveMediaActivity(id))
             }
             .setNegativeButton(LocaleController.getString(R.string.InuArchiveMediaLater), null)
             .setNeutralButton(LocaleController.getString(R.string.InuArchiveMediaFreeSpace)) { _, _ ->
-                presentFragment(ArchiveMediaActivity(largest.key, true))
+                val confirm = AlertDialog.Builder(parentActivity ?: return@setNeutralButton)
+                    .setTitle(kindTitle(Kind.MEDIA))
+                    .setMessage(LocaleController.formatString(R.string.InuArchiveMediaClearCopies, id.toString(), size))
+                    .setPositiveButton(LocaleController.getString(R.string.Delete)) { _, _ ->
+                        loading = true
+                        request++
+                        listView?.adapter?.update(true)
+                        folder.clearCopies(usage.scannedAt) { success ->
+                            if (!isFinished) {
+                                if (!success) BulletinFactory.of(this).createSimpleBulletin(R.raw.info, LocaleController.getString(R.string.ErrorOccurred)).show()
+                                refreshStats()
+                            }
+                        }
+                    }
+                    .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+                    .makeRed(AlertDialog.BUTTON_POSITIVE)
+                    .create()
+                showDialog(confirm)
             }
             .create()
-        if (showDialog(dialog) != null) InuConfig.ARCHIVE_MEDIA_SPACE_OFFER_SHOWN.value = true
+        return showDialog(dialog) != null
     }
 
     private fun openArchiveMedia() {
         if (loading) return
         val accounts = media?.accounts?.entries?.toList().orEmpty()
+        fun open(index: Int) {
+            val (id, usage) = accounts[index]
+            if (usage.copyBytes > 0L) offerCopies(id, usage) else presentFragment(ArchiveMediaActivity(id))
+        }
         if (accounts.size == 1) {
-            presentFragment(ArchiveMediaActivity(accounts.single().key))
+            open(0)
         } else if (accounts.isNotEmpty()) {
             val labels = accounts.map { (id, size) ->
                 "${id} · ${AndroidUtilities.formatFileSize(size.bytes)}"
@@ -170,7 +199,7 @@ class CacheManagementSettingsActivity : SettingsPageActivity() {
             showDialog(AlertDialog.Builder(parentActivity ?: return)
                 .setTitle(kindTitle(Kind.MEDIA))
                 .setItems(labels) { _, which ->
-                    presentFragment(ArchiveMediaActivity(accounts[which].key))
+                    open(which)
                 }.create())
         }
     }

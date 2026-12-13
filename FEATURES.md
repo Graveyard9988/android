@@ -40,7 +40,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | id | feature | status | details |
 | --- | --- | --- | --- |
 | FE001 | ghost mode | active | hide read receipts, story views, channel post views, online status, typing, recording and upload indicators. read-on-send, local mark-as-read, per-chat overrides, quick toggle in the drawer and chats menu, anonymous live joins with per-chat overrides, and an optional title indicator |
-| FE002 | anti-deletion & edit history | active | deleted messages stay in the chat under a 🗑️ mark. deleted text, media and every edit revision go to an archive with word and caption diffs. a chat's archive opens as a read-only stock chat, deleted and edited switched from ⋮. archive has search, ttl, selective deletion and json export. ttl removes expired deleted messages in batches. attachments follow the same chats as deleted messages and stay in telegram's media folders, kept out of the stock cache cleanup; only files from the cache folder and edited-away media are copied into one hidden folder under their original names, capped per network. a per-account archive limit (1, 2 or 5 GiB, 5 GiB on new installations) removes the oldest eligible attachments and keeps the messages. media of a deleted message that is not on the device is downloaded within the limit, in public groups and channels only when allowed. a message that arrived while the app was closed is kept from its notification text when deleted - *inspired by gettele/android (tangenx)* for ttl batching |
+| FE002 | anti-deletion & edit history | active | deleted messages stay in the chat under a 🗑️ mark. deleted text, media and every edit revision go to an archive with word and caption diffs. a chat's archive loads in pages in a read-only stock chat, deleted and edited switched from ⋮. archive has search, ttl, selective deletion and json export. ttl removes expired deleted messages and edit revisions in batches. attachments follow the same chats as deleted messages and stay in telegram's media folders, kept out of the stock cache cleanup; only files from the cache folder and edited-away media are copied into one hidden folder under their original names, capped per network. a per-account limit (1, 2 or 5 GiB, 5 GiB on fresh installs) removes the oldest attachments and keeps the messages. upgrades without a chosen limit pause new copies at 5 GiB per account. cache management lets you review attachments by page or clear one account’s copies after confirmation, keeping telegram originals and message history. media of a deleted message that is not on the device is downloaded within the limit, in public groups and channels only when allowed. a message that arrived while the app was closed is kept from its notification text when deleted - *inspired by gettele/android (tangenx)* for ttl batching |
 | FE003 | keep removed chats | active | when a group or channel removes or bans you, the chat and its saved messages stay on the device to read. off by default - *inspired by HushTelegram* |
 | FE004 | self-destructing media | active | save view-once photos, videos, video notes and voice notes, keep secret-chat media and timed text playable |
 | FE005 | save user info | active | phone country, registration date, change log of name, username, bio and photo |
@@ -232,6 +232,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE144 | offset for bottom bar | removed | had no effect (2026-11-26) |
 | FE145 | raise fab buttons | removed | had no effect (2026-11-17) |
 | FE183 | chat preview sheet | active | long-press a chat avatar to read the chat in a scrollable bottom sheet with older messages and live updates; nothing is marked as read, listened or watched. off by default - *ported from [Novagram](https://github.com/Novagramorg/android) (@azadevs)* |
+| FE193 | hidden forum topics | active | hide selected topics locally in the forum list, tabs and side panel. restore one or all from Hidden topics or by holding All. separate for each account and forum |
 
 ### notifications & calls
 
@@ -281,7 +282,8 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE176 | hide story avatars | active | tapping an avatar opens the profile instead of stories |
 | FE177 | stream voice messages | active | play voice messages while downloading when media streaming is enabled |
 | FE190 | hide menu items | active | discover profile, context, and popup actions and manage built-in menu switches from one settings page |
-| FE191 | classic channel button | active | restore Join and the direct notification toggle in the channel bottom bar |
+| FE191 | classic channel button | active | restore Join and the direct notification toggle in the channel bottom bar, also used when all News entry points are hidden |
+| FE192 | spring animations | active | spring motion for screen transitions, the drawer, bottom tabs, sheets and popup menus |
 
 ## inugram base
 
@@ -556,7 +558,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (502)
+### patches: entinyGram (519)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -633,7 +635,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E071 | main-tabs-customize | active | add customizable bottom tabs: independent Contacts/Settings/Calls/Profile reorder and show/hide |  |
 | E072 | show-spoilers-directly | active | add auto-reveal spoilers option (show text spoilers without tapping) |  |
 | E073 | remove-dump-canvas | active | remove the debug-only "Dump Canvas" menu entries |  |
-| E074 | auto-marquee | active | auto-scrolling titles and centered chat header |  |
+| E074 | auto-marquee | active | auto-scrolling titles, centered chat header, and smooth menu dismissal over the avatar |  |
 | E075 | keep-downloads-in-background | removed | keep chat downloads alive in the background, and never cancel a download the archive started… | caused download problems (2026-11-15, 21f4b60ab) |
 | E076 | dialogs-title-text | active | show custom title text on the dialogs list, with an option for the archive |  |
 | E077 | poll-show-results-before-vote | removed | show poll results before voting | server sends no results before voting (2026-10-03, 505fc1e20) |
@@ -1065,12 +1067,20 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E508 | automatic-menu-visibility | active | discover popup actions and share visibility controls with existing menu settings | issue #153 |
 | E503 | dialog-name-paint-crash | active | use the chat name layout's paint to avoid a crash during theme resource reloads |  |
 | E504 | dialogs-options-menu-order | active | build the chats options menu in the configured order and hide disabled items | GitHub #140 |
-| E505 | ios-input-back-gesture | active | allow system back swipes beside the iOS-style chat input |  |
+| E505 | ios-input-back-gesture | active | allow system back swipes beside both chat input styles when composing |  |
 | E506 | profile-channel-empty-preview | active | finish loading profile channel previews when the server returns no posts |  |
 | E507 | regex-channel-preview-history | active | find the latest unfiltered channel preview in local history | GitHub #154 |
 | E509 | classic-channel-button | active | restore the classic bottom button in channels |  |
 | E510 | channel-deletion-archive | active | archive deleted posts cached in News and match deletion events to the correct channel |  |
 | E511 | stop-media-session | active | stop playback from system controls and remove the media notification when playback stops |  |
+| E512 | spring-animations | active | add an optional spring curve to shared interface transitions | |
+| E513 | ios-recording-transitions | active | coordinate recording controls and restore accent-colored recording waves in the iOS input bar | |
+| E514 | ignore-stale-dialog-diffs | active | discard superseded asynchronous chat-list updates in debug builds | |
+| E515 | save-photo-albums-from-cache | active | save available ordinary album media from the cache or prompt to load missing files first | |
+| E516 | preserve-local-folder-order | active | keep local chat folder positions when the synced folder order refreshes | |
+| E517 | allocate-folder-id-in-editor-account | active | allocate a new folder from the account that owns the editor | |
+| E518 | restore-chat-list-membership | active | list joined channels and returning chats, and sort sent messages by their confirmed time | |
+| E519 | hide-forum-topics | active | hide and restore local forum topics while preserving pinned order and topic pickers | |
 
 ### patches: inugram (549)
 

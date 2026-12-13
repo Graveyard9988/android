@@ -365,10 +365,6 @@ internal class ChatExportSheet(
         outlineProvider = ViewOutlineProvider.BACKGROUND
     }
 
-    private fun divider(context: Context) = View(context).apply {
-        setBackgroundColor(ColorUtils.setAlphaComponent(textColor, 22))
-    }.also { it.layoutParams = LinearLayout.LayoutParams(LayoutHelper.MATCH_PARENT, 1).apply { leftMargin = dp(16f) } }
-
     private fun rounded(color: Int, radiusDp: Float) = GradientDrawable().apply {
         cornerRadius = dp(radiusDp).toFloat()
         setColor(color)

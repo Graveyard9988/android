@@ -2,10 +2,12 @@ package desu.inugram.helpers.archive
 
 import android.os.Bundle
 import desu.inugram.InuConfig
+import desu.inugram.InuHooks
+import desu.inugram.helpers.archive.ArchiveStore.PageKey
 import desu.inugram.helpers.archive.EditHistoryHelper.EditEntry
 import desu.inugram.helpers.chat.ChatHelper
 import java.util.WeakHashMap
-import java.util.concurrent.CountDownLatch
+import java.util.BitSet
 import org.telegram.SQLite.SQLiteDatabase
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ChatObject
@@ -44,8 +46,10 @@ object ArchiveChatHistory {
     const val KIND_DELETED = 0
     const val KIND_EDITED = 1
 
-    private class Screen(val account: Int, val dialogId: Long, var kind: Int, val msgId: Int) {
-        var offset = 0
+    private class Screen(val account: Int, val dialogId: Long, val kind: Int, val msgId: Int) {
+        val generation = InuHooks.slotGeneration(account)
+        var before: PageKey? = PageKey()
+        var nextId = SYNTHETIC_BASE
         var loaded = false
         val rowIds = HashMap<Int, Long>()
     }
@@ -127,7 +131,6 @@ object ArchiveChatHistory {
     fun attach(activity: ChatActivity, arguments: Bundle): Boolean {
         if (!arguments.containsKey(ARG_DIALOG)) return false
         val screen = Screen(activity.currentAccount, arguments.getLong(ARG_DIALOG), arguments.getInt(ARG_KIND), arguments.getInt(ARG_MSG))
-        ensurePeer(screen.account, screen.dialogId)
         screens[activity] = screen
         return true
     }
@@ -250,105 +253,92 @@ object ArchiveChatHistory {
     @JvmStatic
     fun load(activity: ChatActivity, loadIndex: Int) {
         val screen = screens[activity] ?: return
-        val offset = screen.offset
+        val before = screen.before
         val storage = MessagesStorage.getInstance(screen.account)
         storage.storageQueue.postRunnable {
+            if (!InuHooks.isCurrentSlot(screen.account, screen.generation)) return@postRunnable
             val db = storage.database
             val page = try {
                 when {
-                    db == null -> Page(emptyList(), true)
-                    screen.kind == KIND_DELETED -> deletedPage(db, screen, offset)
-                    offset > 0 -> Page(emptyList(), true)
-                    else -> editedPage(db, screen)
+                    db == null || before == null -> Page(emptyList())
+                    screen.kind == KIND_DELETED -> deletedPage(db, screen, before)
+                    else -> editedPage(db, screen, before)
                 }
             } catch (e: Throwable) {
-                android.util.Log.d(TAG, "archive page load failed", e)
-                Page(emptyList(), true)
+                org.telegram.messenger.FileLog.e("Archive page load failed", e)
+                Page(emptyList())
             }
-            val messages = page.entries.map { buildMessage(screen.account, screen.dialogId, it) }
-            if (screen.kind == KIND_EDITED) {
-                messages.forEachIndexed { index, message ->
-                    message.realId = message.id
-                    message.id = SYNTHETIC_BASE + messages.size - index
-                }
-            }
-            if (db != null) resolveReplies(db, messages)
-            val peers = loadPeers(storage, screen.account, messages + messages.mapNotNull { it.replyMessage }, page.entries.map { it.fromId } + screen.dialogId)
+            val originals = page.entries.mapNotNull { it.message }
+            if (db != null) resolveReplies(db, originals)
+            val peers = loadPeers(storage, screen.account, originals + originals.mapNotNull { it.replyMessage }, page.entries.map { it.fromId } + screen.dialogId)
             AndroidUtilities.runOnUIThread {
-                if (screens[activity] !== screen || !activity.inu_acceptsArchiveLoad(loadIndex)) return@runOnUIThread
+                if (screens[activity] !== screen || !InuHooks.isCurrentSlot(screen.account, screen.generation) ||
+                    !activity.inu_acceptsArchiveLoad(loadIndex)) return@runOnUIThread
                 applyPeers(screen.account, peers)
-                if (screen.kind == KIND_DELETED) {
-                    for (entry in page.entries) {
-                        val path = entry.mediaPath?.takeIf { it.isNotBlank() } ?: continue
-                        ArchiveCache.rememberDeletedMediaPath(screen.account, screen.dialogId, entry.originalMessageId, path)
+                if (!screen.loaded) {
+                    activity.avatarContainer?.let { header ->
+                        header.setTitle(title(activity))
+                        applyAvatar(activity, header.avatarImageView)
                     }
                 }
-                val objects = ArrayList<MessageObject>(messages.size)
-                messages.forEachIndexed { index, message ->
-                    val obj = localMessageObject(screen.account, message)
+                val objects = ArrayList<MessageObject>(page.entries.size)
+                for (entry in page.entries) {
+                    val message = buildMessage(screen.account, screen.dialogId, entry)
                     if (screen.kind == KIND_EDITED) {
-                        EditHistoryHelper.markAsHistoryPreview(obj)
-                        page.entries[index].rowId.takeIf { it > 0 }?.let { screen.rowIds[message.id] = it }
+                        message.realId = message.id
+                        message.id = screen.nextId--
+                        if (entry.rowId > 0) screen.rowIds[message.id] = entry.rowId
+                    } else if (!entry.mediaPath.isNullOrBlank()) {
+                        ArchiveCache.rememberDeletedMediaPath(screen.account, screen.dialogId, entry.originalMessageId, entry.mediaPath)
                     }
+                    val obj = localMessageObject(screen.account, message)
+                    if (screen.kind == KIND_EDITED) EditHistoryHelper.markAsHistoryPreview(obj)
                     objects.add(obj)
                 }
                 val loadType = if (screen.loaded) 0 else 2
                 screen.loaded = true
-                screen.offset += page.entries.size
-                post(activity, screen, objects, loadType, loadIndex, olderEnd = page.end)
+                screen.before = page.next
+                post(activity, screen, objects, loadType, loadIndex, olderEnd = page.next == null)
             }
         }
     }
 
-    private class Page(val entries: List<EditEntry>, val end: Boolean)
+    private class Page(val entries: List<EditEntry>, val next: PageKey? = null)
 
-    private fun deletedPage(db: SQLiteDatabase, screen: Screen, offset: Int): Page {
-        val rows = ArchiveStore.deletedMessagesInDialog(db, screen.dialogId, PAGE_SIZE, offset)
-        return Page(
-            rows.map { EditEntry(it.date.toLong(), it.text, it.mediaPath, originalMessageId = it.msgId, fromId = it.fromId, message = it.message) },
-            rows.size < PAGE_SIZE,
-        )
+    private fun deletedPage(db: SQLiteDatabase, screen: Screen, before: PageKey): Page {
+        val rows = ArchiveStore.deletedMessagesInDialog(db, screen.dialogId, before, PAGE_SIZE)
+        val next = if (rows.size == PAGE_SIZE) rows.last().let { PageKey(it.timestamp, it.originalMessageId.toLong()) } else null
+        return Page(rows, next)
     }
 
-    // entiny: one message keeps one block of versions, the current text closes it; one batch, newest first
-    private fun editedPage(db: SQLiteDatabase, screen: Screen): Page {
-        val stored = ArchiveStore.loadEditHistory(db, screen.dialogId, screen.msgId)
-        val ids = stored.mapTo(HashSet()) { it.first }
-        if (screen.msgId != 0) ids.add(screen.msgId)
+    private fun editedPage(db: SQLiteDatabase, screen: Screen, before: PageKey): Page {
+        val ids = if (screen.msgId != 0) listOf(screen.msgId) else ArchiveStore.editMessageIds(db, screen.dialogId, before, PAGE_SIZE)
+        if (ids.isEmpty()) return Page(emptyList())
+        val stored = ArchiveStore.loadEditHistory(db, screen.dialogId, ids)
         val live = try {
             ArchiveStore.loadMessagesForArchive(db, screen.dialogId, ids)
         } catch (e: Throwable) {
-            android.util.Log.d(TAG, "live messages load failed", e)
+            org.telegram.messenger.FileLog.e("Archive originals load failed", e)
             emptyMap()
         }
-        val groups = LinkedHashMap<Int, ArrayList<EditEntry>>()
-        for ((msgId, row) in stored.sortedBy { it.second.date }) {
-            groups.getOrPut(msgId) { ArrayList() }.add(
-                EditEntry(
-                    row.date,
-                    row.text,
-                    row.mediaPath,
-                    row.entities,
-                    row.media,
-                    originalMessageId = msgId,
-                    fromId = row.fromId.takeIf { it != 0L } ?: EditHistoryHelper.messageAuthor(screen.account, live[msgId]),
-                    rowId = row.rowId,
-                )
-            )
-        }
-        if (screen.msgId != 0) groups.getOrPut(screen.msgId) { ArrayList() }
+        val groups = stored.groupByTo(HashMap<Int, MutableList<EditEntry>>()) { it.originalMessageId }
         val versions = ArrayList<EditEntry>()
-        for ((msgId, list) in groups) {
-            live[msgId]?.let { liveEntry(screen.account, msgId, it) }?.let(list::add)
-            val shown = ArrayList<EditEntry>()
-            for (entry in list) {
-                if (shown.isNotEmpty() && EditHistoryHelper.changes(shown.last(), entry).isEmpty()) continue
-                shown.add(entry)
+        val highlight = InuConfig.SHOW_EDIT_HISTORY_DIFF.value
+        for (id in ids.asReversed()) {
+            val entries = groups[id] ?: ArrayList()
+            val current = live[id]
+            val author = EditHistoryHelper.messageAuthor(screen.account, current)
+            current?.let { liveEntry(screen.account, id, it) }?.let(entries::add)
+            val shown = ArrayList<EditEntry>(entries.size)
+            for (entry in entries) {
+                if (shown.isNotEmpty() && EditHistoryHelper.change(shown.last(), entry) == EditHistoryHelper.Change.NONE) continue
+                shown.add(if (entry.fromId == 0L && author != 0L) entry.copy(fromId = author) else entry)
             }
-            shown.forEachIndexed { i, entry -> versions.add(withDiff(entry, shown.getOrNull(i - 1), shown.getOrNull(i + 1))) }
+            if (highlight && shown.size > 1) appendWithDiff(shown, versions) else versions.addAll(shown)
         }
         versions.reverse()
-        return Page(versions, true)
+        val next = if (ids.size == PAGE_SIZE) stored.firstOrNull()?.let { PageKey(it.timestamp, it.rowId) } else null
+        return Page(versions, next)
     }
 
     private fun liveEntry(account: Int, msgId: Int, live: TLRPC.Message): EditEntry? {
@@ -367,10 +357,16 @@ object ArchiveChatHistory {
     }
 
     // entiny: the diff rides on underline / strike entities so versions stay ordinary chat bubbles
-    private fun withDiff(entry: EditEntry, previous: EditEntry?, next: EditEntry?): EditEntry {
-        if (!InuConfig.SHOW_EDIT_HISTORY_DIFF.value) return entry
-        val added = previous?.let { diffRanges(it.text, entry.text).second }.orEmpty()
-        val removed = next?.let { diffRanges(entry.text, it.text).first }.orEmpty()
+    private fun appendWithDiff(shown: List<EditEntry>, versions: MutableList<EditEntry>) {
+        var added = emptyList<IntRange>()
+        shown.forEachIndexed { i, entry ->
+            val diff = shown.getOrNull(i + 1)?.let { diffRanges(entry.text, it.text) }
+            versions.add(withDiff(entry, added, diff?.first.orEmpty()))
+            added = diff?.second.orEmpty()
+        }
+    }
+
+    private fun withDiff(entry: EditEntry, added: List<IntRange>, removed: List<IntRange>): EditEntry {
         if (added.isEmpty() && removed.isEmpty()) return entry
         val merged = ArrayList<TLRPC.MessageEntity>(entry.entities.orEmpty())
         for (r in added) merged.add(TLRPC.TL_messageEntityUnderline().apply { offset = r.first; length = r.last - r.first + 1 })
@@ -381,26 +377,36 @@ object ArchiveChatHistory {
     // entiny: word-level LCS, returns char ranges removed from old and added to new
     private fun diffRanges(old: String, new: String): Pair<List<IntRange>, List<IntRange>> {
         if (old == new) return emptyList<IntRange>() to emptyList()
-        val a = TOKEN.findAll(old).toList()
-        val b = TOKEN.findAll(new).toList()
+        val a = TOKEN.findAll(old).map { it.value to it.range }.toList()
+        val b = TOKEN.findAll(new).map { it.value to it.range }.toList()
         if (a.size.toLong() * b.size > DIFF_LIMIT) return emptyList<IntRange>() to emptyList()
-        val dp = Array(a.size + 1) { IntArray(b.size + 1) }
-        for (i in a.size - 1 downTo 0) for (j in b.size - 1 downTo 0) {
-            dp[i][j] = if (a[i].value == b[j].value) dp[i + 1][j + 1] + 1 else maxOf(dp[i + 1][j], dp[i][j + 1])
+        val dp = IntArray(b.size + 1)
+        val remove = BitSet(a.size * b.size)
+        for (i in a.indices.reversed()) {
+            var diagonal = 0
+            for (j in b.indices.reversed()) {
+                val down = dp[j]
+                when {
+                    a[i].first == b[j].first -> dp[j] = diagonal + 1
+                    down >= dp[j + 1] -> remove.set(i * b.size + j)
+                    else -> dp[j] = dp[j + 1]
+                }
+                diagonal = down
+            }
         }
         val removed = ArrayList<IntRange>()
         val added = ArrayList<IntRange>()
         var i = 0
         var j = 0
         while (i < a.size || j < b.size) {
-            if (i < a.size && j < b.size && a[i].value == b[j].value) {
+            if (i < a.size && j < b.size && a[i].first == b[j].first) {
                 i++
                 j++
-            } else if (j >= b.size || (i < a.size && dp[i + 1][j] >= dp[i][j + 1])) {
-                if (a[i].value.isNotBlank()) removed.add(a[i].range)
+            } else if (j >= b.size || (i < a.size && remove[i * b.size + j])) {
+                if (a[i].first.isNotBlank()) removed.add(a[i].second)
                 i++
             } else {
-                if (b[j].value.isNotBlank()) added.add(b[j].range)
+                if (b[j].first.isNotBlank()) added.add(b[j].second)
                 j++
             }
         }
@@ -410,8 +416,8 @@ object ArchiveChatHistory {
     @JvmStatic
     fun reload(activity: ChatActivity, loadIndex: Int) {
         val screen = screens[activity] ?: return
-        screen.offset = 0
-        screen.loaded = false
+        if (!InuHooks.isCurrentSlot(screen.account, screen.generation)) return
+        screens[activity] = Screen(screen.account, screen.dialogId, screen.kind, screen.msgId)
         load(activity, loadIndex)
     }
 
@@ -472,20 +478,31 @@ object ArchiveChatHistory {
         }
     }
 
-    internal fun loadPeers(
+    private class Peers(
+        val users: ArrayList<TLRPC.User>,
+        val chats: ArrayList<TLRPC.Chat>,
+        val encrypted: TLRPC.EncryptedChat?,
+    )
+
+    private fun loadPeers(
         storage: MessagesStorage,
         account: Int,
         messages: Collection<TLRPC.Message>,
         peerIds: Collection<Long>,
-    ): Pair<ArrayList<TLRPC.User>, ArrayList<TLRPC.Chat>> {
+    ): Peers {
         val controller = MessagesController.getInstance(account)
         val users = ArrayList<Long>()
         val chats = ArrayList<Long>()
         for (m in messages) MessagesStorage.addUsersAndChatsFromMessage(m, users, chats, null)
+        var encrypted: TLRPC.EncryptedChat? = null
         for (id in peerIds) {
             when {
-                DialogObject.isEncryptedDialog(id) ->
-                    controller.getEncryptedChat(DialogObject.getEncryptedChatId(id))?.user_id?.takeIf { it > 0 }?.let(users::add)
+                DialogObject.isEncryptedDialog(id) -> {
+                    val chatId = DialogObject.getEncryptedChatId(id)
+                    val chat = controller.getEncryptedChat(chatId)
+                        ?: runCatching { storage.getEncryptedChat(chatId.toLong()) }.getOrNull()?.also { encrypted = it }
+                    chat?.user_id?.takeIf { it > 0 }?.let(users::add)
+                }
                 id > 0 -> users.add(id)
                 id < 0 -> chats.add(-id)
             }
@@ -500,51 +517,13 @@ object ArchiveChatHistory {
         } catch (e: Throwable) {
             android.util.Log.d(TAG, "archive peers load failed", e)
         }
-        return loadedUsers to loadedChats
+        return Peers(loadedUsers, loadedChats, encrypted)
     }
 
-    internal fun applyPeers(account: Int, peers: Pair<ArrayList<TLRPC.User>, ArrayList<TLRPC.Chat>>) {
+    private fun applyPeers(account: Int, peers: Peers) {
         val controller = MessagesController.getInstance(account)
-        if (peers.first.isNotEmpty()) controller.putUsers(peers.first, true)
-        if (peers.second.isNotEmpty()) controller.putChats(peers.second, true)
-    }
-
-    private fun ensurePeer(account: Int, dialogId: Long) {
-        val controller = MessagesController.getInstance(account)
-        val encrypted = DialogObject.isEncryptedDialog(dialogId)
-        if (encrypted) {
-            val enc = controller.getEncryptedChat(DialogObject.getEncryptedChatId(dialogId))
-            if (enc != null && controller.getUser(enc.user_id) != null) return
-        } else if (dialogId > 0 && controller.getUser(dialogId) != null || dialogId < 0 && controller.getChat(-dialogId) != null || dialogId == 0L) {
-            return
-        }
-        val storage = MessagesStorage.getInstance(account)
-        val latch = CountDownLatch(1)
-        var user: TLRPC.User? = null
-        var chat: TLRPC.Chat? = null
-        var encChat: TLRPC.EncryptedChat? = null
-        storage.storageQueue.postRunnable {
-            try {
-                if (encrypted) {
-                    val enc = controller.getEncryptedChat(DialogObject.getEncryptedChatId(dialogId))
-                        ?: storage.getEncryptedChat(DialogObject.getEncryptedChatId(dialogId).toLong()).also { encChat = it }
-                    if (enc != null && enc.user_id > 0) user = storage.getUser(enc.user_id)
-                } else if (dialogId > 0) {
-                    user = storage.getUser(dialogId)
-                } else {
-                    chat = storage.getChat(-dialogId)
-                }
-            } finally {
-                latch.countDown()
-            }
-        }
-        try {
-            latch.await()
-        } catch (e: InterruptedException) {
-            return
-        }
-        encChat?.let { controller.putEncryptedChat(it, true) }
-        user?.let { controller.putUser(it, true) }
-        chat?.let { controller.putChat(it, true) }
+        peers.encrypted?.let { controller.putEncryptedChat(it, true) }
+        if (peers.users.isNotEmpty()) controller.putUsers(peers.users, true)
+        if (peers.chats.isNotEmpty()) controller.putChats(peers.chats, true)
     }
 }

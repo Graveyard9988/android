@@ -46,7 +46,8 @@ object RecentChatsHelper {
     private val cache = SparseArray<LinkedList<Long>>()
     private val listeners = ArrayList<Runnable>()
 
-    private fun limit(): Int = InuConfig.RECENT_CHATS_LIMIT.value.let { if (it <= 0) Int.MAX_VALUE else it }
+    private fun limit(configured: Int = InuConfig.RECENT_CHATS_LIMIT.value): Int =
+        if (configured <= 0) Int.MAX_VALUE else configured
 
     fun addListener(r: Runnable) { synchronized(listeners) { listeners.add(r) } }
 
@@ -132,7 +133,8 @@ object RecentChatsHelper {
             if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
             val db = storage.database ?: return@postRunnable
             InuDatabaseHelper.saveRecentDialog(db, dialogId, openedAt)
-            InuDatabaseHelper.trimRecentDialogs(db, limit())
+            val configuredLimit = InuConfig.RECENT_CHATS_LIMIT.value
+            if (configuredLimit != 0) InuDatabaseHelper.trimRecentDialogs(db, limit(configuredLimit))
         }
     }
 

@@ -107,6 +107,7 @@ object MainTabsHelper {
         InuConfig.BOTTOM_TABS_ORDER.value.filter { it.item.isFeatureOn && (it.enabled || it.item == MainTabsMenuConfig.Item.CHATS) }.map { it.item }.distinct()
 
     private val cachedEnabledOrder: List<MainTabsMenuConfig.Item> by lazy { configuredOrder() }
+    private val pagerOrder by lazy { cachedEnabledOrder.filterNot { it.isShortcut } }
 
     @JvmStatic
     fun enabledOrder(): List<MainTabsMenuConfig.Item> = cachedEnabledOrder
@@ -144,15 +145,11 @@ object MainTabsHelper {
     fun indexToPosition(index: Int): Int {
         val type = MainTabsMenuConfig.Item.forIndex(index) ?: return -1
         if (type.isShortcut) return -1
-        val pos = enabledOrder().filterNot { it.isShortcut }.indexOf(type)
-        return pos
+        return pagerOrder.indexOf(type)
     }
 
     @JvmStatic
-    fun indexAtPosition(position: Int): Int {
-        val order = enabledOrder().filterNot { it.isShortcut }
-        return if (position in order.indices) order[position].index else -1
-    }
+    fun indexAtPosition(position: Int): Int = pagerOrder.getOrNull(position)?.index ?: -1
 
     @JvmStatic
     fun visualOrder(): IntArray {
@@ -203,7 +200,7 @@ object MainTabsHelper {
 
     @JvmStatic
     val fragmentsCount: Int
-        get() = enabledOrder().count { !it.isShortcut }
+        get() = pagerOrder.size
 
     @JvmStatic
     val tabWidth: Int

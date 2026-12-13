@@ -25,6 +25,7 @@ import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.messenger.Utilities
 import org.telegram.tgnet.ConnectionsManager
+import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.BaseFragment
@@ -36,8 +37,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 
 object ChatExportHelper {
 
@@ -158,61 +158,130 @@ object ChatExportHelper {
     }
 
     private fun startMediaPhase(session: ExportSession) {
-        val controller = MessagesController.getInstance(session.account)
         Utilities.globalQueue.postRunnable {
             val items = buildItems(session)
-            attachLocalPaths(session, items)
-            AndroidUtilities.runOnUIThread {
-                if (session.aborted) return@runOnUIThread
-                session.items = items
-                if (items.isEmpty()) {
-                    finishMediaPhase(session)
-                    return@runOnUIThread
+            attachLocalPaths(session, items) {
+                AndroidUtilities.runOnUIThread {
+                    if (session.aborted || session.finished || active[session.dialogId] !== session) return@runOnUIThread
+                    session.items = items
+                    if (items.isEmpty()) finishMediaPhase(session) else MediaQueue(session, items).start()
                 }
-                val center = NotificationCenter.getInstance(session.account)
-                val observer = object : NotificationCenter.NotificationCenterDelegate {
-                    override fun didReceivedNotification(id: Int, account: Int, vararg args: Any?) {
-                        if (account != session.account || session.finished) return
-                        session.lastActivityAt = SystemClock.elapsedRealtime()
-                        when (id) {
-                            NotificationCenter.fileLoadProgressChanged -> return
-                            // entiny: a failed load never reaches disk, so mark it here or it blocks the export forever
-                            NotificationCenter.fileLoadFailed -> {
-                                val name = args.getOrNull(0) as? String
-                                items.forEach { if (it.requested && !it.done && it.attachName == name) it.failed = true }
-                            }
-                        }
-                        resolveExistingFiles(session)
-                        updateMediaProgress(session)
-                        pump(session)
-                    }
-                }
-                session.observer = observer
-                for (event in OBSERVED_FILE_EVENTS) center.addObserver(observer, event)
-                resolveExistingFiles(session)
-                session.lastActivityAt = SystemClock.elapsedRealtime()
-                scheduleStallCheck(session)
-                updateMediaProgress(session)
-                pump(session)
             }
         }
     }
 
-    // entiny: some loads end silently (no loaded/failed event); if nothing moves for a while, skip what's stuck
-    private fun scheduleStallCheck(session: ExportSession) {
-        val check = Runnable {
-            if (session.finished || session.aborted) return@Runnable
-            resolveExistingFiles(session)
-            if (SystemClock.elapsedRealtime() - session.lastActivityAt > STALL_TIMEOUT_MS) {
-                session.items?.forEach { if (it.requested && !it.done) it.failed = true }
-                session.lastActivityAt = SystemClock.elapsedRealtime()
-            }
-            updateMediaProgress(session)
-            pump(session)
-            scheduleStallCheck(session)
+    private class MediaQueue(
+        private val session: ExportSession,
+        private val items: List<ExportItem>,
+    ) : NotificationCenter.NotificationCenterDelegate, Runnable {
+        private val loader = FileLoader.getInstance(session.account)
+        private class Download(val item: ExportItem) {
+            var lastActivityAt = SystemClock.elapsedRealtime()
+            var reportedLoaded = false
+            var failedAfterLoad = false
         }
-        session.timeoutRunnable = check
-        AndroidUtilities.runOnUIThread(check, STALL_CHECK_INTERVAL_MS)
+
+        private val loading = ArrayList<Download>(MAX_CONCURRENT_DOWNLOADS)
+        private var next = 0
+        private var checking = false
+        private var recheck = false
+        private var shown = -1
+        private val running get() = session.observer === this && !session.aborted && !session.finished
+
+        fun start() {
+            session.observer = this
+            val center = NotificationCenter.getInstance(session.account)
+            for (event in OBSERVED_FILE_EVENTS) center.addObserver(this, event)
+            session.timeoutRunnable = this
+            run()
+        }
+
+        override fun run() {
+            if (!running) return
+            checkFiles()
+            AndroidUtilities.runOnUIThread(this, STALL_CHECK_INTERVAL_MS)
+        }
+
+        override fun didReceivedNotification(id: Int, account: Int, vararg args: Any?) {
+            if (!running || account != session.account) return
+            val name = args.firstOrNull() as? String ?: return
+            if (name.isEmpty()) return
+            var matched = false
+            for (load in loading) {
+                if (load.item.attachName != name || load.item.failed || load.failedAfterLoad) continue
+                matched = true
+                if (id == NotificationCenter.fileLoadFailed) {
+                    // entiny: a late failure must not discard a successful load pending its disk check.
+                    if (load.reportedLoaded) load.failedAfterLoad = true else load.item.failed = true
+                } else {
+                    load.lastActivityAt = SystemClock.elapsedRealtime()
+                    if (id == NotificationCenter.fileLoaded) load.reportedLoaded = true
+                }
+            }
+            if (matched && id != NotificationCenter.fileLoadProgressChanged) checkFiles()
+        }
+
+        private fun checkFiles() {
+            if (checking) {
+                recheck = true
+                return
+            }
+            checking = true
+            loading.removeAll { it.item.failed }
+            val current = loading.toList()
+            val checkedAt = SystemClock.elapsedRealtime()
+            val start = next
+            Utilities.globalQueue.postRunnable {
+                val found = current.map { findFile(loader, it.item) }
+                val slots = MAX_CONCURRENT_DOWNLOADS - found.count { it.isSuccess && it.getOrNull() == null }
+                val requests = ArrayList<ExportItem>(slots)
+                var end = start
+                // entiny: yield the shared queue regularly even for a fully cached export.
+                while (end < items.size && end - start < 128 && requests.size < slots) {
+                    val item = items[end++]
+                    if (item.overLimit) continue
+                    val file = findFile(loader, item)
+                    item.file = file.getOrNull()
+                    item.failed = file.isFailure
+                    if (!item.done) requests.add(item)
+                }
+                AndroidUtilities.runOnUIThread {
+                    if (!running) return@runOnUIThread
+                    for ((i, load) in current.withIndex()) {
+                        val item = load.item
+                        if (!item.failed) {
+                            val stalled = checkedAt - load.lastActivityAt > STALL_TIMEOUT_MS
+                            item.file = found[i].getOrNull()
+                            item.failed = item.file == null && (found[i].isFailure || stalled || load.failedAfterLoad && !recheck)
+                        }
+                        if (item.done) loading.remove(load)
+                    }
+                    next = end
+                    for (item in requests) {
+                        item.requested = true
+                        val load = Download(item)
+                        loading.add(load)
+                        triggerDownload(loader, item)
+                        if (item.failed) loading.remove(load)
+                    }
+                    checking = false
+                    updateProgress()
+                    if (loading.isEmpty() && next == items.size) {
+                        finishMediaPhase(session)
+                    } else if (recheck || next < items.size && loading.size < MAX_CONCURRENT_DOWNLOADS) {
+                        recheck = false
+                        checkFiles()
+                    }
+                }
+            }
+        }
+
+        private fun updateProgress() {
+            val done = next - loading.size
+            if (done == shown) return
+            shown = done
+            session.dialog?.setMessage(LocaleController.formatString(R.string.InuChatExportMediaProgress, done, items.size))
+        }
     }
 
     private fun buildItems(session: ExportSession): ArrayList<ExportItem> {
@@ -237,26 +306,35 @@ object ChatExportHelper {
         return items
     }
 
-    // entiny: own sent media never lands in the download dirs, its original path lives only in the local db row
-    private fun attachLocalPaths(session: ExportSession, items: List<ExportItem>) {
-        val own = items.filter { it.message.out && it.message.id > 0 }
-        if (own.isEmpty()) return
+    private fun attachLocalPaths(session: ExportSession, items: List<ExportItem>, ready: () -> Unit) {
+        val own = items.filter { !it.overLimit && it.message.out && it.message.id > 0 }
+        if (own.isEmpty()) return ready()
         val storage = MessagesStorage.getInstance(session.account)
-        val latch = CountDownLatch(1)
+        val queue = Utilities.globalQueue
+        val published = AtomicBoolean()
+        val publish = Runnable { if (published.compareAndSet(false, true)) ready() }
+        queue.postRunnable(publish, 10_000L)
         storage.storageQueue.postRunnable {
             try {
                 val db = storage.database ?: return@postRunnable
-                for (chunk in own.chunked(500)) {
+                for (chunk in own.asSequence().chunked(500)) {
+                    if (published.get()) break
                     val found = ArchiveStore.loadMessagesForArchive(db, session.dialogId, chunk.map { it.message.id })
-                    for (item in chunk) item.localPath = found[item.message.id]?.attachPath?.takeIf { it.isNotEmpty() }
+                    val paths = chunk.map { found[it.message.id]?.attachPath?.takeIf(String::isNotEmpty) }
+                    // entiny: only the preparation queue owns the items, including when the timeout wins.
+                    queue.postRunnable {
+                        if (!published.get()) chunk.forEachIndexed { i, item -> item.localPath = paths[i] }
+                    }
                 }
-            } catch (e: Throwable) {
-                android.util.Log.d("ChatExport", "local attach paths failed", e)
+            } catch (e: Exception) {
+                FileLog.e("ChatExportHelper: local attach paths failed: ${e.javaClass.simpleName}")
             } finally {
-                latch.countDown()
+                queue.postRunnable {
+                    queue.cancelRunnable(publish)
+                    publish.run()
+                }
             }
         }
-        latch.await(10, TimeUnit.SECONDS)
     }
 
     private fun kindOf(m: TLRPC.Message): ExportMediaKind? {
@@ -331,54 +409,24 @@ object ChatExportHelper {
         return cleaned.take(120)
     }
 
-    private fun resolveExistingFiles(session: ExportSession) {
-        val loader = FileLoader.getInstance(session.account)
-        for (item in session.items ?: return) {
-            if (item.done) continue
-            val media = item.message.media ?: continue
-            val local = item.localPath?.let(::File)?.takeIf { it.exists() && it.length() > 0 }
-            if (local != null) {
-                item.file = local
-                continue
-            }
-            val file = if (media.photo != null) {
-                val sizes = media.photo.sizes
-                var found: File? = null
-                for (i in sizes.indices.reversed()) {
-                    found = listOf(false, true)
-                        .mapNotNull { loader.getPathToAttach(sizes[i], it) }
-                        .firstOrNull { it.exists() && it.length() > 0 }
-                    if (found != null) break
-                }
-                found
-            } else {
-                val doc = media.document ?: continue
-                listOf(false, true)
-                    .mapNotNull { loader.getPathToAttach(doc, it) }
-                    .firstOrNull { it.exists() && it.length() > 0 }
-            }
-            if (file != null) item.file = file
-        }
+    private fun findFile(loader: FileLoader, item: ExportItem): Result<File?> = try {
+        Result.success(existingFile(loader, item))
+    } catch (e: Exception) {
+        Result.failure(e)
     }
 
-    private fun pump(session: ExportSession) {
-        if (session.finished) return
-        val items = session.items ?: return
-        val loader = FileLoader.getInstance(session.account)
-        var outstanding = 0
-        for (i in items.indices) {
-            val item = items[i]
-            if (item.requested) {
-                if (!item.done) outstanding++
-                continue
-            }
-            if (item.done) continue
-            if (outstanding >= MAX_CONCURRENT_DOWNLOADS) return
-            item.requested = true
-            outstanding++
-            triggerDownload(loader, item)
+    private fun existingFile(loader: FileLoader, item: ExportItem): File? {
+        fun File?.available() = this?.takeIf { it.exists() && it.length() > 0 }
+        fun cached(attachment: TLObject): File? = loader.getPathToAttach(attachment, false).available()
+            ?: loader.getPathToAttach(attachment, true).available()
+
+        val media = item.message.media ?: return null
+        item.localPath?.let { File(it).available() }?.let { return it }
+        val sizes = media.photo?.sizes ?: return media.document?.let(::cached)
+        for (i in sizes.indices.reversed()) {
+            cached(sizes[i])?.let { return it }
         }
-        if (outstanding == 0) finishMediaPhase(session)
+        return null
     }
 
     private fun triggerDownload(loader: FileLoader, item: ExportItem) {
@@ -400,14 +448,6 @@ object ChatExportHelper {
         }
     }
 
-    private fun updateMediaProgress(session: ExportSession) {
-        val items = session.items ?: return
-        val done = items.count { it.done }
-        session.dialog?.setMessage(
-            LocaleController.formatString(R.string.InuChatExportMediaProgress, done, items.size)
-        )
-    }
-
     private fun cleanupObservers(session: ExportSession) {
         session.observer?.let {
             val center = NotificationCenter.getInstance(session.account)
@@ -426,10 +466,10 @@ object ChatExportHelper {
         val controller = MessagesController.getInstance(session.account)
         val title = ExportPeers.dialogTitle(controller, session.dialogId)
         val items = session.items ?: ArrayList()
-        session.skipped = items.count { it.file == null }
         // entiny: write a plain folder like Telegram Desktop instead of zipping in cache and copying again
         Utilities.globalQueue.postRunnable {
             val date = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
+            session.skipped = items.count { it.file == null }
             val folder = ExportFiles.uniqueFile(ExportFiles.exportRoot(), "${ExportFiles.safeTitle(title)}-$date")
             val html = File(folder, "messages.html")
             val err = try {
@@ -454,6 +494,7 @@ object ChatExportHelper {
                 e.message ?: e.javaClass.simpleName
             }
             AndroidUtilities.runOnUIThread {
+                if (session.aborted || active[session.dialogId] !== session) return@runOnUIThread
                 active.remove(session.dialogId)
                 session.dialog?.dismiss()
                 if (err != null) {

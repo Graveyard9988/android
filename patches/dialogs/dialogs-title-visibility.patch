@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-index 4f88ddea4a..e779539b4c 100644
+index 16c7ad8e55..820ec3d480 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-@@ -2071,6 +2071,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -2077,6 +2077,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                  ellipsizeSpanAnimator.removeView(titleTextView[0]);
              }
          } else if (titleTextView[0] != null) {
@@ -10,7 +10,7 @@ index 4f88ddea4a..e779539b4c 100644
              titleTextView[0].animate().cancel();
              if (titleTextView[1] != null) {
                  titleTextView[1].animate().cancel();
-@@ -2090,7 +2091,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -2096,7 +2097,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
              }
              overlayTitleAnimationInProgress = true;
              // the new title keeps the alpha the title had, e.g. hidden under the topics opened in the side panel

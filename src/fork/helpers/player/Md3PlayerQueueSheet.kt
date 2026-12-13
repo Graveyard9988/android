@@ -184,9 +184,11 @@ class Md3PlayerQueueSheet(context: Context, private val colors: Md3PlayerColors,
             updateSubtitle()
             return
         }
+        if (list.childCount == 0) return
+        val current = currentItem()
         for (i in 0 until list.childCount) {
             val child = list.getChildAt(i)
-            if (child is Row) child.updateState()
+            if (child is Row) child.updateState(current)
         }
     }
 
@@ -217,18 +219,17 @@ class Md3PlayerQueueSheet(context: Context, private val colors: Md3PlayerColors,
         val mc = MediaController.getInstance()
         val playing = mc.playingMessageObject ?: return null
         val playlist = mc.playlist
-        playlist.firstOrNull { it === playing }?.let { return it }
+        if (playlist.any { it === playing }) return playing
         playlist.firstOrNull { it.dialogId == playing.dialogId && it.id == playing.id }?.let { return it }
-        val key = Md3PlayerArt.key(playing)
-        return playlist.firstOrNull { TextUtils.equals(key, Md3PlayerArt.key(it)) }
+        val documentId = playing.document?.id ?: 0L
+        return if (documentId == 0L) null else playlist.firstOrNull { it.document?.id == documentId }
     }
 
     private fun indexOfPlaying(): Int {
         val current = currentItem() ?: return -1
-        for (i in 0 until adapter.itemCount) {
-            if (itemAt(i) === current) return i
-        }
-        return -1
+        val playlist = MediaController.getInstance().playlist
+        val ordered = if (direct()) playlist else playlist.asReversed()
+        return ordered.indexOfFirst { it === current }
     }
 
     private fun onItemClick(position: Int) {
@@ -302,12 +303,11 @@ class Md3PlayerQueueSheet(context: Context, private val colors: Md3PlayerColors,
             artist.text = mo.musicAuthor
             val d = mo.duration.roundToInt()
             duration.text = String.format(Locale.US, "%d:%02d", d / 60, d % 60)
-            updateState()
+            updateState(currentItem())
         }
 
-        fun updateState() {
-            val mo = message
-            val current = mo != null && mo === currentItem()
+        fun updateState(playing: MessageObject?) {
+            val current = playing != null && message === playing
             bg.setColor(if (current) colors.secondaryContainer else 0)
             title.setTextColor(if (current) colors.onSecondaryContainer else colors.onSurface)
             artist.setTextColor(if (current) colors.onSecondaryContainer else colors.onSurfaceVariant)

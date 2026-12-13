@@ -261,10 +261,16 @@ private class IconPackRow(context: Context) : LinearLayout(context) {
         switch.alpha = if (locked) 0.5f else 1f
         isClickable = !locked
         val previewStart = AndroidUtilities.dp(if (handle != GONE) PREVIEW_INSET_WITH_HANDLE_DP else PREVIEW_INSET_DP)
+        val rtl = LocaleController.isRTL
+        val left = if (rtl) 0 else previewStart
+        val right = if (rtl) previewStart else 0
         (preview.layoutParams as LayoutParams).apply {
-            if (LocaleController.isRTL) rightMargin = previewStart else leftMargin = previewStart
+            if (leftMargin != left || rightMargin != right) {
+                leftMargin = left
+                rightMargin = right
+                preview.requestLayout()
+            }
         }
-        preview.requestLayout()
         if (switch.isChecked != checked) switch.setChecked(checked, isAttachedToWindow)
         if (needDivider != divider) {
             needDivider = divider

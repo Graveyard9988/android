@@ -67,6 +67,7 @@ import desu.inugram.helpers.chat.UserInfoSaverHelper
 import desu.inugram.helpers.dialogs.DialogEntriesHelper
 import desu.inugram.helpers.dialogs.FolderMembershipHelper
 import desu.inugram.helpers.dialogs.HiddenDialogsHelper
+import desu.inugram.helpers.dialogs.JoinedChannelRepair
 import desu.inugram.helpers.dialogs.PinHelper
 import desu.inugram.helpers.dialogs.RecentChatsHelper
 import desu.inugram.helpers.media.StoryAutoSaveHelper
@@ -283,11 +284,11 @@ object InuHooks {
         org.telegram.messenger.LocaleController.getInstance().recreateFormatters()
     }
 
-    private val newMessagesObserver = NotificationCenter.NotificationCenterDelegate { id, acc, args ->
+    private val newMessagesObserver = NotificationCenter.NotificationCenterDelegate { id, _, args ->
         if (id != NotificationCenter.didReceiveNewMessages) return@NotificationCenterDelegate
         @Suppress("UNCHECKED_CAST")
         val messages = args[1] as? ArrayList<MessageObject> ?: return@NotificationCenterDelegate
-        for (msg in messages) onNewMessage(msg, acc)
+        for (msg in messages) msg.messageOwner?.let { UpdateHelper.onNewMessage(it) }
     }
 
     // entiny: re-assert presence on reconnect because stock resets connection-level online state
@@ -296,7 +297,8 @@ object InuHooks {
         if (org.telegram.tgnet.ConnectionsManager.getInstance(acc).connectionState
             != org.telegram.tgnet.ConnectionsManager.ConnectionStateConnected
         ) return@NotificationCenterDelegate
-        desu.inugram.helpers.security.GhostHelper.syncPresence(acc)
+        GhostHelper.syncPresence(acc)
+        JoinedChannelRepair.onConnected(acc)
     }
 
     @JvmStatic
@@ -313,7 +315,7 @@ object InuHooks {
             PinHelper.load(account)
             HiddenDialogsHelper.load(account)
         }
-        desu.inugram.helpers.dialogs.JoinedChannelRepair.run(account)
+        JoinedChannelRepair.run(account)
         desu.inugram.helpers.security.GhostHelper.syncPresence(account)
         desu.inugram.helpers.badges.BadgeRegistry.init(account)
         AndroidUtilities.runOnUIThread {
@@ -328,11 +330,6 @@ object InuHooks {
             nc.addObserver(slotObserver, NotificationCenter.onDatabaseOpened)
             reloadSlot(account)
         }
-    }
-
-    fun onNewMessage(message: MessageObject, account: Int) {
-        if (message.messageOwner != null) UpdateHelper.onNewMessage(message.messageOwner)
-        desu.inugram.helpers.dialogs.HiddenDialogsHelper.unhide(account, message.dialogId)
     }
 
     @JvmStatic

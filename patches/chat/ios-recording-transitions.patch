@@ -1,0 +1,89 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+index 24ff3ee1f8..64097c7348 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+@@ -3900,8 +3900,10 @@ public class ChatActivityEnterView extends FrameLayout implements
+ 
+         public void updateColors() {
+             paint.setColor(getThemedColor(Theme.key_chat_messagePanelVoiceBackground));
+-            tinyWaveDrawable.paint.setColor(ColorUtils.setAlphaComponent(getThemedColor(Theme.key_chat_messagePanelVoiceBackground), (int) (255 * WaveDrawable.CIRCLE_ALPHA_2)));
+-            bigWaveDrawable.paint.setColor(ColorUtils.setAlphaComponent(getThemedColor(Theme.key_chat_messagePanelVoiceBackground), (int) (255 * WaveDrawable.CIRCLE_ALPHA_1)));
++            final int waveColor = getThemedColor(isIosInputAppearance()
++                    ? Theme.key_telegram_color : Theme.key_chat_messagePanelVoiceBackground);
++            tinyWaveDrawable.paint.setColor(ColorUtils.setAlphaComponent(waveColor, (int) (255 * WaveDrawable.CIRCLE_ALPHA_2)));
++            bigWaveDrawable.paint.setColor(ColorUtils.setAlphaComponent(waveColor, (int) (255 * WaveDrawable.CIRCLE_ALPHA_1)));
+ 
+             paintAlpha = paint.getAlpha();
+         }
+@@ -13951,17 +13953,23 @@ public class ChatActivityEnterView extends FrameLayout implements
+             isRecordingStateChanged();
+ 
+             //ENTER TRANSITION
++            final boolean iosRecordHandoff = isIosInputAppearance() && !dictHold();
+             AnimatorSet iconChanges = new AnimatorSet();
++            AnimatorSet recordIndicators = iosRecordHandoff ? new AnimatorSet() : iconChanges;
+             iconChanges.playTogether(
+                     ObjectAnimator.ofFloat(emojiButton, EMOJI_BUTTON_SCALE, 0),
+-                    ObjectAnimator.ofFloat(emojiButton, EMOJI_BUTTON_ALPHA, 0),
++                    ObjectAnimator.ofFloat(emojiButton, EMOJI_BUTTON_ALPHA, 0)
++            );
++            recordIndicators.playTogether(
+                     ObjectAnimator.ofFloat(recordDot, View.SCALE_Y, 1),
+                     ObjectAnimator.ofFloat(recordDot, View.SCALE_X, 1),
+                     ObjectAnimator.ofFloat(recordTimerView, View.TRANSLATION_X, 0),
+                     ObjectAnimator.ofFloat(recordTimerView, View.ALPHA, 1)
+             );
+-            iconChanges.playTogether(ObjectAnimator.ofFloat(slideText, View.TRANSLATION_X, 0));
+-            iconChanges.playTogether(ObjectAnimator.ofFloat(slideText, View.ALPHA, 1));
++            recordIndicators.playTogether(
++                    ObjectAnimator.ofFloat(slideText, View.TRANSLATION_X, 0),
++                    ObjectAnimator.ofFloat(slideText, View.ALPHA, 1)
++            );
+             if (controlsView != null) {
+                 iconChanges.playTogether(ObjectAnimator.ofFloat(controlsView, View.ALPHA, 1));
+             }
+@@ -14026,10 +14034,14 @@ public class ChatActivityEnterView extends FrameLayout implements
+             }
+ 
+             runningAnimationAudio.playTogether(
+-                    iconChanges.setDuration(150),
+-                    viewTransition.setDuration(150),
++                    iconChanges.setDuration(iosRecordHandoff ? 75 : 150),
++                    viewTransition.setDuration(iosRecordHandoff ? 75 : 150),
+                     ObjectAnimator.ofFloat(recordCircle, recordCircleScale, 1).setDuration(300)
+             );
++            if (iosRecordHandoff) {
++                recordIndicators.setStartDelay(75);
++                runningAnimationAudio.playTogether(recordIndicators.setDuration(150));
++            }
+             if (!fromPause) {
+                 runningAnimationAudio.playTogether(ObjectAnimator.ofFloat(recordCircle, recordControlsCircleScale, 1).setDuration(300));
+             }
+@@ -14482,7 +14494,8 @@ public class ChatActivityEnterView extends FrameLayout implements
+                 recordIsCanceled = true;
+                 isRecordingStateChanged();
+                 final Animator vtSeq = createRecordCancelDust(); // [VOICE-TRASH] dot → bin, button → dust → bin → smiley
+-                if (vtSeq != null) AndroidUtilities.runOnUIThread(this::earlyClipReturn, 80); // [CLIP-WITH-MIC] user 11-25
++                final boolean iosTrashHandoff = isIosInputAppearance() && vtSeq != null;
++                if (vtSeq != null && !iosTrashHandoff) AndroidUtilities.runOnUIThread(this::earlyClipReturn, 80); // [CLIP-WITH-MIC] user 11-25
+                 AnimatorSet iconsAnimator = new AnimatorSet();
+                 if (vtSeq == null)
+                 iconsAnimator.playTogether(
+@@ -14610,7 +14623,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+                     }
+ 
+                     icons2.setDuration(150);
+-                    icons2.setStartDelay(110);
++                    icons2.setStartDelay(iosTrashHandoff ? vtSeq.getDuration() : 110);
+                     icons2.addListener(new AnimatorListenerAdapter() {
+                         @Override
+                         public void onAnimationEnd(Animator animation) {
+@@ -14625,7 +14638,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+                 }
+ 
+                 iconsAnimator.setDuration(150);
+-                iconsAnimator.setStartDelay(dictCancelling ? 0 : 700); // [DICTATION] no wait for a trash animation
++                iconsAnimator.setStartDelay(dictCancelling ? 0 : iosTrashHandoff ? vtSeq.getDuration() : 700); // [DICTATION] no wait for a trash animation
+ 
+                 recordTimer.setDuration(dictCancelling ? 110 : vtSeq != null ? 140 : 200);
+                 recordTimer.setStartDelay(dictCancelling || vtSeq != null ? 0 : 200);

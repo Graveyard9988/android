@@ -2,7 +2,11 @@ package desu.inugram.helpers.archive
 
 import desu.inugram.InuConfig
 import desu.inugram.InuHooks
+import desu.inugram.helpers.exec
+import desu.inugram.helpers.useCursor
 import java.io.File
+import java.util.Collections
+import java.util.concurrent.ConcurrentHashMap
 import org.telegram.SQLite.SQLiteDatabase
 import org.telegram.messenger.FileLoader
 import org.telegram.messenger.MessageObject
@@ -13,7 +17,10 @@ import org.telegram.tgnet.TLRPC
 
 // entiny: files of archived deleted messages stay in the telegram folders; the stock cleaners ask here before deleting
 object KeptMedia {
-    private class Snapshot(val names: Set<String>, val paths: Set<String>)
+    private class Snapshot {
+        val names = Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
+        val paths = Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
+    }
 
     private class Protection(
         val snapshots: Array<Snapshot?>,
@@ -24,6 +31,7 @@ object KeptMedia {
     @Volatile
     private var protection = Protection(arrayOfNulls(UserConfig.MAX_ACCOUNT_COUNT))
     private val loading = HashMap<Int, Long>()
+    private val releasing = HashMap<Int, Long>()
 
     private fun enabled(current: Protection) =
         current.retired != null || InuConfig.ARCHIVE_KEPT_MEDIA_PRESENT.value ||
@@ -37,11 +45,15 @@ object KeptMedia {
                 current.retired
             } else {
                 val old = current.retired
-                if (old == null) previous else Snapshot(old.names + previous.names, old.paths + previous.paths)
+                old?.apply {
+                    names.addAll(previous.names)
+                    paths.addAll(previous.paths)
+                } ?: previous
             }
             val next = current.snapshots.copyOf()
             next[account] = null
             loading.remove(account)
+            releasing.remove(account)
             // entiny: publish the active and retired protection together so stock sees no deletion window.
             protection = Protection(next, retired)
         }
@@ -112,7 +124,8 @@ object KeptMedia {
         if (!enabled(protection)) return 0L
         var total = 0L
         fun walk(dir: File) {
-            for (entry in dir.listFiles() ?: return) {
+            for (name in dir.list() ?: return) {
+                val entry = File(dir, name)
                 if (entry.isDirectory) walk(entry) else if (isProtected(entry)) total += entry.length()
             }
         }
@@ -163,17 +176,13 @@ object KeptMedia {
 
     private fun reload(account: Int, db: SQLiteDatabase, generation: Long) {
         if (!InuHooks.isCurrentSlot(account, generation)) return
-        val names = HashSet<String>()
-        val paths = HashSet<String>()
+        val snapshot = Snapshot()
         try {
-            val cursor = db.queryFinalized("SELECT name, path FROM inu_kept_media")
-            try {
+            db.queryFinalized("SELECT name, path FROM inu_kept_media").useCursor { cursor ->
                 while (cursor.next()) {
-                    cursor.stringValue(0)?.takeIf { it.isNotEmpty() }?.let(names::add)
-                    if (!cursor.isNull(1)) cursor.stringValue(1)?.takeIf { it.isNotEmpty() }?.let(paths::add)
+                    cursor.stringValue(0)?.takeIf { it.isNotEmpty() }?.let(snapshot.names::add)
+                    if (!cursor.isNull(1)) cursor.stringValue(1)?.takeIf { it.isNotEmpty() }?.let(snapshot.paths::add)
                 }
-            } finally {
-                cursor.dispose()
             }
         } catch (e: Throwable) {
             android.util.Log.d("KeptMedia", "kept media index load failed", e)
@@ -181,7 +190,7 @@ object KeptMedia {
         }
         synchronized(lock) {
             if (!InuHooks.isCurrentSlot(account, generation)) return
-            publish(account, Snapshot(names, paths))
+            publish(account, snapshot)
         }
     }
 
@@ -206,9 +215,11 @@ object KeptMedia {
         synchronized(lock) {
             if (!InuHooks.isCurrentSlot(account, generation)) return
             if (!InuConfig.ARCHIVE_KEPT_MEDIA_PRESENT.value) InuConfig.ARCHIVE_KEPT_MEDIA_PRESENT.value = true
-            val current = protection.snapshots[account]
-            if (current != null) {
-                publish(account, Snapshot(current.names + entries.map { it.first }, current.paths + entries.mapNotNull { it.second }))
+            protection.snapshots[account]?.let { current ->
+                for ((name, path) in entries) {
+                    current.names.add(name)
+                    if (path != null) current.paths.add(path)
+                }
             }
         }
         val state = db.executeFast("INSERT OR REPLACE INTO inu_kept_media(dialog_id, msg_id, name, path) VALUES(?, ?, ?, ?)")
@@ -224,6 +235,21 @@ object KeptMedia {
         } finally {
             state.dispose()
         }
+    }
+
+    internal fun releaseSoon(account: Int, generation: Long) {
+        synchronized(lock) {
+            if (!InuHooks.isCurrentSlot(account, generation) || releasing[account] == generation) return
+            releasing[account] = generation
+        }
+        val storage = MessagesStorage.getInstance(account)
+        storage.storageQueue.postRunnable({
+            synchronized(lock) {
+                if (releasing[account] != generation) return@postRunnable
+                releasing.remove(account)
+            }
+            if (InuHooks.isCurrentSlot(account, generation)) storage.database?.let { release(account, it) }
+        }, 500L)
     }
 
     // entiny: the rows are already gone from inu_kept_media here; the index is rebuilt so a shared file stays covered by its other rows
@@ -244,20 +270,9 @@ object KeptMedia {
     fun recordPath(account: Int, db: SQLiteDatabase, dialogId: Long, msgId: Int, file: File) {
         val generation = InuHooks.slotGeneration(account)
         val path = file.absolutePath
-        val state = db.executeFast("UPDATE inu_kept_media SET path = ? WHERE dialog_id = ? AND msg_id = ? AND name = ?")
-        try {
-            state.bindString(1, path)
-            state.bindLong(2, dialogId)
-            state.bindInteger(3, msgId)
-            state.bindString(4, file.name)
-            state.step()
-        } finally {
-            state.dispose()
-        }
+        db.exec("UPDATE inu_kept_media SET path = ? WHERE dialog_id = ? AND msg_id = ? AND name = ?", path, dialogId, msgId, file.name)
         synchronized(lock) {
-            if (!InuHooks.isCurrentSlot(account, generation)) return
-            val current = protection.snapshots[account] ?: return
-            if (path !in current.paths) publish(account, Snapshot(current.names, current.paths + path))
+            if (InuHooks.isCurrentSlot(account, generation)) protection.snapshots[account]?.paths?.add(path)
         }
     }
 
