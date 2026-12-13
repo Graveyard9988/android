@@ -1275,6 +1275,9 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     @JvmField
     val SHOW_PROFILE_REG_DATE = BoolItem("show_profile_reg_date", true)
 
+    @JvmField
+    val PHONE_COUNTRY = BoolItem("phone_country", false)
+
     // entiny: brings back the accounts list on the settings screen that customizable-settings-rows hid
     @JvmField
     val SETTINGS_SHOW_ACCOUNTS = BoolItem("settings_show_accounts", true)
