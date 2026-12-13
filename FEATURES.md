@@ -193,6 +193,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE187 | save messages as a picture | active | select up to 50 messages and turn them into a picture over the chat wallpaper, then share it or save it to the gallery; album photos become separate bubbles. off by default - *idea from [tele](https://github.com/gettele/android)* |
 | FE189 | reply by swiping either way | active | swiping a message right replies too, instead of going back; off by default |
 | FE197 | shadow ban | active | hide messages from selected users, bots and channels across groups, comments and notifications without blocking them on Telegram, straight from the message menu, profile menu or the Shadow ban list; off by default |
+| FE198 | remove media metadata | active | remove location, camera and date tags from outgoing JPEG, PNG, WebP, MP4 and MOV copies, including files. off by default - *inspired by [wwgtr](https://github.com/wwgtr/android/commit/60cca95a907ec16d29ea56f97459c3193e37a8bc)* |
 
 ### media, camera & player
 
@@ -1097,6 +1098,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E530 | proxy-list-actions | active | keep bulk actions in the proxy menu, import and export TXT lists and sort by ping or addition order | |
 | E531 | custom-feed | active | embed the custom channel feed in ChatActivity search mode with Liquid Glass support and a dual-mode switch with Telegram News | |
 | E532 | main-menu-visibility | active | hide the main chat list menu independently and center the title on the screen when space allows | |
+| E533 | clean-media-metadata | active | clean uploads and video covers and bypass previously sent media when metadata removal is enabled | |
 
 ### patches: inugram (549)
 

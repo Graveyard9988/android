@@ -3829,3 +3829,8 @@ message = "Add custom channel feed hooks and Liquid Glass support."
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-13T16:02:49+02:00"
 message = "Allow hiding the main chat list menu and center the title within screen bounds."
+
+[patches."privacy/clean-media-metadata.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-13T16:09:34+02:00"
+message = "Clean metadata from outgoing photos and videos before uploading copies."
