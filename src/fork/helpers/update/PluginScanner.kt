@@ -44,7 +44,7 @@ internal object PluginScanner {
         val digest = ScannerModule.digest()
         if (InuConfig.ENGINE_TELEGRAM_MIRROR.value) {
             try {
-                val document = TelegramEngineMirror("").scanner(digest)
+                val document = TelegramEngineMirror().scanner(digest)
                 document.inputStream().use { ScannerModule.install(context, it) }
                 return
             } catch (e: Exception) {

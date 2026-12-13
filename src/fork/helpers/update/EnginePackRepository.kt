@@ -22,18 +22,31 @@ internal enum class PluginEngine(val id: String) {
 internal class EnginePackRepository(
     context: Context,
     trustedPublicKey: ByteArray,
-    private val hostBuild: String,
+    legacyBuild: String,
     private val processAbi: String,
 ) {
     private val key = trustedPublicKey.copyOf()
     private val root = File(context.noBackupFilesDir, "verified-engine-packs")
-    private val directory = File(root, hostBuild)
+    private val channel = "stable-$HOST_API-$processAbi"
+    private val directory = File(root, channel)
     private val state = context.getSharedPreferences("entiny_engine_catalog", Context.MODE_PRIVATE)
+
+    init {
+        if (!directory.exists()) {
+            val legacy = File(root, legacyBuild).takeIf { it.isDirectory }
+                ?: root.listFiles()?.singleOrNull { it.isDirectory && it.name.matches(HOST_BUILD) }
+            if (legacy != null && legacy.renameTo(directory)) {
+                state.edit().putLong("sequence_$channel", state.getLong("sequence_${legacy.name}", 0L))
+                    .putString("digest_$channel", state.getString("digest_${legacy.name}", null)).apply()
+            }
+        }
+    }
 
     class Unavailable : Exception()
 
     class Entry(
         val engine: PluginEngine,
+        val packageBuild: String,
         val version: String,
         val releaseTag: String,
         val asset: String,
@@ -67,7 +80,7 @@ internal class EnginePackRepository(
 
     fun cleanup() {
         for (old in root.listFiles().orEmpty()) {
-            if (old != directory && old.name.matches(HOST_BUILD)) old.deleteRecursively()
+            if (directory.isDirectory && old.name.matches(HOST_BUILD)) old.deleteRecursively()
         }
         for (engine in PluginEngine.entries) {
             if (!installed(engine)) prune(engine, null)
@@ -87,13 +100,14 @@ internal class EnginePackRepository(
     private fun catalog(): List<Offer> = preferTelegram(::githubCatalog, ::telegramCatalog)
 
     private fun telegramCatalog(): List<Offer> {
-        val mirror = TelegramEngineMirror(hostBuild)
-        val (catalog, signature) = mirror.catalog()
-        return parseCatalog(catalog, signature, true).map { Offer(it, catalog, signature, mirror = mirror) }
+        val mirror = TelegramEngineMirror()
+        return mirror.catalog { catalog, signature ->
+            parseCatalog(catalog, signature, true).map { Offer(it, catalog, signature, mirror = mirror) }
+        }
     }
 
     private fun githubCatalog(): List<Offer> {
-        val url = "$RELEASES/download/engines-$hostBuild"
+        val url = "$RELEASES/latest/download"
         val catalog = readSmall(URL("$url/catalog.json"), EnginePackIntegrity.MAX_CATALOG_BYTES)
         val signature = readSmall(URL("$url/catalog.sig"), 128)
         return parseCatalog(catalog, signature, true).map { Offer(it, catalog, signature) }
@@ -130,10 +144,10 @@ internal class EnginePackRepository(
         val sequence = parsed.integer("sequence")
         require(parsed.length() == 5 && parsed.integer("schema") == 1L && sequence >= 1 && generatedAt > 0 && expiresAt > generatedAt)
         if (requireFresh) require(generatedAt <= now + 300 && expiresAt > now)
-        val previous = state.getLong("sequence_$hostBuild", 0L)
+        val previous = state.getLong("sequence_$channel", 0L)
         val fingerprint = Base64.encodeToString(MessageDigest.getInstance("SHA-256").digest(catalog), Base64.NO_WRAP)
         if (requireFresh) {
-            require(sequence > previous || sequence == previous && fingerprint == state.getString("digest_$hostBuild", null))
+            require(sequence > previous || sequence == previous && fingerprint == state.getString("digest_$channel", null))
         }
         val engines = parsed.getJSONArray("engines")
         require(engines.length() in 1..64)
@@ -143,21 +157,24 @@ internal class EnginePackRepository(
             val row = engines.getJSONObject(i)
             require(row.length() == 11)
             val engine = PluginEngine.entries.single { it.id == row.getString("id") }
-            if (row.integer("hostApi") != HOST_API || row.getString("hostBuild") != hostBuild ||
+            if (row.integer("hostApi") != HOST_API ||
                 row.getString("abi") != processAbi ||
                 Build.VERSION.SDK_INT.toLong() !in row.integer("minAndroidApi")..row.integer("maxAndroidApi")) continue
             val version = row.getString("version")
+            if (requireFresh && !version.matches(STABLE_VERSION)) continue
+            val packageBuild = row.getString("hostBuild")
             val tag = row.getString("releaseTag")
             val asset = row.getString("asset")
             val sha256 = row.getString("sha256")
             val size = row.integer("size")
-            require(version.matches(TOKEN) && tag == "engines-$hostBuild" && asset.matches(ASSET) &&
+            require(packageBuild.matches(HOST_BUILD) && version.matches(TOKEN) && tag == "engines-$packageBuild" && asset.matches(ASSET) &&
                 asset == "${engine.id}-$version-$processAbi.egengine" &&
                 sha256.matches(HASH) && size in 1..EnginePackIntegrity.MAX_PACK_BYTES && seen.add(engine))
-            selected += Entry(engine, version, tag, asset, sha256, size, sequence)
+            selected += Entry(engine, packageBuild, version, tag, asset, sha256, size, sequence)
         }
+        if (selected.isEmpty()) throw Unavailable()
         if (requireFresh && sequence > previous) {
-            check(state.edit().putLong("sequence_$hostBuild", sequence).putString("digest_$hostBuild", fingerprint).commit())
+            check(state.edit().putLong("sequence_$channel", sequence).putString("digest_$channel", fingerprint).commit())
         }
         return selected
     }
@@ -190,7 +207,7 @@ internal class EnginePackRepository(
             source.download(entry, progress).inputStream().use { verified(it) {} }
         }
         try {
-            val stage = InuNativePackStager.unpack(pending, dir, hostBuild, entry)
+            val stage = InuNativePackStager.unpack(pending, dir, entry.packageBuild, entry)
             try {
                 synchronized(this) {
                     val fresh = parseCatalog(offer.catalog, offer.signature, true).single { it.engine == entry.engine }
@@ -230,7 +247,7 @@ internal class EnginePackRepository(
                     EnginePackIntegrity.copyVerified(input, output, entry.size, entry.sha256)
                 }
             }
-            return Stage(InuNativePackStager.unpack(validated, dir, hostBuild, entry), entry)
+            return Stage(InuNativePackStager.unpack(validated, dir, entry.packageBuild, entry), entry)
         } finally {
             validated.delete()
         }
@@ -327,5 +344,6 @@ internal class EnginePackRepository(
         val ASSET = Regex("[A-Za-z0-9][A-Za-z0-9._-]{0,119}\\.egengine")
         val HASH = Regex("[0-9a-f]{64}")
         val HOST_BUILD = Regex("[0-9a-f]{40}")
+        val STABLE_VERSION = Regex("[0-9]+[.][0-9]+[.][0-9]+")
     }
 }

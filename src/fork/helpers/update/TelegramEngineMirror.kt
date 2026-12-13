@@ -15,8 +15,7 @@ import java.io.IOException
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 
-internal class TelegramEngineMirror(host: String) {
-    private val tag = "#eg$host"
+internal class TelegramEngineMirror {
     private val account = UserConfig.selectedAccount
     private val user = UserConfig.getInstance(account).clientUserId
     private val controller = MessagesController.getInstance(account)
@@ -51,7 +50,7 @@ internal class TelegramEngineMirror(host: String) {
         }
     }
 
-    private fun lookup(query: String): TLRPC.Message {
+    private fun resolveChannel() {
         check(active())
         val resolved = CompletableFuture<Long>()
         AndroidUtilities.runOnUIThread {
@@ -61,6 +60,10 @@ internal class TelegramEngineMirror(host: String) {
         }
         peerId = resolved.get(20, TimeUnit.SECONDS)
         if (peerId >= 0) throw EnginePackRepository.Unavailable()
+    }
+
+    private fun lookup(query: String): TLRPC.Message {
+        resolveChannel()
         return messages {
             TLRPC.TL_messages_search().apply {
                 peer = controller.getInputPeer(peerId)
@@ -81,13 +84,30 @@ internal class TelegramEngineMirror(host: String) {
         return downloadFile(message, doc) {}
     }
 
-    fun catalog(): Pair<ByteArray, ByteArray> {
-        val post = lookup(tag)
-        val lines = post.message.lines()
-        require(lines.size == 5)
-        documents = mapOf("inugram" to lines[3].toInt(), "extera" to lines[4].toInt())
-        require(documents.values.all { it in 1 until post.id })
-        return Base64.decode(lines[1], Base64.DEFAULT) to lines[2].toByteArray()
+    fun <T> catalog(verify: (ByteArray, ByteArray) -> T): T {
+        resolveChannel()
+        val posts = messages {
+            TLRPC.TL_messages_getHistory().apply {
+                peer = controller.getInputPeer(peerId)
+                limit = 50
+            }
+        }
+        val tag = Regex("#eg[0-9a-f]{40}")
+        for (post in posts.sortedByDescending { it.id }) {
+            val lines = post.message?.lines() ?: continue
+            if (lines.size != 5 || !lines[0].matches(tag)) continue
+            val js = lines[3].toIntOrNull() ?: continue
+            val python = lines[4].toIntOrNull() ?: continue
+            if (js !in 1 until post.id || python !in 1 until post.id || js == python) continue
+            val verified = try {
+                verify(Base64.decode(lines[1], Base64.DEFAULT), lines[2].toByteArray())
+            } catch (_: EnginePackRepository.Unavailable) {
+                continue
+            }
+            documents = mapOf("inugram" to js, "extera" to python)
+            return verified
+        }
+        throw EnginePackRepository.Unavailable()
     }
 
     fun download(entry: EnginePackRepository.Entry, progress: EnginePackIntegrity.Progress): File {
