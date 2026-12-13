@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import android.util.AtomicFile
 import android.util.Base64
+import desu.inugram.InuConfig
 import desu.inugram.core.engines.EnginePackIntegrity
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
@@ -46,6 +47,7 @@ internal class EnginePackRepository(
         val catalog: ByteArray,
         val signature: ByteArray,
         val current: Entry? = null,
+        val mirror: TelegramEngineMirror? = null,
     ) {
         val upToDate get() = current?.sha256 == entry.sha256
     }
@@ -72,7 +74,23 @@ internal class EnginePackRepository(
         }
     }
 
-    private fun catalog(): List<Offer> {
+    private fun <T> withMirror(github: () -> T, telegram: () -> T): T = try {
+        github()
+    } catch (error: Exception) {
+        if (!InuConfig.ENGINE_TELEGRAM_MIRROR.value ||
+            (error !is java.io.IOException && error !is Unavailable)) throw error
+        telegram()
+    }
+
+    private fun catalog(): List<Offer> = withMirror(::githubCatalog, ::telegramCatalog)
+
+    private fun telegramCatalog(): List<Offer> {
+        val mirror = TelegramEngineMirror(hostBuild)
+        val (catalog, signature) = mirror.catalog()
+        return parseCatalog(catalog, signature, true).map { Offer(it, catalog, signature, mirror = mirror) }
+    }
+
+    private fun githubCatalog(): List<Offer> {
         val url = "$RELEASES/download/engines-$hostBuild"
         val catalog = readSmall(URL("$url/catalog.json"), EnginePackIntegrity.MAX_CATALOG_BYTES)
         val signature = readSmall(URL("$url/catalog.sig"), 128)
@@ -97,7 +115,7 @@ internal class EnginePackRepository(
         val offer = discover(engine)
         val next = offer.entry
         require(next.sequence > current.sequence || next.sequence == current.sequence && next.sha256 == current.sha256)
-        return Offer(next, offer.catalog, offer.signature, current)
+        return Offer(next, offer.catalog, offer.signature, current, offer.mirror)
     }
 
     @Synchronized
@@ -148,15 +166,30 @@ internal class EnginePackRepository(
         offer.current?.let { require(installedEntry(entry.engine).sha256 == it.sha256) }
         val dir = home(entry.engine)
         check(dir.isDirectory || dir.mkdirs())
-        val pending = File.createTempFile("download-", ".pending", dir)
-        try {
-            read(URL("$RELEASES/download/${entry.releaseTag}/${entry.asset}")) { input ->
-                FileOutputStream(pending).use { output ->
-                    require(pending.setReadOnly())
-                    EnginePackIntegrity.copyVerified(input, output, entry.size, entry.sha256, progress)
+        fun verified(input: java.io.InputStream, report: EnginePackIntegrity.Progress): File {
+            val file = File.createTempFile("download-", ".pending", dir)
+            try {
+                FileOutputStream(file).use { output ->
+                    require(file.setReadOnly())
+                    EnginePackIntegrity.copyVerified(input, output, entry.size, entry.sha256, report)
                     output.fd.sync()
                 }
+                return file
+            } catch (error: Throwable) {
+                file.delete()
+                throw error
             }
+        }
+        fun telegram(): File {
+            val source = offer.mirror ?: telegramCatalog().single {
+                it.entry.engine == entry.engine && it.entry.sha256 == entry.sha256 && it.entry.size == entry.size
+            }.mirror!!
+            return source.download(entry, progress).inputStream().use { verified(it) {} }
+        }
+        val pending = if (offer.mirror != null && InuConfig.ENGINE_TELEGRAM_MIRROR.value) telegram() else withMirror({
+            read(URL("$RELEASES/download/${entry.releaseTag}/${entry.asset}")) { verified(it, progress) }
+        }, ::telegram)
+        try {
             val stage = InuNativePackStager.unpack(pending, dir, hostBuild, entry)
             try {
                 synchronized(this) {

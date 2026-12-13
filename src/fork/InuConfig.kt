@@ -265,6 +265,9 @@ object InuConfig {
     val PLUGINS_ENABLED = BoolItem("plugins_enabled", false)
 
     @JvmField
+    val ENGINE_TELEGRAM_MIRROR = BoolItem("engine_telegram_mirror", false)
+
+    @JvmField
     val PYTHON_PLUGINS = BoolItem("python_plugins", false)
 
     @JvmField

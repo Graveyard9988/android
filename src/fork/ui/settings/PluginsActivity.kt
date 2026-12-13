@@ -323,6 +323,10 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
                 view.updateSettingsCheck(PluginManager.toggleEngine())
                 listView.adapter.update(true)
             }
+            MIRROR_TOGGLE -> {
+                view.updateSettingsCheck(InuConfig.ENGINE_TELEGRAM_MIRROR.toggle())
+                if (InuConfig.ENGINE_TELEGRAM_MIRROR.value) ExternalEngines.refreshUpdates()
+            }
             DEV_TOGGLE -> {
                 if (InuConfig.PLUGINS_DEV_MODE.value) {
                     view.updateSettingsCheck(false)
@@ -404,6 +408,12 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
                 items.add(UItem.asCustom(if (engine == PluginEngine.INUGRAM) INU_ACTIONS else PYTHON_ACTIONS, actions))
             }
         }
+        items.add(mkTwoLineCheckItem(
+            MIRROR_TOGGLE,
+            R.string.InuEngineMirror,
+            R.string.InuEngineMirrorInfo,
+            InuConfig.ENGINE_TELEGRAM_MIRROR.value,
+        ))
         val failure = PluginXposed.startupFailure?.takeIf { PluginEngine.entries.any(ExternalEngines::enabled) }
         items.add(UItem.asShadow(failure?.describe()))
     }
@@ -582,6 +592,7 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
         private val BUTTON_REPOS = InuUtils.generateId()
         private val SAFE_MODE_BANNER = InuUtils.generateId()
         private val DEV_BANNER = InuUtils.generateId()
+        private val MIRROR_TOGGLE = InuUtils.generateId()
         private val DEV_TOGGLE = InuUtils.generateId()
         private val BUTTON_ONLINE_DOTS = InuUtils.generateId()
         private val BUTTON_BLOCKED_AVATARS = InuUtils.generateId()
@@ -599,7 +610,11 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
             iconRes = R.drawable.entiny_plugins,
             factory = { PluginsActivity() },
             autoCollect = false,
-            entries = listOf(
+            entries = buildList {
+                if (BuildConfig.INU_EXTERNAL_ENGINES) {
+                    add(SearchRegistry.Entry("engine-telegram-mirror", R.string.InuEngineMirror, MIRROR_TOGGLE))
+                }
+            } + listOf(
                 SearchRegistry.Entry("plugins-engine", R.string.InuPluginsEnableEngine, ENGINE_TOGGLE),
                 SearchRegistry.Entry("plugins-extera", R.string.InuExternalEngineExtera, PYTHON_TOGGLE),
                 SearchRegistry.Entry("plugins-market", R.string.InuMarket, BUTTON_REPOS),
