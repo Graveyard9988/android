@@ -232,7 +232,7 @@ object ChatHelper {
         val msgId = msg.id
         val isDeleted = DeletedMessagesHelper.isKept(msg.currentAccount, dialogId, msgId)
         if (isDeleted) return true
-        if (ReadTimeHelper.readAt(msg) != null) return true
+        if (ReadTimeHelper.readAt(msg) != null || ReadTimeHelper.isLoading(msg)) return true
         if (!InuConfig.SAVE_EDITED_MESSAGES.value) return false
         return EditHistoryHelper.isEdited(msg) || EditHistoryHelper.hasEditHistory(msg.currentAccount, dialogId, msgId)
     }
@@ -258,10 +258,24 @@ object ChatHelper {
             }
         }
 
-        val readAt = ReadTimeHelper.readAt(msg) ?: return false
-        val bulletins = if (parentFragment != null) BulletinFactory.of(parentFragment) else BulletinFactory.global()
-        val text = LocaleController.formatString(R.string.InuReadAt, LocaleController.formatDateTime(readAt.toLong(), true))
-        bulletins?.createSimpleBulletin(R.raw.info, text.replaceFirstChar { it.uppercase() })?.show()
+        fun showReadTime(readAt: Int) {
+            val bulletins = if (parentFragment != null) BulletinFactory.of(parentFragment) else BulletinFactory.global()
+            val text = LocaleController.formatString(R.string.InuReadAt, LocaleController.formatDateTime(readAt.toLong(), true))
+            bulletins?.createSimpleBulletin(R.raw.info, text.replaceFirstChar { it.uppercase() })?.show()
+        }
+        if (ReadTimeHelper.isLoading(msg)) {
+            val account = msg.currentAccount
+            val generation = InuHooks.slotGeneration(account)
+            org.telegram.messenger.MessagesStorage.getInstance(account).storageQueue.postRunnable {
+                AndroidUtilities.runOnUIThread {
+                    if (InuHooks.isCurrentSlot(account, generation) && cell.isAttachedToWindow && cell.messageObject === msg) {
+                        ReadTimeHelper.readAt(msg)?.let(::showReadTime)
+                    }
+                }
+            }
+        } else {
+            showReadTime(ReadTimeHelper.readAt(msg) ?: return false)
+        }
         return true
     }
 
