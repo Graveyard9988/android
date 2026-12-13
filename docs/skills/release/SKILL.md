@@ -45,17 +45,16 @@ check with `gh variable list --repo entinyGram/android`. an empty `INU_TRACK_STA
 | build | ci channel caption | main channel |
 | --- | --- | --- |
 | beta | title, warning, commit list in a quote, links | none |
-| release | title, english notes in a quote, links | ukrainian notes, english in a quote, site, donate |
+| release | title, english notes in a quote, links | `📡` title, bulleted links (Download, GitHub, Website, Full diff, Support), `🇺🇦 UK:` list, `🇺🇸 EN:` in a collapsed quote, `Thanks to:` credits, tags |
 
 - the commit list drops `docs`, `ci`, `build`, `merge`, `rebase`, `release` areas and the `[area]` prefix.
 - a release uses `changelogs/<buildDate>.md`. without it the notes fall back to the commit list and warn.
-- a caption is cut to 1000 characters by keeping the first and last lines. a main post above 3800 splits into a reply.
-- no emoji in the layout.
+- a caption is cut to 1000 characters by keeping the first and last lines. a main post always wraps `EN` in a collapsed quote and splits it into a reply only when over 3800.
+- no inline keyboards on channel posts so Telegram keeps the native channel comments bar visible.
+- `RELEASE_COVER_URL` attaches a cover banner above the native text post via `invert_media = true`; when unset, link previews stay disabled.
+- website sync (`release-site`) posts to `https://entiny.tech/api/entinygram/changelog` with `###` section headings.
 
-`RICH_POST=1` switches `release-send` to one rich markdown message per channel, sent as `inputRichMessageMarkdown` over mtproto (files up to 2 GB).
-- layout: `##` title, `<footer>` with the tag, one `![](tg://document?id=apkN "variant")` per apk (`arm64`, `arm7`, `· plugins`), then two collapsed `<details>`: `Що нового` (uk) and `What's new` (en), each group as `### Title` with a list. a beta has only `What's new` with the commit list.
-- the main post reuses the ci uploads. the limit is 32000 characters, cut like the caption, headings kept.
-- the updater reads both formats. old installed clients read only the caption format, so keep the old mode while they still update from the channel. the rich path is untested on a device.
+`RICH_POST=1` is kept only as an opt-in fallback for `inputRichMessageMarkdown`; default releases use the native MTProto post format.
 
 ## updater contract
 
@@ -67,7 +66,7 @@ check with `gh variable list --repo entinyGram/android`. an empty `INU_TRACK_STA
 | tags in the post | `#release` or `#prerelease`, exactly |
 | notes | caption post: the first blockquote is the update dialog. rich post: the `Що нового` details for `uk`, `What's new` for other languages, falling back to the other one. the `Plugins` group is dropped for pluginless builds |
 | rich apk | documents of `rich_message`, same file name rule. a truncated (`part`) post is loaded with `getRichMessage` |
-| release changelog | fetched from `changelogs/<versionCode / 100>.md` on `main`, unless the rich post carries its own |
+| release changelog | fetched from `https://entiny.tech/api/entinygram/changelog` via `ReleaseNotes.kt`, unless the post already carries embedded rich notes |
 
 ## checks without a build
 

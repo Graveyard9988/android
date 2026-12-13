@@ -18,7 +18,7 @@ const SERVICE_AREAS: &[&str] = &["docs", "ci", "build", "merge", "rebase", "rele
 const POST_CHARS: usize = 3600;
 // entiny: a base that fell out of history must not collapse the list to one commit
 const FALLBACK_COUNT: u32 = 30;
-const SITE_API: &str = "https://entaytion.is-a.dev/api/entinygram/changelog";
+const SITE_API: &str = "https://entiny.tech/api/entinygram/changelog";
 
 const TEMPLATE: &str = "<!-- One bullet per user-facing change in both languages. Link a setting in uk as [label](tg://entinySettings/<slug>); en stays plain. Optional ### new, ### fixed, ### removed split a language. Delete a bullet if the change is reverted. -->
 
@@ -398,7 +398,7 @@ fn markdown(groups: &Groups, lang: usize) -> Result<String> {
     let mut out = Vec::new();
     for group in used {
         out.push(format!(
-            "**{}**\n{}",
+            "### {}\n{}",
             titles[lang][group],
             list(&groups[group])?
         ));

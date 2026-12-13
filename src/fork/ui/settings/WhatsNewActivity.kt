@@ -52,7 +52,7 @@ class WhatsNewActivity : SettingsPageActivity() {
 
     private fun buildBody(context: Context, lines: List<String>): View =
         TextView(context).apply {
-            text = lines.joinToString("\n") { "• $it" }
+            text = lines.joinToString("\n") { "– $it" }
             setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15f)
             setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText))
             setLineSpacing(AndroidUtilities.dp(3f).toFloat(), 1f)

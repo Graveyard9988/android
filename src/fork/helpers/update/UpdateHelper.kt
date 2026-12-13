@@ -2,7 +2,6 @@ package desu.inugram.helpers.update
 
 import android.os.Build
 import desu.inugram.InuConfig
-import desu.inugram.helpers.Http
 import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.security.ParanoiaHelper
 import org.telegram.messenger.AndroidUtilities
@@ -29,7 +28,6 @@ import kotlin.math.min
 
 object UpdateHelper {
     const val USERNAME = "entinyGramCI"
-    private const val CHANGELOG_URL = "https://raw.githubusercontent.com/entinyGram/android/main/changelogs/"
     private const val CHECK_INTERVAL_MS = 4L * 60 * 60 * 1000
     private const val INFLIGHT_TIMEOUT_MS = 60L * 1000
     private const val RESOLVE_BACKOFF_MS = 30L * 60 * 1000
@@ -639,17 +637,9 @@ object UpdateHelper {
         return updateObj
     }
 
-    // the versionCode is YYYYMMDD * 100 + counter * 10, so the day's changelog file is changelogs/<YYYYMMDD>.md
     private fun fetchChangelog(info: ApkInfo, updateObj: TLRPC.TL_help_appUpdate, onDone: () -> Unit) {
         Utilities.globalQueue.postRunnable {
-            var fetchedText: String? = null
-            try {
-                val response = Http.request("$CHANGELOG_URL${info.verCode / 100}.md", connectTimeout = 3500, readTimeout = 3500)
-                if (response.code == 200) {
-                    fetchedText = parseChangelog(response.body)
-                }
-            } catch (_: Throwable) {
-            }
+            val fetchedText = runCatching { ReleaseNotes.fetchForUpdate(info.appVerName, info.verCode) }.getOrNull()
             AndroidUtilities.runOnUIThread {
                 if (!fetchedText.isNullOrEmpty()) {
                     updateObj.text = fetchedText
@@ -658,36 +648,6 @@ object UpdateHelper {
                     pendingBetaUpdate = BetaUpdate(info.appVerName, info.verCode, updateObj.text)
                 }
                 onDone()
-            }
-        }
-    }
-
-    private val CHANGELOG_COMMENT = Regex("""<!--[\s\S]*?-->""")
-    private val CHANGELOG_SECTION = Regex("""^##\s+(uk|en)\s*$""", RegexOption.IGNORE_CASE)
-    private val CHANGELOG_BULLET = Regex("""^\s*[-*•–]\s+(.*\S)\s*$""")
-    private val CHANGELOG_LINK = Regex("""\[([^\]]+)]\([^)]*\)""")
-
-    // `## uk` and `## en` bullet lists; a [label](url) link keeps only its label
-    private fun parseChangelog(raw: String): String? {
-        val sections = mapOf("uk" to mutableListOf<String>(), "en" to mutableListOf<String>())
-        var current: MutableList<String>? = null
-        for (line in raw.replace(CHANGELOG_COMMENT, "").lines()) {
-            val section = CHANGELOG_SECTION.find(line)
-            if (section != null) {
-                current = sections[section.groupValues[1].lowercase()]
-                continue
-            }
-            val bullet = CHANGELOG_BULLET.find(line)?.groupValues?.get(1) ?: continue
-            current?.add("• " + bullet.replace(CHANGELOG_LINK, "\$1"))
-        }
-        val uk = sections.getValue("uk")
-        val en = sections.getValue("en")
-        if (uk.isEmpty() && en.isEmpty()) return null
-        return buildString {
-            if (uk.isNotEmpty()) append("🇺🇦 UK:\n").append(uk.joinToString("\n"))
-            if (en.isNotEmpty()) {
-                if (isNotEmpty()) append("\n\n")
-                append("🇺🇸 EN:\n").append(en.joinToString("\n"))
             }
         }
     }
