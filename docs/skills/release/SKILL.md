@@ -14,6 +14,7 @@ the pipeline is `.github/workflows/apk.yml`. its commands live in `tools/entiny`
 | `cargo entiny release-version` | base, track counter, versionCode, apk names, tag. writes `out/version.json` |
 | `cargo entiny release-commits` | commits since the last build, for the beta list |
 | `cargo entiny release-notes` | `release-notes.json`: commit list (beta) or `changelogs/<date>.md` (release) |
+| `cargo entiny release-github` | GitHub release markdown body (banner, links, EN + collapsible UK notes, APK guide, credits) |
 | `cargo entiny release-site` | publishes the changelog card to the website, best effort |
 | `cargo entiny changelog-release` | draft to `changelogs/<date>.md` |
 | `cargo entiny release-send` | uploads the apks to the ci channel, posts to the main channel on a stable run. `--ci-only` skips the main channel, `--dry-run` prints every post as json without the network |

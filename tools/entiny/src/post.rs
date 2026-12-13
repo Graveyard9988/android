@@ -634,6 +634,107 @@ pub fn rich_main(
     }))
 }
 
+fn github_note_lines(sections: &Sections, lang: usize) -> Result<Vec<String>> {
+    let groups = &sections.0[lang];
+    let mut lines = Vec::new();
+    for (group, items) in groups.iter().enumerate() {
+        if items.is_empty() {
+            continue;
+        }
+        if group > 0 {
+            if !lines.is_empty() {
+                lines.push(String::new());
+            }
+            lines.push(format!("**{}:**", GROUP_TITLE[lang][group]));
+        }
+        for item in items {
+            let (clean, _) = strip_attribution(item);
+            lines.push(format!("- {}", note_text(clean, false)?));
+        }
+    }
+    Ok(lines)
+}
+
+pub fn github_release(info: &Info, notes: &Sections) -> Result<String> {
+    let repo = if info.repo.is_empty() {
+        "entinyGram/android"
+    } else {
+        info.repo.as_str()
+    };
+    let banner = format!(
+        "<p align=\"center\">\n  <img src=\"https://raw.githubusercontent.com/{repo}/main/assets/banner.svg\" width=\"100%\" alt=\"entinyGram\" />\n</p>"
+    );
+
+    let mut top_links = vec![
+        format!("<a href=\"{}\">Website</a>", site_url()),
+        "<a href=\"https://t.me/entinyGram\">Channel</a>".into(),
+        "<a href=\"https://t.me/entinyGramChat\">Chat</a>".into(),
+    ];
+    if let Some(url) = info.diff_url() {
+        top_links.push(format!("<a href=\"{url}\">Full diff</a>"));
+    }
+    top_links.push(format!("<a href=\"{DONATE_URL}\">Support</a>"));
+    let links_bar = format!(
+        "<p align=\"center\">\n  {}\n</p>",
+        top_links.join(" ·\n  ")
+    );
+
+    let mut en_lines = github_note_lines(notes, EN)?;
+    if en_lines.is_empty() {
+        let fallback = if !info.tag.is_empty() {
+            format!("Release {}", info.tag)
+        } else {
+            format!("Update {}", info.base)
+        };
+        en_lines.push(format!("- {fallback}"));
+    }
+    let en_section = format!("### What's New\n\n{}", en_lines.join("\n"));
+
+    let uk_lines = github_note_lines(notes, UK)?;
+    let uk_section = if !uk_lines.is_empty() && uk_lines != en_lines {
+        format!(
+            "<details>\n<summary>Українською</summary>\n\n{}\n\n</details>",
+            uk_lines.join("\n")
+        )
+    } else {
+        String::new()
+    };
+
+    let apk_guide = [
+        "<details>",
+        "<summary>Which APK to install?</summary>",
+        "",
+        "| Build | Architecture | Android | Notes |",
+        "| --- | --- | --- | --- |",
+        "| `plugins-arm64` | 64-bit (recommended) | 8.0+ | Includes plugin engine |",
+        "| `plugins-armeabi-v7a` | 32-bit | 8.0+ | Includes plugin engine |",
+        "| `arm64` | 64-bit | 7.0+ | Lightweight, no plugins |",
+        "| `armeabi-v7a` | 32-bit | 7.0+ | Lightweight, no plugins |",
+        "",
+        "</details>",
+    ]
+    .join("\n");
+
+    let donate_links = DONATE
+        .iter()
+        .map(|(name, url)| format!("[{name}]({url})"))
+        .collect::<Vec<_>>()
+        .join(" · ");
+    let mut footer_lines = vec![
+        format!("**Thanks to:** {}", extract_credits(notes).join(", ")),
+        format!("**Support:** {donate_links}"),
+    ];
+    if let Some(url) = info.diff_url() {
+        footer_lines.push(format!("**Full Changelog:** {url}"));
+    }
+    let footer_block = format!("---\n\n{}", footer_lines.join("  \n"));
+
+    Ok(format!(
+        "{}\n",
+        blocks(&[banner, links_bar, en_section, uk_section, apk_guide, footer_block])
+    ))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -668,5 +769,35 @@ mod tests {
         assert!(post.first.spans.iter().any(|s| s.style == Style::Link("tg://entinySettings/forward-pro".into())));
         assert!(post.first.spans.iter().any(|s| s.style == Style::Link("https://entiny.tech/changelog".into())));
         assert!(post.first.spans.iter().any(|s| s.style == Style::Quote));
+    }
+
+    #[test]
+    fn github_release_renders_banner_clean_notes_uk_details_and_credits() {
+        let info = Info {
+            base: "13.4.6".into(),
+            label: "release 1".into(),
+            beta: false,
+            repo: "entinyGram/android".into(),
+            tag: "v13.4.6-release.1".into(),
+            prev_tag: "v13.4.0-release.1".into(),
+        };
+        let mut notes = Sections::default();
+        notes.0[UK][0] = vec![
+            "[Forward Pro](tg://entinySettings/forward-pro) повернувся. - *inspired by Forward Pro+ (@fox77e)*".into(),
+        ];
+        notes.0[EN][0] = vec![
+            "Forward Pro returns with chat categories. - *inspired by Forward Pro+ (@fox77e)*".into(),
+        ];
+
+        let md = github_release(&info, &notes).unwrap();
+        assert!(md.contains("https://raw.githubusercontent.com/entinyGram/android/main/assets/banner.svg"));
+        assert!(md.contains("### What's New\n\n- Forward Pro returns with chat categories."));
+        assert!(md.contains("<summary>Українською</summary>\n\n- Forward Pro повернувся."));
+        assert!(!md.contains("tg://entinySettings"));
+        assert!(!md.contains("inspired by"));
+        assert!(md.contains("<summary>Which APK to install?</summary>"));
+        assert!(md.contains("**Thanks to:** inugram, Forward Pro+ (@fox77e)"));
+        assert!(md.contains("**Support:** [monobank]"));
+        assert!(md.contains("**Full Changelog:** https://github.com/entinyGram/android/compare/v13.4.0-release.1...v13.4.6-release.1"));
     }
 }

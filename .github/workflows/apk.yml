@@ -468,32 +468,23 @@ jobs:
         run: |
           tag='${{ needs.meta.outputs.tag }}'
 
-          # English notes for GitHub, from changelogs/<buildDate>.md (full markdown).
-          notes_en=''
-          if [ -f "out/release-notes.json" ]; then
-            notes_en=$(jq -r '.md.en // empty' out/release-notes.json)
-          fi
-          if [ -n "$notes_en" ]; then
-            printf '%s' "$notes_en" > release_body.md
-          else
-            printf 'Release %s\n' "$tag" > release_body.md
-          fi
-
           # Pre-releases skip this step (see `if:` above).
           prev_tag=$(gh release list --exclude-pre-releases --limit 1 --json tagName -q '.[0].tagName' 2>/dev/null || echo "")
-          if [ -n "$prev_tag" ] && [ "$prev_tag" != "$tag" ]; then
-            printf '\n\n**Full Changelog**: https://github.com/%s/compare/%s...%s\n' \
-              "$GITHUB_REPOSITORY" "$prev_tag" "$tag" >> release_body.md
-          fi
 
           # Same compare link goes into the CI channel post (next step).
           echo "RELEASE_TAG=$tag"        >> "$GITHUB_ENV"
           echo "PREV_RELEASE_TAG=$prev_tag" >> "$GITHUB_ENV"
 
+          RELEASE_TAG="$tag" PREV_RELEASE_TAG="$prev_tag" \
+            cargo entiny release-github out > release_body.md
+
+          title=$(jq -r 'if (.base // "") != "" and (.label // "") != "" then "entinyGram \(.base) · \(.label)" else empty end' out/build-info.json)
+          title="${title:-$tag}"
+
           # out/*.apk is arm64 alone, or arm64 + arm7 when build_arm7 was on.
           gh release create "$tag" \
             --target "$GITHUB_SHA" \
-            --title  "$tag" \
+            --title  "$title" \
             --notes-file release_body.md \
             out/*.apk || \
           gh release upload "$tag" \

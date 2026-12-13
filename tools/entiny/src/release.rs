@@ -584,3 +584,64 @@ pub fn site(args: &[String]) -> Result<bool> {
     }
     Ok(true)
 }
+
+fn json_strings(value: &Value) -> Vec<String> {
+    value
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|item| item.as_str().map(str::to_owned))
+        .collect()
+}
+
+pub fn github(args: &[String]) -> Result<bool> {
+    let changelog_arg = args
+        .windows(2)
+        .find(|w| w[0] == "--changelog")
+        .map(|w| w[1].as_str());
+
+    let (info, notes) = if let Some(path) = changelog_arg {
+        let mut sections = parse_changelog(&read(Path::new(path))?)?;
+        if sections.count(0) == 0 {
+            sections.0[0] = sections.0[1].clone();
+        }
+        if sections.count(1) == 0 {
+            sections.0[1] = sections.0[0].clone();
+        }
+        let repo = {
+            let r = variable("RELEASE_REPO");
+            if r.is_empty() { "entinyGram/android".into() } else { r }
+        };
+        let info = crate::post::Info {
+            base: variable("RELEASE_BASE"),
+            label: variable("RELEASE_LABEL"),
+            beta: false,
+            repo,
+            tag: variable("RELEASE_TAG"),
+            prev_tag: variable("PREV_RELEASE_TAG"),
+        };
+        (info, sections)
+    } else {
+        let out = out_dir(args)?;
+        let build = load(&out.join("build-info.json"))?;
+        let written = load(&out.join("release-notes.json"))?;
+        let mut sections = Sections::default();
+        for (lang, name) in LANGS.iter().enumerate() {
+            for (group, key) in GROUPS.iter().enumerate() {
+                sections.0[lang][group] = json_strings(&written[name][key]);
+            }
+        }
+        let info = crate::post::Info {
+            base: build["base"].as_str().unwrap_or("").to_owned(),
+            label: build["label"].as_str().unwrap_or("").to_owned(),
+            beta: build["track"].as_str() == Some("beta"),
+            repo: build["repo"].as_str().unwrap_or("entinyGram/android").to_owned(),
+            tag: variable("RELEASE_TAG"),
+            prev_tag: variable("PREV_RELEASE_TAG"),
+        };
+        (info, sections)
+    };
+
+    print!("{}", crate::post::github_release(&info, &notes)?);
+    Ok(true)
+}

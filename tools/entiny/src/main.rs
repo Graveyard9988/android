@@ -61,6 +61,7 @@ const USAGE: &str = "usage: entiny <command>
   release-version
   release-commits <base> <head>
   release-notes [out dir]
+  release-github [out dir | --changelog <file>]
   release-site [out dir]
   release-send [out dir] [--ci-only] [--dry-run]
   changelog-release";
@@ -104,6 +105,7 @@ fn run() -> Result<ExitCode> {
         "release-version" => release::version(&root),
         "release-commits" => release::commits(rest),
         "release-notes" => release::notes(&root, rest),
+        "release-github" => release::github(rest),
         "release-site" => release::site(rest),
         "release-send" => send::run(rest),
         "changelog-release" => release::changelog(&root),
