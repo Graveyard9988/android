@@ -97,10 +97,6 @@ class FeedChatHost(
     override fun isListScrollIdle(): Boolean =
         chat.chatListView != null && chat.chatListView.scrollState == RecyclerView.SCROLL_STATE_IDLE
 
-    override fun isPagedownButtonVisible(): Boolean =
-        chat.sideControlsButtonsLayout != null &&
-            chat.sideControlsButtonsLayout.isButtonVisible(ChatActivitySideControlsButtonsLayout.BUTTON_PAGE_DOWN)
-
     override fun isScrollAnimationRunning(): Boolean =
         chat.chatListView != null && chat.chatListView.isFastScrollAnimationRunning
 
@@ -121,6 +117,7 @@ class FeedChatHost(
             var grouped = chat.groupedMessagesMap.get(message.groupId)
             if (grouped == null) {
                 grouped = MessageObject.GroupedMessages()
+                grouped.reversed = chat.reversed
                 grouped.groupId = message.groupId
                 chat.groupedMessagesMap.put(grouped.groupId, grouped)
             }

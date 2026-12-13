@@ -26,6 +26,8 @@ internal class FeedMessageIdentityMap {
         if (groupedId == 0L) return
         val groupKey = GroupKey(dialogId, groupedId)
         val localId = localGroupIds.getOrPut(groupKey) { nextLocalGroupId-- }
+        // entiny: ChatActivity looks up albums by getGroupIdForUse() before storing them by getGroupId().
+        messageObject.localSentGroupId = localId
         messageObject.localGroupId = localId
     }
 

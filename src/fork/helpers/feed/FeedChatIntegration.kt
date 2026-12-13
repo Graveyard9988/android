@@ -24,18 +24,15 @@ class FeedChatIntegration(
     private var channelsChangedCallback: Runnable? = null
     private var destroyed = false
     private var initialScrollApplied = false
-    private var pagedownShownByScroll = false
     private var pendingDividerScroll = false
     private var pendingInitialScrollRestore: ScrollAnchor? = null
     private var reactionsRefreshScheduled = false
     private var readyToMarkAsRead = false
     private var preservedNewerAnchor: ScrollAnchor? = null
     private var settleAtNewestScheduled = false
-    private var totalScrollDy = 0
     private var unreadDivider: MessageObject? = null
     private var viewportActive = false
     private var preserveScrollLoadIndex = -1
-    private var lastPagedownCount = -1
     private var lastShownPagedownCount = -1
 
     private val settleAtNewestRunnable = Runnable { settleAtNewestNow() }
@@ -59,7 +56,6 @@ class FeedChatIntegration(
         fun isFirstLoadComplete(): Boolean
         fun isListReady(): Boolean
         fun isListScrollIdle(): Boolean
-        fun isPagedownButtonVisible(): Boolean
         fun isScrollAnimationRunning(): Boolean
         fun materializeRow(message: MessageObject)
         fun nextStableId(): Int
@@ -354,22 +350,13 @@ class FeedChatIntegration(
         } else {
             FeedController.getInstance(currentAccount).countUnreadBelow(host.getMessages(), maxOf(0, rawNewestIndex))
         }
-        if (unreadBelow != lastPagedownCount) {
-            lastPagedownCount = unreadBelow
-        }
         // entiny: the badge counts every new post of the feed, not just the ones already scrolled past
         val shownCount = if (unreadBelow > 0) maxOf(unreadBelow, FeedController.getInstance(currentAccount).getUnreadCount()) else 0
         if (shownCount != lastShownPagedownCount) {
             lastShownPagedownCount = shownCount
             host.setPagedownCount(shownCount)
         }
-        if (unreadBelow > 0) {
-            pagedownShownByScroll = false
-            host.setPagedownButtonVisible(true)
-        } else if (!host.canScrollToNewer()) {
-            pagedownShownByScroll = false
-            host.setPagedownButtonVisible(false)
-        }
+        host.setPagedownButtonVisible(unreadBelow > 0 || host.canScrollToNewer())
     }
 
     fun afterPreservedNewerMessagesInserted() {
@@ -482,7 +469,6 @@ class FeedChatIntegration(
     }
 
     fun onFeedExclusionsChanged() {
-        lastPagedownCount = -1
         lastShownPagedownCount = -1
         updatePagedownCounter()
         NotificationCenter.getInstance(currentAccount).postNotificationName(
@@ -564,7 +550,6 @@ class FeedChatIntegration(
         if (!hadPendingPosition || !hasPendingInitialPosition()) {
             host.restoreScrollAnchor(anchor)
         }
-        lastPagedownCount = -1
         lastShownPagedownCount = -1
         updatePagedownCounter()
         host.invalidateVisiblePart()
@@ -578,34 +563,11 @@ class FeedChatIntegration(
 
     fun onScrolled(dy: Int) {
         if (!viewportActive || !host.isListReady() || host.isScrollAnimationRunning()) return
-        if (!host.canScrollToNewer()) {
-            totalScrollDy = 0
-            pagedownShownByScroll = false
-            host.setPagedownButtonVisible(false)
-            if (dy > 0 && !settleAtNewestScheduled) {
-                settleAtNewestScheduled = true
-                AndroidUtilities.runOnUIThread(settleAtNewestRunnable)
-            }
-            return
-        }
-        if (lastPagedownCount > 0) return
-        val pagedownVisible = host.isPagedownButtonVisible()
-        if (dy > 0) {
-            if (pagedownVisible) return
-            totalScrollDy += dy
-            if (totalScrollDy > PAGEDOWN_SCROLL_THRESHOLD) {
-                totalScrollDy = 0
-                pagedownShownByScroll = true
-                host.setPagedownButtonVisible(true)
-            }
-            return
-        }
-        if (dy < 0 && pagedownShownByScroll && pagedownVisible) {
-            totalScrollDy += dy
-            if (totalScrollDy < -PAGEDOWN_SCROLL_THRESHOLD) {
-                totalScrollDy = 0
-                host.setPagedownButtonVisible(false)
-            }
+        val canScroll = host.canScrollToNewer()
+        host.setPagedownButtonVisible(canScroll || lastShownPagedownCount > 0)
+        if (!canScroll && dy > 0 && !settleAtNewestScheduled) {
+            settleAtNewestScheduled = true
+            AndroidUtilities.runOnUIThread(settleAtNewestRunnable)
         }
     }
 
@@ -732,10 +694,7 @@ class FeedChatIntegration(
         preservedNewerAnchor = null
         preserveScrollLoadIndex = -1
         unreadDivider = null
-        lastPagedownCount = -1
         lastShownPagedownCount = -1
-        pagedownShownByScroll = false
-        totalScrollDy = 0
         if (settleAtNewestScheduled) {
             AndroidUtilities.cancelRunOnUIThread(settleAtNewestRunnable)
             settleAtNewestScheduled = false
@@ -810,7 +769,6 @@ class FeedChatIntegration(
     }
 
     companion object {
-        private val PAGEDOWN_SCROLL_THRESHOLD = AndroidUtilities.dp(100.0f)
         private val NEAR_NEWEST_THRESHOLD = AndroidUtilities.dp(160.0f)
 
         private const val UNREAD_DIVIDER_SCROLL_OFFSET_DP = 48

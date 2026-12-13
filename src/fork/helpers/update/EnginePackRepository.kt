@@ -74,15 +74,17 @@ internal class EnginePackRepository(
         }
     }
 
-    private fun <T> withMirror(github: () -> T, telegram: () -> T): T = try {
-        github()
-    } catch (error: Exception) {
-        if (!InuConfig.ENGINE_TELEGRAM_MIRROR.value ||
-            (error !is java.io.IOException && error !is Unavailable)) throw error
-        telegram()
+    private fun <T> preferTelegram(github: () -> T, telegram: () -> T): T {
+        if (!InuConfig.ENGINE_TELEGRAM_MIRROR.value) return github()
+        return try {
+            telegram()
+        } catch (error: Exception) {
+            if (error is InterruptedException || error is java.util.concurrent.CancellationException) throw error
+            github()
+        }
     }
 
-    private fun catalog(): List<Offer> = withMirror(::githubCatalog, ::telegramCatalog)
+    private fun catalog(): List<Offer> = preferTelegram(::githubCatalog, ::telegramCatalog)
 
     private fun telegramCatalog(): List<Offer> {
         val mirror = TelegramEngineMirror(hostBuild)
@@ -180,15 +182,13 @@ internal class EnginePackRepository(
                 throw error
             }
         }
-        fun telegram(): File {
-            val source = offer.mirror ?: telegramCatalog().single {
-                it.entry.engine == entry.engine && it.entry.sha256 == entry.sha256 && it.entry.size == entry.size
-            }.mirror!!
-            return source.download(entry, progress).inputStream().use { verified(it) {} }
+        fun github(): File = read(URL("$RELEASES/download/${entry.releaseTag}/${entry.asset}")) {
+            verified(it, progress)
         }
-        val pending = if (offer.mirror != null && InuConfig.ENGINE_TELEGRAM_MIRROR.value) telegram() else withMirror({
-            read(URL("$RELEASES/download/${entry.releaseTag}/${entry.asset}")) { verified(it, progress) }
-        }, ::telegram)
+        val source = offer.mirror
+        val pending = if (source == null) github() else preferTelegram(::github) {
+            source.download(entry, progress).inputStream().use { verified(it) {} }
+        }
         try {
             val stage = InuNativePackStager.unpack(pending, dir, hostBuild, entry)
             try {
