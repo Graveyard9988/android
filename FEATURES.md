@@ -227,7 +227,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE139 | add to folder from the chat menu | active | the three-dot menu inside a chat offers "add to folder", so a freshly opened chat goes straight into a folder; off by default |
 | FE140 | unread chats first | active | unread chats, muted ones too, go above read ones in every folder; pinned chats stay on top; an optional toggle sorts the unread ones by name |
 | FE141 | **tap avatar** to open the profile from the chat list | active | **tap avatar** to open the profile from the chat list |
-| FE142 | keep three-dot menu | active | keep the chats menu button when the side menu is on |
+| FE142 | hide the three-dot menu | active | hide the main chat list menu independently of the drawer, bots and plugins. existing drawer users keep their previous button visibility |
 | FE143 | extra pinned chats slider | removed | local pins are unlimited now (2026-11-29) |
 | FE144 | offset for bottom bar | removed | had no effect (2026-11-26) |
 | FE145 | raise fab buttons | removed | had no effect (2026-11-17) |
@@ -1096,6 +1096,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E529 | saved-last-seen | active | label the last known offline time when Telegram shows an approximate status | |
 | E530 | proxy-list-actions | active | keep bulk actions in the proxy menu, import and export TXT lists and sort by ping or addition order | |
 | E531 | custom-feed | active | embed the custom channel feed in ChatActivity search mode with Liquid Glass support and a dual-mode switch with Telegram News | |
+| E532 | main-menu-visibility | active | hide the main chat list menu independently and center the title on the screen when space allows | |
 
 ### patches: inugram (549)
 

@@ -65,6 +65,7 @@ object Schemas {
         "always-show-downloads" to listOf("hide-downloads-button"),
         "allow-screenshots" to listOf("disable-flag-secure"),
         "anticensor-ws-tunnel" to listOf("ws-tunnel"),
+        "hide-dialogs-menu" to listOf("drawer-keep-options-menu"),
         "blocked-messages-hide-replies" to listOf("blocked-messages-replies"),
         "shadow-ban-list" to listOf("blocked-messages-extra"),
         "clown-avatar-blocked" to listOf("blocked-avatars"),
@@ -966,6 +967,7 @@ object Schemas {
         section {
             link(R.string.InuPillStack, R.drawable.entiny_layers, slug = "pill-stack-open") { PillStackSettingsActivity() }
             link(R.string.InuBookmarks, R.drawable.entiny_bookmarks, slug = "bookmarks-open") { BookmarksManagerActivity() }
+            toggle(InuConfig.HIDE_DIALOGS_MENU, R.string.InuHideDialogsMenu, onChange = { page, _ -> page.rebuildSoft() })
             link(R.string.InuDialogsMenuOrder, R.drawable.entiny_compact_view, slug = "dialogs-menu-order") { DialogsMenuOrderActivity() }
         }
         section(R.string.InuCategoryAppearance) {
@@ -1249,11 +1251,6 @@ object Schemas {
             toggle(
                 InuConfig.DRAWER_BACK_GESTURE, R.string.InuDrawerBackGesture, R.string.InuDrawerBackGestureInfo,
                 visible = { Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && InuConfig.NAVIGATION_DRAWER.value },
-                onChange = { page, _ -> page.showRestart() },
-            )
-            toggle(
-                InuConfig.DRAWER_KEEP_OPTIONS_MENU, R.string.InuDrawerKeepOptionsMenu, R.string.InuDrawerKeepOptionsMenuInfo,
-                visible = { InuConfig.NAVIGATION_DRAWER.value },
                 onChange = { page, _ -> page.showRestart() },
             )
         }

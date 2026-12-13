@@ -33,6 +33,11 @@ object InuConfig {
         prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         FontConfig.register() // entiny: ensure config items register before load
         ReleaseDefaultsFreeze.applyIfNeeded(context, prefs)
+        if (!prefs.contains(HIDE_DIALOGS_MENU.key) && (prefs.contains("drawer_keep_options_menu") || prefs.contains(NAVIGATION_DRAWER.key))) {
+            val old = prefs.all
+            val hidden = old[NAVIGATION_DRAWER.key] == true && old["drawer_keep_options_menu"] != true
+            prefs.edit { putBoolean(HIDE_DIALOGS_MENU.key, hidden).remove("drawer_keep_options_menu") }
+        }
         ConfigSanitizer.loadAll(prefs, _items)
         migrateDialogsFab()
         migrateCenterTitleDialogs()
@@ -532,7 +537,7 @@ object InuConfig {
     val DRAWER_BACK_GESTURE = BoolItem("drawer_back_gesture", false)
 
     @JvmField
-    val DRAWER_KEEP_OPTIONS_MENU = BoolItem("drawer_keep_options_menu", false)
+    val HIDE_DIALOGS_MENU = BoolItem("hide_dialogs_menu", false)
 
     @JvmField
     val DRAWER_BOTTOM_ACCOUNTS = BoolItem("drawer_bottom_accounts", false)
