@@ -321,7 +321,7 @@ object UpdateHelper {
     data class VariantApk(val message: TLRPC.Message, val document: TLRPC.Document)
 
     fun findOtherVariant(account: Int, callback: (VariantApk?) -> Unit) {
-        if (BuildConfig.INU_BUILD_TYPE == "debug" || !UserConfig.getInstance(account).isClientActivated) {
+        if (BuildConfig.INU_EXTERNAL_ENGINES || BuildConfig.INU_BUILD_TYPE == "debug" || !UserConfig.getInstance(account).isClientActivated) {
             callback(null)
             return
         }
@@ -390,7 +390,7 @@ object UpdateHelper {
         account: Int,
         peerId: Long,
         tag: String,
-        plugins: Boolean = !BuildConfig.INU_PLUGINLESS,
+        plugins: Boolean = !BuildConfig.INU_PLUGINLESS && !BuildConfig.INU_EXTERNAL_ENGINES,
         abi: String = "arm64",
         callback: (List<TLRPC.Message>, String?) -> Unit,
     ) {
@@ -792,7 +792,7 @@ object UpdateHelper {
 
     private fun extractApkInfo(
         msg: TLRPC.Message,
-        plugins: Boolean = !BuildConfig.INU_PLUGINLESS,
+        plugins: Boolean = !BuildConfig.INU_PLUGINLESS && !BuildConfig.INU_EXTERNAL_ENGINES,
         abi: String = "arm64",
     ): ApkInfo? {
         val apkName = apkNames.getValue(plugins)

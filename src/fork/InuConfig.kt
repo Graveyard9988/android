@@ -256,6 +256,12 @@ object InuConfig {
     @JvmField
     val PLUGINS_ENABLED = BoolItem("plugins_enabled", false)
 
+    @JvmField
+    val PYTHON_PLUGINS = BoolItem("python_plugins", false)
+
+    @JvmField
+    val PYTHON_PLUGIN_ORDER = StringItem("python_plugin_order", "", exportable = false)
+
     // json: ordered [{id, file, enabled}] — install id + source file + middleware order + per-plugin
     // enabled. the install ids live here and nowhere else, so losing it wipes every plugin's storage.
     // device-local, not exported

@@ -184,8 +184,7 @@ pub fn version(root: &Path) -> Result<bool> {
     // entiny: the updater reads the version code from the file name, it never derives it again
     let code = date.parse::<u64>()? * 100 + counter * 10;
     let infix = if track == "beta" { "-beta" } else { "" };
-    let apk =
-        |abi: &str, plugins: &str| format!("entinygram{infix}{plugins}-{abi}-{base}-{code}.apk");
+    let apk = |abi: &str| format!("entinygram{infix}-{abi}-{base}-{code}.apk");
     let fields = [
         ("app-ver-name", base.clone()),
         ("app-ver-code", app_code),
@@ -200,10 +199,8 @@ pub fn version(root: &Path) -> Result<bool> {
             "track-state",
             format!("{base} beta:{beta} release:{release}"),
         ),
-        ("apk-arm64", apk("arm64", "")),
-        ("apk-arm7", apk("armeabi-v7a", "")),
-        ("apk-plugins", apk("arm64", "-plugins")),
-        ("apk-arm7-plugins", apk("armeabi-v7a", "-plugins")),
+        ("apk-arm64", apk("arm64")),
+        ("apk-arm7", apk("armeabi-v7a")),
         ("tag", format!("v{base}-{track}.{number}")),
     ];
     let out = fields

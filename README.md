@@ -26,7 +26,7 @@ everything entinygram adds lives in **settings → entinygram**, grouped into pa
 | --- | --- |
 | [features and patches](FEATURES.md) | every feature and patch, including removed ones and why |
 | [build guide](https://entaytion.is-a.dev/entinygram/build) | prerequisites, setup and signing |
-| [plugin sdk](sdk/docs/README.md) | plugin api and authoring |
+| [JavaScript SDK](https://github.com/entinyGram/engine/tree/main/inugram/docs) and [Python SDK](https://github.com/entinyGram/engine/tree/main/exteragram/sdk) | plugin api and authoring |
 | [docs index](docs/README.md) | contributor guides and skills |
 
 ## quick start
@@ -36,6 +36,7 @@ signed apks are on the [releases](https://github.com/entinyGram/android/releases
 ```sh
 git clone https://github.com/entinyGram/android.git entinyGram
 cd entinyGram
+git clone https://github.com/entinyGram/engine.git engine
 cargo entiny setup
 ```
 

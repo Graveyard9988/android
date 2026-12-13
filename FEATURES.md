@@ -219,7 +219,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE132 | **Restricted Features** includes on-device speech… | active | **Restricted Features** includes on-device speech recognition without Premium. |
 | FE133 | **message appearance** lets you hide the standard online… | active | **message appearance** lets you hide the standard online dot and preview the change on the forwarded message. |
 | FE134 | **Slop Features** groups proxy settings and retired… | active | **Slop Features** groups proxy settings and retired features such as colored online dots, with links to replacements when available. |
-| FE135 | **updates** can be checked manually in About | active | **updates** can be checked manually in About, which also lets you switch between builds with and without plugins. |
+| FE135 | **updates** can be checked manually in About | active | Check for updates in About. Switching APKs for plugins was retired on 2026-12-12 in favor of downloadable engines. |
 | FE136 | chat list sections | active | rounded material 3 cards with adjustable side margins, separate pinned chats - *inspired by Modular Sections (@RnPlugins)* |
 | FE137 | **local folders** once the server limit is reached | active | **local folders** once the server limit is reached, folder icon picker, the list opens on the folder you used last |
 | FE138 | add to folder from any folder | active | the chat selection menu offers "add to folder" inside folders too, so a chat moves between folders without the All chats tab; off by default |
@@ -268,6 +268,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE169 | fast resend login code | removed | skipped the login code countdown; dropped in the settings refactor (2026-10-01) |
 | FE170 | delete failed proxies action | removed | dropped after the translator audit commit (2026-09-19) |
 | FE188 | android 7 support | active | the app installs and runs on Android 7.0 and 7.1; plugins still need Android 8 |
+| FE194 | downloadable plugin engines | active | choose inugram for JavaScript or exteraGram for Python in Plugins on ARM64 devices with Android 8 or later. show Update only for new packages, manage Python plugins through adb developer mode, verify each download, see Xposed startup errors and keep plugins when removing the engine |
 
 ### debloat & premium noise
 
@@ -1084,6 +1085,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E521 | ios-message-menu-placement | active | align the message, actions and reactions when the menu changes size or scrolls | |
 | E522 | shared-spring-motion | active | apply the spring setting to shared animations, controls, gestures after release and media transitions | |
 | E523 | kept-voice-playback | active | use saved files for deleted voice messages and show the download state in chats and shared audio | |
+| E524 | external-engines | active | keep the plugin bridge and ARM64 ShadowHook initialization probe in the APK and load signed engines separately | |
 
 ### patches: inugram (549)
 

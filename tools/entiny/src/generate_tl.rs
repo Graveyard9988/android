@@ -1018,6 +1018,9 @@ fn union(name: &str, members: Vec<String>) -> Vec<String> {
 }
 
 pub fn generate(root: &Path, candidates: Option<&Path>) -> Result<bool> {
+    if !native(root, "engine/inugram/types/package.json").is_file() {
+        return Err("Missing inugram SDK. Check out entinyGram/engine at engine/ before generating TL types.".into());
+    }
     let worktree = root.join("worktree");
     let tgnet = native(&worktree, "TMessagesProj/src/main/java/org/telegram/tgnet");
     let mut warnings = Vec::new();
@@ -1265,7 +1268,7 @@ pub fn generate(root: &Path, candidates: Option<&Path>) -> Result<bool> {
     base.render("    ", &mut out);
     out.extend(["  }".to_owned(), "}".to_owned(), String::new()]);
     let mut changed =
-        write_if_changed(&native(root, "sdk/types/android.tl.d.ts"), &out.join("\n"))?;
+        write_if_changed(&native(root, "engine/inugram/types/android.tl.d.ts"), &out.join("\n"))?;
 
     for w in &warnings {
         warn(&format!("{}:{} {}", w.file, w.line, w.message));
@@ -1391,7 +1394,7 @@ pub fn generate(root: &Path, candidates: Option<&Path>) -> Result<bool> {
     }
     vocabulary.push(String::new());
     changed |= write_if_changed(
-        &native(root, "sdk/types/tl-names.txt"),
+        &native(root, "engine/inugram/types/tl-names.txt"),
         &vocabulary.join("\n"),
     )?;
 
