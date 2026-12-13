@@ -624,6 +624,7 @@ object Schemas {
         section(R.string.InuMediaSaving) {
             toggle(InuConfig.ATTACH_SAVED_MESSAGES, R.string.InuAttachSavedMessages, R.string.InuAttachSavedMessagesInfo)
             toggle(InuConfig.SAVE_SELECTED_FILES, R.string.InuSaveSelectedFiles, R.string.InuSaveSelectedFilesInfo)
+            toggle(InuConfig.PROFILE_MEDIA_SELECTION, R.string.InuProfileMediaSelection, R.string.InuProfileMediaSelectionInfo)
             toggle(InuConfig.DISABLE_QUICK_SHARE, R.string.InuDisableQuickShare, R.string.InuDisableQuickShareInfo)
         }
     }

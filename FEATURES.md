@@ -270,6 +270,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE188 | android 7 support | active | the app installs and runs on Android 7.0 and 7.1; plugins still need Android 8 |
 | FE194 | downloadable plugin engines | active | choose inugram for JavaScript or exteraGram for Python in Plugins on ARM64 devices with Android 8 or later. show Update only for new packages, manage Python plugins through adb developer mode, verify each download, see Xposed startup errors and keep plugins when removing the engine |
 | FE195 | supporter badges | active | open support options and manage your badge from About or by tapping a supporter badge in a profile |
+| FE197 | select and share profile media | active | long-press stories on any profile to select them, and share the selected stories, photos, videos and files to other apps from the selection menu; saving a protected story still needs Save any story - *tracks [ParadoksGram](https://github.com/muslihiddinlive/ParadoksGram/commit/b2e6397a5596dbddfa1d8ee7a13d1e3c93b7ce78)* |
 
 ### debloat & premium noise
 
@@ -1087,6 +1088,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E522 | shared-spring-motion | active | apply the spring setting to shared animations, controls, gestures after release and media transitions | |
 | E523 | kept-voice-playback | active | use saved files for deleted voice messages and show the download state in chats and shared audio | |
 | E524 | external-engines | active | keep the plugin bridge and ARM64 ShadowHook initialization probe in the APK and load signed engines separately | |
+| E525 | profile-media-selection | active | allow selecting stories on profiles that are not yours, and hide the owner-only pin and delete buttons there |
 
 ### patches: inugram (549)
 

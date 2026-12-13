@@ -88,6 +88,7 @@ object ChatActionsHelper {
     const val ACTION_SEL_SELECT_ALL = 1509
     const val ACTION_NO_QUOTE_FORWARD = 1510
     const val ACTION_SEL_SHOT = 1511
+    const val ACTION_SEL_SHARE = 1512
     private const val SELECT_ALL_LIMIT = 100
     private const val SELECTION_RENDER_DEBOUNCE_MS = 32L
 
@@ -943,6 +944,13 @@ object ChatActionsHelper {
             R.drawable.msg_download,
             LocaleController.getString(R.string.SaveToDownloads),
         )
+        if (menu.chat == null) {
+            overflow.addSubItem(
+                ACTION_SEL_SHARE,
+                R.drawable.msg_shareout,
+                LocaleController.getString(R.string.ShareFile),
+            )
+        }
         if (menu.chat != null) {
             overflow.addSubItem(
                 ACTION_SEL_PIN,
@@ -1001,6 +1009,7 @@ object ChatActionsHelper {
             ACTION_SEL_FORWARD_NO_QUOTE -> menu.forwardWithoutQuote.run()
             ACTION_SEL_GALLERY -> saveSelectionToGallery(menu)
             ACTION_SEL_DOWNLOADS -> saveSelectionToDownloads(menu)
+            ACTION_SEL_SHARE -> shareSelection(menu)
             ACTION_SEL_SHOT -> shootSelection(menu)
             // #if PLUGINS
             else -> return dispatchSelectionPluginItem(menu, id)
@@ -1069,8 +1078,12 @@ object ChatActionsHelper {
         val canForward = messages.isNotEmpty() && allForwardable && !noForwards
         val canSave = canForward && menu.dialogId != UserConfig.getInstance(account).clientUserId
         val canTranslate = chat != null && hasText && InuConfig.IN_PLACE_TRANSLATION.value
-        val canSaveToGallery = hasMedia && canForward
+        // entiny: with Select and share profile media on, stories picked on any profile can go to the gallery or another app
+        val storyMedia = if (chat == null && InuConfig.PROFILE_MEDIA_SELECTION.value) savableStories(menu) else emptyList()
+        val canSaveToGallery = (hasMedia && canForward) || storyMedia.isNotEmpty()
         val canSaveToDownloads = hasFiles && canForward
+        val canShare = chat == null && InuConfig.PROFILE_MEDIA_SELECTION.value &&
+            (storyMedia.isNotEmpty() || (canForward && (hasMedia || hasFiles)))
         val showOverflowNoQuote = canForward && !(chat != null && isNoQuoteForwardItemShown(chat))
         val canShoot = chat != null && InuConfig.MESSAGE_SHOT.value && messages.size in 1..MessageShotSheet.MAX_MESSAGES
         overflow.setSubItemShown(ACTION_SEL_SHOT, canShoot)
@@ -1078,12 +1091,13 @@ object ChatActionsHelper {
         overflow.setSubItemShown(ACTION_SEL_FORWARD_NO_QUOTE, showOverflowNoQuote)
         overflow.setSubItemShown(ACTION_SEL_GALLERY, canSaveToGallery)
         overflow.setSubItemShown(ACTION_SEL_DOWNLOADS, canSaveToDownloads)
+        overflow.setSubItemShown(ACTION_SEL_SHARE, canShare)
         if (chat != null) {
             overflow.setSubItemShown(ACTION_SEL_TRANSLATE, canTranslate)
             overflow.setSubItemShown(ACTION_SEL_PIN, canPin)
             overflow.setSubItemShown(ACTION_SEL_UNPIN, canUnpin)
         }
-        val anyShown = messages.none { it.isSendError } && (canSave || showOverflowNoQuote || canTranslate || canSaveToGallery || canSaveToDownloads || canShoot || canPin || canUnpin || chat == null)
+        val anyShown = messages.none { it.isSendError } && (canSave || showOverflowNoQuote || canTranslate || canSaveToGallery || canSaveToDownloads || canShare || canShoot || canPin || canUnpin || chat == null)
         overflow.visibility = if (anyShown) View.VISIBLE else View.GONE
         // #if PLUGINS
         updateSelectionPluginItems(menu)
@@ -1185,6 +1199,17 @@ object ChatActionsHelper {
     }
 
     /** shared media selects stories with the same arrays; they are not messages */
+    private fun selectedStories(menu: SelectionMenu): List<MessageObject> {
+        val out = ArrayList<MessageObject>()
+        forEachSelectedMessage(menu.selected) { if (it.storyItem != null) out.add(it) }
+        return out
+    }
+
+    // entiny: a protected story follows the story viewer's rule, so saving or sharing it needs Save any story
+    private fun savableStories(menu: SelectionMenu): List<MessageObject> = selectedStories(menu).filter {
+        (it.isPhoto || it.isVideo) && (it.storyItem?.noforwards != true || InuConfig.SAVE_ANY_STORY.value)
+    }
+
     private fun collectSelected(menu: SelectionMenu): ArrayList<MessageObject> {
         val out = ArrayList<MessageObject>()
         forEachSelectedMessage(menu.selected) { out.add(it) }
@@ -1276,9 +1301,23 @@ object ChatActionsHelper {
     private fun saveSelectionToGallery(menu: SelectionMenu) {
         val parent = menu.fragment.parentActivity ?: return
         if (requestStoragePermissionIfNeeded(parent)) return
-        saveToGallery(menu.fragment, collectSelected(menu))
+        saveToGallery(menu.fragment, selectionOrStories(menu))
         menu.clearSelection.run()
     }
+
+    private fun shareSelection(menu: SelectionMenu) {
+        val parent = menu.fragment.parentActivity ?: return
+        val items = selectionOrStories(menu)
+        if (items.isEmpty()) return
+        MediaShareHelper.shareMessages(parent, menu.fragment.currentAccount, items)
+        menu.clearSelection.run()
+    }
+
+    // entiny: stories are not real messages, so they are collected apart and only when the setting is on
+    private fun selectionOrStories(menu: SelectionMenu): List<MessageObject> =
+        collectSelected(menu).ifEmpty {
+            if (menu.chat == null && InuConfig.PROFILE_MEDIA_SELECTION.value) savableStories(menu) else emptyList()
+        }
 
     @JvmStatic
     fun saveUncachedVideosToGallery(fragment: BaseFragment, messages: List<MessageObject>): Boolean {

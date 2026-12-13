@@ -132,6 +132,76 @@ object MediaShareHelper {
         }
     }
 
+    /**
+     * Hands several photos, videos or files to the share sheet as one share. Files already on the phone go
+     * straight in; the rest are fetched the way a single share does it, and one that never arrives is left out.
+     */
+    @JvmStatic
+    fun shareMessages(activity: Activity?, account: Int, messages: List<MessageObject>) {
+        if (activity == null) return
+        val items = messages.filter { canShareExternally(it) }
+        if (items.isEmpty()) {
+            showError()
+            return
+        }
+        if (items.size == 1) {
+            shareMessage(activity, account, items[0])
+            return
+        }
+        val generation = InuHooks.slotGeneration(account)
+        val cancelled = AtomicBoolean(false)
+        val progress = AlertDialog(activity, AlertDialog.ALERT_TYPE_SPINNER).apply {
+            setCanCancel(true)
+            setOnCancelListener { cancelled.set(true) }
+            showDelayed(SPINNER_DELAY_MS)
+        }
+        RestrictedFeaturesHelper.restrictedForwardQueue.postRunnable {
+            val temporaryFiles = ArrayList<File>()
+            val current = { InuHooks.isCurrentSlot(account, generation) && !cancelled.get() }
+            val sources = LinkedHashMap<MessageObject, File>()
+            val missing = ArrayList<MessageObject>()
+            if (current()) {
+                for (message in items) {
+                    val local = resolveLocalFile(account, message)
+                    val plain = if (local == null) null else RestrictedFeaturesHelper.decryptToTemp(local, temporaryFiles)
+                    if (plain != null) sources[message] = plain else missing.add(message)
+                }
+            }
+            if (missing.isNotEmpty() && current()) {
+                val fetched = RestrictedFeaturesHelper.awaitRestrictedMedia(
+                    account,
+                    missing,
+                    temporaryFiles,
+                    generation,
+                    showForwardProgress = false,
+                    isCancelled = { cancelled.get() },
+                )
+                for (message in missing) fetched[message]?.let { sources[message] = it }
+            }
+            val prepared = ArrayList<Pair<File, String>>()
+            if (current()) {
+                for ((message, source) in sources) {
+                    if (!source.exists()) continue
+                    val direct = source !in temporaryFiles && fileProviderUri(activity, source) != null
+                    val shareFile = if (direct) source else stageForShare(activity.filesDir, source, preferredFileName(message, source))
+                    if (shareFile != null) prepared.add(shareFile to resolveMimeType(message, shareFile))
+                }
+            }
+            temporaryFiles.forEach { it.delete() }
+            AndroidUtilities.runOnUIThread {
+                progress.dismiss()
+                if (!InuHooks.isCurrentSlot(account, generation) || cancelled.get() || activity.isFinishing || activity.isDestroyed) {
+                    return@runOnUIThread
+                }
+                if (prepared.isEmpty()) {
+                    showError()
+                    return@runOnUIThread
+                }
+                launchMultipleChooser(activity, prepared)
+            }
+        }
+    }
+
     @JvmStatic
     fun shareFile(activity: Activity?, file: File?, mimeType: String?): Boolean {
         if (activity == null || file == null || !file.exists() || file.length() <= 0L) return false
@@ -327,6 +397,33 @@ object MediaShareHelper {
                 type = mime
                 putExtra(Intent.EXTRA_STREAM, uri)
                 clipData = ClipData.newUri(activity.contentResolver, file.name, uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            activity.startActivityForResult(
+                Intent.createChooser(intent, LocaleController.getString(R.string.ShareFile)),
+                500,
+            )
+        }.onFailure {
+            FileLog.e(it)
+            showError()
+        }
+    }
+
+    private fun launchMultipleChooser(activity: Activity, files: List<Pair<File, String>>) {
+        runCatching {
+            val uris = ArrayList<Uri>()
+            for ((file, _) in files) fileProviderUri(activity, file)?.let { uris.add(it) }
+            if (uris.isEmpty()) {
+                showError()
+                return
+            }
+            val kinds = files.map { it.second.substringBefore('/') }.distinct()
+            val clip = ClipData.newUri(activity.contentResolver, "media", uris[0])
+            for (i in 1 until uris.size) clip.addItem(ClipData.Item(uris[i]))
+            val intent = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+                type = if (kinds.size == 1) kinds[0] + "/*" else "*/*"
+                putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+                clipData = clip
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             activity.startActivityForResult(

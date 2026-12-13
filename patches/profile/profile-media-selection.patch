@@ -1,0 +1,49 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
+index b3fe34fb6e..50cd20b3a2 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
+@@ -3365,7 +3365,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+                         return onItemLongClick(((SharedAudioCell) view).getMessage(), view, 0);
+                     } else if (mediaPage.selectedType == TAB_GIF && view instanceof ContextLinkCell) {
+                         return onItemLongClick((MessageObject) ((ContextLinkCell) view).getParentObject(), view, 0);
+-                    } else if ((mediaPage.selectedType == TAB_PHOTOVIDEO || isAnyStoryPageType(mediaPage.selectedType) && canEditStories()) && view instanceof SharedPhotoVideoCell2) {
++                    } else if ((mediaPage.selectedType == TAB_PHOTOVIDEO || isAnyStoryPageType(mediaPage.selectedType) && (canEditStories() || desu.inugram.helpers.profile.StorySelectionHelper.enabled())) && view instanceof SharedPhotoVideoCell2) {
+                         MessageObject messageObject = ((SharedPhotoVideoCell2) view).getMessageObject();
+                         if (messageObject != null) {
+                             return onItemLongClick(messageObject, view, mediaPage.selectedType);
+@@ -6154,6 +6154,17 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+                 unpinItem.setVisibility(View.GONE);
+             }
+         }
++        if (!canEditStories() && desu.inugram.helpers.profile.StorySelectionHelper.enabled() && (getClosestTab() == TAB_STORIES || isStoryAlbumPageType(getClosestTab()))) {
++            if (pinItem != null) {
++                pinItem.setVisibility(View.GONE);
++            }
++            if (unpinItem != null) {
++                unpinItem.setVisibility(View.GONE);
++            }
++            if (deleteItem != null) {
++                deleteItem.setVisibility(View.GONE);
++            }
++        }
+     }
+ 
+     @Override
+@@ -7681,7 +7692,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+         }
+         AndroidUtilities.hideKeyboard(profileActivity.getParentActivity().getCurrentFocus());
+ 
+-        if (allowStoryPreview && (isStoryAlbumPageType(getClosestTab()) || getClosestTab() == TAB_STORIES) && !isActionModeShown()) {
++        if (allowStoryPreview && canEditStories() && (isStoryAlbumPageType(getClosestTab()) || getClosestTab() == TAB_STORIES) && !isActionModeShown()) {
+             if (view instanceof SharedPhotoVideoCell2) {
+                 ((SharedPhotoVideoCell2) view).initFullSizeReceiver();
+             }
+@@ -7852,7 +7863,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+             return;
+         }
+         if (isActionModeShowed) {
+-            if (selectedMode == TAB_STORIES && !canEditStories()) {
++            if (selectedMode == TAB_STORIES && !canEditStories() && !desu.inugram.helpers.profile.StorySelectionHelper.enabled()) {
+                 return;
+             }
+             int loadIndex = message.getDialogId() == dialog_id ? 0 : 1;

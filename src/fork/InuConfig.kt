@@ -1704,6 +1704,9 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     val SAVE_SELECTED_FILES = BoolItem("save_selected_files", false)
 
     @JvmField
+    val PROFILE_MEDIA_SELECTION = BoolItem("profile_media_selection", false)
+
+    @JvmField
     val LOCAL_NAMES = BoolItem("local_names", false)
     @JvmField val LOCAL_MESSAGE_EDIT = BoolItem("local_message_edit", false)
 
