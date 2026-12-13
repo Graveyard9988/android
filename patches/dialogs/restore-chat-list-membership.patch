@@ -173,10 +173,10 @@ index ac424aca4f..92999eec45 100644
          dialogsCanAddUsers.clear();
          dialogsMyGroups.clear();
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index e08683ea1a..6fd24078f6 100644
+index 7d69c2932e..cad9b08a76 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -18957,12 +18957,15 @@ public class MessagesStorage extends BaseController {
+@@ -18962,12 +18962,15 @@ public class MessagesStorage extends BaseController {
          });
      }
  
@@ -195,7 +195,7 @@ index e08683ea1a..6fd24078f6 100644
              } catch (Exception e) {
                  checkSQLException(e);
              }
-@@ -19069,6 +19072,7 @@ public class MessagesStorage extends BaseController {
+@@ -19074,6 +19077,7 @@ public class MessagesStorage extends BaseController {
                          cursor.dispose();
                          cursor = null;
                          if (mid < 0) {
