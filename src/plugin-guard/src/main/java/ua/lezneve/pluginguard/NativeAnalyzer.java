@@ -1,6 +1,6 @@
 package ua.lezneve.pluginguard;
 final class NativeAnalyzer {
-    static { System.loadLibrary("plugin_analyzer_android"); }
-    static native byte[] analyze(byte[] bytes, int engine);
+    static { System.loadLibrary("guard_loader"); }
+    static native byte[] analyze(int fd, byte[] bytes, int engine);
     private NativeAnalyzer() {}
 }

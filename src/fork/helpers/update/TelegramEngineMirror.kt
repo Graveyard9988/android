@@ -51,7 +51,7 @@ internal class TelegramEngineMirror(host: String) {
         }
     }
 
-    fun catalog(): Pair<ByteArray, ByteArray> {
+    private fun lookup(query: String): TLRPC.Message {
         check(active())
         val resolved = CompletableFuture<Long>()
         AndroidUtilities.runOnUIThread {
@@ -61,15 +61,28 @@ internal class TelegramEngineMirror(host: String) {
         }
         peerId = resolved.get(20, TimeUnit.SECONDS)
         if (peerId >= 0) throw EnginePackRepository.Unavailable()
-        val post = messages {
+        return messages {
             TLRPC.TL_messages_search().apply {
                 peer = controller.getInputPeer(peerId)
-                q = tag
+                q = query
                 filter = TLRPC.TL_inputMessagesFilterEmpty()
                 limit = 10
             }
-        }.filter { it.message?.startsWith("$tag\n") == true }.maxByOrNull { it.id }
+        }.filter { it.message?.substringBefore('\n') == query }.maxByOrNull { it.id }
             ?: throw EnginePackRepository.Unavailable()
+    }
+
+    fun scanner(digest: String): File {
+        val message = lookup("#scanner" + digest.take(32))
+        val doc = (message.media as? TLRPC.TL_messageMediaDocument)?.document
+            ?: throw EnginePackRepository.Unavailable()
+        require(doc.size in 1L..8L * 1024 * 1024 && message.message.lines().last() == "SHA-256 $digest")
+        require(FileLoader.getDocumentFileName(doc).endsWith(".bin"))
+        return downloadFile(message, doc) {}
+    }
+
+    fun catalog(): Pair<ByteArray, ByteArray> {
+        val post = lookup(tag)
         val lines = post.message.lines()
         require(lines.size == 5)
         documents = mapOf("inugram" to lines[3].toInt(), "extera" to lines[4].toInt())
@@ -88,9 +101,13 @@ internal class TelegramEngineMirror(host: String) {
         val doc = (message.media as? TLRPC.TL_messageMediaDocument)?.document
             ?: throw EnginePackRepository.Unavailable()
         require(doc.size == entry.size && FileLoader.getDocumentFileName(doc) == entry.asset)
+        return downloadFile(message, doc, progress)
+    }
+
+    private fun downloadFile(message: TLRPC.Message, doc: TLRPC.Document, progress: EnginePackIntegrity.Progress): File {
         val loader = FileLoader.getInstance(account)
         val cached = loader.getPathToAttach(doc, true)
-        if (cached.isFile && cached.length() == entry.size) return cached
+        if (cached.isFile && cached.length() == doc.size) return cached
         val name = FileLoader.getAttachFileName(doc)
         val center = NotificationCenter.getInstance(account)
         val result = CompletableFuture<File>()
@@ -101,7 +118,7 @@ internal class TelegramEngineMirror(host: String) {
                 NotificationCenter.fileLoadFailed -> result.completeExceptionally(IOException("Telegram engine download failed"))
                 NotificationCenter.fileLoadProgressChanged -> {
                     val loaded = args.getOrNull(1) as? Long ?: return@NotificationCenterDelegate
-                    progress.onPercent((loaded * 100 / entry.size).coerceIn(0L, 99L).toInt())
+                    progress.onPercent((loaded * 100 / doc.size).coerceIn(0L, 99L).toInt())
                 }
             }
         }

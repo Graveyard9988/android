@@ -14,17 +14,18 @@ public final class AnalyzerService extends Service {
     private final AtomicBoolean busy = new AtomicBoolean();
     private final ScheduledExecutorService watchdog = Executors.newSingleThreadScheduledExecutor();
     private final IAnalyzer.Stub binder = new IAnalyzer.Stub() {
-        @Override public void analyze(ParcelFileDescriptor input, ParcelFileDescriptor output, int engine) {
-            if (input == null || output == null || !busy.compareAndSet(false, true)) {
-                close(input); close(output); return;
+        @Override public void analyze(ParcelFileDescriptor module, ParcelFileDescriptor input, ParcelFileDescriptor output, int engine) {
+            if (module == null || input == null || output == null || !busy.compareAndSet(false, true)) {
+                close(module); close(input); close(output); return;
             }
             // The watchdog kills ONLY this isolated process, including stalled JNI.
             ScheduledFuture<?> deadline = watchdog.schedule(() -> Process.killProcess(Process.myPid()), 12, TimeUnit.SECONDS);
-            try (InputStream in = new ParcelFileDescriptor.AutoCloseInputStream(input);
+            try (ParcelFileDescriptor library = module;
+                 InputStream in = new ParcelFileDescriptor.AutoCloseInputStream(input);
                  OutputStream out = new ParcelFileDescriptor.AutoCloseOutputStream(output)) {
                 byte[] bytes = readBounded(in, 8 * 1024 * 1024);
                 if (bytes.length == 0 || (engine != 1 && engine != 2)) return;
-                byte[] report = NativeAnalyzer.analyze(bytes, engine);
+                byte[] report = NativeAnalyzer.analyze(library.getFd(), bytes, engine);
                 if (report == null || report.length > 16 * 1024 * 1024) return;
                 out.write(report);
             } catch (IOException | RuntimeException | LinkageError ignored) {

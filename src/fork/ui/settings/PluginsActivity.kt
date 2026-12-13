@@ -23,6 +23,7 @@ import desu.inugram.helpers.LocaleHelper
 import desu.inugram.helpers.SafeModeHelper
 import desu.inugram.helpers.update.InuExternalRuntime
 import desu.inugram.helpers.update.PluginEngine
+import desu.inugram.helpers.update.PluginScanner
 import desu.inugram.helpers.plugins.ExternalEngines
 import desu.inugram.helpers.plugins.ExternalEngines.Phase
 import desu.inugram.helpers.plugins.Plugin
@@ -323,6 +324,11 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
                 view.updateSettingsCheck(PluginManager.toggleEngine())
                 listView.adapter.update(true)
             }
+            SCANNER_TOGGLE -> {
+                if (PluginScanner.busy) return
+                if (!PluginScanner.disabled) confirmScannerOff(false)
+                else downloadScanner()
+            }
             MIRROR_TOGGLE -> {
                 view.updateSettingsCheck(InuConfig.ENGINE_TELEGRAM_MIRROR.toggle())
                 if (InuConfig.ENGINE_TELEGRAM_MIRROR.value) ExternalEngines.refreshUpdates()
@@ -408,6 +414,25 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
                 items.add(UItem.asCustom(if (engine == PluginEngine.INUGRAM) INU_ACTIONS else PYTHON_ACTIONS, actions))
             }
         }
+        val scannerInfo = when {
+            PluginScanner.busy -> R.string.InuScannerDownloading
+            PluginScanner.disabled -> R.string.InuScannerOff
+            PluginScanner.installed -> R.string.InuScannerInfo
+            else -> R.string.InuScannerAuto
+        }
+        items.add(mkTwoLineCheckItem(SCANNER_TOGGLE, R.string.InuScannerTitle, scannerInfo,
+            !PluginScanner.disabled))
+        if (!PluginScanner.busy && (PluginScanner.installed || !PluginScanner.disabled)) {
+            val actions = RowActions(context)
+            if (PluginScanner.installed) {
+                actions.addAction(R.string.InuPluginsRemove, red = true).setOnClickListener { confirmScannerOff(true) }
+            } else {
+                actions.addAction(R.string.InuExternalEngineDownload, red = false).setOnClickListener {
+                    downloadScanner()
+                }
+            }
+            items.add(UItem.asCustom(SCANNER_ACTIONS, actions))
+        }
         items.add(mkTwoLineCheckItem(
             MIRROR_TOGGLE,
             R.string.InuEngineMirror,
@@ -416,6 +441,48 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
         ))
         val failure = PluginXposed.startupFailure?.takeIf { PluginEngine.entries.any(ExternalEngines::enabled) }
         items.add(UItem.asShadow(failure?.describe()))
+    }
+
+    private fun downloadScanner() {
+        if (PluginScanner.busy) return
+        PluginScanner.ensure(enable = true) { ok ->
+            if (!isFinished && parentActivity != null) {
+                listView.adapter.update(true)
+                if (!ok) scannerError()
+            }
+        }
+        listView.adapter.update(false)
+    }
+
+    private fun scannerError() {
+        BulletinFactory.of(this).createErrorBulletin(LocaleController.getString(R.string.InuScannerError)).show()
+    }
+
+    private fun confirmScannerOff(remove: Boolean) {
+        if (PluginScanner.busy) return
+        val action = LocaleController.getString(if (remove) R.string.Remove else R.string.Disable)
+        val deadline = android.os.SystemClock.elapsedRealtime() + 10_000L
+        val dialog = AlertDialog.Builder(context ?: return, resourceProvider)
+            .setTitle(LocaleController.getString(R.string.InuScannerTitle))
+            .setMessage(LocaleController.getString(R.string.InuScannerWarning))
+            .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+            .setPositiveButton(action) { _, _ ->
+                if (android.os.SystemClock.elapsedRealtime() >= deadline) {
+                    if (!PluginScanner.disable(remove)) scannerError()
+                    listView.adapter.update(true)
+                }
+            }.create()
+        showDialog(dialog)
+        val button = dialog.getButton(Dialog.BUTTON_POSITIVE) as? TextView ?: return
+        fun tick() {
+            if (!dialog.isShowing) return
+            val seconds = (deadline - android.os.SystemClock.elapsedRealtime() + 999L) / 1000L
+            button.isEnabled = seconds <= 0
+            button.alpha = if (button.isEnabled) 1f else 0.5f
+            button.text = if (button.isEnabled) action else "$action ($seconds)"
+            if (!button.isEnabled) button.postDelayed({ tick() }, 1000L)
+        }
+        tick()
     }
 
     private fun onEngineClick(engine: PluginEngine) {
@@ -523,7 +590,7 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
     private fun confirmReview() {
         val reviews = PluginManager.pendingReviews()
         if (reviews.isEmpty()) return
-        val listed = reviews.joinToString("\n") { "• ${it.plugin.manifest.name}: ${it.grants}" }
+        val listed = reviews.joinToString("\n") { "вЂў ${it.plugin.manifest.name}: ${it.grants}" }
         AlertDialog.Builder(context)
             .setTitle(LocaleController.getString(R.string.InuPluginsReviewTitle))
             .setMessage(listed)
@@ -592,6 +659,8 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
         private val BUTTON_REPOS = InuUtils.generateId()
         private val SAFE_MODE_BANNER = InuUtils.generateId()
         private val DEV_BANNER = InuUtils.generateId()
+        private val SCANNER_TOGGLE = InuUtils.generateId()
+        private val SCANNER_ACTIONS = InuUtils.generateId()
         private val MIRROR_TOGGLE = InuUtils.generateId()
         private val DEV_TOGGLE = InuUtils.generateId()
         private val BUTTON_ONLINE_DOTS = InuUtils.generateId()
@@ -612,6 +681,7 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
             autoCollect = false,
             entries = buildList {
                 if (BuildConfig.INU_EXTERNAL_ENGINES) {
+                    add(SearchRegistry.Entry("plugin-scanner", R.string.InuScannerTitle, SCANNER_TOGGLE))
                     add(SearchRegistry.Entry("engine-telegram-mirror", R.string.InuEngineMirror, MIRROR_TOGGLE))
                 }
             } + listOf(
@@ -820,7 +890,7 @@ class PluginRow(context: Context, val compact: Boolean) : LinearLayout(context) 
         val parts = ArrayList<String>()
         plugin.manifest.version?.let { parts.add("v$it") }
         plugin.manifest.author?.let { parts.add(LocaleController.formatString(R.string.InuPluginsByAuthor, it)) }
-        return parts.joinToString(" · ")
+        return parts.joinToString(" В· ")
     }
 
     /** non-null == the plugin registered a settings page; shows the gear / settings action */

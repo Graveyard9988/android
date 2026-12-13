@@ -22,7 +22,7 @@ public final class PluginGuard {
 
     public enum Decision { NO_FINDINGS, REVIEW, BLOCK, INCOMPLETE }
 
-    public static final String RULESET = "1.0.0-rc.7";
+    public static final String RULESET = BuildConfig.SCANNER_VERSION;
     public static final int MAX_INPUT = 8 * 1024 * 1024;
     private static final int MAX_REPORT = 16 * 1024 * 1024;
     private static final int MAX_CACHE_ENTRIES = 128;
@@ -110,7 +110,7 @@ public final class PluginGuard {
         }
 
         public Approved approveDevInstall() {
-            if (candidate.engine == Engine.INU && decision == Decision.INCOMPLETE) {
+            if (report != null && candidate.engine == Engine.INU && decision == Decision.INCOMPLETE) {
                 return new Approved(candidate);
             }
             return approve(false);
@@ -132,6 +132,10 @@ public final class PluginGuard {
         public boolean matches(byte[] data) {
             return data != null && data.length == candidate.bytes.length && MessageDigest.isEqual(candidate.bytes, data);
         }
+    }
+
+    public static Approved confirmUnscannedInstall(Candidate candidate) {
+        return new Approved(Objects.requireNonNull(candidate));
     }
 
     public interface Callback { void complete(Result result); }
@@ -194,6 +198,7 @@ public final class PluginGuard {
         WORK.execute(() -> {
             Result result;
             try {
+                if (!ScannerModule.verified(app)) throw new IOException("Scanner module unavailable");
                 result = useCache ? readCached(app, candidate) : null;
                 if (result == null) {
                     result = scanWorker(app, candidate, descriptors, connection, delivered);
@@ -221,7 +226,7 @@ public final class PluginGuard {
     }
 
     private static File cacheFile(Context app, Candidate candidate) {
-        String keyInput = RULESET + ":" + candidate.engine.wire + ":" + candidate.digest;
+        String keyInput = RULESET + ":" + ScannerModule.digest() + ":" + candidate.engine.wire + ":" + candidate.digest;
         String keyHex = sha256(keyInput.getBytes(StandardCharsets.UTF_8));
         return new File(cacheDir(app), keyHex + ".json");
     }
@@ -320,7 +325,9 @@ public final class PluginGuard {
         descriptors.set(new ParcelFileDescriptor[]{input[0], input[1], output[0], output[1]});
         if (cancelled.get()) return failure(candidate, "analyzer_timeout");
         // oneway sends only FD handles; the raw plugin and JSON use separate pipes.
-        remote.get().analyze(input[0], output[1], candidate.engine.id);
+        try (ParcelFileDescriptor library = ScannerModule.open(app)) {
+            remote.get().analyze(library, input[0], output[1], candidate.engine.id);
+        }
         AnalyzerService.close(input[0]);
         AnalyzerService.close(output[1]);
         try (OutputStream out = new ParcelFileDescriptor.AutoCloseOutputStream(input[1])) {
@@ -350,7 +357,7 @@ public final class PluginGuard {
                 .toString();
     }
 
-    private static String sha256(byte[] bytes) {
+    static String sha256(byte[] bytes) {
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256").digest(bytes);
             StringBuilder b = new StringBuilder(64);
