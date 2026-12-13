@@ -101,7 +101,7 @@ index 7a79cefbc1..dec6018f88 100644
              computeViewRect(icon, tmpRect);
              final float s = 1f - 0.15f * Utilities.clamp01(cm / fadeEnd);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 64097c7348..422a1c3576 100644
+index 2f1589219e..15f3be75c9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 @@ -3814,10 +3814,13 @@ public class ChatActivityEnterView extends FrameLayout implements
