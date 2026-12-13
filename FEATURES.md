@@ -184,7 +184,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE116 | custom edited and deleted marks | plugin | moved to a [plugin](https://github.com/entinyGram/plugins/tree/main/plugins/features/custom-marks) (2026-11-13) |
 | FE117 | emoji picker in name fields | removed | dropped in the 13.2.1 rebase (2026-11-08) |
 | FE118 | hijri and persian calendar | plugin | calendar systems moved to plugins (2026-10-07) |
-| FE119 | poll results before voting | removed | the server sends no results before you vote (2026-10-03) |
+| FE119 | poll results before voting | experimental | restored 2026-12-13 for retractable public and anonymous polls with confirmation before a temporary vote (removed 2026-10-03) |
 | FE120 | live typing drafts | removed | disabled server side (2026-05-19) |
 | FE121 | yandex translate and yandex map preview | plugin | providers now come from plugins (2026-10-07) |
 | FE122 | lingo and transmart translate providers | removed | narrow language lists covered by other providers (2026-09-19) |
@@ -1088,6 +1088,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E523 | kept-voice-playback | active | use saved files for deleted voice messages and show the download state in chats and shared audio | |
 | E524 | external-engines | active | keep the plugin bridge and ARM64 ShadowHook initialization probe in the APK and load signed engines separately | |
 | E525 | m3-tab-springs | active | animate the Material 3 tab indicator with separate size and opacity springs | |
+| E528 | poll-preview | active | prevent a second vote while previewing poll results | |
 
 ### patches: inugram (549)
 

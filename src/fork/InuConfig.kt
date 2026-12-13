@@ -188,6 +188,9 @@ object InuConfig {
     val DISABLE_OVERSCROLL_STORY = BoolItem("disable_overscroll_story", false)
 
     @JvmField
+    val POLL_PREVIEW = BoolItem("poll_preview", false)
+
+    @JvmField
     val SHOW_SECONDS = BoolItem("show_seconds", true)
 
     @JvmField

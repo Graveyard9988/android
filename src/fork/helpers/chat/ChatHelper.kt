@@ -190,6 +190,7 @@ object ChatHelper {
     const val OPTION_BOOKMARK = 537
     const val OPTION_SELECT = 538
     const val OPTION_CONVERT_PRICES = 539
+    const val OPTION_POLL_PREVIEW = 540
 
     @JvmStatic
     fun timeAdditionsHash(msg: MessageObject?): Int = ChatMessageMetadata.timeAdditionsHash(msg)
@@ -610,6 +611,14 @@ object ChatHelper {
             icons.add(R.drawable.msg_link)
         }
 
+        if (!activity.isInScheduleMode && activity.chatMode != ChatActivity.inu_MODE_ARCHIVE &&
+            selectedObject.dialogId == dialogId && PollPreview.available(selectedObject)
+        ) {
+            items.add(LocaleController.getString(R.string.InuPollPreview))
+            options.add(OPTION_POLL_PREVIEW)
+            icons.add(R.drawable.msg_stats)
+        }
+
         items.add(LocaleController.getString(R.string.InuMessageDetails))
         options.add(OPTION_DETAILS)
         icons.add(R.drawable.msg_info)
@@ -988,6 +997,10 @@ object ChatHelper {
         if (option >= PluginActions.OPTION_BASE) return dispatchPluginItem(option)
         // #endif
         when (option) {
+            OPTION_POLL_PREVIEW -> {
+                PollPreview.open(activity, selectedObject)
+                return true
+            }
             OPTION_CONVERT_PRICES -> {
                 val canCopy = !activity.isPeerNoForwards &&
                     !RestrictedFeaturesHelper.noforwards(selectedObject.messageOwner)
