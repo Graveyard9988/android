@@ -118,7 +118,7 @@ object Schemas {
 
     val LEGACY_PAGE_SLUGS: Map<String, List<String>> = mapOf(
         "interface" to listOf("appearance", "home", "main-screen", "menus"),
-        "dialogs" to listOf("recent-chats"),
+        "dialogs" to listOf("recent-chats", "chat-preview-sheet"),
         "profile" to listOf("profile-accounts", "user-profile", "ios-profile", "ios-profile-open"),
         "style" to listOf("ios-style", "ios-style-open"),
         "cleanup" to listOf("annoyances"),
@@ -1005,7 +1005,6 @@ object Schemas {
         section(R.string.AccActionChatPreview) {
             toggle(InuConfig.INTERACTIVE_CHAT_PREVIEW, R.string.InuDisableChatPreviewExpand, R.string.InuDisableChatPreviewExpandInfo)
             toggle(InuConfig.CHAT_PREVIEW_BUTTONS, R.string.InuChatPreviewButtons, R.string.InuChatPreviewButtonsInfo)
-            toggle(InuConfig.CHAT_PREVIEW_SHEET, R.string.InuChatPreviewSheet, R.string.InuChatPreviewSheetInfo)
             toggle(
                 InuConfig.HIDE_DIALOG_PREVIEW, R.string.InuHideDialogPreview, R.string.InuHideDialogPreviewInfo,
                 onChange = { _, _ -> DialogPreviewHelper.refresh() },

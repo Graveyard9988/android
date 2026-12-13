@@ -231,7 +231,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE143 | extra pinned chats slider | removed | local pins are unlimited now (2026-11-29) |
 | FE144 | offset for bottom bar | removed | had no effect (2026-11-26) |
 | FE145 | raise fab buttons | removed | had no effect (2026-11-17) |
-| FE183 | chat preview sheet | active | long-press a chat avatar to read the chat in a scrollable bottom sheet with older messages and live updates; nothing is marked as read, listened or watched. off by default - *ported from [Novagram](https://github.com/Novagramorg/android) (@azadevs)* |
+| FE183 | chat preview sheet | removed | retired in favor of the standard avatar long-press preview (2026-12-13) - *ported from [Novagram](https://github.com/Novagramorg/android) (@azadevs)* |
 | FE193 | hidden forum topics | active | hide selected topics locally in the forum list, tabs and side panel. restore one or all from Hidden topics or by holding All. separate for each account and forum |
 | FE196 | folder groups | active | group two or more chat folders under one tab on this device. switch between the combined list and individual folders, reorder them or remove the group without changing the folders. separate for each account and off by default |
 
@@ -1054,7 +1054,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E487 | folder-tabs-bottom-fab | replaced | raise the floating buttons above bottom folder tabs that size themselves | superseded by inugram feature/folder-tabs-bottom (2026-12-08) |
 | E488 | send-video-2k | active | add a 2K step with a higher bitrate to the video quality slider |  |
 | E489 | private-channel-preview | active | open a private channel from its invite link for reading and leave it on close |  |
-| E490 | chat-preview-sheet | active | optional bottom sheet chat preview on avatar long-press that sends no read, listened or watched receipts |  |
+| E490 | chat-preview-sheet | removed | optional bottom sheet chat preview on avatar long-press that sends no read, listened or watched receipts | removed with FE183 (2026-12-13) |
 | E491 | calculator | active | compute messages that start with = on the device before sending |  |
 | E492 | streamer-mode | active | streamer mode: secure windows, hidden notification content and phone numbers |  |
 | E493 | merge-messages | active | append typed text to your own last message by editing it, with a send as new message entry |  |

@@ -11,10 +11,10 @@ index 6f24de9ac1..55186912bd 100644
          }
          getConnectionsManager().sendRequest(request, (response, error) -> {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index cd107eb0e9..bf527fe0aa 100644
+index c665df116d..ac424aca4f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -12850,6 +12850,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12847,6 +12847,7 @@ public class MessagesController extends BaseController implements NotificationCe
              } else {
                  TLRPC.TL_messages_readMessageContents req = new TLRPC.TL_messages_readMessageContents();
                  req.id.add(messageObject.getId());
@@ -22,7 +22,7 @@ index cd107eb0e9..bf527fe0aa 100644
                  getConnectionsManager().sendRequest(req, (response, error) -> {
                      if (error == null) {
                          TLRPC.TL_messages_affectedMessages res = (TLRPC.TL_messages_affectedMessages) response;
-@@ -12878,6 +12879,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12875,6 +12876,7 @@ public class MessagesController extends BaseController implements NotificationCe
          } else {
              TLRPC.TL_messages_readMessageContents req = new TLRPC.TL_messages_readMessageContents();
              req.id.add(mid);
@@ -30,7 +30,7 @@ index cd107eb0e9..bf527fe0aa 100644
              getConnectionsManager().sendRequest(req, (response, error) -> {
                  if (error == null) {
                      TLRPC.TL_messages_affectedMessages res = (TLRPC.TL_messages_affectedMessages) response;
-@@ -12973,6 +12975,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12970,6 +12972,7 @@ public class MessagesController extends BaseController implements NotificationCe
          } else {
              TLRPC.TL_messages_readMessageContents req = new TLRPC.TL_messages_readMessageContents();
              req.id.add(messageId);
@@ -38,7 +38,7 @@ index cd107eb0e9..bf527fe0aa 100644
              request = req;
          }
          final String key = dialogId + "_" + messageId;
-@@ -13387,6 +13390,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -13384,6 +13387,7 @@ public class MessagesController extends BaseController implements NotificationCe
          } else {
              TLRPC.TL_messages_readMessageContents req = new TLRPC.TL_messages_readMessageContents();
              req.id.add(mid);

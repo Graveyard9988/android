@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 0492d52fc0..c09637786a 100644
+index 92999eec45..38536207d1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -1459,7 +1459,7 @@ public class MessagesController extends BaseController implements NotificationCe
@@ -37,7 +37,7 @@ index 0492d52fc0..c09637786a 100644
          if (unreadOnlyFilterIds.remove(filter.id)) {
              saveUnreadOnlyFilters();
          }
-@@ -21370,6 +21373,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -21367,6 +21370,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      private void maybeSaveFilterCache(DialogFilter filter, ArrayList<TLRPC.Dialog> dialogs) {
@@ -45,7 +45,7 @@ index 0492d52fc0..c09637786a 100644
          if (!filterCachePreloaded || filter == null || filter.isDefault() || dialogs == null || dialogs.isEmpty()) {
              return;
          }
-@@ -21565,6 +21569,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -21562,6 +21566,9 @@ public class MessagesController extends BaseController implements NotificationCe
                  if (sortingDialogFilter == null) {
                      continue;
                  }
@@ -55,7 +55,7 @@ index 0492d52fc0..c09637786a 100644
                  ArrayList<TLRPC.Dialog> dialogs = sortingDialogFilter.dialogs;
                  ArrayList<TLRPC.Dialog> dialogsForward = sortingDialogFilter.dialogsForward;
                  dialogs.clear();
-@@ -22863,6 +22870,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -22860,6 +22867,7 @@ public class MessagesController extends BaseController implements NotificationCe
              }
              frozenDialogFilters = null;
              hiddenUndoChats.clear();
