@@ -250,7 +250,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | id | feature | status | details |
 | --- | --- | --- | --- |
 | FE151 | entiny scanner | active | local plugin checks before installation, with a findings report and automatic blocking for critical results. |
-| FE152 | experimental proxy page | active | ping all and delete failed proxies, proxy list menu with copy and share all links, save a proxy without connecting, custom proxy link sheet with status check, aggressive rotation, all off by default<br>· **websocket tunnel** — show the active transport through Telegram Web or direct TCP fallback; excluded from settings backups - *inspired by [tg-ws-proxy](https://github.com/Flowseal/tg-ws-proxy) (@Flowseal) and [NimarkoGram](https://github.com/Ettacent/NimarkoGram)*<br>· **block direct connections** — requests using the system proxy selector require an active SOCKS5 proxy, excluding loopback and the tunnel |
+| FE152 | experimental proxy page | active | ping all and delete failed proxies, sort by ping or addition order, proxy list menu with TXT import and export, copy and share all links, save a proxy without connecting, custom proxy link sheet with status check, aggressive rotation, all off by default<br>· **websocket tunnel** — show the active transport through Telegram Web or direct TCP fallback; excluded from settings backups - *inspired by [tg-ws-proxy](https://github.com/Flowseal/tg-ws-proxy) (@Flowseal) and [NimarkoGram](https://github.com/Ettacent/NimarkoGram)*<br>· **block direct connections** — requests using the system proxy selector require an active SOCKS5 proxy, excluding loopback and the tunnel |
 | FE153 | plugin market | active | themed catalog with filters, version badges, authors and tags, a dedicated page and automatic sdk installation |
 | FE154 | osmdroid map view | active | optional pure-java openstreetmap renderer replacing maplibre, about 12 MB less native code |
 | FE155 | **faster cold start** | active | **faster cold start**, locale caching and a smaller apk without android auto |
@@ -1094,6 +1094,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E527 | system-pip-close | active | hide the chat during system picture-in-picture and close the video without reopening the viewer window | |
 | E528 | poll-preview | active | prevent a second vote while previewing poll results | |
 | E529 | saved-last-seen | active | label the last known offline time when Telegram shows an approximate status | |
+| E530 | proxy-list-actions | active | keep bulk actions in the proxy menu, import and export TXT lists and sort by ping or addition order | |
 
 ### patches: inugram (549)
 

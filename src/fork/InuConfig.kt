@@ -475,6 +475,9 @@ object InuConfig {
     val PROXY_LIST_MENU = BoolItem("proxy_list_menu", false)
 
     @JvmField
+    val PROXY_SORT_BY_DATE = BoolItem("proxy_sort_by_date", false)
+
+    @JvmField
     val PROXY_CONNECT_CHOICE = BoolItem("proxy_connect_choice", false)
 
     @JvmField
