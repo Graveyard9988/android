@@ -70,7 +70,7 @@ object Schemas {
         "clown-avatar-blocked" to listOf("blocked-avatars"),
         "clown-avatar-blocked-me" to listOf("blocked-avatars"),
         "clown-avatar-emoji" to listOf("blocked-avatars"),
-        "confirm-before-sending" to listOf("confirm-send-sticker", "confirm-send-gif"),
+        "confirm-before-sending" to listOf("confirm-send-voice", "confirm-send-sticker", "confirm-send-gif"),
         "disable-call-proximity" to listOf("call-proximity"),
         "dialogs-fab-hide-on-scroll" to listOf("dialogs-fab-offset-for-bottom-bar"),
         "hide-bottom-bar-non-joined" to listOf("hide-join-bar"),
@@ -428,10 +428,11 @@ object Schemas {
             toggle(InuConfig.CONFIRM_REACTION_NON_MEMBER, R.string.InuConfirmReactionNonMember, R.string.InuConfirmReactionNonMemberInfo)
         }
         section(R.string.InuConfirmationsSection) {
-            group("confirm-before-sending", R.string.InuConfirmBeforeSending) { id ->
+            group("confirm-before-sending", R.string.InuConfirmBeforeSending, R.string.InuConfirmSendVoiceInfo) { id ->
                 ExpandableBoolGroup(
                     LocaleController.getString(R.string.InuConfirmBeforeSending),
                     listOf(
+                        ExpandableBoolGroup.Option(R.string.InuConfirmSendVoice, InuConfig.CONFIRM_SEND_VOICE),
                         ExpandableBoolGroup.Option(R.string.InuConfirmSendSticker, InuConfig.CONFIRM_SEND_STICKER),
                         ExpandableBoolGroup.Option(R.string.InuConfirmSendGif, InuConfig.CONFIRM_SEND_GIF),
                     ),
@@ -640,7 +641,6 @@ object Schemas {
 
     val MEDIA_VOICE_MUSIC = schema("media-voice-music", R.string.InuMediaVoiceMusic, R.drawable.entiny_voice_to_text, R.string.InuMediaAndCalls) {
         section(R.string.InuVoiceMessages) {
-            toggle(InuConfig.CONFIRM_SEND_VOICE, R.string.InuConfirmSendVoice, R.string.InuConfirmSendVoiceInfo)
             toggle(InuConfig.KEEP_SCREEN_ON_RECORDING, R.string.InuKeepScreenOnRecording, R.string.InuKeepScreenOnRecordingInfo)
             toggle(InuConfig.QUIET_VOICE_WHEN_LOCKED, R.string.InuQuietVoiceWhenLocked, R.string.InuQuietVoiceWhenLockedInfo)
             toggle(InuConfig.STREAM_VOICE_MESSAGES, R.string.InuStreamVoiceMessages)
