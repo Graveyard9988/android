@@ -126,31 +126,22 @@ a settings export posted in a chat may belong to someone else. do not reason fro
 
 **instead.**
 
-1. stage a disposable copy in `out/b/` (copy `src/`, `worktree/` preserving symlinks into `out/b/src/`, and copy `engine/bridge/host.pro` into `out/b/tools/engine-packs/host.pro`), then apply `prepare(resolve("out/b"), false, false)` from `engine/bridge/prepare-host.ts` inside `out/b/` — never modify the shared root `src/` or `worktree/` with host-bridge overlays.
-2. run preflight checks from repo root:
-   - `node engine/bridge/trust.mjs`
-   - `python -B engine/bridge/check_inugram_boundary.py`
-3. choose `hostBuild` (40 hex chars):
-   - for a published release commit, use the full 40-char Android commit SHA (and publish matching signed packs under `engines-<hostBuild>` on `entinyGram/engine`).
-   - for a local preview APK that should download an existing signed engine release from `entinyGram/engine/releases` (check with `gh release list --repo entinyGram/engine --limit 5`), pass that release's `hostBuild` and verify link compatibility against its `extera-*.egengine` with `check_host_apk.py --extera ... --sdk ...`.
-4. build inside `out/b/worktree` via Git Bash with all three external-engine properties:
+run the single-command wrapper (only when the user asks for a build):
 
 ```powershell
-$env:INU_BUILD = "<versionCode>"
-$env:ABI_FILTERS = "arm64-v8a"
-$key = (Get-Content src/engine/public-key.spki -Raw).Trim()
-Set-Location out/b/worktree
-& "C:\Program Files\Git\bin\bash.exe" ./gradlew --no-daemon :TMessagesProj_App:assembleRelease `
-  "-Pinu.external.engines=true" `
-  "-Pinu.engine.hostBuild=<40-hex-hostBuild>" `
-  "-Pinu.engine.publicKey=$key" `
-  --console=plain
+cargo entiny build-apk --version-code <YYYYMMDDN0> [--host-build <40-hex>] [--beta] [--committed]
 ```
 
-5. verify the built APK before sharing or keeping it:
-   - `python -B engine/bridge/check_host_apk.py out/b/worktree/TMessagesProj_App/build/outputs/apk/release/app.apk` (must report `Bridge present, no bundled engine`; add `--extera <extera.egengine> --sdk "$env:LOCALAPPDATA\Android\Sdk"` to verify provider link compatibility when targeting an existing pack).
-   - `aapt2 dump badging` (confirm package `ua.entaytion.entinygram`, `versionCode`, `arm64-v8a`) and `apksigner verify --print-certs`.
-- copy the verified APK to `out/entinygram-release-arm64-<base>-<versionCode>-<shortSha>.apk` (or `-beta-` for beta builds).
+what `cargo entiny build-apk` does automatically:
+
+1. runs `node engine/bridge/trust.mjs` and `python -B engine/bridge/check_inugram_boundary.py`.
+2. syncs `src/` + `worktree/` sources into the disposable `out/b/` staging checkout (preserving warm `build/`/`.gradle` caches, copying `engine/bridge/host.pro` → `out/b/tools/engine-packs/host.pro`) and applies `engine/bridge/prepare-host.ts` inside `out/b/` — never dirtying the shared root `src/` or `worktree/`.
+3. chooses `hostBuild` (`--host-build`, or `out/engine-validation/host.txt`, or current 40-char `HEAD` SHA) and reads `src/engine/public-key.spki`.
+   - for a published release commit, use the full 40-char Android commit SHA (and publish matching signed packs under `engines-<hostBuild>` on `entinyGram/engine`).
+   - for a local preview APK reusing an existing signed engine release (`gh release list --repo entinyGram/engine --limit 5`), pass that release's `hostBuild`; `build-apk` also checks link compatibility against its `extera-*.egengine` if present in `engine/out/full-<hostBuild>/`.
+4. builds `:TMessagesProj_App:assembleRelease` inside `out/b/worktree` via Git Bash with `-Pinu.external.engines=true`, `-Pinu.engine.hostBuild`, and `-Pinu.engine.publicKey`.
+5. verifies the APK with `engine/bridge/check_host_apk.py` (must report `Bridge present, no bundled engine`) and copies it to `out/entinygram-<track>-arm64-<base>-<versionCode>-<shortSha>.apk`.
+- verify `aapt2 dump badging` and `apksigner verify --print-certs` when checking signing/metadata.
 - a local build runs only when the user asks for it.
 
 ## 7. changing the stack and the tree together

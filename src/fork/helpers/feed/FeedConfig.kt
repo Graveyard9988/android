@@ -113,6 +113,10 @@ class FeedConfig private constructor(private val account: Int) {
         if (changed) apply(updated)
     }
 
+    fun clearExcluded() {
+        if (excludedSnapshot.isNotEmpty()) apply(emptySet())
+    }
+
     private fun apply(updated: Set<Long>) {
         synchronized(this) {
             excludedCache = HashSet(updated)

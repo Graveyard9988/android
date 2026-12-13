@@ -1102,6 +1102,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E533 | clean-media-metadata | active | clean uploads and video covers and bypass previously sent media when metadata removal is enabled | |
 | E534 | phone-country | active | label visible profile phone numbers by country or anonymous number | ported from [wwgtr/android](https://github.com/wwgtr/android/commit/dc79146cf0c4a28b034aec5a21a2d95340ebb18d) |
 | E535 | custom-feed-glass-fix | active | avoid synchronous glass invalidation recursion between ChatActivity and MainTabsActivity in the custom channel feed | |
+| E536 | external-engine-host-build-fixes | active | apply host.pro in library R8 release builds and fix custom-feed anchor and FragmentState visibility in MainTabsActivity | |
 
 ### patches: inugram (549)
 

@@ -1,3 +1,4 @@
+mod build_apk;
 mod changed;
 mod checker;
 mod collate;
@@ -47,6 +48,7 @@ const USAGE: &str = "usage: entiny <command>
   rebase <commit|latest>
   setup [--force] [--ci] [--no-submodules] [--variant=plugins|pluginless] [--pluginless]
   gradle <arguments>
+  build-apk [--version-code <YYYYMMDDN0>] [--host-build <40-hex>] [--abi <abi>] [--beta] [--committed] [--no-check]
   generate-tl [int53-candidates.json]
   generate-grants
   generate-icons
@@ -86,6 +88,7 @@ fn run() -> Result<ExitCode> {
         "lint-patches" => lint::run(&root, rest),
         "rebase" => rebase::run(&root, rest),
         "setup" => setup::run(&root, rest),
+        "build-apk" => build_apk::run(&root, rest),
         "generate-tl" => {
             generate_tl::generate(&root, rest.first().map(std::path::Path::new)).map(|_| {
                 repo::success("TL typings and tables generated");

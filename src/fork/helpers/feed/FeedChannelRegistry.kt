@@ -120,6 +120,10 @@ class FeedChannelRegistry private constructor(
         private val locks = Array(UserConfig.MAX_ACCOUNT_COUNT) { Any() }
 
         @JvmStatic
+        fun peekInstance(num: Int): FeedChannelRegistry? =
+            if (num in instances.indices) instances[num] else null
+
+        @JvmStatic
         fun getInstance(num: Int): FeedChannelRegistry {
             var cached = instances[num]
             if (cached != null) return cached
