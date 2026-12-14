@@ -870,6 +870,24 @@ object ArchiveMediaHelper {
     private const val RESTORE_MAX_BYTES = 8L * 1024 * 1024
 
     @JvmStatic
+    fun archivedPhoto(account: Int, parent: MessageObject, location: ImageLocation): File? {
+        if (parent.currentAccount != account || !DeletedMessagesHelper.isSaveDeletedEnabled()) return null
+        val message = parent.messageOwner ?: return null
+        val media = MessageObject.getMedia(message) ?: return null
+        val photo = media.photo ?: return null
+        if (photo.id == 0L || location.photo?.id != photo.id || media.ttl_seconds != 0 ||
+            media.document != null || DialogObject.isEncryptedDialog(parent.dialogId)) return null
+        val requested = location.location ?: return null
+        if (photo.sizes.none { size ->
+                isFullPhoto(size) && size.location?.let {
+                    it.volume_id == requested.volume_id && it.local_id == requested.local_id
+                } == true
+            }) return null
+        if (!DeletedMessagesHelper.isKept(parent)) return null
+        return getArchivedMediaPath(account, message)
+    }
+
+    @JvmStatic
     fun restoreArchived(account: Int, message: TLRPC.Message, stock: File): File {
         if (!DeletedMessagesHelper.isSaveDeletedEnabled()) return stock
         val generation = InuHooks.slotGeneration(account)
