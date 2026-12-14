@@ -8,6 +8,7 @@ import org.telegram.tgnet.TLRPC
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.PhotoViewer
+import java.io.File
 
 // entiny: videos sent as files carry no video attribute, so stock treats them as plain documents that must finish downloading before an external app opens them. this plays them in the built-in player instead, streaming while they download.
 object VideoFileHelper {
@@ -16,7 +17,9 @@ object VideoFileHelper {
     @JvmStatic
     fun canPlay(message: MessageObject?): Boolean {
         if (message == null || !InuConfig.PLAY_VIDEO_FILES.value) return false
-        if (message.id <= 0 || message.isSending || DialogObject.isEncryptedDialog(message.dialogId)) return false
+        if (message.id == 0) return false
+        // entiny: streaming needs the server copy; a message still sending or from a secret chat plays only once its local file exists
+        if ((message.isSending || DialogObject.isEncryptedDialog(message.dialogId)) && !hasLocalFile(message)) return false
         // entiny: messages stock already plays as video (or that are stickers, gifs, round videos) keep their own path
         if (message.isVideo || message.isGif || message.isRoundVideo || message.isAnyKindOfSticker) return false
         val document = message.document ?: return false
@@ -27,6 +30,12 @@ object VideoFileHelper {
             }) return false
         val extension = FileLoader.getDocumentFileName(document).substringAfterLast('.', "").lowercase()
         return extension in EXTENSIONS
+    }
+
+    private fun hasLocalFile(message: MessageObject): Boolean {
+        val owner = message.messageOwner ?: return false
+        if (owner.attachPath?.isNotEmpty() == true && File(owner.attachPath).exists()) return true
+        return runCatching { FileLoader.getInstance(message.currentAccount).getPathToMessage(owner).exists() }.getOrDefault(false)
     }
 
     @JvmStatic
@@ -57,6 +66,8 @@ object VideoFileHelper {
             localPath = source.localPath
             thumbs = source.thumbs
             video_thumbs = source.video_thumbs
+            key = source.key
+            iv = source.iv
             attributes = ArrayList(source.attributes)
         }
         val attribute = TLRPC.TL_documentAttributeVideo().apply {
