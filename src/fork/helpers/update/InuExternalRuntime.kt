@@ -29,14 +29,13 @@ internal object InuExternalRuntime {
 
     val repository by lazy {
         if (!BuildConfig.INU_EXTERNAL_ENGINES || !supported) return@lazy null
-        val host = BuildConfig.INU_ENGINE_HOST_BUILD
         val configured = BuildConfig.INU_ENGINE_PUBLIC_KEY
-        if (!host.matches(Regex("[0-9a-f]{40}")) || configured.isBlank()) return@lazy null
+        if (configured.isBlank()) return@lazy null
         val key = runCatching { Base64.decode(configured, Base64.DEFAULT) }.getOrNull() ?: return@lazy null
         if (key.size !in 1..160) return@lazy null
         val context = ApplicationLoader.applicationContext ?: return@lazy null
         if (!SafeModeHelper.isMainProcess(context)) return@lazy null
-        EnginePackRepository(context, key, host, EngineArchive.ABI)
+        EnginePackRepository(context, key, BuildConfig.INU_ENGINE_HOST_BUILD, EngineArchive.ABI)
     }
 
     fun hasCandidate(): Boolean {

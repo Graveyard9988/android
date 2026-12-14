@@ -32,14 +32,45 @@ internal class EnginePackRepository(
     private val state = context.getSharedPreferences("entiny_engine_catalog", Context.MODE_PRIVATE)
 
     init {
-        if (!directory.exists()) {
-            val legacy = File(root, legacyBuild).takeIf { it.isDirectory }
-                ?: root.listFiles()?.singleOrNull { it.isDirectory && it.name.matches(HOST_BUILD) }
-            if (legacy != null && legacy.renameTo(directory)) {
-                state.edit().putLong("sequence_$channel", state.getLong("sequence_${legacy.name}", 0L))
-                    .putString("digest_$channel", state.getString("digest_${legacy.name}", null)).apply()
+        if (!directory.exists()) migrateLegacyPacks(legacyBuild)
+    }
+
+    private fun migrateLegacyPacks(legacyBuild: String) {
+        val builds = root.listFiles().orEmpty().filter { it.isDirectory && it.name.matches(HOST_BUILD) }
+            .sortedByDescending { it.name == legacyBuild }
+        if (builds.isEmpty()) return
+        val newest = builds.maxBy { state.getLong("sequence_${it.name}", 0L) }
+        val floor = state.getLong("sequence_${newest.name}", 0L)
+        if (floor > state.getLong("sequence_$channel", 0L)) {
+            state.edit().putLong("sequence_$channel", floor)
+                .putString("digest_$channel", state.getString("digest_${newest.name}", null)).apply()
+        }
+        val pending = File(root, "$channel.migrating")
+        if (pending.exists() && !pending.deleteRecursively()) return
+        if (!pending.mkdir()) return
+        for (engine in PluginEngine.entries) {
+            val candidates = builds.mapNotNull { build ->
+                val dir = File(build, engine.id)
+                val source = AtomicFile(File(dir, "receipt.json"))
+                if (!source.baseFile.exists() && !File(dir, "receipt.json.bak").exists()) return@mapNotNull null
+                val entry = runCatching { installedEntry(engine, source) }.getOrNull() ?: return@mapNotNull null
+                val file = File(dir, "${entry.sha256}.egengine")
+                if (file.isFile && file.length() == entry.size) entry to file else null
+            }.sortedByDescending { it.first.sequence }
+            for ((_, file) in candidates) {
+                val target = File(pending, engine.id)
+                try {
+                    check(target.mkdir())
+                    android.system.Os.link(file.path, File(target, file.name).path)
+                    File(file.parentFile, "receipt.json").copyTo(File(target, "receipt.json"))
+                    if (File(file.parentFile, "boot-incomplete").exists()) File(target, "boot-incomplete").createNewFile()
+                    break
+                } catch (_: Exception) {
+                    target.deleteRecursively()
+                }
             }
         }
+        if (!pending.renameTo(directory)) pending.deleteRecursively()
     }
 
     class Unavailable : Exception()
@@ -79,9 +110,6 @@ internal class EnginePackRepository(
     fun marker(engine: PluginEngine) = File(home(engine), "boot-incomplete")
 
     fun cleanup() {
-        for (old in root.listFiles().orEmpty()) {
-            if (directory.isDirectory && old.name.matches(HOST_BUILD)) old.deleteRecursively()
-        }
         for (engine in PluginEngine.entries) {
             if (!installed(engine)) prune(engine, null)
         }
@@ -227,8 +255,8 @@ internal class EnginePackRepository(
 
     fun installedInuStage() = installedStage(PluginEngine.INUGRAM)
 
-    private fun installedEntry(engine: PluginEngine): Entry {
-        val fields = receipt(engine).openRead().use {
+    private fun installedEntry(engine: PluginEngine, source: AtomicFile = receipt(engine)): Entry {
+        val fields = source.openRead().use {
             JSONObject(readBounded(it, EnginePackIntegrity.MAX_CATALOG_BYTES * 2).toString(Charsets.UTF_8))
         }
         val catalog = Base64.decode(fields.getString("catalog"), Base64.DEFAULT)
