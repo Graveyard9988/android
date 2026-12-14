@@ -893,10 +893,16 @@ object ChatActionsHelper {
             {
                 ChatHelper.clearForwardFlags()
                 val before = fragment.parentLayout?.lastFragment
-                forward.run(overflow)
+                val opened = ForwardProHelper.openCount
+                ForwardProHelper.hideAuthorNext = true
+                try {
+                    forward.run(overflow)
+                } finally {
+                    ForwardProHelper.hideAuthorNext = false
+                }
                 val after = fragment.parentLayout?.lastFragment
-                // entiny: SharedMediaLayout clears flags on entry, so set hide-author only when the picker actually opened
-                if (after !== before && after is DialogsActivity) {
+                // entiny: SharedMediaLayout clears flags on entry, so set hide-author only when the classic picker actually opened; the Forward Pro sheet takes hideAuthorNext instead
+                if (ForwardProHelper.openCount == opened && after !== before && after is DialogsActivity) {
                     ChatHelper.prepareForward(true)
                 }
             },
