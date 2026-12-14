@@ -1023,6 +1023,8 @@ object ChatHelper {
         // #if PLUGINS
         if (option >= PluginActions.OPTION_BASE) return dispatchPluginItem(option)
         // #endif
+        // entiny: a No-Quote forward whose picker was closed unsent leaves its flag set; every plain Forward starts clean, and the No-Quote entries set theirs after this call
+        if (option == ChatActivity.OPTION_FORWARD) clearForwardFlags()
         when (option) {
             OPTION_POLL_PREVIEW -> {
                 PollPreview.open(activity, selectedObject)
