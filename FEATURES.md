@@ -207,6 +207,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE127 | attach menu hiding | active | hide the camera preview tile, the record button or any attach tab (gallery, camera, files, poll, location and more) from the attach menu, chosen in camera and sound settings |
 | FE128 | camera, player & gestures | active | mirrored front camera, original-quality video playback, tap-to-fullscreen gifs, music sleep timer, halved swipe distances, no pull-down-to-stories |
 | FE212 | name and icon before sending | active | optional card before sending files, as documents or from the gallery: edit each file's name and extension and pick a thumbnail picture; the attach sheet closes first; off by default (issue #167) |
+| FE213 | audio as voice message | active | picking one audio file (music tab or file picker) offers to send it as a file, a voice message or a view-once voice message, with start, end, speed and voice effects; decoded and written through Telegram's opus encoder; off by default (issue #167) |
 | FE178 | saved messages in the attach menu | active | the files tab of the attach menu lists your Saved Messages files, photos, videos and music, and sends the picked ones without the author |
 | FE179 | forced rotation in the media viewer | active | photos and videos follow the device rotation even when auto-rotate is off |
 | FE180 | 2k video sending | active | an extra 2K step in the video quality slider for videos larger than Full HD |
@@ -564,7 +565,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (530)
+### patches: entinyGram (531)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -1106,6 +1107,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E536 | external-engine-host-build-fixes | active | apply host.pro in library R8 release builds and fix custom-feed anchor and FragmentState visibility in MainTabsActivity | |
 | E537 | local-folders-pins-and-tabs | active | prevent sharing local folders, skip local pins when reordering server pins, keep tab badges clear of labels and guard the debug canvas action | |
 | E545 | file-dress | active | rename files and set a thumbnail before sending them as documents | |
+| E546 | audio-as-voice | active | expose the opus recorder calls and offer the voice-message choice before sending one audio file | |
 
 ### patches: inugram (549)
 

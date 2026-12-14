@@ -610,6 +610,7 @@ object Schemas {
         section(R.string.InuSettingsSectionSending) {
             toggle(InuConfig.CLEAN_MEDIA_METADATA, R.string.InuCleanMediaMetadata, R.string.InuCleanMediaMetadataInfo)
             toggle(InuConfig.FILE_DRESS, R.string.InuFileDress, R.string.InuFileDressInfo)
+            toggle(InuConfig.SEND_AS_VOICE, R.string.InuSendAsVoiceSetting, R.string.InuSendAsVoiceSettingInfo)
             toggle(InuConfig.ALWAYS_SEND_VIDEOS_HD, R.string.InuAlwaysSendVideosHd, R.string.InuAlwaysSendVideosHdInfo)
             toggle(InuConfig.SEND_VIDEO_2K, R.string.InuSendVideo2k, R.string.InuSendVideo2kInfo)
             toggle(InuConfig.SEND_MP4_DOCUMENT_AS_VIDEO, R.string.InuSendMp4DocumentAsVideo, R.string.InuSendMp4DocumentAsVideoInfo)

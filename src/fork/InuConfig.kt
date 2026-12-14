@@ -2152,6 +2152,10 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     @JvmField
     val FILE_DRESS = BoolItem("file_dress", false)
 
+    // entiny: offer to send audio files as voice messages
+    @JvmField
+    val SEND_AS_VOICE = BoolItem("send_as_voice", false)
+
     @JvmField
     val ALWAYS_SEND_VIDEOS_HD = BoolItem("always_send_videos_hd", false)
 

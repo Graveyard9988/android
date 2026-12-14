@@ -3859,3 +3859,8 @@ message = "Keep local folders and pins out of server actions, adjust tab badges 
 author = "Claude noreply@anthropic.com"
 date = "2026-12-14T10:20:00+03:30"
 message = "Let files get a new name and a thumbnail before they are sent."
+
+[patches."media/audio-as-voice.patch"]
+author = "Claude noreply@anthropic.com"
+date = "2026-12-14T10:40:00+03:30"
+message = "Offer to send an audio file as a voice message, through the opus encoder."

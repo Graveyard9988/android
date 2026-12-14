@@ -1,0 +1,35 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
+index 41674941bc..613126fe8d 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
+@@ -149,6 +149,18 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+ 
+     private native void stopRecord();
+ 
++    public int inu_startRecord(String path, int sampleRate) {
++        return startRecord(path, sampleRate);
++    }
++
++    public int inu_writeFrame(ByteBuffer frame, int len) {
++        return writeFrame(frame, len);
++    }
++
++    public void inu_stopRecord() {
++        stopRecord();
++    }
++
+     public static native boolean cropOpusFile(String source, String destination, long startMs, long endMs);
+ 
+     public static native boolean joinOpusFiles(String file1, String file2, String dest);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 0db4bc7292..26df0e15ee 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -38457,6 +38457,7 @@ public class ChatActivity extends BaseFragment implements
+     }
+ 
+     public void sendAudio(ArrayList<MessageObject> audios, CharSequence caption, boolean notify, int scheduleDate, int scheduleRepeatPeriod, long effectId, boolean invertMedia, long payStars) {
++        if (desu.inugram.helpers.media.AttachVoiceHelper.interceptMusic(this, audios, scheduleDate, () -> sendAudio(audios, caption, notify, scheduleDate, scheduleRepeatPeriod, effectId, invertMedia, payStars))) return;
+         if (checkSlowModeAlert()) {
+             fillEditingMediaWithCaption(caption, null);
+             SendMessagesHelper.prepareSendingAudioDocuments(getAccountInstance(), audios, caption != null ? caption : null, dialog_id, replyingMessageObject, getThreadMessage(), null, notify, scheduleDate, scheduleRepeatPeriod, editingMessageObject, getMessageChatSendParams(), effectId, invertMedia, payStars);

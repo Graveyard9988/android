@@ -12,6 +12,7 @@ import android.widget.TextView
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.ui.ActionBar.Theme
 import desu.inugram.InuConfig
+import desu.inugram.helpers.media.AttachVoiceHelper
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.FileLog
 import org.telegram.messenger.ImageLoader
@@ -38,6 +39,8 @@ object FileDressHelper {
     }
 
     // entiny: one prompt per send; a second picker callback or a stale dialog can no longer send the same files twice
+    private val AUDIO_EXT = setOf("mp3", "m4a", "aac", "wav", "ogg", "oga", "opus", "flac", "amr", "wma", "3gp")
+
     private class Session(val items: List<Dress>, val send: Runnable) {
         var sent = false
         var dialog: AlertDialog? = null
@@ -98,6 +101,16 @@ object FileDressHelper {
     @JvmStatic
     fun prompt(fragment: BaseFragment?, paths: List<String>?, uris: List<Uri>?, send: Runnable): Boolean {
         if (fragment?.parentActivity == null) return false
+        // entiny: a single audio file may become a voice message first; picking "as file" continues into the rename card
+        val singleAudio = InuConfig.SEND_AS_VOICE.value && uris.isNullOrEmpty() && paths?.size == 1 &&
+            AUDIO_EXT.contains(paths[0].substringAfterLast('.', "").lowercase())
+        val chat = fragment as? ChatActivity
+        if (singleAudio && chat != null && !AttachVoiceHelper.isBypassed()) {
+            val shown = AttachVoiceHelper.prompt(chat, paths!![0]) {
+                if (!InuConfig.FILE_DRESS.value || !prompt(fragment, paths, uris, send)) send.run()
+            }
+            if (shown) return true
+        }
         if (!InuConfig.FILE_DRESS.value) return false
         val items = ArrayList<Dress>()
         paths?.forEach { items.add(Dress(it, displayName(it, null))) }
