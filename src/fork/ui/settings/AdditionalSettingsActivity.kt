@@ -39,7 +39,7 @@ class AdditionalSettingsActivity : SettingsPageActivity(), NotificationCenter.No
     private var checkingUpdates = false
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
-        items.add(UItem.asCustomShadow(InuSettingsHeader(context)))
+        items.add(UItem.asCustomShadow(InuSettingsHeader(context, showText = false)))
         items.add(UItem.asShadow(null))
         items.add(
             UItem.asButton(

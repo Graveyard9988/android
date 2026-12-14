@@ -143,6 +143,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE086 | retro mode | removed | retro views (2026-10-21) |
 | FE087 | chat list card sections | removed | never worked properly, forum cards stayed (2026-11-01) |
 | FE088 | cpu pill | removed | dropped from the pill stack; reason not recorded (d2b8b7bab) (2026-09-17) |
+| FE210 | about page without app name and version | active | the about page header shows only the icon; the name and version stay on the main entinyGram settings header (issue #171) |
 
 ### profile & identity
 
