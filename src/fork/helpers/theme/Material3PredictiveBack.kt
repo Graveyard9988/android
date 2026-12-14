@@ -268,7 +268,12 @@ object Material3PredictiveBack {
             runningAnim = AnimatorSet().apply {
                 playTogether(animators)
                 duration = if (cancel) CANCEL_DURATION else COMMIT_DURATION
-                if (cancel) interpolator = EMPHASIZED_DECELERATE else spatial.forEach { it.interpolator = Material3BackMotion.EMPHASIZED }
+                if (cancel) {
+                    interpolator = SpringMotion.select(EMPHASIZED_DECELERATE)
+                } else {
+                    val curve = SpringMotion.select(Material3BackMotion.EMPHASIZED)
+                    spatial.forEach { it.interpolator = curve }
+                }
                 addListener(object : AnimatorListenerAdapter() {
                     override fun onAnimationEnd(animation: Animator) {
                         runningAnim = null

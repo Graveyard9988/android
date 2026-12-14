@@ -1,0 +1,80 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+index 0e5f02ac50..fe21a277ad 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+@@ -4678,6 +4678,56 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+         }
+     }
+ 
++    private boolean inu_saveOrdinaryAlbum(ArrayList<MessageObject> messages, boolean hasVideo, boolean hasPhoto) {
++        final int account = currentAccount;
++        final Activity activity = parentActivity;
++        if (!allowShare || activity == null || currentMessageObject == null) return false;
++        final long dialogId = currentMessageObject.getDialogId();
++        if (dialogId == 0 || DialogObject.isEncryptedDialog(dialogId) ||
++                desu.inugram.InuConfig.ALLOW_FORWARD_RESTRICTED.getValue() ||
++                MessagesController.getInstance(account).isPeerNoForwards(dialogId)) return false;
++        for (MessageObject msg : messages) {
++            if (msg == null || msg.currentAccount != account || msg.getDialogId() != dialogId ||
++                    msg.messageOwner == null || msg.deleted || msg.messageOwner.noforwards || msg.messageOwner.ttl != 0 ||
++                    msg.isSecretMedia() || msg.hasExtendedMedia() || msg.isLivePhoto()) return false;
++            TLRPC.MessageMedia media = MessageObject.getMedia(msg.messageOwner);
++            if (media == null || media.ttl_seconds != 0 ||
++                    !(media instanceof TLRPC.TL_messageMediaPhoto && media.photo != null ||
++                      media instanceof TLRPC.TL_messageMediaDocument && msg.isVideo() ||
++                      media instanceof TLRPC.TL_messageMediaWebPage && media.webpage != null &&
++                              media.webpage.document == null && media.webpage.photo != null)) return false;
++        }
++
++        final FileLoader loader = FileLoader.getInstance(account);
++        final ArrayList<File> sources = new ArrayList<>(messages.size());
++        for (MessageObject msg : messages) {
++            File source = loader.getPathToMessage(msg.messageOwner);
++            if (source != null && !source.isFile() && !TextUtils.isEmpty(source.getName())) {
++                source = new File(FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE), source.getName());
++            }
++            if (source == null || !source.isFile() || source.length() == 0) {
++                showDownloadAlert();
++                return true;
++            }
++            sources.add(source);
++        }
++
++        final int[] saved = {0};
++        final Utilities.Callback<Uri> onSaved = uri -> {
++            if (uri != null && ++saved[0] == sources.size() && parentActivity == activity && currentAccount == account) {
++                BulletinFactory.createSaveMediaToGalleryBulletin(containerView, saved[0], hasVideo, hasPhoto, false, 0xf9222222, 0xffffffff).show();
++            }
++        };
++        for (int i = 0; i < sources.size(); i++) {
++            final MessageObject msg = messages.get(i);
++            final String path = sources.get(i).getPath();
++            final boolean video = msg.isVideo();
++            MediaController.saveFile(path, activity, video ? 1 : 0,
++                    desu.inugram.helpers.media.SavedMediaNameHelper.name(msg, path, null, video), null, onSaved);
++        }
++        return true;
++    }
++
+     public void showDownloadAlert() {
+         AlertDialog.Builder builder = new AlertDialog.Builder(parentActivity, resourcesProvider);
+         builder.setTitle(getString(R.string.AppName));
+@@ -5070,6 +5120,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+                         final boolean hasPhoto = hasPhoto_;
+                         final boolean hasLivePhoto = hasLivePhoto_;
+                         final boolean isVideo = hasVideo && !hasPhoto && !hasLivePhoto;
++                        final int albumAccount = currentAccount;
++                        final Activity albumActivity = parentActivity;
++                        final MessageObject albumAnchor = currentMessageObject;
+                         AlertDialog dialog = new AlertDialog.Builder(parentActivity, resourcesProvider)
+                                 .setTitle(getString("SaveGroupMedia", R.string.SaveGroupMedia))
+                                 .setMessage(getString("SaveGroupMediaMessage", R.string.SaveGroupMediaMessage))
+@@ -5114,6 +5167,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+                                     }
+                                 })
+                                 .setPositiveButton((!hasVideo && !hasLivePhoto) ? LocaleController.formatPluralString("AllNPhotos", msgs.size()) : LocaleController.formatPluralString("AllNMedia", msgs.size()), (di, a) -> {
++                                    if (albumAccount != currentAccount || albumActivity != parentActivity || albumAnchor != currentMessageObject) return;
++                                    if (!hasLivePhoto && inu_saveOrdinaryAlbum(msgs, hasVideo, hasPhoto)) return;
+                                     final int[] count = new int[1];
+                                     final int[] done = new int[1];
+                                     Runnable bulletin = () -> {

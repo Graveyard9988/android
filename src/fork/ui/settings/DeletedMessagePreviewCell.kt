@@ -17,21 +17,16 @@ import org.telegram.ui.Cells.ChatMessageCell
 class DeletedMessagePreviewCell(context: Context?, fragment: BaseFragment) :
     MessagesPreviewCell(context, fragment, buildMessages()) {
 
+    private val sampleCell = getChildAt(0) as ChatMessageCell
+
     init {
+        sampleCell.isChat = true
         refresh()
     }
 
     fun refresh() {
-        val msgs = buildMessages()
-        for (i in 0 until childCount) {
-            val child = getChildAt(i)
-            if (child is ChatMessageCell) {
-                child.isChat = true
-                child.setMessageObject(msgs[i], null, false, false, false)
-                if (child.isAvatarVisible) child.setAvatar(msgs[i])
-            }
-        }
         invalidate()
+        if (sampleCell.isAvatarVisible) sampleCell.setAvatar(sampleCell.messageObject)
     }
 
     override fun dispatchDraw(canvas: Canvas) {

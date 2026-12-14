@@ -99,7 +99,7 @@ object Material3NavigationAnimation {
         prepareExtension(below, layout.backgroundFragment, leftEdge = false)
 
         val offset = dpf2(Material3BackMotion.ENTER_OFFSET_DP)
-        val spatial = Material3BackMotion.EMPHASIZED.getInterpolation(progress)
+        val spatial = SpringMotion.select(Material3BackMotion.EMPHASIZED).getInterpolation(progress)
         val topTx = offset * (1f - spatial)
         top.translationX = 0f
         translateChildren(top, topTx)
@@ -118,7 +118,7 @@ object Material3NavigationAnimation {
         prepareExtension(below, layout.backgroundFragment, leftEdge = false)
 
         val offset = dpf2(Material3BackMotion.ENTER_OFFSET_DP)
-        val spatial = Material3BackMotion.EMPHASIZED.getInterpolation(progress)
+        val spatial = SpringMotion.select(Material3BackMotion.EMPHASIZED).getInterpolation(progress)
         val topTx = offset * spatial
         translateChildren(top, topTx)
         top.alpha = 1f - ((progress - CLOSING_FADE_START) / (CLOSING_FADE_END - CLOSING_FADE_START)).coerceIn(0f, 1f)

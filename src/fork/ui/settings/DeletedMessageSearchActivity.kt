@@ -34,20 +34,15 @@ class DeletedMessageSearchActivity : SettingsPageActivity() {
             )
         )
         items.add(UItem.asShadow(null))
-        if (query.isNotBlank()) {
-            if (results.isEmpty()) {
-                items.add(UItem.asShadow(LocaleController.getString(R.string.InuDeletedMessageSearchEmpty)))
-            } else {
-                results.forEachIndexed { index, result ->
-                    items.add(
-                        UItem.asButton(
-                            RESULT_BASE + index,
-                            dialogName(result.dialogId),
-                            resultSubtitle(result),
-                        )
-                    )
-                }
-            }
+        if (query.isBlank()) return
+        if (results.isEmpty()) {
+            items.add(UItem.asShadow(LocaleController.getString(R.string.InuDeletedMessageSearchEmpty)))
+            return
+        }
+        val dialogNames = HashMap<Long, String>()
+        results.forEachIndexed { index, result ->
+            val title = dialogNames.getOrPut(result.dialogId) { dialogName(result.dialogId) }
+            items.add(UItem.asButton(RESULT_BASE + index, title, resultSubtitle(result)))
         }
     }
 
@@ -69,12 +64,10 @@ class DeletedMessageSearchActivity : SettingsPageActivity() {
     }
 
     private fun runSearch() {
+        val blank = query.isBlank()
+        if (blank) results = emptyList()
         listView?.adapter?.update(true)
-        if (query.isBlank()) {
-            results = emptyList()
-            listView?.adapter?.update(true)
-            return
-        }
+        if (blank) return
         val account = currentAccount
         val requestedQuery = query
         val storage = MessagesStorage.getInstance(account) ?: return

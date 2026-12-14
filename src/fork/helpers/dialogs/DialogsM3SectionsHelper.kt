@@ -95,7 +95,10 @@ object DialogsM3SectionsHelper {
         val sec = sectionOf(adapter, position)
         val first = sectionOf(adapter, position - 1) != sec
         val last = sectionOf(adapter, position + 1) != sec
-        val code = appearanceKey(first, last)
+        applyStyle(view, first, last, appearanceKey(first, last))
+    }
+
+    private fun applyStyle(view: DialogCell, first: Boolean, last: Boolean, code: Int) {
         if (applied[view] != code || view.background !is InsetDrawable) {
             applied[view] = code
             view.background = cardBackground(first, last)
@@ -139,8 +142,10 @@ object DialogsM3SectionsHelper {
                     val pos = parent.getChildAdapterPosition(child)
                     if (pos < 0) continue
                     val sec = sectionOf(adapter, pos)
-                    val code = appearanceKey(sectionOf(adapter, pos - 1) != sec, sectionOf(adapter, pos + 1) != sec)
-                    if (applied[child] != code) style(child, pos, adapter)
+                    val first = sectionOf(adapter, pos - 1) != sec
+                    val last = sectionOf(adapter, pos + 1) != sec
+                    val code = appearanceKey(first, last)
+                    if (applied[child] != code) applyStyle(child, first, last, code)
                 }
             }
         })

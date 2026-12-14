@@ -31,7 +31,7 @@ const SAME_SPELLING: &[(&str, &str)] = &[
         "
         InuAiProviderTagChat InuAiRoleDefaultEditor InuBetaPill InuChatExportMediaProgress
         InuChatExportSectionMedia InuClownAvatarEmoji InuClownAvatarEmojiClown InuContactFieldBio
-        InuEditFieldMedia InuEditFieldTimer InuLayout InuLogs InuMarketTagMedia
+        InuLayout InuLogs InuMarketTagMedia
         InuMarketTagPrivacy InuMsgDetailBitrate InuMsgDetailMono InuMsgDetailStereo
         InuMsgDetailVideoStandard InuNo InuPillStackProxy InuPillStackRateBase
         InuPluginAssetsCount_one InuPluginGrantSqlite InuPluginsDevChip InuRootPrivacy
@@ -42,7 +42,7 @@ const SAME_SPELLING: &[(&str, &str)] = &[
     (
         "tr",
         "
-        InuAiTranscribeModel InuBetaPill InuClownAvatarEmoji InuEditFieldSpoiler
+        InuAiTranscribeModel InuBetaPill InuClownAvatarEmoji
         InuFontScriptLatin InuGhostPresenceModeNormal InuMsgDetailMono InuMsgDetailStereo
         InuMsgDetailVideoStandard InuPillStackProxy InuTranslateLlmModel InuVersionBetaSuffix",
     ),

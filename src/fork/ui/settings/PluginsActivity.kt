@@ -21,14 +21,21 @@ import desu.inugram.helpers.dialogs.MainTabsHelper
 import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.LocaleHelper
 import desu.inugram.helpers.SafeModeHelper
+import desu.inugram.helpers.update.InuExternalRuntime
+import desu.inugram.helpers.update.PluginEngine
+import desu.inugram.helpers.update.PluginScanner
+import desu.inugram.helpers.plugins.ExternalEngines
+import desu.inugram.helpers.plugins.ExternalEngines.Phase
 import desu.inugram.helpers.plugins.Plugin
 import desu.inugram.helpers.plugins.PluginDevServer
 import desu.inugram.helpers.plugins.PluginImportHelper
 import desu.inugram.helpers.plugins.PluginManager
+import desu.inugram.helpers.plugins.platform.PluginXposed
 import desu.inugram.helpers.plugins.ui.PluginManifestIcons
 import desu.inugram.helpers.plugins.ui.PluginUi
 import desu.inugram.helpers.theme.M3SectionsHelper
 import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.BuildConfig
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.messenger.Utilities
@@ -51,7 +58,7 @@ import org.telegram.utils.glass.source.GlassSourceRenderNode
 
 class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageActivity(), MainTabsActivity.TabFragmentDelegate {
     override fun onFragmentCreate(): Boolean {
-        desu.inugram.helpers.plugins.PluginDefaultRepo.seed(currentAccount)
+        if (!BuildConfig.INU_EXTERNAL_ENGINES || PluginManager.isEngineEnabled()) seedMarket()
         return super.onFragmentCreate()
     }
 
@@ -59,13 +66,21 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
     private var safeModeBanner: WarningBanner? = null
     private var devBanner: WarningBanner? = null
     private var reorderSectionId = -1
+    private var marketSeeded = false
     private var compactItem: ActionBarMenuSubItem? = null
     private var removeAllItem: ActionBarMenuSubItem? = null
     private var reviewItem: ActionBarMenuSubItem? = null
 
     override fun getTitle(): CharSequence = LocaleController.getString(R.string.InuPlugins)
 
+    private fun seedMarket() {
+        if (marketSeeded) return
+        marketSeeded = true
+        desu.inugram.helpers.plugins.PluginDefaultRepo.seed(currentAccount)
+    }
+
     private val onPluginsChanged: () -> Unit = {
+        if (BuildConfig.INU_EXTERNAL_ENGINES && PluginManager.isEngineEnabled()) seedMarket()
         updateReviewItem()
         listView?.adapter?.update(true)
     }
@@ -73,6 +88,7 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
     override fun onResume() {
         super.onResume()
         PluginManager.addOnChangedListener(onPluginsChanged)
+        if (BuildConfig.INU_EXTERNAL_ENGINES) ExternalEngines.refreshUpdates()
         onPluginsChanged()
     }
 
@@ -190,18 +206,27 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
             }
             items.add(UItem.asCustomShadow(DEV_BANNER, banner))
         }
-        items.add(UItem.asShadow(LocaleController.getString(R.string.InuPluginsInfo)))
-        items.add(
-            mkTwoLineCheckItem(
-                ENGINE_TOGGLE,
-                R.string.InuPluginsEnableEngine,
-                R.string.InuPluginsEnableEngineInfo,
-                PluginManager.isEngineEnabled(),
+        if (BuildConfig.INU_EXTERNAL_ENGINES) {
+            fillEngines(items)
+            if (PluginEngine.entries.none { engine ->
+                val status = ExternalEngines.status(engine)
+                status.phase == Phase.INSTALLED || status.busy && InuExternalRuntime.repository?.installed(engine) == true
+            }) return
+        } else {
+            items.add(UItem.asShadow(LocaleController.getString(R.string.InuPluginsInfo)))
+            items.add(
+                mkTwoLineCheckItem(
+                    ENGINE_TOGGLE,
+                    R.string.InuPluginsEnableEngine,
+                    R.string.InuPluginsEnableEngineInfo,
+                    PluginManager.isEngineEnabled(),
+                )
             )
-        )
-
-        items.add(UItem.asShadow(null))
-        items.add(mkSubPageButton(BUTTON_REPOS, R.drawable.msg_channel, LocaleController.getString(R.string.InuMarket)))
+            items.add(UItem.asShadow(null))
+        }
+        if (!BuildConfig.INU_EXTERNAL_ENGINES || PluginManager.isSupported) {
+            items.add(mkSubPageButton(BUTTON_REPOS, R.drawable.msg_channel, LocaleController.getString(R.string.InuMarket)))
+        }
         items.add(
             UItem.asButton(
                 BUTTON_LOAD,
@@ -217,7 +242,7 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
         val classic = !M3SectionsHelper.isEnabled()
         reorderSectionId = -1
         if (plugins.isEmpty()) {
-            items.add(UItem.asShadow(LocaleController.getString(R.string.InuPluginsEmpty)))
+            if (PluginManager.isSupported) items.add(UItem.asShadow(LocaleController.getString(R.string.InuPluginsEmpty)))
         } else {
             if (classic) items.add(UItem.asShadow(null))
             items.add(UItem.asHeader(LocaleController.getString(R.string.InuPluginsInstalled)))
@@ -229,10 +254,12 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
         }
 
         items.add(UItem.asShadow(null))
-        items.add(UItem.asHeader(LocaleController.getString(R.string.InuPluginsMovedSection)))
-        items.add(mkSubPageButton(BUTTON_ONLINE_DOTS, LocaleController.getString(R.string.InuSlopOnlineDots)))
-        items.add(mkSubPageButton(BUTTON_BLOCKED_AVATARS, LocaleController.getString(R.string.InuSlopBlockedAvatars)))
-        items.add(UItem.asShadow(null))
+        if (!BuildConfig.INU_EXTERNAL_ENGINES || PluginManager.isSupported) {
+            items.add(UItem.asHeader(LocaleController.getString(R.string.InuPluginsMovedSection)))
+            items.add(mkSubPageButton(BUTTON_ONLINE_DOTS, LocaleController.getString(R.string.InuSlopOnlineDots)))
+            items.add(mkSubPageButton(BUTTON_BLOCKED_AVATARS, LocaleController.getString(R.string.InuSlopBlockedAvatars)))
+            items.add(UItem.asShadow(null))
+        }
         items.add(
             mkTwoLineCheckItem(
                 DEV_TOGGLE,
@@ -289,14 +316,22 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         when (item.id) {
             ENGINE_TOGGLE -> {
-                // the switch has to animate before the rebind below sets it non-animated: an
-                // already-checked Switch ignores the second setChecked, so the animation survives
+                if (BuildConfig.INU_EXTERNAL_ENGINES) return onEngineClick(PluginEngine.INUGRAM)
                 if (!PluginManager.isSupported) {
                     BulletinFactory.of(this).createErrorBulletin(LocaleController.getString(R.string.InuPluginsErrorAndroidVersion)).show()
                     return
                 }
                 view.updateSettingsCheck(PluginManager.toggleEngine())
                 listView.adapter.update(true)
+            }
+            SCANNER_TOGGLE -> {
+                if (PluginScanner.busy) return
+                if (!PluginScanner.disabled) confirmScannerOff()
+                else downloadScanner()
+            }
+            MIRROR_TOGGLE -> {
+                view.updateSettingsCheck(InuConfig.ENGINE_TELEGRAM_MIRROR.toggle())
+                if (InuConfig.ENGINE_TELEGRAM_MIRROR.value) ExternalEngines.refreshUpdates()
             }
             DEV_TOGGLE -> {
                 if (InuConfig.PLUGINS_DEV_MODE.value) {
@@ -319,12 +354,197 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
                     ) { setDevMode(true) }
                 }
             }
+            PYTHON_TOGGLE -> onEngineClick(PluginEngine.EXTERA)
             BUTTON_LOAD -> launchLoad()
             BUTTON_REPOS -> presentFragment(MarketActivity())
             BUTTON_ONLINE_DOTS -> SlopFeatures.openPlugin(this, R.string.InuSlopOnlineDots, "presence-dots")
             BUTTON_BLOCKED_AVATARS -> SlopFeatures.openPlugin(this, R.string.InuSlopBlockedAvatars, "blocked-avatars")
             // plugin rows handle their own clicks (see PluginRow's background comment)
         }
+    }
+
+    private fun engineTitle(engine: PluginEngine) = when (engine) {
+        PluginEngine.INUGRAM -> R.string.InuExternalEngineInugram
+        PluginEngine.EXTERA -> R.string.InuExternalEngineExtera
+    }
+
+    private fun fillEngines(items: ArrayList<UItem>) {
+        val missing = PluginEngine.entries.all { ExternalEngines.status(it).phase == Phase.MISSING }
+        val message = when {
+            !InuExternalRuntime.supported -> R.string.InuExternalEngineUnsupported
+            InuExternalRuntime.repository == null -> R.string.InuExternalEngineUnavailable
+            missing -> R.string.InuExternalEngineMissing
+            else -> R.string.InuPluginsInfo
+        }
+        items.add(UItem.asShadow(LocaleController.getString(message)))
+        if (InuExternalRuntime.repository == null) return
+        items.add(UItem.asHeader(LocaleController.getString(R.string.InuExternalEngines)))
+        for (engine in PluginEngine.entries) {
+            val id = if (engine == PluginEngine.INUGRAM) ENGINE_TOGGLE else PYTHON_TOGGLE
+            val status = ExternalEngines.status(engine)
+            val title = LocaleController.getString(engineTitle(engine))
+            val icon = if (engine == PluginEngine.INUGRAM) R.drawable.inu_engine_inugram else R.drawable.inu_engine_extera
+            if (status.phase == Phase.INSTALLED) {
+                items.add(CheckCellFactory.of(id, title, LocaleController.getString(R.string.InuPluginsEnableEngineInfo),
+                    icon, ExternalEngines.enabled(engine), null, multiline = true))
+            } else {
+                val subtitle = when {
+                    !ExternalEngines.supported(engine) -> R.string.InuExternalEngineUnavailable
+                    status.phase == Phase.MISSING -> R.string.InuExternalEngineDownload
+                    status.phase == Phase.UNAVAILABLE -> R.string.InuExternalEngineUnavailable
+                    status.phase == Phase.FAILED -> R.string.InuExternalEngineFailed
+                    status.phase == Phase.RESTART -> R.string.InuExternalEngineRestart
+                    status.phase == Phase.DOWNLOADING && status.progress < 100 -> R.string.InuExternalEngineDownloading
+                    else -> R.string.Loading
+                }
+                val label = if (subtitle == R.string.InuExternalEngineDownloading) {
+                    LocaleController.formatString(subtitle, status.progress)
+                } else LocaleController.getString(subtitle)
+                items.add(mkTwoLineEntry(id, icon, title, label))
+            }
+            if (!status.busy && status.phase != Phase.RESTART && InuExternalRuntime.repository?.installed(engine) == true) {
+                val actions = RowActions(context)
+                if (engine == PluginEngine.EXTERA && ExternalEngines.enabled(engine)) {
+                    actions.addAction(R.string.Settings, red = false).setOnClickListener { ExternalEngines.pythonSettings(this) }
+                }
+                if (ExternalEngines.hasUpdate(engine) && ExternalEngines.supported(engine)) {
+                    actions.addAction(R.string.InuPluginUpdate, red = false).setOnClickListener { checkEngine(engine) }
+                }
+                actions.addAction(R.string.InuPluginsRemove, red = true).setOnClickListener { confirmEngineRemoval(engine) }
+                items.add(UItem.asCustom(if (engine == PluginEngine.INUGRAM) INU_ACTIONS else PYTHON_ACTIONS, actions))
+            }
+        }
+        val scannerInfo = when {
+            PluginScanner.busy -> R.string.InuScannerDownloading
+            PluginScanner.disabled -> R.string.InuScannerOff
+            PluginScanner.installed -> R.string.InuScannerInfo
+            else -> R.string.InuScannerAuto
+        }
+        items.add(mkTwoLineCheckItem(SCANNER_TOGGLE, R.string.InuScannerTitle, scannerInfo,
+            !PluginScanner.disabled))
+        if (!PluginScanner.busy && !PluginScanner.installed && !PluginScanner.disabled) {
+            val actions = RowActions(context)
+            actions.addAction(R.string.InuExternalEngineDownload, red = false).setOnClickListener {
+                downloadScanner()
+            }
+            items.add(UItem.asCustom(SCANNER_ACTIONS, actions))
+        }
+        items.add(mkTwoLineCheckItem(
+            MIRROR_TOGGLE,
+            R.string.InuEngineMirror,
+            R.string.InuEngineMirrorInfo,
+            InuConfig.ENGINE_TELEGRAM_MIRROR.value,
+        ))
+        val failure = PluginXposed.startupFailure?.takeIf { PluginEngine.entries.any(ExternalEngines::enabled) }
+        items.add(UItem.asShadow(failure?.describe()))
+    }
+
+    private fun downloadScanner() {
+        if (PluginScanner.busy) return
+        PluginScanner.ensure(enable = true) { ok ->
+            if (!isFinished && parentActivity != null) {
+                listView.adapter.update(true)
+                if (!ok) scannerError()
+            }
+        }
+        listView.adapter.update(false)
+    }
+
+    private fun scannerError() {
+        BulletinFactory.of(this).createErrorBulletin(LocaleController.getString(R.string.InuScannerError)).show()
+    }
+
+    private fun confirmScannerOff() {
+        if (PluginScanner.busy) return
+        val action = LocaleController.getString(R.string.Disable)
+        val deadline = android.os.SystemClock.elapsedRealtime() + 10_000L
+        val dialog = AlertDialog.Builder(context ?: return, resourceProvider)
+            .setTitle(LocaleController.getString(R.string.InuScannerTitle))
+            .setMessage(LocaleController.getString(R.string.InuScannerWarning) +
+                if (PluginScanner.installed) "\n\n" + LocaleController.getString(R.string.InuScannerRemoveInfo) else "")
+            .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+            .setPositiveButton(action) { _, _ ->
+                if (android.os.SystemClock.elapsedRealtime() >= deadline) {
+                    if (!PluginScanner.disable()) scannerError()
+                    listView.adapter.update(true)
+                }
+            }.create()
+        showDialog(dialog)
+        val button = dialog.getButton(Dialog.BUTTON_POSITIVE) as? TextView ?: return
+        fun tick() {
+            if (!dialog.isShowing) return
+            val seconds = (deadline - android.os.SystemClock.elapsedRealtime() + 999L) / 1000L
+            button.isEnabled = seconds <= 0
+            button.alpha = if (button.isEnabled) 1f else 0.5f
+            button.text = if (button.isEnabled) action else "$action ($seconds)"
+            if (!button.isEnabled) button.postDelayed({ tick() }, 1000L)
+        }
+        tick()
+    }
+
+    private fun onEngineClick(engine: PluginEngine) {
+        when (ExternalEngines.status(engine).phase) {
+            Phase.RESTART -> showRestartBulletin()
+            Phase.INSTALLED -> ExternalEngines.toggle(engine)
+            Phase.MISSING, Phase.UNAVAILABLE, Phase.FAILED -> checkEngine(engine)
+            else -> Unit
+        }
+    }
+
+    private fun checkEngine(engine: PluginEngine) {
+        ExternalEngines.discover(engine) { offer ->
+            if (isFinished || isPaused() || parentActivity == null) return@discover
+            if (offer == null) {
+                showEngineUpdateError()
+                return@discover
+            }
+            val current = offer.current
+            val version = offer.entry.version
+            if (offer.upToDate) {
+                BulletinFactory.of(this).createSimpleBulletin(R.raw.done,
+                    LocaleController.formatString(R.string.InuExternalEngineCurrent, version)).show()
+                return@discover
+            }
+            val size = AndroidUtilities.formatFileSize(offer.entry.size)
+            val message = if (current == null) {
+                LocaleController.formatString(R.string.InuExternalEngineConfirm, version, size)
+            } else {
+                LocaleController.formatString(R.string.InuExternalEngineUpdateConfirm, current.version, version, size)
+            }
+            val action = if (current == null) R.string.InuExternalEngineDownload else R.string.InuPluginUpdate
+            showDialog(AlertDialog.Builder(context ?: return@discover, resourceProvider)
+                .setTitle(LocaleController.getString(engineTitle(engine)))
+                .setMessage(message)
+                .setPositiveButton(LocaleController.getString(action)) { _, _ ->
+                    ExternalEngines.install(offer) { phase ->
+                        if (isFinished || isPaused() || parentActivity == null) return@install
+                        when (phase) {
+                            Phase.RESTART -> showRestartBulletin()
+                            Phase.FAILED -> showEngineUpdateError()
+                            Phase.INSTALLED -> BulletinFactory.of(this).createSimpleBulletin(R.raw.done,
+                                LocaleController.formatString(R.string.InuPluginUpdated,
+                                    LocaleController.getString(engineTitle(engine)))).show()
+                            else -> Unit
+                        }
+                    }
+                }
+                .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+                .create())
+        }
+    }
+
+    private fun showEngineUpdateError() {
+        BulletinFactory.of(this).createErrorBulletin(
+            LocaleController.getString(R.string.InuExternalEngineUpdateFailed)).show()
+    }
+
+    private fun confirmEngineRemoval(engine: PluginEngine) {
+        showDialog(AlertDialog.Builder(context ?: return, resourceProvider)
+            .setTitle(LocaleController.getString(engineTitle(engine)))
+            .setMessage(LocaleController.getString(R.string.InuExternalEngineRemoveInfo))
+            .setPositiveButton(LocaleController.getString(R.string.InuPluginsRemove)) { _, _ -> ExternalEngines.remove(engine) }
+            .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+            .create())
     }
 
     private fun showPluginOptions(plugin: Plugin, anchor: View) {
@@ -367,7 +587,7 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
     private fun confirmReview() {
         val reviews = PluginManager.pendingReviews()
         if (reviews.isEmpty()) return
-        val listed = reviews.joinToString("\n") { "• ${it.plugin.manifest.name}: ${it.grants}" }
+        val listed = reviews.joinToString("\n") { "вЂў ${it.plugin.manifest.name}: ${it.grants}" }
         AlertDialog.Builder(context)
             .setTitle(LocaleController.getString(R.string.InuPluginsReviewTitle))
             .setMessage(listed)
@@ -429,10 +649,16 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
 
     companion object {
         val ENGINE_TOGGLE = InuUtils.generateId()
+        private val PYTHON_TOGGLE = InuUtils.generateId()
+        private val INU_ACTIONS = InuUtils.generateId()
+        private val PYTHON_ACTIONS = InuUtils.generateId()
         private val BUTTON_LOAD = InuUtils.generateId()
         private val BUTTON_REPOS = InuUtils.generateId()
         private val SAFE_MODE_BANNER = InuUtils.generateId()
         private val DEV_BANNER = InuUtils.generateId()
+        private val SCANNER_TOGGLE = InuUtils.generateId()
+        private val SCANNER_ACTIONS = InuUtils.generateId()
+        private val MIRROR_TOGGLE = InuUtils.generateId()
         private val DEV_TOGGLE = InuUtils.generateId()
         private val BUTTON_ONLINE_DOTS = InuUtils.generateId()
         private val BUTTON_BLOCKED_AVATARS = InuUtils.generateId()
@@ -450,8 +676,14 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
             iconRes = R.drawable.entiny_plugins,
             factory = { PluginsActivity() },
             autoCollect = false,
-            entries = listOf(
+            entries = buildList {
+                if (BuildConfig.INU_EXTERNAL_ENGINES) {
+                    add(SearchRegistry.Entry("plugin-scanner", R.string.InuScannerTitle, SCANNER_TOGGLE))
+                    add(SearchRegistry.Entry("engine-telegram-mirror", R.string.InuEngineMirror, MIRROR_TOGGLE))
+                }
+            } + listOf(
                 SearchRegistry.Entry("plugins-engine", R.string.InuPluginsEnableEngine, ENGINE_TOGGLE),
+                SearchRegistry.Entry("plugins-extera", R.string.InuExternalEngineExtera, PYTHON_TOGGLE),
                 SearchRegistry.Entry("plugins-market", R.string.InuMarket, BUTTON_REPOS),
                 SearchRegistry.Entry("plugins-load", R.string.InuPluginsLoadFromDisk, BUTTON_LOAD),
                 SearchRegistry.Entry("plugins-dev-mode", R.string.InuPluginsDevMode, DEV_TOGGLE),
@@ -655,7 +887,7 @@ class PluginRow(context: Context, val compact: Boolean) : LinearLayout(context) 
         val parts = ArrayList<String>()
         plugin.manifest.version?.let { parts.add("v$it") }
         plugin.manifest.author?.let { parts.add(LocaleController.formatString(R.string.InuPluginsByAuthor, it)) }
-        return parts.joinToString(" · ")
+        return parts.joinToString(" В· ")
     }
 
     /** non-null == the plugin registered a settings page; shows the gear / settings action */

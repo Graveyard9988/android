@@ -29,6 +29,7 @@ import desu.inugram.ui.settings.PluginsActivity
 import desu.inugram.helpers.dialogs.DrawerHelper.setupMainFragment
 import desu.inugram.helpers.menu.DialogsMenuConfig
 import desu.inugram.helpers.menu.DialogsMenuHelper
+import desu.inugram.helpers.menu.MenuItemVisibilityHelper
 import desu.inugram.helpers.security.GhostHelper
 import desu.inugram.helpers.security.ParanoiaHelper
 import desu.inugram.helpers.update.UpdateHelper
@@ -804,7 +805,7 @@ object DrawerHelper {
             }
 
             ITEM_NEWS -> {
-                nav.presentFragment(NewsActivity().apply { inu_standalone = true })
+                nav.presentFragment(desu.inugram.helpers.feed.FeedHelper.openFeed(false))
                 close()
             }
 
@@ -957,7 +958,11 @@ object DrawerHelper {
         val walletAvailable = DialogsMenuConfig.Item.WALLET in stockItems
         val proxyVisible = DialogsMenuConfig.Item.PROXY in stockItems
         for (entry in InuConfig.DIALOGS_MENU_ITEMS.value) {
-            if (!entry.enabled || !DialogsMenuHelper.isAvailable(entry.item, walletAvailable, proxyVisible)) continue
+            val available = DialogsMenuHelper.isAvailable(entry.item, walletAvailable, proxyVisible)
+            if (!available || !MenuItemVisibilityHelper.registerOrdered(
+                    InuConfig.DIALOGS_MENU_ITEMS, entry.item, 0, entry.item.label, entry.item.iconRes,
+                )
+            ) continue
             when (entry.item) {
                 DialogsMenuConfig.Item.MY_PROFILE -> io.add(R.drawable.left_status_profile, getString(R.string.MyProfile)) {
                     instance.presentFragment(ProfileActivity(Bundle().apply {
@@ -984,7 +989,7 @@ object DrawerHelper {
                     showClearCacheOptions(instance)
                 }
                 DialogsMenuConfig.Item.FEED -> io.add(R.drawable.msg_channel, getString(R.string.NewsTitle)) {
-                    instance.presentFragment(NewsActivity().apply { inu_standalone = true })
+                    instance.presentFragment(desu.inugram.helpers.feed.FeedHelper.openFeed(false))
                 }
                 DialogsMenuConfig.Item.GHOST_MODE -> {
                     val isGhostOn = GhostHelper.isGhostActive()

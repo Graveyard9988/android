@@ -194,7 +194,6 @@ object PinHelper {
 
     @JvmStatic
     fun reorderLocalPins(controller: MessagesController, account: Int) {
-        HiddenDialogsHelper.filter(controller, account)
         val unlimited = InuConfig.UNLIMITED_PINNED_CHATS.value
         val unreadPinned = InuConfig.UNREAD_CHATS_FIRST.value && InuConfig.UNREAD_CHATS_FIRST_PINNED.value
         if (!unlimited && !unreadPinned) return

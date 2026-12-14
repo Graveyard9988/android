@@ -26,13 +26,14 @@ import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.Components.ItemOptions
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
-import java.util.Locale
 
 class RecentChatsActivity : SettingsPageActivity() {
 
     private var query = ""
     private var tab = TAB_ALL
     private var chips: ChipsRow? = null
+    private var chipLabels = emptyList<String>()
+    private var chipTab = -1
     private val rows = HashMap<Int, Long>()
     private val refresh = Runnable { listView?.adapter?.update(true) }
 
@@ -98,36 +99,56 @@ class RecentChatsActivity : SettingsPageActivity() {
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         rows.clear()
-        val all = RecentChatsHelper.entries(currentAccount).mapNotNull { id -> resolve(id)?.let { id to it } }
         val ctx = context ?: return
+        val counts = IntArray(4)
+        val shown = ArrayList<TLObject>()
+        for (id in RecentChatsHelper.entries(currentAccount)) {
+            val obj = resolve(id) ?: continue
+            val category = tabOf(obj)
+            counts[TAB_ALL]++
+            counts[category]++
+            if (tab != TAB_ALL && tab != category) continue
+            if (query.isNotEmpty() && !titleOf(obj).contains(query, ignoreCase = true)) continue
+            rows[ROW_BASE + shown.size] = id
+            shown.add(obj)
+        }
         val chipsRow = chips ?: ChipsRow(ctx).also { chips = it }
-        chipsRow.bind(
-            listOf(
-                "${getString(R.string.FilterAllChats)} (${all.size})",
-                "${getString(R.string.FilterChannels)} (${all.count { tabOf(it.second) == TAB_CHANNELS }})",
-                "${getString(R.string.FilterGroups)} (${all.count { tabOf(it.second) == TAB_GROUPS }})",
-                "${getString(R.string.InuRecentChatsUsers)} (${all.count { tabOf(it.second) == TAB_USERS }})",
-            ),
-            tab,
-        ) { which ->
-            tab = which
-            listView?.adapter?.update(true)
+        val labels = listOf(
+            "${getString(R.string.FilterAllChats)} (${counts[TAB_ALL]})",
+            "${getString(R.string.FilterChannels)} (${counts[TAB_CHANNELS]})",
+            "${getString(R.string.FilterGroups)} (${counts[TAB_GROUPS]})",
+            "${getString(R.string.InuRecentChatsUsers)} (${counts[TAB_USERS]})",
+        )
+        if (labels != chipLabels || chipTab != tab) {
+            chipLabels = labels
+            chipTab = tab
+            chipsRow.bind(labels, tab) { which ->
+                tab = which
+                listView?.adapter?.update(true)
+            }
         }
         items.add(UItem(UniversalAdapter.VIEW_TYPE_CUSTOM, true).also { it.view = chipsRow; it.intValue = 52 })
         items.add(UItem.asShadow(null))
 
-        val shown = all.filter { (_, obj) ->
-            (tab == TAB_ALL || tabOf(obj) == tab) &&
-                (query.isEmpty() || titleOf(obj).lowercase(Locale.getDefault()).contains(query))
-        }
         if (shown.isEmpty()) {
-            items.add(UItem.asShadow(getString(R.string.InuRecentChatsEmpty)))
+            val searching = query.isNotEmpty()
+            val color = Theme.getColor(Theme.key_windowBackgroundWhiteGrayText)
+            val empty = TextView(ctx).apply {
+                gravity = Gravity.CENTER
+                text = getString(if (searching) R.string.NoResult else R.string.InuRecentChatsEmpty)
+                setTextColor(color)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+                val icon = ctx.getDrawable(if (searching) R.drawable.msg_search else R.drawable.msg_recent)?.mutate()
+                icon?.setTint(color)
+                setCompoundDrawablesWithIntrinsicBounds(null, icon, null, null)
+                compoundDrawablePadding = dp(10f)
+                setPadding(dp(16f), dp(40f), dp(16f), dp(40f))
+            }
+            items.add(UItem.asCustom(empty).also { it.intValue = ViewGroup.LayoutParams.WRAP_CONTENT })
             return
         }
-        for ((index, pair) in shown.withIndex()) {
-            val id = ROW_BASE + index
-            rows[id] = pair.first
-            items.add(UItem.asProfileCell(pair.second).also { it.id = id })
+        for ((index, obj) in shown.withIndex()) {
+            items.add(UItem.asProfileCell(obj).also { it.id = ROW_BASE + index })
         }
     }
 

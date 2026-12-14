@@ -5,18 +5,11 @@
   "packageManager": "bun@1.4.2",
   "scripts": {
     "generate-grants": "cargo entiny generate-grants",
-    "check-plugin-syntax": "for f in $(find src/native/src -name '*.js'); do node --check \"$f\" || exit 1; done",
-    "typecheck-plugins": "bun run check-plugin-syntax && cargo entiny generate-tl && cargo entiny generate-grants && tsc -p sdk/types/tsconfig.self.json --noEmit"
-  },
-  "dependencies": {
-    "@inugram/plugin-types": "workspace:*"
+    "check-plugin-syntax": "node engine/bridge/check-plugin-syntax.mjs",
+    "typecheck-plugins": "bun run check-plugin-syntax && cargo entiny generate-tl && cargo entiny generate-grants && bun run --cwd engine/inugram typecheck"
   },
   "devDependencies": {
-    "@inugram/cli": "workspace:*",
     "@types/node": "^24.6.1",
     "typescript": "^5.9.3"
-  },
-  "workspaces": [
-    "sdk/*"
-  ]
+  }
 }

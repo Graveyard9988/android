@@ -1,0 +1,53 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
+index 8532323155..25d5bd11e7 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
+@@ -139,7 +139,6 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
+     RecyclerListView recyclerListView;
+     private PullForegroundDrawable pullForegroundDrawable;
+     ArrayList<ItemInternal> itemInternals = new ArrayList<>();
+-    ArrayList<ItemInternal> oldItems = new ArrayList<>();
+ 
+     private Drawable arrowDrawable;
+ 
+@@ -565,6 +564,7 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
+ 
+     boolean isCalculatingDiff;
+     boolean updateListPending;
++    private long inu_diffGeneration;
+     private final static boolean ALLOW_UPDATE_IN_BACKGROUND = BuildVars.DEBUG_PRIVATE_VERSION;
+ 
+     public void updateList(Runnable saveScrollPosition) {
+@@ -573,8 +573,7 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
+             return;
+         }
+         isCalculatingDiff = true;
+-        oldItems = new ArrayList<>();
+-        oldItems.addAll(itemInternals);
++        ArrayList<ItemInternal> oldItems = new ArrayList<>(itemInternals);
+         updateItemList();
+         ArrayList<ItemInternal> newItems = new ArrayList<>(itemInternals);
+         itemInternals = oldItems;
+@@ -619,10 +618,11 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
+             result.dispatchUpdatesTo(this);
+             desu.inugram.helpers.dialogs.DialogsListDebugHelper.onListUpdated(this, currentAccount, "diff", inu_oldHead);
+         } else {
++            final long generation = ++inu_diffGeneration;
+             Utilities.searchQueue.postRunnable(() -> {
+                 DiffUtil.DiffResult result = DiffUtil.calculateDiff(callback);
+                 AndroidUtilities.runOnUIThread(() -> {
+-                    if (!isCalculatingDiff) {
++                    if (generation != inu_diffGeneration) {
+                         return;
+                     }
+                     isCalculatingDiff = false;
+@@ -646,7 +646,9 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
+     @Override
+     public void notifyDataSetChanged() {
+         if (isCalculatingDiff) {
++            ++inu_diffGeneration;
+             itemInternals = new ArrayList<>();
++            updateListPending = false;
+         }
+         isCalculatingDiff = false;
+         String inu_oldHead = desu.inugram.helpers.dialogs.DialogsListDebugHelper.isEnabled() ? desu.inugram.helpers.dialogs.DialogsListDebugHelper.describeHead(this, currentAccount) : null;

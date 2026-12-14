@@ -1,23 +1,70 @@
 package desu.inugram.helpers.archive
 
-import desu.inugram.InuHooks
+import android.os.SystemClock
 import desu.inugram.InuConfig
-import desu.inugram.helpers.exec
+import desu.inugram.InuHooks
 import java.io.File
-import org.telegram.SQLite.SQLiteDatabase
 import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.FileLog
+import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessagesStorage
+import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
 
 // entiny: per account; the oldest attachments go first, the message rows and their text stay
 object ArchiveQuota {
-    private const val PAGE = 100
-    private val scheduled = HashMap<Int, Long>()
-    private val OPTIONS_GB = intArrayOf(0, 1, 2, 5)
+    private class Scan(val generation: Long, var again: Boolean = false)
+    private val scheduled = HashMap<Int, Scan>()
+    const val PAUSE = -1
+    private const val GIB = 1024L * 1024 * 1024
+    internal const val PAUSE_BYTES = 5 * GIB
+    private val OPTIONS_GB = intArrayOf(PAUSE, 0, 1, 2, 5)
+    private class Usage(var bytes: Long, val limit: Long) {
+        private val measured = SystemClock.elapsedRealtime()
+        fun fresh(forLimit: Long) = limit == forLimit && SystemClock.elapsedRealtime() - measured < 300_000L
+    }
+    private val usage = HashMap<Long, Usage>()
 
     fun options(): IntArray = OPTIONS_GB
 
-    fun limitBytes(): Long = InuConfig.ARCHIVE_MEDIA_QUOTA_GB.value.toLong() * 1024L * 1024L * 1024L
+    fun label(gb: Int): String = when (gb) {
+        PAUSE -> LocaleController.getString(R.string.InuArchiveQuotaPause) + " · " + AndroidUtilities.formatFileSize(PAUSE_BYTES)
+        0 -> LocaleController.getString(R.string.InuArchiveQuotaOff)
+        else -> AndroidUtilities.formatFileSize(gb * GIB)
+    }
+
+    internal fun pauseInfo(): String =
+        LocaleController.formatString(R.string.InuArchiveQuotaPauseInfo, AndroidUtilities.formatFileSize(PAUSE_BYTES))
+
+    private fun limitBytes(): Long = InuConfig.ARCHIVE_MEDIA_QUOTA_GB.value.coerceAtLeast(0) * GIB
+
+    // entiny: only the serial media queue measures and charges copies, including those still waiting for a database write.
+    internal fun allowsCopy(userId: Long, size: Long): Boolean {
+        if (InuConfig.ARCHIVE_MEDIA_QUOTA_GB.value != PAUSE) return true
+        val current = usage[userId]?.takeIf { it.fresh(0L) }
+            ?: Usage(usedBytes(userId), 0L).also { usage[userId] = it }
+        return size > 0 && size <= PAUSE_BYTES - current.bytes
+    }
+
+    private fun usedBytes(userId: Long): Long {
+        var bytes = 0L
+        val complete = ArchiveMediaHelper.forEachCopy(userId) { _, length ->
+            bytes += length
+            if (bytes >= PAUSE_BYTES) return PAUSE_BYTES
+        }
+        return if (complete) bytes else PAUSE_BYTES
+    }
+
+    internal fun needsScanAfterCopy(userId: Long, size: Long): Boolean {
+        val limit = limitBytes()
+        val current = usage[userId] ?: return limit > 0
+        current.bytes += size
+        return limit > 0 && (!current.fresh(limit) || current.bytes > limit)
+    }
+
+    internal fun forgetUsage(userId: Long) {
+        usage.remove(userId)
+    }
 
     @JvmStatic
     fun schedule(account: Int) = schedule(account, InuHooks.slotGeneration(account))
@@ -26,107 +73,92 @@ object ArchiveQuota {
         if (limitBytes() <= 0) return
         val userId = UserConfig.getInstance(account).clientUserId
         if (userId == 0L || !InuHooks.isCurrentSlot(account, generation)) return
-        synchronized(scheduled) {
-            if (scheduled[account] == generation) return
-            scheduled[account] = generation
+        val scan = synchronized(scheduled) {
+            val active = scheduled[account]
+            if (active?.generation == generation) {
+                active.again = true
+                return
+            }
+            Scan(generation).also { scheduled[account] = it }
         }
-        // entiny: earlier copies have queued their DB updates before this scan can see their final names
-        ArchiveMediaHelper.postMediaWork {
-            val copies = if (InuHooks.isCurrentSlot(account, generation)) {
-                ArchiveMediaHelper.scanSavedCopies(userId).files
-            } else emptyList()
-            val storage = MessagesStorage.getInstance(account)
+        fun finish() {
+            val again = synchronized(scheduled) {
+                if (scheduled[account] !== scan) return
+                scheduled.remove(account)
+                scan.again
+            }
+            if (again) schedule(account, generation)
+        }
+        val folder = ArchiveMediaHelper.SavedFolder(userId, account)
+        val storage = MessagesStorage.getInstance(account)
+        ArchiveMediaHelper.postMediaWork(1_000L) {
+            if (!folder.isCurrent() || limitBytes() <= 0) return@postMediaWork finish()
+            forgetUsage(userId)
+            val snapshot = System.currentTimeMillis()
+            synchronized(scheduled) { scan.again = false }
             storage.storageQueue.postRunnable {
-                synchronized(scheduled) {
-                    if (scheduled[account] == generation) scheduled.remove(account)
+                if (!folder.isCurrent() || limitBytes() <= 0) return@postRunnable finish()
+                val db = storage.database ?: return@postRunnable finish()
+                val paths = runCatching { ArchiveStore.mediaByAge(db) }.onFailure { FileLog.e(it) }.getOrNull() ?: return@postRunnable finish()
+                ArchiveMediaHelper.postMediaWork {
+                    runCatching { enforce(folder, paths, snapshot) }.onFailure { FileLog.e(it) }
+                    finish()
                 }
-                if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
-                storage.database?.let { enforce(account, generation, userId, it, copies) }
             }
         }
     }
 
-    private class Row(val edit: Boolean, val key: Long, val dialogId: Long, val msgId: Int, val path: String)
+    private class Orphan(val dir: File, val name: String, val modified: Long)
 
-    private fun enforce(account: Int, generation: Long, userId: Long, db: SQLiteDatabase, copies: List<File>) {
-        fun isCurrent() = InuHooks.isCurrentSlot(account, generation) &&
-            UserConfig.getInstance(account).clientUserId == userId
-
+    private fun enforce(folder: ArchiveMediaHelper.SavedFolder, paths: List<String>, snapshot: Long) {
         val limit = limitBytes()
-        if (limit <= 0 || !isCurrent()) return
-        val paths = ArchiveStore.savedMediaPaths(db)
-        val linked = paths.mapNotNull { runCatching { File(it).canonicalPath }.getOrNull() }.toHashSet()
-        val copyPaths = copies.mapTo(HashSet()) { it.path }
-        var total = copies.sumOf(File::length) + linked.asSequence()
-            .filter { it !in copyPaths }
-            .map(::File)
-            .filter(ArchiveMediaHelper::isTelegramMediaFile)
-            .sumOf(File::length)
-        if (total <= limit) return
-        val orphans = copies.asSequence().filter { it.path !in linked && ArchiveMediaHelper.isStaleOrFinal(it) }
-            .map { it to it.lastModified() }.sortedBy { it.second }
-        for ((file, _) in orphans) {
-            if (!isCurrent()) return
-            val size = file.length()
-            if (ArchiveMediaHelper.deleteManagedCopy(userId, file)) total -= size
-            if (total <= limit) return
+        fun current() = folder.isCurrent() && limitBytes() == limit
+        if (limit <= 0 || !current()) return
+        val linked = LinkedHashMap<String, String>()
+        for (path in paths) {
+            val real = runCatching { File(path).canonicalPath }.getOrDefault(path)
+            val key = if (real == path) path else real
+            linked.remove(key)
+            linked[key] = path
         }
-        var freed = false
-        var skipped = 0
-        while (total > limit) {
-            if (!isCurrent()) return
-            val rows = oldest(db, skipped)
-            if (rows.isEmpty()) break
-            for (row in rows) {
-                val file = File(row.path)
-                if (!file.isFile || !ArchiveMediaHelper.isOwnedCopy(userId, file) && !ArchiveMediaHelper.isTelegramMediaFile(file)) {
-                    skipped++
-                    continue
+        val orphans = ArrayList<Orphan>()
+        val dirs = HashMap<String, File>()
+        var bytes = 0L
+        ArchiveMediaHelper.forEachTelegramFile(paths) { _, length -> bytes += length }
+        val complete = ArchiveMediaHelper.forEachCopy(folder.userId) { file, length ->
+            if (file.path in linked) {
+                bytes += length
+            } else if (ArchiveMediaHelper.isStaleOrFinal(file)) {
+                val modified = file.lastModified()
+                if (modified in 1L until snapshot) {
+                    bytes += length
+                    val parent = file.parent ?: return@forEachCopy
+                    orphans.add(Orphan(dirs.getOrPut(parent) { File(parent) }, file.name, modified))
                 }
-                if (!isCurrent()) return
-                detach(db, row)
-                freed = true
-                if (!ArchiveStore.isMediaReferenced(db, row.path)) {
-                    val size = file.length()
-                    if (!isCurrent()) return
-                    ArchiveMediaHelper.deleteSavedMediaFile(file)
-                    if (!file.exists()) total -= size
-                }
-                if (total <= limit) break
             }
         }
-        if (!freed || !isCurrent()) return
-        KeptMedia.release(account, db)
-        AndroidUtilities.runOnUIThread {
-            if (isCurrent()) ArchiveCache.invalidateMediaCache(account)
-        }
-    }
-
-    private fun oldest(db: SQLiteDatabase, skipped: Int): List<Row> {
-        val rows = ArrayList<Row>()
-        val cursor = db.queryFinalized(
-            "SELECT 0, rowid, dialog_id, msg_id, media_path, deleted_at AS t FROM inu_deleted_messages WHERE media_path IS NOT NULL AND media_path != ''" +
-                " UNION ALL SELECT 1, rowid, dialog_id, msg_id, media_path, COALESCE(archived_at, date) AS t FROM inu_edit_history WHERE media_path IS NOT NULL AND media_path != ''" +
-                " ORDER BY t LIMIT $PAGE OFFSET $skipped"
-        )
-        try {
-            while (cursor.next()) {
-                rows.add(Row(cursor.intValue(0) == 1, cursor.longValue(1), cursor.longValue(2), cursor.intValue(3), cursor.stringValue(4)))
-            }
-        } finally {
-            cursor.dispose()
-        }
-        return rows
-    }
-
-    // entiny: no task and an empty path mean removed on purpose, so a restart does not fetch it again
-    private fun detach(db: SQLiteDatabase, row: Row) {
-        if (row.edit) {
-            db.exec("UPDATE inu_edit_history SET media_path = NULL WHERE rowid = ${row.key}")
+        if (!current()) return
+        if (bytes <= limit) {
+            if (complete) usage[folder.userId] = Usage(bytes, limit)
             return
         }
-        db.exec("UPDATE inu_deleted_messages SET media_path = NULL WHERE rowid = ${row.key}")
-        ArchiveStore.deleteMediaTask(db, row.dialogId, row.msgId)
-        db.exec("DELETE FROM inu_kept_media WHERE dialog_id = ${row.dialogId} AND msg_id = ${row.msgId}")
+        orphans.sortBy { it.modified }
+        folder.remove(allowTelegram = true) prune@{ delete ->
+            fun remove(file: File) {
+                val size = file.length()
+                if (size > 0 && current() && delete(file)) bytes -= size
+            }
+            for (orphan in orphans) {
+                if (bytes <= limit || !current()) return@prune true
+                val file = File(orphan.dir, orphan.name)
+                if (file.lastModified() == orphan.modified) remove(file)
+            }
+            for (path in linked.values) {
+                if (bytes <= limit || !current()) break
+                val file = File(path)
+                if (file.lastModified() in 1L until snapshot) remove(file)
+            }
+            true
+        }
     }
 }

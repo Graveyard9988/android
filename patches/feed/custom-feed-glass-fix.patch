@@ -1,0 +1,14 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 054952d1e2..5be55bc948 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -50434,9 +50434,6 @@ public class ChatActivity extends BaseFragment implements
+     public void setParentGlass(@Nullable RectF position, @Nullable Runnable onCaptured) {
+         getGlassEngine().setExternalCapturePosition(position);
+         inu_parentGlassCaptured = onCaptured;
+-        if (contentView != null && chatListView != null && contentView.getWidth() > 0 && contentView.getHeight() > 0) {
+-            invalidateBlurCaptures(GlassEngine.FLAG_INVALIDATED_POSITIONS);
+-        }
+     }
+ 
+     @Nullable

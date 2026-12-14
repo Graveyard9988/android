@@ -3,18 +3,12 @@ package desu.inugram.ui.settings
 import android.content.Context
 import android.view.View
 import android.widget.FrameLayout
-import desu.inugram.InuHooks
-import desu.inugram.helpers.archive.ArchiveCache
 import desu.inugram.helpers.archive.ArchiveMediaHelper
-import desu.inugram.helpers.archive.ArchiveStore
-import desu.inugram.helpers.archive.KeptMedia
 import java.io.File
+import java.util.PriorityQueue
 import org.telegram.messenger.AndroidUtilities
-import org.telegram.messenger.FileLog
 import org.telegram.messenger.LocaleController
-import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.R
-import org.telegram.messenger.UserConfig
 import org.telegram.ui.ActionBar.ActionBar
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.BaseFragment
@@ -25,16 +19,19 @@ import org.telegram.ui.Components.LayoutHelper
 import org.telegram.ui.Components.NumberTextView
 import org.telegram.ui.Storage.CacheModel
 
-class ArchiveMediaActivity(private val owner: Long, private val prepareCleanup: Boolean = false) : BaseFragment() {
-    private val account = (0 until UserConfig.MAX_ACCOUNT_COUNT).firstOrNull {
-        UserConfig.getInstance(it).clientUserId == owner
-    }
-    private val generation = account?.let(InuHooks::slotGeneration)
-    private var offerCleanup = prepareCleanup
+class ArchiveMediaActivity(owner: Long) : BaseFragment() {
+    private val folder = ArchiveMediaHelper.SavedFolder(owner)
+    private class Item(val file: File, val size: Long, val modified: Long = file.lastModified())
+    private val pages = ArrayList<Item>()
+    private var next: Item? = null
+    private var previousButton: View? = null
+    private var nextButton: View? = null
+    private var request = 0
 
     init {
-        account?.let(::setCurrentAccount)
+        folder.account?.let(::setCurrentAccount)
     }
+
     private var mediaLayout: CachedMediaLayout? = null
     private var model: CacheModel? = null
     private var selectedCount: NumberTextView? = null
@@ -43,11 +40,20 @@ class ArchiveMediaActivity(private val owner: Long, private val prepareCleanup: 
         actionBar.setBackButtonImage(R.drawable.ic_ab_back)
         actionBar.setAllowOverlayTitle(true)
         actionBar.setTitle(LocaleController.getString(R.string.InuCacheMediaCategory))
+        val menu = actionBar.createMenu()
+        val width = AndroidUtilities.dp(42f)
+        previousButton = menu.addItemWithWidth(MENU_PREVIOUS, R.drawable.msg_arrowright, width, LocaleController.getString(R.string.Back)).apply { scaleX = -1f }
+        nextButton = menu.addItemWithWidth(MENU_NEXT, R.drawable.msg_arrowright, width, LocaleController.getString(R.string.Next))
         actionBar.setActionBarMenuOnItemClick(object : ActionBar.ActionBarMenuOnItemClick() {
             override fun onItemClick(id: Int) {
                 when (id) {
                     -1 -> if (actionBar.isActionModeShowed) clearSelection() else finishFragment()
                     MENU_DELETE -> confirmDelete()
+                    MENU_NEXT -> next?.let { pages.add(it); load() }
+                    MENU_PREVIOUS -> if (pages.isNotEmpty()) {
+                        pages.removeAt(pages.lastIndex)
+                        load()
+                    }
                 }
             }
         })
@@ -89,52 +95,47 @@ class ArchiveMediaActivity(private val owner: Long, private val prepareCleanup: 
         return fragmentView
     }
 
-    private fun isCurrent(): Boolean {
-        val slot = account ?: return (0 until UserConfig.MAX_ACCOUNT_COUNT).none {
-            UserConfig.getInstance(it).clientUserId == owner
-        }
-        return generation != null && InuHooks.isCurrentSlot(slot, generation) &&
-            UserConfig.getInstance(slot).clientUserId == owner
-    }
-
     private fun load() {
-        fun scan(paths: List<String>) {
-            ArchiveMediaHelper.postMediaWork {
-                if (!isCurrent()) return@postMediaWork
-                val copies = ArchiveMediaHelper.scanSavedCopies(owner).files.filter(ArchiveMediaHelper::isStaleOrFinal)
-                val files = if (prepareCleanup) copies else ArchiveMediaHelper.mergeSavedMedia(copies, paths)
-                val result = CacheModel(true)
-                files.map { it to it.lastModified() }.sortedByDescending { it.second }.forEach { (file, _) ->
-                    val type = typeOf(file)
-                    result.add(type, CacheModel.FileInfo(file).also {
-                        it.type = type
-                        it.size = file.length()
-                    })
+        val token = ++request
+        val before = pages.lastOrNull()
+        model = null
+        next = null
+        previousButton?.visibility = View.GONE
+        nextButton?.visibility = View.GONE
+        actionBar.setSubtitle(LocaleController.getString(R.string.InuArchiveMediaCounting))
+        folder.read { paths ->
+            val order = compareByDescending<Item> { it.modified }.thenBy { it.file.path }
+            val newest = PriorityQueue(PAGE_SIZE, order.reversed())
+            var hasMore = false
+            fun consider(file: File, size: Long) {
+                if (!ArchiveMediaHelper.isStaleOrFinal(file)) return
+                val item = Item(file, size)
+                if (before != null && order.compare(item, before) <= 0) return
+                if (newest.size == PAGE_SIZE) {
+                    hasMore = true
+                    if (order.compare(item, newest.peek()) >= 0) return
+                    newest.poll()
                 }
-                if (prepareCleanup) result.selectAllFiles()
-                AndroidUtilities.runOnUIThread {
-                    if (isFinished || !isCurrent()) return@runOnUIThread
-                    model = result
-                    mediaLayout?.setCacheModel(result)
-                    if (offerCleanup && result.getSelectedFiles() > 0) {
-                        offerCleanup = false
-                        updateActionMode()
-                        confirmDelete()
-                    }
-                }
+                newest.add(item)
             }
-        }
-        val storage = account?.let(MessagesStorage::getInstance)
-        if (storage == null) {
-            scan(emptyList())
-        } else {
-            storage.storageQueue.postRunnable {
-                if (!isCurrent()) return@postRunnable
-                val paths = if (prepareCleanup) emptyList() else {
-                    runCatching { storage.database?.let(ArchiveStore::savedMediaPaths).orEmpty() }
-                        .onFailure { FileLog.e(it) }.getOrDefault(emptyList())
-                }
-                scan(paths)
+            ArchiveMediaHelper.forEachCopy(folder.userId, ::consider)
+            ArchiveMediaHelper.forEachTelegramFile(paths, ::consider)
+            val result = CacheModel(true)
+            for (item in newest.sortedWith(order)) {
+                val type = typeOf(item.file)
+                result.add(type, CacheModel.FileInfo(item.file).also {
+                    it.type = type
+                    it.size = item.size
+                })
+            }
+            AndroidUtilities.runOnUIThread {
+                if (isFinished || request != token || !folder.isCurrent()) return@runOnUIThread
+                model = result
+                next = if (hasMore) newest.peek() else null
+                mediaLayout?.setCacheModel(result)
+                previousButton?.visibility = if (before != null) View.VISIBLE else View.GONE
+                nextButton?.visibility = if (hasMore) View.VISIBLE else View.GONE
+                actionBar.setSubtitle(if (before != null || hasMore) (pages.size + 1).toString() else null)
             }
         }
     }
@@ -163,7 +164,17 @@ class ArchiveMediaActivity(private val owner: Long, private val prepareCleanup: 
             AlertDialog.Builder(parentActivity ?: return)
                 .setTitle(LocaleController.getString(R.string.ClearSelectedCache))
                 .setMessage(LocaleController.getString(R.string.InuArchiveMediaDeleteSelected))
-                .setPositiveButton(LocaleController.getString(R.string.Delete)) { _, _ -> delete(current, current.selectedFiles.toList()) }
+                .setPositiveButton(LocaleController.getString(R.string.Delete)) { _, _ ->
+                    val selected = current.selectedFiles.map { it.file }
+                    clearSelection()
+                    folder.deleteSelected(selected) { success ->
+                        if (!isFinished && folder.isCurrent()) {
+                            if (!success) org.telegram.ui.Components.BulletinFactory.of(this)
+                                .createSimpleBulletin(R.raw.info, LocaleController.getString(R.string.ErrorOccurred)).show()
+                            load()
+                        }
+                    }
+                }
                 .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
                 .makeRed(AlertDialog.BUTTON_POSITIVE)
                 .create(),
@@ -172,52 +183,11 @@ class ArchiveMediaActivity(private val owner: Long, private val prepareCleanup: 
         )
     }
 
-    private fun delete(current: CacheModel, files: List<CacheModel.FileInfo>) {
-        ArchiveMediaHelper.postMediaWork {
-            val deleted = files.filter { entry ->
-                if (!isCurrent()) return@filter false
-                val file = entry.file
-                if (ArchiveMediaHelper.isOwnedCopy(owner, file)) {
-                    ArchiveMediaHelper.deleteManagedCopy(owner, file)
-                } else {
-                    account != null && ArchiveMediaHelper.isTelegramMediaFile(file) && runCatching { file.delete() }.getOrDefault(false)
-                }
-            }
-            val slot = account
-            fun update() = AndroidUtilities.runOnUIThread {
-                if (isFinished) return@runOnUIThread
-                deleted.forEach(current::onFileDeleted)
-                clearSelection()
-                mediaLayout?.update()
-            }
-            val storage = slot?.let(MessagesStorage::getInstance)
-            if (storage == null) {
-                update()
-            } else {
-                storage.storageQueue.postRunnable {
-                    if (slot != null && isCurrent()) {
-                        runCatching {
-                            storage.database?.let { db ->
-                                val removed = deleted.mapTo(HashSet()) { it.file.absolutePath }
-                                val paths = ArchiveStore.savedMediaPaths(db).filter { path ->
-                                    path in removed || runCatching { File(path).canonicalPath in removed }.getOrDefault(false)
-                                }
-                                if (paths.isNotEmpty()) {
-                                    ArchiveStore.detachMediaPaths(db, paths)
-                                    KeptMedia.release(slot, db)
-                                }
-                            }
-                            ArchiveCache.invalidateMediaCache(slot)
-                        }.onFailure { FileLog.e(it) }
-                    }
-                    update()
-                }
-            }
-        }
-    }
-
     companion object {
         private const val MENU_DELETE = 1
+        private const val MENU_PREVIOUS = 2
+        private const val MENU_NEXT = 3
+        private const val PAGE_SIZE = 500
 
         private val PHOTO = setOf("jpg", "jpeg", "png", "webp", "heic", "bmp")
         private val VIDEO = setOf("mp4", "mov", "mkv", "webm", "3gp", "avi")

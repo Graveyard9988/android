@@ -229,26 +229,7 @@ object InuDatabaseHelper {
             cursor.longValue(0)
         }
 
-    private inline fun <T> SQLiteDatabase.readList(sql: String, readRow: (SQLiteCursor) -> T): List<T> {
-        val list = ArrayList<T>()
-        val cursor = queryFinalized(sql)
-        try {
-            while (cursor.next()) list.add(readRow(cursor))
-        } finally {
-            cursor.dispose()
-        }
-        return list
-    }
-
-    data class DialogCacheStat(
-        val dialogId: Long,
-        val count: Int,
-        val estimatedSize: Long,
-        val mediaSize: Long = 0L,
-        val lastDate: Long = 0L,
-        val preview: String = "",
-        val latestFromId: Long = 0L,
-    )
+    data class DialogCacheStat(val dialogId: Long, val count: Int, val estimatedSize: Long)
 
     fun readKv(db: SQLiteDatabase, key: String): String? {
         val cursor = db.queryFinalized("select value from inu_kv where key = ?", key);
@@ -279,3 +260,13 @@ object InuDatabaseHelper {
         db.exec("INSERT OR REPLACE INTO inu_kv(key, value) VALUES(?, ?)", key, value)
     }
 }
+
+internal inline fun <T> SQLiteCursor.useCursor(block: (SQLiteCursor) -> T): T =
+    try { block(this) } finally { dispose() }
+
+internal inline fun <T> SQLiteDatabase.readList(sql: String, vararg args: Any?, readRow: (SQLiteCursor) -> T): List<T> =
+    queryFinalized(sql, *args).useCursor { cursor ->
+        val list = ArrayList<T>()
+        while (cursor.next()) list.add(readRow(cursor))
+        list
+    }

@@ -6,6 +6,7 @@ import android.media.MediaExtractor
 import android.media.MediaMetadataRetriever
 import android.provider.MediaStore
 import android.util.Log
+import androidx.exifinterface.media.ExifInterface
 import desu.inugram.InuConfig
 import org.telegram.messenger.FileLoader
 import org.telegram.messenger.FileLog
@@ -19,6 +20,20 @@ import java.io.File
 import java.io.FileInputStream
 
 object MediaSendHelper {
+    @JvmStatic
+    fun cleanUpload(path: String): String? {
+        val source = File(path)
+        return try {
+            val copy = MediaMetadataCleaner.copy(source, FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE)) {
+                ExifInterface(source.absolutePath).getAttributeInt(ExifInterface.TAG_ORIENTATION, 1)
+            }
+            if (copy === source) path else copy.absolutePath
+        } catch (e: Exception) {
+            FileLog.e(e)
+            null
+        }
+    }
+
     @JvmStatic
     fun updateVideoConversionSupport(path: String, params: IntArray, fileOffset: Long) {
         if (params[AnimatedFileInfo.PARAM_NUM_SUPPORTED_VIDEO_CODEC] != 0 ||

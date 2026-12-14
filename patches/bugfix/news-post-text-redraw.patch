@@ -112,7 +112,7 @@ index da84e6880c..12b0ff9b5f 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/LinkSpanDrawable.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/LinkSpanDrawable.java
-index ac85cf54d4..61bed11cce 100644
+index 4d2946409b..d53e84a7e2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/LinkSpanDrawable.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/LinkSpanDrawable.java
 @@ -740,6 +740,10 @@ public class LinkSpanDrawable<S extends CharacterStyle> {
@@ -146,16 +146,16 @@ index ac85cf54d4..61bed11cce 100644
          private boolean emojiColorIsLink = true;
          private ColorFilter emojiColorFilter;
          private int emojiColorFilterColor;
-@@ -786,7 +794,7 @@ public class LinkSpanDrawable<S extends CharacterStyle> {
-         @Override
+@@ -787,7 +795,7 @@ public class LinkSpanDrawable<S extends CharacterStyle> {
          public void setText(CharSequence text, TextView.BufferType type) {
+             text = desu.inugram.helpers.chat.ZalgoFilter.display(text);
              super.setText(text, type);
 -            stack = AnimatedEmojiSpan.update(emojiCacheType(), this, stack, getLayout());
 +            stack = AnimatedEmojiSpan.update(emojiCacheType(), inu_getEmojiView(), stack, getLayout());
          }
  
          @Override
-@@ -795,19 +803,19 @@ public class LinkSpanDrawable<S extends CharacterStyle> {
+@@ -796,19 +804,19 @@ public class LinkSpanDrawable<S extends CharacterStyle> {
                  widthMeasureSpec = MeasureSpec.makeMeasureSpec(Math.min(maxWidth, MeasureSpec.getSize(widthMeasureSpec)), MeasureSpec.getMode(widthMeasureSpec));
              }
              super.onMeasure(widthMeasureSpec, heightMeasureSpec);

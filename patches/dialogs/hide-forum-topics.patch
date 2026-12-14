@@ -1,0 +1,238 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/TopicsSidePanel.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/TopicsSidePanel.java
+index 109955c30a..538b95695a 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/TopicsSidePanel.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/TopicsSidePanel.java
+@@ -64,6 +64,8 @@ import org.telegram.tgnet.TLRPC;
+ import org.telegram.ui.ActionBar.Theme;
+ import org.telegram.ui.Components.Forum.ForumUtilities;
+ 
++import desu.inugram.helpers.chat.ForumTopicsVisibility;
++
+ import java.util.ArrayList;
+ import java.util.HashMap;
+ import java.util.HashSet;
+@@ -355,7 +357,8 @@ public class TopicsSidePanel extends FrameLayout implements NotificationCenter.N
+         });
+         listView.setOnItemLongClickListener((view, position) -> {
+             final Item item = adapter.items.get(position);
+-            return item.topic != null && delegate != null && delegate.onTopicLongClick(item.topic, view);
++            return delegate != null && (item.topic != null || (!saved && !mono && dialogId < 0 && item.getId() == 0))
++                    && delegate.onTopicLongClick(item.topic, view);
+         });
+         listView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+             @Override
+@@ -1207,8 +1210,10 @@ public class TopicsSidePanel extends FrameLayout implements NotificationCenter.N
+                 return;
+             }
+             final HashSet<Long> shown = new HashSet<>();
++            final java.util.Set<Integer> hidden = mono ? java.util.Collections.emptySet() : ForumTopicsVisibility.hidden(currentAccount, -dialogId);
+             if (topics != null) {
+                 for (TLRPC.TL_forumTopic topic : topics) {
++                    if (!hidden.isEmpty() && hidden.contains(topic.id)) continue;
+                     final Item item = new Item();
+                     item.topic = topic;
+                     if (!matchesQuery(item) || !matchesFilter(item)) continue;
+@@ -1218,6 +1223,7 @@ public class TopicsSidePanel extends FrameLayout implements NotificationCenter.N
+             }
+             if (isServerSearching()) {
+                 for (TLRPC.TL_forumTopic topic : serverResults) {
++                    if (!hidden.isEmpty() && hidden.contains(topic.id)) continue;
+                     final Item item = new Item();
+                     item.topic = topic;
+                     if (!matchesFilter(item) || !shown.add(item.getId())) continue;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/TopicsTabsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/TopicsTabsView.java
+index 3517cedc63..4b9b296f94 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/TopicsTabsView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/TopicsTabsView.java
+@@ -71,6 +71,8 @@ import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
+ import org.telegram.ui.GradientClip;
+ import org.telegram.ui.TopicCreateFragment;
+ 
++import desu.inugram.helpers.chat.ForumTopicsVisibility;
++
+ import java.util.ArrayList;
+ import java.util.HashSet;
+ 
+@@ -785,6 +787,7 @@ public class TopicsTabsView extends FrameLayout implements NotificationCenter.No
+         for (int i = 0; i < items.size(); ++i) {
+             topics.add(items.get(i).id);
+         }
++        if (!mono && !bot) ForumTopicsVisibility.includeHiddenPins(currentAccount, -dialogId, topics);
+         controller.reorderPinnedTopics(-dialogId, topics);
+         controller.sortTopics(-dialogId, false);
+     }
+@@ -825,9 +828,11 @@ public class TopicsTabsView extends FrameLayout implements NotificationCenter.No
+         }
+ 
+         boolean reorder = false;
++        final java.util.Set<Integer> hidden = mono || bot ? java.util.Collections.emptySet() : ForumTopicsVisibility.hidden(currentAccount, -dialogId);
+         if (topics != null) {
+             for (TLRPC.TL_forumTopic topic : topics) {
+                 if (bot && topic.id == 1) continue;
++                if (!hidden.isEmpty() && hidden.contains(topic.id)) continue;
+                 if (excludeTopics.contains(topic.id)) continue;
+                 if (!topic.pinned && reorder) {
+                     adapter.reorderSectionEnd();
+@@ -860,9 +865,11 @@ public class TopicsTabsView extends FrameLayout implements NotificationCenter.No
+         items.add(HorizontalTabView.Factory.asAll(bot, mono).setChecked(currentTopicId == 0));
+ 
+         boolean reorder = false;
++        final java.util.Set<Integer> hidden = mono || bot ? java.util.Collections.emptySet() : ForumTopicsVisibility.hidden(currentAccount, -dialogId);
+         if (topics != null) {
+             for (TLRPC.TL_forumTopic topic : topics) {
+                 if (bot && topic.id == 1) continue;
++                if (!hidden.isEmpty() && hidden.contains(topic.id)) continue;
+                 if (excludeTopics.contains(topic.id)) continue;
+                 if (!topic.pinned && reorder) {
+                     if (!items.isEmpty()) {
+@@ -934,6 +941,7 @@ public class TopicsTabsView extends FrameLayout implements NotificationCenter.No
+ 
+     private boolean onTabLongClick(UItem item, View view, int position, float x, float y) {
+         if (sideTabs.isReorderAllowed() || topTabs.isReorderAllowed()) return false;
++        if (!mono && !bot && item.id == 0 && item.object == null) return ForumTopicsVisibility.showHidden(fragment, -dialogId);
+         if (item.object instanceof TLRPC.TL_forumTopic) {
+             return showTopicOptions((TLRPC.TL_forumTopic) item.object, view, false);
+         }
+@@ -942,6 +950,7 @@ public class TopicsTabsView extends FrameLayout implements NotificationCenter.No
+ 
+     /** The topic's menu, over its tab, or over its row in the side panel (TopicsSidePanel), where there is no reordering. */
+     public boolean showTopicOptions(TLRPC.TL_forumTopic topic, View view, boolean fromSidePanel) {
++        if (topic == null) return !mono && !bot && ForumTopicsVisibility.showHidden(fragment, -dialogId);
+         {
+             final MessagesController messagesController = MessagesController.getInstance(currentAccount);
+             final TLRPC.Chat currentChat = dialogId < 0 ? messagesController.getChat(-dialogId) : null;
+@@ -1011,6 +1020,16 @@ public class TopicsTabsView extends FrameLayout implements NotificationCenter.No
+                     });
+                 }
+             } else {
++                if (!mono && !bot && dialogId < 0) {
++                    options.add(R.drawable.msg_archive_hide, getString(R.string.InuHideForumTopicsLocally), () -> {
++                        options.dismiss();
++                        if (currentTopicId == topic.id) selectTopic(0, false);
++                        ForumTopicsVisibility.hide(currentAccount, -dialogId, java.util.Collections.singleton(topic.id));
++                    });
++                    if (!ForumTopicsVisibility.hidden(currentAccount, -dialogId).isEmpty()) {
++                        options.add(R.drawable.msg_archive_show, getString(R.string.InuHiddenForumTopics), () -> ForumTopicsVisibility.showHidden(fragment, -dialogId));
++                    }
++                }
+                 if (ChatObject.canManageTopics(currentChat) || UserObject.isBotForumWithEditableTopics(currentUser)) {
+                     options.add(
+                             topic.pinned ? R.drawable.msg_unpin : R.drawable.msg_pin,
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java b/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
+index 77e113ba95..95450bbabf 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
+@@ -141,6 +141,8 @@ import org.telegram.ui.Components.chat.ViewPositionWatcher;
+ import org.telegram.ui.Components.voip.VoIPHelper;
+ import org.telegram.ui.Delegates.ChatActivityMemberRequestsDelegate;
+ 
++import desu.inugram.helpers.chat.ForumTopicsVisibility;
++
+ import java.util.ArrayList;
+ import java.util.HashMap;
+ import java.util.HashSet;
+@@ -204,6 +206,9 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
+     private static final int show_id = 13;
+     private static final int boost_group_id = 14;
+     private static final int report = 15;
++    private static final int inu_manage_hidden_topics_id = 16;
++    private static final int inu_hide_local_id = 17;
++    private ActionBarMenuSubItem inu_hiddenTopicsItem;
+ 
+     private boolean removeFragmentOnTransitionEnd;
+     private boolean finishDialogRightSlidingPreviewOnTransitionEnd;
+@@ -625,6 +630,14 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
+                         chatActivity.setSwitchFromTopics(true);
+                         presentFragment(chatActivity);
+                         break;
++                    case inu_manage_hidden_topics_id:
++                        ForumTopicsVisibility.showHidden(TopicsFragment.this, chatId);
++                        break;
++                    case inu_hide_local_id:
++                        HashSet<Integer> hiddenIds = new HashSet<>(selectedTopics);
++                        clearSelectedTopics();
++                        ForumTopicsVisibility.hide(currentAccount, chatId, hiddenIds);
++                        break;
+                     case add_member_id:
+                         TLRPC.ChatFull chatFull = getMessagesController().getChatFull(chatId);
+                         if (TopicsFragment.this.chatFull != null && TopicsFragment.this.chatFull.participants != null) {
+@@ -836,6 +849,10 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
+         other = menu.addItem(0, R.drawable.ic_ab_other, themeDelegate);
+         other.setContentDescription(getString(R.string.AccDescrMoreOptions));
+         other.addSubItem(toggle_id, R.drawable.msg_discussion, getString(R.string.TopicViewAsMessages));
++        if (inu_canHideTopics()) {
++            inu_hiddenTopicsItem = other.addSubItem(inu_manage_hidden_topics_id, R.drawable.msg_archive_show, getString(R.string.InuHiddenForumTopics));
++            inu_hiddenTopicsItem.setVisibility(ForumTopicsVisibility.hidden(currentAccount, chatId).isEmpty() ? View.GONE : View.VISIBLE);
++        }
+         addMemberSubMenu = other.addSubItem(add_member_id, R.drawable.msg_addcontact, getString(R.string.AddMember));
+         boostGroupSubmenu = other.addSubItem(boost_group_id, 0, new RLottieDrawable(R.raw.boosts, AndroidUtilities.dp(24), AndroidUtilities.dp(24)), getString(R.string.BoostingBoostGroupMenu), true, false);
+         createTopicSubmenu = other.addSubItem(create_topic_id, R.drawable.msg_topic_create, getString(R.string.CreateTopic));
+@@ -1303,6 +1320,10 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
+         }
+         topicsEmptyView.showProgress(loadingTopics, fragmentBeginToShow);
+         topicsEmptyView.title.setText(getString(R.string.NoTopics));
++        if (inu_hiddenTopicsItem != null) {
++            topicsEmptyView.button.setText(getString(R.string.InuHiddenForumTopics), false);
++            topicsEmptyView.button.setOnClickListener(v -> ForumTopicsVisibility.showHidden(this, chatId));
++        }
+         updateTopicsEmptyViewText();
+ 
+         emptyViewContainer.addView(flickerLoadingView);
+@@ -1490,6 +1511,12 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
+         if (topicsEmptyView == null || topicsEmptyView.subtitle == null) {
+             return;
+         }
++        if (inu_hiddenTopicsItem != null) {
++            boolean hasHiddenTopics = inu_hiddenTopicsItem.getVisibility() == View.VISIBLE;
++            topicsEmptyView.button.setVisibility(hasHiddenTopics ? View.VISIBLE : View.GONE);
++            topicsEmptyView.subtitle.setVisibility(hasHiddenTopics ? View.GONE : View.VISIBLE);
++            if (hasHiddenTopics) return;
++        }
+         SpannableStringBuilder spannableStringBuilder = new SpannableStringBuilder("d");
+         ColoredImageSpan coloredImageSpan = new ColoredImageSpan(R.drawable.ic_ab_other);
+         coloredImageSpan.setSize(AndroidUtilities.dp(16));
+@@ -2355,6 +2382,11 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
+         }
+     }
+ 
++    private boolean inu_canHideTopics() {
++        return chatId > 0 && !openedForSelect && !openedForForward && !openedForQuote && !openedForReply &&
++                !openedForBotShare && !getMessagesController().isMonoForum(-chatId);
++    }
++
+     public void sendReorder() {
+         ArrayList<Integer> newOrder = new ArrayList<>();
+         for (int i = 0; i < forumTopics.size(); ++i) {
+@@ -2363,6 +2395,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
+                 newOrder.add(topic.id);
+             }
+         }
++        if (inu_canHideTopics()) ForumTopicsVisibility.includeHiddenPins(currentAccount, chatId, newOrder);
+         getMessagesController().getTopicsController().reorderPinnedTopics(chatId, newOrder);
+         ignoreDiffUtil = true;
+     }
+@@ -2397,6 +2430,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
+         readItem = otherItem.addSubItem(read_id, R.drawable.msg_markread, getString(R.string.MarkAsRead));
+         closeTopic = otherItem.addSubItem(close_topic_id, R.drawable.msg_topic_close, getString(R.string.CloseTopic));
+         restartTopic = otherItem.addSubItem(restart_topic_id, R.drawable.msg_topic_restart, getString(R.string.RestartTopic));
++        if (inu_canHideTopics()) otherItem.addSubItem(inu_hide_local_id, R.drawable.msg_archive_hide, getString(R.string.InuHideForumTopicsLocally));
+     }
+ 
+     private DialogCell slidingView;
+@@ -2745,6 +2779,8 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
+         ArrayList<TLRPC.TL_forumTopic> topics = topicsController.getTopics(chatId);
+ 
+         if (topics != null) {
++            final java.util.Set<Integer> hidden = inu_canHideTopics() ? ForumTopicsVisibility.hidden(currentAccount, chatId) : java.util.Collections.emptySet();
++            if (inu_hiddenTopicsItem != null) inu_hiddenTopicsItem.setVisibility(hidden.isEmpty() ? View.GONE : View.VISIBLE);
+             int oldCount = forumTopics.size();
+             ArrayList<Item> oldItems = new ArrayList<>(forumTopics);
+             forumTopics.clear();
+@@ -2752,6 +2788,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
+                 forumTopics.add(new Item(VIEW_TYPE_TOPIC_CREATE, null));
+             }
+             for (int i = 0; i < topics.size(); i++) {
++                if (!hidden.isEmpty() && hidden.contains(topics.get(i).id)) continue;
+                 if (excludeTopics != null && excludeTopics.contains(topics.get(i).id)) {
+                     continue;
+                 }

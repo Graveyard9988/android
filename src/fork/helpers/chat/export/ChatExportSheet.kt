@@ -20,6 +20,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
+import desu.inugram.helpers.theme.SpringMotion
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
@@ -200,7 +201,7 @@ internal class ChatExportSheet(
             mediaList.layoutParams.height = 0
             ValueAnimator.ofInt(0, target).apply {
                 duration = 220
-                interpolator = CubicBezierInterpolator.EASE_OUT_QUINT
+                interpolator = SpringMotion.select(CubicBezierInterpolator.EASE_OUT_QUINT)
                 addUpdateListener {
                     mediaList.layoutParams.height = it.animatedValue as Int
                     mediaList.requestLayout()
@@ -217,7 +218,7 @@ internal class ChatExportSheet(
             val from = mediaList.height
             ValueAnimator.ofInt(from, 0).apply {
                 duration = 180
-                interpolator = CubicBezierInterpolator.EASE_OUT_QUINT
+                interpolator = SpringMotion.select(CubicBezierInterpolator.EASE_OUT_QUINT)
                 addUpdateListener {
                     mediaList.layoutParams.height = it.animatedValue as Int
                     mediaList.requestLayout()
@@ -365,10 +366,6 @@ internal class ChatExportSheet(
         outlineProvider = ViewOutlineProvider.BACKGROUND
     }
 
-    private fun divider(context: Context) = View(context).apply {
-        setBackgroundColor(ColorUtils.setAlphaComponent(textColor, 22))
-    }.also { it.layoutParams = LinearLayout.LayoutParams(LayoutHelper.MATCH_PARENT, 1).apply { leftMargin = dp(16f) } }
-
     private fun rounded(color: Int, radiusDp: Float) = GradientDrawable().apply {
         cornerRadius = dp(radiusDp).toFloat()
         setColor(color)
@@ -476,7 +473,7 @@ internal class ChatExportSheet(
             onSelect(target)
             ValueAnimator.ofFloat(position, target.toFloat()).apply {
                 duration = 280
-                interpolator = CubicBezierInterpolator.EASE_OUT_QUINT
+                interpolator = SpringMotion.select(CubicBezierInterpolator.EASE_OUT_QUINT)
                 addUpdateListener {
                     position = it.animatedValue as Float
                     invalidate()

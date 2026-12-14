@@ -1,0 +1,36 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
+index 585d8bbcf7..830c8b5ca4 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
+@@ -197,14 +197,6 @@ public class FilterCreateActivity extends BaseFragment {
+         filter = dialogFilter;
+         if (filter == null) {
+             filter = new MessagesController.DialogFilter();
+-            filter.id = 2;
+-            while (getMessagesController().dialogFiltersById.get(filter.id) != null) {
+-                filter.id++;
+-            }
+-            // entiny: when server folder slots are exhausted, new folders get local ids
+-            if (desu.inugram.InuConfig.LOCAL_FOLDERS.getValue() && desu.inugram.helpers.dialogs.FolderHelper.isFolderLimitReached(currentAccount)) {
+-                filter.id = desu.inugram.helpers.dialogs.LocalFoldersHelper.nextLocalFilterId();
+-            }
+             filter.name = "";
+             filter.color = (int) (Math.random() * 8);
+             creatingNew = true;
+@@ -231,6 +223,16 @@ public class FilterCreateActivity extends BaseFragment {
+ 
+     @Override
+     public boolean onFragmentCreate() {
++        if (creatingNew) {
++            if (desu.inugram.InuConfig.LOCAL_FOLDERS.getValue() && desu.inugram.helpers.dialogs.FolderHelper.isFolderLimitReached(currentAccount)) {
++                filter.id = desu.inugram.helpers.dialogs.LocalFoldersHelper.nextLocalFilterId(currentAccount);
++            } else {
++                filter.id = 2;
++                while (getMessagesController().dialogFiltersById.get(filter.id) != null) {
++                    filter.id++;
++                }
++            }
++        }
+         updateRows();
+         return super.onFragmentCreate();
+     }

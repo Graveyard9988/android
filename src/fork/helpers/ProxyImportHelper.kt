@@ -3,6 +3,8 @@ package desu.inugram.helpers
 import android.content.ClipboardManager
 import android.content.Context
 import android.net.Uri
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
@@ -18,11 +20,35 @@ object ProxyImportHelper {
         val clip = (context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager)?.primaryClip
         val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty()
 
+        add(fragment, parse(text))
+    }
+
+    class FileTooLarge : Exception()
+
+    fun readFile(input: InputStream): List<ProxySettings> {
+        val bytes = ByteArrayOutputStream()
+        val buffer = ByteArray(8192)
+        while (true) {
+            val count = input.read(buffer)
+            if (count < 0) break
+            if (bytes.size() + count > 2 * 1024 * 1024) throw FileTooLarge()
+            bytes.write(buffer, 0, count)
+        }
+        return parse(bytes.toString("UTF-8").removePrefix("\uFEFF"))
+    }
+
+    private fun parse(text: String): List<ProxySettings> =
+        text.lineSequence()
+            .mapNotNull { ProxySettings.fromUri(Uri.parse(it.trim())) }
+            .filter { it.isValid }
+            .distinct()
+            .toList()
+
+    fun add(fragment: BaseFragment, proxies: List<ProxySettings>) {
         SharedConfig.loadProxyList()
         val known = SharedConfig.proxyList.mapTo(HashSet()) { it.settings }
-        val imported = text.lineSequence()
-            .mapNotNull { ProxySettings.fromUri(Uri.parse(it.trim())) }
-            .filter { it.isValid && known.add(it) }
+        val imported = proxies.asSequence()
+            .filter { known.add(it) }
             .map { SharedConfig.ProxyInfo(it) }
             .toList()
 
