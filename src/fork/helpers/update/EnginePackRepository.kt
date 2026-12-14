@@ -129,7 +129,7 @@ internal class EnginePackRepository(
 
     private fun telegramCatalog(): List<Offer> {
         val mirror = TelegramEngineMirror()
-        return mirror.catalog { catalog, signature ->
+        return mirror.catalog(processAbi) { catalog, signature ->
             parseCatalog(catalog, signature, true).map { Offer(it, catalog, signature, mirror = mirror) }
         }
     }
