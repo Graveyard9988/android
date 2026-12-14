@@ -198,6 +198,7 @@ class DrawerSwipeController(private val host: DrawerLayoutContainer) {
         backAnimation?.cancel()
         backAnimation = ValueAnimator.ofFloat(backProgress, 0f).apply {
             duration = BACK_CANCEL_DURATION
+            if (SpringMotion.enabled()) interpolator = SpringMotion.CURVE
             addUpdateListener { applyBackProgress(it.animatedValue as Float, backLeftSwipeEdge) }
             start()
         }
@@ -207,7 +208,7 @@ class DrawerSwipeController(private val host: DrawerLayoutContainer) {
         backAnimation?.cancel()
         backAnimation = null
         val duration = BACK_HIDE_DURATION_MAX + (BACK_HIDE_DURATION_MIN - BACK_HIDE_DURATION_MAX) * rawProgress
-        animateClose(duration.toLong(), FastOutSlowInInterpolator())
+        animateClose(duration.toLong(), SpringMotion.select(FastOutSlowInInterpolator()))
     }
 
     private fun applyBackProgress(progress: Float, leftSwipeEdge: Boolean) {

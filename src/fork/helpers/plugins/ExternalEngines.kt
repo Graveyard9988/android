@@ -1,0 +1,280 @@
+package desu.inugram.helpers.plugins
+
+import desu.inugram.InuConfig
+import desu.inugram.helpers.SafeModeHelper
+import desu.inugram.helpers.update.EnginePackRepository
+import desu.inugram.helpers.update.InuExternalRuntime
+import desu.inugram.helpers.update.PluginEngine
+import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.ApplicationLoader
+import org.telegram.messenger.BuildConfig
+import org.telegram.messenger.DispatchQueue
+import org.telegram.messenger.FileLog
+import org.telegram.ui.ActionBar.BaseFragment
+import java.util.EnumMap
+
+internal object ExternalEngines {
+    interface PythonHost {
+        fun start(loader: ClassLoader, complete: (Boolean) -> Unit)
+        fun stop()
+        fun enabled(): Boolean
+        fun settings(fragment: BaseFragment)
+        fun devCommand(command: String, id: String?, file: java.io.File?, reply: (org.json.JSONObject) -> Unit)
+    }
+
+    enum class Phase {
+        MISSING, INSTALLED, CHECKING, DOWNLOADING, STARTING, RESTART, UNAVAILABLE, FAILED, REMOVE,
+    }
+
+    data class Status(val phase: Phase, val progress: Int = 0) {
+        val busy get() = phase == Phase.CHECKING || phase == Phase.DOWNLOADING ||
+            phase == Phase.STARTING || phase == Phase.REMOVE
+    }
+
+    private val queue by lazy { DispatchQueue("entinyEnginePacks") }
+    private val statuses = EnumMap<PluginEngine, Status>(PluginEngine::class.java)
+    private val repository get() = InuExternalRuntime.repository
+    private var python: PythonHost? = null
+    private var availableUpdates = emptySet<PluginEngine>()
+    private var checkingUpdates = false
+
+    fun bind(host: PythonHost) {
+        if (python != null || !BuildConfig.INU_EXTERNAL_ENGINES) return
+        python = host
+        repository?.let { store -> queue.postRunnable { store.cleanup() } }
+        val engine = PluginEngine.EXTERA
+        if (InuConfig.PYTHON_PLUGINS.value && !SafeModeHelper.isActive && !PluginManager.safeMode &&
+            status(engine).phase == Phase.INSTALLED) activate(engine)
+    }
+
+    fun restoreInu() {
+        if (!BuildConfig.INU_EXTERNAL_ENGINES || SafeModeHelper.isActive || PluginManager.safeMode) return
+        val engine = PluginEngine.INUGRAM
+        update(engine, Phase.STARTING)
+        EngineDispatch.scheduler.postRunnable {
+            val result = runCatching { QuickJs.ensureLoaded() }
+            AndroidUtilities.runOnUIThread {
+                result.fold({ update(engine, Phase.INSTALLED) }, { failed(engine, it) })
+            }
+        }
+    }
+
+    fun supported(engine: PluginEngine) = repository != null && !SafeModeHelper.isActive && !PluginManager.safeMode &&
+        (engine != PluginEngine.EXTERA || python != null)
+
+    fun status(engine: PluginEngine): Status = statuses.getOrPut(engine) {
+        val store = repository
+        Status(when {
+            store == null -> Phase.UNAVAILABLE
+            !store.installed(engine) -> Phase.MISSING
+            store.marker(engine).exists() -> Phase.FAILED
+            else -> Phase.INSTALLED
+        })
+    }
+
+    fun enabled(engine: PluginEngine): Boolean = when (engine) {
+        PluginEngine.INUGRAM -> PluginManager.isEngineEnabled()
+        PluginEngine.EXTERA -> python?.enabled() == true
+    }
+
+    fun pythonSettings(fragment: BaseFragment) = python?.settings(fragment)
+
+    fun pythonDev() = python?.takeIf {
+        InuConfig.PLUGINS_DEV_MODE.value && supported(PluginEngine.EXTERA) &&
+            status(PluginEngine.EXTERA).phase == Phase.INSTALLED && it.enabled()
+    }
+
+    fun hasUpdate(engine: PluginEngine) = engine in availableUpdates && status(engine).phase == Phase.INSTALLED
+
+    fun refreshUpdates() {
+        val store = repository ?: return
+        if (checkingUpdates) return
+        val installed = PluginEngine.entries.filterTo(mutableSetOf()) {
+            supported(it) && status(it).phase in setOf(Phase.INSTALLED, Phase.STARTING) && store.installed(it)
+        }
+        if (installed.isEmpty()) return
+        checkingUpdates = true
+        queue.postRunnable {
+            val found = runCatching { store.availableUpdates(installed) }.getOrDefault(emptySet())
+            AndroidUtilities.runOnUIThread {
+                checkingUpdates = false
+                val current = found.filterTo(mutableSetOf()) {
+                    status(it).phase == Phase.INSTALLED || status(it).phase == Phase.STARTING
+                }
+                if (availableUpdates != current) {
+                    availableUpdates = current
+                    PluginManager.notifyChanged()
+                }
+            }
+        }
+    }
+
+    fun discover(engine: PluginEngine, show: (EnginePackRepository.Offer?) -> Unit) {
+        val store = repository ?: return
+        val old = status(engine)
+        if (!supported(engine) || old.busy || old.phase == Phase.RESTART) return
+        val updating = old.phase == Phase.INSTALLED
+        update(engine, Phase.CHECKING)
+        queue.postRunnable {
+            val result = runCatching {
+                if (updating) store.discoverUpdate(engine) else store.discover(engine)
+            }
+            AndroidUtilities.runOnUIThread {
+                result.fold({
+                    if (updating && it.upToDate) availableUpdates -= engine
+                    update(engine, old.phase)
+                    show(it)
+                }, {
+                    if (updating) {
+                        updateFailed(engine, it)
+                        show(null)
+                    } else failed(engine, it)
+                })
+            }
+        }
+    }
+
+    fun install(offer: EnginePackRepository.Offer, updated: (Phase) -> Unit) {
+        val engine = offer.entry.engine
+        val store = repository ?: return
+        val old = status(engine)
+        val updating = offer.current != null
+        if (old.busy || old.phase == Phase.RESTART || !supported(engine) || offer.upToDate) return
+        if (updating != (old.phase == Phase.INSTALLED)) return
+        update(engine, Phase.DOWNLOADING)
+        queue.postRunnable {
+            val result = runCatching {
+                val stage = store.install(offer) { percent ->
+                    AndroidUtilities.runOnUIThread { update(engine, Phase.DOWNLOADING, percent) }
+                }
+                if (!updating) {
+                    val marker = store.marker(engine)
+                    check(!marker.exists() || marker.delete())
+                }
+                stage
+            }
+            AndroidUtilities.runOnUIThread {
+                result.fold({ stage ->
+                    val inUse = InuExternalRuntime.inUse(engine)
+                    if (inUse || updating) {
+                        queue.postRunnable {
+                            if (!inUse) store.prune(engine, stage)
+                            stage.root.deleteRecursively()
+                        }
+                        val phase = if (inUse) Phase.RESTART else Phase.INSTALLED
+                        update(engine, phase)
+                        updated(phase)
+                    } else {
+                        activate(engine, stage)
+                    }
+                }, {
+                    if (updating) {
+                        updateFailed(engine, it)
+                        updated(Phase.FAILED)
+                    } else failed(engine, it)
+                })
+            }
+        }
+    }
+
+    fun toggle(engine: PluginEngine) {
+        if (status(engine).phase != Phase.INSTALLED) return
+        if (enabled(engine)) {
+            disable(engine)
+            PluginManager.notifyChanged()
+        } else if (supported(engine)) {
+            activate(engine)
+        }
+    }
+
+    private fun activate(engine: PluginEngine, installed: EnginePackRepository.Stage? = null) {
+        val store = repository ?: return
+        if (!supported(engine)) {
+            installed?.let { queue.postRunnable { it.root.deleteRecursively() } }
+            update(engine, Phase.INSTALLED)
+            return
+        }
+        update(engine, Phase.STARTING)
+        queue.postRunnable {
+            val result = runCatching {
+                if (engine == PluginEngine.INUGRAM) {
+                    if (installed != null) InuExternalRuntime.activateInu(installed)
+                    QuickJs.ensureLoaded()
+                    null
+                } else {
+                    InuExternalRuntime.loadExtera(ApplicationLoader.applicationContext, installed)
+                }
+            }
+            AndroidUtilities.runOnUIThread {
+                result.fold({ loader ->
+                    try {
+                        if (engine == PluginEngine.INUGRAM) {
+                            PluginManager.enableInstalledEngine()
+                            update(engine, Phase.INSTALLED)
+                        } else {
+                            checkNotNull(python).start(checkNotNull(loader)) { ok ->
+                                AndroidUtilities.runOnUIThread {
+                                    if (ok && (!store.marker(engine).exists() || store.marker(engine).delete())) {
+                                        update(engine, Phase.INSTALLED)
+                                        PluginDevServer.sync(ApplicationLoader.applicationContext)
+                                    } else {
+                                        failed(engine, IllegalStateException("Extera startup failed"))
+                                    }
+                                }
+                            }
+                        }
+                    } catch (error: Throwable) {
+                        failed(engine, error)
+                    }
+                }, { failed(engine, it) })
+            }
+        }
+    }
+
+    private fun disable(engine: PluginEngine) {
+        when (engine) {
+            PluginEngine.INUGRAM -> {
+                if (PluginManager.isEngineEnabled()) PluginManager.toggleEngine()
+                InuConfig.PLUGINS_ENABLED.value = false
+            }
+            PluginEngine.EXTERA -> {
+                python?.stop()
+                InuConfig.PYTHON_PLUGINS.value = false
+            }
+        }
+    }
+
+    fun remove(engine: PluginEngine) {
+        val store = repository ?: return
+        if (status(engine).busy) return
+        disable(engine)
+        val active = InuExternalRuntime.inUse(engine)
+        if (engine == PluginEngine.INUGRAM) InuExternalRuntime.forgetInu()
+        update(engine, Phase.REMOVE)
+        queue.postRunnable {
+            val result = runCatching { store.remove(engine, active) }
+            AndroidUtilities.runOnUIThread {
+                result.fold({ update(engine, if (active) Phase.RESTART else Phase.MISSING) }, { failed(engine, it) })
+            }
+        }
+    }
+
+    private fun updateFailed(engine: PluginEngine, error: Throwable) {
+        FileLog.e(error)
+        update(engine, Phase.INSTALLED)
+    }
+
+    private fun failed(engine: PluginEngine, error: Throwable) {
+        FileLog.e(error)
+        if (status(engine).phase == Phase.STARTING) disable(engine)
+        update(engine, if (error is EnginePackRepository.Unavailable) Phase.UNAVAILABLE else Phase.FAILED)
+    }
+
+    private fun update(engine: PluginEngine, phase: Phase, progress: Int = 0) {
+        if (phase == Phase.REMOVE || phase == Phase.RESTART || phase == Phase.FAILED || phase == Phase.MISSING) {
+            availableUpdates -= engine
+        }
+        statuses[engine] = Status(phase, progress)
+        PluginManager.notifyChanged()
+    }
+}

@@ -69,7 +69,7 @@ object SafeModeHelper {
         if (reason == null && hasCustomLook()) watchStartup(boot, stalled)
     }
 
-    private fun isMainProcess(context: Context): Boolean {
+    internal fun isMainProcess(context: Context): Boolean {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) return Application.getProcessName() == context.packageName
         val pid = Process.myPid()
         return context.getSystemService(ActivityManager::class.java)?.runningAppProcesses

@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.RecyclerView
 import desu.inugram.InuConfig
 import desu.inugram.SearchRegistry
 import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.proxy.CensorshipHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.ui.ActionBar.Theme
@@ -250,9 +251,34 @@ class SchemaPageActivity(val schema: Schema = Schemas.CHATS) : SettingsPageActiv
         }
     }
 
+    private var lastTunnelStatus: String? = null
+    private val pollTunnel = object : Runnable {
+        override fun run() {
+            if (!InuConfig.ANTICENSOR_WS_TUNNEL.value || isFinished) return
+            val status = CensorshipHelper.tunnelStatus()
+            if (status != lastTunnelStatus) {
+                lastTunnelStatus = status
+                refresh()
+            }
+            AndroidUtilities.runOnUIThread(this, 1000L)
+        }
+    }
+
+    fun refreshTunnelStatus() {
+        AndroidUtilities.cancelRunOnUIThread(pollTunnel)
+        lastTunnelStatus = CensorshipHelper.tunnelStatus()
+        if (InuConfig.ANTICENSOR_WS_TUNNEL.value) AndroidUtilities.runOnUIThread(pollTunnel, 1000L)
+        refresh()
+    }
+
+    override fun onPause() {
+        AndroidUtilities.cancelRunOnUIThread(pollTunnel)
+        super.onPause()
+    }
+
     override fun onResume() {
         super.onResume()
-        refresh()
+        if (schema === Schemas.PROXY) refreshTunnelStatus() else refresh()
     }
 
     fun refresh() {

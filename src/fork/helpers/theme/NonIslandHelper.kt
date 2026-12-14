@@ -155,7 +155,7 @@ object NonIslandHelper {
                     invalidateSelf()
                 }
                 duration = 320
-                interpolator = CubicBezierInterpolator.EASE_OUT_QUINT
+                interpolator = SpringMotion.select(CubicBezierInterpolator.EASE_OUT_QUINT)
                 start()
             }
         }

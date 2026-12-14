@@ -156,7 +156,13 @@ impl Release {
     }
 
     fn main_post(&self, id: i32) -> Result<MainPost> {
-        post::main_post(&self.info, &self.notes, &self.download(id), &self.extra)
+        post::main_post(
+            &self.info,
+            &self.notes,
+            &self.download(id),
+            &self.extra,
+            &self.cover,
+        )
     }
 
     fn rich_ci(&self, apks: &[Apk]) -> Result<String> {
@@ -498,13 +504,19 @@ impl Sender<'_> {
         }
         let main = self.channel(&release.main_channel).await?;
         let MainPost { first, reply } = release.main_post(first)?;
+        let has_cover = !release.cover.is_empty();
         let sent = self
             .client
-            .send_message(main, formatted(&first).link_preview(true))
+            .send_message(
+                main,
+                formatted(&first)
+                    .link_preview(has_cover)
+                    .invert_media(has_cover),
+            )
             .await?;
         if let Some(reply) = reply {
             let message = formatted(&reply)
-                .link_preview(true)
+                .link_preview(false)
                 .reply_to(Some(sent.id()));
             self.client.send_message(main, message).await?;
         }

@@ -1,0 +1,137 @@
+diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
+index 90dc6e44b2..d3f0f1582b 100644
+--- a/TMessagesProj/build.gradle
++++ b/TMessagesProj/build.gradle
+@@ -142,6 +142,7 @@ dependencies {
+ 
+ }
+ 
++def externalEngines = providers.gradleProperty('inu.external.engines').map { it.toBoolean() }.getOrElse(false)
+ def inuSourceDir = file('src/inu/kotlin')
+ def inuGeneratedSources = layout.buildDirectory.dir('generated/inu/kotlin')
+ def inuSources = fileTree(inuSourceDir) {
+@@ -283,6 +284,17 @@ android {
+ 
+     defaultConfig {
+         buildConfigField "boolean", "INU_PLUGINLESS", rootProject.ext.inuPluginless.toString()
++        buildConfigField "boolean", "INU_EXTERNAL_ENGINES", externalEngines.toString()
++        def inuEngineHostBuild = providers.gradleProperty('inu.engine.hostBuild').getOrElse('')
++        def inuEnginePublicKey = providers.gradleProperty('inu.engine.publicKey').getOrElse('')
++        if (!(inuEngineHostBuild ==~ /([0-9a-f]{40})?/) || !(inuEnginePublicKey ==~ /[A-Za-z0-9+\/=]{0,224}/)) {
++            throw new GradleException('Invalid Inu engine host build or public key')
++        }
++        if (externalEngines && (rootProject.ext.inuPluginless || !inuEngineHostBuild || !inuEnginePublicKey)) {
++            throw new GradleException('External engines require the plugin bridge, host fingerprint and trusted public key')
++        }
++        buildConfigField "String", "INU_ENGINE_HOST_BUILD", '"' + inuEngineHostBuild + '"'
++        buildConfigField "String", "INU_ENGINE_PUBLIC_KEY", '"' + inuEnginePublicKey + '"'
+         minSdk 23
+ 
+         ndk {
+@@ -385,7 +397,7 @@ task checkVisibility {
+ 
+ preBuild.dependsOn checkVisibility, preprocessInuSources
+ 
+-if (!rootProject.ext.inuPluginless) {
++if (!rootProject.ext.inuPluginless && !externalEngines) {
+     tasks.matching { it.name ==~ /merge.*AndroidTestJniLibFolders/ }.configureEach {
+         dependsOn ':TMessagesProj_App:prepareInuTestJniLibs'
+     }
+diff --git a/TMessagesProj_App/build.gradle b/TMessagesProj_App/build.gradle
+index b8a6f8c533..cb12aa4188 100644
+--- a/TMessagesProj_App/build.gradle
++++ b/TMessagesProj_App/build.gradle
+@@ -1,6 +1,9 @@
+ apply plugin: 'com.android.application'
+ apply plugin: 'org.telegram.build-app-plugin'
+ 
++def externalEngines = providers.gradleProperty('inu.external.engines').map { it.toBoolean() }.getOrElse(false)
++def embedInuEngine = !rootProject.ext.inuPluginless && !externalEngines
++
+ repositories {
+     mavenCentral()
+     google()
+@@ -26,8 +29,13 @@ dependencies {
+     implementation 'androidx.core:core:1.16.0'
+     if (!rootProject.ext.inuPluginless) {
+         implementation 'androidx.profileinstaller:profileinstaller:1.4.1'
++    }
++    if (embedInuEngine || externalEngines) {
+         shadowhookAar 'com.bytedance.android:shadowhook:2.0.1'
+     }
++    if (externalEngines) {
++        implementation files({ zipTree(configurations.shadowhookAar.singleFile).matching { include 'classes.jar' }.singleFile })
++    }
+ }
+ 
+ android {
+@@ -108,9 +116,10 @@ android {
+             // minification/resource shrinking -- keeps crash logs (CrashReporter/LogsHelper)
+             // readable for testers instead of obfuscated class/method names.
+             minifyEnabled System.getenv('INU_BUILD_TYPE') != 'beta'
+-            shrinkResources System.getenv('INU_BUILD_TYPE') != 'beta'
++            shrinkResources(!externalEngines && System.getenv('INU_BUILD_TYPE') != 'beta')
+             multiDexEnabled true
+             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), '../TMessagesProj/proguard-rules.pro'
++            if (externalEngines) proguardFile '../../tools/engine-packs/host.pro'
+             ndk.debugSymbolLevel = 'NONE'
+         }
+     }
+@@ -131,6 +140,7 @@ android {
+ 
+     defaultConfig {
+         buildConfigField "boolean", "INU_PLUGINLESS", rootProject.ext.inuPluginless.toString()
++        buildConfigField "boolean", "INU_EXTERNAL_ENGINES", externalEngines.toString()
+         minSdk 24
+         targetSdk 37
+         versionName rootProject.ext.verName
+@@ -145,7 +155,7 @@ android {
+             }
+         }
+ 
+-        if (!rootProject.ext.inuPluginless) externalNativeBuild {
++        if (embedInuEngine) externalNativeBuild {
+             cmake {
+                 arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-26' // , '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
+                 targets 'lsplant'
+@@ -156,7 +166,7 @@ android {
+         }
+     }
+ 
+-    if (!rootProject.ext.inuPluginless) externalNativeBuild {
++    if (embedInuEngine) externalNativeBuild {
+         cmake {
+             path 'jni/CMakeLists.txt'
+             version '3.31.6'
+@@ -187,14 +197,18 @@ androidComponents {
+ 
+ apply plugin: 'com.google.gms.google-services'
+ 
+-if (rootProject.ext.inuPluginless) return
++if (!embedInuEngine && !externalEngines) return
+ 
+ def shadowhookJniLibsDir = file("$buildDir/shadowhookJniLibs")
+ 
+-tasks.register('unpackShadowhook', Copy) {
++tasks.register('unpackShadowhook', Sync) {
+     from({ zipTree(configurations.shadowhookAar.singleFile) }) {
+-        include 'jni/**/libshadowhook.so'
+-        include 'jni/**/libshadowhook_nothing.so'
++        if (embedInuEngine) {
++            include 'jni/**/libshadowhook.so'
++            include 'jni/**/libshadowhook_nothing.so'
++        } else {
++            include 'jni/arm64-v8a/libshadowhook_nothing.so'
++        }
+         eachFile { it.path = it.path.replaceFirst('^jni/', '') }
+         includeEmptyDirs = false
+     }
+@@ -206,6 +220,8 @@ tasks.matching { it.name ==~ /merge.*JniLibFolders/ }.configureEach {
+     dependsOn 'unpackShadowhook'
+ }
+ 
++if (!embedInuEngine) return
++
+ def rustModuleDir = file("$projectDir/native")
+ def rustJniLibsDir = file("$buildDir/rustJniLibs")
+ def userHome = System.getProperty('user.home')

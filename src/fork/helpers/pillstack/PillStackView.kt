@@ -5,6 +5,7 @@ import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
+import desu.inugram.helpers.theme.SpringMotion
 import desu.inugram.helpers.vibration.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.ViewConfiguration
@@ -264,7 +265,7 @@ class PillStackView(context: Context) : FrameLayout(context) {
         currentAnimator?.cancel()
         val animator = ValueAnimator.ofFloat(currentSwipeProgress, 1f)
         animator.duration = 250
-        animator.interpolator = CubicBezierInterpolator.EASE_OUT_QUINT
+        animator.interpolator = SpringMotion.select(CubicBezierInterpolator.EASE_OUT_QUINT)
         animator.addUpdateListener { applyProgress(it.animatedValue as Float, up) }
         animator.addListener(object : AnimatorListenerAdapter() {
             private var cancelled = false

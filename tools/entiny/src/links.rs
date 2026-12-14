@@ -8,7 +8,11 @@ use std::{
 };
 
 pub fn ensure_exclude(repo_dir: &Path, relative: &str) -> Result<()> {
-    let file = repo_dir.join(".git/info/exclude");
+    let info = repo_dir.join(".git/info");
+    if !info.is_dir() {
+        return Ok(());
+    }
+    let file = info.join("exclude");
     let entry = relative.replace('\\', "/");
     let current = fs::read(&file)
         .map(|b| String::from_utf8_lossy(&b).into_owned())

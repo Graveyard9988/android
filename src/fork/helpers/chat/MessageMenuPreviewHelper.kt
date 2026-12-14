@@ -2,15 +2,21 @@ package desu.inugram.helpers.chat
 
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
+import android.animation.ObjectAnimator
+import android.animation.PropertyValuesHolder
 import android.content.Context
+import android.graphics.Canvas
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import desu.inugram.InuConfig
+import desu.inugram.helpers.theme.SpringMotion
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.ui.ActionBar.ActionBarPopupWindow
 import org.telegram.ui.Cells.ChatMessageCell
 import org.telegram.ui.Components.ChatScrimPopupContainerLayout
 import org.telegram.ui.Components.ReactionsContainerLayout
+import org.telegram.ui.Components.inset.WindowInsetsProvider
 
 object MessageMenuPreviewHelper {
     private const val MIN_MENU_HEIGHT_DP = 56f
@@ -26,12 +32,15 @@ object MessageMenuPreviewHelper {
         dismiss: Runnable,
     ): Column? {
         if (!InuConfig.IOS_MESSAGE_MENU.value) return null
-        if (cell.messageObject == null) return null
+        if (cell.messageObject == null || listWidth <= dp(28f)) return null
         val attachedReactions = reactions?.takeIf { it.parent != null }
+        val children = (0 until menu.childCount).map { menu.getChildAt(it) }
+        val card = children.firstOrNull { it is ActionBarPopupWindow.ActionBarPopupWindowLayout }
+            ?: children.firstOrNull { it !== attachedReactions && it !== menu.bottomView } ?: return null
         val reactionsInset = attachedReactions?.let { MessageMenuOverlay.reactionBarHeight(it) + dp(4f) } ?: 0
         val minMenuHeight = dp(MIN_MENU_HEIGHT_DP) + measureInfoHeight(menu, menuWidthSpec(listWidth))
         if (availableHeight < reactionsInset + minMenuHeight) return null
-        return Column(context, cell, menu, attachedReactions, minMenuHeight, dismiss)
+        return Column(context, cell, menu, card, attachedReactions, dismiss)
     }
 
     private fun menuWidthSpec(listWidth: Int): Int =
@@ -49,19 +58,12 @@ object MessageMenuPreviewHelper {
         context: Context,
         private val cell: ChatMessageCell,
         private val menu: ChatScrimPopupContainerLayout,
+        private val card: View,
         private val reactions: ReactionsContainerLayout?,
-        private val minMenuHeight: Int,
         private val dismiss: Runnable,
     ) {
-        @JvmField
-        var shift = 0f
-
-        @JvmField
-        var clipTop = 0f
-
-        @JvmField
-        var onChanged: Runnable? = null
-
+        private var shift = 0f
+        private var progress = 1f
         private var scroll = 0f
         private var minScroll = 0f
         private var viewTop = 0f
@@ -71,9 +73,17 @@ object MessageMenuPreviewHelper {
         private var postRight = 0f
         private var originalTop = 0f
         private lateinit var content: View
+        private lateinit var list: View
+        private lateinit var insets: WindowInsetsProvider
+        private var viewportTop = 0f
+        private var viewportBottom = 0f
+        private var viewportWidth = 0
+        private val location = IntArray(2)
+        private val position = IntArray(2)
+        private val popupLayout = card as? ActionBarPopupWindow.ActionBarPopupWindowLayout
 
         init {
-            menu.getChildAt(0)?.minimumWidth = dp(240f)
+            card.minimumWidth = dp(240f)
             for (i in 0 until menu.childCount) {
                 (menu.getChildAt(i).layoutParams as? ViewGroup.MarginLayoutParams)?.let {
                     it.marginStart = 0
@@ -89,15 +99,13 @@ object MessageMenuPreviewHelper {
         }
 
         val view = MessageMenuOverlay(context, menu, reactions, object : MessageMenuOverlay.Listener {
-            private val location = IntArray(2)
-
             override fun contains(screenX: Float, screenY: Float): Boolean {
                 content.getLocationOnScreen(location)
                 val x = screenX - location[0]
                 val y = screenY - location[1]
-                val columnTop = viewTop + scroll
-                val top = maxOf(columnTop, if (minScroll < 0f) viewTop else 0f)
-                return x >= postLeft && x <= postRight && y >= top && y <= columnTop + postHeight
+                val top = originalTop + shift * progress
+                if (minScroll < 0f && (y < viewTop * progress || y >= clipBottom())) return false
+                return x >= postLeft && x <= postRight && y >= top && y < top + postHeight
             }
 
             override fun canScroll() = minScroll < 0f
@@ -106,17 +114,35 @@ object MessageMenuPreviewHelper {
 
             override fun scroll(delta: Float) = scrollBy(delta)
 
-            override fun menuMeasured(height: Int) = onMenuSize(height)
+            override fun measureColumn() = place()
 
             override fun dismiss() = dismiss.run()
         })
 
         private var closing = false
+        private var enterScale: ObjectAnimator? = null
+
+        fun updatePreview(value: Float) {
+            progress = if (value.isFinite()) value.coerceIn(0f, 1f) else 1f
+            view.setMenuTranslation(scroll, shift * (progress - 1f))
+        }
+
+        private fun clipBottom() = content.height + (viewBottom - content.height) * progress
+
+        fun applyPreview(canvas: Canvas) {
+            if (minScroll < 0f) {
+                canvas.clipRect(0f, viewTop * progress, content.width.toFloat(), clipBottom())
+            }
+            canvas.translate(0f, shift * progress)
+        }
 
         fun close(done: Runnable): Boolean {
             if (closing) return true
             closing = true
-            view.animate().alpha(0f).setDuration(150).setListener(object : AnimatorListenerAdapter() {
+            enterScale?.cancel()
+            val animation = view.animate().alpha(0f).setDuration(150)
+            if (SpringMotion.menuEnabled()) animation.setInterpolator(SpringMotion.CURVE)
+            animation.setListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) = done.run()
             }).start()
             return true
@@ -130,28 +156,51 @@ object MessageMenuPreviewHelper {
         private fun applyScroll(value: Float) {
             scroll = value
             shift = viewTop + scroll - originalTop
-            view.setMenuTranslation(scroll)
-            onChanged?.run()
+            updatePreview(progress)
+            content.invalidate()
         }
 
-        private lateinit var list: View
-        private var viewportTop = 0f
-        private var viewportBottom = 0f
-        private var placedMenuHeight = 0
-        private var replaces = 0
+        private val followViewport = ViewTreeObserver.OnPreDrawListener {
+            if (!closing && (list.width != viewportWidth || availableBottom() != viewportBottom)) view.requestLayout()
+            true
+        }
+
+        private fun availableBottom() = (content.height - insets.currentMaxBottomInset - dp(8f)).toFloat()
 
         fun show(
             window: ActionBarPopupWindow,
             list: View,
             content: View,
             viewportTop: Float,
-            viewportBottom: Float,
+            insets: WindowInsetsProvider,
         ) {
             this.content = content
             this.list = list
             this.viewportTop = viewportTop
-            this.viewportBottom = viewportBottom
+            this.insets = insets
+            if (popupLayout?.shownFromBottom == true) {
+                popupLayout.swipeBack?.let { pages ->
+                    pages.minimumHeight = 0
+                    pages.addOnSwipeBackProgressListener { layout, target, current ->
+                        if (target == 0f && current == 0f) {
+                            layout.minimumHeight = 0
+                        } else if (layout.minimumHeight == 0) {
+                            layout.minimumHeight = layout.measuredHeight
+                        }
+                    }
+                }
+            }
             place()
+            view.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(v: View) {
+                    content.viewTreeObserver.addOnPreDrawListener(followViewport)
+                }
+
+                override fun onViewDetachedFromWindow(v: View) {
+                    content.viewTreeObserver.takeIf { it.isAlive }?.removeOnPreDrawListener(followViewport)
+                    v.removeOnAttachStateChangeListener(this)
+                }
+            })
 
             window.setAnimationStyle(0)
             window.setAnimationEnabled(false)
@@ -159,14 +208,20 @@ object MessageMenuPreviewHelper {
             window.width = ViewGroup.LayoutParams.MATCH_PARENT
             window.height = ViewGroup.LayoutParams.MATCH_PARENT
             menu.alpha = 0f
-            menu.animate().alpha(1f).setDuration(180).start()
-        }
-
-        // entiny: the overlay laid the menu out taller than it was placed for, so place again or the last rows end up clipped
-        private fun onMenuSize(height: Int) {
-            if (replaces >= 2 || placedMenuHeight == 0 || Math.abs(height - placedMenuHeight) <= dp(1f)) return
-            replaces++
-            place()
+            val enter = menu.animate().alpha(1f).setDuration(180)
+            if (SpringMotion.menuEnabled()) {
+                enter.setInterpolator(SpringMotion.CURVE)
+                enterScale = ObjectAnimator.ofPropertyValuesHolder(
+                    menu,
+                    PropertyValuesHolder.ofFloat(View.SCALE_X, 0.94f, 1f),
+                    PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.94f, 1f),
+                ).apply {
+                    duration = 260L
+                    interpolator = SpringMotion.SPATIAL
+                    start()
+                }
+            }
+            enter.start()
         }
 
         // entiny: the info box under the menu is its last child, a capped menu takes the whole height and leaves the box clipped
@@ -183,9 +238,12 @@ object MessageMenuPreviewHelper {
         }
 
         private fun place() {
+            if (!::content.isInitialized) return
             val message = cell.messageObject
-            val location = IntArray(2)
-            val position = IntArray(2)
+            val oldScroll = scroll
+            val oldMinScroll = minScroll
+            viewportWidth = list.width
+            viewportBottom = availableBottom()
             content.getLocationOnScreen(location)
             list.getLocationOnScreen(position)
             val listLeft = (position[0] - location[0]).toFloat()
@@ -224,52 +282,43 @@ object MessageMenuPreviewHelper {
                 }
             }
 
-            var popupLayout: ActionBarPopupWindow.ActionBarPopupWindowLayout? = null
-            for (i in 0 until menu.childCount) {
-                val child = menu.getChildAt(i)
-                if (child is ActionBarPopupWindow.ActionBarPopupWindowLayout) {
-                    popupLayout = child
-                    child.swipeBack?.minimumHeight = 0
-                    (child.layoutParams as? ViewGroup.MarginLayoutParams)?.let {
-                        if (it.height != ViewGroup.LayoutParams.WRAP_CONTENT) it.height = ViewGroup.LayoutParams.WRAP_CONTENT
-                    }
-                }
+            if (card.layoutParams.height != ViewGroup.LayoutParams.WRAP_CONTENT) {
+                card.layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
+                card.forceLayout()
             }
             menu.setMaxHeight(Math.round(viewportBottom - viewportTop).coerceAtLeast(1))
             menu.inu_setMaxHeight(0)
-            val widthSpec = menuWidthSpec(list.width)
+            val widthSpec = menuWidthSpec(viewportWidth)
             val heightSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
             menu.measure(widthSpec, heightSpec)
             var menuWidth = menu.measuredWidth
             var menuHeight = menu.measuredHeight
 
             val reactionsHeight = if (reactions != null) {
-                view.measureReactions(Math.round(list.width - dp(12f).toFloat()))
+                view.measureReactions((viewportWidth - dp(12f)).coerceAtLeast(1))
             } else 0
             val reactionsInset = if (reactionsHeight > 0) reactionsHeight + dp(4f) else 0
 
-            val barBelow = reactionsInset > 0 && InuConfig.REACTION_BAR_BELOW.value
+            val barBelow = reactions?.isTop == true
             viewTop = viewportTop + if (barBelow) 0 else reactionsInset
             viewBottom = viewportBottom - if (barBelow) reactionsInset else 0
             val total = postHeight + menuHeight
-            val available = viewBottom - viewTop
-            val menuAbove = originalTop + total > viewBottom &&
+            val available = (viewBottom - viewTop).coerceAtLeast(1f)
+            val menuAbove = reactions == null && originalTop + total > viewBottom &&
                 originalTop - menuHeight >= viewTop &&
                 originalTop + postHeight <= viewBottom
 
             if (menuAbove) {
                 minScroll = 0f
-                clipTop = 0f
                 viewTop = originalTop
                 scroll = 0f
             } else if (total <= available) {
                 minScroll = 0f
-                clipTop = 0f
                 val columnTop = originalTop.coerceIn(viewTop, viewBottom - total)
                 viewTop = columnTop
                 scroll = 0f
             } else {
-                val minimumMenu = minOf(menuHeight, minMenuHeight)
+                val minimumMenu = minOf(menuHeight, dp(MIN_MENU_HEIGHT_DP) + measureInfoHeight(menu, widthSpec))
                 val previewBudget = (available - minimumMenu).coerceAtLeast(0f)
                 val visiblePost = minOf(postHeight, maxOf(available * 0.25f, dp(120f).toFloat()), previewBudget)
                 val room = Math.round(available - visiblePost).coerceAtLeast(1)
@@ -277,32 +326,28 @@ object MessageMenuPreviewHelper {
                     ChatHelper.moveQuickRowToTop()
                     menu.setMaxHeight(room)
                     reserveInfoBox(menu, room, widthSpec)
-                    menu.measure(widthSpec, heightSpec)
+                    menu.measure(widthSpec, View.MeasureSpec.makeMeasureSpec(room, View.MeasureSpec.AT_MOST))
                     menuWidth = menu.measuredWidth
                     menuHeight = menu.measuredHeight
                 }
-                minScroll = -(postHeight + menuHeight - available)
-                clipTop = viewTop
-                scroll = maxOf(minScroll, -(postHeight - visiblePost))
-            }
-            val swipeBack = popupLayout?.swipeBack
-            if (popupLayout != null && popupLayout.shownFromBottom && swipeBack != null) {
-                swipeBack.minimumHeight = swipeBack.measuredHeight
+                minScroll = minOf(0f, available - postHeight - menuHeight)
+                scroll = if (oldScroll > oldMinScroll) oldScroll.coerceIn(minScroll, 0f) else minScroll
             }
             shift = viewTop + scroll - originalTop
 
             val viewportLeft = listLeft + dp(6f)
-            val viewportRight = listLeft + list.width - dp(6f)
-            val card = menu.getChildAt(0)
+            val viewportRight = listLeft + viewportWidth - dp(6f)
             val menuLeft = (if (message.isOutOwner) postRight - menuWidth + card.paddingRight else postLeft - card.paddingLeft)
                 .coerceIn(viewportLeft - card.paddingLeft, maxOf(viewportLeft, viewportRight - menuWidth + card.paddingRight))
 
             view.setMenuPosition(
                 location[0] + Math.round(menuLeft),
-                location[1] + Math.round(if (menuAbove) viewTop - (if (barBelow) 0 else reactionsInset) - menuHeight else viewTop + postHeight),
-                menuWidth,
+                location[1] + Math.round(if (menuAbove) viewTop - menuHeight else viewTop + postHeight),
+                location[1] + Math.round(viewBottom),
             )
-            view.setMenuTranslation(scroll)
+            menu.pivotX = if (message.isOutOwner) (menuWidth - card.paddingRight).toFloat() else card.paddingLeft.toFloat()
+            menu.pivotY = if (menuAbove) menuHeight.toFloat() else 0f
+            updatePreview(progress)
             if (reactionsHeight > 0) {
                 val reactionsLeft = (if (message.isOutOwner) postRight - view.reactionsWidth else postLeft)
                     .coerceIn(viewportLeft, maxOf(viewportLeft, viewportRight - view.reactionsWidth))
@@ -311,12 +356,11 @@ object MessageMenuPreviewHelper {
                     location[1] + Math.round(
                         if (!barBelow) viewTop - reactionsHeight - dp(4f)
                         else if (minScroll < 0f) viewBottom + dp(4f)
-                        else viewTop + postHeight + (if (menuAbove) 0f else menuHeight.toFloat()) + dp(4f),
+                        else viewTop + postHeight + menuHeight + dp(4f),
                     ),
                 )
             }
-            placedMenuHeight = menuHeight
-            onChanged?.run()
+            content.invalidate()
         }
     }
 }

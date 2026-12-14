@@ -67,7 +67,7 @@ index f9d3fc2b08..fa475fe38b 100644
          if (chatActivityEnterView != null) {
              chatActivityEnterView.updateColors();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 4edbf401b2..1aa086d7b4 100644
+index 4edbf401b2..8a8a3a2b0f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 @@ -260,6 +260,9 @@ public class ChatActivityEnterView extends FrameLayout implements
@@ -376,11 +376,11 @@ index 4edbf401b2..1aa086d7b4 100644
 +                    if (isIosInputAppearance() && inu_glass.voice != null) {
 +                        desu.inugram.helpers.chat.IosInputGlass.drawCorner(canvas, inu_glass.voice, getMeasuredWidth(), getMeasuredHeight(), DEFAULT_HEIGHT, s * audioVideoSendButton.getAlpha(), audioVideoSendButton.getScaleX());
 +                    } else {
-+                        final float r = dpf2(19);
++                        final float r = dpf2(18);
 +                        paint.setColor(desu.inugram.helpers.chat.ActionButtonStyle.resolveBackgroundColor(resourcesProvider));
-+                        final float margin = dpf2(3);
-+                        final float height = dpf2(38);
-+                        final float width = dpf2(38);
++                        final float margin = dpf2(4);
++                        final float height = dpf2(36);
++                        final float width = dpf2(36);
 +                        backgroundRect.set(
 +                                getMeasuredWidth() - width - margin,
 +                                getMeasuredHeight() - height - margin,
@@ -1076,7 +1076,13 @@ index 4edbf401b2..1aa086d7b4 100644
                  canvas.drawRoundRect(backgroundRect, dp(RADIUS), dp(RADIUS), backgroundPaint);
              } else if (inu_isFilled()) {
                  canvas.drawCircle(getMeasuredWidth() - getMeasuredHeight() / 2f, getMeasuredHeight() / 2f, dp(RADIUS), backgroundPaint);
-@@ -20464,7 +20808,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -20459,12 +20803,12 @@ public class ChatActivityEnterView extends FrameLayout implements
+ 
+                 if (blurredBackgroundDrawable != null) {
+                     AndroidUtilities.rectTmp.round(AndroidUtilities.rectTmp2);
+-                    AndroidUtilities.rectTmp2.inset(-dp(7), -dp(7));
++                    AndroidUtilities.rectTmp2.inset(-dp(6), -dp(6));
+                     blurredBackgroundDrawable.setBounds(AndroidUtilities.rectTmp2);
                      blurredBackgroundDrawable.draw(canvas);
                  }
  
@@ -1155,15 +1161,21 @@ index 4edbf401b2..1aa086d7b4 100644
                  backgroundPaint.setColor(Theme.getColor(Theme.key_chat_messagePanelSend, resourcesProvider));
              } else if (shouldDrawBackground()) {
                  backgroundPaint.setColor(getFillColor());
-@@ -20726,7 +21104,7 @@ public class ChatActivityEnterView extends FrameLayout implements
-         private static final int RADIUS = 19;
+@@ -20723,11 +21101,11 @@ public class ChatActivityEnterView extends FrameLayout implements
+         /* * */
+ 
+         private final RectF backgroundRect = new RectF();
+-        private static final int RADIUS = 19;
++        private static final int RADIUS = 18;
  
          private void checkBackgroundRect() {
 -            final float margin = dpf2(3);
-+            final float margin = dpf2(3 + (DEFAULT_HEIGHT - 44) / 2f);
-             final float height = dpf2(38);
+-            final float height = dpf2(38);
++            final float margin = dpf2(4 + (DEFAULT_HEIGHT - 44) / 2f);
++            final float height = dpf2(36);
              final float width = lerp(
                  Math.max(height, dpf2(10 + 10) + priceText.getCurrentWidth()),
+                 height, sameWidthFactor);
 @@ -20915,7 +21293,8 @@ public class ChatActivityEnterView extends FrameLayout implements
              (animatorTopViewVisibility.getValue() ? 1 : 0):
              animatorTopViewVisibility.getFloatValue();
@@ -1235,6 +1247,18 @@ index fc617e8a6e..63420a1392 100644
          } else {
              TransitState transitState = getState(fromState, currentState);
              if (transitState == animatingState) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/color/BlurredBackgroundColorProviderThemed.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/color/BlurredBackgroundColorProviderThemed.java
+index 734ec4e713..4e04327cfd 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/color/BlurredBackgroundColorProviderThemed.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/color/BlurredBackgroundColorProviderThemed.java
+@@ -106,6 +106,7 @@ public class BlurredBackgroundColorProviderThemed implements BlurredBackgroundCo
+             strokeColorBottom = 0xFFFFFFFF;
+             shadowColor = 0x20000000; //0x19000000;
+         }
++        if (backgroundColorId == Theme.key_chat_messagePanelSend) strokeColorTop = strokeColorBottom = 0;
+     }
+ 
+     @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MessageSendPreview.java b/TMessagesProj/src/main/java/org/telegram/ui/MessageSendPreview.java
 index 66c114f15c..d98d84b4a4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MessageSendPreview.java

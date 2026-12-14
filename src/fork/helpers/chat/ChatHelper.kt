@@ -190,6 +190,8 @@ object ChatHelper {
     const val OPTION_BOOKMARK = 537
     const val OPTION_SELECT = 538
     const val OPTION_CONVERT_PRICES = 539
+    const val OPTION_POLL_PREVIEW = 540
+    const val OPTION_HIDE_SENDER = 541
 
     @JvmStatic
     fun timeAdditionsHash(msg: MessageObject?): Int = ChatMessageMetadata.timeAdditionsHash(msg)
@@ -230,7 +232,7 @@ object ChatHelper {
         val msgId = msg.id
         val isDeleted = DeletedMessagesHelper.isKept(msg.currentAccount, dialogId, msgId)
         if (isDeleted) return true
-        if (ReadTimeHelper.readAt(msg) != null) return true
+        if (ReadTimeHelper.readAt(msg) != null || ReadTimeHelper.isLoading(msg)) return true
         if (!InuConfig.SAVE_EDITED_MESSAGES.value) return false
         return EditHistoryHelper.isEdited(msg) || EditHistoryHelper.hasEditHistory(msg.currentAccount, dialogId, msgId)
     }
@@ -256,10 +258,24 @@ object ChatHelper {
             }
         }
 
-        val readAt = ReadTimeHelper.readAt(msg) ?: return false
-        val bulletins = if (parentFragment != null) BulletinFactory.of(parentFragment) else BulletinFactory.global()
-        val text = LocaleController.formatString(R.string.InuReadAt, LocaleController.formatDateTime(readAt.toLong(), true))
-        bulletins?.createSimpleBulletin(R.raw.info, text.replaceFirstChar { it.uppercase() })?.show()
+        fun showReadTime(readAt: Int) {
+            val bulletins = if (parentFragment != null) BulletinFactory.of(parentFragment) else BulletinFactory.global()
+            val text = LocaleController.formatString(R.string.InuReadAt, LocaleController.formatDateTime(readAt.toLong(), true))
+            bulletins?.createSimpleBulletin(R.raw.info, text.replaceFirstChar { it.uppercase() })?.show()
+        }
+        if (ReadTimeHelper.isLoading(msg)) {
+            val account = msg.currentAccount
+            val generation = InuHooks.slotGeneration(account)
+            org.telegram.messenger.MessagesStorage.getInstance(account).storageQueue.postRunnable {
+                AndroidUtilities.runOnUIThread {
+                    if (InuHooks.isCurrentSlot(account, generation) && cell.isAttachedToWindow && cell.messageObject === msg) {
+                        ReadTimeHelper.readAt(msg)?.let(::showReadTime)
+                    }
+                }
+            }
+        } else {
+            showReadTime(ReadTimeHelper.readAt(msg) ?: return false)
+        }
         return true
     }
 
@@ -443,6 +459,16 @@ object ChatHelper {
             icons.add(R.drawable.entiny_eye_off)
         }
 
+        if (BlockedMessagesHelper.isShadowBanEnabled() &&
+            isMenuItemEnabled(MessageMenuConfig.Item.HIDE_SENDER) &&
+            canShadowBanMessage(activity, selectedObject)
+        ) {
+            val hidden = BlockedMessagesHelper.isExtraHidden(activity.currentAccount, selectedObject.fromChatId)
+            items.add(LocaleController.getString(if (hidden) R.string.InuShadowUnbanUser else R.string.InuShadowBanUser))
+            options.add(OPTION_HIDE_SENDER)
+            icons.add(R.drawable.entiny_user_x)
+        }
+
         if (MessageMenuGestureHelper.opensOnLongPress() && isMenuItemEnabled(MessageMenuConfig.Item.SELECT) &&
             activity.inu_canSelectMessage(selectedObject)
         ) {
@@ -451,7 +477,9 @@ object ChatHelper {
             icons.add(R.drawable.msg_select)
         }
 
-        if (options.contains(ChatActivity.OPTION_FORWARD)) {
+        if (options.contains(ChatActivity.OPTION_FORWARD) &&
+            !(ForwardProHelper.enabled(ForwardProHelper.Entry.MENU) && InuConfig.FORWARD_PRO_SENDER.value)
+        ) {
             items.add(LocaleController.getString(R.string.InuForwardNoQuote))
             options.add(OPTION_FORWARD_NO_QUOTE)
             icons.add(R.drawable.msg_forward_noquote)
@@ -608,6 +636,14 @@ object ChatHelper {
             items.add(LocaleController.getString(R.string.CopyLink))
             options.add(ChatActivity.OPTION_COPY_LINK)
             icons.add(R.drawable.msg_link)
+        }
+
+        if (!activity.isInScheduleMode && activity.chatMode != ChatActivity.inu_MODE_ARCHIVE &&
+            selectedObject.dialogId == dialogId && PollPreview.available(selectedObject)
+        ) {
+            items.add(LocaleController.getString(R.string.InuPollPreview))
+            options.add(OPTION_POLL_PREVIEW)
+            icons.add(R.drawable.msg_stats)
         }
 
         items.add(LocaleController.getString(R.string.InuMessageDetails))
@@ -988,6 +1024,10 @@ object ChatHelper {
         if (option >= PluginActions.OPTION_BASE) return dispatchPluginItem(option)
         // #endif
         when (option) {
+            OPTION_POLL_PREVIEW -> {
+                PollPreview.open(activity, selectedObject)
+                return true
+            }
             OPTION_CONVERT_PRICES -> {
                 val canCopy = !activity.isPeerNoForwards &&
                     !RestrictedFeaturesHelper.noforwards(selectedObject.messageOwner)
@@ -1076,6 +1116,29 @@ object ChatHelper {
                 ) { BlockedMessagesHelper.unhideManually(activity.chatAdapter, messages) }.show()
             }
 
+            OPTION_HIDE_SENDER -> {
+                val senderId = selectedObject.fromChatId
+                if (senderId == 0L) return true
+                val account = activity.currentAccount
+                val name = peerDisplayName(account, senderId)
+                val wasHidden = BlockedMessagesHelper.isExtraHidden(account, senderId)
+                if (wasHidden) {
+                    BlockedMessagesHelper.removeExtraHidden(account, senderId)
+                    BulletinFactory.of(activity).createSimpleBulletin(
+                        R.raw.info,
+                        LocaleController.formatString(R.string.InuShadowBanRemoved, name),
+                        LocaleController.getString(R.string.Undo),
+                    ) { BlockedMessagesHelper.addExtraHidden(account, senderId) }.show()
+                } else {
+                    BlockedMessagesHelper.addExtraHidden(account, senderId)
+                    BulletinFactory.of(activity).createSimpleBulletin(
+                        R.raw.info,
+                        LocaleController.formatString(R.string.InuShadowBanAdded, name),
+                        LocaleController.getString(R.string.Undo),
+                    ) { BlockedMessagesHelper.removeExtraHidden(account, senderId) }.show()
+                }
+            }
+
             OPTION_SELECT -> activity.inu_selectMessage(selectedObject)
 
             OPTION_REPLY_IN -> {
@@ -1140,10 +1203,7 @@ object ChatHelper {
                 )
             }
 
-            OPTION_FORWARD_NO_QUOTE -> {
-                activity.processSelectedOption(ChatActivity.OPTION_FORWARD)
-                pendingHideAuthor = true
-            }
+            OPTION_FORWARD_NO_QUOTE -> forwardWithoutAuthor(activity, selectedObject, selectedObjectGroup)
 
             OPTION_REPLY_IN_DMS -> {
                 if (!replyInDms(activity, selectedObject)) {
@@ -2344,6 +2404,15 @@ object ChatHelper {
         return false
     }
 
+    private fun forwardWithoutAuthor(activity: ChatActivity, message: MessageObject, group: MessageObject.GroupedMessages?) {
+        if (ForwardProHelper.enabled(ForwardProHelper.Entry.MENU)) {
+            clearForwardFlags()
+            if (ForwardProHelper.open(activity, ForwardProHelper.Entry.MENU, group?.messages ?: listOf(message), true, null)) return
+        }
+        activity.processSelectedOption(ChatActivity.OPTION_FORWARD)
+        pendingHideAuthor = true
+    }
+
     @JvmStatic
     fun onMenuOptionLongClick(
         activity: ChatActivity,
@@ -2370,8 +2439,7 @@ object ChatHelper {
                 InuConfig.ForwardLongTapItem.OFF -> false
 
                 InuConfig.ForwardLongTapItem.WITHOUT_AUTHOR -> {
-                    activity.processSelectedOption(ChatActivity.OPTION_FORWARD)
-                    pendingHideAuthor = true
+                    forwardWithoutAuthor(activity, message, group)
                     true
                 }
 
@@ -2810,6 +2878,23 @@ object ChatHelper {
         fragment.getThemedPaint(Theme.key_paint_chatActionBackgroundSelected),
         fragment.getThemedPaint(Theme.key_paint_chatActionBackgroundDarken),
     )
+
+    private fun canShadowBanMessage(activity: ChatActivity, message: MessageObject): Boolean {
+        if (message.messageOwner == null || message.isForwardedChannelPost) return false
+        val senderId = message.fromChatId
+        if (senderId == 0L || senderId == activity.dialogId) return false
+        return senderId != UserConfig.getInstance(activity.currentAccount).clientUserId
+    }
+
+    private fun peerDisplayName(account: Int, peerId: Long): String {
+        val controller = MessagesController.getInstance(account)
+        val name = when {
+            peerId > 0 -> controller.getUser(peerId)?.let(UserObject::getUserName)
+            peerId < 0 -> controller.getChat(-peerId)?.title
+            else -> null
+        }
+        return if (name.isNullOrBlank()) "ID $peerId" else name
+    }
 
     private fun getFirstNameOrDefault(user: TLRPC.User?): String {
         if (user == null) return LocaleController.getString(R.string.AppName)

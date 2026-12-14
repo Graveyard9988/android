@@ -185,9 +185,7 @@ class InputBarPreviewCell(
                 it.draw(canvas)
             }
             rightBubbleDrawable?.let {
-                // entiny: match the stock circle's inset (drawn with radius -3dp below) so the send
-                // button doesn't visually grow when switching from stock to iOS appearance
-                val inset = AndroidUtilities.dp(3f)
+                val inset = AndroidUtilities.dp(4f)
                 it.setBounds(sendIconView.left + inset, sendIconView.top + inset, sendIconView.right - inset, sendIconView.bottom - inset)
                 it.draw(canvas)
             }
@@ -199,7 +197,7 @@ class InputBarPreviewCell(
             sendCirclePaint.color = ActionButtonStyle.resolveBackgroundColor(resourcesProvider)
             val sendCx = (sendIconView.left + sendIconView.right) / 2f
             val sendCy = (sendIconView.top + sendIconView.bottom) / 2f
-            canvas.drawCircle(sendCx, sendCy, (sendIconView.right - sendIconView.left) / 2f - AndroidUtilities.dp(3f), sendCirclePaint)
+            canvas.drawCircle(sendCx, sendCy, (sendIconView.right - sendIconView.left) / 2f - AndroidUtilities.dp(4f), sendCirclePaint)
         }
         super.dispatchDraw(canvas)
     }

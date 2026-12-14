@@ -113,26 +113,35 @@ a settings export posted in a chat may belong to someone else. do not reason fro
 
 ## 6. building on this windows machine
 
-**trap.** `cargo entiny gradle`, `bash ./gradlew` from powershell, or a release build with the default version.
+**trap.** running `cargo entiny gradle`, `bash ./gradlew`, or bare `./gradlew TMessagesProj_App:assembleRelease` directly inside `worktree/` without the external-engine host flags.
 
 **how it bites.**
 
-- `cargo entiny gradle` calls `gradlew.bat`, which `worktree/` does not have. it fails at once.
+- bare `./gradlew TMessagesProj_App:assembleRelease` builds with `inu.external.engines=false` — it bundles `libinu_native.so` (legacy monolithic inu-plugins-only APK) and omits the downloadable JS + Python engine bridge (`ExternalPythonHost`, `host.pro`, `INU_ENGINE_HOST_BUILD`, `INU_ENGINE_PUBLIC_KEY`). `engine/bridge/check_host_apk.py` rejects it.
+- running `prepare-host.ts --apply` directly in the main repo dirties `src/fork/InuHooks.kt`, `src/fork/helpers/plugins/PythonEngineBridge.kt`, and `worktree/` in a shared workspace (and `prepare-host.ts` blocks `--apply` outside `GITHUB_ACTIONS=true` for that reason).
+- `cargo entiny gradle` calls `gradlew.bat`, which `worktree/` does not have.
 - `bash` in powershell resolves to wsl, which has no distribution here, and exits with a wsl help text.
-- the release build takes about 9 minutes, with r8 on unless `INU_BUILD_TYPE=beta`.
+- the release build takes about 8–10 minutes (2–4 minutes incremental in a warm staging copy), with r8 on unless `INU_BUILD_TYPE=beta`.
 - the release `versionCode` is `YYYYMMDD * 100 + counter * 10`. a hand-picked code such as `2026111501` is lower than `2026111510`, so the in-app updater and `adb install -r` can treat it as a downgrade.
 
 **instead.**
 
+run the single-command wrapper (only when the user asks for a build):
+
 ```powershell
-$env:INU_BUILD = "<versionCode>"
-$env:ABI_FILTERS = "arm64-v8a"
-Set-Location worktree
-& "C:\Program Files\Git\bin\bash.exe" ./gradlew TMessagesProj_App:assembleRelease --console=plain
+cargo entiny build-apk --version-code <YYYYMMDDN0> [--host-build <40-hex>] [--beta] [--committed]
 ```
 
-- the apk lands in `TMessagesProj_App/build/outputs/apk/release/app.apk`. check it with `aapt2 dump badging` and `apksigner verify --print-certs` instead of installing blind.
-- file name for hand-built betas: `entinygram-beta-arm64-<base>-<versionCode>.apk`.
+what `cargo entiny build-apk` does automatically:
+
+1. runs `node engine/bridge/trust.mjs` and `python -B engine/bridge/check_inugram_boundary.py`.
+2. syncs `src/` + `worktree/` sources into the disposable `out/b/` staging checkout (preserving warm `build/`/`.gradle` caches, copying `engine/bridge/host.pro` → `out/b/tools/engine-packs/host.pro`) and applies `engine/bridge/prepare-host.ts` inside `out/b/` — never dirtying the shared root `src/` or `worktree/`.
+3. chooses `hostBuild` (`--host-build`, or `out/engine-validation/host.txt`, or current 40-char `HEAD` SHA) and reads `src/engine/public-key.spki`.
+   - for a published release commit, use the full 40-char Android commit SHA (and publish matching signed packs under `engines-<hostBuild>` on `entinyGram/engine`).
+   - for a local preview APK reusing an existing signed engine release (`gh release list --repo entinyGram/engine --limit 5`), pass that release's `hostBuild`; `build-apk` also checks link compatibility against its `extera-*.egengine` if present in `engine/out/full-<hostBuild>/`.
+4. builds `:TMessagesProj_App:assembleRelease` inside `out/b/worktree` via Git Bash with `-Pinu.external.engines=true`, `-Pinu.engine.hostBuild`, and `-Pinu.engine.publicKey`.
+5. verifies the APK with `engine/bridge/check_host_apk.py` (must report `Bridge present, no bundled engine`) and copies it to `out/entinygram-<track>-arm64-<base>-<versionCode>-<shortSha>.apk`.
+- verify `aapt2 dump badging` and `apksigner verify --print-certs` when checking signing/metadata.
 - a local build runs only when the user asks for it.
 
 ## 7. changing the stack and the tree together

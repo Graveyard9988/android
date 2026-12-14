@@ -3,6 +3,7 @@ package desu.inugram.ui
 import android.animation.ValueAnimator
 import android.content.Context
 import android.widget.FrameLayout
+import desu.inugram.helpers.theme.SpringMotion
 import org.telegram.ui.Components.CubicBezierInterpolator
 import kotlin.math.roundToInt
 
@@ -23,7 +24,7 @@ class ExpandableFrameLayout(context: Context) : FrameLayout(context) {
         }
         animator = ValueAnimator.ofFloat(progress, target).apply {
             duration = 280
-            interpolator = CubicBezierInterpolator.EASE_OUT_QUINT
+            interpolator = SpringMotion.select(CubicBezierInterpolator.EASE_OUT_QUINT)
             addUpdateListener { setProgress(it.animatedValue as Float) }
             start()
         }

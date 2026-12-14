@@ -18,6 +18,7 @@ import desu.inugram.InuConfig
 import desu.inugram.helpers.badges.BadgeRegistry
 import desu.inugram.helpers.dialogs.DrawerHelper
 import androidx.core.content.res.ResourcesCompat
+import desu.inugram.helpers.theme.SpringMotion
 import org.telegram.PhoneFormat.PhoneFormat
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.Emoji
@@ -309,7 +310,7 @@ class DrawerProfileCell(
     private fun setArrowState(animated: Boolean) {
         val rotation = if (accountsShown != expandsUp) 180.0f else 0.0f
         if (animated) {
-            arrowView.animate().rotation(rotation).setDuration(DrawerAccountsView.ANIMATION_DURATION).setInterpolator(DrawerAccountsView.ANIMATION_INTERPOLATOR).start()
+            arrowView.animate().rotation(rotation).setDuration(DrawerAccountsView.ANIMATION_DURATION).setInterpolator(SpringMotion.select(DrawerAccountsView.ANIMATION_INTERPOLATOR)).start()
         } else {
             arrowView.animate().cancel()
             arrowView.rotation = rotation
