@@ -225,10 +225,11 @@ class FontStackActivity : SettingsPageActivity() {
             warnings = emptyList()
             return
         }
-        val style = StackCoverage.style(primary, fallbacks)
+        val stack = StackCoverage(primary, fallbacks)
+        val style = stack.style()
         val needScripts = userScripts()
         Utilities.globalQueue.postRunnable {
-            val coverage = StackCoverage.scripts(primary, fallbacks) ?: emptySet()
+            val coverage = stack.scripts()
             val out = ArrayList<String>()
             // entiny: warn when font lacks regular face because normal text will render in bold or italic
             if (!style.regular) out.add(LocaleController.getString(R.string.InuFontStackWarnBoldOnly))

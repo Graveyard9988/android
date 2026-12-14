@@ -19,6 +19,7 @@ object ContactChangesHelper {
 
     @JvmStatic
     fun onUserChanged(account: Int, old: TLRPC.User?, new: TLRPC.User) {
+        if (!new.bot && !new.deleted && !new.self) desu.inugram.helpers.security.SavedLastSeen.record(account, new.id, new.status)
         if (!InuConfig.SAVE_USER_INFO.value || old == null || old === new || old is TLRPC.TL_userEmpty || new is TLRPC.TL_userEmpty) return
         val date = (System.currentTimeMillis() / 1000L).toInt()
         val changes = ArrayList<Triple<String, String?, String?>>()

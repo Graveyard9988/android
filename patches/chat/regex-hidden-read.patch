@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index da956bb037..c582c554f2 100644
+index 9fbc8e5bb1..0397c25702 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -3443,6 +3443,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -3445,6 +3445,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                          groupMessages = MessagesController.getInstance(currentAccount).dialogMessage.get(dialog.id);
                          message = groupMessages != null && groupMessages.size() > 0 ? groupMessages.get(0) : null;
                          lastUnreadState = message != null && message.isUnread();

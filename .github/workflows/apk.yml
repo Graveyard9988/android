@@ -28,11 +28,6 @@ on:
         required: false
         default: false
         type: boolean
-      build_plugins:
-        description: 'Also build an arm64 APK with plugins. Offered only to plugins builds by the in-app updater.'
-        required: false
-        default: false
-        type: boolean
 
 concurrency:
   group: build-apk-${{ github.ref }}
@@ -62,17 +57,10 @@ jobs:
         env:
           # Boolean input quirk: `== 'true'` never matches a real boolean, so accept both shapes.
           BUILD_ARM7: ${{ inputs.build_arm7 == true || inputs.build_arm7 == 'true' }}
-          BUILD_PLUGINS: ${{ inputs.build_plugins == true || inputs.build_plugins == 'true' }}
         run: |
-          legs=$(jq -cn '[{name:"arm64",worktree:"worktree-pluginless",abi:"arm64-v8a",apk:"apk-arm64",plugins:false}]')
+          legs=$(jq -cn '[{name:"arm64",abi:"arm64-v8a",apk:"apk-arm64"}]')
           if [ "$BUILD_ARM7" = 'true' ]; then
-            legs=$(jq -c '. + [{name:"arm7",worktree:"worktree-pluginless",abi:"armeabi-v7a",apk:"apk-arm7",plugins:false}]' <<< "$legs")
-          fi
-          if [ "$BUILD_PLUGINS" = 'true' ]; then
-            legs=$(jq -c '. + [{name:"plugins",worktree:"worktree",abi:"arm64-v8a",apk:"apk-plugins",plugins:true}]' <<< "$legs")
-            if [ "$BUILD_ARM7" = 'true' ]; then
-              legs=$(jq -c '. + [{name:"arm7-plugins",worktree:"worktree",abi:"armeabi-v7a",apk:"apk-arm7-plugins",plugins:true}]' <<< "$legs")
-            fi
+            legs=$(jq -c '. + [{name:"arm7",abi:"armeabi-v7a",apk:"apk-arm7"}]' <<< "$legs")
           fi
           echo "matrix={\"include\":$legs}" >> "$GITHUB_OUTPUT"
           printf '%s\n' "$legs"
@@ -146,14 +134,36 @@ jobs:
             ${{ runner.os }}-entiny-${{ hashFiles('tools/entiny/Cargo.lock') }}-
             ${{ runner.os }}-entiny-
 
-      - name: Set up worktree
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: entinyGram/engine
+          ref: 7aad5b7fc2290ea49b997efa772f50aae5b12ab9
+          path: engine
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /bridge/
+            /scanner/host/
+            /inugram/types/grants.json
+            /inugram/types/package.json
+            /exteragram/lib/
+            /exteragram/manifest/
+            /exteragram/overlay/strings/
+            /exteragram/overlay/res/drawable/inu_engine_*.xml
+            /exteragram/overlay/engine/java/de/robv/android/xposed/
+            /exteragram/overlay/src/fork/helpers/plugins/PythonEngineBridge.kt
+            /exteragram/overlay/src/fork/ui/settings/PythonGrantRow.kt
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.4.2
+
+      - name: Prepare the plugin bridge
         run: |
-          # Pluginless worktree for the stock-flavoured APKs, plugins worktree for the *_plugins ones.
-          if [ '${{ matrix.plugins }}' = 'true' ]; then
-            cargo entiny setup --ci
-          else
-            cargo entiny setup --ci --pluginless
-          fi
+          cargo entiny setup --ci
+          node engine/bridge/trust.mjs
+          python3 -B engine/bridge/check_inugram_boundary.py
+          bun engine/bridge/prepare-host.ts --apply --fetch
 
       - name: Write google-services.json
         env:
@@ -163,11 +173,8 @@ jobs:
             echo "::error::GOOGLE_SERVICES_JSON secret missing"
             exit 1
           fi
-          for dir in worktree-pluginless worktree; do
-            [ -d "$dir" ] || continue
-            printf '%s' "$GOOGLE_SERVICES_JSON" > "$dir/TMessagesProj/google-services.json"
-            printf '%s' "$GOOGLE_SERVICES_JSON" > "$dir/TMessagesProj_App/google-services.json"
-          done
+          printf '%s' "$GOOGLE_SERVICES_JSON" > worktree/TMessagesProj/google-services.json
+          printf '%s' "$GOOGLE_SERVICES_JSON" > worktree/TMessagesProj_App/google-services.json
 
       - name: Compute build info
         id: info
@@ -192,8 +199,8 @@ jobs:
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
         with:
           packages: >-
-            platforms;android-35
-            build-tools;35.0.0
+            platforms;android-36
+            build-tools;36.0.0
             cmake;3.31.6
             ndk;27.2.12479018
 
@@ -204,64 +211,17 @@ jobs:
           echo 'org.gradle.jvmargs=-Xmx8192m -Dfile.encoding=UTF-8 -XX:+UseParallelGC' >> ~/.gradle/gradle.properties
           echo 'android.native.buildOutput=verbose'                                   >> ~/.gradle/gradle.properties
 
-      # The plugin engine is Rust: rquickjs-sys runs bindgen, which needs libclang (the runner image ships only the
-      # clang drivers), and cargo-ndk drives the Android cross build.
-      - name: Install libclang
-        if: ${{ matrix.plugins }}
-        timeout-minutes: 10
-        env:
-          DEBIAN_FRONTEND: noninteractive
-        run: |
-          # the azure mirror sometimes stalls mid-download, so use the main archive and cap every attempt
-          sudo sed -i -E 's|^URIs: mirror\+file:/etc/apt/apt-mirrors.txt|URIs: http://archive.ubuntu.com/ubuntu/|' /etc/apt/sources.list.d/ubuntu.sources 2>/dev/null || true
-          sudo sed -i 's|azure.archive.ubuntu.com|archive.ubuntu.com|' /etc/apt/sources.list 2>/dev/null || true
-          APT_OPTS="-o Acquire::Retries=3 -o Acquire::http::Timeout=20"
-          ok=0
-          for i in 1 2 3; do
-            if sudo -E timeout 120 apt-get $APT_OPTS update -qq && sudo -E timeout 180 apt-get $APT_OPTS install -y --no-install-recommends libclang-dev; then
-              ok=1
-              break
-            fi
-            echo "apt attempt $i failed"
-            sleep 5
-          done
-          if [ "$ok" != 1 ]; then
-            echo "apt failed, falling back to the pip libclang wheel"
-            python3 -m pip install --user --break-system-packages libclang
-            echo "LIBCLANG_PATH=$(python3 -c 'import clang, os; print(os.path.join(os.path.dirname(clang.__file__), "native"))')" >> "$GITHUB_ENV"
-          fi
-
-      - name: Cache cargo
-        if: ${{ matrix.plugins }}
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            ~/.cargo/bin/cargo-ndk
-            src/native/target
-          key: ${{ runner.os }}-cargo-${{ matrix.name }}-${{ hashFiles('src/native/Cargo.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-cargo-${{ matrix.name }}-
-            ${{ runner.os }}-cargo-
-
-      - name: Install Android Rust toolchain
-        if: ${{ matrix.plugins }}
-        run: |
-          rustup target add aarch64-linux-android armv7-linux-androideabi
-          cargo install cargo-ndk --version 4.1.2 --locked --force
-
       # entiny: wallet-engine builds from source in every variant; run inside gram-wallet so the
       # targets land on the toolchain its rust-toolchain.toml pins, not the runner default
       - name: Install wallet engine Rust targets
-        working-directory: ${{ matrix.worktree }}/TMessagesProj/jni/gram-wallet
+        working-directory: worktree/TMessagesProj/jni/gram-wallet
         run: rustup target add aarch64-linux-android armv7-linux-androideabi
 
       - name: Reset ccache stats
         run: ccache -z
 
       - name: Build ${{ matrix.name }}
-        working-directory: ${{ matrix.worktree }}
+        working-directory: worktree
         env:
           COMMIT_ID: ${{ github.sha }}
           INU_BUILD: ${{ steps.info.outputs.ver-code }}
@@ -269,10 +229,14 @@ jobs:
           ABI_FILTERS: ${{ matrix.abi }}
           CCACHE_COMPILERCHECK: content
           CCACHE_SLOPPINESS: time_macros,file_macro,include_file_mtime,include_file_ctime,locale,system_headers
-          CCACHE_BASEDIR: ${{ github.workspace }}/${{ matrix.worktree }}
+          CCACHE_BASEDIR: ${{ github.workspace }}/worktree
         run: |
           # Pre-release and stable builds both compile the release buildType.
-          ./gradlew --no-daemon :TMessagesProj_App:assembleRelease
+          ENGINE_PUBLIC_KEY=$(cat ../src/engine/public-key.spki)
+          ./gradlew --no-daemon :TMessagesProj_App:assembleRelease \
+            -Pinu.external.engines=true -Pinu.engine.hostBuild="$COMMIT_ID" \
+            -Pinu.engine.publicKey="$ENGINE_PUBLIC_KEY"
+          python3 -B ../engine/bridge/check_host_apk.py TMessagesProj_App/build/outputs/apk/release/app.apk
           mkdir -p "$GITHUB_WORKSPACE/out"
           cp TMessagesProj_App/build/outputs/apk/release/app.apk "$GITHUB_WORKSPACE/out/${{ steps.info.outputs[matrix.apk] }}"
 
@@ -344,7 +308,6 @@ jobs:
           KEY_PASSWORD:      ${{ secrets.KEY_PASSWORD }}
         run: |
           apksigner=$ANDROID_HOME/build-tools/35.0.0/apksigner
-          # Signs whatever APKs the build jobs staged (arm64 alone, or any arm64/arm7/plugins combination).
           for apk in out/*.apk; do
             "$apksigner" sign \
               --ks "$RUNNER_TEMP/release.keystore" \
@@ -427,15 +390,6 @@ jobs:
             apk_files_json=$(jq -cn --arg f "$apk" '[{file:$f}]')
           fi
 
-          plugins=''
-          plugins_arm7=''
-          if [ '${{ inputs.build_plugins == true || inputs.build_plugins == 'true' }}' = 'true' ]; then
-            plugins='${{ steps.info.outputs.apk-plugins }}'
-            if [ "$build_arm7" = 'true' ]; then
-              plugins_arm7='${{ steps.info.outputs.apk-arm7-plugins }}'
-            fi
-          fi
-
           base="$LAST_UPLOADED_SHA"
           if [ -n "$base" ] && ! git cat-file -e "$base^{commit}" 2>/dev/null; then
             echo "::warning::last uploaded sha $base not in history, falling back"
@@ -458,9 +412,7 @@ jobs:
             --arg     commitSha    "$GITHUB_SHA"                            \
             --argjson commits      "$commits_json"                          \
             --arg     repo         "$GITHUB_REPOSITORY"                     \
-            --arg     plugins      "$plugins"                               \
-            --arg     pluginsArm7  "$plugins_arm7"                          \
-            '{verName:$verName,verCode:$verCode,appVerCode:$appVerCode,buildDate:$buildDate,base:$base,label:$label,track:$track,apkFiles:$apkFiles,pluginsApk:(if $plugins == "" then null else {file:$plugins} end),pluginsArm7Apk:(if $pluginsArm7 == "" then null else {file:$pluginsArm7} end),commitSha:$commitSha,commits:$commits,repo:$repo}' \
+            '{verName:$verName,verCode:$verCode,appVerCode:$appVerCode,buildDate:$buildDate,base:$base,label:$label,track:$track,apkFiles:$apkFiles,commitSha:$commitSha,commits:$commits,repo:$repo}' \
             > out/build-info.json
 
       - name: Generate release notes
@@ -517,32 +469,23 @@ jobs:
         run: |
           tag='${{ needs.meta.outputs.tag }}'
 
-          # English notes for GitHub, from changelogs/<buildDate>.md (full markdown).
-          notes_en=''
-          if [ -f "out/release-notes.json" ]; then
-            notes_en=$(jq -r '.md.en // empty' out/release-notes.json)
-          fi
-          if [ -n "$notes_en" ]; then
-            printf '%s' "$notes_en" > release_body.md
-          else
-            printf 'Release %s\n' "$tag" > release_body.md
-          fi
-
           # Pre-releases skip this step (see `if:` above).
           prev_tag=$(gh release list --exclude-pre-releases --limit 1 --json tagName -q '.[0].tagName' 2>/dev/null || echo "")
-          if [ -n "$prev_tag" ] && [ "$prev_tag" != "$tag" ]; then
-            printf '\n\n**Full Changelog**: https://github.com/%s/compare/%s...%s\n' \
-              "$GITHUB_REPOSITORY" "$prev_tag" "$tag" >> release_body.md
-          fi
 
           # Same compare link goes into the CI channel post (next step).
           echo "RELEASE_TAG=$tag"        >> "$GITHUB_ENV"
           echo "PREV_RELEASE_TAG=$prev_tag" >> "$GITHUB_ENV"
 
+          RELEASE_TAG="$tag" PREV_RELEASE_TAG="$prev_tag" \
+            cargo entiny release-github out > release_body.md
+
+          title=$(jq -r 'if (.base // "") != "" and (.label // "") != "" then "entinyGram \(.base) · \(.label)" else empty end' out/build-info.json)
+          title="${title:-$tag}"
+
           # out/*.apk is arm64 alone, or arm64 + arm7 when build_arm7 was on.
           gh release create "$tag" \
             --target "$GITHUB_SHA" \
-            --title  "$tag" \
+            --title  "$title" \
             --notes-file release_body.md \
             out/*.apk || \
           gh release upload "$tag" \
@@ -559,7 +502,6 @@ jobs:
           MTPROTO_SESSION:       ${{ secrets.MTPROTO_SESSION }}
           GH_VARS_TOKEN:         ${{ secrets.GH_VARS_TOKEN }}
           PRE_RELEASE:           ${{ inputs.prerelease }}
-          RICH_POST:             '1'
           RELEASE_COVER_URL:     ${{ inputs.release_cover_url }}
           GH_TOKEN:              ${{ github.token }}
         run: |

@@ -67,6 +67,13 @@ object UrlCleanerHelper {
         "||google.*/maps/\$removeparam=skid",
         "||x.com/*/status/\$removeparam=a",
         "||twitter.com/*/status/\$removeparam=a",
+        "\$removeparam=/^(s|cxt|refsrc|ref_src|ref_url)(=|\$)/i,domain=fxtwitter.com|vxtwitter.com|fixupx.com|fixvx.com",
+        ".com/*/status/\$removeparam=/^(t|a)(=|\$)/i,domain=fxtwitter.com|vxtwitter.com|fixupx.com|fixvx.com",
+        "\$removeparam=/^(si|feature|pp|ab_channel)(=|\$)/i,domain=youtube.com|youtu.be",
+        "||reddit.com^\$removeparam=/^rdt(=|\$)/i",
+        "\$removeparam=/^(xhs_share|xhsshare|app_platform|app_version|share_from_user_hidden|type|author_share|xsec_source)(=|\$)/i,domain=xiaohongshu.com|xhslink.com",
+        "@@||xiaohongshu.com/search_result*\$removeparam=/^type(=|\$)/i",
+        "\$removeparam=/^(from|wm)(=|\$)/i,domain=weibo.com|weibo.cn",
         "||ozon.ru^\$removeparam=/^(from|perehod|sh|short)=/",
     )
     private val REDIRECT_HOSTS = setOf("vm.tiktok.com", "vt.tiktok.com", "on.soundcloud.com", "share.google", "pin.it", "spotify.link", "maps.app.goo.gl")

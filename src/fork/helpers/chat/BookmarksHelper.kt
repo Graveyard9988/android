@@ -72,19 +72,44 @@ object BookmarksHelper {
             } else {
                 set.removeAll(ids.toSet())
             }
-        }
-        storage.storageQueue.postRunnable {
-            if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
-            val db = storage.database ?: return@postRunnable
-            if (adding) InuDatabaseHelper.addBookmarks(db, dialogId, ids) else InuDatabaseHelper.removeBookmarks(db, dialogId, ids)
+            storage.storageQueue.postRunnable {
+                if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
+                val db = storage.database ?: return@postRunnable
+                if (adding) InuDatabaseHelper.addBookmarks(db, dialogId, ids) else InuDatabaseHelper.removeBookmarks(db, dialogId, ids)
+            }
         }
         return if (adding) Result.ADDED else Result.REMOVED
     }
 
     @JvmStatic
     fun remove(account: Int, dialogId: Long, msgId: Int) {
-        if (!InuHooks.requireSlotReady(account)) return
-        if (isBookmarked(account, dialogId, msgId)) toggle(account, dialogId, listOf(msgId))
+        removeExisting(account, dialogId, msgId)
+    }
+
+    internal fun removeForChat(account: Int, dialogId: Long): Boolean =
+        removeExisting(account, dialogId, null)
+
+    private fun removeExisting(account: Int, dialogId: Long, msgId: Int?): Boolean {
+        val generation = InuHooks.slotGeneration(account)
+        if (!InuHooks.requireSlotReady(account)) return false
+        val storage = MessagesStorage.getInstance(account) ?: return true
+        synchronized(cache) {
+            if (!InuHooks.isCurrentSlot(account, generation)) return false
+            val set = cache.get(account)?.get(dialogId) ?: return true
+            val ids = when {
+                msgId == null -> set.filter { it != 0 }
+                msgId != 0 && msgId in set -> listOf(msgId)
+                else -> return true
+            }
+            if (ids.isEmpty()) return true
+            for (id in ids) set.remove(id)
+            storage.storageQueue.postRunnable {
+                if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
+                val db = storage.database ?: return@postRunnable
+                InuDatabaseHelper.removeBookmarks(db, dialogId, ids)
+            }
+        }
+        return true
     }
 
     @JvmStatic
@@ -95,9 +120,9 @@ object BookmarksHelper {
         synchronized(cache) {
             if (!InuHooks.isCurrentSlot(account, generation)) return
             cache.get(account)?.clear()
-        }
-        storage.storageQueue.postRunnable {
-            if (InuHooks.isCurrentSlot(account, generation)) storage.database?.let { InuDatabaseHelper.clearBookmarks(it) }
+            storage.storageQueue.postRunnable {
+                if (InuHooks.isCurrentSlot(account, generation)) storage.database?.let { InuDatabaseHelper.clearBookmarks(it) }
+            }
         }
     }
 }

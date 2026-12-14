@@ -12,7 +12,7 @@ import java.net.InetSocketAddress
 import java.net.Proxy
 import java.net.Socket
 import java.security.SecureRandom
-import javax.net.ssl.HttpsURLConnection
+import java.security.MessageDigest
 import javax.net.ssl.SSLSocket
 import javax.net.ssl.SSLSocketFactory
 
@@ -27,14 +27,14 @@ class WsClient private constructor(private val socket: SSLSocket) : Closeable {
     fun send(payload: ByteArray) = writeFrame(OP_BINARY, payload)
 
     fun receive(): ByteArray? {
-        val message = ByteArrayOutputStream()
+        var message: ByteArrayOutputStream? = null
         while (true) {
             val b0 = input.readUnsignedByte()
             val b1 = input.readUnsignedByte()
             var len = (b1 and 0x7f).toLong()
             if (len == 126L) len = input.readUnsignedShort().toLong()
             else if (len == 127L) len = input.readLong()
-            if (len < 0 || len > MAX_FRAME) throw IOException("ws frame too large: $len")
+            if (len < 0 || len > MAX_FRAME - (message?.size() ?: 0)) throw IOException("ws message too large")
             val mask = if (b1 and 0x80 != 0) ByteArray(4).also { input.readFully(it) } else null
             val data = ByteArray(len.toInt())
             input.readFully(data)
@@ -43,10 +43,15 @@ class WsClient private constructor(private val socket: SSLSocket) : Closeable {
                 OP_CLOSE -> return null
                 OP_PING -> writeFrame(OP_PONG, data)
                 OP_PONG -> {}
-                else -> {
-                    message.write(data)
-                    if (b0 and 0x80 != 0) return message.toByteArray()
+                OP_BINARY, 0 -> {
+                    if ((b0 and 0x0f == OP_BINARY) != (message == null)) throw IOException("ws fragment sequence")
+                    val last = b0 and 0x80 != 0
+                    if (last && message == null) return data
+                    val buffer = message ?: ByteArrayOutputStream().also { message = it }
+                    buffer.write(data)
+                    if (last) return buffer.toByteArray()
                 }
+                else -> throw IOException("unexpected ws opcode")
             }
         }
     }
@@ -110,13 +115,16 @@ class WsClient private constructor(private val socket: SSLSocket) : Closeable {
                 }
                 throw t
             }
-            val ssl = (SSLSocketFactory.getDefault() as SSLSocketFactory).createSocket(raw, host, 443, true) as SSLSocket
+            val ssl = try {
+                (SSLSocketFactory.getDefault() as SSLSocketFactory).createSocket(raw, host, 443, true) as SSLSocket
+            } catch (t: Throwable) {
+                raw.close()
+                throw t
+            }
             try {
                 ssl.soTimeout = handshakeTimeoutMs
+                ssl.sslParameters = ssl.sslParameters.apply { endpointIdentificationAlgorithm = "HTTPS" }
                 ssl.startHandshake()
-                if (!HttpsURLConnection.getDefaultHostnameVerifier().verify(host, ssl.session)) {
-                    throw IOException("ws hostname mismatch: $host")
-                }
                 val key = Base64.encodeToString(ByteArray(16).also { random.nextBytes(it) }, Base64.NO_WRAP)
                 val request = "GET $path HTTP/1.1\r\n" +
                     "Host: $host\r\n" +
@@ -130,8 +138,7 @@ class WsClient private constructor(private val socket: SSLSocket) : Closeable {
                 ssl.outputStream.write(request.toByteArray(Charsets.ISO_8859_1))
                 ssl.outputStream.flush()
                 val client = WsClient(ssl)
-                val status = client.readHeaders()
-                if (!status.startsWith("HTTP/1.1 101")) throw IOException("ws upgrade refused: $status")
+                client.readHeaders(key)
                 ssl.soTimeout = 0
                 return client
             } catch (t: Throwable) {
@@ -144,20 +151,41 @@ class WsClient private constructor(private val socket: SSLSocket) : Closeable {
         }
     }
 
-    private fun readHeaders(): String {
+    private fun readHeaders(key: String) {
         val sb = StringBuilder()
         var status: String? = null
-        while (true) {
+        var accept: String? = null
+        var upgraded = false
+        var connection = false
+        repeat(32768) {
             val c = input.read()
             if (c < 0) throw IOException("ws closed during handshake")
             if (c == '\n'.code) {
                 val line = sb.toString().trimEnd('\r')
                 sb.setLength(0)
-                if (status == null) status = line else if (line.isEmpty()) return status
+                if (status == null) {
+                    if (line != "HTTP/1.1 101" && !line.startsWith("HTTP/1.1 101 ")) {
+                        throw IOException("ws upgrade refused: ${line.take(32)}")
+                    }
+                    status = line
+                } else if (line.isEmpty()) {
+                    val digest = MessageDigest.getInstance("SHA-1").digest((key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").toByteArray())
+                    if (!upgraded || !connection || accept != Base64.encodeToString(digest, Base64.NO_WRAP)) throw IOException("invalid ws upgrade")
+                    return
+                } else {
+                    val value = line.substringAfter(':').trim()
+                    when (line.substringBefore(':').lowercase()) {
+                        "sec-websocket-accept" -> accept = value
+                        "upgrade" -> upgraded = value.equals("websocket", true)
+                        "connection" -> connection = value.split(',').any { it.trim().equals("upgrade", true) }
+                        "sec-websocket-protocol" -> if (value != "binary") throw IOException("unexpected ws protocol")
+                    }
+                }
             } else {
                 sb.append(c.toChar())
                 if (sb.length > 8192) throw IOException("ws header too long")
             }
         }
+        throw IOException("ws headers too large")
     }
 }

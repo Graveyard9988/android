@@ -8,6 +8,7 @@ import desu.inugram.InuConfig
 import desu.inugram.helpers.InuPrefs
 import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.ReleaseDefaultsFreeze
+import desu.inugram.helpers.archive.ArchiveQuota
 import desu.inugram.ui.settings.SettingsImportConfirmSheet
 import org.json.JSONArray
 import org.json.JSONObject
@@ -283,8 +284,8 @@ object SettingsBackupHelper {
     }
 
     private fun isValidInuValue(key: String, value: Any): Boolean = when (key) {
-        InuConfig.DELETED_MESSAGES_TTL.key,
-        InuConfig.ARCHIVE_MEDIA_QUOTA_GB.key -> value is Int && value >= 0
+        InuConfig.DELETED_MESSAGES_TTL.key -> value is Int && value >= 0
+        InuConfig.ARCHIVE_MEDIA_QUOTA_GB.key -> value is Int && value >= ArchiveQuota.PAUSE
         else -> true
     }
 
@@ -350,7 +351,7 @@ object SettingsBackupHelper {
     }
 
     private fun isStricterLimit(current: Int, incoming: Int): Boolean =
-        incoming > 0 && (current == 0 || incoming < current)
+        incoming > 0 && (current <= 0 || incoming < current)
 
     private fun detectStricterArchive(
         inuPuts: Map<String, Any>,
@@ -703,9 +704,7 @@ object SettingsBackupHelper {
         else -> LocaleController.formatPluralString("Days", days)
     }
 
-    private fun formatQuota(gb: Int): String =
-        if (gb <= 0) LocaleController.getString(R.string.InuArchiveQuotaOff)
-        else AndroidUtilities.formatFileSize(gb.toLong() * 1024L * 1024L * 1024L)
+    private fun formatQuota(gb: Int): String = ArchiveQuota.label(gb)
 
     private fun applyPlanAndPromptRestart(fragment: BaseFragment, plan: ImportPlan) {
         if (fragment.isFinished || fragment.parentActivity == null) return

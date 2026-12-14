@@ -48,8 +48,10 @@ class SliderCell(
         snapProgress = step?.let { s -> { p -> snapProgress(p, s) } },
         tickSteps = tickSteps,
     ).apply {
-        onProgressChanged = {
-            setValue(min + it * (max - min), syncSlider = false)
+        onProgressChanged = { progress ->
+            val raw = min + progress * (max - min)
+            // entiny: an uneven last step can be clipped to the endpoint instead of a tick.
+            setValue(if (progress > 0f && progress < 1f) snap(raw) else raw, syncSlider = false)
         }
         onFinished = { onReleased?.invoke(value) }
         setProgress((value - min) / (max - min))

@@ -12,9 +12,13 @@ import desu.inugram.InuConfig
 import desu.inugram.helpers.plugins.telegram.PluginMessageFilters
 import desu.inugram.helpers.plugins.telegram.PluginTextEntities
 // #endif
+import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.ChatObject
+import org.telegram.messenger.FileLog
 import org.telegram.messenger.MessageObject
 import java.util.concurrent.ConcurrentHashMap
 import org.telegram.messenger.MessagesController
+import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.TLRPC
@@ -52,6 +56,20 @@ object BlockedMessagesHelper {
 
     fun isExtraHidden(account: Int, dialogId: Long): Boolean = getExtraHidden(account).contains(dialogId)
 
+    fun addExtraHidden(account: Int, dialogId: Long): Boolean {
+        val set = HashSet(getExtraHidden(account))
+        if (!set.add(dialogId)) return false
+        setExtraHidden(account, set)
+        return true
+    }
+
+    fun removeExtraHidden(account: Int, dialogId: Long): Boolean {
+        val set = HashSet(getExtraHidden(account))
+        if (!set.remove(dialogId)) return false
+        setExtraHidden(account, set)
+        return true
+    }
+
     fun toggleExtraHidden(account: Int, dialogId: Long): Boolean {
         val set = HashSet(getExtraHidden(account))
         val added = set.add(dialogId)
@@ -61,18 +79,21 @@ object BlockedMessagesHelper {
     }
 
     @JvmStatic
+    fun isShadowBanEnabled(): Boolean = InuConfig.SHADOW_BAN.value
+
+    @JvmStatic
     fun isEnabled(): Boolean {
         return InuConfig.BLOCKED_MESSAGES_MODE.value != InuConfig.BlockedMessagesModeItem.OFF
     }
 
     @JvmStatic
     fun isHideMode(): Boolean {
-        return isBlockedHideMode() || isPluginFiltering()
+        return isBlockedHideMode() || isShadowBanEnabled() || isPluginFiltering()
     }
 
     fun hasFiltered(messages: List<MessageObject>): Boolean {
-        if (!isEnabled() && !isPluginFiltering() && !RegexFilterHelper.isEnabled()) return false
-        return messages.any { shouldSpoil(it) || TextCleanerHelper.getRewrite(it) != null }
+        if (!isEnabled() && !isShadowBanEnabled() && !isPluginFiltering() && !RegexFilterHelper.isEnabled()) return false
+        return messages.any { shouldHide(it) || shouldSpoil(it) || TextCleanerHelper.getRewrite(it) != null }
     }
 
     fun isRevealed(account: Int, dialogId: Long): Boolean = revealed.isNotEmpty() && Pair(account, dialogId) in revealed
@@ -169,6 +190,7 @@ object BlockedMessagesHelper {
         // #if PLUGINS
         if (PluginMessageFilters.getVerdict(messageObject)?.hide == true) return true
         // #endif
+        if (isShadowBanEnabled() && isShadowBannedMessage(messageObject)) return true
         if (isBlockedHideMode() && isBlockedMessage(messageObject)) return true
         if (RegexFilterHelper.isEnabled() && RegexFilterHelper.getMode() == InuConfig.RegexFilterModeItem.HIDE) {
             if (isRegexFilteredMessage(messageObject)) return true
@@ -278,7 +300,8 @@ object BlockedMessagesHelper {
             (if (InuConfig.HIDE_GIFT_CARDS_IN_CHAT.value) 4 else 0) or
             (if (InuConfig.HIDE_GIVEAWAYS.value) 8 else 0) or
             (if (InuConfig.HIDE_CHANNEL_RECOMMENDATIONS.value) 16 else 0) or
-            (if (InuConfig.REGEX_FILTER_HIDE_REPLIES.value) 32 else 0)
+            (if (InuConfig.REGEX_FILTER_HIDE_REPLIES.value) 32 else 0) or
+            (if (isShadowBanEnabled()) 64 else 0)
 
     private fun stateFor(adapter: ChatActivity.ChatActivityAdapter, account: Int): VisibleState {
         val states = visibleStates ?: java.util.WeakHashMap<ChatActivity.ChatActivityAdapter, VisibleState>().also {
@@ -315,6 +338,7 @@ object BlockedMessagesHelper {
         }
         val prefix = "$account:"
         synchronized(lastVisible) { lastVisible.keys.removeAll { it.startsWith(prefix) } }
+        previewLookups.keys.removeAll { it.startsWith(prefix) }
         invalidateVisible()
     }
 
@@ -374,17 +398,104 @@ object BlockedMessagesHelper {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, MessageObject>?) = size > 300
     }
 
-    // entiny: dialog list keeps only the newest message, so remember the last unfiltered one per dialog
+    private class PreviewLookup(val messageId: Int, val rulesVersion: Int) {
+        var completed = false
+        val callbacks = LinkedHashSet<Runnable>()
+    }
+
+    private val previewLookups = object : LinkedHashMap<String, PreviewLookup>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, PreviewLookup>?) = size > 300
+    }
+
     @JvmStatic
-    fun dialogPreviewMessage(message: MessageObject?): MessageObject? {
+    fun dialogPreviewMessage(message: MessageObject?, onPreviewLoaded: Runnable): MessageObject? {
         if (message == null || message.isDateObject || !hasHideFilter()) return message
         val key = manualKey(message)
-        synchronized(lastVisible) {
-            if (!shouldHide(message)) {
-                lastVisible[key] = message
-                return message
+        if (!shouldHide(message)) {
+            synchronized(lastVisible) { lastVisible[key] = message }
+            return message
+        }
+        val cached = synchronized(lastVisible) { lastVisible[key] }?.takeUnless(::shouldHide)
+        if (message.id <= 0 || message.dialogId >= 0L ||
+            !ChatObject.isChannelAndNotMegaGroup(-message.dialogId, message.currentAccount) ||
+            !RegexFilterHelper.isEnabled() || RegexFilterHelper.getMode() != InuConfig.RegexFilterModeItem.HIDE ||
+            !RegexFilterHelper.isMessageFiltered(message)
+        ) return cached ?: message
+
+        val version = RegexFilterHelper.cleanVersion
+        val previous = previewLookups[key]
+        if (previous?.messageId == message.id && previous.rulesVersion == version) {
+            if (!previous.completed) previous.callbacks.add(onPreviewLoaded)
+        } else {
+            val lookup = PreviewLookup(message.id, version)
+            lookup.callbacks.add(onPreviewLoaded)
+            previewLookups[key] = lookup
+            loadChannelPreview(message, key, lookup)
+        }
+        return cached?.takeIf { it.id < message.id && (message.groupId == 0L || it.groupId != message.groupId) }
+    }
+
+    private fun loadChannelPreview(top: MessageObject, key: String, lookup: PreviewLookup) {
+        val account = top.currentAccount
+        val dialogId = top.dialogId
+        val storage = MessagesStorage.getInstance(account)
+        val selfId = UserConfig.getInstance(account).getClientUserId()
+        storage.storageQueue.postRunnable {
+            val candidates = ArrayList<TLRPC.Message>()
+            try {
+                val cursor = storage.getDatabase().queryFinalized(
+                    "SELECT data, mid, date FROM messages_v2 WHERE uid = ? AND mid > 0 AND mid < ? ORDER BY mid DESC LIMIT 100",
+                    dialogId, lookup.messageId,
+                )
+                try {
+                    while (cursor.next()) {
+                        val data = cursor.byteBufferValue(0) ?: continue
+                        val message = try {
+                            TLRPC.Message.TLdeserialize(data, data.readInt32(false), false)?.also {
+                                it.readAttachPath(data, selfId)
+                            }
+                        } finally {
+                            data.reuse()
+                        }
+                        if (message == null || message is TLRPC.TL_messageEmpty) continue
+                        message.id = cursor.intValue(1)
+                        message.date = cursor.intValue(2)
+                        message.dialog_id = dialogId
+                        candidates.add(message)
+                    }
+                } finally {
+                    cursor.dispose()
+                }
+            } catch (e: Exception) {
+                FileLog.e(e)
             }
-            return lastVisible[key] ?: message
+            AndroidUtilities.runOnUIThread {
+                if (previewLookups[key] !== lookup) return@runOnUIThread
+                lookup.completed = true
+                val callbacks = lookup.callbacks.toList()
+                lookup.callbacks.clear()
+                if (lookup.rulesVersion != RegexFilterHelper.cleanVersion || !shouldHide(top)) {
+                    callbacks.forEach(Runnable::run)
+                    return@runOnUIThread
+                }
+
+                val hiddenGroups = HashSet<Long>()
+                if (top.groupId != 0L) hiddenGroups.add(top.groupId)
+                val visible = candidates.mapNotNull { candidate ->
+                    val message = MessageObject(account, candidate, false, true)
+                    if (!shouldHide(message)) return@mapNotNull message
+                    if (message.groupId != 0L) hiddenGroups.add(message.groupId)
+                    null
+                }.firstOrNull { it.groupId !in hiddenGroups }
+                val cached = synchronized(lastVisible) { lastVisible[key] }
+                val validCache = cached?.takeIf { it.id < top.id && it.groupId !in hiddenGroups && !shouldHide(it) }
+                if (visible != null && (validCache == null || visible.id > validCache.id)) {
+                    synchronized(lastVisible) { lastVisible[key] = visible }
+                } else if (validCache == null && cached != null && cached.id < top.id) {
+                    synchronized(lastVisible) { lastVisible.remove(key) }
+                }
+                callbacks.forEach(Runnable::run)
+            }
         }
     }
 
@@ -510,6 +621,30 @@ object BlockedMessagesHelper {
             if (shouldHide(group.messages[i])) return null
         }
         return group
+    }
+
+    private fun isShadowBannedMessage(messageObject: MessageObject?): Boolean {
+        if (messageObject?.messageOwner == null || messageObject.storyItem != null) return false
+        if (messageObject.isForwardedChannelPost) return false
+        val hidden = getExtraHidden(messageObject.currentAccount)
+        if (hidden.isEmpty()) return false
+        val from = messageObject.fromChatId
+        if (from != 0L && from != messageObject.dialogId && from in hidden) return true
+        if (InuConfig.BLOCKED_MESSAGES_HIDE_REPLIES.value && !messageObject.isOutOwner() && isReplyToHidden(messageObject, hidden)) return true
+        val forwardedFrom = messageObject.messageOwner.fwd_from?.from_id ?: return false
+        val fwdId = MessageObject.getPeerId(forwardedFrom)
+        return fwdId != 0L && fwdId != messageObject.dialogId && fwdId in hidden
+    }
+
+    private fun isReplyToHidden(messageObject: MessageObject, hidden: Set<Long>): Boolean {
+        val reply = messageObject.replyMessageObject
+        if (reply != null && reply.messageOwner != null && reply.messageOwner !is TLRPC.TL_messageEmpty) {
+            val from = reply.fromChatId
+            if (from != 0L && from != messageObject.dialogId && from in hidden) return true
+        }
+        val from = messageObject.messageOwner.reply_to?.reply_from?.from_id ?: return false
+        val peerId = MessageObject.getPeerId(from)
+        return peerId != 0L && peerId != messageObject.dialogId && peerId in hidden
     }
 
     private fun isBlockedMessage(messageObject: MessageObject?): Boolean {

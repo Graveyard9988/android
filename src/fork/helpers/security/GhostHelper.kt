@@ -160,7 +160,7 @@ object GhostHelper {
     // ellipsize/measure pass in DialogCell absorbs it without touching its badge-reservation math
     @JvmStatic
     fun applyDialogListGhost(name: CharSequence?, dialogId: Long): CharSequence? {
-        if (name == null || dialogId == 0L || InuConfig.GHOST_HIDE_APP_BAR_ICON.value || !isHidingActivityForDialog(dialogId)) return name
+        if (name == null || dialogId == 0L || InuConfig.GHOST_HIDE_DIALOG_LIST_ICON.value || !isHidingActivityForDialog(dialogId)) return name
         val ssb = SpannableStringBuilder("  ").append(name)
         val span = ColoredImageSpan(R.drawable.inu_ghost_filled, ColoredImageSpan.ALIGN_CENTER).apply {
             setSize(AndroidUtilities.dp(15f))

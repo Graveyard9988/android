@@ -22,21 +22,20 @@ object FolderIconPicker {
     @JvmStatic
     fun pick(fragment: BaseFragment, filter: MessagesController.DialogFilter, onPicked: Runnable?) {
         val context = fragment.parentActivity ?: return
-        val choices = FolderHelper.getIconChoices()
         val selectedEmoticon = filter.inu_emoticon?.replace("\uFE0F", "")
         val cellSize = AndroidUtilities.dp(48f)
         val iconSize = AndroidUtilities.dp(28f)
 
         lateinit var dialog: AlertDialog
-        val grid = LinearLayout(context)
-        grid.orientation = LinearLayout.VERTICAL
-        val padding = AndroidUtilities.dp(12f)
-        grid.setPadding(padding, padding / 2, padding, 0)
+        val grid = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            val padding = AndroidUtilities.dp(12f)
+            setPadding(padding, padding / 2, padding, 0)
+        }
+        val margin = AndroidUtilities.dp(2f)
 
-        var row: LinearLayout? = null
-        choices.forEachIndexed { index, choice ->
-            val emoticon = choice.first
-            val iconRes = choice.second
+        lateinit var row: LinearLayout
+        FolderHelper.iconChoices.forEachIndexed { index, (emoticon, iconRes) ->
             if (index % COLUMNS == 0) {
                 row = LinearLayout(context).apply {
                     orientation = LinearLayout.HORIZONTAL
@@ -52,10 +51,9 @@ object FolderIconPicker {
             }
             cell.addView(image, FrameLayout.LayoutParams(iconSize, iconSize, Gravity.CENTER))
             // entiny: fixed square size -- weight-based width stretched cells wider than tall, turning the OVAL selection ring into an ellipse
-            val params = LinearLayout.LayoutParams(cellSize, cellSize)
-            val margin = AndroidUtilities.dp(2f)
-            params.setMargins(margin, margin, margin, margin)
-            cell.layoutParams = params
+            cell.layoutParams = LinearLayout.LayoutParams(cellSize, cellSize).apply {
+                setMargins(margin, margin, margin, margin)
+            }
             if (emoticon == selectedEmoticon) {
                 cell.background = GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
@@ -67,7 +65,7 @@ object FolderIconPicker {
                 dialog.dismiss()
                 onPicked?.run()
             }
-            row?.addView(cell)
+            row.addView(cell)
         }
 
         dialog = AlertDialog.Builder(context)

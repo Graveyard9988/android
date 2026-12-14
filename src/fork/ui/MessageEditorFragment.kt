@@ -45,6 +45,7 @@ class MessageEditorFragment(
     private val items: List<Item>,
     private val titleRes: Int,
     private val compareFormatting: Boolean = false,
+    private val maxEditorLines: Int? = null,
     private val onResult: (Map<Int, CharSequence>?) -> Unit,
 ) : BaseFragment() {
 
@@ -61,6 +62,7 @@ class MessageEditorFragment(
     private val texts = items.map { it.initial }.toMutableList()
     private var selected = items.indexOfFirst { it.editable }.coerceAtLeast(0)
     private var finished = false
+    private var pendingResult: Map<Int, CharSequence>? = null
     private var expanded = !multi
     private var editor: EditTextCaption? = null
     private var previewHolder: FrameLayout? = null
@@ -138,7 +140,8 @@ class MessageEditorFragment(
         super.onFragmentDestroy()
         if (!finished) {
             finished = true
-            onResult(null)
+            val result = pendingResult
+            AndroidUtilities.runOnUIThread { onResult(result) }
         }
     }
 
@@ -178,21 +181,21 @@ class MessageEditorFragment(
     }
 
     private fun done() {
-        if (hasEmptyText()) return
-        finished = true
+        if (pendingResult != null || hasEmptyText()) return
         val result = LinkedHashMap<Int, CharSequence>()
         for (i in items.indices) {
             if (items[i].editable && differs(texts[i], items[i].original)) {
                 result[items[i].resultKey] = SpannableStringBuilder(texts[i])
             }
         }
+        pendingResult = result
         finishFragment()
-        onResult(result)
     }
 
     private fun apply() {
         if (hasEmptyText()) return
         showPreview()
+        if (maxEditorLines != null) setExpanded(false)
     }
 
     private fun select(index: Int) {
@@ -298,7 +301,17 @@ class MessageEditorFragment(
         header.addView(tool(R.drawable.msg_close) { setExpanded(false) }, LayoutHelper.createLinear(44, 44, 0f, 0f, 4f, 0f))
         box.addView(header, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 46))
 
-        val edit = EditTextCaption(context, resourceProvider).apply {
+        val edit = object : EditTextCaption(context, resourceProvider) {
+            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+                val maxHeightSpec = if (maxEditorLines != null && View.MeasureSpec.getMode(heightMeasureSpec) == View.MeasureSpec.AT_MOST) {
+                    val availableHeight = View.MeasureSpec.getSize(heightMeasureSpec)
+                    View.MeasureSpec.makeMeasureSpec(availableHeight * 2 / 3, View.MeasureSpec.AT_MOST)
+                } else {
+                    heightMeasureSpec
+                }
+                super.onMeasure(widthMeasureSpec, maxHeightSpec)
+            }
+        }.apply {
             background = null
             setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16f)
             setTextColor(Theme.getColor(Theme.key_chat_messagePanelText, resourceProvider))
@@ -306,7 +319,8 @@ class MessageEditorFragment(
             hint = LocaleController.getString(if (items[selected].isMedia) R.string.InuMessageEditorPlaceholder else R.string.Message)
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
             minLines = 1
-            maxLines = 5
+            maxLines = maxEditorLines ?: 5
+            isVerticalScrollBarEnabled = maxEditorLines != null
             gravity = Gravity.LEFT or Gravity.TOP
             setCursorColor(Theme.getColor(Theme.key_chat_messagePanelCursor, resourceProvider))
             setCursorSize(dp(20f))

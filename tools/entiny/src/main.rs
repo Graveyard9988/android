@@ -1,4 +1,4 @@
-mod badges;
+mod build_apk;
 mod changed;
 mod checker;
 mod collate;
@@ -48,13 +48,13 @@ const USAGE: &str = "usage: entiny <command>
   rebase <commit|latest>
   setup [--force] [--ci] [--no-submodules] [--variant=plugins|pluginless] [--pluginless]
   gradle <arguments>
+  build-apk [--version-code <YYYYMMDDN0>] [--host-build <40-hex>] [--abi <abi>] [--beta] [--committed] [--no-check]
   generate-tl [int53-candidates.json]
   generate-grants
   generate-icons
   generate-icon-packs
   preview-icons
   push-theme [light|dark|amoled ...] [-s <serial>] [--watch] [--clear]
-  sync-badges-bundle
   generate-splash-art
   rebase-conflicts
   forced-indexes
@@ -63,6 +63,7 @@ const USAGE: &str = "usage: entiny <command>
   release-version
   release-commits <base> <head>
   release-notes [out dir]
+  release-github [out dir | --changelog <file>]
   release-site [out dir]
   release-send [out dir] [--ci-only] [--dry-run]
   changelog-release";
@@ -87,6 +88,7 @@ fn run() -> Result<ExitCode> {
         "lint-patches" => lint::run(&root, rest),
         "rebase" => rebase::run(&root, rest),
         "setup" => setup::run(&root, rest),
+        "build-apk" => build_apk::run(&root, rest),
         "generate-tl" => {
             generate_tl::generate(&root, rest.first().map(std::path::Path::new)).map(|_| {
                 repo::success("TL typings and tables generated");
@@ -98,7 +100,6 @@ fn run() -> Result<ExitCode> {
         "generate-icon-packs" => icon_packs::generate(&root),
         "preview-icons" => preview::generate(&root),
         "push-theme" => theme::push(&root, rest),
-        "sync-badges-bundle" => badges::sync(&root),
         "generate-splash-art" => splash::generate(&root),
         "rebase-conflicts" => conflicts::stopped(&root),
         "forced-indexes" => conflicts::forced_indexes(&root),
@@ -107,6 +108,7 @@ fn run() -> Result<ExitCode> {
         "release-version" => release::version(&root),
         "release-commits" => release::commits(rest),
         "release-notes" => release::notes(&root, rest),
+        "release-github" => release::github(rest),
         "release-site" => release::site(rest),
         "release-send" => send::run(rest),
         "changelog-release" => release::changelog(&root),

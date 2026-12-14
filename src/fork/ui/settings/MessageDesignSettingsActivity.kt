@@ -1,46 +1,33 @@
 package desu.inugram.ui.settings
 
 import android.content.Context
-import android.text.TextUtils
-import android.view.Gravity
 import android.view.View
-import android.widget.FrameLayout
-import android.widget.LinearLayout
-import android.widget.TextView
 import desu.inugram.InuConfig
 import desu.inugram.InuHooks
 import desu.inugram.SearchRegistry
 import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.chat.ChatInputSizeHelper
 import desu.inugram.helpers.chat.WidePostLayout
 import desu.inugram.helpers.pillstack.ExchangeRates
 import desu.inugram.helpers.pillstack.PillCurrencies
-import org.telegram.messenger.AndroidUtilities
-import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Cells.TextCheckCell
-import org.telegram.ui.Components.LayoutHelper
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 
 class MessageDesignSettingsActivity : SettingsPageActivity() {
-
-    private enum class Tab(val title: Int) {
-        BUBBLES(R.string.InuBubbles),
-        TEXT(R.string.InuMessageDesignTextAndTime),
-    }
 
     override fun getTitle(): CharSequence = LocaleController.getString(R.string.InuMessageDesign)
 
     private var messagePreview: MessageDesignPreviewCell? = null
     private var widePostsPreview: WideChannelPostsPreviewCell? = null
     private var widePostsInsetSlider: SliderCell? = null
+    private var stickerSizeSlider: SliderCell? = null
     private var chatInputTextSizeSlider: SliderCell? = null
     private var messageTimeSizeSlider: SliderCell? = null
-    private var selectedTab = Tab.TEXT
-    private var tabs: FrameLayout? = null
     private var textDivider: View? = null
 
     private val customizeMessagesGroup = ExpandableBoolGroup(
@@ -65,85 +52,47 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
 
     override val expandableGroups: List<ExpandableBoolGroup> get() = listOf(customizeMessagesGroup, compactModeGroup)
 
-    override fun withHighlight(itemId: Int): SettingsPageActivity {
-        selectedTab = when (itemId) {
-            TOGGLE_HIDE_ONLINE_DOT, TOGGLE_BUBBLE_TAILS, TOGGLE_COMPACT_EDITED,
-            BUTTON_EDITED_MESSAGE_DATE_MODE, TOGGLE_SHOW_FORWARD_TIME, BUTTON_FORWARD_HEADER_MODE,
-            TOGGLE_SHOW_FORWARDS_COUNT, TOGGLE_SHOW_MEDIA_SIZE, TOGGLE_SMALL_GIFS -> Tab.BUBBLES
-            else -> Tab.TEXT
-        }
-        return super.withHighlight(itemId)
-    }
-
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         val context = context ?: return
 
         if (messagePreview == null) messagePreview = MessageDesignPreviewCell(context, this)
         items.add(UItem.asCustom(messagePreview))
-        items.add(UItem.asCustomShadow(createTabs(context)))
-
-        when (selectedTab) {
-            Tab.BUBBLES -> addBubbleControls(items)
-            Tab.TEXT -> addTextControls(context, items)
-        }
+        items.add(UItem.asShadow(null))
+        addStickerControls(context, items)
+        items.add(UItem.asHeader(LocaleController.getString(R.string.InuMessageDesignTextAndTime)))
+        addTextControls(context, items)
+        items.add(UItem.asHeader(LocaleController.getString(R.string.InuBubbles)))
+        addBubbleControls(items)
         addAdditionalControls(context, items)
     }
 
-    private fun createTabs(context: Context): View {
-        val existing = tabs
-        if (existing != null) {
-            updateTabs(existing.getChildAt(0) as LinearLayout)
-            return existing
-        }
-        val row = LinearLayout(context).apply {
-            setPadding(dp(3f), dp(3f), dp(3f), dp(3f))
-            layoutDirection = if (LocaleController.isRTL) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
-            for (tab in Tab.entries) {
-                val button = TextView(context).apply {
-                    text = LocaleController.getString(tab.title)
-                    textSize = 14f
-                    typeface = AndroidUtilities.bold()
-                    gravity = Gravity.CENTER
-                    minHeight = dp(44f)
-                    maxLines = 2
-                    ellipsize = TextUtils.TruncateAt.END
-                    setPadding(dp(4f), dp(4f), dp(4f), dp(4f))
-                    isFocusable = true
-                    setOnClickListener {
-                        if (selectedTab != tab) {
-                            selectedTab = tab
-                            listView.adapter.update(false)
-                        }
-                    }
-                }
-                addView(button, LayoutHelper.createLinear(0, LayoutHelper.MATCH_PARENT, 1f))
-            }
-        }
-        updateTabs(row)
-        return FrameLayout(context).apply {
-            addView(
-                row,
-                LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT.toFloat(), Gravity.TOP, 12f, 8f, 12f, 8f)
-            )
-        }.also { tabs = it }
-    }
-
-    private fun updateTabs(row: LinearLayout) {
-        val provider = resourceProvider
-        val surface = Theme.getColor(Theme.key_windowBackgroundWhite, provider)
-        val ripple = Theme.getColor(Theme.key_listSelector, provider)
-        val track = Theme.blendOver(surface, ripple)
-        row.background = Theme.createRoundRectDrawable(dp(14f), track)
-        Tab.entries.forEachIndexed { index, tab ->
-            val button = row.getChildAt(index) as TextView
-            val selected = tab == selectedTab
-            button.isSelected = selected
-            button.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, provider))
-            val backgroundColor = if (selected) surface else track
-            button.background = Theme.createSimpleSelectorRoundRectDrawable(
-                dp(11f), backgroundColor, Theme.blendOver(backgroundColor, ripple)
-            )
-        }
+    private fun addStickerControls(context: Context, items: ArrayList<UItem>) {
+        items.add(UItem.asHeader(LocaleController.getString(R.string.InuStickers)))
+        items.add(UItem.asButton(
+            BUTTON_STICKER_SHAPE, LocaleController.getString(R.string.InuStickerShape),
+            LocaleController.getString(STICKER_SHAPES[InuConfig.STICKER_SHAPE.value.coerceIn(STICKER_SHAPES.indices)]),
+        ))
+        if (stickerSizeSlider == null) stickerSizeSlider = SliderCell(
+            context,
+            min = 4f,
+            max = 20f,
+            defaultValue = InuConfig.STICKER_SIZE.default,
+            initialValue = InuConfig.STICKER_SIZE.value,
+            title = LocaleController.getString(R.string.InuStickerSize),
+            format = { "%.1f".format(it) },
+            onChanged = {
+                InuConfig.STICKER_SIZE.value = it
+                messagePreview?.invalidate()
+            },
+            onReleased = { NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.reloadInterface) },
+        )
+        stickerSizeSlider?.updateColors()
+        items.add(UItem.asCustom(SLIDER_STICKER_SIZE, stickerSizeSlider))
+        items.add(UItem.asButton(
+            BUTTON_STICKER_TIME, LocaleController.getString(R.string.InuStickerTimeMode),
+            LocaleController.getString(STICKER_TIMES[(InuConfig.STICKER_TIME_MODE.value - 1).coerceIn(STICKER_TIMES.indices)]),
+        ))
+        items.add(UItem.asShadow(null))
     }
 
     private fun addBubbleControls(items: ArrayList<UItem>) {
@@ -306,16 +255,17 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
     private fun addTextControls(context: Context, items: ArrayList<UItem>) {
         if (chatInputTextSizeSlider == null) chatInputTextSizeSlider = SliderCell(
             context,
-            min = 12f,
-            max = 24f,
+            min = ChatInputSizeHelper.MIN_SIZE,
+            max = ChatInputSizeHelper.MAX_SIZE,
             defaultValue = InuConfig.CHAT_INPUT_TEXT_SIZE.default.toFloat(),
-            initialValue = InuConfig.CHAT_INPUT_TEXT_SIZE.value.toFloat(),
+            initialValue = ChatInputSizeHelper.clamp(InuConfig.CHAT_INPUT_TEXT_SIZE.value.toFloat()),
             step = 1f,
             title = LocaleController.getString(R.string.InuChatInputTextSize),
             format = { it.toInt().toString() },
             onChanged = {
                 InuConfig.CHAT_INPUT_TEXT_SIZE.value = it.toInt()
                 messagePreview?.updateInputTextSize()
+                ChatInputSizeHelper.applyToOpenChats()
             },
         )
         chatInputTextSizeSlider?.updateColors()
@@ -348,6 +298,23 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
         if (customizeMessagesGroup.handleClick(item, view) { listView.adapter.update(true) }) return
         if (compactModeGroup.handleClick(item, view) { listView.adapter.update(true) }) return
         when (item.id) {
+            BUTTON_STICKER_SHAPE, BUTTON_STICKER_TIME -> {
+                val shape = item.id == BUTTON_STICKER_SHAPE
+                val setting = if (shape) InuConfig.STICKER_SHAPE else InuConfig.STICKER_TIME_MODE
+                val options = if (shape) STICKER_SHAPES else STICKER_TIMES
+                val offset = if (shape) 0 else 1
+                RadioItemOptions.show(
+                    this, view, options.map { LocaleController.getString(it) },
+                    (setting.value - offset).coerceIn(options.indices),
+                ) { which ->
+                    if (setting.value == which + offset) return@show
+                    setting.value = which + offset
+                    messagePreview?.invalidate()
+                    listView.adapter.update(false)
+                    NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.reloadInterface)
+                }
+            }
+
             TOGGLE_CHAT_VIEWS_BOTTOM -> {
                 val new = InuConfig.CHAT_VIEWS_BOTTOM.toggle()
                 view.updateSettingsCheck(new)
@@ -506,6 +473,16 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
     }
 
     companion object {
+        private val BUTTON_STICKER_SHAPE = InuUtils.generateId()
+        private val SLIDER_STICKER_SIZE = InuUtils.generateId()
+        private val BUTTON_STICKER_TIME = InuUtils.generateId()
+        private val STICKER_SHAPES = intArrayOf(
+            R.string.InuStickerShapeDefault, R.string.InuStickerShapeRounded, R.string.InuStickerShapeMessage,
+        )
+        private val STICKER_TIMES = intArrayOf(
+            R.string.InuStickerTimeModeShow, R.string.InuStickerTimeModeHideTime,
+            R.string.InuStickerTimeModeHideIncoming, R.string.InuStickerTimeModeHideCompletely,
+        )
         private val SLIDER_CHAT_INPUT_TEXT_SIZE = InuUtils.generateId()
         private val SLIDER_MESSAGE_TIME_SIZE = InuUtils.generateId()
         private val TOGGLE_CHAT_VIEWS_BOTTOM = InuUtils.generateId()
@@ -571,6 +548,9 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
             factory = ::MessageDesignSettingsActivity,
             parentTitleRes = R.string.InuRootChats,
             entries = listOf(
+                SearchRegistry.Entry("sticker-shape", R.string.InuStickerShape, BUTTON_STICKER_SHAPE),
+                SearchRegistry.Entry("sticker-size", R.string.InuStickerSize, SLIDER_STICKER_SIZE),
+                SearchRegistry.Entry("sticker-time-mode", R.string.InuStickerTimeMode, BUTTON_STICKER_TIME),
                 SearchRegistry.Entry("chat-input-text-size", R.string.InuChatInputTextSize, SLIDER_CHAT_INPUT_TEXT_SIZE),
                 SearchRegistry.Entry("message-time-size", R.string.InuMessageTimeSize, SLIDER_MESSAGE_TIME_SIZE),
                 SearchRegistry.Entry("chat-views-bottom", R.string.InuChatViewsBottom, TOGGLE_CHAT_VIEWS_BOTTOM),

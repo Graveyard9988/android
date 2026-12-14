@@ -1,5 +1,6 @@
 package desu.inugram.helpers
 
+import org.telegram.SQLite.SQLiteCursor
 import org.telegram.SQLite.SQLiteDatabase
 import org.telegram.messenger.MessagesStorage
 
@@ -9,16 +10,10 @@ object InuDatabaseHelper {
         EntinyDatabase.sync(messagesStorage)
     }
 
-    fun loadBookmarks(db: SQLiteDatabase): List<Pair<Long, Int>> {
-        val list = ArrayList<Pair<Long, Int>>()
-        val cursor = db.queryFinalized("SELECT dialog_id, msg_id FROM inu_bookmarks ORDER BY added_at, msg_id")
-        try {
-            while (cursor.next()) list.add(cursor.longValue(0) to cursor.intValue(1))
-        } finally {
-            cursor.dispose()
+    fun loadBookmarks(db: SQLiteDatabase): List<Pair<Long, Int>> =
+        db.readList("SELECT dialog_id, msg_id FROM inu_bookmarks ORDER BY added_at, msg_id") { cursor ->
+            cursor.longValue(0) to cursor.intValue(1)
         }
-        return list
-    }
 
     fun addBookmarks(db: SQLiteDatabase, dialogId: Long, msgIds: List<Int>) {
         val now = (System.currentTimeMillis() / 1000).toInt()
@@ -229,28 +224,12 @@ object InuDatabaseHelper {
         db.exec("DELETE FROM inu_recent_dialogs")
     }
 
-    fun loadRecentDialogs(db: SQLiteDatabase): List<Long> {
-        val list = ArrayList<Long>()
-        val cursor = db.queryFinalized("SELECT dialog_id FROM inu_recent_dialogs ORDER BY opened_at DESC")
-        try {
-            while (cursor.next()) {
-                list.add(cursor.longValue(0))
-            }
-        } finally {
-            cursor.dispose()
+    fun loadRecentDialogs(db: SQLiteDatabase): List<Long> =
+        db.readList("SELECT dialog_id FROM inu_recent_dialogs ORDER BY opened_at DESC") { cursor ->
+            cursor.longValue(0)
         }
-        return list
-    }
 
-    data class DialogCacheStat(
-        val dialogId: Long,
-        val count: Int,
-        val estimatedSize: Long,
-        val mediaSize: Long = 0L,
-        val lastDate: Long = 0L,
-        val preview: String = "",
-        val latestFromId: Long = 0L,
-    )
+    data class DialogCacheStat(val dialogId: Long, val count: Int, val estimatedSize: Long)
 
     fun readKv(db: SQLiteDatabase, key: String): String? {
         val cursor = db.queryFinalized("select value from inu_kv where key = ?", key);
@@ -281,3 +260,13 @@ object InuDatabaseHelper {
         db.exec("INSERT OR REPLACE INTO inu_kv(key, value) VALUES(?, ?)", key, value)
     }
 }
+
+internal inline fun <T> SQLiteCursor.useCursor(block: (SQLiteCursor) -> T): T =
+    try { block(this) } finally { dispose() }
+
+internal inline fun <T> SQLiteDatabase.readList(sql: String, vararg args: Any?, readRow: (SQLiteCursor) -> T): List<T> =
+    queryFinalized(sql, *args).useCursor { cursor ->
+        val list = ArrayList<T>()
+        while (cursor.next()) list.add(readRow(cursor))
+        list
+    }

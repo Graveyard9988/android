@@ -1,0 +1,92 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
+index 3555710a44..52579d162a 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
+@@ -9558,6 +9558,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+         reasonsToHideMainContent += (increment ? 1 : -1);
+         if (withDecorView) {
+             reasonsToHideDecorView += (increment ? 1 : -1);
++        } else if (frameLayout != null) {
++            frameLayout.setVisibility(increment ? View.GONE : View.VISIBLE);
+         }
+         checkDecorViewVisibility();
+     }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+index ee0dcf6a80..8a530ec70e 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+@@ -18730,7 +18730,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+         }
+         final boolean[] allowStart = new boolean[] { true };
+         final Runnable[] start = new Runnable[1];
+-        final PlaceProviderObject object = placeProvider == null ? null : placeProvider.getPlaceForPhoto(currentMessageObject, getFileLocation(currentFileLocation), currentIndex, true, true);
++        final boolean inu_closeSystemPip = pipPrimaryHidden && pipSession == null;
++        final PlaceProviderObject object = inu_closeSystemPip || placeProvider == null ? null : placeProvider.getPlaceForPhoto(currentMessageObject, getFileLocation(currentFileLocation), currentIndex, true, true);
+         if (videoPlayer != null && object != null) {
+             AnimatedFileDrawable animation = object.imageReceiver.getAnimation();
+             if (animation != null) {
+@@ -18828,6 +18829,19 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+             velocityTracker = null;
+         }
+ 
++        if (inu_closeSystemPip) {
++            if (placeProvider != null) {
++                placeProvider.onPreClose();
++            }
++            if (!doneButtonPressed) {
++                releasePlayer(true);
++            }
++            backgroundDrawable.setAlpha(0);
++            onHideView();
++            onPhotoClosed(null);
++            MediaController.getInstance().tryResumePausedAudio();
++            return;
++        }
+         if (isInline) {
+             isInline = false;
+             animationInProgress = 0;
+@@ -19298,7 +19312,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+         leftBlur.destroy();
+         rightImage.setImageBitmap((Bitmap) null);
+         rightBlur.destroy();
+-        containerView.post(() -> {
++        Runnable inu_removeWindow = () -> {
+             animatingImageView.setImageBitmap(null);
+             if (object != null && !AndroidUtilities.isTablet() && object.animatingImageView != null) {
+                 object.animatingImageView.setImageBitmap(null);
+@@ -19312,7 +19326,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+             } catch (Exception e) {
+                 FileLog.e(e);
+             }
+-        });
++        };
++        if (pipPrimaryHidden && pipSession == null) {
++            pipPrimaryHidden = false;
++            inu_removeWindow.run();
++        } else {
++            containerView.post(inu_removeWindow);
++        }
+         if (placeProvider != null) {
+             placeProvider.willHidePhotoViewer();
+         }
+@@ -24570,18 +24590,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+                 destroyPhotoViewer();
+                 MediaController.getInstance().tryResumePausedAudio();
+             } else if (Instance == PhotoViewer.this) {
+-                if (pipPrimaryHidden) {
+-                    // closed from system PiP: bring the window back so the regular close path
+-                    // (dismissInternal -> onHideView) restores the parent fragment
+-                    pipPrimaryHidden = false;
+-                    try {
+-                        if (windowView != null && windowView.getParent() == null) {
+-                            WindowManager wm = (WindowManager) parentActivity.getSystemService(Context.WINDOW_SERVICE);
+-                            wm.addView(windowView, windowLayoutParams);
+-                        }
+-                    } catch (Exception e) {
+-                        FileLog.e(e);
+-                    }
++                if (pipPrimaryHidden && videoPlayer != null) {
++                    videoPlayer.pause();
+                 }
+                 closePhoto(false, false);
+             }

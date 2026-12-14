@@ -78,13 +78,7 @@ object EntinyDatabase {
         if (previous == VERSION) return
 
         addEditHistoryId(db)
-        for ((table, definitions) in TABLES) {
-            createTable(db, table)
-            val existing = columnNames(db, table)
-            definitions
-                .filter { !it.startsWith("PRIMARY KEY") && it.substringBefore(' ') !in existing }
-                .forEach { db.exec("ALTER TABLE $table ADD COLUMN $it") }
-        }
+        for ((table, definitions) in TABLES) syncTable(db, table, definitions)
         INDEXES.forEach { db.exec("CREATE INDEX IF NOT EXISTS $it") }
         REMOVED_TABLES.forEach { db.exec("DROP TABLE IF EXISTS $it") }
         REMOVED_INDEXES.forEach { db.exec("DROP INDEX IF EXISTS $it") }
@@ -157,6 +151,15 @@ object EntinyDatabase {
         replaceWithHoles(media, mediaHoles, "$key, type")
         replaceWithHoles(messages, messageHoles, key)
         db.exec("DROP TABLE temp.inu_misplaced")
+    }
+
+    private fun syncTable(db: SQLiteDatabase, table: String, definitions: List<String>) {
+        createTable(db, table)
+        val existing = columnNames(db, table)
+        for (definition in definitions) {
+            if (definition.startsWith("PRIMARY KEY") || definition.substringBefore(' ') in existing) continue
+            db.exec("ALTER TABLE $table ADD COLUMN $definition")
+        }
     }
 
     private fun createTable(db: SQLiteDatabase, table: String) {

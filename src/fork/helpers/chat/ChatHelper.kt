@@ -21,7 +21,6 @@ import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.ClickableSpan
 import android.text.StaticLayout
-import android.text.style.ForegroundColorSpan
 import android.text.TextUtils
 import android.view.Gravity
 import desu.inugram.helpers.vibration.HapticFeedbackConstants
@@ -58,9 +57,9 @@ import desu.inugram.helpers.WebAppHelper
 import desu.inugram.helpers.cloud.SettingsBackupHelper
 import desu.inugram.helpers.font.FontImportHelper
 import desu.inugram.helpers.media.MediaShareHelper
-import desu.inugram.helpers.menu.MenuOrderEntry
 import desu.inugram.helpers.icons.IconPackHelper
 import desu.inugram.helpers.menu.MessageMenuConfig
+import desu.inugram.helpers.menu.MenuItemVisibilityHelper
 import desu.inugram.helpers.menu.reorderByMenu
 import desu.inugram.helpers.security.GhostHelper
 import desu.inugram.helpers.security.SelfDestructHelper
@@ -125,8 +124,6 @@ import org.telegram.ui.Components.ScaleStateListAnimator
 import org.telegram.ui.Components.URLSpanUserMention
 import org.telegram.ui.DialogsActivity
 import org.telegram.ui.LaunchActivity
-import java.util.WeakHashMap
-import kotlin.math.ceil
 
 object ChatHelper {
     @JvmStatic
@@ -193,188 +190,31 @@ object ChatHelper {
     const val OPTION_BOOKMARK = 537
     const val OPTION_SELECT = 538
     const val OPTION_CONVERT_PRICES = 539
-
-
-    private fun getForwardsCount(msg: MessageObject?): Int {
-        if (msg == null || !InuConfig.SHOW_FORWARDS_COUNT.value) return 0
-        return msg.messageOwner?.forwards ?: 0
-    }
-
-    private class ForwardsLabel(val text: String, val width: Int)
-
-    private val forwardsLabels = HashMap<Int, ForwardsLabel>()
-    private var forwardsLabelsTextSize = 0f
-
-    // entiny: rebuilt and re-measured on every bind otherwise, same trick as MediaSizeHelper labels
-    private fun forwardsLabelOf(msg: MessageObject?): ForwardsLabel? {
-        val forwards = getForwardsCount(msg)
-        if (forwards <= 0) return null
-        val textSize = Theme.chat_timePaint.textSize
-        if (forwardsLabelsTextSize != textSize) {
-            forwardsLabels.clear()
-            forwardsLabelsTextSize = textSize
-        }
-        forwardsLabels[forwards]?.let { return it }
-        val text = " " + LocaleController.formatShortNumber(forwards, null) + "  "
-        val label = ForwardsLabel(text, ceil(Theme.chat_timePaint.measureText(text)).toInt())
-        if (forwardsLabels.size >= 64) forwardsLabels.clear()
-        forwardsLabels[forwards] = label
-        return label
-    }
-
-    private fun formatForwardsCount(msg: MessageObject?): String? = forwardsLabelOf(msg)?.text
-
-    private fun isBookmarked(msg: MessageObject?): Boolean =
-        msg != null && msg.id > 0 && isBookmarkMenuEnabled() &&
-            BookmarksHelper.isBookmarked(msg.currentAccount, msg.getDialogId(), msg.id)
+    const val OPTION_POLL_PREVIEW = 540
+    const val OPTION_HIDE_SENDER = 541
 
     @JvmStatic
-    fun timeAdditionsHash(msg: MessageObject?): Int {
-        if (msg == null) return 0
-        var hash = timeAdditionsHash(
-            TranslateHelper.timeAdditionsHash(msg),
-            BlockedMessagesHelper.shouldSpoil(msg),
-            DeletedMessagesHelper.isKept(msg),
-            getForwardsCount(msg),
-            isBookmarked(msg),
-        )
-        if (InuConfig.COMPACT_EDITED.value && (msg.isEdited || msg.isEditing)) hash = hash * 31 + 7
-        if (InuConfig.LINK_PREVIEW_SPOILER.value &&
-            msg.messageOwner?.let { MessageObject.getMedia(it)?.webpage } is TLRPC.TL_webPage
-        ) {
-            hash = hash * 31 + 8
-        }
-        return hash
-    }
-
-    private fun timeAdditionsHash(
-        translationHash: Int?,
-        spoiled: Boolean,
-        deleted: Boolean,
-        forwards: Int,
-        bookmarked: Boolean,
-    ): Int {
-        var hash = 0
-        if (translationHash != null) {
-            hash = (hash * 31 + 1) * 31 + translationHash
-        }
-        if (spoiled) {
-            hash = hash * 31 + 2
-        }
-        if (deleted) {
-            hash = hash * 31 + 3
-            hash = hash * 31 + InuConfig.DELETED_MARK_COLOR.value
-            hash = hash * 31 + InuConfig.DELETED_MARK_STYLE.value
-        }
-        if (forwards > 0) {
-            hash = hash * 31 + 4
-            hash = hash * 31 + forwards
-        }
-        if (bookmarked) hash = hash * 31 + 6
-        return hash
-    }
+    fun timeAdditionsHash(msg: MessageObject?): Int = ChatMessageMetadata.timeAdditionsHash(msg)
 
     @JvmStatic
-    fun extraTimeWidth(msg: MessageObject?, edited: Boolean = false): Int {
-        var width = TranslateHelper.extraTimeWidth(msg)
-        if (BlockedMessagesHelper.shouldSpoil(msg)) {
-            width += AndroidUtilities.dp(11f)
-        }
-        val isDeleted = DeletedMessagesHelper.isKept(msg)
-        if (isDeleted) {
-            when (InuConfig.DELETED_MARK_STYLE.value) {
-                InuConfig.DeletedMarkStyleItem.NOTHING, InuConfig.DeletedMarkStyleItem.TEXT -> {}
-                else -> width += AndroidUtilities.dp(deletedMarkSizeDp()) + ceil(Theme.chat_timePaint.measureText(" ")).toInt()
-            }
-        } else if (edited && InuConfig.COMPACT_EDITED.value) {
-            width += AndroidUtilities.dp(11f)
-        }
-        val forwards = forwardsLabelOf(msg)
-        if (forwards != null) {
-            width += AndroidUtilities.dp(11f) + forwards.width
-        }
-        if (isBookmarked(msg)) width += AndroidUtilities.dp(11f) + ceil(Theme.chat_timePaint.measureText(" ")).toInt()
-        return width
-    }
-
-    private class CachedTimePrefix(val key: Int, val text: CharSequence)
-
-    private val timePrefixCache = WeakHashMap<MessageObject, CachedTimePrefix>()
+    fun extraTimeWidth(msg: MessageObject?, edited: Boolean = false): Int =
+        ChatMessageMetadata.extraTimeWidth(msg, edited)
 
     @JvmStatic
-    fun timeTextSizeDp(): Float = InuConfig.MESSAGE_TIME_SIZE.value.coerceIn(10, 18).toFloat()
+    fun timeTextSizeDp(): Float = ChatMessageMetadata.timeTextSizeDp()
 
     @JvmStatic
-    fun timePrefix(msg: MessageObject?, time: CharSequence?, edited: Boolean = false): CharSequence? {
-        if (time == null || msg == null) return time
-        val translationHash = TranslateHelper.timeAdditionsHash(msg)
-        val spoiled = BlockedMessagesHelper.shouldSpoil(msg)
-        val deleted = DeletedMessagesHelper.isKept(msg)
-        val showDeleted = deleted && InuConfig.DELETED_MARK_STYLE.value != InuConfig.DeletedMarkStyleItem.NOTHING
-        val compactEdited = !deleted && edited && InuConfig.COMPACT_EDITED.value
-        val bookmarked = isBookmarked(msg)
-        if (translationHash == null && !spoiled && !showDeleted && !compactEdited && !bookmarked) {
-            return time
-        }
-        val additionsHash = timeAdditionsHash(translationHash, spoiled, deleted, getForwardsCount(msg), bookmarked)
-        val key = 31 * (31 * time.hashCode() + additionsHash) + (if (compactEdited) 1 else 0)
-        timePrefixCache[msg]?.let { if (it.key == key) return it.text }
-        val sb = SpannableStringBuilder()
-        if (translationHash != null) TranslateHelper.appendTimePrefix(sb, msg)
-        if (spoiled) {
-            appendTimeIcon(sb, R.drawable.msg_block, sizeDp = 11f, translateYDp = 1f)
-            sb.append(" ")
-        }
-        if (deleted) {
-            when (InuConfig.DELETED_MARK_STYLE.value) {
-                InuConfig.DeletedMarkStyleItem.NOTHING -> {}
-                InuConfig.DeletedMarkStyleItem.TEXT -> {
-                    appendDeletedMarkText(sb)
-                    sb.append(" ")
-                }
-                else -> {
-                    appendTimeIcon(sb, deletedMarkIconRes(), sizeDp = deletedMarkSizeDp(), overrideColor = InuConfig.DELETED_MARK_COLOR.value)
-                    sb.append(" ")
-                }
-            }
-        } else if (compactEdited) {
-            appendTimeIcon(sb, R.drawable.group_edit, sizeDp = 11f)
-            sb.append(" ")
-        }
-        if (bookmarked) {
-            appendTimeIcon(sb, R.drawable.msg_fave, sizeDp = 11f)
-            sb.append(" ")
-        }
-        val result = if (sb.isEmpty()) time else sb.append(time)
-        timePrefixCache[msg] = CachedTimePrefix(key, result)
-        return result
-    }
+    fun timePrefix(msg: MessageObject?, time: CharSequence?, edited: Boolean = false): CharSequence? =
+        ChatMessageMetadata.timePrefix(msg, time, edited)
 
     @JvmStatic
-    fun deletedMarkIconRes(): Int = when (InuConfig.DELETED_MARK_STYLE.value) {
-        InuConfig.DeletedMarkStyleItem.TRASH_BIN_OUTLINE -> R.drawable.entiny_trash
-        InuConfig.DeletedMarkStyleItem.CROSS -> R.drawable.ic_deleted_mark_cross
-        InuConfig.DeletedMarkStyleItem.EYE_CROSSED -> R.drawable.ic_deleted_mark_eye_off
-        else -> R.drawable.ic_deleted_mark_trash
-    }
-
-    // entiny: the trash/cross/eye marks are 14dp vectors (ported from NagramXF) whose glyph fills most of the box; the 24dp tabler outline needs a larger box to look as big
-    @JvmStatic
-    fun deletedMarkSizeDp(): Float =
-        if (InuConfig.DELETED_MARK_STYLE.value == InuConfig.DeletedMarkStyleItem.TRASH_BIN_OUTLINE) 13f else 14f
+    fun deletedMarkIconRes(): Int = ChatMessageMetadata.deletedMarkIconRes()
 
     @JvmStatic
-    fun appendDeletedMarkText(sb: SpannableStringBuilder) {
-        val text = LocaleController.getString(R.string.InuDeletedMarkText)
-        val markColor = InuConfig.DELETED_MARK_COLOR.value
-        if (markColor == 0) {
-            sb.append(text)
-        } else {
-            val span = SpannableString(text)
-            span.setSpan(ForegroundColorSpan(markColor), 0, span.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            sb.append(span)
-        }
-    }
+    fun deletedMarkSizeDp(): Float = ChatMessageMetadata.deletedMarkSizeDp()
+
+    @JvmStatic
+    fun appendDeletedMarkText(sb: SpannableStringBuilder) = ChatMessageMetadata.appendDeletedMarkText(sb)
 
     // entiny: clamped in setAlpha because RecyclerView item animator resets alpha to 1 during animations
     @JvmStatic
@@ -392,7 +232,7 @@ object ChatHelper {
         val msgId = msg.id
         val isDeleted = DeletedMessagesHelper.isKept(msg.currentAccount, dialogId, msgId)
         if (isDeleted) return true
-        if (ReadTimeHelper.readAt(msg) != null) return true
+        if (ReadTimeHelper.readAt(msg) != null || ReadTimeHelper.isLoading(msg)) return true
         if (!InuConfig.SAVE_EDITED_MESSAGES.value) return false
         return EditHistoryHelper.isEdited(msg) || EditHistoryHelper.hasEditHistory(msg.currentAccount, dialogId, msgId)
     }
@@ -418,22 +258,30 @@ object ChatHelper {
             }
         }
 
-        val readAt = ReadTimeHelper.readAt(msg) ?: return false
-        val bulletins = if (parentFragment != null) BulletinFactory.of(parentFragment) else BulletinFactory.global()
-        val text = LocaleController.formatString(R.string.InuReadAt, LocaleController.formatDateTime(readAt.toLong(), true))
-        bulletins?.createSimpleBulletin(R.raw.info, text.replaceFirstChar { it.uppercase() })?.show()
+        fun showReadTime(readAt: Int) {
+            val bulletins = if (parentFragment != null) BulletinFactory.of(parentFragment) else BulletinFactory.global()
+            val text = LocaleController.formatString(R.string.InuReadAt, LocaleController.formatDateTime(readAt.toLong(), true))
+            bulletins?.createSimpleBulletin(R.raw.info, text.replaceFirstChar { it.uppercase() })?.show()
+        }
+        if (ReadTimeHelper.isLoading(msg)) {
+            val account = msg.currentAccount
+            val generation = InuHooks.slotGeneration(account)
+            org.telegram.messenger.MessagesStorage.getInstance(account).storageQueue.postRunnable {
+                AndroidUtilities.runOnUIThread {
+                    if (InuHooks.isCurrentSlot(account, generation) && cell.isAttachedToWindow && cell.messageObject === msg) {
+                        ReadTimeHelper.readAt(msg)?.let(::showReadTime)
+                    }
+                }
+            }
+        } else {
+            showReadTime(ReadTimeHelper.readAt(msg) ?: return false)
+        }
         return true
     }
 
     @JvmStatic
-    fun forwardsPrefix(msg: MessageObject?, time: CharSequence?): CharSequence? {
-        if (time == null || msg == null) return time
-        val forwards = formatForwardsCount(msg) ?: return time
-        val sb = SpannableStringBuilder()
-        appendTimeIcon(sb, R.drawable.mini_forwarded, sizeDp = 11f, translateYDp = 0f)
-        sb.append(forwards)
-        return sb.append(time)
-    }
+    fun forwardsPrefix(msg: MessageObject?, time: CharSequence?): CharSequence? =
+        ChatMessageMetadata.forwardsPrefix(msg, time)
 
     @JvmStatic
     @JvmOverloads
@@ -444,14 +292,7 @@ object ChatHelper {
         translateYDp: Float = 0f,
         align: Int = ColoredImageSpan.ALIGN_DEFAULT,
         overrideColor: Int = 0,
-    ) {
-        sb.append("​")
-        sb.setSpan(ColoredImageSpan(icon, align).apply {
-            if (sizeDp > 0f) setSize(AndroidUtilities.dp(sizeDp))
-            if (translateYDp != 0f) setTranslateY(AndroidUtilities.dpf2(translateYDp))
-            if (overrideColor != 0) setOverrideColor(overrideColor)
-        }, sb.length - 1, sb.length, 0)
-    }
+    ) = ChatMessageMetadata.appendTimeIcon(sb, icon, sizeDp, translateYDp, align, overrideColor)
 
     @JvmStatic
     @Suppress("DEPRECATION")
@@ -593,7 +434,7 @@ object ChatHelper {
             icons.add(R.drawable.msg_notifications)
         }
 
-        if (selectedObject.id > 0 && isBookmarkMenuEnabled()) {
+        if (selectedObject.id > 0 && ChatMessageMetadata.isBookmarkMenuEnabled()) {
             val marked = BookmarksHelper.isBookmarked(activity.currentAccount, dialogId, selectedObject.id)
             items.add(LocaleController.getString(if (marked) R.string.InuBookmarkRemove else R.string.InuBookmarkAdd))
             options.add(OPTION_BOOKMARK)
@@ -618,6 +459,16 @@ object ChatHelper {
             icons.add(R.drawable.entiny_eye_off)
         }
 
+        if (BlockedMessagesHelper.isShadowBanEnabled() &&
+            isMenuItemEnabled(MessageMenuConfig.Item.HIDE_SENDER) &&
+            canShadowBanMessage(activity, selectedObject)
+        ) {
+            val hidden = BlockedMessagesHelper.isExtraHidden(activity.currentAccount, selectedObject.fromChatId)
+            items.add(LocaleController.getString(if (hidden) R.string.InuShadowUnbanUser else R.string.InuShadowBanUser))
+            options.add(OPTION_HIDE_SENDER)
+            icons.add(R.drawable.entiny_user_x)
+        }
+
         if (MessageMenuGestureHelper.opensOnLongPress() && isMenuItemEnabled(MessageMenuConfig.Item.SELECT) &&
             activity.inu_canSelectMessage(selectedObject)
         ) {
@@ -626,7 +477,9 @@ object ChatHelper {
             icons.add(R.drawable.msg_select)
         }
 
-        if (options.contains(ChatActivity.OPTION_FORWARD)) {
+        if (options.contains(ChatActivity.OPTION_FORWARD) &&
+            !(ForwardProHelper.enabled(ForwardProHelper.Entry.MENU) && InuConfig.FORWARD_PRO_SENDER.value)
+        ) {
             items.add(LocaleController.getString(R.string.InuForwardNoQuote))
             options.add(OPTION_FORWARD_NO_QUOTE)
             icons.add(R.drawable.msg_forward_noquote)
@@ -783,6 +636,14 @@ object ChatHelper {
             items.add(LocaleController.getString(R.string.CopyLink))
             options.add(ChatActivity.OPTION_COPY_LINK)
             icons.add(R.drawable.msg_link)
+        }
+
+        if (!activity.isInScheduleMode && activity.chatMode != ChatActivity.inu_MODE_ARCHIVE &&
+            selectedObject.dialogId == dialogId && PollPreview.available(selectedObject)
+        ) {
+            items.add(LocaleController.getString(R.string.InuPollPreview))
+            options.add(OPTION_POLL_PREVIEW)
+            icons.add(R.drawable.msg_stats)
         }
 
         items.add(LocaleController.getString(R.string.InuMessageDetails))
@@ -969,7 +830,12 @@ object ChatHelper {
     ) {
         data class Row(val label: CharSequence, val option: Int, val icon: Int)
 
-        val rows = options.indices.map { Row(items[it], options[it], icons[it]) }
+        val rows = options.indices.map { Row(items[it], options[it], icons[it]) }.filter {
+            val item = MessageMenuConfig.Item.forOption(it.option)
+            MenuItemVisibilityHelper.registerOrdered(
+                InuConfig.MESSAGE_MENU_ITEMS, item, it.option, it.label, it.icon,
+            ) || item != null
+        }
         val entries = InuConfig.MESSAGE_MENU_ITEMS.value
         val enabledRows = reorderByMenu(rows, entries) {
             MessageMenuConfig.Item.forOption(it.option)
@@ -1158,6 +1024,10 @@ object ChatHelper {
         if (option >= PluginActions.OPTION_BASE) return dispatchPluginItem(option)
         // #endif
         when (option) {
+            OPTION_POLL_PREVIEW -> {
+                PollPreview.open(activity, selectedObject)
+                return true
+            }
             OPTION_CONVERT_PRICES -> {
                 val canCopy = !activity.isPeerNoForwards &&
                     !RestrictedFeaturesHelper.noforwards(selectedObject.messageOwner)
@@ -1246,6 +1116,29 @@ object ChatHelper {
                 ) { BlockedMessagesHelper.unhideManually(activity.chatAdapter, messages) }.show()
             }
 
+            OPTION_HIDE_SENDER -> {
+                val senderId = selectedObject.fromChatId
+                if (senderId == 0L) return true
+                val account = activity.currentAccount
+                val name = peerDisplayName(account, senderId)
+                val wasHidden = BlockedMessagesHelper.isExtraHidden(account, senderId)
+                if (wasHidden) {
+                    BlockedMessagesHelper.removeExtraHidden(account, senderId)
+                    BulletinFactory.of(activity).createSimpleBulletin(
+                        R.raw.info,
+                        LocaleController.formatString(R.string.InuShadowBanRemoved, name),
+                        LocaleController.getString(R.string.Undo),
+                    ) { BlockedMessagesHelper.addExtraHidden(account, senderId) }.show()
+                } else {
+                    BlockedMessagesHelper.addExtraHidden(account, senderId)
+                    BulletinFactory.of(activity).createSimpleBulletin(
+                        R.raw.info,
+                        LocaleController.formatString(R.string.InuShadowBanAdded, name),
+                        LocaleController.getString(R.string.Undo),
+                    ) { BlockedMessagesHelper.removeExtraHidden(account, senderId) }.show()
+                }
+            }
+
             OPTION_SELECT -> activity.inu_selectMessage(selectedObject)
 
             OPTION_REPLY_IN -> {
@@ -1310,10 +1203,7 @@ object ChatHelper {
                 )
             }
 
-            OPTION_FORWARD_NO_QUOTE -> {
-                activity.processSelectedOption(ChatActivity.OPTION_FORWARD)
-                pendingHideAuthor = true
-            }
+            OPTION_FORWARD_NO_QUOTE -> forwardWithoutAuthor(activity, selectedObject, selectedObjectGroup)
 
             OPTION_REPLY_IN_DMS -> {
                 if (!replyInDms(activity, selectedObject)) {
@@ -1968,21 +1858,6 @@ object ChatHelper {
     private fun isMenuItemEnabled(item: MessageMenuConfig.Item): Boolean =
         InuConfig.MESSAGE_MENU_ITEMS.value.any { it.item == item && it.enabled }
 
-    private class BookmarkMenuState(val source: List<MenuOrderEntry<MessageMenuConfig.Item>>, val enabled: Boolean)
-
-    @Volatile
-    private var bookmarkMenuState: BookmarkMenuState? = null
-
-    // entiny: config assigns a fresh list on every change, so list identity is a safe cache key
-    private fun isBookmarkMenuEnabled(): Boolean {
-        if (!InuConfig.BOOKMARKS_ENABLED.value) return false
-        val source = InuConfig.MESSAGE_MENU_ITEMS.value
-        bookmarkMenuState?.let { if (it.source === source) return it.enabled }
-        val enabled = source.any { it.item == MessageMenuConfig.Item.BOOKMARK && it.enabled }
-        bookmarkMenuState = BookmarkMenuState(source, enabled)
-        return enabled
-    }
-
     private fun messageDocuments(message: MessageObject): List<TLRPC.Document> {
         val out = ArrayList<TLRPC.Document>(2)
         message.getDocument()?.let { out.add(it) }
@@ -2529,6 +2404,15 @@ object ChatHelper {
         return false
     }
 
+    private fun forwardWithoutAuthor(activity: ChatActivity, message: MessageObject, group: MessageObject.GroupedMessages?) {
+        if (ForwardProHelper.enabled(ForwardProHelper.Entry.MENU)) {
+            clearForwardFlags()
+            if (ForwardProHelper.open(activity, ForwardProHelper.Entry.MENU, group?.messages ?: listOf(message), true, null)) return
+        }
+        activity.processSelectedOption(ChatActivity.OPTION_FORWARD)
+        pendingHideAuthor = true
+    }
+
     @JvmStatic
     fun onMenuOptionLongClick(
         activity: ChatActivity,
@@ -2555,8 +2439,7 @@ object ChatHelper {
                 InuConfig.ForwardLongTapItem.OFF -> false
 
                 InuConfig.ForwardLongTapItem.WITHOUT_AUTHOR -> {
-                    activity.processSelectedOption(ChatActivity.OPTION_FORWARD)
-                    pendingHideAuthor = true
+                    forwardWithoutAuthor(activity, message, group)
                     true
                 }
 
@@ -2896,7 +2779,7 @@ object ChatHelper {
     }
 
     @JvmStatic
-    fun getChatInputTextSize(): Float = InuConfig.CHAT_INPUT_TEXT_SIZE.value.toFloat()
+    fun getChatInputTextSize(): Float = ChatInputSizeHelper.clamp(InuConfig.CHAT_INPUT_TEXT_SIZE.value.toFloat())
 
     @JvmStatic
     fun getDialogsTitle(fragment: BaseFragment?, account: Int): CharSequence {
@@ -2995,6 +2878,23 @@ object ChatHelper {
         fragment.getThemedPaint(Theme.key_paint_chatActionBackgroundSelected),
         fragment.getThemedPaint(Theme.key_paint_chatActionBackgroundDarken),
     )
+
+    private fun canShadowBanMessage(activity: ChatActivity, message: MessageObject): Boolean {
+        if (message.messageOwner == null || message.isForwardedChannelPost) return false
+        val senderId = message.fromChatId
+        if (senderId == 0L || senderId == activity.dialogId) return false
+        return senderId != UserConfig.getInstance(activity.currentAccount).clientUserId
+    }
+
+    private fun peerDisplayName(account: Int, peerId: Long): String {
+        val controller = MessagesController.getInstance(account)
+        val name = when {
+            peerId > 0 -> controller.getUser(peerId)?.let(UserObject::getUserName)
+            peerId < 0 -> controller.getChat(-peerId)?.title
+            else -> null
+        }
+        return if (name.isNullOrBlank()) "ID $peerId" else name
+    }
 
     private fun getFirstNameOrDefault(user: TLRPC.User?): String {
         if (user == null) return LocaleController.getString(R.string.AppName)

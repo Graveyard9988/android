@@ -36,6 +36,7 @@ import desu.inugram.helpers.plugins.PluginManager
 import desu.inugram.helpers.plugins.ui.PluginManifestIcons
 import desu.inugram.helpers.plugins.ui.PluginUi
 import desu.inugram.helpers.theme.M3SectionsHelper
+import desu.inugram.helpers.theme.SpringMotion
 import org.json.JSONObject
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.MediaDataController
@@ -494,7 +495,7 @@ internal class GrantRowView(context: Context) : LinearLayout(context) {
         requestLayout()
         val animator = ValueAnimator.ofInt(fromHeight, toHeight).apply {
             duration = 200
-            interpolator = CubicBezierInterpolator.DEFAULT
+            interpolator = SpringMotion.select(CubicBezierInterpolator.DEFAULT)
             addUpdateListener {
                 params.height = it.animatedValue as Int
                 requestLayout()

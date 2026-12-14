@@ -29,6 +29,7 @@ import desu.inugram.ui.settings.PluginsActivity
 import desu.inugram.helpers.dialogs.DrawerHelper.setupMainFragment
 import desu.inugram.helpers.menu.DialogsMenuConfig
 import desu.inugram.helpers.menu.DialogsMenuHelper
+import desu.inugram.helpers.menu.MenuItemVisibilityHelper
 import desu.inugram.helpers.security.GhostHelper
 import desu.inugram.helpers.security.ParanoiaHelper
 import desu.inugram.helpers.update.UpdateHelper
@@ -804,7 +805,7 @@ object DrawerHelper {
             }
 
             ITEM_NEWS -> {
-                nav.presentFragment(NewsActivity().apply { inu_standalone = true })
+                nav.presentFragment(desu.inugram.helpers.feed.FeedHelper.openFeed(false))
                 close()
             }
 
@@ -948,40 +949,47 @@ object DrawerHelper {
     }
 
     @JvmStatic
-    fun addDialogsActivityOptions(instance: DialogsActivity, io: ItemOptions, show: Runnable) {
-        val bottomTabsHidden = MainTabsHelper.isHidden
+    fun addDialogsActivityOptions(
+        instance: DialogsActivity,
+        io: ItemOptions,
+        stockItems: Map<DialogsMenuConfig.Item, Runnable>,
+        show: Runnable,
+    ) {
+        val walletAvailable = DialogsMenuConfig.Item.WALLET in stockItems
+        val proxyVisible = DialogsMenuConfig.Item.PROXY in stockItems
         for (entry in InuConfig.DIALOGS_MENU_ITEMS.value) {
-            if (!entry.enabled || !DialogsMenuHelper.isEnabled(entry.item)) continue
+            val available = DialogsMenuHelper.isAvailable(entry.item, walletAvailable, proxyVisible)
+            if (!available || !MenuItemVisibilityHelper.registerOrdered(
+                    InuConfig.DIALOGS_MENU_ITEMS, entry.item, 0, entry.item.label, entry.item.iconRes,
+                )
+            ) continue
             when (entry.item) {
-                DialogsMenuConfig.Item.MY_PROFILE -> if (bottomTabsHidden) io.add(R.drawable.left_status_profile, getString(R.string.MyProfile)) {
+                DialogsMenuConfig.Item.MY_PROFILE -> io.add(R.drawable.left_status_profile, getString(R.string.MyProfile)) {
                     instance.presentFragment(ProfileActivity(Bundle().apply {
                         putLong("user_id", UserConfig.getInstance(instance.currentAccount).getClientUserId())
                         putBoolean("my_profile", true)
                     }))
                 }
-                DialogsMenuConfig.Item.CONTACTS -> if (bottomTabsHidden || !MainTabsHelper.isEnabled(desu.inugram.helpers.menu.MainTabsMenuConfig.Item.CONTACTS.index)) {
-                    io.add(R.drawable.msg_contacts, getString(R.string.Contacts)) {
-                        instance.presentFragment(ContactsActivity(Bundle().apply { putBoolean("needPhonebook", true) }))
-                    }
+                DialogsMenuConfig.Item.CONTACTS -> io.add(R.drawable.msg_contacts, getString(R.string.Contacts)) {
+                    instance.presentFragment(ContactsActivity(Bundle().apply { putBoolean("needPhonebook", true) }))
+                }
+                DialogsMenuConfig.Item.CALLS -> io.add(R.drawable.msg_calls, getString(R.string.Calls)) {
+                    instance.presentFragment(CallLogActivity())
                 }
                 DialogsMenuConfig.Item.ARCHIVE -> io.add(R.drawable.msg_archive, getString(R.string.ArchivedChats)) {
                     instance.presentFragment(DialogsActivity(Bundle().apply { putInt("folderId", 1) }))
                 }
-                DialogsMenuConfig.Item.RECENT_CHATS -> if (RecentChatsHelper.isEnabled()) {
-                    io.add(R.drawable.msg_recent_solar, getString(R.string.InuRecentChats)) {
-                        RecentChatsHelper.show(instance, instance.getActionBar())
-                    }
+                DialogsMenuConfig.Item.RECENT_CHATS -> io.add(R.drawable.msg_recent_solar, getString(R.string.InuRecentChats)) {
+                    RecentChatsHelper.show(instance, instance.getActionBar())
                 }
-                DialogsMenuConfig.Item.BOOKMARKS -> if (entry.item.isFeatureOn) {
-                    io.add(R.drawable.msg_fave, getString(R.string.InuBookmarks)) {
-                        if (InuConfig.BOOKMARKS_ENABLED.value) instance.presentFragment(desu.inugram.ui.BookmarksManagerActivity())
-                    }
+                DialogsMenuConfig.Item.BOOKMARKS -> io.add(R.drawable.msg_fave, getString(R.string.InuBookmarks)) {
+                    if (InuConfig.BOOKMARKS_ENABLED.value) instance.presentFragment(desu.inugram.ui.BookmarksManagerActivity())
                 }
                 DialogsMenuConfig.Item.CLEAR_CACHE -> io.add(R.drawable.entiny_trash, getString(R.string.InuClearCache)) {
                     showClearCacheOptions(instance)
                 }
                 DialogsMenuConfig.Item.FEED -> io.add(R.drawable.msg_channel, getString(R.string.NewsTitle)) {
-                    instance.presentFragment(NewsActivity().apply { inu_standalone = true })
+                    instance.presentFragment(desu.inugram.helpers.feed.FeedHelper.openFeed(false))
                 }
                 DialogsMenuConfig.Item.GHOST_MODE -> {
                     val isGhostOn = GhostHelper.isGhostActive()
@@ -991,18 +999,19 @@ object DrawerHelper {
                         BulletinFactory.of(instance).createImageBulletin(if (isGhost) R.drawable.inu_ghost_filled else R.drawable.inu_ghost, getString(if (isGhost) R.string.InuGhostEnabled else R.string.InuGhostDisabled)).show()
                     }
                 }
-                DialogsMenuConfig.Item.PARANOIA -> if (!ParanoiaHelper.isParanoia()) io.add(R.drawable.entiny_paranoia, getString(R.string.InuParanoiaMode)) {
+                DialogsMenuConfig.Item.PARANOIA -> io.add(R.drawable.entiny_paranoia, getString(R.string.InuParanoiaMode)) {
                     instance.presentFragment(ParanoiaActivity())
                 }
                 DialogsMenuConfig.Item.RESTART_APP -> io.add(R.drawable.msg_retry, getString(R.string.InuRestartApp)) {
                     instance.parentActivity?.let { desu.inugram.helpers.InuUtils.restartApp(it) }
                 }
-                DialogsMenuConfig.Item.SETTINGS -> if (bottomTabsHidden) io.add(R.drawable.msg_settings_old, getString(R.string.Settings)) {
+                DialogsMenuConfig.Item.SETTINGS -> io.add(R.drawable.msg_settings_old, getString(R.string.Settings)) {
                     instance.presentFragment(SettingsActivity())
                 }
-                else -> Unit
+                else -> stockItems[entry.item]?.run()
             }
         }
+        io.inu_markConfiguredRows()
 
         // #if PLUGINS
         if (!InuConfig.NAVIGATION_DRAWER.value && PluginActions.hasRows(PluginActions.KIND_GLOBAL)) {

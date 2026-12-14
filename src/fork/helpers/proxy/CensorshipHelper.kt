@@ -3,7 +3,9 @@ package desu.inugram.helpers.proxy
 import desu.inugram.InuConfig
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.FileLog
+import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessagesController
+import org.telegram.messenger.R
 import org.telegram.messenger.SharedConfig
 import org.telegram.messenger.Utilities
 import org.telegram.tgnet.ConnectionsManager
@@ -32,6 +34,18 @@ object CensorshipHelper {
     @JvmStatic
     fun isTunnelActive(): Boolean = InuConfig.ANTICENSOR_WS_TUNNEL.value && tunnel?.isRunning == true
 
+    fun tunnelStatus(): String {
+        val active = tunnel
+        return when {
+            active == null || !active.isRunning -> LocaleController.getString(R.string.Unavailable)
+            active.hasWebSocket && active.hasTcp -> "WebSocket + TCP"
+            active.hasWebSocket -> "WebSocket"
+            active.hasTcp -> "TCP"
+            active.connectionFailed -> LocaleController.getString(R.string.Unavailable)
+            else -> LocaleController.getString(R.string.Connecting)
+        }
+    }
+
     @JvmStatic
     fun tunnelHost(): String = WsTunnel.HOST
 
@@ -58,6 +72,7 @@ object CensorshipHelper {
 
     fun setTunnelEnabled(enabled: Boolean) {
         Utilities.globalQueue.postRunnable {
+            if (enabled != InuConfig.ANTICENSOR_WS_TUNNEL.value) return@postRunnable
             if (enabled) startTunnel() else stopTunnel()
             AndroidUtilities.runOnUIThread { reapplyProxy() }
         }
@@ -112,7 +127,7 @@ object CensorshipHelper {
 
     private fun secretHex(): String {
         val stored = InuConfig.ANTICENSOR_WS_SECRET.value
-        if (stored.length == 32) return stored
+        if (stored.length == 32 && stored.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }) return stored
         val fresh = Obfuscated2.randomSecret().joinToString("") { "%02x".format(it) }
         InuConfig.ANTICENSOR_WS_SECRET.value = fresh
         return fresh

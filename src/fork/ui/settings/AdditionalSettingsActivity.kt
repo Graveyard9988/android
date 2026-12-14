@@ -57,6 +57,7 @@ class AdditionalSettingsActivity : SettingsPageActivity(), NotificationCenter.No
                 "entinyGram/android"
             )
         )
+        items.add(UItem.asShadow(null))
         items.add(mkTwoLineEntry(BUTTON_DONATE, R.drawable.entiny_support, LocaleController.getString(R.string.InuDonateRow), LocaleController.getString(R.string.InuDonateRowInfo), chevron = true))
         items.add(UItem.asShadow(null))
         items.add(
@@ -118,7 +119,7 @@ class AdditionalSettingsActivity : SettingsPageActivity(), NotificationCenter.No
             else -> LocaleController.formatDateTime(checkedAt / 1000, true)
         }
         val lastChecked = LocaleController.formatString(R.string.InuUpdateLastChecked, status)
-        if (BuildConfig.INU_BUILD_TYPE == "debug") return lastChecked
+        if (BuildConfig.INU_EXTERNAL_ENGINES || BuildConfig.INU_BUILD_TYPE == "debug") return lastChecked
         val build = LocaleController.getString(
             if (BuildConfig.INU_PLUGINLESS) R.string.InuBuildPluginless else R.string.InuBuildFull,
         )
@@ -181,7 +182,7 @@ class AdditionalSettingsActivity : SettingsPageActivity(), NotificationCenter.No
             }
 
             BUTTON_CHECK_UPDATES -> checkUpdates()
-            BUTTON_DONATE -> presentFragment(DonateActivity())
+            BUTTON_DONATE -> SupporterSheet.show(this)
 
             BUTTON_CHANNEL_LINK -> Browser.openUrl(context ?: return, "https://t.me/entinyGram")
 

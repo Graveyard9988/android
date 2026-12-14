@@ -43,14 +43,18 @@ object ReadTimeHelper {
         }
     }
 
-    @JvmStatic
-    fun readAt(msg: MessageObject?): Int? {
-        if (msg == null || !InuConfig.SAVE_READ_TIME.value || !msg.isOutOwner() || msg.id <= 0 || msg.scheduled) return null
+    private fun eligible(msg: MessageObject) = InuConfig.SAVE_READ_TIME.value && msg.dialogId > 0L &&
+        msg.isOutOwner() && msg.id > 0 && !msg.scheduled && InuHooks.isSlotReady(msg.currentAccount)
+
+    fun isLoading(msg: MessageObject): Boolean = eligible(msg) && synchronized(cache) {
+        loadingDialogs.get(msg.currentAccount)?.contains(msg.dialogId) == true
+    }
+
+    fun readAt(msg: MessageObject): Int? {
+        if (!eligible(msg)) return null
         val dialogId = msg.dialogId
-        if (dialogId <= 0L) return null
         val account = msg.currentAccount
         val generation = InuHooks.slotGeneration(account)
-        if (!InuHooks.isSlotReady(account)) return null
         ensureDialogLoaded(account, dialogId, generation)
         return synchronized(cache) {
             if (!InuHooks.isCurrentSlot(account, generation)) return@synchronized null
@@ -92,8 +96,9 @@ object ReadTimeHelper {
                 if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
                 val dialogs = cache.get(account) ?: HashMap<Long, MutableList<Boundary>>().also { cache.put(account, it) }
                 val list = dialogs.getOrPut(dialogId) { ArrayList() }
+                val existing = list.mapTo(HashSet()) { it.maxId }
                 for ((maxId, readAt) in rows) {
-                    if (list.none { it.maxId == maxId }) list.add(Boundary(maxId, readAt))
+                    if (maxId !in existing) list.add(Boundary(maxId, readAt))
                 }
                 list.sortBy { it.maxId }
                 (loadedDialogs.get(account) ?: HashSet<Long>().also { loadedDialogs.put(account, it) }).add(dialogId)

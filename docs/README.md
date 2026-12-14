@@ -21,7 +21,7 @@ everything entinygram adds lives in **settings → entinygram**, grouped into pa
 | --- | --- |
 | [features and patches](../FEATURES.md) | every feature and patch, including removed ones and why |
 | [build guide](https://entaytion.is-a.dev/entinygram/build) | prerequisites, setup, and signing |
-| [plugin sdk](../sdk/docs/README.md) | plugin api and authoring |
+| [JavaScript SDK](https://github.com/entinyGram/engine/tree/main/inugram/docs) and [Python SDK](https://github.com/entinyGram/engine/tree/main/exteragram/sdk) | plugin api and authoring |
 | [translation](skills/translation/SKILL.md) | audit locale strings and add a language |
 | [craft](skills/craft/SKILL.md) | bugfixes and small features |
 | [rebase](skills/rebase/SKILL.md) | moving the patch stack to a new upstream release |

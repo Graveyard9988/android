@@ -68,6 +68,7 @@ class MessageMenuOrderActivity : MenuOrderActivity<MessageMenuConfig.Item>() {
         // #if PLUGINS
         fillPluginSection(items, adapter)
         // #endif
+        fillDiscoveredSection(items)
         items.add(UItem.asShadow(null))
         fillResetSection(items, adapter)
     }

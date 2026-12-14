@@ -27,6 +27,7 @@ import desu.inugram.helpers.plugins.ui.PluginIcons
 // #endif
 import desu.inugram.helpers.media.MediaShareHelper
 import desu.inugram.helpers.menu.ChatMenuConfig
+import desu.inugram.helpers.menu.MenuItemVisibilityHelper
 import desu.inugram.helpers.profile.ProfileHelper
 import desu.inugram.helpers.restrictions.RestrictedFeaturesHelper
 import desu.inugram.helpers.menu.reorderByMenu
@@ -143,7 +144,13 @@ object ChatActionsHelper {
     @JvmStatic
     fun reorder(lazyList: ArrayList<ActionBarMenuItem.Item>) {
         val entries = InuConfig.CHAT_MENU_ITEMS.value
-        val enabledRows = reorderByMenu(lazyList, entries) { ChatMenuConfig.Item.forId(it.id) }
+        val rows = lazyList.filter {
+            val item = ChatMenuConfig.Item.forId(it.id)
+            MenuItemVisibilityHelper.registerOrdered(
+                InuConfig.CHAT_MENU_ITEMS, item, it.id, it.text, it.icon,
+            ) || item != null
+        }
+        val enabledRows = reorderByMenu(rows, entries) { ChatMenuConfig.Item.forId(it.id) }
         // #if PLUGINS
         val pluginKeys = enabledRows.mapNotNull { PluginActions.keyForOption(it.id) }
         val order = PluginActions.mainOrder(
@@ -167,7 +174,7 @@ object ChatActionsHelper {
     // entiny: rematerialize lazy items when menu order config changed while in back stack
     @JvmStatic
     fun checkMenuRevision(menu: ActionBarMenuItem) {
-        val revision = InuConfig.CHAT_MENU_ITEMS.value.hashCode()
+        val revision = 31 * InuConfig.CHAT_MENU_ITEMS.value.hashCode() + InuConfig.HIDDEN_MENU_ITEMS.value.hashCode()
         val previous = menuRevisions.put(menu, revision)
         if (previous != null && previous != revision) {
             menu.inu_rematerializeLazyItems()
@@ -1064,7 +1071,8 @@ object ChatActionsHelper {
         val canTranslate = chat != null && hasText && InuConfig.IN_PLACE_TRANSLATION.value
         val canSaveToGallery = hasMedia && canForward
         val canSaveToDownloads = hasFiles && canForward
-        val showOverflowNoQuote = canForward && !(chat != null && isNoQuoteForwardItemShown(chat))
+        val showOverflowNoQuote = canForward && (chat == null ||
+            InuConfig.SELECTION_TOP_NO_QUOTE.available && !isNoQuoteForwardItemShown(chat))
         val canShoot = chat != null && InuConfig.MESSAGE_SHOT.value && messages.size in 1..MessageShotSheet.MAX_MESSAGES
         overflow.setSubItemShown(ACTION_SEL_SHOT, canShoot)
         overflow.setSubItemShown(ACTION_SEL_SAVE, canSave)

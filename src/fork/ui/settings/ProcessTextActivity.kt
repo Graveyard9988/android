@@ -8,10 +8,9 @@ import desu.inugram.InuConfig
 import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.ProcessTextConfig
 import desu.inugram.helpers.ProcessTextHelper
+import desu.inugram.helpers.menu.MenuItemVisibilityHelper
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
-import org.telegram.ui.ActionBar.Theme
-import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 
@@ -22,6 +21,15 @@ class ProcessTextActivity : SettingsPageActivity() {
     private var reorderSectionId = -1
 
     override fun getTitle(): CharSequence = LocaleController.getString(R.string.InuSelectionProcessText)
+
+    override fun onResume() {
+        super.onResume()
+        val latest = ProcessTextHelper.getOrderedActions()
+        if (latest.map { it.first.key to it.second } != actions.map { it.first.key to it.second }) {
+            actions = latest.toMutableList()
+            listView?.adapter?.update(true)
+        }
+    }
 
     override fun createView(context: Context): View {
         val view = super.createView(context)
@@ -39,10 +47,6 @@ class ProcessTextActivity : SettingsPageActivity() {
     }
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
-        items.add(
-            UItem.asRippleCheck(TOGGLE_ENABLED, LocaleController.getString(R.string.Enable))
-                .setChecked(InuConfig.SELECTION_PROCESS_TEXT.value)
-        )
         items.add(UItem.asShadow(LocaleController.getString(R.string.InuSelectionProcessTextInfo)))
 
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuSelectionProcessTextItems)))
@@ -83,15 +87,6 @@ class ProcessTextActivity : SettingsPageActivity() {
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         when (item.id) {
-            TOGGLE_ENABLED -> {
-                val new = InuConfig.SELECTION_PROCESS_TEXT.toggle()
-                (view as? TextCheckCell)?.setChecked(new)
-                (view as? TextCheckCell)?.setBackgroundColorAnimated(
-                    new,
-                    Theme.getColor(if (new) Theme.key_windowBackgroundChecked else Theme.key_windowBackgroundUnchecked)
-                )
-            }
-
             BUTTON_RESET -> {
                 InuConfig.SELECTION_PROCESS_TEXT_ITEMS.value = null
                 actions = ProcessTextHelper.getOrderedActions().toMutableList()
@@ -102,9 +97,10 @@ class ProcessTextActivity : SettingsPageActivity() {
                 val key = item.`object` as? String ?: return
                 val idx = actions.indexOfFirst { it.first.key == key }
                 if (idx < 0) return
-                actions[idx] = actions[idx].first to !actions[idx].second
-                rows[key]?.setChecked(actions[idx].second)
-                save()
+                val enabled = !actions[idx].second
+                actions[idx] = actions[idx].first to enabled
+                MenuItemVisibilityHelper.setVisible("${InuConfig.SELECTION_PROCESS_TEXT_ITEMS.key}:$key", enabled)
+                rows[key]?.setChecked(enabled)
             }
         }
     }
@@ -117,7 +113,6 @@ class ProcessTextActivity : SettingsPageActivity() {
     }
 
     companion object {
-        private val TOGGLE_ENABLED = InuUtils.generateId()
         private val BUTTON_RESET = InuUtils.generateId()
     }
 }

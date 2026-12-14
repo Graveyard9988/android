@@ -381,6 +381,7 @@ class DialogsMenuConfig(key: String) : MenuOrderConfig<DialogsMenuConfig.Item>(k
         FEED("feed", R.string.NewsTitle, R.drawable.msg_channel),
         MY_PROFILE("my_profile", R.string.MyProfile, R.drawable.left_status_profile),
         CONTACTS("contacts", R.string.Contacts, R.drawable.msg_contacts),
+        CALLS("calls", R.string.Calls, R.drawable.msg_calls),
         ARCHIVE("archive", R.string.ArchivedChats, R.drawable.msg_archive),
         PROXY("proxy", R.string.ProxySettings, R.drawable.outline_shield_check),
         GHOST_MODE("ghost_mode", R.string.InuGhostMode, R.drawable.inu_ghost),
@@ -499,6 +500,7 @@ class MessageMenuConfig(key: String) : MenuOrderConfig<MessageMenuConfig.Item>(k
         BOOKMARK("bookmark", listOf(ChatHelper.OPTION_BOOKMARK), R.string.InuBookmarkAdd, R.drawable.msg_fave),
         LOCAL_EDIT("local_edit", listOf(ChatHelper.OPTION_LOCAL_EDIT, ChatHelper.OPTION_LOCAL_EDIT_RESET), R.string.InuLocalEditMessage, R.drawable.msg_edit),
         HIDE_MESSAGE("hide_message", listOf(ChatHelper.OPTION_HIDE_MESSAGE), R.string.InuHideMessage, R.drawable.entiny_eye_off),
+        HIDE_SENDER("hide_sender", listOf(ChatHelper.OPTION_HIDE_SENDER), R.string.InuShadowBanUser, R.drawable.entiny_user_x),
         SELECT("select", listOf(ChatHelper.OPTION_SELECT), R.string.Select, R.drawable.msg_select),
         ACTIONS("actions", listOf(ChatHelper.OPTION_PLUGIN_ACTIONS), R.string.InuActions, R.drawable.msg_settings_old),
 
@@ -512,6 +514,7 @@ class MessageMenuConfig(key: String) : MenuOrderConfig<MessageMenuConfig.Item>(k
                 ADD_FILTER -> InuConfig.REGEX_FILTER_ENABLED.value
                 BOOKMARK -> InuConfig.BOOKMARKS_ENABLED.value
                 EDIT_HISTORY -> InuConfig.SAVE_EDITED_MESSAGES.value
+                HIDE_SENDER -> InuConfig.SHADOW_BAN.value
                 SELECT -> MessageMenuGestureHelper.opensOnLongPress()
                 ACTIONS -> InuConfig.PLUGINS_ENABLED.value
                 else -> true
