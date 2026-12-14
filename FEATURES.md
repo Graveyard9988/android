@@ -195,6 +195,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE197 | shadow ban | active | hide messages from selected users, bots and channels across groups, comments and notifications without blocking them on Telegram, straight from the message menu, profile menu or the Shadow ban list; off by default |
 | FE198 | remove media metadata | active | remove location, camera and date tags from outgoing JPEG, PNG, WebP, MP4 and MOV copies, including files. off by default - *inspired by [wwgtr](https://github.com/wwgtr/android/commit/60cca95a907ec16d29ea56f97459c3193e37a8bc)* |
 | FE199 | phone number country | active | show a flag and localized country under visible profile numbers, or an anonymous label for +888. off by default - *ported from [wwgtr/android](https://github.com/wwgtr/android/commit/dc79146cf0c4a28b034aec5a21a2d95340ebb18d)* |
+| FE215 | media size on voice, stickers and kept self-destruct media | active | show the file size next to a voice message duration, optionally on stickers, and on self-destruct media while keeping it is enabled. follows the show media size toggle, stickers have their own toggle. off by default - *requested in [HushTelegram#169](https://github.com/SysAdminDoc/HushTelegram/issues/169)* |
 
 ### media, camera & player
 
@@ -563,7 +564,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (530)
+### patches: entinyGram (531)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -1105,6 +1106,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E536 | external-engine-host-build-fixes | active | apply host.pro in library R8 release builds and fix custom-feed anchor and FragmentState visibility in MainTabsActivity | |
 | E537 | local-folders-pins-and-tabs | active | prevent sharing local folders, skip local pins when reordering server pins, keep tab badges clear of labels and guard the debug canvas action | |
 | E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
+| E549 | voice-size | active | media size next to the voice message duration | |
 
 ### patches: inugram (549)
 

@@ -146,6 +146,12 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
         )
         items.add(
             UItem.asCheck(
+                TOGGLE_SHOW_STICKER_SIZE,
+                LocaleController.getString(R.string.InuShowStickerSize),
+            ).setChecked(InuConfig.SHOW_STICKER_SIZE.value)
+        )
+        items.add(
+            UItem.asCheck(
                 TOGGLE_SMALL_GIFS,
                 LocaleController.getString(R.string.InuSmallGifs),
             ).setChecked(InuConfig.SMALL_GIFS.value)
@@ -352,6 +358,11 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
                 (view as? TextCheckCell)?.isChecked = new
             }
 
+            TOGGLE_SHOW_STICKER_SIZE -> {
+                val new = InuConfig.SHOW_STICKER_SIZE.toggle()
+                (view as? TextCheckCell)?.isChecked = new
+            }
+
             TOGGLE_COMPACT_EDITED -> {
                 val new = InuConfig.COMPACT_EDITED.toggle()
                 (view as? TextCheckCell)?.isChecked = new
@@ -490,6 +501,7 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
         private val BUTTON_FORWARD_HEADER_MODE = InuUtils.generateId()
         private val TOGGLE_SHOW_FORWARDS_COUNT = InuUtils.generateId()
         private val TOGGLE_SHOW_MEDIA_SIZE = InuUtils.generateId()
+        private val TOGGLE_SHOW_STICKER_SIZE = InuUtils.generateId()
         private val TOGGLE_COMPACT_EDITED = InuUtils.generateId()
         private val BUTTON_EDITED_MESSAGE_DATE_MODE = InuUtils.generateId()
         private val TOGGLE_HIDE_ONLINE_DOT = InuUtils.generateId()
@@ -558,6 +570,7 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("compact-forwarded", R.string.InuForwardHeaderMode, BUTTON_FORWARD_HEADER_MODE),
                 SearchRegistry.Entry("show-forwards-count", R.string.InuShowForwardsCount, TOGGLE_SHOW_FORWARDS_COUNT),
                 SearchRegistry.Entry("show-media-size", R.string.InuShowMediaSize, TOGGLE_SHOW_MEDIA_SIZE),
+                SearchRegistry.Entry("show-sticker-size", R.string.InuShowStickerSize, TOGGLE_SHOW_STICKER_SIZE),
                 SearchRegistry.Entry("compact-edited", R.string.InuCompactEdited, TOGGLE_COMPACT_EDITED),
                 SearchRegistry.Entry("edited-message-date", R.string.InuEditedMessageDateMode, BUTTON_EDITED_MESSAGE_DATE_MODE),
                 SearchRegistry.Entry("show-online-indicator", R.string.InuHideOnlineDot, TOGGLE_HIDE_ONLINE_DOT,

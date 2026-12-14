@@ -1,0 +1,22 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+index 7901518f62..14ecfdcdd2 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+@@ -5276,7 +5276,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+ 
+                 if (lastTime != duration) {
+                     lastTime = duration;
+-                    String timeString = AndroidUtilities.formatLongDuration((int) duration);
++                    String timeString = desu.inugram.helpers.chat.MediaSizeHelper.withVoiceSize(currentMessageObject, AndroidUtilities.formatLongDuration((int) duration));
+                     timeWidthAudio = (int) Math.ceil(Theme.chat_audioTimePaint.measureText(timeString));
+                     durationLayout = new StaticLayout(timeString, Theme.chat_audioTimePaint, timeWidthAudio, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
+                 }
+@@ -11556,7 +11556,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+                     break;
+                 }
+             }
+-            int durationWidth = (int) Math.ceil(Theme.chat_audioTimePaint.measureText(AndroidUtilities.formatShortDuration((int) duration, (int) duration)));
++            int durationWidth = (int) Math.ceil(Theme.chat_audioTimePaint.measureText(desu.inugram.helpers.chat.MediaSizeHelper.withVoiceSize(messageObject, AndroidUtilities.formatShortDuration((int) duration, (int) duration))));
+             widthBeforeNewTimeLine = backgroundWidth - dp(10 + 76) - durationWidth;
+             availableTimeWidth = backgroundWidth - dp(28);
+             return durationWidth;

@@ -1,5 +1,7 @@
 package desu.inugram.helpers.chat
 
+import desu.inugram.InuConfig
+import desu.inugram.helpers.security.SelfDestructHelper
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -41,10 +43,15 @@ object MediaSizeHelper {
         val isPhoto = msg.type == MessageObject.TYPE_PHOTO
         val isVideo = msg.type == MessageObject.TYPE_VIDEO
         val isGif = msg.type == MessageObject.TYPE_GIF
-        if (!(isPhoto || isVideo || isGif)) return
+        val isSticker = InuConfig.SHOW_STICKER_SIZE.value &&
+            (msg.type == MessageObject.TYPE_STICKER || msg.type == MessageObject.TYPE_ANIMATED_STICKER)
+        if (!(isPhoto || isVideo || isGif || isSticker)) return
         if (!image.visible || image.alpha <= 0f) return
-        if (msg.needDrawBluredPreview() || msg.isRepostPreview || msg.sendPreview || msg.isHiddenSensitive()) return
-        if (msg.hasMediaSpoilers() && !msg.isMediaSpoilersRevealed) return
+        // entiny: self-destruct media is kept when the user enabled keeping it, so its size is worth showing
+        val keptSelfDestruct = msg.needDrawBluredPreview() && SelfDestructHelper.shouldPreserveMedia(msg.dialogId)
+        if (msg.needDrawBluredPreview() && !keptSelfDestruct) return
+        if (msg.isRepostPreview || msg.sendPreview || msg.isHiddenSensitive()) return
+        if (!keptSelfDestruct && msg.hasMediaSpoilers() && !msg.isMediaSpoilersRevealed) return
         val imgW = image.imageWidth
         val imgH = image.imageHeight
         if (imgW < dp(36f) || imgH < dp(28f)) return
@@ -131,6 +138,15 @@ object MediaSizeHelper {
         val fm = textPaint.fontMetrics
         val baseline = y + (pillH - fm.ascent - fm.descent) * 0.5f
         canvas.drawText(text, x + padH, baseline, textPaint)
+    }
+
+    // entiny: voice duration text gets the file size appended; used by ChatMessageCell's voice layout
+    @JvmStatic
+    fun withVoiceSize(msg: MessageObject?, duration: String): String {
+        if (msg == null || !InuConfig.SHOW_MEDIA_SIZE.value || !msg.isVoice) return duration
+        val size = sizeOf(msg, false)
+        if (size <= 0) return duration
+        return duration + " \u00B7 " + AndroidUtilities.formatFileSize(size)
     }
 
     private fun syncDensity() {

@@ -1534,6 +1534,9 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     val SHOW_MEDIA_SIZE = BoolItem("show_media_size", false)
 
     @JvmField
+    val SHOW_STICKER_SIZE = BoolItem("show_sticker_size", false)
+
+    @JvmField
     val BUBBLE_TAILS = BoolItem("bubble_tails", true)
 
     @JvmField
