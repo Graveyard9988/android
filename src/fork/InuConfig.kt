@@ -2148,6 +2148,10 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     @JvmField
     val CLEAN_MEDIA_METADATA = BoolItem("clean_media_metadata", false)
 
+    // entiny: choose a new name and thumbnail for each file before sending
+    @JvmField
+    val FILE_DRESS = BoolItem("file_dress", false)
+
     @JvmField
     val ALWAYS_SEND_VIDEOS_HD = BoolItem("always_send_videos_hd", false)
 

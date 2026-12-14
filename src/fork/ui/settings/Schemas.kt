@@ -609,6 +609,7 @@ object Schemas {
     val MEDIA_PHOTOS_VIDEO = schema("media-photos-video", R.string.InuMediaPhotosVideo, R.drawable.msg_photos, R.string.InuMediaAndCalls) {
         section(R.string.InuSettingsSectionSending) {
             toggle(InuConfig.CLEAN_MEDIA_METADATA, R.string.InuCleanMediaMetadata, R.string.InuCleanMediaMetadataInfo)
+            toggle(InuConfig.FILE_DRESS, R.string.InuFileDress, R.string.InuFileDressInfo)
             toggle(InuConfig.ALWAYS_SEND_VIDEOS_HD, R.string.InuAlwaysSendVideosHd, R.string.InuAlwaysSendVideosHdInfo)
             toggle(InuConfig.SEND_VIDEO_2K, R.string.InuSendVideo2k, R.string.InuSendVideo2kInfo)
             toggle(InuConfig.SEND_MP4_DOCUMENT_AS_VIDEO, R.string.InuSendMp4DocumentAsVideo, R.string.InuSendMp4DocumentAsVideoInfo)
