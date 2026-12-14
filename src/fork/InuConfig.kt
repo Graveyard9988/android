@@ -2148,6 +2148,9 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     @JvmField
     val CLEAN_MEDIA_METADATA = BoolItem("clean_media_metadata", false)
 
+    // entiny: show percent + loaded/total under the media progress circle
+    val TRANSFER_PROGRESS_TEXT = BoolItem("transfer_progress_text", false)
+
     @JvmField
     val ALWAYS_SEND_VIDEOS_HD = BoolItem("always_send_videos_hd", false)
 

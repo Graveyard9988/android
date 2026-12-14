@@ -210,6 +210,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE179 | forced rotation in the media viewer | active | photos and videos follow the device rotation even when auto-rotate is off |
 | FE180 | 2k video sending | active | an extra 2K step in the video quality slider for videos larger than Full HD |
 | FE181 | private channel preview | active | an invite link opens the channel to read; Join keeps it, closing it leaves. admins see the join and the leave. idea from [HushTelegram](https://github.com/SysAdminDoc/HushTelegram) via [wbydc/TelegramPatches](https://github.com/wbydc/TelegramPatches), own implementation |
+| FE211 | transfer progress text | active | optional percentage and downloaded/total size under the download or upload circle on photos, videos and gifs; off by default (issue #168) |
 | FE177 | external media share | active | share photos, not-yet-downloaded media and protected media to other apps via Share, and save not-yet-downloaded photos to the gallery |
 | FE129 | legacy round-video recorder | removed | old camera engine for video messages; removed by Telegram 13.4.0 (2026-12-01) |
 | FE130 | download queue | removed | large files one at a time; caused download problems (2026-11-15) |
@@ -563,7 +564,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (529)
+### patches: entinyGram (530)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -1104,6 +1105,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E535 | custom-feed-glass-fix | active | avoid synchronous glass invalidation recursion between ChatActivity and MainTabsActivity in the custom channel feed | |
 | E536 | external-engine-host-build-fixes | active | apply host.pro in library R8 release builds and fix custom-feed anchor and FragmentState visibility in MainTabsActivity | |
 | E537 | local-folders-pins-and-tabs | active | prevent sharing local folders, skip local pins when reordering server pins, keep tab badges clear of labels and guard the debug canvas action | |
+| E544 | transfer-progress | active | draw the percentage and size label under the media transfer circle | |
 
 ### patches: inugram (549)
 
