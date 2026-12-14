@@ -2148,6 +2148,10 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
     @JvmField
     val CLEAN_MEDIA_METADATA = BoolItem("clean_media_metadata", false)
 
+    // entiny: play video files in the built-in player while they download
+    @JvmField
+    val PLAY_VIDEO_FILES = BoolItem("play_video_files", false)
+
     @JvmField
     val ALWAYS_SEND_VIDEOS_HD = BoolItem("always_send_videos_hd", false)
 
