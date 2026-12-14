@@ -565,7 +565,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (531)
+### patches: entinyGram (532)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -1108,6 +1108,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E537 | local-folders-pins-and-tabs | active | prevent sharing local folders, skip local pins when reordering server pins, keep tab badges clear of labels and guard the debug canvas action | |
 | E545 | file-dress | active | rename files and set a thumbnail before sending them as documents | |
 | E546 | audio-as-voice | active | expose the opus recorder calls and offer the voice-message choice before sending one audio file | |
+| E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
 
 ### patches: inugram (549)
 

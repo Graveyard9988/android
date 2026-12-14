@@ -55,7 +55,7 @@ check with `gh variable list --repo entinyGram/android`. an empty `INU_TRACK_STA
 - `RELEASE_COVER_URL` attaches a cover banner above the native text post via `invert_media = true`; when unset, link previews stay disabled.
 - website sync (`release-site`) posts to `https://entiny.tech/api/entinygram/changelog` with `###` section headings.
 
-`RICH_POST=1` is kept only as an opt-in fallback for `inputRichMessageMarkdown`; default releases use the native MTProto post format.
+stable releases use `RICH_POST=1` with the apk files embedded in the post. the main post uses `assets/releases/<base>.png` from the build commit unless a custom cover url is supplied. prereleases keep the native ci caption.
 
 ## updater contract
 

@@ -3864,3 +3864,7 @@ message = "Let files get a new name and a thumbnail before they are sent."
 author = "Claude noreply@anthropic.com"
 date = "2026-12-14T10:40:00+03:30"
 message = "Offer to send an audio file as a voice message, through the opus encoder."
+[patches."archive/kept-photo-loading.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-14T13:34:00+02:00"
+message = "Load retained group photos from the archive when the cache is missing."
