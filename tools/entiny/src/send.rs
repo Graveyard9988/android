@@ -33,6 +33,7 @@ struct Release {
     rich: bool,
     extra: String,
     cover: String,
+    cover_file: Option<PathBuf>,
     ci_channel: String,
     main_channel: String,
 }
@@ -104,10 +105,16 @@ fn load(args: &[String]) -> Result<Release> {
     } else {
         setting("RELEASE_COVER_URL").map_or(String::new(), |url| url.trim().to_owned())
     };
+    let rich = env::var("RICH_POST").is_ok_and(|value| value == "1");
+    let base = text(&build, "base")?;
+    let cover_file = (rich && !ci_only && !beta && cover.is_empty()
+        && base.chars().all(|c| c.is_ascii_digit() || c == '.'))
+        .then(|| PathBuf::from(format!("assets/releases/{base}.png")))
+        .filter(|path| path.is_file());
     let channel = |value: String| value.trim_start_matches('@').to_owned();
     Ok(Release {
         info: Info {
-            base: text(&build, "base")?,
+            base,
             label: text(&build, "label")?,
             beta,
             repo: text(&build, "repo")?,
@@ -118,7 +125,8 @@ fn load(args: &[String]) -> Result<Release> {
         notes,
         files,
         ci_only,
-        rich: env::var("RICH_POST").is_ok_and(|value| value == "1"),
+        rich,
+        cover_file,
         extra: setting("RELEASE_EXTRA").map_or(String::new(), |extra| extra.trim().to_owned()),
         cover,
         ci_channel: channel(
@@ -180,7 +188,7 @@ impl Release {
             &self.notes,
             apks,
             &self.extra,
-            !self.cover.is_empty(),
+            self.cover_file.is_some() || !self.cover.is_empty(),
         )
     }
 
@@ -407,12 +415,23 @@ impl Sender<'_> {
         &self,
         peer: grammers_client::session::types::PeerRef,
     ) -> Result<tl::enums::InputRichFile> {
-        let media = tl::types::InputMediaPhotoExternal {
-            spoiler: false,
-            url: self.release.cover.clone(),
-            ttl_seconds: None,
+        let media = if let Some(path) = &self.release.cover_file {
+            tl::types::InputMediaUploadedPhoto {
+                spoiler: false,
+                live_photo: false,
+                file: self.client.upload_file(path).await?.raw,
+                stickers: None,
+                ttl_seconds: None,
+                video: None,
+            }.into()
+        } else {
+            tl::types::InputMediaPhotoExternal {
+                spoiler: false,
+                url: self.release.cover.clone(),
+                ttl_seconds: None,
+            }.into()
         };
-        let tl::enums::MessageMedia::Photo(stored) = self.store(peer, media.into()).await? else {
+        let tl::enums::MessageMedia::Photo(stored) = self.store(peer, media).await? else {
             return Err("telegram did not store the cover as a photo".into());
         };
         let Some(tl::enums::Photo::Photo(photo)) = stored.photo else {
@@ -462,7 +481,7 @@ impl Sender<'_> {
             return Ok(());
         }
         let main = self.channel(&release.main_channel).await?;
-        if !release.cover.is_empty() {
+        if release.cover_file.is_some() || !release.cover.is_empty() {
             files.push(self.cover(main).await?);
         }
         self.send_markdown(main, release.rich_main(&apks)?, files)
