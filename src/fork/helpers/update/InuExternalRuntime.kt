@@ -21,22 +21,23 @@ internal object InuExternalRuntime {
     @Volatile private var pythonAttempted = false
     private var prepared: EnginePackRepository.Stage? = null
 
-    val supported: Boolean get() {
-        val abi = Build.SUPPORTED_64_BIT_ABIS.firstOrNull()
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || abi != "arm64-v8a" || !Process.is64Bit()) return false
-        return true
+    val archive by lazy {
+        val abi = if (Process.is64Bit()) Build.SUPPORTED_64_BIT_ABIS.firstOrNull() else Build.SUPPORTED_32_BIT_ABIS.firstOrNull()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+            abi != (if (Process.is64Bit()) "arm64-v8a" else "armeabi-v7a")) null else EngineArchive(abi)
     }
+
+    val supported: Boolean get() = archive != null
 
     val repository by lazy {
         if (!BuildConfig.INU_EXTERNAL_ENGINES || !supported) return@lazy null
-        val host = BuildConfig.INU_ENGINE_HOST_BUILD
         val configured = BuildConfig.INU_ENGINE_PUBLIC_KEY
-        if (!host.matches(Regex("[0-9a-f]{40}")) || configured.isBlank()) return@lazy null
+        if (configured.isBlank()) return@lazy null
         val key = runCatching { Base64.decode(configured, Base64.DEFAULT) }.getOrNull() ?: return@lazy null
         if (key.size !in 1..160) return@lazy null
         val context = ApplicationLoader.applicationContext ?: return@lazy null
         if (!SafeModeHelper.isMainProcess(context)) return@lazy null
-        EnginePackRepository(context, key, host, EngineArchive.ABI)
+        EnginePackRepository(context, key, BuildConfig.INU_ENGINE_HOST_BUILD, checkNotNull(archive).abi)
     }
 
     fun hasCandidate(): Boolean {
@@ -75,7 +76,7 @@ internal object InuExternalRuntime {
         try {
             begin(failedBoot)
             val verified = prepared ?: repository.installedInuStage()
-            val stage = File(verified.root, EngineArchive.NATIVE)
+            val stage = File(verified.root, checkNotNull(archive).nativePath)
             if (active == null) {
                 loadLibrary(File(stage, "libinu_native.so").absolutePath)
                 active = stage
@@ -95,7 +96,7 @@ internal object InuExternalRuntime {
         val engine = PluginEngine.EXTERA
         val verified = installed ?: store.installedStage(engine)
         val stage = verified.root
-        val libraries = File(stage, EngineArchive.NATIVE)
+        val libraries = File(stage, checkNotNull(archive).nativePath)
         val dex = listOf("classes.dex", "classes2.dex").joinToString(File.pathSeparator) {
             File(stage, "dex/$it").absolutePath
         }
@@ -109,7 +110,7 @@ internal object InuExternalRuntime {
         thread.contextClassLoader = loader
         try {
             platform.getMethod("start", Context::class.java, File::class.java, String::class.java, String::class.java)
-                .invoke(null, context, stage, verified.entry.sha256, EngineArchive.ABI)
+                .invoke(null, context, stage, verified.entry.sha256, checkNotNull(archive).abi)
             synchronized(lock) {
                 if (active == null) {
                     System.load(File(libraries, "libinu_native.so").absolutePath)
