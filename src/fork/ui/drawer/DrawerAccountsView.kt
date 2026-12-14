@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView
 import desu.inugram.InuConfig
 import desu.inugram.helpers.dialogs.AccountOrderHelper
 import desu.inugram.helpers.security.PasscodeHelper
+import desu.inugram.helpers.theme.SpringMotion
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.MessagesController
@@ -131,7 +132,7 @@ class DrawerAccountsView(
         }
         revealAnimator = ValueAnimator.ofFloat(revealFraction, target).apply {
             duration = ANIMATION_DURATION
-            interpolator = ANIMATION_INTERPOLATOR
+            interpolator = SpringMotion.select(ANIMATION_INTERPOLATOR)
             addUpdateListener { revealFraction = it.animatedValue as Float }
             start()
         }

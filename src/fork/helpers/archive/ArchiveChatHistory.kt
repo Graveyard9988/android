@@ -1,6 +1,9 @@
 package desu.inugram.helpers.archive
 
 import android.os.Bundle
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.BackgroundColorSpan
 import desu.inugram.InuConfig
 import desu.inugram.InuHooks
 import desu.inugram.helpers.archive.ArchiveStore.PageKey
@@ -292,7 +295,10 @@ object ArchiveChatHistory {
                         ArchiveCache.rememberDeletedMediaPath(screen.account, screen.dialogId, entry.originalMessageId, entry.mediaPath)
                     }
                     val obj = localMessageObject(screen.account, message)
-                    if (screen.kind == KIND_EDITED) EditHistoryHelper.markAsHistoryPreview(obj)
+                    if (screen.kind == KIND_EDITED) {
+                        highlightChanges(obj, entry)
+                        EditHistoryHelper.markAsHistoryPreview(obj)
+                    }
                     objects.add(obj)
                 }
                 val loadType = if (screen.loaded) 0 else 2
@@ -356,7 +362,33 @@ object ArchiveChatHistory {
         )
     }
 
-    // entiny: the diff rides on underline / strike entities so versions stay ordinary chat bubbles
+    private class AddedWord : TLRPC.TL_messageEntityUnderline()
+    private class RemovedWord : TLRPC.TL_messageEntityStrike()
+
+    private fun highlightChanges(obj: MessageObject, entry: EditEntry) {
+        val caption = obj.caption
+        val text = caption ?: obj.messageText ?: return
+        if (!text.contentEquals(entry.text)) return
+        var highlighted: SpannableString? = null
+        for (entity in entry.entities.orEmpty()) {
+            val key = when (entity) {
+                is AddedWord -> Theme.key_windowBackgroundWhiteGreenText
+                is RemovedWord -> Theme.key_text_RedRegular
+                else -> continue
+            }
+            val span = BackgroundColorSpan(Theme.multAlpha(Theme.getColor(key), 0.32f))
+            if (highlighted == null) highlighted = SpannableString(text)
+            highlighted.setSpan(span, entity.offset, entity.offset + entity.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        if (highlighted == null) return
+        if (caption != null) {
+            obj.caption = highlighted
+        } else {
+            obj.messageText = highlighted
+            obj.resetLayout()
+        }
+    }
+
     private fun appendWithDiff(shown: List<EditEntry>, versions: MutableList<EditEntry>) {
         var added = emptyList<IntRange>()
         shown.forEachIndexed { i, entry ->
@@ -369,16 +401,23 @@ object ArchiveChatHistory {
     private fun withDiff(entry: EditEntry, added: List<IntRange>, removed: List<IntRange>): EditEntry {
         if (added.isEmpty() && removed.isEmpty()) return entry
         val merged = ArrayList<TLRPC.MessageEntity>(entry.entities.orEmpty())
-        for (r in added) merged.add(TLRPC.TL_messageEntityUnderline().apply { offset = r.first; length = r.last - r.first + 1 })
-        for (r in removed) merged.add(TLRPC.TL_messageEntityStrike().apply { offset = r.first; length = r.last - r.first + 1 })
+        for (r in added) merged.add(AddedWord().apply { offset = r.first; length = r.last - r.first + 1 })
+        for (r in removed) merged.add(RemovedWord().apply { offset = r.first; length = r.last - r.first + 1 })
         return entry.copy(entities = merged)
     }
 
     // entiny: word-level LCS, returns char ranges removed from old and added to new
     private fun diffRanges(old: String, new: String): Pair<List<IntRange>, List<IntRange>> {
         if (old == new) return emptyList<IntRange>() to emptyList()
-        val a = TOKEN.findAll(old).map { it.value to it.range }.toList()
-        val b = TOKEN.findAll(new).map { it.value to it.range }.toList()
+        val before = TOKEN.findAll(old).map { it.value to it.range }.toList()
+        val after = TOKEN.findAll(new).map { it.value to it.range }.toList()
+        val common = minOf(before.size, after.size)
+        var start = 0
+        while (start < common && before[start].first == after[start].first) start++
+        var tail = 0
+        while (tail < common - start && before[before.lastIndex - tail].first == after[after.lastIndex - tail].first) tail++
+        val a = before.subList(start, before.size - tail)
+        val b = after.subList(start, after.size - tail)
         if (a.size.toLong() * b.size > DIFF_LIMIT) return emptyList<IntRange>() to emptyList()
         val dp = IntArray(b.size + 1)
         val remove = BitSet(a.size * b.size)

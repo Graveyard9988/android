@@ -1,0 +1,819 @@
+package desu.inugram.helpers.feed
+
+import androidx.collection.LongSparseArray
+import desu.inugram.InuConfig
+import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.LocaleController
+import org.telegram.messenger.MediaDataController
+import org.telegram.messenger.MessageObject
+import org.telegram.messenger.MessagesController
+import org.telegram.messenger.NotificationCenter
+import org.telegram.messenger.R
+import org.telegram.tgnet.ConnectionsManager
+import org.telegram.tgnet.RequestDelegate
+import org.telegram.tgnet.TLObject
+import org.telegram.tgnet.TLRPC
+import org.telegram.tgnet.tl.TL_update
+import org.telegram.ui.ActionBar.BaseFragment
+import org.telegram.ui.Components.BulletinFactory
+
+class FeedChatIntegration(
+    private val currentAccount: Int,
+    private val host: Host,
+) {
+    private var channelsChangedCallback: Runnable? = null
+    private var destroyed = false
+    private var initialScrollApplied = false
+    private var pendingDividerScroll = false
+    private var pendingInitialScrollRestore: ScrollAnchor? = null
+    private var reactionsRefreshScheduled = false
+    private var readyToMarkAsRead = false
+    private var preservedNewerAnchor: ScrollAnchor? = null
+    private var settleAtNewestScheduled = false
+    private var unreadDivider: MessageObject? = null
+    private var viewportActive = false
+    private var preserveScrollLoadIndex = -1
+    private var lastShownPagedownCount = -1
+
+    private val settleAtNewestRunnable = Runnable { settleAtNewestNow() }
+
+    private val reactionsRequestGuid = ConnectionsManager.generateClassGuid()
+    private val reactionsLastCheckTimes = LongSparseArray<Long>()
+    private val pendingReactionIds = LongSparseArray<ArrayList<Int>>()
+    private val reactionsRefreshRunnable = Runnable { flushReactionsRefresh() }
+
+    interface Host {
+        fun canScrollToNewer(): Boolean
+        fun captureScrollAnchor(): ScrollAnchor?
+        fun deleteRows(ids: ArrayList<Int>)
+        fun getDistanceToNewerPx(): Int
+        fun getFragment(): BaseFragment
+        fun getFirstVisibleMessageIndex(): Int
+        fun getLastVisibleMessageIndex(): Int
+        fun getMessages(): ArrayList<MessageObject?>
+        fun getNewestVisibleMessageIndex(): Int
+        fun invalidateVisiblePart()
+        fun isFirstLoadComplete(): Boolean
+        fun isListReady(): Boolean
+        fun isListScrollIdle(): Boolean
+        fun isScrollAnimationRunning(): Boolean
+        fun materializeRow(message: MessageObject)
+        fun nextStableId(): Int
+        fun notifyAllMessagesChanged()
+        fun notifyMessageInserted(index: Int)
+        fun notifyMessageRemoved(index: Int)
+        fun onFeedListChanged()
+        fun reloadFeed()
+        fun requestOlderFeedPage()
+        fun requestNewerFeedPage()
+        fun restoreScrollAnchor(anchor: ScrollAnchor?)
+        fun scrollToMessage(index: Int, offset: Int)
+        fun scrollToMessageAnimated(index: Int, offset: Int)
+        fun setPagedownButtonVisible(visible: Boolean)
+        fun setPagedownCount(count: Int)
+        fun showEmptyFeedProgress()
+        fun showEmptyFeedState()
+        fun stableIdForDateHeader(dateKey: Int): Int
+    }
+
+    class ScrollAnchor(
+        @JvmField val row: MessageObject?,
+        @JvmField val offsetTop: Int,
+    )
+
+    private fun applyUnreadDivider(scrollToDivider: Boolean, incrementalNotify: Boolean) {
+        if (!host.isListReady()) return
+        val rows = host.getMessages()
+        if (rows.isEmpty()) {
+            unreadDivider = null
+            readyToMarkAsRead = false
+            return
+        }
+        val previousIndex = if (unreadDivider == null) -1 else rows.indexOf(unreadDivider)
+        var divider = if (previousIndex >= 0) unreadDivider else null
+        if (previousIndex >= 0) {
+            rows.removeAt(previousIndex)
+        }
+        unreadDivider = null
+
+        val firstUnreadIndex = FeedController.getInstance(currentAccount).findFirstUnreadIndex(rows)
+        if (firstUnreadIndex < 0) {
+            pendingDividerScroll = false
+            if (previousIndex >= 0) {
+                if (!scrollToDivider || incrementalNotify) {
+                    host.notifyMessageRemoved(previousIndex)
+                    host.invalidateVisiblePart()
+                } else {
+                    host.notifyAllMessagesChanged()
+                }
+            }
+            readyToMarkAsRead = true
+            return
+        }
+
+        val insertIndex = findDividerInsertIndex(rows, firstUnreadIndex)
+        if (divider == null) {
+            divider = FeedMessageUtils.createUnreadDivider(currentAccount, host.nextStableId())
+        }
+        rows.add(insertIndex, divider)
+        unreadDivider = divider
+
+        if (!scrollToDivider) {
+            readyToMarkAsRead = true
+            if (previousIndex < 0) {
+                host.notifyMessageInserted(insertIndex)
+                host.invalidateVisiblePart()
+            } else if (previousIndex != insertIndex) {
+                host.notifyMessageRemoved(previousIndex)
+                host.notifyMessageInserted(insertIndex)
+                host.invalidateVisiblePart()
+            }
+            return
+        }
+
+        readyToMarkAsRead = false
+        if (!incrementalNotify) {
+            host.notifyAllMessagesChanged()
+        } else if (previousIndex < 0) {
+            host.notifyMessageInserted(insertIndex)
+        } else if (previousIndex != insertIndex) {
+            host.notifyMessageRemoved(previousIndex)
+            host.notifyMessageInserted(insertIndex)
+        }
+        pendingDividerScroll = true
+        requestPendingInitialPosition()
+        host.invalidateVisiblePart()
+    }
+
+    private fun cancelPendingReactionsRefresh() {
+        AndroidUtilities.cancelRunOnUIThread(reactionsRefreshRunnable)
+        reactionsRefreshScheduled = false
+        pendingReactionIds.clear()
+    }
+
+    private fun createDateHeader(message: MessageObject): MessageObject =
+        FeedMessageUtils.createDateHeader(currentAccount, message, host.stableIdForDateHeader(message.dateKeyInt))
+
+    private fun flushReactionsRefresh() {
+        reactionsRefreshScheduled = false
+        if (destroyed || !viewportActive) {
+            pendingReactionIds.clear()
+            return
+        }
+        val messagesController = MessagesController.getInstance(currentAccount)
+        val connectionsManager = ConnectionsManager.getInstance(currentAccount)
+        var sent = 0
+        while (pendingReactionIds.size() > 0 && sent < REACTIONS_MAX_CHANNELS_PER_BATCH) {
+            val dialogId = pendingReactionIds.keyAt(0)
+            val ids = pendingReactionIds.valueAt(0)
+            pendingReactionIds.removeAt(0)
+            if (ids.isEmpty()) continue
+            val peer = messagesController.getInputPeer(dialogId)
+            if (peer == null || peer is TLRPC.TL_inputPeerEmpty) continue
+            val request = TLRPC.TL_messages_getMessagesReactions()
+            request.peer = peer
+            request.id.addAll(ids)
+            val token = connectionsManager.sendRequest(request, RequestDelegate { response, _ -> onReactionsLoaded(response) })
+            connectionsManager.bindRequestToGuid(token, reactionsRequestGuid)
+            sent++
+        }
+        if (pendingReactionIds.size() > 0) {
+            reactionsRefreshScheduled = true
+            AndroidUtilities.runOnUIThread(reactionsRefreshRunnable, REACTIONS_BATCH_DELAY_MS)
+        }
+    }
+
+    private fun onReactionsLoaded(response: TLObject?) {
+        if (response !is TLRPC.Updates) return
+        for (update in response.updates) {
+            if (update is TL_update.TL_updateMessageReactions) {
+                update.updateUnreadState = false
+            }
+        }
+        MessagesController.getInstance(currentAccount).processUpdates(response, false)
+    }
+
+    private fun hasMaterializedPostRows(): Boolean {
+        val rows = host.getMessages()
+        for (row in rows) {
+            if (FeedMessageUtils.isPostRow(row)) return true
+        }
+        return false
+    }
+
+    private fun hasPendingInitialPosition(): Boolean =
+        pendingInitialScrollRestore != null || pendingDividerScroll
+
+    private fun maybeScrollToDivider() {
+        if (!pendingDividerScroll) return
+        if (!host.isListReady() || unreadDivider == null) {
+            pendingDividerScroll = false
+            readyToMarkAsRead = true
+            return
+        }
+        val lastVisibleIndex = host.getLastVisibleMessageIndex()
+        if (lastVisibleIndex == Int.MIN_VALUE) return
+        val dividerIndex = host.getMessages().indexOf(unreadDivider)
+        if (dividerIndex >= 0 && dividerIndex > lastVisibleIndex) {
+            host.scrollToMessage(dividerIndex, AndroidUtilities.dp(UNREAD_DIVIDER_SCROLL_OFFSET_DP.toFloat()))
+        }
+        pendingDividerScroll = false
+        readyToMarkAsRead = true
+    }
+
+    private fun normalizeDateHeaders(rows: ArrayList<MessageObject?>): Boolean {
+        var changed = false
+        var pendingRun: MessageObject? = null
+        var index = 0
+        while (index < rows.size) {
+            val row = rows[index]
+            if (row == null || row.type == MessageObject.TYPE_LOADING || row.isSponsored) {
+                index++
+                continue
+            }
+            if (row.isDateObject) {
+                if (pendingRun == null) {
+                    rows.removeAt(index)
+                    host.notifyMessageRemoved(index)
+                    changed = true
+                    continue
+                }
+                if (pendingRun.dateKeyInt != row.dateKeyInt) {
+                    rows.add(index, createDateHeader(pendingRun))
+                    host.notifyMessageInserted(index)
+                    changed = true
+                    pendingRun = null
+                    index++
+                    continue
+                }
+                pendingRun = null
+                index++
+                continue
+            }
+            if (pendingRun != null && pendingRun.dateKeyInt != row.dateKeyInt) {
+                rows.add(index, createDateHeader(pendingRun))
+                host.notifyMessageInserted(index)
+                changed = true
+                pendingRun = null
+                index++
+                continue
+            }
+            pendingRun = row
+            index++
+        }
+        if (pendingRun != null) {
+            rows.add(createDateHeader(pendingRun))
+            host.notifyMessageInserted(rows.size - 1)
+            changed = true
+        }
+        return changed
+    }
+
+    private fun requestPendingInitialPosition() {
+        if (host.getFragment().isPaused() || !host.isListReady()) return
+        val restore = pendingInitialScrollRestore
+        if (restore != null) {
+            host.restoreScrollAnchor(restore)
+            return
+        }
+        if (!pendingDividerScroll) return
+        val dividerIndex = if (unreadDivider == null) -1 else host.getMessages().indexOf(unreadDivider)
+        if (dividerIndex >= 0) {
+            host.scrollToMessage(dividerIndex, AndroidUtilities.dp(UNREAD_DIVIDER_SCROLL_OFFSET_DP.toFloat()))
+        } else {
+            pendingDividerScroll = false
+            readyToMarkAsRead = true
+        }
+    }
+
+    private fun requestReactionsRefresh(message: MessageObject) {
+        if (destroyed || !viewportActive || message.messageOwner == null) return
+        val realId = message.realId
+        val dialogId = message.dialogId
+        if (realId <= 0 || dialogId == 0L) return
+        if (message.messageOwner.action != null && !message.canSetReaction()) return
+        val now = System.currentTimeMillis()
+        val syntheticId = message.id.toLong()
+        if (now - reactionsLastCheckTimes.get(syntheticId, 0L) <= REACTIONS_RECHECK_INTERVAL) return
+        reactionsLastCheckTimes.put(syntheticId, now)
+        var ids = pendingReactionIds.get(dialogId)
+        if (ids == null) {
+            ids = ArrayList()
+            pendingReactionIds.put(dialogId, ids)
+        }
+        if (!ids.contains(realId)) {
+            ids.add(realId)
+        }
+        if (reactionsRefreshScheduled) return
+        reactionsRefreshScheduled = true
+        AndroidUtilities.runOnUIThread(reactionsRefreshRunnable, REACTIONS_INITIAL_DEBOUNCE_MS)
+    }
+
+    private fun resetMetadataRefresh() {
+        cancelPendingReactionsRefresh()
+        reactionsLastCheckTimes.clear()
+        ConnectionsManager.getInstance(currentAccount).cancelRequestsForGuid(reactionsRequestGuid)
+    }
+
+    private fun settleAtNewestNow() {
+        settleAtNewestScheduled = false
+        if (destroyed || !viewportActive || !host.isListReady() || host.isScrollAnimationRunning() || host.canScrollToNewer()) {
+            return
+        }
+        settleUnreadDivider()
+    }
+
+    private fun undoHideChannel(dialogId: Long, categoryId: String?) {
+        if (dialogId == 0L) return
+        val feedController = FeedController.getInstance(currentAccount)
+        val config = FeedConfig.getInstance(currentAccount)
+        if (categoryId == null) {
+            config.setExcluded(dialogId, false)
+        } else {
+            config.categories.categories.firstOrNull { it.id == categoryId }?.let {
+                config.categories.save(it.copy(channels = it.channels + dialogId))
+            }
+        }
+        feedController.invalidateChannelCache()
+        feedController.markConfigApplied()
+        feedController.store.setHidden(dialogId, false)
+        reconcileWithStore()
+        onFeedExclusionsChanged()
+        notifyChannelsChanged()
+    }
+
+    private fun updatePagedownCounter() {
+        if (!host.isListReady() || host.isScrollAnimationRunning()) return
+        val rawNewestIndex = host.getNewestVisibleMessageIndex()
+        val unreadBelow = if (rawNewestIndex == Int.MIN_VALUE) {
+            0
+        } else {
+            FeedController.getInstance(currentAccount).countUnreadBelow(host.getMessages(), maxOf(0, rawNewestIndex))
+        }
+        // entiny: the badge counts every new post of the feed, not just the ones already scrolled past
+        val shownCount = if (unreadBelow > 0) maxOf(unreadBelow, FeedController.getInstance(currentAccount).getUnreadCount()) else 0
+        if (shownCount != lastShownPagedownCount) {
+            lastShownPagedownCount = shownCount
+            host.setPagedownCount(shownCount)
+        }
+        host.setPagedownButtonVisible(unreadBelow > 0 || host.canScrollToNewer())
+    }
+
+    fun afterPreservedNewerMessagesInserted() {
+        applyUnreadDivider(false, true)
+        host.restoreScrollAnchor(preservedNewerAnchor)
+        preservedNewerAnchor = null
+    }
+
+    fun applyUnreadDivider(scrollToDivider: Boolean) {
+        applyUnreadDivider(scrollToDivider, false)
+    }
+
+    fun beforePreservedNewerMessagesInserted() {
+        preservedNewerAnchor = host.captureScrollAnchor()
+    }
+
+    fun canMarkVisibleAsRead(): Boolean =
+        InuConfig.FEED_MARK_READ_ON_SCROLL.value &&
+            viewportActive &&
+            !host.getFragment().isPaused() &&
+            initialScrollApplied &&
+            readyToMarkAsRead &&
+            !pendingDividerScroll &&
+            pendingInitialScrollRestore == null &&
+            !BaseFragment.hasSheets(host.getFragment())
+
+    fun collectLocalRowIds(dialogId: Long, realIds: ArrayList<Int>?, maxId: Int): ArrayList<Int> {
+        val result = ArrayList<Int>()
+        val realIdSet = if (realIds != null) HashSet(realIds) else null
+        val rows = host.getMessages()
+        for (row in rows) {
+            if (!FeedMessageUtils.isPostRow(row) || row!!.dialogId != dialogId) continue
+            val realId = row.realId
+            val matches = if (realIdSet != null) realIdSet.contains(realId) else realId > 0 && realId <= maxId
+            if (matches) result.add(row.id)
+        }
+        return result
+    }
+
+    fun consumePreserveScrollLoad(loadIndex: Int): Boolean {
+        if (preserveScrollLoadIndex != loadIndex) return false
+        preserveScrollLoadIndex = -1
+        return true
+    }
+
+    fun destroy() {
+        destroyed = true
+        resetMetadataRefresh()
+        if (settleAtNewestScheduled) {
+            AndroidUtilities.cancelRunOnUIThread(settleAtNewestRunnable)
+            settleAtNewestScheduled = false
+        }
+        pendingInitialScrollRestore = null
+    }
+
+    fun hideChannelWithUndo(dialogId: Long, title: CharSequence?) {
+        val feedConfig = FeedConfig.getInstance(currentAccount)
+        val feedController = FeedController.getInstance(currentAccount)
+        val category = feedConfig.categories.selected
+        val capturedCategoryId = category?.id
+        if (category == null) {
+            feedConfig.setExcluded(dialogId, true)
+        } else {
+            feedConfig.categories.save(category.copy(channels = category.channels - dialogId))
+        }
+        feedController.invalidateChannelCache()
+        feedController.markConfigApplied()
+        feedController.store.setHidden(dialogId, true)
+        reconcileWithStore()
+        onFeedExclusionsChanged()
+        notifyChannelsChanged()
+        BulletinFactory.of(host.getFragment())
+            .createUndoBulletin(
+                AndroidUtilities.replaceTags(LocaleController.formatString(R.string.InuFeedChannelHidden, title)),
+                Runnable { undoHideChannel(dialogId, capturedCategoryId) },
+                null
+            )
+            .show()
+    }
+
+    fun loadReplyMessages(rows: ArrayList<MessageObject?>?, chatMode: Int, classGuid: Int) {
+        if (rows == null || rows.isEmpty()) return
+        val byDialog = LongSparseArray<ArrayList<MessageObject>>()
+        for (row in rows) {
+            if (row == null || row.isDateObject) continue
+            val dialogId = row.dialogId
+            if (dialogId == 0L) continue
+            var group = byDialog.get(dialogId)
+            if (group == null) {
+                group = ArrayList()
+                byDialog.put(dialogId, group)
+            }
+            group.add(row)
+        }
+        for (i in 0 until byDialog.size()) {
+            MediaDataController.getInstance(currentAccount)
+                .loadReplyMessagesForMessages(byDialog.valueAt(i), byDialog.keyAt(i), chatMode, 0L, null, classGuid, null)
+        }
+    }
+
+    fun markAllRead() {
+        FeedController.getInstance(currentAccount).markAllRead()
+        applyUnreadDivider(false)
+        requestPendingInitialPosition()
+        host.invalidateVisiblePart()
+    }
+
+    fun notifyChannelsChanged() {
+        channelsChangedCallback?.run()
+    }
+
+    fun onFeedExclusionsChanged() {
+        lastShownPagedownCount = -1
+        updatePagedownCounter()
+        NotificationCenter.getInstance(currentAccount).postNotificationName(
+            NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_READ_DIALOG_MESSAGE
+        )
+    }
+
+    fun onHostResumed() {
+        if (host.getMessages().isNotEmpty()) {
+            onMessagesLoaded()
+        }
+        requestPendingInitialPosition()
+    }
+
+    fun onMessagesDeleted() {
+        val divider = unreadDivider ?: return
+        val rows = host.getMessages()
+        val dividerIndex = rows.indexOf(divider)
+        for (i in 0 until dividerIndex) {
+            if (FeedMessageUtils.isPostRow(rows[i])) return
+        }
+        unreadDivider = null
+        if (dividerIndex < 0 || !host.isListReady()) return
+        rows.removeAt(dividerIndex)
+        host.notifyMessageRemoved(dividerIndex)
+    }
+
+    fun onLoadFailed(loadIndex: Int, newer: Boolean) {
+        consumePreserveScrollLoad(loadIndex)
+        if (destroyed || host.getFragment().isPaused()) return
+        host.showEmptyFeedState()
+        BulletinFactory.of(host.getFragment()).createSimpleBulletin(
+            R.raw.error, LocaleController.getString(R.string.ErrorOccurred), LocaleController.getString(R.string.Retry)
+        ) {
+            if (!destroyed) {
+                if (!hasMaterializedPostRows()) host.reloadFeed()
+                else if (newer) host.requestNewerFeedPage()
+                else host.requestOlderFeedPage()
+            }
+        }.show()
+    }
+
+    fun onMessagesLoaded() {
+        if (host.getFragment().isPaused() || !host.isListReady() || !hasMaterializedPostRows()) return
+        if (initialScrollApplied) return
+        initialScrollApplied = true
+
+        val feedController = FeedController.getInstance(currentAccount)
+        val initialUnreadScroll = feedController.consumeInitialUnreadScroll()
+        val savedPosition = feedController.savedScrollPosition
+        val savedRow = if (savedPosition != null) feedController.getMessage(savedPosition.dialogId, savedPosition.messageId) else null
+
+        if (savedRow == null || !host.getMessages().contains(savedRow)) {
+            applyUnreadDivider(initialUnreadScroll || host.getDistanceToNewerPx() <= NEAR_NEWEST_THRESHOLD)
+            return
+        }
+        applyUnreadDivider(false)
+        pendingInitialScrollRestore = ScrollAnchor(savedRow, savedPosition!!.offsetTop)
+        requestPendingInitialPosition()
+    }
+
+    fun onPostCellVisible(message: MessageObject?, fullyVisible: Boolean, tallerThanViewport: Boolean) {
+        if (message == null || message.isSponsored) return
+        requestReactionsRefresh(message)
+        if (canMarkVisibleAsRead() && (fullyVisible || tallerThanViewport)) {
+            FeedController.getInstance(currentAccount).onPostSeen(message.dialogId, message.realId)
+        }
+    }
+
+    fun onPreserveScrollLoadStarted(loadIndex: Int) {
+        preserveScrollLoadIndex = loadIndex
+    }
+
+    fun onReadStateRefreshed() {
+        val anchor = host.captureScrollAnchor()
+        val hadPendingPosition = hasPendingInitialPosition()
+        applyUnreadDivider(false)
+        requestPendingInitialPosition()
+        if (!hadPendingPosition || !hasPendingInitialPosition()) {
+            host.restoreScrollAnchor(anchor)
+        }
+        lastShownPagedownCount = -1
+        updatePagedownCounter()
+        host.invalidateVisiblePart()
+    }
+
+    fun onScrollAnimationFinished() {
+        if (destroyed || !viewportActive || settleAtNewestScheduled) return
+        settleAtNewestScheduled = true
+        AndroidUtilities.runOnUIThread(settleAtNewestRunnable)
+    }
+
+    fun onScrolled(dy: Int) {
+        if (!viewportActive || !host.isListReady() || host.isScrollAnimationRunning()) return
+        val canScroll = host.canScrollToNewer()
+        host.setPagedownButtonVisible(canScroll || lastShownPagedownCount > 0)
+        if (!canScroll && dy > 0 && !settleAtNewestScheduled) {
+            settleAtNewestScheduled = true
+            AndroidUtilities.runOnUIThread(settleAtNewestRunnable)
+        }
+    }
+
+    fun onVisiblePartInvalidated() {
+        if (!viewportActive || host.getFragment().isPaused()) return
+        val restore = pendingInitialScrollRestore
+        if (restore != null) {
+            host.restoreScrollAnchor(restore)
+            pendingInitialScrollRestore = null
+        } else if (initialScrollApplied && !pendingDividerScroll && FeedController.getInstance(currentAccount).canPageNewer() &&
+            host.getDistanceToNewerPx() <= NEAR_NEWEST_THRESHOLD
+        ) {
+            host.requestNewerFeedPage()
+        }
+        maybeScrollToDivider()
+        updatePagedownCounter()
+    }
+
+    fun reconcileWithStore() {
+        if (!host.isListReady()) return
+        val store = FeedController.getInstance(currentAccount).store
+        val rows = host.getMessages()
+
+        var postRowCount = 0
+        for (row in rows) {
+            if (FeedMessageUtils.isPostRow(row)) postRowCount++
+        }
+        val visibleMessages = store.getVisibleMessages()
+
+        if (postRowCount == 0) {
+            if (visibleMessages.isNotEmpty() && host.isFirstLoadComplete()) {
+                host.reloadFeed()
+            } else if (!store.isEmpty() && !store.isEndReached()) {
+                host.requestOlderFeedPage()
+            }
+            return
+        }
+        if (store.isEmpty()) {
+            host.reloadFeed()
+            return
+        }
+
+        val visibleSet = HashSet<MessageObject>(visibleMessages)
+        var staleRowIds: ArrayList<Int>? = null
+        var hiddenRows: ArrayList<MessageObject>? = null
+        for (row in rows) {
+            if (!FeedMessageUtils.isPostRow(row) || visibleSet.contains(row!!)) continue
+            if (store.getMessage(row.dialogId, row.id) === row) {
+                if (hiddenRows == null) hiddenRows = ArrayList()
+                hiddenRows.add(row)
+            } else {
+                if (staleRowIds == null) staleRowIds = ArrayList()
+                staleRowIds.add(row.id)
+            }
+        }
+
+        val removedCount = (staleRowIds?.size ?: 0) + (hiddenRows?.size ?: 0)
+        if (removedCount == 0 && postRowCount == visibleMessages.size) return
+
+        val anchor = host.captureScrollAnchor()
+        val hadPendingPosition = hasPendingInitialPosition()
+
+        if (staleRowIds != null) host.deleteRows(staleRowIds)
+        if (hiddenRows != null) {
+            for (row in hiddenRows) {
+                val index = rows.indexOf(row)
+                if (index >= 0) {
+                    rows.removeAt(index)
+                    host.notifyMessageRemoved(index)
+                }
+            }
+        }
+
+        val presentRows = HashSet<MessageObject>()
+        for (row in rows) {
+            if (FeedMessageUtils.isPostRow(row)) presentRows.add(row!!)
+        }
+
+        var insertedAny = false
+        var cursor = 0
+        for (i in visibleMessages.indices) {
+            val message = visibleMessages[i]
+            if (presentRows.contains(message)) {
+                while (cursor < rows.size && rows[cursor] !== message) cursor++
+                if (cursor < rows.size) cursor++
+                continue
+            }
+            host.materializeRow(message)
+            val insertIndex = getInsertIndex(rows, message, visibleMessages, i, cursor)
+            rows.add(insertIndex, message)
+            host.notifyMessageInserted(insertIndex)
+            cursor = insertIndex + 1
+            insertedAny = true
+        }
+
+        val listChanged = removedCount > 0 || insertedAny
+        if (!normalizeDateHeaders(rows) && !listChanged) return
+
+        host.onFeedListChanged()
+        applyUnreadDivider(false)
+        requestPendingInitialPosition()
+        onFeedExclusionsChanged()
+        if (!hadPendingPosition || !hasPendingInitialPosition()) {
+            host.restoreScrollAnchor(anchor)
+        }
+        host.invalidateVisiblePart()
+
+        if (store.getVisibleCount() == 0) {
+            if (store.isEndReached()) {
+                host.showEmptyFeedState()
+            } else {
+                host.showEmptyFeedProgress()
+                host.requestOlderFeedPage()
+            }
+        }
+    }
+
+    fun resetUiState() {
+        resetMetadataRefresh()
+        initialScrollApplied = false
+        readyToMarkAsRead = false
+        pendingDividerScroll = false
+        pendingInitialScrollRestore = null
+        preservedNewerAnchor = null
+        preserveScrollLoadIndex = -1
+        unreadDivider = null
+        lastShownPagedownCount = -1
+        if (settleAtNewestScheduled) {
+            AndroidUtilities.cancelRunOnUIThread(settleAtNewestRunnable)
+            settleAtNewestScheduled = false
+        }
+    }
+
+    fun saveScrollPosition() {
+        if (!initialScrollApplied || hasPendingInitialPosition()) return
+        val anchor = host.captureScrollAnchor()
+        val row = anchor?.row ?: return
+        FeedController.getInstance(currentAccount)
+            .saveScrollPosition(row.dialogId, row.realId, anchor.offsetTop)
+    }
+
+    fun scrollToUnreadDividerIfAbove(): Boolean {
+        if (!host.isListReady()) return false
+        var rows = host.getMessages()
+        if (unreadDivider == null || !rows.contains(unreadDivider)) {
+            applyUnreadDivider(false)
+            requestPendingInitialPosition()
+            rows = host.getMessages()
+        }
+        val dividerIndex = rows.indexOf(unreadDivider)
+        if (dividerIndex < 0) return false
+        val newestVisibleIndex = host.getNewestVisibleMessageIndex()
+        if (newestVisibleIndex == Int.MIN_VALUE || dividerIndex >= newestVisibleIndex) return false
+        host.scrollToMessageAnimated(dividerIndex, AndroidUtilities.dp(UNREAD_DIVIDER_SCROLL_OFFSET_DP.toFloat()))
+        host.invalidateVisiblePart()
+        return true
+    }
+
+    fun setChannelsChangedCallback(callback: Runnable?) {
+        channelsChangedCallback = callback
+    }
+
+    fun setViewportActive(active: Boolean) {
+        if (viewportActive == active) return
+        if (!active) saveScrollPosition()
+        viewportActive = active
+        if (active) {
+            onHostResumed()
+            if (host.getMessages().isNotEmpty()) onVisiblePartInvalidated()
+            return
+        }
+        if (settleAtNewestScheduled) {
+            AndroidUtilities.cancelRunOnUIThread(settleAtNewestRunnable)
+            settleAtNewestScheduled = false
+        }
+        cancelPendingReactionsRefresh()
+    }
+
+    fun settleUnreadDivider() {
+        if (!canMarkVisibleAsRead() || !host.isListReady()) return
+        val firstVisibleIndex = host.getFirstVisibleMessageIndex()
+        val lastVisibleIndex = host.getLastVisibleMessageIndex()
+        if (firstVisibleIndex == Int.MIN_VALUE || lastVisibleIndex == Int.MIN_VALUE) return
+        val rows = host.getMessages()
+        val from = maxOf(0, minOf(firstVisibleIndex, lastVisibleIndex))
+        val to = minOf(maxOf(firstVisibleIndex, lastVisibleIndex), rows.size - 1)
+        if (from <= to) {
+            val feedController = FeedController.getInstance(currentAccount)
+            for (i in from..to) {
+                val row = rows[i]
+                if (FeedMessageUtils.isPostRow(row)) {
+                    feedController.onPostSeen(row!!.dialogId, row.realId)
+                }
+            }
+        }
+        applyUnreadDivider(false)
+        requestPendingInitialPosition()
+        updatePagedownCounter()
+    }
+
+    companion object {
+        private val NEAR_NEWEST_THRESHOLD = AndroidUtilities.dp(160.0f)
+
+        private const val UNREAD_DIVIDER_SCROLL_OFFSET_DP = 48
+        private const val REACTIONS_RECHECK_INTERVAL = 30_000L
+        private const val REACTIONS_INITIAL_DEBOUNCE_MS = 120L
+        private const val REACTIONS_BATCH_DELAY_MS = 400L
+        private const val REACTIONS_MAX_CHANNELS_PER_BATCH = 4
+
+        private fun findDividerInsertIndex(rows: ArrayList<MessageObject?>, firstUnreadIndex: Int): Int {
+            val firstUnread = rows[firstUnreadIndex]!!
+            val groupId = firstUnread.groupId
+            if (groupId == 0L) return firstUnreadIndex + 1
+            val dialogId = firstUnread.dialogId
+            var insertIndex = firstUnreadIndex + 1
+            for (i in rows.indices) {
+                val row = rows[i]
+                if (row != null && row.groupId == groupId && row.dialogId == dialogId) {
+                    insertIndex = maxOf(insertIndex, i + 1)
+                }
+            }
+            return insertIndex
+        }
+
+        private fun getInsertIndex(
+            rows: ArrayList<MessageObject?>,
+            row: MessageObject,
+            visibleMessages: ArrayList<MessageObject>,
+            visibleIndex: Int,
+            cursor: Int,
+        ): Int {
+            val index = minOf(cursor, rows.size)
+            if (visibleIndex <= 0 || index >= rows.size) return index
+            val previousVisible = visibleMessages[visibleIndex - 1]
+            val rowAtIndex = rows[index]
+            if (rowAtIndex == null || !rowAtIndex.isDateObject) return index
+            val previousDateKey = previousVisible.dateKeyInt
+            if (previousDateKey == row.dateKeyInt || rowAtIndex.dateKeyInt != previousDateKey) return index
+            return index + 1
+        }
+
+        @JvmStatic
+        fun mergeDeletedIds(target: ArrayList<Int>, source: ArrayList<Int>) {
+            for (id in source) {
+                if (!target.contains(id)) target.add(id)
+            }
+        }
+    }
+}

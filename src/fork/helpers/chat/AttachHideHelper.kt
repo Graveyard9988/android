@@ -4,23 +4,25 @@ import desu.inugram.InuConfig
 import org.telegram.messenger.R
 
 object AttachHideHelper {
+    data class Item(val key: String, val titleRes: Int, val iconRes: Int)
+
     val items = listOf(
-        "preview" to R.string.InuAttachHidePreview,
-        "record" to R.string.InuAttachHideRecord,
-        "gallery" to R.string.ChatGallery,
-        "camera" to R.string.InuAttachCamera,
-        "document" to R.string.ChatDocument,
-        "money" to R.string.WalletAttachMoney,
-        "music" to R.string.AttachMusic,
-        "poll" to R.string.Poll,
-        "contact" to R.string.AttachContact,
-        "quick_replies" to R.string.AttachQuickReplies,
-        "todo" to R.string.Todo,
-        "sticker" to R.string.ChatSticker,
-        "links" to R.string.ChatLink,
-        "emoji" to R.string.ChatEmoji,
-        "rich" to R.string.AttachArticle,
-        "location" to R.string.ChatLocation,
+        Item("preview", R.string.InuAttachHidePreview, R.drawable.msg_camera),
+        Item("record", R.string.InuAttachHideRecord, R.drawable.msg_video),
+        Item("gallery", R.string.ChatGallery, R.drawable.msg_gallery),
+        Item("camera", R.string.InuAttachCamera, R.drawable.entiny_camera),
+        Item("document", R.string.ChatDocument, R.drawable.entiny_file),
+        Item("money", R.string.WalletAttachMoney, R.drawable.entiny_wallet),
+        Item("music", R.string.AttachMusic, R.drawable.entiny_music),
+        Item("poll", R.string.Poll, R.drawable.entiny_poll),
+        Item("contact", R.string.AttachContact, R.drawable.entiny_contacts),
+        Item("quick_replies", R.string.AttachQuickReplies, R.drawable.entiny_quick_reply),
+        Item("todo", R.string.Todo, R.drawable.entiny_list_todo),
+        Item("sticker", R.string.ChatSticker, R.drawable.entiny_sticker),
+        Item("links", R.string.ChatLink, R.drawable.entiny_link),
+        Item("emoji", R.string.ChatEmoji, R.drawable.msg_emoji_smiles),
+        Item("rich", R.string.AttachArticle, R.drawable.msg_instant),
+        Item("location", R.string.ChatLocation, R.drawable.entiny_location),
     )
 
     fun setHidden(key: String, hidden: Boolean) {

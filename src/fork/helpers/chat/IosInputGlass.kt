@@ -9,6 +9,8 @@ import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable
 import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundColorProviderThemed
 
 class IosInputGlass {
+    @JvmField val recording = IosRecordingGlass()
+
     private var factory: BlurredBackgroundDrawableViewFactory? = null
     private var colorProvider: BlurredBackgroundColorProviderThemed? = null
     private var whiteSendProvider: BlurredBackgroundColorProviderThemed? = null
@@ -97,7 +99,7 @@ class IosInputGlass {
         fun drawCorner(canvas: Canvas, bubble: BlurredBackgroundDrawable?, right: Int, bottom: Int, sizeDp: Int, alpha: Float, scale: Float) {
             if (bubble == null) return
             val size = AndroidUtilities.dp(sizeDp.toFloat())
-            val inset = IosInputHelper.bubbleInsetPx()
+            val inset = AndroidUtilities.dp(2f)
             bubble.setBounds(right - size + inset, bottom - size + inset, right - inset, bottom - inset)
             bubble.alpha = (255 * alpha).toInt()
             DrawableUtils.drawWithScale(canvas, bubble, scale)

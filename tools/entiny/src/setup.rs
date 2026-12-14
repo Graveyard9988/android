@@ -155,6 +155,9 @@ pub fn run(root: &Path, args: &[String]) -> Result<bool> {
     let no_submodules = flag("--no-submodules");
     let profile = config::Profile::from_args(args)?;
     let pluginless = profile == config::Profile::Pluginless;
+    if !pluginless && !root.join("engine/inugram/types/grants.json").is_file() {
+        return Err("Check out entinyGram/engine at engine/ before running setup.".into());
+    }
     let stack_dir = root.join(config::Profile::Plugins.checkout());
     let worktree = root.join(profile.checkout());
     let excluded: &[&str] = if pluginless { &[config::LSPLANT] } else { &[] };

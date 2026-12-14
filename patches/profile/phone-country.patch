@@ -1,0 +1,13 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+index 313acf593c..6fa52cd8f2 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+@@ -14803,7 +14803,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+                             phoneNumber = null;
+                         }
+                         isFragmentPhoneNumber = phoneNumber != null && phoneNumber.matches("888\\d{8}");
+-                        detailCell.setTextAndValue(text, LocaleController.getString(isFragmentPhoneNumber ? R.string.AnonymousNumber : R.string.PhoneMobile), false);
++                        detailCell.setTextAndValue(text, desu.inugram.helpers.profile.PhoneCountry.subtitle(phoneNumber, isFragmentPhoneNumber), false);
+                     } else if (position == inu_idRow) {
+                         detailCell.setTextAndValue(ProfileHelper.formatId(userId, chatId != 0 ? getMessagesController().getChat(chatId) : null), ProfileHelper.getIdSubtitle(userId != 0 ? getMessagesController().getUser(userId) : null, chatId != 0 ? getMessagesController().getChat(chatId) : null), false);
+                     } else if (position == inu_regDateRow) {

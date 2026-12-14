@@ -1,0 +1,13 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+index a0b22f7cf7..11a2e420d7 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+@@ -3963,7 +3963,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+     }
+ 
+     public int sendVote(final MessageObject messageObject, final ArrayList<TLRPC.PollAnswer> answers, final Runnable finishRunnable) {
+-        if (messageObject == null) {
++        if (messageObject == null || desu.inugram.helpers.chat.PollPreview.isBusy(messageObject)) {
+             return 0;
+         }
+         final String key = "poll_" + messageObject.getPollId();

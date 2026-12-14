@@ -2,7 +2,6 @@ package desu.inugram.helpers.proxy
 
 import android.os.SystemClock
 import org.telegram.messenger.FileLog
-import java.io.ByteArrayOutputStream
 import java.io.Closeable
 import java.io.DataInputStream
 import java.io.InputStream
@@ -28,10 +27,15 @@ class WsTunnel(private val secret: ByteArray, private val onDied: (WsTunnel) -> 
     })
     private val open = ConcurrentHashMap.newKeySet<Closeable>()
     private val routes = ConcurrentHashMap<Int, Route>()
+    private val wsStreams = AtomicInteger()
+    private val tcpStreams = AtomicInteger()
+    val hasWebSocket: Boolean get() = wsStreams.get() > 0
+    val hasTcp: Boolean get() = tcpStreams.get() > 0
+    @Volatile var connectionFailed = false
+        private set
 
     private class Route {
         @Volatile var preferred = 0
-        @Volatile var failures = 0
         @Volatile var wsBlockedUntil = 0L
     }
 
@@ -139,20 +143,26 @@ class WsTunnel(private val secret: ByteArray, private val onDied: (WsTunnel) -> 
         val route = routes.getOrPut(if (media) -dc else dc) { Route() }
         if (SystemClock.elapsedRealtime() < route.wsBlockedUntil) return null
         val hosts = if (media) arrayOf("kws$dc-1.$WS_DOMAIN", "kws$dc.$WS_DOMAIN") else arrayOf("kws$dc.$WS_DOMAIN", "kws$dc-1.$WS_DOMAIN")
-        val index = route.preferred
-        val host = hosts[index]
-        return try {
-            WsClient.connect(host, "/apiws", CONNECT_TIMEOUT_MS, WS_HANDSHAKE_TIMEOUT_MS).also { route.failures = 0 }
-        } catch (t: Throwable) {
-            FileLog.d("inu ws tunnel: $host failed: ${t.message}")
-            route.preferred = 1 - index
-            route.failures++
-            if (route.failures >= hosts.size) {
-                route.failures = 0
-                route.wsBlockedUntil = SystemClock.elapsedRealtime() + WS_COOLDOWN_MS
+        val first = route.preferred
+        val deadline = SystemClock.elapsedRealtime() + CONNECT_TIMEOUT_MS + WS_HANDSHAKE_TIMEOUT_MS
+        for (attempt in hosts.indices) {
+            val remaining = deadline - SystemClock.elapsedRealtime()
+            if (!isRunning || remaining < 500) return null
+            val index = (first + attempt) % hosts.size
+            val host = hosts[index]
+            try {
+                return WsClient.connect(host, "/apiws", minOf(CONNECT_TIMEOUT_MS, remaining.toInt() / 2),
+                    minOf(WS_HANDSHAKE_TIMEOUT_MS, remaining.toInt() / 2)).also {
+                    route.preferred = index
+                    route.wsBlockedUntil = 0L
+                }
+            } catch (e: Exception) {
+                FileLog.d("inu ws tunnel: $host failed: ${e.message}")
+                route.preferred = 1 - index
             }
-            null
         }
+        route.wsBlockedUntil = SystemClock.elapsedRealtime() + WS_COOLDOWN_MS
+        return null
     }
 
     private fun bridgeWs(client: Socket, input: InputStream, session: Obfuscated2.Session, upstream: Obfuscated2.Outgoing, ws: WsClient) {
@@ -163,28 +173,31 @@ class WsTunnel(private val secret: ByteArray, private val onDied: (WsTunnel) -> 
             throw t
         }
         pool.execute {
+            var received = false
             try {
                 while (true) {
                     val frame = ws.receive() ?: break
+                    if (frame.isEmpty()) continue
+                    if (!received) {
+                        wsStreams.incrementAndGet()
+                        received = true
+                        connectionFailed = false
+                    }
                     out.write(session.encrypt.process(upstream.decrypt.process(frame)))
                     out.flush()
                 }
             } catch (_: Throwable) {
             } finally {
+                if (received) wsStreams.decrementAndGet()
                 release(ws)
                 release(client)
             }
         }
         try {
             ws.send(upstream.header)
-            val splitter = PacketSplitter(session.tag)
-            val buf = ByteArray(BUFFER_SIZE)
-            while (true) {
-                val n = input.read(buf)
-                if (n < 0) break
-                for (packet in splitter.feed(session.decrypt.process(buf, 0, n))) {
-                    ws.send(upstream.encrypt.process(packet))
-                }
+            val packets = DataInputStream(input.buffered(BUFFER_SIZE))
+            while (isRunning) {
+                ws.send(upstream.encrypt.process(readPacket(packets, session)))
             }
         } catch (_: Throwable) {
         } finally {
@@ -214,26 +227,34 @@ class WsTunnel(private val secret: ByteArray, private val onDied: (WsTunnel) -> 
             remoteOut.flush()
         } catch (t: Throwable) {
             FileLog.d("inu ws tunnel: tcp dc$dc failed: ${t.message}")
+            connectionFailed = true
             routes[routeKey]?.wsBlockedUntil = 0L
             release(remote)
             release(client)
             return
         }
-        pool.execute { pump(remoteIn, clientOut, upstream.decrypt, session.encrypt, client, remote) }
+        pool.execute { pump(remoteIn, clientOut, upstream.decrypt, session.encrypt, client, remote, true) }
         pump(input, remoteOut, session.decrypt, upstream.encrypt, client, remote)
     }
 
-    private fun pump(from: InputStream, to: OutputStream, dec: Obfuscated2.Ctx, enc: Obfuscated2.Ctx, a: Socket, b: Socket) {
+    private fun pump(from: InputStream, to: OutputStream, dec: Obfuscated2.Ctx, enc: Obfuscated2.Ctx, a: Socket, b: Socket, incoming: Boolean = false) {
+        var received = false
         try {
             val buf = ByteArray(BUFFER_SIZE)
             while (true) {
                 val n = from.read(buf)
                 if (n < 0) break
+                if (incoming && !received) {
+                    tcpStreams.incrementAndGet()
+                    received = true
+                    connectionFailed = false
+                }
                 to.write(enc.process(dec.process(buf, 0, n)))
                 to.flush()
             }
         } catch (_: Throwable) {
         } finally {
+            if (received) tcpStreams.decrementAndGet()
             release(a)
             release(b)
         }
@@ -249,46 +270,28 @@ class WsTunnel(private val secret: ByteArray, private val onDied: (WsTunnel) -> 
         closeQuietly(c)
     }
 
-    private class PacketSplitter(private val tag: Int) {
-        private val pending = ByteArrayOutputStream()
-
-        fun feed(data: ByteArray): List<ByteArray> {
-            pending.write(data)
-            val bytes = pending.toByteArray()
-            val packets = ArrayList<ByteArray>()
-            var pos = 0
-            while (true) {
-                val size = packetSize(bytes, pos) ?: break
-                if (bytes.size - pos < size) break
-                packets.add(bytes.copyOfRange(pos, pos + size))
-                pos += size
-            }
-            pending.reset()
-            pending.write(bytes, pos, bytes.size - pos)
-            return packets
+    private fun readPacket(input: DataInputStream, session: Obfuscated2.Session): ByteArray {
+        fun read(count: Int): ByteArray = session.decrypt.process(ByteArray(count).also { input.readFully(it) })
+        val header: ByteArray
+        val length: Int
+        if (session.tag == Obfuscated2.TAG_ABRIDGED) {
+            val first = read(1)
+            val words = first[0].toInt() and 0x7f
+            header = if (words == 0x7f) first + read(3) else first
+            length = if (words < 0x7f) words * 4 else 4 * ((header[1].toInt() and 255) or
+                ((header[2].toInt() and 255) shl 8) or ((header[3].toInt() and 255) shl 16))
+        } else {
+            header = read(4)
+            length = java.nio.ByteBuffer.wrap(header).order(java.nio.ByteOrder.LITTLE_ENDIAN).int and Int.MAX_VALUE
         }
-
-        private fun packetSize(b: ByteArray, pos: Int): Int? {
-            val left = b.size - pos
-            if (tag == Obfuscated2.TAG_ABRIDGED) {
-                if (left < 1) return null
-                val first = b[pos].toInt() and 0x7f
-                if (first < 0x7f) return 1 + first * 4
-                if (left < 4) return null
-                val len = (b[pos + 1].toInt() and 0xff) or ((b[pos + 2].toInt() and 0xff) shl 8) or ((b[pos + 3].toInt() and 0xff) shl 16)
-                return 4 + len * 4
-            }
-            if (left < 4) return null
-            val len = ((b[pos].toInt() and 0xff) or ((b[pos + 1].toInt() and 0xff) shl 8) or
-                ((b[pos + 2].toInt() and 0xff) shl 16) or ((b[pos + 3].toInt() and 0x7f) shl 24))
-            return 4 + len
-        }
+        if (length !in 1..MAX_PACKET) throw java.io.IOException("invalid packet length: $length")
+        return header + read(length)
     }
 
     companion object {
         const val HOST = "127.0.0.1"
         private const val WS_DOMAIN = "web.telegram.org"
-        // entiny: tgnet drops a generic connection after 8-12 s without data, so one ws try plus the tcp fallback must fit in that
+        private const val MAX_PACKET = 16 * 1024 * 1024
         private const val CONNECT_TIMEOUT_MS = 3000
         private const val WS_HANDSHAKE_TIMEOUT_MS = 3500
         private const val HANDSHAKE_TIMEOUT_MS = 10000

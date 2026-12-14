@@ -117,6 +117,22 @@ object DeletedMessagesHelper {
     }
 
     @JvmStatic
+    fun staleChannelIds(db: SQLiteDatabase, dialogId: Long, topId: Int): ArrayList<Int> {
+        val ids = ArrayList<Int>()
+        val cursor = db.queryFinalized(
+            "SELECT m.mid FROM messages_v2 m WHERE m.uid = ? AND m.mid > ? AND NOT EXISTS " +
+                "(SELECT 1 FROM inu_deleted_messages d WHERE d.dialog_id = m.uid AND d.msg_id = m.mid)",
+            dialogId, topId,
+        )
+        try {
+            while (cursor.next()) ids.add(cursor.intValue(0))
+        } finally {
+            cursor.dispose()
+        }
+        return ids
+    }
+
+    @JvmStatic
     fun restoreMissingMessages(storage: MessagesStorage, db: SQLiteDatabase, account: Int, dialogId: Long, ids: ArrayList<Int>, userInitiated: Boolean) {
         if (ids.isEmpty() || !isSaveDeletedEnabled()) return
         val existing = HashSet<Int>()

@@ -12,7 +12,7 @@ object DialogsMenuHelper {
         if (!MainTabsHelper.isHidden && MainTabsMenuConfig.Item.FEED in MainTabsHelper.enabledOrder()) return true
         val drawer = InuConfig.NAVIGATION_DRAWER.value
         if (drawer && InuConfig.DRAWER_MENU_ITEMS.value.any { it.enabled && it.item == DrawerMenuConfig.Item.NEWS }) return true
-        return (!drawer || InuConfig.DRAWER_KEEP_OPTIONS_MENU.value) &&
+        return !InuConfig.HIDE_DIALOGS_MENU.value &&
             InuConfig.DIALOGS_MENU_ITEMS.value.any { it.enabled && it.item == DialogsMenuConfig.Item.FEED }
     }
 

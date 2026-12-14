@@ -1,6 +1,5 @@
 package desu.inugram.helpers.pillstack.pills
 
-import android.animation.TimeInterpolator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.PorterDuff
@@ -18,6 +17,7 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import desu.inugram.helpers.theme.SpringMotion
 import desu.inugram.ui.settings.PillStackSettingsActivity
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
@@ -207,7 +207,7 @@ abstract class BasePill(context: Context, val resourcesProvider: Theme.Resources
                 TransitionSet()
                     .addTransition(ChangeBounds())
                     .setDuration(300)
-                    .setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT as TimeInterpolator)
+                    .setInterpolator(SpringMotion.select(CubicBezierInterpolator.EASE_OUT_QUINT))
             )
         }
     }

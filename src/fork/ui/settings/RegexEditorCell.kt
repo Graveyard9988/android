@@ -58,6 +58,7 @@ class RegexEditorCell(
 
     init {
         orientation = VERTICAL
+        isClickable = true
         setPadding(dp(21f), dp(12f), dp(21f), dp(16f))
 
         addView(label(LocaleController.getString(R.string.InuRegexName)))
@@ -232,7 +233,7 @@ class RegexEditorCell(
         setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
         gravity = Gravity.LEFT or Gravity.TOP
         var type = InputType.TYPE_CLASS_TEXT
-        if (noSuggestions) type = type or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+        if (noSuggestions) type = type or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
         if (multiline) {
             setSingleLine(false)
             minLines = if (noSuggestions) 3 else 2

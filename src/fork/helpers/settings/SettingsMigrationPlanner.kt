@@ -68,6 +68,7 @@ internal object SettingsMigrationPlanner {
 
     private val statePrefixes = mapOf(
         "blocked_messages_extra:" to PrefType.STRING_SET,
+        "feed_excluded_channels:" to PrefType.STRING_SET,
         "remove_theme:" to PrefType.BOOL, "remove_wallpaper:" to PrefType.BOOL,
         "forum_display:" to PrefType.INT, "last_folder_" to PrefType.INT,
     )
