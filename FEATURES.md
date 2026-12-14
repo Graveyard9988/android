@@ -563,7 +563,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (530)
+### patches: entinyGram (531)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -642,8 +642,6 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E073 | remove-dump-canvas | active | remove the debug-only "Dump Canvas" menu entries |  |
 | E074 | auto-marquee | active | auto-scrolling titles, centered chat header, and smooth menu dismissal over the avatar |  |
 | E075 | keep-downloads-in-background | removed | keep chat downloads alive in the background, and never cancel a download the archive started… | caused download problems (2026-11-15, 21f4b60ab) |
-| E074 | auto-marquee | active | auto-scrolling titles and centered chat header |  |
-| E075 | keep-downloads-in-background | removed | keep chat downloads alive in the background, and never cancel a download the archive started… | caused download problems (2026-11-15, 21f4b60ab); replaced by E540 |
 | E076 | dialogs-title-text | active | show custom title text on the dialogs list, with an option for the archive |  |
 | E077 | poll-show-results-before-vote | removed | show poll results before voting | server sends no results before voting (2026-10-03, 505fc1e20) |
 | E078 | send-round-video | active | add option to send any gallery video as a round video note |  |
@@ -1107,6 +1105,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E536 | external-engine-host-build-fixes | active | apply host.pro in library R8 release builds and fix custom-feed anchor and FragmentState visibility in MainTabsActivity | |
 | E537 | local-folders-pins-and-tabs | active | prevent sharing local folders, skip local pins when reordering server pins, keep tab badges clear of labels and guard the debug canvas action | |
 | E540 | keep-downloads-in-background | active | skip cancelling a started document download when its chat cell detaches, if the setting allows it and the helper accepts it |  |
+| E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
 
 ### patches: inugram (549)
 

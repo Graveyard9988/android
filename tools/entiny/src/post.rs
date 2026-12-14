@@ -26,7 +26,7 @@ const DONATE: &[(&str, &str)] = &[
         "https://t.me/sendgrams?to=entaytion&amount=0.1&text=thx+for+entiny",
     ),
 ];
-const SITE_LABEL: &str = "Усі нові функції на сайті / All new features on the website";
+const SITE_LABEL: &str = "усі зміни · full changelog";
 
 pub struct Info {
     pub base: String,
@@ -480,7 +480,7 @@ fn details(title: &str, sections: &[Section], open: bool) -> String {
                 .map(|line| format!("- {}", escape(line)))
                 .collect::<Vec<_>>()
                 .join("\n");
-            format!("### {}\n{lines}", section.title)
+            format!("### {}\n{lines}", section.title.to_lowercase())
         })
         .collect::<Vec<_>>()
         .join("\n\n");
@@ -583,9 +583,9 @@ fn footer(tag: &str) -> String {
 
 pub fn rich_ci(info: &Info, sections: &[Section], apks: &[Apk]) -> Result<String> {
     let head = rich_head([
-        Some(markdown_donate("Donate")),
+        Some(markdown_donate("support")),
         info.diff_url()
-            .map(|url| format!("[Full diff on GitHub]({url})")),
+            .map(|url| format!("[full diff on GitHub]({url})")),
         info.beta.then(|| format!("*{BETA_WARNING}*")),
     ]);
     let files = rich_files(apks)?;
@@ -594,7 +594,7 @@ pub fn rich_ci(info: &Info, sections: &[Section], apks: &[Apk]) -> Result<String
             format!("##### {}", info.name()),
             head.clone(),
             files.clone(),
-            details("What's new", &cut.apply(sections), true),
+            details("what's new", &cut.apply(sections), true),
             footer(info.track_tag()),
         ])
     }))
@@ -610,25 +610,25 @@ pub fn rich_main(
     let uk = rich_sections(notes, UK, true)?;
     let en = rich_sections(notes, EN, false)?;
     let head = rich_head([
-        Some(markdown_donate("Підтримати")),
+        Some(markdown_donate("підтримати")),
         info.diff_url()
-            .map(|url| format!("[Повний diff на GitHub]({url})")),
+            .map(|url| format!("[зміни на GitHub]({url})")),
         Some(format!("[{SITE_LABEL}]({})", site_url())),
     ]);
     let files = rich_files(apks)?;
     Ok(fit(longest(&[&uk, &en]), |cut| {
         blocks(&[
-            format!("##### {}", info.name()),
             if cover {
                 "![](tg://photo?id=cover)".into()
             } else {
                 String::new()
             },
-            head.clone(),
+            format!("### {}", info.name()),
             escape(extra),
             files.clone(),
-            details("Що нового", &cut.apply(&uk), true),
-            details("What's new", &cut.apply(&en), false),
+            head.clone(),
+            details("що нового", &cut.apply(&uk), true),
+            details("what's new", &cut.apply(&en), false),
             footer("#release"),
         ])
     }))
@@ -738,6 +738,33 @@ pub fn github_release(info: &Info, notes: &Sections) -> Result<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rich_release_keeps_both_files_and_update_sections() {
+        let info = Info {
+            base: "13.4.6".into(),
+            label: "release 2".into(),
+            beta: false,
+            repo: "entinyGram/android".into(),
+            tag: String::new(),
+            prev_tag: String::new(),
+        };
+        let mut notes = Sections::default();
+        notes.0[UK][0].push("Фото з архіву.".into());
+        notes.0[EN][0].push("Photos from the archive.".into());
+        let files = rich_apks(&["app-arm64-test.apk".into(), "app-armeabi-v7a-test.apk".into()]);
+        let main = rich_main(&info, &notes, &files, "", true).unwrap();
+        assert!(main.starts_with("![](tg://photo?id=cover)"));
+        assert!(main.contains("що нового"));
+        assert!(main.contains("what's new"));
+        let ci = rich_ci(&info, &rich_sections(&notes, EN, false).unwrap(), &files).unwrap();
+        for text in [main, ci] {
+            assert!(text.contains("tg://document?id=apk0"));
+            assert!(text.contains("tg://document?id=apk1"));
+            assert!(text.contains("<footer>#release"));
+            assert!(length(&text) <= RICH_LIMIT);
+        }
+    }
 
     #[test]
     fn main_post_renders_compact_exteragram_layout_and_extracts_credits() {
