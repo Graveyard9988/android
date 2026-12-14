@@ -42,10 +42,7 @@ object MediaSizeHelper {
         val msg = cell.messageObject ?: return
         val isPhoto = msg.type == MessageObject.TYPE_PHOTO
         val isVideo = msg.type == MessageObject.TYPE_VIDEO
-        val isGif = msg.type == MessageObject.TYPE_GIF
-        val isSticker = InuConfig.SHOW_STICKER_SIZE.value &&
-            (msg.type == MessageObject.TYPE_STICKER || msg.type == MessageObject.TYPE_ANIMATED_STICKER)
-        if (!(isPhoto || isVideo || isGif || isSticker)) return
+        if (!(isPhoto || isVideo) || msg.isGif) return
         if (!image.visible || image.alpha <= 0f) return
         // entiny: self-destruct media is kept when the user enabled keeping it, so its size is worth showing
         val keptSelfDestruct = msg.needDrawBluredPreview() && SelfDestructHelper.shouldPreserveMedia(msg.dialogId)
@@ -66,7 +63,7 @@ object MediaSizeHelper {
 
         var fade = image.alpha
         var topBelowStockInfo = false
-        if (isVideo || isGif) {
+        if (isVideo) {
             if (msg.isSending && msg.inu_conversionPercent >= 0) return
             val attachName = label.attachName
             if (attachName != null && FileLoader.getInstance(msg.currentAccount).isLoadingFile(attachName)) return
