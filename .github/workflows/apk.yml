@@ -137,7 +137,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: entinyGram/engine
-          ref: 067cbe446c1e724c9255ab09822f9e98126e5fcc
+          ref: 7aad5b7fc2290ea49b997efa772f50aae5b12ab9
           path: engine
           persist-credentials: false
           sparse-checkout-cone-mode: false
@@ -502,6 +502,7 @@ jobs:
           MTPROTO_SESSION:       ${{ secrets.MTPROTO_SESSION }}
           GH_VARS_TOKEN:         ${{ secrets.GH_VARS_TOKEN }}
           PRE_RELEASE:           ${{ inputs.prerelease }}
+          RICH_POST:             ${{ (inputs.prerelease == true || inputs.prerelease == 'true') && '0' || '1' }}
           RELEASE_COVER_URL:     ${{ inputs.release_cover_url }}
           GH_TOKEN:              ${{ github.token }}
         run: |
