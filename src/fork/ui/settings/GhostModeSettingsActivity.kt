@@ -91,6 +91,7 @@ class GhostModeSettingsActivity : SettingsPageActivity() {
             )
         )
         items.add(mkTwoLineCheckItem(TOGGLE_SCHEDULE_SEND, R.string.InuGhostScheduleSend, R.string.InuGhostScheduleSendInfo, InuConfig.GHOST_SCHEDULE_SEND.value))
+        items.add(mkTwoLineCheckItem(TOGGLE_OFFLINE_AFTER_SEND, R.string.InuOfflineAfterBackgroundSend, R.string.InuOfflineAfterBackgroundSendInfo, InuConfig.OFFLINE_AFTER_BACKGROUND_SEND.value))
         items.add(UItem.asShadow(null))
 
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuGhostOverrideReadTitle)))
@@ -201,6 +202,10 @@ class GhostModeSettingsActivity : SettingsPageActivity() {
                 InuConfig.GHOST_SILENT_SEND.value = if (which == 0) InuConfig.GhostSilentModeItem.OFF else InuConfig.GhostSilentModeItem.GHOST
                 listView?.adapter?.update(true)
             }
+            TOGGLE_OFFLINE_AFTER_SEND -> {
+                val new = InuConfig.OFFLINE_AFTER_BACKGROUND_SEND.toggle()
+                setCellChecked(view, new)
+            }
             TOGGLE_SCHEDULE_SEND -> {
                 val new = InuConfig.GHOST_SCHEDULE_SEND.toggle()
                 setCellChecked(view, new)
@@ -265,6 +270,7 @@ class GhostModeSettingsActivity : SettingsPageActivity() {
         private val BUTTON_SILENT_SEND = InuUtils.generateId()
         private val TOGGLE_STORY_ALERT = InuUtils.generateId()
         private val TOGGLE_SCHEDULE_SEND = InuUtils.generateId()
+        private val TOGGLE_OFFLINE_AFTER_SEND = InuUtils.generateId()
         private val BUTTON_PRESENCE_WATCH_LIST = InuUtils.generateId()
         private val TOGGLE_PRESENCE_LOGGER_NOTIFY = InuUtils.generateId()
 
@@ -292,6 +298,7 @@ class GhostModeSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("ghost-auto-offline", R.string.InuGhostPresenceModeDelayed, BUTTON_PRESENCE_MODE),
                 SearchRegistry.Entry("ghost-silent-send", R.string.InuGhostSilentSend, BUTTON_SILENT_SEND),
                 SearchRegistry.Entry("ghost-schedule-send", R.string.InuGhostScheduleSend, TOGGLE_SCHEDULE_SEND),
+                SearchRegistry.Entry("offline-after-background-send", R.string.InuOfflineAfterBackgroundSend, TOGGLE_OFFLINE_AFTER_SEND),
                 SearchRegistry.Entry("ghost-story-alert", R.string.InuGhostStoryAlert, TOGGLE_STORY_ALERT),
                 SearchRegistry.Entry("ghost-hide-app-bar-icon", R.string.InuGhostHideAppBarIcon, TOGGLE_HIDE_APP_BAR_ICON),
                 SearchRegistry.Entry("ghost-hide-dialog-list-icon", R.string.InuGhostHideDialogListIcon, TOGGLE_HIDE_DIALOG_LIST_ICON),

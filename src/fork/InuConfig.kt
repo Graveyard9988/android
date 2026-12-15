@@ -1169,6 +1169,7 @@ object InuConfig {
     @JvmField val GHOST_SILENT_SEND = GhostSilentModeItem()
     @JvmField val GHOST_STORY_ALERT = flag("ghost_story_alert")
     @JvmField val GHOST_SCHEDULE_SEND = flag("ghost_schedule_send")
+    @JvmField val OFFLINE_AFTER_BACKGROUND_SEND = flag("offline_after_background_send")
     @JvmField val GHOST_HIDE_APP_BAR_ICON = flag("ghost_hide_app_bar_icon")
     @JvmField val GHOST_HIDE_DIALOG_LIST_ICON = flag("ghost_hide_dialog_list_icon")
     @JvmField val GHOST_MODE_LAUNCHER_SHORTCUT = flag("ghost_mode_launcher_shortcut")

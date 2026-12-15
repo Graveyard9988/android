@@ -671,7 +671,7 @@ object GhostHelper {
         if (error != null || !InuHooks.isCurrentSlot(account, generation)) return
         val mode = InuConfig.GHOST_PRESENCE_MODE.value
         if (!hidesPresence()) {
-            if (isMessageSend(request)) scheduleOffline(account, generation, backgroundOnly = true)
+            if (isMessageSend(request) && InuConfig.OFFLINE_AFTER_BACKGROUND_SEND.value) scheduleOffline(account, generation, backgroundOnly = true)
             return
         }
         if (request is TL_account.updateStatus) {
@@ -680,7 +680,7 @@ object GhostHelper {
         }
         val dialogId = extractDialogId(request)
         if (dialogId != 0L && getChatOverride(dialogId).typing == OVERRIDE_NEVER) {
-            if (isMessageSend(request)) scheduleOffline(account, generation, backgroundOnly = true)
+            if (isMessageSend(request) && InuConfig.OFFLINE_AFTER_BACKGROUND_SEND.value) scheduleOffline(account, generation, backgroundOnly = true)
             return
         }
         scheduleOffline(account, generation)
