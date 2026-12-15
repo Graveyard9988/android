@@ -1,0 +1,217 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 5be55bc948..f652962360 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -863,6 +863,8 @@ public class ChatActivity extends BaseFragment implements
+     private boolean paused = true;
+     private boolean pausedOnLastMessage;
+     private boolean wasPaused;
++    private ArrayList<CharSequence> inu_pausedAlbumCaptions;
++    private ArrayList<CharSequence> inu_rebuiltAlbumCaptions;
+     boolean firstOpen = true;
+     private int replyImageSize;
+     private int replyImageCacheType;
+@@ -3892,6 +3894,10 @@ public class ChatActivity extends BaseFragment implements
+ 
+         hasOwnBackground = true;
+         if (chatAttachAlert != null) {
++            if (inu_pausedAlbumCaptions != null) {
++                inu_rebuiltAlbumCaptions = inu_pausedAlbumCaptions;
++                inu_pausedAlbumCaptions = null;
++            }
+             try {
+                 if (chatAttachAlert.isShowing()) {
+                     // the view is rebuilt (a fold, a theme change) and the sheet is destroyed right below: it closes at
+@@ -32723,6 +32729,15 @@ public class ChatActivity extends BaseFragment implements
+         pausedDraft = null;
+         applyDraftMaybe(draftChanged, draftChanged);
+         applyChatLinkMessageMaybe();
++        inu_pausedAlbumCaptions = null;
++        if (inu_rebuiltAlbumCaptions != null) {
++            final ArrayList<CharSequence> recovered = inu_rebuiltAlbumCaptions;
++            inu_rebuiltAlbumCaptions = null;
++            if (desu.inugram.InuConfig.ALBUM_CAPTIONS.getValue() && chatActivityEnterView != null && editingMessageObject == null) {
++                final CharSequence restored = desu.inugram.helpers.media.AlbumCaptions.mergeDraft(chatActivityEnterView.getFieldText(), recovered);
++                if (restored != null) chatActivityEnterView.setFieldText(restored, true, true);
++            }
++        }
+         if (bottomChannelButtonsLayout != null && bottomChannelButtonsLayout.getVisibility() != View.VISIBLE && !actionBar.isSearchFieldVisible() && chatMode != MODE_SEARCH && !BaseFragment.hasSheets(this)) {
+             chatActivityEnterView.setFieldFocused(true);
+         }
+@@ -32829,6 +32844,7 @@ public class ChatActivity extends BaseFragment implements
+         org.telegram.messenger.FeedReports.pendingLink.left(); // a link cancelled here sends nothing later
+         super.onPause();
+         scrolling = false;
++        inu_pausedAlbumCaptions = desu.inugram.InuConfig.ALBUM_CAPTIONS.getValue() ? desu.inugram.helpers.media.AlbumCaptions.rescue(chatAttachAlert) : null;
+         if (scrimPopupWindow != null) {
+             scrimPopupWindow.setPauseNotifications(false);
+             closeMenu();
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
+index ce0f646305..85b2e89eaa 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
+@@ -3232,6 +3232,9 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+                     Emoji.replaceEmoji(editable, commentTextView.getEditText().getPaint().getFontMetricsInt(), false);
+                     processChange = false;
+                 }
++                if (getCommentView() != null && editable == getCommentView().getText()) {
++                    desu.inugram.helpers.media.AlbumCaptions.changed(ChatAttachAlert.this, editable);
++                }
+                 int beforeLimit;
+                 codepointCount = Character.codePointCount(editable, 0, editable.length());
+                 animatorCaptionNotEmpty.setValue(codepointCount > 0, true);
+@@ -3389,6 +3392,9 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+                     Emoji.replaceEmoji(editable, topCommentTextView.getEditText().getPaint().getFontMetricsInt(), false);
+                     processChange = false;
+                 }
++                if (getCommentView() != null && editable == getCommentView().getText()) {
++                    desu.inugram.helpers.media.AlbumCaptions.changed(ChatAttachAlert.this, editable);
++                }
+                 int beforeLimit;
+                 codepointCount = Character.codePointCount(editable, 0, editable.length());
+                 animatorCaptionNotEmpty.setValue(codepointCount > 0, true);
+@@ -7646,6 +7652,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+     }
+ 
+     public void updateCountButton(int animated) {
++        desu.inugram.helpers.media.AlbumCaptions.sync(this, false);
+         if (viewChangeAnimator != null) {
+             return;
+         }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
+index 65b4d5d532..c338d2330b 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
+@@ -536,6 +536,10 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+ 
+         @Override
+         public void onApplyCaption(CharSequence caption) {
++            if (desu.inugram.helpers.media.AlbumCaptions.enabled(parentAlert)) {
++                desu.inugram.helpers.media.AlbumCaptions.sync(parentAlert, true);
++                return;
++            }
+             if (selectedPhotos.size() > 0 && selectedPhotosOrder.size() > 0) {
+                 Object o = selectedPhotos.get(selectedPhotosOrder.get(0));
+                 CharSequence firstPhotoCaption = null;
+@@ -581,7 +585,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+                 return;
+             }
+             parentAlert.applyCaption();
+-            if (PhotoViewer.getInstance().hasCaptionForAllMedia) {
++            if (!desu.inugram.helpers.media.AlbumCaptions.enabled(parentAlert) && PhotoViewer.getInstance().hasCaptionForAllMedia) {
+                 HashMap<Object, Object> selectedPhotos = getSelectedPhotos();
+                 ArrayList<Object> selectedPhotosOrder = getSelectedPhotosOrder();
+                 if (!selectedPhotos.isEmpty()) {
+@@ -1092,7 +1096,9 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+                     AndroidUtilities.hideKeyboard(fragment.getFragmentView().findFocus());
+                     parentAlert.hideSoftInput(parentAlert.getContainer().findFocus());
+                 }
+-                if (selectedPhotos.size() > 0 && selectedPhotosOrder.size() > 0) {
++                if (desu.inugram.helpers.media.AlbumCaptions.enabled(parentAlert)) {
++                    desu.inugram.helpers.media.AlbumCaptions.changed(parentAlert, parentAlert.getCommentView().getText());
++                } else if (selectedPhotos.size() > 0 && selectedPhotosOrder.size() > 0) {
+                     Object o = selectedPhotos.get(selectedPhotosOrder.get(0));
+                     if (o instanceof MediaController.PhotoEntry) {
+                         MediaController.PhotoEntry photoEntry1 = (MediaController.PhotoEntry) o;
+@@ -1146,7 +1152,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+                     if (parentAlert.isStickerMode) {
+                         PhotoViewer.getInstance().enableStickerMode(null, null, false, parentAlert.customStickerHandler);
+                     }
+-                    if (captionForAllMedia()) {
++                    if (!desu.inugram.helpers.media.AlbumCaptions.enabled(parentAlert) && captionForAllMedia()) {
+                         PhotoViewer.getInstance().setCaption(parentAlert.getCommentView().getText());
+                     }
+                 }, hasSpoiler ? 250 : 0);
+@@ -1871,7 +1877,14 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+             updatePhotosCounter(false);
+             updateCheckedPhotoIndices();
+             if (index >= 0) {
++                final boolean keepCaption = desu.inugram.helpers.media.AlbumCaptions.enabled(parentAlert);
++                final CharSequence savedCaption = object.caption;
++                final ArrayList<TLRPC.MessageEntity> savedEntities = object.entities;
+                 object.reset();
++                if (keepCaption) {
++                    object.caption = savedCaption;
++                    object.entities = savedEntities;
++                }
+                 photoViewerProvider.updatePhotoAtIndex(index);
+             }
+             return position;
+@@ -3507,7 +3520,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+     public void updateSelected(HashMap<Object, Object> newSelectedPhotos, ArrayList<Object> newPhotosOrder, boolean updateLayout) {
+         Object previousFirstKey = selectedPhotosOrder.isEmpty() ? null : selectedPhotosOrder.get(0);
+         boolean firstPhotoChanged = !newPhotosOrder.isEmpty() && (previousFirstKey == null || !previousFirstKey.equals(newPhotosOrder.get(0)));
+-        boolean hasMultipleCaptions = !captionForAllMedia();
++        boolean hasMultipleCaptions = !desu.inugram.helpers.media.AlbumCaptions.enabled(parentAlert) && !captionForAllMedia();
+         if (firstPhotoChanged && hasMultipleCaptions) {
+             applyCaption(parentAlert.getCommentView().getText());
+             if (newSelectedPhotos.containsKey(previousFirstKey)) {
+@@ -3959,6 +3972,10 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+ 
+     @Override
+     public void applyCaption(CharSequence text) {
++        if (desu.inugram.helpers.media.AlbumCaptions.enabled(parentAlert)) {
++            desu.inugram.helpers.media.AlbumCaptions.changed(parentAlert, text);
++            return;
++        }
+         boolean hasCaptionForAllMedia = PhotoViewer.getInstance().hasCaptionForAllMedia;
+         for (int a = 0; a < selectedPhotosOrder.size(); a++) {
+             if (a == 0 || hasCaptionForAllMedia) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayoutPreview.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayoutPreview.java
+index 9325fe709f..62a8d5d307 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayoutPreview.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayoutPreview.java
+@@ -217,6 +217,12 @@ public class ChatAttachAlertPhotoLayoutPreview extends ChatAttachAlert.AttachAle
+ 
+     private ViewPropertyAnimator headerAnimator;
+     private ChatAttachAlertPhotoLayout photoLayout;
++
++    public void inu_syncAlbumSelection() {
++        if (groupsView != null && photoLayout != null) {
++            groupsView.toPhotoLayout(photoLayout, false);
++        }
++    }
+     private boolean shown = false;
+ 
+     @Override
+@@ -1518,6 +1524,14 @@ public class ChatAttachAlertPhotoLayoutPreview extends ChatAttachAlert.AttachAle
+         GroupingPhotoViewerProvider photoViewerProvider = new GroupingPhotoViewerProvider();
+ 
+         class GroupingPhotoViewerProvider extends PhotoViewer.EmptyPhotoViewerProvider {
++            @Override
++            public void onApplyCaption(CharSequence caption) {
++                if (desu.inugram.helpers.media.AlbumCaptions.enabled(parentAlert)) {
++                    toPhotoLayout(photoLayout, false);
++                    desu.inugram.helpers.media.AlbumCaptions.sync(parentAlert, true);
++                }
++            }
++
+             private ArrayList<MediaController.PhotoEntry> photos = new ArrayList<>();
+             public void init(ArrayList<MediaController.PhotoEntry> photos) {
+                 this.photos = photos;
+@@ -1958,7 +1972,7 @@ public class ChatAttachAlertPhotoLayoutPreview extends ChatAttachAlert.AttachAle
+                         photoViewerProvider.init(arrayList);
+                         ArrayList<Object> objectArrayList = new ArrayList<>(arrayList);
+                         PhotoViewer.getInstance().openPhotoForSelect(objectArrayList, position, type, false, photoViewerProvider, chatActivity);
+-                        if (photoLayout.captionForAllMedia()) {
++                        if (!desu.inugram.helpers.media.AlbumCaptions.enabled(parentAlert) && photoLayout.captionForAllMedia()) {
+                             PhotoViewer.getInstance().setCaption(parentAlert.getCommentView().getText());
+                         }
+                     }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+index 8a530ec70e..cb4a72657f 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+@@ -10240,6 +10240,12 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+         return v != null ? v.getText() : null;
+     }
+ 
++    public void inu_applyAlbumCaption(ChatAttachAlert sheet) {
++        if (parentAlert == sheet && isVisible() && isCaptionOpen()) {
++            applyCaption();
++        }
++    }
++
+     private CharSequence applyCaption() {
+         if (!isVisible() || placeProvider == null || currentIndex < 0 || currentIndex >= imagesArrLocals.size()) {
+             return null;

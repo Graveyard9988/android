@@ -1123,6 +1123,7 @@ object InuConfig {
     @JvmField val FASTER_DOWNLOADS = flag("faster_downloads")
     @JvmField val CLEAN_MEDIA_METADATA = flag("clean_media_metadata")
     @JvmField val ALWAYS_SEND_VIDEOS_HD = flag("always_send_videos_hd")
+    @JvmField val ALBUM_CAPTIONS = flag("album_captions")
     @JvmField val SEND_VIDEO_2K = flag("send_video_2k")
     @JvmField val PREVIEW_PRIVATE_CHANNELS = flag("preview_private_channels")
     @JvmField val CALCULATOR = flag("calculator")
