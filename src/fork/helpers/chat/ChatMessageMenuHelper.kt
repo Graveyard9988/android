@@ -1,5 +1,7 @@
 package desu.inugram.helpers.chat
 
+import desu.inugram.helpers.archive.DeletedMessagesHelper
+import org.telegram.ui.ActionBar.AlertDialog
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -135,6 +137,12 @@ internal object ChatMessageMenuHelper {
         if (selectedObject.id > 0 && ChatMessageMetadata.isBookmarkMenuEnabled()) {
             val marked = BookmarksHelper.isBookmarked(activity.currentAccount, dialogId, selectedObject.id)
             addOption(if (marked) R.string.InuBookmarkRemove else R.string.InuBookmarkAdd, ChatHelper.OPTION_BOOKMARK, R.drawable.msg_fave)
+        }
+
+        if (InuConfig.BURN_MESSAGE.value && selectedObject.isOut && selectedObject.id > 0 && !selectedObject.scheduled &&
+            selectedObjectGroup == null && !DialogObject.isEncryptedDialog(dialogId) && !DeletedMessagesHelper.isKept(selectedObject)
+        ) {
+            addOption(R.string.InuBurnMessage, ChatHelper.OPTION_BURN, R.drawable.msg_delete)
         }
 
         if (MessageMenuConfig.Item.LOCAL_EDIT in enabledItems) {
@@ -494,6 +502,7 @@ internal object ChatMessageMenuHelper {
             ChatHelper.OPTION_LOCAL_EDIT -> LocalEditHelper.target(selectedObject, selectedObjectGroup)?.let { LocalEditHelper.edit(activity, it) }
 
             ChatHelper.OPTION_LOCAL_EDIT_RESET -> LocalEditHelper.target(selectedObject, selectedObjectGroup)?.let { LocalEditHelper.reset(activity, it) }
+            ChatHelper.OPTION_BURN -> burnMessage(activity, selectedObject)
 
             ChatHelper.OPTION_HIDE_MESSAGE -> {
                 val messages = selectedObjectGroup?.messages ?: listOf(selectedObject)
@@ -1065,5 +1074,22 @@ internal object ChatMessageMenuHelper {
             else -> null
         }
         return if (name.isNullOrBlank()) "ID $peerId" else name
+    }
+
+    private fun burnMessage(activity: ChatActivity, message: MessageObject) {
+        val context = activity.parentActivity ?: return
+        AlertDialog.Builder(context, activity.resourceProvider)
+            .setTitle(LocaleController.getString(R.string.InuBurnMessage))
+            .setMessage(LocaleController.getString(R.string.InuBurnConfirm))
+            .setPositiveButton(LocaleController.getString(R.string.InuBurnDo)) { _, _ ->
+                val account = message.currentAccount
+                val dialogId = message.getDialogId()
+                desu.inugram.helpers.archive.BurnHelper.mark(account, dialogId, message.id)
+                DeletedMessagesHelper.markAsPreview(message)
+                MessagesController.getInstance(account).deleteMessages(arrayListOf(message.id), null, null, dialogId, activity.topicId.toInt(), true, 0)
+                BulletinFactory.of(activity).createSimpleBulletin(R.raw.ic_delete, LocaleController.getString(R.string.InuBurnDone)).show()
+            }
+            .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+            .show()
     }
 }

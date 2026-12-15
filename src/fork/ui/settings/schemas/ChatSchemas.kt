@@ -117,6 +117,8 @@ internal object ChatSchemas {
         section(R.string.InuMenus) {
             link(R.string.InuChatMenuOrder, R.drawable.entiny_options_menu, slug = "chat-menu-order") { ChatMenuOrderActivity() }
             link(R.string.InuMessageMenuOrder, R.drawable.entiny_message_menu, slug = "message-menu-order") { MessageMenuOrderActivity() }
+            toggle(InuConfig.BURN_MESSAGE, R.string.InuBurnMessage, R.string.InuBurnMessageInfo)
+            toggle(InuConfig.MESSAGE_INSIGHTS, R.string.InuMessageInsights, R.string.InuMessageInsightsInfo)
             toggle(InuConfig.IOS_MESSAGE_MENU, R.string.InuIosMessageMenu, onChange = { page, _ -> page.refresh() })
             choice(
                 InuConfig.IOS_MESSAGE_MENU_TRIGGER, R.string.InuMessageMenuTrigger,
