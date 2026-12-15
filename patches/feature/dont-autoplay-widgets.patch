@@ -115,9 +115,18 @@ index 5613489787..d8c1d1d217 100644
          canvas.restore();
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetMedia.java b/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetMedia.java
-index 20b46e87fc..870809fb27 100644
+index 20b46e87fc..9a0a503d90 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetMedia.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetMedia.java
+@@ -350,7 +350,7 @@ public final class WidgetMedia {
+         Entry entry = entries.get(url);
+         if (entry == null) {
+             entry = new Entry(url, object.currentAccount, object.getDialogId(), object.messageOwner.id, botOf(object), media, false);
+-            WidgetSandboxSession.expectSession();
++            if (desu.inugram.helpers.chat.WidgetAutoplayHelper.mayRun(entry.storageKey())) WidgetSandboxSession.expectSession();
+             Entry raced = entries.putIfAbsent(url, entry);
+             if (raced != null) {
+                 entry = raced;
 @@ -391,6 +391,7 @@ public final class WidgetMedia {
          if (entry == null) return null;
          // Kill switch (AppGlobalConfig#widgetsDisabled): no runtime, the block keeps its placeholder.
@@ -164,3 +173,16 @@ index 3f5e659451..e8e03d2e67 100644
          active = true;
          if (session != null) {
              session.releaseScripts();
+diff --git a/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetSandboxSession.java b/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetSandboxSession.java
+index b0f7f0e4ca..4cb553348d 100644
+--- a/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetSandboxSession.java
++++ b/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetSandboxSession.java
+@@ -398,7 +398,7 @@ public final class WidgetSandboxSession {
+         if (activityManager == null || activityManager.isLowRamDevice()) return;
+         org.telegram.ui.Components.ForegroundDetector detector = org.telegram.ui.Components.ForegroundDetector.getInstance();
+         // A process started for a push, with nothing on screen, keeps no engine: the app's first screen brings it.
+-        if (detector == null || detector.isForeground()) {
++        if ((detector == null || detector.isForeground()) && !desu.inugram.InuConfig.DONT_AUTOPLAY_WIDGETS.getValue()) {
+             try {
+                 WidgetRemoteEngine.INSTANCE.prewarm(context);
+             } catch (Exception e) {

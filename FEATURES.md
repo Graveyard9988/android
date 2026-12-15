@@ -1617,7 +1617,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | I480 | video-auto-quality | active | fix automatic video quality selection and its menu display |  |
 | I481 | video-quality-menu-check-color | merged | fix black checkmark in the video quality menu on light themes | squashed into a bigger patch (2026-12-01, 0f2c59ac8) |
 | I482 | compact-mode-per-chat-type | active | add per chat type compact mode |  |
-| I483 | dont-autoplay-widgets | active | add option to not autoplay widgets |  |
+| I483 | dont-autoplay-widgets | active | skip widget autoplay and engine prewarming until manual activation |  |
 | I484 | folder-tabs-bottom | active | add option to move folder tabs to the bottom |  |
 | I485 | inline-send-without-via | active | send inline bot results as regular messages |  |
 | I486 | send-server-error-bulletin | active | show a bulletin when the server keeps failing to deliver a message |  |
