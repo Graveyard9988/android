@@ -323,6 +323,21 @@ class FeedChatIntegration(
         settleUnreadDivider()
     }
 
+    private fun cancelSettleAtNewest() {
+        if (!settleAtNewestScheduled) return
+        AndroidUtilities.cancelRunOnUIThread(settleAtNewestRunnable)
+        settleAtNewestScheduled = false
+    }
+
+    private fun applyChannelVisibility(feedController: FeedController, dialogId: Long, hidden: Boolean) {
+        feedController.invalidateChannelCache()
+        feedController.markConfigApplied()
+        feedController.store.setHidden(dialogId, hidden)
+        reconcileWithStore()
+        onFeedExclusionsChanged()
+        notifyChannelsChanged()
+    }
+
     private fun undoHideChannel(dialogId: Long, categoryId: String?) {
         if (dialogId == 0L) return
         val feedController = FeedController.getInstance(currentAccount)
@@ -334,24 +349,20 @@ class FeedChatIntegration(
                 config.categories.save(it.copy(channels = it.channels + dialogId))
             }
         }
-        feedController.invalidateChannelCache()
-        feedController.markConfigApplied()
-        feedController.store.setHidden(dialogId, false)
-        reconcileWithStore()
-        onFeedExclusionsChanged()
-        notifyChannelsChanged()
+        applyChannelVisibility(feedController, dialogId, false)
     }
 
     private fun updatePagedownCounter() {
         if (!host.isListReady() || host.isScrollAnimationRunning()) return
+        val feedController = FeedController.getInstance(currentAccount)
         val rawNewestIndex = host.getNewestVisibleMessageIndex()
         val unreadBelow = if (rawNewestIndex == Int.MIN_VALUE) {
             0
         } else {
-            FeedController.getInstance(currentAccount).countUnreadBelow(host.getMessages(), maxOf(0, rawNewestIndex))
+            feedController.countUnreadBelow(host.getMessages(), maxOf(0, rawNewestIndex))
         }
         // entiny: the badge counts every new post of the feed, not just the ones already scrolled past
-        val shownCount = if (unreadBelow > 0) maxOf(unreadBelow, FeedController.getInstance(currentAccount).getUnreadCount()) else 0
+        val shownCount = if (unreadBelow > 0) maxOf(unreadBelow, feedController.getUnreadCount()) else 0
         if (shownCount != lastShownPagedownCount) {
             lastShownPagedownCount = shownCount
             host.setPagedownCount(shownCount)
@@ -405,10 +416,7 @@ class FeedChatIntegration(
     fun destroy() {
         destroyed = true
         resetMetadataRefresh()
-        if (settleAtNewestScheduled) {
-            AndroidUtilities.cancelRunOnUIThread(settleAtNewestRunnable)
-            settleAtNewestScheduled = false
-        }
+        cancelSettleAtNewest()
         pendingInitialScrollRestore = null
     }
 
@@ -422,12 +430,7 @@ class FeedChatIntegration(
         } else {
             feedConfig.categories.save(category.copy(channels = category.channels - dialogId))
         }
-        feedController.invalidateChannelCache()
-        feedController.markConfigApplied()
-        feedController.store.setHidden(dialogId, true)
-        reconcileWithStore()
-        onFeedExclusionsChanged()
-        notifyChannelsChanged()
+        applyChannelVisibility(feedController, dialogId, true)
         BulletinFactory.of(host.getFragment())
             .createUndoBulletin(
                 AndroidUtilities.replaceTags(LocaleController.formatString(R.string.InuFeedChannelHidden, title)),
@@ -451,9 +454,9 @@ class FeedChatIntegration(
             }
             group.add(row)
         }
+        val mdc = MediaDataController.getInstance(currentAccount)
         for (i in 0 until byDialog.size()) {
-            MediaDataController.getInstance(currentAccount)
-                .loadReplyMessagesForMessages(byDialog.valueAt(i), byDialog.keyAt(i), chatMode, 0L, null, classGuid, null)
+            mdc.loadReplyMessagesForMessages(byDialog.valueAt(i), byDialog.keyAt(i), chatMode, 0L, null, classGuid, null)
         }
     }
 
@@ -695,10 +698,7 @@ class FeedChatIntegration(
         preserveScrollLoadIndex = -1
         unreadDivider = null
         lastShownPagedownCount = -1
-        if (settleAtNewestScheduled) {
-            AndroidUtilities.cancelRunOnUIThread(settleAtNewestRunnable)
-            settleAtNewestScheduled = false
-        }
+        cancelSettleAtNewest()
     }
 
     fun saveScrollPosition() {
@@ -739,10 +739,7 @@ class FeedChatIntegration(
             if (host.getMessages().isNotEmpty()) onVisiblePartInvalidated()
             return
         }
-        if (settleAtNewestScheduled) {
-            AndroidUtilities.cancelRunOnUIThread(settleAtNewestRunnable)
-            settleAtNewestScheduled = false
-        }
+        cancelSettleAtNewest()
         cancelPendingReactionsRefresh()
     }
 

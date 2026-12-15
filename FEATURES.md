@@ -252,7 +252,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | id | feature | status | details |
 | --- | --- | --- | --- |
 | FE151 | entiny scanner | active | downloadable local scanner enabled by default, with a findings report, blocking for critical results and a 10-second confirmation to turn it off and remove the module. |
-| FE152 | experimental proxy page | active | ping all and delete failed proxies, sort by ping or addition order, proxy list menu with TXT import and export, copy and share all links, save a proxy without connecting, custom proxy link sheet with status check, aggressive rotation, all off by default<br>· **websocket tunnel** — show the active transport through Telegram Web or direct TCP fallback; excluded from settings backups - *inspired by [tg-ws-proxy](https://github.com/Flowseal/tg-ws-proxy) (@Flowseal) and [NimarkoGram](https://github.com/Ettacent/NimarkoGram)*<br>· **block direct connections** — requests using the system proxy selector require an active SOCKS5 proxy, excluding loopback and the tunnel |
+| FE152 | experimental proxy page | removed | ping all and delete failed proxies, sort by ping or addition order, proxy list menu with TXT import and export, copy and share all links, save a proxy without connecting, custom proxy link sheet with status check, aggressive rotation, websocket tunnel and leak guard; removed in favor of plugins (2026-12-15) |
 | FE153 | plugin market | active | themed catalog with filters, version badges, authors and tags, a dedicated page and automatic sdk installation |
 | FE154 | osmdroid map view | active | optional pure-java openstreetmap renderer replacing maplibre, about 12 MB less native code |
 | FE155 | **faster cold start** | active | **faster cold start**, locale caching and a smaller apk without android auto |
@@ -286,7 +286,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE175 | **hide recent and frequent chats** from the app icon… | active | **hide recent and frequent chats** from the app icon long-press menu |
 | FE176 | hide story avatars | active | tapping an avatar opens the profile instead of stories |
 | FE177 | stream voice messages | active | play voice messages while downloading when media streaming is enabled. voice messages kept after deletion play from a local copy or offer a download if the file is missing |
-| FE190 | hide menu items | active | discover profile, context, and popup actions and manage built-in menu switches from one settings page |
+| FE190 | hide menu items | active | open the existing menu editors from Cleanup and manage automatically discovered profile, context, and popup actions without duplicate switches |
 | FE191 | classic channel button | active | restore Join and the direct notification toggle in the channel bottom bar, also used when all News entry points are hidden |
 | FE192 | spring animations | active | spring motion for navigation, menus, sheets, tabs, lists, switches, media viewers and the player. the Material 3 tab indicator adjusts its size and opacity independently when switching tabs |
 
@@ -523,8 +523,8 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 | FI183 | recyclerlistview instant-tap | inherited | 🐶 recyclerlistview instant-tap |
 | FI184 | open bottom-tab menus early by swiping up; open header… | inherited | open bottom-tab menus early by swiping up; open header menus by dragging down from the button and release on an item; flat highlight (not ripple) on menu hover |
 | FI185 | faster downloads/uploads | inherited | faster downloads/uploads |
-| FI186 | auto-disable the configured proxy while a VPN is active | inherited | auto-disable the configured proxy while a VPN is active |
-| FI187 | batch import proxy links from clipboard | inherited | batch import proxy links from clipboard (one per line) |
+| FI186 | auto-disable the configured proxy while a VPN is active | removed | auto-disable the configured proxy while a VPN is active; removed with the proxy page (2026-12-15) |
+| FI187 | batch import proxy links from clipboard | removed | batch import proxy links from clipboard (one per line); removed with the proxy page (2026-12-15) |
 | FI188 | send MP4 files attached through Files as playable videos… | inherited | send MP4 files attached through Files as playable videos without conversion |
 | FI189 | enable muting | inherited | enable muting, quality changes, and cropping for AV1 and other video formats when Android provides a compatible decoder; conversion selects a decoder matching the video format, including software decoders |
 | FI190 | sort attach panel albums by photo count instead of recency | inherited | sort attach panel albums by photo count instead of recency |
@@ -718,7 +718,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E149 | no-forward-selection-cap | active | lift 100-message selection cap in search and profile media |  |
 | E150 | poll-results-before-vote-fix | removed | fix poll results before vote | server sends no results before voting (2026-09-27, 9b9750b3e) |
 | E151 | mention-separator | active | separator after mention |  |
-| E152 | anticensorship | active | add the optional websocket tunnel and leak guard hooks in the connections manager, both behind… |  |
+| E152 | anticensorship | removed | add the optional websocket tunnel and leak guard hooks in the connections manager, both behind… | removed with FE152 in favor of plugins (2026-12-15) |
 | E153 | hide-pinned-forever | merged | hide pinned messages forever per chat | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
 | E154 | legacy-stripe | merged | use stock stripe-android 2.0.2 for card tokenization | squashed into a bigger patch (2026-09-27, 9b9750b3e) |
 | E155 | settings-accounts | active | optional accounts list on the settings screen |  |
@@ -1007,7 +1007,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E438 | ios-tabs-first-folder | active | limit the first folder action to the iOS bottom bar |  |
 | E439 | ios-chat-header-blur | active | fade the shared chat blur beneath the iOS header |  |
 | E440 | bottom-tabs-v2 | merged | add customizable bottom navigation and its tab editor | squashed into `entiny/main-tabs-separate-search` (2026-12-05) |
-| E441 | proxy-settings | active | add the optional proxy toolkit: list tools, connect choice, link alert and stronger rotation,… |  |
+| E441 | proxy-settings | removed | add the optional proxy toolkit: list tools, connect choice, link alert and stronger rotation,… | removed with FE152 in favor of plugins (2026-12-15) |
 | E442 | pin-limit-hint | merged | offer to enable unlimited pinned chats when the pin limit is hit instead of the Premium upsell | squashed into a bigger patch (2026-12-01, 0f2c59ac8) |
 | E443 | local-reactions | active | keep reactions beyond the server limit on this device and merge them back into message reactions… | use the real Premium tier for the server limit |
 | E444 | cache-cleanup | active | fix clearable cache accounting and report bytes actually removed | archive attachment usage and cleanup are shown separately in fork settings |
@@ -1096,7 +1096,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E527 | system-pip-close | active | hide the chat during system picture-in-picture and close the video without reopening the viewer window | |
 | E528 | poll-preview | active | prevent a second vote while previewing poll results | |
 | E529 | saved-last-seen | active | label the last known offline time when Telegram shows an approximate status | |
-| E530 | proxy-list-actions | active | keep bulk actions in the proxy menu, import and export TXT lists and sort by ping or addition order | |
+| E530 | proxy-list-actions | removed | keep bulk actions in the proxy menu, import and export TXT lists and sort by ping or addition order | removed with FE152 in favor of plugins (2026-12-15) |
 | E531 | custom-feed | active | embed the custom channel feed in ChatActivity search mode with Liquid Glass support and a dual-mode switch with Telegram News | |
 | E532 | main-menu-visibility | active | hide the main chat list menu independently and center the title on the screen when space allows | |
 | E533 | clean-media-metadata | active | clean uploads and video covers and bypass previously sent media when metadata removal is enabled | |
@@ -1485,7 +1485,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | I372 | forward-sender-avatar | active | fix sender avatar tap opening forward source |  |
 | I373 | search-highlight-block-offset | active | fix search highlight offset in messages with quotes/code blocks |  |
 | I374 | video-no-thumb-placeholder | active | black placeholder blinking on videos without thumbs |  |
-| I375 | proxy-batch-import | active | batch import proxies from clipboard |  |
+| I375 | proxy-batch-import | removed | batch import proxies from clipboard | removed with FE152 in favor of plugins (2026-12-15) |
 | I376 | channel-updates-queue-pts | active | fix channel update queue replaying same update after pts advances |  |
 | I377 | keep-chats-in-stack | active | keep nav stack when opening another chat |  |
 | I378 | debug-photo-crop | removed | temporary patch adding debug logs for black screen when opening crop in PhotoViewer | temporary diagnostics (2026-10-13, 85c48cef1) |

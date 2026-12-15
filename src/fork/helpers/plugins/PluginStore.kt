@@ -107,9 +107,11 @@ object PluginStore {
         }
     }
 
+    private val UNSAFE_EXPORT_CHARS = Regex("[^A-Za-z0-9._-]")
+
     /** `.inu.js` is what the install flow and the dev server expect */
     fun exportTo(into: File, plugin: Plugin): File {
-        val base = plugin.manifest.name.replace(Regex("[^A-Za-z0-9._-]"), "_").ifBlank { "plugin" }
+        val base = plugin.manifest.name.replace(UNSAFE_EXPORT_CHARS, "_").ifBlank { "plugin" }
         val file = File(into, "$base.inu.js")
         into.mkdirs()
         file.writeText(plugin.source, Charsets.UTF_8)

@@ -286,11 +286,13 @@ object MediaShareHelper {
         return MimeTypeMap.getSingleton().getMimeTypeFromExtension(lower)
     }
 
+    private val UNSAFE_FILE_CHARS = Regex("[\\\\/:*?\"<>|\\p{Cntrl}]")
+
     private fun preferredFileName(message: MessageObject, source: File): String {
         val doc = if (message.isLivePhoto) null else message.document
         val docName = doc?.let { FileLoader.getDocumentFileName(it) }?.takeIf { it.isNotBlank() }
         val raw = (docName ?: source.name.removeSuffix(".enc")).ifBlank { "media" }
-        val clean = raw.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), "_").trim('.', ' ')
+        val clean = raw.replace(UNSAFE_FILE_CHARS, "_").trim('.', ' ')
         val base = clean.ifEmpty { "media" }
         if (base.contains('.')) return base
         val ext = FileLoader.getExtensionByMimeType(doc?.mime_type)

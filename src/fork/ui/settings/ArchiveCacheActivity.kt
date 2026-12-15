@@ -45,12 +45,12 @@ class ArchiveCacheActivity(
         val deleted: DialogSummary?,
         val edited: DialogSummary?,
     ) {
+        val latest = if (deleted == null || edited != null && edited.lastDate > deleted.lastDate) edited else deleted
+
         fun stat(tab: Int): DialogSummary? = when (tab) {
             TAB_DELETED -> deleted
             TAB_EDITED -> edited
-            else -> if (deleted != null && edited != null) {
-                if (deleted.lastDate >= edited.lastDate) deleted else edited
-            } else deleted ?: edited
+            else -> latest
         }
 
         fun count(tab: Int): Int = when (tab) {
@@ -241,9 +241,12 @@ class ArchiveCacheActivity(
     ): Snapshot {
         val deletedById = deleted.associateBy { it.dialogId }
         val editedById = edited.associateBy { it.dialogId }
-        val merged = (deletedById.keys + editedById.keys)
-            .map { Merged(it, deletedById[it], editedById[it]) }
-            .sortedByDescending { it.stat(TAB_ALL)?.lastDate ?: 0L }
+        val merged = ArrayList<Merged>(deletedById.size + editedById.size)
+        for ((id, stat) in deletedById) merged.add(Merged(id, stat, editedById[id]))
+        for ((id, stat) in editedById) {
+            if (id !in deletedById) merged.add(Merged(id, null, stat))
+        }
+        merged.sortByDescending { it.latest?.lastDate ?: 0L }
         return Snapshot(
             TabData(merged.filter { it.count(TAB_ALL) > 0 }),
             TabData(merged.filter { it.count(TAB_DELETED) > 0 }),
