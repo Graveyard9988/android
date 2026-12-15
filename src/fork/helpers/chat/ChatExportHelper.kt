@@ -46,6 +46,12 @@ object ChatExportHelper {
     private const val MAX_CONCURRENT_DOWNLOADS = 6
     private const val STALL_TIMEOUT_MS = 30_000L
     private const val STALL_CHECK_INTERVAL_MS = 5_000L
+    private val entryStampFormat = object : ThreadLocal<SimpleDateFormat>() {
+        override fun initialValue() = SimpleDateFormat("dd-MM-yyyy_HH-mm-ss", Locale.US)
+    }
+    private val exportStampFormat = object : ThreadLocal<SimpleDateFormat>() {
+        override fun initialValue() = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US)
+    }
     private val OBSERVED_FILE_EVENTS = intArrayOf(
         NotificationCenter.fileLoaded,
         NotificationCenter.fileLoadFailed,
@@ -365,7 +371,7 @@ object ChatExportHelper {
         photo?.sizes?.lastOrNull()
 
     private fun entryName(kind: ExportMediaKind, index: Int, m: TLRPC.Message, used: HashSet<String>): String {
-        val stamp = SimpleDateFormat("dd-MM-yyyy_HH-mm-ss", Locale.US)
+        val stamp = entryStampFormat.get()!!
             .apply { timeZone = TimeZone.getDefault() }
             .format(Date(m.date * 1000L))
         val media = m.media
@@ -401,9 +407,11 @@ object ChatExportHelper {
         }
     }
 
+    private val UNSAFE_EXPORT_CHARS = Regex("[^\\p{L}\\p{N} ._-]")
+
     private fun safeFileName(name: String?): String {
         val cleaned = (name ?: "file")
-            .replace(Regex("[^\\p{L}\\p{N} ._-]"), "")
+            .replace(UNSAFE_EXPORT_CHARS, "")
             .trim()
             .ifEmpty { "file" }
         return cleaned.take(120)
@@ -468,7 +476,7 @@ object ChatExportHelper {
         val items = session.items ?: ArrayList()
         // entiny: write a plain folder like Telegram Desktop instead of zipping in cache and copying again
         Utilities.globalQueue.postRunnable {
-            val date = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
+            val date = exportStampFormat.get()!!.format(Date())
             session.skipped = items.count { it.file == null }
             val folder = ExportFiles.uniqueFile(ExportFiles.exportRoot(), "${ExportFiles.safeTitle(title)}-$date")
             val html = File(folder, "messages.html")
@@ -512,7 +520,7 @@ object ChatExportHelper {
         val controller = MessagesController.getInstance(session.account)
         val title = ExportPeers.dialogTitle(controller, session.dialogId)
         Utilities.globalQueue.postRunnable {
-            val date = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
+            val date = exportStampFormat.get()!!.format(Date())
             val root = ExportFiles.exportRoot()
             val file = ExportFiles.uniqueFile(root, "${ExportFiles.safeTitle(title)}-$date$FILENAME_SUFFIX")
             val err = try {

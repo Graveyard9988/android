@@ -587,7 +587,7 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
     private fun confirmReview() {
         val reviews = PluginManager.pendingReviews()
         if (reviews.isEmpty()) return
-        val listed = reviews.joinToString("\n") { "вЂў ${it.plugin.manifest.name}: ${it.grants}" }
+        val listed = reviews.joinToString("\n") { "\u2022 ${it.plugin.manifest.name}: ${it.grants}" }
         AlertDialog.Builder(context)
             .setTitle(LocaleController.getString(R.string.InuPluginsReviewTitle))
             .setMessage(listed)
@@ -884,10 +884,14 @@ class PluginRow(context: Context, val compact: Boolean) : LinearLayout(context) 
         formatPluginDescription(text) { username -> onUsernameClick?.invoke(username) }
 
     private fun buildMetaLine(plugin: Plugin): String {
-        val parts = ArrayList<String>()
-        plugin.manifest.version?.let { parts.add("v$it") }
-        plugin.manifest.author?.let { parts.add(LocaleController.formatString(R.string.InuPluginsByAuthor, it)) }
-        return parts.joinToString(" В· ")
+        val version = plugin.manifest.version?.let { "v$it" }
+        val author = plugin.manifest.author?.let { LocaleController.formatString(R.string.InuPluginsByAuthor, it) }
+        return when {
+            version != null && author != null -> "$version \u00B7 $author"
+            version != null -> version
+            author != null -> author
+            else -> ""
+        }
     }
 
     /** non-null == the plugin registered a settings page; shows the gear / settings action */

@@ -1,5 +1,9 @@
 package desu.inugram.helpers.proxy
 
+import org.telegram.utils.proxy.ProxySettings
+import org.telegram.messenger.SharedConfig
+import android.content.Context
+import android.content.ClipboardManager
 import android.text.InputType
 import desu.inugram.helpers.LocaleHelper
 import desu.inugram.ui.showInputDialog
@@ -180,5 +184,41 @@ object ProxySubscriptionMenuHelper {
             if (failed) BulletinFactory.of(fragment).createErrorBulletin(text).show()
             else BulletinFactory.of(fragment).createSimpleBulletin(R.raw.contact_check, text).show()
         }
+    }
+
+    fun importFromClipboard(fragment: BaseFragment) {
+        val context = fragment.context ?: return
+        val clip = (context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager)?.primaryClip
+        val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty()
+
+        add(fragment, parse(text))
+    }
+
+    private fun parse(text: String): List<ProxySettings> =
+        ProxyLinkParser.parseAll(text)
+            .filter { it.isValid }
+            .distinct()
+
+    private fun add(fragment: BaseFragment, proxies: List<ProxySettings>) {
+        SharedConfig.loadProxyList()
+        val known = SharedConfig.proxyList.mapTo(HashSet()) { it.settings }
+        val imported = proxies.asSequence()
+            .filter { known.add(it) }
+            .map { SharedConfig.ProxyInfo(it) }
+            .toList()
+
+        if (imported.isEmpty()) {
+            BulletinFactory.of(fragment).createErrorBulletin(
+                LocaleController.getString(R.string.InuProxyImportNothing)
+            ).show()
+            return
+        }
+        SharedConfig.proxyList.addAll(0, imported)
+        SharedConfig.saveProxyList()
+        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxySettingsChanged)
+        BulletinFactory.of(fragment).createSimpleBulletin(
+            R.raw.contact_check,
+            LocaleHelper.formatPluralString(R.plurals.InuProxyImported, imported.size)
+        ).show()
     }
 }

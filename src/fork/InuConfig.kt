@@ -28,6 +28,29 @@ object InuConfig {
     lateinit var prefs: SharedPreferences
     private val _items = mutableListOf<Item<*>>()
     val items: List<Item<*>> get() = _items
+    private val _stateKeys = HashSet<String>()
+    val stateKeys: Set<String> get() = _stateKeys
+    private val _keyPrefixes = mutableListOf<String>()
+    val keyPrefixes: List<String> get() = _keyPrefixes
+
+    internal fun stateKey(key: String): String = key.also { _stateKeys.add(it) }
+    internal fun keyedPrefix(prefix: String): String = prefix.also { _keyPrefixes.add(it) }
+
+    init {
+        // entiny: keys written directly to prefs outside Item<T> must register before ConfigSanitizer.loadAll
+        stateKey("menu_visibility_catalog")
+        stateKey("profile_settings_discovered")
+        stateKey("poll_last_multiple")
+        stateKey("poll_last_open_answers")
+        stateKey("poll_last_shuffle")
+
+        keyedPrefix("blocked_messages_extra:")
+        keyedPrefix("feed_excluded_channels:")
+        keyedPrefix("forum_display:")
+        keyedPrefix("last_folder_")
+        keyedPrefix("remove_theme:")
+        keyedPrefix("remove_wallpaper:")
+    }
 
     fun load(context: Context) {
         prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -183,136 +206,77 @@ object InuConfig {
         }
     }
 
-    @JvmField
-    val HIDE_STORIES = BoolItem("hide_stories", false)
+    private fun flag(key: String, exportable: Boolean = true) = BoolItem(key, InuDefaults.contains(key), exportable)
+    private fun intFlag(key: String, default: Int = 0, exportable: Boolean = true) = IntItem(key, default, exportable)
+    private fun longFlag(key: String, default: Long = 0L, exportable: Boolean = true) = LongItem(key, default, exportable)
+    private fun floatFlag(key: String, default: Float, exportable: Boolean = true) = FloatItem(key, default, exportable)
+    private fun strFlag(key: String, default: String = "", exportable: Boolean = true, allowed: Set<String>? = null) =
+        StringItem(key, default, exportable, allowed)
+    private fun strSetFlag(key: String, default: Set<String> = emptySet(), exportable: Boolean = true) =
+        StringSetItem(key, default, exportable)
 
-    @JvmField
-    val HIDE_STORY_AVATARS = BoolItem("hide_story_avatars", false)
-
-    @JvmField
-    val DISABLE_OVERSCROLL_STORY = BoolItem("disable_overscroll_story", false)
-
-    @JvmField
-    val POLL_PREVIEW = BoolItem("poll_preview", false)
-
-    @JvmField
-    val SHOW_SECONDS = BoolItem("show_seconds", true)
-
-    @JvmField
-    val HIDE_REPLY_BACKGROUND = BoolItem("hide_reply_background", false)
-
-    @JvmField
-    val DISABLE_REPLY_CUSTOM_COLORS = BoolItem("disable_reply_custom_colors", false)
-
-    @JvmField
-    val HIDE_REPLY_BACKGROUND_EMOJI = BoolItem("hide_reply_background_emoji", false)
-
-    @JvmField
-    val DISABLE_ROUNDING = BoolItem("disable_rounding", true)
-
-    @JvmField
-    val MATERIAL3_SWITCHES = BoolItem("material3_switches", false)
-
-    @JvmField
-    val MATERIAL3_SLIDERS = BoolItem("material3_sliders", false)
-
-    @JvmField
-    val MATERIAL3_FABS = BoolItem("material3_fabs", true)
-
-    @JvmField
-    val M3_SECTIONS_STYLE = BoolItem("m3_sections_style", false)
-    @JvmField
-    val HIDE_DIVIDERS = BoolItem("hide_dividers", false)
-
-    @JvmField
-    val M3_HEADERS_IN_CARD = BoolItem("m3_headers_in_card", true)
-    val ACCENT_ICONS = BoolItem("m3_accent_icons", false)
-    @JvmField val COMPACT_SETTINGS = BoolItem("compact_settings", false)
-
-    @JvmField val FORUM_M3_SECTIONS = BoolItem("forum_m3_sections", false)
-    @JvmField val DIALOGS_M3_SECTIONS = BoolItem("dialogs_m3_sections", false)
-    @JvmField val DIALOGS_M3_MARGIN = IntItem("dialogs_m3_margin", 1)
-    @JvmField val DIALOGS_M3_SEPARATE_PINNED = BoolItem("dialogs_m3_separate_pinned", true)
-
-    @JvmField
-    val MATERIAL3_AVATARS = BoolItem("material3_avatars", false)
-
-    @JvmField
-    val AVATAR_CORNERS = FloatItem("avatar_corners", 28.0f)
-
-    @JvmField
-    val CHAT_LIST_AVATAR_PERCENT = IntItem("chat_list_avatar_percent", 100)
-
-    @JvmField
-    val UNIFIED_AVATAR_RADIUS = BoolItem("unified_avatar_radius", false)
-
-    @JvmField
-    val MATERIAL_PROFILE_ACTIONS = BoolItem("material_profile_actions", false)
-
-    @JvmField
-    val M3_NAVIGATION_ANIMATION = BoolItem("m3_navigation_animation", false)
-
-    @JvmField
-    val MD3_PLAYER = BoolItem("md3_player", false)
-
-    @JvmField
-    val MD3_PLAYER_ONLINE_LYRICS = BoolItem("md3_player_online_lyrics", false)
-
-    @JvmField
-    val M3_BOTTOM_TABS = BoolItem("m3_bottom_tabs", false)
-
-    @JvmField
-    val PLUGINS_ENABLED = BoolItem("plugins_enabled", false)
-
-    @JvmField
-    val PLUGIN_SCANNER_DISABLED = BoolItem("plugin_scanner_disabled", false, exportable = false)
-
-    @JvmField
-    val ENGINE_TELEGRAM_MIRROR = BoolItem("engine_telegram_mirror", true)
-
-    @JvmField
-    val PYTHON_PLUGINS = BoolItem("python_plugins", false)
-
-    @JvmField
-    val PYTHON_PLUGIN_ORDER = StringItem("python_plugin_order", "", exportable = false)
+    @JvmField val HIDE_STORIES = flag("hide_stories")
+    @JvmField val HIDE_STORY_AVATARS = flag("hide_story_avatars")
+    @JvmField val DISABLE_OVERSCROLL_STORY = flag("disable_overscroll_story")
+    @JvmField val POLL_PREVIEW = flag("poll_preview")
+    @JvmField val SHOW_SECONDS = flag("show_seconds")
+    @JvmField val HIDE_REPLY_BACKGROUND = flag("hide_reply_background")
+    @JvmField val DISABLE_REPLY_CUSTOM_COLORS = flag("disable_reply_custom_colors")
+    @JvmField val HIDE_REPLY_BACKGROUND_EMOJI = flag("hide_reply_background_emoji")
+    @JvmField val DISABLE_ROUNDING = flag("disable_rounding")
+    @JvmField val MATERIAL3_SWITCHES = flag("material3_switches")
+    @JvmField val MATERIAL3_SLIDERS = flag("material3_sliders")
+    @JvmField val MATERIAL3_FABS = flag("material3_fabs")
+    @JvmField val M3_SECTIONS_STYLE = flag("m3_sections_style")
+    @JvmField val HIDE_DIVIDERS = flag("hide_dividers")
+    @JvmField val M3_HEADERS_IN_CARD = flag("m3_headers_in_card")
+    val ACCENT_ICONS = flag("m3_accent_icons")
+    @JvmField val COMPACT_SETTINGS = flag("compact_settings")
+    @JvmField val FORUM_M3_SECTIONS = flag("forum_m3_sections")
+    @JvmField val DIALOGS_M3_SECTIONS = flag("dialogs_m3_sections")
+    @JvmField val DIALOGS_M3_MARGIN = intFlag("dialogs_m3_margin", 1)
+    @JvmField val DIALOGS_M3_SEPARATE_PINNED = flag("dialogs_m3_separate_pinned")
+    @JvmField val MATERIAL3_AVATARS = flag("material3_avatars")
+    @JvmField val AVATAR_CORNERS = floatFlag("avatar_corners", 28.0f)
+    @JvmField val CHAT_LIST_AVATAR_PERCENT = intFlag("chat_list_avatar_percent", 100)
+    @JvmField val UNIFIED_AVATAR_RADIUS = flag("unified_avatar_radius")
+    @JvmField val MATERIAL_PROFILE_ACTIONS = flag("material_profile_actions")
+    @JvmField val M3_NAVIGATION_ANIMATION = flag("m3_navigation_animation")
+    @JvmField val MD3_PLAYER = flag("md3_player")
+    @JvmField val MD3_PLAYER_ONLINE_LYRICS = flag("md3_player_online_lyrics")
+    @JvmField val M3_BOTTOM_TABS = flag("m3_bottom_tabs")
+    @JvmField val PLUGINS_ENABLED = flag("plugins_enabled")
+    @JvmField val PLUGIN_SCANNER_DISABLED = flag("plugin_scanner_disabled", exportable = false)
+    @JvmField val ENGINE_TELEGRAM_MIRROR = flag("engine_telegram_mirror")
+    @JvmField val PYTHON_PLUGINS = flag("python_plugins")
+    @JvmField val PYTHON_PLUGIN_ORDER = strFlag("python_plugin_order", "", exportable = false)
 
     // json: ordered [{id, file, enabled}] — install id + source file + middleware order + per-plugin
     // enabled. the install ids live here and nowhere else, so losing it wipes every plugin's storage.
     // device-local, not exported
-    @JvmField
-    val PLUGINS_STATE = StringItem("plugins_state", "", exportable = false)
-
-    @JvmField
-    val PLUGINS_COMPACT_LIST = BoolItem("plugins_compact_list", false)
+    @JvmField val PLUGINS_STATE = strFlag("plugins_state", "", exportable = false)
+    @JvmField val PLUGINS_COMPACT_LIST = flag("plugins_compact_list")
 
     // json: [{channel, username, title}]
-    @JvmField
-    val PLUGIN_REPOS = StringItem("plugin_repos", "")
+    @JvmField val PLUGIN_REPOS = strFlag("plugin_repos", "")
 
     // 0 newest first, 1 by name, 2 by author
-    @JvmField
-    val PLUGIN_REPO_SORT = IntItem("plugin_repo_sort", 0)
+    @JvmField val PLUGIN_REPO_SORT = intFlag("plugin_repo_sort", 0)
 
     // 0 default, 1 installed first, 2 by name, 3 by author
-    @JvmField
-    val MARKET_SORT = IntItem("market_sort", 0)
+    @JvmField val MARKET_SORT = intFlag("market_sort", 0)
 
     // the "only install plugins you trust" warning was read and accepted: consent, not a
     // preference, so it is never carried over by an import
-    @JvmField
-    val PLUGINS_TRUSTED = BoolItem("plugins_trusted", false, exportable = false)
+    @JvmField val PLUGINS_TRUSTED = flag("plugins_trusted", exportable = false)
 
     // the dev server warning was read and accepted, and the receiver is up: consent again, and one
     // that grants anything with adb access an unreviewed install, so it is never carried over
-    @JvmField
-    val PLUGINS_DEV_MODE = BoolItem("plugins_dev_mode", false, exportable = false)
+    @JvmField val PLUGINS_DEV_MODE = flag("plugins_dev_mode", exportable = false)
 
     // snapshot of theme state before Monet was enabled, "day|night|autoNightType"; empty = none
-    @JvmField
-    val MONET_PREV = StringItem("monet_prev", "", exportable = false)
-
-    @JvmField
-    val MONET_STYLE = IntItem("monet_style", 0)
+    @JvmField val MONET_PREV = strFlag("monet_prev", "", exportable = false)
+    @JvmField val MONET_STYLE = intFlag("monet_style", 0)
 
     class PredictiveBackModeItem : IntItem("predictive_back_mode", MATERIAL3) {
         companion object {
@@ -322,8 +286,7 @@ object InuConfig {
         }
     }
 
-    @JvmField
-    val PREDICTIVE_BACK_MODE = PredictiveBackModeItem()
+    @JvmField val PREDICTIVE_BACK_MODE = PredictiveBackModeItem()
 
     class TabletModeItem : IntItem("tablet_mode", AUTO, exportable = false) {
         companion object {
@@ -333,8 +296,7 @@ object InuConfig {
         }
     }
 
-    @JvmField
-    val TABLET_MODE = TabletModeItem()
+    @JvmField val TABLET_MODE = TabletModeItem()
 
     class ClockFormatItem : IntItem("clock_format", SYSTEM) {
         companion object {
@@ -344,14 +306,9 @@ object InuConfig {
         }
     }
 
-    @JvmField
-    val CLOCK_FORMAT = ClockFormatItem()
-
-    @JvmField
-    val SHOW_SPOILERS_DIRECTLY = BoolItem("show_spoilers_directly", false)
-
-    @JvmField
-    val HDR_IMAGES = BoolItem("hdr_images", false, exportable = false)
+    @JvmField val CLOCK_FORMAT = ClockFormatItem()
+    @JvmField val SHOW_SPOILERS_DIRECTLY = flag("show_spoilers_directly")
+    @JvmField val HDR_IMAGES = flag("hdr_images", exportable = false)
 
     class TextSpoilerModeItem : IntItem("text_spoiler_mode", SIMPLE) {
         companion object {
@@ -361,17 +318,10 @@ object InuConfig {
         }
     }
 
-    @JvmField
-    val TEXT_SPOILER_MODE = TextSpoilerModeItem()
-
-    @JvmField
-    val SPOILER_EXTEND_TO_LINE_END = BoolItem("spoiler_extend_to_line_end", false)
-
-    @JvmField
-    val LINK_PREVIEW_SPOILER = BoolItem("link_preview_spoiler", true)
-
-    @JvmField
-    val DISABLE_LINK_PREVIEWS = BoolItem("disable_link_previews", false)
+    @JvmField val TEXT_SPOILER_MODE = TextSpoilerModeItem()
+    @JvmField val SPOILER_EXTEND_TO_LINE_END = flag("spoiler_extend_to_line_end")
+    @JvmField val LINK_PREVIEW_SPOILER = flag("link_preview_spoiler")
+    @JvmField val DISABLE_LINK_PREVIEWS = flag("disable_link_previews")
 
     class MediaSpoilerModeItem : IntItem("media_spoiler_mode", PILL) {
         companion object {
@@ -381,8 +331,7 @@ object InuConfig {
         }
     }
 
-    @JvmField
-    val MEDIA_SPOILER_MODE = MediaSpoilerModeItem()
+    @JvmField val MEDIA_SPOILER_MODE = MediaSpoilerModeItem()
 
     class BlockedMessagesModeItem : IntItem("blocked_messages_mode", OFF) {
         companion object {
@@ -392,14 +341,9 @@ object InuConfig {
         }
     }
 
-    @JvmField
-    val BLOCKED_MESSAGES_MODE = BlockedMessagesModeItem()
-
-    @JvmField
-    val BLOCKED_MESSAGES_HIDE_REPLIES = BoolItem("blocked_messages_hide_replies", false)
-
-    @JvmField
-    val SHADOW_BAN = BoolItem("shadow_ban", false)
+    @JvmField val BLOCKED_MESSAGES_MODE = BlockedMessagesModeItem()
+    @JvmField val BLOCKED_MESSAGES_HIDE_REPLIES = flag("blocked_messages_hide_replies")
+    @JvmField val SHADOW_BAN = flag("shadow_ban")
 
     class AttachCameraModeItem : IntItem("attach_camera_mode", INSTANT) {
         companion object {
@@ -410,234 +354,76 @@ object InuConfig {
         }
     }
 
-    @JvmField
-    val ATTACH_CAMERA_MODE = AttachCameraModeItem()
-
-    @JvmField
-    val GIF_SEEKBAR = BoolItem("gif_seekbar", true)
-
-    @JvmField
-    val ALTERNATIVE_GIF_BEHAVIOR = BoolItem("alternative_gif_behavior", false)
-
-    @JvmField
-    val PLAY_ORIGINAL_VIDEO = BoolItem("play_original_video", false)
-
-    @JvmField
-    val PLAY_ORIGINAL_VIDEO_INLINE = BoolItem("play_original_video_inline", false)
-
-    @JvmField
-    val SLEEP_TIMER_END_OF_TRACK = BoolItem("sleep_timer_end_of_track", false)
-
-    @JvmField
-    val SHORTER_SWIPE_GESTURES = BoolItem("shorter_swipe_gestures", false)
-
-    @JvmField
-    val REPLY_SWIPE_BOTH_WAYS = BoolItem("reply_swipe_both_ways", false)
-
-    @JvmField
-    val DISABLE_VIDEO_MESSAGE_AUTOPLAY = BoolItem("disable_video_message_autoplay", false)
-
-    @JvmField
-    val SEND_MP4_DOCUMENT_AS_VIDEO = BoolItem("send_mp4_document_as_video", true)
-
-    @JvmField
-    val BYPASS_GIF_RESTRICTIONS = BoolItem("bypass_gif_restrictions", false)
-
-    @JvmField
-    val KEEP_CHATS_IN_STACK = BoolItem("keep_chats_in_stack", false)
-
-    @JvmField
-    val SORT_ALBUMS_BY_SIZE = BoolItem("sort_albums_by_size", true)
-
-    @JvmField
-    val ATTACH_CAMERA_SQUARE = BoolItem("attach_camera_square", false)
-
-    @JvmField
-    val ATTACH_CAMERA_MIRROR_FRONT = BoolItem("attach_camera_mirror_front", false)
-
-    @JvmField
-    val ATTACH_SAVED_MESSAGES = BoolItem("attach_saved_messages", false)
-
-    @JvmField
-    val VIEWER_FORCE_ROTATION = BoolItem("viewer_force_rotation", false)
-
-    @JvmField
-    val ATTACH_CAMERA_RESOLUTION = IntItem("attach_camera_resolution", 0)
-
-    @JvmField
-    val ATTACH_HIDDEN = StringSetItem("attach_hidden", emptySet())
-
-    @JvmField
-    val DOWNLOAD_DIRECTORY = StringItem("download_directory", "entinyGram", allowed = setOf("entinyGram", "Telegram"))
-
-    @JvmField
-    val SAVE_FILENAME_DATE = BoolItem("save_filename_date", false)
-
-    @JvmField
-    val AUTO_DISABLE_PROXY_ON_VPN = BoolItem("auto_disable_proxy_on_vpn", false)
-
-    @JvmField
-    val PROXY_SUPPRESSED_BY_VPN = BoolItem("proxy_suppressed_by_vpn", false, exportable = false)
-
-    @JvmField
-    val PROXY_LIST_TOOLS = BoolItem("proxy_list_tools", false)
-
-    @JvmField
-    val PROXY_LIST_MENU = BoolItem("proxy_list_menu", false)
-
-    @JvmField
-    val PROXY_SORT_BY_DATE = BoolItem("proxy_sort_by_date", false)
-
-    @JvmField
-    val PROXY_CONNECT_CHOICE = BoolItem("proxy_connect_choice", false)
-
-    @JvmField
-    val PROXY_LINK_ALERT = BoolItem("proxy_link_alert", false)
-
-    @JvmField
-    val PROXY_AGGRESSIVE_ROTATION = BoolItem("proxy_aggressive_rotation", false)
-
-    @JvmField
-    val ANTICENSOR_WS_TUNNEL = BoolItem("anticensor_ws_tunnel", false, exportable = false)
-
-    @JvmField
-    val ANTICENSOR_WS_SECRET = StringItem("anticensor_ws_secret", "", exportable = false)
-
-    @JvmField
-    val ANTICENSOR_WS_PORT = IntItem("anticensor_ws_port", 0, exportable = false)
-
-    @JvmField
-    val LEAK_GUARD = BoolItem("leak_guard", false)
-
-    @JvmField
-    val SHOW_ALL_RECENT_STICKERS = BoolItem("show_all_recent_stickers", true)
-
-    @JvmField
-    val UNLIMITED_FAVORITE_STICKERS = BoolItem("unlimited_favorite_stickers", false)
-
-    @JvmField
-    val UNLIMITED_PINNED_CHATS = BoolItem("unlimited_pinned_chats", false)
-
-    @JvmField
-    val UNLIMITED_FOLDER_CHATS = BoolItem("unlimited_folder_chats", false)
-
-    @JvmField
-    val ADD_TO_FOLDER_IN_FOLDER = BoolItem("add_to_folder_in_folder", true)
-
-    @JvmField
-    val ADD_TO_FOLDER_IN_CHAT = BoolItem("add_to_folder_in_chat", false)
-
-    @JvmField
-    val SYSTEM_FOLDERS_STATE = StringItem("system_folders_state", "")
-
-    @JvmField
-    val LOCAL_FOLDERS = BoolItem("local_folders", false)
-
-    @JvmField
-    val HIDE_TRENDING_STICKERS = BoolItem("hide_trending_stickers", false)
-
-    @JvmField
-    val NAVIGATION_DRAWER = BoolItem("navigation_drawer", false)
-
-    @JvmField
-    val DRAWER_BACK_GESTURE = BoolItem("drawer_back_gesture", false)
-
-    @JvmField
-    val HIDE_DIALOGS_MENU = BoolItem("hide_dialogs_menu", false)
-
-    @JvmField
-    val DRAWER_BOTTOM_ACCOUNTS = BoolItem("drawer_bottom_accounts", false)
-
-    @JvmField
-    val DRAWER_FLOATING = BoolItem("drawer_floating", false)
-
-    @JvmField
-    val DRAWER_ITEMS_AT_BOTTOM = BoolItem("drawer_items_at_bottom", false)
-
-    @JvmField
-    val SHOW_DRAWER_ACCOUNTS = BoolItem("show_drawer_accounts", true)
-
-    @JvmField
-    val DRAWER_SHOW_BADGE = BoolItem("drawer_show_badge", false)
-
-    @JvmField
-    val DRAWER_MENU_ITEMS = DrawerMenuConfig("drawer_menu_items")
-
-    @JvmField
-    val BOTTOM_TABS_HIDE = BoolItem("bottom_tabs_hide", false)
-
-    @JvmField
-    val BOTTOM_TABS_COMPACT_MODE = BoolItem("bottom_tabs_hide_compact_mode", false)
-
-    @JvmField
-    val BOTTOM_TABS_V2 = BoolItem("bottom_tabs_v2", false)
-
-    @JvmField
-    val BOTTOM_TABS_LIFT = IntItem("bottom_tabs_lift", 0)
-
-    val START_TAB = IntItem("start_tab", 0)
-
-    @JvmField
-    val BOTTOM_TABS_ORDER = MainTabsMenuConfig("bottom_tabs_order")
-
-    @JvmField val BOTTOM_TABS_HIDE_TOP_SEARCH = BoolItem("bottom_tabs_hide_top_search", false)
-    @JvmField val BOTTOM_TABS_SEARCH_SEPARATE = BoolItem("bottom_tabs_search_separate", false)
-    @JvmField val BOTTOM_TABS_HIDE_ON_SCROLL = BoolItem("bottom_tabs_hide_on_scroll", false)
-    @JvmField val BOTTOM_TABS_DISABLE_PROFILE_SWIPE = BoolItem("bottom_tabs_disable_profile_swipe", false)
-    @JvmField val BOTTOM_TABS_HIDE_BADGES = BoolItem("bottom_tabs_hide_badges", false)
-    @JvmField val BOTTOM_TABS_HIDE_PROFILE_AVATAR = BoolItem("bottom_tabs_hide_profile_avatar", false)
-    @JvmField val BOTTOM_TABS_HIDE_FADE = BoolItem("bottom_tabs_hide_fade", false)
-    @JvmField val BOTTOM_TABS_WIDTH = IntItem("bottom_tabs_width", 0)
-
-    @JvmField
-    val DIALOGS_FAB_HIDE = BoolItem("dialogs_fab_hide", false)
-
-    @JvmField
-    val DIALOGS_FAB_MAIN_ACTION = IntItem("dialogs_fab_main_action", 1)
-
-    @JvmField
-    val DIALOGS_FAB_SECONDARY_ACTION = IntItem("dialogs_fab_secondary_action", 2)
-
-    @JvmField
-    val DIALOGS_FAB_HIDE_ON_SCROLL = BoolItem("dialogs_fab_hide_on_scroll", true)
-
-    @JvmField
-    val HIDE_DIALOG_PREVIEW = BoolItem("hide_dialog_preview", false)
-    @JvmField
-    val DIALOGS_FAB_LEFT_SIDE = BoolItem("dialogs_fab_left_side", false)
-
-    @JvmField
-    val HIDE_KEYBOARD_ON_SCROLL = BoolItem("hide_keyboard_on_scroll", false)
-
-    @JvmField
-    val KEEP_KEYBOARD_WHILE_TYPING = BoolItem("keep_keyboard_while_typing", false)
-
-    @JvmField
-    val DISABLE_PULL_TO_NEXT = BoolItem("disable_pull_to_next", false)
-
-    @JvmField
-    val DISABLE_SENSITIVE = BoolItem("disable_sensitive", false)
-
-    @JvmField
-    val DISABLE_CHAT_BACKGROUNDS = BoolItem("disable_chat_backgrounds", false)
-
-    @JvmField
-    val DISABLE_CHAT_THEMES = BoolItem("disable_chat_themes", false)
-
-    @JvmField
-    val DISABLE_BG_PARALLAX = BoolItem("disable_bg_parallax", false)
-
-    @JvmField
-    val DISABLE_SWIPE_TO_UNARCHIVE = BoolItem("disable_swipe_to_unarchive", false)
-
-    @JvmField
-    val DISABLE_SWIPE_TO_HIDE_GENERAL_TOPIC = BoolItem("disable_swipe_to_hide_general_topic", true)
-
-    @JvmField
-    val DISABLE_CONTACTS_PERMISSION_NAG = BoolItem("disable_contacts_permission_nag", false)
-
-    @JvmField
-    val DISABLE_LOCKSCREEN_PERMISSION_NAG = BoolItem("disable_lockscreen_permission_nag", false)
+    @JvmField val ATTACH_CAMERA_MODE = AttachCameraModeItem()
+    @JvmField val GIF_SEEKBAR = flag("gif_seekbar")
+    @JvmField val ALTERNATIVE_GIF_BEHAVIOR = flag("alternative_gif_behavior")
+    @JvmField val PLAY_ORIGINAL_VIDEO = flag("play_original_video")
+    @JvmField val PLAY_ORIGINAL_VIDEO_INLINE = flag("play_original_video_inline")
+    @JvmField val SLEEP_TIMER_END_OF_TRACK = flag("sleep_timer_end_of_track")
+    @JvmField val SHORTER_SWIPE_GESTURES = flag("shorter_swipe_gestures")
+    @JvmField val REPLY_SWIPE_BOTH_WAYS = flag("reply_swipe_both_ways")
+    @JvmField val DISABLE_VIDEO_MESSAGE_AUTOPLAY = flag("disable_video_message_autoplay")
+    @JvmField val SEND_MP4_DOCUMENT_AS_VIDEO = flag("send_mp4_document_as_video")
+    @JvmField val BYPASS_GIF_RESTRICTIONS = flag("bypass_gif_restrictions")
+    @JvmField val KEEP_CHATS_IN_STACK = flag("keep_chats_in_stack")
+    @JvmField val SORT_ALBUMS_BY_SIZE = flag("sort_albums_by_size")
+    @JvmField val ATTACH_CAMERA_SQUARE = flag("attach_camera_square")
+    @JvmField val ATTACH_CAMERA_MIRROR_FRONT = flag("attach_camera_mirror_front")
+    @JvmField val ATTACH_SAVED_MESSAGES = flag("attach_saved_messages")
+    @JvmField val VIEWER_FORCE_ROTATION = flag("viewer_force_rotation")
+    @JvmField val ATTACH_CAMERA_RESOLUTION = intFlag("attach_camera_resolution", 0)
+    @JvmField val ATTACH_HIDDEN = strSetFlag("attach_hidden", emptySet())
+    @JvmField val DOWNLOAD_DIRECTORY = strFlag("download_directory", "entinyGram", allowed = setOf("entinyGram", "Telegram"))
+    @JvmField val SAVE_FILENAME_DATE = flag("save_filename_date")
+    @JvmField val SHOW_ALL_RECENT_STICKERS = flag("show_all_recent_stickers")
+    @JvmField val UNLIMITED_FAVORITE_STICKERS = flag("unlimited_favorite_stickers")
+    @JvmField val UNLIMITED_PINNED_CHATS = flag("unlimited_pinned_chats")
+    @JvmField val UNLIMITED_FOLDER_CHATS = flag("unlimited_folder_chats")
+    @JvmField val ADD_TO_FOLDER_IN_FOLDER = flag("add_to_folder_in_folder")
+    @JvmField val ADD_TO_FOLDER_IN_CHAT = flag("add_to_folder_in_chat")
+    @JvmField val SYSTEM_FOLDERS_STATE = strFlag("system_folders_state", "")
+    @JvmField val LOCAL_FOLDERS = flag("local_folders")
+    @JvmField val HIDE_TRENDING_STICKERS = flag("hide_trending_stickers")
+    @JvmField val NAVIGATION_DRAWER = flag("navigation_drawer")
+    @JvmField val DRAWER_BACK_GESTURE = flag("drawer_back_gesture")
+    @JvmField val HIDE_DIALOGS_MENU = flag("hide_dialogs_menu")
+    @JvmField val DRAWER_BOTTOM_ACCOUNTS = flag("drawer_bottom_accounts")
+    @JvmField val DRAWER_FLOATING = flag("drawer_floating")
+    @JvmField val DRAWER_ITEMS_AT_BOTTOM = flag("drawer_items_at_bottom")
+    @JvmField val SHOW_DRAWER_ACCOUNTS = flag("show_drawer_accounts")
+    @JvmField val DRAWER_SHOW_BADGE = flag("drawer_show_badge")
+    @JvmField val DRAWER_MENU_ITEMS = DrawerMenuConfig("drawer_menu_items")
+    @JvmField val BOTTOM_TABS_HIDE = flag("bottom_tabs_hide")
+    @JvmField val BOTTOM_TABS_COMPACT_MODE = flag("bottom_tabs_hide_compact_mode")
+    @JvmField val BOTTOM_TABS_V2 = flag("bottom_tabs_v2")
+    @JvmField val BOTTOM_TABS_LIFT = intFlag("bottom_tabs_lift", 0)
+    val START_TAB = intFlag("start_tab", 0)
+    @JvmField val BOTTOM_TABS_ORDER = MainTabsMenuConfig("bottom_tabs_order")
+    @JvmField val BOTTOM_TABS_HIDE_TOP_SEARCH = flag("bottom_tabs_hide_top_search")
+    @JvmField val BOTTOM_TABS_SEARCH_SEPARATE = flag("bottom_tabs_search_separate")
+    @JvmField val BOTTOM_TABS_HIDE_ON_SCROLL = flag("bottom_tabs_hide_on_scroll")
+    @JvmField val BOTTOM_TABS_DISABLE_PROFILE_SWIPE = flag("bottom_tabs_disable_profile_swipe")
+    @JvmField val BOTTOM_TABS_HIDE_BADGES = flag("bottom_tabs_hide_badges")
+    @JvmField val BOTTOM_TABS_HIDE_PROFILE_AVATAR = flag("bottom_tabs_hide_profile_avatar")
+    @JvmField val BOTTOM_TABS_HIDE_FADE = flag("bottom_tabs_hide_fade")
+    @JvmField val BOTTOM_TABS_WIDTH = intFlag("bottom_tabs_width", 0)
+    @JvmField val DIALOGS_FAB_HIDE = flag("dialogs_fab_hide")
+    @JvmField val DIALOGS_FAB_MAIN_ACTION = intFlag("dialogs_fab_main_action", 1)
+    @JvmField val DIALOGS_FAB_SECONDARY_ACTION = intFlag("dialogs_fab_secondary_action", 2)
+    @JvmField val DIALOGS_FAB_HIDE_ON_SCROLL = flag("dialogs_fab_hide_on_scroll")
+    @JvmField val HIDE_DIALOG_PREVIEW = flag("hide_dialog_preview")
+    @JvmField val DIALOGS_FAB_LEFT_SIDE = flag("dialogs_fab_left_side")
+    @JvmField val HIDE_KEYBOARD_ON_SCROLL = flag("hide_keyboard_on_scroll")
+    @JvmField val KEEP_KEYBOARD_WHILE_TYPING = flag("keep_keyboard_while_typing")
+    @JvmField val DISABLE_PULL_TO_NEXT = flag("disable_pull_to_next")
+    @JvmField val DISABLE_SENSITIVE = flag("disable_sensitive")
+    @JvmField val DISABLE_CHAT_BACKGROUNDS = flag("disable_chat_backgrounds")
+    @JvmField val DISABLE_CHAT_THEMES = flag("disable_chat_themes")
+    @JvmField val DISABLE_BG_PARALLAX = flag("disable_bg_parallax")
+    @JvmField val DISABLE_SWIPE_TO_UNARCHIVE = flag("disable_swipe_to_unarchive")
+    @JvmField val DISABLE_SWIPE_TO_HIDE_GENERAL_TOPIC = flag("disable_swipe_to_hide_general_topic")
+    @JvmField val DISABLE_CONTACTS_PERMISSION_NAG = flag("disable_contacts_permission_nag")
+    @JvmField val DISABLE_LOCKSCREEN_PERMISSION_NAG = flag("disable_lockscreen_permission_nag")
 
     class PullDownActionItem : IntItem("pull_down_action", REVEAL_ARCHIVE) {
         companion object {
@@ -649,205 +435,82 @@ object InuConfig {
         }
     }
 
-    @JvmField
-    val PULL_DOWN_ACTION = PullDownActionItem()
-
-    @JvmField
-    val CHAT_ALWAYS_SHOW_DOWN = BoolItem("chat_always_show_down", true)
-
-    @JvmField
-    val CHAT_TWO_FINGER_SELECT = BoolItem("chat_two_finger_select", true)
-
-    @JvmField
-    val CHAT_REMEMBER_ALL_REPLIES = BoolItem("chat_remember_all_replies", true)
-
-    val FORWARD_PRO_ENABLED = BoolItem("forward_pro_enabled", false)
-    val FORWARD_PRO_MENU = BoolItem("forward_pro_menu", true)
-    val FORWARD_PRO_SELECTION_BOTTOM = BoolItem("forward_pro_selection_bottom", true)
-    val FORWARD_PRO_SELECTION_TOP = BoolItem("forward_pro_selection_top", true)
-    val FORWARD_PRO_PROFILE = BoolItem("forward_pro_profile", true)
-    val FORWARD_PRO_SEARCH = BoolItem("forward_pro_search", true)
-    val FORWARD_PRO_EDIT = BoolItem("forward_pro_edit", true)
-    val FORWARD_PRO_EDITOR_MAX_LINES = IntItem("forward_pro_editor_max_lines", 10)
-    val FORWARD_PRO_SILENT = BoolItem("forward_pro_silent", true)
-    val FORWARD_PRO_LINKS = BoolItem("forward_pro_links", true)
-    val FORWARD_PRO_CAPTION = BoolItem("forward_pro_caption", true)
-    val FORWARD_PRO_SENDER = BoolItem("forward_pro_sender", true)
-    val FORWARD_PRO_HAPTICS = BoolItem("forward_pro_haptics", true)
-    val FORWARD_PRO_NOTICE = BoolItem("forward_pro_notice", true)
-
-    @JvmField
-    val INSTANT_MARK_REACTIONS_READ = BoolItem("instant_mark_reactions_read", false)
-
-    @JvmField
-    val DISABLE_BOT_DRAFT_TOP = BoolItem("disable_bot_draft_top", true)
-
-    @JvmField
-    val MENTION_SEPARATOR = StringItem("mention_separator", "")
-
-    @JvmField
-    val MENTION_SEPARATOR_FOR_BOTS = BoolItem("mention_separator_for_bots", false)
-
-    @JvmField
-    val HIDE_BOTTOM_BAR_JOINED = BoolItem("hide_bottom_bar_joined", false)
-
-    @JvmField
-    val CLASSIC_CHANNEL_BUTTON = BoolItem("classic_channel_button", false)
-
-    @JvmField
-    val HIDE_BOTTOM_BAR_NON_JOINED = BoolItem("hide_bottom_bar_non_joined", false)
-
-    @JvmField
-    val HIDE_BOTTOM_BAR_NON_JOINED_GROUPS = BoolItem("hide_bottom_bar_non_joined_groups", false)
-
-    @JvmField
-    val HIDE_BOTTOM_BAR_REPLIES = BoolItem("hide_bottom_bar_replies", false)
-
-    @JvmField
-    val HIDE_BOTTOM_BAR_PINNED = BoolItem("hide_bottom_bar_pinned", false)
-
-    @JvmField
-    val HIDE_BOT_SLASH_GROUPS = BoolItem("hide_bot_slash_groups", true)
-
-    @JvmField
-    val HIDE_BOT_SLASH_BOTS = BoolItem("hide_bot_slash_bots", false)
-
-    @JvmField
-    val HIDE_BOT_WEBVIEW_INPUT = BoolItem("hide_bot_webview_input", false)
-
-    @JvmField
-    val HIDE_SEND_AS_PICKER = BoolItem("hide_send_as_picker", false)
-
-    @JvmField
-    val SEND_TO_DISCUSS_WITHOUT_JOIN = BoolItem("send_to_discuss_without_join", true)
-
-    val TYPING_SPOOF_CHATS = StringSetItem("typing_spoof_chats", exportable = false)
-
-    @JvmField
-    val CHAT_SNOWFLAKES = BoolItem("chat_snowflakes", false)
-
-    @JvmField
-    val ACTION_BAR_SNOWFLAKES = BoolItem("action_bar_snowflakes", false)
-
-    @JvmField
-    val LOGS_REDACT = BoolItem("logs_redact", true)
-
-    @JvmField
-    val CONFIRM_SEND_VOICE = BoolItem("confirm_send_voice", false)
-
-    @JvmField
-    val STREAM_VOICE_MESSAGES = BoolItem("stream_voice_messages", false)
-
-    @JvmField
-    val VOICE_ENHANCE = BoolItem("voice_enhance", false)
-
-    @JvmField
-    val CONFIRM_SEND_STICKER = BoolItem("confirm_send_sticker", false)
-
-    @JvmField
-    val CONFIRM_SEND_GIF = BoolItem("confirm_send_gif", false)
-
-    @JvmField
-    val HIDE_BOT_WEBVIEW_DIALOGS = BoolItem("hide_bot_webview_dialogs", true)
-
-    @JvmField
-    val HIDE_AI_EDITOR = BoolItem("hide_ai_editor", false)
-
-    @JvmField
-    val AI_CHAT_ACTIVE_PROVIDER = IntItem("ai_chat_active_provider", TRANSCRIBE_PROVIDER_GEMINI)
-
-    @JvmField
-    val AI_PROVIDERS = StringItem("ai_providers", "", exportable = false)
-
-    @JvmField
-    val AI_CHAT_PROVIDER_ID = StringItem("ai_chat_provider_id", "", exportable = false)
-
-    @JvmField
-    val AI_VOICE_PROVIDER_ID = StringItem("ai_voice_provider_id", "", exportable = false)
-
-    @JvmField
-    val AI_VOICE_MODEL = StringItem("ai_voice_model", "", exportable = false)
-
-    @JvmField
-    val AI_EDITOR_PROVIDER_ID = StringItem("ai_editor_provider_id", "", exportable = false)
-
-    @JvmField
-    val AI_EDITOR_MODEL = StringItem("ai_editor_model", "", exportable = false)
-
-    @JvmField
-    val AI_SUMMARY_PROVIDER_ID = StringItem("ai_summary_provider_id", "", exportable = false)
-
-    @JvmField
-    val AI_SUMMARY_MODEL = StringItem("ai_summary_model", "", exportable = false)
-
-    @JvmField
-    val AI_SUMMARY_TEMPERATURE = FloatItem("ai_summary_temperature", -1f)
-
-    @JvmField
-    val AI_PROVIDER_GROQ_KEY = StringItem("ai_provider_groq_key", "", exportable = false)
-
-    @JvmField
-    val AI_PROVIDER_GEMINI_KEY = StringItem("ai_provider_gemini_key", "", exportable = false)
-
-    @JvmField
-    val AI_PROVIDER_OPENAI_KEY = StringItem("ai_provider_openai_key", "", exportable = false)
-
-    @JvmField
-    val AI_CHAT_GROQ_MODEL = StringItem("ai_chat_groq_model", "llama-3.3-70b-versatile", exportable = false)
-
-    @JvmField
-    val AI_CHAT_GEMINI_MODEL = StringItem("ai_chat_gemini_model", "gemini-3.1-flash-lite", exportable = false)
-
-    @JvmField
-    val AI_CHAT_OPENAI_MODEL = StringItem("ai_chat_openai_model", "gpt-4o-mini", exportable = false)
-
-    @JvmField
-    val AI_CHAT_OPENROUTER_KEY = StringItem("ai_chat_openrouter_key", "", exportable = false)
-
-    @JvmField
-    val AI_CHAT_OPENROUTER_MODEL = StringItem("ai_chat_openrouter_model", "openai/gpt-4o-mini", exportable = false)
-
-    @JvmField
-    val AI_CHAT_CUSTOM_URL = StringItem("ai_chat_custom_url", "", exportable = false)
-
-    @JvmField
-    val AI_CHAT_CUSTOM_KEY = StringItem("ai_chat_custom_key", "", exportable = false)
-
-    @JvmField
-    val AI_CHAT_CUSTOM_MODEL = StringItem("ai_chat_custom_model", "", exportable = false)
-
-    @JvmField
-    val AI_CHAT_CUSTOM_NAME = StringItem("ai_chat_custom_name", "", exportable = false)
-
-    @JvmField
-    val AI_SUMMARY_ENABLED = BoolItem("ai_summary_enabled", false)
-
-    @JvmField
-    val AI_REASONING_ENABLED = BoolItem("ai_reasoning_enabled", false)
-
-    @JvmField
-    val AI_REASONING_EFFORT = StringItem("ai_reasoning_effort", "medium")
-
-    @JvmField
-    val AI_ROLES = desu.inugram.helpers.ai.AiRolesConfig("ai_roles")
-
-    @JvmField
-    val AI_ACTIVE_ROLE = StringItem("ai_active_role", "", exportable = false)
-
-    @JvmField
-    val AI_ROLES_SEEDED = BoolItem("ai_roles_seeded", false, exportable = false)
-
-    @JvmField
-    val AI_ONLY_ANSWER = BoolItem("ai_only_answer", false)
-
-    @JvmField
-    val AI_ALLOW_INSECURE = BoolItem("ai_allow_insecure", false)
-
-    @JvmField
-    val AI_INSERT_QUOTE = BoolItem("ai_insert_quote", true)
-
-    @JvmField
-    val AI_TEMPERATURE = FloatItem("ai_temperature", 1.0f)
+    @JvmField val PULL_DOWN_ACTION = PullDownActionItem()
+    @JvmField val CHAT_ALWAYS_SHOW_DOWN = flag("chat_always_show_down")
+    @JvmField val CHAT_TWO_FINGER_SELECT = flag("chat_two_finger_select")
+    @JvmField val CHAT_REMEMBER_ALL_REPLIES = flag("chat_remember_all_replies")
+    val FORWARD_PRO_ENABLED = flag("forward_pro_enabled")
+    val FORWARD_PRO_MENU = flag("forward_pro_menu")
+    val FORWARD_PRO_SELECTION_BOTTOM = flag("forward_pro_selection_bottom")
+    val FORWARD_PRO_SELECTION_TOP = flag("forward_pro_selection_top")
+    val FORWARD_PRO_PROFILE = flag("forward_pro_profile")
+    val FORWARD_PRO_SEARCH = flag("forward_pro_search")
+    val FORWARD_PRO_EDIT = flag("forward_pro_edit")
+    val FORWARD_PRO_EDITOR_MAX_LINES = intFlag("forward_pro_editor_max_lines", 10)
+    val FORWARD_PRO_SILENT = flag("forward_pro_silent")
+    val FORWARD_PRO_LINKS = flag("forward_pro_links")
+    val FORWARD_PRO_CAPTION = flag("forward_pro_caption")
+    val FORWARD_PRO_SENDER = flag("forward_pro_sender")
+    val FORWARD_PRO_HAPTICS = flag("forward_pro_haptics")
+    val FORWARD_PRO_NOTICE = flag("forward_pro_notice")
+    @JvmField val INSTANT_MARK_REACTIONS_READ = flag("instant_mark_reactions_read")
+    @JvmField val DISABLE_BOT_DRAFT_TOP = flag("disable_bot_draft_top")
+    @JvmField val MENTION_SEPARATOR = strFlag("mention_separator", "")
+    @JvmField val MENTION_SEPARATOR_FOR_BOTS = flag("mention_separator_for_bots")
+    @JvmField val HIDE_BOTTOM_BAR_JOINED = flag("hide_bottom_bar_joined")
+    @JvmField val CLASSIC_CHANNEL_BUTTON = flag("classic_channel_button")
+    @JvmField val HIDE_BOTTOM_BAR_NON_JOINED = flag("hide_bottom_bar_non_joined")
+    @JvmField val HIDE_BOTTOM_BAR_NON_JOINED_GROUPS = flag("hide_bottom_bar_non_joined_groups")
+    @JvmField val HIDE_BOTTOM_BAR_REPLIES = flag("hide_bottom_bar_replies")
+    @JvmField val HIDE_BOTTOM_BAR_PINNED = flag("hide_bottom_bar_pinned")
+    @JvmField val HIDE_BOT_SLASH_GROUPS = flag("hide_bot_slash_groups")
+    @JvmField val HIDE_BOT_SLASH_BOTS = flag("hide_bot_slash_bots")
+    @JvmField val HIDE_BOT_WEBVIEW_INPUT = flag("hide_bot_webview_input")
+    @JvmField val HIDE_SEND_AS_PICKER = flag("hide_send_as_picker")
+    @JvmField val SEND_TO_DISCUSS_WITHOUT_JOIN = flag("send_to_discuss_without_join")
+    val TYPING_SPOOF_CHATS = strSetFlag("typing_spoof_chats", exportable = false)
+    @JvmField val CHAT_SNOWFLAKES = flag("chat_snowflakes")
+    @JvmField val ACTION_BAR_SNOWFLAKES = flag("action_bar_snowflakes")
+    @JvmField val LOGS_REDACT = flag("logs_redact")
+    @JvmField val CONFIRM_SEND_VOICE = flag("confirm_send_voice")
+    @JvmField val STREAM_VOICE_MESSAGES = flag("stream_voice_messages")
+    @JvmField val VOICE_ENHANCE = flag("voice_enhance")
+    @JvmField val CONFIRM_SEND_STICKER = flag("confirm_send_sticker")
+    @JvmField val CONFIRM_SEND_GIF = flag("confirm_send_gif")
+    @JvmField val HIDE_BOT_WEBVIEW_DIALOGS = flag("hide_bot_webview_dialogs")
+    @JvmField val HIDE_AI_EDITOR = flag("hide_ai_editor")
+    @JvmField val AI_CHAT_ACTIVE_PROVIDER = intFlag("ai_chat_active_provider", TRANSCRIBE_PROVIDER_GEMINI)
+    @JvmField val AI_PROVIDERS = strFlag("ai_providers", "", exportable = false)
+    @JvmField val AI_CHAT_PROVIDER_ID = strFlag("ai_chat_provider_id", "", exportable = false)
+    @JvmField val AI_VOICE_PROVIDER_ID = strFlag("ai_voice_provider_id", "", exportable = false)
+    @JvmField val AI_VOICE_MODEL = strFlag("ai_voice_model", "", exportable = false)
+    @JvmField val AI_EDITOR_PROVIDER_ID = strFlag("ai_editor_provider_id", "", exportable = false)
+    @JvmField val AI_EDITOR_MODEL = strFlag("ai_editor_model", "", exportable = false)
+    @JvmField val AI_SUMMARY_PROVIDER_ID = strFlag("ai_summary_provider_id", "", exportable = false)
+    @JvmField val AI_SUMMARY_MODEL = strFlag("ai_summary_model", "", exportable = false)
+    @JvmField val AI_SUMMARY_TEMPERATURE = floatFlag("ai_summary_temperature", -1f)
+    @JvmField val AI_PROVIDER_GROQ_KEY = strFlag("ai_provider_groq_key", "", exportable = false)
+    @JvmField val AI_PROVIDER_GEMINI_KEY = strFlag("ai_provider_gemini_key", "", exportable = false)
+    @JvmField val AI_PROVIDER_OPENAI_KEY = strFlag("ai_provider_openai_key", "", exportable = false)
+    @JvmField val AI_CHAT_GROQ_MODEL = strFlag("ai_chat_groq_model", "llama-3.3-70b-versatile", exportable = false)
+    @JvmField val AI_CHAT_GEMINI_MODEL = strFlag("ai_chat_gemini_model", "gemini-3.1-flash-lite", exportable = false)
+    @JvmField val AI_CHAT_OPENAI_MODEL = strFlag("ai_chat_openai_model", "gpt-4o-mini", exportable = false)
+    @JvmField val AI_CHAT_OPENROUTER_KEY = strFlag("ai_chat_openrouter_key", "", exportable = false)
+    @JvmField val AI_CHAT_OPENROUTER_MODEL = strFlag("ai_chat_openrouter_model", "openai/gpt-4o-mini", exportable = false)
+    @JvmField val AI_CHAT_CUSTOM_URL = strFlag("ai_chat_custom_url", "", exportable = false)
+    @JvmField val AI_CHAT_CUSTOM_KEY = strFlag("ai_chat_custom_key", "", exportable = false)
+    @JvmField val AI_CHAT_CUSTOM_MODEL = strFlag("ai_chat_custom_model", "", exportable = false)
+    @JvmField val AI_CHAT_CUSTOM_NAME = strFlag("ai_chat_custom_name", "", exportable = false)
+    @JvmField val AI_SUMMARY_ENABLED = flag("ai_summary_enabled")
+    @JvmField val AI_REASONING_ENABLED = flag("ai_reasoning_enabled")
+    @JvmField val AI_REASONING_EFFORT = strFlag("ai_reasoning_effort", "medium")
+    @JvmField val AI_ROLES = desu.inugram.helpers.ai.AiRolesConfig("ai_roles")
+    @JvmField val AI_ACTIVE_ROLE = strFlag("ai_active_role", "", exportable = false)
+    @JvmField val AI_ROLES_SEEDED = flag("ai_roles_seeded", exportable = false)
+    @JvmField val AI_ONLY_ANSWER = flag("ai_only_answer")
+    @JvmField val AI_ALLOW_INSECURE = flag("ai_allow_insecure")
+    @JvmField val AI_INSERT_QUOTE = flag("ai_insert_quote")
+    @JvmField val AI_TEMPERATURE = floatFlag("ai_temperature", 1.0f)
 
     const val TRANSCRIBE_PROVIDER_GROQ = 0
     const val TRANSCRIBE_PROVIDER_GEMINI = 1
@@ -856,257 +519,90 @@ object InuConfig {
     const val TRANSCRIBE_PROVIDER_CUSTOM = 4
     const val AI_PROVIDER_OPENROUTER = 5
 
-    @JvmField
-    val AI_TRANSCRIBE_ENABLED = BoolItem("ai_transcribe_enabled", false)
-
-    @JvmField
-    val AI_TRANSCRIBE_PROVIDER = IntItem("ai_transcribe_provider", TRANSCRIBE_PROVIDER_GROQ)
-
-    @JvmField
-    val AI_TRANSCRIBE_GROQ_MODEL = StringItem("ai_transcribe_groq_model", "whisper-large-v3-turbo", exportable = false)
-
-    @JvmField
-    val AI_TRANSCRIBE_GEMINI_MODEL = StringItem("ai_transcribe_gemini_model", "gemini-3.5-flash", exportable = false)
-
-    @JvmField
-    val AI_TRANSCRIBE_OPENAI_MODEL = StringItem("ai_transcribe_openai_model", "whisper-1", exportable = false)
-
-    @JvmField
-    val AI_TRANSCRIBE_CF_ACCOUNT_ID = StringItem("ai_transcribe_cf_account_id", "", exportable = false)
-
-    @JvmField
-    val AI_TRANSCRIBE_CF_API_TOKEN = StringItem("ai_transcribe_cf_api_token", "", exportable = false)
-
-    @JvmField
-    val AI_TRANSCRIBE_CF_MODEL = StringItem("ai_transcribe_cf_model", "@cf/openai/whisper", exportable = false)
-
-    @JvmField
-    val AI_TRANSCRIBE_CUSTOM_URL = StringItem("ai_transcribe_custom_url", "", exportable = false)
-
-    @JvmField
-    val AI_TRANSCRIBE_CUSTOM_KEY = StringItem("ai_transcribe_custom_key", "", exportable = false)
-
-    @JvmField
-    val AI_TRANSCRIBE_CUSTOM_MODEL = StringItem("ai_transcribe_custom_model", "", exportable = false)
-
-    @JvmField
-    val AI_TRANSCRIBE_CUSTOM_NAME = StringItem("ai_transcribe_custom_name", "", exportable = false)
-
-    @JvmField
-    val AI_TRANSCRIBE_PROMPT = StringItem("ai_transcribe_prompt", "")
-
-    @JvmField
-    val AI_TRANSCRIBE_LANGUAGE = StringItem("ai_transcribe_language", "")
-
-    @JvmField
-    val HIDE_RICH_EDITOR_BUTTON = BoolItem("hide_rich_editor_button", false)
-
-    @JvmField
-    val HIDE_MESSAGE_SUMMARY = BoolItem("hide_message_summary", false)
-
-    @JvmField
-    val HIDE_IV_SUMMARY = BoolItem("hide_iv_summary", false)
-
-    @JvmField
-    val HIDE_REPOST_TO_STORY = BoolItem("hide_repost_to_story", true)
-
-    @JvmField
-    val HIDE_PAID_REACTION_UPSELL = BoolItem("hide_paid_reaction_upsell", true)
-
-    @JvmField
-    val HIDE_CAPTION_LIMIT_UPSELL = BoolItem("hide_caption_limit_upsell", false)
-
-    @JvmField
-    val HIDE_ATTACH_PREMIUM_BADGES = BoolItem("hide_attach_premium_badges", false)
-
-    @JvmField
-    val HIDE_EMOJI_PREMIUM_UPSELL = BoolItem("hide_emoji_premium_upsell", false)
-
-    @JvmField
-    val HIDE_HASHTAG_SUGGESTIONS = BoolItem("hide_hashtag_suggestions", true)
-
-    @JvmField
-    val HIDE_GIFT_BUTTON_INPUT = BoolItem("hide_gift_button_input", false)
-
-    @JvmField
-    val HIDE_GIFT_CARDS_IN_CHAT = BoolItem("hide_gift_cards_in_chat", false)
-
-    @JvmField
-    val HIDE_GIVEAWAYS = BoolItem("hide_giveaways", false)
-
-    @JvmField
-    val HIDE_CHANNEL_RECOMMENDATIONS = BoolItem("hide_channel_recommendations", false)
-
-    @JvmField
-    val DISABLE_CALL_RATING = BoolItem("disable_call_rating", false)
-
-    @JvmField
-    val HIDE_GROUP_STICKER_PACK = BoolItem("hide_group_sticker_pack", false)
-
-    @JvmField
-    val DISABLE_PROFILE_SCROLL_SNAP = BoolItem("disable_profile_scroll_snap", false)
-
-    @JvmField
-    val REDUCE_PROFILE_MOTION = BoolItem("reduce_profile_motion", false)
-
-    @JvmField
-    val PROFILE_PREFER_MEDIA_TAB = BoolItem("profile_prefer_media_tab", false)
-
-    @JvmField
-    val SHOW_PROFILE_GIFT_BUTTON = BoolItem("show_profile_gift_button", false)
-
-    @JvmField
-    val HIDE_PROFILE_BALANCE = BoolItem("hide_profile_balance", false)
-
-    @JvmField
-    val DISABLE_MOTION_PHOTOS = BoolItem("disable_motion_photos", false)
-
-    @JvmField
-    val DISABLE_VOLUME_PLAY_VIDEO = BoolItem("disable_volume_play_video", false)
-
-    @JvmField
-    val DISABLE_QUICK_SHARE = BoolItem("disable_quick_share", false)
-
-    @JvmField
-val MEMORY_TRIM = BoolItem("memory_trim", true)
-
-    @JvmField
-    val USE_SYSTEM_EMOJI = BoolItem("use_system_emoji", false)
-
-    @JvmField
-    val QUIET_VOICE_WHEN_LOCKED = BoolItem("quiet_voice_when_locked", false)
-
-    @JvmField
-    val OPTIMIZED_ATTACHMENT_MENU = BoolItem("optimized_attachment_menu", true)
-
-    @JvmField
-    val HIDE_CHANNEL_SHARE_BUTTON = BoolItem("hide_channel_share_button", false)
-
-    @JvmField
-    val SIDE_BUTTON_ACTION = IntItem("side_button_action", 0)
-
-    @JvmField
-    val HIDE_PROFILE_STORY_BUTTON = BoolItem("hide_profile_story_button", false)
-
-    @JvmField
-    val HIDE_PROFILE_GIFT_BUTTON = BoolItem("hide_profile_gift_button", false)
-
-    @JvmField
-    val HIDE_PROFILE_LIVE_ACTIONS_BUTTON = BoolItem("hide_profile_live_actions_button", false)
-
-    @JvmField
-    val HIDE_PREMIUM_BADGE = BoolItem("hide_premium_badge", false)
-
-    @JvmField
-    val HIDE_COLLECTIBLE_STATUS = BoolItem("hide_collectible_status", false)
-
-    @JvmField
-    val HIDE_STARS_RATING = BoolItem("hide_stars_rating", false)
-
-    @JvmField
-    val HIDE_VERIFICATION_BADGE = BoolItem("hide_verification_badge", false)
-
-    @JvmField
-    val HIDE_PROFILE_COLORFUL_BACKGROUND = BoolItem("hide_profile_colorful_background", false)
-
-    @JvmField
-    val HIDE_GIFTS_AROUND_AVATAR = BoolItem("hide_gifts_around_avatar", false)
-
-    @JvmField
-    val HIDE_PROFILE_GIFTS_TAB = BoolItem("hide_profile_gifts_tab", false)
-
-    @JvmField
-    val HIDE_PROFILE_STORIES_TAB = BoolItem("hide_profile_stories_tab", false)
-
-    @JvmField
-    val HIDE_SIMILAR_CHANNELS_TAB = BoolItem("hide_similar_channels_tab", false)
-
-    @JvmField
-    val HIDE_PROFILE_ICONS = BoolItem("hide_profile_icons", false)
-
-    @JvmField
-    val DISABLE_PROFILE_MUSIC_AUTOPLAY = BoolItem("disable_profile_music_autoplay", true)
-
-    @JvmField
-    val DISABLE_NEXT_AUDIO_PRELOAD = BoolItem("disable_next_audio_preload", false)
-
-    @JvmField
-    val DISABLE_NEXT_MUSIC_AUTOPLAY = BoolItem("disable_next_music_autoplay", false)
-
-    @JvmField
-    val DISABLE_NEXT_VOICE_AUTOPLAY = BoolItem("disable_next_voice_autoplay", false)
-
-    @JvmField
-    val REMEMBER_SHORT_POSITION = BoolItem("remember_short_position", false)
-
-    @JvmField
-    val DISABLE_ANIMATED_AVATARS = BoolItem("disable_animated_avatars", false)
-
-    @JvmField
-    val HIDE_REACTIONS_ENTRY = BoolItem("hide_reactions_entry", false)
-
-    @JvmField
-    val HIDE_SUGGESTION_BIRTHDAY_SETUP = BoolItem("hide_suggestion_birthday_setup", false)
-
-    @JvmField
-    val HIDE_SUGGESTION_BIRTHDAY_CONTACTS = BoolItem("hide_suggestion_birthday_contacts", false)
-
-    @JvmField
-    val HIDE_SUGGESTION_PASSWORD = BoolItem("hide_suggestion_password", false)
-
-    @JvmField
-    val HIDE_SUGGESTION_PHONE = BoolItem("hide_suggestion_phone", false)
-
-    @JvmField
-    val HIDE_SUGGESTION_PREMIUM = BoolItem("hide_suggestion_premium", true)
-
-    @JvmField
-    val HIDE_SUGGESTION_CUSTOM = BoolItem("hide_suggestion_custom", false)
-
-    @JvmField
-    val HIDE_PROXY_SPONSOR_CHAT = BoolItem("hide_proxy_sponsor_chat", true)
-
-    @JvmField
-    val HIDE_BUSINESS_BOT_BANNER = BoolItem("hide_business_bot_banner", false)
-
-    @JvmField
-    val HIDE_PSA_PROMO_CHAT = BoolItem("hide_psa_promo_chat", false)
-
-    @JvmField
-    val HIDE_GIFT_AUCTIONS_HINT = BoolItem("hide_gift_auctions_hint", false)
-
-    @JvmField
-    val HIDE_CACHE_HINT = BoolItem("hide_cache_hint", false)
-
-    @JvmField
-    val DELETE_FOR_BOTH_MESSAGES = BoolItem("delete_for_both_messages", true)
-
-    @JvmField
-    val DELETE_FOR_BOTH_DMS = BoolItem("delete_for_both_dms", false)
-
-    @JvmField
-    val DELETE_FOR_BOTH_GROUPS = BoolItem("delete_for_both_groups", false)
-
-    @JvmField
-    val DOUBLE_TAP_ACTION_INCOMING = IntItem("double_tap_action_incoming", 1)
-
-    @JvmField
-    val DOUBLE_TAP_ACTION_OUTGOING = IntItem("double_tap_action_outgoing", 1)
-
-    @JvmField
-    val DOUBLE_TAP_ACTION_CHANNEL = IntItem("double_tap_action_channel", DoubleTapActionHelper.INHERIT_INCOMING)
-
-    @JvmField
-    val DOUBLE_TAP_DELAY = IntItem("double_tap_delay", 220)
-
-    @JvmField
-    val STICKER_SIZE = FloatItem("sticker_size", 14.0f)
-
-    @JvmField
-    val STICKER_SHAPE = IntItem("sticker_shape", 0)
-
-    @JvmField
-    val SMALL_GIFS = BoolItem("small_gifs", false)
+    @JvmField val AI_TRANSCRIBE_ENABLED = flag("ai_transcribe_enabled")
+    @JvmField val AI_TRANSCRIBE_PROVIDER = intFlag("ai_transcribe_provider", TRANSCRIBE_PROVIDER_GROQ)
+    @JvmField val AI_TRANSCRIBE_GROQ_MODEL = strFlag("ai_transcribe_groq_model", "whisper-large-v3-turbo", exportable = false)
+    @JvmField val AI_TRANSCRIBE_GEMINI_MODEL = strFlag("ai_transcribe_gemini_model", "gemini-3.5-flash", exportable = false)
+    @JvmField val AI_TRANSCRIBE_OPENAI_MODEL = strFlag("ai_transcribe_openai_model", "whisper-1", exportable = false)
+    @JvmField val AI_TRANSCRIBE_CF_ACCOUNT_ID = strFlag("ai_transcribe_cf_account_id", "", exportable = false)
+    @JvmField val AI_TRANSCRIBE_CF_API_TOKEN = strFlag("ai_transcribe_cf_api_token", "", exportable = false)
+    @JvmField val AI_TRANSCRIBE_CF_MODEL = strFlag("ai_transcribe_cf_model", "@cf/openai/whisper", exportable = false)
+    @JvmField val AI_TRANSCRIBE_CUSTOM_URL = strFlag("ai_transcribe_custom_url", "", exportable = false)
+    @JvmField val AI_TRANSCRIBE_CUSTOM_KEY = strFlag("ai_transcribe_custom_key", "", exportable = false)
+    @JvmField val AI_TRANSCRIBE_CUSTOM_MODEL = strFlag("ai_transcribe_custom_model", "", exportable = false)
+    @JvmField val AI_TRANSCRIBE_CUSTOM_NAME = strFlag("ai_transcribe_custom_name", "", exportable = false)
+    @JvmField val AI_TRANSCRIBE_PROMPT = strFlag("ai_transcribe_prompt", "")
+    @JvmField val AI_TRANSCRIBE_LANGUAGE = strFlag("ai_transcribe_language", "")
+    @JvmField val HIDE_RICH_EDITOR_BUTTON = flag("hide_rich_editor_button")
+    @JvmField val HIDE_MESSAGE_SUMMARY = flag("hide_message_summary")
+    @JvmField val HIDE_IV_SUMMARY = flag("hide_iv_summary")
+    @JvmField val HIDE_REPOST_TO_STORY = flag("hide_repost_to_story")
+    @JvmField val HIDE_PAID_REACTION_UPSELL = flag("hide_paid_reaction_upsell")
+    @JvmField val HIDE_CAPTION_LIMIT_UPSELL = flag("hide_caption_limit_upsell")
+    @JvmField val HIDE_ATTACH_PREMIUM_BADGES = flag("hide_attach_premium_badges")
+    @JvmField val HIDE_EMOJI_PREMIUM_UPSELL = flag("hide_emoji_premium_upsell")
+    @JvmField val HIDE_HASHTAG_SUGGESTIONS = flag("hide_hashtag_suggestions")
+    @JvmField val HIDE_GIFT_BUTTON_INPUT = flag("hide_gift_button_input")
+    @JvmField val HIDE_GIFT_CARDS_IN_CHAT = flag("hide_gift_cards_in_chat")
+    @JvmField val HIDE_GIVEAWAYS = flag("hide_giveaways")
+    @JvmField val HIDE_CHANNEL_RECOMMENDATIONS = flag("hide_channel_recommendations")
+    @JvmField val DISABLE_CALL_RATING = flag("disable_call_rating")
+    @JvmField val HIDE_GROUP_STICKER_PACK = flag("hide_group_sticker_pack")
+    @JvmField val DISABLE_PROFILE_SCROLL_SNAP = flag("disable_profile_scroll_snap")
+    @JvmField val REDUCE_PROFILE_MOTION = flag("reduce_profile_motion")
+    @JvmField val PROFILE_PREFER_MEDIA_TAB = flag("profile_prefer_media_tab")
+    @JvmField val SHOW_PROFILE_GIFT_BUTTON = flag("show_profile_gift_button")
+    @JvmField val HIDE_PROFILE_BALANCE = flag("hide_profile_balance")
+    @JvmField val DISABLE_MOTION_PHOTOS = flag("disable_motion_photos")
+    @JvmField val DISABLE_VOLUME_PLAY_VIDEO = flag("disable_volume_play_video")
+    @JvmField val DISABLE_QUICK_SHARE = flag("disable_quick_share")
+    @JvmField val MEMORY_TRIM = flag("memory_trim")
+    @JvmField val USE_SYSTEM_EMOJI = flag("use_system_emoji")
+    @JvmField val QUIET_VOICE_WHEN_LOCKED = flag("quiet_voice_when_locked")
+    @JvmField val OPTIMIZED_ATTACHMENT_MENU = flag("optimized_attachment_menu")
+    @JvmField val HIDE_CHANNEL_SHARE_BUTTON = flag("hide_channel_share_button")
+    @JvmField val SIDE_BUTTON_ACTION = intFlag("side_button_action", 0)
+    @JvmField val HIDE_PROFILE_STORY_BUTTON = flag("hide_profile_story_button")
+    @JvmField val HIDE_PROFILE_GIFT_BUTTON = flag("hide_profile_gift_button")
+    @JvmField val HIDE_PROFILE_LIVE_ACTIONS_BUTTON = flag("hide_profile_live_actions_button")
+    @JvmField val HIDE_PREMIUM_BADGE = flag("hide_premium_badge")
+    @JvmField val HIDE_COLLECTIBLE_STATUS = flag("hide_collectible_status")
+    @JvmField val HIDE_STARS_RATING = flag("hide_stars_rating")
+    @JvmField val HIDE_VERIFICATION_BADGE = flag("hide_verification_badge")
+    @JvmField val HIDE_PROFILE_COLORFUL_BACKGROUND = flag("hide_profile_colorful_background")
+    @JvmField val HIDE_GIFTS_AROUND_AVATAR = flag("hide_gifts_around_avatar")
+    @JvmField val HIDE_PROFILE_GIFTS_TAB = flag("hide_profile_gifts_tab")
+    @JvmField val HIDE_PROFILE_STORIES_TAB = flag("hide_profile_stories_tab")
+    @JvmField val HIDE_SIMILAR_CHANNELS_TAB = flag("hide_similar_channels_tab")
+    @JvmField val HIDE_PROFILE_ICONS = flag("hide_profile_icons")
+    @JvmField val DISABLE_PROFILE_MUSIC_AUTOPLAY = flag("disable_profile_music_autoplay")
+    @JvmField val DISABLE_NEXT_AUDIO_PRELOAD = flag("disable_next_audio_preload")
+    @JvmField val DISABLE_NEXT_MUSIC_AUTOPLAY = flag("disable_next_music_autoplay")
+    @JvmField val DISABLE_NEXT_VOICE_AUTOPLAY = flag("disable_next_voice_autoplay")
+    @JvmField val REMEMBER_SHORT_POSITION = flag("remember_short_position")
+    @JvmField val DISABLE_ANIMATED_AVATARS = flag("disable_animated_avatars")
+    @JvmField val HIDE_REACTIONS_ENTRY = flag("hide_reactions_entry")
+    @JvmField val HIDE_SUGGESTION_BIRTHDAY_SETUP = flag("hide_suggestion_birthday_setup")
+    @JvmField val HIDE_SUGGESTION_BIRTHDAY_CONTACTS = flag("hide_suggestion_birthday_contacts")
+    @JvmField val HIDE_SUGGESTION_PASSWORD = flag("hide_suggestion_password")
+    @JvmField val HIDE_SUGGESTION_PHONE = flag("hide_suggestion_phone")
+    @JvmField val HIDE_SUGGESTION_PREMIUM = flag("hide_suggestion_premium")
+    @JvmField val HIDE_SUGGESTION_CUSTOM = flag("hide_suggestion_custom")
+    @JvmField val HIDE_PROXY_SPONSOR_CHAT = flag("hide_proxy_sponsor_chat")
+    @JvmField val HIDE_BUSINESS_BOT_BANNER = flag("hide_business_bot_banner")
+    @JvmField val HIDE_PSA_PROMO_CHAT = flag("hide_psa_promo_chat")
+    @JvmField val HIDE_GIFT_AUCTIONS_HINT = flag("hide_gift_auctions_hint")
+    @JvmField val HIDE_CACHE_HINT = flag("hide_cache_hint")
+    @JvmField val DELETE_FOR_BOTH_MESSAGES = flag("delete_for_both_messages")
+    @JvmField val DELETE_FOR_BOTH_DMS = flag("delete_for_both_dms")
+    @JvmField val DELETE_FOR_BOTH_GROUPS = flag("delete_for_both_groups")
+    @JvmField val DOUBLE_TAP_ACTION_INCOMING = intFlag("double_tap_action_incoming", 1)
+    @JvmField val DOUBLE_TAP_ACTION_OUTGOING = intFlag("double_tap_action_outgoing", 1)
+    @JvmField val DOUBLE_TAP_ACTION_CHANNEL = intFlag("double_tap_action_channel", DoubleTapActionHelper.INHERIT_INCOMING)
+    @JvmField val DOUBLE_TAP_DELAY = intFlag("double_tap_delay", 220)
+    @JvmField val STICKER_SIZE = floatFlag("sticker_size", 14.0f)
+    @JvmField val STICKER_SHAPE = intFlag("sticker_shape", 0)
+    @JvmField val SMALL_GIFS = flag("small_gifs")
 
     class FoldersDisplayModeItem : IntItem("folders_display_mode", TITLES) {
         companion object {
@@ -1116,8 +612,7 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
         }
     }
 
-    @JvmField
-    val FOLDERS_DISPLAY_MODE = FoldersDisplayModeItem()
+    @JvmField val FOLDERS_DISPLAY_MODE = FoldersDisplayModeItem()
 
     class FoldersUnreadCounterModeItem : IntItem("folders_unread_counter_mode", REGULAR) {
         companion object {
@@ -1128,44 +623,19 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
         }
     }
 
-    @JvmField
-    val FOLDERS_UNREAD_COUNTER_MODE = FoldersUnreadCounterModeItem()
-
-    @JvmField
-    val HIDE_ALL_CHATS_TAB = BoolItem("hide_all_chats_tab", false)
-
-    @JvmField
-    val REMEMBER_SELECTED_FOLDER = BoolItem("remember_selected_folder", false)
-
-    @JvmField
-    val FOLDERS_INFINITE_SWIPE = BoolItem("folders_infinite_swipe", false)
-
-    @JvmField
-    val FOLDER_GROUPS = BoolItem("folder_groups", false)
-
-    @JvmField
-    val TAB_INDICATOR_STROKE = BoolItem("tab_indicator_stroke", false)
-
-    @JvmField
-    val HIDE_ARCHIVE_FROM_CHAT_LIST = BoolItem("hide_archive_from_chat_list", false)
-
-    @JvmField
-    val UNREAD_CHATS_FIRST = BoolItem("unread_chats_first", false)
-
-    @JvmField
-    val UNREAD_CHATS_FIRST_PINNED = BoolItem("unread_chats_first_pinned", false)
-
-    @JvmField
-    val UNREAD_CHATS_ALPHABETICAL = BoolItem("unread_chats_alphabetical", false)
-
-    @JvmField
-    val SHOW_ONLINE_INDICATOR = BoolItem("show_online_indicator", true)
-
-    @JvmField
-    val FOLDER_TABS_AT_BOTTOM = BoolItem("folder_tabs_at_bottom", false)
-
-    @JvmField
-    val SUGGEST_FOLDER_AFTER_JOIN = BoolItem("suggest_folder_after_join", false)
+    @JvmField val FOLDERS_UNREAD_COUNTER_MODE = FoldersUnreadCounterModeItem()
+    @JvmField val HIDE_ALL_CHATS_TAB = flag("hide_all_chats_tab")
+    @JvmField val REMEMBER_SELECTED_FOLDER = flag("remember_selected_folder")
+    @JvmField val FOLDERS_INFINITE_SWIPE = flag("folders_infinite_swipe")
+    @JvmField val FOLDER_GROUPS = flag("folder_groups")
+    @JvmField val TAB_INDICATOR_STROKE = flag("tab_indicator_stroke")
+    @JvmField val HIDE_ARCHIVE_FROM_CHAT_LIST = flag("hide_archive_from_chat_list")
+    @JvmField val UNREAD_CHATS_FIRST = flag("unread_chats_first")
+    @JvmField val UNREAD_CHATS_FIRST_PINNED = flag("unread_chats_first_pinned")
+    @JvmField val UNREAD_CHATS_ALPHABETICAL = flag("unread_chats_alphabetical")
+    @JvmField val SHOW_ONLINE_INDICATOR = flag("show_online_indicator")
+    @JvmField val FOLDER_TABS_AT_BOTTOM = flag("folder_tabs_at_bottom")
+    @JvmField val SUGGEST_FOLDER_AFTER_JOIN = flag("suggest_folder_after_join")
 
     class CommunityDisplayModeItem : IntItem("community_display_mode", REGULAR) {
         companion object {
@@ -1175,8 +645,7 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
         }
     }
 
-    @JvmField
-    val COMMUNITY_DISPLAY_MODE = CommunityDisplayModeItem()
+    @JvmField val COMMUNITY_DISPLAY_MODE = CommunityDisplayModeItem()
 
     class DialogsTitleTextItem : IntItem("dialogs_title_text", ENTINYGRAM) {
         companion object {
@@ -1189,14 +658,9 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
         }
     }
 
-    @JvmField
-    val DIALOGS_TITLE_TEXT = DialogsTitleTextItem()
-
-    @JvmField
-    val DIALOGS_TITLE_TEXT_CUSTOM_TEXT = StringItem("dialogs_title_text_custom_text", "")
-
-    @JvmField
-    val DIALOGS_TITLE_TEXT_OVERRIDE_ARCHIVE = BoolItem("dialogs_title_text_override_archive", false)
+    @JvmField val DIALOGS_TITLE_TEXT = DialogsTitleTextItem()
+    @JvmField val DIALOGS_TITLE_TEXT_CUSTOM_TEXT = strFlag("dialogs_title_text_custom_text", "")
+    @JvmField val DIALOGS_TITLE_TEXT_OVERRIDE_ARCHIVE = flag("dialogs_title_text_override_archive")
 
     class StickerTimeModeItem : IntItem("sticker_time_mode", SHOW) {
         companion object {
@@ -1211,26 +675,13 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
         fun isHideFull(): Boolean = value == HIDE_FULL
     }
 
-    @JvmField
-    val STICKER_TIME_MODE = StickerTimeModeItem()
-
-    @JvmField
-    val CALL_CONFIRMATION = BoolItem("call_confirmation", true)
-
-    @JvmField
-    val HD_BLUETOOTH_CALL_AUDIO = BoolItem("hd_bluetooth_call_audio", true)
-
-    @JvmField
-    val CALL_ROTATION = BoolItem("call_rotation", false)
-
-    @JvmField
-    val DISABLE_CALL_PROXIMITY = BoolItem("disable_call_proximity", false)
-
-    @JvmField
-    val FORCE_RELAY_CALLS = BoolItem("force_relay_calls", false)
-
-    @JvmField
-    val PRESENCE_LOGGER_NOTIFY = BoolItem("presence_logger_notify", false)
+    @JvmField val STICKER_TIME_MODE = StickerTimeModeItem()
+    @JvmField val CALL_CONFIRMATION = flag("call_confirmation")
+    @JvmField val HD_BLUETOOTH_CALL_AUDIO = flag("hd_bluetooth_call_audio")
+    @JvmField val CALL_ROTATION = flag("call_rotation")
+    @JvmField val DISABLE_CALL_PROXIMITY = flag("disable_call_proximity")
+    @JvmField val FORCE_RELAY_CALLS = flag("force_relay_calls")
+    @JvmField val PRESENCE_LOGGER_NOTIFY = flag("presence_logger_notify")
 
     class PresenceLogsTtlItem : IntItem("presence_logs_ttl", NEVER) {
         companion object {
@@ -1241,32 +692,15 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
         }
     }
 
-    @JvmField
-    val PRESENCE_LOGS_TTL = PresenceLogsTtlItem()
-
-    @JvmField
-    val CONFIRM_INTERNAL_LINKS = BoolItem("confirm_internal_links", false)
-
-    @JvmField
-    val SKIP_LINK_CONFIRM = BoolItem("skip_link_confirm", false)
-
-    @JvmField
-    val DISABLE_BROWSER_SWIPE_COLLAPSE = BoolItem("disable_browser_swipe_collapse", true)
-
-    @JvmField
-    val CONFIRM_REACTION_NON_MEMBER = BoolItem("confirm_reaction_non_member", false)
-
-    @JvmField
-    val HIDE_REACTIONS_DISPLAY = BoolItem("hide_reactions_display", false)
-
-    @JvmField
-    val HIDE_REACTIONS_SET = BoolItem("hide_reactions_set", false)
-
-    @JvmField
-    val HIDE_REACTIONS_BADGES = BoolItem("hide_reactions_badges", false)
-
-    @JvmField
-    val HIDE_CALL_ACTION_BUTTON = BoolItem("hide_call_action_button", false)
+    @JvmField val PRESENCE_LOGS_TTL = PresenceLogsTtlItem()
+    @JvmField val CONFIRM_INTERNAL_LINKS = flag("confirm_internal_links")
+    @JvmField val SKIP_LINK_CONFIRM = flag("skip_link_confirm")
+    @JvmField val DISABLE_BROWSER_SWIPE_COLLAPSE = flag("disable_browser_swipe_collapse")
+    @JvmField val CONFIRM_REACTION_NON_MEMBER = flag("confirm_reaction_non_member")
+    @JvmField val HIDE_REACTIONS_DISPLAY = flag("hide_reactions_display")
+    @JvmField val HIDE_REACTIONS_SET = flag("hide_reactions_set")
+    @JvmField val HIDE_REACTIONS_BADGES = flag("hide_reactions_badges")
+    @JvmField val HIDE_CALL_ACTION_BUTTON = flag("hide_call_action_button")
 
     class ProfileIdModeItem : IntItem("profile_id_mode", BOT_API_ID) {
         companion object {
@@ -1275,232 +709,87 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
         }
     }
 
-    @JvmField
-    val PROFILE_ID_MODE = ProfileIdModeItem()
-
-    @JvmField
-    val SHOW_PROFILE_REG_DATE = BoolItem("show_profile_reg_date", true)
-
-    @JvmField
-    val PHONE_COUNTRY = BoolItem("phone_country", false)
+    @JvmField val PROFILE_ID_MODE = ProfileIdModeItem()
+    @JvmField val SHOW_PROFILE_REG_DATE = flag("show_profile_reg_date")
+    @JvmField val PHONE_COUNTRY = flag("phone_country")
 
     // entiny: brings back the accounts list on the settings screen that customizable-settings-rows hid
-    @JvmField
-    val SETTINGS_SHOW_ACCOUNTS = BoolItem("settings_show_accounts", true)
-
-    @JvmField
-    val DISABLE_CHAT_BUBBLES = BoolItem("disable_chat_bubbles", false)
-
-    @JvmField
-    val WEB_PREVIEW_REPLACEMENTS_ENABLED = BoolItem("web_preview_replacements_enabled", true)
-
-    @JvmField
-    val WEB_PREVIEW_REPLACEMENTS = StringItem("web_preview_replacements", "")
-
-    @JvmField
-    val WEB_PREVIEW_REPLACE_ON_PASTE = BoolItem("web_preview_replace_on_paste", false)
-
-    @JvmField
-    val STRIP_TRACKING_PARAMS_ON_OPEN = BoolItem("strip_tracking_params", true)
-
-    @JvmField
-    val STRIP_TRACKING_PARAMS_ON_PASTE = BoolItem("strip_tracking_params_on_paste", true)
-
-    @JvmField
-    val RESOLVE_TRACKABLE_REDIRECTS = BoolItem("resolve_trackable_redirects", false)
-
-    @JvmField
-    val DISABLE_INTRO_STICKER = BoolItem("disable_intro_sticker", false)
-
-    @JvmField
-    val DISABLE_DRAFT_UPLOAD = BoolItem("disable_draft_upload", false)
-
-    @JvmField
-    val DISABLE_TELEMETRY = BoolItem("disable_telemetry", true)
-
-    @JvmField
-    val COMPACT_MODE_CHANNELS = BoolItem("compact_mode_channels", false)
-
-    @JvmField
-    val COMPACT_MODE_GROUPS = BoolItem("compact_mode_groups", false)
-
-    @JvmField
-    val COMPACT_MODE_DMS = BoolItem("compact_mode_dms", false)
-
-    @JvmField
-    val WIDE_CHANNEL_POSTS = BoolItem("wide_channel_posts", false)
-
-    @JvmField
-    val WIDE_CHANNEL_POSTS_INSET = FloatItem("wide_channel_posts_inset", 8.0f)
-
-    @JvmField
-    val DONT_AUTOPLAY_WIDGETS = BoolItem("dont_autoplay_widgets", false)
+    @JvmField val SETTINGS_SHOW_ACCOUNTS = flag("settings_show_accounts")
+    @JvmField val DISABLE_CHAT_BUBBLES = flag("disable_chat_bubbles")
+    @JvmField val WEB_PREVIEW_REPLACEMENTS_ENABLED = flag("web_preview_replacements_enabled")
+    @JvmField val WEB_PREVIEW_REPLACEMENTS = strFlag("web_preview_replacements", "")
+    @JvmField val WEB_PREVIEW_REPLACE_ON_PASTE = flag("web_preview_replace_on_paste")
+    @JvmField val STRIP_TRACKING_PARAMS_ON_OPEN = flag("strip_tracking_params")
+    @JvmField val STRIP_TRACKING_PARAMS_ON_PASTE = flag("strip_tracking_params_on_paste")
+    @JvmField val RESOLVE_TRACKABLE_REDIRECTS = flag("resolve_trackable_redirects")
+    @JvmField val DISABLE_INTRO_STICKER = flag("disable_intro_sticker")
+    @JvmField val DISABLE_DRAFT_UPLOAD = flag("disable_draft_upload")
+    @JvmField val DISABLE_TELEMETRY = flag("disable_telemetry")
+    @JvmField val COMPACT_MODE_CHANNELS = flag("compact_mode_channels")
+    @JvmField val COMPACT_MODE_GROUPS = flag("compact_mode_groups")
+    @JvmField val COMPACT_MODE_DMS = flag("compact_mode_dms")
+    @JvmField val WIDE_CHANNEL_POSTS = flag("wide_channel_posts")
+    @JvmField val WIDE_CHANNEL_POSTS_INSET = floatFlag("wide_channel_posts_inset", 8.0f)
+    @JvmField val DONT_AUTOPLAY_WIDGETS = flag("dont_autoplay_widgets")
 
     // entiny: 1=Front, 2=Rear, 3=Ask
-    @JvmField
-    val ROUND_DEFAULT_CAMERA = IntItem("round_default_camera", 1)
-
-    @JvmField
-    val ROUND_RECORDER_MIRROR_FRONT = BoolItem("round_recorder_mirror_front", false)
-
-    @JvmField
-    val ROUND_RECORDER_ZOOM_SLIDER = BoolItem("round_recorder_zoom_slider", false)
-
-    @JvmField
-    val ROUND_RECORDER_DUAL_CAMERA = BoolItem("round_recorder_dual_camera", true)
-
-    @JvmField
-    val ROUND_AUDIO_BITRATE = IntItem("round_audio_bitrate", 0)
-
-    @JvmField
-    val ROUND_AUDIO_SOURCE = IntItem("round_audio_source", 0)
-
-    @JvmField
-    val NON_ISLAND_FOLDERS_BAR = BoolItem("non_island_folders_bar", false)
-
-    @JvmField
-    val NON_ISLAND_SHARED_MEDIA_TABS = BoolItem("non_island_shared_media_tabs", false)
-
-    @JvmField
-    val NON_ISLAND_GLOBAL_SEARCH = BoolItem("non_island_global_search", false)
-
-    @JvmField
-    val NON_ISLAND_CHAT_ELEMENTS = BoolItem("non_island_chat_elements", false)
-
-    @JvmField
-    val NON_ISLAND_HEADERS = BoolItem("non_island_headers", false)
-
-    @JvmField
-    val NON_ISLAND_PHOTO_VIEWER = BoolItem("non_island_photo_viewer", false)
-
-    @JvmField
-    val HIDE_FADE_VIEW = BoolItem("hide_fade_view", false)
-
-    @JvmField
-    val DISABLE_SCRIM_BLUR = BoolItem("disable_scrim_blur", false)
-
-    @JvmField
-    val SCRIM_BLUR_STRENGTH = IntItem("scrim_blur_strength", 100)
-
-    @JvmField
-    val DISABLE_GLASS_GLARE = BoolItem("disable_glass_glare", false)
-
-    @JvmField
-    val GLASS_GLARE_SOLID = BoolItem("glass_glare_solid", false)
-
-    @JvmField
-    val LIQUID_GLASS_ANGLE = IntItem("liquid_glass_angle", 0)
-
-    @JvmField
-    val LIQUID_GLASS_INTENSITY = IntItem("liquid_glass_intensity", 75)
-
-    @JvmField
-    val LIQUID_GLASS_TINT = IntItem("liquid_glass_tint", 100)
-
-    @JvmField
-    val LIQUID_GLASS_BLUR = IntItem("liquid_glass_blur", 100)
-
-    @JvmField
-    val IOS_BOTTOM_BAR_TRANSPARENCY = IntItem("ios_bottom_bar_transparency", 0)
+    @JvmField val ROUND_DEFAULT_CAMERA = intFlag("round_default_camera", 1)
+    @JvmField val ROUND_RECORDER_MIRROR_FRONT = flag("round_recorder_mirror_front")
+    @JvmField val ROUND_RECORDER_ZOOM_SLIDER = flag("round_recorder_zoom_slider")
+    @JvmField val ROUND_RECORDER_DUAL_CAMERA = flag("round_recorder_dual_camera")
+    @JvmField val ROUND_AUDIO_BITRATE = intFlag("round_audio_bitrate", 0)
+    @JvmField val ROUND_AUDIO_SOURCE = intFlag("round_audio_source", 0)
+    @JvmField val NON_ISLAND_FOLDERS_BAR = flag("non_island_folders_bar")
+    @JvmField val NON_ISLAND_SHARED_MEDIA_TABS = flag("non_island_shared_media_tabs")
+    @JvmField val NON_ISLAND_GLOBAL_SEARCH = flag("non_island_global_search")
+    @JvmField val NON_ISLAND_CHAT_ELEMENTS = flag("non_island_chat_elements")
+    @JvmField val NON_ISLAND_HEADERS = flag("non_island_headers")
+    @JvmField val NON_ISLAND_PHOTO_VIEWER = flag("non_island_photo_viewer")
+    @JvmField val HIDE_FADE_VIEW = flag("hide_fade_view")
+    @JvmField val DISABLE_SCRIM_BLUR = flag("disable_scrim_blur")
+    @JvmField val SCRIM_BLUR_STRENGTH = intFlag("scrim_blur_strength", 100)
+    @JvmField val DISABLE_GLASS_GLARE = flag("disable_glass_glare")
+    @JvmField val GLASS_GLARE_SOLID = flag("glass_glare_solid")
+    @JvmField val LIQUID_GLASS_ANGLE = intFlag("liquid_glass_angle", 0)
+    @JvmField val LIQUID_GLASS_INTENSITY = intFlag("liquid_glass_intensity", 75)
+    @JvmField val LIQUID_GLASS_TINT = intFlag("liquid_glass_tint", 100)
+    @JvmField val LIQUID_GLASS_BLUR = intFlag("liquid_glass_blur", 100)
+    @JvmField val IOS_BOTTOM_BAR_TRANSPARENCY = intFlag("ios_bottom_bar_transparency", 0)
     const val IOS_BOTTOM_BAR_MAX_TRANSPARENCY = 75
 
-    @JvmField
-    val REDUCE_MENU_MOTION = BoolItem("reduce_menu_motion", false)
-
-    @JvmField
-    val PROFILE_PHOTO_GRADIENT_FADE = BoolItem("profile_photo_gradient_fade", false)
-
-    @JvmField
-    val SIMPLE_ATTACH_POPUP_ANIMATION = BoolItem("simple_attach_popup_animation", false)
-
-    @JvmField
-    val KEEP_SCREEN_ON_RECORDING = BoolItem("keep_screen_on_recording", false)
-
-    @JvmField
-    val CHAT_VOICE_IN_ATTACH = BoolItem("chat_voice_in_attach", false)
-
-    @JvmField
-    val CHAT_VIEWS_BOTTOM = BoolItem("chat_views_bottom", false)
-
-    @JvmField
-    val DISABLE_CHAT_TITLE_PHONE = BoolItem("disable_chat_title_phone", true)
-
-    @JvmField
-    val SEARCH_FROM_GLOBAL = BoolItem("search_from_global", true)
-
-    @JvmField
-    val HIDE_MY_PHONE_NUMBER = BoolItem("hide_my_phone_number", false)
-
-    @JvmField
-    val HIDE_SYSTEM_ACCOUNT = BoolItem("hide_system_account", false)
-
-    @JvmField
-    val NO_JOINED_NOTIFICATIONS = BoolItem("no_joined_notifications", false)
-
-    @JvmField
-    val CHAT_PREVIEW_BUTTONS = BoolItem("chat_preview_buttons", false)
-
-    @JvmField
-    val VOICE_SKIP_IN_SESSION = BoolItem("voice_skip_in_session", false)
-
-    @JvmField
-    val PINNED_JUMP_RETURN = BoolItem("pinned_jump_return", false)
-
-    @JvmField
-    val REACTIONS_IN_ROW = ReactionsInRowItem()
-
-    @JvmField
-    val CHAT_INPUT_MAX_LINES = IntItem("chat_input_max_lines", 8)
-
-    @JvmField
-    val CURRENCY_LENS = BoolItem("currency_lens", false)
-
-    @JvmField
-    val CURRENCY_LENS_TARGET = StringItem("currency_lens_target", "AUTO")
-
-    @JvmField
-    val CHAT_INPUT_TEXT_SIZE = IntItem("chat_input_text_size", 18)
-
-    @JvmField
-    val MESSAGE_TIME_SIZE = IntItem("message_time_size", 12)
-
-    val SYSTEM_MESSAGE_FONT_SCALE = BoolItem("system_message_font_scale", false)
-
-    @JvmField
-    val IOS_INPUT_BUTTON_PLACEMENT = BoolItem("ios_button_placement", false)
-
-    @JvmField
-    val IOS_INPUT_APPEARANCE = BoolItem("ios_input_appearance", false)
-
-    @JvmField
-    val COMPACT_INPUT_SIZE = BoolItem("compact_input_size", false)
-
-    @JvmField
-    val IOS_INPUT_COMMANDS_NEAR_STICKERS = BoolItem("ios_input_commands_near_stickers", false)
-
-    @JvmField
-    val ACTION_BUTTON_STYLE = IntItem("action_button_style", 0)
-
-    @JvmField
-    val REACTION_BAR_BELOW = BoolItem("reaction_bar_below", false)
-
-    @JvmField
-    val ZALGO_FILTER = BoolItem("zalgo_filter", false)
-
-    @JvmField
-    val LOCAL_REACTIONS = BoolItem("local_reactions", false)
-
-    @JvmField
-    val PINNED_REACTIONS_ENABLED = BoolItem("pinned_reactions_enabled", false)
-
-    @JvmField
-    val PINNED_REACTIONS = PinnedReactionsHelper.ConfigItem("pinned_reactions")
-
-    @JvmField
-    val OLD_MENTION_INDICATOR = BoolItem("old_mention_indicator", true)
-
-    @JvmField
-    val SHOW_FORWARD_TIME = BoolItem("show_forward_time", true)
+    @JvmField val REDUCE_MENU_MOTION = flag("reduce_menu_motion")
+    @JvmField val PROFILE_PHOTO_GRADIENT_FADE = flag("profile_photo_gradient_fade")
+    @JvmField val SIMPLE_ATTACH_POPUP_ANIMATION = flag("simple_attach_popup_animation")
+    @JvmField val KEEP_SCREEN_ON_RECORDING = flag("keep_screen_on_recording")
+    @JvmField val CHAT_VOICE_IN_ATTACH = flag("chat_voice_in_attach")
+    @JvmField val CHAT_VIEWS_BOTTOM = flag("chat_views_bottom")
+    @JvmField val DISABLE_CHAT_TITLE_PHONE = flag("disable_chat_title_phone")
+    @JvmField val SEARCH_FROM_GLOBAL = flag("search_from_global")
+    @JvmField val HIDE_MY_PHONE_NUMBER = flag("hide_my_phone_number")
+    @JvmField val HIDE_SYSTEM_ACCOUNT = flag("hide_system_account")
+    @JvmField val NO_JOINED_NOTIFICATIONS = flag("no_joined_notifications")
+    @JvmField val CHAT_PREVIEW_BUTTONS = flag("chat_preview_buttons")
+    @JvmField val VOICE_SKIP_IN_SESSION = flag("voice_skip_in_session")
+    @JvmField val PINNED_JUMP_RETURN = flag("pinned_jump_return")
+    @JvmField val REACTIONS_IN_ROW = ReactionsInRowItem()
+    @JvmField val CHAT_INPUT_MAX_LINES = intFlag("chat_input_max_lines", 8)
+    @JvmField val CURRENCY_LENS = flag("currency_lens")
+    @JvmField val CURRENCY_LENS_TARGET = strFlag("currency_lens_target", "AUTO")
+    @JvmField val CHAT_INPUT_TEXT_SIZE = intFlag("chat_input_text_size", 18)
+    @JvmField val MESSAGE_TIME_SIZE = intFlag("message_time_size", 12)
+    val SYSTEM_MESSAGE_FONT_SCALE = flag("system_message_font_scale")
+    @JvmField val IOS_INPUT_BUTTON_PLACEMENT = flag("ios_button_placement")
+    @JvmField val IOS_INPUT_APPEARANCE = flag("ios_input_appearance")
+    @JvmField val COMPACT_INPUT_SIZE = flag("compact_input_size")
+    @JvmField val IOS_INPUT_COMMANDS_NEAR_STICKERS = flag("ios_input_commands_near_stickers")
+    @JvmField val ACTION_BUTTON_STYLE = intFlag("action_button_style", 0)
+    @JvmField val REACTION_BAR_BELOW = flag("reaction_bar_below")
+    @JvmField val ZALGO_FILTER = flag("zalgo_filter")
+    @JvmField val LOCAL_REACTIONS = flag("local_reactions")
+    @JvmField val PINNED_REACTIONS_ENABLED = flag("pinned_reactions_enabled")
+    @JvmField val PINNED_REACTIONS = PinnedReactionsHelper.ConfigItem("pinned_reactions")
+    @JvmField val OLD_MENTION_INDICATOR = flag("old_mention_indicator")
+    @JvmField val SHOW_FORWARD_TIME = flag("show_forward_time")
 
     class ForwardHeaderModeItem : IntItem("forward_header_mode", REGULAR) {
         companion object {
@@ -1510,11 +799,8 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
         }
     }
 
-    @JvmField
-    val FORWARD_HEADER_MODE = ForwardHeaderModeItem()
-
-    @JvmField
-    val COMPACT_EDITED = BoolItem("compact_edited", false)
+    @JvmField val FORWARD_HEADER_MODE = ForwardHeaderModeItem()
+    @JvmField val COMPACT_EDITED = flag("compact_edited")
 
     class EditedMessageDateModeItem : IntItem("edited_message_date_mode", TELEGRAM) {
         companion object {
@@ -1524,26 +810,13 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
         }
     }
 
-    @JvmField
-    val EDITED_MESSAGE_DATE_MODE = EditedMessageDateModeItem()
-
-    @JvmField
-    val SHOW_FORWARDS_COUNT = BoolItem("show_forwards_count", false)
-
-    @JvmField
-    val SHOW_MEDIA_SIZE = BoolItem("show_media_size", false)
-
-    @JvmField
-    val BUBBLE_TAILS = BoolItem("bubble_tails", true)
-
-    @JvmField
-    val INTERACTIVE_CHAT_PREVIEW = BoolItem("disable_chat_preview_expand", true)
-
-    @JvmField
-    val FORMATTING_POPUP = BoolItem("formatting_popup", true)
-
-    @JvmField
-    val SUGGEST_CUSTOM_EMOJI_AFTER = BoolItem("suggest_custom_emoji_after", true)
+    @JvmField val EDITED_MESSAGE_DATE_MODE = EditedMessageDateModeItem()
+    @JvmField val SHOW_FORWARDS_COUNT = flag("show_forwards_count")
+    @JvmField val SHOW_MEDIA_SIZE = flag("show_media_size")
+    @JvmField val BUBBLE_TAILS = flag("bubble_tails")
+    @JvmField val INTERACTIVE_CHAT_PREVIEW = flag("disable_chat_preview_expand")
+    @JvmField val FORMATTING_POPUP = flag("formatting_popup")
+    @JvmField val SUGGEST_CUSTOM_EMOJI_AFTER = flag("suggest_custom_emoji_after")
 
     class TextClassifierModeItem : IntItem("text_classifier_mode", IMPROVED) {
         companion object {
@@ -1553,41 +826,18 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
         }
     }
 
-    @JvmField
-    val TEXT_CLASSIFIER_MODE = TextClassifierModeItem()
-
-    @JvmField
-    val SELECTION_PROCESS_TEXT = BoolItem("selection_process_text", true)
-
-    @JvmField
-    val SELECTION_PROCESS_TEXT_ITEMS = ProcessTextConfig("selection_process_text_items")
-
-    @JvmField
-    val FORMATTING_POPUP_ITEMS = FormattingPopupConfig("formatting_popup_items")
-
-    @JvmField
-    val MESSAGE_MENU_ITEMS = MessageMenuConfig("message_menu_items")
-
-    @JvmField
-    val MESSAGE_MENU_BOTTOM_ROW = BoolItem("message_menu_bottom_row", false)
-
-    @JvmField
-    val MESSAGE_MENU_QUICK_ACTIONS_TOP = BoolItem("message_menu_quick_actions_top", false)
-
-    @JvmField
-    val CHAT_MENU_ITEMS = ChatMenuConfig("chat_menu_items")
-
-    @JvmField
-    val PROFILE_SETTINGS_ROWS = ProfileMenuConfig("profile_settings_rows")
-
-    @JvmField
-    val PROFILE_INFO_ROWS = ProfileInfoMenuConfig("profile_info_rows")
-
-    @JvmField
-    val DIALOGS_MENU_ITEMS = DialogsMenuConfig("dialogs_menu_items")
-
-    @JvmField
-    val HIDDEN_MENU_ITEMS = StringSetItem("hidden_menu_actions")
+    @JvmField val TEXT_CLASSIFIER_MODE = TextClassifierModeItem()
+    @JvmField val SELECTION_PROCESS_TEXT = flag("selection_process_text")
+    @JvmField val SELECTION_PROCESS_TEXT_ITEMS = ProcessTextConfig("selection_process_text_items")
+    @JvmField val FORMATTING_POPUP_ITEMS = FormattingPopupConfig("formatting_popup_items")
+    @JvmField val MESSAGE_MENU_ITEMS = MessageMenuConfig("message_menu_items")
+    @JvmField val MESSAGE_MENU_BOTTOM_ROW = flag("message_menu_bottom_row")
+    @JvmField val MESSAGE_MENU_QUICK_ACTIONS_TOP = flag("message_menu_quick_actions_top")
+    @JvmField val CHAT_MENU_ITEMS = ChatMenuConfig("chat_menu_items")
+    @JvmField val PROFILE_SETTINGS_ROWS = ProfileMenuConfig("profile_settings_rows")
+    @JvmField val PROFILE_INFO_ROWS = ProfileInfoMenuConfig("profile_info_rows")
+    @JvmField val DIALOGS_MENU_ITEMS = DialogsMenuConfig("dialogs_menu_items")
+    @JvmField val HIDDEN_MENU_ITEMS = strSetFlag("hidden_menu_actions")
 
     class ForwardLongTapItem : IntItem("forward_long_tap_action", OFF) {
         companion object {
@@ -1597,8 +847,7 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
         }
     }
 
-    @JvmField
-    val FORWARD_LONG_TAP_ACTION = ForwardLongTapItem()
+    @JvmField val FORWARD_LONG_TAP_ACTION = ForwardLongTapItem()
 
     class ReplyLongTapItem : IntItem("reply_long_tap_action", OFF) {
         companion object {
@@ -1608,8 +857,7 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
         }
     }
 
-    @JvmField
-    val REPLY_LONG_TAP_ACTION = ReplyLongTapItem()
+    @JvmField val REPLY_LONG_TAP_ACTION = ReplyLongTapItem()
 
     class RepeatModeItem : IntItem("repeat_mode", COPY) {
         companion object {
@@ -1618,153 +866,57 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
         }
     }
 
-    @JvmField
-    val REPEAT_MODE = RepeatModeItem()
+    @JvmField val REPEAT_MODE = RepeatModeItem()
+    @JvmField val ANIMATION_SPEED = floatFlag("animation_speed", 1.0f)
+    @JvmField val SPRING_ANIMATIONS = flag("spring_animations")
+    @JvmField val ICON_PACKS = strFlag("icon_packs", "")
+    @JvmField val ICON_PACKS_ORDER = strFlag("icon_packs_order", "")
+    @JvmField val CENTER_TITLE_CHATS = flag("center_title_chats")
+    @JvmField val CENTER_TITLE_DIALOGS = flag("center_title_dialogs")
+    @JvmField val CENTER_TITLE_PAGES = flag("center_title_pages")
+    @JvmField val CENTER_TITLE_RIGHT_AVATAR = flag("center_title_right_avatar")
+    @JvmField val IOS_BOTTOM_NAVIGATION_BAR = flag("ios_bottom_navigation_bar")
+    @JvmField val IOS_CHATS_TAB_RETURNS_TO_FIRST_FOLDER = flag("ios_chats_tab_returns_to_first_folder")
+    @JvmField val DIALOG_AVATAR_OPENS_PROFILE = flag("dialog_avatar_opens_profile")
+    @JvmField val ALWAYS_SHOW_DOWNLOADS = flag("always_show_downloads")
+    @JvmField val HIDE_DOWNLOADS_BUTTON = flag("hide_downloads_button")
+    @JvmField val IOS_CHAT_HEADER = flag("ios_chat_header")
+    @JvmField val IOS_CHAT_LIST = flag("ios_chat_list")
+    @JvmField val IOS_MESSAGE_MENU = flag("ios_message_menu")
+    @JvmField val IOS_MESSAGE_MENU_TRIGGER = intFlag("ios_message_menu_trigger", 0)
+    @JvmField val IOS_MESSAGE_MENU_SWIPE = flag("ios_message_menu_swipe")
+    @JvmField val HIDE_CHAT_AVATAR = flag("hide_chat_avatar")
+    @JvmField val IOS_CHAT_HEADER_AVATAR_SLOT = flag("ios_chat_header_avatar_slot")
+    @JvmField val IOS_CHAT_HEADER_AVATAR_SWAP = flag("ios_chat_header_avatar_swap")
+    @JvmField val IOS_CHAT_HEADER_AVATAR_STATIC = flag("ios_chat_header_avatar_static")
+    @JvmField val CHAT_HEADER_NO_PILL = flag("chat_header_no_pill")
+    @JvmField val CHAT_TITLE_MARQUEE = flag("chat_title_marquee")
+    @JvmField val UNREAD_BADGE_ON_BACK_BUTTON = flag("unread_badge_on_back_button")
+    @JvmField val UNREAD_BADGE_ON_BACK_BUTTON_IOS = flag("unread_badge_on_back_button_ios")
+    @JvmField val SAVE_SELF_DESTRUCT_MEDIA = flag("save_self_destruct_media")
+    @JvmField val SAVE_SELF_DESTRUCT_TEXT = flag("save_self_destruct_text")
+    @JvmField val SAVE_VIEW_ONCE_MEDIA = flag("save_view_once_media")
+    @JvmField val VIEW_ONCE_SHOW_NORMAL = flag("view_once_show_normal")
+    @JvmField val ONE_TIME_PEEK = flag("one_time_peek")
+    @JvmField val AUTO_SAVE_ONE_TIME = flag("auto_save_one_time")
+    @JvmField val SAVE_TIMED_MESSAGES = flag("save_timed_messages")
+    @JvmField val SAVE_ANY_STORY = flag("save_any_story")
+    @JvmField val SAVE_SELECTED_FILES = flag("save_selected_files")
+    @JvmField val LOCAL_NAMES = flag("local_names")
+    @JvmField val LOCAL_MESSAGE_EDIT = flag("local_message_edit")
+    @JvmField val AUTO_SAVE_STORIES = flag("auto_save_stories")
+    @JvmField val SAVE_DELETED_MESSAGES = flag("save_deleted_messages")
+    @JvmField val SAVE_DELETED_PRIVATE = flag("save_deleted_private")
+    @JvmField val SAVE_DELETED_GROUPS = flag("save_deleted_groups")
+    @JvmField val SAVE_DELETED_CHANNELS = flag("save_deleted_channels")
+    @JvmField val SAVE_DELETED_BOTS = flag("save_deleted_bots")
+    @JvmField val SAVE_DELETED_SECRET = flag("save_deleted_secret")
+    @JvmField val SAVE_DELETED_OWN = flag("save_deleted_own")
+    @JvmField val KEEP_REMOVED_CHATS = flag("keep_removed_chats")
+    @JvmField val ALLOW_FORWARD_RESTRICTED = flag("allow_forward_restricted")
+    @JvmField val ALLOW_SCREENSHOTS = flag("allow_screenshots")
 
-    @JvmField
-    val ANIMATION_SPEED = FloatItem("animation_speed", 1.0f)
-
-    @JvmField
-    val SPRING_ANIMATIONS = BoolItem("spring_animations", false)
-
-    @JvmField
-    val ICON_PACKS = StringItem("icon_packs", "")
-
-    @JvmField
-    val ICON_PACKS_ORDER = StringItem("icon_packs_order", "")
-
-    @JvmField
-    val CENTER_TITLE_CHATS = BoolItem("center_title_chats", false)
-
-    @JvmField
-    val CENTER_TITLE_DIALOGS = BoolItem("center_title_dialogs", false)
-
-    @JvmField
-    val CENTER_TITLE_PAGES = BoolItem("center_title_pages", true)
-
-    @JvmField
-    val CENTER_TITLE_RIGHT_AVATAR = BoolItem("center_title_right_avatar", false)
-
-    @JvmField
-    val IOS_BOTTOM_NAVIGATION_BAR = BoolItem("ios_bottom_navigation_bar", false)
-
-    @JvmField
-    val IOS_CHATS_TAB_RETURNS_TO_FIRST_FOLDER = BoolItem("ios_chats_tab_returns_to_first_folder", false)
-
-    @JvmField
-    val DIALOG_AVATAR_OPENS_PROFILE = BoolItem("dialog_avatar_opens_profile", false)
-
-    @JvmField
-    val ALWAYS_SHOW_DOWNLOADS = BoolItem("always_show_downloads", false)
-
-    @JvmField
-    val HIDE_DOWNLOADS_BUTTON = BoolItem("hide_downloads_button", false)
-
-    @JvmField
-    val IOS_CHAT_HEADER = BoolItem("ios_chat_header", false)
-
-    @JvmField
-    val IOS_CHAT_LIST = BoolItem("ios_chat_list", false)
-
-    @JvmField
-    val IOS_MESSAGE_MENU = BoolItem("ios_message_menu", false)
-
-    @JvmField
-    val IOS_MESSAGE_MENU_TRIGGER = IntItem("ios_message_menu_trigger", 0)
-
-    @JvmField
-    val IOS_MESSAGE_MENU_SWIPE = BoolItem("ios_message_menu_swipe", false)
-
-    @JvmField
-    val HIDE_CHAT_AVATAR = BoolItem("hide_chat_avatar", false)
-
-    @JvmField
-    val IOS_CHAT_HEADER_AVATAR_SLOT = BoolItem("ios_chat_header_avatar_slot", false)
-
-    @JvmField
-    val IOS_CHAT_HEADER_AVATAR_SWAP = BoolItem("ios_chat_header_avatar_swap", false)
-
-    @JvmField
-    val IOS_CHAT_HEADER_AVATAR_STATIC = BoolItem("ios_chat_header_avatar_static", false)
-
-    @JvmField
-    val CHAT_HEADER_NO_PILL = BoolItem("chat_header_no_pill", false)
-
-    @JvmField
-    val CHAT_TITLE_MARQUEE = BoolItem("chat_title_marquee", false)
-
-    @JvmField
-    val UNREAD_BADGE_ON_BACK_BUTTON = BoolItem("unread_badge_on_back_button", false)
-
-    @JvmField
-    val UNREAD_BADGE_ON_BACK_BUTTON_IOS = BoolItem("unread_badge_on_back_button_ios", false)
-
-    @JvmField
-    val SAVE_SELF_DESTRUCT_MEDIA = BoolItem("save_self_destruct_media", false)
-
-    @JvmField
-    val SAVE_SELF_DESTRUCT_TEXT = BoolItem("save_self_destruct_text", false)
-
-    @JvmField
-    val SAVE_VIEW_ONCE_MEDIA = BoolItem("save_view_once_media", false)
-
-    @JvmField
-    val VIEW_ONCE_SHOW_NORMAL = BoolItem("view_once_show_normal", false)
-
-    @JvmField
-    val ONE_TIME_PEEK = BoolItem("one_time_peek", false)
-
-    @JvmField
-    val AUTO_SAVE_ONE_TIME = BoolItem("auto_save_one_time", false)
-
-    @JvmField
-    val SAVE_TIMED_MESSAGES = BoolItem("save_timed_messages", false)
-
-    @JvmField
-    val SAVE_ANY_STORY = BoolItem("save_any_story", false)
-
-    @JvmField
-    val SAVE_SELECTED_FILES = BoolItem("save_selected_files", false)
-
-    @JvmField
-    val LOCAL_NAMES = BoolItem("local_names", false)
-    @JvmField val LOCAL_MESSAGE_EDIT = BoolItem("local_message_edit", false)
-
-    @JvmField
-    val AUTO_SAVE_STORIES = BoolItem("auto_save_stories", false)
-
-    @JvmField
-    val SAVE_DELETED_MESSAGES = BoolItem("save_deleted_messages", false)
-
-    @JvmField
-    val SAVE_DELETED_PRIVATE = BoolItem("save_deleted_private", false)
-
-    @JvmField
-    val SAVE_DELETED_GROUPS = BoolItem("save_deleted_groups", false)
-
-    @JvmField
-    val SAVE_DELETED_CHANNELS = BoolItem("save_deleted_channels", false)
-
-    @JvmField
-    val SAVE_DELETED_BOTS = BoolItem("save_deleted_bots", false)
-
-    @JvmField
-    val SAVE_DELETED_SECRET = BoolItem("save_deleted_secret", false)
-
-    @JvmField
-    val SAVE_DELETED_OWN = BoolItem("save_deleted_own", false)
-
-    @JvmField
-    val KEEP_REMOVED_CHATS = BoolItem("keep_removed_chats", false)
-
-    @JvmField
-    val ALLOW_FORWARD_RESTRICTED = BoolItem("allow_forward_restricted", false)
-
-    @JvmField
-    val ALLOW_SCREENSHOTS = BoolItem("allow_screenshots", false)
-
-    @JvmField
-    val FORCE_NO_VIBRATION = object : BoolItem("force_no_vibration", false) {
+    @JvmField val FORCE_NO_VIBRATION = object : BoolItem("force_no_vibration", false) {
         override var value: Boolean
             get() = super.value
             set(v) {
@@ -1773,86 +925,39 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
             }
     }
 
-    @JvmField
-    val SUPPRESS_SCREENSHOT_NOTIFICATION = BoolItem("suppress_screenshot_notification", false)
-
-    @JvmField
-    val HIDE_SPONSORED_MESSAGES = BoolItem("hide_sponsored_messages", true)
-
-    @JvmField
-    val SAVE_EDITED_MESSAGES = BoolItem("save_edited_messages", false)
-
-    @JvmField
-    val ARCHIVE_SCOPE_MODE = IntItem("archive_scope_mode", 0)
-
-    @JvmField
-    val ARCHIVE_SCOPE_NEVER = StringItem("archive_scope_never", "")
-
-    @JvmField
-    val ARCHIVE_SCOPE_ONLY = StringItem("archive_scope_only", "")
-
-    @JvmField
-    val ARCHIVE_SCOPE_MIGRATED = BoolItem("archive_scope_migrated", false)
-
-    @JvmField
-    val ARCHIVE_MEDIA_QUOTA_GB = IntItem("archive_media_quota_gb", desu.inugram.helpers.archive.ArchiveQuota.PAUSE)
-
-    @JvmField
-    val ARCHIVE_MEDIA_SPACE_OFFER_SHOWN = BoolItem("archive_media_space_offer_shown", false, exportable = false)
+    @JvmField val SUPPRESS_SCREENSHOT_NOTIFICATION = flag("suppress_screenshot_notification")
+    @JvmField val HIDE_SPONSORED_MESSAGES = flag("hide_sponsored_messages")
+    @JvmField val SAVE_EDITED_MESSAGES = flag("save_edited_messages")
+    @JvmField val ARCHIVE_SCOPE_MODE = intFlag("archive_scope_mode", 0)
+    @JvmField val ARCHIVE_SCOPE_NEVER = strFlag("archive_scope_never", "")
+    @JvmField val ARCHIVE_SCOPE_ONLY = strFlag("archive_scope_only", "")
+    @JvmField val ARCHIVE_SCOPE_MIGRATED = flag("archive_scope_migrated")
+    @JvmField val ARCHIVE_MEDIA_QUOTA_GB = intFlag("archive_media_quota_gb", desu.inugram.helpers.archive.ArchiveQuota.PAUSE)
+    @JvmField val ARCHIVE_MEDIA_SPACE_OFFER_SHOWN = flag("archive_media_space_offer_shown", exportable = false)
 
     // entiny: set once a deleted message's file is kept in place; protection then outlives the toggles
-    @JvmField
-    val ARCHIVE_KEPT_MEDIA_PRESENT = BoolItem("archive_kept_media_present", false, exportable = false)
-
-    @JvmField
-    val ARCHIVE_SCOPE_KINDS_MIGRATED = BoolItem("archive_scope_kinds_migrated", false)
-
-    @JvmField
-    val ARCHIVE_SCOPE_DELETED = StringItem("archive_scope_deleted", "")
-
-    @JvmField
-    val ARCHIVE_SCOPE_EDITED = StringItem("archive_scope_edited", "")
-
-    @JvmField
-    val ARCHIVE_MEDIA_ENABLED = BoolItem("archive_media_enabled", true)
-
-    @JvmField
-    val ARCHIVE_MEDIA_LIMIT_WIFI = IntItem("archive_media_limit_wifi", 0)
-
-    @JvmField
-    val ARCHIVE_MEDIA_LIMIT_MOBILE = IntItem("archive_media_limit_mobile", 0)
-
-    @JvmField
-    val ARCHIVE_MEDIA_PUBLIC = BoolItem("archive_media_public", false)
-
-    @JvmField
-    val SHOW_EDIT_HISTORY_DIFF = BoolItem("show_edit_history_diff", true)
+    @JvmField val ARCHIVE_KEPT_MEDIA_PRESENT = flag("archive_kept_media_present", exportable = false)
+    @JvmField val ARCHIVE_SCOPE_KINDS_MIGRATED = flag("archive_scope_kinds_migrated")
+    @JvmField val ARCHIVE_SCOPE_DELETED = strFlag("archive_scope_deleted", "")
+    @JvmField val ARCHIVE_SCOPE_EDITED = strFlag("archive_scope_edited", "")
+    @JvmField val ARCHIVE_MEDIA_ENABLED = flag("archive_media_enabled")
+    @JvmField val ARCHIVE_MEDIA_LIMIT_WIFI = intFlag("archive_media_limit_wifi", 0)
+    @JvmField val ARCHIVE_MEDIA_LIMIT_MOBILE = intFlag("archive_media_limit_mobile", 0)
+    @JvmField val ARCHIVE_MEDIA_PUBLIC = flag("archive_media_public")
+    @JvmField val SHOW_EDIT_HISTORY_DIFF = flag("show_edit_history_diff")
 
     // #if PLUGINS
-    @JvmField
-    val MESSAGE_PLUGIN_ACTIONS = PluginActionSettingsConfig("message_plugin_actions")
+    @JvmField val MESSAGE_PLUGIN_ACTIONS = PluginActionSettingsConfig("message_plugin_actions")
     // #endif
 
-    @JvmField
-    val SAVE_LAST_SEEN = BoolItem("save_confirmed_last_seen", false)
-
-    @JvmField
-    val SAVE_USER_INFO = BoolItem("save_user_info", false)
-
-    @JvmField
-    val SAVE_READ_TIME = BoolItem("save_read_time", false)
-
-    @JvmField
-    val SHOW_MUTUAL_CONTACT_ICON = BoolItem("show_mutual_contact_icon", true)
-
-    @JvmField
-    val SHOW_MUTUAL_CONTACT_IN_CHATS = BoolItem("show_mutual_contact_in_chats", true)
-
-    @JvmField
-    val MUTUAL_CONTACT_ICON_LEFT = BoolItem("mutual_contact_icon_left", false)
+    @JvmField val SAVE_LAST_SEEN = flag("save_confirmed_last_seen")
+    @JvmField val SAVE_USER_INFO = flag("save_user_info")
+    @JvmField val SAVE_READ_TIME = flag("save_read_time")
+    @JvmField val SHOW_MUTUAL_CONTACT_ICON = flag("show_mutual_contact_icon")
+    @JvmField val SHOW_MUTUAL_CONTACT_IN_CHATS = flag("show_mutual_contact_in_chats")
+    @JvmField val MUTUAL_CONTACT_ICON_LEFT = flag("mutual_contact_icon_left")
     // #if PLUGINS
-    @JvmField
-    val CHAT_PLUGIN_ACTIONS = PluginActionSettingsConfig("chat_plugin_actions")
+    @JvmField val CHAT_PLUGIN_ACTIONS = PluginActionSettingsConfig("chat_plugin_actions")
     // #endif
 
     class DeletedMessagesTtlItem : IntItem("deleted_messages_ttl", NEVER) {
@@ -1864,23 +969,12 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
         }
     }
 
-    @JvmField
-    val DELETED_MESSAGES_TTL = DeletedMessagesTtlItem()
-
-    @JvmField
-    val REGEX_FILTER_ENABLED = BoolItem("regex_filter_enabled", false)
-
-    @JvmField
-    val REGEX_FILTERS_JSON = StringItem("regex_filters_json", "[]")
-
-    @JvmField
-    val REGEX_FILTER_EXCLUSIONS_JSON = StringItem("regex_filter_exclusions_json", "[]")
-
-    @JvmField
-    val REGEX_FILTER_HIDE_REPLIES = BoolItem("regex_filter_hide_replies", false)
-
-    @JvmField
-    val REGEX_FILTER_BUTTONS = BoolItem("regex_filter_buttons", false)
+    @JvmField val DELETED_MESSAGES_TTL = DeletedMessagesTtlItem()
+    @JvmField val REGEX_FILTER_ENABLED = flag("regex_filter_enabled")
+    @JvmField val REGEX_FILTERS_JSON = strFlag("regex_filters_json", "[]")
+    @JvmField val REGEX_FILTER_EXCLUSIONS_JSON = strFlag("regex_filter_exclusions_json", "[]")
+    @JvmField val REGEX_FILTER_HIDE_REPLIES = flag("regex_filter_hide_replies")
+    @JvmField val REGEX_FILTER_BUTTONS = flag("regex_filter_buttons")
 
     class RegexFilterModeItem : IntItem("regex_filter_mode", HIDE) {
         companion object {
@@ -1889,8 +983,7 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
         }
     }
 
-    @JvmField
-    val REGEX_FILTER_MODE = RegexFilterModeItem()
+    @JvmField val REGEX_FILTER_MODE = RegexFilterModeItem()
 
     class NotificationIconItem : IntItem("notification_icon", ENTINYGRAM) {
         companion object {
@@ -1900,8 +993,7 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
         }
     }
 
-    @JvmField
-    val NOTIFICATION_ICON = NotificationIconItem()
+    @JvmField val NOTIFICATION_ICON = NotificationIconItem()
 
     class MapProviderItem : IntItem("map_provider", GOOGLE) {
         // entiny: a plugin's tile source only exists on the osmdroid map, the stored choice stays untouched
@@ -1921,8 +1013,7 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
         }
     }
 
-    @JvmField
-    val MAP_PROVIDER = MapProviderItem()
+    @JvmField val MAP_PROVIDER = MapProviderItem()
 
     class MapPreviewProviderItem : IntItem("map_preview_provider", DEFAULT) {
         companion object {
@@ -1933,184 +1024,73 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
         }
     }
 
-    @JvmField
-    val MAP_PREVIEW_PROVIDER = MapPreviewProviderItem()
-
-    @JvmField
-    val UPDATES_ENABLED = BoolItem("updates_enabled", true, exportable = false)
-
-    @JvmField
-    val EXTRA_DEBUG_LOGS = BoolItem("extra_debug_logs", false, exportable = false)
-
-    @JvmField
-    val UPDATES_INCLUDE_BETA = BoolItem("updates_include_beta", false)
+    @JvmField val MAP_PREVIEW_PROVIDER = MapPreviewProviderItem()
+    @JvmField val UPDATES_ENABLED = flag("updates_enabled", exportable = false)
+    @JvmField val EXTRA_DEBUG_LOGS = flag("extra_debug_logs", exportable = false)
+    @JvmField val UPDATES_INCLUDE_BETA = flag("updates_include_beta")
 
     // entiny: push through a UnifiedPush distributor (ntfy etc.) instead of Firebase
-    @JvmField
-    val UNIFIED_PUSH = BoolItem("unified_push", false)
-    val UNIFIED_PUSH_GATEWAY = StringItem("unified_push_gateway", "https://p2p.belloworld.it/", exportable = false)
-
-    @JvmField
-    val FOREGROUND_PUSH_SERVICE = BoolItem("foreground_push_service", false)
-
-    @JvmField
-    val DEVICE_SPOOF = BoolItem("device_spoof", false)
-
-    @JvmField
-    val DEVICE_SPOOF_PRESET = StringItem("device_spoof_preset", "oneplus_13r")
-
-    @JvmField
-    val DEVICE_SPOOF_MODEL = StringItem("device_spoof_model", "")
-
-    @JvmField
-    val DEVICE_SPOOF_SYSTEM = StringItem("device_spoof_system", "")
-
-    @JvmField
-    val DEVICE_SPOOF_APP = StringItem("device_spoof_app", "")
-
-    @JvmField
-    val DEVICE_SPOOF_HIDE_TZ = BoolItem("device_spoof_hide_tz", false)
-
-    @JvmField
-    val DEVICE_SPOOF_HIDE_INSTALLER = BoolItem("device_spoof_hide_installer", false)
-
-    @JvmField
-    val VOICE_HINT_SHOWN = BoolItem("voice_hint_shown", false, exportable = false)
-
-    @JvmField
-    val MINIMIZE_STICKERS_CREATOR = BoolItem("minimize_stickers_creator", true, exportable = false)
-
-    @JvmField
-    val UPDATE_LAST_CHECK_MS = LongItem("update_last_check_ms", 0L, exportable = false)
-
-    @JvmField
-    val UPDATE_SNOOZE_CODE = IntItem("update_snooze_code", 0, exportable = false)
-
-    @JvmField
-    val UPDATE_SNOOZE_UNTIL_MS = LongItem("update_snooze_until_ms", 0L, exportable = false)
-
-    @JvmField
-    val UPDATE_PENDING_LABEL = StringItem("update_pending_label", "", exportable = false)
-
-    @JvmField
-    val LAST_EXIT_REASON_MS = LongItem("last_exit_reason_ms", 0L, exportable = false)
-
-    @JvmField
-    val CLOUD_SYNC_ACCOUNT_ID = LongItem("cloud_sync_account_id", 0L, exportable = false)
-
-    @JvmField
-    val CLOUD_SYNC_AUTO = BoolItem("cloud_sync_auto", false, exportable = false)
-
-    @JvmField
-    val CLOUD_SYNC_AUTO_USER_SET = BoolItem("cloud_sync_auto_user_set", false, exportable = false)
-
-    @JvmField
-    val EVENT_LOG_CHAR_DIFF = BoolItem("event_log_char_diff", true)
-
-    @JvmField
-    val IN_PLACE_TRANSLATION = BoolItem("in_place_translation", true)
-
-    @JvmField
-    val TRANSLATE_WEB_PREVIEWS = BoolItem("translate_web_previews", true)
-
-    @JvmField
-    val KEEP_ORIGINAL_AFTER_TRANSLATION = BoolItem("keep_original_after_translation", false)
-
-    @JvmField
-    val TRANSLATE_AUTO_DETECT_LANG = BoolItem("translate_auto_detect_lang", true)
+    @JvmField val UNIFIED_PUSH = flag("unified_push")
+    val UNIFIED_PUSH_GATEWAY = strFlag("unified_push_gateway", "https://p2p.belloworld.it/", exportable = false)
+    @JvmField val FOREGROUND_PUSH_SERVICE = flag("foreground_push_service")
+    @JvmField val DEVICE_SPOOF = flag("device_spoof")
+    @JvmField val DEVICE_SPOOF_PRESET = strFlag("device_spoof_preset", "oneplus_13r")
+    @JvmField val DEVICE_SPOOF_MODEL = strFlag("device_spoof_model", "")
+    @JvmField val DEVICE_SPOOF_SYSTEM = strFlag("device_spoof_system", "")
+    @JvmField val DEVICE_SPOOF_APP = strFlag("device_spoof_app", "")
+    @JvmField val DEVICE_SPOOF_HIDE_TZ = flag("device_spoof_hide_tz")
+    @JvmField val DEVICE_SPOOF_HIDE_INSTALLER = flag("device_spoof_hide_installer")
+    @JvmField val VOICE_HINT_SHOWN = flag("voice_hint_shown", exportable = false)
+    @JvmField val MINIMIZE_STICKERS_CREATOR = flag("minimize_stickers_creator", exportable = false)
+    @JvmField val UPDATE_LAST_CHECK_MS = longFlag("update_last_check_ms", 0L, exportable = false)
+    @JvmField val UPDATE_SNOOZE_CODE = intFlag("update_snooze_code", 0, exportable = false)
+    @JvmField val UPDATE_SNOOZE_UNTIL_MS = longFlag("update_snooze_until_ms", 0L, exportable = false)
+    @JvmField val UPDATE_PENDING_LABEL = strFlag("update_pending_label", "", exportable = false)
+    @JvmField val LAST_EXIT_REASON_MS = longFlag("last_exit_reason_ms", 0L, exportable = false)
+    @JvmField val CLOUD_SYNC_ACCOUNT_ID = longFlag("cloud_sync_account_id", 0L, exportable = false)
+    @JvmField val CLOUD_SYNC_AUTO = flag("cloud_sync_auto", exportable = false)
+    @JvmField val CLOUD_SYNC_AUTO_USER_SET = flag("cloud_sync_auto_user_set", exportable = false)
+    @JvmField val EVENT_LOG_CHAR_DIFF = flag("event_log_char_diff")
+    @JvmField val IN_PLACE_TRANSLATION = flag("in_place_translation")
+    @JvmField val TRANSLATE_WEB_PREVIEWS = flag("translate_web_previews")
+    @JvmField val KEEP_ORIGINAL_AFTER_TRANSLATION = flag("keep_original_after_translation")
+    @JvmField val TRANSLATE_AUTO_DETECT_LANG = flag("translate_auto_detect_lang")
 
     // entiny: keep global target language separate so per-dialog translations do not overwrite user preference
-    @JvmField
-    val TRANSLATE_TARGET_LANGUAGE = StringItem("translate_target_language", "")
-
-    @JvmField
-    val FORCE_TRANSLATE = BoolItem("force_translate", false)
-
-    @JvmField
-    val AUTO_TRANSLATE_ALL = BoolItem("auto_translate_all", false)
-
-    @JvmField
-    val TRANSLATE_OUTGOING = BoolItem("translate_outgoing", false)
-
-    @JvmField
-    val INPUT_TRANSLATE = BoolItem("input_translate", false)
-
-    @JvmField
-    val TRANSLATE_ON_SEND = BoolItem("translate_on_send", false)
+    @JvmField val TRANSLATE_TARGET_LANGUAGE = strFlag("translate_target_language", "")
+    @JvmField val FORCE_TRANSLATE = flag("force_translate")
+    @JvmField val AUTO_TRANSLATE_ALL = flag("auto_translate_all")
+    @JvmField val TRANSLATE_OUTGOING = flag("translate_outgoing")
+    @JvmField val INPUT_TRANSLATE = flag("input_translate")
+    @JvmField val TRANSLATE_ON_SEND = flag("translate_on_send")
 
     // empty: the same language as incoming translations
-    @JvmField
-    val INPUT_TRANSLATE_LANGUAGE = StringItem("input_translate_language", "")
-
-    @JvmField
-    val TRANSLATE_IN_SEND_PREVIEW = BoolItem("translate_in_send_preview", false)
-
-    @JvmField
-    val TRANSLATE_PROVIDER = IntItem("translate_provider", 0)
-
-    @JvmField
-    val TRANSLATE_AUTO_FALLBACK = BoolItem("translate_auto_fallback", true)
-
-    @JvmField
-    val TRANSLATE_NEW_GOOGLE = BoolItem("translate_new_google", false)
+    @JvmField val INPUT_TRANSLATE_LANGUAGE = strFlag("input_translate_language", "")
+    @JvmField val TRANSLATE_IN_SEND_PREVIEW = flag("translate_in_send_preview")
+    @JvmField val TRANSLATE_PROVIDER = intFlag("translate_provider", 0)
+    @JvmField val TRANSLATE_AUTO_FALLBACK = flag("translate_auto_fallback")
+    @JvmField val TRANSLATE_NEW_GOOGLE = flag("translate_new_google")
 
     // entiny: skip stock 6-message detection sample threshold so translate banner shows on first detected foreign message
-    @JvmField
-    val INSTANT_TRANSLATE_BANNER = BoolItem("instant_translate_banner", true)
-
-    @JvmField
-    val IGNORE_TRANSLATIONS_DISABLED = BoolItem("ignore_translations_disabled", false)
-
-    @JvmField
-    val TRANSLATE_DEEPL_KEY = StringItem("translate_deepl_key", "", exportable = false)
-
-    @JvmField
-    val TRANSLATE_MICROSOFT_KEY = StringItem("translate_microsoft_key", "", exportable = false)
-
-    @JvmField
-    val TRANSLATE_MICROSOFT_REGION = StringItem("translate_microsoft_region", "", exportable = false)
-
-    @JvmField
-    val TRANSLATE_LLM_URL = StringItem("translate_llm_url", "", exportable = false)
-
-    @JvmField
-    val TRANSLATE_LLM_KEY = StringItem("translate_llm_key", "", exportable = false)
-
-    @JvmField
-    val TRANSLATE_LLM_MODEL = StringItem("translate_llm_model", "")
-
-    @JvmField
-    val TRANSLATE_LLM_PROMPT = StringItem("translate_llm_prompt", "")
-
-    @JvmField
-    val TRANSLATE_LLM_CONTEXT = IntItem("translate_llm_context", 0)
-
-    @JvmField
-    val TRANSLATE_LLM_TEMPERATURE = FloatItem("translate_llm_temperature", 0.3f)
-
-    @JvmField
-    val TRANSLATION_PROVIDER = StringItem("translation_provider", "", exportable = false)
-
-    @JvmField
-    val ACCOUNT_ORDER = StringItem("account_order", "", exportable = false)
-
-    @JvmField
-    val LINKED_CHATS = BoolItem("linked_chats", false)
-
-    @JvmField
-    val LINKED_CHATS_LIST = LinkedChatsHelper.LinksItem()
-
-    @JvmField
-    val ACCOUNT_SWITCH_SHORTCUT = BoolItem("account_switch_shortcut", false)
-
-    @JvmField
-    val RECENT_CHATS_ENABLED = BoolItem("recent_chats_enabled", false)
-
-    @JvmField
-    val BOOKMARKS_ENABLED = BoolItem("bookmarks_enabled", false)
-
-    @JvmField
-    val HIDE_RECENT_CHATS_SHORTCUTS = BoolItem("hide_recent_chats_shortcuts", false)
+    @JvmField val INSTANT_TRANSLATE_BANNER = flag("instant_translate_banner")
+    @JvmField val IGNORE_TRANSLATIONS_DISABLED = flag("ignore_translations_disabled")
+    @JvmField val TRANSLATE_DEEPL_KEY = strFlag("translate_deepl_key", "", exportable = false)
+    @JvmField val TRANSLATE_MICROSOFT_KEY = strFlag("translate_microsoft_key", "", exportable = false)
+    @JvmField val TRANSLATE_MICROSOFT_REGION = strFlag("translate_microsoft_region", "", exportable = false)
+    @JvmField val TRANSLATE_LLM_URL = strFlag("translate_llm_url", "", exportable = false)
+    @JvmField val TRANSLATE_LLM_KEY = strFlag("translate_llm_key", "", exportable = false)
+    @JvmField val TRANSLATE_LLM_MODEL = strFlag("translate_llm_model", "")
+    @JvmField val TRANSLATE_LLM_PROMPT = strFlag("translate_llm_prompt", "")
+    @JvmField val TRANSLATE_LLM_CONTEXT = intFlag("translate_llm_context", 0)
+    @JvmField val TRANSLATE_LLM_TEMPERATURE = floatFlag("translate_llm_temperature", 0.3f)
+    @JvmField val TRANSLATION_PROVIDER = strFlag("translation_provider", "", exportable = false)
+    @JvmField val ACCOUNT_ORDER = strFlag("account_order", "", exportable = false)
+    @JvmField val LINKED_CHATS = flag("linked_chats")
+    @JvmField val LINKED_CHATS_LIST = LinkedChatsHelper.LinksItem()
+    @JvmField val ACCOUNT_SWITCH_SHORTCUT = flag("account_switch_shortcut")
+    @JvmField val RECENT_CHATS_ENABLED = flag("recent_chats_enabled")
+    @JvmField val BOOKMARKS_ENABLED = flag("bookmarks_enabled")
+    @JvmField val HIDE_RECENT_CHATS_SHORTCUTS = flag("hide_recent_chats_shortcuts")
 
     class RecentChatsStyleItem : IntItem("recent_chats_style", POPUP) {
         companion object {
@@ -2121,110 +1101,41 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
         }
     }
 
-    @JvmField
-    val RECENT_CHATS_STYLE = RecentChatsStyleItem()
-
-    @JvmField
-    val RECENT_CHATS_LIMIT = IntItem("recent_chats_limit", 25)
-
-    @JvmField
-    val CHAT_EXPORT = BoolItem("chat_export", false)
-
-    @JvmField
-    val NOTIFY_BELL_IN_MENU = BoolItem("notify_bell_in_menu", false)
-
-    @JvmField
-    val CHAT_EXPORT_HTML = BoolItem("chat_export_html", true)
-
-    @JvmField
-    val CHAT_EXPORT_MEDIA = IntItem("chat_export_media", 0x7F)
-
-    @JvmField
-    val CHAT_EXPORT_SIZE_LIMIT = IntItem("chat_export_size_limit", 100)
-
-    @JvmField
-    val FASTER_DOWNLOADS = BoolItem("faster_downloads", false)
-
-    @JvmField
-    val CLEAN_MEDIA_METADATA = BoolItem("clean_media_metadata", false)
-
-    @JvmField
-    val ALWAYS_SEND_VIDEOS_HD = BoolItem("always_send_videos_hd", false)
-
-    @JvmField
-    val SEND_VIDEO_2K = BoolItem("send_video_2k", false)
-
-    @JvmField
-    val PREVIEW_PRIVATE_CHANNELS = BoolItem("preview_private_channels", false)
-
-    @JvmField
-    val CALCULATOR = BoolItem("calculator", false)
-
-    @JvmField
-    val STREAMER_MODE = BoolItem("streamer_mode", false)
-
-    @JvmField
-    val MERGE_MESSAGES = BoolItem("merge_messages", false)
-
-    @JvmField
-    val MESSAGE_SHOT = BoolItem("message_shot", false)
-
-    @JvmField
-    val FASTER_UPLOADS = BoolItem("faster_uploads", false)
-
-    @JvmField
-    val BIOMETRIC_CONFIRM_DELETE_CHAT = BoolItem("biometric_confirm_delete_chat", false)
-
-    @JvmField
-    val BIOMETRIC_CONFIRM_LOGOUT = BoolItem("biometric_confirm_logout", false)
-
-    @JvmField
-    val BIOMETRIC_REQUIRE_CONFIRMATION_PASSCODE = BoolItem("biometric_require_confirmation_passcode", true)
-
-    @JvmField
-    val BIOMETRIC_REQUIRE_CONFIRMATION_BOTS = BoolItem("biometric_require_confirmation_bots", true)
-
-    @JvmField
-    val BIOMETRIC_REQUIRE_CONFIRMATION_ACTIONS = BoolItem("biometric_require_confirmation_actions", false)
-
-    @JvmField
-    val BIOMETRIC_ALLOW_DEVICE_CREDENTIAL = BoolItem("biometric_allow_device_credential", false)
-
-    @JvmField
-    val BIOMETRIC_LOCK_ARCHIVE = BoolItem("biometric_lock_archive", false)
-
-    @JvmField
-    val BIOMETRIC_LOCK_ARCHIVE_EVERY_TIME = BoolItem("biometric_lock_archive_every_time", false)
-
-    @JvmField
-    val GHOST_MODE_ENABLED = BoolItem("ghost_mode_enabled", false)
-
-    @JvmField
-    val GHOST_HIDE_READ = BoolItem("ghost_hide_read", false)
-
-    @JvmField
-    val GHOST_READ_ON_SEND = BoolItem("ghost_read_on_send", true)
-
-    @JvmField
-    val GHOST_MARK_READ_LOCALLY = BoolItem("ghost_mark_read_locally", true)
-
-    @JvmField
-    val GHOST_HIDE_SEEN_MENTIONS = BoolItem("ghost_hide_seen_mentions", false)
-
-    @JvmField
-    val GHOST_HIDE_VOICE_READ = BoolItem("ghost_hide_voice_read", false)
-
-    @JvmField
-    val GHOST_HIDE_STORY_READ = BoolItem("ghost_hide_story_read", false)
-
-    @JvmField
-    val GHOST_HIDE_POST_VIEWS = BoolItem("ghost_hide_post_views", false)
-
-    @JvmField
-    val GHOST_HIDE_TYPING = BoolItem("ghost_hide_typing", false)
-
-    @JvmField
-    val GHOST_LIVE_ANONYMOUS = BoolItem("ghost_live_anonymous", false)
+    @JvmField val RECENT_CHATS_STYLE = RecentChatsStyleItem()
+    @JvmField val RECENT_CHATS_LIMIT = intFlag("recent_chats_limit", 25)
+    @JvmField val CHAT_EXPORT = flag("chat_export")
+    @JvmField val NOTIFY_BELL_IN_MENU = flag("notify_bell_in_menu")
+    @JvmField val CHAT_EXPORT_HTML = flag("chat_export_html")
+    @JvmField val CHAT_EXPORT_MEDIA = intFlag("chat_export_media", 0x7F)
+    @JvmField val CHAT_EXPORT_SIZE_LIMIT = intFlag("chat_export_size_limit", 100)
+    @JvmField val FASTER_DOWNLOADS = flag("faster_downloads")
+    @JvmField val CLEAN_MEDIA_METADATA = flag("clean_media_metadata")
+    @JvmField val ALWAYS_SEND_VIDEOS_HD = flag("always_send_videos_hd")
+    @JvmField val SEND_VIDEO_2K = flag("send_video_2k")
+    @JvmField val PREVIEW_PRIVATE_CHANNELS = flag("preview_private_channels")
+    @JvmField val CALCULATOR = flag("calculator")
+    @JvmField val STREAMER_MODE = flag("streamer_mode")
+    @JvmField val MERGE_MESSAGES = flag("merge_messages")
+    @JvmField val MESSAGE_SHOT = flag("message_shot")
+    @JvmField val FASTER_UPLOADS = flag("faster_uploads")
+    @JvmField val BIOMETRIC_CONFIRM_DELETE_CHAT = flag("biometric_confirm_delete_chat")
+    @JvmField val BIOMETRIC_CONFIRM_LOGOUT = flag("biometric_confirm_logout")
+    @JvmField val BIOMETRIC_REQUIRE_CONFIRMATION_PASSCODE = flag("biometric_require_confirmation_passcode")
+    @JvmField val BIOMETRIC_REQUIRE_CONFIRMATION_BOTS = flag("biometric_require_confirmation_bots")
+    @JvmField val BIOMETRIC_REQUIRE_CONFIRMATION_ACTIONS = flag("biometric_require_confirmation_actions")
+    @JvmField val BIOMETRIC_ALLOW_DEVICE_CREDENTIAL = flag("biometric_allow_device_credential")
+    @JvmField val BIOMETRIC_LOCK_ARCHIVE = flag("biometric_lock_archive")
+    @JvmField val BIOMETRIC_LOCK_ARCHIVE_EVERY_TIME = flag("biometric_lock_archive_every_time")
+    @JvmField val GHOST_MODE_ENABLED = flag("ghost_mode_enabled")
+    @JvmField val GHOST_HIDE_READ = flag("ghost_hide_read")
+    @JvmField val GHOST_READ_ON_SEND = flag("ghost_read_on_send")
+    @JvmField val GHOST_MARK_READ_LOCALLY = flag("ghost_mark_read_locally")
+    @JvmField val GHOST_HIDE_SEEN_MENTIONS = flag("ghost_hide_seen_mentions")
+    @JvmField val GHOST_HIDE_VOICE_READ = flag("ghost_hide_voice_read")
+    @JvmField val GHOST_HIDE_STORY_READ = flag("ghost_hide_story_read")
+    @JvmField val GHOST_HIDE_POST_VIEWS = flag("ghost_hide_post_views")
+    @JvmField val GHOST_HIDE_TYPING = flag("ghost_hide_typing")
+    @JvmField val GHOST_LIVE_ANONYMOUS = flag("ghost_live_anonymous")
 
     class GhostLiveFallbackItem : IntItem("ghost_live_fallback", ASK) {
         companion object {
@@ -2234,8 +1145,7 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
         }
     }
 
-    @JvmField
-    val GHOST_LIVE_FALLBACK = GhostLiveFallbackItem()
+    @JvmField val GHOST_LIVE_FALLBACK = GhostLiveFallbackItem()
 
     class GhostPresenceModeItem : IntItem("ghost_presence_mode", NORMAL) {
         companion object {
@@ -2245,8 +1155,7 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
         }
     }
 
-    @JvmField
-    val GHOST_PRESENCE_MODE = GhostPresenceModeItem()
+    @JvmField val GHOST_PRESENCE_MODE = GhostPresenceModeItem()
 
     class GhostSilentModeItem : IntItem("ghost_silent_send", OFF) {
         companion object {
@@ -2256,49 +1165,26 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
         }
     }
 
-    @JvmField
-    val GHOST_SILENT_SEND = GhostSilentModeItem()
-
-    @JvmField
-    val GHOST_STORY_ALERT = BoolItem("ghost_story_alert", false)
-
-    @JvmField
-    val GHOST_SCHEDULE_SEND = BoolItem("ghost_schedule_send", false)
-
-    @JvmField
-    val GHOST_HIDE_APP_BAR_ICON = BoolItem("ghost_hide_app_bar_icon", false)
-
-    @JvmField
-    val GHOST_HIDE_DIALOG_LIST_ICON = BoolItem("ghost_hide_dialog_list_icon", false)
-
-    @JvmField
-    val GHOST_MODE_LAUNCHER_SHORTCUT = BoolItem("ghost_mode_launcher_shortcut", false)
+    @JvmField val GHOST_SILENT_SEND = GhostSilentModeItem()
+    @JvmField val GHOST_STORY_ALERT = flag("ghost_story_alert")
+    @JvmField val GHOST_SCHEDULE_SEND = flag("ghost_schedule_send")
+    @JvmField val GHOST_HIDE_APP_BAR_ICON = flag("ghost_hide_app_bar_icon")
+    @JvmField val GHOST_HIDE_DIALOG_LIST_ICON = flag("ghost_hide_dialog_list_icon")
+    @JvmField val GHOST_MODE_LAUNCHER_SHORTCUT = flag("ghost_mode_launcher_shortcut")
 
     // entiny: per-chat overrides as "dialogId:read:typing[:live]" (0 default, 1 always, 2 never)
-    val GHOST_CHAT_OVERRIDES = StringSetItem("ghost_chat_overrides", emptySet())
+    val GHOST_CHAT_OVERRIDES = strSetFlag("ghost_chat_overrides", emptySet())
 
     // entiny: which chat types global ghost mode covers; ghost chats ignore these
-    val GHOST_SCOPE_USERS = BoolItem("ghost_scope_users", true)
-    val GHOST_SCOPE_GROUPS = BoolItem("ghost_scope_groups", true)
-    val GHOST_SCOPE_CHANNELS = BoolItem("ghost_scope_channels", true)
-
-    @JvmField
-    val LOCAL_PREMIUM = BoolItem("local_premium", false)
-
-    @JvmField
-    val LOCAL_CUSTOM_EMOJI = BoolItem("local_custom_emoji", false)
-
-    @JvmField
-    val HIDE_DEV_BADGES = BoolItem("hide_dev_badges", false)
-
-    @JvmField
-    val SETTINGS_WEB_LINKS = BoolItem("settings_web_links", false)
-
-    @JvmField
-    val DELETED_MESSAGES_TRANSPARENT = BoolItem("deleted_messages_transparent", false)
-
-    @JvmField
-    val DELETED_MARK_COLOR = IntItem("deleted_mark_color", 0)
+    val GHOST_SCOPE_USERS = flag("ghost_scope_users")
+    val GHOST_SCOPE_GROUPS = flag("ghost_scope_groups")
+    val GHOST_SCOPE_CHANNELS = flag("ghost_scope_channels")
+    @JvmField val LOCAL_PREMIUM = flag("local_premium")
+    @JvmField val LOCAL_CUSTOM_EMOJI = flag("local_custom_emoji")
+    @JvmField val HIDE_DEV_BADGES = flag("hide_dev_badges")
+    @JvmField val SETTINGS_WEB_LINKS = flag("settings_web_links")
+    @JvmField val DELETED_MESSAGES_TRANSPARENT = flag("deleted_messages_transparent")
+    @JvmField val DELETED_MARK_COLOR = intFlag("deleted_mark_color", 0)
 
     class DeletedMarkStyleItem : IntItem("deleted_mark_style", TRASH_BIN) {
         companion object {
@@ -2311,26 +1197,18 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
         }
     }
 
-    @JvmField
-    val DELETED_MARK_STYLE = DeletedMarkStyleItem()
-
-    @JvmField
-    val OPEN_BY_USER_ID = BoolItem("open_by_user_id", true)
+    @JvmField val DELETED_MARK_STYLE = DeletedMarkStyleItem()
+    @JvmField val OPEN_BY_USER_ID = flag("open_by_user_id")
 
     class SelectionNoQuote(key: String, private val proEntry: BoolItem) {
-        val setting = BoolItem(key, false)
+        val setting = flag(key)
         val available get() = !(FORWARD_PRO_ENABLED.value && proEntry.value && FORWARD_PRO_SENDER.value)
         val value get() = setting.value && available
     }
 
-    @JvmField
-    val SELECTION_TOP_NO_QUOTE = SelectionNoQuote("selection_top_no_quote", FORWARD_PRO_SELECTION_TOP)
-
-    @JvmField
-    val SELECTION_BOTTOM_NO_QUOTE = SelectionNoQuote("selection_bottom_no_quote", FORWARD_PRO_SELECTION_BOTTOM)
-
-    @JvmField
-    val ENABLE_LOCAL_SPEECH_TO_TEXT = BoolItem("enable_local_speech_to_text", false)
+    @JvmField val SELECTION_TOP_NO_QUOTE = SelectionNoQuote("selection_top_no_quote", FORWARD_PRO_SELECTION_TOP)
+    @JvmField val SELECTION_BOTTOM_NO_QUOTE = SelectionNoQuote("selection_bottom_no_quote", FORWARD_PRO_SELECTION_BOTTOM)
+    @JvmField val ENABLE_LOCAL_SPEECH_TO_TEXT = flag("enable_local_speech_to_text")
 
     class FeedModeItem : IntItem("feed_mode", TELEGRAM_NEWS) {
         companion object {
@@ -2339,81 +1217,37 @@ val MEMORY_TRIM = BoolItem("memory_trim", true)
         }
     }
 
-    @JvmField
-    val FEED_MODE = FeedModeItem()
-
-    @JvmField
-    val FEED_INCLUDE_ARCHIVED = BoolItem("feed_include_archived", false)
-
-    @JvmField
-    val FEED_NEWEST_ON_TOP = BoolItem("feed_newest_on_top", false)
-
-    @JvmField
-    val FEED_MARK_READ_ON_SCROLL = BoolItem("feed_mark_read_on_scroll", true)
-
-    @JvmField
-    val FEED_UNREAD_COUNTER = BoolItem("feed_unread_counter", true)
-
-    @JvmField
-    val FEED_CATEGORIES = StringItem("feed_categories", "{}")
+    @JvmField val FEED_MODE = FeedModeItem()
+    @JvmField val FEED_INCLUDE_ARCHIVED = flag("feed_include_archived")
+    @JvmField val FEED_NEWEST_ON_TOP = flag("feed_newest_on_top")
+    @JvmField val FEED_MARK_READ_ON_SCROLL = flag("feed_mark_read_on_scroll")
+    @JvmField val FEED_UNREAD_COUNTER = flag("feed_unread_counter")
+    @JvmField val FEED_CATEGORIES = strFlag("feed_categories", "{}")
 
     // entiny: Pill Stack, ported from exteraGram/exteraless -- see src/kotlin/helpers/pillstack/.
-    @JvmField
-    val PILL_STACK_ENABLED = BoolItem("pill_stack_enabled", false)
-
-    @JvmField
-    val PILL_STACK_VISIBLE_COUNT = IntItem("pill_stack_visible_count", 1)
-
-    @JvmField
-    val PILL_STACK_INFINITE_SCROLL = BoolItem("pill_stack_infinite_scroll", false)
-
-    @JvmField
-    val PILL_STACK_ACTIVE_PILLS = StringItem("pill_stack_active_pills", "")
-
-    @JvmField
-    val PILL_STACK_HIDDEN_PILLS = StringItem("pill_stack_hidden_pills", "")
-
-    @JvmField
-    val PILL_STACK_LAYOUT = PillStackMenuConfig("pill_stack_layout")
-
-    @JvmField
-    val PILL_STACK_RATE_INSTANCES = StringItem("pill_stack_rate_instances", "")
-
-    @JvmField
-    val PILL_STACK_RATE_CACHE = StringItem("pill_stack_rate_cache", "", exportable = false)
-
-    @JvmField
-    val PILL_STACK_RATE_CACHE_TIME = LongItem("pill_stack_rate_cache_time", 0L, exportable = false)
-
-    @JvmField
-    val PILL_STACK_GOLD_CACHE = StringItem("pill_stack_gold_cache", "", exportable = false)
-
-    @JvmField
-    val PILL_STACK_GOLD_CACHE_TIME = LongItem("pill_stack_gold_cache_time", 0L, exportable = false)
+    @JvmField val PILL_STACK_ENABLED = flag("pill_stack_enabled")
+    @JvmField val PILL_STACK_VISIBLE_COUNT = intFlag("pill_stack_visible_count", 1)
+    @JvmField val PILL_STACK_INFINITE_SCROLL = flag("pill_stack_infinite_scroll")
+    @JvmField val PILL_STACK_ACTIVE_PILLS = strFlag("pill_stack_active_pills", "")
+    @JvmField val PILL_STACK_HIDDEN_PILLS = strFlag("pill_stack_hidden_pills", "")
+    @JvmField val PILL_STACK_LAYOUT = PillStackMenuConfig("pill_stack_layout")
+    @JvmField val PILL_STACK_RATE_INSTANCES = strFlag("pill_stack_rate_instances", "")
+    @JvmField val PILL_STACK_RATE_CACHE = strFlag("pill_stack_rate_cache", "", exportable = false)
+    @JvmField val PILL_STACK_RATE_CACHE_TIME = longFlag("pill_stack_rate_cache_time", 0L, exportable = false)
+    @JvmField val PILL_STACK_GOLD_CACHE = strFlag("pill_stack_gold_cache", "", exportable = false)
+    @JvmField val PILL_STACK_GOLD_CACHE_TIME = longFlag("pill_stack_gold_cache_time", 0L, exportable = false)
 
     // entiny: which pill id each visible slot last settled on, so a rebuild (e.g. reattaching the search bar) doesn't snap back to slot 0.
-    @JvmField
-    val PILL_STACK_LAST_ACTIVE = StringItem("pill_stack_last_active", "", exportable = false)
+    @JvmField val PILL_STACK_LAST_ACTIVE = strFlag("pill_stack_last_active", "", exportable = false)
 
     // entiny: niche -- render the pills in the action bar next to the menu instead of inside the chats search bar
-    @JvmField
-    val PILL_STACK_IN_HEADER = BoolItem("pill_stack_in_header", false)
-
-    @JvmField
-    val PILL_STACK_PROXY_COUNTRY = BoolItem("pill_stack_proxy_country", false)
+    @JvmField val PILL_STACK_IN_HEADER = flag("pill_stack_in_header")
+    @JvmField val PILL_STACK_PROXY_COUNTRY = flag("pill_stack_proxy_country")
 
     // entiny: weather pill location -- the device position by default, or a point picked on the map (no location permission)
-    @JvmField
-    val WEATHER_USE_CURRENT_LOCATION = BoolItem("weather_use_current_location", true)
-
-    @JvmField
-    val WEATHER_FAHRENHEIT = BoolItem("weather_fahrenheit", false)
-
-    @JvmField
-    val WEATHER_LOCATION = StringItem("weather_location", "")
-
-    @JvmField
-    val WEATHER_LOCATION_ADDRESS = StringItem("weather_location_address", "")
-
-    val RELEASE1_DEFAULTS_FROZEN = BoolItem("entiny_release1_defaults_frozen", false, exportable = false)
+    @JvmField val WEATHER_USE_CURRENT_LOCATION = flag("weather_use_current_location")
+    @JvmField val WEATHER_FAHRENHEIT = flag("weather_fahrenheit")
+    @JvmField val WEATHER_LOCATION = strFlag("weather_location", "")
+    @JvmField val WEATHER_LOCATION_ADDRESS = strFlag("weather_location_address", "")
+    val RELEASE1_DEFAULTS_FROZEN = flag("entiny_release1_defaults_frozen", exportable = false)
 }

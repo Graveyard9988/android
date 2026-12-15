@@ -45,8 +45,7 @@ import org.telegram.ui.Components.UniversalAdapter
 abstract class MenuOrderActivity<I : MenuOrderItem> : SettingsPageActivity() {
     protected var entries = config.value.toMutableList()
     protected val rows = HashMap<I, MenuOrderRow>()
-    private val discoveredRows = HashMap<String, MenuOrderRow>()
-    private val discoveredIds = HashMap<String, Int>()
+    private val discoveredRows = DiscoveredMenuRows()
     // #if PLUGINS
     private val pluginRows = HashMap<ActionKey, MenuOrderRow>()
     private var renderedPluginRows = emptyList<ActionRow>()
@@ -196,16 +195,8 @@ abstract class MenuOrderActivity<I : MenuOrderItem> : SettingsPageActivity() {
         if (discovered.isEmpty()) return
         val ctx = context ?: return
         items.add(UItem.asShadow(SHADOW_DISCOVERED, null))
-        items.add(UItem.asHeader(LocaleController.getString(R.string.InuMenuItemsVisibility)))
-        for (entry in discovered) {
-            val row = discoveredRows.getOrPut(entry.key) { MenuOrderRow(ctx, showHandle = false) }
-            row.bind(entry.title, entry.iconRes)
-            row.setChecked(!MenuItemVisibilityHelper.isHidden(entry.key))
-            items.add(UItem.asCustom(row, row.mainHeightDp).also {
-                it.id = discoveredIds.getOrPut(entry.key) { InuUtils.generateId() }
-                it.`object` = entry
-            })
-        }
+        items.add(UItem.asHeader(LocaleController.getString(R.string.InuMenuItemsDiscovered)))
+        for (entry in discovered) items.add(discoveredRows.build(ctx, entry))
     }
 
     protected fun fillResetSection(items: ArrayList<UItem>, adapter: UniversalAdapter) {
@@ -295,7 +286,7 @@ abstract class MenuOrderActivity<I : MenuOrderItem> : SettingsPageActivity() {
             newRow
         }
         row.setSwitchVisible(isToggleable(entry.item))
-        row.setMoveBackButton(null)
+        row.clearActionButton()
         decorate(row)
         row.setChecked(entry.enabled)
         val sub = subCell(entry.item)
@@ -367,9 +358,7 @@ abstract class MenuOrderActivity<I : MenuOrderItem> : SettingsPageActivity() {
         }
         val discovered = item.`object` as? MenuItemVisibilityEntry
         if (discovered != null) {
-            val visible = MenuItemVisibilityHelper.isHidden(discovered.key)
-            MenuItemVisibilityHelper.setVisible(discovered.key, visible)
-            discoveredRows[discovered.key]?.setChecked(visible)
+            discoveredRows.toggle(discovered)
             return
         }
         // #if PLUGINS
@@ -551,16 +540,11 @@ class MenuOrderRow(context: Context, val mainHeightDp: Int = 50, showHandle: Boo
         switch.visibility = if (visible) View.VISIBLE else View.GONE
     }
 
-    fun setMoveBackButton(onClick: (() -> Unit)?) {
-        if (onClick == null) {
-            moveBackButton.visibility = View.GONE
-            moveBackButton.setOnClickListener(null)
-            moveBackButton.isClickable = false
-            switch.translationX = 0f
-        } else {
-            moveBackButton.visibility = View.VISIBLE
-            moveBackButton.setOnClickListener { onClick() }
-        }
+    fun clearActionButton() {
+        moveBackButton.visibility = View.GONE
+        moveBackButton.setOnClickListener(null)
+        moveBackButton.isClickable = false
+        switch.translationX = 0f
     }
 
     fun setActionButton(iconRes: Int, description: CharSequence, onClick: () -> Unit) {
