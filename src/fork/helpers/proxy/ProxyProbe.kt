@@ -23,7 +23,7 @@ internal object ProxyProbe {
         val port = if (uri.port > 0) uri.port else if (secure) 443 else 80
         val start = System.nanoTime()
         tunnel(uri.host, port).use { raw ->
-            raw.soTimeout = 8000
+            raw.soTimeout = 15_000
             val socket = if (secure) {
                 val host = uri.host.removeSurrounding("[", "]")
                 val tls = (SSLSocketFactory.getDefault() as SSLSocketFactory)
@@ -47,8 +47,8 @@ internal object ProxyProbe {
     fun socks(address: String, port: Int, user: String, password: String, host: String, destination: Int): Socket {
         val socket = Socket()
         try {
-            socket.connect(InetSocketAddress(address, port), 8000)
-            socket.soTimeout = 8000
+            socket.connect(InetSocketAddress(address, port), 15_000)
+            socket.soTimeout = 15_000
             val input = DataInputStream(socket.getInputStream())
             val out = socket.getOutputStream()
             val auth = user.isNotEmpty() || password.isNotEmpty()

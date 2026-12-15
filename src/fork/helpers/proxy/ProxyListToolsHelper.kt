@@ -25,9 +25,16 @@ object ProxyListToolsHelper {
     fun enabled(): Boolean = InuConfig.PROXY_LIST_TOOLS.value || InuConfig.PROXY_LIST_MENU.value ||
         InuConfig.PROXY_SELECTION.value in 1..3 || InuConfig.PROXY_TEST_URL.value.isNotEmpty()
 
-    private val urlFailures = java.util.WeakHashMap<SharedConfig.ProxyInfo, Boolean>()
+    private val health = ProxyHealth<ProxySettings>()
+    private val histories = java.util.WeakHashMap<SharedConfig.ProxyInfo, ProxyHealth.History<ProxySettings>>()
+    private class Check(val account: Int, val info: SharedConfig.ProxyInfo) {
+        val settings = info.settings
+        val url = InuConfig.PROXY_TEST_URL.value
+        var attempt = 0
+        fun current() = info.settings == settings && url == InuConfig.PROXY_TEST_URL.value && info in SharedConfig.proxyList
+    }
     private val workers = Executors.newFixedThreadPool(4)
-    private val pending = java.util.ArrayDeque<Pair<Int, SharedConfig.ProxyInfo>>()
+    private val pending = java.util.ArrayDeque<Check>()
     private val scheduled = mutableMapOf<SharedConfig.ProxyInfo, MutableList<(Long) -> Unit>>()
     private var running = 0
 
@@ -62,15 +69,17 @@ object ProxyListToolsHelper {
 
     private fun enqueue(account: Int, info: SharedConfig.ProxyInfo) = scheduled.getOrPut(info) {
         info.checking = true
-        pending.addLast(account to info)
+        pending.addLast(Check(account, info))
         mutableListOf()
     }
 
     private fun drain() {
         while (running < 4) {
-            val (account, info) = pending.pollFirst() ?: return
-            val settings = info.settings
-            val raw = InuConfig.PROXY_TEST_URL.value
+            val check = pending.pollFirst() ?: return
+            val account = check.account
+            val info = check.info
+            val settings = check.settings
+            val raw = check.url
             val target = if (raw.isNotBlank() && (HttpProxyBridge.isBridged(settings) ||
                 settings.type == ProxySettings.Type.SOCKS5)) ProxyProbe.target(raw) else null
             running++
@@ -79,12 +88,24 @@ object ProxyListToolsHelper {
                 if (done) return
                 done = true
                 running--
+                val valid = check.current()
+                val delay = health.retryDelay(check.attempt, time)
+                if (valid && settings.isValid && delay != null) {
+                    check.attempt++
+                    AndroidUtilities.runOnUIThread({
+                        pending.addLast(check)
+                        drain()
+                    }, delay)
+                    drain()
+                    return
+                }
                 val callbacks = scheduled.remove(info).orEmpty()
                 info.checking = false
-                val valid = info.settings == settings && raw == InuConfig.PROXY_TEST_URL.value && info in SharedConfig.proxyList
                 if (valid) {
                     info.availableCheckTime = SystemClock.elapsedRealtime()
-                    if (target != null && time < 0) urlFailures[info] = true else urlFailures.remove(info)
+                    val history = histories[info]?.takeIf { it.settings == settings }
+                        ?: ProxyHealth.History(settings).also { histories[info] = it }
+                    health.record(history, time, target == null && settings.isValid, info.availableCheckTime)
                     info.available = time >= 0
                     info.ping = time.coerceAtLeast(0L)
                 } else info.availableCheckTime = 0L
@@ -99,11 +120,11 @@ object ProxyListToolsHelper {
                     finish(time)
                 }
             }
-            if (!settings.isValid || info !in SharedConfig.proxyList) {
+            if (!settings.isValid || !check.current()) {
                 AndroidUtilities.runOnUIThread(timeout)
                 continue
             }
-            AndroidUtilities.runOnUIThread(timeout, 30_000L)
+            AndroidUtilities.runOnUIThread(timeout, 45_000L)
             if (target == null) {
                 try {
                     ConnectionsManager.getInstance(account).checkProxy(settings) { time -> complete(time) }
@@ -124,9 +145,11 @@ object ProxyListToolsHelper {
     }
 
     @JvmStatic
-    fun isFailed(info: SharedConfig.ProxyInfo): Boolean =
-        info !in urlFailures && !info.checking && info.availableCheckTime != 0L && !info.available &&
-            !(info === SharedConfig.currentProxy && SharedConfig.isProxyEnabled())
+    fun isFailed(info: SharedConfig.ProxyInfo): Boolean {
+        if (info.checking || info.available || info === SharedConfig.currentProxy) return false
+        val history = histories[info] ?: return false
+        return health.canDelete(history, info.settings, info.availableCheckTime, SystemClock.elapsedRealtime())
+    }
 
     @JvmStatic
     fun showPingAll(list: List<SharedConfig.ProxyInfo>): Boolean =
@@ -149,18 +172,18 @@ object ProxyListToolsHelper {
     @JvmStatic
     fun confirmDeleteFailed(fragment: BaseFragment, list: List<SharedConfig.ProxyInfo>, onDeleted: Utilities.Callback<Boolean>) {
         val activity = fragment.parentActivity ?: return
+        val candidates = list.filter(::isFailed)
+        if (candidates.isEmpty()) return
         val dialog = AlertDialog.Builder(activity)
             .setTitle(LocaleController.getString(R.string.InuDeleteFailedProxies))
             .setMessage(LocaleController.getString(R.string.InuDeleteFailedProxiesConfirm))
             .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
             .setPositiveButton(LocaleController.getString(R.string.Delete)) { _, _ ->
-                var removedCurrent = false
-                for (info in list.toList()) {
+                for (info in candidates) {
                     if (!isFailed(info)) continue
-                    if (SharedConfig.currentProxy === info) removedCurrent = true
                     SharedConfig.deleteProxy(info)
                 }
-                onDeleted.run(removedCurrent)
+                onDeleted.run(false)
             }
             .create()
         fragment.showDialog(dialog)

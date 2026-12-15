@@ -246,7 +246,7 @@ class HttpProxyBridge(private val upstream: ProxySettings) : Closeable {
         private const val HANDSHAKE_TIMEOUT_MS = 15_000
         private const val CONNECT_TIMEOUT_MS = 15_000
         private const val MAX_HEADERS = 16 * 1024
-        private const val CHECK_LIFETIME_MS = 30_000L
+        private const val CHECK_LIFETIME_MS = 45_000L
         private val random = SecureRandom()
         private val timer: ScheduledExecutorService by lazy {
             Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "inu-http-bridge-timer").apply { isDaemon = true } }
