@@ -221,6 +221,7 @@ object InuConfig {
     @JvmField val POLL_PREVIEW = flag("poll_preview")
     @JvmField val BURN_MESSAGE = flag("burn_message")
     @JvmField val MESSAGE_INSIGHTS = flag("message_insights")
+    @JvmField val PROFILE_INSIGHTS = flag("profile_insights")
     @JvmField val SHOW_SECONDS = flag("show_seconds")
     @JvmField val HIDE_REPLY_BACKGROUND = flag("hide_reply_background")
     @JvmField val DISABLE_REPLY_CUSTOM_COLORS = flag("disable_reply_custom_colors")
