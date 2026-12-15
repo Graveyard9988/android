@@ -73,6 +73,7 @@ internal object MediaSchemas {
             toggle(InuConfig.DISABLE_CALL_PROXIMITY, R.string.InuDisableCallProximity, R.string.InuDisableCallProximityInfo)
             toggle(InuConfig.DISABLE_CALL_DEBUG_UPLOAD, R.string.InuDisableCallDebugUpload, R.string.InuDisableCallDebugUploadInfo)
             toggle(InuConfig.DISABLE_CALL_RATING, R.string.InuDisableCallRating, R.string.InuDisableCallRatingInfo)
+            toggle(InuConfig.CALL_INSIGHTS, R.string.InuCallInfo, R.string.InuCallInfoSettingInfo)
         }
     }
 }

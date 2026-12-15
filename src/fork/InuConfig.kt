@@ -548,6 +548,7 @@ object InuConfig {
     @JvmField val HIDE_GIVEAWAYS = flag("hide_giveaways")
     @JvmField val HIDE_CHANNEL_RECOMMENDATIONS = flag("hide_channel_recommendations")
     @JvmField val DISABLE_CALL_RATING = flag("disable_call_rating")
+    @JvmField val CALL_INSIGHTS = flag("call_insights")
     @JvmField val HIDE_GROUP_STICKER_PACK = flag("hide_group_sticker_pack")
     @JvmField val DISABLE_PROFILE_SCROLL_SNAP = flag("disable_profile_scroll_snap")
     @JvmField val REDUCE_PROFILE_MOTION = flag("reduce_profile_motion")
