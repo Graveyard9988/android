@@ -6,6 +6,7 @@ import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -71,8 +72,20 @@ class PillStackController(
             }
         })
         // entiny: use global focus listener instead of setOnFocusChangeListener to avoid clobbering stock handler
-        editText?.viewTreeObserver?.addOnGlobalFocusChangeListener { oldFocus, newFocus ->
-            if (newFocus === editText || oldFocus === editText) updateVisibility()
+        editText?.let { field ->
+            val listener = ViewTreeObserver.OnGlobalFocusChangeListener { oldFocus, newFocus ->
+                if (newFocus === field || oldFocus === field) updateVisibility()
+            }
+            field.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(v: View) {
+                    v.viewTreeObserver.addOnGlobalFocusChangeListener(listener)
+                }
+
+                override fun onViewDetachedFromWindow(v: View) {
+                    v.viewTreeObserver.removeOnGlobalFocusChangeListener(listener)
+                }
+            })
+            if (field.isAttachedToWindow) field.viewTreeObserver.addOnGlobalFocusChangeListener(listener)
         }
 
         if (host.isAttachedToWindow) {

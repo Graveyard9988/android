@@ -3844,3 +3844,8 @@ message = "Load retained group photos from the archive when the cache is missing
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-15T22:45:49+02:00"
 message = "Show a small sender avatar before the last message preview in group chats."
+
+[patches."diagnostics/closed-screen-leaks.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-15T22:55:49+02:00"
+message = "Release closed chats and profiles held by viewer controls, listeners, navigation and caches."
