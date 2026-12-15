@@ -25,6 +25,7 @@ import org.telegram.tgnet.RequestDelegateTimestamp
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
 import org.telegram.tgnet.tl.TL_account
+import org.telegram.tgnet.tl.TL_feed
 import org.telegram.tgnet.tl.TL_phone
 import org.telegram.tgnet.tl.TL_stories
 import org.telegram.ui.ActionBar.AlertDialog
@@ -581,6 +582,20 @@ object GhostHelper {
                 if (suppress) completeEmpty(onComplete, onCompleteTimestamp)
                 suppress
             }
+            is TLRPC.TL_messages_reportReadMetrics,
+            is TLRPC.TL_messages_reportFeedEvents -> {
+                val suppress = shouldSuppress(dialogId, SuppressKind.READ)
+                if (suppress) {
+                    // entiny: acknowledge the batch locally so the feed outbox won't retry it after ghost mode ends.
+                    Utilities.stageQueue.postRunnable {
+                        val accepted = TLRPC.TL_boolTrue()
+                        if (onComplete != null) onComplete.run(accepted, null)
+                        else onCompleteTimestamp?.run(accepted, null, 0L)
+                    }
+                }
+                suppress
+            }
+            is TL_feed.TL_feed_readFeed,
             is TLRPC.TL_channels_readHistory,
             is TLRPC.TL_messages_readHistory,
             is TLRPC.TL_messages_readEncryptedHistory,
@@ -700,6 +715,7 @@ object GhostHelper {
 
     private fun extractDialogId(request: TLObject): Long = when (request) {
         is TLRPC.TL_messages_setTyping -> peerDialogId(request.peer)
+        is TLRPC.TL_messages_reportReadMetrics -> peerDialogId(request.peer)
         is TLRPC.TL_messages_readHistory -> peerDialogId(request.peer)
         is TLRPC.TL_messages_readMentions -> peerDialogId(request.peer)
         is TLRPC.TL_messages_readDiscussion -> peerDialogId(request.peer)
