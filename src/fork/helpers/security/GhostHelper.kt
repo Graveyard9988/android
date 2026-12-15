@@ -10,6 +10,7 @@ import androidx.core.content.ContextCompat
 import desu.inugram.InuConfig
 import desu.inugram.ui.settings.RadioDialogBuilder
 import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.ChatObject
 import org.telegram.messenger.DialogObject
 import org.telegram.messenger.LocaleController
@@ -51,13 +52,17 @@ object GhostHelper {
 
     private val temporarilyAllowedDialogs: MutableSet<Long> = Collections.newSetFromMap(ConcurrentHashMap())
     private val allowedRequests: MutableSet<TLObject> = Collections.synchronizedSet(Collections.newSetFromMap(IdentityHashMap()))
+    private val pendingBackgroundOffline = HashMap<Int, Runnable>()
     private val pendingOffline = HashMap<Int, Runnable>()
     private val responseGenerations = Collections.synchronizedMap(java.util.WeakHashMap<TLObject, Long>())
     private val ghostTitleDrawables = java.util.WeakHashMap<SimpleTextView, Drawable>()
     private val readContentDialogs = Collections.synchronizedMap(java.util.WeakHashMap<TLObject, Long>())
 
     internal fun resetSlot(account: Int) {
-        synchronized(pendingOffline) { pendingOffline.remove(account)?.let(Utilities.stageQueue::cancelRunnable) }
+        synchronized(pendingOffline) {
+            pendingOffline.remove(account)?.let(Utilities.stageQueue::cancelRunnable)
+            pendingBackgroundOffline.remove(account)?.let(Utilities.stageQueue::cancelRunnable)
+        }
     }
     private val allowedReadContents = ConcurrentHashMap<Int, Long>()
 
@@ -567,7 +572,9 @@ object GhostHelper {
         onComplete: RequestDelegate?,
         onCompleteTimestamp: RequestDelegateTimestamp?,
     ): Boolean {
-        if (InuConfig.GHOST_MODE_ENABLED.value && (request is TL_account.updateStatus || isActivityRequest(request))) {
+        if (isMessageSend(request) ||
+            (InuConfig.GHOST_MODE_ENABLED.value && (request is TL_account.updateStatus || isActivityRequest(request)))
+        ) {
             responseGenerations[request] = InuHooks.slotGeneration(account)
         }
         if (allowedRequests.remove(request)) return false
@@ -644,25 +651,31 @@ object GhostHelper {
     // entiny: server flips the account online after these; offline goes out once the server has confirmed them
     @JvmStatic
     fun onResponse(request: TLObject, account: Int, error: TLRPC.TL_error?) {
-        if (!InuConfig.GHOST_MODE_ENABLED.value || error != null) return
-        val mode = InuConfig.GHOST_PRESENCE_MODE.value
-        if (mode == InuConfig.GhostPresenceModeItem.NORMAL) return
         if (request !is TL_account.updateStatus && !isActivityRequest(request)) return
         val generation = responseGenerations.remove(request) ?: return
-        if (!InuHooks.isCurrentSlot(account, generation)) return
+        if (error != null || !InuHooks.isCurrentSlot(account, generation)) return
+        val mode = InuConfig.GHOST_PRESENCE_MODE.value
+        if (!hidesPresence()) {
+            if (isMessageSend(request)) scheduleOffline(account, generation, backgroundOnly = true)
+            return
+        }
         if (request is TL_account.updateStatus) {
             if (!request.offline && mode == InuConfig.GhostPresenceModeItem.DELAYED) scheduleOffline(account, generation)
             return
         }
         val dialogId = extractDialogId(request)
-        if (dialogId != 0L && getChatOverride(dialogId).typing == OVERRIDE_NEVER) return
+        if (dialogId != 0L && getChatOverride(dialogId).typing == OVERRIDE_NEVER) {
+            if (isMessageSend(request)) scheduleOffline(account, generation, backgroundOnly = true)
+            return
+        }
         scheduleOffline(account, generation)
     }
 
-    private fun isActivityRequest(request: TLObject): Boolean = when (request) {
-        is TLRPC.TL_messages_sendMessage,
-        is TLRPC.TL_messages_sendMedia,
-        is TLRPC.TL_messages_sendMultiMedia,
+    private fun isMessageSend(request: TLObject): Boolean =
+        request is TLRPC.TL_messages_sendMessage || request is TLRPC.TL_messages_sendMedia ||
+            request is TLRPC.TL_messages_sendMultiMedia
+
+    private fun isActivityRequest(request: TLObject): Boolean = isMessageSend(request) || when (request) {
         is TLRPC.TL_messages_sendInlineBotResult,
         is TLRPC.TL_messages_sendReaction,
         is TLRPC.TL_messages_sendPaidReaction,
@@ -815,7 +828,7 @@ object GhostHelper {
     // entiny: do not touch MessagesController.ignoreSetOnline because ChatActivity uses it to gate local read marking
     @JvmStatic
     fun syncPresence(account: Int) {
-        if (!InuConfig.GHOST_MODE_ENABLED.value || InuConfig.GHOST_PRESENCE_MODE.value == InuConfig.GhostPresenceModeItem.NORMAL) return
+        if (!hidesPresence()) return
         sendStatus(account, offline = true)
     }
 
@@ -835,23 +848,34 @@ object GhostHelper {
         }
     }
 
+    // entiny: the status timer sends offline only once per pause, but a later send can put us back online.
+    private fun shouldStayOnline(account: Int): Boolean =
+        !MessagesController.getInstance(account).ignoreSetOnline &&
+            ConnectionsManager.getInstance(account).pauseTime == 0L &&
+            ApplicationLoader.isScreenOn && !ApplicationLoader.mainInterfacePausedStageQueue
+
     // entiny: an already pending offline is never pushed back, so a burst of actions cannot keep the account online
-    private fun scheduleOffline(account: Int, generation: Long) {
+    private fun scheduleOffline(account: Int, generation: Long, backgroundOnly: Boolean = false) {
+        val pending = if (backgroundOnly) pendingBackgroundOffline else pendingOffline
         synchronized(pendingOffline) {
-            if (!InuHooks.isCurrentSlot(account, generation) || pendingOffline.containsKey(account)) return
+            if (!InuHooks.isCurrentSlot(account, generation) || pending.containsKey(account)) return
             val task = Runnable {
                 synchronized(pendingOffline) {
                     if (!InuHooks.isCurrentSlot(account, generation)) return@Runnable
-                    pendingOffline.remove(account)
+                    pending.remove(account)
+                    if (backgroundOnly && pendingOffline.containsKey(account) && hidesPresence()) return@Runnable
                 }
-                if (InuHooks.isCurrentSlot(account, generation) && InuConfig.GHOST_MODE_ENABLED.value &&
-                    InuConfig.GHOST_PRESENCE_MODE.value != InuConfig.GhostPresenceModeItem.NORMAL
-                ) sendStatus(account, offline = true)
+                if (!UserConfig.getInstance(account).isClientActivated) return@Runnable
+                val offline = if (backgroundOnly) !shouldStayOnline(account) else hidesPresence()
+                if (offline && InuHooks.isCurrentSlot(account, generation)) sendStatus(account, offline = true)
             }
-            pendingOffline[account] = task
-            Utilities.stageQueue.postRunnable(task, OFFLINE_REASSERT_DELAY_MS)
+            pending[account] = task
+            Utilities.stageQueue.postRunnable(task, if (backgroundOnly) 1000L else OFFLINE_REASSERT_DELAY_MS)
         }
     }
+
+    private fun hidesPresence(): Boolean = InuConfig.GHOST_MODE_ENABLED.value &&
+        InuConfig.GHOST_PRESENCE_MODE.value != InuConfig.GhostPresenceModeItem.NORMAL
 
     private const val OFFLINE_REASSERT_DELAY_MS = 2500L
 }
