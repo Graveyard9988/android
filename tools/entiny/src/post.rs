@@ -1,9 +1,10 @@
 use crate::{
     Result,
-    release::{GROUPS, Sections, strip_links},
+    release::{Sections, strip_links},
 };
 use regex::Regex;
 use serde_json::{Value, json};
+use std::sync::LazyLock;
 
 const GROUP_TITLE: [[&str; 3]; 2] = [
     ["Нове", "Виправлено", "Прибрано"],
@@ -26,7 +27,7 @@ const DONATE: &[(&str, &str)] = &[
         "https://t.me/sendgrams?to=entaytion&amount=0.1&text=thx+for+entiny",
     ),
 ];
-const SITE_LABEL: &str = "Усі нові функції на сайті / All new features on the website";
+const SITE_LABEL: &str = "усі зміни · full changelog";
 
 pub struct Info {
     pub base: String,
@@ -65,8 +66,7 @@ impl Info {
 }
 
 fn site_url() -> String {
-    std::env::var("SITE_CHANGELOG_URL")
-        .unwrap_or_else(|_| "https://entiny.tech/changelog".into())
+    std::env::var("SITE_CHANGELOG_URL").unwrap_or_else(|_| "https://entiny.tech/changelog".into())
 }
 
 fn length(text: &str) -> usize {
@@ -118,6 +118,10 @@ impl Rich {
     }
 
     fn push(mut self, other: Rich) -> Self {
+        if other.spans.is_empty() {
+            self.text.push_str(&other.text);
+            return self;
+        }
         let shift = length(&self.text);
         self.text.push_str(&other.text);
         self.spans.extend(other.spans.into_iter().map(|mut span| {
@@ -146,17 +150,14 @@ impl Rich {
 }
 
 fn join(parts: impl IntoIterator<Item = Rich>, separator: &str) -> Rich {
-    parts
-        .into_iter()
-        .enumerate()
-        .fold(Rich::default(), |all, (index, part)| {
-            let all = if index > 0 {
-                all.push(Rich::plain(separator))
-            } else {
-                all
-            };
-            all.push(part)
-        })
+    let mut out = Rich::default();
+    for (index, part) in parts.into_iter().enumerate() {
+        if index > 0 {
+            out.text.push_str(separator);
+        }
+        out = out.push(part);
+    }
+    out
 }
 
 fn bold(text: impl Into<String>) -> Rich {
@@ -177,36 +178,41 @@ fn donate() -> Rich {
         .push(Rich::plain(")"))
 }
 
-fn strip_attribution(item: &str) -> (&str, Option<String>) {
-    let re = Regex::new(
-        r"(?i)\s*[-–—]\s*\*(?:inspired by|ported from|натхнення з)\s+([^*]+?)\*\s*$",
-    )
-    .unwrap();
-    if let Some(cap) = re.captures(item) {
+fn strip_attribution(item: &str) -> (&str, Option<&str>) {
+    static ATTRIBUTION: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"(?i)\s*[-–—]\s*\*(?:inspired by|ported from|натхнення з)\s+([^*]+?)\*\s*$")
+            .unwrap()
+    });
+    if let Some(cap) = ATTRIBUTION.captures(item) {
         let end = cap.get(0).unwrap().start();
-        let credit = cap[1].trim().to_owned();
+        let credit = cap.get(1).unwrap().as_str().trim();
         return (item[..end].trim_end(), Some(credit));
     }
     (item, None)
 }
 
-fn extract_credits(sections: &Sections) -> Vec<String> {
-    let mut out = vec!["inugram".to_owned()];
-    for lang in &sections.0 {
-        for group in lang {
-            for item in group {
-                if let (_, Some(credit)) = strip_attribution(item) {
-                    if !out.iter().any(|c| c.eq_ignore_ascii_case(&credit)) {
-                        out.push(credit);
-                    }
-                }
-            }
+fn extract_credits(sections: &Sections) -> Vec<&str> {
+    let mut out = vec!["inugram"];
+    for item in sections.0.iter().flatten().flatten() {
+        if let (_, Some(credit)) = strip_attribution(item)
+            && !out.iter().any(|c| c.eq_ignore_ascii_case(credit))
+        {
+            out.push(credit);
         }
     }
     out
 }
 
-fn compact_note_lines(sections: &Sections, lang: usize, links: bool) -> Result<Vec<String>> {
+enum NoteFormat {
+    Telegram { links: bool },
+    GitHub,
+}
+
+fn compact_note_lines(sections: &Sections, lang: usize, format: NoteFormat) -> Result<Vec<String>> {
+    let (bullet, links) = match format {
+        NoteFormat::Telegram { links } => ("–", links),
+        NoteFormat::GitHub => ("-", false),
+    };
     let groups = &sections.0[lang];
     let mut lines = Vec::new();
     for (group, items) in groups.iter().enumerate() {
@@ -214,40 +220,44 @@ fn compact_note_lines(sections: &Sections, lang: usize, links: bool) -> Result<V
             continue;
         }
         if group > 0 {
+            if matches!(format, NoteFormat::GitHub) && !lines.is_empty() {
+                lines.push(String::new());
+            }
             lines.push(format!("**{}:**", GROUP_TITLE[lang][group]));
         }
         for item in items {
             let (clean, _) = strip_attribution(item);
-            lines.push(format!("– {}", note_text(clean, links)?));
+            lines.push(format!("{bullet} {}", note_text(clean, links)?));
         }
     }
     Ok(lines)
 }
 
 /// `[text](url)` becomes a link and `**text**` bold, line by line.
-fn markup(lines: &[String]) -> Result<Rich> {
-    let pattern = Regex::new(r"\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*")?;
-    let text = lines.join("\n");
-    let rendered = text
-        .split('\n')
+fn markup<'a>(lines: impl IntoIterator<Item = &'a str>) -> Rich {
+    static MARKUP: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*").unwrap());
+    let rendered = lines
+        .into_iter()
+        .flat_map(|line| line.split('\n'))
         .map(str::trim)
         .filter(|line| !line.is_empty())
         .map(|line| {
             let mut out = Rich::default();
             let mut last = 0;
-            for found in pattern.captures_iter(line) {
-                let whole = found.get(0).map(|m| m.range()).unwrap_or_default();
-                out = out.push(Rich::plain(&line[last..whole.start]));
+            for found in MARKUP.captures_iter(line) {
+                let whole = found.get(0).unwrap().range();
+                out.text.push_str(&line[last..whole.start]);
                 out = out.push(match found.get(1) {
                     Some(label) => link(label.as_str(), &found[2]),
                     None => bold(&found[3]),
                 });
                 last = whole.end;
             }
-            out.push(Rich::plain(&line[last..]))
-        })
-        .collect::<Vec<_>>();
-    Ok(join(rendered, "\n"))
+            out.text.push_str(&line[last..]);
+            out
+        });
+    join(rendered, "\n")
 }
 
 fn note_text(item: &str, links: bool) -> Result<String> {
@@ -261,22 +271,23 @@ fn note_text(item: &str, links: bool) -> Result<String> {
 /// Note lines for one language, with group titles only when it uses more than `new`.
 pub fn note_lines(sections: &Sections, lang: usize, links: bool) -> Result<Vec<String>> {
     let groups = &sections.0[lang];
-    let used = (0..GROUPS.len())
-        .filter(|group| !groups[*group].is_empty())
-        .collect::<Vec<_>>();
+    let titles = groups.iter().skip(1).any(|items| !items.is_empty());
     let mut lines = Vec::new();
-    for &group in &used {
-        if used != [0] {
+    for (group, items) in groups.iter().enumerate() {
+        if items.is_empty() {
+            continue;
+        }
+        if titles {
             lines.push(format!("**{}**", GROUP_TITLE[lang][group]));
         }
-        for item in &groups[group] {
+        for item in items {
             lines.push(format!("– {}", note_text(item, links)?));
         }
     }
     Ok(lines)
 }
 
-fn caption_for(info: &Info, notes: &[String]) -> Result<Rich> {
+fn caption_for<'a>(info: &Info, notes: impl IntoIterator<Item = &'a str>) -> Rich {
     let mut footer = Vec::new();
     if let Some(url) = info.diff_url() {
         footer.push(link("Full diff on GitHub", url));
@@ -290,31 +301,35 @@ fn caption_for(info: &Info, notes: &[String]) -> Result<Rich> {
     if info.beta {
         parts.push(Rich::plain(BETA_WARNING).wrap(Style::Italic));
     }
-    parts.push(markup(notes)?.wrap(Style::Quote));
+    parts.push(markup(notes).wrap(Style::Quote));
     parts.push(join(footer, "\n"));
-    Ok(join(parts, "\n\n"))
+    join(parts, "\n\n")
 }
 
-fn ends(lines: &[String], count: usize) -> Vec<String> {
-    let mut out = lines[..count].to_vec();
-    out.push("...".into());
-    out.extend_from_slice(&lines[lines.len() - count..]);
-    out
+fn ends(lines: &[String], count: usize) -> impl Iterator<Item = &str> {
+    lines[..count]
+        .iter()
+        .map(String::as_str)
+        .chain(["..."])
+        .chain(lines[lines.len() - count..].iter().map(String::as_str))
 }
 
 /// Caption under the apk, keeping the first and last lines until it fits the telegram limit.
 pub fn caption(info: &Info, notes: &[String]) -> Result<Rich> {
-    let full = caption_for(info, notes)?;
+    let full = caption_for(info, notes.iter().map(String::as_str));
     if length(&full.text) <= CAPTION_LIMIT {
         return Ok(full);
     }
     for count in (1..=notes.len() / 2).rev() {
-        let cut = caption_for(info, &ends(notes, count))?;
+        let cut = caption_for(info, ends(notes, count));
         if length(&cut.text) <= CAPTION_LIMIT {
             return Ok(cut);
         }
     }
-    caption_for(info, &[format!("Update {}", info.base)])
+    Ok(caption_for(
+        info,
+        [format!("Update {}", info.base).as_str()],
+    ))
 }
 
 pub struct MainPost {
@@ -341,9 +356,7 @@ pub fn main_post(
     } else {
         link("\u{200B}", cover)
     };
-    head = head
-        .push(Rich::plain("📡 "))
-        .push(bold(info.name()));
+    head = head.push(Rich::plain("📡 ")).push(bold(info.name()));
 
     let mut link_rows = Vec::new();
     let mut dl_row = vec![link("Download", download)];
@@ -360,43 +373,47 @@ pub fn main_post(
     link_rows.push(Rich::plain("• ").push(donate()));
     let links_block = join(link_rows, "\n");
 
-    let uk_body = markup(&compact_note_lines(notes, UK, true)?)?;
-    let en_body = markup(&compact_note_lines(notes, EN, false)?)?;
-    let uk_block = Rich::plain("🇺🇦 ").push(bold("UK:")).push(Rich::plain("\n")).push(uk_body);
-    let en_quoted = Rich::plain("🇺🇸 ")
-        .push(bold("EN:"))
+    let uk = compact_note_lines(notes, UK, NoteFormat::Telegram { links: true })?;
+    let en = compact_note_lines(notes, EN, NoteFormat::Telegram { links: false })?;
+    let uk_body = markup(uk.iter().map(String::as_str));
+    let en_body = markup(en.iter().map(String::as_str)).wrap(Style::Quote);
+    let uk_block = Rich::plain("🇺🇦 ")
+        .push(bold("UK:"))
         .push(Rich::plain("\n"))
-        .push(en_body.clone().wrap(Style::Quote));
+        .push(uk_body);
+    let en_header = Rich::plain("🇺🇸 ").push(bold("EN:")).push(Rich::plain("\n"));
 
     let credits = bold("Thanks to: ").push(Rich::plain(extract_credits(notes).join(", ")));
-    let tags = Rich::plain("#release · @entinyGram · @entinyGramChat");
+    let tags = "#release · @entinyGram · @entinyGramChat";
 
     let mut opening = vec![head, links_block];
     if !extra.is_empty() {
         opening.push(Rich::plain(extra));
     }
     opening.push(uk_block);
-    let closing = [credits, tags.clone()];
-
-    let collapsed = join(
-        opening.iter().cloned().chain([en_quoted]).chain(closing.iter().cloned()),
-        "\n\n",
-    );
-    if length(&collapsed.text) <= MESSAGE_LIMIT {
-        return Ok(MainPost { first: collapsed, reply: None });
+    let opening = join(opening, "\n\n");
+    let closing = join([credits, Rich::plain(tags)], "\n\n");
+    let size = [&opening, &en_header, &en_body, &closing]
+        .iter()
+        .map(|part| length(&part.text))
+        .sum::<usize>();
+    if size + 2 * length("\n\n") <= MESSAGE_LIMIT {
+        return Ok(MainPost {
+            first: join([opening, en_header.push(en_body), closing], "\n\n"),
+            reply: None,
+        });
     }
 
     let reply = Rich::plain("🇺🇸 ")
         .push(bold(format!("{} · EN", info.name())))
         .push(Rich::plain("\n\n"))
-        .push(en_body.wrap(Style::Quote));
+        .push(en_body);
     Ok(MainPost {
-        first: join(opening.into_iter().chain(closing), "\n\n"),
-        reply: Some(join([reply, tags], "\n\n")),
+        first: join([opening, closing], "\n\n"),
+        reply: Some(join([reply, Rich::plain(tags)], "\n\n")),
     })
 }
 
-#[derive(Clone)]
 pub struct Section {
     title: String,
     lines: Vec<String>,
@@ -447,10 +464,11 @@ pub fn rich_apks(files: &[String]) -> Vec<Apk> {
         .collect()
 }
 
-fn variant(file: &str) -> Result<String> {
-    let pattern = Regex::new(r"-(plugins-)?(arm64|armeabi-v7a)-")?;
-    let Some(found) = pattern.captures(file) else {
-        return Ok(file.to_owned());
+fn variant(file: &str) -> String {
+    static VARIANT: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"-(plugins-)?(arm64|armeabi-v7a)-").unwrap());
+    let Some(found) = VARIANT.captures(file) else {
+        return file.to_owned();
     };
     let arch = if &found[2] == "arm64" {
         "arm64"
@@ -462,25 +480,25 @@ fn variant(file: &str) -> Result<String> {
     } else {
         ""
     };
-    Ok(format!("{arch}{plugins}"))
+    format!("{arch}{plugins}")
 }
 
 fn escape(text: &str) -> String {
     text.replace('<', "&lt;").replace('>', "&gt;")
 }
 
-fn details(title: &str, sections: &[Section], open: bool) -> String {
+fn details(title: &str, sections: &[Section], open: bool, cut: Cut) -> String {
     let mut body = sections
         .iter()
-        .filter(|section| !section.lines.is_empty())
+        .filter(|section| matches!(cut, Cut::Everything) || !section.lines.is_empty())
         .map(|section| {
-            let lines = section
-                .lines
-                .iter()
+            let lines = cut
+                .lines(&section.lines)
+                .into_iter()
                 .map(|line| format!("- {}", escape(line)))
                 .collect::<Vec<_>>()
                 .join("\n");
-            format!("### {}\n{lines}", section.title)
+            format!("### {}\n{lines}", section.title.to_lowercase())
         })
         .collect::<Vec<_>>()
         .join("\n\n");
@@ -499,23 +517,12 @@ enum Cut {
 }
 
 impl Cut {
-    fn apply(self, sections: &[Section]) -> Vec<Section> {
-        sections
-            .iter()
-            .map(|section| {
-                let lines = match self {
-                    Cut::Ends(count) if section.lines.len() > count * 2 => {
-                        ends(&section.lines, count)
-                    }
-                    Cut::Everything => vec!["...".into()],
-                    _ => section.lines.clone(),
-                };
-                Section {
-                    title: section.title.clone(),
-                    lines,
-                }
-            })
-            .collect()
+    fn lines(self, lines: &[String]) -> Vec<&str> {
+        match self {
+            Cut::Ends(count) if lines.len() > count * 2 => ends(lines, count).collect(),
+            Cut::Everything => vec!["..."],
+            _ => lines.iter().map(String::as_str).collect(),
+        }
     }
 }
 
@@ -536,13 +543,16 @@ fn longest(groups: &[&[Section]]) -> usize {
         .unwrap_or(0)
 }
 
-fn markdown_donate(prefix: &str) -> String {
-    let links = DONATE
+fn donate_links() -> String {
+    DONATE
         .iter()
         .map(|(name, url)| format!("[{name}]({url})"))
         .collect::<Vec<_>>()
-        .join(" · ");
-    format!("{prefix}: {links}")
+        .join(" · ")
+}
+
+fn markdown_donate(prefix: &str) -> String {
+    format!("{prefix}: {}", donate_links())
 }
 
 fn rich_head(items: impl IntoIterator<Item = Option<String>>) -> String {
@@ -554,25 +564,24 @@ fn rich_head(items: impl IntoIterator<Item = Option<String>>) -> String {
         .join("\n")
 }
 
-fn rich_files(apks: &[Apk]) -> Result<String> {
-    Ok(apks
-        .iter()
+fn rich_files(apks: &[Apk]) -> String {
+    apks.iter()
         .map(|apk| {
-            Ok(format!(
+            format!(
                 "![](tg://document?id={} \"{}\")",
                 apk.id,
-                variant(&apk.file)?
-            ))
+                variant(&apk.file)
+            )
         })
-        .collect::<Result<Vec<_>>>()?
-        .join("\n"))
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
-fn blocks(items: &[String]) -> String {
+fn blocks(items: &[&str]) -> String {
     items
         .iter()
+        .copied()
         .filter(|item| !item.is_empty())
-        .cloned()
         .collect::<Vec<_>>()
         .join("\n\n")
 }
@@ -583,19 +592,21 @@ fn footer(tag: &str) -> String {
 
 pub fn rich_ci(info: &Info, sections: &[Section], apks: &[Apk]) -> Result<String> {
     let head = rich_head([
-        Some(markdown_donate("Donate")),
+        Some(markdown_donate("support")),
         info.diff_url()
-            .map(|url| format!("[Full diff on GitHub]({url})")),
+            .map(|url| format!("[full diff on GitHub]({url})")),
         info.beta.then(|| format!("*{BETA_WARNING}*")),
     ]);
-    let files = rich_files(apks)?;
+    let title = format!("##### {}", info.name());
+    let files = rich_files(apks);
+    let footer = footer(info.track_tag());
     Ok(fit(longest(&[sections]), |cut| {
         blocks(&[
-            format!("##### {}", info.name()),
-            head.clone(),
-            files.clone(),
-            details("What's new", &cut.apply(sections), true),
-            footer(info.track_tag()),
+            &title,
+            &head,
+            &files,
+            &details("what's new", sections, true, cut),
+            &footer,
         ])
     }))
 }
@@ -610,49 +621,32 @@ pub fn rich_main(
     let uk = rich_sections(notes, UK, true)?;
     let en = rich_sections(notes, EN, false)?;
     let head = rich_head([
-        Some(markdown_donate("Підтримати")),
+        Some(markdown_donate("підтримати")),
         info.diff_url()
-            .map(|url| format!("[Повний diff на GitHub]({url})")),
+            .map(|url| format!("[зміни на GitHub]({url})")),
         Some(format!("[{SITE_LABEL}]({})", site_url())),
     ]);
-    let files = rich_files(apks)?;
+    let cover = if cover {
+        "![](tg://photo?id=cover)"
+    } else {
+        ""
+    };
+    let title = format!("### {}", info.name());
+    let extra = escape(extra);
+    let files = rich_files(apks);
+    let footer = footer("#release");
     Ok(fit(longest(&[&uk, &en]), |cut| {
         blocks(&[
-            format!("##### {}", info.name()),
-            if cover {
-                "![](tg://photo?id=cover)".into()
-            } else {
-                String::new()
-            },
-            head.clone(),
-            escape(extra),
-            files.clone(),
-            details("Що нового", &cut.apply(&uk), true),
-            details("What's new", &cut.apply(&en), false),
-            footer("#release"),
+            cover,
+            &title,
+            &extra,
+            &files,
+            &head,
+            &details("що нового", &uk, true, cut),
+            &details("what's new", &en, false, cut),
+            &footer,
         ])
     }))
-}
-
-fn github_note_lines(sections: &Sections, lang: usize) -> Result<Vec<String>> {
-    let groups = &sections.0[lang];
-    let mut lines = Vec::new();
-    for (group, items) in groups.iter().enumerate() {
-        if items.is_empty() {
-            continue;
-        }
-        if group > 0 {
-            if !lines.is_empty() {
-                lines.push(String::new());
-            }
-            lines.push(format!("**{}:**", GROUP_TITLE[lang][group]));
-        }
-        for item in items {
-            let (clean, _) = strip_attribution(item);
-            lines.push(format!("- {}", note_text(clean, false)?));
-        }
-    }
-    Ok(lines)
 }
 
 pub fn github_release(info: &Info, notes: &Sections) -> Result<String> {
@@ -674,12 +668,9 @@ pub fn github_release(info: &Info, notes: &Sections) -> Result<String> {
         top_links.push(format!("<a href=\"{url}\">Full diff</a>"));
     }
     top_links.push(format!("<a href=\"{DONATE_URL}\">Support</a>"));
-    let links_bar = format!(
-        "<p align=\"center\">\n  {}\n</p>",
-        top_links.join(" ·\n  ")
-    );
+    let links_bar = format!("<p align=\"center\">\n  {}\n</p>", top_links.join(" ·\n  "));
 
-    let mut en_lines = github_note_lines(notes, EN)?;
+    let mut en_lines = compact_note_lines(notes, EN, NoteFormat::GitHub)?;
     if en_lines.is_empty() {
         let fallback = if !info.tag.is_empty() {
             format!("Release {}", info.tag)
@@ -690,7 +681,7 @@ pub fn github_release(info: &Info, notes: &Sections) -> Result<String> {
     }
     let en_section = format!("### What's New\n\n{}", en_lines.join("\n"));
 
-    let uk_lines = github_note_lines(notes, UK)?;
+    let uk_lines = compact_note_lines(notes, UK, NoteFormat::GitHub)?;
     let uk_section = if !uk_lines.is_empty() && uk_lines != en_lines {
         format!(
             "<details>\n<summary>Українською</summary>\n\n{}\n\n</details>",
@@ -715,11 +706,7 @@ pub fn github_release(info: &Info, notes: &Sections) -> Result<String> {
     ]
     .join("\n");
 
-    let donate_links = DONATE
-        .iter()
-        .map(|(name, url)| format!("[{name}]({url})"))
-        .collect::<Vec<_>>()
-        .join(" · ");
+    let donate_links = donate_links();
     let mut footer_lines = vec![
         format!("**Thanks to:** {}", extract_credits(notes).join(", ")),
         format!("**Support:** {donate_links}"),
@@ -731,13 +718,62 @@ pub fn github_release(info: &Info, notes: &Sections) -> Result<String> {
 
     Ok(format!(
         "{}\n",
-        blocks(&[banner, links_bar, en_section, uk_section, apk_guide, footer_block])
+        blocks(&[
+            &banner,
+            &links_bar,
+            &en_section,
+            &uk_section,
+            &apk_guide,
+            &footer_block
+        ])
     ))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn markup_preserves_utf16_offsets_across_lines() {
+        let rendered = markup(["🚀 **new**\n", " [link](tg://test) "]);
+        assert_eq!(rendered.text, "🚀 new\nlink");
+        let offsets: Vec<_> = rendered
+            .spans
+            .iter()
+            .map(|s| (s.offset, s.length))
+            .collect();
+        assert_eq!(offsets, [(3, 3), (7, 4)]);
+    }
+
+    #[test]
+    fn rich_release_keeps_both_files_and_update_sections() {
+        let info = Info {
+            base: "13.4.6".into(),
+            label: "release 2".into(),
+            beta: false,
+            repo: "entinyGram/android".into(),
+            tag: String::new(),
+            prev_tag: String::new(),
+        };
+        let mut notes = Sections::default();
+        notes.0[UK][0].push("Фото з архіву.".into());
+        notes.0[EN][0].push("Photos from the archive.".into());
+        let files = rich_apks(&[
+            "app-arm64-test.apk".into(),
+            "app-armeabi-v7a-test.apk".into(),
+        ]);
+        let main = rich_main(&info, &notes, &files, "", true).unwrap();
+        assert!(main.starts_with("![](tg://photo?id=cover)"));
+        assert!(main.contains("що нового"));
+        assert!(main.contains("what's new"));
+        let ci = rich_ci(&info, &rich_sections(&notes, EN, false).unwrap(), &files).unwrap();
+        for text in [main, ci] {
+            assert!(text.contains("tg://document?id=apk0"));
+            assert!(text.contains("tg://document?id=apk1"));
+            assert!(text.contains("<footer>#release"));
+            assert!(length(&text) <= RICH_LIMIT);
+        }
+    }
 
     #[test]
     fn main_post_renders_compact_exteragram_layout_and_extracts_credits() {
@@ -762,12 +798,30 @@ mod tests {
         let post = main_post(&info, &notes, "https://t.me/entinyGramCI/42", "", "").unwrap();
         assert!(post.reply.is_none());
         assert!(post.first.text.starts_with("📡 entinyGram 13.4.6 · release 1\n\n• Download · GitHub\n• Website · Full diff\n• Support ("));
-        assert!(post.first.text.contains("🇺🇦 UK:\n– Forward Pro отримав нове поле.\nВиправлено:\n– Виправлено жест «Назад»."));
-        assert!(post.first.text.contains("🇺🇸 EN:\n– Forward Pro editor grows with text.\nFixed:\n– Fixed Back gesture."));
-        assert!(post.first.text.contains("Thanks to: inugram, Forward Pro+ (@fox77e)"));
+        assert!(post.first.text.contains(
+            "🇺🇦 UK:\n– Forward Pro отримав нове поле.\nВиправлено:\n– Виправлено жест «Назад»."
+        ));
+        assert!(post.first.text.contains(
+            "🇺🇸 EN:\n– Forward Pro editor grows with text.\nFixed:\n– Fixed Back gesture."
+        ));
+        assert!(
+            post.first
+                .text
+                .contains("Thanks to: inugram, Forward Pro+ (@fox77e)")
+        );
         assert!(!post.first.text.contains("inspired by"));
-        assert!(post.first.spans.iter().any(|s| s.style == Style::Link("tg://entinySettings/forward-pro".into())));
-        assert!(post.first.spans.iter().any(|s| s.style == Style::Link("https://entiny.tech/changelog".into())));
+        assert!(
+            post.first
+                .spans
+                .iter()
+                .any(|s| s.style == Style::Link("tg://entinySettings/forward-pro".into()))
+        );
+        assert!(
+            post.first
+                .spans
+                .iter()
+                .any(|s| s.style == Style::Link("https://entiny.tech/changelog".into()))
+        );
         assert!(post.first.spans.iter().any(|s| s.style == Style::Quote));
     }
 
@@ -786,11 +840,14 @@ mod tests {
             "[Forward Pro](tg://entinySettings/forward-pro) повернувся. - *inspired by Forward Pro+ (@fox77e)*".into(),
         ];
         notes.0[EN][0] = vec![
-            "Forward Pro returns with chat categories. - *inspired by Forward Pro+ (@fox77e)*".into(),
+            "Forward Pro returns with chat categories. - *inspired by Forward Pro+ (@fox77e)*"
+                .into(),
         ];
 
         let md = github_release(&info, &notes).unwrap();
-        assert!(md.contains("https://raw.githubusercontent.com/entinyGram/android/main/assets/banner.svg"));
+        assert!(md.contains(
+            "https://raw.githubusercontent.com/entinyGram/android/main/assets/banner.svg"
+        ));
         assert!(md.contains("### What's New\n\n- Forward Pro returns with chat categories."));
         assert!(md.contains("<summary>Українською</summary>\n\n- Forward Pro повернувся."));
         assert!(!md.contains("tg://entinySettings"));

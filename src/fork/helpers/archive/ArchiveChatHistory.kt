@@ -391,8 +391,14 @@ object ArchiveChatHistory {
 
     private fun appendWithDiff(shown: List<EditEntry>, versions: MutableList<EditEntry>) {
         var added = emptyList<IntRange>()
-        shown.forEachIndexed { i, entry ->
-            val diff = shown.getOrNull(i + 1)?.let { diffRanges(entry.text, it.text) }
+        var tokens: List<Pair<String, IntRange>>? = null
+        for ((i, entry) in shown.withIndex()) {
+            val next = shown.getOrNull(i + 1)?.text
+            val diff = if (next == null || entry.text == next) null else {
+                val before = tokens ?: tokenize(entry.text)
+                tokens = tokenize(next)
+                diffRanges(before, tokens)
+            }
             versions.add(withDiff(entry, added, diff?.first.orEmpty()))
             added = diff?.second.orEmpty()
         }
@@ -406,11 +412,13 @@ object ArchiveChatHistory {
         return entry.copy(entities = merged)
     }
 
+    private fun tokenize(text: String) = TOKEN.findAll(text).map { it.value to it.range }.toList()
+
     // entiny: word-level LCS, returns char ranges removed from old and added to new
-    private fun diffRanges(old: String, new: String): Pair<List<IntRange>, List<IntRange>> {
-        if (old == new) return emptyList<IntRange>() to emptyList()
-        val before = TOKEN.findAll(old).map { it.value to it.range }.toList()
-        val after = TOKEN.findAll(new).map { it.value to it.range }.toList()
+    private fun diffRanges(
+        before: List<Pair<String, IntRange>>,
+        after: List<Pair<String, IntRange>>,
+    ): Pair<List<IntRange>, List<IntRange>> {
         val common = minOf(before.size, after.size)
         var start = 0
         while (start < common && before[start].first == after[start].first) start++

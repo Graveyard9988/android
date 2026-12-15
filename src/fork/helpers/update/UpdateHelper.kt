@@ -46,14 +46,16 @@ object UpdateHelper {
         )
     }
 
+    private val commitSuffix = Regex("-([0-9a-f]{7})$")
+
     @JvmStatic
     val stockVersionName by lazy {
-        packageInfo.versionName?.replace(Regex("-[0-9a-f]{7}$"), "") ?: ""
+        packageInfo.versionName?.replace(commitSuffix, "") ?: ""
     }
 
     @JvmStatic
     val commitSha: String? by lazy {
-        Regex("-([0-9a-f]{7})$").find(packageInfo.versionName ?: "")?.groupValues?.get(1)
+        commitSuffix.find(packageInfo.versionName ?: "")?.groupValues?.get(1)
     }
 
     fun getVersionInfoString(): String {
@@ -152,6 +154,8 @@ object UpdateHelper {
         if (pendingVer <= currentVersionCode()) clearPending()
     }
 
+    private fun isInvalidPeer(peerId: Long?): Boolean = peerId == null || peerId == 0L || peerId == Long.MAX_VALUE
+
     fun startDownload(account: Int) {
         val update = SharedConfig.pendingAppUpdate ?: return
         val doc = update.document ?: return
@@ -175,11 +179,11 @@ object UpdateHelper {
         mc.userNameResolver.resolve(USERNAME) { peerId ->
             AndroidUtilities.runOnUIThread {
                 if (!isPendingStart) return@runOnUIThread
-                if (peerId == null || peerId == 0L || peerId == Long.MAX_VALUE) {
+                if (isInvalidPeer(peerId)) {
                     stopPendingStart()
                     return@runOnUIThread
                 }
-                resolvedChannelId = -peerId
+                resolvedChannelId = -peerId!!
                 val req = TLRPC.TL_channels_getMessages().apply {
                     channel = mc.getInputChannel(-peerId)
                     id.add(messageId)
@@ -305,13 +309,13 @@ object UpdateHelper {
         inflight = true
         inflightSince = now
         MessagesController.getInstance(account).userNameResolver.resolve(USERNAME) { peerId ->
-            if (peerId == null || peerId == 0L || peerId == Long.MAX_VALUE) {
+            if (isInvalidPeer(peerId)) {
                 lastResolveFailureMs = System.currentTimeMillis()
                 finish(callback, CheckResult.Error("resolve failed"))
                 return@resolve
             }
             lastResolveFailureMs = 0L
-            resolvedChannelId = -peerId
+            resolvedChannelId = -peerId!!
             performSearch(account, peerId, callback)
         }
     }
@@ -488,32 +492,21 @@ object UpdateHelper {
         val (msg, info) = match
         val isBeta = isBetaPost(msg)
         val updateObj = applyUpdate(msg, info, currentVerCode, isBeta)
-        if (!isBeta && !hasOwnChangelog(msg, updateObj)) {
-            fetchChangelog(info, updateObj) {
-                finish(callback, CheckResult.Updated(updateObj))
-            }
-        } else {
-            finish(callback, CheckResult.Updated(updateObj))
-        }
+        withChangelog(msg, info, updateObj, isBeta) { finish(callback, CheckResult.Updated(updateObj)) }
     }
 
     @JvmStatic
     fun onNewMessage(msg: TLRPC.Message) {
-        if (!InuConfig.UPDATES_ENABLED.value) return
-        if (BuildConfig.INU_BUILD_TYPE == "debug") return
-        val channelId = resolvedChannelId
-        if (channelId == null) {
-            check(null)
-            return
-        }
+        if (!InuConfig.UPDATES_ENABLED.value || BuildConfig.INU_BUILD_TYPE == "debug") return
+        val channelId = resolvedChannelId ?: run { check(null); return }
         if (msg.peer_id?.channel_id != channelId) return
         if (msg.rich_message != null) {
             val account = UserConfig.selectedAccount
             AndroidUtilities.runOnUIThread {
                 if (msg.rich_message?.part == true) {
-                    loadRichMessage(account, msg.id) { full -> if (full != null) onNewRichMessage(full) }
+                    loadRichMessage(account, msg.id) { full -> if (full != null) handleLiveCandidate(full, postTags(full)) }
                 } else {
-                    onNewRichMessage(msg)
+                    handleLiveCandidate(msg, postTags(msg))
                 }
             }
             return
@@ -529,9 +522,7 @@ object UpdateHelper {
                     targetMsg = prevApk
                 }
             } else {
-                if (extractApkInfo(msg) != null) {
-                    lastAlbumApkMsg = msg
-                }
+                if (extractApkInfo(msg) != null) lastAlbumApkMsg = msg
                 val cached = lastAlbumCaption
                 if (cached != null && cached.groupedId == msg.grouped_id) {
                     msg.message = cached.message
@@ -540,20 +531,10 @@ object UpdateHelper {
             }
         }
         val text = targetMsg.message ?: return
-        val isBeta = text.contains("#prerelease")
-        if (isBeta) {
-            if (!InuConfig.UPDATES_INCLUDE_BETA.value) return
-        } else if (!text.contains("#release")) {
-            return
-        }
-        val info = extractApkInfo(targetMsg) ?: return
-        val currentVerCode = currentVersionCode()
-        if (info.verCode <= currentVerCode) return
-        AndroidUtilities.runOnUIThread { publishLiveUpdate(targetMsg, info, currentVerCode, isBeta) }
+        handleLiveCandidate(targetMsg, text, postToUi = true)
     }
 
-    private fun onNewRichMessage(msg: TLRPC.Message) {
-        val tags = postTags(msg)
+    private fun handleLiveCandidate(msg: TLRPC.Message, tags: String, postToUi: Boolean = false) {
         val isBeta = tags.contains("#prerelease")
         if (isBeta) {
             if (!InuConfig.UPDATES_INCLUDE_BETA.value) return
@@ -563,20 +544,27 @@ object UpdateHelper {
         val info = extractApkInfo(msg) ?: return
         val currentVerCode = currentVersionCode()
         if (info.verCode <= currentVerCode) return
-        publishLiveUpdate(msg, info, currentVerCode, isBeta)
+        if (postToUi) AndroidUtilities.runOnUIThread { publishLiveUpdate(msg, info, currentVerCode, isBeta) }
+        else publishLiveUpdate(msg, info, currentVerCode, isBeta)
     }
 
     private fun publishLiveUpdate(msg: TLRPC.Message, info: ApkInfo, currentVerCode: Int, isBeta: Boolean) {
         val updateObj = applyUpdate(msg, info, currentVerCode, isBeta)
-        if (!isBeta && !hasOwnChangelog(msg, updateObj)) {
-            fetchChangelog(info, updateObj) {
-                revealPendingUpdate()
-                InuConfig.UPDATE_LAST_CHECK_MS.value = System.currentTimeMillis()
-            }
-        } else {
+        withChangelog(msg, info, updateObj, isBeta) {
             revealPendingUpdate()
             InuConfig.UPDATE_LAST_CHECK_MS.value = System.currentTimeMillis()
         }
+    }
+
+    private fun withChangelog(
+        msg: TLRPC.Message,
+        info: ApkInfo,
+        updateObj: TLRPC.TL_help_appUpdate,
+        isBeta: Boolean,
+        onDone: () -> Unit,
+    ) {
+        if (!isBeta && !hasOwnChangelog(msg, updateObj)) fetchChangelog(info, updateObj, onDone)
+        else onDone()
     }
 
     private fun hasOwnChangelog(msg: TLRPC.Message, updateObj: TLRPC.TL_help_appUpdate): Boolean =

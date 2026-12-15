@@ -67,41 +67,38 @@ class InuSettingsHeader(context: Context, private val showText: Boolean = true) 
         addView(icon, LayoutHelper.createLinear(56, 56))
 
         // entiny: the about page shows only the icon; name and version stay on the main settings header
-        if (!showText) {
-            updateColors()
-            return
-        }
-
-        val texts = LinearLayout(context).apply {
-            orientation = VERTICAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        texts.addView(
-            title,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-        )
-        texts.addView(
-            subtitle,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                topMargin = AndroidUtilities.dp(2f)
-            }
-        )
-        addView(
-            texts,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                marginStart = AndroidUtilities.dp(14f)
+        if (showText) {
+            val texts = LinearLayout(context).apply {
+                orientation = VERTICAL
                 gravity = Gravity.CENTER_VERTICAL
             }
-        )
+            texts.addView(
+                title,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+            )
+            texts.addView(
+                subtitle,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    topMargin = AndroidUtilities.dp(2f)
+                }
+            )
+            addView(
+                texts,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    marginStart = AndroidUtilities.dp(14f)
+                    gravity = Gravity.CENTER_VERTICAL
+                }
+            )
+        }
         updateColors()
     }
 
