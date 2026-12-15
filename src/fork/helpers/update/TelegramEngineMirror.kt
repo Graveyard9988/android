@@ -15,6 +15,8 @@ import java.io.IOException
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 
+private val CATALOG_TAG = Regex("#eg[0-9a-f]{40}")
+
 internal class TelegramEngineMirror {
     private val account = UserConfig.selectedAccount
     private val user = UserConfig.getInstance(account).clientUserId
@@ -92,10 +94,9 @@ internal class TelegramEngineMirror {
                 limit = 50
             }
         }
-        val tag = Regex("#eg[0-9a-f]{40}")
         for (post in posts.sortedByDescending { it.id }) {
             val lines = post.message?.lines() ?: continue
-            if ((lines.size != 5 && lines.size != 7) || !lines[0].matches(tag)) continue
+            if ((lines.size != 5 && lines.size != 7) || !lines[0].matches(CATALOG_TAG)) continue
             val offset = when (abi) {
                 "arm64-v8a" -> 3
                 "armeabi-v7a" -> if (lines.size == 7) 5 else continue

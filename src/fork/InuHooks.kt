@@ -6,7 +6,6 @@ import android.os.Build
 import android.view.WindowManager
 import desu.inugram.helpers.CrashReporter
 import desu.inugram.helpers.LoginHelper
-import desu.inugram.helpers.ProxyVpnHelper
 import desu.inugram.helpers.SafeModeHelper
 import desu.inugram.helpers.ShortcutHelper
 import desu.inugram.helpers.SplashScreenHelper
@@ -237,7 +236,6 @@ object InuHooks {
         AndroidUtilities.inu_applyTabletMode(InuConfig.TABLET_MODE.value)
         SafeModeHelper.init(context)
         CrashReporter.collectNativeExit(context)
-        desu.inugram.helpers.proxy.CensorshipHelper.init()
     }
 
     /**
@@ -262,7 +260,6 @@ object InuHooks {
         }
         Utilities.globalQueue.postRunnable {
             CloudSettingsHelper.syncAutoSyncListener()
-            ProxyVpnHelper.init(context)
             if (InuConfig.STRIP_TRACKING_PARAMS_ON_OPEN.value || InuConfig.STRIP_TRACKING_PARAMS_ON_PASTE.value) {
                 UrlCleanerHelper.preload()
             }
@@ -420,7 +417,6 @@ object InuHooks {
         CrashReporter.maybeShowReportSheet(launchActivity)
         desu.inugram.helpers.accounts.BotAccountHelper.ensurePolling()
         desu.inugram.helpers.LogsHelper.trimIfNeeded()
-        ProxyVpnHelper.reconcile()
         DrawerHelper.refreshUpdateState()
         desu.inugram.helpers.security.GhostHelper.syncPresence(org.telegram.messenger.UserConfig.selectedAccount)
         // #if PLUGINS

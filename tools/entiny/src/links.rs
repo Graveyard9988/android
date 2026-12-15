@@ -61,7 +61,8 @@ fn link_target(path: &Path) -> Result<PathBuf> {
     let plain = text
         .strip_prefix(r"\\?\")
         .or_else(|| text.strip_prefix(r"\??\"))
-        .map_or(raw.clone(), PathBuf::from);
+        .map(PathBuf::from)
+        .unwrap_or(raw);
     Ok(normalize(
         &path.parent().unwrap_or(Path::new("")).join(plain),
     ))
@@ -99,7 +100,7 @@ pub fn remove_link(path: &Path) -> Result<()> {
 }
 
 #[cfg(windows)]
-fn symlink(target: &Path, link: &Path, directory: bool) -> std::io::Result<()> {
+pub(crate) fn symlink(target: &Path, link: &Path, directory: bool) -> std::io::Result<()> {
     if directory {
         std::os::windows::fs::symlink_dir(target, link)
     } else {
@@ -108,7 +109,7 @@ fn symlink(target: &Path, link: &Path, directory: bool) -> std::io::Result<()> {
 }
 
 #[cfg(unix)]
-fn symlink(target: &Path, link: &Path, _directory: bool) -> std::io::Result<()> {
+pub(crate) fn symlink(target: &Path, link: &Path, _directory: bool) -> std::io::Result<()> {
     std::os::unix::fs::symlink(target, link)
 }
 

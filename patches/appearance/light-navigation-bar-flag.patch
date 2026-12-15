@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-index 82bba9dc55..f103ef883f 100644
+index cce7e7c3ff..dd35ee8644 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-@@ -5516,6 +5516,12 @@ public class AndroidUtilities {
+@@ -5515,6 +5515,12 @@ public class AndroidUtilities {
      public static void setLightNavigationBar(View view, boolean enable) {
          if (view != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
              changeSetSystemUiVisibility(view, View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR, enable);

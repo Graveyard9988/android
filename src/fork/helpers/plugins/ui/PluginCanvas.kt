@@ -1,55 +1,37 @@
 package desu.inugram.helpers.plugins.ui
 
-import desu.inugram.helpers.plugins.SessionResource
-import desu.inugram.core.plugins.PluginRefusal
-import desu.inugram.core.plugins.PluginWire.refuse
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.BlendMode
 import android.graphics.Canvas
-import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
-import android.graphics.RadialGradient
 import android.graphics.Rect
 import android.graphics.RectF
-import android.graphics.Shader
-import android.graphics.SweepGradient
 import android.graphics.Typeface
 import android.os.Build
+import desu.inugram.core.plugins.PluginRefusal
 import desu.inugram.core.plugins.PluginWire
+import desu.inugram.core.plugins.PluginWire.refuse
 import desu.inugram.helpers.font.FontId
 import desu.inugram.helpers.font.FontLibrary
 import desu.inugram.helpers.plugins.CanvasListener
 import desu.inugram.helpers.plugins.EngineDispatch
 import desu.inugram.helpers.plugins.PluginSession
 import desu.inugram.helpers.plugins.QuickJs
+import desu.inugram.helpers.plugins.SessionResource
 import desu.inugram.helpers.plugins.io.PluginBlobs
+import desu.inugram.helpers.plugins.ui.PluginCanvasCodec.Reader
 import java.io.File
 import java.util.ArrayDeque
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
 import java.util.concurrent.ThreadFactory
 import org.json.JSONArray
 import org.json.JSONObject
 
-/**
- * Rust validates api rules before sending a buffer. Each command carries its own transform and paint;
- * no drawing state is shared between commands.
- *
- * Composites other than `source-over` use `saveLayer`. Refused: separable blend modes below API 29,
- * non-concentric radial gradients (no two-point conical shader), and patterns not repeating both ways
- * below API 31 (`TileMode.DECAL`; `CLAMP` would smear edges).
- *
- * Bitmap encode/decode and font reads run on [work] and settle on the plugin queue.
- */
 object PluginCanvas : SessionResource {
-    // keep in sync with rust `canvas::OP_*`
     const val OP_CREATE = 0
     const val OP_DESTROY = 1
     const val OP_REPLAY = 2
@@ -70,9 +52,6 @@ object PluginCanvas : SessionResource {
     const val OP_ANIMATION_NEXT = 17
     const val OP_LIST_FONTS = 18
 
-    private const val FIELD = '\u001e'
-    private const val ITEM = '\u001f'
-
     private const val CMD_SAVE = 0
     private const val CMD_RESTORE = 1
     private const val CMD_RESET = 2
@@ -83,14 +62,11 @@ object PluginCanvas : SessionResource {
     private const val CMD_TEXT = 7
     private const val CMD_IMAGE = 8
 
-    private const val STYLE_COLOR = 0
-    private const val STYLE_LINEAR = 1
-    private const val STYLE_RADIAL = 2
-
     internal const val MAX_DECODED_PIXELS = 16_000_000L
     internal const val MAX_FRAME_SIDE = 2048
 
-    /** bounds-first decode with a pixel budget so a plugin asset cannot blow up the bitmap allocator */
+    private const val ENCODED_DIR = "canvas"
+
     internal fun decodeBounded(path: String): Bitmap {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(path, bounds)
@@ -101,16 +77,8 @@ object PluginCanvas : SessionResource {
         return BitmapFactory.decodeFile(path, opts)
             ?: throw IllegalArgumentException("this is not an image the device can decode")
     }
-    private const val STYLE_CONIC = 3
-    private const val STYLE_PATTERN = 4
 
-    private const val SOURCE_IMAGE = 0
-    private const val SOURCE_CANVAS = 1
-
-    private const val ENCODED_DIR = "canvas"
-
-    /** `shadowBlur` is twice the gaussian sigma; `BlurMaskFilter` uses `sigma = radius * 0.57735 + 0.5` */
-    private const val BLUR_SIGMA_PER_RADIUS = 0.57735f
+    internal fun decodeTable(strings: String): List<String> = PluginCanvasCodec.decodeTable(strings)
 
     private val work by lazy {
         Executors.newFixedThreadPool(2, ThreadFactory { r ->
@@ -120,7 +88,6 @@ object PluginCanvas : SessionResource {
 
     fun listenerFor(session: PluginSession): CanvasListener = Session(session)
 
-    /** every bitmap it holds is native memory */
     override fun detach(session: PluginSession) {
         (session.engine.listener?.canvas as? Session)?.close()
     }
@@ -138,21 +105,25 @@ object PluginCanvas : SessionResource {
         private val animations = HashMap<Long, PluginAnimationDecoder>()
         private val encoders = HashMap<Long, Pipeline>()
 
-        /**
-         * `addFrame` resolves when the encoder has room, not when the frame is done, so decode, draw and encode
-         * overlap. A failed frame fails the plugin's next encoder call, since its own promise may be gone.
-         */
         private class Pipeline(val encoder: PluginVideoEncoder) {
             var inFlight = 0
             val waiting = ArrayDeque<Long>()
             var failure: String? = null
         }
+
         private val fonts = HashMap<String, Typeface>()
         private val typefaces = HashMap<String, Typeface>()
         private var typefaceRoster = FontLibrary.rosterGeneration
         private val scratch = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val scratchDrawPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val scratchLayerPaint = Paint()
+        private val scratchImagePaint = Paint(Paint.FILTER_BITMAP_FLAG)
+        private val clearPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }
+        private val scratchSrcRect = Rect()
+        private val scratchDstRect = RectF()
         private val scratchBounds = Rect()
         private val scratchMetrics = Paint.FontMetrics()
+        private val scratchConicMatrix = Matrix()
         private var nextFile = 0L
 
         private class Surface(val bitmap: Bitmap) {
@@ -168,40 +139,44 @@ object PluginCanvas : SessionResource {
         }
 
         private fun run(op: Int, id: Long, arg: String, bytes: ByteArray?): String {
-            val reader = Reader(bytes ?: NO_BYTES, arg)
             return when (op) {
-            OP_CAPABILITIES -> """J{"blend":${Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q}}"""
-            OP_CREATE -> create(id, reader)
-            OP_DESTROY -> {
-                onHost { destroy(id) }
-                ""
-            }
-            OP_REPLAY -> replay(id, reader)
-            OP_MEASURE -> measure(reader)
-            OP_AVERAGE -> average(id, reader)
-            OP_ENCODE -> encode(id, reader)
-            OP_DECODE -> decode(id, reader)
-            OP_RELEASE_IMAGE -> {
-                onHost { releaseImage(id) }
-                ""
-            }
-            OP_LOAD_FONT -> loadFont(reader)
-            OP_LIST_FONTS -> listFonts(reader)
-            OP_DECODE_ANIMATION -> decodeAnimation(id, reader)
-            OP_ANIMATION_FRAME -> animationFrame(id, reader)
-            OP_ANIMATION_NEXT -> animationNext(id, reader)
-            OP_RELEASE_ANIMATION -> {
-                onHost { releaseAnimation(id) }
-                ""
-            }
-            OP_ENCODER_CREATE -> createEncoder(id, reader)
-            OP_ENCODER_FRAME -> encoderFrame(id, reader)
-            OP_ENCODER_FINISH -> encoderFinish(id, reader)
-            OP_ENCODER_DESTROY -> {
-                onHost { releaseEncoder(id) }
-                ""
-            }
-            else -> PluginWire.encodePluginError("invalid-argument", "canvas: unknown op $op")
+                OP_CAPABILITIES -> """J{"blend":${Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q}}"""
+                OP_DESTROY -> {
+                    onHost { destroy(id) }
+                    ""
+                }
+                OP_RELEASE_IMAGE -> {
+                    onHost { releaseImage(id) }
+                    ""
+                }
+                OP_RELEASE_ANIMATION -> {
+                    onHost { releaseAnimation(id) }
+                    ""
+                }
+                OP_ENCODER_DESTROY -> {
+                    onHost { releaseEncoder(id) }
+                    ""
+                }
+                else -> {
+                    val reader = Reader(bytes ?: PluginCanvasCodec.NO_BYTES, arg)
+                    when (op) {
+                        OP_CREATE -> create(id, reader)
+                        OP_REPLAY -> replay(id, reader)
+                        OP_MEASURE -> measure(reader)
+                        OP_AVERAGE -> average(id, reader)
+                        OP_ENCODE -> encode(id, reader)
+                        OP_DECODE -> decode(id, reader)
+                        OP_LOAD_FONT -> loadFont(reader)
+                        OP_LIST_FONTS -> listFonts(reader)
+                        OP_DECODE_ANIMATION -> decodeAnimation(id, reader)
+                        OP_ANIMATION_FRAME -> animationFrame(id, reader)
+                        OP_ANIMATION_NEXT -> animationNext(id, reader)
+                        OP_ENCODER_CREATE -> createEncoder(id, reader)
+                        OP_ENCODER_FRAME -> encoderFrame(id, reader)
+                        OP_ENCODER_FINISH -> encoderFinish(id, reader)
+                        else -> PluginWire.encodePluginError("invalid-argument", "canvas: unknown op $op")
+                    }
+                }
             }
         }
 
@@ -244,7 +219,6 @@ object PluginCanvas : SessionResource {
             while (reader.has()) {
                 when (val command = reader.u8()) {
                     CMD_SAVE -> surface.canvas.save()
-                    // a buffer replays in pieces, so a restore may pair with an earlier save; `restoreToCount(1)` is the reset floor
                     CMD_RESTORE -> if (surface.canvas.saveCount > 1) surface.canvas.restore()
                     CMD_RESET -> {
                         surface.canvas.restoreToCount(1)
@@ -266,8 +240,6 @@ object PluginCanvas : SessionResource {
             val matrix = reader.matrix()
             val rule = reader.u8()
             val path = reader.path(rule)
-            // a clip belongs to the plugin's own `save()`, so no save of ours around it. The matrix is identity
-            // between commands, so this sets it rather than unwinding.
             canvas.concat(matrix)
             canvas.clipPath(path)
             canvas.setMatrix(null)
@@ -286,11 +258,9 @@ object PluginCanvas : SessionResource {
         private fun clear(canvas: Canvas, reader: Reader) {
             val matrix = reader.matrix()
             val path = reader.path(0)
-            val brush = Paint(Paint.ANTI_ALIAS_FLAG)
-            brush.xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
             canvas.save()
             canvas.concat(matrix)
-            canvas.drawPath(path, brush)
+            canvas.drawPath(path, clearPaint)
             canvas.restore()
         }
 
@@ -314,11 +284,10 @@ object PluginCanvas : SessionResource {
                 3, 1 -> Paint.Align.RIGHT
                 else -> Paint.Align.CENTER
             }
-            val dy = baselineOffset(brush, baseline)
+            val dy = PluginCanvasCodec.baselineOffset(brush, scratchMetrics, baseline)
             val width = brush.measureText(body)
             drawComposited(canvas, matrix, paint.composite) {
                 if (maxWidth > 0f && width > maxWidth) {
-                    // the spec condenses rather than clipping, about the alignment point
                     it.save()
                     it.scale(maxWidth / width, 1f, x, y)
                     it.drawText(body, x, y + dy, brush)
@@ -334,30 +303,32 @@ object PluginCanvas : SessionResource {
             val paint = reader.paint()
             val kind = reader.u8()
             val id = reader.i64()
-            val src = RectF(reader.f(), reader.f(), 0f, 0f)
-            src.right = src.left + reader.f()
-            src.bottom = src.top + reader.f()
-            val dst = RectF(reader.f(), reader.f(), 0f, 0f)
-            dst.right = dst.left + reader.f()
-            dst.bottom = dst.top + reader.f()
+            val srcLeft = reader.f()
+            val srcTop = reader.f()
+            val srcRight = srcLeft + reader.f()
+            val srcBottom = srcTop + reader.f()
+            val dstLeft = reader.f()
+            val dstTop = reader.f()
+            scratchDstRect.set(dstLeft, dstTop, dstLeft + reader.f(), dstTop + reader.f())
 
             val bitmap = when (kind) {
-                SOURCE_IMAGE -> getImage(id)
-                SOURCE_CANVAS -> getSurface(id).bitmap
+                PluginCanvasCodec.SOURCE_IMAGE -> getImage(id)
+                PluginCanvasCodec.SOURCE_CANVAS -> getSurface(id).bitmap
                 else -> refuse("internal", "canvas: unknown image source")
             }
-            // drawing a canvas onto itself would read and write the same pixels
+            // entiny: drawing a canvas onto itself would read and write the same pixels
             val source = if (bitmap === getCanvasBitmap(canvas)) bitmap.copy(bitmap.config ?: Bitmap.Config.ARGB_8888, false) else bitmap
-            val brush = Paint(Paint.FILTER_BITMAP_FLAG)
-            brush.alpha = (paint.alpha * 255f).toInt().coerceIn(0, 255)
-            applyShadow(brush, paint)
-            val srcRect = Rect(
-                src.left.toInt().coerceIn(0, source.width),
-                src.top.toInt().coerceIn(0, source.height),
-                src.right.toInt().coerceIn(0, source.width),
-                src.bottom.toInt().coerceIn(0, source.height),
+            scratchImagePaint.reset()
+            scratchImagePaint.isFilterBitmap = true
+            scratchImagePaint.alpha = (paint.alpha * 255f).toInt().coerceIn(0, 255)
+            PluginCanvasCodec.applyShadow(scratchImagePaint, paint)
+            scratchSrcRect.set(
+                srcLeft.toInt().coerceIn(0, source.width),
+                srcTop.toInt().coerceIn(0, source.height),
+                srcRight.toInt().coerceIn(0, source.width),
+                srcBottom.toInt().coerceIn(0, source.height),
             )
-            drawComposited(canvas, matrix, paint.composite) { it.drawBitmap(source, srcRect, dst, brush) }
+            drawComposited(canvas, matrix, paint.composite) { it.drawBitmap(source, scratchSrcRect, scratchDstRect, scratchImagePaint) }
             if (source !== bitmap) source.recycle()
         }
 
@@ -367,9 +338,9 @@ object PluginCanvas : SessionResource {
         private fun drawComposited(canvas: Canvas, matrix: Matrix, composite: Int, draw: (Canvas) -> Unit) {
             canvas.save()
             if (composite != 0) {
-                val layer = Paint()
-                applyBlend(layer, composite)
-                canvas.saveLayer(null, layer)
+                scratchLayerPaint.reset()
+                PluginCanvasCodec.applyBlend(scratchLayerPaint, composite)
+                canvas.saveLayer(null, scratchLayerPaint)
                 canvas.concat(matrix)
                 draw(canvas)
                 canvas.restore()
@@ -380,117 +351,13 @@ object PluginCanvas : SessionResource {
             canvas.restore()
         }
 
-        private fun buildPaint(spec: PaintSpec, stroke: StrokeSpec?): Paint {
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-            when (spec.style) {
-                STYLE_COLOR -> paint.color = spec.color
-                else -> paint.shader = buildShader(spec)
+        private fun buildPaint(spec: PluginCanvasCodec.PaintSpec, stroke: PluginCanvasCodec.StrokeSpec?): Paint =
+            PluginCanvasCodec.buildPaint(scratchDrawPaint, spec, stroke, scratchConicMatrix) { source, id ->
+                if (source == PluginCanvasCodec.SOURCE_IMAGE) getImage(id) else getSurface(id).bitmap
             }
-            paint.alpha = ((if (spec.style == STYLE_COLOR) (spec.color ushr 24) and 0xff else 255) * spec.alpha)
-                .toInt()
-                .coerceIn(0, 255)
-            applyShadow(paint, spec)
-            if (stroke != null) {
-                paint.style = Paint.Style.STROKE
-                paint.strokeWidth = stroke.width
-                paint.strokeCap = when (stroke.cap) {
-                    1 -> Paint.Cap.ROUND
-                    2 -> Paint.Cap.SQUARE
-                    else -> Paint.Cap.BUTT
-                }
-                paint.strokeJoin = when (stroke.join) {
-                    0 -> Paint.Join.ROUND
-                    1 -> Paint.Join.BEVEL
-                    else -> Paint.Join.MITER
-                }
-                paint.strokeMiter = stroke.miter
-                if (stroke.dash.isNotEmpty() && stroke.dash.any { it > 0f }) {
-                    paint.pathEffect = android.graphics.DashPathEffect(stroke.dash, stroke.dashOffset)
-                }
-            } else {
-                paint.style = Paint.Style.FILL
-            }
-            return paint
-        }
-
-        private fun applyShadow(paint: Paint, spec: PaintSpec) {
-            if (spec.shadowColor ushr 24 == 0) return
-            if (spec.shadowBlur <= 0f && spec.shadowDx == 0f && spec.shadowDy == 0f) return
-            val radius = (spec.shadowBlur / 2f) / BLUR_SIGMA_PER_RADIUS
-            paint.setShadowLayer(radius.coerceAtLeast(0.01f), spec.shadowDx, spec.shadowDy, spec.shadowColor)
-        }
-
-        private fun applyBlend(paint: Paint, composite: Int) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                paint.blendMode = BLEND_MODES[composite]
-                return
-            }
-            val mode = PORTER_DUFF[composite]
-                ?: refuse("unsupported", "canvas: this blend mode needs android 10 or newer")
-            paint.xfermode = PorterDuffXfermode(mode)
-        }
-
-        private fun buildShader(spec: PaintSpec): Shader = when (spec.style) {
-            STYLE_LINEAR -> {
-                val (colors, stops) = expandStops(spec)
-                LinearGradient(spec.coords[0], spec.coords[1], spec.coords[2], spec.coords[3], colors, stops, Shader.TileMode.CLAMP)
-            }
-            STYLE_RADIAL -> radialShader(spec)
-            STYLE_CONIC -> {
-                val (colors, stops) = expandStops(spec)
-                val shader = SweepGradient(spec.coords[1], spec.coords[2], colors, stops)
-                val rotation = Matrix()
-                rotation.setRotate(Math.toDegrees(spec.coords[0].toDouble()).toFloat(), spec.coords[1], spec.coords[2])
-                shader.setLocalMatrix(rotation)
-                shader
-            }
-            else -> patternShader(spec)
-        }
-
-        /** inner radius folds into stop positions, which is exact for concentric circles only */
-        private fun radialShader(spec: PaintSpec): Shader {
-            val (x0, y0, r0) = Triple(spec.coords[0], spec.coords[1], spec.coords[2])
-            val (x1, y1, r1) = Triple(spec.coords[3], spec.coords[4], spec.coords[5])
-            if (x0 != x1 || y0 != y1) {
-                refuse("unsupported", "canvas: a radial gradient whose circles are not concentric has no equivalent here")
-            }
-            if (r1 <= 0f) refuse("invalid-argument", "canvas: a radial gradient needs an outer radius")
-            val (colors, stops) = expandStops(spec)
-            val mapped = FloatArray(stops.size) { (r0 + stops[it] * (r1 - r0)) / r1 }
-            return RadialGradient(x1, y1, r1, colors, mapped, Shader.TileMode.CLAMP)
-        }
-
-        private fun patternShader(spec: PaintSpec): Shader {
-            val bitmap = when (spec.patternSource) {
-                SOURCE_IMAGE -> getImage(spec.patternId)
-                else -> getSurface(spec.patternId).bitmap
-            }
-            val decal = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                Shader.TileMode.DECAL
-            } else if (spec.repeat == 0) {
-                Shader.TileMode.CLAMP
-            } else {
-                refuse("unsupported", "canvas: a pattern that does not repeat in both directions needs android 12 or newer")
-            }
-            val tileX = if (spec.repeat == 0 || spec.repeat == 1) Shader.TileMode.REPEAT else decal
-            val tileY = if (spec.repeat == 0 || spec.repeat == 2) Shader.TileMode.REPEAT else decal
-            val shader = android.graphics.BitmapShader(bitmap, tileX, tileY)
-            shader.setLocalMatrix(spec.patternMatrix)
-            return shader
-        }
-
-        /** the platform needs at least two stops: none paints nothing, one paints flat */
-        private fun expandStops(spec: PaintSpec): Pair<IntArray, FloatArray> = when (spec.stops.size) {
-            0 -> Pair(intArrayOf(0, 0), floatArrayOf(0f, 1f))
-            1 -> Pair(intArrayOf(spec.stops[0].second, spec.stops[0].second), floatArrayOf(0f, 1f))
-            else -> Pair(
-                IntArray(spec.stops.size) { spec.stops[it].second },
-                FloatArray(spec.stops.size) { spec.stops[it].first },
-            )
-        }
 
         private fun applyFont(paint: Paint, wire: String) {
-            val sizeEnd = wire.indexOf(FIELD)
+            val sizeEnd = wire.indexOf(PluginCanvasCodec.FIELD)
             if (sizeEnd < 0) {
                 paint.textSize = 10f
                 paint.isFakeBoldText = false
@@ -503,12 +370,11 @@ object PluginCanvas : SessionResource {
                 typefaces.clear()
                 typefaceRoster = FontLibrary.rosterGeneration
             }
-            // resolving reaches the font roster, whose names go through localized strings
             paint.typeface = typefaces.getOrPut(wire.substring(sizeEnd + 1)) {
-                val fields = wire.split(FIELD)
+                val fields = wire.split(PluginCanvasCodec.FIELD)
                 val weight = fields.getOrNull(1)?.toIntOrNull() ?: 400
                 val italic = fields.getOrNull(2) == "1"
-                val families = fields.getOrNull(4)?.split(ITEM).orEmpty().filter { it.isNotEmpty() }
+                val families = fields.getOrNull(4)?.split(PluginCanvasCodec.ITEM).orEmpty().filter { it.isNotEmpty() }
                 typefaceFor(families, weight, italic)
             }
         }
@@ -516,40 +382,14 @@ object PluginCanvas : SessionResource {
         private fun typefaceFor(families: List<String>, weight: Int, italic: Boolean): Typeface {
             for (family in families) {
                 fonts.entries.firstOrNull { it.key.equals(family, ignoreCase = true) }?.value?.let {
-                    return createStyledTypeface(it, weight, italic)
+                    return PluginCanvasCodec.createStyledTypeface(it, weight, italic)
                 }
                 FontLibrary.getTypefaceByName(family, weight, italic)?.let { return it }
-                // `Typeface.create` falls back to the default for an unknown family
                 Typeface.create(family, Typeface.NORMAL).takeIf { it != Typeface.DEFAULT }?.let {
-                    return createStyledTypeface(it, weight, italic)
+                    return PluginCanvasCodec.createStyledTypeface(it, weight, italic)
                 }
             }
-            return createStyledTypeface(Typeface.DEFAULT, weight, italic)
-        }
-
-        private fun createStyledTypeface(base: Typeface, weight: Int, italic: Boolean): Typeface {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                return Typeface.create(base, weight.coerceIn(1, 1000), italic)
-            }
-            val style = when {
-                weight >= 600 && italic -> Typeface.BOLD_ITALIC
-                weight >= 600 -> Typeface.BOLD
-                italic -> Typeface.ITALIC
-                else -> Typeface.NORMAL
-            }
-            return Typeface.create(base, style)
-        }
-
-        private fun baselineOffset(paint: Paint, baseline: Int): Float {
-            val metrics = scratchMetrics
-            paint.getFontMetrics(metrics)
-            return when (baseline) {
-                0 -> -metrics.top
-                1 -> -metrics.ascent * 0.8f
-                2 -> -(metrics.ascent + metrics.descent) / 2f
-                4, 5 -> -metrics.bottom
-                else -> 0f
-            }
+            return PluginCanvasCodec.createStyledTypeface(Typeface.DEFAULT, weight, italic)
         }
 
         private fun measure(reader: Reader): String {
@@ -581,11 +421,10 @@ object PluginCanvas : SessionResource {
 
         private fun average(id: Long, reader: Reader): String {
             val surface = getSurface(id)
-            val parts = FloatArray(4) { reader.f() }
-            var left = parts[0]
-            var top = parts[1]
-            var right = parts[0] + parts[2]
-            var bottom = parts[1] + parts[3]
+            var left = reader.f()
+            var top = reader.f()
+            var right = left + reader.f()
+            var bottom = top + reader.f()
             if (right < left) { val t = left; left = right; right = t }
             if (bottom < top) { val t = top; top = bottom; bottom = t }
             val x = left.toInt().coerceIn(0, surface.bitmap.width)
@@ -604,7 +443,6 @@ object PluginCanvas : SessionResource {
             for (pixel in pixels) {
                 val a = (pixel ushr 24) and 0xff
                 alpha += a
-                // alpha-weighted, so transparency does not drag toward black
                 red += ((pixel ushr 16) and 0xff).toLong() * a
                 green += ((pixel ushr 8) and 0xff).toLong() * a
                 blue += (pixel and 0xff).toLong() * a
@@ -632,7 +470,6 @@ object PluginCanvas : SessionResource {
                 "image/webp" -> webpFormat()
                 else -> Bitmap.CompressFormat.PNG
             }
-            // the plugin keeps drawing on the original while this runs
             val snapshot = surface.bitmap.copy(surface.bitmap.config ?: Bitmap.Config.ARGB_8888, false)
             val file = File(dir, "out-${++nextFile}.bin")
             submit(requestId) {
@@ -661,9 +498,7 @@ object PluginCanvas : SessionResource {
         private fun decode(id: Long, reader: Reader): String {
             val requestId = reader.i64()
             val path = reader.text()
-            submitBitmap(requestId, id) {
-                decodeBounded(path)
-            }
+            submitBitmap(requestId, id) { decodeBounded(path) }
             return ""
         }
 
@@ -684,19 +519,18 @@ object PluginCanvas : SessionResource {
             return ""
         }
 
-        /** off the engine queue: the roster is read from disk. It lists device families only while the app setting includes them */
         private fun listFonts(reader: Reader): String {
             val requestId = reader.i64()
             val own = fonts.keys.toList()
             submit(requestId) {
+                val ownLower = own.mapTo(HashSet(own.size)) { it.lowercase() }
                 val out = JSONArray()
                 for (name in own) {
                     out.put(JSONObject().put("name", name).put("source", "plugin").put("hidden", false))
                 }
                 for (font in FontLibrary.getCachedRoster()) {
                     val name = FontLibrary.getFontName(font)
-                    // a font this plugin loaded shadows the roster's same-named one in `typefaceFor`
-                    if (own.any { it.equals(name, ignoreCase = true) }) continue
+                    if (name.lowercase() in ownLower) continue
                     val source = when (font) {
                         is FontId.Builtin -> "builtin"
                         is FontId.System -> "device"
@@ -721,7 +555,6 @@ object PluginCanvas : SessionResource {
             }
         }
 
-        /** a session that stopped before registration frees the object rather than leaking it */
         private fun <T> submitOwned(
             requestId: Long,
             on: Executor,
@@ -796,7 +629,7 @@ object PluginCanvas : SessionResource {
             produce: () -> PluginAnimationDecoder.Frame?,
         ) {
             submitOwned(requestId, decoder.queue, produce, discard = { it?.bitmap?.recycle() }) { frame ->
-                if (frame == null) return@submitOwned "J" + JSONObject().put("end", true).toString()
+                if (frame == null) return@submitOwned """J{"end":true}"""
                 images[imageId] = frame.bitmap
                 "J" + JSONObject()
                     .put("width", frame.bitmap.width)
@@ -838,7 +671,7 @@ object PluginCanvas : SessionResource {
             val sourceId = reader.i64()
             val duration = reader.f().toDouble()
             val pipeline = getPipeline(id)
-            val source = if (kind == SOURCE_CANVAS) {
+            val source = if (kind == PluginCanvasCodec.SOURCE_CANVAS) {
                 getSurface(sourceId).bitmap
             } else {
                 getImage(sourceId)
@@ -910,150 +743,4 @@ object PluginCanvas : SessionResource {
             typefaces.clear()
         }
     }
-
-    private class PaintSpec {
-        var alpha = 1f
-        var composite = 0
-        var shadowBlur = 0f
-        var shadowDx = 0f
-        var shadowDy = 0f
-        var shadowColor = 0
-        var style = STYLE_COLOR
-        var color = 0
-        var coords = FloatArray(6)
-        var stops: List<Pair<Float, Int>> = emptyList()
-        var patternSource = 0
-        var patternId = 0L
-        var repeat = 0
-        var patternMatrix: Matrix = Matrix()
-    }
-
-    private class StrokeSpec(
-        val width: Float,
-        val cap: Int,
-        val join: Int,
-        val miter: Float,
-        val dashOffset: Float,
-        val dash: FloatArray,
-    )
-
-    /** length-prefixed: entries are plugin text, so no separator is safe */
-    internal fun decodeTable(strings: String): List<String> {
-        val out = ArrayList<String>()
-        var at = 0
-        while (at < strings.length) {
-            val separator = strings.indexOf(ITEM, at)
-            if (separator < 0) break
-            val length = strings.substring(at, separator).toIntOrNull() ?: break
-            val start = separator + 1
-            val end = (start + length).coerceIn(start, strings.length)
-            out.add(strings.substring(start, end))
-            at = end
-        }
-        return out
-    }
-
-    private val NO_BYTES = ByteArray(0)
-
-    /** fields little-endian, strings as indices into [strings]' table */
-    private class Reader(bytes: ByteArray, private val strings: String = "") {
-        private val buffer: ByteBuffer = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
-        private val table: List<String> by lazy { decodeTable(strings) }
-
-        fun text(): String = table.getOrNull(i32()) ?: refuse("internal", "canvas: no such entry in the string table")
-
-        fun has(): Boolean = buffer.hasRemaining()
-        fun u8(): Int = buffer.get().toInt() and 0xff
-        fun i32(): Int = buffer.int
-        fun i64(): Long = buffer.long
-        fun f(): Float = buffer.float
-
-        fun matrix(): Matrix {
-            val a = f(); val b = f(); val c = f(); val d = f(); val e = f(); val g = f()
-            val matrix = Matrix()
-            matrix.setValues(floatArrayOf(a, c, e, b, d, g, 0f, 0f, 1f))
-            return matrix
-        }
-
-        fun paint(): PaintSpec {
-            val spec = PaintSpec()
-            spec.alpha = f()
-            spec.composite = u8()
-            spec.shadowBlur = f()
-            spec.shadowDx = f()
-            spec.shadowDy = f()
-            spec.shadowColor = i32()
-            spec.style = u8()
-            when (spec.style) {
-                STYLE_COLOR -> spec.color = i32()
-                STYLE_PATTERN -> {
-                    spec.patternSource = u8()
-                    spec.patternId = i64()
-                    spec.repeat = u8()
-                    spec.patternMatrix = matrix()
-                }
-                else -> {
-                    val count = when (spec.style) {
-                        STYLE_LINEAR -> 4
-                        STYLE_RADIAL -> 6
-                        else -> 3
-                    }
-                    for (i in 0 until count) spec.coords[i] = f()
-                    val n = i32()
-                    val stops = ArrayList<Pair<Float, Int>>(n)
-                    for (i in 0 until n) stops.add(Pair(f(), i32()))
-                    spec.stops = stops
-                }
-            }
-            return spec
-        }
-
-        fun stroke(): StrokeSpec {
-            val width = f()
-            val cap = u8()
-            val join = u8()
-            val miter = f()
-            val dashOffset = f()
-            val n = i32()
-            val dash = FloatArray(n)
-            for (i in 0 until n) dash[i] = f()
-            return StrokeSpec(width, cap, join, miter, dashOffset, dash)
-        }
-
-        fun path(rule: Int): Path {
-            val path = Path()
-            path.fillType = if (rule == 1) Path.FillType.EVEN_ODD else Path.FillType.WINDING
-            val n = i32()
-            for (i in 0 until n) {
-                when (u8()) {
-                    0 -> path.moveTo(f(), f())
-                    1 -> path.lineTo(f(), f())
-                    2 -> path.cubicTo(f(), f(), f(), f(), f(), f())
-                    4 -> path.quadTo(f(), f(), f(), f())
-                    else -> path.close()
-                }
-            }
-            return path
-        }
-    }
-
-    /** indexed by `GlobalCompositeOperation`'s order, as the engine codes it */
-    private val BLEND_MODES: Array<BlendMode> by lazy {
-        arrayOf(
-            BlendMode.SRC_OVER, BlendMode.SRC_IN, BlendMode.SRC_OUT, BlendMode.SRC_ATOP,
-            BlendMode.DST_OVER, BlendMode.DST_IN, BlendMode.DST_OUT, BlendMode.DST_ATOP,
-            BlendMode.PLUS, BlendMode.SRC, BlendMode.XOR,
-            BlendMode.MULTIPLY, BlendMode.SCREEN, BlendMode.OVERLAY, BlendMode.DARKEN, BlendMode.LIGHTEN,
-            BlendMode.COLOR_DODGE, BlendMode.COLOR_BURN, BlendMode.HARD_LIGHT, BlendMode.SOFT_LIGHT,
-            BlendMode.DIFFERENCE, BlendMode.EXCLUSION,
-            BlendMode.HUE, BlendMode.SATURATION, BlendMode.COLOR, BlendMode.LUMINOSITY,
-        )
-    }
-
-    /** the separable blend modes have no porter-duff equivalent below api 29 */
-    private val PORTER_DUFF: Array<PorterDuff.Mode?> = arrayOf(
-        PorterDuff.Mode.SRC_OVER, PorterDuff.Mode.SRC_IN, PorterDuff.Mode.SRC_OUT, PorterDuff.Mode.SRC_ATOP,
-        PorterDuff.Mode.DST_OVER, PorterDuff.Mode.DST_IN, PorterDuff.Mode.DST_OUT, PorterDuff.Mode.DST_ATOP,
-        PorterDuff.Mode.ADD, PorterDuff.Mode.SRC, PorterDuff.Mode.XOR,
-    )
 }
