@@ -65,6 +65,7 @@ object MarketTags {
     )
 
     private val hashtag = Regex("#([\\p{L}\\p{N}_]+)")
+    private val whitespace = Regex("\\s+")
 
     fun get(id: String): MarketTag? = byId[id]
 
@@ -77,5 +78,5 @@ object MarketTags {
         hashtag.findAll(text).mapNotNull { of(it.groupValues[1]) }.distinct().take(MAX_PER_PLUGIN).toList()
 
     fun fromHeader(raw: List<String>?): List<String> =
-        raw.orEmpty().flatMap { it.split(Regex("\\s+")) }.mapNotNull { of(it) }.distinct().take(MAX_PER_PLUGIN)
+        raw.orEmpty().flatMap { it.split(whitespace) }.mapNotNull { of(it) }.distinct().take(MAX_PER_PLUGIN)
 }

@@ -2,7 +2,7 @@ package desu.inugram.helpers.restrictions
 
 import desu.inugram.InuHooks
 import desu.inugram.InuConfig
-import desu.inugram.helpers.chat.ChatHelper
+import desu.inugram.helpers.chat.ChatResendHelper
 import desu.inugram.helpers.security.SelfDestructHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
@@ -176,7 +176,7 @@ object RestrictedFeaturesHelper {
             )
             if (missingViewOnce) {
                 AndroidUtilities.runOnUIThread {
-                    if (InuHooks.isCurrentSlot(account, generation)) ChatHelper.showOneTimeMediaError()
+                    if (InuHooks.isCurrentSlot(account, generation)) ChatResendHelper.showOneTimeMediaError()
                 }
             }
             if (actions.isEmpty()) {
@@ -225,7 +225,7 @@ object RestrictedFeaturesHelper {
                 messages.subList(index, end).mapNotNull { msg ->
                     // entiny: exclude stickers and voice from albums to prevent replacing shared group DelayedMessage
                     if (msg.isAnyKindOfSticker || msg.isVoice || (!byReference && needsMediaReupload(msg) && files[msg] == null)) null
-                    else ChatHelper.buildResendParams(
+                    else ChatResendHelper.buildResendParams(
                         account, msg, did, null, threadMsg, notify, scheduleDate,
                         scheduleRepeatPeriod, hideCaption, files[msg], isCloudViewOnce(msg),
                     )?.takeIf { it.photo != null || it.document != null }
@@ -253,7 +253,7 @@ object RestrictedFeaturesHelper {
                     val msg = messages[i]
                     // entiny: by-reference send of protected media is always rejected by the server
                     if (!byReference && needsMediaReupload(msg) && files[msg] == null) continue
-                    ChatHelper.buildResendAction(
+                    ChatResendHelper.buildResendAction(
                         helper, account, msg, did, null, threadMsg, null, notify, scheduleDate,
                         scheduleRepeatPeriod, mono, suggest, null, hideCaption, payStars, files[msg],
                         isCloudViewOnce(msg), allowRich = true, preserveMediaSpoilers = byReference,
@@ -397,7 +397,7 @@ object RestrictedFeaturesHelper {
         if (!cacheDir.exists() && !cacheDir.mkdirs()) return null
         val extension = source.name.removeSuffix(".enc").substringAfterLast('.', "")
         val target = File(cacheDir, "${UUID.randomUUID()}${if (extension.isEmpty()) "" else ".$extension"}")
-        if (!ChatHelper.decryptOneTimeFile(source, keyFile, target)) {
+        if (!ChatResendHelper.decryptOneTimeFile(source, keyFile, target)) {
             target.delete()
             return null
         }

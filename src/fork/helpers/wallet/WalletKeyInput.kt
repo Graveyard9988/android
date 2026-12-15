@@ -117,7 +117,7 @@ class WalletKeyInput(
         addressFrame.setExpanded(false, true)
         onChanged.run()
         pending = Runnable {
-            val tokens = text.trim().split(Regex("\\s+"))
+            val tokens = text.trim().split(WalletKeyHelper.WHITESPACE)
             if (tokens.size == 13 && WalletEngine2.isValidAddress(tokens[0])) {
                 AndroidUtilities.runOnUIThread {
                     if (current == generation) show(null, LocaleController.getString(R.string.InuWalletRecoverSearching), false)

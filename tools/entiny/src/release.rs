@@ -121,12 +121,7 @@ fn variable(name: &str) -> String {
 }
 
 pub fn version(root: &Path) -> Result<bool> {
-    // entiny: plugin only matrix legs have no pluginless worktree, the version props match in both
-    let mut properties = root.join("worktree-pluginless/gradle.properties");
-    if !properties.exists() {
-        properties = root.join("worktree/gradle.properties");
-    }
-    let properties = read(&properties)?;
+    let properties = read(&root.join("worktree/gradle.properties"))?;
     let find = |pattern: &str| -> Result<String> {
         Ok(Regex::new(pattern)?
             .captures(&properties)

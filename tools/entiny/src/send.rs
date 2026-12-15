@@ -8,7 +8,7 @@ use grammers_client::{
     Client, SenderPool,
     media::InputMedia,
     message::{InputMessage, InputRichMessage},
-    session::{Session, SessionData, storages::MemorySession},
+    session::{Session, SessionData, storages::MemorySession, types::PeerRef},
     tl,
 };
 use serde_json::{Value, json};
@@ -58,27 +58,17 @@ fn strings(value: &Value) -> Vec<String> {
         .collect()
 }
 
-fn load(args: &[String]) -> Result<Release> {
-    let out = PathBuf::from(
-        args.iter()
-            .find(|arg| !arg.starts_with("--"))
-            .map_or("out", String::as_str),
-    );
-    let json = |name: &str| -> Result<Value> {
-        let path = out.join(name);
-        let raw = fs::read_to_string(&path)
-            .map_err(|error| format!("cannot read {}: {error}", path.display()))?;
-        Ok(serde_json::from_str(&raw)?)
-    };
-    let build = json("build-info.json")?;
-    let written = json("release-notes.json")?;
-    let mut notes = Sections::default();
-    for (lang, name) in LANGS.iter().enumerate() {
-        for (group, key) in GROUPS.iter().enumerate() {
-            notes.0[lang][group] = strings(&written[name][key]);
-        }
+fn read_json(out: &Path, name: &str) -> Result<Value> {
+    let path = out.join(name);
+    let raw = fs::read_to_string(&path)
+        .map_err(|error| format!("cannot read {}: {error}", path.display()))?;
+    Ok(serde_json::from_str(&raw)?)
+}
+
+fn apk_files(out: &Path, build: &Value) -> Result<Vec<String>> {
+    fn file(value: &Value) -> Option<&str> {
+        value["file"].as_str()
     }
-    let file = |value: &Value| value["file"].as_str().map(str::to_owned);
     // entiny: display order, the plugin builds go first
     let files = [
         file(&build["pluginsApk"]),
@@ -93,11 +83,29 @@ fn load(args: &[String]) -> Result<Release> {
         return Err("build-info.json lists no apk".into());
     }
     let listed = build["apkFiles"].as_array().into_iter().flatten();
-    for name in listed.filter_map(file).chain(files.iter().cloned()) {
-        if !out.join(&name).is_file() {
+    for name in listed.filter_map(file).chain(files.iter().copied()) {
+        if !out.join(name).is_file() {
             return Err(format!("missing apk {name}").into());
         }
     }
+    Ok(files.into_iter().map(str::to_owned).collect())
+}
+
+fn load(args: &[String]) -> Result<Release> {
+    let out = PathBuf::from(
+        args.iter()
+            .find(|arg| !arg.starts_with("--"))
+            .map_or("out", String::as_str),
+    );
+    let build = read_json(&out, "build-info.json")?;
+    let written = read_json(&out, "release-notes.json")?;
+    let mut notes = Sections::default();
+    for (lang, name) in LANGS.iter().enumerate() {
+        for (group, key) in GROUPS.iter().enumerate() {
+            notes.0[lang][group] = strings(&written[name][key]);
+        }
+    }
+    let files = apk_files(&out, &build)?;
     let ci_only = args.iter().any(|arg| arg == "--ci-only");
     let beta = text(&build, "track")? == "beta";
     let cover = if ci_only || beta {
@@ -107,10 +115,13 @@ fn load(args: &[String]) -> Result<Release> {
     };
     let rich = env::var("RICH_POST").is_ok_and(|value| value == "1");
     let base = text(&build, "base")?;
-    let cover_file = (rich && !ci_only && !beta && cover.is_empty()
+    let cover_file = (rich
+        && !ci_only
+        && !beta
+        && cover.is_empty()
         && base.chars().all(|c| c.is_ascii_digit() || c == '.'))
-        .then(|| PathBuf::from(format!("assets/releases/{base}.png")))
-        .filter(|path| path.is_file());
+    .then(|| PathBuf::from(format!("assets/releases/{base}.png")))
+    .filter(|path| path.is_file());
     let channel = |value: String| value.trim_start_matches('@').to_owned();
     Ok(Release {
         info: Info {
@@ -202,8 +213,12 @@ impl Release {
         }))
     }
 
+    fn ci_only(&self) -> bool {
+        self.ci_only || self.info.beta
+    }
+
     fn stops_at_ci(&self) -> bool {
-        let stop = self.ci_only || self.info.beta;
+        let stop = self.ci_only();
         if stop {
             println!("CI channel only: skipping the main channel post.");
         }
@@ -219,10 +234,6 @@ fn check_cover(url: &str) -> Result<()> {
         return Err("RELEASE_COVER_URL must be a public HTTPS image URL".into());
     }
     Ok(())
-}
-
-fn hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
 fn parse_session(saved: &str) -> Option<(i32, [u8; 256])> {
@@ -245,14 +256,13 @@ fn parse_session(saved: &str) -> Option<(i32, [u8; 256])> {
 fn restore_session(saved: Option<&str>) -> MemorySession {
     let mut data = SessionData::default();
     if let Some(saved) = saved {
-        match parse_session(saved) {
-            Some((dc, key)) if data.dc_options.contains_key(&dc) => {
-                data.home_dc = dc;
-                if let Some(option) = data.dc_options.get_mut(&dc) {
-                    option.auth_key = Some(key);
-                }
-            }
-            _ => warn("MTPROTO_SESSION is not in the expected format, signing in again"),
+        if let Some((dc, key)) = parse_session(saved)
+            && let Some(option) = data.dc_options.get_mut(&dc)
+        {
+            data.home_dc = dc;
+            option.auth_key = Some(key);
+        } else {
+            warn("MTPROTO_SESSION is not in the expected format, signing in again");
         }
     }
     MemorySession::from(data)
@@ -263,7 +273,7 @@ fn export_session(session: &MemorySession) -> Result<Option<String>> {
     Ok(session
         .dc_option(dc)?
         .and_then(|option| option.auth_key)
-        .map(|key| format!("{SESSION_PREFIX}:{dc}:{}", hex(&key))))
+        .map(|key| format!("{SESSION_PREFIX}:{dc}:{}", crate::repo::hex(&key))))
 }
 
 fn persist_session(session: &str) -> Result<()> {
@@ -289,13 +299,13 @@ fn persist_session(session: &str) -> Result<()> {
     Ok(())
 }
 
-fn entities(rich: &Rich) -> Vec<tl::enums::MessageEntity> {
-    rich.spans
-        .iter()
+fn entities(spans: Vec<post::Span>) -> Vec<tl::enums::MessageEntity> {
+    spans
+        .into_iter()
         .map(|span| {
             let offset = span.offset as i32;
             let length = span.length as i32;
-            match &span.style {
+            match span.style {
                 Style::Bold => tl::types::MessageEntityBold { offset, length }.into(),
                 Style::Italic => tl::types::MessageEntityItalic { offset, length }.into(),
                 Style::Quote => tl::types::MessageEntityBlockquote {
@@ -307,7 +317,7 @@ fn entities(rich: &Rich) -> Vec<tl::enums::MessageEntity> {
                 Style::Link(url) => tl::types::MessageEntityTextUrl {
                     offset,
                     length,
-                    url: url.clone(),
+                    url,
                 }
                 .into(),
             }
@@ -315,10 +325,10 @@ fn entities(rich: &Rich) -> Vec<tl::enums::MessageEntity> {
         .collect()
 }
 
-fn formatted(rich: &Rich) -> InputMessage {
+fn formatted(rich: Rich) -> InputMessage {
     InputMessage::new()
-        .text(rich.text.clone())
-        .fmt_entities(entities(rich))
+        .text(rich.text)
+        .fmt_entities(entities(rich.spans))
 }
 
 struct Sender<'a> {
@@ -327,7 +337,7 @@ struct Sender<'a> {
 }
 
 impl Sender<'_> {
-    async fn channel(&self, name: &str) -> Result<grammers_client::session::types::PeerRef> {
+    async fn channel(&self, name: &str) -> Result<PeerRef> {
         let peer = self
             .client
             .resolve_username(name)
@@ -341,10 +351,7 @@ impl Sender<'_> {
 
     async fn apk(&self, file: &str) -> Result<tl::enums::InputMedia> {
         println!("uploading {file}");
-        let uploaded = self
-            .client
-            .upload_file(Path::new(&self.release.out).join(file))
-            .await?;
+        let uploaded = self.client.upload_file(self.release.out.join(file)).await?;
         Ok(tl::types::InputMediaUploadedDocument {
             nosound_video: false,
             force_file: true,
@@ -368,7 +375,7 @@ impl Sender<'_> {
 
     async fn store(
         &self,
-        peer: grammers_client::session::types::PeerRef,
+        peer: PeerRef,
         media: tl::enums::InputMedia,
     ) -> Result<tl::enums::MessageMedia> {
         Ok(self
@@ -383,10 +390,10 @@ impl Sender<'_> {
 
     async fn attachments(
         &self,
-        peer: grammers_client::session::types::PeerRef,
+        peer: PeerRef,
         apks: &[Apk],
     ) -> Result<Vec<tl::enums::InputRichFile>> {
-        let mut files = Vec::new();
+        let mut files = Vec::with_capacity(apks.len());
         for apk in apks {
             let media = self.apk(&apk.file).await?;
             let tl::enums::MessageMedia::Document(stored) = self.store(peer, media).await? else {
@@ -411,10 +418,7 @@ impl Sender<'_> {
         Ok(files)
     }
 
-    async fn cover(
-        &self,
-        peer: grammers_client::session::types::PeerRef,
-    ) -> Result<tl::enums::InputRichFile> {
+    async fn cover(&self, peer: PeerRef) -> Result<tl::enums::InputRichFile> {
         let media = if let Some(path) = &self.release.cover_file {
             tl::types::InputMediaUploadedPhoto {
                 spoiler: false,
@@ -423,13 +427,15 @@ impl Sender<'_> {
                 stickers: None,
                 ttl_seconds: None,
                 video: None,
-            }.into()
+            }
+            .into()
         } else {
             tl::types::InputMediaPhotoExternal {
                 spoiler: false,
                 url: self.release.cover.clone(),
                 ttl_seconds: None,
-            }.into()
+            }
+            .into()
         };
         let tl::enums::MessageMedia::Photo(stored) = self.store(peer, media).await? else {
             return Err("telegram did not store the cover as a photo".into());
@@ -451,7 +457,7 @@ impl Sender<'_> {
 
     async fn send_markdown(
         &self,
-        peer: grammers_client::session::types::PeerRef,
+        peer: PeerRef,
         markdown: String,
         files: Vec<tl::enums::InputRichFile>,
     ) -> Result<()> {
@@ -474,47 +480,58 @@ impl Sender<'_> {
         let release = self.release;
         let apks = post::rich_apks(&release.files);
         let ci = self.channel(&release.ci_channel).await?;
-        let mut files = self.attachments(ci, &apks).await?;
-        self.send_markdown(ci, release.rich_ci(&apks)?, files.clone())
+        let files = self.attachments(ci, &apks).await?;
+        let mut main_files = if release.ci_only() {
+            Vec::new()
+        } else {
+            files.clone()
+        };
+        self.send_markdown(ci, release.rich_ci(&apks)?, files)
             .await?;
         if release.stops_at_ci() {
             return Ok(());
         }
         let main = self.channel(&release.main_channel).await?;
         if release.cover_file.is_some() || !release.cover.is_empty() {
-            files.push(self.cover(main).await?);
+            main_files.push(self.cover(main).await?);
         }
-        self.send_markdown(main, release.rich_main(&apks)?, files)
+        self.send_markdown(main, release.rich_main(&apks)?, main_files)
             .await
+    }
+
+    async fn send_apks(&self, ci: PeerRef, caption: Rich) -> Result<i32> {
+        let files = &self.release.files;
+        if let [file] = files.as_slice() {
+            let media = self.apk(file).await?;
+            return Ok(self
+                .client
+                .send_message(ci, formatted(caption).media(media))
+                .await?
+                .id());
+        }
+        let mut album = Vec::with_capacity(files.len());
+        for file in files {
+            album.push(InputMedia::new().media(self.apk(file).await?));
+        }
+        // entiny: album captions render under their own file, so it goes on the last one
+        if let Some(last) = album.pop() {
+            album.push(
+                last.caption(caption.text)
+                    .fmt_entities(entities(caption.spans)),
+            );
+        }
+        let sent = self.client.send_album(ci, album).await?;
+        Ok(sent
+            .first()
+            .and_then(Option::as_ref)
+            .map_or(0, |message| message.id()))
     }
 
     async fn publish_plain(&self) -> Result<()> {
         let release = self.release;
         let caption = release.caption()?;
         let ci = self.channel(&release.ci_channel).await?;
-        let first = if let [file] = release.files.as_slice() {
-            let media = self.apk(file).await?;
-            self.client
-                .send_message(ci, formatted(&caption).media(media))
-                .await?
-                .id()
-        } else {
-            // entiny: album captions render under their own file, so it goes on the last one
-            let mut album = Vec::new();
-            for (index, file) in release.files.iter().enumerate() {
-                let mut item = InputMedia::new().media(self.apk(file).await?);
-                if index + 1 == release.files.len() {
-                    item = item
-                        .caption(caption.text.clone())
-                        .fmt_entities(entities(&caption));
-                }
-                album.push(item);
-            }
-            let sent = self.client.send_album(ci, album).await?;
-            sent.first()
-                .and_then(Option::as_ref)
-                .map_or(0, |message| message.id())
-        };
+        let first = self.send_apks(ci, caption).await?;
         if release.stops_at_ci() {
             return Ok(());
         }
@@ -528,13 +545,13 @@ impl Sender<'_> {
             .client
             .send_message(
                 main,
-                formatted(&first)
+                formatted(first)
                     .link_preview(has_cover)
                     .invert_media(has_cover),
             )
             .await?;
         if let Some(reply) = reply {
-            let message = formatted(&reply)
+            let message = formatted(reply)
                 .link_preview(false)
                 .reply_to(Some(sent.id()));
             self.client.send_message(main, message).await?;

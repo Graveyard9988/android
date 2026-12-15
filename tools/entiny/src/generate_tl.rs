@@ -52,7 +52,7 @@ struct Node<'a> {
     class: &'a Class,
     tl_name: String,
     schema: Option<i32>,
-    flags: Layout,
+    flags: Option<&'a Layout>,
     int53: IndexSet<String>,
     namespace: Option<String>,
     id: String,
@@ -63,6 +63,18 @@ struct Node<'a> {
 impl Node<'_> {
     fn serializable(&self) -> bool {
         !self.class.is_abstract && self.class.constructor.is_some()
+    }
+
+    fn long_mode(&self, name: &str) -> Long {
+        if self.int53.contains(name) {
+            Long::Number
+        } else {
+            Long::Text
+        }
+    }
+
+    fn flagged(&self, name: &str) -> bool {
+        self.flags.is_some_and(|layout| layout.contains_key(name))
     }
 
     fn path(&self) -> String {
@@ -145,7 +157,7 @@ impl<'a> Graph<'a> {
                 class,
                 tl_name: String::new(),
                 schema: None,
-                flags: Layout::new(),
+                flags: None,
                 int53: IndexSet::new(),
                 namespace: None,
                 id: String::new(),
@@ -224,33 +236,33 @@ impl<'a> Graph<'a> {
     }
 
     // entiny: the number or string choice is per constructor, so a shared declaration can be both
-    fn mode(&mut self, owner: usize, name: &'a str, java: &str) -> Long {
+    fn mode(&self, owner: usize, name: &str, java: &str) -> Long {
         if !is_long(java) {
             return Long::Text;
         }
-        if let Some(known) = self.modes.get(&(owner, name)) {
-            return *known;
-        }
-        let (mut number, mut text) = (false, false);
-        let mut queue = vec![owner];
-        while let Some(at) = queue.pop() {
+        self.modes
+            .get(&(owner, name))
+            .copied()
+            .unwrap_or(Long::Text)
+    }
+
+    fn assign_modes(&mut self) {
+        for &at in &self.kept {
             let node = &self.nodes[at];
-            if node.serializable() && self.inherited[at].get(name).map(|e| e.0) == Some(owner) {
-                if node.int53.contains(name) {
-                    number = true;
-                } else {
-                    text = true;
+            if !node.serializable() {
+                continue;
+            }
+            for (&name, &(owner, position)) in &self.inherited[at] {
+                if !is_long(self.field_type(owner, position)) {
+                    continue;
+                }
+                let mode = node.long_mode(name);
+                let shared = self.modes.entry((owner, name)).or_insert(mode);
+                if *shared != mode {
+                    *shared = Long::Mixed;
                 }
             }
-            queue.extend(&node.children);
         }
-        let mode = match (number, text) {
-            (true, true) => Long::Mixed,
-            (true, false) => Long::Number,
-            _ => Long::Text,
-        };
-        self.modes.insert((owner, name), mode);
-        mode
     }
 
     fn map_type(&self, java: &str, at: usize, long: Long, generic: &Regex) -> Option<String> {
@@ -279,11 +291,8 @@ impl<'a> Graph<'a> {
                         format!("{inner}[]")
                     })
                 }
-                ("HashMap" | "Map" | "LinkedHashMap", [key, value]) if key == "String" => {
-                    let inner = self.map_type(value, at, Long::Text, generic)?;
-                    Some(format!("Record<string, {inner}>"))
-                }
-                ("SparseArray", [value]) => {
+                ("HashMap" | "Map" | "LinkedHashMap", ["String", value])
+                | ("SparseArray", [value]) => {
                     let inner = self.map_type(value, at, Long::Text, generic)?;
                     Some(format!("Record<string, {inner}>"))
                 }
@@ -405,7 +414,7 @@ impl<'a> Graph<'a> {
 
     fn assign_references(&mut self) {
         let mut taken = HashSet::new();
-        for at in self.kept.clone() {
+        for &at in &self.kept {
             let node = &mut self.nodes[at];
             let (namespace, id) = if node.serializable() {
                 match node.tl_name.split_once('.') {
@@ -425,7 +434,7 @@ impl<'a> Graph<'a> {
                     _ => (None, format!("Type{}", upper_first(name))),
                 }
             };
-            let space = namespace.clone().unwrap_or_default();
+            let space = namespace.as_deref().unwrap_or_default();
             let id = if taken.contains(&format!("{space}.{id}")) {
                 format!("{id}${}", node.class.container)
             } else {
@@ -440,7 +449,8 @@ impl<'a> Graph<'a> {
     fn is_update(&self, at: usize) -> bool {
         let mut current = Some(at);
         while let Some(link) = current {
-            if self.nodes[link].path() == "TLRPC.Update" {
+            let class = self.nodes[link].class;
+            if class.container == "TLRPC" && class.name == "Update" {
                 return true;
             }
             current = self.nodes[link].parent;
@@ -507,25 +517,24 @@ fn base_name(name: &str) -> &str {
     name.split('_').next().unwrap_or(name)
 }
 
-fn split_arguments(text: &str) -> Vec<String> {
+fn split_arguments(text: &str) -> Vec<&str> {
     let mut out = Vec::new();
     let mut depth = 0i64;
-    let mut current = String::new();
-    for c in text.chars() {
+    let mut start = 0;
+    for (index, c) in text.char_indices() {
         match c {
             '<' => depth += 1,
             '>' => depth -= 1,
+            ',' if depth == 0 => {
+                out.push(text[start..index].trim());
+                start = index + 1;
+            }
             _ => {}
         }
-        if c == ',' && depth == 0 {
-            out.push(current.trim().to_owned());
-            current.clear();
-        } else {
-            current.push(c);
-        }
     }
-    if !current.trim().is_empty() {
-        out.push(current.trim().to_owned());
+    let last = text[start..].trim();
+    if !last.is_empty() {
+        out.push(last);
     }
     out
 }
@@ -767,7 +776,6 @@ impl Tree {
 
 struct Own {
     lines: Vec<String>,
-    count: usize,
     shadowed: Vec<String>,
 }
 
@@ -782,7 +790,7 @@ fn extends(
     let mut current = from;
     while let Some(at) = current {
         if let Some(info) = own.get(&at) {
-            if info.count > 0 {
+            if !info.lines.is_empty() {
                 let base = graph.nodes[at].base_reference();
                 if omit.is_empty() {
                     return format!(" extends {base}");
@@ -1017,6 +1025,303 @@ fn union(name: &str, members: Vec<String>) -> Vec<String> {
     out
 }
 
+fn own_fields(
+    graph: &Graph,
+    at: usize,
+    words: &[&str],
+    generic: &Regex,
+    dropped: &mut Vec<String>,
+) -> Own {
+    let class: &Class = graph.nodes[at].class;
+    let mut lines = Vec::new();
+    for field in &class.fields {
+        // entiny: the bridge derives flag words from field presence and never exposes them
+        if EXCLUDED.contains(&field.name.as_str()) || words.contains(&field.name.as_str()) {
+            continue;
+        }
+        let long = graph.mode(at, &field.name, &field.java);
+        let Some(mapped) = graph.map_type(&field.java, at, long, generic) else {
+            dropped.push(format!("{}.{}: {}", class.name, field.name, field.java));
+            continue;
+        };
+        if field.custom {
+            lines.push("/** app-local, never sent over the wire */".to_owned());
+        }
+        lines.push(format!("{}?: {mapped}", field.name));
+    }
+    // entiny: java lets a subclass redeclare a field under another type, so the inherited one goes
+    let mut shadowed = Vec::new();
+    if let Some(parent) = graph.nodes[at].parent {
+        for field in &class.fields {
+            let Some((owner, position)) = graph.inherited[parent].get(field.name.as_str()).copied()
+            else {
+                continue;
+            };
+            let java = graph.field_type(owner, position);
+            let name = field.name.as_str();
+            let before = graph.mode(owner, name, java);
+            let before = graph.map_type(java, owner, before, generic);
+            let after = graph.mode(at, name, &field.java);
+            if before != graph.map_type(&field.java, at, after, generic) {
+                shadowed.push(field.name.clone());
+            }
+        }
+    }
+    Own { lines, shadowed }
+}
+
+fn constructor_fields(
+    graph: &Graph,
+    at: usize,
+    schema: &IndexMap<i32, Schema>,
+    words: &[&str],
+    generic: &Regex,
+) -> Vec<String> {
+    let node = &graph.nodes[at];
+    let names = match node.schema.and_then(|key| schema.get(&key)) {
+        Some(entry) => entry
+            .optional
+            .iter()
+            .filter(|(_, optional)| !**optional)
+            .map(|(name, _)| name.as_str())
+            .collect::<Vec<_>>(),
+        None => node.class.required.iter().map(String::as_str).collect(),
+    };
+    let mut required = Vec::new();
+    let mut declared = HashSet::new();
+    for name in names {
+        if node.flagged(name) || words.contains(&name) {
+            continue;
+        }
+        let Some((owner, position)) = graph.inherited[at].get(name).copied() else {
+            continue;
+        };
+        let java = graph.field_type(owner, position);
+        if let Some(mapped) = graph.map_type(java, owner, node.long_mode(name), generic) {
+            required.push(format!("  {name}: {mapped}"));
+            declared.insert(name);
+        }
+    }
+    // entiny: a base shared by constructors that disagree types the long as either, narrow it
+    for (&name, &(owner, position)) in &graph.inherited[at] {
+        if declared.contains(name) || words.contains(&name) {
+            continue;
+        }
+        let java = graph.field_type(owner, position);
+        if graph.mode(owner, name, java) != Long::Mixed {
+            continue;
+        }
+        if let Some(mapped) = graph.map_type(java, owner, node.long_mode(name), generic) {
+            required.push(format!("  {name}?: {mapped}"));
+        }
+    }
+    required
+}
+
+fn method_return(graph: &Graph, node: &Node) -> Option<String> {
+    let class = node.class;
+    let response = class.response.as_ref()?;
+    let inner = graph
+        .index
+        .resolve(&class.container, response)
+        .filter(|target| graph.keeps.contains(target))
+        .map_or_else(
+            || {
+                match response.as_str() {
+                    "Int" => "number",
+                    "Long" | "String" => "string",
+                    _ => "tl.TypeTlObject",
+                }
+                .to_owned()
+            },
+            |target| graph.nodes[target].reference(),
+        );
+    let array = if class.response_vector { "[]" } else { "" };
+    Some(format!("  '{}': {inner}{array}", node.tl_name))
+}
+
+fn union_members(graph: &Graph, at: usize) -> Vec<String> {
+    let mut members = Vec::new();
+    let mut queue = vec![at];
+    while let Some(link) = queue.pop() {
+        if graph.nodes[link].serializable() {
+            members.push(graph.nodes[link].reference());
+        }
+        queue.extend(&graph.nodes[link].children);
+    }
+    members.sort();
+    members
+}
+
+struct Declarations {
+    base: Tree,
+    main: Tree,
+    serializable: Vec<usize>,
+}
+
+fn declarations(
+    graph: &Graph,
+    schema: &IndexMap<i32, Schema>,
+    words: &[&str],
+    generic: &Regex,
+    dropped: &mut Vec<String>,
+) -> Declarations {
+    let mut base = Tree::default();
+    let mut main = Tree::default();
+    let mut returns = Vec::new();
+    let mut serializable = Vec::new();
+    let own = graph
+        .kept
+        .iter()
+        .map(|&at| (at, own_fields(graph, at, words, generic, dropped)))
+        .collect::<HashMap<_, _>>();
+
+    let mut order = graph.kept.clone();
+    order.sort_by(|a, b| locale(&graph.nodes[*a].class.name, &graph.nodes[*b].class.name));
+    for at in order {
+        let fields = &own[&at];
+        let node = &graph.nodes[at];
+        let class = node.class;
+        if !fields.lines.is_empty() {
+            let clause = extends(graph, &own, node.parent, &fields.shadowed);
+            let lines = &mut base.namespace(Some(&class.container)).lines;
+            lines.push(format!("interface {}{clause} {{", class.name));
+            lines.extend(fields.lines.iter().map(|line| format!("  {line}")));
+            lines.push("}".to_owned());
+            lines.push(String::new());
+        }
+
+        let id = &node.id;
+        let lines = &mut main.namespace(node.namespace.as_deref()).lines;
+        if node.serializable() {
+            serializable.push(at);
+            let clause = extends(graph, &own, Some(at), &[]);
+            lines.push(format!("interface {id}{clause} {{"));
+            lines.push(format!("  _: '{}'", node.tl_name));
+            lines.extend(constructor_fields(graph, at, schema, words, generic));
+            lines.push("}".to_owned());
+            lines.push(String::new());
+            if let Some(response) = method_return(graph, node) {
+                returns.push(response);
+            }
+        } else {
+            let members = union_members(graph, at);
+            if members.is_empty() {
+                lines.push(format!("type {id} = never"));
+                lines.push(String::new());
+            } else {
+                lines.extend(union(id, members));
+            }
+        }
+    }
+
+    let references = |methods_only: bool| {
+        sorted(
+            serializable
+                .iter()
+                .filter(|at| !methods_only || graph.nodes[**at].class.response.is_some())
+                .map(|at| graph.nodes[*at].reference()),
+        )
+    };
+    returns.sort();
+    main.lines
+        .push("/** every constructor the bridge can produce, discriminated on `_` */".to_owned());
+    main.lines.extend(union("TypeTlObject", references(false)));
+    main.lines
+        .push("/** every constructor `invokeRpc` accepts */".to_owned());
+    main.lines.extend(union("TypeRpcMethod", references(true)));
+    main.lines
+        .push("/** what each method resolves to */".to_owned());
+    main.lines.push("interface RpcCallReturn {".to_owned());
+    main.lines.extend(returns);
+    main.lines.push("}".to_owned());
+    main.lines.push(String::new());
+
+    Declarations {
+        base,
+        main,
+        serializable,
+    }
+}
+
+fn render_table(
+    rows: &[Row],
+    flag_table: &IndexMap<i32, Layout>,
+    int53_by_id: &IndexMap<i32, IndexSet<&str>>,
+    words: &[&str],
+    namespaces: &HashSet<String>,
+    overrides: &IndexMap<String, String>,
+) -> String {
+    let mut tokens: IndexMap<i32, Vec<String>> = IndexMap::new();
+    for row in rows {
+        for id in &row.ids {
+            tokens
+                .entry(*id)
+                .or_default()
+                .push(format!("{}:{}", row.kind, row.name));
+        }
+    }
+    for (id, layout) in flag_table {
+        for (name, (word, bit)) in layout {
+            let marker = if words.first() == Some(&word.as_str()) {
+                ""
+            } else {
+                "+"
+            };
+            tokens
+                .entry(*id)
+                .or_default()
+                .push(format!("f:{name}={marker}{bit}"));
+        }
+    }
+    for (id, fields) in int53_by_id {
+        for field in sorted(fields.iter().copied()) {
+            tokens.entry(*id).or_default().push(format!("i:{field}"));
+        }
+    }
+    let mut table = vec![
+        "# GENERATED by `cargo entiny generate-tl` from worktree/TMessagesProj/src/main/java/org/telegram/tgnet,".to_owned(),
+        "# TMessagesProj_AppTests/tlscheme and assets/scripts/data/int53-overrides.json. read by TlTables.".to_owned(),
+        "# do not edit by hand - `cargo entiny setup` regenerates it, or run the script after a rebase.".to_owned(),
+        format!("words {}", words.join(" ")),
+        format!("ns {}", sorted(namespaces.iter().map(String::as_str)).join(" ")),
+    ];
+    let mut named = overrides.iter().collect::<Vec<_>>();
+    named.sort_by(|a, b| locale(a.0, b.0));
+    table.extend(
+        named
+            .iter()
+            .map(|(class, name)| format!("name {class} {name}")),
+    );
+    let mut ordered = tokens.iter().collect::<Vec<_>>();
+    ordered.sort_by_key(|(id, _)| **id as u32);
+    table.extend(
+        ordered
+            .iter()
+            .map(|(id, found)| format!("{:x} {}", **id as u32, found.join(" "))),
+    );
+    table.push(String::new());
+    table.join("\n")
+}
+
+fn render_vocabulary(rows: &[Row]) -> String {
+    let mut vocabulary = vec![
+        "# GENERATED by `cargo entiny generate-tl`: the rpc method and update vocabularies that `inu check`".to_owned(),
+        "# validates a manifest against. do not edit by hand.".to_owned(),
+    ];
+    for kind in ['m', 'u'] {
+        let found = sorted(
+            rows.iter()
+                .filter(|row| row.kind == kind)
+                .map(|row| row.name.as_str())
+                .collect::<HashSet<_>>(),
+        );
+        vocabulary.extend(found.iter().map(|name| format!("{kind} {name}")));
+    }
+    vocabulary.push(String::new());
+    vocabulary.join("\n")
+}
+
 pub fn generate(root: &Path, candidates: Option<&Path>) -> Result<bool> {
     if !native(root, "engine/inugram/types/package.json").is_file() {
         return Err("Missing inugram SDK. Check out entinyGram/engine at engine/ before generating TL types.".into());
@@ -1049,7 +1354,7 @@ pub fn generate(root: &Path, candidates: Option<&Path>) -> Result<bool> {
     );
     for at in graph.serializable() {
         let id = constructor_id(graph.nodes[at].class);
-        graph.nodes[at].flags = flag_table.get(&id).cloned().unwrap_or_default();
+        graph.nodes[at].flags = flag_table.get(&id);
     }
     let int53 = load_int53(&native(root, "assets/scripts/data/int53-overrides.json"))?;
     let unmatched = graph.assign_int53(&int53);
@@ -1064,199 +1369,16 @@ pub fn generate(root: &Path, candidates: Option<&Path>) -> Result<bool> {
             }
         }
     }
+    graph.assign_modes();
     graph.assign_references();
 
     step(&format!("emitting {} types", graph.kept.len()));
-    let mut base = Tree::default();
-    let mut main = Tree::default();
-    let mut returns = Vec::new();
-    let mut serializable = Vec::new();
     let mut dropped = Vec::new();
-    let is_word = |name: &str| words.contains(&name);
-
-    let mut own = HashMap::new();
-    for at in graph.kept.clone() {
-        let class: &Class = graph.nodes[at].class;
-        let mut lines = Vec::new();
-        let mut count = 0;
-        for field in &class.fields {
-            // entiny: the bridge derives flag words from field presence and never exposes them
-            if EXCLUDED.contains(&field.name.as_str()) || is_word(&field.name) {
-                continue;
-            }
-            let long = graph.mode(at, &field.name, &field.java);
-            let Some(mapped) = graph.map_type(&field.java, at, long, &generic) else {
-                dropped.push(format!("{}.{}: {}", class.name, field.name, field.java));
-                continue;
-            };
-            if field.custom {
-                lines.push("/** app-local, never sent over the wire */".to_owned());
-            }
-            lines.push(format!("{}?: {mapped}", field.name));
-            count += 1;
-        }
-        // entiny: java lets a subclass redeclare a field under another type, so the inherited one goes
-        let mut shadowed = Vec::new();
-        if let Some(parent) = graph.nodes[at].parent {
-            for field in &class.fields {
-                let Some((owner, position)) =
-                    graph.inherited[parent].get(field.name.as_str()).copied()
-                else {
-                    continue;
-                };
-                let java = graph.field_type(owner, position);
-                let name = field.name.as_str();
-                let before = graph.mode(owner, name, java);
-                let before = graph.map_type(java, owner, before, &generic);
-                let after = graph.mode(at, name, &field.java);
-                if before != graph.map_type(&field.java, at, after, &generic) {
-                    shadowed.push(field.name.clone());
-                }
-            }
-        }
-        own.insert(
-            at,
-            Own {
-                lines,
-                count,
-                shadowed,
-            },
-        );
-    }
-
-    let mut order = graph.kept.clone();
-    order.sort_by(|a, b| locale(&graph.nodes[*a].class.name, &graph.nodes[*b].class.name));
-    for at in order {
-        let fields = &own[&at];
-        let class: &Class = graph.nodes[at].class;
-        if fields.count > 0 {
-            let clause = extends(&graph, &own, graph.nodes[at].parent, &fields.shadowed);
-            let lines = &mut base.namespace(Some(&class.container)).lines;
-            lines.push(format!("interface {}{clause} {{", class.name));
-            lines.extend(fields.lines.iter().map(|line| format!("  {line}")));
-            lines.push("}".to_owned());
-            lines.push(String::new());
-        }
-
-        let id = graph.nodes[at].id.clone();
-        let namespace = graph.nodes[at].namespace.clone();
-        if graph.nodes[at].serializable() {
-            serializable.push(at);
-            let names = match graph.nodes[at].schema.and_then(|key| schema.get(&key)) {
-                Some(entry) => entry
-                    .optional
-                    .iter()
-                    .filter(|(_, optional)| !**optional)
-                    .map(|(name, _)| name.as_str())
-                    .collect::<Vec<_>>(),
-                None => class.required.iter().map(String::as_str).collect(),
-            };
-            let exact = |graph: &Graph, name: &str| {
-                if graph.nodes[at].int53.contains(name) {
-                    Long::Number
-                } else {
-                    Long::Text
-                }
-            };
-            let mut required = Vec::new();
-            let mut declared = HashSet::new();
-            for name in names {
-                if graph.nodes[at].flags.contains_key(name) || is_word(name) {
-                    continue;
-                }
-                let Some((owner, position)) = graph.inherited[at].get(name).copied() else {
-                    continue;
-                };
-                let java = graph.field_type(owner, position);
-                if let Some(mapped) = graph.map_type(java, owner, exact(&graph, name), &generic) {
-                    required.push(format!("{name}: {mapped}"));
-                    declared.insert(name.to_owned());
-                }
-            }
-            // entiny: a base shared by constructors that disagree types the long as either, narrow it
-            let visible = graph.inherited[at]
-                .iter()
-                .map(|(name, entry)| (*name, *entry))
-                .collect::<Vec<_>>();
-            for (name, (owner, position)) in visible {
-                if declared.contains(name) || is_word(name) {
-                    continue;
-                }
-                let java = graph.field_type(owner, position);
-                if graph.mode(owner, name, java) != Long::Mixed {
-                    continue;
-                }
-                if let Some(mapped) = graph.map_type(java, owner, exact(&graph, name), &generic) {
-                    required.push(format!("{name}?: {mapped}"));
-                }
-            }
-            let clause = extends(&graph, &own, Some(at), &[]);
-            let node = &graph.nodes[at];
-            let lines = &mut main.namespace(namespace.as_deref()).lines;
-            lines.push(format!("interface {id}{clause} {{"));
-            lines.push(format!("  _: '{}'", node.tl_name));
-            lines.extend(required.iter().map(|line| format!("  {line}")));
-            lines.push("}".to_owned());
-            lines.push(String::new());
-            if let Some(response) = &class.response {
-                let inner = graph
-                    .index
-                    .resolve(&class.container, response)
-                    .filter(|target| graph.keeps.contains(target))
-                    .map_or_else(
-                        || match response.as_str() {
-                            "Int" => "number",
-                            "Long" | "String" => "string",
-                            _ => "tl.TypeTlObject",
-                        }.to_owned(),
-                        |target| graph.nodes[target].reference(),
-                    );
-                let array = if class.response_vector { "[]" } else { "" };
-                returns.push(format!("'{}': {inner}{array}", node.tl_name));
-            }
-        } else {
-            let mut members = Vec::new();
-            let mut queue = vec![at];
-            while let Some(link) = queue.pop() {
-                if graph.nodes[link].serializable() {
-                    members.push(graph.nodes[link].reference());
-                }
-                queue.extend(&graph.nodes[link].children);
-            }
-            members.sort();
-            let lines = &mut main.namespace(namespace.as_deref()).lines;
-            if members.is_empty() {
-                lines.push(format!("type {id} = never"));
-                lines.push(String::new());
-            } else {
-                lines.extend(union(&id, members));
-            }
-        }
-    }
-
-    let references = |methods_only: bool| {
-        sorted(
-            serializable
-                .iter()
-                .filter(|at| !methods_only || graph.nodes[**at].class.response.is_some())
-                .map(|at| graph.nodes[*at].reference()),
-        )
-    };
-    returns.sort();
-    main.lines
-        .push("/** every constructor the bridge can produce, discriminated on `_` */".to_owned());
-    main.lines.extend(union("TypeTlObject", references(false)));
-    main.lines
-        .push("/** every constructor `invokeRpc` accepts */".to_owned());
-    main.lines.extend(union("TypeRpcMethod", references(true)));
-    main.lines
-        .push("/** what each method resolves to */".to_owned());
-    main.lines.push("interface RpcCallReturn {".to_owned());
-    main.lines
-        .extend(returns.iter().map(|line| format!("  {line}")));
-    main.lines.push("}".to_owned());
-    main.lines.push(String::new());
-
+    let Declarations {
+        base,
+        main,
+        serializable,
+    } = declarations(&graph, &schema, &words, &generic, &mut dropped);
     let (layer_number, version) = stamp(&tgnet, &worktree.join("gradle.properties"))?;
     let mut out = vec![
         header(&layer_number, &version),
@@ -1267,8 +1389,10 @@ pub fn generate(root: &Path, candidates: Option<&Path>) -> Result<bool> {
     out.push("  namespace $base {".to_owned());
     base.render("    ", &mut out);
     out.extend(["  }".to_owned(), "}".to_owned(), String::new()]);
-    let mut changed =
-        write_if_changed(&native(root, "engine/inugram/types/android.tl.d.ts"), &out.join("\n"))?;
+    let mut changed = write_if_changed(
+        &native(root, "engine/inugram/types/android.tl.d.ts"),
+        &out.join("\n"),
+    )?;
 
     for w in &warnings {
         warn(&format!("{}:{} {}", w.file, w.line, w.message));
@@ -1325,77 +1449,22 @@ pub fn generate(root: &Path, candidates: Option<&Path>) -> Result<bool> {
         unmatched.len()
     ));
 
-    let mut tokens: IndexMap<i32, Vec<String>> = IndexMap::new();
-    for row in &rows {
-        for id in &row.ids {
-            tokens
-                .entry(*id)
-                .or_default()
-                .push(format!("{}:{}", row.kind, row.name));
-        }
-    }
-    for (id, layout) in &flag_table {
-        for (name, (word, bit)) in layout {
-            let marker = if words.first() == Some(&word.as_str()) {
-                ""
-            } else {
-                "+"
-            };
-            tokens
-                .entry(*id)
-                .or_default()
-                .push(format!("f:{name}={marker}{bit}"));
-        }
-    }
-    for (id, fields) in &int53_by_id {
-        for field in sorted(fields.iter().copied()) {
-            tokens.entry(*id).or_default().push(format!("i:{field}"));
-        }
-    }
-    let mut table = vec![
-        "# GENERATED by `cargo entiny generate-tl` from worktree/TMessagesProj/src/main/java/org/telegram/tgnet,".to_owned(),
-        "# TMessagesProj_AppTests/tlscheme and assets/scripts/data/int53-overrides.json. read by TlTables.".to_owned(),
-        "# do not edit by hand - `cargo entiny setup` regenerates it, or run the script after a rebase.".to_owned(),
-        format!("words {}", words.join(" ")),
-        format!("ns {}", sorted(namespaces.iter().map(String::as_str)).join(" ")),
-    ];
-    let mut named = overrides.iter().collect::<Vec<_>>();
-    named.sort_by(|a, b| locale(a.0, b.0));
-    table.extend(
-        named
-            .iter()
-            .map(|(class, name)| format!("name {class} {name}")),
+    let table = render_table(
+        &rows,
+        &flag_table,
+        &int53_by_id,
+        &words,
+        &namespaces,
+        &overrides,
     );
-    let mut ordered = tokens.iter().collect::<Vec<_>>();
-    ordered.sort_by_key(|(id, _)| **id as u32);
-    table.extend(
-        ordered
-            .iter()
-            .map(|(id, found)| format!("{:x} {}", **id as u32, found.join(" "))),
-    );
-    table.push(String::new());
     changed |= write_if_changed(
         &native(root, "src/core/src/main/resources/tl_tables.txt"),
-        &table.join("\n"),
+        &table,
     )?;
 
-    let mut vocabulary = vec![
-        "# GENERATED by `cargo entiny generate-tl`: the rpc method and update vocabularies that `inu check`".to_owned(),
-        "# validates a manifest against. do not edit by hand.".to_owned(),
-    ];
-    for kind in ['m', 'u'] {
-        let found = sorted(
-            rows.iter()
-                .filter(|row| row.kind == kind)
-                .map(|row| row.name.as_str())
-                .collect::<HashSet<_>>(),
-        );
-        vocabulary.extend(found.iter().map(|name| format!("{kind} {name}")));
-    }
-    vocabulary.push(String::new());
     changed |= write_if_changed(
         &native(root, "engine/inugram/types/tl-names.txt"),
-        &vocabulary.join("\n"),
+        &render_vocabulary(&rows),
     )?;
 
     // entiny: stock's layer dumps state the same layout independently, disagreement is worth seeing
@@ -1411,7 +1480,7 @@ pub fn generate(root: &Path, candidates: Option<&Path>) -> Result<bool> {
             .iter()
             .filter(|(name, optional)| {
                 **optional
-                    && !graph.nodes[*at].flags.contains_key(name.as_str())
+                    && !graph.nodes[*at].flagged(name)
                     && graph.inherited[*at].contains_key(name.as_str())
             })
             .count();
@@ -1429,7 +1498,59 @@ pub fn generate(root: &Path, candidates: Option<&Path>) -> Result<bool> {
         "{} constructors, {} unions, {} methods",
         serializable.len(),
         graph.kept.len() - serializable.len(),
-        returns.len()
+        serializable
+            .iter()
+            .filter(|&&at| graph.nodes[at].class.response.is_some())
+            .count()
     ));
     Ok(changed)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::tl_parser::Field;
+
+    #[test]
+    fn nested_generic_arguments_split_only_at_top_level() {
+        assert_eq!(
+            split_arguments("String, Map<String, List<Long>>"),
+            ["String", "Map<String, List<Long>>"]
+        );
+    }
+
+    #[test]
+    fn long_mode_tracks_which_class_declares_each_field() {
+        let field = || Field {
+            name: "id".into(),
+            java: "long".into(),
+            custom: false,
+        };
+        let child = |name: &str| Class {
+            name: name.into(),
+            super_name: Some("Base".into()),
+            constructor: Some("1".into()),
+            ..Class::default()
+        };
+        let classes = [
+            Class {
+                name: "Base".into(),
+                super_name: Some("TLObject".into()),
+                fields: vec![field()],
+                ..Class::default()
+            },
+            child("Number"),
+            child("Text"),
+            Class {
+                fields: vec![field()],
+                ..child("Shadow")
+            },
+        ];
+        let mut graph = Graph::build(&classes, &Regex::new("_layer").unwrap(), &mut Vec::new());
+        graph.nodes[1].int53.insert("id".into());
+        graph.nodes[3].int53.insert("id".into());
+        graph.assign_modes();
+        assert!(graph.mode(0, "id", "long") == Long::Mixed);
+        assert!(graph.mode(3, "id", "long") == Long::Number);
+    }
 }

@@ -271,7 +271,7 @@ object ChatActionsHelper {
             ChatMenuConfig.Item.CHAT_PROXY.id, R.drawable.outline_shield_check,
             LocaleController.getString(R.string.ProxySettings),
         )
-        if (notEncrypted && !ChatObject.isChannelAndNotMegaGroup(activity.currentChat) && dialogId != UserConfig.getInstance(activity.currentAccount).clientUserId) {
+        if (notEncrypted && SelfMessageWipeHelper.canDelete(activity.currentAccount, dialogId)) {
             headerItem.lazilyAddSubItem(
                 ChatMenuConfig.Item.CHAT_DELETE_MY_MESSAGES.id, R.drawable.msg_delete,
                 LocaleController.getString(R.string.InuDeleteMyMessages),

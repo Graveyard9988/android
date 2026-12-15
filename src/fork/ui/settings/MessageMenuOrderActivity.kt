@@ -30,9 +30,6 @@ class MessageMenuOrderActivity : MenuOrderActivity<MessageMenuConfig.Item>() {
 
     private fun bottomEnabled() = InuConfig.MESSAGE_MENU_BOTTOM_ROW.value
 
-    private fun canToggle(entry: MenuOrderEntry<MessageMenuConfig.Item>): Boolean =
-        !entry.bottom || entry.item.isSlot
-
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         fillMainSection(items, adapter)
 
@@ -57,9 +54,11 @@ class MessageMenuOrderActivity : MenuOrderActivity<MessageMenuConfig.Item>() {
             openReorderSection(adapter, toBottom = true)
             for (entry in entries.filter { it.bottom && rowVisible(it) && isAvailable(it.item) }) {
                 items.add(buildRow(entry) { row ->
-                    if (canToggle(entry)) return@buildRow
-                    row.setSwitchVisible(false)
-                    row.setMoveBackButton { moveItem(entry.item, false) }
+                    if (!entry.item.isSlot) {
+                        row.setActionButton(R.drawable.msg_go_up, LocaleController.getString(R.string.InuMenuMoveFromBottomRow)) {
+                            moveItem(entry.item, false)
+                        }
+                    }
                 })
             }
             adapter.reorderSectionEnd()
@@ -82,6 +81,8 @@ class MessageMenuOrderActivity : MenuOrderActivity<MessageMenuConfig.Item>() {
             showPlacementPicker(view)
             return
         }
+        val key = item.`object` as? MessageMenuConfig.Item
+        if (key != null && rows[key]?.isInActionButton(x) == true) return
         super.onClick(item, view, position, x, y)
     }
 
@@ -105,8 +106,7 @@ class MessageMenuOrderActivity : MenuOrderActivity<MessageMenuConfig.Item>() {
     )
 
     override fun onRowToggle(entry: MenuOrderEntry<MessageMenuConfig.Item>, row: MenuOrderRow?) {
-        if (!canToggle(entry)) return
-        // bottom row is capped — block re-enabling a slot when there's no room
+        // bottom row is capped - block re-enabling a quick action when there's no room
         if (!entry.enabled && entry.bottom && entries.count { it.bottom && it.enabled && isAvailable(it.item) } >= MAX_BOTTOM) {
             BulletinFactory.of(this).createErrorBulletin(LocaleController.getString(R.string.InuMenuBottomRowFull)).show()
             return
