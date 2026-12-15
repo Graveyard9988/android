@@ -5,7 +5,7 @@ description: How entinyGram builds, versions and announces a release or beta: th
 
 # release
 
-the pipeline is `.github/workflows/apk.yml`. its commands live in `tools/entiny`. a build runs only when the user asks.
+the [APK workflow](../../../.github/workflows/apk.yml) builds one external-engine host APK per selected architecture. it verifies each APK, then signs it in a separate job. the Engine repository publishes the corresponding signed engine packs separately. see [the host build guide](../../README.md#release-ci) for checkout and preparation details. a build runs only when the user asks.
 
 ## scripts
 
@@ -63,7 +63,7 @@ stable releases use `RICH_POST=1` with the apk files embedded in the post. the m
 
 | what | rule |
 | --- | --- |
-| file name | `entinygram[-beta][-plugins]-arm64-<base>-<versionCode>.apk`. the arm7 build is invisible to the updater |
+| file name | `entinygram[-beta]-arm64-<base>-<versionCode>.apk` for current releases. `-plugins` is a legacy filename recognized by the updater for legacy builds, not a second release artifact. the arm7 build is invisible to the updater |
 | tags in the post | `#release` or `#prerelease`, exactly |
 | notes | caption post: the first blockquote is the update dialog. rich post: the `Що нового` details for `uk`, `What's new` for other languages, falling back to the other one. the `Plugins` group is dropped for pluginless builds |
 | rich apk | documents of `rich_message`, same file name rule. a truncated (`part`) post is loaded with `getRichMessage` |

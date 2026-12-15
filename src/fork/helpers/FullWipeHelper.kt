@@ -37,19 +37,17 @@ object FullWipeHelper {
     fun runIfRequested(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && Application.getProcessName() != context.packageName) return
         val flag = marker(context)
-        if (!flag.exists()) return
-        // entiny: the marker goes first so a crash halfway never loops the wipe
-        flag.delete()
+        if (!flag.isFile || isLink(flag) || !flag.delete()) return
         val data = File(context.applicationInfo.dataDir)
         data.listFiles()?.forEach { entry ->
             when (entry.name) {
                 "shared_prefs", "lib", "no_backup" -> {}
-                "files" -> wipeKeepingLogin(entry)
+                "files" -> if (!isLink(entry)) wipeKeepingLogin(entry)
                 else -> delete(entry)
             }
         }
-        context.externalCacheDirs?.forEach { dir -> dir?.listFiles()?.forEach { delete(it) } }
-        context.getExternalFilesDirs(null)?.forEach { dir -> dir?.listFiles()?.forEach { delete(it) } }
+        context.externalCacheDirs?.forEach { dir -> if (dir != null && !isLink(dir)) dir.listFiles()?.forEach { delete(it) } }
+        context.getExternalFilesDirs(null)?.forEach { dir -> if (dir != null && !isLink(dir)) dir.listFiles()?.forEach { delete(it) } }
     }
 
     // entiny: the native engine keeps each account's auth keys in tgnet.dat and tgnet.dat.bak, in files/ and files/accountN/
@@ -65,7 +63,8 @@ object FullWipeHelper {
     }
 
     private fun isLink(f: File): Boolean = try {
-        f.canonicalPath != File(f.absoluteFile.parentFile?.canonicalFile ?: return false, f.name).path
+        val parent = f.absoluteFile.parentFile
+        parent == null || f.canonicalFile != File(parent.canonicalFile, f.name)
     } catch (_: Throwable) {
         true
     }
