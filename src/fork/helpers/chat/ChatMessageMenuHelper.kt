@@ -282,7 +282,7 @@ internal object ChatMessageMenuHelper {
             addOption(R.string.InuOneTimeMark, ChatHelper.OPTION_MARK_VIEWED, R.drawable.msg_seen)
         }
 
-        if (GhostHelper.shouldSuppressRead(activity.dialogId)) {
+        if (GhostHelper.shouldSuppressRead(activity.dialogId) && !DialogObject.isEncryptedDialog(activity.dialogId)) {
             addOption(R.string.InuMarkChatAsRead, ChatHelper.OPTION_MARK_AS_READ, R.drawable.msg_markread)
         }
 
@@ -590,11 +590,17 @@ internal object ChatMessageMenuHelper {
             }
 
             ChatHelper.OPTION_MARK_AS_READ -> {
-                GhostHelper.markDialogAsRead(activity.currentAccount, activity.dialogId, selectedObject.id)
-                BulletinFactory.of(activity).createSimpleBulletin(
-                    R.raw.contact_check,
-                    LocaleController.getString(R.string.InuMarkChatAsReadDone),
-                ).show()
+                if (GhostHelper.markDialogAsRead(activity.currentAccount, activity.dialogId, selectedObject.id)) {
+                    BulletinFactory.of(activity).createSimpleBulletin(
+                        R.raw.contact_check,
+                        LocaleController.getString(R.string.InuMarkChatAsReadDone),
+                    ).show()
+                } else {
+                    BulletinFactory.of(activity).createSimpleBulletin(
+                        R.raw.error,
+                        LocaleController.getString(R.string.InuMarkChatAsReadFailed),
+                    ).show()
+                }
             }
 
             ChatHelper.OPTION_EDIT_HISTORY -> {
