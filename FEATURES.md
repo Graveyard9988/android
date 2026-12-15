@@ -629,7 +629,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E046 | webrtc-audio-fix | merged | fix WebRTC audio track initialization | 100% of its code is still found (2026-10-06, e0973c903) |
 | E047 | local-premium | active | unlock local premium features and client restrictions |  |
 | E048 | allow-screenshots-and-copy | merged | allow screenshots and copying in protected chats | into protected content and screenshot patches (2026-08-19, 34e433191) |
-| E049 | build-configuration | active | entinyGram build configuration |  |
+| E049 | build-configuration | active | entinyGram build configuration with direct CommonMark table and strikethrough extensions |  |
 | E050 | profile-actionbar-lifecycle | active | fix profile crashes and shared media scroll |  |
 | E051 | hidden-star-gifts | removed | add hidden star gifts support in gifts catalog | the feature was broken (2026-09-16, bf8022c99) |
 | E052 | chat-activity-layout-crash | active | prevent ChatActivity layout inconsistency crash in debug builds |  |

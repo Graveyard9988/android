@@ -16,7 +16,7 @@ index 9db930039c..21b9e60c13 100644
 +**/.cxx/
 +.local_build_number
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index f40058426e..d57d64e95f 100644
+index f40058426e..7b755d81b6 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
 @@ -51,7 +51,7 @@ dependencies {
@@ -68,14 +68,20 @@ index f40058426e..d57d64e95f 100644
  
      implementation 'com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1'
      implementation 'com.google.android.gms:play-services-mlkit-image-labeling:16.0.8'
-@@ -96,7 +107,6 @@ dependencies {
+@@ -96,11 +107,10 @@ dependencies {
      // 34.19.0 is the last BoM for minSdk 23: BoM 35.x requires minSdk 24 (33.16.0 was the last for Android 5).
      api platform('com.google.firebase:firebase-bom:34.19.0')
      implementation 'com.google.firebase:firebase-messaging'
 -    implementation 'com.google.firebase:firebase-appindexing:20.0.0'
  
      implementation "io.noties.markwon:core:4.6.2"
-     implementation "io.noties.markwon:ext-strikethrough:4.6.2"
+-    implementation "io.noties.markwon:ext-strikethrough:4.6.2"
+-    implementation "io.noties.markwon:ext-tables:4.6.2"
++    implementation "com.atlassian.commonmark:commonmark-ext-gfm-strikethrough:0.13.0"
++    implementation "com.atlassian.commonmark:commonmark-ext-gfm-tables:0.13.0"
+     implementation "io.noties.markwon:html:4.6.2"
+     implementation "io.noties.markwon:inline-parser:4.6.2"
+     implementation("io.noties.markwon:ext-latex:4.6.2") {
 @@ -118,9 +128,8 @@ dependencies {
      api project(':TMessagesProj_Modules:webrtc')
  
