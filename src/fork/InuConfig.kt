@@ -363,6 +363,7 @@ object InuConfig {
     @JvmField val GIF_SEEKBAR = flag("gif_seekbar")
     @JvmField val ALTERNATIVE_GIF_BEHAVIOR = flag("alternative_gif_behavior")
     @JvmField val PLAY_ORIGINAL_VIDEO = flag("play_original_video")
+    @JvmField val PLAY_VIDEO_FILES = flag("play_video_files")
     @JvmField val PLAY_ORIGINAL_VIDEO_INLINE = flag("play_original_video_inline")
     @JvmField val SLEEP_TIMER_END_OF_TRACK = flag("sleep_timer_end_of_track")
     @JvmField val SHORTER_SWIPE_GESTURES = flag("shorter_swipe_gestures")
