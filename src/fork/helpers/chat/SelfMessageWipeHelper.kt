@@ -1,9 +1,14 @@
 package desu.inugram.helpers.chat
 
+import desu.inugram.InuHooks
 import desu.inugram.helpers.LocaleHelper
+import org.telegram.messenger.ChatObject
+import org.telegram.messenger.DialogObject
 import org.telegram.messenger.LocaleController
+import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.R
+import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.TLRPC
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.BaseFragment
@@ -15,69 +20,116 @@ object SelfMessageWipeHelper {
 
     private const val PAGE_SIZE = 100
 
+    private enum class Scope { CHAT, BROADCAST }
+
+    internal fun canDelete(account: Int, dialogId: Long): Boolean =
+        initialScope(account, dialogId, UserConfig.getInstance(account).clientUserId) != null
+
+    private fun initialScope(account: Int, dialogId: Long, selfId: Long): Scope? {
+        if (selfId == 0L || dialogId == 0L || dialogId == selfId || DialogObject.isEncryptedDialog(dialogId)) return null
+        return scopeForDialog(dialogId, chatForDialog(account, dialogId))
+    }
+
+    private fun chatForDialog(account: Int, dialogId: Long): TLRPC.Chat? =
+        if (dialogId < 0L) MessagesController.getInstance(account).getChat(-dialogId) else null
+
+    private fun scopeForDialog(dialogId: Long, chat: TLRPC.Chat?): Scope? = when {
+        dialogId > 0L -> Scope.CHAT
+        chat == null -> null
+        !ChatObject.isChannelAndNotMegaGroup(chat) -> Scope.CHAT
+        ChatObject.isNotInChat(chat) -> null
+        chat.creator || chat.admin_rights?.let { it.post_messages || it.delete_messages } == true -> Scope.BROADCAST
+        else -> null
+    }
+
     @JvmStatic
     fun confirmAndDelete(fragment: BaseFragment, currentAccount: Int, dialogId: Long) {
+        val selfId = UserConfig.getInstance(currentAccount).clientUserId
+        val scope = initialScope(currentAccount, dialogId, selfId) ?: return
         val context = fragment.parentActivity ?: return
+        val target = Target(currentAccount, dialogId, selfId, InuHooks.slotGeneration(currentAccount), scope)
         AlertDialog.Builder(context)
             .setTitle(LocaleController.getString(R.string.InuDeleteMyMessagesTitle))
-            .setMessage(LocaleController.getString(R.string.InuDeleteMyMessagesConfirm))
+            .setMessage(LocaleController.getString(
+                if (target.broadcast) R.string.InuDeleteMyChannelPostsConfirm else R.string.InuDeleteMyMessagesConfirm,
+            ))
             .setPositiveButton(LocaleController.getString(R.string.Delete)) { _, _ ->
-                start(fragment, currentAccount, dialogId)
+                if (!target.isCurrent() || !target.accepts(chatForDialog(currentAccount, dialogId))) return@setPositiveButton
+                BulletinFactory.of(fragment)
+                    .createSimpleBulletin(R.raw.chats_infotip, LocaleController.getString(R.string.InuDeleteMyMessagesStarted))
+                    .show()
+                searchNextPage(WeakReference(fragment), target, 0, 0)
             }
             .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
             .show()
     }
 
-    private fun start(fragment: BaseFragment, currentAccount: Int, dialogId: Long) {
-        BulletinFactory.of(fragment)
-            .createSimpleBulletin(R.raw.chats_infotip, LocaleController.getString(R.string.InuDeleteMyMessagesStarted))
-            .show()
-        deletedSoFar.remove(dialogId)
-        searchNextPage(WeakReference(fragment), currentAccount, dialogId, 0)
+    private class Target(
+        val account: Int, val dialogId: Long, val selfId: Long, val generation: Long, val scope: Scope,
+    ) {
+        val broadcast: Boolean get() = scope == Scope.BROADCAST
+
+        fun isCurrent(): Boolean = InuHooks.isCurrentSlot(account, generation) &&
+            UserConfig.getInstance(account).clientUserId == selfId
+
+        fun accepts(chat: TLRPC.Chat?): Boolean = scopeForDialog(dialogId, chat) == scope
     }
 
-    private val deletedSoFar = HashMap<Long, Int>()
-
-    private fun searchNextPage(fragmentRef: WeakReference<BaseFragment>, currentAccount: Int, dialogId: Long, offsetId: Int) {
+    private fun searchNextPage(
+        fragmentRef: WeakReference<BaseFragment>, target: Target, offsetId: Int, count: Int,
+    ) {
         MessageSearchPager.searchPage(
-            currentAccount, dialogId, offsetId, PAGE_SIZE, "SelfMessageWipeHelper",
+            target.account, target.dialogId, offsetId, PAGE_SIZE, "SelfMessageWipeHelper",
             configure = { it.from_id = TLRPC.TL_inputPeerSelf() },
-            onEnd = { finish(fragmentRef, dialogId) },
+            onEnd = { if (target.isCurrent() && !target.broadcast) finish(fragmentRef, count) },
         ) { response ->
+            if (!target.isCurrent()) return@searchPage
+            val chat = chatForDialog(target.account, target.dialogId)
+            if (!target.accepts(chat)) return@searchPage
             val ids = ArrayList<Int>()
-            var minId = Int.MAX_VALUE
+            var minId = 0
             for (message in response.messages) {
+                if (message.id <= 0 || offsetId != 0 && message.id >= offsetId) continue
+                if (minId == 0 || message.id < minId) minId = message.id
                 if (message is TLRPC.TL_messageEmpty || message.action is TLRPC.TL_messageActionHistoryClear) continue
+                if (target.broadcast && !canDeleteOwnPost(message, target, chat)) continue
                 ids.add(message.id)
-                if (message.id < minId) minId = message.id
             }
 
-            if (ids.isEmpty()) {
-                finish(fragmentRef, dialogId)
-                return@searchPage
+            if (ids.isNotEmpty()) {
+                MessagesController.getInstance(target.account).deleteMessages(
+                    ids, null, null, target.dialogId, 0, true, ChatActivity.MODE_DEFAULT,
+                )
             }
-
-            deletedSoFar[dialogId] = (deletedSoFar[dialogId] ?: 0) + ids.size
-            MessagesController.getInstance(currentAccount).deleteMessages(ids, null, null, dialogId, 0, true, ChatActivity.MODE_DEFAULT)
-
-            if (response.messages.size < PAGE_SIZE) {
-                finish(fragmentRef, dialogId)
-            } else {
-                searchNextPage(fragmentRef, currentAccount, dialogId, minId)
+            val total = count + ids.size
+            if (response.messages.size >= PAGE_SIZE && minId != 0) {
+                searchNextPage(fragmentRef, target, minId, total)
+            } else if (!target.broadcast) {
+                finish(fragmentRef, total)
+            } else if (total == 0) {
+                fragmentRef.get()?.let {
+                    BulletinFactory.of(it)
+                        .createSimpleBulletin(R.raw.chats_infotip, LocaleController.getString(R.string.NoResult))
+                        .show()
+                }
             }
         }
     }
 
-    private fun finish(fragmentRef: WeakReference<BaseFragment>, dialogId: Long) {
-        val count = deletedSoFar.remove(dialogId) ?: 0
+    private fun canDeleteOwnPost(message: TLRPC.Message, target: Target, chat: TLRPC.Chat?): Boolean =
+        message.post && message.action == null &&
+            (message.peer_id as? TLRPC.TL_peerChannel)?.channel_id == -target.dialogId &&
+            (message.from_id as? TLRPC.TL_peerUser)?.user_id == target.selfId &&
+            MessageObject.canDeleteMessage(target.account, false, message, chat)
+
+    private fun finish(fragmentRef: WeakReference<BaseFragment>, count: Int) {
+        if (count <= 0) return
         val fragment = fragmentRef.get() ?: return
-        if (count > 0) {
-            BulletinFactory.of(fragment)
-                .createSimpleBulletin(
-                    R.raw.ic_delete,
-                    LocaleHelper.formatPluralString(R.plurals.InuDeleteOwnMessagesDone, count),
-                )
-                .show()
-        }
+        BulletinFactory.of(fragment)
+            .createSimpleBulletin(
+                R.raw.ic_delete,
+                LocaleHelper.formatPluralString(R.plurals.InuDeleteOwnMessagesDone, count),
+            )
+            .show()
     }
 }

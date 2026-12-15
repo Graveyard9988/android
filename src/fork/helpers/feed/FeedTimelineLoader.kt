@@ -144,31 +144,37 @@ internal class FeedTimelineLoader(private val currentAccount: Int) {
         return channelSet
     }
 
-    private fun completeTrailingAlbum(
+    private fun completeBoundaryAlbum(
         db: SQLiteDatabase,
-        page: OlderPage,
+        messages: ArrayList<TLRPC.Message>,
+        boundary: Cursor,
+        direction: Direction,
+        selfId: Long,
         usersToLoad: ArrayList<Long>,
         chatsToLoad: ArrayList<Long>,
     ) {
-        if (page.messages.isEmpty()) return
-        val tail = page.messages[page.messages.size - 1]
-        if (tail.grouped_id == 0L) return
+        if (messages.isEmpty()) return
+        val edge = messages[messages.size - 1]
+        if (edge.grouped_id == 0L) return
+        val older = direction == Direction.OLDER
+        val whereMid = if (older) "mid > 0 AND mid < ${edge.id}" else "mid > ${edge.id}"
+        val orderSql = if (older) "DESC" else "ASC"
         val sqlCursor = db.queryFinalized(
-            "SELECT data, mid, date, uid FROM messages_v2 WHERE uid = ${tail.dialog_id} AND mid > 0 AND mid < ${tail.id}" +
-                " ORDER BY date DESC, mid DESC LIMIT $ALBUM_TAIL_LOOKUP"
+            "SELECT data, mid, date, uid FROM messages_v2 WHERE uid = ${edge.dialog_id} AND $whereMid" +
+                " ORDER BY date $orderSql, mid $orderSql LIMIT $ALBUM_TAIL_LOOKUP"
         )
         try {
             while (sqlCursor.next()) {
-                val message = readMessage(sqlCursor)
-                if (message == null || message.grouped_id != tail.grouped_id) break
-                page.messages.add(message)
+                val message = readMessage(sqlCursor, selfId)
+                if (message == null || message.grouped_id != edge.grouped_id) break
+                messages.add(message)
                 MessagesStorage.addUsersAndChatsFromMessage(message, usersToLoad, chatsToLoad, null)
-                if (page.last.isEmpty() || FeedStore.compareTimeline(
-                        message.date, message.dialog_id, message.id,
-                        page.last.date, page.last.uid, page.last.mid
-                    ) < 0
-                ) {
-                    page.last.set(message.date, message.dialog_id, message.id)
+                val cmp = if (boundary.isEmpty()) 0 else FeedStore.compareTimeline(
+                    message.date, message.dialog_id, message.id,
+                    boundary.date, boundary.uid, boundary.mid
+                )
+                if (boundary.isEmpty() || (if (older) cmp < 0 else cmp > 0)) {
+                    boundary.set(message.date, message.dialog_id, message.id)
                 }
             }
         } finally {
@@ -176,36 +182,22 @@ internal class FeedTimelineLoader(private val currentAccount: Int) {
         }
     }
 
-    private fun completeLeadingAlbum(
-        db: SQLiteDatabase,
-        page: NewerPage,
+    private fun loadUsersAndChats(
+        storage: MessagesStorage,
+        dialogIds: List<Long>,
         usersToLoad: ArrayList<Long>,
         chatsToLoad: ArrayList<Long>,
+        outUsers: ArrayList<TLRPC.User>,
+        outChats: ArrayList<TLRPC.Chat>,
     ) {
-        if (page.messages.isEmpty()) return
-        val head = page.messages[page.messages.size - 1]
-        if (head.grouped_id == 0L) return
-        val sqlCursor = db.queryFinalized(
-            "SELECT data, mid, date, uid FROM messages_v2 WHERE uid = ${head.dialog_id} AND mid > ${head.id}" +
-                " ORDER BY date ASC, mid ASC LIMIT $ALBUM_TAIL_LOOKUP"
-        )
-        try {
-            while (sqlCursor.next()) {
-                val message = readMessage(sqlCursor)
-                if (message == null || message.grouped_id != head.grouped_id) break
-                page.messages.add(message)
-                MessagesStorage.addUsersAndChatsFromMessage(message, usersToLoad, chatsToLoad, null)
-                if (page.first.isEmpty() || FeedStore.compareTimeline(
-                        message.date, message.dialog_id, message.id,
-                        page.first.date, page.first.uid, page.first.mid
-                    ) > 0
-                ) {
-                    page.first.set(message.date, message.dialog_id, message.id)
-                }
-            }
-        } finally {
-            sqlCursor.dispose()
+        val chatSet = HashSet<Long>(chatsToLoad.size + dialogIds.size)
+        chatSet.addAll(chatsToLoad)
+        for (uid in dialogIds) {
+            val chatId = -uid
+            if (chatSet.add(chatId)) chatsToLoad.add(chatId)
         }
+        if (usersToLoad.isNotEmpty()) storage.getUsersInternal(usersToLoad, outUsers)
+        if (chatsToLoad.isNotEmpty()) storage.getChatsInternal(TextUtils.join(",", chatsToLoad), outChats)
     }
 
     private fun findUnreadBoundary(db: SQLiteDatabase, channels: ArrayList<ChannelSnapshot>, minDate: Int): Cursor? {
@@ -293,13 +285,14 @@ internal class FeedTimelineLoader(private val currentAccount: Int) {
                 sql.append(perChannelLimit)
                 sql.append(')')
             }
+            val selfId = UserConfig.getInstance(currentAccount).clientUserId
             val sqlCursor = db.queryFinalized(sql.toString())
             try {
                 while (sqlCursor.next()) {
                     val mid = sqlCursor.intValue(1)
                     val date = sqlCursor.intValue(2)
                     val uid = sqlCursor.longValue(3)
-                    candidates.add(RawMessageRow(date, uid, mid, readMessage(sqlCursor)))
+                    candidates.add(RawMessageRow(date, uid, mid, readMessage(sqlCursor, selfId)))
                 }
             } finally {
                 sqlCursor.dispose()
@@ -350,11 +343,11 @@ internal class FeedTimelineLoader(private val currentAccount: Int) {
         return rows.size
     }
 
-    private fun readMessage(sqlCursor: SQLiteCursor): TLRPC.Message? {
+    private fun readMessage(sqlCursor: SQLiteCursor, selfId: Long): TLRPC.Message? {
         val data = sqlCursor.byteBufferValue(0) ?: return null
         val message = try {
             TLRPC.Message.TLdeserialize(data, data.readInt32(false), false)?.also {
-                it.readAttachPath(data, UserConfig.getInstance(currentAccount).clientUserId)
+                it.readAttachPath(data, selfId)
             }
         } finally {
             data.reuse()
@@ -425,6 +418,7 @@ internal class FeedTimelineLoader(private val currentAccount: Int) {
             sql.append(" ORDER BY date DESC, uid DESC, mid DESC LIMIT ")
             sql.append(WINDOW_SIZE + 1)
 
+            val selfId = UserConfig.getInstance(currentAccount).clientUserId
             val sqlCursor = db.queryFinalized(sql.toString())
             try {
                 var rowCount = 0
@@ -434,7 +428,7 @@ internal class FeedTimelineLoader(private val currentAccount: Int) {
                         page.truncated = true
                         break
                     }
-                    val message = readMessage(sqlCursor)
+                    val message = readMessage(sqlCursor, selfId)
                     if (message != null) {
                         page.messages.add(message)
                         MessagesStorage.addUsersAndChatsFromMessage(message, usersToLoad, chatsToLoad, null)
@@ -443,16 +437,7 @@ internal class FeedTimelineLoader(private val currentAccount: Int) {
             } finally {
                 sqlCursor.dispose()
             }
-            for (uid in dialogIds) {
-                val chatId = -uid
-                if (!chatsToLoad.contains(chatId)) chatsToLoad.add(chatId)
-            }
-            if (usersToLoad.isNotEmpty()) {
-                messagesStorage.getUsersInternal(usersToLoad, page.users)
-            }
-            if (chatsToLoad.isNotEmpty()) {
-                messagesStorage.getChatsInternal(TextUtils.join(",", chatsToLoad), page.chats)
-            }
+            loadUsersAndChats(messagesStorage, dialogIds, usersToLoad, chatsToLoad, page.users, page.chats)
         } catch (e: Exception) {
             FileLog.e(e)
             page.failed = true
@@ -472,6 +457,7 @@ internal class FeedTimelineLoader(private val currentAccount: Int) {
                 page.failed = true
                 return page
             }
+            val selfId = UserConfig.getInstance(currentAccount).clientUserId
             val usersToLoad = ArrayList<Long>()
             val chatsToLoad = ArrayList<Long>()
             val rows = queryBatchedRows(
@@ -493,17 +479,8 @@ internal class FeedTimelineLoader(private val currentAccount: Int) {
                 }
             }
             page.hasMore = rows.size == NEWER_PAGE_SIZE
-            completeLeadingAlbum(db, page, usersToLoad, chatsToLoad)
-            for (uid in dialogIds) {
-                val chatId = -uid
-                if (!chatsToLoad.contains(chatId)) chatsToLoad.add(chatId)
-            }
-            if (usersToLoad.isNotEmpty()) {
-                messagesStorage.getUsersInternal(usersToLoad, page.users)
-            }
-            if (chatsToLoad.isNotEmpty()) {
-                messagesStorage.getChatsInternal(TextUtils.join(",", chatsToLoad), page.chats)
-            }
+            completeBoundaryAlbum(db, page.messages, page.first, Direction.NEWER, selfId, usersToLoad, chatsToLoad)
+            loadUsersAndChats(messagesStorage, dialogIds, usersToLoad, chatsToLoad, page.users, page.chats)
         } catch (e: Exception) {
             FileLog.e(e)
             page.failed = true
@@ -535,13 +512,9 @@ internal class FeedTimelineLoader(private val currentAccount: Int) {
             val dialogIds = channels.map { it.dialogId }
             page.lastChunkRowCount = loadChunk(db, dialogIds, 0, page, users, chats, includeCursor = true)
             if (page.messages.none { it.dialog_id == anchor.uid && it.id == anchor.mid }) return null
-            completeTrailingAlbum(db, page, users, chats)
-            for (uid in dialogIds) {
-                val chatId = -uid
-                if (!chats.contains(chatId)) chats.add(chatId)
-            }
-            if (users.isNotEmpty()) storage.getUsersInternal(users, page.users)
-            if (chats.isNotEmpty()) storage.getChatsInternal(chats.joinToString(","), page.chats)
+            val selfId = UserConfig.getInstance(currentAccount).clientUserId
+            completeBoundaryAlbum(db, page.messages, page.last, Direction.OLDER, selfId, users, chats)
+            loadUsersAndChats(storage, dialogIds, users, chats, page.users, page.chats)
 
             val newer = loadNewerPage(channels, anchor)
             if (newer.failed) return null
@@ -626,18 +599,9 @@ internal class FeedTimelineLoader(private val currentAccount: Int) {
                     break
                 }
             } while (compareDesc(page.last, unreadBoundary) < 0)
-            completeTrailingAlbum(db, page, usersToLoad, chatsToLoad)
-
-            for (uid in dialogIds) {
-                val chatId = -uid
-                if (!chatsToLoad.contains(chatId)) chatsToLoad.add(chatId)
-            }
-            if (usersToLoad.isNotEmpty()) {
-                messagesStorage.getUsersInternal(usersToLoad, page.users)
-            }
-            if (chatsToLoad.isNotEmpty()) {
-                messagesStorage.getChatsInternal(TextUtils.join(",", chatsToLoad), page.chats)
-            }
+            val selfId = UserConfig.getInstance(currentAccount).clientUserId
+            completeBoundaryAlbum(db, page.messages, page.last, Direction.OLDER, selfId, usersToLoad, chatsToLoad)
+            loadUsersAndChats(messagesStorage, dialogIds, usersToLoad, chatsToLoad, page.users, page.chats)
         } catch (e: Exception) {
             FileLog.e(e)
             page.failed = true
