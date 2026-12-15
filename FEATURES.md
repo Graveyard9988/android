@@ -1106,7 +1106,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E536 | external-engine-host-build-fixes | active | apply host.pro in library R8 release builds and fix custom-feed anchor and FragmentState visibility in MainTabsActivity | |
 | E537 | local-folders-pins-and-tabs | active | prevent sharing local folders, skip local pins when reordering server pins, keep tab badges clear of labels and guard the debug canvas action | |
 | E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
-| E539 | album-captions | active | sync the first selected photo with the caption field and recover album captions on chat rebuild | |
+| E557 | album-captions | active | sync the first selected photo with the caption field and recover album captions on chat rebuild | |
 
 ### patches: inugram (549)
 
