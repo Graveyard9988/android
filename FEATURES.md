@@ -199,7 +199,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE197 | shadow ban | active | hide messages from selected users, bots and channels across groups, comments and notifications without blocking them on Telegram, straight from the message menu, profile menu or the Shadow ban list; off by default |
 | FE198 | remove media metadata | active | remove location, camera and date tags from outgoing JPEG, PNG, WebP, MP4 and MOV copies, including files. off by default - *inspired by [wwgtr](https://github.com/wwgtr/android/commit/60cca95a907ec16d29ea56f97459c3193e37a8bc)* |
 | FE221 | smart long captions | active | type up to 65,536 characters for photos and videos. after delivery, excess text is sent as replies to the corresponding media. off by default |
-| FE222 | private call audio | active | save both sides of private calls as WAV in app-specific Music/Calls, off by default. Audio hook locations adapted from Novagramorg/android 91f34c1..e22c1f3 (azadevs) |
+| FE222 | call recording | active | record audio and video in private calls, voice chats and live streams. Includes a player, chosen chats, optional folder copies and a separate opt-in chat notice. Off by default |
 | FE199 | phone number country | active | show a flag and localized country under visible profile numbers, or an anonymous label for +888. off by default - *ported from [wwgtr/android](https://github.com/wwgtr/android/commit/dc79146cf0c4a28b034aec5a21a2d95340ebb18d)* |
 | FE220 | call debug upload | active | stop the phone from sending call problem reports and call log files to telegram when its server asks for them after a call, on by default |
 | FE215 | media size on voice and kept self-destruct media | active | show the file size next to a voice message duration and on self-destruct media while keeping it is enabled. follows the show media size toggle. stickers and GIFs never show a size - *requested in [HushTelegram#169](https://github.com/SysAdminDoc/HushTelegram/issues/169)* |
@@ -1123,7 +1123,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E544 | transfer-progress | active | draw the percentage and size label under the media transfer circle | |
 | E547 | play-video-files | active | let a tap on a not yet downloaded video file card reach the click handler | |
 | E558 | smart-long-captions | active | extend the chat gallery caption editor and reply with overflow after the server confirms delivery | |
-| E559 | private-call-audio | active | feed microphone and playout frames to a private call recorder | audio hook locations from Novagramorg/android 91f34c1..e22c1f3, rewritten for the standalone WebRTC module |
+| E559 | call-recording | active | capture audio and video and update picture-in-picture on drag | adapted from azadevs, Novagramorg/android 91f34c1 through e22c1f3, and SysAdminDoc/HushTelegram 2aeece3 |
 | E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
 | E539 | sender-avatar-preview | active | draw a small sender avatar before the last message preview in group chat rows | |
 | E540 | closed-screen-leaks | active | release closed chats, dialog lists and profiles held by listeners, the photo viewer, navigation and thumbnail or link caches | |

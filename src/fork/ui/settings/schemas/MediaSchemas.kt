@@ -1,5 +1,6 @@
 package desu.inugram.ui.settings.schemas
 
+import desu.inugram.callrec.CallRecordingSettingsActivity
 import android.os.Build
 import desu.inugram.InuConfig
 import desu.inugram.ui.settings.*
@@ -79,9 +80,9 @@ internal object MediaSchemas {
             toggle(InuConfig.CALL_ROTATION, R.string.InuCallRotation, R.string.InuCallRotationInfo)
             toggle(InuConfig.DISABLE_CALL_PROXIMITY, R.string.InuDisableCallProximity, R.string.InuDisableCallProximityInfo)
             toggle(InuConfig.DISABLE_CALL_DEBUG_UPLOAD, R.string.InuDisableCallDebugUpload, R.string.InuDisableCallDebugUploadInfo)
-            toggle(InuConfig.PRIVATE_CALL_AUDIO, R.string.InuPrivateCallAudio, R.string.InuPrivateCallAudioInfo)
             toggle(InuConfig.DISABLE_CALL_RATING, R.string.InuDisableCallRating, R.string.InuDisableCallRatingInfo)
             toggle(InuConfig.CALL_INSIGHTS, R.string.InuCallInfo, R.string.InuCallInfoSettingInfo)
+            link(R.string.InuCallRecording, R.drawable.entiny_phone, slug = "call-recording-open") { CallRecordingSettingsActivity() }
         }
     }
 }

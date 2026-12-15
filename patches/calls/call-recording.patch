@@ -1,0 +1,335 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/broadcast/RtmpStreamPlayer.java b/TMessagesProj/src/main/java/org/telegram/messenger/broadcast/RtmpStreamPlayer.java
+index dadd8c09fd..4fcfb5b3cc 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/broadcast/RtmpStreamPlayer.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/broadcast/RtmpStreamPlayer.java
+@@ -89,6 +89,7 @@ public final class RtmpStreamPlayer implements BroadcastController.Host {
+     private final BroadcastNetwork network;
+     private final Listener listener;
+     private final boolean callAudio;
++    public boolean inu_tapAudio;
+     private final BroadcastController controller;
+ 
+     private ExoPlayer player;
+@@ -219,7 +220,7 @@ public final class RtmpStreamPlayer implements BroadcastController.Host {
+             .setBufferDurationsMs(1000, 30_000, BUFFER_FOR_PLAYBACK_MS, BUFFER_FOR_PLAYBACK_MS)
+             .setBufferDurationsMsForLocalPlayback(1000, 30_000, BUFFER_FOR_PLAYBACK_MS, BUFFER_FOR_PLAYBACK_MS)
+             .build();
+-        player = new ExoPlayer.Builder(ApplicationLoader.applicationContext, new StreamRenderersFactory(ApplicationLoader.applicationContext))
++        player = new ExoPlayer.Builder(ApplicationLoader.applicationContext, new StreamRenderersFactory(ApplicationLoader.applicationContext, inu_tapAudio))
+             .setLooper(thread.getLooper())
+             .setLoadControl(loadControl)
+             .build();
+@@ -334,13 +335,16 @@ public final class RtmpStreamPlayer implements BroadcastController.Host {
+      * has nothing to overlap the first frame with: a click at every part.
+      */
+     private static final class StreamRenderersFactory extends DefaultRenderersFactory {
+-        StreamRenderersFactory(Context context) {
++        private final boolean inu_tapAudio;
++
++        StreamRenderersFactory(Context context, boolean inu_tapAudio) {
+             super(context);
++            this.inu_tapAudio = inu_tapAudio;
+         }
+ 
+         @Override
+         protected void buildAudioRenderers(Context context, int extensionRendererMode, MediaCodecSelector mediaCodecSelector, boolean enableDecoderFallback, AudioSink audioSink, Handler eventHandler, AudioRendererEventListener eventListener, ArrayList<Renderer> out) {
+-            out.add(new MediaCodecAudioRenderer(context, getCodecAdapterFactory(), mediaCodecSelector, enableDecoderFallback, eventHandler, eventListener, audioSink) {
++            out.add(new MediaCodecAudioRenderer(context, getCodecAdapterFactory(), mediaCodecSelector, enableDecoderFallback, eventHandler, eventListener, inu_tapAudio ? new desu.inugram.callrec.StreamAudioTap(audioSink) : audioSink) {
+                 @Override
+                 protected DecoderReuseEvaluation canReuseCodec(MediaCodecInfo codecInfo, Format oldFormat, Format newFormat, boolean isAdaptiveFormatChange) {
+                     final DecoderReuseEvaluation evaluation = super.canReuseCodec(codecInfo, oldFormat, newFormat, isAdaptiveFormatChange);
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
+index f0fc4d4f27..8bcc64cac6 100755
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
+@@ -724,9 +724,13 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+ 		private final ArrayList<VideoSink> extras = new ArrayList<>(1);
+ 
+ 		private long nativeInstance;
++		private int inu_recordSide;
+ 
+ 		@Override
+ 		synchronized public void onFrame(VideoFrame frame) {
++			if (inu_recordSide != 0) {
++				desu.inugram.callrec.CallVideoTap.onFrame(frame, inu_recordSide, this);
++			}
+ 			if (target != null) {
+ 				target.onFrame(frame);
+ 			}
+@@ -893,6 +897,8 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+ 		for (int a = 0; a < localSink.length; a++) {
+ 			localSink[a] = new ProxyVideoSink();
+ 			remoteSink[a] = new ProxyVideoSink();
++			localSink[a].inu_recordSide = desu.inugram.callrec.CallVideoTap.SIDE_LOCAL;
++			remoteSink[a].inu_recordSide = desu.inugram.callrec.CallVideoTap.SIDE_REMOTE;
+ 		}
+ 		try {
+ 			AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+@@ -1538,6 +1544,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+ 		if (background != null) {
+ 			sink.setBackground(background);
+ 		}
++		sink.inu_recordSide = desu.inugram.callrec.CallVideoTap.SIDE_GROUP;
+ 		remoteSinks.put(endpointId, sink);
+ 		sink.nativeInstance = addIncomingVideoOutput(endpointId, screencast ? participant.presentation : participant.video, sink, DialogObject.getPeerDialogId(participant.peer));
+ 		return sink;
+@@ -1924,6 +1931,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+ 				}
+ 			});
+ 			rtmpStreamPlayer.setNetworkClass(ApplicationLoader.isConnectedToWiFi());
++			rtmpStreamPlayer.inu_tapAudio = true;
+ 			// the call's tiles and PiP take WebRTC frames
+ 			rtmpStreamVideoSinks = new RtmpStreamVideoSinks();
+ 			rtmpStreamPlayer.setVideoOutput(rtmpStreamVideoSinks, null);
+@@ -4451,6 +4459,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+ 		if (BuildVars.LOGS_ENABLED) {
+ 			FileLog.d("=============== VoIPService STOPPING ===============");
+ 		}
++		desu.inugram.callrec.CallRecording.onServiceDestroyed();
+ 		stopForeground(true);
+ 		stopRinging();
+ 		if (currentAccount >= 0) {
+@@ -5127,6 +5136,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+ 			FileLog.d("== Call " + getCallID() + " state changed to " + state + " ==");
+ 		}
+ 		currentState = state;
++		desu.inugram.callrec.CallRecording.onCallState(this, state);
+ 		if (currentState == STATE_ESTABLISHED) {
+ 			destroyConverting();
+ 		}
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPFloatingLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPFloatingLayout.java
+index f264bd6408..e35c43f0fc 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPFloatingLayout.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPFloatingLayout.java
+@@ -221,6 +221,7 @@ public class VoIPFloatingLayout extends FrameLayout {
+                 if (moving) {
+                     setTranslationX(startMovingFromX + dx);
+                     setTranslationY(startMovingFromY + dy);
++                    desu.inugram.callrec.CallRecording.layoutChanged();
+                 }
+                 break;
+             case MotionEvent.ACTION_CANCEL:
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java
+index 41681600fe..526e926433 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java
+@@ -4697,6 +4697,7 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
+         menuItemsContainer.addView(screenShareItem, LayoutHelper.createLinear(48, 48));
+         menuItemsContainer.addView(pipItem, LayoutHelper.createLinear(48, 48));
+         menuItemsContainer.addView(otherItem, LayoutHelper.createLinear(48, 48));
++        desu.inugram.callrec.GroupCallRecordButton.attach(menuItemsContainer);
+         containerView.addView(menuItemsContainer, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 48, Gravity.TOP | Gravity.RIGHT));
+ 
+         actionBarShadow = new View(context);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java b/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java
+index d489708192..e762d8389e 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java
+@@ -179,6 +179,7 @@ public class VoIPFragment implements
+     private ConferenceParticipantsView participantsView;
+     private ImageView backIcon;
+     private ImageView addIcon;
++    private desu.inugram.callrec.CallRecordCapsule recordCapsule;
+     private int speakerPhoneIconResId;
+     private ImageView speakerPhoneIcon;
+     private int selectedRating;
+@@ -499,6 +500,20 @@ public class VoIPFragment implements
+         VoIPPipContent.update();
+     }
+ 
++    public int[] inu_videoLayout() {
++        boolean localFloating = currentUserCameraFloatingLayout != null && currentUserCameraFloatingLayout.getTag() != null && (int) currentUserCameraFloatingLayout.getTag() == STATE_FLOATING;
++        View pip = localFloating ? currentUserCameraFloatingLayout : callingUserMiniFloatingLayout;
++        int top = 0, left = 0;
++        if (pip != null && pip.getParent() instanceof View && pip.getMeasuredWidth() > 0) {
++            View parent = (View) pip.getParent();
++            float cx = pip.getX() + pip.getMeasuredWidth() / 2f;
++            float cy = pip.getY() + pip.getMeasuredHeight() / 2f;
++            top = cy < parent.getMeasuredHeight() / 2f ? 1 : 0;
++            left = cx < parent.getMeasuredWidth() / 2f ? 1 : 0;
++        }
++        return new int[]{top, left, localFloating ? 0 : 1};
++    }
++
+     public static VoIPFragment getInstance() {
+         return instance;
+     }
+@@ -509,6 +524,7 @@ public class VoIPFragment implements
+         ((FrameLayout.LayoutParams) acceptDeclineView.getLayoutParams()).bottomMargin = lastInsets.getSystemWindowInsetBottom();
+         ((FrameLayout.LayoutParams) backIcon.getLayoutParams()).topMargin = lastInsets.getSystemWindowInsetTop();
+         ((FrameLayout.LayoutParams) addIcon.getLayoutParams()).topMargin = lastInsets.getSystemWindowInsetTop();
++        ((FrameLayout.LayoutParams) recordCapsule.getLayoutParams()).topMargin = dp(70) + lastInsets.getSystemWindowInsetTop();
+         ((FrameLayout.LayoutParams) speakerPhoneIcon.getLayoutParams()).topMargin = dp(56) + lastInsets.getSystemWindowInsetTop();
+         ((FrameLayout.LayoutParams) statusLayout.getLayoutParams()).topMargin = dp(135) + lastInsets.getSystemWindowInsetTop();
+         ((FrameLayout.LayoutParams) emojiLayout.getLayoutParams()).topMargin = dp(17) + lastInsets.getSystemWindowInsetTop();
+@@ -1168,6 +1184,16 @@ public class VoIPFragment implements
+         frameLayout.addView(backIcon, LayoutHelper.createFrame(56, 56, Gravity.TOP | Gravity.LEFT));
+         ScaleStateListAnimator.apply(backIcon);
+ 
++        recordCapsule = new desu.inugram.callrec.CallRecordCapsule(context);
++        recordCapsule.setVisibility(View.GONE);
++        recordCapsule.setAlpha(0f);
++        frameLayout.addView(recordCapsule, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 28, Gravity.TOP | Gravity.LEFT, 12, 70, 0, 0));
++        recordCapsule.setOnToggle(() -> {
++            if (lockOnScreen) return;
++            startWaitingFoHideUi();
++            desu.inugram.callrec.CallRecording.toggle(activity);
++        });
++
+         speakerPhoneIcon = new ImageView(context) {
+             @Override
+             public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
+@@ -1477,6 +1503,7 @@ public class VoIPFragment implements
+ 
+         speakerPhoneIcon.animate().alpha(0).setDuration(150).setInterpolator(CubicBezierInterpolator.DEFAULT).start();
+         backIcon.animate().alpha(0).setDuration(150).setInterpolator(CubicBezierInterpolator.DEFAULT).start();
++        recordCapsule.followControls(false, true);
+         addIcon.animate().alpha(0).setDuration(150).setInterpolator(CubicBezierInterpolator.DEFAULT).start();
+         emojiLayout.animate().alpha(0).setDuration(150).setInterpolator(CubicBezierInterpolator.DEFAULT).start();
+         statusLayout.animate().alpha(0).setDuration(150).setInterpolator(CubicBezierInterpolator.DEFAULT).start();
+@@ -1533,6 +1560,7 @@ public class VoIPFragment implements
+             windowView.invalidate();
+             Animator animator = createPiPTransition(true);
+             backIcon.setAlpha(0f);
++            recordCapsule.followControls(false, false);
+             addIcon.setAlpha(0f);
+             emojiLayout.setAlpha(0f);
+             statusLayout.setAlpha(0f);
+@@ -1549,6 +1577,7 @@ public class VoIPFragment implements
+ 
+                 speakerPhoneIcon.animate().setDuration(150).setInterpolator(CubicBezierInterpolator.DEFAULT).start();
+                 backIcon.animate().alpha(1f).setDuration(150).setInterpolator(CubicBezierInterpolator.DEFAULT).start();
++                recordCapsule.followControls(true, true);
+                 addIcon.animate().alpha(1f).setDuration(150).setInterpolator(CubicBezierInterpolator.DEFAULT).start();
+                 emojiLayout.animate().alpha(1f).setDuration(150).setInterpolator(CubicBezierInterpolator.DEFAULT).start();
+                 statusLayout.animate().alpha(1f).setDuration(150).setInterpolator(CubicBezierInterpolator.DEFAULT).start();
+@@ -2057,6 +2086,9 @@ public class VoIPFragment implements
+         }
+ 
+         final boolean showBack = currentState != VoIPService.STATE_ENDED && !lockOnScreen && uiVisible;
++        desu.inugram.callrec.CallRecording.layoutChanged();
++        recordCapsule.setAvailable(!lockOnScreen && desu.inugram.callrec.CallRecording.isAvailable(service));
++        recordCapsule.followControls(uiVisible, animated);
+         final boolean showAdd = !showAcceptDeclineView && currentState != VoIPService.STATE_RINGING && currentState != VoIPService.STATE_ENDED && currentState != VoIPService.STATE_EXCHANGING_KEYS && currentState != VoIPService.STATE_REQUESTING && currentState != VoIPService.STATE_CREATING && !lockOnScreen && uiVisible && service != null && service.privateCall != null && service.privateCall.conference_supported;
+         if (animated) {
+             if (showBack) {
+@@ -2284,6 +2316,7 @@ public class VoIPFragment implements
+             notificationsLayoutStartDelay = 150;
+             speakerPhoneIcon.animate().alpha(0).translationY(-AndroidUtilities.dp(10)).setDuration(150).setInterpolator(CubicBezierInterpolator.DEFAULT).start();
+             backIcon.animate().alpha(0).translationY(-AndroidUtilities.dp(10)).setDuration(150).setInterpolator(CubicBezierInterpolator.DEFAULT).start();
++            recordCapsule.followControls(false, true);
+             addIcon.animate().alpha(0).translationY(-AndroidUtilities.dp(10)).setDuration(150).setInterpolator(CubicBezierInterpolator.DEFAULT).start();
+             emojiLayout.animate().alpha(0).translationY(-AndroidUtilities.dp(10)).setDuration(150).setInterpolator(CubicBezierInterpolator.DEFAULT).start();
+             callingUserTitle.animate().alpha(0).setDuration(150).translationY(-AndroidUtilities.dp(10)).setInterpolator(CubicBezierInterpolator.DEFAULT).start();
+@@ -2306,6 +2339,7 @@ public class VoIPFragment implements
+             statusTextView.animate().alpha(1f).setDuration(150).translationY(0).setInterpolator(CubicBezierInterpolator.DEFAULT).start();
+             speakerPhoneIcon.animate().alpha(1f).translationY(0).setDuration(150).setInterpolator(CubicBezierInterpolator.DEFAULT).start();
+             backIcon.animate().alpha(1f).translationY(0).setDuration(150).setInterpolator(CubicBezierInterpolator.DEFAULT).start();
++            recordCapsule.followControls(true, true);
+             addIcon.animate().alpha(1f).translationY(0).setDuration(150).setInterpolator(CubicBezierInterpolator.DEFAULT).start();
+             emojiLayout.animate().alpha(1f).translationY(0).setDuration(150).setInterpolator(CubicBezierInterpolator.DEFAULT).start();
+             buttonsLayout.animate().alpha(1f).translationY(0).setDuration(150).setInterpolator(CubicBezierInterpolator.DEFAULT).start();
+@@ -2403,6 +2437,7 @@ public class VoIPFragment implements
+             currentUserCameraIsFullscreen = state != STATE_FLOATING;
+         }
+         currentUserCameraFloatingLayout.setTag(state);
++        desu.inugram.callrec.CallRecording.layoutChanged();
+     }
+ 
+     private void showCallingUserAvatarMini(boolean animated, boolean wasVideo) {
+diff --git a/TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/GlGenericDrawer.java b/TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/GlGenericDrawer.java
+index b70a3728b9..88b7709777 100644
+--- a/TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/GlGenericDrawer.java
++++ b/TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/GlGenericDrawer.java
+@@ -31,7 +31,7 @@ import org.webrtc.RendererCommon;
+  * This class covers the cases for most simple shaders and generates the necessary boiler plate.
+  * Advanced shaders can always implement RendererCommon.GlDrawer directly.
+  */
+-class GlGenericDrawer implements RendererCommon.GlDrawer {
++public class GlGenericDrawer implements RendererCommon.GlDrawer {
+   /**
+    * The different shader types representing different input sources. YUV here represents three
+    * separate Y, U, V textures.
+diff --git a/TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/audio/CallPcmTap.java b/TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/audio/CallPcmTap.java
+new file mode 100644
+index 0000000000..da768ed95c
+--- /dev/null
++++ b/TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/audio/CallPcmTap.java
+@@ -0,0 +1,35 @@
++package org.webrtc.audio;
++
++import java.nio.ByteBuffer;
++import java.util.concurrent.atomic.AtomicReference;
++import org.webrtc.Logging;
++
++public abstract class CallPcmTap {
++  private static final AtomicReference<CallPcmTap> current = new AtomicReference<>();
++
++  protected abstract void copy(boolean mic, ByteBuffer pcm, int offset, int bytes, int rate, int channels);
++
++  protected final void attach() {
++    current.set(this);
++  }
++
++  protected final boolean attached() {
++    return current.get() == this;
++  }
++
++  protected final void detach() {
++    current.compareAndSet(this, null);
++  }
++
++  public static void accept(boolean mic, ByteBuffer pcm, int offset, int bytes, int rate, int channels) {
++    CallPcmTap sink = current.get();
++    if (sink == null) return;
++    try {
++      sink.copy(mic, pcm, offset, bytes, rate, channels);
++    } catch (Throwable error) {
++      if (current.compareAndSet(sink, null)) {
++        Logging.e("CallPcmTap", "Detached failed audio sink", error);
++      }
++    }
++  }
++}
+diff --git a/TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/audio/WebRtcAudioRecord.java b/TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/audio/WebRtcAudioRecord.java
+index 2a59e364d7..fe40a2632f 100644
+--- a/TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/audio/WebRtcAudioRecord.java
++++ b/TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/audio/WebRtcAudioRecord.java
+@@ -135,6 +135,8 @@ class WebRtcAudioRecord {
+       if (Build.VERSION.SDK_INT >= 24) {
+         audioTimestamp = new AudioTimestamp();
+       }
++      final int inu_rate = audioRecord.getSampleRate();
++      final int inu_channels = audioRecord.getChannelCount();
+       while (keepAlive) {
+         int bytesRead = audioRecord.read(byteBuffer, byteBuffer.capacity());
+         if (bytesRead == byteBuffer.capacity()) {
+@@ -142,6 +144,7 @@ class WebRtcAudioRecord {
+             byteBuffer.clear();
+             byteBuffer.put(emptyBytes);
+           }
++          CallPcmTap.accept(true, byteBuffer, 0, bytesRead, inu_rate, inu_channels);
+           // It's possible we've been shut down during the read, and stopRecording() tried and
+           // failed to join this thread. To be a bit safer, try to avoid calling any native methods
+           // in case they've been unregistered after stopRecording() returned.
+diff --git a/TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/audio/WebRtcAudioTrack.java b/TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/audio/WebRtcAudioTrack.java
+index 8e96107790..2536ce65c2 100644
+--- a/TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/audio/WebRtcAudioTrack.java
++++ b/TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/audio/WebRtcAudioTrack.java
+@@ -106,6 +106,8 @@ class WebRtcAudioTrack {
+       // using callbacks to the native WebRTC client.
+       final int sizeInBytes = byteBuffer.capacity();
+ 
++      final int inu_rate = audioTrack.getSampleRate();
++      final int inu_channels = audioTrack.getChannelCount();
+       while (keepAlive) {
+         // Get 10ms of PCM data from the native WebRTC client. Audio data is
+         // written into the common ByteBuffer using the address that was
+@@ -120,6 +122,7 @@ class WebRtcAudioTrack {
+           byteBuffer.put(emptyBytes);
+           byteBuffer.position(0);
+         }
++        CallPcmTap.accept(false, byteBuffer, 0, sizeInBytes, inu_rate, inu_channels);
+         int bytesWritten = audioTrack.write(byteBuffer, sizeInBytes, AudioTrack.WRITE_BLOCKING);
+         if (bytesWritten != sizeInBytes) {
+           Logging.e(TAG, "AudioTrack.write played invalid number of bytes: " + bytesWritten);

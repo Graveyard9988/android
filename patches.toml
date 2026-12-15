@@ -3892,7 +3892,7 @@ author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
 date = "2026-12-15T23:46:23+03:30"
 message = "Split long gallery captions and reply to each confirmed media message with its remaining text."
 
-[patches."calls/private-call-audio.patch"]
-author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
-date = "2026-12-16T02:41:52+03:30"
-message = "Capture private call audio through a module-local WebRTC tap."
+[patches."calls/call-recording.patch"]
+author = "azadevs azamatdeveloper3@gmail.com"
+date = "2026-12-16T02:52:06+03:30"
+message = "Record calls with buffered WebRTC audio, video and group controls."
