@@ -52,13 +52,17 @@ object FeedMessageUtils {
         target.translatedSummaryLanguage = source.translatedSummaryLanguage
     }
 
+    private val dateCalendar = object : ThreadLocal<Calendar>() {
+        override fun initialValue(): Calendar = Calendar.getInstance()
+    }
+
     @JvmStatic
     fun createDateHeader(currentAccount: Int, message: MessageObject, stableId: Int): MessageObject {
         val header = TLRPC.TL_message()
         header.message = LocaleController.formatDateChat(message.messageOwner.date.toLong())
         header.id = 0
 
-        val calendar = Calendar.getInstance()
+        val calendar = dateCalendar.get()!!
         calendar.timeInMillis = message.messageOwner.date * 1000L
         calendar.set(Calendar.HOUR_OF_DAY, 0)
         calendar.set(Calendar.MINUTE, 0)
@@ -127,17 +131,6 @@ object FeedMessageUtils {
             grouped.getOrPut(resolved.dialogId) { ArrayList() }.add(resolved)
         }
         return ArrayList(grouped.values)
-    }
-
-    @JvmStatic
-    fun getInputPeerForMessageRequest(
-        messagesController: MessagesController,
-        dialogId: Long,
-        isFeedSearch: Boolean,
-        message: MessageObject?,
-    ): TLRPC.InputPeer? {
-        val resolvedDialogId = if (isFeedSearch && message != null) message.dialogId else dialogId
-        return messagesController.getInputPeer(resolvedDialogId)
     }
 
     @JvmStatic

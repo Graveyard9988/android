@@ -46,47 +46,37 @@ const SYNC_PATHS: &[&str] = &[
     "worktree/inu-build.properties",
 ];
 
-struct Options {
-    version_code: Option<String>,
-    host_build: Option<String>,
-    abi: String,
+struct Options<'a> {
+    version_code: Option<&'a str>,
+    host_build: Option<&'a str>,
+    abi: &'a str,
     beta: bool,
     committed: bool,
     no_check: bool,
 }
 
-fn parse_args(args: &[String]) -> Result<Options> {
+fn parse_args(args: &[String]) -> Result<Options<'_>> {
     let mut opts = Options {
         version_code: None,
         host_build: None,
-        abi: "arm64-v8a".into(),
+        abi: "arm64-v8a",
         beta: false,
         committed: false,
         no_check: false,
     };
-    let mut i = 0;
-    while i < args.len() {
-        match args[i].as_str() {
+    let mut args = args.iter().map(String::as_str);
+    while let Some(arg) = args.next() {
+        match arg {
             "--version-code" => {
-                i += 1;
-                opts.version_code = Some(
-                    args.get(i)
-                        .ok_or("--version-code requires a value")?
-                        .clone(),
-                );
+                opts.version_code = Some(args.next().ok_or("--version-code requires a value")?);
             }
             "--host-build" => {
-                i += 1;
                 opts.host_build = Some(
-                    args.get(i)
-                        .ok_or("--host-build requires a 40-char hex value")?
-                        .clone(),
+                    args.next()
+                        .ok_or("--host-build requires a 40-char hex value")?,
                 );
             }
-            "--abi" => {
-                i += 1;
-                opts.abi = args.get(i).ok_or("--abi requires a value")?.clone();
-            }
+            "--abi" => opts.abi = args.next().ok_or("--abi requires a value")?,
             "--beta" => opts.beta = true,
             "--committed" => opts.committed = true,
             "--no-check" => opts.no_check = true,
@@ -97,7 +87,6 @@ fn parse_args(args: &[String]) -> Result<Options> {
                 .into());
             }
         }
-        i += 1;
     }
     Ok(opts)
 }
@@ -129,13 +118,11 @@ fn next_version_code(root: &Path) -> Result<String> {
     let re = Regex::new(r"-(\d{10})(?:-[0-9a-fA-F]+)?\.apk$")?;
     if let Ok(entries) = fs::read_dir(root.join("out")) {
         for entry in entries.flatten() {
-            let name = entry.file_name().to_string_lossy().into_owned();
-            if let Some(cap) = re.captures(&name) {
-                if let Ok(code) = cap[1].parse::<u64>() {
-                    if (min_code..=max_code).contains(&code) {
-                        best = Some(best.map_or(code, |b| b.max(code)));
-                    }
-                }
+            if let Some(cap) = re.captures(&entry.file_name().to_string_lossy())
+                && let Ok(code) = cap[1].parse::<u64>()
+                && (min_code..=max_code).contains(&code)
+            {
+                best = Some(best.map_or(code, |b| b.max(code)));
             }
         }
     }
@@ -178,10 +165,7 @@ fn is_symlink(path: &Path) -> bool {
 fn relative_path(from_dir: &Path, to: &Path) -> PathBuf {
     let a: Vec<_> = from_dir.components().collect();
     let b: Vec<_> = to.components().collect();
-    let mut common = 0;
-    while common < a.len() && common < b.len() && a[common] == b[common] {
-        common += 1;
-    }
+    let common = a.iter().zip(&b).take_while(|(x, y)| x == y).count();
     let mut out = PathBuf::new();
     for _ in common..a.len() {
         out.push("..");
@@ -190,23 +174,6 @@ fn relative_path(from_dir: &Path, to: &Path) -> PathBuf {
         out.push(comp.as_os_str());
     }
     out
-}
-
-fn make_symlink(link_target: &Path, dst: &Path, is_dir: bool) -> Result<()> {
-    #[cfg(windows)]
-    {
-        if is_dir {
-            std::os::windows::fs::symlink_dir(link_target, dst)?;
-        } else {
-            std::os::windows::fs::symlink_file(link_target, dst)?;
-        }
-    }
-    #[cfg(unix)]
-    {
-        let _ = is_dir;
-        std::os::unix::fs::symlink(link_target, dst)?;
-    }
-    Ok(())
 }
 
 fn remove_any(path: &Path) -> Result<()> {
@@ -226,13 +193,8 @@ fn sync_entry(
     dirty_wt: &HashSet<String>,
     copied: &mut usize,
 ) -> Result<()> {
-    let rel = src
-        .strip_prefix(root)
-        .unwrap_or(src)
-        .to_string_lossy()
-        .replace('\\', "/");
-
-    if is_symlink(src) {
+    let meta = fs::symlink_metadata(src)?;
+    if meta.is_symlink() {
         let resolved = fs::canonicalize(src)?;
         let root_canon = fs::canonicalize(root)?;
         let rel_orig = resolved
@@ -248,20 +210,17 @@ fn sync_entry(
         if fs::symlink_metadata(dst).is_ok() {
             remove_any(dst)?;
         }
-        make_symlink(&link_val, dst, resolved.is_dir())?;
+        crate::links::symlink(&link_val, dst, resolved.is_dir())?;
         return Ok(());
     }
 
-    let meta = fs::symlink_metadata(src)?;
     if meta.is_dir() {
         fs::create_dir_all(dst)?;
         let mut wanted = HashSet::new();
         for entry in fs::read_dir(src)? {
             let entry = entry?;
             let name = entry.file_name().to_string_lossy().into_owned();
-            let child = entry.path();
-            let child_is_dir = !is_symlink(&child) && child.is_dir();
-            if child_is_dir {
+            if entry.file_type()?.is_dir() {
                 if SKIP_DIRS.contains(&name.as_str()) {
                     continue;
                 }
@@ -284,7 +243,14 @@ fn sync_entry(
             remove_any(&path)?;
         }
         for name in wanted {
-            sync_entry(root, target, &src.join(&name), &dst.join(&name), dirty_wt, copied)?;
+            sync_entry(
+                root,
+                target,
+                &src.join(&name),
+                &dst.join(&name),
+                dirty_wt,
+                copied,
+            )?;
         }
         return Ok(());
     }
@@ -292,6 +258,7 @@ fn sync_entry(
     if is_symlink(dst) {
         remove_any(dst)?;
     }
+    let rel = crate::repo::relative(root, src);
     if dirty_wt.contains(&rel) {
         let wt_rel = rel.strip_prefix("worktree/").unwrap_or(&rel);
         let bytes = Command::new("git")
@@ -312,23 +279,19 @@ fn sync_entry(
         return Ok(());
     }
 
-    let mut need_copy = true;
-    if let Ok(dst_meta) = fs::metadata(dst) {
-        if dst_meta.is_file() && dst_meta.len() == meta.len() {
-            if let (Ok(t1), Ok(t2)) = (meta.modified(), dst_meta.modified()) {
-                if t1 == t2 {
-                    need_copy = false;
-                }
-            }
-        }
+    if let Ok(dst_meta) = fs::metadata(dst)
+        && dst_meta.is_file()
+        && dst_meta.len() == meta.len()
+        && let (Ok(src_time), Ok(dst_time)) = (meta.modified(), dst_meta.modified())
+        && src_time == dst_time
+    {
+        return Ok(());
     }
-    if need_copy {
-        if let Some(p) = dst.parent() {
-            fs::create_dir_all(p)?;
-        }
-        fs::copy(src, dst)?;
-        *copied += 1;
+    if let Some(parent) = dst.parent() {
+        fs::create_dir_all(parent)?;
     }
+    fs::copy(src, dst)?;
+    *copied += 1;
     Ok(())
 }
 
@@ -344,8 +307,13 @@ fn run_cmd(mut cmd: Command, label: &str) -> Result<()> {
     Ok(())
 }
 
-fn python_bin() -> &'static str {
-    if cfg!(windows) { "python" } else { "python3" }
+fn engine_bridge(root: &Path) -> Command {
+    let mut cmd = Command::new("cargo");
+    cmd.current_dir(root)
+        .args(["run", "--locked", "--manifest-path"])
+        .arg(root.join("engine/Cargo.toml"))
+        .args(["--", "bridge"]);
+    cmd
 }
 
 fn app_base_version(root: &Path) -> Result<String> {
@@ -356,6 +324,68 @@ fn app_base_version(root: &Path) -> Result<String> {
         .ok_or("APP_VERSION_NAME not found in worktree/gradle.properties")?[1]
         .trim()
         .to_owned())
+}
+
+fn prepare_stage(root: &Path, stage: &Path, committed: bool) -> Result<()> {
+    step("Syncing sources into disposable out/b staging checkout");
+    let dirty_wt = if committed {
+        dirty_worktree_files(root)?
+    } else {
+        HashSet::new()
+    };
+    let mut copied = 0usize;
+    for rel in SYNC_PATHS {
+        let src = root.join(rel);
+        if src.exists() {
+            sync_entry(root, stage, &src, &stage.join(rel), &dirty_wt, &mut copied)?;
+        }
+    }
+    crate::links::link_fork_source(stage, &stage.join("worktree"), false)?;
+    println!("Synced {copied} changed source file(s) into out/b/");
+
+    step("Applying external-engine host bridge in out/b/");
+    let applied = crate::prepare_host::apply_to_stage(root, stage)?;
+    println!("Applied host bridge: {applied} files");
+
+    Ok(())
+}
+
+fn verify_apk(root: &Path, built_apk: &Path, host_build: &str) -> Result<()> {
+    step("Verifying external-engine host APK");
+    let mut verify = engine_bridge(root);
+    verify.arg("check-host-apk").arg(built_apk);
+    run_cmd(verify, "bridge check-host-apk")?;
+
+    // Optional provider link check if a matching local extera pack and Android SDK exist
+    let pack_dir = root.join(format!("engine/out/full-{host_build}"));
+    let extera_pack = fs::read_dir(&pack_dir).ok().and_then(|entries| {
+        entries.flatten().map(|e| e.path()).find(|p| {
+            p.file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|n| n.starts_with("extera") && n.ends_with(".egengine"))
+        })
+    });
+    let sdk = env::var_os("ANDROID_HOME")
+        .map(PathBuf::from)
+        .or_else(|| env::var_os("LOCALAPPDATA").map(|p| PathBuf::from(p).join("Android/Sdk")));
+    if let (Some(pack), Some(sdk_dir)) = (extera_pack, sdk.filter(|s| s.is_dir())) {
+        step("Checking link compatibility against local extera engine pack");
+        let mut link_check = engine_bridge(root);
+        link_check
+            .arg("check-host-apk")
+            .arg(built_apk)
+            .arg("--extera")
+            .arg(&pack)
+            .arg("--sdk")
+            .arg(&sdk_dir);
+        if let Err(err) = run_cmd(link_check, "bridge check-host-apk --extera") {
+            warn(&format!(
+                "Host APK is valid, but provider link check against {} failed ({err}); build & sign a fresh engine pack pair for {host_build}",
+                pack.display()
+            ));
+        }
+    }
+    Ok(())
 }
 
 pub fn run(root: &Path, args: &[String]) -> Result<bool> {
@@ -378,77 +408,33 @@ pub fn run(root: &Path, args: &[String]) -> Result<bool> {
     let short_sha: String = head_sha.chars().take(7).collect();
     let base_ver = app_base_version(root)?;
     let version_code = match opts.version_code {
-        Some(v) => v,
+        Some(v) => v.to_owned(),
         None => next_version_code(root)?,
     };
+    let local_host = root.join("out/engine-validation/host.txt");
+    let saved_host;
     let host_build = match opts.host_build {
-        Some(h) => h,
-        None => {
-            let local_host = root.join("out/engine-validation/host.txt");
-            if local_host.is_file() {
-                read(&local_host)?.trim().to_owned()
-            } else {
-                head_sha.clone()
-            }
+        Some(value) => value,
+        None if local_host.is_file() => {
+            saved_host = read(&local_host)?;
+            saved_host.trim()
         }
+        None => &head_sha,
     };
     if host_build.len() != 40 || !host_build.bytes().all(|b| b.is_ascii_hexdigit()) {
         return Err(format!("host-build must be 40 hex chars, got: {host_build}").into());
     }
 
     step("Running engine bridge preflight");
-    let mut trust = Command::new("node");
-    trust.current_dir(root).arg("engine/bridge/trust.mjs");
-    run_cmd(trust, "trust.mjs")?;
+    let mut trust = engine_bridge(root);
+    trust.arg("trust");
+    run_cmd(trust, "bridge trust")?;
 
-    let mut boundary = Command::new(python_bin());
-    boundary
-        .current_dir(root)
-        .args(["-B", "engine/bridge/check_inugram_boundary.py"]);
-    run_cmd(boundary, "check_inugram_boundary.py")?;
+    let mut boundary = engine_bridge(root);
+    boundary.arg("check-boundary");
+    run_cmd(boundary, "bridge check-boundary")?;
 
-    step("Syncing sources into disposable out/b staging checkout");
-    let dirty_wt = if opts.committed {
-        dirty_worktree_files(root)?
-    } else {
-        HashSet::new()
-    };
-    let mut copied = 0usize;
-    for rel in SYNC_PATHS {
-        let src = root.join(rel);
-        if src.exists() {
-            sync_entry(root, &stage, &src, &stage.join(rel), &dirty_wt, &mut copied)?;
-        }
-    }
-    let host_pro_dst = stage.join("tools/engine-packs/host.pro");
-    if let Some(p) = host_pro_dst.parent() {
-        fs::create_dir_all(p)?;
-    }
-    fs::copy(root.join("engine/bridge/host.pro"), &host_pro_dst)?;
-    crate::links::link_fork_source(&stage, &stage.join("worktree"), false)?;
-    println!("Synced {copied} changed source file(s) into out/b/");
-
-    step("Applying external-engine host bridge in out/b/");
-    let script = format!(
-        "import {{ prepare }} from {:?}; \
-         import {{ mkdirSync, readFileSync, realpathSync, writeFileSync }} from 'node:fs'; \
-         import {{ dirname, resolve }} from 'node:path'; \
-         const root = realpathSync(resolve({:?})); \
-         const plan = prepare(root, false, false); \
-         for (const c of plan.changes) {{ \
-           if (!c.after) throw new Error('Missing content: ' + c.relative); \
-           if (c.before !== null && !readFileSync(c.path).equals(c.before)) throw new Error('Changed: ' + c.relative); \
-         }} \
-         for (const c of plan.changes) {{ mkdirSync(dirname(c.path), {{ recursive: true }}); writeFileSync(c.path, c.after); }} \
-         console.log('Applied host bridge:', plan.changes.length, 'files');",
-        root.join("engine/bridge/prepare-host.ts")
-            .to_string_lossy()
-            .replace('\\', "/"),
-        stage.to_string_lossy().replace('\\', "/"),
-    );
-    let mut bun = Command::new("bun");
-    bun.current_dir(root).args(["-e", &script]);
-    run_cmd(bun, "prepare-host.ts")?;
+    prepare_stage(root, &stage, opts.committed)?;
 
     let track = if opts.beta { "beta" } else { "release" };
     step(&format!(
@@ -476,7 +462,7 @@ pub fn run(root: &Path, args: &[String]) -> Result<bool> {
         ])
         .env("INU_BUILD", &version_code)
         .env("INU_BUILD_TYPE", track)
-        .env("ABI_FILTERS", &opts.abi)
+        .env("ABI_FILTERS", opts.abi)
         .env("COMMIT_ID", &head_sha);
     run_cmd(gradle, "gradlew :TMessagesProj_App:assembleRelease")?;
 
@@ -486,61 +472,18 @@ pub fn run(root: &Path, args: &[String]) -> Result<bool> {
     }
 
     if !opts.no_check {
-        step("Verifying external-engine host APK");
-        let mut verify = Command::new(python_bin());
-        verify
-            .current_dir(root)
-            .args(["-B", "engine/bridge/check_host_apk.py"])
-            .arg(&built_apk);
-        run_cmd(verify, "check_host_apk.py")?;
-
-        // Optional provider link check if a matching local extera pack and Android SDK exist
-        let pack_dir = root.join(format!("engine/out/full-{host_build}"));
-        let extera_pack = fs::read_dir(&pack_dir).ok().and_then(|entries| {
-            entries
-                .flatten()
-                .map(|e| e.path())
-                .find(|p| {
-                    p.file_name()
-                        .and_then(|n| n.to_str())
-                        .is_some_and(|n| n.starts_with("extera") && n.ends_with(".egengine"))
-                })
-        });
-        let sdk = env::var_os("ANDROID_HOME")
-            .map(PathBuf::from)
-            .or_else(|| env::var_os("LOCALAPPDATA").map(|p| PathBuf::from(p).join("Android/Sdk")));
-        if let (Some(pack), Some(sdk_dir)) = (extera_pack, sdk.filter(|s| s.is_dir())) {
-            step("Checking link compatibility against local extera engine pack");
-            let mut link_check = Command::new(python_bin());
-            link_check
-                .current_dir(root)
-                .args(["-B", "engine/bridge/check_host_apk.py"])
-                .arg(&built_apk)
-                .arg("--extera")
-                .arg(&pack)
-                .arg("--sdk")
-                .arg(&sdk_dir);
-            if let Err(err) = run_cmd(link_check, "check_host_apk.py --extera") {
-                warn(&format!(
-                    "Host APK is valid, but provider link check against {} failed ({err}); build & sign a fresh engine pack pair for {host_build}",
-                    pack.display()
-                ));
-            }
-        }
+        verify_apk(root, &built_apk, host_build)?;
     }
 
     let arch = if opts.abi == "arm64-v8a" {
         "arm64"
     } else {
-        opts.abi.as_str()
+        opts.abi
     };
     let out_name = format!("entinygram-{track}-{arch}-{base_ver}-{version_code}-{short_sha}.apk");
     let out_apk = root.join("out").join(&out_name);
     fs::copy(&built_apk, &out_apk)?;
     let size_mb = fs::metadata(&out_apk)?.len() as f64 / (1024.0 * 1024.0);
-    success(&format!(
-        "Built {} ({size_mb:.1} MB)",
-        out_apk.display()
-    ));
+    success(&format!("Built {} ({size_mb:.1} MB)", out_apk.display()));
     Ok(true)
 }
