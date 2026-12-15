@@ -1077,8 +1077,7 @@ object ChatActionsHelper {
         val canTranslate = chat != null && hasText && InuConfig.IN_PLACE_TRANSLATION.value
         val canSaveToGallery = hasMedia && canForward
         val canSaveToDownloads = hasFiles && canForward
-        val showOverflowNoQuote = canForward && (chat == null ||
-            InuConfig.SELECTION_TOP_NO_QUOTE.available && !isNoQuoteForwardItemShown(chat))
+        val showOverflowNoQuote = canForward && (chat == null || !isNoQuoteForwardItemShown(chat))
         val canShoot = chat != null && InuConfig.MESSAGE_SHOT.value && messages.size in 1..MessageShotSheet.MAX_MESSAGES
         overflow.setSubItemShown(ACTION_SEL_SHOT, canShoot)
         overflow.setSubItemShown(ACTION_SEL_SAVE, canSave)
