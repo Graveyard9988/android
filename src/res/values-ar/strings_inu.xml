@@ -2732,4 +2732,35 @@
     <string name="InuFeedModeTelegramNews">أخبار تيليجرام</string>
     <string name="InuFeedModeCustom">موجز القنوات المخصص</string>
     <string name="InuFeedModeInfo">اختر بين أخبار تيليجرام الرسمية وموجز قنوات entinyGram الكلاسيكي مع الفئات والمجلدات وفلاتر القنوات.</string>
+    <plurals name="InuProxyImported">
+        <item quantity="one">تم استيراد وكيل واحد</item>
+        <item quantity="other">تم استيراد %1$d وكيل</item>
+    </plurals>
+    <string name="InuUseProxyHttp">بروكسي HTTP</string>
+    <string name="InuUseProxyHttps">بروكسي HTTPS</string>
+    <string name="InuProxySubscriptions">اشتراكات البروكسي</string>
+    <string name="InuProxySubscriptionsEmpty">لا توجد اشتراكات بعد. أضف رابطًا يحتوي على روابط بروكسي MTProto.</string>
+    <string name="InuProxySubscriptionAdd">إضافة اشتراك</string>
+    <string name="InuProxySubscriptionRefresh">تحديث</string>
+    <string name="InuProxySubscriptionRefreshAll">تحديث الكل</string>
+    <string name="InuProxySubscriptionRefreshing">جارٍ تحديث الاشتراكات…</string>
+    <string name="InuProxySubscriptionRemove">إزالة الاشتراك</string>
+    <string name="InuProxySubscriptionRemoveConfirm">هل تريد إزالة البروكسيات التي أضافها هذا الاشتراك أيضًا؟</string>
+    <string name="InuProxySubscriptionRemoved">أُزيل الاشتراك</string>
+    <string name="InuProxySubscriptionInvalid">أدخل رابط http(s) صالحًا</string>
+    <string name="InuProxySubscriptionNever">لم يُحدَّث أبدًا</string>
+    <string name="InuProxySubscriptionUpdated">آخر تحديث: %1$s</string>
+    <string name="InuProxySubscriptionError">فشل آخر تحديث</string>
+    <string name="InuProxySubscriptionFailed">تعذّر تحديث الاشتراك</string>
+    <string name="InuProxySubscriptionNoNew">لا توجد بروكسيات جديدة</string>
+    <string name="InuProxySubscriptionSettings">إعدادات الاشتراكات</string>
+    <string name="InuProxySubscriptionModeRow">وضع التحديث: %1$s</string>
+    <string name="InuProxySubscriptionModeMerge">دمج مع إبقاء البروكسيات الحالية</string>
+    <string name="InuProxySubscriptionModeReplace">استبدال مع حذف البروكسيات غير الموجودة في القائمة</string>
+    <string name="InuProxySubscriptionAutoRow">التحديث التلقائي: %1$s</string>
+    <string name="InuProxySubscriptionOn">مفعّل</string>
+    <string name="InuProxySubscriptionOff">معطّل</string>
+    <string name="InuProxySubscriptionIntervalRow">التحديث كل %1$d س</string>
+    <string name="InuProxySubscriptionRemoveProxies">إزالة البروكسيات</string>
+    <string name="InuProxySubscriptionKeepProxies">إبقاء البروكسيات</string>
 </resources>

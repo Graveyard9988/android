@@ -84,6 +84,9 @@ internal object SystemNetworkSchemas {
         section {
             link(R.string.InuNotificationsPage, R.drawable.entiny_service_notification, slug = "notifications-open") { SchemaPageActivity(NOTIFICATIONS) }
             link(R.string.InuDownloadsPage, R.drawable.entiny_download_folder, slug = "downloads-open") { SchemaPageActivity(DOWNLOADS) }
+            button("proxy-subscriptions", R.string.InuProxySubscriptions, R.drawable.msg_retry) { page, _ ->
+                desu.inugram.helpers.proxy.ProxySubscriptionMenuHelper.openManager(page)
+            }
         }
     }
 

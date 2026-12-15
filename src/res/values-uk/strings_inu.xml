@@ -2732,4 +2732,37 @@
     <string name="InuFeedModeTelegramNews">Новини Telegram</string>
     <string name="InuFeedModeCustom">Власна стрічка каналів</string>
     <string name="InuFeedModeInfo">Оберіть між офіційними Новинами Telegram і класичною стрічкою каналів entinyGram з категоріями, папками та фільтрами.</string>
+    <plurals name="InuProxyImported">
+        <item quantity="one">Імпортовано %1$d проксі</item>
+        <item quantity="few">Імпортовано %1$d проксі</item>
+        <item quantity="many">Імпортовано %1$d проксі</item>
+        <item quantity="other">Імпортовано %1$d проксі</item>
+    </plurals>
+    <string name="InuUseProxyHttp">HTTP-проксі</string>
+    <string name="InuUseProxyHttps">HTTPS-проксі</string>
+    <string name="InuProxySubscriptions">Підписки на проксі</string>
+    <string name="InuProxySubscriptionsEmpty">Підписок поки немає. Додайте URL із посиланнями на MTProto-проксі.</string>
+    <string name="InuProxySubscriptionAdd">Додати підписку</string>
+    <string name="InuProxySubscriptionRefresh">Оновити</string>
+    <string name="InuProxySubscriptionRefreshAll">Оновити всі</string>
+    <string name="InuProxySubscriptionRefreshing">Оновлення підписок…</string>
+    <string name="InuProxySubscriptionRemove">Видалити підписку</string>
+    <string name="InuProxySubscriptionRemoveConfirm">Видалити також проксі, додані цією підпискою?</string>
+    <string name="InuProxySubscriptionRemoved">Підписку видалено</string>
+    <string name="InuProxySubscriptionInvalid">Введіть коректний http(s) URL</string>
+    <string name="InuProxySubscriptionNever">Ще не оновлювалась</string>
+    <string name="InuProxySubscriptionUpdated">Оновлено: %1$s</string>
+    <string name="InuProxySubscriptionError">Останнє оновлення не вдалося</string>
+    <string name="InuProxySubscriptionFailed">Не вдалося оновити підписку</string>
+    <string name="InuProxySubscriptionNoNew">Нових проксі немає</string>
+    <string name="InuProxySubscriptionSettings">Налаштування підписок</string>
+    <string name="InuProxySubscriptionModeRow">Режим оновлення: %1$s</string>
+    <string name="InuProxySubscriptionModeMerge">об’єднувати, залишати наявні проксі</string>
+    <string name="InuProxySubscriptionModeReplace">замінювати, видаляти проксі, яких немає в списку</string>
+    <string name="InuProxySubscriptionAutoRow">Автооновлення: %1$s</string>
+    <string name="InuProxySubscriptionOn">увімк.</string>
+    <string name="InuProxySubscriptionOff">вимк.</string>
+    <string name="InuProxySubscriptionIntervalRow">Оновлювати кожні %1$d год</string>
+    <string name="InuProxySubscriptionRemoveProxies">Видалити проксі</string>
+    <string name="InuProxySubscriptionKeepProxies">Залишити проксі</string>
 </resources>

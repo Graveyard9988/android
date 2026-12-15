@@ -2738,4 +2738,35 @@ Aunque los concedas, un plugin todavía puede:</string>
     <string name="InuFeedModeTelegramNews">Noticias de Telegram</string>
     <string name="InuFeedModeCustom">Feed personalizado de canales</string>
     <string name="InuFeedModeInfo">Elige entre las Noticias oficiales de Telegram y el feed clásico de canales de entinyGram con categorías, carpetas y filtros.</string>
+    <plurals name="InuProxyImported">
+        <item quantity="one">%1$d proxy importado</item>
+        <item quantity="other">%1$d proxies importados</item>
+    </plurals>
+    <string name="InuUseProxyHttp">Proxy HTTP</string>
+    <string name="InuUseProxyHttps">Proxy HTTPS</string>
+    <string name="InuProxySubscriptions">Suscripciones de proxy</string>
+    <string name="InuProxySubscriptionsEmpty">Aún no hay suscripciones. Añade una URL con enlaces de proxy MTProto.</string>
+    <string name="InuProxySubscriptionAdd">Añadir suscripción</string>
+    <string name="InuProxySubscriptionRefresh">Actualizar</string>
+    <string name="InuProxySubscriptionRefreshAll">Actualizar todo</string>
+    <string name="InuProxySubscriptionRefreshing">Actualizando suscripciones…</string>
+    <string name="InuProxySubscriptionRemove">Eliminar suscripción</string>
+    <string name="InuProxySubscriptionRemoveConfirm">¿Eliminar también los proxies que añadió esta suscripción?</string>
+    <string name="InuProxySubscriptionRemoved">Suscripción eliminada</string>
+    <string name="InuProxySubscriptionInvalid">Introduce una URL http(s) válida</string>
+    <string name="InuProxySubscriptionNever">Nunca actualizada</string>
+    <string name="InuProxySubscriptionUpdated">Actualizado: %1$s</string>
+    <string name="InuProxySubscriptionError">Falló la última actualización</string>
+    <string name="InuProxySubscriptionFailed">No se pudo actualizar la suscripción</string>
+    <string name="InuProxySubscriptionNoNew">No hay proxies nuevos</string>
+    <string name="InuProxySubscriptionSettings">Ajustes de suscripciones</string>
+    <string name="InuProxySubscriptionModeRow">Modo de actualización: %1$s</string>
+    <string name="InuProxySubscriptionModeMerge">combinar, conservar los proxies existentes</string>
+    <string name="InuProxySubscriptionModeReplace">reemplazar, quitar los proxies que faltan en la lista</string>
+    <string name="InuProxySubscriptionAutoRow">Actualización automática: %1$s</string>
+    <string name="InuProxySubscriptionOn">activada</string>
+    <string name="InuProxySubscriptionOff">desactivada</string>
+    <string name="InuProxySubscriptionIntervalRow">Actualizar cada %1$d h</string>
+    <string name="InuProxySubscriptionRemoveProxies">Eliminar proxies</string>
+    <string name="InuProxySubscriptionKeepProxies">Conservar proxies</string>
 </resources>

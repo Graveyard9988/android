@@ -2711,4 +2711,35 @@
     <string name="InuFeedModeTelegramNews">Telegram Haberleri</string>
     <string name="InuFeedModeCustom">Özel kanal akışı</string>
     <string name="InuFeedModeInfo">Resmi Telegram Haberleri ile kategoriler, klasörler ve kanal filtreleri sunan klasik entinyGram kanal akışı arasında seçim yapın.</string>
+    <plurals name="InuProxyImported">
+        <item quantity="one">%1$d proxy içe aktarıldı</item>
+        <item quantity="other">%1$d proxy içe aktarıldı</item>
+    </plurals>
+    <string name="InuUseProxyHttp">HTTP vekil sunucu</string>
+    <string name="InuUseProxyHttps">HTTPS vekil sunucu</string>
+    <string name="InuProxySubscriptions">Proxy abonelikleri</string>
+    <string name="InuProxySubscriptionsEmpty">Henüz abonelik yok. MTProto proxy bağlantıları içeren bir URL ekleyin.</string>
+    <string name="InuProxySubscriptionAdd">Abonelik ekle</string>
+    <string name="InuProxySubscriptionRefresh">Yenile</string>
+    <string name="InuProxySubscriptionRefreshAll">Tümünü yenile</string>
+    <string name="InuProxySubscriptionRefreshing">Abonelikler yenileniyor…</string>
+    <string name="InuProxySubscriptionRemove">Aboneliği kaldır</string>
+    <string name="InuProxySubscriptionRemoveConfirm">Bu aboneliğin eklediği proxy\'ler de kaldırılsın mı?</string>
+    <string name="InuProxySubscriptionRemoved">Abonelik kaldırıldı</string>
+    <string name="InuProxySubscriptionInvalid">Geçerli bir http(s) URL girin</string>
+    <string name="InuProxySubscriptionNever">Hiç yenilenmedi</string>
+    <string name="InuProxySubscriptionUpdated">Güncellendi: %1$s</string>
+    <string name="InuProxySubscriptionError">Son yenileme başarısız oldu</string>
+    <string name="InuProxySubscriptionFailed">Abonelik yenilenemedi</string>
+    <string name="InuProxySubscriptionNoNew">Yeni proxy yok</string>
+    <string name="InuProxySubscriptionSettings">Abonelik ayarları</string>
+    <string name="InuProxySubscriptionModeRow">Güncelleme modu: %1$s</string>
+    <string name="InuProxySubscriptionModeMerge">birleştir, mevcut proxy\'leri koru</string>
+    <string name="InuProxySubscriptionModeReplace">değiştir, listede olmayan proxy\'leri sil</string>
+    <string name="InuProxySubscriptionAutoRow">Otomatik yenileme: %1$s</string>
+    <string name="InuProxySubscriptionOn">açık</string>
+    <string name="InuProxySubscriptionOff">kapalı</string>
+    <string name="InuProxySubscriptionIntervalRow">Her %1$d saatte bir yenile</string>
+    <string name="InuProxySubscriptionRemoveProxies">Proxy\'leri kaldır</string>
+    <string name="InuProxySubscriptionKeepProxies">Proxy\'leri koru</string>
 </resources>

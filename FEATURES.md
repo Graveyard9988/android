@@ -283,8 +283,10 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE169 | fast resend login code | removed | skipped the login code countdown; dropped in the settings refactor (2026-10-01) |
 | FE170 | delete failed proxies action | removed | dropped after the translator audit commit (2026-09-19) |
 | FE188 | android 7 support | active | the app installs and runs on Android 7.0 and 7.1; plugins still need Android 8 |
+| FE206 | proxy subscriptions | active | add proxy subscription urls (plain text, base64, json or a PAC script; t.me/proxy and tg://proxy links, socks5://, http:// and https:// links) from Network and notifications, refresh by hand or on a timer, merge or replace mode, keep or remove the proxies when a subscription is deleted, last update time in the list, a stale subscription refreshes soon after auto refresh is switched on, off by default; adapted from mei-mei |
 | FE194 | downloadable plugin engines | active | choose inugram for JavaScript or exteraGram for Python in Plugins on ARM64 devices with Android 8 or later. install and update compatible stable engines independently of app builds, manage Python plugins through adb developer mode, download engines from Telegram by default with GitHub as a fallback, verify each download, see Xposed startup errors and keep plugins when removing the engine |
 | FE195 | supporter badges | active | open support options and manage your badge from About or by tapping a supporter badge in a profile |
+| FE207 | http and https proxies | active | add HTTP and HTTPS proxy types (user and password supported) next to SOCKS5, MTProto and web proxies, reached through a local SOCKS5 bridge with random credentials; shareable as http(s):// links; import socks5://, http:// and https:// links and the servers named in a PAC script from subscriptions; PAC rules are not evaluated |
 
 ### debloat & premium noise
 
@@ -1119,6 +1121,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E557 | full-wipe | active | add a clear-everything item to the storage usage menu | 2026-12-13 |
 | E544 | transfer-progress | active | draw the percentage and size label under the media transfer circle | |
 | E547 | play-video-files | active | let a tap on a not yet downloaded video file card reach the click handler | |
+| E541 | http-proxy-types | active | add HTTP and HTTPS proxy types to the proxy settings, list and connection setup via a local SOCKS5 bridge |  |
 | E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
 | E539 | sender-avatar-preview | active | draw a small sender avatar before the last message preview in group chat rows | |
 | E540 | closed-screen-leaks | active | release closed chats, dialog lists and profiles held by listeners, the photo viewer, navigation and thumbnail or link caches | |

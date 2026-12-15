@@ -2714,4 +2714,35 @@
     <string name="InuFeedModeTelegramNews">Telegram News</string>
     <string name="InuFeedModeCustom">Custom channel feed</string>
     <string name="InuFeedModeInfo">Choose between official Telegram News and the classic entinyGram channel feed with categories, folders, and local channel filters.</string>
+    <plurals name="InuProxyImported">
+        <item quantity="one">%1$d proxy imported</item>
+        <item quantity="other">%1$d proxies imported</item>
+    </plurals>
+    <string name="InuUseProxyHttp">HTTP Proxy</string>
+    <string name="InuUseProxyHttps">HTTPS Proxy</string>
+    <string name="InuProxySubscriptions">Proxy subscriptions</string>
+    <string name="InuProxySubscriptionsEmpty">No subscriptions yet. Add a URL that contains MTProto proxy links.</string>
+    <string name="InuProxySubscriptionAdd">Add subscription</string>
+    <string name="InuProxySubscriptionRefresh">Refresh</string>
+    <string name="InuProxySubscriptionRefreshAll">Refresh all</string>
+    <string name="InuProxySubscriptionRefreshing">Refreshing subscriptions…</string>
+    <string name="InuProxySubscriptionRemove">Remove subscription</string>
+    <string name="InuProxySubscriptionRemoveConfirm">Also remove the proxies this subscription added?</string>
+    <string name="InuProxySubscriptionRemoved">Subscription removed</string>
+    <string name="InuProxySubscriptionInvalid">Enter a valid http(s) URL</string>
+    <string name="InuProxySubscriptionNever">Never refreshed</string>
+    <string name="InuProxySubscriptionUpdated">Updated %1$s</string>
+    <string name="InuProxySubscriptionError">Last refresh failed</string>
+    <string name="InuProxySubscriptionFailed">Could not refresh the subscription</string>
+    <string name="InuProxySubscriptionNoNew">No new proxies</string>
+    <string name="InuProxySubscriptionSettings">Subscription settings</string>
+    <string name="InuProxySubscriptionModeRow">Update mode: %1$s</string>
+    <string name="InuProxySubscriptionModeMerge">merge, keep existing proxies</string>
+    <string name="InuProxySubscriptionModeReplace">replace, drop proxies missing from the list</string>
+    <string name="InuProxySubscriptionAutoRow">Auto refresh: %1$s</string>
+    <string name="InuProxySubscriptionOn">on</string>
+    <string name="InuProxySubscriptionOff">off</string>
+    <string name="InuProxySubscriptionIntervalRow">Refresh every %1$d h</string>
+    <string name="InuProxySubscriptionRemoveProxies">Remove proxies</string>
+    <string name="InuProxySubscriptionKeepProxies">Keep proxies</string>
 </resources>

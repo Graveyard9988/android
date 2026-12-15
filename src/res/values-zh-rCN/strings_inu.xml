@@ -2703,4 +2703,34 @@
     <string name="InuFeedModeTelegramNews">Telegram 新闻</string>
     <string name="InuFeedModeCustom">自定义频道动态流</string>
     <string name="InuFeedModeInfo">在官方 Telegram 新闻和经典 entinyGram 频道动态流（支持分类、分组与频道筛选）之间切换。</string>
+    <plurals name="InuProxyImported">
+        <item quantity="other">已导入 %1$d 个代理</item>
+    </plurals>
+    <string name="InuUseProxyHttp">HTTP 代理</string>
+    <string name="InuUseProxyHttps">HTTPS 代理</string>
+    <string name="InuProxySubscriptions">代理订阅</string>
+    <string name="InuProxySubscriptionsEmpty">还没有订阅。请添加包含 MTProto 代理链接的 URL。</string>
+    <string name="InuProxySubscriptionAdd">添加订阅</string>
+    <string name="InuProxySubscriptionRefresh">刷新</string>
+    <string name="InuProxySubscriptionRefreshAll">全部刷新</string>
+    <string name="InuProxySubscriptionRefreshing">正在刷新订阅…</string>
+    <string name="InuProxySubscriptionRemove">删除订阅</string>
+    <string name="InuProxySubscriptionRemoveConfirm">同时删除该订阅添加的代理吗？</string>
+    <string name="InuProxySubscriptionRemoved">订阅已删除</string>
+    <string name="InuProxySubscriptionInvalid">请输入有效的 http(s) URL</string>
+    <string name="InuProxySubscriptionNever">从未刷新</string>
+    <string name="InuProxySubscriptionUpdated">更新于 %1$s</string>
+    <string name="InuProxySubscriptionError">上次刷新失败</string>
+    <string name="InuProxySubscriptionFailed">无法刷新订阅</string>
+    <string name="InuProxySubscriptionNoNew">没有新代理</string>
+    <string name="InuProxySubscriptionSettings">订阅设置</string>
+    <string name="InuProxySubscriptionModeRow">更新模式：%1$s</string>
+    <string name="InuProxySubscriptionModeMerge">合并，保留现有代理</string>
+    <string name="InuProxySubscriptionModeReplace">替换，删除列表中不存在的代理</string>
+    <string name="InuProxySubscriptionAutoRow">自动刷新：%1$s</string>
+    <string name="InuProxySubscriptionOn">开</string>
+    <string name="InuProxySubscriptionOff">关</string>
+    <string name="InuProxySubscriptionIntervalRow">每 %1$d 小时刷新一次</string>
+    <string name="InuProxySubscriptionRemoveProxies">同时删除代理</string>
+    <string name="InuProxySubscriptionKeepProxies">保留代理</string>
 </resources>
