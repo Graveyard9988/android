@@ -12,7 +12,6 @@ object Schemas {
     val LEGACY_ENTRY_SLUGS: Map<String, List<String>> = mapOf(
         "always-show-downloads" to listOf("hide-downloads-button"),
         "allow-screenshots" to listOf("disable-flag-secure"),
-        "anticensor-ws-tunnel" to listOf("ws-tunnel"),
         "hide-dialogs-menu" to listOf("drawer-keep-options-menu"),
         "blocked-messages-hide-replies" to listOf("blocked-messages-replies"),
         "shadow-ban-list" to listOf("blocked-messages-extra"),
@@ -61,7 +60,6 @@ object Schemas {
         "hide-channels" to listOf("hide-similar-channels-tab", "hide-channel-recommendations", "hide-channel-share-button", "hide-psa-promo-chat"),
         "allow-forward-restricted" to listOf("restricted-content", "allow-copy-restricted"),
         "customize-messages" to listOf("hide-reply-background", "disable-reply-custom-colors", "hide-reply-background-emoji"),
-        "auto-disable-proxy-on-vpn" to listOf("proxy-vpn-open"),
         "hide-proxy-sponsor-chat" to listOf("proxy-sponsor-open"),
     )
 
@@ -112,5 +110,4 @@ object Schemas {
     val NETWORK: Schema = SystemNetworkSchemas.NETWORK
     val NOTIFICATIONS: Schema = SystemNetworkSchemas.NOTIFICATIONS
     val DOWNLOADS: Schema = SystemNetworkSchemas.DOWNLOADS
-    val PROXY: Schema = SystemNetworkSchemas.PROXY
 }

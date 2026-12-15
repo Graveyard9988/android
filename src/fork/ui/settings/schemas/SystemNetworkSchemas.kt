@@ -3,16 +3,12 @@ package desu.inugram.ui.settings.schemas
 import android.os.Build
 import desu.inugram.InuConfig
 import desu.inugram.InuHooks
-import desu.inugram.helpers.ProxyVpnHelper
-import desu.inugram.helpers.proxy.CensorshipHelper
-import desu.inugram.helpers.proxy.ProxyRotationHelper
 import desu.inugram.helpers.push.UnifiedPushHelper
 import desu.inugram.ui.settings.*
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.messenger.SharedConfig
 import org.telegram.ui.Components.UItem
-import org.telegram.ui.ProxyListActivity
 
 internal object SystemNetworkSchemas {
     val SYSTEM = schema("system", R.string.InuRootSystem, R.drawable.entiny_app_controls) {
@@ -88,7 +84,6 @@ internal object SystemNetworkSchemas {
         section {
             link(R.string.InuNotificationsPage, R.drawable.entiny_service_notification, slug = "notifications-open") { SchemaPageActivity(NOTIFICATIONS) }
             link(R.string.InuDownloadsPage, R.drawable.entiny_download_folder, slug = "downloads-open") { SchemaPageActivity(DOWNLOADS) }
-            link(R.string.InuProxyPage, R.drawable.entiny_proxy, slug = "proxy-open") { SchemaPageActivity(PROXY) }
         }
     }
 
@@ -164,53 +159,6 @@ internal object SystemNetworkSchemas {
                 click = SchemasActions::showDownloadDirectorySelector,
             )
             toggle(InuConfig.SAVE_FILENAME_DATE, R.string.InuSaveFilenameDate, R.string.InuSaveFilenameDateInfo)
-        }
-    }
-
-    val PROXY = schema("proxy", R.string.InuProxyPage, R.drawable.entiny_proxy, R.string.InuNetworkAndNotifications) {
-        notice(R.string.InuProxyDisclaimer)
-        section {
-            button(
-                "proxy-list-open", R.string.ProxySettings, R.drawable.entiny_proxy_list,
-                click = { page, _ -> page.presentFragment(ProxyListActivity()) },
-            )
-            toggle(
-                InuConfig.AUTO_DISABLE_PROXY_ON_VPN, R.string.InuAutoDisableProxyOnVpn,
-                onChange = { _, _ -> ProxyVpnHelper.reconcile() },
-            )
-        }
-        section(R.string.InuProxyListHeader) {
-            toggle(InuConfig.PROXY_LIST_TOOLS, R.string.InuProxyListTools, R.string.InuProxyListToolsInfo)
-            toggle(InuConfig.PROXY_LIST_MENU, R.string.InuProxyListMenu, R.string.InuProxyListMenuInfo)
-            toggle(InuConfig.PROXY_CONNECT_CHOICE, R.string.InuProxyConnectChoice, R.string.InuProxyConnectChoiceInfo)
-        }
-        section(R.string.InuProxyLinksHeader) {
-            toggle(InuConfig.PROXY_LINK_ALERT, R.string.InuProxyLinkAlert, R.string.InuProxyLinkAlertInfo)
-        }
-        section(R.string.InuProxyRotationHeader) {
-            toggle(
-                InuConfig.PROXY_AGGRESSIVE_ROTATION, R.string.InuProxyAggressiveRotation, R.string.InuProxyAggressiveRotationInfo,
-                onChange = { _, _ -> ProxyRotationHelper.onToggle() },
-            )
-        }
-        section(R.string.InuProxyTunnelHeader) {
-            toggle(
-                InuConfig.ANTICENSOR_WS_TUNNEL, R.string.InuWsTunnel, R.string.InuWsTunnelInfo,
-                onChange = { page, on ->
-                    CensorshipHelper.setTunnelEnabled(on)
-                    page.refreshTunnelStatus()
-                },
-            )
-            button(
-                null, R.string.ProxyStatus,
-                visible = { InuConfig.ANTICENSOR_WS_TUNNEL.value },
-                enabled = false,
-                value = { CensorshipHelper.tunnelStatus() },
-            )
-            toggle(
-                InuConfig.LEAK_GUARD, R.string.InuLeakGuard, R.string.InuLeakGuardInfo,
-                onChange = { _, on -> CensorshipHelper.setLeakGuardEnabled(on) },
-            )
         }
     }
 }
