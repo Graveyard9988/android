@@ -289,6 +289,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE190 | hide menu items | active | open the existing menu editors from Cleanup and manage automatically discovered profile, context, and popup actions without duplicate switches |
 | FE191 | classic channel button | active | restore Join and the direct notification toggle in the channel bottom bar, also used when all News entry points are hidden |
 | FE192 | spring animations | active | spring motion for navigation, menus, sheets, tabs, lists, switches, media viewers and the player. the Material 3 tab indicator adjusts its size and opacity independently when switching tabs |
+| FE193 | sender avatar in chat list | active | optional small avatar of the last sender before the preview text in group chats, under chat list appearance |
 
 ## inugram base
 
@@ -1105,6 +1106,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E536 | external-engine-host-build-fixes | active | apply host.pro in library R8 release builds and fix custom-feed anchor and FragmentState visibility in MainTabsActivity | |
 | E537 | local-folders-pins-and-tabs | active | prevent sharing local folders, skip local pins when reordering server pins, keep tab badges clear of labels and guard the debug canvas action | |
 | E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
+| E539 | sender-avatar-preview | active | draw a small sender avatar before the last message preview in group chat rows | |
 
 ### patches: inugram (549)
 

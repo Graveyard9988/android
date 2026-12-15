@@ -239,6 +239,7 @@ object InuConfig {
     @JvmField val MATERIAL3_AVATARS = flag("material3_avatars")
     @JvmField val AVATAR_CORNERS = floatFlag("avatar_corners", 28.0f)
     @JvmField val CHAT_LIST_AVATAR_PERCENT = intFlag("chat_list_avatar_percent", 100)
+    @JvmField val CHAT_LIST_SENDER_AVATAR = flag("chat_list_sender_avatar")
     @JvmField val UNIFIED_AVATAR_RADIUS = flag("unified_avatar_radius")
     @JvmField val MATERIAL_PROFILE_ACTIONS = flag("material_profile_actions")
     @JvmField val M3_NAVIGATION_ANIMATION = flag("m3_navigation_animation")

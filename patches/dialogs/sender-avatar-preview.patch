@@ -1,0 +1,78 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
+index ffcb866247..9ce27607ce 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
+@@ -280,6 +280,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+     private boolean visibleOnScreen = true;
+     private boolean updateLayout;
+     private int inu_previewRev;
++    private final desu.inugram.helpers.dialogs.DialogSenderAvatarHelper.Holder inu_senderAvatar = new desu.inugram.helpers.dialogs.DialogSenderAvatarHelper.Holder(this);
+     private boolean wasDrawnOnline;
+ 
+     public void setMoving(boolean moving) {
+@@ -1034,6 +1035,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+         attachedToWindow = false;
+         reorderIconProgress = getIsPinned() && drawReorder ? 1.0f : 0.0f;
+         avatarImage.onDetachedFromWindow();
++        inu_senderAvatar.detach();
+         for (int i = 0; i < thumbImage.length; ++i) {
+             thumbImage[i].onDetachedFromWindow();
+         }
+@@ -1068,6 +1070,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+     protected void onAttachedToWindow() {
+         super.onAttachedToWindow();
+         avatarImage.onAttachedToWindow();
++        inu_senderAvatar.attach();
+         for (int i = 0; i < thumbImage.length; ++i) {
+             thumbImage[i].onAttachedToWindow();
+         }
+@@ -2834,6 +2837,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+         if ((!(useForceThreeLines || SharedConfig.useThreeLinesLayout) || isForumCell()) && hasTags()) {
+             buttonTop -= dp(isForumCell() ? 10 : 12);
+         }
++        inu_senderAvatar.update(currentAccount, desu.inugram.helpers.dialogs.DialogSenderAvatarHelper.senderUser(currentAccount, message, chat, messageNameString == null || draftMessage != null || hasTags() || isForumCell() || currentDialogFolderId != 0 || currentDialogCommunityId != 0), (useForceThreeLines || SharedConfig.useThreeLinesLayout) && messageNameString != null);
+         if (isForumCell()) {
+             messageTop = dp(useForceThreeLines || SharedConfig.useThreeLinesLayout ? 34 : 39);
+             for (int i = 0; i < thumbImage.length; ++i) {
+@@ -2848,7 +2852,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+                         messageNameString = s;
+                     }
+                 }
+-                messageNameLayout = StaticLayoutEx.createStaticLayout(messageNameString, Theme.dialogs_messageNamePaint, messageWidth, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0, false, TextUtils.TruncateAt.END, messageWidth, 1);
++                final int inu_nameWidth = messageWidth - (inu_senderAvatar.separate ? desu.inugram.helpers.dialogs.DialogSenderAvatarHelper.reserve() : 0);
++                messageNameLayout = StaticLayoutEx.createStaticLayout(messageNameString, Theme.dialogs_messageNamePaint, inu_nameWidth, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0, false, TextUtils.TruncateAt.END, inu_nameWidth, 1);
++                if (inu_senderAvatar.separate) messageNameLeft += desu.inugram.helpers.dialogs.DialogSenderAvatarHelper.reserve();
+             } catch (Exception e) {
+                 FileLog.e(e);
+             }
+@@ -2921,6 +2927,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+                 }
+             }
+             if (message != null) messageString = desu.inugram.helpers.dialogs.DialogPreviewHelper.spoil(messageString);
++            messageString = inu_senderAvatar.inline(messageString);
+             if ((useForceThreeLines || SharedConfig.useThreeLinesLayout) && !hasTags() && currentDialogFolderId != 0 && currentDialogFolderDialogsCount > 1) {
+                 messageStringFinal = messageNameString;
+                 messageNameString = null;
+@@ -4414,6 +4421,12 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+                 canvas.save();
+                 canvas.translate(messageNameLeft, messageNameTop);
+                 try {
++                    if (inu_senderAvatar.separate) {
++                        canvas.save();
++                        canvas.translate(-desu.inugram.helpers.dialogs.DialogSenderAvatarHelper.reserve(), 0);
++                        inu_senderAvatar.draw(canvas, messageNameLayout.getHeight(), 1f - updateHelper.typingProgres);
++                        canvas.restore();
++                    }
+                     messageNameLayout.draw(canvas);
+                     AnimatedEmojiSpan.drawAnimatedEmojis(canvas, messageNameLayout, animatedEmojiStack2, -.075f, null, 0, 0, 0, 1f, getAdaptiveEmojiColorFilter(1, messageNameLayout.getPaint().getColor()));
+                 } catch (Exception e) {
+@@ -4445,6 +4458,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+                 if (updateHelper.typingProgres != 1f) {
+                     canvas.save();
+                     canvas.translate(messageLeft, top);
++                    if (inu_senderAvatar.active && !inu_senderAvatar.separate) {
++                        inu_senderAvatar.draw(canvas, messageLayout.getLineBottom(0) - messageLayout.getLineTop(0), 1f - updateHelper.typingProgres);
++                    }
+                     int oldAlpha = messageLayout.getPaint().getAlpha();
+                     messageLayout.getPaint().setAlpha((int) (oldAlpha * (1f - updateHelper.typingProgres)));
+                     if (!spoilers.isEmpty()) {
