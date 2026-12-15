@@ -1,25 +1,14 @@
 package desu.inugram.helpers.theme
 
 import android.os.Build
-import com.google.android.material.color.utilities.DynamicScheme
-import com.google.android.material.color.utilities.Hct
-import com.google.android.material.color.utilities.MaterialDynamicColors
-import com.google.android.material.color.utilities.TonalPalette
-import com.google.android.material.color.utilities.Variant
+import google_material.Hct
 
-class MonetMaterialPalette private constructor(dark: Boolean, private val amoled: Boolean) {
-    private val scheme = DynamicScheme(
-        Hct.fromInt(MonetHelper.getColor("a1_600")),
-        Variant.TONAL_SPOT,
-        dark,
-        0.0,
-        systemPalette("a1"),
-        systemPalette("a2"),
-        systemPalette("a3"),
-        systemPalette("n1"),
-        systemPalette("n2"),
-    )
-    private val colors = MaterialDynamicColors()
+class MonetMaterialPalette private constructor(private val dark: Boolean, private val amoled: Boolean) {
+    private val primary = systemPalette("a1")
+    private val secondary = systemPalette("a2")
+    private val tertiary = systemPalette("a3")
+    private val neutral = systemPalette("n1")
+    private val neutralVariant = systemPalette("n2")
     private val resolvedRoles = HashMap<String, Int>()
 
     fun resolve(value: String): Int? {
@@ -38,37 +27,40 @@ class MonetMaterialPalette private constructor(dark: Boolean, private val amoled
     private fun role(token: String): Int? {
         if (amoled && token in blackSurfaces) return 0xFF000000.toInt()
         return when (token) {
-            "m3_primary" -> colors.primary().getArgb(scheme)
-            "m3_on_primary" -> colors.onPrimary().getArgb(scheme)
-            "m3_primary_container" -> colors.primaryContainer().getArgb(scheme)
-            "m3_on_primary_container" -> colors.onPrimaryContainer().getArgb(scheme)
-            "m3_secondary" -> colors.secondary().getArgb(scheme)
-            "m3_secondary_container" -> colors.secondaryContainer().getArgb(scheme)
-            "m3_tertiary" -> colors.tertiary().getArgb(scheme)
-            "m3_on_tertiary" -> colors.onTertiary().getArgb(scheme)
-            "m3_surface" -> colors.surface().getArgb(scheme)
-            "m3_surface_dim" -> colors.surfaceDim().getArgb(scheme)
-            "m3_surface_container" -> colors.surfaceContainer().getArgb(scheme)
-            "m3_surface_container_low" -> colors.surfaceContainerLow().getArgb(scheme)
-            "m3_surface_container_high" -> colors.surfaceContainerHigh().getArgb(scheme)
-            "m3_surface_container_highest" -> colors.surfaceContainerHighest().getArgb(scheme)
-            "m3_on_surface" -> colors.onSurface().getArgb(scheme)
-            "m3_on_surface_variant" -> colors.onSurfaceVariant().getArgb(scheme)
-            "m3_outline_variant" -> colors.outlineVariant().getArgb(scheme)
-            "m3_error" -> colors.error().getArgb(scheme)
-            "m3_on_error" -> colors.onError().getArgb(scheme)
-            "m3_success" -> success.tone(if (scheme.isDark) 80 else 40)
-            "m3_on_success" -> success.tone(if (scheme.isDark) 20 else 100)
+            "m3_primary" -> primary.tone(40, 80)
+            "m3_on_primary" -> primary.tone(100, 20)
+            "m3_primary_container" -> primary.tone(90, 30)
+            "m3_on_primary_container" -> primary.tone(10, 90)
+            "m3_secondary" -> secondary.tone(40, 80)
+            "m3_secondary_container" -> secondary.tone(90, 30)
+            "m3_tertiary" -> tertiary.tone(40, 80)
+            "m3_on_tertiary" -> tertiary.tone(100, 20)
+            "m3_surface" -> neutral.tone(98, 6)
+            "m3_surface_dim" -> neutral.tone(87, 6)
+            "m3_surface_container" -> neutral.tone(94, 12)
+            "m3_surface_container_low" -> neutral.tone(96, 10)
+            "m3_surface_container_high" -> neutral.tone(92, 17)
+            "m3_surface_container_highest" -> neutral.tone(90, 22)
+            "m3_on_surface" -> neutral.tone(10, 90)
+            "m3_on_surface_variant" -> neutralVariant.tone(30, 80)
+            "m3_outline_variant" -> neutralVariant.tone(80, 30)
+            "m3_error" -> tone(25.0, 84.0, 40, 80)
+            "m3_on_error" -> tone(25.0, 84.0, 100, 20)
+            "m3_success" -> tone(150.0, 48.0, 40, 80)
+            "m3_on_success" -> tone(150.0, 48.0, 100, 20)
             else -> null
         }
     }
 
+    private fun Hct.tone(light: Int, night: Int) = tone(hue, chroma, light, night)
+
+    private fun tone(hue: Double, chroma: Double, light: Int, night: Int) =
+        Hct.from(hue, chroma, (if (dark) night else light).toDouble()).toInt()
+
     companion object {
-        private val success = TonalPalette.fromHueAndChroma(150.0, 48.0)
         private val blackSurfaces = setOf("m3_surface", "m3_surface_dim", "m3_surface_container_lowest")
 
-        private fun systemPalette(family: String): TonalPalette =
-            TonalPalette.fromHct(Hct.fromInt(MonetHelper.getColor(family + "_500")))
+        private fun systemPalette(family: String) = Hct.fromInt(MonetHelper.getColor(family + "_500"))
 
         @JvmStatic
         fun forAsset(assetName: String?): MonetMaterialPalette? {
