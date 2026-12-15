@@ -1,0 +1,73 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ProxyRotationController.java b/TMessagesProj/src/main/java/org/telegram/messenger/ProxyRotationController.java
+index e43cdc9aa1..3c306e1211 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/ProxyRotationController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/ProxyRotationController.java
+@@ -20,6 +20,7 @@ public class ProxyRotationController implements NotificationCenter.NotificationC
+ 
+     private boolean isCurrentlyChecking;
+     private Runnable checkProxyAndSwitchRunnable = () -> {
++        if (desu.inugram.helpers.proxy.ProxyRouting.rotate()) return;
+         isCurrentlyChecking = true;
+ 
+         int currentAccount = UserConfig.selectedAccount;
+@@ -100,6 +101,7 @@ public class ProxyRotationController implements NotificationCenter.NotificationC
+ 
+             switchToAvailable();
+         } else if (id == NotificationCenter.proxySettingsChanged) {
++            desu.inugram.helpers.proxy.ProxyRouting.cancel();
+             AndroidUtilities.cancelRunOnUIThread(checkProxyAndSwitchRunnable);
+         } else if (id == NotificationCenter.didUpdateConnectionState && account == UserConfig.selectedAccount) {
+             if (!SharedConfig.isProxyEnabled() && !SharedConfig.proxyRotationEnabled || SharedConfig.proxyList.size() <= 1) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java
+index 2dd2689eea..53f08f49c1 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java
+@@ -80,6 +80,8 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+     private final static boolean IS_PROXY_ROTATION_AVAILABLE = true;
+     private static final int MENU_DELETE = 0;
+     private static final int MENU_SHARE = 1;
++    private static final int inu_RETEST = 201;
++    private static final int inu_CONNECT = 202;
+ 
+     private ListAdapter listAdapter;
+     private RecyclerListView listView;
+@@ -544,6 +546,12 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+ 
+         SimpleActionBarMenu actionMode = simpleActionBar.createActionMode();
+ 
++        if (desu.inugram.helpers.proxy.ProxyListToolsHelper.enabled()) {
++            actionMode.addItemWithWidth(inu_RETEST, R.drawable.msg_retry, AndroidUtilities.dp(46))
++                    .setContentDescription(getString(R.string.InuProbeRetest));
++            actionMode.addItemWithWidth(inu_CONNECT, R.drawable.entiny_proxy, AndroidUtilities.dp(46))
++                    .setContentDescription(getString(R.string.InuProbeConnect));
++        }
+         shareMenuItem = actionMode.addItemWithWidth(MENU_SHARE, R.drawable.msg_share, AndroidUtilities.dp(54));
+         shareMenuItem.setContentDescription(getString(R.string.StickersShare));
+         deleteMenuItem = actionMode.addItemWithWidth(MENU_DELETE, R.drawable.msg_delete, AndroidUtilities.dp(54));
+@@ -560,6 +568,15 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+                             listAdapter.clearSelected();
+                         }
+                         break;
++                    case inu_RETEST:
++                        desu.inugram.helpers.proxy.ProxyListToolsHelper.retestSelected(currentAccount, selectedItems);
++                        listAdapter.clearSelected();
++                        listAdapter.notifyDataSetChanged();
++                        break;
++                    case inu_CONNECT:
++                        desu.inugram.helpers.proxy.ProxyRouting.connect(ProxyListActivity.this, selectedItems);
++                        listAdapter.clearSelected();
++                        break;
+                     case MENU_DELETE:
+                         AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+                         builder.setMessage(getString(selectedItems.size() > 1 ? R.string.DeleteProxyMultiConfirm : R.string.DeleteProxyConfirm));
+@@ -792,6 +809,10 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+ 
+             updateRows(false);
+         } else if (id == NotificationCenter.proxySettingsChanged) {
++            if (desu.inugram.helpers.proxy.ProxyListToolsHelper.enabled()) {
++                useProxySettings = SharedConfig.isProxyEnabled();
++                if (listAdapter != null) listAdapter.notifyItemChanged(useProxyRow, ListAdapter.PAYLOAD_CHECKED_CHANGED);
++            }
+             updateRows(true);
+         } else if (id == NotificationCenter.didUpdateConnectionState) {
+             int state = ConnectionsManager.getInstance(account).getConnectionState();

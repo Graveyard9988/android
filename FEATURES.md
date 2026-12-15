@@ -199,6 +199,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE197 | shadow ban | active | hide messages from selected users, bots and channels across groups, comments and notifications without blocking them on Telegram, straight from the message menu, profile menu or the Shadow ban list; off by default |
 | FE198 | remove media metadata | active | remove location, camera and date tags from outgoing JPEG, PNG, WebP, MP4 and MOV copies, including files. off by default - *inspired by [wwgtr](https://github.com/wwgtr/android/commit/60cca95a907ec16d29ea56f97459c3193e37a8bc)* |
 | FE221 | smart long captions | active | type up to 65,536 characters for photos and videos. after delivery, excess text is sent as replies to the corresponding media. off by default |
+| FE222 | proxy testing and selection | active | retest all or selected proxies, select by least use, round robin or lowest ping for test and connect and optional rotation. Custom HTTP(S) test targets apply to HTTP(S) and SOCKS5 proxies. |
 | FE199 | phone number country | active | show a flag and localized country under visible profile numbers, or an anonymous label for +888. off by default - *ported from [wwgtr/android](https://github.com/wwgtr/android/commit/dc79146cf0c4a28b034aec5a21a2d95340ebb18d)* |
 | FE220 | call debug upload | active | stop the phone from sending call problem reports and call log files to telegram when its server asks for them after a call, on by default |
 | FE215 | media size on voice and kept self-destruct media | active | show the file size next to a voice message duration and on self-destruct media while keeping it is enabled. follows the show media size toggle. stickers and GIFs never show a size - *requested in [HushTelegram#169](https://github.com/SysAdminDoc/HushTelegram/issues/169)* |
@@ -540,7 +541,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 | FI184 | open bottom-tab menus early by swiping up; open header… | inherited | open bottom-tab menus early by swiping up; open header menus by dragging down from the button and release on an item; flat highlight (not ripple) on menu hover |
 | FI185 | faster downloads/uploads | inherited | faster downloads/uploads |
 | FI186 | auto-disable the configured proxy while a VPN is active | removed | auto-disable the configured proxy while a VPN is active; removed with the proxy page (2026-12-15) |
-| FI187 | batch import proxy links from clipboard | removed | batch import proxy links from clipboard (one per line); removed with the proxy page (2026-12-15) |
+| FI187 | batch import proxy links from clipboard | active | import multiple clipboard items and mixed links on demand, skip invalid and duplicate entries without connecting |
 | FI188 | send MP4 files attached through Files as playable videos… | inherited | send MP4 files attached through Files as playable videos without conversion |
 | FI189 | enable muting | inherited | enable muting, quality changes, and cropping for AV1 and other video formats when Android provides a compatible decoder; conversion selects a decoder matching the video format, including software decoders |
 | FI190 | sort attach panel albums by photo count instead of recency | inherited | sort attach panel albums by photo count instead of recency |
@@ -1126,6 +1127,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E541 | http-proxy-types | active | add HTTP and HTTPS proxy types to the proxy settings, list and connection setup via a local SOCKS5 bridge |  |
 | E558 | smart-long-captions | active | extend the chat gallery caption editor and reply with overflow after the server confirms delivery | |
 | E559 | proxy-list-tools | active | restore selected FE152 list, file, save and link actions without rotation or clipboard import | adapted from E441 and E530 |
+| E560 | proxy-selection | active | retest a selection and apply the chosen policy during proxy rotation | |
 | E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
 | E539 | sender-avatar-preview | active | draw a small sender avatar before the last message preview in group chat rows | |
 | E540 | closed-screen-leaks | active | release closed chats, dialog lists and profiles held by listeners, the photo viewer, navigation and thumbnail or link caches | |

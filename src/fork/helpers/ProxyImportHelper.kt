@@ -1,6 +1,10 @@
 package desu.inugram.helpers
 
+import android.content.ClipboardManager
+import android.content.Context
 import android.net.Uri
+import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.Utilities
 import desu.inugram.helpers.proxy.ProxyLinkParser
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
@@ -27,12 +31,39 @@ object ProxyImportHelper {
         return parse(bytes.toString("UTF-8").removePrefix("\uFEFF"))
     }
 
+    fun importFromClipboard(fragment: BaseFragment) {
+        val context = fragment.context ?: return
+        val text = runCatching {
+            val clip = (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).primaryClip
+                ?: return@runCatching ""
+            buildString {
+                for (i in 0 until clip.itemCount) {
+                    val item = clip.getItemAt(i)
+                    val value = item.text ?: item.uri?.toString() ?: continue
+                    if (length + value.length > 2 * 1024 * 1024) throw FileTooLarge()
+                    appendLine(value)
+                }
+            }
+        }.getOrElse {
+            val id = if (it is FileTooLarge) R.string.ImportFileTooLarge else R.string.ErrorOccurred
+            BulletinFactory.of(fragment).createErrorBulletin(LocaleController.getString(id)).show()
+            return
+        }
+        Utilities.globalQueue.postRunnable {
+            val proxies = parse(text)
+            AndroidUtilities.runOnUIThread {
+                if (!fragment.isFinished && fragment.parentActivity != null) add(fragment, proxies)
+            }
+        }
+    }
+
     private fun parse(text: String): List<ProxySettings> =
-        text.lineSequence()
-            .mapNotNull { ProxySettings.fromUri(Uri.parse(it.trim())) ?: ProxyLinkParser.parse(it) }
-            .filter { it.isValid }
-            .distinct()
-            .toList()
+        ProxyLinkParser.tokens(text).mapNotNull { link ->
+            runCatching {
+                ProxySettings.fromUri(Uri.parse(link)) ?: ProxyLinkParser.parse(link)
+            }.getOrNull()
+        }.filter { it.isValid && (it.type == ProxySettings.Type.WEB || it.port in 1..65535) }
+            .distinct().toList()
 
     fun add(fragment: BaseFragment, proxies: List<ProxySettings>) {
         SharedConfig.loadProxyList()

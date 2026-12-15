@@ -167,7 +167,7 @@ class HttpProxyBridge(private val upstream: ProxySettings) : Closeable {
         }
     }
 
-    private fun openTunnel(targetHost: String, targetPort: Int): Socket {
+    internal fun openTunnel(targetHost: String, targetPort: Int): Socket {
         var socket: Socket? = null
         try {
             val plain = Socket()

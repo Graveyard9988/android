@@ -10,6 +10,16 @@ import java.net.IDN
  * touched: it also receives every deep link, so it must never treat an ordinary web url as a proxy.
  */
 object ProxyLinkParser {
+    private val linkStart = """(?:https?://|socks(?:5h?)?://|tg:(?://)?(?:proxy|socks|webproxy)\?|(?:t\.me|telegram\.me|telegram\.dog)/(?:proxy|socks|webproxy)\?)"""
+    private val links = Regex("""(?i)(?<![\w./])$linkStart[^\s<>"،]+""")
+    private val separator = Regex("""(?i)[,;](?=$linkStart)""")
+
+    internal fun tokens(text: String): Sequence<String> =
+        links.findAll(separator.replace(text, " ")).map { match ->
+            val value = match.value.trimEnd(',', ';')
+            if (':' in value.substringBefore('/')) value else "https://$value"
+        }
+
     private const val MAX_PAC_ENTRIES = 200
     private val TELEGRAM_HOSTS = setOf("t.me", "telegram.me", "telegram.dog")
 

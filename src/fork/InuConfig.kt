@@ -382,6 +382,8 @@ object InuConfig {
     @JvmField val ATTACH_HIDDEN = strSetFlag("attach_hidden", emptySet())
     @JvmField val DOWNLOAD_DIRECTORY = strFlag("download_directory", "entinyGram", allowed = setOf("entinyGram", "Telegram"))
     @JvmField val SAVE_FILENAME_DATE = flag("save_filename_date")
+    @JvmField val PROXY_TEST_URL = strFlag("proxy_test_url", exportable = false)
+    @JvmField val PROXY_SELECTION = intFlag("proxy_selection")
     @JvmField val PROXY_LIST_TOOLS = flag("proxy_list_tools")
     @JvmField val PROXY_LIST_MENU = flag("proxy_list_menu")
     @JvmField val PROXY_SORT_BY_DATE = flag("proxy_sort_by_date")

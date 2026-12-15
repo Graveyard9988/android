@@ -3904,3 +3904,8 @@ message = "Split long gallery captions and reply to each confirmed media message
 author = "Codex codex@openai.com"
 date = "2026-12-16T01:49:52+03:30"
 message = "Restore optional proxy list tools, TXT transfers, save without connecting and proxy link checks."
+
+[patches."network/proxy-selection.patch"]
+author = "Codex codex@openai.com"
+date = "2026-12-16T02:01:55+03:30"
+message = "Add proxy selection actions and delegate optional connection failover to the selected policy."

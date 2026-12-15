@@ -1,5 +1,7 @@
 package desu.inugram.helpers.proxy
 
+import java.util.concurrent.Executors
+import org.telegram.utils.proxy.ProxySettings
 import android.content.Context
 import android.content.DialogInterface
 import android.os.SystemClock
@@ -20,10 +22,13 @@ import org.telegram.ui.Cells.TextCheckCell
 
 object ProxyListToolsHelper {
     @JvmStatic
-    fun enabled(): Boolean = InuConfig.PROXY_LIST_TOOLS.value || InuConfig.PROXY_LIST_MENU.value
+    fun enabled(): Boolean = InuConfig.PROXY_LIST_TOOLS.value || InuConfig.PROXY_LIST_MENU.value ||
+        InuConfig.PROXY_SELECTION.value in 1..3 || InuConfig.PROXY_TEST_URL.value.isNotEmpty()
 
+    private val urlFailures = java.util.WeakHashMap<SharedConfig.ProxyInfo, Boolean>()
+    private val workers = Executors.newFixedThreadPool(4)
     private val pending = java.util.ArrayDeque<Pair<Int, SharedConfig.ProxyInfo>>()
-    private val scheduled = HashSet<SharedConfig.ProxyInfo>()
+    private val scheduled = mutableMapOf<SharedConfig.ProxyInfo, MutableList<(Long) -> Unit>>()
     private var running = 0
 
     @JvmStatic
@@ -31,60 +36,96 @@ object ProxyListToolsHelper {
         val now = SystemClock.elapsedRealtime()
         for (info in list) {
             if (info.checking || info.availableCheckTime != 0L && now - info.availableCheckTime in 0L until 120_000L) continue
-            if (!scheduled.add(info)) continue
-            info.checking = true
-            pending.addLast(account to info)
+            enqueue(account, info)
         }
         drain()
+    }
+
+    @JvmStatic
+    fun retestSelected(account: Int, list: List<SharedConfig.ProxyInfo>) {
+        retest(account, list.toList()) {}
+    }
+
+    fun retest(account: Int, list: List<SharedConfig.ProxyInfo>, done: (Map<SharedConfig.ProxyInfo, Long>) -> Unit) {
+        val results = mutableMapOf<SharedConfig.ProxyInfo, Long>()
+        val targets = list.distinct()
+        if (targets.isEmpty()) return done(results)
+        val snapshot = targets.associateWith { it.settings }
+        for (info in targets) {
+            enqueue(account, info).add { time ->
+                results[info] = time
+                if (results.size == targets.size) done(results.filterKeys { it.settings == snapshot[it] })
+            }
+        }
+        drain()
+    }
+
+    private fun enqueue(account: Int, info: SharedConfig.ProxyInfo) = scheduled.getOrPut(info) {
+        info.checking = true
+        pending.addLast(account to info)
+        mutableListOf()
     }
 
     private fun drain() {
         while (running < 4) {
             val (account, info) = pending.pollFirst() ?: return
-            if (!info.checking || info !in SharedConfig.proxyList) {
-                scheduled.remove(info)
-                info.checking = false
-                continue
-            }
             val settings = info.settings
+            val raw = InuConfig.PROXY_TEST_URL.value
+            val target = if (raw.isNotBlank() && (HttpProxyBridge.isBridged(settings) ||
+                settings.type == ProxySettings.Type.SOCKS5)) ProxyProbe.target(raw) else null
             running++
             var done = false
             fun finish(time: Long) {
                 if (done) return
                 done = true
                 running--
-                scheduled.remove(info)
-                if (info.checking) {
-                    info.checking = false
-                    if (info.settings == settings) {
-                        info.availableCheckTime = SystemClock.elapsedRealtime()
-                        info.available = time >= 0
-                        info.ping = time.coerceAtLeast(0L)
-                    } else {
-                        info.availableCheckTime = 0L
-                    }
-                    NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxyCheckDone, info)
-                }
+                val callbacks = scheduled.remove(info).orEmpty()
+                info.checking = false
+                val valid = info.settings == settings && raw == InuConfig.PROXY_TEST_URL.value && info in SharedConfig.proxyList
+                if (valid) {
+                    info.availableCheckTime = SystemClock.elapsedRealtime()
+                    if (target != null && time < 0) urlFailures[info] = true else urlFailures.remove(info)
+                    info.available = time >= 0
+                    info.ping = time.coerceAtLeast(0L)
+                } else info.availableCheckTime = 0L
+                callbacks.forEach { it(if (valid) time else -1L) }
+                NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxyCheckDone, info)
                 drain()
             }
             val timeout = Runnable { finish(-1L) }
-            if (!settings.isValid) {
-                AndroidUtilities.runOnUIThread(timeout)
-                continue
-            }
-            AndroidUtilities.runOnUIThread(timeout, 30_000L)
-            ConnectionsManager.getInstance(account).checkProxy(settings) { time ->
+            fun complete(time: Long) {
                 AndroidUtilities.runOnUIThread {
                     AndroidUtilities.cancelRunOnUIThread(timeout)
                     finish(time)
                 }
+            }
+            if (!settings.isValid || info !in SharedConfig.proxyList) {
+                AndroidUtilities.runOnUIThread(timeout)
+                continue
+            }
+            AndroidUtilities.runOnUIThread(timeout, 30_000L)
+            if (target == null) {
+                try {
+                    ConnectionsManager.getInstance(account).checkProxy(settings) { time -> complete(time) }
+                } catch (_: RuntimeException) {
+                    complete(-1L)
+                }
+            } else workers.execute {
+                val elapsed = runCatching {
+                    if (HttpProxyBridge.isBridged(settings)) {
+                        HttpProxyBridge(settings).use { bridge -> ProxyProbe.measure(target, bridge::openTunnel) }
+                    } else ProxyProbe.measure(target) { host, port ->
+                        ProxyProbe.socks(settings.address, settings.port, settings.user, settings.password, host, port)
+                    }
+                }.getOrDefault(-1L)
+                complete(elapsed)
             }
         }
     }
 
     @JvmStatic
     fun isFailed(info: SharedConfig.ProxyInfo): Boolean =
-        !info.checking && info.availableCheckTime != 0L && !info.available &&
+        info !in urlFailures && !info.checking && info.availableCheckTime != 0L && !info.available &&
             !(info === SharedConfig.currentProxy && SharedConfig.isProxyEnabled())
 
     @JvmStatic

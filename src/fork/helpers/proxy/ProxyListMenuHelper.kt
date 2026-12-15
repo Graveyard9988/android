@@ -18,6 +18,8 @@ import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.BulletinFactory
 
 object ProxyListMenuHelper {
+    private const val MENU_IMPORT = 101
+    private const val MENU_CONNECT = 108
     private const val MENU_MORE = 100
     private const val MENU_COPY_ALL = 102
     private const val MENU_SHARE_ALL = 103
@@ -33,6 +35,8 @@ object ProxyListMenuHelper {
         if (!InuConfig.PROXY_LIST_MENU.value || actionBar == null) return null
         val item = actionBar.createMenu().addItem(MENU_MORE, R.drawable.ic_ab_other)
         item.contentDescription = LocaleController.getString(R.string.AccDescrMoreOptions)
+        item.addSubItem(MENU_IMPORT, R.drawable.msg_addbot, LocaleController.getString(R.string.InuProxyImportFromClipboard))
+        item.addSubItem(MENU_CONNECT, R.drawable.msg_retry, LocaleController.getString(R.string.InuProbeConnect))
         item.addSubItem(MENU_IMPORT_FILE, R.drawable.msg_download, LocaleController.getString(R.string.InuProxyImportFile))
         item.addSubItem(MENU_EXPORT_FILE, R.drawable.msg_shareout, LocaleController.getString(R.string.InuProxyExportFile))
         item.addSubItem(MENU_COPY_ALL, R.drawable.msg_copy, LocaleController.getString(R.string.InuCopyAllProxies))
@@ -45,7 +49,7 @@ object ProxyListMenuHelper {
     @JvmStatic
     fun update(item: ActionBarMenuItem?, list: List<SharedConfig.ProxyInfo>) {
         if (item == null) return
-        for (id in MENU_COPY_ALL..MENU_EXPORT_FILE) {
+        for (id in MENU_COPY_ALL..MENU_CONNECT) {
             item.getSubItem(id)?.apply {
                 isEnabled = when (id) {
                     MENU_IMPORT_FILE -> true
@@ -67,8 +71,10 @@ object ProxyListMenuHelper {
         onDeleted: Utilities.Callback<Boolean>,
     ): Boolean {
         if (!InuConfig.PROXY_LIST_MENU.value) return false
-        if (list.isEmpty() && id != MENU_IMPORT_FILE) return false
+        if (list.isEmpty() && id != MENU_IMPORT_FILE && id != MENU_IMPORT) return false
         when (id) {
+            MENU_IMPORT -> ProxyImportHelper.importFromClipboard(fragment)
+            MENU_CONNECT -> ProxyRouting.connect(fragment, list)
             MENU_IMPORT_FILE, MENU_EXPORT_FILE -> {
                 val save = id == MENU_EXPORT_FILE
                 val intent = Intent(if (save) Intent.ACTION_CREATE_DOCUMENT else Intent.ACTION_OPEN_DOCUMENT).apply {

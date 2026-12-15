@@ -3,6 +3,8 @@ package desu.inugram.ui.settings.schemas
 import android.os.Build
 import desu.inugram.InuConfig
 import desu.inugram.InuHooks
+import desu.inugram.helpers.proxy.ProxyRouting
+import desu.inugram.helpers.ProxyImportHelper
 import desu.inugram.helpers.push.UnifiedPushHelper
 import desu.inugram.ui.settings.*
 import org.telegram.messenger.LocaleController
@@ -159,6 +161,21 @@ internal object SystemNetworkSchemas {
                 "proxy-list-open", R.string.ProxySettings, R.drawable.entiny_proxy_list,
                 click = { page, _ -> page.presentFragment(ProxyListActivity()) },
             )
+        }
+        section(R.string.InuProbeMode) {
+            button("proxy-import-links", R.string.InuProxyImportFromClipboard) { page, _ ->
+                ProxyImportHelper.importFromClipboard(page)
+            }
+            button("proxy-selection-mode", R.string.InuProbeMode, value = { ProxyRouting.label() }) { page, _ ->
+                ProxyRouting.choose(page) { page.refresh() }
+            }
+            button("proxy-test-url", R.string.InuProbeTestUrl, value = { ProxyRouting.targetLabel() }) { page, _ ->
+                ProxyRouting.editTarget(page) { page.refresh() }
+            }
+            button("proxy-test-connect", R.string.InuProbeConnect) { page, _ ->
+                SharedConfig.loadProxyList()
+                ProxyRouting.connect(page, SharedConfig.proxyList)
+            }
         }
         section(R.string.InuProxyListHeader) {
             toggle(InuConfig.PROXY_LIST_TOOLS, R.string.InuProxyListTools, R.string.InuProxyListToolsInfo)
