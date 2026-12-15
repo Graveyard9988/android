@@ -25,12 +25,13 @@ object TransferProgress {
     fun drawMediaOverlay(canvas: Canvas, radial: RadialProgress2?, message: MessageObject?, buttonState: Int) {
         if (!InuConfig.TRANSFER_PROGRESS_TEXT.value) return
         if (radial == null || message == null) return
+        if (message.type != MessageObject.TYPE_PHOTO && message.type != MessageObject.TYPE_VIDEO && message.type != MessageObject.TYPE_GIF) return
         // buttonState 1 = cancel/loading (download or upload), 4 = loading (gif/other)
         if (buttonState != 1 && buttonState != 4) return
         val p = radial.progress.coerceIn(0f, 1f)
         val total = message.size
         if (total <= 0L) return
-        val loaded = (p * total).toLong()
+        val loaded = (p.toDouble() * total).toLong()
         val percent = (p * 100).toInt().coerceIn(0, 100)
         val text = "$percent%  ${AndroidUtilities.formatFileSize(loaded)} / ${AndroidUtilities.formatFileSize(total)}"
 
