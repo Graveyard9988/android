@@ -195,6 +195,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE197 | shadow ban | active | hide messages from selected users, bots and channels across groups, comments and notifications without blocking them on Telegram, straight from the message menu, profile menu or the Shadow ban list; off by default |
 | FE198 | remove media metadata | active | remove location, camera and date tags from outgoing JPEG, PNG, WebP, MP4 and MOV copies, including files. off by default - *inspired by [wwgtr](https://github.com/wwgtr/android/commit/60cca95a907ec16d29ea56f97459c3193e37a8bc)* |
 | FE199 | phone number country | active | show a flag and localized country under visible profile numbers, or an anonymous label for +888. off by default - *ported from [wwgtr/android](https://github.com/wwgtr/android/commit/dc79146cf0c4a28b034aec5a21a2d95340ebb18d)* |
+| FE218 | ghost blocks news read reports | active | with ghost read blocking on, the per-post read time and seen ratio, the News feed events and the News read position are not sent, and are never sent later. a chat excluded from ghost reads still reports its metrics. likes and dislikes stay - *from [DwellGram](https://github.com/dazewell/DwellGram/commit/cf7bac0d80c419e2e35b5b0767bff046037df6c9)* |
 
 ### media, camera & player
 

@@ -25,6 +25,7 @@ import org.telegram.tgnet.RequestDelegateTimestamp
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
 import org.telegram.tgnet.tl.TL_account
+import org.telegram.tgnet.tl.TL_feed
 import org.telegram.tgnet.tl.TL_phone
 import org.telegram.tgnet.tl.TL_stories
 import org.telegram.ui.ActionBar.AlertDialog
@@ -590,6 +591,21 @@ object GhostHelper {
             is TL_stories.TL_stories_incrementStoryViews -> {
                 shouldSuppress(dialogId, SuppressKind.STORY_READ)
             }
+            // entiny: per-post read time and the News read position tell Telegram what was read, like a read receipt, idea from DwellGram (@dazewell)
+            is TLRPC.TL_messages_reportReadMetrics,
+            is TL_feed.TL_feed_readFeed -> {
+                shouldSuppress(dialogId, SuppressKind.READ)
+            }
+            is TLRPC.TL_messages_reportFeedEvents -> {
+                // entiny: answered as accepted, its outbox is persisted and would resend a refused batch once ghost is off
+                if (shouldSuppress(0L, SuppressKind.READ)) {
+                    if (onComplete != null) onComplete.run(TLRPC.TL_boolTrue(), null)
+                    else onCompleteTimestamp?.run(TLRPC.TL_boolTrue(), null, 0L)
+                    true
+                } else {
+                    false
+                }
+            }
             is TLRPC.TL_messages_getMessagesViews -> {
                 if (shouldSuppress(dialogId, SuppressKind.POST_VIEW)) request.increment = false
                 false
@@ -696,6 +712,7 @@ object GhostHelper {
             is TLRPC.TL_messages_markDialogUnread -> request.parentPeer?.let { DialogObject.getPeerDialogId(it) }?.takeIf { it != 0L }
                 ?: (request.peer as? TLRPC.TL_inputDialogPeer)?.peer?.let { DialogObject.getPeerDialogId(it) } ?: 0L
             is TLRPC.TL_messages_getMessagesViews -> request.peer?.let { DialogObject.getPeerDialogId(it) } ?: 0L
+            is TLRPC.TL_messages_reportReadMetrics -> request.peer?.let { DialogObject.getPeerDialogId(it) } ?: 0L
             is TLRPC.TL_channels_readHistory -> {
                 val channelId = request.channel?.channel_id ?: 0L
                 if (channelId != 0L) -channelId else 0L
