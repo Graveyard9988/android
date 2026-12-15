@@ -15,9 +15,11 @@ internal object Http {
         connectTimeout: Int,
         readTimeout: Int,
         maxChars: Int = 0,
+        followRedirects: Boolean = true,
     ): Response {
         val conn = URL(url).openConnection() as HttpURLConnection
         try {
+            if (!followRedirects) conn.instanceFollowRedirects = false
             conn.requestMethod = method
             conn.connectTimeout = connectTimeout
             conn.readTimeout = readTimeout

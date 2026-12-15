@@ -91,10 +91,10 @@ object ProxySubscriptionHelper {
 
     @Synchronized
     fun add(rawUrl: String): ProxySubscription? {
-        val url = rawUrl.trim()
-        if (!isHttp(url)) return null
+        val url = rawUrl.trim().substringBefore('#')
+        val address = SubscriptionUrl.parse(url) ?: return null
         val list = load()
-        if (list.any { it.url.equals(url, ignoreCase = true) }) return null
+        if (list.any { SubscriptionUrl.parse(it.url)?.identity == address.identity }) return null
         val sub = ProxySubscription(UUID.randomUUID().toString(), url)
         list.add(sub)
         persist()
@@ -239,11 +239,13 @@ object ProxySubscriptionHelper {
     }
 
     private fun fetch(url: String): String {
-        if (!isHttp(url)) throw IllegalArgumentException("not http(s)")
+        val address = requireNotNull(SubscriptionUrl.parse(url))
+        val headers = address.headers(USER_AGENT)
         val resp = Http.request(
-            url = url,
+            url = address.endpoint,
             method = "GET",
-            headers = mapOf("User-Agent" to USER_AGENT),
+            headers = headers,
+            followRedirects = "Authorization" !in headers,
             connectTimeout = CONNECT_TIMEOUT,
             readTimeout = READ_TIMEOUT,
             maxChars = MAX_BODY,
@@ -310,13 +312,16 @@ object ProxySubscriptionHelper {
                 .setType(type)
                 .setAddress(server)
                 .setPort(port)
-                .setUser(jsonString(item, "user", "username"))
-                .setPassword(jsonString(item, "pass", "password"))
+                .setUser(credential(item, "user", "username"))
+                .setPassword(credential(item, "pass", "password"))
                 .build()
             lines.add(if (type == ProxySettings.Type.SOCKS5) settings.link else ProxyLinkParser.toLink(settings))
         }
         return if (lines.isEmpty()) null else lines.joinToString("\n")
     }
+
+    private fun credential(item: JSONObject, key: String, alias: String): String =
+        if (!item.isNull(key)) item.optString(key) else if (!item.isNull(alias)) item.optString(alias) else ""
 
     private fun jsonString(item: JSONObject, vararg keys: String): String {
         for (key in keys) {
@@ -329,11 +334,6 @@ object ProxySubscriptionHelper {
         text.contains("tg://proxy") || text.contains("/proxy?") ||
             text.contains("tg://socks") || text.contains("/socks?") ||
             ProxyLinkParser.containsLinks(text)
-
-    private fun isHttp(url: String): Boolean {
-        val lower = url.lowercase()
-        return lower.startsWith("http://") || lower.startsWith("https://")
-    }
 
     fun onAutoSettingsChanged() {
         AndroidUtilities.cancelRunOnUIThread(autoTick)

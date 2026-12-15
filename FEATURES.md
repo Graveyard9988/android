@@ -287,10 +287,10 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE169 | fast resend login code | removed | skipped the login code countdown; dropped in the settings refactor (2026-10-01) |
 | FE170 | delete failed proxies action | removed | dropped after the translator audit commit (2026-09-19) |
 | FE188 | android 7 support | active | the app installs and runs on Android 7.0 and 7.1; plugins still need Android 8 |
-| FE206 | proxy subscriptions | active | add proxy subscription urls (plain text, base64, json or a PAC script; t.me/proxy and tg://proxy links, socks5://, http:// and https:// links) from Network and notifications, refresh by hand or on a timer, merge or replace mode, keep or remove the proxies when a subscription is deleted, last update time in the list, a stale subscription refreshes soon after auto refresh is switched on, off by default; adapted from mei-mei |
+| FE206 | proxy subscriptions | active | add HTTP(S) subscription URLs by domain, IPv4 or bracketed IPv6 with optional ports, case-sensitive path/query tokens and optional Basic credentials. Read feeds (plain text, base64, json or a PAC script; t.me/proxy and tg://proxy links, socks5://, http:// and https:// links) from Network and notifications, refresh by hand or on a timer, merge or replace mode, keep or remove the proxies when a subscription is deleted, last update time in the list, a stale subscription refreshes soon after auto refresh is switched on, off by default; adapted from mei-mei |
 | FE194 | downloadable plugin engines | active | choose inugram for JavaScript or exteraGram for Python in Plugins on ARM64 devices with Android 8 or later. install and update compatible stable engines independently of app builds, manage Python plugins through adb developer mode, download engines from Telegram by default with GitHub as a fallback, verify each download, see Xposed startup errors and keep plugins when removing the engine |
 | FE195 | supporter badges | active | open support options and manage your badge from About or by tapping a supporter badge in a profile |
-| FE207 | http and https proxies | active | add HTTP and HTTPS proxy types (user and password supported) next to SOCKS5, MTProto and web proxies, reached through a local SOCKS5 bridge with random credentials; shareable as http(s):// links; import socks5://, http:// and https:// links and the servers named in a PAC script from subscriptions; PAC rules are not evaluated |
+| FE207 | http and https proxies | active | add HTTP and HTTPS proxy types (optional user and password, including direct link paste) next to SOCKS5, MTProto and web proxies, reached through a local SOCKS5 bridge with random credentials; shareable as http(s):// links; import socks5://, http:// and https:// links and the servers named in a PAC script from subscriptions; PAC rules are not evaluated |
 
 ### debloat & premium noise
 
@@ -1130,6 +1130,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E559 | proxy-list-tools | active | restore selected FE152 list, file, save and link actions without rotation or clipboard import | adapted from E441 and E530 |
 | E560 | proxy-selection | active | retest a selection and apply the chosen policy during proxy rotation | |
 | E561 | mtproto-diagnostics | active | report native proxy check errors and wait for complete FakeTLS record headers | |
+| E562 | proxy-credential-paste | active | paste HTTP(S) and SOCKS proxy URLs without decoding credentials twice | |
 | E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
 | E539 | sender-avatar-preview | active | draw a small sender avatar before the last message preview in group chat rows | |
 | E540 | closed-screen-leaks | active | release closed chats, dialog lists and profiles held by listeners, the photo viewer, navigation and thumbnail or link caches | |

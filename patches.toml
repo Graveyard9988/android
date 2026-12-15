@@ -3914,3 +3914,8 @@ message = "Add proxy selection actions and delegate optional connection failover
 author = "Codex codex@openai.com"
 date = "2026-12-16T02:18:35+03:30"
 message = "Report MTProto probe failures and handle fragmented FakeTLS response headers."
+
+[patches."network/proxy-credential-paste.patch"]
+author = "Codex codex@openai.com"
+date = "2026-12-16T02:23:51+03:30"
+message = "Paste HTTP and HTTPS proxy credentials without double URL decoding."

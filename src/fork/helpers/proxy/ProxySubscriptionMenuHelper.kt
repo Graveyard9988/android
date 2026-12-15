@@ -45,7 +45,7 @@ object ProxySubscriptionMenuHelper {
                         LocaleController.formatDateTime(sub.lastRefresh / 1000, true),
                     )
                 } else null
-                rows.add(sub.url + "\n" + listOfNotNull(state, updated).joinToString(" · "))
+                rows.add(SubscriptionUrl.label(sub.url, sub.id) + "\n" + listOfNotNull(state, updated).joinToString(" · "))
             }
             b.setItems(rows.toTypedArray()) { _, idx ->
                 if (idx == 0) doRefresh(fragment, null)
@@ -108,7 +108,7 @@ object ProxySubscriptionMenuHelper {
             LocaleController.getString(R.string.InuProxySubscriptionRemove),
         )
         val b = AlertDialog.Builder(activity)
-        b.setTitle(url)
+        b.setTitle(SubscriptionUrl.label(url, id))
         b.setItems(opts) { _, w ->
             if (w == 0) doRefresh(fragment, id) else confirmRemove(fragment, id)
         }
@@ -121,7 +121,7 @@ object ProxySubscriptionMenuHelper {
             fragment = fragment,
             title = LocaleController.getString(R.string.InuProxySubscriptionAdd),
             hint = "https://",
-            inputType = InputType.TYPE_TEXT_VARIATION_URI,
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS,
         ) { text ->
             val sub = ProxySubscriptionHelper.add(text.trim())
             if (sub == null) {
