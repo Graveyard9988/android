@@ -23,12 +23,37 @@ struct Hunk {
     changes: Vec<Kind>,
 }
 
-type Counts = IndexMap<(String, String), usize>;
+type Counts<'a> = IndexMap<(&'a str, &'a str), usize>;
+type Overwrites<'a> = IndexMap<(usize, usize), IndexMap<&'a str, IndexSet<i64>>>;
 
 #[derive(Default)]
-struct Delta {
-    added: Vec<(String, String)>,
-    deleted: Vec<(String, String)>,
+struct Delta<'a> {
+    added: Counts<'a>,
+    deleted: Counts<'a>,
+    files: BTreeSet<&'a str>,
+    lines: usize,
+}
+
+impl Delta<'_> {
+    fn cancel_shared_lines(&mut self) {
+        self.added.retain(|key, added| {
+            let Some(deleted) = self.deleted.get_mut(key) else {
+                return true;
+            };
+            let shared = (*added).min(*deleted);
+            *added -= shared;
+            *deleted -= shared;
+            *added > 0
+        });
+        self.deleted.retain(|_, count| *count > 0);
+        self.lines = self.added.values().chain(self.deleted.values()).sum();
+    }
+
+    fn reverts(&self, earlier: &Self) -> bool {
+        earlier.lines > 0
+            && contains(&self.deleted, &earlier.added)
+            && contains(&self.added, &earlier.deleted)
+    }
 }
 
 struct Rules {
@@ -36,7 +61,6 @@ struct Rules {
     old_path: Regex,
     new_path: Regex,
     hunk: Regex,
-    side: Regex,
 }
 
 impl Rules {
@@ -46,22 +70,26 @@ impl Rules {
             old_path: Regex::new(r"(?mR)^--- (.+)$")?,
             new_path: Regex::new(r"(?mR)^\+\+\+ (.+)$")?,
             hunk: Regex::new(r"^@@ -([0-9]+)(?:,([0-9]+))? \+([0-9]+)(?:,([0-9]+))? @@")?,
-            side: Regex::new(r"^[ab]/")?,
         })
     }
 
-    fn normalize(&self, raw: &str) -> Option<String> {
+    fn normalize(raw: &str) -> Option<&str> {
         let value = raw.split('\t').next().unwrap_or_default().trim();
         if value.is_empty() || value == "/dev/null" {
             return None;
         }
         if value.starts_with("\"a/") || value.starts_with("\"b/") {
-            return Some(value.get(3..value.len() - 1).unwrap_or_default().to_owned());
+            return Some(value.get(3..value.len() - 1).unwrap_or_default());
         }
-        Some(self.side.replace(value, "").into_owned())
+        Some(
+            value
+                .strip_prefix("a/")
+                .or_else(|| value.strip_prefix("b/"))
+                .unwrap_or(value),
+        )
     }
 
-    fn files<'a>(&self, patch: &'a str) -> Vec<(String, &'a str)> {
+    fn files<'a>(&self, patch: &'a str) -> Vec<(&'a str, &'a str)> {
         let starts = self
             .header
             .find_iter(patch)
@@ -71,7 +99,10 @@ impl Rules {
         for (i, &start) in starts.iter().enumerate() {
             let end = starts.get(i + 1).copied().unwrap_or(patch.len());
             let diff = &patch[start..end];
-            let path = |rule: &Regex| rule.captures(diff).and_then(|c| self.normalize(&c[1]));
+            let path = |rule: &Regex| {
+                rule.captures(diff)
+                    .and_then(|c| Self::normalize(c.get(1)?.as_str()))
+            };
             if let Some(file) = path(&self.new_path).or_else(|| path(&self.old_path)) {
                 files.push((file, diff));
             }
@@ -79,7 +110,7 @@ impl Rules {
         files
     }
 
-    fn hunks(&self, file: &str, diff: &str, delta: &mut Delta) -> Result<Vec<Hunk>> {
+    fn hunks<'a>(&self, file: &'a str, diff: &'a str, delta: &mut Delta<'a>) -> Result<Vec<Hunk>> {
         let mut hunks: Vec<Hunk> = Vec::new();
         let mut old_line = 0;
         let mut lines = diff.split('\n').peekable();
@@ -106,11 +137,13 @@ impl Rules {
             };
             if let Some(content) = line.strip_prefix('-') {
                 hunk.changes.push(Kind::Delete(old_line));
-                delta.deleted.push((file.to_owned(), content.to_owned()));
+                delta.files.insert(file);
+                *delta.deleted.entry((file, content)).or_default() += 1;
                 old_line += 1;
             } else if let Some(content) = line.strip_prefix('+') {
                 hunk.changes.push(Kind::Add);
-                delta.added.push((file.to_owned(), content.to_owned()));
+                delta.files.insert(file);
+                *delta.added.entry((file, content)).or_default() += 1;
             } else if line.starts_with(' ') {
                 hunk.changes.push(Kind::Context);
                 old_line += 1;
@@ -118,29 +151,6 @@ impl Rules {
         }
         Ok(hunks)
     }
-}
-
-fn net_counts(delta: &Delta) -> (Counts, Counts) {
-    let count = |lines: &[(String, String)]| {
-        let mut counts = Counts::new();
-        for line in lines {
-            *counts.entry(line.clone()).or_default() += 1;
-        }
-        counts
-    };
-    let mut added = count(&delta.added);
-    let mut deleted = count(&delta.deleted);
-    added.retain(|key, added_count| {
-        let Some(deleted_count) = deleted.get_mut(key) else {
-            return true;
-        };
-        let shared = (*added_count).min(*deleted_count);
-        *added_count -= shared;
-        *deleted_count -= shared;
-        *added_count > 0
-    });
-    deleted.retain(|_, count| *count > 0);
-    (added, deleted)
 }
 
 fn contains(actual: &Counts, expected: &Counts) -> bool {
@@ -174,6 +184,57 @@ fn plural<'a>(count: usize, one: &'a str, many: &'a str) -> &'a str {
     if count == 1 { one } else { many }
 }
 
+fn track_owners<'a>(
+    patch: usize,
+    file: &'a str,
+    hunks: Vec<Hunk>,
+    owners: &mut Vec<Option<usize>>,
+    overwrites: &mut Overwrites<'a>,
+) {
+    let mut offset = 0;
+    for hunk in hunks {
+        let start = if hunk.old_count == 0 {
+            hunk.old_start + offset
+        } else {
+            hunk.old_start - 1 + offset
+        };
+        let mut index = usize::try_from(start).unwrap_or(0);
+        for change in &hunk.changes {
+            match change {
+                Kind::Context => {
+                    if owners.len() <= index {
+                        owners.resize(index + 1, None);
+                    }
+                    index += 1;
+                }
+                Kind::Add => {
+                    if owners.len() < index {
+                        owners.resize(index, None);
+                    }
+                    owners.insert(index, Some(patch));
+                    index += 1;
+                }
+                Kind::Delete(old_line) => {
+                    if owners.len() <= index {
+                        owners.resize(index + 1, None);
+                    }
+                    if let Some(owner) = owners.remove(index)
+                        && owner != patch
+                    {
+                        overwrites
+                            .entry((owner, patch))
+                            .or_default()
+                            .entry(file)
+                            .or_default()
+                            .insert(*old_line);
+                    }
+                }
+            }
+        }
+        offset += hunk.new_count - hunk.old_count;
+    }
+}
+
 pub fn run(root: &Path, args: &[String]) -> Result<bool> {
     if args.iter().any(|a| a == "--help") {
         println!("Usage: cargo entiny lint-patches [--check]");
@@ -185,7 +246,7 @@ pub fn run(root: &Path, args: &[String]) -> Result<bool> {
     }
     let check = !args.is_empty();
     let rules = Rules::new()?;
-    let patches = read_manifest(root)?.keys().cloned().collect::<Vec<_>>();
+    let patches = read_manifest(root)?.into_keys().collect::<Vec<_>>();
     let contents = patches
         .iter()
         .map(|p| read(&root.join("patches").join(p)))
@@ -207,76 +268,27 @@ pub fn run(root: &Path, args: &[String]) -> Result<bool> {
     }
 
     let mut deltas = Vec::new();
-    let mut overwrites: IndexMap<(usize, usize), IndexMap<String, IndexSet<i64>>> = IndexMap::new();
-    let mut owners_by_file: IndexMap<String, Vec<Option<usize>>> = IndexMap::new();
+    let mut overwrites = Overwrites::new();
+    let mut owners_by_file: IndexMap<&str, Vec<Option<usize>>> = IndexMap::new();
     for (patch, content) in contents.iter().enumerate() {
         let mut delta = Delta::default();
         for (file, diff) in rules.files(content) {
-            let hunks = rules.hunks(&file, diff, &mut delta)?;
-            let owners = owners_by_file.entry(file.clone()).or_default();
-            let mut offset = 0;
-            for hunk in hunks {
-                let start = if hunk.old_count == 0 {
-                    hunk.old_start + offset
-                } else {
-                    hunk.old_start - 1 + offset
-                };
-                let mut index = usize::try_from(start).unwrap_or(0);
-                for change in &hunk.changes {
-                    match change {
-                        Kind::Context => {
-                            if owners.len() <= index {
-                                owners.resize(index + 1, None);
-                            }
-                            index += 1;
-                        }
-                        Kind::Add => {
-                            if owners.len() < index {
-                                owners.resize(index, None);
-                            }
-                            owners.insert(index, Some(patch));
-                            index += 1;
-                        }
-                        Kind::Delete(old_line) => {
-                            if owners.len() <= index {
-                                owners.resize(index + 1, None);
-                            }
-                            if let Some(owner) = owners.remove(index)
-                                && owner != patch
-                            {
-                                overwrites
-                                    .entry((owner, patch))
-                                    .or_default()
-                                    .entry(file.clone())
-                                    .or_default()
-                                    .insert(*old_line);
-                            }
-                        }
-                    }
-                }
-                offset += hunk.new_count - hunk.old_count;
-            }
+            let hunks = rules.hunks(file, diff, &mut delta)?;
+            let owners = owners_by_file.entry(file).or_default();
+            track_owners(patch, file, hunks, owners, &mut overwrites);
         }
+        delta.cancel_shared_lines();
         deltas.push(delta);
     }
 
-    let counts = deltas.iter().map(net_counts).collect::<Vec<_>>();
     let mut reversions = Vec::new();
     let mut reverted = HashSet::new();
-    for (later, (later_added, later_deleted)) in counts.iter().enumerate() {
-        for (earlier, (added, deleted)) in counts.iter().enumerate().take(later) {
-            let lines = added.values().sum::<usize>() + deleted.values().sum::<usize>();
-            if lines == 0 || !contains(later_deleted, added) || !contains(later_added, deleted) {
+    for (later, current) in deltas.iter().enumerate() {
+        for (earlier, previous) in deltas[..later].iter().enumerate() {
+            if !current.reverts(previous) {
                 continue;
             }
-            let delta = &deltas[earlier];
-            let files = delta
-                .added
-                .iter()
-                .chain(&delta.deleted)
-                .map(|(file, _)| file)
-                .collect::<BTreeSet<_>>();
-            reversions.push((earlier, later, files, lines));
+            reversions.push((earlier, later, &previous.files, previous.lines));
             reverted.insert((earlier, later));
         }
     }
@@ -300,7 +312,7 @@ pub fn run(root: &Path, args: &[String]) -> Result<bool> {
                 "  {} reverts {} ({lines} changed lines)",
                 patches[*later], patches[*earlier]
             );
-            for file in files {
+            for file in *files {
                 println!("    {file}");
             }
         }
@@ -332,4 +344,32 @@ pub fn run(root: &Path, args: &[String]) -> Result<bool> {
         plural(partial.len(), "overwrite", "overwrites")
     ));
     Ok(passed && !check)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn delta(diff: &str) -> Delta<'_> {
+        let rules = Rules::new().unwrap();
+        let mut delta = Delta::default();
+        for (file, body) in rules.files(diff) {
+            rules.hunks(file, body, &mut delta).unwrap();
+        }
+        delta.cancel_shared_lines();
+        delta
+    }
+
+    #[test]
+    fn reversions_match_net_counts_per_file() {
+        let patch =
+            delta("diff --git a/a b/a\r\n+++ b/a\r\n@@ -1 +1,3 @@\r\n-x\r\n+x\r\n+y\r\n+y\r\n");
+        assert_eq!(patch.lines, 2);
+        assert!(!delta("diff --git a/a b/a\n+++ b/a\n@@ -1 +0,0 @@\n-y\n").reverts(&patch));
+        assert!(!delta("diff --git a/b b/b\n+++ b/b\n@@ -1,2 +0,0 @@\n-y\n-y\n").reverts(&patch));
+        assert!(
+            delta("diff --git a/a b/a\n--- a/a\n+++ /dev/null\n@@ -1,2 +0,0 @@\n-y\n-y\n")
+                .reverts(&patch)
+        );
+    }
 }

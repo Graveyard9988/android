@@ -11,7 +11,7 @@ entinyGram is an independent power-user fork of inugram (`teidesu/inugram`), bui
 | project tools (rust) | `tools/entiny`, run as `cargo entiny <command>` from the root |
 | hooks in stock code | gated lines inside `worktree/` |
 | patch stack | `worktree/`, branch `inugram`, one commit per patch |
-| build checkouts | `worktree/` is the canonical plugin-capable host stack (`-Pinu.external.engines=true`, prepared via `engine/bridge/prepare-host.ts` in a disposable staging copy like `out/b/`). `cargo entiny setup --pluginless` prepares derived `worktree-pluginless/` only for verifying the pluginless patch profile |
+| build checkouts | `worktree/` is the canonical plugin-capable host stack (`-Pinu.external.engines=true`, prepared by `cargo entiny build-apk` in the disposable staging copy `out/b/`). The release workflow uses this same host profile |
 | engine bridge & key | `engine/bridge/` (`entinyGram/engine`), `src/engine/public-key.spki` |
 | export, never hand-edit | `patches/`, `patches.toml` |
 | feature and patch list | `FEATURES.md`, updated in the same change as a patch |
@@ -38,7 +38,7 @@ entinyGram is an independent power-user fork of inugram (`teidesu/inugram`), bui
    - never run `./gradlew` or compile the app locally; building the tools through `cargo entiny` is fine. code written is not code done.
    - never `adb install`, `adb push`, or launch the app.
    - read-only `adb` (`screencap`, `dumpsys`, `uiautomator`, `logcat -d`) only when the user allows it, see the `craft` skill.
-   - a build runs only when the user asks. when asked to build an APK locally, **always** build the external-engine host (disposable staging copy + `engine/bridge/prepare-host.ts` + `-Pinu.external.engines=true`, `-Pinu.engine.hostBuild`, `-Pinu.engine.publicKey` + `engine/bridge/check_host_apk.py`, see the `gotcha` skill section 6 and `engine/bridge/README.md`). never run bare `./gradlew assembleRelease` directly in `worktree/` without `-Pinu.external.engines=true`, or you will produce a legacy bundled-inu-plugins APK.
+   - a build runs only when the user asks. when asked to build an APK locally, **always** build the external-engine host (disposable staging copy + Rust host bridge preparation + `-Pinu.external.engines=true`, `-Pinu.engine.hostBuild`, `-Pinu.engine.publicKey` + `cargo run --locked --manifest-path engine/Cargo.toml -- bridge check-host-apk`, see the `gotcha` skill section 6 and `engine/bridge/README.md`). never run bare `./gradlew assembleRelease` directly in `worktree/` without `-Pinu.external.engines=true`, or you will produce a legacy bundled-inu-plugins APK.
 7. **no comment spam.**
    - no comments by default. no docblocks, no multi-line explanations.
    - a trap the code cannot express gets one line: `// entiny: <one sentence>`.

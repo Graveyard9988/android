@@ -30,10 +30,14 @@ object FolderGroups {
             val name = item.optString("name").trim()
             val ids = item.optJSONArray("children") ?: continue
             if (id >= -1 || name.isEmpty() || result.any { it.id == id }) continue
-            val children = (0 until ids.length()).map { ids.optInt(it) }.filter { it > 0 && it !in assigned }.distinct()
-            if (children.size < 2) continue
+            val children = (0 until ids.length()).mapNotNull { index ->
+                ids.optInt(index).takeIf { it > 0 && assigned.add(it) }
+            }
+            if (children.size < 2) {
+                assigned.removeAll(children)
+                continue
+            }
             result.add(Group(id, name, children))
-            assigned.addAll(children)
         }
         return result
     }
@@ -50,7 +54,8 @@ object FolderGroups {
     }
 
     fun available(account: Int, editing: Group?): List<MessagesController.DialogFilter> {
-        val taken = read(account).filter { it.id != editing?.id }.flatMapTo(HashSet()) { it.children }
+        val taken = HashSet<Int>()
+        for (group in read(account)) if (group.id != editing?.id) taken.addAll(group.children)
         return MessagesController.getInstance(account).dialogFilters.filter { !it.isDefault && !it.locked && it.id !in taken }
     }
 
