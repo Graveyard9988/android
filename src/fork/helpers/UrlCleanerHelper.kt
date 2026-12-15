@@ -67,6 +67,13 @@ object UrlCleanerHelper {
         "||google.*/maps/\$removeparam=skid",
         "||x.com/*/status/\$removeparam=a",
         "||twitter.com/*/status/\$removeparam=a",
+        "\$removeparam=/^(s|cxt|refsrc|ref_src|ref_url)(=|\$)/i,domain=fxtwitter.com|vxtwitter.com|fixupx.com|fixvx.com",
+        ".com/*/status/\$removeparam=/^(t|a)(=|\$)/i,domain=fxtwitter.com|vxtwitter.com|fixupx.com|fixvx.com",
+        "\$removeparam=/^(si|feature|pp|ab_channel)(=|\$)/i,domain=youtube.com|youtu.be",
+        "||reddit.com^\$removeparam=/^rdt(=|\$)/i",
+        "\$removeparam=/^(xhs_share|xhsshare|app_platform|app_version|share_from_user_hidden|type|author_share|xsec_source)(=|\$)/i,domain=xiaohongshu.com|xhslink.com",
+        "@@||xiaohongshu.com/search_result*\$removeparam=/^type(=|\$)/i",
+        "\$removeparam=/^(from|wm)(=|\$)/i,domain=weibo.com|weibo.cn",
         "||ozon.ru^\$removeparam=/^(from|perehod|sh|short)=/",
     )
     private val REDIRECT_HOSTS = setOf("vm.tiktok.com", "vt.tiktok.com", "on.soundcloud.com", "share.google", "pin.it", "spotify.link", "maps.app.goo.gl")
@@ -294,14 +301,15 @@ object UrlCleanerHelper {
         if (ic == null) return null
         return object : InputConnectionWrapper(ic, true) {
             override fun commitText(text: CharSequence?, newCursorPosition: Int): Boolean {
-                val targets = if (text != null && text.toString().contains("https://")) findRedirectTargets(text) else emptyList()
-                if (text != null && targets.isNotEmpty()) {
+                if (text == null || !text.contains("https://")) return super.commitText(text, newCursorPosition)
+                val targets = findRedirectTargets(text)
+                if (targets.isNotEmpty()) {
                     val committed = super.commitText("", newCursorPosition)
                     val position = maxOf(0, editText.selectionStart)
                     resolveAndInsert(editText, text, targets, position, position)
                     return committed
                 }
-                val cleaned = if (text != null && InuConfig.STRIP_TRACKING_PARAMS_ON_PASTE.value && text.toString().contains("https://")) cleanText(text) else text
+                val cleaned = if (InuConfig.STRIP_TRACKING_PARAMS_ON_PASTE.value) cleanText(text) else text
                 return super.commitText(cleaned, newCursorPosition)
             }
         }
@@ -481,11 +489,20 @@ object UrlCleanerHelper {
         for (marker in markers) marker.onResolved.forEach { it() }
     }
 
-    private fun getPendingRedirects(text: CharSequence?): List<PendingRedirectSpan> =
-        (text as? Spanned)?.getSpans(0, text.length, PendingRedirectSpan::class.java)?.filterNot { it.resolved }.orEmpty()
+    private fun getPendingRedirects(text: CharSequence?): List<PendingRedirectSpan> {
+        val spanned = text as? Spanned ?: return emptyList()
+        val spans = spanned.getSpans(0, spanned.length, PendingRedirectSpan::class.java)
+        if (spans.isEmpty()) return emptyList()
+        return spans.filterNot { it.resolved }
+    }
 
     @JvmStatic
-    fun hasPendingRedirects(text: CharSequence?): Boolean = getPendingRedirects(text).isNotEmpty()
+    fun hasPendingRedirects(text: CharSequence?): Boolean {
+        val spanned = text as? Spanned ?: return false
+        val spans = spanned.getSpans(0, spanned.length, PendingRedirectSpan::class.java)
+        for (span in spans) if (!span.resolved) return true
+        return false
+    }
 
     /** Returns true if [send] was deferred until the redirects pending in [editText] resolve. */
     @JvmStatic
@@ -570,16 +587,17 @@ object UrlCleanerHelper {
         }
     }
 
-    /** older messages have greater local ids */
     private fun releaseReadySends() {
         held.sortByDescending { it.id }
         val ready = ArrayList<HeldSend>()
-        for (entry in held) {
+        val it = held.iterator()
+        while (it.hasNext()) {
+            val entry = it.next()
             if (!entry.ready) continue
-            if (held.any { !it.ready && it.isSameChat(entry) && it.id > entry.id }) continue
+            if (held.any { other -> !other.ready && other.isSameChat(entry) && other.id > entry.id }) continue
             ready.add(entry)
+            it.remove()
         }
-        held.removeAll(ready.toSet())
         hasHeld = held.isNotEmpty()
         for (entry in ready) {
             val helper = SendMessagesHelper.getInstance(entry.account)
@@ -675,23 +693,32 @@ object UrlCleanerHelper {
     fun drawPendingRedirects(editText: EditText, canvas: Canvas) {
         val text = editText.text ?: return
         val layout = editText.layout ?: return
-        val markers = getPendingRedirects(text)
-        if (markers.isEmpty()) return
+        val spans = text.getSpans(0, text.length, PendingRedirectSpan::class.java)
+        if (spans.isEmpty()) return
+        var drew = false
         val color = editText.currentTextColor
-        canvas.save()
-        canvas.translate(editText.totalPaddingLeft.toFloat(), editText.totalPaddingTop.toFloat())
-        for (marker in markers) {
+        val c1 = Theme.multAlpha(color, .1f)
+        val c2 = Theme.multAlpha(color, .25f)
+        for (marker in spans) {
+            if (marker.resolved) continue
+            if (!drew) {
+                drew = true
+                canvas.save()
+                canvas.translate(editText.totalPaddingLeft.toFloat(), editText.totalPaddingTop.toFloat())
+            }
             val start = text.getSpanStart(marker)
             marker.path.rewind()
             marker.path.setCurrentLayout(layout, start, 0f)
             layout.getSelectionPath(start, text.getSpanEnd(marker), marker.path)
             marker.path.closeRects()
-            marker.loading.setColors(Theme.multAlpha(color, .1f), Theme.multAlpha(color, .25f))
+            marker.loading.setColors(c1, c2)
             marker.loading.updateBounds()
             marker.loading.draw(canvas)
         }
-        canvas.restore()
-        editText.invalidate()
+        if (drew) {
+            canvas.restore()
+            editText.invalidate()
+        }
     }
 
     private class PendingRedirectSpan(val url: String, val shown: String) {

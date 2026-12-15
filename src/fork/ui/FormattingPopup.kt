@@ -24,6 +24,7 @@ import android.widget.LinearLayout
 import android.widget.PopupWindow
 import androidx.appcompat.widget.TooltipCompat
 import desu.inugram.InuConfig
+import desu.inugram.helpers.theme.SpringMotion
 import desu.inugram.ui.FormattingPopupConfig
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.utils.code.highlight.CodeHighlighting
@@ -287,7 +288,7 @@ class FormattingPopup private constructor(private val edit: EditTextCaption) {
                 .alpha(1f)
                 .scaleX(1f).scaleY(1f)
                 .setDuration(180)
-                .setInterpolator(OvershootInterpolator(1.6f))
+                .setInterpolator(SpringMotion.selectMenu(OvershootInterpolator(1.6f)))
                 .start()
         }
     }

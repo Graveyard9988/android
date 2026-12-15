@@ -15,6 +15,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import desu.inugram.helpers.theme.SpringMotion
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessageObject
@@ -207,7 +208,7 @@ class FeedPostFooter(private val cell: FeedItemCell, private val resourcesProvid
                     }
                 })
                 duration = 250
-                interpolator = CubicBezierInterpolator.DEFAULT
+                interpolator = SpringMotion.select(CubicBezierInterpolator.DEFAULT)
                 start()
             }
         }

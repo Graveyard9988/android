@@ -3,6 +3,8 @@ package desu.inugram.helpers.plugins
 import desu.inugram.core.plugins.PluginAsset
 import desu.inugram.core.plugins.PluginPermissions
 import desu.inugram.helpers.plugins.telegram.PluginMessageFilters
+import desu.inugram.helpers.update.InuExternalRuntime
+import org.telegram.messenger.BuildConfig
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -61,6 +63,7 @@ open class QuickJs {
     /** throws if any upcall descriptor fails to resolve; that affects all plugins */
     open fun start(listener: PluginBridge, config: Config) {
         check(ptr == 0L) { "QuickJs is already started" }
+        ensureLoaded()
         this.listener = listener
         ptr = nativeCreate(
             listener,
@@ -394,6 +397,8 @@ open class QuickJs {
          * `matched` being 0, 1 for a spoiler or 2 for a hide, a closed engine `[0]`; none follow a hide
          */
         fun matchMessageFilters(engines: List<QuickJs>, probe: PluginMessageFilters.Probe): IntArray? = with(probe) {
+            if (engines.isEmpty() || (BuildConfig.INU_EXTERNAL_ENGINES && !InuExternalRuntime.hasCandidate())) return null
+            ensureLoaded()
             nativeMatchMessageFilters(readPtrs(engines), text, entitiesJson, buttons, sender, peer, peerType, media, forward)
         }
 
@@ -403,6 +408,8 @@ open class QuickJs {
          * a closed engine finds none
          */
         fun matchTextEntities(engines: List<QuickJs>, shown: String, probe: PluginMessageFilters.Probe): String? = with(probe) {
+            if (engines.isEmpty() || (BuildConfig.INU_EXTERNAL_ENGINES && !InuExternalRuntime.hasCandidate())) return null
+            ensureLoaded()
             nativeMatchTextEntities(
                 readPtrs(engines), shown, text.takeIf { it != shown }, entitiesJson, buttons, sender, peer, peerType, media, forward,
             )
@@ -458,12 +465,14 @@ open class QuickJs {
         const val SETTLE_WRITES = 5
         const val SETTLE_INVOKE = 6
 
-        // standalone rust cdylib, separate from the stock tmessages.NN lib
-        init {
-            System.loadLibrary("inu_native")
+        private val nativeLibrary by lazy {
+            if (BuildConfig.INU_EXTERNAL_ENGINES) {
+                InuExternalRuntime.load { System.load(it) }
+            } else {
+                System.loadLibrary("inu_native")
+            }
         }
 
-        /** touching the companion loads the library */
-        fun ensureLoaded() = Unit
+        fun ensureLoaded() = nativeLibrary
     }
 }

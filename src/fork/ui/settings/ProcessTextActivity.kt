@@ -8,6 +8,7 @@ import desu.inugram.InuConfig
 import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.ProcessTextConfig
 import desu.inugram.helpers.ProcessTextHelper
+import desu.inugram.helpers.menu.MenuItemVisibilityHelper
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.ui.Components.UItem
@@ -20,6 +21,15 @@ class ProcessTextActivity : SettingsPageActivity() {
     private var reorderSectionId = -1
 
     override fun getTitle(): CharSequence = LocaleController.getString(R.string.InuSelectionProcessText)
+
+    override fun onResume() {
+        super.onResume()
+        val latest = ProcessTextHelper.getOrderedActions()
+        if (latest.map { it.first.key to it.second } != actions.map { it.first.key to it.second }) {
+            actions = latest.toMutableList()
+            listView?.adapter?.update(true)
+        }
+    }
 
     override fun createView(context: Context): View {
         val view = super.createView(context)
@@ -87,9 +97,10 @@ class ProcessTextActivity : SettingsPageActivity() {
                 val key = item.`object` as? String ?: return
                 val idx = actions.indexOfFirst { it.first.key == key }
                 if (idx < 0) return
-                actions[idx] = actions[idx].first to !actions[idx].second
-                rows[key]?.setChecked(actions[idx].second)
-                save()
+                val enabled = !actions[idx].second
+                actions[idx] = actions[idx].first to enabled
+                MenuItemVisibilityHelper.setVisible("${InuConfig.SELECTION_PROCESS_TEXT_ITEMS.key}:$key", enabled)
+                rows[key]?.setChecked(enabled)
             }
         }
     }

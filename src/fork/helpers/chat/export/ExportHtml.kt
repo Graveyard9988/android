@@ -18,13 +18,29 @@ import java.util.Locale
 internal object ExportHtml {
     private const val PREVIEW_MAX_SIDE = 640
 
+    private class CachedFormat(val pattern: String) {
+        private val local = ThreadLocal<Pair<Locale, SimpleDateFormat>>()
+
+        fun get(): SimpleDateFormat {
+            val locale = Locale.getDefault()
+            val cached = local.get()
+            if (cached != null && cached.first == locale) return cached.second
+            val fmt = SimpleDateFormat(pattern, locale)
+            local.set(locale to fmt)
+            return fmt
+        }
+    }
+
+    private val exportedFormat = CachedFormat("yyyy-MM-dd HH:mm")
+    private val messageTimeFormat = CachedFormat("dd.MM.yyyy HH:mm:ss")
+
     internal fun build(
         session: ExportSession,
         controller: MessagesController,
         title: String,
         items: List<ExportItem>,
     ): String {
-        val byMessage = HashMap<Int, ExportItem>()
+        val byMessage = HashMap<Int, ExportItem>(items.size)
         for (item in items) byMessage[item.message.id] = item
         val sb = StringBuilder()
         sb.append("<!DOCTYPE html><html><head><meta charset=\"utf-8\">")
@@ -52,12 +68,13 @@ internal object ExportHtml {
             .append(".sub,.fwd,.reply{color:#8a97a3}}")
             .append("</style></head><body><div class=\"chat\">")
         sb.append("<h1>").append(esc(title)).append("</h1>")
-        val exported = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date())
+        val date = Date()
+        val exported = exportedFormat.get().format(date)
         sb.append("<div class=\"sub\">")
             .append(session.collected.size).append(" messages · ")
             .append(esc(LocaleController.getString(R.string.InuChatExportExported)) ?: "exported")
             .append(" ").append(esc(exported)).append(" · entinyGram</div>")
-        val timeFmt = SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.getDefault())
+        val timeFmt = messageTimeFormat.get()
         for (m in session.collected.sortedBy { it.date }) {
             if (m.action != null || m is TLRPC.TL_messageService) {
                 sb.append("<div class=\"service\">").append(esc(serviceLabel(m))).append("</div>")
@@ -67,7 +84,8 @@ internal object ExportHtml {
                 .append(m.id).append("\">")
             sb.append("<div class=\"info\">")
             m.from_id?.let { sb.append("<span class=\"from\">").append(esc(ExportPeers.displayName(controller, it))).append("</span>") }
-            sb.append("<span class=\"date\">").append(timeFmt.format(Date(m.date * 1000L))).append("</span></div>")
+            date.time = m.date * 1000L
+            sb.append("<span class=\"date\">").append(timeFmt.format(date)).append("</span></div>")
             m.fwd_from?.let { f ->
                 val name = f.from_name?.takeIf { it.isNotEmpty() }
                     ?: f.from_id?.let { ExportPeers.displayName(controller, it) }
@@ -147,9 +165,11 @@ internal object ExportHtml {
         ExportMediaKind.DOCUMENT -> "file"
     }
 
+    private val CAMEL_BOUNDARY = Regex("([a-z])([A-Z])")
+
     private fun serviceLabel(m: TLRPC.Message): String {
         val action = m.action?.javaClass?.simpleName?.removePrefix("TL_") ?: return ""
-        return action.replace(Regex("([a-z])([A-Z])"), "$1 $2").lowercase(Locale.getDefault())
+        return action.replace(CAMEL_BOUNDARY, "$1 $2").lowercase(Locale.getDefault())
     }
 
     private fun esc(s: String?): String = s

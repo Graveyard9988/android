@@ -1,3 +1,4 @@
+mod build_apk;
 mod changed;
 mod checker;
 mod collate;
@@ -17,6 +18,7 @@ mod lint;
 mod native_deps;
 mod patch_stack;
 mod post;
+mod prepare_host;
 mod preview;
 mod rebase;
 mod register;
@@ -47,6 +49,8 @@ const USAGE: &str = "usage: entiny <command>
   rebase <commit|latest>
   setup [--force] [--ci] [--no-submodules] [--variant=plugins|pluginless] [--pluginless]
   gradle <arguments>
+  prepare-host [--provider] [--apply] [--fetch] [--plan-json]
+  build-apk [--version-code <YYYYMMDDN0>] [--host-build <40-hex>] [--abi <abi>] [--beta] [--committed] [--no-check]
   generate-tl [int53-candidates.json]
   generate-grants
   generate-icons
@@ -61,6 +65,7 @@ const USAGE: &str = "usage: entiny <command>
   release-version
   release-commits <base> <head>
   release-notes [out dir]
+  release-github [out dir | --changelog <file>]
   release-site [out dir]
   release-send [out dir] [--ci-only] [--dry-run]
   changelog-release";
@@ -85,6 +90,8 @@ fn run() -> Result<ExitCode> {
         "lint-patches" => lint::run(&root, rest),
         "rebase" => rebase::run(&root, rest),
         "setup" => setup::run(&root, rest),
+        "build-apk" => build_apk::run(&root, rest),
+        "prepare-host" => prepare_host::run(&root, rest),
         "generate-tl" => {
             generate_tl::generate(&root, rest.first().map(std::path::Path::new)).map(|_| {
                 repo::success("TL typings and tables generated");
@@ -104,6 +111,7 @@ fn run() -> Result<ExitCode> {
         "release-version" => release::version(&root),
         "release-commits" => release::commits(rest),
         "release-notes" => release::notes(&root, rest),
+        "release-github" => release::github(rest),
         "release-site" => release::site(rest),
         "release-send" => send::run(rest),
         "changelog-release" => release::changelog(&root),

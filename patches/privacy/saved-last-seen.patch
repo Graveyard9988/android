@@ -1,0 +1,13 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
+index 7197d8252e..ee9e575452 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
+@@ -3014,6 +3014,8 @@ public class LocaleController {
+                 }
+                 return getString("Online", R.string.Online);
+             } else {
++                String inu_saved = desu.inugram.helpers.security.SavedLastSeen.format(currentAccount, user);
++                if (inu_saved != null) return inu_saved;
+                 if (user.status.expires == -1) {
+                     return getString("Invisible", R.string.Invisible);
+                 } else if (user.status.expires == -100 || user.status.expires == -1000) {

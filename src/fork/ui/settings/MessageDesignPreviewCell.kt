@@ -158,7 +158,7 @@ class MessageDesignPreviewCell(context: Context, private val fragment: BaseFragm
                         mime_type = "image/webp"
                         file_reference = ByteArray(0)
                         date = start
-                        attributes.add(TLRPC.TL_documentAttributeSticker().apply { alt = "💥🐗" })
+                        attributes.add(TLRPC.TL_documentAttributeSticker().apply { alt = "🐱" })
                         attributes.add(TLRPC.TL_documentAttributeImageSize().apply {
                             h = 512
                             w = 512

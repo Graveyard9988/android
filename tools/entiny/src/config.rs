@@ -136,7 +136,10 @@ pub fn fork_links() -> Vec<Link> {
             "src/res/assets/icon_packs",
             "TMessagesProj/src/main/assets/icon_packs",
         ),
-        link("src/res/assets/cast/default.png", "TMessagesProj/src/main/assets/cast"),
+        link(
+            "src/res/assets/cast/default.png",
+            "TMessagesProj/src/main/assets/cast",
+        ),
         link("src/res/assets/*", "TMessagesProj/src/main/assets"),
         res("raw/*", "raw"),
         res("launcher/generated/drawable/*", "drawable"),

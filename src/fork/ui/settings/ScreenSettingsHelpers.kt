@@ -6,7 +6,6 @@ import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.chat.ActionButtonStyle
 import desu.inugram.helpers.theme.GlassGlareHelper
 import org.telegram.messenger.LocaleController
-import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.ui.Components.UItem
 
@@ -130,54 +129,5 @@ internal object ScreenSettingsHelpers {
                     page.refresh()
                 }.create()
         )
-    }
-
-    fun stickerSizeItem(page: SchemaPageActivity, id: Int): UItem {
-        val cell = page.remember(id) {
-            SliderCell(
-                page.context!!,
-                min = 4f,
-                max = 20f,
-                defaultValue = InuConfig.STICKER_SIZE.default,
-                initialValue = InuConfig.STICKER_SIZE.value,
-                title = LocaleController.getString(R.string.InuStickerSize),
-                format = { "%.1f".format(it) },
-                onChanged = { InuConfig.STICKER_SIZE.value = it },
-            )
-        }
-        cell.updateColors()
-        return UItem.asCustom(id, cell)
-    }
-
-    fun stickerTimeModeLabel(): String = when (InuConfig.STICKER_TIME_MODE.value) {
-        InuConfig.StickerTimeModeItem.HIDE_TIME -> LocaleController.getString(R.string.InuStickerTimeModeHideTime)
-        InuConfig.StickerTimeModeItem.HIDE_FULL -> LocaleController.getString(R.string.InuStickerTimeModeHideCompletely)
-        InuConfig.StickerTimeModeItem.HIDE_INCOMING -> LocaleController.getString(R.string.InuStickerTimeModeHideIncoming)
-        else -> LocaleController.getString(R.string.InuStickerTimeModeShow)
-    }
-
-    fun showStickerTimeMode(page: SchemaPageActivity, anchor: android.view.View) {
-        RadioItemOptions.show(
-            page, anchor,
-            listOf(
-                LocaleController.getString(R.string.InuStickerTimeModeShow),
-                LocaleController.getString(R.string.InuStickerTimeModeHideTime),
-                LocaleController.getString(R.string.InuStickerTimeModeHideIncoming),
-                LocaleController.getString(R.string.InuStickerTimeModeHideCompletely),
-            ),
-            InuConfig.STICKER_TIME_MODE.value - 1,
-        ) { which ->
-            InuConfig.STICKER_TIME_MODE.value = which + 1
-            page.refresh()
-        }
-    }
-
-    fun stickerShapeItem(page: SchemaPageActivity, id: Int): UItem {
-        val cell = page.remember(id) {
-            StickerShapeCell(page.context!!) {
-                NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.reloadInterface)
-            }
-        }
-        return UItem.asCustom(id, cell)
     }
 }
