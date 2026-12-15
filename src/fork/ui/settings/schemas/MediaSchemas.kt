@@ -1,0 +1,78 @@
+package desu.inugram.ui.settings.schemas
+
+import android.os.Build
+import desu.inugram.InuConfig
+import desu.inugram.ui.settings.*
+import org.telegram.messenger.R
+
+internal object MediaSchemas {
+    val MEDIA = schema("media-calls", R.string.InuMediaAndCalls, R.drawable.entiny_phone) {
+        section {
+            link(R.string.InuMediaPhotosVideo, R.drawable.msg_photos, slug = "media-photos-video-open") { SchemaPageActivity(MEDIA_PHOTOS_VIDEO) }
+            link(R.string.InuCameraSound, R.drawable.entiny_camera, slug = "camera-sound-open") { CameraSoundSettingsActivity() }
+            link(R.string.InuMediaVoiceMusic, R.drawable.entiny_voice_to_text, slug = "media-voice-music-open") { SchemaPageActivity(MEDIA_VOICE_MUSIC) }
+            link(R.string.InuCallsSection, R.drawable.entiny_phone, slug = "media-calls-open") { SchemaPageActivity(MEDIA_CALLS) }
+        }
+    }
+
+    val MEDIA_PHOTOS_VIDEO = schema("media-photos-video", R.string.InuMediaPhotosVideo, R.drawable.msg_photos, R.string.InuMediaAndCalls) {
+        section(R.string.InuSettingsSectionSending) {
+            toggle(InuConfig.CLEAN_MEDIA_METADATA, R.string.InuCleanMediaMetadata, R.string.InuCleanMediaMetadataInfo)
+            toggle(InuConfig.ALWAYS_SEND_VIDEOS_HD, R.string.InuAlwaysSendVideosHd, R.string.InuAlwaysSendVideosHdInfo)
+            toggle(InuConfig.SEND_VIDEO_2K, R.string.InuSendVideo2k, R.string.InuSendVideo2kInfo)
+            toggle(InuConfig.SEND_MP4_DOCUMENT_AS_VIDEO, R.string.InuSendMp4DocumentAsVideo, R.string.InuSendMp4DocumentAsVideoInfo)
+        }
+        section(R.string.InuMediaVideoGif) {
+            toggle(InuConfig.GIF_SEEKBAR, R.string.InuGifSeekbar, R.string.InuGifSeekbarInfo)
+            toggle(InuConfig.ALTERNATIVE_GIF_BEHAVIOR, R.string.InuAlternativeGifBehavior, R.string.InuAlternativeGifBehaviorInfo)
+            toggle(InuConfig.PLAY_ORIGINAL_VIDEO, R.string.InuPlayOriginalVideo, R.string.InuPlayOriginalVideoInfo)
+            toggle(
+                InuConfig.PLAY_ORIGINAL_VIDEO_INLINE,
+                R.string.InuPlayOriginalVideoInline, R.string.InuPlayOriginalVideoInlineInfo,
+                visible = { InuConfig.PLAY_ORIGINAL_VIDEO.value },
+            )
+            toggle(InuConfig.DISABLE_MOTION_PHOTOS, R.string.InuDisableMotionPhotos, R.string.InuDisableMotionPhotosInfo)
+            toggle(InuConfig.DISABLE_VOLUME_PLAY_VIDEO, R.string.InuDisableVolumePlayVideo, R.string.InuDisableVolumePlayVideoInfo)
+        }
+        section(R.string.InuCategoryAppearance) {
+            toggle(InuConfig.VIEWER_FORCE_ROTATION, R.string.InuViewerForceRotation, R.string.InuViewerForceRotationInfo)
+            toggle(
+                InuConfig.HDR_IMAGES, R.string.InuHdrImages, R.string.InuHdrImagesInfo,
+                visible = { Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE },
+            )
+        }
+        section(R.string.InuMediaSaving) {
+            toggle(InuConfig.ATTACH_SAVED_MESSAGES, R.string.InuAttachSavedMessages, R.string.InuAttachSavedMessagesInfo)
+            toggle(InuConfig.SAVE_SELECTED_FILES, R.string.InuSaveSelectedFiles, R.string.InuSaveSelectedFilesInfo)
+            toggle(InuConfig.DISABLE_QUICK_SHARE, R.string.InuDisableQuickShare, R.string.InuDisableQuickShareInfo)
+        }
+    }
+
+    val MEDIA_VOICE_MUSIC = schema("media-voice-music", R.string.InuMediaVoiceMusic, R.drawable.entiny_voice_to_text, R.string.InuMediaAndCalls) {
+        section(R.string.InuVoiceMessages) {
+            toggle(InuConfig.KEEP_SCREEN_ON_RECORDING, R.string.InuKeepScreenOnRecording, R.string.InuKeepScreenOnRecordingInfo)
+            toggle(InuConfig.QUIET_VOICE_WHEN_LOCKED, R.string.InuQuietVoiceWhenLocked, R.string.InuQuietVoiceWhenLockedInfo)
+            toggle(InuConfig.STREAM_VOICE_MESSAGES, R.string.InuStreamVoiceMessages)
+            toggle(InuConfig.VOICE_ENHANCE, R.string.InuVoiceEnhance, R.string.InuVoiceEnhanceInfo)
+        }
+        section(R.string.InuMediaVoice) {
+            toggle(InuConfig.VOICE_SKIP_IN_SESSION, R.string.InuVoiceSkipInSession, R.string.InuVoiceSkipInSessionInfo)
+            toggle(InuConfig.REMEMBER_SHORT_POSITION, R.string.InuRememberShortPosition, R.string.InuRememberShortPositionInfo)
+            toggle(InuConfig.DISABLE_NEXT_VOICE_AUTOPLAY, R.string.InuDisableNextVoiceAutoplay, R.string.InuDisableNextVoiceAutoplayInfo)
+            toggle(InuConfig.DISABLE_NEXT_MUSIC_AUTOPLAY, R.string.InuDisableNextMusicAutoplay, R.string.InuDisableNextMusicAutoplayInfo)
+            toggle(InuConfig.DISABLE_NEXT_AUDIO_PRELOAD, R.string.InuDisableNextAudioPreload, R.string.InuDisableNextAudioPreloadInfo)
+            toggle(InuConfig.DISABLE_PROFILE_MUSIC_AUTOPLAY, R.string.InuDisableProfileMusicAutoplay, R.string.InuDisableProfileMusicAutoplayInfo)
+        }
+    }
+
+    val MEDIA_CALLS = schema("media-calls-settings", R.string.InuCallsSection, R.drawable.entiny_phone, R.string.InuMediaAndCalls) {
+        section(R.string.InuCallsSection) {
+            toggle(InuConfig.CALL_CONFIRMATION, R.string.InuCallConfirmation)
+            toggle(InuConfig.HD_BLUETOOTH_CALL_AUDIO, R.string.InuHdBluetoothCallAudio, R.string.InuHdBluetoothCallAudioInfo)
+            toggle(InuConfig.CALL_ROTATION, R.string.InuCallRotation, R.string.InuCallRotationInfo)
+            toggle(InuConfig.DISABLE_CALL_PROXIMITY, R.string.InuDisableCallProximity, R.string.InuDisableCallProximityInfo)
+            toggle(InuConfig.DISABLE_CALL_DEBUG_UPLOAD, R.string.InuDisableCallDebugUpload, R.string.InuDisableCallDebugUploadInfo)
+            toggle(InuConfig.DISABLE_CALL_RATING, R.string.InuDisableCallRating, R.string.InuDisableCallRatingInfo)
+        }
+    }
+}

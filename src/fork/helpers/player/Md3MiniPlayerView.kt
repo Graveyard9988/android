@@ -18,6 +18,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
+import desu.inugram.helpers.theme.SpringMotion
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.FileLoader
@@ -270,7 +271,9 @@ class Md3MiniPlayerView(
                 notifyOffset()
             }
             duration = if (value) 450L else 300L
-            interpolator = if (value) CubicBezierInterpolator(0.05, 0.7, 0.1, 1.0) else CubicBezierInterpolator(0.3, 0.0, 0.8, 0.15)
+            interpolator = SpringMotion.select(
+                if (value) CubicBezierInterpolator(0.05, 0.7, 0.1, 1.0) else CubicBezierInterpolator(0.3, 0.0, 0.8, 0.15)
+            )
             start()
         }
     }

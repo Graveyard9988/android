@@ -283,7 +283,8 @@ object MainTabsHelper {
 
     @JvmStatic
     fun openChatsLongPressMenu(fragment: MainTabsActivity, button: View): ItemOptions? {
-        val filters = MessagesController.getInstance(fragment.currentAccount).dialogFilters
+        val raw = MessagesController.getInstance(fragment.currentAccount).dialogFilters
+        val filters = FolderGroupTabs.forDisplay(fragment.currentAccount, raw)
         if (filters.size <= 1) return null
 
         val context = fragment.context ?: return null
@@ -303,7 +304,7 @@ object MainTabsHelper {
             val index = i
             val icon = scaledIcon(context, FolderHelper.getTabIcon(emoticon)) ?: continue
             o.add(icon, name) {
-                fragment.inu_openChatsAtFilter(index)
+                if (filters === raw) fragment.inu_openChatsAtFilter(index) else fragment.openFolder(filter.id)
             }
         }
 

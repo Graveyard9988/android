@@ -8,9 +8,13 @@ import desu.inugram.helpers.plugins.EngineDispatch
 
 import desu.inugram.core.plugins.PluginWire
 import desu.inugram.helpers.plugins.JvmListener
+import desu.inugram.helpers.plugins.PluginFailure
 import desu.inugram.helpers.plugins.PluginLog
+import desu.inugram.helpers.plugins.PluginManager
 import desu.inugram.helpers.plugins.PluginSession
 import desu.inugram.helpers.plugins.QuickJs
+import desu.inugram.helpers.update.InuExternalRuntime
+import org.telegram.messenger.BuildConfig
 import desu.inugram.helpers.plugins.XposedListener
 import java.lang.reflect.Constructor
 import java.lang.reflect.Executable
@@ -45,8 +49,7 @@ object PluginXposed : SessionResource {
 
     const val GRANT = "unsafe.xposed"
 
-    /** reached through the C binding `patches-native/lsplant-c-abi.patch` adds. private: `nativeHook` rewrites ART entry points unchecked */
-    private object Native {
+    object Native {
         external fun nativeHasLoadedLsposed(): Boolean
         external fun nativeInit(): Boolean
         external fun nativeHook(target: Member, hooker: Any, callback: Method): Member?
@@ -60,21 +63,44 @@ object PluginXposed : SessionResource {
     private var ready: Boolean? = null
     private var unavailableReason: String? = null
 
+    @Volatile internal var startupFailure: PluginFailure? = null
+        private set
+
     @Synchronized
-    private fun ensureReady(): Boolean = ready ?: runCatching {
-        if (Native.nativeHasLoadedLsposed()) {
-            unavailableReason = "xposed: Inugram is in LSPosed scope; remove it from every module's scope before using inu.xposed"
+    fun ensureReady(): Boolean {
+        ready?.let { return it }
+        var stage = "inu_native"
+        val loaded = runCatching {
+            if (Native.nativeHasLoadedLsposed()) {
+                stage = "LSPosed"
+                unavailableReason = "xposed: Inugram is in LSPosed scope; remove it from every module's scope before using inu.xposed"
+                false
+            } else {
+                if (BuildConfig.INU_EXTERNAL_ENGINES) {
+                    InuExternalRuntime.activeHookLibraries().forEach { library ->
+                        stage = library.name
+                        System.load(library.absolutePath)
+                    }
+                } else {
+                    System.loadLibrary("lsplant")
+                }
+                stage = "nativeInit"
+                Native.nativeInit()
+            }
+        }.getOrElse {
+            stage += " · ${it.javaClass.simpleName}"
+            PluginLog.HOST.e("xposed", "load xposed libraries failed", it)
             false
-        } else {
-            System.loadLibrary("lsplant")
-            Native.nativeInit()
         }
-    }.getOrElse {
-        PluginLog.HOST.e("xposed", "load xposed libraries failed", it)
-        false
-    }.also {
-        ready = it
-        PluginLog.HOST.d("xposed", "native xposed ${if (it) "ready" else "unavailable"}")
+        ready = loaded
+        if (!loaded && BuildConfig.INU_EXTERNAL_ENGINES) {
+            if (stage == "nativeInit") stage = InuExternalRuntime.hookInitFailure()
+            startupFailure = PluginFailure(PluginFailure.Site.LOAD, "Xposed · $stage")
+            if (unavailableReason == null) unavailableReason = "xposed: $stage failed"
+            PluginManager.notifyChanged()
+        }
+        PluginLog.HOST.d("xposed", "native xposed ${if (loaded) "ready" else "unavailable"}")
+        return loaded
     }
 
     /**
@@ -89,20 +115,67 @@ object PluginXposed : SessionResource {
     private val sharedSites = HashMap<Member, SharedSite>()
 
     /** lsplant's backup is always a `Method`, a constructor's included: invoking it runs the original `<init>` on the receiver */
+    fun interface Layer {
+        @Throws(Throwable::class)
+        fun dispatch(receiver: Any?, args: Array<Any?>, next: java.util.function.Function<Array<Any?>, Any?>): Any?
+    }
+
     private class SharedSite(val target: Member) {
         @Volatile var backup: Method? = null
         @Volatile var registrations: List<Site> = emptyList()
+        @Volatile var layers: List<Layer> = emptyList()
 
         fun dispatch(receiver: Any?, args: Array<Any?>): Any? {
             val original = backup ?: synchronized(sharedSites) { checkNotNull(backup) }
+            val outer = layers
             val snapshot = registrations
             fun next(index: Int, arguments: Array<Any?>): Any? {
-                if (index == snapshot.size) return invokeOriginal(original, receiver, arguments)
-                val site = snapshot[index]
+                if (index < outer.size) return outer[index].dispatch(receiver, arguments) { next(index + 1, it) }
+                val inner = index - outer.size
+                if (inner == snapshot.size) return invokeOriginal(original, receiver, arguments)
+                val site = snapshot[inner]
                 return site.session.dispatch(site, receiver, arguments) { next(index + 1, it) }
             }
             return next(0, args)
         }
+    }
+
+    private fun sharedFor(member: Member): SharedSite = sharedSites[member] ?: SharedSite(member).also { entry ->
+        val isStatic = java.lang.reflect.Modifier.isStatic(member.modifiers)
+        val hooker = Hooker { args ->
+            // args[0] is the receiver for an instance method; static methods have no placeholder
+            if (isStatic) entry.dispatch(null, args)
+            else entry.dispatch(args[0], args.copyOfRange(1, args.size))
+        }
+        val callback = Hooker::class.java.getDeclaredMethod("callback", Array<Any?>::class.java)
+        val backup = Native.nativeHook(member, hooker, callback) as? Method
+            ?: refuse("internal", "xposed: lsplant declined to hook $member")
+        backup.isAccessible = true
+        entry.backup = backup
+        sharedSites[member] = entry
+    }
+
+    fun attachLayer(member: Member, layer: Layer): Method? {
+        if (!ensureReady()) return null
+        return runCatching {
+            synchronized(sharedSites) {
+                val shared = sharedFor(member)
+                shared.layers = shared.layers + layer
+                shared.backup
+            }
+        }.getOrElse {
+            PluginLog.HOST.e("xposed", "layer hook failed for $member", it)
+            null
+        }
+    }
+
+    fun detachLayer(member: Member, layer: Layer): Boolean = synchronized(sharedSites) {
+        val shared = sharedSites[member] ?: return true
+        shared.layers = shared.layers.filterNot { it === layer }
+        if (shared.layers.isNotEmpty() || shared.registrations.isNotEmpty()) return true
+        val unhooked = runCatching { Native.nativeUnhook(member) }.getOrDefault(false)
+        if (unhooked || runCatching { !Native.nativeIsHooked(member) }.getOrDefault(false)) sharedSites.remove(member)
+        true
     }
 
     private fun invokeOriginal(backup: Method, receiver: Any?, args: Array<Any?>): Any? = try {
@@ -309,20 +382,7 @@ object PluginXposed : SessionResource {
             val (site, plugins) = synchronized(sharedSites) {
                 if (closed) refuse("handle-expired", "xposed: session has closed")
                 sites.values.firstOrNull { it.target == member }?.let { return it.id }
-                val shared = sharedSites[member] ?: SharedSite(member).also { entry ->
-                    val isStatic = java.lang.reflect.Modifier.isStatic(member.modifiers)
-                    val hooker = Hooker { args ->
-                        // args[0] is the receiver for an instance method; static methods have no placeholder
-                        if (isStatic) entry.dispatch(null, args)
-                        else entry.dispatch(args[0], args.copyOfRange(1, args.size))
-                    }
-                    val callback = Hooker::class.java.getDeclaredMethod("callback", Array<Any?>::class.java)
-                    val backup = Native.nativeHook(member, hooker, callback) as? Method
-                        ?: refuse("internal", "xposed: lsplant declined to hook $member")
-                    backup.isAccessible = true
-                    entry.backup = backup
-                    sharedSites[member] = entry
-                }
+                val shared = sharedFor(member)
                 val site = Site(this, nextSite.getAndIncrement(), shared, native)
                 sites[site.id] = site
                 shared.registrations = shared.registrations + site
@@ -338,7 +398,7 @@ object PluginXposed : SessionResource {
             val shared = removed.shared
             val declined = synchronized(sharedSites) {
                 shared.registrations = shared.registrations.filterNot { it === removed }
-                if (shared.registrations.isNotEmpty()) return@synchronized false
+                if (shared.registrations.isNotEmpty() || shared.layers.isNotEmpty()) return@synchronized false
                 val unhooked = runCatching { Native.nativeUnhook(shared.target) }.getOrElse {
                     session.log.e("xposed", "failed to unhook ${shared.target}", it)
                     false
@@ -396,7 +456,13 @@ object PluginXposed : SessionResource {
                 return next(args)
             }
             val filter = entry.filter
-            if (filter != null && !runCallbackPhase(guard) { filter.decide(receiver, args) }) return next(args)
+            if (filter != null) {
+                val pass = try { runCallbackPhase(guard) { filter.decide(receiver, args) } } catch (e: Throwable) {
+                    session.log.w("xposed", "filter at site ${entry.id} (${entry.target}) failed", e)
+                    false
+                }
+                if (!pass) return next(args)
+            }
             entry.lastDispatchAt = SystemClock.uptimeMillis()
             entry.lastDispatchThread = Thread.currentThread()
             return try {

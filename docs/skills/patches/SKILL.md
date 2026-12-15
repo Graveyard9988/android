@@ -7,7 +7,7 @@ description: Create, update, name, and export entinyGram patches with plain git.
 
 The `inugram` branch in `worktree/` is the patch stack: one commit per patch, linear over the pinned stock commit. Local setup links resources and updates submodules in the same checkout. Keep the resource deletion patch first so the seven build overrides can be ignored symlinks. `cargo entiny setup` imports the stack from patches.toml or reuses the existing one. `setup --force` rebuilds it and keeps the previous tip in `refs/entiny/backup`. Git mutations require approval per action under AGENTS.md.
 
-`cargo entiny setup --pluginless` (or `--variant=pluginless`) prepares the derived `worktree-pluginless/` checkout from the same manifest. register, rebase and export use the canonical stack. CI keeps `setup --ci` and `setup --ci --pluginless`.
+Host builds use the single plugin-capable source: local staging in `out/b/` or `setup --ci` in a disposable runner. No second worktree is needed. See the [workspace and build guide](../../README.md#where-work-belongs).
 
 `patches.toml` lists patches in application order and stores their authors, dates and commit messages. `patches/` contains the diffs. Regenerate both with `cargo entiny export`. The exporter writes them with `git diff-tree`.
 

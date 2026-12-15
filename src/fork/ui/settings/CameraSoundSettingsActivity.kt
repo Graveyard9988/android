@@ -164,7 +164,7 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
             TOGGLE_CHAT_VOICE_IN_ATTACH -> view.updateSettingsCheck(InuConfig.CHAT_VOICE_IN_ATTACH.toggle())
             TOGGLE_ATTACH_CAMERA_SQUARE -> view.updateSettingsCheck(InuConfig.ATTACH_CAMERA_SQUARE.toggle())
             TOGGLE_ATTACH_CAMERA_MIRROR_FRONT -> view.updateSettingsCheck(InuConfig.ATTACH_CAMERA_MIRROR_FRONT.toggle())
-            BUTTON_ATTACH_HIDE_MENU -> presentFragment(AttachMenuHideSettingsActivity())
+            BUTTON_ATTACH_HIDE_MENU -> presentFragment(MenuItemVisibilityActivity(InuConfig.ATTACH_HIDDEN.key))
             BUTTON_ATTACH_CAMERA_RESOLUTION -> RadioItemOptions.show(
                 this, view,
                 listOf(LocaleController.getString(R.string.InuRoundBitrateDefault), "720p", "1080p"),

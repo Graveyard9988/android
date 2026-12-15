@@ -28,6 +28,7 @@ import desu.inugram.helpers.chat.BlockedMessagesHelper
 import desu.inugram.helpers.chat.ChatExportHelper
 import desu.inugram.helpers.chat.ChatHelper
 import desu.inugram.helpers.chat.ForumDisplayHelper
+import desu.inugram.helpers.chat.SelfMessageWipeHelper
 import desu.inugram.helpers.security.GhostHelper
 import desu.inugram.ui.profile.DeleteProfilePhotosSheet
 import java.util.WeakHashMap
@@ -265,12 +266,12 @@ object ProfileHelper {
                 LocaleController.getString(label),
             )
         }
-        if (BlockedMessagesHelper.isEnabled() && canHideMessagesFrom(currentAccount, dialogId)) {
+        if (BlockedMessagesHelper.isShadowBanEnabled() && canHideMessagesFrom(currentAccount, dialogId)) {
             val hidden = BlockedMessagesHelper.isExtraHidden(currentAccount, dialogId)
-            val label = if (hidden) R.string.InuShowHiddenMessages else R.string.InuHideMessages
+            val label = if (hidden) R.string.InuShadowUnbanUser else R.string.InuShadowBanUser
             otherItem.addSubItem(
                 ACTION_TOGGLE_HIDE_MESSAGES,
-                R.drawable.menu_hide_gift,
+                R.drawable.entiny_user_x,
                 LocaleController.getString(label),
             )
         }
@@ -331,7 +332,7 @@ object ProfileHelper {
                 R.drawable.entiny_trash,
                 LocaleController.getString(R.string.InuDeleteProfilePhotos),
             )
-        } else {
+        } else if (SelfMessageWipeHelper.canDelete(currentAccount, dialogId)) {
             otherItem.addSubItem(
                 ACTION_DELETE_MY_MESSAGES,
                 R.drawable.msg_delete,
@@ -444,7 +445,22 @@ object ProfileHelper {
         when (id) {
             ACTION_TOGGLE_HIDE_WALLPAPER -> ChatHelper.toggleRemoveWallpaper(currentAccount, dialogId)
             ACTION_TOGGLE_HIDE_THEME -> ChatHelper.toggleRemoveTheme(currentAccount, dialogId)
-            ACTION_TOGGLE_HIDE_MESSAGES -> BlockedMessagesHelper.toggleExtraHidden(currentAccount, dialogId)
+            ACTION_TOGGLE_HIDE_MESSAGES -> {
+                val added = BlockedMessagesHelper.toggleExtraHidden(currentAccount, dialogId)
+                (otherItem?.getSubItem(ACTION_TOGGLE_HIDE_MESSAGES) as? ActionBarMenuSubItem)?.setText(
+                    LocaleController.getString(if (added) R.string.InuShadowUnbanUser else R.string.InuShadowBanUser),
+                )
+                val name = when {
+                    dialogId > 0 -> MessagesController.getInstance(currentAccount).getUser(dialogId)?.let(UserObject::getUserName)
+                    dialogId < 0 -> MessagesController.getInstance(currentAccount).getChat(-dialogId)?.title
+                    else -> null
+                }.takeUnless { it.isNullOrBlank() } ?: "ID $dialogId"
+                val text = LocaleController.formatString(
+                    if (added) R.string.InuShadowBanAdded else R.string.InuShadowBanRemoved,
+                    name,
+                )
+                BulletinFactory.global().createSimpleBulletin(R.raw.info, text).show()
+            }
             ACTION_EDIT_LOCAL_NAME -> {
                 val fragment = LaunchActivity.getLastFragment() ?: return true
                 LocalNameHelper.showEditor(fragment, currentAccount, dialogId)
@@ -476,7 +492,7 @@ object ProfileHelper {
             }
             ACTION_DELETE_MY_MESSAGES -> {
                 val fragment = LaunchActivity.getLastFragment() ?: return true
-                desu.inugram.helpers.chat.SelfMessageWipeHelper.confirmAndDelete(fragment, currentAccount, dialogId)
+                SelfMessageWipeHelper.confirmAndDelete(fragment, currentAccount, dialogId)
             }
             ACTION_EXPORT_CHAT -> {
                 val fragment = LaunchActivity.getLastFragment() ?: return true

@@ -8,6 +8,7 @@ import org.telegram.messenger.ChatObject
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.R
+import org.telegram.messenger.UserObject
 import org.telegram.ui.Cells.ChatActionCell
 import org.telegram.ui.Cells.ChatMessageCell
 import org.telegram.ui.ChatActivity
@@ -48,6 +49,7 @@ enum class DoubleTapAction(
 
 enum class SideButtonAction(val value: Int, private val labelRes: Int) {
     FORWARD(0, R.string.Forward),
+    FORWARD_PRO(9, R.string.InuForwardPro),
     SAVE(2, R.string.Save),
     EDIT(3, R.string.Edit),
     FORWARD_NO_QUOTE(4, R.string.InuForwardNoQuote),
@@ -60,7 +62,9 @@ enum class SideButtonAction(val value: Int, private val labelRes: Int) {
     fun label(): CharSequence = LocaleController.getString(labelRes)
 
     companion object {
-        fun fromValue(value: Int): SideButtonAction = entries.firstOrNull { it.value == value } ?: FORWARD
+        fun fromValue(value: Int): SideButtonAction = entries.firstOrNull {
+            it.value == value && (it != FORWARD_PRO || InuConfig.FORWARD_PRO_ENABLED.value)
+        } ?: FORWARD
     }
 }
 
@@ -73,6 +77,14 @@ object DoubleTapActionHelper {
         if (action == SideButtonAction.FORWARD || activity.chatMode != 0) return false
         val message = extractMessage(view) ?: return false
         val option = when (action) {
+            SideButtonAction.FORWARD_PRO -> {
+                val user = activity.currentUser
+                if ((UserObject.isReplyUser(user) || UserObject.isUserSelf(user)) &&
+                    message.messageOwner.fwd_from?.saved_from_peer != null
+                ) return false
+                val group = if (message.groupId != 0L) activity.getGroup(message.groupId) else null
+                return ForwardProHelper.open(activity, ForwardProHelper.Entry.SIDE, group?.messages ?: listOf(message), false, null)
+            }
             SideButtonAction.SAVE -> ChatHelper.OPTION_SAVE.takeIf { canPerformAction(activity, message, DoubleTapAction.SAVE) }
             SideButtonAction.EDIT -> ChatActivity.OPTION_EDIT.takeIf { canPerformAction(activity, message, DoubleTapAction.EDIT) }
             SideButtonAction.DELETE -> ChatActivity.OPTION_DELETE.takeIf { canPerformAction(activity, message, DoubleTapAction.DELETE) }

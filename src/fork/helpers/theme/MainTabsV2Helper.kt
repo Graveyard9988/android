@@ -28,7 +28,7 @@ object MainTabsV2Helper {
     private const val SCREEN_SIDE_RESERVE = 56f
     private const val PILL_ALPHA = 0.16f
     private const val PILL_APPEAR_SCALE_X = 0.9f
-    private const val BADGE_X_OFFSET = 11f
+    private const val BADGE_X_OFFSET = 9f
     private const val BADGE_Y_OFFSET = 6f
 
     @JvmStatic

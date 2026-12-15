@@ -157,7 +157,6 @@ object ArchiveMediaHelper {
                     try {
                         val db = storage.database ?: return@postRunnable
                         if (!owner.isCurrent() || !ArchiveStore.isMediaReferenced(db, path)) return@postRunnable
-                        if (!owner.isCurrent()) return@postRunnable
                         ArchiveStore.replaceSavedMediaPath(db, path, copiedPath)
                         committed = true
                         if (owner.isCurrent()) source.delete()
@@ -184,12 +183,12 @@ object ArchiveMediaHelper {
 
     internal class PendingMediaCopy(val source: File, val fileName: String, val dialogId: Long = 0L, val msgId: Int = 0) {
         val size = source.length()
-        private var pinned: java.io.InputStream? = null
+        private var pinned: InputStream? = null
 
         // entiny: stock deletes replaced media right after it stores an edit, an open stream keeps the old bytes readable
         fun pin() = apply { pinned = runCatching { source.inputStream() }.getOrNull() }
 
-        fun open(): java.io.InputStream = pinned ?: source.inputStream()
+        fun open(): InputStream = pinned ?: source.inputStream()
 
         fun release() {
             runCatching { pinned?.close() }
@@ -252,14 +251,19 @@ object ArchiveMediaHelper {
 
     private fun canonical(file: File?): String? = file?.let { runCatching { it.canonicalPath }.getOrNull() }
 
-    // entiny: telegram's own media folders are app files the system leaves alone, unlike the cache folder
-    internal fun isTelegramMediaFile(file: File): Boolean {
-        val path = canonical(file) ?: return false
+    private fun telegramMediaPrefixes(): List<String> {
         val cache = canonical(FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE))
-        return TELEGRAM_MEDIA_DIRS.any { type ->
-            val dir = canonical(FileLoader.getDirectory(type)) ?: return@any false
-            dir != cache && path.startsWith(dir + File.separator)
+        return TELEGRAM_MEDIA_DIRS.mapNotNull { type ->
+            canonical(FileLoader.getDirectory(type))?.takeIf { it != cache }?.let { it + File.separator }
         }
+    }
+
+    // entiny: telegram's own media folders are app files the system leaves alone, unlike the cache folder
+    internal fun isTelegramMediaFile(file: File): Boolean = isTelegramMediaFile(file, telegramMediaPrefixes())
+
+    private fun isTelegramMediaFile(file: File, prefixes: List<String>): Boolean {
+        val path = canonical(file) ?: return false
+        return prefixes.any { path.startsWith(it) }
     }
 
     // entiny: a deleted message's file in a telegram media folder is referenced and kept by KeptMedia; only cache-folder files are copied
@@ -356,6 +360,9 @@ object ArchiveMediaHelper {
             var changed = false
             val paths = ArrayList<String>(250)
             val aliases = CopyAliases()
+            val ownedDirs = ownedCopyDirs(userId)
+            val tgPrefixes = if (allowTelegram && slot != null) telegramMediaPrefixes() else emptyList()
+            val now = System.currentTimeMillis()
             fun flush() {
                 if (storage == null || paths.isEmpty()) return
                 val batch = paths.toList()
@@ -370,8 +377,8 @@ object ArchiveMediaHelper {
             }
             fun delete(file: File): Boolean {
                 if (!isCurrent()) return false
-                val removed = deleteManagedCopy(userId, file) ||
-                    allowTelegram && slot != null && file.isFile && isTelegramMediaFile(file) && runCatching { file.delete() }.getOrDefault(false)
+                val removed = (isOwnedCopy(userId, file, ownedDirs) && isStaleOrFinal(file, now) && runCatching { file.delete() }.getOrDefault(false)) ||
+                    allowTelegram && slot != null && file.isFile && isTelegramMediaFile(file, tgPrefixes) && runCatching { file.delete() }.getOrDefault(false)
                 if (!removed) success = false
                 else {
                     changed = true
@@ -452,9 +459,7 @@ object ArchiveMediaHelper {
 
     internal fun forEachTelegramFile(paths: List<String>, visit: (File, Long) -> Unit) {
         if (paths.isEmpty()) return
-        val cache = canonical(FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE))
-        val roots = TELEGRAM_MEDIA_DIRS.asSequence().mapNotNull { canonical(FileLoader.getDirectory(it)) }
-            .filter { it != cache }.map { it + File.separator }.toList()
+        val roots = telegramMediaPrefixes()
         val seen = HashSet<String>()
         for (path in paths) {
             val file = runCatching { File(path).canonicalFile }.getOrNull() ?: continue
@@ -482,7 +487,7 @@ object ArchiveMediaHelper {
             var count = 0
             val scannedAt = System.currentTimeMillis()
             fun add(file: File, size: Long) {
-                if (!isStaleOrFinal(file)) return
+                if (!isStaleOrFinal(file, scannedAt)) return
                 count++
                 bytes += size
             }
@@ -494,19 +499,25 @@ object ArchiveMediaHelper {
         return SavedUsage(accounts, inaccessible)
     }
 
-    internal fun isOwnedCopy(userId: Long, file: File): Boolean {
-        if (userId <= 0 || file.name == ".nomedia" || !file.isFile || isSymbolicLink(file)) return false
-        val path = runCatching { file.canonicalFile }.getOrNull() ?: return false
-        val parentPath = runCatching { file.parentFile?.canonicalFile }.getOrNull() ?: return false
-        if (path != File(parentPath, file.name)) return false
-        return archiveRoots().any { root ->
-            val parent = runCatching { root.canonicalFile }.getOrNull() ?: return@any false
-            !isSymbolicLink(root) && parentPath == File(parent, "account_$userId")
+    private fun ownedCopyDirs(userId: Long): List<File> {
+        if (userId <= 0) return emptyList()
+        return archiveRoots().mapNotNull { root ->
+            val parent = runCatching { root.canonicalFile }.getOrNull() ?: return@mapNotNull null
+            if (isSymbolicLink(root)) null else File(parent, "account_$userId")
         }
     }
 
-    internal fun isStaleOrFinal(file: File): Boolean =
-        !file.name.endsWith(".partial") || file.lastModified().let { it > 0 && it < System.currentTimeMillis() - 86_400_000L }
+    internal fun isOwnedCopy(userId: Long, file: File): Boolean = isOwnedCopy(userId, file, ownedCopyDirs(userId))
+
+    private fun isOwnedCopy(userId: Long, file: File, ownedDirs: List<File>): Boolean {
+        if (userId <= 0 || ownedDirs.isEmpty() || file.name == ".nomedia" || !file.isFile || isSymbolicLink(file)) return false
+        val path = runCatching { file.canonicalFile }.getOrNull() ?: return false
+        val parentPath = runCatching { file.parentFile?.canonicalFile }.getOrNull() ?: return false
+        return path == File(parentPath, file.name) && parentPath in ownedDirs
+    }
+
+    internal fun isStaleOrFinal(file: File, now: Long = System.currentTimeMillis()): Boolean =
+        !file.name.endsWith(".partial") || file.lastModified().let { it > 0 && it < now - 86_400_000L }
 
     internal fun deleteManagedCopy(userId: Long, file: File): Boolean =
         isOwnedCopy(userId, file) && isStaleOrFinal(file) && runCatching { file.delete() }.getOrDefault(false)
@@ -702,8 +713,14 @@ object ArchiveMediaHelper {
             timer = check
             AndroidUtilities.runOnUIThread(check, FETCH_CHECK_MS)
             try {
-                if (target.document != null) loader.loadFile(target.document, message, FileLoader.PRIORITY_LOW, 0)
-                else loader.loadFile(ImageLocation.getForPhoto(target.photoSize, target.media.photo), message, "jpg", FileLoader.PRIORITY_LOW, 0)
+                if (target.document != null) {
+                    val parent: Any = if (MessageObject.isVoiceDocument(target.document)) {
+                        MessageObject(owner.account, message, false, false)
+                    } else message
+                    loader.loadFile(target.document, parent, FileLoader.PRIORITY_LOW, 0)
+                } else {
+                    loader.loadFile(ImageLocation.getForPhoto(target.photoSize, target.media.photo), message, "jpg", FileLoader.PRIORITY_LOW, 0)
+                }
             } catch (e: Throwable) {
                 FileLog.e("Archive fetch failed to start", e)
                 complete(target, null)
@@ -765,7 +782,7 @@ object ArchiveMediaHelper {
     }
 
     // entiny: a row gone means the archive was cleared meanwhile; a live copy wins, a dead path is replaced
-    internal fun updateMediaPath(db: org.telegram.SQLite.SQLiteDatabase, table: String, where: String, path: String): Boolean {
+    internal fun updateMediaPath(db: SQLiteDatabase, table: String, where: String, path: String): Boolean {
         val cursor = db.queryFinalized("SELECT media_path FROM $table WHERE $where")
         val current = try {
             if (!cursor.next()) return false
@@ -778,10 +795,12 @@ object ArchiveMediaHelper {
         return true
     }
 
+    private val UNSAFE_FILE_CHARS = Regex("[\\\\/:*?\"<>|\\x00-\\x1f]")
+
     private fun originalName(message: TLRPC.Message, source: File): String {
         val document = MessageObject.getMedia(message)?.document ?: return source.name
         return FileLoader.getDocumentFileName(document)
-            ?.replace(Regex("[\\\\/:*?\"<>|\\x00-\\x1f]"), "_")
+            ?.replace(UNSAFE_FILE_CHARS, "_")
             ?.trim()
             ?.takeIf { it.isNotEmpty() && it != "." && it != ".." }
             ?: source.name
@@ -864,11 +883,46 @@ object ArchiveMediaHelper {
     private const val RESTORE_MAX_BYTES = 8L * 1024 * 1024
 
     @JvmStatic
+    fun archivedPhoto(account: Int, parent: MessageObject, location: ImageLocation): File? {
+        if (parent.currentAccount != account || !DeletedMessagesHelper.isSaveDeletedEnabled()) return null
+        val message = parent.messageOwner ?: return null
+        val media = MessageObject.getMedia(message) ?: return null
+        val photo = media.photo ?: return null
+        if (photo.id == 0L || location.photo?.id != photo.id || media.ttl_seconds != 0 ||
+            media.document != null || DialogObject.isEncryptedDialog(parent.dialogId)) return null
+        val requested = location.location ?: return null
+        if (photo.sizes.none { size ->
+                isFullPhoto(size) && size.location?.let {
+                    it.volume_id == requested.volume_id && it.local_id == requested.local_id
+                } == true
+            }) return null
+        if (!DeletedMessagesHelper.isKept(parent)) return null
+        return getArchivedMediaPath(account, message)
+    }
+
+    @JvmStatic
     fun restoreArchived(account: Int, message: TLRPC.Message, stock: File): File {
         if (!DeletedMessagesHelper.isSaveDeletedEnabled()) return stock
         val generation = InuHooks.slotGeneration(account)
-        val archived = getArchivedMediaPath(account, message) ?: return stock
-        return restoreToStockPath(Owner(account, generation), archived, stock)
+        val archived = getArchivedMediaPath(account, message)
+        if (archived != null) return restoreToStockPath(Owner(account, generation), archived, stock)
+        return cachedKeptVoice(account, message) ?: stock
+    }
+
+    @JvmStatic
+    fun hasKeptVoiceFile(message: MessageObject): Boolean {
+        if (!DeletedMessagesHelper.isSaveDeletedEnabled() || !message.isVoice || !DeletedMessagesHelper.isKept(message)) return false
+        return getArchivedMediaPath(message.currentAccount, message.messageOwner) != null ||
+            cachedKeptVoice(message.currentAccount, message.messageOwner) != null
+    }
+
+    private fun cachedKeptVoice(account: Int, message: TLRPC.Message): File? {
+        val media = MessageObject.getMedia(message) ?: return null
+        val document = media.document ?: return null
+        if (media.ttl_seconds != 0 || document.key != null || !MessageObject.isVoiceDocument(document)) return null
+        val dialogId = MessageObject.getDialogId(message)
+        if (DialogObject.isEncryptedDialog(dialogId) || !ArchiveCache.isKept(account, dialogId, message.id)) return null
+        return FileLoader.getInstance(account).getPathToAttach(document, null, true, false).takeIf { isUsable(it, message) }
     }
 
     private fun getArchivedMediaPath(account: Int, message: TLRPC.Message): File? {

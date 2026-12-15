@@ -7,10 +7,10 @@ import desu.inugram.InuConfig
 import desu.inugram.helpers.ProcessTextConfig
 import desu.inugram.helpers.ProcessTextHelper
 import desu.inugram.helpers.chat.AttachHideHelper
-import desu.inugram.ui.FormattingPopupConfig
 import org.json.JSONArray
 import org.json.JSONObject
 import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.LocaleController
 import org.telegram.ui.ActionBar.ActionBarMenuItem
 import org.telegram.ui.ActionBar.ActionBarMenuSubItem
@@ -22,10 +22,12 @@ data class MenuItemVisibilityEntry(
     val surface: String,
     val title: String,
     val iconRes: Int,
+    val iconName: String = "",
 )
 
 object MenuItemVisibilityHelper {
     private const val PREF_KEY = "menu_visibility_catalog"
+    private const val BROKEN_POPUP_SURFACE = "ActionBarPopupWindow"
     private val entries = LinkedHashMap<String, MenuItemVisibilityEntry>()
     private var loaded = false
     private var dirty = false
@@ -38,23 +40,22 @@ object MenuItemVisibilityHelper {
         icon: Int,
     ): Boolean {
         if (title.isNullOrBlank()) return true
+        if (item != null) {
+            config.value.firstOrNull { it.item == item }?.let { return it.enabled }
+        }
         val key = "${config.key}:${item?.key ?: "#$id"}"
-        val entry = config.value.firstOrNull { it.item == item }
         if (item == null) discover(key, config.key, title, icon)
-        return entry?.enabled ?: (key !in InuConfig.HIDDEN_MENU_ITEMS.value)
+        return key !in InuConfig.HIDDEN_MENU_ITEMS.value
     }
 
-    private val orderedConfigs get() = listOf(
-        InuConfig.CHAT_MENU_ITEMS, InuConfig.MESSAGE_MENU_ITEMS,
-        InuConfig.DRAWER_MENU_ITEMS, InuConfig.DIALOGS_MENU_ITEMS,
-    )
+    private val orderedConfigs by lazy {
+        listOf(
+            InuConfig.CHAT_MENU_ITEMS, InuConfig.MESSAGE_MENU_ITEMS,
+            InuConfig.DRAWER_MENU_ITEMS, InuConfig.DIALOGS_MENU_ITEMS,
+        ).associateBy { it.key }
+    }
 
-    private fun orderedConfig(key: String): MenuOrderConfig<out MenuOrderItem>? =
-        orderedConfigs.firstOrNull { it.key == key.substringBefore(':') }
-
-    private fun listed(entry: MenuOrderEntry<out MenuOrderItem>): Boolean =
-        !entry.item.isSlot && (entry.item as? DrawerMenuConfig.Item)?.isDivider != true &&
-            entry.item != ChatMenuConfig.Item.ENTINY_MENU && entry.item.isFeatureOn
+    fun isManagedConfig(configKey: String): Boolean = configKey in orderedConfigs
 
     private fun <I : MenuOrderItem> setOrderedEnabled(config: MenuOrderConfig<I>, key: String, enabled: Boolean): Boolean {
         val rows = config.value
@@ -64,8 +65,9 @@ object MenuItemVisibilityHelper {
     }
 
     fun setVisible(key: String, visible: Boolean) {
+        val configKey = key.substringBefore(':')
         val itemKey = key.substringAfter(':')
-        when (key.substringBefore(':')) {
+        when (configKey) {
             InuConfig.ATTACH_HIDDEN.key -> {
                 AttachHideHelper.setHidden(itemKey, !visible)
                 return
@@ -88,10 +90,17 @@ object MenuItemVisibilityHelper {
                 return
             }
         }
-        val config = orderedConfig(key)
+        val config = orderedConfigs[configKey]
         if (config != null && setOrderedEnabled(config, itemKey, visible)) return
         val hidden = InuConfig.HIDDEN_MENU_ITEMS.value
         InuConfig.HIDDEN_MENU_ITEMS.value = if (visible) hidden - key else hidden + key
+    }
+
+    fun resetDiscovered(configKey: String) {
+        val prefix = "$configKey:#"
+        val hidden = InuConfig.HIDDEN_MENU_ITEMS.value
+        val remaining = hidden.filterNotTo(LinkedHashSet()) { it.startsWith(prefix) }
+        if (remaining.size != hidden.size) InuConfig.HIDDEN_MENU_ITEMS.value = remaining
     }
 
     @JvmStatic
@@ -109,7 +118,10 @@ object MenuItemVisibilityHelper {
 
     @JvmStatic
     fun source(owner: Class<*>): String = Throwable().stackTrace.firstOrNull {
-        it.className != javaClass.name && it.className != owner.name &&
+        it.className != javaClass.name &&
+            !it.className.startsWith("${javaClass.name}$") &&
+            it.className != owner.name &&
+            !it.className.startsWith("${owner.name}$") &&
             (it.className.startsWith("org.telegram.") || it.className.startsWith("desu.inugram."))
     }?.let {
         val method = it.methodName.removePrefix("lambda\$").substringBefore('$')
@@ -192,56 +204,81 @@ object MenuItemVisibilityHelper {
         null
     }
 
-    @JvmStatic
-    fun items(): List<MenuItemVisibilityEntry> = synchronized(this) {
+    private fun resolveDrawableName(iconRes: Int): String {
+        if (iconRes == 0) return ""
+        return try {
+            ApplicationLoader.applicationContext.resources.getResourceEntryName(iconRes)
+        } catch (_: Resources.NotFoundException) {
+            ""
+        }
+    }
+
+    private fun resolveDrawableId(name: String, fallbackId: Int): Int {
+        val context = ApplicationLoader.applicationContext ?: return 0
+        val res = context.resources
+        if (name.isNotEmpty()) {
+            val id = res.getIdentifier(name, "drawable", context.packageName)
+            if (id != 0) return id
+        }
+        if (fallbackId != 0) {
+            val valid = runCatching { res.getResourceTypeName(fallbackId) == "drawable" }.getOrDefault(false)
+            if (valid) return fallbackId
+        }
+        return 0
+    }
+
+    fun discoveredFor(configKey: String): List<MenuItemVisibilityEntry> = synchronized(this) {
         ensureLoaded()
-        val configured = orderedConfigs.flatMap { config ->
-            config.value.filter(::listed).map { (item) ->
-                MenuItemVisibilityEntry("${config.key}:${item.key}", config.key, item.label.toString(), item.iconRes)
+        val prefix = "$configKey:#"
+        entries.values
+            .filter { it.surface == configKey && it.key.startsWith(prefix) }
+            .sortedWith(compareBy({ it.title.lowercase() }, { it.key }))
+    }
+
+    fun items(surfaceFilter: String?): List<MenuItemVisibilityEntry> = synchronized(this) {
+        ensureLoaded()
+        val attachSurface = InuConfig.ATTACH_HIDDEN.key
+        val discovered = entries.values.filter { entry ->
+            if (surfaceFilter != null && entry.surface != surfaceFilter ||
+                surfaceFilter == null && entry.surface == attachSurface
+            ) return@filter false
+            val config = entry.key.substringBefore(':')
+            !isManagedConfig(config) || entry.key.substringAfter(':').startsWith('#') &&
+                (surfaceFilter != null || entry.surface != config)
+        }
+        val visible = if (surfaceFilter == attachSurface) {
+            val attach = AttachHideHelper.items.map {
+                MenuItemVisibilityEntry("$attachSurface:${it.key}", attachSurface, LocaleController.getString(it.titleRes), it.iconRes)
             }
-        }
-        val formatting = InuConfig.FORMATTING_POPUP_ITEMS.let { config ->
-            config.value.filter { it.item != FormattingPopupConfig.Item.DIVIDER }.map { (item) ->
-                MenuItemVisibilityEntry("${config.key}:${item.key}", config.key, LocaleController.getString(item.labelRes), item.iconRes)
-            }
-        }
-        val processText = ProcessTextHelper.getOrderedActions().map { (action) ->
-            val surface = InuConfig.SELECTION_PROCESS_TEXT_ITEMS.key
-            MenuItemVisibilityEntry("$surface:${action.key}", surface, action.label.toString(), 0)
-        }
-        val attach = AttachHideHelper.items.map { (key, titleRes) ->
-            val surface = InuConfig.ATTACH_HIDDEN.key
-            MenuItemVisibilityEntry("$surface:$key", surface, LocaleController.getString(titleRes), 0)
-        }
-        val discovered = entries.values.filter {
-            orderedConfig(it.key) == null || it.key.substringAfter(':').startsWith('#')
-        }
-        (configured + formatting + processText + attach + discovered)
-            .sortedWith(compareBy({ it.surface }, { it.title.lowercase() }, { it.key }))
+            (attach + discovered).distinctBy { it.key }
+        } else discovered
+        visible.sortedWith(compareBy({ it.surface }, { it.title.lowercase() }, { it.key }))
     }
 
     @JvmStatic
     fun isHidden(key: String): Boolean {
+        val configKey = key.substringBefore(':')
         val itemKey = key.substringAfter(':')
-        when (key.substringBefore(':')) {
+        when (configKey) {
             InuConfig.ATTACH_HIDDEN.key -> return AttachHideHelper.isHidden(itemKey)
             InuConfig.FORMATTING_POPUP_ITEMS.key ->
                 return InuConfig.FORMATTING_POPUP_ITEMS.value.any { it.item.key == itemKey && !it.enabled }
             InuConfig.SELECTION_PROCESS_TEXT_ITEMS.key ->
                 return InuConfig.SELECTION_PROCESS_TEXT_ITEMS.value?.none { it.key == itemKey && it.enabled } ?: false
         }
-        val ordered = orderedConfig(key)?.value?.firstOrNull { it.item.key == itemKey }
+        val ordered = orderedConfigs[configKey]?.value?.firstOrNull { it.item.key == itemKey }
         return ordered?.let { !it.enabled } ?: (key in InuConfig.HIDDEN_MENU_ITEMS.value)
     }
 
     private fun discover(key: String, surface: String, title: CharSequence?, iconRes: Int) {
-        if (surface.isEmpty()) return
+        if (surface.isEmpty() || surface == BROKEN_POPUP_SURFACE) return
         val label = title?.toString()?.trim().orEmpty()
         if (label.isEmpty()) return
+        val iconName = resolveDrawableName(iconRes)
         synchronized(this) {
             ensureLoaded()
             val previous = entries[key]
-            val entry = MenuItemVisibilityEntry(key, surface, label, iconRes)
+            val entry = MenuItemVisibilityEntry(key, surface, label, iconRes, iconName)
             if (previous != entry) {
                 entries[key] = entry
                 if (!dirty) {
@@ -261,15 +298,21 @@ object MenuItemVisibilityHelper {
             val array = JSONArray(json)
             for (i in 0 until array.length()) {
                 val item = array.getJSONObject(i)
+                val surface = item.optString("s")
+                // entiny: drop stale entries collected before inner popup layout frames were skipped
+                if (surface == BROKEN_POPUP_SURFACE) {
+                    dirty = true
+                    continue
+                }
                 val key = item.getString("k")
-                entries[key] = MenuItemVisibilityEntry(
-                    key,
-                    item.optString("s"),
-                    item.optString("t"),
-                    item.optInt("i"),
-                )
+                val iconName = item.optString("n")
+                val iconRes = resolveDrawableId(iconName, item.optInt("i"))
+                val resolvedName = iconName.ifEmpty { resolveDrawableName(iconRes) }
+                if (resolvedName != iconName) dirty = true
+                entries[key] = MenuItemVisibilityEntry(key, surface, item.optString("t"), iconRes, resolvedName)
             }
         }
+        if (dirty) AndroidUtilities.runOnUIThread({ flush() }, 250)
     }
 
     @JvmStatic
@@ -277,7 +320,9 @@ object MenuItemVisibilityHelper {
         if (!dirty) return@synchronized
         val array = JSONArray()
         for (entry in entries.values) {
-            array.put(JSONObject().put("k", entry.key).put("s", entry.surface).put("t", entry.title).put("i", entry.iconRes))
+            val obj = JSONObject().put("k", entry.key).put("s", entry.surface).put("t", entry.title)
+            if (entry.iconName.isNotEmpty()) obj.put("n", entry.iconName)
+            array.put(obj)
         }
         InuConfig.prefs.edit().putString(PREF_KEY, array.toString()).apply()
         dirty = false

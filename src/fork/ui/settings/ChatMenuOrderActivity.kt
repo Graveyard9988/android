@@ -41,6 +41,7 @@ class ChatMenuOrderActivity : MenuOrderActivity<ChatMenuConfig.Item>() {
         // #if PLUGINS
         fillPluginSection(items, adapter)
         // #endif
+        fillDiscoveredSection(items)
         fillResetSection(items, adapter)
     }
 

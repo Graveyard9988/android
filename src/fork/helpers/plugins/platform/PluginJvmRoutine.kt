@@ -18,7 +18,7 @@ internal class PluginJvmRoutine(
     /** the routine's own `try` must not catch this */
     private class Abort(message: String) : RuntimeException(message)
 
-    /** see `sdk/cli/src/routines/ops.ts` */
+    /** see `engine/inugram/cli/src/routines/ops.ts` */
     private enum class Op(
         val wire: String,
         val operands: Int = 0,

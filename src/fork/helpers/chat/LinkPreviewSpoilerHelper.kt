@@ -14,6 +14,7 @@ import android.os.Build
 import android.view.MotionEvent
 import androidx.core.graphics.ColorUtils
 import desu.inugram.InuConfig
+import desu.inugram.helpers.theme.SpringMotion
 import org.telegram.messenger.AndroidUtilities.dpf2
 import org.telegram.messenger.LiteMode
 import org.telegram.messenger.MessageObject
@@ -178,7 +179,7 @@ object LinkPreviewSpoilerHelper {
         state.revealMaxRadius = maxReachFromPoint(state.cardRect, x, y)
         val animator = ValueAnimator.ofFloat(0f, 1f)
         animator.duration = (state.revealMaxRadius * 0.3f).coerceIn(250f, 550f).toLong()
-        animator.interpolator = CubicBezierInterpolator.EASE_BOTH
+        animator.interpolator = SpringMotion.select(CubicBezierInterpolator.EASE_BOTH)
         animator.addUpdateListener {
             state.revealProgress = it.animatedValue as Float
             cell.invalidate()

@@ -1,6 +1,7 @@
 package desu.inugram.helpers.chat
 
 import android.content.Context
+import android.graphics.Canvas
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
@@ -25,7 +26,7 @@ class MessageMenuOverlay(
         fun canScroll(): Boolean
         fun canScrollColumn(delta: Float): Boolean
         fun scroll(delta: Float)
-        fun menuMeasured(height: Int)
+        fun measureColumn()
         fun dismiss()
     }
 
@@ -33,7 +34,8 @@ class MessageMenuOverlay(
     private val position = IntArray(2)
     private var menuX = 0
     private var menuY = 0
-    private var menuWidth = 1
+    private var menuBottom = Int.MAX_VALUE
+    private var localBottom = 0
     private var reactionsX = 0
     private var reactionsY = 0
     var reactionsWidth = 0
@@ -48,31 +50,27 @@ class MessageMenuOverlay(
     private var picking = false
     private var downX = 0f
     private var downInMenu = false
+    private var downInReactions = false
 
     init {
         addView(menu)
         reactions?.let {
-            it.setPadding(dp(4f), dp(4f), dp(4f), dp(22f))
+            it.setPadding(dp(4f), it.paddingTop, dp(4f), it.paddingBottom)
             addView(it, LayoutParams(LayoutParams.WRAP_CONTENT, dp(74f)))
         }
         isFocusableInTouchMode = true
         clipChildren = false
     }
 
-    fun setMenuPosition(x: Int, y: Int, width: Int) {
-        val nextWidth = width.coerceAtLeast(1)
-        if (menuX == x && menuY == y && menuWidth == nextWidth) return
+    fun setMenuPosition(x: Int, y: Int, bottom: Int) {
         menuX = x
         menuY = y
-        menuWidth = nextWidth
-        requestLayout()
+        menuBottom = bottom
     }
 
     fun setReactionsPosition(x: Int, y: Int) {
-        if (reactionsX == x && reactionsY == y) return
         reactionsX = x
         reactionsY = y
-        requestLayout()
     }
 
     fun measureReactions(availableWidth: Int): Int {
@@ -84,7 +82,7 @@ class MessageMenuOverlay(
             MeasureSpec.makeMeasureSpec(reactionsWidth, MeasureSpec.EXACTLY),
             MeasureSpec.makeMeasureSpec(r.layoutParams.height, MeasureSpec.EXACTLY),
         )
-        r.measureHint()
+        if (reactionsWidth > dp(16f)) r.measureHint()
         reactionsWidth = availableWidth.coerceAtMost(reactionsWidth.coerceAtLeast(r.hintTextWidth + dp(24f))).coerceAtLeast(1)
         r.layoutParams.width = reactionsWidth
         reactionsHeight = r.layoutParams.height
@@ -95,25 +93,19 @@ class MessageMenuOverlay(
         return reactionsHeight
     }
 
-    fun setMenuTranslation(value: Float) {
-        menu.translationY = value
+    fun setMenuTranslation(scroll: Float, offset: Float) {
+        menu.translationY = scroll + offset
+        reactions?.translationY = offset
     }
 
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
         setMeasuredDimension(MeasureSpec.getSize(widthSpec), MeasureSpec.getSize(heightSpec))
-        menu.measure(
-            MeasureSpec.makeMeasureSpec(menuWidth, MeasureSpec.EXACTLY),
-            MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(heightSpec), MeasureSpec.AT_MOST),
-        )
-        reactions?.measure(
-            MeasureSpec.makeMeasureSpec(reactionsWidth, MeasureSpec.EXACTLY),
-            MeasureSpec.makeMeasureSpec(reactionsHeight, MeasureSpec.EXACTLY),
-        )
+        listener.measureColumn()
     }
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
-        listener.menuMeasured(menu.measuredHeight)
         getLocationOnScreen(position)
+        localBottom = menuBottom - position[1]
         var x = menuX - position[0]
         var y = menuY - position[1]
         menu.layout(x, y, x + menu.measuredWidth, y + menu.measuredHeight)
@@ -122,6 +114,25 @@ class MessageMenuOverlay(
             y = reactionsY - position[1]
             it.layout(x, y, x + reactionsWidth, y + reactionsHeight)
         }
+    }
+
+    override fun drawChild(canvas: Canvas, child: View, drawingTime: Long): Boolean {
+        if (child !== menu || menu.y + menu.height <= localBottom) return super.drawChild(canvas, child, drawingTime)
+        val save = canvas.save()
+        canvas.clipRect(0, 0, width, localBottom)
+        val drawn = super.drawChild(canvas, child, drawingTime)
+        canvas.restoreToCount(save)
+        return drawn
+    }
+
+    fun canPick(rawX: Float, rawY: Float): Boolean =
+        rawY < menuBottom && !inReactions(rawX, rawY)
+
+    private fun inReactions(rawX: Float, rawY: Float): Boolean {
+        val bar = reactions ?: return false
+        bar.getLocationOnScreen(position)
+        return rawX >= position[0] && rawX < position[0] + bar.width &&
+            rawY >= position[1] && rawY < position[1] + bar.height
     }
 
     override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
@@ -134,6 +145,9 @@ class MessageMenuOverlay(
                 downX = event.x
                 downY = event.y
                 lastY = event.y
+                downInReactions = inReactions(event.rawX, event.rawY)
+                if (downInReactions) return false
+                if (event.rawY >= menuBottom) return true
                 downInMenu = isInMenu(event.rawX, event.rawY)
                 if (listener.contains(event.rawX, event.rawY)) {
                     pointerId = event.getPointerId(0)
@@ -143,6 +157,7 @@ class MessageMenuOverlay(
             }
 
             MotionEvent.ACTION_MOVE -> {
+                if (downInReactions) return false
                 val dy = event.y - downY
                 val absDy = Math.abs(dy)
                 if (!capturing && absDy > touchSlop) {
@@ -188,10 +203,10 @@ class MessageMenuOverlay(
         val action = event.actionMasked
         if (picking) {
             when (action) {
-                MotionEvent.ACTION_MOVE -> hover.move(menu, event.rawX, event.rawY)
+                MotionEvent.ACTION_MOVE -> hover.move(this, event.rawX, event.rawY)
                 MotionEvent.ACTION_UP -> {
                     picking = false
-                    hover.release(menu, event.rawX, event.rawY)
+                    hover.release(this, event.rawX, event.rawY)
                 }
 
                 MotionEvent.ACTION_CANCEL -> {

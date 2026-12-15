@@ -17,7 +17,7 @@ release notes are hand-written. never generate them from commits or with a model
 
 ## bullets
 
-write under both `## uk` and `## en`, under `## entinyGram additions` in the matching topical subsection.
+write directly under `## uk` and `## en` as clean full sentences (no `### new`/`### fixed`/`### removed` clutter unless explicitly needed). keep bullets tight with no blank lines between them, use ASCII `- ` markers, and avoid `**bold**` inside bullets. aim for ~9–14 grouped bullets per language so UK + EN fit cleanly into one Telegram post.
 
 | rule | detail |
 | --- | --- |
@@ -45,7 +45,7 @@ new settings badges follow the release cycle: the `new` pill is a hard-coded slu
 | channel | limit |
 | --- | --- |
 | telegram main post | 4096 visible characters, link urls not counted. header, site link, donate line and tags take about 400, so uk and en together stay under about 3600 |
-| split | `tools/entiny/src/post.rs` sends a ukrainian message and an english reply when the post is above 3800 |
+| split | `tools/entiny/src/post.rs` always wraps `en` in a collapsed quote, and splits into an english reply only when the post exceeds 3800 |
 | ci caption under an apk | about 1000 |
 | github release notes | english text |
 

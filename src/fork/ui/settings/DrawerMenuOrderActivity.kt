@@ -28,6 +28,7 @@ class DrawerMenuOrderActivity : MenuOrderActivity<DrawerMenuConfig.Item>() {
         if (entries.any { it.item.isDivider && !it.enabled }) {
             items.add(UItem.asButton(BUTTON_ADD_DIVIDER, R.drawable.msg_add, LocaleController.getString(R.string.InuDrawerMenuAddDivider)))
         }
+        fillDiscoveredSection(items)
         fillResetSection(items, adapter)
     }
 
