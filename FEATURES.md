@@ -196,6 +196,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE197 | shadow ban | active | hide messages from selected users, bots and channels across groups, comments and notifications without blocking them on Telegram, straight from the message menu, profile menu or the Shadow ban list; off by default |
 | FE198 | remove media metadata | active | remove location, camera and date tags from outgoing JPEG, PNG, WebP, MP4 and MOV copies, including files. off by default - *inspired by [wwgtr](https://github.com/wwgtr/android/commit/60cca95a907ec16d29ea56f97459c3193e37a8bc)* |
 | FE199 | phone number country | active | show a flag and localized country under visible profile numbers, or an anonymous label for +888. off by default - *ported from [wwgtr/android](https://github.com/wwgtr/android/commit/dc79146cf0c4a28b034aec5a21a2d95340ebb18d)* |
+| FE220 | call debug upload | active | stop the phone from sending call problem reports and call log files to telegram when its server asks for them after a call, on by default |
 
 ### media, camera & player
 
@@ -565,7 +566,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (530)
+### patches: entinyGram (531)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -1109,6 +1110,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
 | E539 | sender-avatar-preview | active | draw a small sender avatar before the last message preview in group chat rows | |
 | E540 | closed-screen-leaks | active | release closed chats, dialog lists and profiles held by listeners, the photo viewer, navigation and thumbnail or link caches | |
+| E556 | disable-call-debug-upload | active | skip the call debug report and log file upload that the server requests after a call |  |
 
 ### patches: inugram (549)
 

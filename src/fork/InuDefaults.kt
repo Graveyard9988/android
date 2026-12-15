@@ -19,6 +19,7 @@ object InuDefaults {
         "dialogs_m3_separate_pinned",
         "disable_bot_draft_top",
         "disable_browser_swipe_collapse",
+        "disable_call_debug_upload",
         "disable_chat_preview_expand",
         "disable_chat_title_phone",
         "disable_profile_music_autoplay",

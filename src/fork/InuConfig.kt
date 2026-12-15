@@ -681,6 +681,7 @@ object InuConfig {
     @JvmField val HD_BLUETOOTH_CALL_AUDIO = flag("hd_bluetooth_call_audio")
     @JvmField val CALL_ROTATION = flag("call_rotation")
     @JvmField val DISABLE_CALL_PROXIMITY = flag("disable_call_proximity")
+    @JvmField val DISABLE_CALL_DEBUG_UPLOAD = flag("disable_call_debug_upload")
     @JvmField val FORCE_RELAY_CALLS = flag("force_relay_calls")
     @JvmField val PRESENCE_LOGGER_NOTIFY = flag("presence_logger_notify")
 
