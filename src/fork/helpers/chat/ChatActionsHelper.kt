@@ -619,7 +619,7 @@ object ChatActionsHelper {
             }
 
             ACTION_SELECT_RANGE -> fillSelectionGaps(activity)
-            ACTION_NO_QUOTE_FORWARD -> forwardSelectionNoQuote(activity)
+            ACTION_NO_QUOTE_FORWARD -> forwardSelectionNoQuote(activity, true)
             ACTION_SEL_SELECT_ALL -> selectAllLoaded(activity)
             ACTION_SEL_SAVE, ACTION_SEL_FORWARD_NO_QUOTE, ACTION_SEL_GALLERY, ACTION_SEL_DOWNLOADS, ACTION_SEL_SHOT ->
                 return selectionMenus[activity]?.let { handleSelectionClick(it, id) } ?: false
@@ -845,7 +845,7 @@ object ChatActionsHelper {
             activity.selectedMessagesIds,
             activity,
             { activity.clearSelectionMode() },
-            { forwardSelectionNoQuote(activity) },
+            { forwardSelectionNoQuote(activity, true) },
         )
         addSelectionItems(menu)
         menu.overflow.addSubItem(ACTION_SEL_SELECT_ALL, R.drawable.msg_select, LocaleController.getString(R.string.SelectAll))
@@ -893,10 +893,16 @@ object ChatActionsHelper {
             {
                 ChatHelper.clearForwardFlags()
                 val before = fragment.parentLayout?.lastFragment
-                forward.run(overflow)
+                val opened = ForwardProHelper.openCount
+                ForwardProHelper.hideAuthorNext = true
+                try {
+                    forward.run(overflow)
+                } finally {
+                    ForwardProHelper.hideAuthorNext = false
+                }
                 val after = fragment.parentLayout?.lastFragment
-                // entiny: SharedMediaLayout clears flags on entry, so set hide-author only when the picker actually opened
-                if (after !== before && after is DialogsActivity) {
+                // entiny: SharedMediaLayout clears flags on entry, so set hide-author only when the classic picker actually opened; the Forward Pro sheet takes hideAuthorNext instead
+                if (ForwardProHelper.openCount == opened && after !== before && after is DialogsActivity) {
                     ChatHelper.prepareForward(true)
                 }
             },
@@ -1206,9 +1212,11 @@ object ChatActionsHelper {
         menu.clearSelection.run()
     }
 
+    // entiny: the Java call sites are the bottom bar, so the Forward Pro entry matches the bar the tap came from
     @JvmStatic
-    fun forwardSelectionNoQuote(activity: ChatActivity) {
-        activity.openForward(true, true)
+    @JvmOverloads
+    fun forwardSelectionNoQuote(activity: ChatActivity, fromActionBar: Boolean = false) {
+        activity.openForward(fromActionBar, true)
     }
 
     private fun translateSelection(activity: ChatActivity) {

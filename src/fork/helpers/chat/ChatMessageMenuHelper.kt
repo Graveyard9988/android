@@ -465,6 +465,7 @@ internal object ChatMessageMenuHelper {
         // #if PLUGINS
         if (option >= PluginActions.OPTION_BASE) return dispatchPluginItem(option)
         // #endif
+        if (option == ChatActivity.OPTION_FORWARD) ChatHelper.clearForwardFlags()
         when (option) {
             ChatHelper.OPTION_POLL_PREVIEW -> PollPreview.open(activity, selectedObject)
 

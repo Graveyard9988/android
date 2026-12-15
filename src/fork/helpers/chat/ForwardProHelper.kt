@@ -62,6 +62,14 @@ object ForwardProHelper {
     @JvmStatic
     fun enabled(entry: Entry) = InuConfig.FORWARD_PRO_ENABLED.value && entry.setting.value
 
+    // entiny: the stock shared media hook passes a fixed false, so its No-Quote entry raises this flag around the call
+    @JvmField
+    var hideAuthorNext = false
+
+    // entiny: counts opened sheets, so a caller can tell whether its forward went to the sheet or to the classic picker
+    @JvmField
+    var openCount = 0
+
     @JvmStatic
     fun open(
         owner: BaseFragment,
@@ -70,6 +78,8 @@ object ForwardProHelper {
         hideAuthor: Boolean,
         onSend: Runnable?,
     ): Boolean {
+        val hide = hideAuthor || hideAuthorNext
+        hideAuthorNext = false
         if (!enabled(entry) || messages.isEmpty()) return false
         val controller = owner.messagesController
         val context = owner.context ?: return false
@@ -81,12 +91,14 @@ object ForwardProHelper {
         val units = messages.sortedWith(compareBy<MessageObject>({ it.messageOwner.date }, { it.dialogId }, { it.id }))
             .groupBy { Triple(it.dialogId, it.groupId, if (it.groupId == 0L) it.id else 0) }
         val ordered = ArrayList(units.values.flatten())
-        val state = Sheet(owner, ordered, hideAuthor, onSend)
+        val state = Sheet(owner, ordered, hide, onSend)
         val alert = ShareAlert(
             context, owner as? ChatActivity, ordered, null, null, false,
             null, null, false, false, false, null, owner.resourceProvider, state,
         )
-        return owner.showDialog(alert) != null
+        val shown = owner.showDialog(alert) != null
+        if (shown) openCount++
+        return shown
     }
 
     class Sheet(
