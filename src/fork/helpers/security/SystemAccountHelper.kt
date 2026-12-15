@@ -12,6 +12,10 @@ object SystemAccountHelper {
     @JvmStatic
     fun isHidden(): Boolean = InuConfig.HIDE_SYSTEM_ACCOUNT.value
 
+    // entiny: a hidden account has no system account either
+    @JvmStatic
+    fun isHidden(account: Int): Boolean = isHidden() || PasscodeHelper.isAccountHidden(account)
+
     // entiny: call on the global queue, removeAccount is async and checkAppAccount already runs there
     @JvmStatic
     fun purgeIfHidden(): Boolean {

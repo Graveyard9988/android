@@ -3859,3 +3859,8 @@ message = "Keep local folders and pins out of server actions, adjust tab badges 
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-14T13:34:00+02:00"
 message = "Load retained group photos from the archive when the cache is missing."
+
+[patches."privacy/hidden-accounts-no-trace.patch"]
+author = "Claude noreply@anthropic.com"
+date = "2026-12-15T16:00:00+02:00"
+message = "Keep a hidden account out of the badge, widgets, system accounts and call invites."
