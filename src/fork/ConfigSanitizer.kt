@@ -5,24 +5,12 @@ import android.util.Log
 import org.telegram.messenger.BuildConfig
 
 object ConfigSanitizer {
-    private val stateKeys = setOf(
-        "menu_visibility_catalog",
-        "profile_settings_discovered",
-        "poll_last_multiple",
-        "poll_last_open_answers",
-        "poll_last_shuffle",
-    )
-
-    private val stateKeyPrefixes = listOf(
-        "blocked_messages_extra:",
-        "feed_excluded_channels:",
-        "forum_display:",
-        "last_folder_",
-        "remove_theme:",
-        "remove_wallpaper:",
-    )
-
-    fun loadAll(prefs: SharedPreferences, items: List<InuConfig.Item<*>>) {
+    fun loadAll(
+        prefs: SharedPreferences,
+        items: List<InuConfig.Item<*>>,
+        stateKeys: Set<String> = InuConfig.stateKeys,
+        keyPrefixes: List<String> = InuConfig.keyPrefixes,
+    ) {
         var editor: SharedPreferences.Editor? = null
         for (item in items) {
             val broken = try {
@@ -45,10 +33,21 @@ object ConfigSanitizer {
             activeKeys.add("message_plugin_actions")
         }
         for (key in prefs.all.keys) {
-            if (key in activeKeys || key in stateKeys || stateKeyPrefixes.any { key.startsWith(it) }) continue
+            if (isPreserved(key, activeKeys, stateKeys, keyPrefixes)) continue
             if (editor == null) editor = prefs.edit()
             editor.remove(key)
         }
         editor?.apply()
     }
+
+    private fun isPreserved(
+        key: String,
+        activeKeys: Set<String>,
+        stateKeys: Set<String>,
+        keyPrefixes: List<String>,
+    ): Boolean =
+        key in activeKeys ||
+            key in stateKeys ||
+            key.contains("plugin") ||
+            keyPrefixes.any { key.startsWith(it) }
 }

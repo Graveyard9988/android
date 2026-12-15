@@ -5,7 +5,7 @@ use crate::{
 };
 use regex::Regex;
 use serde_json::Value;
-use std::{collections::HashMap, fs, path::Path};
+use std::{collections::HashMap, fs, path::Path, sync::LazyLock};
 
 const ICON_DP: u32 = 24;
 
@@ -108,7 +108,8 @@ fn ellipse(cx: f64, cy: f64, rx: f64, ry: f64) -> Result<String> {
 
 fn poly(a: &Attrs, closed: bool) -> Result<String> {
     let points = a.get("points").map_or("", String::as_str).trim();
-    let numbers = Regex::new(r"[,\s]+")?
+    static SEPARATORS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[,\s]+").unwrap());
+    let numbers = SEPARATORS
         .split(points)
         .map(number)
         .filter(|n| n.is_finite())
@@ -220,18 +221,27 @@ impl Converter {
                 .captures_iter(text)
                 .map(|c| (c[1].to_owned(), c[2].to_owned()))
                 .collect::<Attrs>();
-            let mut merged = stack.last().cloned().unwrap_or_default();
-            merged.extend(attrs.clone());
+            let merge = |attrs: Attrs| {
+                let Some(parent) = stack.last().filter(|p| !p.is_empty()) else {
+                    return attrs;
+                };
+                let mut merged = parent.clone();
+                merged.extend(attrs);
+                merged
+            };
             if tag == "g" {
                 if !self_closing {
-                    stack.push(merged);
+                    stack.push(merge(attrs));
                 }
                 continue;
             }
             let Some(d) = path_data(tag, &attrs)?.filter(|d| !d.is_empty()) else {
                 continue;
             };
-            shapes.push(Shape { d, attrs: merged });
+            shapes.push(Shape {
+                d,
+                attrs: merge(attrs),
+            });
         }
         Ok(shapes)
     }

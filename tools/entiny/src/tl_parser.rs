@@ -54,7 +54,7 @@ struct Cursor<'a> {
     line: usize,
 }
 
-impl Cursor<'_> {
+impl<'a> Cursor<'a> {
     fn trivia(&self) -> bool {
         match self.src[self.i] {
             b'"' | b'\'' => true,
@@ -64,13 +64,13 @@ impl Cursor<'_> {
     }
 
     // entiny: returns the text of a line comment, everything else is just skipped
-    fn skip(&mut self) -> Option<String> {
+    fn skip(&mut self) -> Option<&'a [u8]> {
         let src = self.src;
         let first = src[self.i];
         let next = src.get(self.i + 1).copied();
         if first == b'/' && next == Some(b'/') {
             let stop = find(src, self.i, b"\n").unwrap_or(src.len());
-            let text = lossy(&src[self.i..stop]);
+            let text = &src[self.i..stop];
             self.i = stop;
             return Some(text);
         }
@@ -156,9 +156,7 @@ impl Parser {
             vector: Regex::new(r"return\s+Vector\.(?:TLDeserialize|deserialize)\s*\(")?,
             vector_type: Regex::new(r"^((?-u:[\w.$])+)::TLdeserialize")?,
             primitive_vector: Regex::new(r"return\s+Vector\.TLDeserialize(Int|Long|String)\s*\(")?,
-            scalar: Regex::new(
-                r"return\s+((?-u:[\w.$])+)\.TLdeserialize\s*\(",
-            )?,
+            scalar: Regex::new(r"return\s+((?-u:[\w.$])+)\.TLdeserialize\s*\(")?,
             statement: Regex::new(
                 r"^(?:if|else|for|while|do|switch|return|case|final|int|long|short|byte|float|double|boolean|char|String|var|new)$",
             )?,
@@ -228,7 +226,9 @@ impl Parser {
                 }
                 b';' => {
                     if depth == 1
-                        && let Some(found) = self.assignment.captures(&lossy(&statement))
+                        && let Some(found) = self
+                            .assignment
+                            .captures(&String::from_utf8_lossy(&statement))
                         && !self.statement.is_match(&found[1])
                     {
                         out.insert(found[1].to_owned());
@@ -258,7 +258,7 @@ impl Parser {
         let mut stack: Vec<usize> = Vec::new();
         let mut buffer: Vec<u8> = Vec::new();
         let mut buffer_line = 1;
-        let mut comment: Option<String> = None;
+        let mut comment = None;
 
         while cursor.i < cursor.src.len() {
             if cursor.trivia() {
@@ -273,7 +273,7 @@ impl Parser {
             }
             match current {
                 b'{' => {
-                    let text = lossy(&buffer);
+                    let text = String::from_utf8_lossy(&buffer);
                     let declaration = if text.contains('(') {
                         None
                     } else {
@@ -323,19 +323,16 @@ impl Parser {
                 }
                 b';' => {
                     if let Some(owner) = stack.last().map(|i| &mut out[*i]) {
-                        let end = find(cursor.src, cursor.i, b"\n").unwrap_or(cursor.src.len());
-                        let rest = lossy(&cursor.src[cursor.i + 1..end.max(cursor.i + 1)]);
-                        let trailing = match rest.find("//") {
-                            Some(at) => Some(rest[at..].to_owned()),
-                            None => comment.clone(),
-                        };
-                        let text = lossy(&buffer);
+                        let text = String::from_utf8_lossy(&buffer);
                         let declaration = collapse(&text);
                         let head = collapse(text.split('=').next().unwrap_or(""));
                         if let Some(found) = self.constructor.captures(&declaration) {
                             owner.constructor = Some(found[1].to_owned());
                         } else if let Some(found) = self.field.captures(&head) {
-                            let custom = trailing.is_some_and(|t| t.contains("custom"));
+                            let end = find(cursor.src, cursor.i, b"\n").unwrap_or(cursor.src.len());
+                            let rest = &cursor.src[cursor.i + 1..end];
+                            let trailing = find(rest, 0, b"//").map(|at| &rest[at..]).or(comment);
+                            let custom = trailing.is_some_and(|t| find(t, 0, b"custom").is_some());
                             for name in found[2].split(',') {
                                 owner.fields.push(Field {
                                     name: name.trim().to_owned(),

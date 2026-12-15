@@ -129,6 +129,7 @@ jobs:
           path: |
             ~/.cargo/registry
             tools/entiny/target
+            engine/target
           key: ${{ runner.os }}-entiny-${{ hashFiles('tools/entiny/Cargo.lock') }}-${{ hashFiles('tools/entiny/src/**') }}
           restore-keys: |
             ${{ runner.os }}-entiny-${{ hashFiles('tools/entiny/Cargo.lock') }}-
@@ -137,16 +138,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: entinyGram/engine
-          ref: 067cbe446c1e724c9255ab09822f9e98126e5fcc
+          ref: 3cbcf9a9b86371bb2ed2aa4c0d5b8c60754b0c3a
           path: engine
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /Cargo.toml
+            /Cargo.lock
+            /tools/src/
             /bridge/
             /scanner/host/
             /inugram/types/grants.json
             /inugram/types/package.json
-            /exteragram/lib/
             /exteragram/manifest/
             /exteragram/overlay/strings/
             /exteragram/overlay/res/drawable/inu_engine_*.xml
@@ -154,16 +157,12 @@ jobs:
             /exteragram/overlay/src/fork/helpers/plugins/PythonEngineBridge.kt
             /exteragram/overlay/src/fork/ui/settings/PythonGrantRow.kt
 
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
-        with:
-          bun-version: 1.4.2
-
       - name: Prepare the plugin bridge
         run: |
           cargo entiny setup --ci
-          node engine/bridge/trust.mjs
-          python3 -B engine/bridge/check_inugram_boundary.py
-          bun engine/bridge/prepare-host.ts --apply --fetch
+          cargo run --locked --manifest-path engine/Cargo.toml -- bridge trust
+          cargo run --locked --manifest-path engine/Cargo.toml -- bridge check-boundary
+          cargo entiny prepare-host --apply --fetch
 
       - name: Write google-services.json
         env:
@@ -236,7 +235,7 @@ jobs:
           ./gradlew --no-daemon :TMessagesProj_App:assembleRelease \
             -Pinu.external.engines=true -Pinu.engine.hostBuild="$COMMIT_ID" \
             -Pinu.engine.publicKey="$ENGINE_PUBLIC_KEY"
-          python3 -B ../engine/bridge/check_host_apk.py TMessagesProj_App/build/outputs/apk/release/app.apk
+          cargo run --locked --manifest-path ../engine/Cargo.toml -- bridge check-host-apk TMessagesProj_App/build/outputs/apk/release/app.apk
           mkdir -p "$GITHUB_WORKSPACE/out"
           cp TMessagesProj_App/build/outputs/apk/release/app.apk "$GITHUB_WORKSPACE/out/${{ steps.info.outputs[matrix.apk] }}"
 
@@ -362,6 +361,7 @@ jobs:
           path: |
             ~/.cargo/registry
             tools/entiny/target
+            engine/target
           key: ${{ runner.os }}-entiny-${{ hashFiles('tools/entiny/Cargo.lock') }}-${{ hashFiles('tools/entiny/src/**') }}
           restore-keys: |
             ${{ runner.os }}-entiny-${{ hashFiles('tools/entiny/Cargo.lock') }}-
@@ -447,6 +447,7 @@ jobs:
           path: |
             ~/.cargo/registry
             tools/entiny/target
+            engine/target
           key: ${{ runner.os }}-entiny-${{ hashFiles('tools/entiny/Cargo.lock') }}-${{ hashFiles('tools/entiny/src/**') }}
           restore-keys: |
             ${{ runner.os }}-entiny-${{ hashFiles('tools/entiny/Cargo.lock') }}-
@@ -502,6 +503,7 @@ jobs:
           MTPROTO_SESSION:       ${{ secrets.MTPROTO_SESSION }}
           GH_VARS_TOKEN:         ${{ secrets.GH_VARS_TOKEN }}
           PRE_RELEASE:           ${{ inputs.prerelease }}
+          RICH_POST:             ${{ (inputs.prerelease == true || inputs.prerelease == 'true') && '0' || '1' }}
           RELEASE_COVER_URL:     ${{ inputs.release_cover_url }}
           GH_TOKEN:              ${{ github.token }}
         run: |

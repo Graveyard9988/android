@@ -5,7 +5,7 @@ description: How entinyGram builds, versions and announces a release or beta: th
 
 # release
 
-the pipeline is `.github/workflows/apk.yml`. its commands live in `tools/entiny`. a build runs only when the user asks.
+the [APK workflow](../../../.github/workflows/apk.yml) builds one external-engine host APK per selected architecture. it verifies each APK, then signs it in a separate job. the Engine repository publishes the corresponding signed engine packs separately. see [the host build guide](../../README.md#release-ci) for checkout and preparation details. a build runs only when the user asks.
 
 ## scripts
 
@@ -55,7 +55,7 @@ check with `gh variable list --repo entinyGram/android`. an empty `INU_TRACK_STA
 - `RELEASE_COVER_URL` attaches a cover banner above the native text post via `invert_media = true`; when unset, link previews stay disabled.
 - website sync (`release-site`) posts to `https://entiny.tech/api/entinygram/changelog` with `###` section headings.
 
-`RICH_POST=1` is kept only as an opt-in fallback for `inputRichMessageMarkdown`; default releases use the native MTProto post format.
+stable releases use `RICH_POST=1` with the apk files embedded in the post. the main post uses `assets/releases/<base>.png` from the build commit unless a custom cover url is supplied. prereleases keep the native ci caption.
 
 ## updater contract
 
@@ -63,7 +63,7 @@ check with `gh variable list --repo entinyGram/android`. an empty `INU_TRACK_STA
 
 | what | rule |
 | --- | --- |
-| file name | `entinygram[-beta][-plugins]-arm64-<base>-<versionCode>.apk`. the arm7 build is invisible to the updater |
+| file name | `entinygram[-beta]-arm64-<base>-<versionCode>.apk` for current releases. `-plugins` is a legacy filename recognized by the updater for legacy builds, not a second release artifact. the arm7 build is invisible to the updater |
 | tags in the post | `#release` or `#prerelease`, exactly |
 | notes | caption post: the first blockquote is the update dialog. rich post: the `Що нового` details for `uk`, `What's new` for other languages, falling back to the other one. the `Plugins` group is dropped for pluginless builds |
 | rich apk | documents of `rich_message`, same file name rule. a truncated (`part`) post is loaded with `getRichMessage` |

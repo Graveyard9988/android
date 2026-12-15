@@ -15,6 +15,8 @@ import java.io.IOException
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 
+private val CATALOG_TAG = Regex("#eg[0-9a-f]{40}")
+
 internal class TelegramEngineMirror {
     private val account = UserConfig.selectedAccount
     private val user = UserConfig.getInstance(account).clientUserId
@@ -84,7 +86,7 @@ internal class TelegramEngineMirror {
         return downloadFile(message, doc) {}
     }
 
-    fun <T> catalog(verify: (ByteArray, ByteArray) -> T): T {
+    fun <T> catalog(abi: String, verify: (ByteArray, ByteArray) -> T): T {
         resolveChannel()
         val posts = messages {
             TLRPC.TL_messages_getHistory().apply {
@@ -92,12 +94,16 @@ internal class TelegramEngineMirror {
                 limit = 50
             }
         }
-        val tag = Regex("#eg[0-9a-f]{40}")
         for (post in posts.sortedByDescending { it.id }) {
             val lines = post.message?.lines() ?: continue
-            if (lines.size != 5 || !lines[0].matches(tag)) continue
-            val js = lines[3].toIntOrNull() ?: continue
-            val python = lines[4].toIntOrNull() ?: continue
+            if ((lines.size != 5 && lines.size != 7) || !lines[0].matches(CATALOG_TAG)) continue
+            val offset = when (abi) {
+                "arm64-v8a" -> 3
+                "armeabi-v7a" -> if (lines.size == 7) 5 else continue
+                else -> continue
+            }
+            val js = lines[offset].toIntOrNull() ?: continue
+            val python = lines[offset + 1].toIntOrNull() ?: continue
             if (js !in 1 until post.id || python !in 1 until post.id || js == python) continue
             val verified = try {
                 verify(Base64.decode(lines[1], Base64.DEFAULT), lines[2].toByteArray())
