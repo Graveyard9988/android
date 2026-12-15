@@ -99,9 +99,14 @@ pub fn step(message: &str) {
 }
 
 pub fn pinned_upstream(root: &Path) -> Result<String> {
-    let value = read(&root.join("upstream-commit"))?.trim().to_owned();
+    let table = read(&root.join("patches.toml"))?.parse::<toml::Table>()?;
+    let value = table
+        .get("upstream")
+        .and_then(toml::Value::as_str)
+        .unwrap_or_default()
+        .to_owned();
     if !(7..=40).contains(&value.len()) || !value.bytes().all(|b| b.is_ascii_hexdigit()) {
-        return Err("Set upstream-commit to a real commit hash first".into());
+        return Err("Set upstream in patches.toml to a real commit hash first".into());
     }
     Ok(value)
 }

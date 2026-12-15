@@ -1,5 +1,6 @@
 package desu.inugram.helpers
 
+import desu.inugram.helpers.security.PasscodeHelper
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Outline
@@ -164,6 +165,7 @@ object LoginHelper {
                     val cfg = UserConfig.getInstance(a)
                     if (!cfg.isClientActivated) continue
                     if (cfg.clientUserId == userId && ConnectionsManager.getInstance(a).isTestBackend == testBackend) {
+                        if (PasscodeHelper.openFromLogin(loginActivity, a)) return@login
                         if (UserConfig.selectedAccount != a) {
                             (loginActivity.parentActivity as LaunchActivity).switchToAccount(a, true)
                         }

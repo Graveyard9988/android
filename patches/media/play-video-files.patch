@@ -1,0 +1,13 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+index 15c0fbb6b6..dd2869e94f 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+@@ -5616,7 +5616,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+         } else if (currentMessageObject.type == MessageObject.TYPE_GEO || currentMessageObject.type == MessageObject.TYPE_POLL || currentMessageObject.type == MessageObject.TYPE_STORY || currentMessageObject.type == MessageObject.TYPE_STORY_MENTION) {
+             delegate.didPressImage(this, lastTouchX, lastTouchY, false);
+         } else if (documentAttachType == DOCUMENT_ATTACH_TYPE_DOCUMENT) {
+-            if (buttonState == -1) {
++            if (buttonState == -1 || (buttonState == 0 || buttonState == 1) && desu.inugram.helpers.media.VideoFileHelper.canPlay(currentMessageObject)) {
+                 delegate.didPressImage(this, lastTouchX, lastTouchY, false);
+             }
+         } else if (currentMessageObject.sponsoredMedia != null) {

@@ -1,0 +1,45 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java
+index 68c2568e48..41681600fe 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java
+@@ -237,6 +237,7 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
+     private static final int permission_item = 7;
+     private static final int user_item = 8;
+     private static final int screen_capture_item = 9;
++    private static final int inu_call_info_item = 9902;
+     private static final int sound_item = 10;
+     private static final int noise_item = 11;
+     private static final int comments_enable_item = 12;
+@@ -2009,6 +2010,8 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
+                         ThemeBind.textColor(button, Theme.key_voipgroup_leaveCallMenu);
+                     }
+                     dialog.setTextColor(Theme.getColor(Theme.key_voipgroup_actionBarItems));
++                } else if (id == inu_call_info_item) {
++                    desu.inugram.helpers.calls.CallInsights.showLive(parentActivity);
+                 } else if (id == screen_capture_item) {
+                     screenShareItem.callOnClick();
+                 } else if (id == start_record_item) {
+@@ -4782,6 +4785,7 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
+         recordCallDrawable = new RecordCallDrawable();
+         screenItem = otherItem.addSubItem(screen_capture_item, R.drawable.msg_screencast, getString(R.string.VoipChatStartScreenCapture));
+         recordItem = otherItem.addSubItem(start_record_item, 0, recordCallDrawable, getString(R.string.VoipGroupRecordCall), true, false);
++        if (desu.inugram.InuConfig.CALL_INSIGHTS.getValue()) otherItem.addSubItem(inu_call_info_item, R.drawable.msg_info, getString(R.string.InuCallInfo));
+         recordCallDrawable.setParentView(recordItem.getImageView());
+ 
+         enableComments = otherItem.addSubItem(comments_enable_item, R.drawable.menu_stream_comments_24, getString(R.string.VoipChannelEnableComments));
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java b/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java
+index b2652ffe21..d489708192 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java
+@@ -923,6 +923,11 @@ public class VoIPFragment implements
+         emojiLayout.setPadding(0, 0, 0, AndroidUtilities.dp(30));
+         emojiLayout.setClipToPadding(false);
+         emojiLayout.setContentDescription(LocaleController.getString(R.string.VoipHintEncryptionKey));
++        emojiLayout.setOnLongClickListener(view -> {
++            if (!desu.inugram.InuConfig.CALL_INSIGHTS.getValue()) return false;
++            desu.inugram.helpers.calls.CallInsights.showLive(activity);
++            return true;
++        });
+         emojiLayout.setOnClickListener(view -> {
+             if (System.currentTimeMillis() - lastContentTapTime < 500) {
+                 return;

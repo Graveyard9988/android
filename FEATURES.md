@@ -39,19 +39,22 @@ everything entinyGram has or had: features, then every patch. most things are to
 
 | id | feature | status | details |
 | --- | --- | --- | --- |
-| FE001 | ghost mode | active | hide read receipts, story views, channel post views, online status, typing, recording and upload indicators. read-on-send, local mark-as-read, per-chat overrides, quick toggle in the drawer and chats menu, anonymous live joins with per-chat overrides, and an optional title indicator |
+| FE001 | ghost mode | active | hide read receipts, post read metrics, News feed events and read position, story views, channel post views, online status, typing, recording and upload indicators. read-on-send, local mark-as-read, an optional return to offline after sending from a notification or a background upload, per-chat overrides, quick toggle in the drawer and chats menu, anonymous live joins with per-chat overrides, and an optional title indicator |
 | FE002 | anti-deletion & edit history | active | deleted messages stay in the chat under a 🗑️ mark. deleted text, media and every edit revision go to an archive with green highlights for added words and red for removed words in text and captions. a chat's archive loads in pages in a read-only stock chat, deleted and edited switched from ⋮. archive has search, ttl, selective deletion and json export. ttl removes expired deleted messages and edit revisions in batches. attachments follow the same chats as deleted messages and stay in telegram's media folders, kept out of the stock cache cleanup; only files from the cache folder and edited-away media are copied into one hidden folder under their original names, capped per network. a per-account limit (1, 2 or 5 GiB, 5 GiB on fresh installs) removes the oldest attachments and keeps the messages. upgrades without a chosen limit pause new copies at 5 GiB per account. cache management lets you review attachments by page or clear one account’s copies after confirmation, keeping telegram originals and message history. deleted channel posts survive history resyncs. media of a deleted message that is not on the device is downloaded within the limit, in public groups and channels only when allowed. a message that arrived while the app was closed is kept from its notification text when deleted - *inspired by gettele/android (tangenx)* for ttl batching |
+| FE201 | burn message | active | a menu item on your own messages deletes the message for the other side and keeps your copy in the chat whatever the anti-deletion switches say; off by default (2026-12-13) |
+| FE205 | hidden message details | active | extra rows in the message details menu: link targets behind text, bot button data, other video qualities, sender data center, restriction and fact-check notes, view-once state, file metadata, location records; off by default (2026-12-13) |
+| FE203 | profile insights | active | a profile menu item lists every profile photo with its date, data center, sizes and video avatar, which photo is personal or public, and the account flags and fields the server sends; off by default (2026-12-15) |
 | FE003 | keep removed chats | active | when a group or channel removes or bans you, the chat and its saved messages stay on the device to read. off by default - *inspired by HushTelegram* |
 | FE004 | self-destructing media | active | save view-once photos, videos, video notes and voice notes, keep secret-chat media and timed text playable |
 | FE005 | save user info | active | phone country, registration date, change log of name, username, bio and photo |
-| FE006 | read time | active | tap the time of your outgoing private message to see the saved read time, including while local history loads |
+| FE006 | read time | active | tap the time of your outgoing private message to see the saved read time, including while local history loads. optionally show an in-app alert when a private chat sends a new read receipt |
 | FE007 | presence logger | active | per-contact online and offline history with notifications |
 | FE008 | force relay calls | active | route calls through telegram servers to hide your ip |
 | FE009 | sign-up privacy | active | ask telegram not to tell contacts when you register a new number |
 | FE010 | hide account in system | active | removes entinyGram from android's system accounts list and stops creating it; contacts are not synced to the phone book while it is on. off by default - *inspired by Nagram* |
 | FE011 | chat preview buttons | active | open chat and close buttons in the press-and-hold chat preview menu |
 | FE012 | adblock & content filtering | active | hide sponsored messages, proxy sponsor chat and business bot banner |
-| FE013 | regex filters | active | regex rules spoiler or hide messages, including inline buttons, or cut matched fragments out of message text and captions (text cleaner), under "hide the clutter"; named rules with pattern validation and a live test on sample text; in hide mode the chat list preview shows the last unfiltered message instead of a blank one, and hidden posts no longer keep the chat unread |
+| FE013 | regex filters | active | regex rules spoiler or hide messages, including inline buttons, or cut matched fragments out of message text and captions (text cleaner), under "hide the clutter"; named rules with pattern validation and a live test on sample text; in hide mode the chat list preview shows the last unfiltered message instead of a blank one, and hidden posts no longer keep the chat unread; the message menu adds a picked word or phrase as a new rule or appends it to an existing one |
 | FE014 | hide last message preview | active | chat list previews show under a spoiler |
 | FE015 | ghost icons in chat list and headers | active | show ghost indicators for chats where activity is hidden, with separate options to hide them in the chat list and in headers; removed before: marked every chat covered by ghost mode; showed even when nothing was hidden (2026-11-30); restored (2026-12-05) |
 | FE016 | send without sound (ghost mode) | active | send silently while ghost mode is active; removed before: already in the send button menu (2026-11-30); restored (2026-12-05) |
@@ -192,9 +195,16 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE186 | merge my messages | active | text typed within 2 minutes of your own last message is added to it by editing, so others get one bubble; the send menu can send it separately. not in channels, bots, secret chats, replies or paid chats. off by default - *ported from [tele](https://github.com/gettele/android)* |
 | FE187 | save messages as a picture | active | select up to 50 messages and turn them into a picture over the chat wallpaper, then share it or save it to the gallery; album photos become separate bubbles. off by default - *idea from [tele](https://github.com/gettele/android)* |
 | FE189 | reply by swiping either way | active | swiping a message right replies too, instead of going back; off by default |
+| FE208 | advanced in-chat search | active | regex toggle with a per-message time limit, case-sensitive toggle, operators `from:` `type:` `ext:` `after:` `before:`, "exact phrases" and `-exclusions`, matching inside hidden link targets and document file names, and three new filter items (links, stickers, forwarded) - *tracks [HushTelegram#139](https://github.com/SysAdminDoc/HushTelegram/issues/139)* |
 | FE197 | shadow ban | active | hide messages from selected users, bots and channels across groups, comments and notifications without blocking them on Telegram, straight from the message menu, profile menu or the Shadow ban list; off by default |
 | FE198 | remove media metadata | active | remove location, camera and date tags from outgoing JPEG, PNG, WebP, MP4 and MOV copies, including files. off by default - *inspired by [wwgtr](https://github.com/wwgtr/android/commit/60cca95a907ec16d29ea56f97459c3193e37a8bc)* |
+| FE221 | smart long captions | active | type up to 65,536 characters for photos and videos. after delivery, excess text is sent as replies to the corresponding media. off by default |
+| FE222 | private call audio | active | save both sides of private calls as WAV in app-specific Music/Calls, off by default. Audio hook locations adapted from Novagramorg/android 91f34c1..e22c1f3 (azadevs) |
 | FE199 | phone number country | active | show a flag and localized country under visible profile numbers, or an anonymous label for +888. off by default - *ported from [wwgtr/android](https://github.com/wwgtr/android/commit/dc79146cf0c4a28b034aec5a21a2d95340ebb18d)* |
+| FE220 | call debug upload | active | stop the phone from sending call problem reports and call log files to telegram when its server asks for them after a call, on by default |
+| FE215 | media size on voice and kept self-destruct media | active | show the file size next to a voice message duration and on self-destruct media while keeping it is enabled. follows the show media size toggle. stickers and GIFs never show a size - *requested in [HushTelegram#169](https://github.com/SysAdminDoc/HushTelegram/issues/169)* |
+| FE216 | rich post forward parity | active | hide sender and hide caption now work on rich posts (sent as a copy, or just their media), and a single rich post can be edited in the rich editor before forwarding, both in Forward Pro and in the forward preview. free accounts are asked before the post is converted to text - *ported from [NagramXTurbo](https://github.com/temporaryna/NagramXTurbo/commit/5b2389d9ab831465a3451fa6102f5f0a7f6f2ff2) ([second commit](https://github.com/temporaryna/NagramXTurbo/commit/63f1bce40dd5d684e25406f18325c615dc2a177e))* |
+| FE217 | hidden accounts leave no trace | active | a passcode-hidden account no longer counts in the launcher badge, shows no widget content, creates no Android system account, no popups or group call invites, and drops its notification categories from system settings; it is not named in notification or call branding. logging in with its number or a passkey asks for its passcode instead of saying it is already logged in. showing the account again brings it all back - *from [Novagram](https://github.com/Novagramorg/android/commit/94fac298846464c05744db856b625ad3d8655094), requested in #110* |
 
 ### media, camera & player
 
@@ -206,10 +216,12 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE126 | square camera tile | active | the attach gallery camera takes one cell |
 | FE127 | attach menu hiding | active | hide the camera preview tile, the record button or any attach tab (gallery, camera, files, poll, location and more) from the attach menu, chosen in camera and sound settings |
 | FE128 | camera, player & gestures | active | mirrored front camera, original-quality video playback, tap-to-fullscreen gifs, music sleep timer, halved swipe distances, no pull-down-to-stories |
+| FE214 | play video files in the app | active | tapping a video sent as a file (mp4, m4v, mov, mkv, webm, 3gp) plays it in the built-in player while it downloads, instead of waiting for the full download and an external app; the download button still saves it; messages still sending and secret chat videos play from their local file once it exists; off by default (HushTelegram issue #121) |
 | FE178 | saved messages in the attach menu | active | the files tab of the attach menu lists your Saved Messages files, photos, videos and music, and sends the picked ones without the author |
 | FE179 | forced rotation in the media viewer | active | photos and videos follow the device rotation even when auto-rotate is off |
 | FE180 | 2k video sending | active | an extra 2K step in the video quality slider for videos larger than Full HD |
 | FE181 | private channel preview | active | an invite link opens the channel to read; Join keeps it, closing it leaves. admins see the join and the leave. idea from [HushTelegram](https://github.com/SysAdminDoc/HushTelegram) via [wbydc/TelegramPatches](https://github.com/wbydc/TelegramPatches), own implementation |
+| FE211 | transfer progress text | active | optional percentage and downloaded/total size under the download or upload circle on photos, videos and gifs; off by default (issue #168) |
 | FE177 | external media share | active | share photos, not-yet-downloaded media and protected media to other apps via Share, and save not-yet-downloaded photos to the gallery |
 | FE129 | legacy round-video recorder | removed | old camera engine for video messages; removed by Telegram 13.4.0 (2026-12-01) |
 | FE130 | download queue | removed | large files one at a time; caused download problems (2026-11-15) |
@@ -245,7 +257,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE147 | background service | active | optional always-on connection for on-time notifications, at a battery cost |
 | FE148 | notification fixes | active | topic settings stay scoped to their topic, in-app vibration switch takes effect, next and previous for voice messages in the media session |
 | FE149 | calls | active | rotate the call screen, keep the screen on by ignoring the proximity sensor |
-| FE209 | call recording | active | record 1:1 voice and video calls (m4a for audio, mp4 with a picture-in-picture when video is active) from a button on the call screen or automatically, and record group voice chats and live streams (with the picture of one video source) from a button in the top right row of their screen, notice to the other person in the chat, pause and resume from the REC capsule, automatic recording limited to private calls, voice chats and streams, all calls or chosen chats (picked in settings or with Record calls here in the chat list selection menu), optional Opus (.ogg) for audio-only recordings, an extra copy in a folder picked with the system folder picker, a notification with play, share and send to Saved Messages after a recording is saved, video quality and retention settings, recordings list with a player, off by default |
+| FE202 | call insights | active | a "Call details" item in the group call menu and a long press on the encryption key emojis of a private call open what the call screen hides: ids, dates, protocol, Telegram relay servers, every participant's record and call settings. the other person's address is always masked and relay credentials are never shown (2026-12-13) |
 | FE150 | audio | active | fix playback stuck on pause (miui and some dsps), no preloading or auto-play of the next track or voice message, remembered playback position for short videos and audio |
 
 ### proxy, plugins & performance
@@ -262,6 +274,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE158 | system emoji | active | draw emoji with the system font |
 | FE159 | quiet voice messages when locked | active | headset, car or lock screen controls cannot start voice or round messages on a locked phone - *inspired by HushTelegram* |
 | FE160 | cache management | active | stock storage chart per category, every category opens: archives, saved media browser, or a clear sheet |
+| FE204 | clear everything, keep the login | active | an item in the storage usage menu (three dots) restarts the app and deletes every internal file: cache, media, chat database, downloads, imported fonts and packs, saved deleted messages. the login keys of every account and the settings stay; secret chats are lost (2026-12-13) |
 | FE161 | stability & ui fixes | active | photo viewer close crash, topics panel flicker, interrupted theme switches recover, rtl truncation in the header |
 | FE162 | **push notifications** in optimized builds | active | **push notifications** in optimized builds |
 | FE163 | lock max refresh rate | removed | did not hold the high rate (2026-11-30) |
@@ -290,6 +303,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE190 | hide menu items | active | open the existing menu editors from Cleanup and manage automatically discovered profile, context, and popup actions without duplicate switches |
 | FE191 | classic channel button | active | restore Join and the direct notification toggle in the channel bottom bar, also used when all News entry points are hidden |
 | FE192 | spring animations | active | spring motion for navigation, menus, sheets, tabs, lists, switches, media viewers and the player. the Material 3 tab indicator adjusts its size and opacity independently when switching tabs |
+| FE209 | sender avatar in chat list | active | optional small avatar of the last sender before the preview text in group chats, under chat list appearance |
 
 ## inugram base
 
@@ -564,7 +578,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (532)
+### patches: entinyGram (531)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -1072,7 +1086,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E502 | stream-voice-messages | active | enable early playback for eligible voice messages in chats and shared audio |  |
 | E508 | automatic-menu-visibility | active | discover popup actions and share visibility controls with existing menu settings | issue #153 |
 | E503 | dialog-name-paint-crash | active | use the chat name layout's paint to avoid a crash during theme resource reloads |  |
-| E504 | dialogs-options-menu-order | active | build the chats options menu in the configured order and hide disabled items | GitHub #140 |
+| E504 | dialogs-options-menu-order | merged | build the chats options menu in the configured order and hide disabled items | GitHub #140, squashed into `dialogs/dialogs-menu-customization` (2026-12-16) |
 | E505 | ios-input-back-gesture | active | allow system back swipes beside both chat input styles when composing |  |
 | E506 | profile-channel-empty-preview | active | finish loading profile channel previews when the server returns no posts |  |
 | E507 | regex-channel-preview-history | active | find the latest unfiltered channel preview in local history | GitHub #154 |
@@ -1087,8 +1101,6 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E517 | allocate-folder-id-in-editor-account | active | allocate a new folder from the account that owns the editor | |
 | E518 | restore-chat-list-membership | active | list joined channels and returning chats, and sort sent messages by their confirmed time | |
 | E519 | hide-forum-topics | active | hide and restore local forum topics while preserving pinned order and topic pickers | |
-| E542 | call-recording | active | hook call audio, the live stream audio sink, video frames, the call screen and the voice chat screen so calls, voice chats and live streams can be recorded |  |
-| E543 | call-recording-chat-list | active | add Record calls here to the more menu of the chat list selection |  |
 | E520 | chat-glass-transitions | active | keep header buttons visible, fit long names during profile transitions and merge the recording panel as it reacts to speech | |
 | E521 | ios-message-menu-placement | active | align the message, actions and reactions when the menu changes size or scrolls | |
 | E522 | shared-spring-motion | active | apply the spring setting to shared animations, controls, gestures after release and media transitions | |
@@ -1107,7 +1119,19 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E535 | custom-feed-glass-fix | active | avoid synchronous glass invalidation recursion between ChatActivity and MainTabsActivity in the custom channel feed | |
 | E536 | external-engine-host-build-fixes | active | apply host.pro in library R8 release builds and fix custom-feed anchor and FragmentState visibility in MainTabsActivity | |
 | E537 | local-folders-pins-and-tabs | active | prevent sharing local folders, skip local pins when reordering server pins, keep tab badges clear of labels and guard the debug canvas action | |
+| E557 | full-wipe | active | add a clear-everything item to the storage usage menu | 2026-12-13 |
+| E544 | transfer-progress | active | draw the percentage and size label under the media transfer circle | |
+| E547 | play-video-files | active | let a tap on a not yet downloaded video file card reach the click handler | |
+| E558 | smart-long-captions | active | extend the chat gallery caption editor and reply with overflow after the server confirms delivery | |
+| E559 | private-call-audio | active | feed microphone and playout frames to a private call recorder | audio hook locations from Novagramorg/android 91f34c1..e22c1f3, rewritten for the standalone WebRTC module |
 | E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
+| E539 | sender-avatar-preview | active | draw a small sender avatar before the last message preview in group chat rows | |
+| E540 | closed-screen-leaks | active | release closed chats, dialog lists and profiles held by listeners, the photo viewer, navigation and thumbnail or link caches | |
+| E556 | disable-call-debug-upload | active | skip the call debug report and log file upload that the server requests after a call |  |
+| E548 | call-insights | active | add a call details item to the group call menu and open it with a long press on the private call key | 2026-12-13 |
+| E549 | voice-size | active | media size next to the voice message duration | |
+| E550 | rich-forward | active | forward rich posts as a copy, media only or an edited rich post | |
+| E551 | hidden-accounts-no-trace | active | hidden accounts stay out of the badge, widgets, system accounts, call invites and login prompts | |
 
 ### patches: inugram (549)
 

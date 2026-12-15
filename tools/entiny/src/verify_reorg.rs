@@ -27,7 +27,6 @@ impl Snapshot {
                 "patches",
                 "patches.toml",
                 "FEATURES.md",
-                "upstream-commit",
             ],
         )?;
         let dir = scratch.join(name);

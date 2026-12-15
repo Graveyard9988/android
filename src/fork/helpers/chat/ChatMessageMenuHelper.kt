@@ -20,6 +20,7 @@ import desu.inugram.helpers.WebAppHelper
 import desu.inugram.helpers.ai.AiComposeHelper
 import desu.inugram.helpers.ai.AiSummaryHelper
 import desu.inugram.helpers.archive.ArchiveChatHistory
+import desu.inugram.helpers.archive.DeletedMessagesHelper
 import desu.inugram.helpers.archive.EditHistoryHelper
 import desu.inugram.helpers.chat.ChatMessageMenuLayout.applyMessageMenuOrder
 import desu.inugram.helpers.media.MediaShareHelper
@@ -58,6 +59,7 @@ import org.telegram.messenger.Utilities
 import org.telegram.tgnet.TLRPC
 import org.telegram.ui.ActionBar.ActionBarMenuSubItem
 import org.telegram.ui.ActionBar.ActionBarPopupWindow
+import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.BasePermissionsActivity
 import org.telegram.ui.Cells.ChatMessageCell
@@ -135,6 +137,12 @@ internal object ChatMessageMenuHelper {
         if (selectedObject.id > 0 && ChatMessageMetadata.isBookmarkMenuEnabled()) {
             val marked = BookmarksHelper.isBookmarked(activity.currentAccount, dialogId, selectedObject.id)
             addOption(if (marked) R.string.InuBookmarkRemove else R.string.InuBookmarkAdd, ChatHelper.OPTION_BOOKMARK, R.drawable.msg_fave)
+        }
+
+        if (InuConfig.BURN_MESSAGE.value && selectedObject.isOut && selectedObject.id > 0 && !selectedObject.scheduled &&
+            selectedObjectGroup == null && !DialogObject.isEncryptedDialog(dialogId) && !DeletedMessagesHelper.isKept(selectedObject)
+        ) {
+            addOption(R.string.InuBurnMessage, ChatHelper.OPTION_BURN, R.drawable.msg_delete)
         }
 
         if (MessageMenuConfig.Item.LOCAL_EDIT in enabledItems) {
@@ -282,7 +290,7 @@ internal object ChatMessageMenuHelper {
             addOption(R.string.InuOneTimeMark, ChatHelper.OPTION_MARK_VIEWED, R.drawable.msg_seen)
         }
 
-        if (GhostHelper.shouldSuppressRead(activity.dialogId)) {
+        if (GhostHelper.shouldSuppressRead(activity.dialogId) && !DialogObject.isEncryptedDialog(activity.dialogId)) {
             addOption(R.string.InuMarkChatAsRead, ChatHelper.OPTION_MARK_AS_READ, R.drawable.msg_markread)
         }
 
@@ -494,6 +502,7 @@ internal object ChatMessageMenuHelper {
             ChatHelper.OPTION_LOCAL_EDIT -> LocalEditHelper.target(selectedObject, selectedObjectGroup)?.let { LocalEditHelper.edit(activity, it) }
 
             ChatHelper.OPTION_LOCAL_EDIT_RESET -> LocalEditHelper.target(selectedObject, selectedObjectGroup)?.let { LocalEditHelper.reset(activity, it) }
+            ChatHelper.OPTION_BURN -> burnMessage(activity, selectedObject)
 
             ChatHelper.OPTION_HIDE_MESSAGE -> {
                 val messages = selectedObjectGroup?.messages ?: listOf(selectedObject)
@@ -515,13 +524,7 @@ internal object ChatMessageMenuHelper {
                 WebAppHelper.openTlViewer(activity, selectedObject.currentEvent ?: selectedObject.messageOwner)
             }
 
-            ChatHelper.OPTION_ADD_FILTER -> {
-                val text = selectedObject.messageText?.toString()?.takeIf { it.isNotBlank() }
-                    ?: selectedObject.caption?.toString().orEmpty()
-                activity.presentFragment(
-                    desu.inugram.ui.settings.RegexFilterEditActivity(null, null, java.util.regex.Pattern.quote(text))
-                )
-            }
+            ChatHelper.OPTION_ADD_FILTER -> FilterFromMessageHelper.show(activity, selectedObject)
 
             ChatHelper.OPTION_FORWARD_NO_QUOTE -> forwardWithoutAuthor(activity, selectedObject, selectedObjectGroup)
 
@@ -595,11 +598,17 @@ internal object ChatMessageMenuHelper {
             }
 
             ChatHelper.OPTION_MARK_AS_READ -> {
-                GhostHelper.markDialogAsRead(activity.currentAccount, activity.dialogId, selectedObject.id)
-                BulletinFactory.of(activity).createSimpleBulletin(
-                    R.raw.contact_check,
-                    LocaleController.getString(R.string.InuMarkChatAsReadDone),
-                ).show()
+                if (GhostHelper.markDialogAsRead(activity.currentAccount, activity.dialogId, selectedObject.id)) {
+                    BulletinFactory.of(activity).createSimpleBulletin(
+                        R.raw.contact_check,
+                        LocaleController.getString(R.string.InuMarkChatAsReadDone),
+                    ).show()
+                } else {
+                    BulletinFactory.of(activity).createSimpleBulletin(
+                        R.raw.error,
+                        LocaleController.getString(R.string.InuMarkChatAsReadFailed),
+                    ).show()
+                }
             }
 
             ChatHelper.OPTION_EDIT_HISTORY -> {
@@ -1065,5 +1074,22 @@ internal object ChatMessageMenuHelper {
             else -> null
         }
         return if (name.isNullOrBlank()) "ID $peerId" else name
+    }
+
+    private fun burnMessage(activity: ChatActivity, message: MessageObject) {
+        val context = activity.parentActivity ?: return
+        AlertDialog.Builder(context, activity.resourceProvider)
+            .setTitle(LocaleController.getString(R.string.InuBurnMessage))
+            .setMessage(LocaleController.getString(R.string.InuBurnConfirm))
+            .setPositiveButton(LocaleController.getString(R.string.InuBurnDo)) { _, _ ->
+                val account = message.currentAccount
+                val dialogId = message.getDialogId()
+                desu.inugram.helpers.archive.BurnHelper.mark(account, dialogId, message.id)
+                DeletedMessagesHelper.markAsPreview(message)
+                MessagesController.getInstance(account).deleteMessages(arrayListOf(message.id), null, null, dialogId, activity.topicId.toInt(), true, 0)
+                BulletinFactory.of(activity).createSimpleBulletin(R.raw.ic_delete, LocaleController.getString(R.string.InuBurnDone)).show()
+            }
+            .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+            .show()
     }
 }

@@ -17,6 +17,7 @@ import desu.inugram.helpers.restrictions.RestrictedFeaturesHelper
 import desu.inugram.helpers.vibration.VibrationHelper
 import desu.inugram.ui.MessageEditorFragment
 import org.telegram.messenger.AccountInstance
+import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.ChatObject
 import org.telegram.messenger.DialogObject
@@ -28,6 +29,7 @@ import org.telegram.messenger.R
 import org.telegram.messenger.SendMessagesHelper
 import org.telegram.tgnet.SerializedData
 import org.telegram.tgnet.TLRPC
+import org.telegram.tgnet.tl.TL_iv
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ActionBar.Theme
@@ -37,6 +39,7 @@ import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.LayoutHelper
 import org.telegram.ui.Components.ShareAlert
 import org.telegram.ui.Components.URLSpanReplacement
+import org.telegram.ui.iv.RichEditor
 
 object ForwardProHelper {
     enum class Entry(val setting: InuConfig.BoolItem) {
@@ -62,6 +65,14 @@ object ForwardProHelper {
     @JvmStatic
     fun enabled(entry: Entry) = InuConfig.FORWARD_PRO_ENABLED.value && entry.setting.value
 
+    // entiny: the stock shared media hook passes a fixed false, so its No-Quote entry raises this flag around the call
+    @JvmField
+    var hideAuthorNext = false
+
+    // entiny: counts opened sheets, so a caller can tell whether its forward went to the sheet or to the classic picker
+    @JvmField
+    var openCount = 0
+
     @JvmStatic
     fun open(
         owner: BaseFragment,
@@ -70,6 +81,8 @@ object ForwardProHelper {
         hideAuthor: Boolean,
         onSend: Runnable?,
     ): Boolean {
+        val hide = hideAuthor || hideAuthorNext
+        hideAuthorNext = false
         if (!enabled(entry) || messages.isEmpty()) return false
         val controller = owner.messagesController
         val context = owner.context ?: return false
@@ -81,12 +94,14 @@ object ForwardProHelper {
         val units = messages.sortedWith(compareBy<MessageObject>({ it.messageOwner.date }, { it.dialogId }, { it.id }))
             .groupBy { Triple(it.dialogId, it.groupId, if (it.groupId == 0L) it.id else 0) }
         val ordered = ArrayList(units.values.flatten())
-        val state = Sheet(owner, ordered, hideAuthor, onSend)
+        val state = Sheet(owner, ordered, hide, onSend)
         val alert = ShareAlert(
             context, owner as? ChatActivity, ordered, null, null, false,
             null, null, false, false, false, null, owner.resourceProvider, state,
         )
-        return owner.showDialog(alert) != null
+        val shown = owner.showDialog(alert) != null
+        if (shown) openCount++
+        return shown
     }
 
     class Sheet(
@@ -105,7 +120,10 @@ object ForwardProHelper {
         private var stripLinks = false
         private var refreshEditButton: (() -> Unit)? = null
         private val controller get() = owner.messagesController
-        private val canEdit = messages.any { editable(it) }
+        // entiny: a single rich post has no text to edit, so it opens the rich editor and goes out as a copy
+        private val richSource = messages.singleOrNull()?.takeIf { it.messageOwner?.rich_message != null }
+        private var richEdit: TL_iv.RichMessage? = null
+        private val canEdit = richSource != null || messages.any { editable(it) }
         private val hasButtons =
             InuConfig.FORWARD_PRO_SENDER.value || InuConfig.FORWARD_PRO_CAPTION.value ||
             InuConfig.FORWARD_PRO_LINKS.value || InuConfig.FORWARD_PRO_SILENT.value ||
@@ -191,7 +209,7 @@ object ForwardProHelper {
             }
             button(InuConfig.FORWARD_PRO_SENDER.value, R.string.InuForwardProSender, R.drawable.msg_contact, { hideAuthor }) { hideAuthor = !hideAuthor }
             button(InuConfig.FORWARD_PRO_CAPTION.value, R.string.InuForwardProCaption, R.drawable.msg_photos, { hideCaption }) { hideCaption = !hideCaption }
-            refreshEditButton = button(InuConfig.FORWARD_PRO_EDIT.value && canEdit, R.string.InuForwardProEdit, R.drawable.msg_edit, { edits.isNotEmpty() }) { edit(alert) }
+            refreshEditButton = button(InuConfig.FORWARD_PRO_EDIT.value && canEdit, R.string.InuForwardProEdit, R.drawable.msg_edit, { edits.isNotEmpty() || richEdit != null }) { edit(alert) }
             button(InuConfig.FORWARD_PRO_LINKS.value, R.string.InuForwardProLinks, R.drawable.msg_link, { stripLinks }) { stripLinks = !stripLinks }
             button(InuConfig.FORWARD_PRO_SILENT.value, R.string.InuForwardProSilent, R.drawable.msg_mute, { silent }) { silent = !silent }
             return controls
@@ -232,7 +250,35 @@ object ForwardProHelper {
             if (InuConfig.FORWARD_PRO_HAPTICS.value && !VibrationHelper.blocked()) view.performHapticFeedback(effect)
         }
 
+        private fun editRich(alert: ShareAlert, source: MessageObject) {
+            val fragment = RichEditor(richEdit ?: source.messageOwner.rich_message)
+                .setChatActivity(owner as? ChatActivity)
+                .setForwardCopyResult { result ->
+                    richEdit = result
+                    refreshEditButton?.invoke()
+                }
+                .setOnEditorClosed {
+                    AndroidUtilities.runOnUIThread {
+                        if (InuHooks.isCurrentSlot(account, generation) && InuConfig.FORWARD_PRO_ENABLED.value &&
+                            owner.isLastFragment && owner.parentActivity != null && owner.visibleDialog == null && !alert.isDismissed()) {
+                            owner.setVisibleDialog(alert)
+                            alert.show()
+                        } else {
+                            alert.dismiss()
+                        }
+                    }
+                }
+            fragment.setCurrentAccount(account)
+            owner.setVisibleDialog(null)
+            alert.hide()
+            if (!owner.presentFragment(fragment)) {
+                owner.setVisibleDialog(alert)
+                alert.show()
+            }
+        }
+
         private fun edit(alert: ShareAlert) {
+            richSource?.let { return editRich(alert, it) }
             val items = messages.mapIndexedNotNull { index, message ->
                 if (!editable(message)) return@mapIndexedNotNull null
                 val original = editorText(message)
@@ -271,6 +317,14 @@ object ForwardProHelper {
             if (!InuHooks.isCurrentSlot(account, generation) || !InuConfig.FORWARD_PRO_ENABLED.value) return null
             val note = comment?.let { readContent(it) }
             val preparedNote = if (stripLinks && note != null) withoutLinks(note) ?: return invalid() else note
+            val richEdited = richSource?.let { source -> richEdit?.takeUnless { hideCaption && RichCopyHelper.hasRichMedia(source) } }
+            if (richSource != null && richEdited != null) {
+                if (stripLinks) return invalid()
+                return Payload(
+                    account, generation, listOf(Batch(arrayListOf(richSource), false, richEdited)), hideAuthor || hideCaption, hideCaption, owner,
+                    preparedNote?.takeIf { it.text.isNotBlank() }, !stripLinks,
+                )
+            }
             val batches = ArrayList<Batch>()
             var index = 0
             while (index < messages.size) {
@@ -338,7 +392,7 @@ object ForwardProHelper {
         }
     }
 
-    class Batch(val messages: ArrayList<MessageObject>, val copy: Boolean)
+    class Batch(val messages: ArrayList<MessageObject>, val copy: Boolean, val rich: TL_iv.RichMessage? = null)
 
     class CopyList(source: Collection<MessageObject>) : ArrayList<MessageObject>(source)
 
@@ -383,6 +437,11 @@ object ForwardProHelper {
         ): Int {
             val sender = SendMessagesHelper.getInstance(account)
             for (batch in batches) {
+                val rich = batch.rich
+                if (rich != null) {
+                    RichCopyHelper.sendEdited(account, rich, batch.messages[0], did, topic, notify, scheduleDate, mono)
+                    continue
+                }
                 val outgoing = if (batch.copy) CopyList(batch.messages) else batch.messages
                 val result = sender.sendMessage(outgoing, did, hideAuthor, hideCaption, notify, scheduleDate, repeat, topic, timestamp, stars, mono, null)
                 if (result != 0) return result

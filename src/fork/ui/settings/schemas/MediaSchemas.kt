@@ -1,9 +1,9 @@
 package desu.inugram.ui.settings.schemas
 
-import desu.inugram.callrec.CallRecordingSettingsActivity
 import android.os.Build
 import desu.inugram.InuConfig
 import desu.inugram.ui.settings.*
+import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 
 internal object MediaSchemas {
@@ -19,9 +19,11 @@ internal object MediaSchemas {
     val MEDIA_PHOTOS_VIDEO = schema("media-photos-video", R.string.InuMediaPhotosVideo, R.drawable.msg_photos, R.string.InuMediaAndCalls) {
         section(R.string.InuSettingsSectionSending) {
             toggle(InuConfig.CLEAN_MEDIA_METADATA, R.string.InuCleanMediaMetadata, R.string.InuCleanMediaMetadataInfo)
+            toggle(InuConfig.PLAY_VIDEO_FILES, R.string.InuPlayVideoFiles, R.string.InuPlayVideoFilesInfo)
             toggle(InuConfig.ALWAYS_SEND_VIDEOS_HD, R.string.InuAlwaysSendVideosHd, R.string.InuAlwaysSendVideosHdInfo)
             toggle(InuConfig.SEND_VIDEO_2K, R.string.InuSendVideo2k, R.string.InuSendVideo2kInfo)
             toggle(InuConfig.SEND_MP4_DOCUMENT_AS_VIDEO, R.string.InuSendMp4DocumentAsVideo, R.string.InuSendMp4DocumentAsVideoInfo)
+            toggle(InuConfig.SMART_LONG_CAPTIONS, R.string.InuLongCaptions, R.string.InuLongCaptionsInfo)
         }
         section(R.string.InuMediaVideoGif) {
             toggle(InuConfig.GIF_SEEKBAR, R.string.InuGifSeekbar, R.string.InuGifSeekbarInfo)
@@ -37,6 +39,10 @@ internal object MediaSchemas {
         }
         section(R.string.InuCategoryAppearance) {
             toggle(InuConfig.VIEWER_FORCE_ROTATION, R.string.InuViewerForceRotation, R.string.InuViewerForceRotationInfo)
+            toggle(
+                InuConfig.TRANSFER_PROGRESS_TEXT, R.string.InuTransferProgressText, R.string.InuTransferProgressTextInfo,
+                onChange = { _, _ -> NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.reloadInterface) },
+            )
             toggle(
                 InuConfig.HDR_IMAGES, R.string.InuHdrImages, R.string.InuHdrImagesInfo,
                 visible = { Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE },
@@ -72,8 +78,10 @@ internal object MediaSchemas {
             toggle(InuConfig.HD_BLUETOOTH_CALL_AUDIO, R.string.InuHdBluetoothCallAudio, R.string.InuHdBluetoothCallAudioInfo)
             toggle(InuConfig.CALL_ROTATION, R.string.InuCallRotation, R.string.InuCallRotationInfo)
             toggle(InuConfig.DISABLE_CALL_PROXIMITY, R.string.InuDisableCallProximity, R.string.InuDisableCallProximityInfo)
+            toggle(InuConfig.DISABLE_CALL_DEBUG_UPLOAD, R.string.InuDisableCallDebugUpload, R.string.InuDisableCallDebugUploadInfo)
+            toggle(InuConfig.PRIVATE_CALL_AUDIO, R.string.InuPrivateCallAudio, R.string.InuPrivateCallAudioInfo)
             toggle(InuConfig.DISABLE_CALL_RATING, R.string.InuDisableCallRating, R.string.InuDisableCallRatingInfo)
-            link(R.string.InuCallRecording, R.drawable.entiny_phone, slug = "call-recording-open") { CallRecordingSettingsActivity() }
+            toggle(InuConfig.CALL_INSIGHTS, R.string.InuCallInfo, R.string.InuCallInfoSettingInfo)
         }
     }
 }

@@ -9,8 +9,8 @@ description: Add, move, or retire an entinyGram settings toggle or page. Covers 
 
 | piece | where | role |
 | --- | --- | --- |
-| config item | `src/fork/InuConfig.kt` | the stored value: `BoolItem`, `IntItem`, `StringItem`, `StringSetItem` |
-| page schema | `src/fork/ui/settings/Schemas.kt` | the layout DSL: `schema(slug, titleRes, iconRes) { section(...) { toggle(...) } }` |
+| config item | `src/fork/InuConfig.kt` | the stored value: `flag()` (a `BoolItem`), `IntItem`, `StringItem`, `StringSetItem`. default-on flags are listed in `InuDefaults.kt` |
+| page schema | `src/fork/ui/settings/schemas/*.kt` | the layout DSL: `schema(slug, titleRes, iconRes) { section(...) { toggle(...) } }` |
 | settings page | `*SettingsActivity` extending `SettingsPageActivity` | pages that are not schema-driven |
 | search and deeplinks | `src/fork/SearchRegistry.kt`, `src/fork/ui/settings/Schemas.kt` | `pages` list, `entries`, slugs in the registry; `LEGACY_ENTRY_SLUGS`, `LEGACY_PAGE_SLUGS` in `Schemas.kt` |
 | strings | `src/res/values*/strings_inu.xml` | `Inu*` titles, `*Info` subtitles |
@@ -20,10 +20,10 @@ description: Add, move, or retire an entinyGram settings toggle or page. Covers 
 1. declare the item in `InuConfig`:
 
 ```kotlin
-@JvmField val HIDE_STORIES = BoolItem("hide_stories", false)
+@JvmField val HIDE_STORIES = flag("hide_stories")
 ```
 
-2. add it to a `section` in `Schemas.kt`:
+2. add it to a `section` in the matching file of `schemas/`:
 
 ```kotlin
 toggle(InuConfig.HIDE_STORIES, R.string.InuHideStories, R.string.InuHideStoriesInfo)
@@ -52,7 +52,7 @@ toggle(InuConfig.HIDE_STORIES, R.string.InuHideStories, R.string.InuHideStoriesI
 
 ## remove a setting
 
-1. remove the item from `InuConfig` and its row from `Schemas.kt`. Startup drops keys without a registered setting or a state entry in `ConfigSanitizer`. Backup import skips unregistered keys.
+1. remove the item from `InuConfig`, its key from `InuDefaults` and its row from `schemas/`. Startup drops keys without a registered setting or a state entry in `ConfigSanitizer`. Backup import skips unregistered keys.
 2. remove its strings from every locale (`cargo entiny checker` reports dead strings).
 3. if the slug was public, keep a `LEGACY_*` alias.
 4. in `FEATURES.md` set the matching row to `removed` with the reason and the date.

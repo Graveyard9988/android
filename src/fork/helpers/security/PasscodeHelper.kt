@@ -2,14 +2,22 @@ package desu.inugram.helpers.security
 
 import desu.inugram.helpers.InuPrefs
 import android.content.Intent
+import android.text.InputType
+import android.widget.EditText
 import android.util.Base64
 import androidx.core.content.edit
 import desu.inugram.ui.settings.PasscodeSettingsActivity
 import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.ContactsController
+import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.MessagesController
+import org.telegram.messenger.NotificationsController
+import org.telegram.messenger.R
 import org.telegram.messenger.SharedConfig
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.Utilities
+import org.telegram.ui.ActionBar.AlertDialog
+import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.LaunchActivity
 import org.telegram.ui.PasscodeActivity
 
@@ -66,12 +74,14 @@ object PasscodeHelper {
 
     @JvmStatic
     fun removeForAccount(account: Int) {
+        val wasHidden = isAccountHiddenByPasscode(account)
         prefs.edit {
             remove("passcodeHash$account")
             remove("passcodeSalt$account")
             remove("hide$account")
             remove("allowPanic$account")
         }
+        if (wasHidden) onHiddenChanged(account, false)
     }
 
     @JvmStatic
@@ -102,6 +112,51 @@ object PasscodeHelper {
 
     fun setAccountHidden(account: Int, hide: Boolean) {
         prefs.edit { putBoolean("hide$account", hide) }
+        onHiddenChanged(account, hide)
+    }
+
+    // entiny: a hidden account leaves no notification groups, badge count or system account behind, and they come back when it is shown
+    private fun onHiddenChanged(account: Int, hidden: Boolean) {
+        if (!UserConfig.getInstance(account).isClientActivated) return
+        NotificationsController.getInstance(account).inu_onHiddenChanged(hidden)
+        ContactsController.getInstance(account).checkAppAccount()
+    }
+
+    /** accounts a picker or a notification may name */
+    @JvmStatic
+    fun listedAccountCount(): Int =
+        (0 until UserConfig.MAX_ACCOUNT_COUNT).count { UserConfig.getInstance(it).isClientActivated && !isAccountHidden(it) }
+
+    /** a login that matches a hidden account asks for its passcode instead of naming it as logged in */
+    @JvmStatic
+    fun openFromLogin(fragment: BaseFragment, account: Int): Boolean {
+        if (!isAccountHiddenByPasscode(account) || account == UserConfig.selectedAccount) return false
+        val activity = fragment.parentActivity as? LaunchActivity ?: return false
+        val input = EditText(activity).apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            setSingleLine()
+        }
+        val dialog = AlertDialog.Builder(activity)
+            .setTitle(getString(R.string.EnterYourPasscode))
+            .setView(input)
+            .setPositiveButton(getString(R.string.OK)) { _, _ ->
+                if (verify(account, input.text.toString())) {
+                    activity.switchToAccount(account, true)
+                    fragment.finishFragment()
+                } else {
+                    fragment.showDialog(
+                        AlertDialog.Builder(activity)
+                            .setTitle(getString(R.string.AppName))
+                            .setMessage(getString(R.string.AccountAlreadyLoggedIn))
+                            .setPositiveButton(getString(R.string.OK), null)
+                            .create()
+                    )
+                }
+            }
+            .setNegativeButton(getString(R.string.Cancel), null)
+            .create()
+        fragment.showDialog(dialog)
+        return true
     }
 
     fun isAccountAllowPanic(account: Int): Boolean = prefs.getBoolean("allowPanic$account", true)

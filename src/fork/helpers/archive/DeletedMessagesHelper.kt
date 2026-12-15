@@ -35,6 +35,7 @@ object DeletedMessagesHelper {
     @JvmStatic
     fun shouldArchive(account: Int, dialogId: Long, message: TLRPC.Message?): Boolean {
         if (message == null || !hasValidId(dialogId, message.id)) return false
+        if (BurnHelper.isBurned(account, dialogId, message.id)) return hasPreservableData(message.message, message)
         if (!isSaveDeletedEnabled()) return false
         if (!hasPreservableData(message.message, message)) return false
         if (!shouldSaveForDialog(account, dialogId, message)) return false
@@ -53,9 +54,9 @@ object DeletedMessagesHelper {
     // entiny: with save-deleted on the row stays in messages_v2; this decision keeps or drops it
     @JvmStatic
     fun filterInChat(account: Int, dialogId: Long, ids: ArrayList<Int>, userInitiated: Boolean, lookup: (Int) -> MessageObject?): ArrayList<Int>? {
-        if (ids.isEmpty() || !userInitiated && !isSaveDeletedEnabled()) return null
+        if (ids.isEmpty() || !userInitiated && !isSaveDeletedEnabled() && !BurnHelper.anyBurned(account, dialogId, ids)) return null
         if (userInitiated) {
-            synchronized(ArchiveCache.cacheLock) { for (id in ids) ArchiveCache.forgetKept(account, dialogId, id) }
+            synchronized(ArchiveCache.cacheLock) { for (id in ids) { ArchiveCache.forgetKept(account, dialogId, id); BurnHelper.forget(account, dialogId, id) } }
             return null
         }
         ArchiveCache.ensureAccountLoaded(account)
@@ -81,6 +82,7 @@ object DeletedMessagesHelper {
 
     @JvmStatic
     fun isKept(account: Int, dialogId: Long, msgId: Int): Boolean {
+        if (BurnHelper.isBurned(account, dialogId, msgId)) return true
         if (!isSaveDeletedEnabled() && !InuConfig.SAVE_TIMED_MESSAGES.value && !InuConfig.SAVE_SELF_DESTRUCT_TEXT.value) return false
         ArchiveCache.ensureAccountLoaded(account)
         return ArchiveCache.isKept(account, dialogId, msgId)
@@ -103,6 +105,7 @@ object DeletedMessagesHelper {
         for (i in previews.indices) {
             if (previews[i].get() === msg) return true
         }
+        if (BurnHelper.isBurned(msg.currentAccount, msg.getDialogId(), msg.id)) return true
         if (!isSaveDeletedEnabled()) return false
         if (EditHistoryHelper.isHistoryPreview(msg)) return false
         return isKept(msg.currentAccount, msg.getDialogId(), msg.id)

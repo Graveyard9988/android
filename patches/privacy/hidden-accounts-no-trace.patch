@@ -1,0 +1,192 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ChatsWidgetService.java b/TMessagesProj/src/main/java/org/telegram/messenger/ChatsWidgetService.java
+index 5c6640a3da..cbe838710e 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/ChatsWidgetService.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/ChatsWidgetService.java
+@@ -384,7 +384,7 @@ class ChatsRemoteViewsFactory implements RemoteViewsService.RemoteViewsFactory {
+     public void onDataSetChanged() {
+         dids.clear();
+         messageObjects.clear();
+-        if (accountInstance == null || !accountInstance.getUserConfig().isClientActivated()) {
++        if (accountInstance == null || !accountInstance.getUserConfig().isClientActivated() || desu.inugram.helpers.security.PasscodeHelper.isAccountHidden(accountInstance.getCurrentAccount())) {
+             return;
+         }
+         ArrayList<TLRPC.User> users = new ArrayList<>();
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ContactsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/ContactsController.java
+index 0090206d44..d123cd4fdd 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/ContactsController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/ContactsController.java
+@@ -401,7 +401,7 @@ public class ContactsController extends BaseController {
+                     boolean found = false;
+                     for (int b = 0; b < UserConfig.MAX_ACCOUNT_COUNT; b++) {
+                         TLRPC.User user = UserConfig.getInstance(b).getCurrentUser();
+-                        if (user != null) {
++                        if (user != null && !desu.inugram.helpers.security.SystemAccountHelper.isHidden(b)) {
+                             if (acc.name.equals("" + user.id)) {
+                                 if (b == currentAccount) {
+                                     systemAccount = acc;
+@@ -425,7 +425,7 @@ public class ContactsController extends BaseController {
+             }
+             if (getUserConfig().isClientActivated()) {
+                 readContacts();
+-                if (systemAccount == null) {
++                if (systemAccount == null && !desu.inugram.helpers.security.SystemAccountHelper.isHidden(currentAccount)) {
+                     try {
+                         systemAccount = new Account("" + getUserConfig().getClientUserId(), "ua.entaytion.entinygram");
+                         am.addAccountExplicitly(systemAccount, "", null);
+@@ -447,7 +447,7 @@ public class ContactsController extends BaseController {
+                 boolean found = false;
+                 for (int b = 0; b < UserConfig.MAX_ACCOUNT_COUNT; b++) {
+                     TLRPC.User user = UserConfig.getInstance(b).getCurrentUser();
+-                    if (user != null) {
++                    if (user != null && !desu.inugram.helpers.security.SystemAccountHelper.isHidden(b)) {
+                         if (acc.name.equals("" + user.id)) {
+                             found = true;
+                             break;
+@@ -536,7 +536,7 @@ public class ContactsController extends BaseController {
+                     }
+                     try {
+                         systemAccount = new Account("" + getUserConfig().getClientUserId(), "ua.entaytion.entinygram");
+-                        if (desu.inugram.helpers.security.SystemAccountHelper.isHidden()) systemAccount = null; else am.addAccountExplicitly(systemAccount, "", null);
++                        if (desu.inugram.helpers.security.SystemAccountHelper.isHidden(currentAccount)) systemAccount = null; else am.addAccountExplicitly(systemAccount, "", null);
+                     } catch (Exception ignore) {
+ 
+                     }
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ContactsWidgetService.java b/TMessagesProj/src/main/java/org/telegram/messenger/ContactsWidgetService.java
+index f6036b3b4c..875f1ffb56 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/ContactsWidgetService.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/ContactsWidgetService.java
+@@ -230,7 +230,7 @@ class ContactsRemoteViewsFactory implements RemoteViewsService.RemoteViewsFactor
+ 
+     public void onDataSetChanged() {
+         dids.clear();
+-        if (accountInstance == null || !accountInstance.getUserConfig().isClientActivated()) {
++        if (accountInstance == null || !accountInstance.getUserConfig().isClientActivated() || desu.inugram.helpers.security.PasscodeHelper.isAccountHidden(accountInstance.getCurrentAccount())) {
+             return;
+         }
+         ArrayList<TLRPC.User> users = new ArrayList<>();
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FeedWidgetService.java b/TMessagesProj/src/main/java/org/telegram/messenger/FeedWidgetService.java
+index 81fa663549..8fb8a84972 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/FeedWidgetService.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/FeedWidgetService.java
+@@ -136,7 +136,7 @@ class FeedRemoteViewsFactory implements RemoteViewsService.RemoteViewsFactory, N
+     }
+ 
+     public void onDataSetChanged() {
+-        if (accountInstance == null || !accountInstance.getUserConfig().isClientActivated()) {
++        if (accountInstance == null || !accountInstance.getUserConfig().isClientActivated() || desu.inugram.helpers.security.PasscodeHelper.isAccountHidden(accountInstance.getCurrentAccount())) {
+             messages.clear();
+             return;
+         }
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
+index a242b30996..fe54dcd576 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
+@@ -215,6 +215,9 @@ public class NotificationsController extends BaseController implements Notificat
+ 
+         notificationManager = NotificationManagerCompat.from(ApplicationLoader.applicationContext);
+         systemNotificationManager = (NotificationManager) ApplicationLoader.applicationContext.getSystemService(Context.NOTIFICATION_SERVICE);
++        if (desu.inugram.helpers.security.PasscodeHelper.isAccountHidden(currentAccount)) {
++            notificationsQueue.postRunnable(this::deleteChannelGroups);
++        }
+ 
+         try {
+             audioManager = (AudioManager) ApplicationLoader.applicationContext.getSystemService(Context.AUDIO_SERVICE);
+@@ -1421,7 +1424,7 @@ public class NotificationsController extends BaseController implements Notificat
+                 notifyCheck = isLast;
+             }
+ 
+-            if (!popupArrayAdd.isEmpty() && !AndroidUtilities.needShowPasscode() && !SharedConfig.isWaitingForPasscodeEnter && !desu.inugram.InuConfig.STREAMER_MODE.getValue()) {
++            if (!popupArrayAdd.isEmpty() && !desu.inugram.helpers.security.PasscodeHelper.isAccountHidden(currentAccount) && !AndroidUtilities.needShowPasscode() && !SharedConfig.isWaitingForPasscodeEnter && !desu.inugram.InuConfig.STREAMER_MODE.getValue()) {
+                 int popupFinal = popup;
+                 AndroidUtilities.runOnUIThread(() -> {
+                     popupMessages.addAll(0, popupArrayAdd);
+@@ -1885,7 +1888,7 @@ public class NotificationsController extends BaseController implements Notificat
+     private int getTotalAllUnreadCount() {
+         int count = 0;
+         for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+-            if (!UserConfig.getInstance(a).isClientActivated()) {
++            if (!UserConfig.getInstance(a).isClientActivated() || desu.inugram.helpers.security.PasscodeHelper.isAccountHidden(a)) {
+                 continue;
+             }
+             if (!SharedConfig.showNotificationsForAllAccounts && UserConfig.selectedAccount != a) {
+@@ -1948,6 +1951,30 @@ public class NotificationsController extends BaseController implements Notificat
+         return count;
+     }
+ 
++    public void inu_onHiddenChanged(boolean hidden) {
++        notificationsQueue.postRunnable(() -> {
++            if (hidden) {
++                dismissNotification();
++                deleteChannelGroups();
++            }
++            setBadge(getTotalAllUnreadCount());
++        });
++    }
++
++    private void deleteChannelGroups() {
++        channelGroupsCreated = false;
++        if (Build.VERSION.SDK_INT < 26) {
++            return;
++        }
++        try {
++            for (String group : new String[]{"channels", "groups", "private", "stories", "reactions", "other"}) {
++                systemNotificationManager.deleteNotificationChannelGroup(group + currentAccount);
++            }
++        } catch (Exception e) {
++            FileLog.e(e);
++        }
++    }
++
+     public void updateBadge() {
+         notificationsQueue.postRunnable(() -> setBadge(getTotalAllUnreadCount()));
+     }
+@@ -4682,7 +4709,7 @@ public class NotificationsController extends BaseController implements Notificat
+ 
+             String detailText;
+             if (allowSummary) {
+-                if (UserConfig.getActivatedAccountsCount() > 1) {
++                if (desu.inugram.helpers.security.PasscodeHelper.listedAccountCount() > 1) {
+                     if (pushDialogs.size() == 1) {
+                         detailText = UserObject.getFirstName(getUserConfig().getCurrentUser());
+                     } else {
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPGroupNotification.java b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPGroupNotification.java
+index c2775dad12..503cf93c36 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPGroupNotification.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPGroupNotification.java
+@@ -144,7 +144,7 @@ public class VoIPGroupNotification {
+             }
+             return;
+         }
+-        if (MessagesController.getInstance(account).config.callRequestsDisabled.get()) return;
++        if (MessagesController.getInstance(account).config.callRequestsDisabled.get() || desu.inugram.helpers.security.PasscodeHelper.isAccountHidden(account)) return;
+         if (ignoreCalls != null && ignoreCalls.contains(msg_id))
+             return;
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
+index f85b9538b8..f0fc4d4f27 100755
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
+@@ -5652,7 +5652,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+ 			RemoteViews customView = new RemoteViews(getPackageName(), LocaleController.isRTL ? R.layout.call_notification_rtl : R.layout.call_notification);
+ 			customView.setTextViewText(R.id.name, name);
+ 			customView.setViewVisibility(R.id.subtitle, View.GONE);
+-			if (UserConfig.getActivatedAccountsCount() > 1) {
++			if (desu.inugram.helpers.security.PasscodeHelper.listedAccountCount() > 1) {
+ 				TLRPC.User self = UserConfig.getInstance(currentAccount).getCurrentUser();
+ 				customView.setTextViewText(R.id.title, video ? LocaleController.formatString("VoipInVideoCallBrandingWithName", R.string.VoipInVideoCallBrandingWithName, ContactsController.formatName(self.first_name, self.last_name)) : LocaleController.formatString("VoipInCallBrandingWithName", R.string.VoipInCallBrandingWithName, ContactsController.formatName(self.first_name, self.last_name)));
+ 			} else {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
+index 765b8ae858..b8363c53cf 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
+@@ -2983,6 +2983,10 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+                         String userPhone = userConfig.getCurrentUser().phone;
+                         if (PhoneNumberUtils.compare(phone, userPhone) && ConnectionsManager.getInstance(a).isTestBackend() == testBackend) {
+                             final int num = a;
++                            if (desu.inugram.helpers.security.PasscodeHelper.openFromLogin(LoginActivity.this, num)) {
++                                needHideProgress(false);
++                                return;
++                            }
+                             AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+                             builder.setTitle(getString(R.string.AppName));
+                             builder.setMessage(getString("AccountAlreadyLoggedIn", R.string.AccountAlreadyLoggedIn));

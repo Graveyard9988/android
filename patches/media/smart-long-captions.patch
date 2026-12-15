@@ -1,0 +1,175 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+index b9ab9a4480..be8b0033cc 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+@@ -4518,7 +4518,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+         if (desu.inugram.helpers.chat.MergeMessagesHelper.intercept(currentAccount, sendMessageParams)) return;
+         String message = sendMessageParams.message;
+         sendMessageParams.scheduleDate = desu.inugram.helpers.security.GhostScheduleHelper.paramsDate(currentAccount, sendMessageParams);
+-        String caption = sendMessageParams.caption;
++        final desu.inugram.helpers.chat.LongCaptions.Plan inu_captionPlan = desu.inugram.helpers.chat.LongCaptions.prepare(currentAccount, sendMessageParams);
++        String caption = inu_captionPlan == null ? sendMessageParams.caption : inu_captionPlan.getFirst().getText();
+         TLRPC.MessageMedia location = sendMessageParams.location;
+         TLRPC.TL_photo photo = sendMessageParams.photo;
+         VideoEditedInfo videoEditedInfo = sendMessageParams.videoEditedInfo;
+@@ -4536,7 +4537,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+         TLRPC.TL_messageMediaWebPage mediaWebPage = sendMessageParams.mediaWebPage;
+         boolean searchLinks = sendMessageParams.searchLinks;
+         MessageObject retryMessageObject = sendMessageParams.retryMessageObject;
+-        ArrayList<TLRPC.MessageEntity> entities = desu.inugram.helpers.chat.LocalCustomEmojiHelper.replaceCustomEmojis(currentAccount, peer, sendMessageParams.entities);
++        ArrayList<TLRPC.MessageEntity> entities = desu.inugram.helpers.chat.LocalCustomEmojiHelper.replaceCustomEmojis(currentAccount, peer, inu_captionPlan == null ? sendMessageParams.entities : inu_captionPlan.getFirst().getEntities());
+         TLRPC.ReplyMarkup replyMarkup = sendMessageParams.replyMarkup;
+         HashMap<String, String> params = sendMessageParams.params;
+         boolean notify = sendMessageParams.notify;
+@@ -5422,6 +5423,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                 reply = null;
+             }
+             newMsgObj = new MessageObject(currentAccount, newMsg, reply, true, true);
++            desu.inugram.helpers.chat.LongCaptions.track(newMsg, inu_captionPlan);
+             newMsgObj.sendAnimationData = sendAnimationData;
+             newMsgObj.wasJustSent = true;
+             newMsgObj.sentHighQuality = sendMessageParams.sendingHighQuality;
+@@ -8091,6 +8093,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                             newMsgObj.errorAllowedPriceStars = 0;
+                             newMsgObj.errorNewPriceStars = 0;
+                             getNotificationCenter().postNotificationName(NotificationCenter.messageReceivedByServer, oldId, newMsgObj.id, newMsgObj, newMsgObj.dialog_id, grouped_id, existFlags, currentSchedule);
++                            if (!currentSchedule) desu.inugram.helpers.chat.LongCaptions.delivered(currentAccount, newMsgObj);
+                             getNotificationCenter().postNotificationName(NotificationCenter.messageReceivedByServer2, oldId, newMsgObj.id, newMsgObj, newMsgObj.dialog_id, grouped_id, existFlags, currentSchedule);
+                             getMessagesStorage().getStorageQueue().postRunnable(() -> {
+                                 int mode = finalCurrentSchedule ? ChatActivity.MODE_SCHEDULED : 0;
+@@ -8654,6 +8657,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                                 });
+                             } else {
+                                 getNotificationCenter().postNotificationName(NotificationCenter.messageReceivedByServer, oldId, newMsgObj.id, newMsgObj, newMsgObj.dialog_id, 0L, existFlags, scheduled);
++                                if (!scheduled) desu.inugram.helpers.chat.LongCaptions.delivered(currentAccount, newMsgObj);
+                                 getNotificationCenter().postNotificationName(NotificationCenter.messageReceivedByServer2, oldId, newMsgObj.id, newMsgObj, newMsgObj.dialog_id, 0L, existFlags, scheduled);
+                                 getMessagesStorage().getStorageQueue().postRunnable(() -> {
+                                     int mode = scheduled ? ChatActivity.MODE_SCHEDULED : 0;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 5be55bc948..2ee91fa8de 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -13837,6 +13837,9 @@ public class ChatActivity extends BaseFragment implements
+                         editingMessageObject.messageOwner.invert_media = invertMedia;
+                     }
+                     if (button == 8 || button == 7 || button == 4 && !chatAttachAlert.getPhotoLayout().getSelectedPhotos().isEmpty()) {
++                        if (!desu.inugram.helpers.chat.LongCaptions.validate(chatAttachAlert,
++                                scheduleDate != 0 || scheduleRepeatPeriod != 0 || payStars != 0 || messageSuggestionParams != null ||
++                                getSendMonoForumPeerId() != 0 || (chatActivityEnterView != null && chatActivityEnterView.isEphemeralMessageVisible()))) return;
+                         if (chatAttachAlert != null && button != 8) {
+                             chatAttachAlert.dismiss(true);
+                         }
+@@ -13878,6 +13881,7 @@ public class ChatActivity extends BaseFragment implements
+                                     info.livePhotoTimestampUs = photoEntry.livePhotoTimestampUs;
+                                     info.caption = photoEntry.caption != null ? photoEntry.caption.toString() : null;
+                                     info.entities = photoEntry.entities;
++                                    desu.inugram.helpers.chat.LongCaptions.mark(currentAccount, dialog_id, info);
+                                     info.masks = photoEntry.stickers;
+                                     info.ttl = photoEntry.ttl;
+                                     info.videoEditedInfo = photoEntry.editedInfo;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
+index ce0f646305..a77a66e1ba 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
+@@ -254,6 +254,10 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+     private int pollAllowedLayouts;
+     public Utilities.Callback2<String, TLRPC.InputDocument> customStickerHandler;
+     private int currentLimit;
++
++    private int inu_captionLimit() {
++        return desu.inugram.helpers.chat.LongCaptions.editorLimit(this, currentLimit);
++    }
+     private int codepointCount;
+ 
+     public boolean canOpenPreview = false;
+@@ -3236,7 +3240,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+                 codepointCount = Character.codePointCount(editable, 0, editable.length());
+                 animatorCaptionNotEmpty.setValue(codepointCount > 0, true);
+                 boolean sendButtonEnabledLocal = true;
+-                if (currentLimit > 0 && (beforeLimit = currentLimit - codepointCount) <= 100) {
++                if (currentLimit > 0 && (beforeLimit = inu_captionLimit() - codepointCount) <= 100) {
+                     if (beforeLimit < -9999) {
+                         beforeLimit = -9999;
+                     }
+@@ -3393,7 +3397,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+                 codepointCount = Character.codePointCount(editable, 0, editable.length());
+                 animatorCaptionNotEmpty.setValue(codepointCount > 0, true);
+                 boolean sendButtonEnabledLocal = true;
+-                if (currentLimit > 0 && (beforeLimit = currentLimit - codepointCount) <= 100) {
++                if (currentLimit > 0 && (beforeLimit = inu_captionLimit() - codepointCount) <= 100) {
+                     if (beforeLimit < -9999) {
+                         beforeLimit = -9999;
+                     }
+@@ -3429,7 +3433,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+                     writeButton.invalidate();
+                 }
+ 
+-                if (!captionLimitBulletinShown && !MessagesController.getInstance(currentAccount).premiumFeaturesBlocked() && !UserConfig.getInstance(currentAccount).isPremium() && codepointCount > MessagesController.getInstance(currentAccount).config.captionLengthLimitDefault.get() && codepointCount < MessagesController.getInstance(currentAccount).config.captionLengthLimitPremium.get()) {
++                if (inu_captionLimit() == currentLimit && !captionLimitBulletinShown && !MessagesController.getInstance(currentAccount).premiumFeaturesBlocked() && !UserConfig.getInstance(currentAccount).isPremium() && codepointCount > MessagesController.getInstance(currentAccount).config.captionLengthLimitDefault.get() && codepointCount < MessagesController.getInstance(currentAccount).config.captionLengthLimitPremium.get()) {
+                     captionLimitBulletinShown = true;
+                     showCaptionLimitBulletin(parentFragment);
+                 }
+@@ -3572,7 +3576,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+             onWriteButtonPressed();
+         });
+         writeButton.setOnLongClickListener(view -> {
+-            if ((dialogId == 0 && !(baseFragment instanceof ChatActivity)) || currentLimit - codepointCount < 0 || animatorEphemeralMessageVisibility.getValue()) {
++            if ((dialogId == 0 && !(baseFragment instanceof ChatActivity)) || inu_captionLimit() - codepointCount < 0 || animatorEphemeralMessageVisibility.getValue()) {
+                 return false;
+             }
+             ChatActivity chatActivity = null;
+@@ -3607,7 +3611,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+             messageSendPreview.setSendButton(writeButton, false, v -> {
+                 final long effectId = messageSendPreview != null ? messageSendPreview.getSelectedEffect() : 0;
+                 writeButton.setEffect(ChatAttachAlert.this.effectId = effectId);
+-                if (currentLimit - codepointCount < 0) {
++                if (inu_captionLimit() - codepointCount < 0) {
+                     AndroidUtilities.shakeView(captionLimitView);
+                     AndroidUtilities.shakeView(topCaptionLimitView);
+                     try {
+@@ -4264,7 +4268,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+             }
+         }
+ 
+-        if (currentLimit - codepointCount < 0) {
++        if (inu_captionLimit() - codepointCount < 0) {
+             AndroidUtilities.shakeView(captionLimitView);
+             AndroidUtilities.shakeView(topCaptionLimitView);
+             try {
+@@ -4326,7 +4330,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+ 
+     // External pickers keep the text being edited as the caption, without this sheet's send-time limit check
+     public boolean checkEditingCaptionLimit() {
+-        if (editingMessageObject == null || currentLimit - codepointCount >= 0) {
++        if (editingMessageObject == null || inu_captionLimit() - codepointCount >= 0) {
+             return true;
+         }
+         if (!MessagesController.getInstance(currentAccount).premiumFeaturesBlocked() && MessagesController.getInstance(currentAccount).config.captionLengthLimitPremium.get() > codepointCount) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+index 0c6cdb55eb..4398586d78 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+@@ -7042,6 +7042,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+                 canvas.restore();
+             }
+ 
++            @Override
++            protected int getCaptionLimit() {
++                return desu.inugram.helpers.chat.LongCaptions.editorLimit(PhotoViewer.this.parentAlert, super.getCaptionLimit());
++            }
++
+             @Override
+             protected boolean captionLimitToast() {
+                 if (limitBulletin != null && Bulletin.getVisibleBulletin() == limitBulletin) {
+@@ -7210,6 +7215,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+                 canvas.restore();
+             }
+ 
++            @Override
++            protected int getCaptionLimit() {
++                return desu.inugram.helpers.chat.LongCaptions.editorLimit(PhotoViewer.this.parentAlert, super.getCaptionLimit());
++            }
++
+             @Override
+             protected boolean captionLimitToast() {
+                 if (limitBulletin != null && Bulletin.getVisibleBulletin() == limitBulletin) {

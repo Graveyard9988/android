@@ -20,14 +20,23 @@ context bloat is the main risk: stock telegram android has 50k-line files. searc
 
 Keep the current object and account on a hook. Check the cached gate before starting fork work, and check slow callbacks against the owning slot. During review, include the off path.
 
+## config
+
+| need | go to |
+| --- | --- |
+| a setting | `src/fork/InuConfig.kt` |
+| on by default | add its key to `src/fork/InuDefaults.kt`, keys sorted |
+| broken or unknown stored values | `src/fork/ConfigSanitizer.kt` |
+| settings page rows | `src/fork/ui/settings/schemas/`, see the `settings` skill |
+
 ## anchors
 
 ### chat and bubbles
 
 | need | go to |
 | --- | --- |
-| bubble time, views, forwards, edited/deleted | `src/fork/helpers/ChatHelper.kt`: `timePrefix`, `extraTimeWidth`, `timeAdditionsHash`. do not touch `ChatMessageCell.java` for this |
-| message context menu | `ChatHelper.kt`: `addMenuItems`, `processMenuOption` (wired to `fillMessageMenu` / `processSelectedOption`) |
+| bubble time, views, forwards, edited/deleted | `src/fork/helpers/chat/ChatHelper.kt`: `timePrefix`, `extraTimeWidth`, `timeAdditionsHash`. do not touch `ChatMessageCell.java` for this |
+| message context menu | `src/fork/helpers/chat/ChatMessageMenuHelper.kt`: `finalizeMessageMenu`, `processMenuOption` (`ChatHelper` forwards to it) |
 | header avatar, title, subtitle | `ChatAvatarContainer.java`: `updateSubtitle`, `setTitle`, `statusTextView`, `titleTextView`. `ActionBar.java`: `dispatchDraw` |
 | pinned message bar | `ChatActivity.java`: `updatePinnedMessageView`, `closePinned` |
 | floating side buttons | `ChatActivitySideControlsButtonsLayout.java`: `showButton`, `BUTTON_MENTION`, `BUTTON_REACTIONS` |
@@ -75,11 +84,11 @@ Keep the current object and account on a hook. Check the cached gate before star
 
 | need | go to |
 | --- | --- |
-| profile menu | `src/fork/helpers/ProfileHelper.kt`: `addMenuItems`, `handleMenuClick` |
+| profile menu | `src/fork/helpers/profile/ProfileHelper.kt`: `addMenuItems`, `handleMenuClick` |
 | profile rows | `ProfileActivity.java`: `updateRowsIds`, `onBindViewHolder` (`phoneRow`, `numberRow`, `usernameRow`, `bioRow`) |
 | profile header, blur | `ProfileActivity.TopView` |
 | display names | `UserObject.getUserName`, `getFirstName` (all names pass here) |
-| photo/video viewer menu | `src/fork/helpers/PhotoViewerHelper.kt` |
+| photo/video viewer menu | `src/fork/helpers/media/PhotoViewerHelper.kt` |
 | screenshot block (`FLAG_SECURE`) | `FlagSecureReason.updateWindowSecure`, `PhotoViewer.openPhoto`, `SecretMediaViewer.openMedia`, `StoryViewer.allowScreenshots` |
 | stories visibility, stealth read | `StoriesController.hasStories()`, `markStoryAsRead` (`TL_stories_readStories`) |
 
@@ -151,7 +160,7 @@ all paths are under `worktree/TMessagesProj/src/main/java/org/telegram/`.
 | --- | --- |
 | `admin-logs` | |
 | `app-loader` | |
-| `chat-activity` | `ChatHelper.addMenuItems`, `ChatHelper.processMenuOption` |
+| `chat-activity` | `ChatHelper.finalizeMessageMenu`, `ChatHelper.processMenuOption` |
 | `icon-replacement` | |
 | `internal-web-app` | |
 | `loginactivity` | |

@@ -129,6 +129,7 @@ object ChatHelper {
     const val OPTION_CONVERT_PRICES = 539
     const val OPTION_POLL_PREVIEW = 540
     const val OPTION_HIDE_SENDER = 541
+    const val OPTION_BURN = 542
 
     @JvmStatic
     fun timeAdditionsHash(msg: MessageObject?): Int = ChatMessageMetadata.timeAdditionsHash(msg)

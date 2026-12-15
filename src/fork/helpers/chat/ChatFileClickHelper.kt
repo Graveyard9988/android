@@ -24,6 +24,7 @@ import org.telegram.ui.LaunchActivity
 
 internal object ChatFileClickHelper {
     fun maybeHandleFileClick(fragment: BaseFragment, message: MessageObject): Boolean {
+        if (desu.inugram.helpers.media.VideoFileHelper.play(fragment, message)) return true
         val name = message.documentName ?: return false
         val fontAlbum = (fragment as? ChatActivity)?.getValidGroupedMessage(message)?.messages
             ?.filter { it.documentName?.let(FontImportHelper::isFontFileName) == true }

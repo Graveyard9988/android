@@ -483,6 +483,8 @@ object MessageDetailsHelper {
             else -> addMimeAndPath(middleItems, mime, filePath)
         }
 
+        if (desu.inugram.InuConfig.MESSAGE_INSIGHTS.value) middleItems.addAll(MessageInsights.items(activity.currentAccount, messageObject))
+
         val dcId = extractDatacenterId(owner)
         if (dcId > 0) {
             val dcLoc = getDcLocation(dcId)
