@@ -3859,3 +3859,8 @@ message = "Keep local folders and pins out of server actions, adjust tab badges 
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-14T13:34:00+02:00"
 message = "Load retained group photos from the archive when the cache is missing."
+
+[patches."chat/rich-forward.patch"]
+author = "Claude noreply@anthropic.com"
+date = "2026-12-15T12:00:00+02:00"
+message = "Let a forwarded rich post go out as a copy and be edited in the rich editor."
