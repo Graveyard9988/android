@@ -80,9 +80,9 @@ object NonIslandHelper {
         hole.getLocationInWindow(dimHoleLocation)
         dimHoleOutline.setEmpty()
         hole.outlineProvider?.getOutline(hole, dimHoleOutline)
-        if (!dimHoleOutline.getRect(dimHoleRect)) dimHoleRect.set(0, 0, hole.width, hole.height)
+        if (Build.VERSION.SDK_INT < 24 || !dimHoleOutline.getRect(dimHoleRect)) dimHoleRect.set(0, 0, hole.width, hole.height)
         dimHoleRect.offset(dimHoleLocation[0] - dimLocation[0], dimHoleLocation[1] - dimLocation[1])
-        val radius = dimHoleOutline.radius.coerceAtLeast(0f)
+        val radius = if (Build.VERSION.SDK_INT >= 24) dimHoleOutline.radius.coerceAtLeast(0f) else 0f
         dimHolePath.rewind()
         dimHoleRectF.set(dimHoleRect)
         dimHolePath.addRoundRect(dimHoleRectF, radius, radius, Path.Direction.CW)

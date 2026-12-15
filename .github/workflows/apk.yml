@@ -314,10 +314,10 @@ jobs:
               --ks-key-alias mrtv \
               --ks-pass "pass:$KEYSTORE_PASSWORD" \
               --key-pass "pass:$KEY_PASSWORD" \
-              --v1-signing-enabled false \
+              --v1-signing-enabled true \
               --in  "$apk" \
               --out "$apk.signed"
-            "$apksigner" verify --print-certs "$apk.signed"
+            "$apksigner" verify --min-sdk-version 23 --print-certs "$apk.signed"
             mv "$apk.signed" "$apk"
           done
 

@@ -3,7 +3,6 @@ package desu.inugram.helpers.maps.osm
 import android.content.Context
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.text.Html
 import android.text.method.LinkMovementMethod
 import android.view.Gravity
 import android.view.MotionEvent
@@ -12,6 +11,7 @@ import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.core.text.HtmlCompat
 import androidx.core.util.Consumer
 import org.osmdroid.views.CustomZoomButtonsController
 import org.telegram.messenger.AndroidUtilities
@@ -78,7 +78,7 @@ internal class OsmIMapView(context: Context) : IMapsProvider.IMapView {
         setPadding(AndroidUtilities.dp(8f), AndroidUtilities.dp(3f), AndroidUtilities.dp(8f), AndroidUtilities.dp(3f))
         linksClickable = true
         movementMethod = LinkMovementMethod.getInstance()
-        text = Html.fromHtml(normalAttribution(), Html.FROM_HTML_MODE_LEGACY)
+        text = HtmlCompat.fromHtml(normalAttribution(), HtmlCompat.FROM_HTML_MODE_LEGACY)
     }
 
     // map container parallaxes when bottom sheet expands; cancel that translation on attribution so it stays put
