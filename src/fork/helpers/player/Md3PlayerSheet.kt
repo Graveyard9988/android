@@ -1,15 +1,10 @@
 package desu.inugram.helpers.player
 
-import android.animation.Animator
-import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.content.Context
-import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Outline
 import android.graphics.Paint
-import android.graphics.Path
-import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
@@ -21,20 +16,11 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
-import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.window.BackEvent
-import android.window.OnBackAnimationCallback
-import android.window.OnBackInvokedDispatcher
-import androidx.annotation.RequiresApi
-import androidx.core.graphics.ColorUtils
-import desu.inugram.InuConfig
-import desu.inugram.helpers.media.SleepTimerHelper
 import desu.inugram.helpers.theme.SpringMotion
-import desu.inugram.ui.SleepTimerDialog
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.DialogObject
@@ -71,12 +57,6 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
         var instance: Md3PlayerSheet? = null
 
         private val SPEEDS = floatArrayOf(1f, 1.2f, 1.5f, 1.7f, 2f, 0.5f)
-        private val EMPHASIZED = CubicBezierInterpolator(0.2, 0.0, 0.0, 1.0)
-        private val BACK_GESTURE = PathInterpolator(0.1f, 0.1f, 0f, 1f)
-
-        private fun lerpRect(a: RectF, b: RectF, t: Float, out: RectF) {
-            out.set(a.left + (b.left - a.left) * t, a.top + (b.top - a.top) * t, a.right + (b.right - a.right) * t, a.bottom + (b.bottom - a.bottom) * t)
-        }
 
         private fun formatTime(seconds: Int): String =
             if (seconds >= 3600) String.format(Locale.US, "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
@@ -93,31 +73,7 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
 
     private val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val backgroundRect = RectF()
-    private val morphFrom = RectF()
-    private val morphTo = RectF()
-    private val morphCoverFrom = RectF()
-    private val morphCoverTo = RectF()
-    private val morphRect = RectF()
-    private val morphCover = RectF()
-    private val morphSrc = Rect()
-    private val morphPath = Path()
-    private val morphPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    private var miniSource: Md3MiniPlayerView? = null
-    private var skipMorph = false
-    private var closing = false
     private var detached = false
-    private var morphAnimator: ValueAnimator? = null
-    private var morphProgress = -1f
-    private var morphFromRadius = 0f
-    private var morphToRadius = 0f
-    private var morphCoverFromRadius = 0f
-    private var morphCoverToRadius = 0f
-    private var morphFromColor = 0
-    private var morphSnapshot: Bitmap? = null
-    private var morphCoverBitmap: Bitmap? = null
-    private var morphBarsState = -1
-    private var underLightStatus = false
-    private var underLightNav = false
     private var colorAnimator: ValueAnimator? = null
     private var current: MessageObject? = null
     private var currentKey: String? = null
@@ -129,21 +85,12 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
     private var dragTracking = false
     private var dragActive = false
     private var coverAnimating = false
-    private val morphCoverBase = RectF()
-    private var morphCoverView: View? = null
-    private var morphCoverBaseRadius = 0f
-    private var backPreview = false
-    private var backProgress = 0f
-    private var backDirection = 0
-    private var backAnimator: ValueAnimator? = null
-    private var backGesture = false
-    private var backCallback: Any? = null
     private var menu: ItemOptions? = null
-    private var lyricsMode = false
-    private var lyricsFraction = 0f
-    private var lyricsAnimator: ValueAnimator? = null
-    private var lyricsKey: String? = null
     private var touchInLyrics = false
+    private var lastTimeNow = -1
+    private var lastTimeDuration = -1
+    private var speedFormatLocale: Locale? = null
+    private var speedFormat: DecimalFormat? = null
 
     private val bulletinDelegate = object : Bulletin.Delegate {
         override fun getBottomOffset(tag: Int): Int = getBottomInset()
@@ -155,10 +102,10 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
         }
 
         override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-            if (morphProgress >= 0f || closing) return true
+            if (morph.isActive) return true
             val action = ev.actionMasked
             if (action == MotionEvent.ACTION_DOWN) {
-                touchInLyrics = lyricsMode && lyricsView.visibility == VISIBLE && hitInRoot(lyricsView, ev.x, ev.y)
+                touchInLyrics = lyrics.lyricsMode && lyrics.lyricsView.visibility == VISIBLE && hitInRoot(lyrics.lyricsView, ev.x, ev.y)
             }
             val result = super.dispatchTouchEvent(ev)
             if ((action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) && touchInLyrics) {
@@ -174,17 +121,17 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
         }
 
         override fun dispatchDraw(canvas: Canvas) {
-            if (morphProgress < 0f) {
+            if (!morph.isMorphing) {
                 super.dispatchDraw(canvas)
                 return
             }
-            drawMorphBackground(canvas)
+            morph.drawMorphBackground(canvas)
             super.dispatchDraw(canvas)
-            drawMorphForeground(canvas)
+            morph.drawMorphForeground(canvas)
         }
 
         override fun onDraw(canvas: Canvas) {
-            if (morphProgress >= 0f) return
+            if (morph.isMorphing) return
             val r = dp(28f) * clamp01(translationY / dp(56f))
             backgroundPaint.color = colors.surface
             backgroundRect.set(0f, 0f, width.toFloat(), height + r)
@@ -227,12 +174,44 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
     private val speedButton = Md3MorphButton(context, Md3PlayerIcon.stroke(Md3PlayerIcon.SPEED, 20f))
     private val queueButton = Md3MorphButton(context, Md3PlayerIcon.stroke(Md3PlayerIcon.QUEUE, 20f))
     private val lyricsButton = Md3MorphButton(context, Md3PlayerIcon.stroke(Md3PlayerIcon.LYRICS, 20f))
-    private val lyricsPanel = LinearLayout(context)
-    private val smallCover = Md3CoverImage(context, 28f)
-    private val smallTitle = TextView(context)
-    private val smallArtist = TextView(context)
-    private val lyricsView = Md3LyricsView(context)
-    private val sourceView = TextView(context)
+
+    private val lyrics = Md3PlayerLyricsController(
+        context = context,
+        cover = cover,
+        titleRow = titleRow,
+        lyricsButton = lyricsButton,
+        getCurrent = { current },
+        getCurrentKey = { currentKey },
+        getPositionMs = { positionMs() },
+    )
+
+    private val morph = Md3PlayerMorphController(
+        root = root,
+        layout = layout,
+        activity = activity,
+        cover = cover,
+        smallCover = lyrics.smallCover,
+        host = object : Md3PlayerMorphController.Host {
+            override fun getColors(): Md3PlayerColors = colors
+            override fun isLyricsHalfOrMore(): Boolean = lyrics.lyricsFraction >= 0.5f
+            override fun isLyricsFull(): Boolean = lyrics.lyricsFraction >= 1f
+            override fun endLyricsAnimator() = lyrics.endAnimatorIfRunning()
+            override fun isDismissed(): Boolean = this@Md3PlayerSheet.isDismissed()
+            override fun isMenuShown(): Boolean = menu?.isShown() == true
+            override fun getDimAlpha(): Int = if (dimBehind) dimBehindAlpha else 0
+            override fun setBackAlpha(alpha: Int) { backDrawable.setAlpha(alpha) }
+            override fun setBars(lightStatus: Boolean, lightNav: Boolean) = this@Md3PlayerSheet.setBars(lightStatus, lightNav)
+            override fun applySystemBars(force: Boolean) = this@Md3PlayerSheet.applySystemBars(force)
+            override fun cancelSheetAnimation() = this@Md3PlayerSheet.cancelSheetAnimation()
+            override fun onDismissRequest() = dismiss()
+            override fun onBackPressedRequest() = onBackPressed()
+            override fun finishMorphClose() = this@Md3PlayerSheet.finishMorphClose()
+            override fun onOpenMorphEnd() {
+                onOpenAnimationEnd()
+                delegate?.onOpenAnimationEnd()
+            }
+        },
+    )
 
     init {
         occupyNavigationBar = true
@@ -247,11 +226,13 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
 
         collapseButton.scaleType = ImageView.ScaleType.CENTER
         collapseButton.setImageDrawable(collapseIcon)
+        collapseButton.background = Theme.createSelectorDrawable(colors.ripple(), Theme.RIPPLE_MASK_CIRCLE_20DP)
         collapseButton.contentDescription = str(R.string.Close)
         collapseButton.setOnClickListener { dismiss() }
         header.addView(collapseButton, FrameLayout.LayoutParams(dp(48f), dp(48f), Gravity.LEFT or Gravity.CENTER_VERTICAL))
         moreButton.scaleType = ImageView.ScaleType.CENTER
         moreButton.setImageDrawable(moreIcon)
+        moreButton.background = Theme.createSelectorDrawable(colors.ripple(), Theme.RIPPLE_MASK_CIRCLE_20DP)
         moreButton.contentDescription = str(R.string.AccDescrMoreOptions)
         moreButton.setOnClickListener { showMenu(it) }
         header.addView(moreButton, FrameLayout.LayoutParams(dp(48f), dp(48f), Gravity.RIGHT or Gravity.CENTER_VERTICAL))
@@ -311,45 +292,7 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
         })
         layout.addView(titleRow)
 
-        lyricsPanel.orientation = LinearLayout.VERTICAL
-        lyricsPanel.visibility = View.GONE
-        val smallRow = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        smallCover.setRadius(dp(16f))
-        smallRow.addView(smallCover, LinearLayout.LayoutParams(dp(56f), dp(56f)))
-        val smallTitles = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        smallTitle.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18f)
-        smallTitle.typeface = AndroidUtilities.bold()
-        smallTitle.setSingleLine(true)
-        smallTitle.ellipsize = TextUtils.TruncateAt.END
-        smallTitles.addView(smallTitle, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
-        smallArtist.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14f)
-        smallArtist.setSingleLine(true)
-        smallArtist.ellipsize = TextUtils.TruncateAt.END
-        smallTitles.addView(smallArtist, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(2f) })
-        smallRow.addView(smallTitles, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            leftMargin = dp(14f)
-        })
-        lyricsPanel.addView(smallRow, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12f) })
-        lyricsView.delegate = object : Md3LyricsView.Delegate {
-            override fun onAction(state: Int) {
-                if (state == Md3LyricsView.STATE_OFFER) InuConfig.MD3_PLAYER_ONLINE_LYRICS.value = true
-                fetchLyrics()
-            }
-
-            override fun onSeek(ms: Long) {
-                current?.let { MediaController.getInstance().seekToProgressMs(it, ms) }
-            }
-        }
-        lyricsPanel.addView(lyricsView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f).apply { topMargin = dp(16f) })
-        sourceView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 12f)
-        sourceView.setSingleLine(true)
-        sourceView.ellipsize = TextUtils.TruncateAt.END
-        lyricsPanel.addView(sourceView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(16f)).apply { topMargin = dp(8f) })
-        layout.addView(lyricsPanel)
+        layout.addView(lyrics.panel)
 
         seekBar.contentDescription = str(R.string.InuMd3PlayerSeek)
         seekBar.delegate = object : Md3WavySeekBar.Delegate {
@@ -414,7 +357,7 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
         group.addView(speedButton, LinearLayout.LayoutParams(0, dp(52f), 1f))
         lyricsButton.setText(str(R.string.InuMd3PlayerLyrics))
         lyricsButton.setRadius(dp(8f).toFloat(), false)
-        lyricsButton.setOnClickListener { setLyricsMode(!lyricsMode, true) }
+        lyricsButton.setOnClickListener { lyrics.setMode(!lyrics.lyricsMode, true) }
         group.addView(lyricsButton, LinearLayout.LayoutParams(0, dp(52f), 1f).apply {
             leftMargin = dp(4f)
             rightMargin = dp(4f)
@@ -439,7 +382,7 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
         playingAtStart?.let { bind(it, false) }
     }
 
-    override fun canDismissWithSwipe(): Boolean = morphProgress < 0f && !closing && (!touchInLyrics || !lyricsView.canScrollUp())
+    override fun canDismissWithSwipe(): Boolean = !morph.isActive && (!touchInLyrics || !lyrics.lyricsView.canScrollUp())
 
     private fun hitInRoot(view: View, x: Float, y: Float): Boolean {
         var left = 0f
@@ -459,7 +402,7 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
 
     override fun show() {
         super.show()
-        registerBack()
+        morph.registerBack(this)
         instance = this
         val nc = NotificationCenter.getInstance(account)
         nc.addObserver(this, NotificationCenter.messagePlayingDidReset)
@@ -473,62 +416,23 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
     }
 
     fun setTransitionSource(source: Md3MiniPlayerView?) {
-        miniSource = source
+        morph.setTransitionSource(source)
     }
 
     fun dismissImmediately() {
-        skipMorph = true
+        morph.skipMorph = true
         dismiss()
     }
 
     override fun dismiss() {
-        if (closing) return
-        val mini = miniSource
-        if (!skipMorph && mini != null && !isDismissed()) {
-            if (morphProgress >= 0f) {
-                val preview = backPreview
-                closing = true
-                detach()
-                cancelBackAnimator()
-                if (preview) {
-                    backPreview = false
-                    morphCoverView?.visibility = View.INVISIBLE
-                }
-                startMorph(morphProgress, 0f, if (preview) 380L else 300L) { finishMorphClose() }
-                return
-            }
-            val ty = root.translationY
-            root.translationY = 0f
-            if (prepareMorph(true)) {
-                closing = true
-                detach()
-                cancelSheetAnimation()
-                morphTo.set(0f, ty, root.width.toFloat(), root.height + ty)
-                morphToRadius = dp(28f) * clamp01(ty / dp(56f))
-                morphCoverTo.offset(0f, ty)
-                startMorph(1f, 0f, 380L) { finishMorphClose() }
-                return
-            }
-            root.translationY = ty
-        }
+        if (morph.closing) return
+        if (morph.tryStartCloseMorph { detach() }) return
         detach()
-        morphAnimator?.let {
-            it.removeAllListeners()
-            it.cancel()
-        }
-        morphAnimator = null
-        if (morphProgress >= 0f) {
-            cancelBackAnimator()
-            backPreview = false
-            restoreMorphCover()
-            clearMorph()
-        }
-        miniSource?.setTransitionHidden(false)
+        morph.cancelOnImmediateDismiss()
         super.dismiss()
     }
 
     private fun finishMorphClose() {
-        miniSource?.setTransitionHidden(false)
         root.visibility = View.INVISIBLE
         backDrawable.setAlpha(0)
         skipDismissAnimation()
@@ -536,340 +440,18 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
     }
 
     override fun dismissInternal() {
-        miniSource?.setTransitionHidden(false)
+        morph.restoreMiniSource()
         detach()
         super.dismissInternal()
     }
 
-    override fun onCustomOpenAnimation(): Boolean {
-        root.translationY = 0f
-        if (!prepareMorph(true)) return false
-        morphTo.set(0f, 0f, root.width.toFloat(), root.height.toFloat())
-        morphToRadius = 0f
-        startMorph(0f, 1f, 420L) {
-            clearMorph()
-            restoreMorphCover()
-            cover.translationZ = -cover.elevation
-            cover.animate().translationZ(0f).setDuration(250).start()
-            morphBarsState = -1
-            applySystemBars(true)
-            onOpenAnimationEnd()
-            delegate?.onOpenAnimationEnd()
-        }
-        return true
-    }
-
-    private fun rectInRoot(view: View, out: RectF) {
-        var x = 0f
-        var y = 0f
-        var v: View? = view
-        while (v != null && v !== root) {
-            x += v.left + v.translationX
-            y += v.top + v.translationY
-            v = v.parent as? View
-        }
-        val px = view.pivotX
-        val py = view.pivotY
-        val sx = view.scaleX
-        val sy = view.scaleY
-        out.set(x + px * (1f - sx), y + py * (1f - sy), x + px + (view.width - px) * sx, y + py + (view.height - py) * sy)
-    }
-
-    private fun prepareMorph(hideCover: Boolean): Boolean {
-        val mini = miniSource
-        if (skipMorph || mini == null || !mini.canTransition() || root.width == 0 || !root.isAttachedToWindow) return false
-        lyricsAnimator?.let { if (it.isRunning) it.end() }
-        val coverView: Md3CoverImage = if (lyricsFraction >= 0.5f) smallCover else cover
-        morphCoverView = coverView
-        val loc = IntArray(2)
-        root.getLocationOnScreen(loc)
-        mini.getCardRect(morphFrom)
-        morphFrom.offset(-loc[0].toFloat(), -loc[1].toFloat())
-        mini.getCoverRect(morphCoverFrom)
-        morphCoverFrom.offset(-loc[0].toFloat(), -loc[1].toFloat())
-        morphFromRadius = mini.cardRadius
-        morphCoverFromRadius = mini.coverRadius
-        morphFromColor = mini.cardColor
-        recycleSnapshot()
-        morphSnapshot = mini.captureCard()
-        morphCoverBitmap = coverView.imageReceiver.bitmap ?: mini.coverBitmap
-        rectInRoot(coverView, morphCoverTo)
-        morphCoverToRadius = if (coverView === cover) dp(28f) * cover.scaleX else dp(16f).toFloat()
-        val decor = activity?.window?.decorView
-        if (decor != null) {
-            @Suppress("DEPRECATION")
-            val flags = decor.systemUiVisibility
-            underLightStatus = flags and View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR != 0
-            underLightNav = Build.VERSION.SDK_INT >= 26 && flags and View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR != 0
-        }
-        morphBarsState = -1
-        mini.setTransitionHidden(true)
-        if (hideCover) coverView.visibility = View.INVISIBLE
-        layout.setLayerType(View.LAYER_TYPE_HARDWARE, null)
-        return true
-    }
-
-    private fun restoreMorphCover() {
-        val view = morphCoverView
-        if (view === cover || view == null) {
-            cover.visibility = if (lyricsFraction >= 1f) View.INVISIBLE else View.VISIBLE
-        } else {
-            view.visibility = View.VISIBLE
-        }
-    }
-
-    private fun registerBack() {
-        if (Build.VERSION.SDK_INT < 34 || backCallback != null) return
-        val callback = createBackCallback()
-        onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback)
-        backCallback = callback
-    }
-
-    private fun unregisterBack() {
-        val callback = backCallback ?: return
-        backCallback = null
-        if (Build.VERSION.SDK_INT >= 34) unregisterBackCallback(callback)
-    }
-
-    @RequiresApi(34)
-    private fun unregisterBackCallback(callback: Any) {
-        onBackInvokedDispatcher.unregisterOnBackInvokedCallback(callback as OnBackAnimationCallback)
-    }
-
-    @RequiresApi(34)
-    private fun createBackCallback(): OnBackAnimationCallback = object : OnBackAnimationCallback {
-        override fun onBackStarted(backEvent: BackEvent) {
-            val edge = backEvent.swipeEdge
-            backGesture = !isDismissed() && onBackPreviewStarted(if (edge == BackEvent.EDGE_LEFT) 1 else if (edge == BackEvent.EDGE_RIGHT) -1 else 0)
-        }
-
-        override fun onBackProgressed(backEvent: BackEvent) {
-            if (backGesture) onBackPreviewProgressed(backEvent.progress)
-        }
-
-        override fun onBackCancelled() {
-            if (backGesture) {
-                backGesture = false
-                onBackPreviewCancelled()
-            }
-        }
-
-        override fun onBackInvoked() {
-            val preview = backGesture
-            backGesture = false
-            if (preview) dismiss() else onBackPressed()
-        }
-    }
-
-    private fun onBackPreviewStarted(direction: Int): Boolean {
-        if (miniSource == null || skipMorph) return false
-        if (closing || (morphProgress >= 0f && !backPreview)) return true
-        if (menu?.isShown() == true) return false
-        if (backPreview) {
-            cancelBackAnimator()
-        } else if (root.translationY != 0f || !prepareMorph(false)) {
-            return false
-        } else {
-            morphCoverBase.set(morphCoverTo)
-            morphCoverBaseRadius = morphCoverToRadius
-            morphProgress = 1f
-            backProgress = 0f
-            backPreview = true
-        }
-        backDirection = direction
-        applyBackPreview()
-        return true
-    }
-
-    private fun onBackPreviewProgressed(progress: Float) {
-        if (!backPreview || closing) return
-        cancelBackAnimator()
-        backProgress = progress
-        applyBackPreview()
-    }
-
-    private fun onBackPreviewCancelled() {
-        if (!backPreview || closing) return
-        cancelBackAnimator()
-        backAnimator = ValueAnimator.ofFloat(backProgress, 0f).apply {
-            addUpdateListener {
-                backProgress = it.animatedValue as Float
-                applyBackPreview()
-            }
-            addListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator) {
-                    backAnimator = null
-                    backPreview = false
-                    clearMorph()
-                    miniSource?.setTransitionHidden(false)
-                    morphBarsState = -1
-                    applySystemBars(true)
-                }
-            })
-            duration = (250 * clamp01(backProgress)).toLong()
-            interpolator = SpringMotion.select(CubicBezierInterpolator.DEFAULT)
-            start()
-        }
-    }
-
-    private fun applyBackPreview() {
-        val t = BACK_GESTURE.getInterpolation(clamp01(backProgress))
-        val w = root.width.toFloat()
-        val h = root.height.toFloat()
-        val s = 1f - 0.1f * t
-        val inset = (w - w * s) / 2f
-        val left = inset + max(0f, inset - dp(8f)) * backDirection
-        val top = max(h / 2f, min(h, morphFrom.centerY())) * (1f - s)
-        morphTo.set(left, top, left + w * s, top + h * s)
-        morphToRadius = dp(28f) * t
-        morphCoverTo.set(left + morphCoverBase.left * s, top + morphCoverBase.top * s, left + morphCoverBase.right * s, top + morphCoverBase.bottom * s)
-        morphCoverToRadius = morphCoverBaseRadius * s
-        applyMorph()
-    }
-
-    private fun cancelBackAnimator() {
-        backAnimator?.let {
-            it.removeAllListeners()
-            it.cancel()
-        }
-        backAnimator = null
-    }
-
-    private fun startMorph(from: Float, to: Float, duration: Long, onEnd: () -> Unit) {
-        morphAnimator?.let {
-            it.removeAllListeners()
-            it.cancel()
-        }
-        morphProgress = from
-        applyMorph()
-        morphAnimator = ValueAnimator.ofFloat(from, to).apply {
-            addUpdateListener {
-                morphProgress = it.animatedValue as Float
-                applyMorph()
-            }
-            addListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator) {
-                    morphAnimator = null
-                    onEnd()
-                }
-            })
-            this.duration = duration
-            interpolator = SpringMotion.select(EMPHASIZED)
-            start()
-        }
-    }
-
-    private fun applyMorph() {
-        val p = morphProgress
-        lerpRect(morphFrom, morphTo, p, morphRect)
-        val s = morphRect.width() / max(1, root.width)
-        layout.pivotX = 0f
-        layout.pivotY = 0f
-        layout.scaleX = s
-        layout.scaleY = s
-        layout.translationX = morphRect.left
-        layout.translationY = morphRect.top
-        layout.alpha = clamp01((p - 0.35f) / 0.65f)
-        backDrawable.setAlpha(if (dimBehind) (dimBehindAlpha * clamp01(p)).toInt() else 0)
-        updateMorphBars()
-        root.invalidate()
-    }
-
-    private fun clearMorph() {
-        morphProgress = -1f
-        layout.scaleX = 1f
-        layout.scaleY = 1f
-        layout.translationX = 0f
-        layout.translationY = 0f
-        layout.alpha = 1f
-        layout.setLayerType(View.LAYER_TYPE_NONE, null)
-        recycleSnapshot()
-        morphCoverBitmap = null
-        root.invalidate()
-    }
-
-    private fun recycleSnapshot() {
-        morphSnapshot?.recycle()
-        morphSnapshot = null
-    }
-
-    private fun updateMorphBars() {
-        val state = if (morphProgress > 0.5f) 1 else 0
-        if (state == morphBarsState) return
-        morphBarsState = state
-        if (state == 1) {
-            val light = colors.lightStatusBar()
-            setBars(light, light)
-        } else {
-            setBars(underLightStatus, underLightNav)
-        }
-    }
-
-    private fun drawMorphBackground(canvas: Canvas) {
-        val p = morphProgress
-        lerpRect(morphFrom, morphTo, p, morphRect)
-        val r = morphFromRadius + (morphToRadius - morphFromRadius) * p
-        morphPath.rewind()
-        morphPath.addRoundRect(morphRect, r, r, Path.Direction.CW)
-        canvas.save()
-        canvas.clipPath(morphPath)
-        backgroundPaint.color = ColorUtils.blendARGB(morphFromColor, colors.surface, clamp01(p / 0.5f))
-        canvas.drawRect(morphRect, backgroundPaint)
-    }
-
-    private fun drawMorphForeground(canvas: Canvas) {
-        val p = morphProgress
-        val snapshot = morphSnapshot
-        if (snapshot != null && !snapshot.isRecycled) {
-            val a = 1f - clamp01(p / 0.3f)
-            if (a > 0f) {
-                canvas.save()
-                val s = morphRect.width() / snapshot.width
-                canvas.translate(morphRect.left, morphRect.top)
-                canvas.scale(s, s)
-                morphPaint.alpha = (255 * a).toInt()
-                canvas.drawBitmap(snapshot, 0f, 0f, morphPaint)
-                canvas.restore()
-            }
-        }
-        canvas.restore()
-        if (backPreview) return
-        lerpRect(morphCoverFrom, morphCoverTo, p, morphCover)
-        val r = morphCoverFromRadius + (morphCoverToRadius - morphCoverFromRadius) * p
-        morphPath.rewind()
-        morphPath.addRoundRect(morphCover, r, r, Path.Direction.CW)
-        canvas.save()
-        canvas.clipPath(morphPath)
-        val bitmap = morphCoverBitmap
-        if (bitmap != null && !bitmap.isRecycled && bitmap.width > 0 && bitmap.height > 0) {
-            val bw = bitmap.width
-            val bh = bitmap.height
-            val ratio = morphCover.width() / max(1f, morphCover.height())
-            if (bw / bh.toFloat() > ratio) {
-                val w = (bh * ratio).toInt()
-                val x = (bw - w) / 2
-                morphSrc.set(x, 0, x + w, bh)
-            } else {
-                val h = (bw / ratio).toInt()
-                val y = (bh - h) / 2
-                morphSrc.set(0, y, bw, y + h)
-            }
-            morphPaint.alpha = 255
-            canvas.drawBitmap(bitmap, morphSrc, morphCover, morphPaint)
-        } else {
-            backgroundPaint.color = colors.primaryContainer
-            canvas.drawRect(morphCover, backgroundPaint)
-        }
-        canvas.restore()
-    }
+    override fun onCustomOpenAnimation(): Boolean = morph.tryStartOpenMorph()
 
     private fun detach() {
         if (detached) return
         detached = true
-        unregisterBack()
-        lyricsAnimator?.removeAllListeners()
-        lyricsAnimator?.cancel()
-        lyricsAnimator = null
+        morph.unregisterBack(this)
+        lyrics.cancelAnimator()
         if (instance === this) instance = null
         val nc = NotificationCenter.getInstance(account)
         nc.removeObserver(this, NotificationCenter.messagePlayingDidReset)
@@ -897,11 +479,7 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
                 val mo = current
                 if (mo?.document != null && TextUtils.equals(args.getOrNull(0) as? String, FileLoader.getAttachFileName(mo.document))) {
                     cover.bind(mo)
-                    smallCover.bind(mo)
-                    if (lyricsMode && lyricsView.state != Md3LyricsView.STATE_LYRICS) {
-                        lyricsKey = null
-                        loadLyrics()
-                    }
+                    lyrics.onFileLoaded(mo)
                 }
             }
             NotificationCenter.musicIdsLoaded -> updateLike(true)
@@ -916,10 +494,7 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
         currentKey = key
         titleView.text = mo.musicTitle
         artistView.text = mo.musicAuthor
-        smallTitle.text = mo.musicTitle
-        smallArtist.text = mo.musicAuthor
         cover.bind(mo)
-        smallCover.bind(mo)
         if (changed) {
             val seed = Md3PlayerArt.cachedSeed(mo)
             if (seed != null) {
@@ -927,9 +502,8 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
             } else if (Md3PlayerArt.fileCover(mo) == null && Md3PlayerArt.fullLocation(mo) == null && Md3PlayerArt.thumbLocation(mo) == null) {
                 animateColors(Md3PlayerColors.fromSeed(fallbackSeed, dark), animated)
             }
-            lyricsKey = null
-            if (lyricsMode) loadLyrics()
         }
+        lyrics.bindTrack(mo, changed)
         updateHeader()
         updateLike(animated)
         updateModes(animated)
@@ -1011,7 +585,12 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
     private fun updateSpeed() {
         val speed = MediaController.getInstance().getPlaybackSpeed(true)
         val locale = LocaleController.getInstance().getCurrentLocale() ?: Locale.getDefault()
-        val label = DecimalFormat("0.##", DecimalFormatSymbols.getInstance(locale)).format(speed.toDouble()) + "×"
+        val fmt = speedFormat?.takeIf { speedFormatLocale == locale }
+            ?: DecimalFormat("0.##", DecimalFormatSymbols.getInstance(locale)).also {
+                speedFormatLocale = locale
+                speedFormat = it
+            }
+        val label = fmt.format(speed.toDouble()) + "×"
         speedButton.setText(label)
         speedButton.contentDescription = str(R.string.InuMd3PlayerSpeed) + " " + label
     }
@@ -1032,7 +611,7 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
         val scale = if (playing) 1f else 0.92f
         if (cover.scaleX != scale) {
             if (animated) {
-                cover.animate().scaleX(scale).scaleY(scale).setDuration(450).setInterpolator(SpringMotion.spatial(EMPHASIZED)).start()
+                cover.animate().scaleX(scale).scaleY(scale).setDuration(450).setInterpolator(SpringMotion.spatial(Md3PlayerMorphController.EMPHASIZED)).start()
             } else {
                 cover.scaleX = scale
                 cover.scaleY = scale
@@ -1046,135 +625,12 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
         val mo = current ?: return
         if (!seeking) seekBar.setProgress(mo.audioProgress)
         updateTimes()
-        if (lyricsMode) lyricsView.setPosition(positionMs())
+        lyrics.updatePosition(positionMs())
     }
 
     private fun positionMs(): Long {
         val mo = current ?: return 0L
         return (mo.audioProgress * mo.duration * 1000).toLong()
-    }
-
-    private fun setLyricsMode(value: Boolean, animated: Boolean) {
-        if (lyricsMode == value) return
-        lyricsMode = value
-        lyricsButton.setActive(value, animated)
-        lyricsButton.setRadius(dp(if (value) 26f else 8f).toFloat(), animated)
-        if (value) {
-            loadLyrics()
-            lyricsView.setPosition(positionMs())
-        }
-        lyricsAnimator?.let {
-            it.removeAllListeners()
-            it.cancel()
-        }
-        val target = if (value) 1f else 0f
-        if (!animated) {
-            setLyricsFraction(target)
-            return
-        }
-        lyricsPanel.visibility = View.VISIBLE
-        cover.visibility = View.VISIBLE
-        titleRow.visibility = View.VISIBLE
-        lyricsAnimator = ValueAnimator.ofFloat(lyricsFraction, target).apply {
-            addUpdateListener { setLyricsFraction(it.animatedValue as Float) }
-            addListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator) {
-                    lyricsAnimator = null
-                    setLyricsFraction(target)
-                }
-            })
-            duration = 360
-            interpolator = SpringMotion.select(EMPHASIZED)
-            start()
-        }
-    }
-
-    private fun setLyricsFraction(f: Float) {
-        lyricsFraction = f
-        val playerAlpha = max(0f, 1f - f * 1.6f)
-        val lyricsAlpha = max(0f, (f - 0.35f) / 0.65f)
-        cover.alpha = playerAlpha
-        titleRow.alpha = playerAlpha
-        cover.translationY = -dp(24f) * f
-        titleRow.translationY = -dp(24f) * f
-        lyricsPanel.alpha = lyricsAlpha
-        lyricsPanel.translationY = dp(24f) * (1f - f)
-        cover.visibility = if (f >= 1f) View.INVISIBLE else View.VISIBLE
-        titleRow.visibility = if (f >= 1f) View.INVISIBLE else View.VISIBLE
-        lyricsPanel.visibility = if (f <= 0f) View.GONE else View.VISIBLE
-    }
-
-    private fun lyricsQuery(mo: MessageObject): Md3OnlineLyrics.Query {
-        val album = if (Md3PlayerArt.isPlaying(mo)) MediaController.getInstance().getAudioInfo()?.getAlbum() else null
-        return Md3OnlineLyrics.Query(mo.getMusicAuthor(false), mo.getMusicTitle(false), album, mo.duration.roundToInt())
-    }
-
-    private fun loadLyrics() {
-        val mo = current ?: return
-        val key = currentKey
-        if (TextUtils.equals(lyricsKey, key)) return
-        lyricsKey = key
-        if (Md3PlayerArt.isPlaying(mo)) {
-            val embedded = Md3Lyrics.parse(MediaController.getInstance().getAudioInfo()?.getLyrics(), false)
-            if (embedded != null) {
-                showLyrics(embedded)
-                return
-            }
-        }
-        val q = lyricsQuery(mo)
-        if (!q.valid()) {
-            lyricsView.showState(Md3LyricsView.STATE_NOT_FOUND)
-            sourceView.text = null
-            return
-        }
-        Md3OnlineLyrics.cached(q)?.let {
-            showLyrics(it)
-            return
-        }
-        lyricsView.showState(Md3LyricsView.STATE_LOADING)
-        sourceView.text = null
-        Md3OnlineLyrics.loadCached(q) { lyrics, _ ->
-            if (!TextUtils.equals(key, currentKey)) return@loadCached
-            when {
-                lyrics != null -> showLyrics(lyrics)
-                InuConfig.MD3_PLAYER_ONLINE_LYRICS.value -> fetchLyrics()
-                else -> lyricsView.showState(Md3LyricsView.STATE_OFFER)
-            }
-        }
-    }
-
-    private fun fetchLyrics() {
-        val mo = current ?: return
-        val key = currentKey
-        val q = lyricsQuery(mo)
-        if (!q.valid() || Md3OnlineLyrics.knownMissing(q)) {
-            lyricsView.showState(Md3LyricsView.STATE_NOT_FOUND)
-            return
-        }
-        lyricsView.showState(Md3LyricsView.STATE_LOADING)
-        sourceView.text = null
-        Md3OnlineLyrics.fetch(q) { lyrics, status ->
-            if (!TextUtils.equals(key, currentKey)) return@fetch
-            if (lyrics != null) {
-                showLyrics(lyrics)
-            } else {
-                lyricsView.showState(if (status == Md3OnlineLyrics.ERROR) Md3LyricsView.STATE_ERROR else Md3LyricsView.STATE_NOT_FOUND)
-            }
-        }
-    }
-
-    private fun showLyrics(lyrics: Md3Lyrics) {
-        if (lyrics.instrumental) {
-            lyricsView.showState(Md3LyricsView.STATE_INSTRUMENTAL)
-            sourceView.text = Md3OnlineLyrics.PROVIDER
-            return
-        }
-        lyricsView.setLyrics(lyrics, positionMs())
-        sourceView.text = if (lyrics.online) {
-            LocaleController.formatString(if (lyrics.synced) R.string.InuMd3PlayerSourceSynced else R.string.InuMd3PlayerSourcePlain, Md3OnlineLyrics.PROVIDER)
-        } else {
-            str(if (lyrics.synced) R.string.InuMd3PlayerSourceSyncedFile else R.string.InuMd3PlayerSourcePlainFile)
-        }
     }
 
     private fun openQueue() {
@@ -1185,13 +641,14 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
         val mo = current ?: return
         val duration = mo.duration.roundToInt()
         val now = if (seeking) (duration * seekProgress).toInt() else min(duration, mo.audioProgressSec)
+        if (now == lastTimeNow && duration == lastTimeDuration) return
+        lastTimeNow = now
+        lastTimeDuration = duration
         val a = formatTime(now)
         val b = "−" + formatTime(max(0, duration - now))
-        if (!TextUtils.equals(timeNow.text, a)) {
-            timeNow.text = a
-            bubble.text = a
-        }
-        if (!TextUtils.equals(timeLeft.text, b)) timeLeft.text = b
+        timeNow.text = a
+        bubble.text = a
+        timeLeft.text = b
     }
 
     private fun layoutBubble() {
@@ -1217,60 +674,18 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
     private fun showMenu(anchor: View) {
         val mo = current ?: return
         val a = activity ?: return
-        val noForwards = Md3PlayerActions.noForwards(mo)
-        val provider = colors.provider(rp)
-        val o = ItemOptions.makeOptions(container, provider, anchor, true)
-        if (!noForwards) {
-            val sub = o.makeSwipeback()
-            sub.add(R.drawable.ic_ab_back, str(R.string.Back)) { o.closeSwipeback() }
-            sub.addGap()
-            sub.addIf(!Md3PlayerActions.isSavedToProfile(mo), R.drawable.left_status_profile, str(R.string.AudioSaveToMyProfile)) {
-                o.dismiss()
-                toggleProfile()
-            }
-            sub.addIf(mo.id > 0, R.drawable.msg_saved, str(R.string.AudioSaveToSavedMessages)) {
-                o.dismiss()
-                Md3PlayerActions.saveToSavedMessages(mo)
-            }
-            sub.add(R.drawable.menu_download_round, str(R.string.AudioSaveToMusicFolder)) {
-                o.dismiss()
-                Md3PlayerActions.saveToMusic(a, mo, root, provider)
-            }
-            o.add(R.drawable.msg_stories_save, str(R.string.AudioSaveTo)) { o.openSwipeback(sub) }
-            o.getLast()?.setRightIcon(R.drawable.msg_arrowright)
-            o.add(R.drawable.msg_forward, str(R.string.Forward)) {
-                o.dismiss()
-                dismissImmediately()
-                Md3PlayerActions.forward(a, mo)
-            }
-        } else {
-            o.add(R.drawable.menu_download_round, str(R.string.AudioSaveToMusicFolder)) {
-                o.dismiss()
-                Md3PlayerActions.saveToMusic(a, mo, root, provider)
-            }
-        }
-        o.add(R.drawable.msg_shareout, str(R.string.ShareFile)) {
-            o.dismiss()
-            Md3PlayerActions.share(a, mo)
-        }
-        o.addIf(mo.id > 0, R.drawable.msg_message, str(R.string.ShowInChat)) {
-            o.dismiss()
-            dismissImmediately()
-            Md3PlayerActions.showInChat(a, mo)
-        }
-        o.addGap()
-        val sleepTimerRemaining = if (SleepTimerHelper.isActive()) SleepTimerHelper.formatRemaining() else str(R.string.InuSleepTimerOff)
-        o.add(R.drawable.menu_feature_hourglass, str(R.string.InuSleepTimer) + " · " + sleepTimerRemaining) {
-            o.dismiss()
-            SleepTimerDialog.show(a, provider)
-        }
-        o.add(R.drawable.msg_filled_data_music, str(R.string.InuMd3PlayerClassic)) {
-            o.dismiss()
-            openClassic()
-        }
-        o.setGravity(if (LocaleController.isRTL) Gravity.LEFT else Gravity.RIGHT)
-        menu = o
-        o.show()
+        menu = Md3PlayerSheetMenu.show(
+            container = container,
+            anchor = anchor,
+            activity = a,
+            root = root,
+            mo = mo,
+            colors = colors,
+            rp = rp,
+            onToggleProfile = { toggleProfile() },
+            onDismissImmediately = { dismissImmediately() },
+            onOpenClassic = { openClassic() },
+        )
     }
 
     private fun onCoverTouch(v: View, e: MotionEvent): Boolean {
@@ -1321,7 +736,7 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
 
     private fun finishCoverDrag(dx: Float) {
         if (abs(dx) < dp(70f)) {
-            cover.animate().translationX(0f).rotation(0f).alpha(1f).setDuration(450).setInterpolator(SpringMotion.select(EMPHASIZED)).start()
+            cover.animate().translationX(0f).rotation(0f).alpha(1f).setDuration(450).setInterpolator(SpringMotion.select(Md3PlayerMorphController.EMPHASIZED)).start()
             return
         }
         val next = dx < 0
@@ -1336,7 +751,7 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
             }
             cover.translationX = -out * 0.35f
             cover.rotation = 0f
-            cover.animate().translationX(0f).alpha(1f).setDuration(450).setInterpolator(SpringMotion.select(EMPHASIZED)).withEndAction { coverAnimating = false }.start()
+            cover.animate().translationX(0f).alpha(1f).setDuration(450).setInterpolator(SpringMotion.select(Md3PlayerMorphController.EMPHASIZED)).withEndAction { coverAnimating = false }.start()
         }.start()
     }
 
@@ -1351,7 +766,7 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
         colorAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
             addUpdateListener { applyColors(Md3PlayerColors.lerp(from, target, it.animatedValue as Float)) }
             duration = 600
-            interpolator = SpringMotion.select(EMPHASIZED)
+            interpolator = SpringMotion.select(Md3PlayerMorphController.EMPHASIZED)
             start()
         }
     }
@@ -1361,16 +776,13 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
         root.invalidate()
         collapseIcon.setColor(c.onSurface)
         moreIcon.setColor(c.onSurface)
-        collapseButton.background = Theme.createSelectorDrawable(c.ripple(), Theme.RIPPLE_MASK_CIRCLE_20DP)
-        moreButton.background = Theme.createSelectorDrawable(c.ripple(), Theme.RIPPLE_MASK_CIRCLE_20DP)
+        val ripple = c.ripple()
+        Theme.setSelectorDrawableColor(collapseButton.background, ripple, false)
+        Theme.setSelectorDrawableColor(moreButton.background, ripple, false)
         headerLabel.setTextColor(c.onSurfaceVariant)
         headerTitle.setTextColor(c.onSurface)
         cover.setColors(c.primaryContainer, c.onPrimaryContainer)
-        smallCover.setColors(c.primaryContainer, c.onPrimaryContainer)
-        smallTitle.setTextColor(c.onSurface)
-        smallArtist.setTextColor(c.onSurfaceVariant)
-        lyricsView.setColors(c)
-        sourceView.setTextColor(c.onSurfaceVariant)
+        lyrics.applyColors(c)
         lyricsButton.setColors(c.surfaceHigh, c.onSurface, c.primary, c.onPrimary)
         if (Build.VERSION.SDK_INT >= 28) {
             cover.outlineSpotShadowColor = c.shadow()
@@ -1396,7 +808,7 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
     }
 
     private fun applySystemBars(force: Boolean) {
-        if (morphProgress >= 0f || closing) return
+        if (morph.isActive) return
         val light = colors.lightStatusBar()
         if (!force && lightBars == light) return
         lightBars = light
@@ -1445,7 +857,7 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
             stageHeight = dp(16f) + coverSize + dp(26f) + titleRow.measuredHeight
             val coverSpec = MeasureSpec.makeMeasureSpec(coverSize, MeasureSpec.EXACTLY)
             cover.measure(coverSpec, coverSpec)
-            lyricsPanel.measure(exactW, MeasureSpec.makeMeasureSpec(stageHeight, MeasureSpec.EXACTLY))
+            lyrics.panel.measure(exactW, MeasureSpec.makeMeasureSpec(stageHeight, MeasureSpec.EXACTLY))
             setMeasuredDimension(width, height)
         }
 
@@ -1463,7 +875,7 @@ class Md3PlayerSheet(context: Context, private val rp: Theme.ResourcesProvider?)
             cover.layout(coverLeft, y + dp(16f), coverLeft + coverSize, y + dp(16f) + coverSize)
             val titleTop = y + dp(16f) + coverSize + dp(26f)
             titleRow.layout(side, titleTop, side + contentW, titleTop + titleRow.measuredHeight)
-            lyricsPanel.layout(side, stageTop, side + contentW, stageTop + stageHeight)
+            lyrics.panel.layout(side, stageTop, side + contentW, stageTop + stageHeight)
             y = stageTop + stageHeight + dp(6f)
             seekBar.layout(side, y, side + contentW, y + dp(40f))
             val bubbleTop = y - dp(36f)

@@ -2,14 +2,9 @@
   "name": "entinygram",
   "type": "module",
   "private": true,
-  "packageManager": "bun@1.4.2",
   "scripts": {
     "generate-grants": "cargo entiny generate-grants",
-    "check-plugin-syntax": "node engine/bridge/check-plugin-syntax.mjs",
+    "check-plugin-syntax": "cargo run --locked --manifest-path engine/Cargo.toml -- bridge check-plugin-syntax",
     "typecheck-plugins": "bun run check-plugin-syntax && cargo entiny generate-tl && cargo entiny generate-grants && bun run --cwd engine/inugram typecheck"
-  },
-  "devDependencies": {
-    "@types/node": "^24.6.1",
-    "typescript": "^5.9.3"
   }
 }

@@ -14,6 +14,8 @@ import java.util.Date
 // entiny: shows when the current account was last seen online, i.e. what others see while Ghost Mode hides you
 @SuppressLint("ViewConstructor")
 class LastSeenPill(context: Context, resourcesProvider: Theme.ResourcesProvider?) : BasePill(context, resourcesProvider) {
+    private val seenCal = Calendar.getInstance()
+    private val nowCal = Calendar.getInstance()
 
     init {
         setupPill(R.drawable.entiny_eye)
@@ -39,9 +41,10 @@ class LastSeenPill(context: Context, resourcesProvider: Theme.ResourcesProvider?
     }
 
     private fun formatSeen(millis: Long): String {
-        val seen = Calendar.getInstance().apply { time = Date(millis) }
-        val now = Calendar.getInstance()
-        val sameDay = seen.get(Calendar.YEAR) == now.get(Calendar.YEAR) && seen.get(Calendar.DAY_OF_YEAR) == now.get(Calendar.DAY_OF_YEAR)
+        seenCal.timeInMillis = millis
+        nowCal.timeInMillis = System.currentTimeMillis()
+        val sameDay = seenCal.get(Calendar.YEAR) == nowCal.get(Calendar.YEAR) &&
+            seenCal.get(Calendar.DAY_OF_YEAR) == nowCal.get(Calendar.DAY_OF_YEAR)
         val formatter = if (sameDay) LocaleController.getInstance().getFormatterDay() else LocaleController.getInstance().getFormatterDayMonth()
         return formatter.format(Date(millis))
     }
