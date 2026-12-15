@@ -3839,6 +3839,7 @@ message = "Keep local folders and pins out of server actions, adjust tab badges 
 author = "Claude noreply@anthropic.com"
 date = "2026-12-11T16:22:17+03:30"
 message = "Add HTTP and HTTPS proxy types bridged through a local SOCKS5 server."
+
 [patches."archive/kept-photo-loading.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-14T13:34:00+02:00"
@@ -3898,3 +3899,8 @@ message = "Keep a hidden account out of the badge, widgets, system accounts and 
 author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
 date = "2026-12-15T23:46:23+03:30"
 message = "Split long gallery captions and reply to each confirmed media message with its remaining text."
+
+[patches."network/proxy-list-tools.patch"]
+author = "Codex codex@openai.com"
+date = "2026-12-16T01:49:52+03:30"
+message = "Restore optional proxy list tools, TXT transfers, save without connecting and proxy link checks."

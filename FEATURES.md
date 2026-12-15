@@ -264,7 +264,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | id | feature | status | details |
 | --- | --- | --- | --- |
 | FE151 | entiny scanner | active | downloadable local scanner enabled by default, with a findings report, blocking for critical results and a 10-second confirmation to turn it off and remove the module. |
-| FE152 | experimental proxy page | removed | ping all and delete failed proxies, sort by ping or addition order, proxy list menu with TXT import and export, copy and share all links, save a proxy without connecting, custom proxy link sheet with status check, aggressive rotation, websocket tunnel and leak guard; removed in favor of plugins (2026-12-15) |
+| FE152 | experimental proxy page | active | ping all and delete failed proxies, sort by ping or addition order, proxy list menu with TXT import and export, copy and share all links, save a proxy without connecting, custom proxy link sheet with status check. All off by default. Only these tools were restored after the 2026-12-15 removal. |
 | FE153 | plugin market | active | themed catalog with filters, version badges, authors and tags, a dedicated page and automatic sdk installation |
 | FE154 | osmdroid map view | active | optional pure-java openstreetmap renderer replacing maplibre, about 12 MB less native code |
 | FE155 | **faster cold start** | active | **faster cold start**, locale caching and a smaller apk without android auto |
@@ -1125,6 +1125,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E547 | play-video-files | active | let a tap on a not yet downloaded video file card reach the click handler | |
 | E541 | http-proxy-types | active | add HTTP and HTTPS proxy types to the proxy settings, list and connection setup via a local SOCKS5 bridge |  |
 | E558 | smart-long-captions | active | extend the chat gallery caption editor and reply with overflow after the server confirms delivery | |
+| E559 | proxy-list-tools | active | restore selected FE152 list, file, save and link actions without rotation or clipboard import | adapted from E441 and E530 |
 | E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
 | E539 | sender-avatar-preview | active | draw a small sender avatar before the last message preview in group chat rows | |
 | E540 | closed-screen-leaks | active | release closed chats, dialog lists and profiles held by listeners, the photo viewer, navigation and thumbnail or link caches | |

@@ -7,6 +7,7 @@ import desu.inugram.helpers.push.UnifiedPushHelper
 import desu.inugram.ui.settings.*
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
+import org.telegram.ui.ProxyListActivity
 import org.telegram.messenger.SharedConfig
 import org.telegram.ui.Components.UItem
 
@@ -84,6 +85,7 @@ internal object SystemNetworkSchemas {
         section {
             link(R.string.InuNotificationsPage, R.drawable.entiny_service_notification, slug = "notifications-open") { SchemaPageActivity(NOTIFICATIONS) }
             link(R.string.InuDownloadsPage, R.drawable.entiny_download_folder, slug = "downloads-open") { SchemaPageActivity(DOWNLOADS) }
+            link(R.string.InuProxyPage, R.drawable.entiny_proxy, slug = "proxy-open") { SchemaPageActivity(PROXY) }
             button("proxy-subscriptions", R.string.InuProxySubscriptions, R.drawable.msg_retry) { page, _ ->
                 desu.inugram.helpers.proxy.ProxySubscriptionMenuHelper.openManager(page)
             }
@@ -147,6 +149,24 @@ internal object SystemNetworkSchemas {
                 },
                 click = { page, _ -> PushSettingsHelper.editGateway(page) },
             )
+        }
+    }
+
+    val PROXY = schema("proxy", R.string.InuProxyPage, R.drawable.entiny_proxy, R.string.InuNetworkAndNotifications) {
+        notice(R.string.InuProxyDisclaimer)
+        section {
+            button(
+                "proxy-list-open", R.string.ProxySettings, R.drawable.entiny_proxy_list,
+                click = { page, _ -> page.presentFragment(ProxyListActivity()) },
+            )
+        }
+        section(R.string.InuProxyListHeader) {
+            toggle(InuConfig.PROXY_LIST_TOOLS, R.string.InuProxyListTools, R.string.InuProxyListToolsInfo)
+            toggle(InuConfig.PROXY_LIST_MENU, R.string.InuProxyListMenu, R.string.InuProxyListMenuInfo)
+            toggle(InuConfig.PROXY_CONNECT_CHOICE, R.string.InuProxyConnectChoice, R.string.InuProxyConnectChoiceInfo)
+        }
+        section(R.string.InuProxyLinksHeader) {
+            toggle(InuConfig.PROXY_LINK_ALERT, R.string.InuProxyLinkAlert, R.string.InuProxyLinkAlertInfo)
         }
     }
 

@@ -109,5 +109,6 @@ object Schemas {
     val PERFORMANCE: Schema = SystemNetworkSchemas.PERFORMANCE
     val NETWORK: Schema = SystemNetworkSchemas.NETWORK
     val NOTIFICATIONS: Schema = SystemNetworkSchemas.NOTIFICATIONS
+    val PROXY: Schema = SystemNetworkSchemas.PROXY
     val DOWNLOADS: Schema = SystemNetworkSchemas.DOWNLOADS
 }
