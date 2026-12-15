@@ -28,6 +28,7 @@ import desu.inugram.helpers.chat.BlockedMessagesHelper
 import desu.inugram.helpers.chat.ChatExportHelper
 import desu.inugram.helpers.chat.ChatHelper
 import desu.inugram.helpers.chat.ForumDisplayHelper
+import desu.inugram.helpers.chat.SelfMessageWipeHelper
 import desu.inugram.helpers.security.GhostHelper
 import desu.inugram.ui.profile.DeleteProfilePhotosSheet
 import java.util.WeakHashMap
@@ -339,7 +340,7 @@ object ProfileHelper {
                 R.drawable.entiny_trash,
                 LocaleController.getString(R.string.InuDeleteProfilePhotos),
             )
-        } else {
+        } else if (SelfMessageWipeHelper.canDelete(currentAccount, dialogId)) {
             otherItem.addSubItem(
                 ACTION_DELETE_MY_MESSAGES,
                 R.drawable.msg_delete,
@@ -503,7 +504,7 @@ object ProfileHelper {
             }
             ACTION_DELETE_MY_MESSAGES -> {
                 val fragment = LaunchActivity.getLastFragment() ?: return true
-                desu.inugram.helpers.chat.SelfMessageWipeHelper.confirmAndDelete(fragment, currentAccount, dialogId)
+                SelfMessageWipeHelper.confirmAndDelete(fragment, currentAccount, dialogId)
             }
             ACTION_EXPORT_CHAT -> {
                 val fragment = LaunchActivity.getLastFragment() ?: return true

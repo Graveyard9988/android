@@ -11,7 +11,7 @@ index d3f0f1582b..8012d7781c 100644
              buildConfigField "String", "BUILD_VERSION_STRING", "\"" + rootProject.ext.verName + "\""
              buildConfigField "String", "BUILD_DATE", "\"" + rootProject.ext.buildDate + "\""
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index 02d1e86e70..98a0839cb6 100644
+index 21ac1748b7..766a92f6df 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 @@ -459,10 +459,10 @@ public class ConnectionsManager extends BaseController {
@@ -23,9 +23,9 @@ index 02d1e86e70..98a0839cb6 100644
              return;
          }
 -        desu.inugram.helpers.feed.FeedRequestNormalizer.normalize(currentAccount, object);
-         desu.inugram.helpers.proxy.CensorshipHelper.onSendRequest(object);
          try {
              NativeByteBuffer buffer = new NativeByteBuffer(object.getObjectSize());
+             object.serializeToStream(buffer);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 index 4cd313ea15..e0d16d81a0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java

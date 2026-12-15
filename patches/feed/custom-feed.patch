@@ -80,7 +80,7 @@ index cad9b08a76..0a95be3832 100644
                      state.step();
                      state.dispose();
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index 33e6fc4a87..02d1e86e70 100644
+index dafd65140d..21ac1748b7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 @@ -462,6 +462,7 @@ public class ConnectionsManager extends BaseController {
@@ -88,9 +88,9 @@ index 33e6fc4a87..02d1e86e70 100644
              return;
          }
 +        desu.inugram.helpers.feed.FeedRequestNormalizer.normalize(currentAccount, object);
-         desu.inugram.helpers.proxy.CensorshipHelper.onSendRequest(object);
          try {
              NativeByteBuffer buffer = new NativeByteBuffer(object.getObjectSize());
+             object.serializeToStream(buffer);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/MessagesSearchAdapter.java b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/MessagesSearchAdapter.java
 index 5754e067dd..259b82c203 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/MessagesSearchAdapter.java

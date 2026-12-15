@@ -17,7 +17,9 @@ object PluginCrashLog {
     private val dir: File get() = File(ApplicationLoader.applicationContext.filesDir, "inu_plugins_guard")
 
     private val writer = Executors.newSingleThreadExecutor { Thread(it, "inuPluginCrashLog").apply { isDaemon = true } }
-    private val timeFormat = SimpleDateFormat("MM-dd HH:mm:ss.SSS", Locale.US)
+    private val timeFormat = object : ThreadLocal<SimpleDateFormat>() {
+        override fun initialValue(): SimpleDateFormat = SimpleDateFormat("MM-dd HH:mm:ss.SSS", Locale.US)
+    }
     private var dirReady = false
 
     fun record(tag: String, level: String, message: String) {
@@ -34,7 +36,7 @@ object PluginCrashLog {
                 val tail = file.readText().takeLast(MAX_BYTES / 2)
                 file.writeText(tail.substringAfter('\n', tail))
             }
-            file.appendText("${timeFormat.format(Date(now))} $level/$tag: $message\n")
+            file.appendText("${timeFormat.get()!!.format(Date(now))} $level/$tag: $message\n")
         } catch (_: Throwable) {
             dirReady = false
         }

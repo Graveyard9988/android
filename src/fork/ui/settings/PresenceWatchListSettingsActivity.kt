@@ -199,10 +199,13 @@ class PresenceWatchListSettingsActivity : SettingsPageActivity() {
                     BulletinFactory.of(this).createSimpleBulletin(R.raw.info, LocaleController.getString(R.string.InuPresenceLogEmpty)).show()
                     return@runOnUIThread
                 }
-                val format = SimpleDateFormat("dd MMM, HH:mm:ss", Locale.getDefault())
-                val lines = logs.map { (_, statusType, timestamp) ->
-                    "${format.format(Date(timestamp * 1000L))} — $statusType"
-                }.toTypedArray<CharSequence>()
+                val format = logTimeFormat()
+                val date = Date()
+                val lines = Array<CharSequence>(logs.size) { i ->
+                    val (_, statusType, timestamp) = logs[i]
+                    date.time = timestamp * 1000L
+                    "${format.format(date)} — $statusType"
+                }
                 AlertDialog.Builder(context, resourceProvider)
                     .setTitle(userName(userId))
                     .setItems(lines) { _, _ -> }
@@ -220,5 +223,17 @@ class PresenceWatchListSettingsActivity : SettingsPageActivity() {
         private val BUTTON_ADD = InuUtils.generateId()
         private val BUTTON_CLEAR_ALL_LOGS = InuUtils.generateId()
         private const val USER_BASE = 26000
+        private var cachedLogFormatLocale: Locale? = null
+        private var cachedLogFormat: SimpleDateFormat? = null
+
+        private fun logTimeFormat(): SimpleDateFormat {
+            val locale = Locale.getDefault()
+            val cached = cachedLogFormat
+            if (cached != null && cachedLogFormatLocale == locale) return cached
+            return SimpleDateFormat("dd MMM, HH:mm:ss", locale).also {
+                cachedLogFormatLocale = locale
+                cachedLogFormat = it
+            }
+        }
     }
 }

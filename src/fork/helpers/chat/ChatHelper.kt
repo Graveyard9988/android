@@ -1,127 +1,67 @@
 package desu.inugram.helpers.chat
 
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.os.Bundle
+import android.text.InputType
+import android.text.SpannableString
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.StaticLayout
+import android.view.View
+import androidx.core.content.edit
+import desu.inugram.InuConfig
+import desu.inugram.InuHooks
 import desu.inugram.helpers.archive.ArchiveChatHistory
 import desu.inugram.helpers.archive.DeletedMessagesHelper
 import desu.inugram.helpers.archive.EditHistoryHelper
 import desu.inugram.helpers.dialogs.FolderHelper
-import android.Manifest
-import android.content.Context
-import android.content.pm.PackageManager
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.PorterDuff
-import android.graphics.PorterDuffColorFilter
-import android.graphics.Rect
-import android.os.Build
-import android.os.Bundle
-import android.text.InputType
-import android.text.Layout
-import android.text.SpannableString
-import android.text.SpannableStringBuilder
-import android.text.Spanned
-import android.text.style.ClickableSpan
-import android.text.StaticLayout
-import android.text.TextUtils
-import android.view.Gravity
-import desu.inugram.helpers.vibration.HapticFeedbackConstants
-import android.view.View
-import android.view.View.MeasureSpec
-import android.view.ViewGroup
-import android.widget.FrameLayout
-import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.ScrollView
-import androidx.core.content.edit
-import desu.inugram.InuHooks
-import desu.inugram.InuConfig
 // #if PLUGINS
-import desu.inugram.helpers.plugins.ui.ActionKey
-import desu.inugram.helpers.plugins.ui.ActionRow
-import desu.inugram.helpers.plugins.PluginImportHelper
-import desu.inugram.helpers.plugins.PluginManager
-import desu.inugram.helpers.plugins.ui.MessageActionSource
-import desu.inugram.helpers.plugins.ui.ActionSurface
-import desu.inugram.helpers.plugins.ui.PluginActions
 import desu.inugram.helpers.plugins.ui.PluginChatHistory
-import desu.inugram.helpers.plugins.ui.PluginIcons
-import desu.inugram.helpers.plugins.ui.RegisteredActionRow
-import desu.inugram.ui.settings.PluginsActivity
-// #else
-import desu.inugram.ui.settings.InuSettingsActivity
 // #endif
-import desu.inugram.helpers.InuUtils
-import desu.inugram.helpers.StickerDownloadHelper
-import desu.inugram.helpers.ai.AiComposeHelper
-import desu.inugram.helpers.ai.AiSummaryHelper
-import desu.inugram.helpers.WebAppHelper
-import desu.inugram.helpers.cloud.SettingsBackupHelper
-import desu.inugram.helpers.font.FontImportHelper
-import desu.inugram.helpers.media.MediaShareHelper
-import desu.inugram.helpers.icons.IconPackHelper
-import desu.inugram.helpers.menu.MessageMenuConfig
-import desu.inugram.helpers.menu.MenuItemVisibilityHelper
-import desu.inugram.helpers.menu.reorderByMenu
 import desu.inugram.helpers.security.GhostHelper
-import desu.inugram.helpers.security.SelfDestructHelper
-import desu.inugram.helpers.menu.reorderByKeys
-import desu.inugram.helpers.restrictions.RestrictedFeaturesHelper
+import desu.inugram.helpers.security.ParanoiaHelper
 import desu.inugram.helpers.translate.TranslateHelper
+import desu.inugram.helpers.vibration.HapticFeedbackConstants
 import desu.inugram.ui.showInputDialog
 import java.io.File
-import java.util.Calendar
-import kotlin.math.roundToInt
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AppGlobalConfig
-import org.telegram.messenger.ApplicationLoader
-import org.telegram.messenger.BuildVars
 import org.telegram.messenger.ChatObject
 import org.telegram.messenger.DialogObject
-import org.telegram.messenger.FileLoader
 import org.telegram.messenger.LocaleController
-import org.telegram.messenger.MediaController
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MessagePreviewParams
-import org.telegram.messenger.MessageSuggestionParams
-import org.telegram.messenger.MessagesController
 import org.telegram.messenger.MessagesStorage
-import org.telegram.messenger.SendMessageChatArguments
 import org.telegram.messenger.R
 import org.telegram.messenger.SendMessagesHelper
-import org.telegram.messenger.TranslateController
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.UserObject
-import org.telegram.messenger.Utilities
-import org.telegram.messenger.secretmedia.EncryptedFileInputStream
 import org.telegram.messenger.utils.tlutils.TLKeyboardHelper
-import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.TLRPC
 import org.telegram.tgnet.tl.TL_keyboard
-import desu.inugram.helpers.security.ParanoiaHelper
 import org.telegram.ui.ActionBar.ActionBarMenuSubItem
 import org.telegram.ui.ActionBar.ActionBarPopupWindow
 import org.telegram.ui.ActionBar.AlertDialog
-import org.telegram.ui.ActionBar.BottomSheet
 import org.telegram.ui.ActionBar.BaseFragment
+import org.telegram.ui.ActionBar.BottomSheet
 import org.telegram.ui.ActionBar.Theme
-import org.telegram.ui.BasePermissionsActivity
 import org.telegram.ui.Cells.ChatMessageCell
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.Components.AnimatedEmojiSpan
 import org.telegram.ui.Components.Bulletin
 import org.telegram.ui.Components.BulletinFactory
-import org.telegram.ui.Components.UndoView
 import org.telegram.ui.Components.ChatActivityEnterView
 import org.telegram.ui.Components.ChatScrimPopupContainerLayout
-import org.telegram.ui.Components.SizeNotifierFrameLayout
 import org.telegram.ui.Components.ColoredImageSpan
 import org.telegram.ui.Components.EditTextCaption
 import org.telegram.ui.Components.ItemOptions
-import org.telegram.ui.Components.LayoutHelper
-import org.telegram.ui.Components.PopupSwipeBackLayout
 import org.telegram.ui.Components.Reactions.ReactionsLayoutInBubble
 import org.telegram.ui.Components.ReactionsContainerLayout
-import org.telegram.ui.Components.ScaleStateListAnimator
+import org.telegram.ui.Components.SizeNotifierFrameLayout
 import org.telegram.ui.Components.URLSpanUserMention
+import org.telegram.ui.Components.UndoView
 import org.telegram.ui.DialogsActivity
 import org.telegram.ui.LaunchActivity
 
@@ -148,16 +88,13 @@ object ChatHelper {
             else -> return true
         }
         if (did >= 0 || did == dialogId) return false
-        val chat = MessagesController.getInstance(currentAccount).getChat(-did) ?: return false
+        val chat = org.telegram.messenger.MessagesController.getInstance(currentAccount).getChat(-did) ?: return false
         return !ChatObject.isPublic(chat) && (chat.left || chat.kicked)
     }
 
     private var skipNextReactionConfirm = false
 
-    private const val COMPACT_FORWARD_ICON_SIZE = 12f
-    private const val COMPACT_FORWARD_MIN_NAME_WIDTH = 56f
-
-    // NOTE: update PluginChatHistory's LOCAL_MESSAGE_OPTIONS and REAL_MESSAGE_OPTIONS as needed.
+    // entiny: keep PluginChatHistory LOCAL_MESSAGE_OPTIONS and REAL_MESSAGE_OPTIONS in sync with these IDs
     const val OPTION_SAVE = 501
     const val OPTION_DETAILS = 502
     const val OPTION_REPLY_IN = 503
@@ -231,8 +168,7 @@ object ChatHelper {
         if (EditHistoryHelper.isHistoryPreview(msg)) return false
         val dialogId = msg.getDialogId()
         val msgId = msg.id
-        val isDeleted = DeletedMessagesHelper.isKept(msg.currentAccount, dialogId, msgId)
-        if (isDeleted) return true
+        if (DeletedMessagesHelper.isKept(msg.currentAccount, dialogId, msgId)) return true
         if (ReadTimeHelper.readAt(msg) != null || ReadTimeHelper.isLoading(msg)) return true
         if (!InuConfig.SAVE_EDITED_MESSAGES.value) return false
         return EditHistoryHelper.isEdited(msg) || EditHistoryHelper.hasEditHistory(msg.currentAccount, dialogId, msgId)
@@ -243,20 +179,18 @@ object ChatHelper {
         val msg = cell.messageObject ?: return false
         val dialogId = msg.getDialogId()
         val msgId = msg.id
-        val delegate = cell.delegate
-        val parentFragment = if (delegate is ChatActivity) delegate else null
+        val parentFragment = cell.delegate as? ChatActivity
 
-        val isDeleted = DeletedMessagesHelper.isKept(msg.currentAccount, dialogId, msgId)
-        if (isDeleted) {
+        if (DeletedMessagesHelper.isKept(msg.currentAccount, dialogId, msgId)) {
             DeletedMessagesHelper.showDeletionTimeBulletin(cell.context, parentFragment, msg)
             return true
         }
 
-        if (InuConfig.SAVE_EDITED_MESSAGES.value) {
-            if (EditHistoryHelper.isEdited(msg) || EditHistoryHelper.hasEditHistory(msg.currentAccount, dialogId, msgId)) {
-                EditHistoryHelper.showEditHistoryDialog(cell.context, parentFragment, msg)
-                return true
-            }
+        if (InuConfig.SAVE_EDITED_MESSAGES.value &&
+            (EditHistoryHelper.isEdited(msg) || EditHistoryHelper.hasEditHistory(msg.currentAccount, dialogId, msgId))
+        ) {
+            EditHistoryHelper.showEditHistoryDialog(cell.context, parentFragment, msg)
+            return true
         }
 
         fun showReadTime(readAt: Int) {
@@ -267,7 +201,7 @@ object ChatHelper {
         if (ReadTimeHelper.isLoading(msg)) {
             val account = msg.currentAccount
             val generation = InuHooks.slotGeneration(account)
-            org.telegram.messenger.MessagesStorage.getInstance(account).storageQueue.postRunnable {
+            MessagesStorage.getInstance(account).storageQueue.postRunnable {
                 AndroidUtilities.runOnUIThread {
                     if (InuHooks.isCurrentSlot(account, generation) && cell.isAttachedToWindow && cell.messageObject === msg) {
                         ReadTimeHelper.readAt(msg)?.let(::showReadTime)
@@ -294,38 +228,6 @@ object ChatHelper {
         align: Int = ColoredImageSpan.ALIGN_DEFAULT,
         overrideColor: Int = 0,
     ) = ChatMessageMetadata.appendTimeIcon(sb, icon, sizeDp, translateYDp, align, overrideColor)
-
-    // entiny: deletes your own message for the other side; the keep path holds your local copy
-    private fun burnMessage(activity: ChatActivity, message: MessageObject) {
-        val context = activity.parentActivity ?: return
-        AlertDialog.Builder(context, activity.resourceProvider)
-            .setTitle(LocaleController.getString(R.string.InuBurnMessage))
-            .setMessage(LocaleController.getString(R.string.InuBurnConfirm))
-            .setPositiveButton(LocaleController.getString(R.string.InuBurnDo)) { _, _ ->
-                val account = message.currentAccount
-                val dialogId = message.getDialogId()
-                desu.inugram.helpers.archive.BurnHelper.mark(account, dialogId, message.id)
-                DeletedMessagesHelper.markAsPreview(message)
-                MessagesController.getInstance(account).deleteMessages(arrayListOf(message.id), null, null, dialogId, activity.topicId.toInt(), true, 0)
-                BulletinFactory.of(activity).createSimpleBulletin(R.raw.ic_delete, LocaleController.getString(R.string.InuBurnDone)).show()
-            }
-            .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
-            .show()
-    }
-
-    @JvmStatic
-    @Suppress("DEPRECATION")
-    private fun setReminder(activity: ChatActivity, messages: ArrayList<MessageObject>) {
-        val context = activity.parentActivity ?: return
-        val selfId = UserConfig.getInstance(activity.currentAccount).clientUserId
-        val builder = org.telegram.ui.Components.AlertsCreator.createScheduleDatePickerDialog(context, selfId) { notify, scheduleDate, _ ->
-            if (!notify) return@createScheduleDatePickerDialog
-            SendMessagesHelper.getInstance(activity.currentAccount).sendMessage(messages, selfId, false, false, true, scheduleDate, 0L)
-            activity.createUndoView()
-            activity.undoView.showWithAction(selfId, org.telegram.ui.Components.UndoView.ACTION_FWD_MESSAGES, messages.size)
-        }
-        activity.showDialog(builder.create())
-    }
 
     @JvmStatic
     fun forwardToSavedMessages(fragment: BaseFragment, messages: ArrayList<MessageObject>) {
@@ -356,34 +258,28 @@ object ChatHelper {
     }
 
     @JvmStatic
-    fun shouldRemoveWallpaper(currentAccount: Int, dialogId: Long): Boolean {
-        if (InuConfig.DISABLE_CHAT_BACKGROUNDS.value) return true
-        return InuConfig.prefs.getBoolean(removeWallpaperKey(currentAccount, dialogId), false)
-    }
+    fun shouldRemoveWallpaper(currentAccount: Int, dialogId: Long): Boolean =
+        InuConfig.DISABLE_CHAT_BACKGROUNDS.value || InuConfig.prefs.getBoolean(removeWallpaperKey(currentAccount, dialogId), false)
 
     @JvmStatic
     fun toggleRemoveWallpaper(currentAccount: Int, dialogId: Long): Boolean =
         toggleDialogBool(removeWallpaperKey(currentAccount, dialogId))
 
     @JvmStatic
-    fun isRemoveWallpaperSetForDialog(currentAccount: Int, dialogId: Long): Boolean {
-        return InuConfig.prefs.getBoolean(removeWallpaperKey(currentAccount, dialogId), false)
-    }
+    fun isRemoveWallpaperSetForDialog(currentAccount: Int, dialogId: Long): Boolean =
+        InuConfig.prefs.getBoolean(removeWallpaperKey(currentAccount, dialogId), false)
 
     @JvmStatic
-    fun shouldRemoveTheme(currentAccount: Int, dialogId: Long): Boolean {
-        if (InuConfig.DISABLE_CHAT_THEMES.value) return true
-        return InuConfig.prefs.getBoolean(removeThemeKey(currentAccount, dialogId), false)
-    }
+    fun shouldRemoveTheme(currentAccount: Int, dialogId: Long): Boolean =
+        InuConfig.DISABLE_CHAT_THEMES.value || InuConfig.prefs.getBoolean(removeThemeKey(currentAccount, dialogId), false)
 
     @JvmStatic
     fun toggleRemoveTheme(currentAccount: Int, dialogId: Long): Boolean =
         toggleDialogBool(removeThemeKey(currentAccount, dialogId))
 
     @JvmStatic
-    fun isRemoveThemeSetForDialog(currentAccount: Int, dialogId: Long): Boolean {
-        return InuConfig.prefs.getBoolean(removeThemeKey(currentAccount, dialogId), false)
-    }
+    fun isRemoveThemeSetForDialog(currentAccount: Int, dialogId: Long): Boolean =
+        InuConfig.prefs.getBoolean(removeThemeKey(currentAccount, dialogId), false)
 
     @JvmStatic
     fun finalizeMessageMenu(
@@ -395,540 +291,27 @@ object ChatHelper {
         selectedObjectGroup: MessageObject.GroupedMessages?,
         dialogId: Long,
         noforwards: Boolean,
-        allowSendActions: Boolean
-    ) {
-        if (CurrencyLens.hasPrices(selectedObject)) {
-            items.add(LocaleController.getString(R.string.InuCurrencyLensPrices))
-            options.add(OPTION_CONVERT_PRICES)
-            icons.add(R.drawable.msg_info)
-        }
-        if (allowSendActions && !noforwards && activity.currentChat != null && !ChatObject.isChannelAndNotMegaGroup(activity.currentChat)
-            // #if PLUGINS
-            || PluginChatHistory.showsInChat(activity, selectedObject)
-            // #endif
-        ) {
-            items.add(LocaleController.getString(R.string.InuReplyIn))
-            options.add(OPTION_REPLY_IN)
-            icons.add(R.drawable.menu_reply)
-        }
-
-        if (TranslateHelper.isManuallyAffected(selectedObject, selectedObjectGroup)) {
-            val idx = options.indexOf(ChatActivity.OPTION_TRANSLATE)
-            if (idx >= 0) {
-                items.removeAt(idx); options.removeAt(idx); icons.removeAt(idx)
-            }
-            items.add(LocaleController.getString(R.string.ShowOriginalButton))
-            options.add(OPTION_TRANSLATE_REVERT)
-            icons.add(R.drawable.msg_translate)
-        } else if (
-            !options.contains(ChatActivity.OPTION_TRANSLATE) &&
-            TranslateHelper.hasTranslatableWebPage(selectedObject)
-        ) {
-            items.add(LocaleController.getString(R.string.TranslateMessage))
-            options.add(ChatActivity.OPTION_TRANSLATE)
-            icons.add(R.drawable.msg_translate)
-        }
-
-        if (InuConfig.AI_SUMMARY_ENABLED.value && AiComposeHelper.endpointFor(AiComposeHelper.Feature.SUMMARY) != null && AiSummaryHelper.canSummarize(selectedObject)) {
-            items.add(LocaleController.getString(R.string.InuAiSummary))
-            options.add(OPTION_AI_SUMMARIZE)
-            icons.add(R.drawable.magic_stick_solar)
-        }
-
-        if (!selectedObject.messageOwner.summarizedOpen && InuConfig.HIDE_MESSAGE_SUMMARY.value && TranslateController.isSummarizable(selectedObject)) {
-            items.add(LocaleController.getString(R.string.InuSummarize))
-            options.add(OPTION_SUMMARIZE)
-            icons.add(R.drawable.magic_stick_solar)
-        }
-
-        if (allowSendActions && !noforwards && dialogId != UserConfig.getInstance(activity.currentAccount).clientUserId) {
-            items.add(LocaleController.getString(R.string.InuSaveToSavedMessages))
-            options.add(OPTION_SAVE)
-            icons.add(R.drawable.msg_saved)
-        }
-
-        if (allowSendActions && !noforwards && isMenuItemEnabled(MessageMenuConfig.Item.SET_REMINDER)) {
-            items.add(LocaleController.getString(R.string.InuSetReminder))
-            options.add(OPTION_SET_REMINDER)
-            icons.add(R.drawable.msg_notifications)
-        }
-
-        if (selectedObject.id > 0 && ChatMessageMetadata.isBookmarkMenuEnabled()) {
-            val marked = BookmarksHelper.isBookmarked(activity.currentAccount, dialogId, selectedObject.id)
-            items.add(LocaleController.getString(if (marked) R.string.InuBookmarkRemove else R.string.InuBookmarkAdd))
-            options.add(OPTION_BOOKMARK)
-            icons.add(R.drawable.msg_fave)
-        }
-
-        if (InuConfig.BURN_MESSAGE.value && selectedObject.isOut && selectedObject.id > 0 && !selectedObject.scheduled &&
-            selectedObjectGroup == null && !DialogObject.isEncryptedDialog(dialogId) && !DeletedMessagesHelper.isKept(selectedObject)
-        ) {
-            items.add(LocaleController.getString(R.string.InuBurnMessage))
-            options.add(OPTION_BURN)
-            icons.add(R.drawable.msg_delete)
-        }
-
-        val localEditTarget = LocalEditHelper.target(selectedObject, selectedObjectGroup)
-        if (isMenuItemEnabled(MessageMenuConfig.Item.LOCAL_EDIT) && localEditTarget != null) {
-            items.add(LocaleController.getString(R.string.InuLocalEditMessage))
-            options.add(OPTION_LOCAL_EDIT)
-            icons.add(R.drawable.msg_edit)
-            if (LocalEditHelper.has(localEditTarget)) {
-                items.add(LocaleController.getString(R.string.InuLocalEditReset))
-                options.add(OPTION_LOCAL_EDIT_RESET)
-                icons.add(R.drawable.msg_retry)
-            }
-        }
-
-        if (isMenuItemEnabled(MessageMenuConfig.Item.HIDE_MESSAGE)) {
-            items.add(LocaleController.getString(R.string.InuHideMessage))
-            options.add(OPTION_HIDE_MESSAGE)
-            icons.add(R.drawable.entiny_eye_off)
-        }
-
-        if (BlockedMessagesHelper.isShadowBanEnabled() &&
-            isMenuItemEnabled(MessageMenuConfig.Item.HIDE_SENDER) &&
-            canShadowBanMessage(activity, selectedObject)
-        ) {
-            val hidden = BlockedMessagesHelper.isExtraHidden(activity.currentAccount, selectedObject.fromChatId)
-            items.add(LocaleController.getString(if (hidden) R.string.InuShadowUnbanUser else R.string.InuShadowBanUser))
-            options.add(OPTION_HIDE_SENDER)
-            icons.add(R.drawable.entiny_user_x)
-        }
-
-        if (MessageMenuGestureHelper.opensOnLongPress() && isMenuItemEnabled(MessageMenuConfig.Item.SELECT) &&
-            activity.inu_canSelectMessage(selectedObject)
-        ) {
-            items.add(LocaleController.getString(R.string.Select))
-            options.add(OPTION_SELECT)
-            icons.add(R.drawable.msg_select)
-        }
-
-        if (options.contains(ChatActivity.OPTION_FORWARD) &&
-            !(ForwardProHelper.enabled(ForwardProHelper.Entry.MENU) && InuConfig.FORWARD_PRO_SENDER.value)
-        ) {
-            items.add(LocaleController.getString(R.string.InuForwardNoQuote))
-            options.add(OPTION_FORWARD_NO_QUOTE)
-            icons.add(R.drawable.msg_forward_noquote)
-        }
-
-        if (allowSendActions && isMenuItemEnabled(MessageMenuConfig.Item.REPEAT) &&
-            canRepeatMessage(activity, selectedObject, selectedObjectGroup)
-        ) {
-            items.add(LocaleController.getString(R.string.InuRepeat))
-            options.add(OPTION_REPEAT)
-            icons.add(R.drawable.msg_retry)
-        }
-
-        val owner = selectedObject.messageOwner
-        val statsChat = when {
-            owner.fwd_from == null -> activity.currentChat
-            owner.fwd_from.saved_from_msg_id != 0 && selectedObject.fromChatId < 0 ->
-                activity.messagesController.getChat(-selectedObject.fromChatId)
-            else -> null
-        }
-        if ((owner.views > 0 || owner.forwards > 0) && ChatObject.hasAdminRights(statsChat) &&
-            selectedObject.id > 0 && !selectedObject.isStory
-        ) {
-            items.add(LocaleController.getString(R.string.Statistics))
-            options.add(ChatActivity.OPTION_STATISTICS)
-            icons.add(R.drawable.msg_stats)
-        }
-
-        if (activity.isFiltered || activity.chatMode == ChatActivity.inu_MODE_ARCHIVE
-            // #if PLUGINS
-            || PluginChatHistory.showsInChat(activity, selectedObject)
-            // #endif
-        ) {
-            items.add(LocaleController.getString(R.string.InuShowInChat))
-            options.add(OPTION_SHOW_IN_CHAT)
-            icons.add(R.drawable.msg_openin)
-        }
-
-        if (isMenuItemEnabled(MessageMenuConfig.Item.REMOVE_FROM_CACHE) &&
-            hasCachedFile(selectedObject, selectedObjectGroup)
-        ) {
-            items.add(LocaleController.getString(R.string.InuRemoveFromCache))
-            options.add(OPTION_REMOVE_FROM_CACHE)
-            icons.add(R.drawable.msg_clear)
-        }
-
-        if (isMenuItemEnabled(MessageMenuConfig.Item.ADD_FILTER) &&
-            (!selectedObject.messageText.isNullOrBlank() || !selectedObject.caption.isNullOrBlank())
-        ) {
-            items.add(LocaleController.getString(R.string.InuRegexFilterAddFromMessage))
-            options.add(OPTION_ADD_FILTER)
-            icons.add(R.drawable.msg_block2)
-        }
-
-        if (!noforwards && selectedObject.isVoice() && !selectedObject.isVoiceOnce() && !selectedObject.isSecretMedia() &&
-            selectedObject.document != null && !options.contains(OPTION_SAVE_VOICE_TO_DOWNLOADS)
-        ) {
-            items.add(LocaleController.getString(R.string.SaveToDownloads))
-            options.add(OPTION_SAVE_VOICE_TO_DOWNLOADS)
-            icons.add(R.drawable.msg_download)
-        }
-
-        // entiny: stock copies only text/caption; add the media copy next to it, or in place of it when there is no text
-        if (!noforwards && mediaFileForCopy(activity.currentAccount, selectedObject) != null) {
-            val label = when {
-                !options.contains(ChatActivity.OPTION_COPY) -> R.string.Copy
-                selectedObject.isPhoto -> R.string.InuCopyPhoto
-                else -> R.string.InuCopyFrame
-            }
-            items.add(LocaleController.getString(label))
-            options.add(OPTION_COPY_MEDIA)
-            icons.add(R.drawable.msg_copy)
-        }
-
-        if (!noforwards &&
-            (selectedObject.isSticker || selectedObject.isAnimatedSticker) &&
-            selectedObject.messageOwner?.media is TLRPC.TL_messageMediaDocument
-        ) {
-            val index = options.indexOf(ChatActivity.OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC)
-            if (index >= 0) {
-                options[index] = OPTION_SAVE_STICKER_TO_DOWNLOADS
-            } else {
-                items.add(LocaleController.getString(R.string.SaveToDownloads))
-                options.add(OPTION_SAVE_STICKER_TO_DOWNLOADS)
-                icons.add(R.drawable.msg_download)
-            }
-        }
-
-        if (InuConfig.SAVE_EDITED_MESSAGES.value && EditHistoryHelper.hasEditHistory(activity.currentAccount, selectedObject.dialogId, selectedObject.id)) {
-            items.add(LocaleController.getString(R.string.InuEditHistory))
-            options.add(OPTION_EDIT_HISTORY)
-            icons.add(R.drawable.group_edit)
-        }
-
-        // entiny: gated mode preserves stock blur-gated save; offer direct save here instead
-        val oneTimeVoiceOrRound = selectedObject.isVoiceOnce() || selectedObject.isRoundOnce()
-        if (selectedObject.isSecretMedia() &&
-            SelfDestructHelper.shouldPreserveMedia(dialogId) &&
-            (!InuConfig.VIEW_ONCE_SHOW_NORMAL.value || oneTimeVoiceOrRound)
-        ) {
-            val toDownloads = selectedObject.isVoice() || selectedObject.isMusic()
-            items.add(LocaleController.getString(if (toDownloads) R.string.SaveToDownloads else R.string.SaveToGallery))
-            options.add(OPTION_SAVE_ONE_TIME)
-            icons.add(if (toDownloads) R.drawable.msg_download else R.drawable.msg_gallery)
-        }
-
-        if (allowSendActions && !options.contains(ChatActivity.OPTION_FORWARD) && !selectedObject.isOut() &&
-            (selectedObject.messageOwner?.media?.ttl_seconds ?: 0) != 0 &&
-            !DialogObject.isEncryptedDialog(dialogId) &&
-            InuConfig.ALLOW_FORWARD_RESTRICTED.value &&
-            SelfDestructHelper.shouldPreserveMedia(dialogId)
-        ) {
-            items.add(LocaleController.getString(R.string.Forward))
-            options.add(OPTION_FORWARD_ONE_TIME)
-            icons.add(R.drawable.msg_forward)
-        }
-
-        if (selectedObject.isSecretMedia() && SelfDestructHelper.shouldPreserveMedia(dialogId)) {
-            items.add(LocaleController.getString(R.string.ShareFile))
-            options.add(OPTION_SHARE_ONE_TIME)
-            icons.add(R.drawable.msg_share)
-        }
-
-        if (allowSendActions && !noforwards && activity.chatMode != ChatActivity.MODE_SCHEDULED &&
-            !options.contains(ChatActivity.OPTION_SHARE) && !options.contains(OPTION_SHARE_ONE_TIME) &&
-            MediaShareHelper.canShareExternally(selectedObject)
-        ) {
-            items.add(LocaleController.getString(R.string.ShareFile))
-            options.add(ChatActivity.OPTION_SHARE)
-            icons.add(R.drawable.msg_shareout)
-        }
-
-        if (InuConfig.ONE_TIME_PEEK.value &&
-            selectedObject.isSecretMedia() &&
-            !selectedObject.isOut() &&
-            SelfDestructHelper.shouldPreserveMedia(dialogId)
-        ) {
-            items.add(LocaleController.getString(R.string.InuOneTimeMark))
-            options.add(OPTION_MARK_VIEWED)
-            icons.add(R.drawable.msg_seen)
-        }
-
-        if (GhostHelper.shouldSuppressRead(activity.dialogId)) {
-            items.add(LocaleController.getString(R.string.InuMarkChatAsRead))
-            options.add(OPTION_MARK_AS_READ)
-            icons.add(R.drawable.msg_markread)
-        }
-
-        if (!options.contains(ChatActivity.OPTION_COPY_LINK) &&
-            !selectedObject.isEphemeral && !selectedObject.isSponsored && !activity.isInScheduleMode &&
-            ChatObject.isChannel(activity.currentChat) && !ChatObject.isMonoForum(activity.currentChat) &&
-            selectedObject.dialogId == dialogId
-        ) {
-            items.add(LocaleController.getString(R.string.CopyLink))
-            options.add(ChatActivity.OPTION_COPY_LINK)
-            icons.add(R.drawable.msg_link)
-        }
-
-        if (!activity.isInScheduleMode && activity.chatMode != ChatActivity.inu_MODE_ARCHIVE &&
-            selectedObject.dialogId == dialogId && PollPreview.available(selectedObject)
-        ) {
-            items.add(LocaleController.getString(R.string.InuPollPreview))
-            options.add(OPTION_POLL_PREVIEW)
-            icons.add(R.drawable.msg_stats)
-        }
-
-        items.add(LocaleController.getString(R.string.InuMessageDetails))
-        options.add(OPTION_DETAILS)
-        icons.add(R.drawable.msg_info)
-
-        // #if PLUGINS
-        if (activity.chatMode == ChatActivity.inu_MODE_PLUGIN_HISTORY) {
-            PluginChatHistory.filterMessageMenu(activity, selectedObject, selectedObjectGroup, items, options, icons)
-        }
-
-        reservePluginItems(items, options, icons, activity, selectedObject, selectedObjectGroup)
-        // #endif
-        if (activity.chatMode == ChatActivity.inu_MODE_ARCHIVE) {
-            ArchiveChatHistory.filterMessageMenu(activity, selectedObject, items, options, icons)
-        }
-        applyMessageMenuOrder(items, options, icons)
-    }
+        allowSendActions: Boolean,
+    ) = ChatMessageMenuHelper.finalizeMessageMenu(
+        items, options, icons, activity, selectedObject, selectedObjectGroup, dialogId, noforwards, allowSendActions,
+    )
 
     // #if PLUGINS
-    /**
-     * one message menu's plugin rows, from the gesture that reserved them to the tap that
-     * dispatches one.
-     *
-     * A value rather than fields on this object because the two things that can end the wait - the
-     * render landing and [PluginActions.RENDER_BUDGET_MS] expiring - both settle it, and whichever
-     * loses has to be able to tell that it lost. [done] is that answer, and it is per menu because
-     * the ui thread can be building the next menu while the render for the previous one is still
-     * on its way back.
-     */
-    private class MessageMenu(
-        val activity: ChatActivity,
-        val surface: ActionSurface,
-        val registered: Map<ActionKey, RegisteredActionRow>,
-    ) {
-        var rows: List<ActionRow> = emptyList()
-        val cells = HashMap<Int, ActionBarMenuSubItem>()
-        var actionsCell: ActionBarMenuSubItem? = null
-        var done = false
-        var pending: Runnable? = null
-    }
-
-    private var messageMenu: MessageMenu? = null
-
-    private fun reservePluginItems(
-        items: ArrayList<CharSequence>,
-        options: ArrayList<Int>,
-        icons: ArrayList<Int>,
-        activity: ChatActivity,
-        selectedObject: MessageObject,
-        selectedObjectGroup: MessageObject.GroupedMessages?,
-    ) {
-        messageMenu = null
-
-        if (!InuConfig.PLUGINS_ENABLED.value) return
-        val registeredRows = PluginActions.registeredRows(PluginActions.KIND_MESSAGE)
-            .filter { PluginActions.isEnabled(it.key) }
-        val registered = registeredRows.map { it.key }
-        if (registered.isEmpty()) return
-
-        val messages = (selectedObjectGroup?.messages ?: listOf(selectedObject))
-            .sortedWith(compareBy<MessageObject> { it.messageOwner.date }.thenBy { it.dialogId }.thenBy { it.id })
-            .map { it.messageOwner }
-        val menu = MessageMenu(
-            activity,
-            ActionSurface.message(
-                activity.currentAccount,
-                activity.dialogId,
-                activity.topicId,
-                MessageActionSource.BUBBLE,
-                messages,
-            ),
-            registeredRows.associateBy { it.key },
-        )
-        messageMenu = menu
-        for (key in registered.filter(PluginActions::isPinned)) {
-            items.add(menu.registered[key]?.text ?: "…")
-            options.add(PluginActions.optionIdFor(key))
-            icons.add(R.drawable.msg_settings_old)
-        }
-        if (registered.any { !PluginActions.isPinned(it) }) {
-            items.add(LocaleController.getString(R.string.InuActions))
-            options.add(OPTION_PLUGIN_ACTIONS)
-            icons.add(R.drawable.msg_settings_old)
-        }
-        PluginActions.render(PluginActions.KIND_MESSAGE, menu.surface) { rows ->
-            if (messageMenu !== menu || menu.done) return@render
-            menu.rows = rows
-            finishPluginItems(menu)
-        }
-    }
+    @JvmStatic
+    fun bindMenuCell(cell: ActionBarMenuSubItem, option: Int) =
+        ChatMessageMenuHelper.bindMenuCell(cell, option)
 
     @JvmStatic
-    fun bindMenuCell(cell: ActionBarMenuSubItem, option: Int) {
-        if (option == OPTION_PLUGIN_ACTIONS) {
-            val menu = messageMenu ?: return
-            cell.setRightIcon(R.drawable.msg_arrowright)
-            if (menu.done) bindActionsCell(menu, cell) else menu.actionsCell = cell
-            return
-        }
-        if (option < PluginActions.OPTION_BASE) return
-        val menu = messageMenu ?: return
-        val key = PluginActions.keyForOption(option)
-        val cached = key?.let(menu.registered::get)
-        if (cached != null) {
-            PluginIcons.setIcon(cell, cached.text ?: "…", cached.icon, cached.owner, R.drawable.msg_settings_old)
-        }
-        // a menu the budget already gave up on is built *after* it settled, so its cells have
-        // nobody left to fill them in and would sit there reading "…"
-        if (menu.done) bindRow(menu, option, cell) else menu.cells[option] = cell
-    }
-
-    /**
-     * the menu is built by the same gesture that opens it and a row's label can only be had from
-     * globalQueue, so the rows are reserved at their measured size and the show is parked until they
-     * are filled in. Stock already parks it for language detection ([onLangDetectionDone]), and past
-     * [PluginActions.RENDER_BUDGET_MS] the reserved rows are dropped rather than shown blank.
-     */
-    @JvmStatic
-    fun gateMessageMenu(showMenu: Runnable): Runnable = Runnable {
-        val menu = messageMenu
-        if (menu == null || menu.done) {
-            showMenu.run()
-            return@Runnable
-        }
-        menu.pending = showMenu
-        AndroidUtilities.runOnUIThread({
-            if (menu.pending !== showMenu || menu.done) return@runOnUIThread
-            finishPluginItems(menu)
-        }, PluginActions.RENDER_BUDGET_MS)
-    }
-
-    private fun bindRow(menu: MessageMenu, option: Int, cell: ActionBarMenuSubItem) {
-        val row = PluginActions.rowAt(menu.rows, option)
-        if (row == null || !PluginActions.isEnabled(row.key) || !PluginActions.isPinned(row.key)) {
-            cell.visibility = View.GONE
-            cell.setOnLongClickListener(null)
-            return
-        }
-        PluginIcons.setIcon(cell, row.text, row.icon, row.owner, R.drawable.msg_settings_old)
-        PluginActions.bindSecondaryCallback(cell, row, menu.surface) { menu.activity.closeMenu() }
-    }
-
-    private fun bindActionsCell(menu: MessageMenu, cell: ActionBarMenuSubItem) {
-        val enabled = menu.rows.filter { PluginActions.isEnabled(it.key) }
-        val lone = enabled.singleOrNull()
-        if (lone != null && !PluginActions.isPinned(lone.key)) {
-            PluginIcons.setIcon(cell, lone.text, lone.icon, lone.owner, R.drawable.msg_settings_old)
-            cell.setRightIcon(0)
-            PluginActions.bindSecondaryCallback(cell, lone, menu.surface) { menu.activity.closeMenu() }
-        } else if (PluginActions.getSubmenuRows(PluginActions.KIND_MESSAGE, enabled).isEmpty()) {
-            cell.visibility = View.GONE
-        }
-    }
-
-    private fun finishPluginItems(menu: MessageMenu) {
-        menu.done = true
-        for ((option, cell) in menu.cells) bindRow(menu, option, cell)
-        menu.actionsCell?.let { bindActionsCell(menu, it) }
-        menu.actionsCell = null
-        // the cells are the popup's views and this is the last thing that binds them: a menu is
-        // built in one turn and filled in the next, so holding them past here keeps the closed
-        // popup's view tree - and the ChatActivity behind it - reachable until the next menu opens
-        menu.cells.clear()
-        val pending = menu.pending ?: return
-        menu.pending = null
-        pending.run()
-    }
-
-    private fun dispatchPluginItem(option: Int): Boolean {
-        val menu = messageMenu ?: return true
-        val row = PluginActions.rowAt(menu.rows, option) ?: return true
-        PluginActions.dispatch(row, menu.surface)
-        return true
-    }
-
-
+    fun gateMessageMenu(showMenu: Runnable): Runnable =
+        ChatMessageMenuHelper.gateMessageMenu(showMenu)
     // #endif
-
-    private fun applyMessageMenuOrder(
-        items: ArrayList<CharSequence>,
-        options: ArrayList<Int>,
-        icons: ArrayList<Int>,
-    ) {
-        data class Row(val label: CharSequence, val option: Int, val icon: Int)
-
-        val rows = options.indices.map { Row(items[it], options[it], icons[it]) }.filter {
-            val item = MessageMenuConfig.Item.forOption(it.option)
-            MenuItemVisibilityHelper.registerOrdered(
-                InuConfig.MESSAGE_MENU_ITEMS, item, it.option, it.label, it.icon,
-            ) || item != null
-        }
-        val entries = InuConfig.MESSAGE_MENU_ITEMS.value
-        val enabledRows = reorderByMenu(rows, entries) {
-            MessageMenuConfig.Item.forOption(it.option)
-        }
-        // #if PLUGINS
-        val pluginKeys = enabledRows.mapNotNull { PluginActions.keyForOption(it.option) }
-        val mainOrder = PluginActions.mainOrder(
-            PluginActions.KIND_MESSAGE,
-            entries.filter { !it.bottom && it.enabled }.map { it.item.key },
-            pluginKeys,
-        ) + entries.filter { it.bottom && it.enabled }.map { PluginActions.builtInOrderKey(it.item.key) }
-        val ordered = reorderByKeys(enabledRows, mainOrder) { row ->
-            MessageMenuConfig.Item.forOption(row.option)?.let { PluginActions.builtInOrderKey(it.key) }
-                ?: PluginActions.keyForOption(row.option)?.let(PluginActions::pluginOrderKey)
-        }
-        // #else
-        val ordered = enabledRows
-        // #endif
-
-        items.clear(); options.clear(); icons.clear()
-        for (row in ordered) {
-            items.add(row.label); options.add(row.option); icons.add(row.icon)
-        }
-    }
 
     @JvmStatic
     fun extractBottomMenu(
         items: ArrayList<CharSequence>,
         options: ArrayList<Int>,
         icons: ArrayList<Int>,
-    ): ArrayList<IntArray> {
-        val result = ArrayList<IntArray>()
-        if (!InuConfig.MESSAGE_MENU_BOTTOM_ROW.value) return result
-
-        for (entry in InuConfig.MESSAGE_MENU_ITEMS.value.filter { it.bottom && it.enabled }) {
-            val option = if (entry.item.isSlot) resolveSlot(entry.item, options)
-            else options.firstOrNull { MessageMenuConfig.Item.forOption(it) == entry.item }
-            if (option == null) {
-                if (entry.item.isSlot) result.add(intArrayOf(-1, entry.item.iconRes, 0))
-                continue
-            }
-            val index = options.indexOf(option)
-            result.add(intArrayOf(option, icons[index], 1))
-            items.removeAt(index); options.removeAt(index); icons.removeAt(index)
-        }
-        return result
-    }
-
-    private fun resolveSlot(item: MessageMenuConfig.Item, options: List<Int>): Int? {
-        if (item == MessageMenuConfig.Item.SLOT_REPLY) {
-            if (ChatActivity.OPTION_REPLY in options) return ChatActivity.OPTION_REPLY
-        }
-        if (item == MessageMenuConfig.Item.SLOT_COPY) {
-            if (ChatActivity.OPTION_COPY in options) return ChatActivity.OPTION_COPY
-            if (OPTION_COPY_MEDIA in options) return OPTION_COPY_MEDIA
-        }
-        if (item == MessageMenuConfig.Item.SLOT_DELETE) {
-            if (ChatActivity.OPTION_DELETE in options) return ChatActivity.OPTION_DELETE
-            if (ChatActivity.OPTION_COPY_LINK in options) return ChatActivity.OPTION_COPY_LINK
-        }
-        if (item == MessageMenuConfig.Item.SLOT_EDIT_FORWARD) {
-            if (ChatActivity.OPTION_EDIT in options) return ChatActivity.OPTION_EDIT
-            if (ChatActivity.OPTION_FORWARD in options) return ChatActivity.OPTION_FORWARD
-        }
-        return null
-    }
+    ): ArrayList<IntArray> = ChatMessageMenuLayout.extractBottomMenu(items, options, icons)
 
     @JvmStatic
     fun addBottomRegion(
@@ -940,36 +323,12 @@ object ChatHelper {
         viewsAdder: Runnable?,
         selectedObject: MessageObject?,
         selectedObjectGroup: MessageObject.GroupedMessages?,
-    ): Boolean {
-        val rowAtTop = bottom.isNotEmpty() && InuConfig.MESSAGE_MENU_QUICK_ACTIONS_TOP.value
-        bottomQuickRow = null
-        if ((bottom.isEmpty() || rowAtTop) && viewsAdder == null) return false
+    ): Boolean = ChatMessageMenuLayout.addBottomRegion(
+        activity, popupLayout, context, resourcesProvider, bottom, viewsAdder, selectedObject, selectedObjectGroup,
+    )
 
-        val gap = ActionBarPopupWindow.GapView(context, resourcesProvider)
-        popupLayout.addView(gap, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 8))
-        if (bottom.isNotEmpty() && !rowAtTop) {
-            val row = buildQuickRow(activity, popupLayout, context, resourcesProvider, bottom, selectedObject, selectedObjectGroup)
-            popupLayout.addView(row, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT))
-            if (viewsAdder == null) bottomQuickRow = java.lang.ref.WeakReference(gap to row)
-        }
-        viewsAdder?.run()
-        return true
-    }
-
-    private var bottomQuickRow: java.lang.ref.WeakReference<Pair<View, View>>? = null
-
-    // entiny: a height-capped menu scrolls inside, so the quick row moves up where it stays in view
     @JvmStatic
-    fun moveQuickRowToTop() {
-        val (gap, row) = bottomQuickRow?.get() ?: return
-        bottomQuickRow = null
-        val list = row.parent as? LinearLayout ?: return
-        if (gap.parent !== list) return
-        list.removeView(row)
-        list.removeView(gap)
-        list.addView(gap, 0)
-        list.addView(row, 0)
-    }
+    fun moveQuickRowToTop() = ChatMessageMenuLayout.moveQuickRowToTop()
 
     @JvmStatic
     fun addTopRow(
@@ -980,783 +339,21 @@ object ChatHelper {
         bottom: List<IntArray>,
         selectedObject: MessageObject?,
         selectedObjectGroup: MessageObject.GroupedMessages?,
-    ) {
-        if (bottom.isEmpty() || !InuConfig.MESSAGE_MENU_QUICK_ACTIONS_TOP.value) return
-        val hasFollowingGap = popupLayout.itemsCount > 1 && popupLayout.getItemAt(1) is ActionBarPopupWindow.GapView
-        if (!hasFollowingGap) {
-            popupLayout.inu_addViewToTop(
-                ActionBarPopupWindow.GapView(context, resourcesProvider),
-                LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 8)
-            )
-        }
-        popupLayout.inu_addViewToTop(
-            buildQuickRow(activity, popupLayout, context, resourcesProvider, bottom, selectedObject, selectedObjectGroup),
-            LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT)
-        )
-    }
-
-    private fun buildQuickRow(
-        activity: ChatActivity,
-        popupLayout: ActionBarPopupWindow.ActionBarPopupWindowLayout,
-        context: Context,
-        resourcesProvider: Theme.ResourcesProvider?,
-        bottom: List<IntArray>,
-        selectedObject: MessageObject?,
-        selectedObjectGroup: MessageObject.GroupedMessages?,
-    ): LinearLayout {
-        val row = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-        }
-        val pad = AndroidUtilities.dp(8f)
-        val options = bottom.map { it[0] }
-        bottom.forEachIndexed { index, entry ->
-            val (option, icon, enabled) = entry
-            val button = ImageView(context).apply {
-                setPadding(pad, pad, pad, pad)
-                scaleType = ImageView.ScaleType.CENTER
-                setImageResource(icon)
-                colorFilter = PorterDuffColorFilter(
-                    Theme.getColor(Theme.key_actionBarDefaultSubmenuItemIcon, resourcesProvider),
-                    PorterDuff.Mode.MULTIPLY
-                )
-                if (enabled == 0) {
-                    alpha = 0.4f
-                } else {
-                    ScaleStateListAnimator.apply(this, .1f, 1.5f)
-                    setOnClickListener {
-                        if (!onMenuOptionClick(activity, popupLayout, it, option, selectedObject, selectedObjectGroup)) {
-                            activity.processSelectedOption(option)
-                        }
-                    }
-                    setOnLongClickListener {
-                        onMenuOptionLongClick(activity, popupLayout, it, options, index, selectedObject, selectedObjectGroup)
-                    }
-                }
-            }
-            row.addView(button, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1f, Gravity.CENTER, 6, 6, 6, 6))
-        }
-        return row
-    }
+    ) = ChatMessageMenuLayout.addTopRow(
+        activity, popupLayout, context, resourcesProvider, bottom, selectedObject, selectedObjectGroup,
+    )
 
     @JvmStatic
     fun processMenuOption(
         option: Int,
         activity: ChatActivity,
         selectedObject: MessageObject,
-        selectedObjectGroup: MessageObject.GroupedMessages?
-    ): Boolean {
-        if (activity.chatMode == ChatActivity.inu_MODE_ARCHIVE && ArchiveChatHistory.processMenuOption(activity, option, selectedObject, selectedObjectGroup)) return true
-        // #if PLUGINS
-        if (option >= PluginActions.OPTION_BASE) return dispatchPluginItem(option)
-        // #endif
-        when (option) {
-            OPTION_POLL_PREVIEW -> {
-                PollPreview.open(activity, selectedObject)
-                return true
-            }
-            OPTION_CONVERT_PRICES -> {
-                val canCopy = !activity.isPeerNoForwards &&
-                    !RestrictedFeaturesHelper.noforwards(selectedObject.messageOwner)
-                CurrencyLens.showPrices(activity, selectedObject, canCopy)
-                return true
-            }
-            OPTION_SAVE -> {
-                val messages = ArrayList<MessageObject>()
-                if (selectedObjectGroup != null) {
-                    messages.addAll(selectedObjectGroup.messages)
-                } else {
-                    messages.add(selectedObject)
-                }
-                // #if PLUGINS
-                if (activity.chatMode == ChatActivity.inu_MODE_PLUGIN_HISTORY) {
-                    PluginChatHistory.realMessages(messages)
-                }
-                // #endif
-                forwardToSavedMessages(activity, messages)
-            }
+        selectedObjectGroup: MessageObject.GroupedMessages?,
+    ): Boolean = ChatMessageMenuHelper.processMenuOption(option, activity, selectedObject, selectedObjectGroup)
 
-            OPTION_SET_REMINDER -> {
-                val messages = ArrayList<MessageObject>()
-                if (selectedObjectGroup != null) messages.addAll(selectedObjectGroup.messages) else messages.add(selectedObject)
-                setReminder(activity, messages)
-            }
-
-            OPTION_BOOKMARK -> {
-                if (!InuConfig.BOOKMARKS_ENABLED.value) return true
-                val messages = selectedObjectGroup?.messages ?: listOf(selectedObject)
-                val result = BookmarksHelper.toggle(activity.currentAccount, selectedObject.getDialogId(), messages.map { it.id })
-                val text = when (result) {
-                    BookmarksHelper.Result.NOT_READY -> {
-                        InuHooks.showSlotLoading(activity.currentAccount)
-                        return true
-                    }
-                    BookmarksHelper.Result.ADDED -> LocaleController.getString(R.string.InuBookmarkAdded)
-                    BookmarksHelper.Result.REMOVED -> LocaleController.getString(R.string.InuBookmarkRemoved)
-                    BookmarksHelper.Result.LIMIT -> LocaleController.formatString(R.string.InuBookmarksLimit, BookmarksHelper.MAX_PER_CHAT)
-                }
-                val bulletins = BulletinFactory.of(activity)
-                val bulletin = when (result) {
-                    BookmarksHelper.Result.NOT_READY -> return true
-                    BookmarksHelper.Result.LIMIT -> bulletins.createSimpleBulletin(R.raw.error, text)
-                    BookmarksHelper.Result.ADDED -> {
-                        val dialogId = selectedObject.getDialogId()
-                        val label = LocaleController.getString(R.string.InuBookmarks)
-                        val spannable = SpannableStringBuilder(text)
-                        var start = spannable.toString().indexOf(label)
-                        var length = label.length
-                        if (start < 0) {
-                            start = spannable.toString().lastIndexOf(' ') + 1
-                            length = spannable.length - start
-                        }
-                        if (length > 0) {
-                            spannable.setSpan(object : ClickableSpan() {
-                                override fun onClick(widget: View) {
-                                    activity.presentFragment(desu.inugram.ui.BookmarksActivity(dialogId))
-                                }
-                                override fun updateDrawState(ds: android.text.TextPaint) {
-                                    super.updateDrawState(ds)
-                                    ds.color = Theme.getColor(Theme.key_undo_cancelColor)
-                                    ds.isUnderlineText = true
-                                }
-                            }, start, start + length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                        }
-                        bulletins.createSimpleBulletin(R.raw.saved_messages, if (length > 0) spannable else text)
-                    }
-                    else -> bulletins.createSimpleBulletin(R.raw.saved_messages, text)
-                }
-                bulletin.show()
-                for (m in messages) activity.chatAdapter?.updateRowWithMessageObject(m, false, false)
-            }
-
-            OPTION_LOCAL_EDIT -> LocalEditHelper.target(selectedObject, selectedObjectGroup)?.let { LocalEditHelper.edit(activity, it) }
-
-            OPTION_LOCAL_EDIT_RESET -> LocalEditHelper.target(selectedObject, selectedObjectGroup)?.let { LocalEditHelper.reset(activity, it) }
-
-            OPTION_BURN -> burnMessage(activity, selectedObject)
-
-            OPTION_HIDE_MESSAGE -> {
-                val messages = selectedObjectGroup?.messages ?: listOf(selectedObject)
-                BlockedMessagesHelper.hideManually(activity.chatAdapter, messages)
-                BulletinFactory.of(activity).createSimpleBulletin(
-                    R.raw.info,
-                    LocaleController.getString(R.string.InuMessageHidden),
-                    LocaleController.getString(R.string.Undo),
-                ) { BlockedMessagesHelper.unhideManually(activity.chatAdapter, messages) }.show()
-            }
-
-            OPTION_HIDE_SENDER -> {
-                val senderId = selectedObject.fromChatId
-                if (senderId == 0L) return true
-                val account = activity.currentAccount
-                val name = peerDisplayName(account, senderId)
-                val wasHidden = BlockedMessagesHelper.isExtraHidden(account, senderId)
-                if (wasHidden) {
-                    BlockedMessagesHelper.removeExtraHidden(account, senderId)
-                    BulletinFactory.of(activity).createSimpleBulletin(
-                        R.raw.info,
-                        LocaleController.formatString(R.string.InuShadowBanRemoved, name),
-                        LocaleController.getString(R.string.Undo),
-                    ) { BlockedMessagesHelper.addExtraHidden(account, senderId) }.show()
-                } else {
-                    BlockedMessagesHelper.addExtraHidden(account, senderId)
-                    BulletinFactory.of(activity).createSimpleBulletin(
-                        R.raw.info,
-                        LocaleController.formatString(R.string.InuShadowBanAdded, name),
-                        LocaleController.getString(R.string.Undo),
-                    ) { BlockedMessagesHelper.removeExtraHidden(account, senderId) }.show()
-                }
-            }
-
-            OPTION_SELECT -> activity.inu_selectMessage(selectedObject)
-
-            OPTION_REPLY_IN -> {
-                var replyMsg = selectedObject
-                if (replyMsg.groupId != 0L) {
-                    val group = activity.getGroup(replyMsg.groupId)
-                    if (group != null) {
-                        replyMsg = group.captionMessage ?: replyMsg
-                    }
-                }
-                // #if PLUGINS
-                if (activity.chatMode == ChatActivity.inu_MODE_PLUGIN_HISTORY) {
-                    replyMsg = PluginChatHistory.realMessage(replyMsg)
-                }
-                // #endif
-                val args = Bundle().apply {
-                    putBoolean("onlySelect", true)
-                    putInt("dialogsType", DialogsActivity.DIALOGS_TYPE_FORWARD)
-                    putBoolean("quote", true)
-                    putBoolean("reply_to", true)
-                    val author = DialogObject.getPeerDialogId(selectedObject.fromPeer)
-                    if (author != 0L && author != activity.dialogId && author != UserConfig.getInstance(activity.currentAccount).clientUserId && author > 0) {
-                        putLong("reply_to_author", author)
-                    }
-                    putInt("messagesCount", 1)
-                    putBoolean("canSelectTopics", true)
-                }
-                val fragment = DialogsActivity(args)
-                // entiny: set replyingMessageObject only after dialog selection so panel doesn't linger on back
-                val capturedReply = replyMsg
-                fragment.setDelegate { dlg, dids, message, param, notifyFlag, scheduleDate, scheduleRepeatPeriod, topicsFragment ->
-                    activity.replyingMessageObject = capturedReply
-                    val result = activity.didSelectDialogs(
-                        dlg,
-                        dids,
-                        message,
-                        param,
-                        notifyFlag,
-                        scheduleDate,
-                        scheduleRepeatPeriod,
-                        topicsFragment
-                    )
-                    activity.replyingMessageObject = null
-                    result
-                }
-                activity.presentFragment(fragment)
-            }
-
-            OPTION_DETAILS -> {
-                WebAppHelper.openTlViewer(activity, selectedObject.currentEvent ?: selectedObject.messageOwner)
-            }
-
-            OPTION_SHOW_JSON -> {
-                WebAppHelper.openTlViewer(activity, selectedObject.currentEvent ?: selectedObject.messageOwner)
-            }
-
-            OPTION_ADD_FILTER -> {
-                val text = selectedObject.messageText?.toString()?.takeIf { it.isNotBlank() }
-                    ?: selectedObject.caption?.toString().orEmpty()
-                activity.presentFragment(
-                    desu.inugram.ui.settings.RegexFilterEditActivity(null, null, java.util.regex.Pattern.quote(text))
-                )
-            }
-
-            OPTION_FORWARD_NO_QUOTE -> forwardWithoutAuthor(activity, selectedObject, selectedObjectGroup)
-
-            OPTION_REPLY_IN_DMS -> {
-                if (!replyInDms(activity, selectedObject)) {
-                    processMenuOption(OPTION_REPLY_IN, activity, selectedObject, selectedObjectGroup)
-                }
-            }
-
-            ChatActivity.OPTION_TRANSLATE -> TranslateHelper.triggerTranslate(activity, selectedObject, selectedObjectGroup)
-
-            OPTION_TRANSLATE_REVERT -> TranslateHelper.revert(activity, selectedObjectGroup?.captionMessage ?: selectedObject)
-
-            OPTION_SUMMARIZE -> {
-                val cell = activity.findMessageCell(selectedObject.id, false) as? ChatMessageCell ?: return true
-                cell.delegate?.didPressSummarize(cell, false)
-            }
-
-            OPTION_AI_SUMMARIZE -> {
-                val context = activity.parentActivity ?: return true
-                AiSummaryHelper.summarize(context, selectedObject)
-            }
-
-            OPTION_REMOVE_FROM_CACHE -> {
-                val parent = activity.parentActivity
-                if (parent != null &&
-                    (Build.VERSION.SDK_INT <= 28 || BuildVars.NO_SCOPED_STORAGE) &&
-                    parent.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
-                ) {
-                    parent.requestPermissions(
-                        arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
-                        BasePermissionsActivity.REQUEST_CODE_EXTERNAL_STORAGE,
-                    )
-                    return true
-                }
-                val targets = if (selectedObjectGroup != null) ArrayList(selectedObjectGroup.messages) else listOf(selectedObject)
-                clearMessageCaches(activity, targets)
-            }
-
-            OPTION_SHOW_IN_CHAT ->
-                if (activity.chatMode == ChatActivity.inu_MODE_ARCHIVE) {
-                    openInNewChat(activity, selectedObject.dialogId, selectedObject.realId)
-                } else
-                // #if PLUGINS
-                if (activity.chatMode == ChatActivity.inu_MODE_PLUGIN_HISTORY) {
-                    openInNewChat(activity, selectedObject.dialogId, selectedObject.realId)
-                } else
-                // #endif
-                openInNewChat(activity, activity.dialogId, selectedObject.id)
-
-            OPTION_REPEAT -> {
-                val available = availableRepeatModes(activity, selectedObject, selectedObjectGroup)
-                val preferred = InuConfig.REPEAT_MODE.value
-                val mode = if (preferred in available) preferred else available.firstOrNull() ?: return true
-                repeatMessage(activity, selectedObject, selectedObjectGroup, mode == InuConfig.RepeatModeItem.COPY)
-            }
-
-            OPTION_REPEAT_COPY -> repeatMessage(activity, selectedObject, selectedObjectGroup, true)
-
-            OPTION_REPEAT_FORWARD -> repeatMessage(activity, selectedObject, selectedObjectGroup, false)
-
-            OPTION_COPY_MEDIA -> {
-                val file = mediaFileForCopy(activity.currentAccount, selectedObject)
-                if (file != null && InuUtils.copyFileUriToClipboard(file)) {
-                    val bulletinRes = if (selectedObject.isPhoto) R.string.InuPhotoCopied else R.string.InuFrameCopied
-                    BulletinFactory.of(activity)
-                        .createCopyBulletin(LocaleController.getString(bulletinRes))
-                        .show()
-                }
-            }
-
-            OPTION_MARK_AS_READ -> {
-                GhostHelper.markDialogAsRead(activity.currentAccount, activity.dialogId, selectedObject.id)
-                BulletinFactory.of(activity).createSimpleBulletin(
-                    R.raw.contact_check,
-                    LocaleController.getString(R.string.InuMarkChatAsReadDone),
-                ).show()
-            }
-
-            OPTION_EDIT_HISTORY -> {
-                // entiny: pass real MessageObject so history screen does not synthesize stand-in without peer
-                EditHistoryHelper.showEditHistoryDialog(activity.parentActivity, activity, selectedObject)
-            }
-
-            OPTION_SAVE_ONE_TIME -> {
-                saveOneTimeMedia(activity, selectedObject)
-            }
-
-            OPTION_FORWARD_ONE_TIME -> {
-                activity.processSelectedOption(ChatActivity.OPTION_FORWARD)
-            }
-
-            OPTION_SHARE_ONE_TIME -> {
-                MediaShareHelper.shareMessage(activity.parentActivity, activity.currentAccount, selectedObject)
-            }
-
-            OPTION_MARK_VIEWED -> SelfDestructHelper.markViewed(selectedObject)
-
-            OPTION_SAVE_VOICE_TO_DOWNLOADS -> {
-                val parent = activity.parentActivity ?: return true
-                StickerDownloadHelper.saveVoiceToDownloads(parent, activity.currentAccount, selectedObject, activity.resourceProvider)
-            }
-
-            OPTION_SAVE_STICKER_TO_DOWNLOADS -> {
-                val parent = activity.parentActivity ?: return true
-                val document = selectedObject.document ?: return true
-                StickerDownloadHelper.saveStickerToDownloads(
-                    parent,
-                    activity.currentAccount,
-                    document,
-                    selectedObject,
-                    activity.resourceProvider,
-                )
-            }
-
-            else -> return false
-        }
-        return true
-    }
-
-    // entiny: decrypt encrypted one-time media to scratch file before saving to gallery
-    // entiny: runs when the viewer closes, just before the local media is emptied, so the file is copied out first
     @JvmStatic
-    fun autoSaveOneTime(activity: ChatActivity, message: MessageObject) {
-        if (!InuConfig.AUTO_SAVE_ONE_TIME.value) return
-        saveOneTimeMedia(activity, message, copyFirst = true, silent = true)
-    }
-
-    private fun saveOneTimeMedia(activity: ChatActivity, message: MessageObject, copyFirst: Boolean = false, silent: Boolean = false) {
-        val parent = activity.parentActivity ?: return
-        if (!StickerDownloadHelper.ensureStoragePermission(parent)) return
-
-        val owner = message.messageOwner ?: return
-        val attach = owner.attachPath?.takeIf { it.isNotEmpty() }?.let { File(it) }?.takeIf { it.exists() }
-        val source = attach
-            ?: FileLoader.getInstance(activity.currentAccount).getPathToMessage(owner)?.takeIf { it.exists() }
-            ?: return
-
-        val document = message.document
-        val isRound = message.isRoundVideo
-        val type = when {
-            message.isVoice -> 2
-            message.isMusic -> 3
-            isRound || message.isVideo -> 1
-            else -> 0
-        }
-        val bulletinType = when {
-            message.isVoice -> BulletinFactory.FileType.UNKNOWN
-            message.isMusic -> BulletinFactory.FileType.AUDIO
-            isRound || message.isVideo -> BulletinFactory.FileType.VIDEO
-            else -> BulletinFactory.FileType.PHOTO
-        }
-
-        // entiny: preserve stripped .enc extension on scratch file so saveFileInternal infers correct mime type
-        var plainName = source.name.removeSuffix(".enc").takeIf { it.isNotEmpty() } ?: "media"
-        if (!plainName.contains('.')) {
-            val ext = FileLoader.getExtensionByMimeType(document?.mime_type)
-            if (!ext.isNullOrEmpty()) plainName += ext
-        }
-        val name = FileLoader.getDocumentFileName(document)?.takeIf { it.isNotEmpty() } ?: plainName
-
-        val scratch = if (source.name.endsWith(".enc")) {
-            val keyFile = File(FileLoader.getInternalCacheDir(), source.name + ".key")
-            if (!keyFile.exists()) return
-            val out = File(
-                FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE) ?: return,
-                "inu_save_${message.dialogId}_${message.id}_$plainName",
-            )
-            if (!decryptOneTimeFile(source, keyFile, out)) {
-                out.delete()
-                return
-            }
-            out
-        } else if (copyFirst) {
-            val out = File(
-                FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE) ?: return,
-                "inu_save_${message.dialogId}_${message.id}_$plainName",
-            )
-            try {
-                source.copyTo(out, overwrite = true)
-            } catch (e: Throwable) {
-                out.delete()
-                return
-            }
-            out
-        } else {
-            null
-        }
-
-        MediaController.saveFile((scratch ?: source).absolutePath, parent, type, name, document?.mime_type) { uri ->
-            scratch?.delete()
-            if (!silent) BulletinFactory.of(activity).createDownloadBulletin(bulletinType, 1, activity.themeDelegate).show()
-        }
-    }
-
-    // entiny: size reads to remaining bytes because EncryptedFileInputStream advances keystream by requested length
-    internal fun decryptOneTimeFile(source: File, keyFile: File, target: File): Boolean {
-        return try {
-            var complete = true
-            EncryptedFileInputStream(source, keyFile).use { input ->
-                target.outputStream().use { output ->
-                    val buffer = ByteArray(64 * 1024)
-                    var remaining = source.length()
-                    while (remaining > 0) {
-                        val want = minOf(buffer.size.toLong(), remaining).toInt()
-                        val read = input.read(buffer, 0, want)
-                        if (read <= 0) {
-                            complete = false
-                            break
-                        }
-                        output.write(buffer, 0, read)
-                        remaining -= read
-                    }
-                }
-            }
-            val valid = complete && target.length() == source.length()
-            if (!valid) target.delete()
-            valid
-        } catch (e: Throwable) {
-            android.util.Log.e("ChatHelper", "one-time media decrypt failed", e)
-            target.delete()
-            false
-        }
-    }
-
-    internal fun showOneTimeMediaError() {
-        android.widget.Toast.makeText(
-            ApplicationLoader.applicationContext,
-            R.string.ErrorOccurred,
-            android.widget.Toast.LENGTH_SHORT,
-        ).show()
-    }
-
-    private fun canRepeatMessage(
-        activity: ChatActivity,
-        selected: MessageObject,
-        group: MessageObject.GroupedMessages?,
-    ): Boolean {
-        if (activity.chatMode != ChatActivity.MODE_DEFAULT) return false
-        if (activity.currentEncryptedChat != null) return false
-        val chat = activity.currentChat
-        if (chat != null && !ChatObject.canSendMessages(chat)) return false
-        if (selected.id <= 0 || selected.isSponsored || selected.isExpiredStory) return false
-        return availableRepeatModes(activity, selected, group).isNotEmpty()
-    }
-
-    private fun availableRepeatModes(
-        activity: ChatActivity,
-        selected: MessageObject,
-        group: MessageObject.GroupedMessages?,
-    ): List<Int> {
-        val canForward = canForwardRepeat(activity, selected)
-        val hasReply = getPendingReply(activity) != null
-        val hasCopyTarget = repeatCopyTarget(activity, selected, group) != null
-        val modes = ArrayList<Int>(2)
-        if (hasCopyTarget || (canForward && !(hasReply && group != null && !group.isDocuments))) {
-            modes.add(InuConfig.RepeatModeItem.COPY)
-        }
-        if (canForward) modes.add(InuConfig.RepeatModeItem.FORWARD)
-        return modes
-    }
-
-    private fun canForwardRepeat(activity: ChatActivity, selected: MessageObject): Boolean {
-        val noforwards = activity.isPeerNoForwards || RestrictedFeaturesHelper.noforwards(selected.messageOwner)
-        return !noforwards && selected.canForwardMessage()
-    }
-
-    private fun repeatCopyTarget(
-        activity: ChatActivity,
-        selected: MessageObject,
-        group: MessageObject.GroupedMessages?,
-    ): MessageObject? {
-        val target = if (group != null && !group.isDocuments) {
-            group.messages.singleOrNull { !it.messageOwner?.message.isNullOrEmpty() }
-        } else {
-            selected.takeIf { !it.messageOwner?.message.isNullOrEmpty() || it.isAnyKindOfSticker }
-        } ?: return null
-        if (target.isAnyKindOfSticker) {
-            if (target.document == null) return null
-            val chat = activity.currentChat
-            if (chat != null && !ChatObject.canSendStickers(chat)) return null
-        }
-        return target
-    }
-
-    private fun repeatMessage(
-        activity: ChatActivity,
-        selected: MessageObject,
-        group: MessageObject.GroupedMessages?,
-        copy: Boolean,
-    ) {
-        val replyTo = if (copy) getPendingReply(activity) else null
-        val quote = if (replyTo != null) activity.replyingQuote else null
-        if (quote != null && quote.outdated) {
-            activity.showQuoteMessageUpdate()
-            return
-        }
-        if (copy && (replyTo != null || !canForwardRepeat(activity, selected))) {
-            val target = repeatCopyTarget(activity, selected, group)
-                ?: selected.takeIf { replyTo != null }
-                ?: return
-            sendAsCopy(activity, target, replyTo, quote)
-            if (replyTo != null) activity.afterMessageSend()
-            return
-        }
-        val messages = group?.messages?.let { ArrayList<MessageObject>(it) } ?: arrayListOf(selected)
-        activity.forwardMessages(messages, copy, false, true, 0, 0L)
-    }
-
-    private fun sendAsCopy(
-        activity: ChatActivity,
-        target: MessageObject,
-        replyTo: MessageObject?,
-        quote: ChatActivity.ReplyQuote?,
-    ) {
-        val helper = SendMessagesHelper.getInstance(activity.currentAccount)
-        val handled = sendMessageAsNew(
-            helper, activity.currentAccount, target, activity.dialogId, replyTo, activity.threadMessage, quote,
-            true, 0, 0, activity.sendMonoForumPeerId, activity.sendMessageSuggestionParams,
-            activity.messageChatSendParams,
-        )
-        if (!handled) {
-            activity.forwardMessages(arrayListOf(target), true, false, true, 0, 0L)
-        }
-    }
-
-    private fun sendMessageAsNew(
-        helper: SendMessagesHelper,
-        account: Int,
-        target: MessageObject,
-        did: Long,
-        replyTo: MessageObject?,
-        threadMsg: MessageObject?,
-        quote: ChatActivity.ReplyQuote?,
-        notify: Boolean,
-        scheduleDate: Int,
-        scheduleRepeatPeriod: Int,
-        mono: Long,
-        suggest: MessageSuggestionParams?,
-        sendMessageChatArguments: SendMessageChatArguments? = null,
-        hideCaption: Boolean = false,
-        payStars: Long = 0L,
-    ): Boolean {
-        val action = buildResendAction(
-            helper, account, target, did, replyTo, threadMsg, quote, notify, scheduleDate,
-            scheduleRepeatPeriod, mono, suggest, sendMessageChatArguments, hideCaption, payStars, null,
-        ) ?: return false
-        action.run()
-        return true
-    }
-
-    internal fun buildResendAction(
-        helper: SendMessagesHelper,
-        account: Int,
-        target: MessageObject,
-        did: Long,
-        replyTo: MessageObject?,
-        threadMsg: MessageObject?,
-        quote: ChatActivity.ReplyQuote?,
-        notify: Boolean,
-        scheduleDate: Int,
-        scheduleRepeatPeriod: Int,
-        mono: Long,
-        suggest: MessageSuggestionParams?,
-        sendMessageChatArguments: SendMessageChatArguments?,
-        hideCaption: Boolean,
-        payStars: Long,
-        localFile: File?,
-        requireLocalMedia: Boolean = false,
-        allowRich: Boolean = false,
-        preserveMediaSpoilers: Boolean = false,
-    ): Runnable? {
-        if (target.isAnyKindOfSticker) {
-            // entiny: stickers in public sets can be referenced by ID even in protected chats without re-upload
-            return Runnable {
-                helper.sendSticker(
-                    target.document, null, did, replyTo, threadMsg, null, quote, null,
-                    notify, scheduleDate, scheduleRepeatPeriod, false, target, sendMessageChatArguments, payStars, mono, suggest,
-                )
-            }
-        }
-
-        val params = buildResendParams(
-            account, target, did, replyTo, threadMsg, notify, scheduleDate, scheduleRepeatPeriod, hideCaption, localFile, requireLocalMedia, allowRich,
-        ) ?: return null
-        params.replyQuote = quote
-        params.monoForumPeer = mono
-        params.suggestionParams = suggest
-        params.payStars = payStars
-        if (preserveMediaSpoilers) params.hasMediaSpoilers = target.messageOwner.media?.spoiler == true
-        return Runnable { helper.sendMessage(params) }
-    }
-
-    internal fun buildResendParams(
-        account: Int,
-        target: MessageObject,
-        did: Long,
-        replyTo: MessageObject?,
-        threadMsg: MessageObject?,
-        notify: Boolean,
-        scheduleDate: Int,
-        scheduleRepeatPeriod: Int,
-        hideCaption: Boolean,
-        localFile: File?,
-        requireLocalMedia: Boolean = false,
-        allowRich: Boolean = false,
-    ): SendMessagesHelper.SendMessageParams? {
-        val msg = target.messageOwner ?: return null
-        val media = msg.media
-        val hasMedia = media != null &&
-            media !is TLRPC.TL_messageMediaEmpty &&
-            media !is TLRPC.TL_messageMediaWebPage
-        if (requireLocalMedia && (media?.ttl_seconds ?: 0) != 0 && localFile == null) return null
-
-        val caption = if (hideCaption && hasMedia) null else msg.message
-        val entities = if (hideCaption && hasMedia) null else msg.entities
-        // entiny: re-uploaded media clears parent to skip unnecessary stock FileRefController refresh
-        val parent = if (localFile == null) target else null
-
-        if (hasMedia) {
-            return when {
-                media.photo is TLRPC.TL_photo -> {
-                    val photo = when {
-                        localFile == null -> media.photo as TLRPC.TL_photo
-                        else -> freshPhoto(account, localFile) ?: return null
-                    }
-                    SendMessagesHelper.SendMessageParams.of(
-                        photo, localFile?.absolutePath, did, replyTo, threadMsg,
-                        caption, entities, null, null, notify, scheduleDate, scheduleRepeatPeriod,
-                        media.ttl_seconds, parent, false,
-                    )
-                }
-                media.document is TLRPC.TL_document -> {
-                    val source = media.document as TLRPC.TL_document
-                    val document = if (localFile == null) source else freshDocument(account, source, localFile)
-                    val path = localFile?.absolutePath ?: msg.attachPath
-                    SendMessagesHelper.SendMessageParams.of(
-                        document, null, path, did, replyTo, threadMsg,
-                        caption, entities, null, null, notify, scheduleDate, scheduleRepeatPeriod,
-                        media.ttl_seconds, parent, null, false,
-                    )
-                }
-                media is TLRPC.TL_messageMediaVenue || media is TLRPC.TL_messageMediaGeo ->
-                    SendMessagesHelper.SendMessageParams.of(media, did, replyTo, threadMsg, null, null, notify, scheduleDate, scheduleRepeatPeriod)
-                media.phone_number != null -> {
-                    val user = TLRPC.TL_userContact_old2()
-                    user.phone = media.phone_number
-                    user.first_name = media.first_name
-                    user.last_name = media.last_name
-                    user.id = media.user_id
-                    SendMessagesHelper.SendMessageParams.of(user, did, replyTo, threadMsg, null, null, notify, scheduleDate, scheduleRepeatPeriod)
-                }
-                else -> null
-            }
-        }
-
-        val rich = msg.rich_message
-        if (allowRich && rich != null && rich.photos.isNullOrEmpty() && rich.documents.isNullOrEmpty()) {
-            return SendMessagesHelper.SendMessageParams.ofRichMessage(rich, did, replyTo, threadMsg, null, null, notify, scheduleDate, scheduleRepeatPeriod)
-        }
-
-        val text = msg.message
-        if (text.isNullOrEmpty()) return null
-        val webPage = (media as? TLRPC.TL_messageMediaWebPage)?.webpage
-        return SendMessagesHelper.SendMessageParams.of(
-            text, did, replyTo, threadMsg,
-            webPage, webPage != null, msg.entities, null, null, notify, scheduleDate, scheduleRepeatPeriod, null, false,
-        )
-    }
-
-    private fun freshPhoto(account: Int, file: File): TLRPC.TL_photo? =
-        SendMessagesHelper.getInstance(account).generatePhotoSizes(file.absolutePath, null)
-
-    private fun freshDocument(account: Int, source: TLRPC.TL_document, file: File): TLRPC.TL_document {
-        val document = TLRPC.TL_document()
-        document.id = 0
-        document.access_hash = 0
-        document.dc_id = 0
-        document.file_reference = ByteArray(0)
-        document.date = ConnectionsManager.getInstance(account).currentTime
-        document.mime_type = source.mime_type ?: "application/octet-stream"
-        document.file_name = source.file_name
-        document.file_name_fixed = source.file_name_fixed
-        document.size = file.length()
-        document.localPath = file.absolutePath
-        document.attributes = ArrayList(source.attributes)
-        // entiny: only attach cached or stripped thumbs so missing server thumbs don't fail upload
-        for (thumb in source.thumbs) {
-            if (thumb is TLRPC.TL_photoStrippedSize || thumbCacheFile(thumb)?.exists() == true) {
-                document.thumbs.add(thumb)
-            }
-        }
-        if (document.thumbs.isNotEmpty()) {
-            document.flags = document.flags or 1
-        }
-        return document
-    }
-
-    private fun thumbCacheFile(size: TLRPC.PhotoSize): File? {
-        val location = size.location ?: return null
-        return File(
-            FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE),
-            "${location.volume_id}_${location.local_id}.jpg",
-        )
-    }
-
-    private fun getPendingReply(activity: ChatActivity): MessageObject? {
-        val reply = activity.replyingMessageObject ?: return null
-        if (reply === activity.threadMessage || reply.isTopicMainMessage) return null
-        return reply
-    }
-
-    // entiny: returns full photo file or cached poster thumb matching photo viewer copy frame intent
-    private fun mediaFileForCopy(currentAccount: Int, message: MessageObject): File? {
-        if (message.isSticker || message.isAnimatedSticker) return null
-        val loader = FileLoader.getInstance(currentAccount)
-        if (message.isPhoto) {
-            return loader.getPathToMessage(message.messageOwner)?.takeIf { it.exists() }
-        }
-        if (message.isVideo || message.isGif || message.isRoundVideo) {
-            val thumb = FileLoader.getClosestPhotoSizeWithSize(message.photoThumbs, AndroidUtilities.getPhotoSize(true))
-                ?: return null
-            return loader.getPathToAttach(thumb, true)?.takeIf { it.exists() }
-        }
-        return null
-    }
+    fun autoSaveOneTime(activity: ChatActivity, message: MessageObject) =
+        ChatResendHelper.autoSaveOneTime(activity, message)
 
     @JvmStatic
     fun openInNewChat(activity: ChatActivity, dialogId: Long, messageId: Int) {
@@ -1831,7 +428,7 @@ object ChatHelper {
                     fromDoubleTap,
                     bigEmoji,
                     addToRecent,
-                    withoutAnimation
+                    withoutAnimation,
                 )
             }
             .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
@@ -1845,8 +442,7 @@ object ChatHelper {
         if (!ChatObject.isNotInChat(chat)) return true
         if (!InuConfig.SEND_TO_DISCUSS_WITHOUT_JOIN.value) return false
         if (chat.join_to_send) return false
-        val linked = chat.megagroup && chat.has_link
-        return linked
+        return chat.megagroup && chat.has_link
     }
 
     @JvmStatic
@@ -1875,199 +471,21 @@ object ChatHelper {
         ) return false
 
         if (ChatObject.isChannelAndNotMegaGroup(chat)) {
-            if (member && InuConfig.HIDE_BOTTOM_BAR_JOINED.value) return true
-            if (!member && InuConfig.HIDE_BOTTOM_BAR_NON_JOINED.value) return true
-        } else if (!member && InuConfig.HIDE_BOTTOM_BAR_NON_JOINED_GROUPS.value) {
-            return true
+            return if (member) InuConfig.HIDE_BOTTOM_BAR_JOINED.value else InuConfig.HIDE_BOTTOM_BAR_NON_JOINED.value
         }
-
-        return false
-    }
-
-    private fun isMenuItemEnabled(item: MessageMenuConfig.Item): Boolean =
-        InuConfig.MESSAGE_MENU_ITEMS.value.any { it.item == item && it.enabled }
-
-    private fun messageDocuments(message: MessageObject): List<TLRPC.Document> {
-        val out = ArrayList<TLRPC.Document>(2)
-        message.getDocument()?.let { out.add(it) }
-        message.messageOwner?.media?.alt_documents?.let { out.addAll(it) }
-        return out
-    }
-
-    private fun partialDownloadFiles(doc: TLRPC.Document): List<File> {
-        val cacheDir = FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE) ?: return emptyList()
-        val base = "${doc.dc_id}_${doc.id}"
-        return listOf(
-            File(cacheDir, "${base}.temp"),
-            File(cacheDir, "${base}.temp.enc"),
-            File(cacheDir, "${base}_64.pt"),
-            File(cacheDir, "${base}_64.preload"),
-            File(cacheDir, "${base}_64.iv"),
-            File(cacheDir, "${base}_64.iv.enc"),
-        )
-    }
-
-    private fun hasPartialDownload(message: MessageObject): Boolean {
-        val cacheDir = FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE) ?: return false
-        return messageDocuments(message).any { doc ->
-            val base = "${doc.dc_id}_${doc.id}"
-            File(cacheDir, "$base.temp").exists() || File(cacheDir, "$base.temp.enc").exists()
-        }
-    }
-
-    private fun hasCachedFile(selected: MessageObject, group: MessageObject.GroupedMessages?): Boolean {
-        val list = group?.messages ?: listOf(selected)
-        return list.any { it.mediaExists || it.attachPathExists || hasPartialDownload(it) }
-    }
-
-    private fun cachedFilesForMessage(currentAccount: Int, message: MessageObject): List<File> {
-        val owner = message.messageOwner ?: return emptyList()
-        val loader = FileLoader.getInstance(currentAccount)
-        val out = ArrayList<File>(8)
-        owner.attachPath?.takeIf { it.isNotEmpty() }?.let { out.add(File(it)) }
-        loader.getPathToMessage(owner)?.let { out.add(it) }
-        for (doc in messageDocuments(message)) {
-            loader.getPathToAttach(doc, false)?.let { out.add(it) }
-            loader.getPathToAttach(doc, true)?.let { out.add(it) }
-            out.addAll(partialDownloadFiles(doc))
-        }
-        return out
-    }
-
-    private fun clearMessageCaches(activity: ChatActivity, messages: List<MessageObject>) {
-        val account = activity.currentAccount
-        val loader = FileLoader.getInstance(account)
-        // entiny: cancel active downloads on UI thread so loader does not race deletion
-        for (msg in messages) {
-            msg.getDocument()?.let { loader.cancelLoadFile(it, true) }
-            FileLoader.getClosestPhotoSizeWithSize(msg.photoThumbs, AndroidUtilities.getPhotoSize(true))
-                ?.let { loader.cancelLoadFile(it, true) }
-        }
-        Utilities.globalQueue.postRunnable {
-            for (msg in messages) {
-                for (file in cachedFilesForMessage(account, msg)) {
-                    runCatching {
-                        if (file.exists() && !file.delete()) file.deleteOnExit()
-                    }
-                }
-                msg.checkMediaExistance()
-            }
-            AndroidUtilities.runOnUIThread {
-                for (msg in messages) {
-                    msg.loadingCancelled = true
-                    val cell = activity.findMessageCell(msg.id, false) as? ChatMessageCell ?: continue
-                    cell.updateButtonState(false, true, false)
-                }
-                BulletinFactory.of(activity)
-                    .createSimpleBulletin(R.raw.ic_delete, LocaleController.getString(R.string.InuCacheRemoved))
-                    .show()
-            }
-        }
+        return !member && InuConfig.HIDE_BOTTOM_BAR_NON_JOINED_GROUPS.value
     }
 
     @JvmStatic
-    fun maybeHandleFileClick(fragment: BaseFragment, message: MessageObject): Boolean {
-        val name = message.documentName ?: return false
-        val fontAlbum = (fragment as? ChatActivity)?.getValidGroupedMessage(message)?.messages
-            ?.filter { it.documentName?.let(FontImportHelper::isFontFileName) == true }
-            ?.takeIf { it.size > 1 }
-            .orEmpty()
-        val resolve = { getMessageFile(fragment.currentAccount, message) }
-        if (maybeHandleFile(fragment, name, message.mimeType, fontAlbum, resolve)) return true
-        if (!isRecognizedFileName(name)) return false
-
-        // entiny: trigger download manually so stock does not route un-cached file to system open-with chooser
-        val doc = message.getDocument() ?: return false
-        FileLoader.getInstance(fragment.currentAccount).loadFile(doc, message, FileLoader.PRIORITY_NORMAL, 1)
-        pollFileDownload(fragment, message, name)
-        return true
-    }
-
-    private fun isRecognizedFileName(name: String): Boolean =
-        name.endsWith(SettingsBackupHelper.FILENAME_SUFFIX) ||
-            name.endsWith(".inu.js", ignoreCase = true) ||
-            FontImportHelper.isFontFileName(name)
-
+    fun maybeHandleFileClick(fragment: BaseFragment, message: MessageObject): Boolean =
+        ChatFileClickHelper.maybeHandleFileClick(fragment, message)
 
     fun getMessageFile(account: Int, message: MessageObject): File? =
-        message.messageOwner?.attachPath?.takeIf { it.isNotEmpty() }?.let { File(it) }?.takeIf { it.exists() }
-            ?: FileLoader.getInstance(account).getPathToMessage(message.messageOwner)?.takeIf { it.exists() }
+        ChatFileClickHelper.getMessageFile(account, message)
 
     @JvmStatic
-    fun maybeHandleRichDocumentClick(document: TLRPC.Document, file: File): Boolean {
-        val fragment = LaunchActivity.getSafeLastFragment() ?: return false
-        return maybeHandleFile(fragment, FileLoader.getDocumentFileName(document), document.mime_type) { file }
-    }
-
-    private fun maybeHandleFile(
-        fragment: BaseFragment,
-        name: String,
-        mimeType: String?,
-        fontAlbum: List<MessageObject> = emptyList(),
-        resolveFile: () -> File?,
-    ): Boolean {
-        val isSettings = name.endsWith(SettingsBackupHelper.FILENAME_SUFFIX)
-        val isPlugin = !isSettings && name.endsWith(".inu.js", ignoreCase = true)
-        val isFont = !isSettings && !isPlugin && FontImportHelper.isFontFileName(name)
-        val isIconPack = !isSettings && !isPlugin && !isFont && IconPackHelper.isIconPackFileName(name)
-        if (!isSettings && !isPlugin && !isFont && !isIconPack) return false
-        val file = resolveFile()?.takeIf { it.exists() } ?: return false
-        when {
-            isSettings -> SettingsBackupHelper.startImportFromFile(fragment, file)
-            isIconPack -> IconPackHelper.startImportFromFile(fragment, file)
-            // #if PLUGINS
-            isPlugin && PluginManager.isEngineEnabled() -> PluginImportHelper.startImportFromFile(fragment, file)
-            isPlugin -> showPluginsUnavailableDialog(
-                fragment,
-                R.string.InuPluginsEngineDisabled,
-                R.string.InuPluginsOpenSettings,
-            ) { PluginsActivity().withHighlight(PluginsActivity.ENGINE_TOGGLE) }
-            // #else
-            isPlugin -> showPluginsUnavailableDialog(
-                fragment,
-                R.string.InuPluginsPluginlessBuild,
-                R.string.InuPluginsOpenSettings,
-            ) { InuSettingsActivity() }
-            // #endif
-            else -> FontImportHelper.startImportFromFile(fragment, file, name, mimeType, fontAlbum)
-        }
-        return true
-    }
-
-    private fun pollFileDownload(
-        fragment: BaseFragment,
-        message: MessageObject,
-        name: String,
-        attempts: Int = 0,
-    ) {
-        if (attempts > 60) return
-        AndroidUtilities.runOnUIThread({
-            if (fragment.parentActivity == null) return@runOnUIThread
-            val file = getMessageFile(fragment.currentAccount, message)
-            if (file != null) {
-                maybeHandleFile(fragment, name, message.mimeType) { file }
-            } else {
-                pollFileDownload(fragment, message, name, attempts + 1)
-            }
-        }, 500)
-    }
-
-    private fun showPluginsUnavailableDialog(
-        fragment: BaseFragment,
-        message: Int,
-        button: Int,
-        createTarget: () -> BaseFragment,
-    ) {
-        val context = fragment.context ?: fragment.parentActivity ?: return
-        fragment.showDialog(
-            AlertDialog.Builder(context, fragment.resourceProvider)
-                .setTitle(LocaleController.getString(R.string.InuPlugins))
-                .setMessage(LocaleController.getString(message))
-                .setPositiveButton(LocaleController.getString(button)) { _, _ -> fragment.presentFragment(createTarget()) }
-                .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
-                .create()
-        )
-    }
+    fun maybeHandleRichDocumentClick(document: TLRPC.Document, file: File): Boolean =
+        ChatFileClickHelper.maybeHandleRichDocumentClick(document, file)
 
     @JvmStatic
     fun maybeHandleInlineButtonLongTap(
@@ -2118,9 +536,7 @@ object ChatHelper {
         start: Int,
         len: Int,
     ): Boolean {
-        if (enterView == null) return false
-        if (enterView.editField == null) return false
-        if (user.bot_inline_placeholder != null) return false
+        if (enterView?.editField == null || user.bot_inline_placeholder != null) return false
         val userId = user.id
 
         showInputDialog(
@@ -2133,8 +549,9 @@ object ChatHelper {
             if (text.isEmpty()) return@showInputDialog false
             val spannable = SpannableString("$text ")
             spannable.setSpan(
-                URLSpanUserMention("" + userId, 3),
-                0, text.length,
+                URLSpanUserMention("$userId", 3),
+                0,
+                text.length,
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
             )
             enterView.replaceWithText(start, len, spannable, false)
@@ -2144,127 +561,36 @@ object ChatHelper {
     }
 
     @JvmStatic
-    fun formatForwardHeaderLine(line: CharSequence, messageObject: MessageObject): CharSequence {
-        if (messageObject.type == MessageObject.TYPE_STORY) return line
-        if (isCompactForward(messageObject)) return line
-        val suffix = getForwardTimeSuffix(messageObject)
-        if (isIconForward(messageObject)) {
-            val sb = SpannableStringBuilder()
-            appendTimeIcon(sb, R.drawable.mini_forwarded, sizeDp = COMPACT_FORWARD_ICON_SIZE, translateYDp = 1f)
-            suffix?.let { sb.append(" ").append(it) }
-            return sb
-        }
-        if (suffix == null) return line
-        return SpannableStringBuilder(line).append(" • ").append(suffix)
-    }
+    fun formatForwardHeaderLine(line: CharSequence, messageObject: MessageObject): CharSequence =
+        ChatForwardHeaderHelper.formatForwardHeaderLine(line, messageObject)
 
     @JvmStatic
-    fun isCompactForward(messageObject: MessageObject?): Boolean {
-        if (!supportsCustomForwardHeader(messageObject)) return false
-        return InuConfig.FORWARD_HEADER_MODE.value == InuConfig.ForwardHeaderModeItem.COMPACT ||
-            InuConfig.FORWARD_HEADER_MODE.value == InuConfig.ForwardHeaderModeItem.ICON &&
-            !InuConfig.SHOW_FORWARD_TIME.value
-    }
+    fun isCompactForward(messageObject: MessageObject?): Boolean =
+        ChatForwardHeaderHelper.isCompactForward(messageObject)
 
     @JvmStatic
-    fun getForwardLineCount(messageObject: MessageObject?): Int = if (isCompactForward(messageObject)) 1 else 2
+    fun getForwardLineCount(messageObject: MessageObject?): Int =
+        ChatForwardHeaderHelper.getForwardLineCount(messageObject)
 
     @JvmStatic
-    fun getCompactForwardPrefixWidth(messageObject: MessageObject?): Int {
-        if (!isCompactForward(messageObject)) return 0
-        return AndroidUtilities.dp(COMPACT_FORWARD_ICON_SIZE) +
-            Theme.chat_forwardNamePaint.measureText(" ").roundToInt()
-    }
+    fun getCompactForwardPrefixWidth(messageObject: MessageObject?): Int =
+        ChatForwardHeaderHelper.getCompactForwardPrefixWidth(messageObject)
 
     @JvmStatic
-    fun maybeCompactForwardLine(name: CharSequence, maxWidth: Int, messageObject: MessageObject): CharSequence {
-        if (!isCompactForward(messageObject)) return name
-        val withoutSuffix = maxWidth - getCompactForwardPrefixWidth(messageObject)
-        var suffix = getForwardTimeSuffix(messageObject)?.let { " • $it" } ?: ""
-        var available = withoutSuffix - Theme.chat_forwardNamePaint.measureText(suffix)
-        if (available < AndroidUtilities.dp(COMPACT_FORWARD_MIN_NAME_WIDTH)) {
-            suffix = ""
-            available = withoutSuffix.toFloat()
-        }
-        val sb = SpannableStringBuilder()
-        appendTimeIcon(sb, R.drawable.mini_forwarded, sizeDp = COMPACT_FORWARD_ICON_SIZE, translateYDp = 1f)
-        sb.append(" ")
-        sb.append(TextUtils.ellipsize(name, Theme.chat_forwardNamePaint, available, TextUtils.TruncateAt.END))
-        sb.append(suffix)
-        return sb
-    }
-
-    private val compactForwardBlankLayouts = HashMap<Int, StaticLayout>()
-    private var compactForwardBlankTextSize = 0f
+    fun maybeCompactForwardLine(name: CharSequence, maxWidth: Int, messageObject: MessageObject): CharSequence =
+        ChatForwardHeaderHelper.maybeCompactForwardLine(name, maxWidth, messageObject)
 
     @JvmStatic
-    fun maybeCompactForwardLayouts(layouts: Array<StaticLayout>, width: Int, messageObject: MessageObject) {
-        if (!isCompactForward(messageObject)) return
-        layouts[0] = layouts[1]
-        // entiny: Builder setLineSpacing flips legacy constructor arg order to (spacingAdd, spacingMultiplier)
-        val size = Theme.chat_forwardNamePaint.textSize
-        if (compactForwardBlankTextSize != size) {
-            compactForwardBlankLayouts.clear()
-            compactForwardBlankTextSize = size
-        }
-        if (compactForwardBlankLayouts.size >= 64 && width !in compactForwardBlankLayouts) compactForwardBlankLayouts.clear()
-        val blank = compactForwardBlankLayouts.getOrPut(width) {
-            StaticLayout.Builder
-                .obtain("", 0, 0, Theme.chat_forwardNamePaint, width)
-                .setAlignment(Layout.Alignment.ALIGN_NORMAL)
-                .setLineSpacing(0f, 1f)
-                .setIncludePad(false)
-                .build()
-        }
-        layouts[1] = blank
-    }
+    fun maybeCompactForwardLayouts(layouts: Array<StaticLayout>, width: Int, messageObject: MessageObject) =
+        ChatForwardHeaderHelper.maybeCompactForwardLayouts(layouts, width, messageObject)
 
     @JvmStatic
-    fun getCompactForwardHintShift(messageObject: MessageObject?): Int {
-        if (!isCompactForward(messageObject)) return 0
-        val stockHeight = AndroidUtilities.dp(4f) + Theme.chat_forwardNamePaint.textSize.toInt() * 2
-        return (stockHeight / 2f + AndroidUtilities.dpf2(1.33f)).roundToInt()
-    }
+    fun getCompactForwardHintShift(messageObject: MessageObject?): Int =
+        ChatForwardHeaderHelper.getCompactForwardHintShift(messageObject)
 
     @JvmStatic
-    fun getForwardAccessibilityPrefix(messageObject: MessageObject?): String {
-        if (!isCompactForward(messageObject) && !isIconForward(messageObject)) return ""
-        return LocaleController.getString(R.string.ForwardedFrom) + " "
-    }
-
-    private fun isIconForward(messageObject: MessageObject?): Boolean {
-        return supportsCustomForwardHeader(messageObject) &&
-            InuConfig.FORWARD_HEADER_MODE.value == InuConfig.ForwardHeaderModeItem.ICON &&
-            InuConfig.SHOW_FORWARD_TIME.value
-    }
-
-    private fun supportsCustomForwardHeader(messageObject: MessageObject?): Boolean {
-        if (messageObject == null || messageObject.type == MessageObject.TYPE_STORY) return false
-        val fwd = messageObject.messageOwner?.fwd_from ?: return false
-        return fwd.psa_type.isNullOrEmpty()
-    }
-
-    private fun getForwardTimeSuffix(messageObject: MessageObject): String? {
-        if (!InuConfig.SHOW_FORWARD_TIME.value) return null
-        val fwd = messageObject.messageOwner.fwd_from ?: return null
-        if (fwd.date == 0) return null
-
-        val origMs = fwd.date * 1000L
-        val msgMs = messageObject.messageOwner.date * 1000L
-        val time = LocaleController.getInstance().formatterDay.format(origMs)
-        return if (isSameDay(origMs, msgMs)) {
-            time
-        } else {
-            "${LocaleController.getInstance().formatterYearMax.format(origMs)} $time"
-        }
-    }
-
-    private fun isSameDay(a: Long, b: Long): Boolean {
-        val ca = Calendar.getInstance().apply { timeInMillis = a }
-        val cb = Calendar.getInstance().apply { timeInMillis = b }
-        return ca.get(Calendar.YEAR) == cb.get(Calendar.YEAR) &&
-            ca.get(Calendar.DAY_OF_YEAR) == cb.get(Calendar.DAY_OF_YEAR)
-    }
+    fun getForwardAccessibilityPrefix(messageObject: MessageObject?): String =
+        ChatForwardHeaderHelper.getForwardAccessibilityPrefix(messageObject)
 
     @JvmStatic
     fun shouldHideFadeView(): Boolean = InuConfig.HIDE_FADE_VIEW.value
@@ -2276,8 +602,7 @@ object ChatHelper {
         val user = activity.currentUser
 
         if (chat != null && !ChatObject.isChannelAndNotMegaGroup(chat) && InuConfig.HIDE_BOT_SLASH_GROUPS.value) return true
-        if (user != null && UserObject.isBot(user) && InuConfig.HIDE_BOT_SLASH_BOTS.value) return true
-        return false
+        return user != null && UserObject.isBot(user) && InuConfig.HIDE_BOT_SLASH_BOTS.value
     }
 
     @JvmStatic
@@ -2305,10 +630,8 @@ object ChatHelper {
 
     @JvmStatic
     fun onFragmentDestroy(activity: ChatActivity) {
-        // entiny: cancel in-flight translations before resetting state so late results don't write to dead dialog
+        // entiny: cancel in-flight translations and clear per-dialog cooldown state so entries don't grow forever
         desu.inugram.helpers.translate.engine.EntinyTranslate.cancelDialog(activity.dialogId)
-        // entiny: also clears the engine's per-dialog failedAt/bulletinsShown cooldown entries -
-        // without this they only ever grew, one per dialog ever touched, for the app's lifetime
         desu.inugram.helpers.translate.engine.EntinyTranslate.resetDialog(activity.dialogId)
         ChatActionsHelper.onFragmentDestroy(activity)
         TranslateHelper.resetForDialog(activity.dialogId)
@@ -2349,29 +672,10 @@ object ChatHelper {
         val messages = params.forwardMessages?.messages ?: return false
         if (messages.isEmpty()) return false
 
-        val hideAuthor = params.hideForwardSendersName
-        val hideCaption = params.hideCaption
-        when {
-            !hideAuthor && !hideCaption -> {
-                params.hideForwardSendersName = true
-                params.hideCaption = false
-            }
-
-            hideAuthor && !hideCaption -> {
-                if (params.hasCaption) {
-                    params.hideForwardSendersName = true
-                    params.hideCaption = true
-                } else {
-                    params.hideForwardSendersName = false
-                    params.hideCaption = false
-                }
-            }
-
-            else -> {
-                params.hideForwardSendersName = false
-                params.hideCaption = false
-            }
-        }
+        val nextHideAuthor = !params.hideForwardSendersName || (!params.hideCaption && params.hasCaption)
+        val nextHideCaption = params.hideForwardSendersName && !params.hideCaption && params.hasCaption
+        params.hideForwardSendersName = nextHideAuthor
+        params.hideCaption = nextHideCaption
         activity.showFieldPanelForForward(true, messages)
         return true
     }
@@ -2396,51 +700,7 @@ object ChatHelper {
         option: Int,
         message: MessageObject?,
         group: MessageObject.GroupedMessages?,
-    ): Boolean {
-        if (message == null) return false
-        if (option == OPTION_DETAILS) {
-            return MessageDetailsHelper.openDetailsSubmenu(activity, popupLayout, cell, message, group)
-        }
-        // #if PLUGINS
-        if (option == OPTION_PLUGIN_ACTIONS) {
-            val menu = messageMenu ?: return true
-            val enabled = menu.rows.filter { PluginActions.isEnabled(it.key) }
-            val rows = PluginActions.getSubmenuRows(PluginActions.KIND_MESSAGE, enabled)
-            if (rows.isEmpty()) {
-                enabled.singleOrNull()?.let {
-                    PluginActions.dispatch(it, menu.surface)
-                    activity.closeMenu()
-                }
-                return true
-            }
-            return openLongTapSubmenu(activity, popupLayout, cell) { submenu ->
-                for (row in rows) {
-                    PluginIcons.addMenuItem(
-                        submenu,
-                        row.text,
-                        row.icon,
-                        row.owner,
-                        R.drawable.msg_settings_old,
-                    ) {
-                        PluginActions.dispatch(row, menu.surface)
-                        activity.closeMenu()
-                    }
-                    submenu.last?.let { PluginActions.bindSecondaryCallback(it, row, menu.surface) { activity.closeMenu() } }
-                }
-            }
-        }
-        // #endif
-        return false
-    }
-
-    private fun forwardWithoutAuthor(activity: ChatActivity, message: MessageObject, group: MessageObject.GroupedMessages?) {
-        if (ForwardProHelper.enabled(ForwardProHelper.Entry.MENU)) {
-            clearForwardFlags()
-            if (ForwardProHelper.open(activity, ForwardProHelper.Entry.MENU, group?.messages ?: listOf(message), true, null)) return
-        }
-        activity.processSelectedOption(ChatActivity.OPTION_FORWARD)
-        pendingHideAuthor = true
-    }
+    ): Boolean = ChatMessageMenuHelper.onMenuOptionClick(activity, popupLayout, cell, option, message, group)
 
     @JvmStatic
     fun onMenuOptionLongClick(
@@ -2451,128 +711,12 @@ object ChatHelper {
         index: Int,
         message: MessageObject?,
         group: MessageObject.GroupedMessages?,
-    ): Boolean {
-        if (message == null || index >= options.size) return false
-        val option = options[index]
-        // #if PLUGINS
-        if (option >= PluginActions.OPTION_BASE) {
-            val menu = messageMenu ?: return false
-            val row = PluginActions.rowAt(menu.rows, option) ?: return false
-            if (!PluginActions.dispatch(row, menu.surface, true)) return false
-            activity.closeMenu()
-            return true
-        }
-        // #endif
-        return when (option) {
-            ChatActivity.OPTION_FORWARD -> when (InuConfig.FORWARD_LONG_TAP_ACTION.value) {
-                InuConfig.ForwardLongTapItem.OFF -> false
+    ): Boolean = ChatMessageMenuHelper.onMenuOptionLongClick(activity, popupLayout, cell, options, index, message, group)
 
-                InuConfig.ForwardLongTapItem.WITHOUT_AUTHOR -> {
-                    forwardWithoutAuthor(activity, message, group)
-                    true
-                }
-
-                InuConfig.ForwardLongTapItem.WITHOUT_CAPTION -> {
-                    activity.processSelectedOption(ChatActivity.OPTION_FORWARD)
-                    if (hasCaption(message, group)) pendingHideCaption = true else pendingHideAuthor = true
-                    true
-                }
-
-                else -> false
-            }
-
-            OPTION_REPEAT -> {
-                val preferred = InuConfig.REPEAT_MODE.value
-                val opposite = if (preferred == InuConfig.RepeatModeItem.COPY) {
-                    InuConfig.RepeatModeItem.FORWARD
-                } else {
-                    InuConfig.RepeatModeItem.COPY
-                }
-                if (opposite !in availableRepeatModes(activity, message, group)) return false
-                activity.processSelectedOption(
-                    if (opposite == InuConfig.RepeatModeItem.COPY) OPTION_REPEAT_COPY else OPTION_REPEAT_FORWARD
-                )
-                true
-            }
-
-            OPTION_DETAILS -> {
-                activity.processSelectedOption(OPTION_SHOW_JSON)
-                true
-            }
-
-            ChatActivity.OPTION_REPLY -> {
-                val noforwards = activity.isPeerNoForwards || RestrictedFeaturesHelper.noforwards(message.messageOwner)
-                if (noforwards) return false
-                when (InuConfig.REPLY_LONG_TAP_ACTION.value) {
-                    InuConfig.ReplyLongTapItem.OFF -> false
-
-                    InuConfig.ReplyLongTapItem.REPLY_IN -> {
-                        activity.processSelectedOption(OPTION_REPLY_IN)
-                        true
-                    }
-
-                    InuConfig.ReplyLongTapItem.REPLY_IN_DMS -> {
-                        val target = if (canReplyInDms(activity, message)) OPTION_REPLY_IN_DMS else OPTION_REPLY_IN
-                        activity.processSelectedOption(target)
-                        true
-                    }
-
-                    else -> false
-                }
-            }
-
-            else -> false
-        }
-    }
-
-
-    private inline fun openLongTapSubmenu(
-        activity: ChatActivity,
-        popupLayout: ActionBarPopupWindow.ActionBarPopupWindowLayout,
-        anchorCell: View,
-        fill: (ItemOptions) -> Unit,
-    ): Boolean {
-        val swipeBack = popupLayout.swipeBack ?: return false
-        val rp = activity.resourceProvider
-        val swb = ItemOptions.swipeback(popupLayout, rp)
-        val scroll = ScrollView(activity.context).apply {
-            isVerticalScrollBarEnabled = false
-            addView(swb.linearLayout)
-        }
-        val foregroundIndex = popupLayout.addViewToSwipeBack(scroll)
-        (scroll.layoutParams as? FrameLayout.LayoutParams)?.gravity = Gravity.TOP
-        swipeBack.inu_pinnedScrimForegroundIndex = foregroundIndex
-
-        // entiny: size submenu to full menu width when anchor is a narrow bottom-row button
-        val menuWidthPx = popupLayout.measuredWidth - popupLayout.paddingLeft - popupLayout.paddingRight
-        swb.setMinWidth((menuWidthPx / AndroidUtilities.density).roundToInt())
-        swb.add(R.drawable.ic_ab_back, LocaleController.getString(R.string.Back)) { swipeBack.closeForeground() }
-        fill(swb)
-
-        val overlapBelow = reserveSubmenuRoom(popupLayout, swipeBack, swb.linearLayout)
-        swipeBack.inu_onForegroundClosed = Runnable {
-            swipeBack.removeView(scroll)
-            swipeBack.inu_pinnedScrimForegroundIndex = -1
-            if (overlapBelow > 0) {
-                popupLayout.layoutParams = (popupLayout.layoutParams as ViewGroup.MarginLayoutParams).apply { bottomMargin += overlapBelow }
-                swipeBack.inu_onVisibleBottomUpdate?.run()
-            }
-        }
-        swipeBack.inu_setForegroundOffsetY(foregroundIndex, computeSubmenuOffsetY(swipeBack, anchorCell, swb.linearLayout))
-        swipeBack.openForeground(foregroundIndex)
-        return true
-    }
-
-    // a popup window moved after it's shown reaches the screen frames after its relayout, so the room a
-    // submenu may grow into upwards is reserved at show time as padding above the menu
     @JvmStatic
-    fun reserveMenuRoomAbove(container: ChatScrimPopupContainerLayout, popupY: Int): Int {
-        val reserve = (popupY - AndroidUtilities.statusBarHeight - AndroidUtilities.dp(8f)).coerceAtLeast(0)
-        container.setPadding(container.paddingLeft, container.paddingTop + reserve, container.paddingRight, container.paddingBottom)
-        return popupY - reserve
-    }
+    fun reserveMenuRoomAbove(container: ChatScrimPopupContainerLayout, popupY: Int): Int =
+        ChatMessageMenuLayout.reserveMenuRoomAbove(container, popupY)
 
-    // entiny: async translate/plugin rows change height after stock's measure, and edge-to-edge contentView includes the nav bar
     @JvmStatic
     fun fitClassicMessageMenu(
         container: ChatScrimPopupContainerLayout,
@@ -2583,206 +727,13 @@ object ChatHelper {
         popupY: Int,
         inBubbleMode: Boolean,
         isInsideContainer: Boolean,
-    ): Int {
-        val topBound = when {
-            inBubbleMode -> 0
-            isInsideContainer -> AndroidUtilities.dp(8f)
-            else -> AndroidUtilities.statusBarHeight + AndroidUtilities.dp(8f)
-        }
-        val visibleBottom = if (isInsideContainer) {
-            val loc = IntArray(2)
-            chatListView.getLocationInWindow(loc)
-            minOf(loc[1] + chatListView.measuredHeight, AndroidUtilities.displaySize.y) - AndroidUtilities.dp(8f)
-        } else {
-            val frame = Rect()
-            contentView.getWindowVisibleDisplayFrame(frame)
-            val loc = IntArray(2)
-            contentView.getLocationOnScreen(loc)
-            val kb = contentView.measureKeyboardHeight()
-            val rawBottom = if (kb > AndroidUtilities.dp(20f)) {
-                val rootBottom = (contentView.rootView?.height ?: contentView.height) - loc[1] - navBarBottom
-                minOf(contentView.height + kb, rootBottom)
-            } else if (frame.bottom > frame.top) {
-                minOf(contentView.height, frame.bottom - loc[1])
-            } else {
-                contentView.height - navBarBottom
-            }
-            rawBottom - AndroidUtilities.dp(8f)
-        }
-        if (visibleBottom <= topBound) return popupY
-
-        val desiredTop = popupY + container.paddingTop
-        if (container.paddingTop != 0) {
-            container.setPadding(container.paddingLeft, 0, container.paddingRight, container.paddingBottom)
-        }
-        container.inu_setMaxHeight(0)
-        popupLayout.swipeBack?.minimumHeight = 0
-        (popupLayout.layoutParams as? ViewGroup.MarginLayoutParams)?.let {
-            if (it.height != ViewGroup.LayoutParams.WRAP_CONTENT) it.height = ViewGroup.LayoutParams.WRAP_CONTENT
-        }
-
-        val spec = MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(1000f), MeasureSpec.AT_MOST)
-        container.measure(spec, spec)
-        val naturalHeight = container.measuredHeight
-
-        var top = desiredTop
-        if (top + naturalHeight > visibleBottom) {
-            top = maxOf(topBound, visibleBottom - naturalHeight)
-        }
-        val finalPopupY = if (!inBubbleMode && !AndroidUtilities.isTablet()) {
-            reserveMenuRoomAbove(container, top)
-        } else {
-            top
-        }
-        val availHeight = (visibleBottom - top).coerceAtLeast(1)
-        val finalMaxHeight = (visibleBottom - finalPopupY).coerceAtLeast(1)
-        container.setMaxHeight(finalMaxHeight)
-        if (naturalHeight > availHeight) {
-            moveQuickRowToTop()
-            capPopupLayoutHeight(container, popupLayout, availHeight)
-        }
-        val swipeBack = popupLayout.swipeBack
-        if (popupLayout.shownFromBottom && swipeBack != null) {
-            container.measure(spec, MeasureSpec.makeMeasureSpec(finalMaxHeight, MeasureSpec.AT_MOST))
-            swipeBack.minimumHeight = swipeBack.measuredHeight
-        }
-        return finalPopupY
-    }
+    ): Int = ChatMessageMenuLayout.fitClassicMessageMenu(
+        container, popupLayout, contentView, chatListView, navBarBottom, popupY, inBubbleMode, isInsideContainer,
+    )
 
     @JvmStatic
-    fun shrinkMenuForIme(container: ChatScrimPopupContainerLayout, availHeight: Int) {
-        val excess = container.height - availHeight
-        if (excess <= 0) return
-        val oldPaddingTop = container.paddingTop
-        val padTrim = minOf(oldPaddingTop, excess)
-        if (padTrim > 0) {
-            container.setPadding(container.paddingLeft, oldPaddingTop - padTrim, container.paddingRight, container.paddingBottom)
-        }
-        val remainingAvail = (availHeight - container.paddingTop).coerceAtLeast(AndroidUtilities.dp(56f))
-        val contentHeight = container.height - oldPaddingTop
-        if (contentHeight > remainingAvail) {
-            val popupLayout = (0 until container.childCount).firstNotNullOfOrNull {
-                container.getChildAt(it) as? ActionBarPopupWindow.ActionBarPopupWindowLayout
-            }
-            if (popupLayout != null) {
-                popupLayout.swipeBack?.minimumHeight = 0
-                capPopupLayoutHeight(container, popupLayout, remainingAvail)
-            }
-        }
-        container.setMaxHeight(availHeight)
-        container.requestLayout()
-    }
-
-    private fun capPopupLayoutHeight(
-        container: ChatScrimPopupContainerLayout,
-        popupLayout: ActionBarPopupWindow.ActionBarPopupWindowLayout,
-        availHeight: Int,
-    ) {
-        var otherHeight = 0
-        for (i in 0 until container.childCount) {
-            val child = container.getChildAt(i)
-            if (child === popupLayout || child.visibility == View.GONE) continue
-            val lp = child.layoutParams as? ViewGroup.MarginLayoutParams
-            otherHeight += child.measuredHeight + (lp?.topMargin ?: 0) + (lp?.bottomMargin ?: 0)
-        }
-        val popupLp = popupLayout.layoutParams as? ViewGroup.MarginLayoutParams ?: return
-        val limit = (availHeight - otherHeight - popupLp.topMargin - popupLp.bottomMargin).coerceAtLeast(AndroidUtilities.dp(56f))
-        if (popupLayout.measuredHeight > limit) {
-            popupLp.height = limit
-        }
-    }
-
-    /** @return how far the popup grew over a reactions bar below it, to be given back on close */
-    private fun reserveSubmenuRoom(
-        popupLayout: ActionBarPopupWindow.ActionBarPopupWindowLayout,
-        swipeBack: PopupSwipeBackLayout,
-        submenu: LinearLayout,
-    ): Int {
-        val container = popupLayout.parent as? ChatScrimPopupContainerLayout ?: return 0
-        val frame = Rect()
-        container.getWindowVisibleDisplayFrame(frame)
-        val location = IntArray(2)
-        container.getLocationOnScreen(location)
-        val limit = minOf(container.inu_getAvailableHeight(), frame.bottom - location[1] - AndroidUtilities.dp(8f))
-        container.inu_setMaxHeight(limit)
-        // stock animates the info box itself, so the popup must not move under it
-        if (container.bottomView != null) return 0
-
-        val spec = MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(1000f), MeasureSpec.AT_MOST)
-        submenu.measure(spec, spec)
-        val missing = submenu.measuredHeight - swipeBack.measuredHeight - (limit - container.measuredHeight)
-        val bar = container.reactionsLayout?.takeIf { it.parent === container }
-        val barBelow = bar != null && container.inu_isBelow()
-        val overlapBelow = if (barBelow) missing.coerceIn(0, container.measuredHeight - popupLayout.bottom) else 0
-        val overlapAbove = if (bar != null && !barBelow) (missing - overlapBelow).coerceIn(0, popupLayout.top - container.paddingTop) else 0
-        val fromPadding = (missing - overlapBelow - overlapAbove).coerceIn(0, container.paddingTop)
-        if (overlapBelow + overlapAbove + fromPadding == 0) return 0
-
-        val popupParams = popupLayout.layoutParams as ViewGroup.MarginLayoutParams
-        popupLayout.layoutParams = popupParams.apply {
-            topMargin -= overlapAbove
-            bottomMargin -= overlapBelow
-        }
-        if (overlapAbove + fromPadding > 0) {
-            val menu = swipeBack.getChildAt(0)
-            menu.layoutParams = (menu.layoutParams as ViewGroup.MarginLayoutParams).apply { topMargin += overlapAbove + fromPadding }
-        }
-        if (fromPadding > 0) {
-            container.setPadding(container.paddingLeft, container.paddingTop - fromPadding, container.paddingRight, container.paddingBottom)
-            if (bar != null && !barBelow) bar.translationY += fromPadding
-        }
-        return overlapBelow
-    }
-
-    private fun computeSubmenuOffsetY(
-        swipeBack: PopupSwipeBackLayout,
-        anchorCell: View,
-        submenu: LinearLayout,
-    ): Int {
-        var anchorY = 0f
-        var v: View = anchorCell
-        while (v !== swipeBack) {
-            anchorY += v.y
-            if (v is ScrollView) anchorY -= v.scrollY
-            v = v.parent as? View ?: return 0
-        }
-        val spec = MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(1000f), MeasureSpec.AT_MOST)
-        submenu.measure(spec, spec)
-        val slack = (swipeBack.measuredHeight - submenu.measuredHeight).coerceAtLeast(0)
-        val headerHeight = submenu.getChildAt(0)?.measuredHeight ?: 0
-        val menuTop = (swipeBack.getChildAt(0).layoutParams as ViewGroup.MarginLayoutParams).topMargin
-        return (anchorY.toInt() - headerHeight).coerceIn(minOf(menuTop, slack), slack)
-    }
-
-    private fun hasCaption(selected: MessageObject, group: MessageObject.GroupedMessages?): Boolean =
-        group?.messages?.any { !it.caption.isNullOrEmpty() } ?: !selected.caption.isNullOrEmpty()
-
-    private fun canReplyInDms(activity: ChatActivity, selected: MessageObject): Boolean {
-        val authorId = DialogObject.getPeerDialogId(selected.fromPeer)
-        if (authorId <= 0) return false
-        val selfId = UserConfig.getInstance(activity.currentAccount).clientUserId
-        if (authorId == selfId) return false
-        if (authorId == activity.dialogId) return false
-        return activity.currentChat != null
-    }
-
-    private fun replyInDms(activity: ChatActivity, selected: MessageObject): Boolean {
-        val authorId = DialogObject.getPeerDialogId(selected.fromPeer)
-        if (authorId <= 0) return false
-        val selfId = UserConfig.getInstance(activity.currentAccount).clientUserId
-        if (authorId == selfId) return false
-
-        val replyTarget = if (selected.groupId != 0L) {
-            activity.getGroup(selected.groupId)?.captionMessage ?: selected
-        } else selected
-
-        val args = Bundle().apply { putLong("user_id", authorId) }
-        val chat = ChatActivity(args)
-        if (!activity.presentFragment(chat, false)) return false
-        chat.replyingMessageObject = replyTarget
-        chat.showFieldPanelForReply(replyTarget)
-        return true
-    }
+    fun shrinkMenuForIme(container: ChatScrimPopupContainerLayout, availHeight: Int) =
+        ChatMessageMenuLayout.shrinkMenuForIme(container, availHeight)
 
     @JvmStatic
     fun maybeHandleEditDoneLongTap(
@@ -2795,8 +746,7 @@ object ChatHelper {
         if (fragment == null || messageObject == null) return false
         val text = editTextCaption?.text
         if (!messageObject.isMediaEmpty || groupedMessages != null) return false
-        if (text.isNullOrEmpty()) return false
-        if (!WebPreviewHelper.hasUrl(text)) return false
+        if (text.isNullOrEmpty() || !WebPreviewHelper.hasUrl(text)) return false
 
         ItemOptions.makeOptions(fragment, anchor, false, false, true)
             .forceTop(true)
@@ -2888,8 +838,7 @@ object ChatHelper {
         getServicePaints(fragment).forEachIndexed { i, paint -> paint.alpha = alphas[i] }
     }
 
-    // drawn directly instead of through the child's render node: the node can be re-recorded
-    // outside the parent's drawChild (e.g. when only the child is invalidated)
+    // entiny: draw directly instead of render node because the node can re-record outside parent drawChild
     @JvmStatic
     fun drawScrimChildCopy(canvas: Canvas, child: View) {
         val count = canvas.save()
@@ -2907,23 +856,6 @@ object ChatHelper {
         fragment.getThemedPaint(Theme.key_paint_chatActionBackgroundSelected),
         fragment.getThemedPaint(Theme.key_paint_chatActionBackgroundDarken),
     )
-
-    private fun canShadowBanMessage(activity: ChatActivity, message: MessageObject): Boolean {
-        if (message.messageOwner == null || message.isForwardedChannelPost) return false
-        val senderId = message.fromChatId
-        if (senderId == 0L || senderId == activity.dialogId) return false
-        return senderId != UserConfig.getInstance(activity.currentAccount).clientUserId
-    }
-
-    private fun peerDisplayName(account: Int, peerId: Long): String {
-        val controller = MessagesController.getInstance(account)
-        val name = when {
-            peerId > 0 -> controller.getUser(peerId)?.let(UserObject::getUserName)
-            peerId < 0 -> controller.getChat(-peerId)?.title
-            else -> null
-        }
-        return if (name.isNullOrBlank()) "ID $peerId" else name
-    }
 
     private fun getFirstNameOrDefault(user: TLRPC.User?): String {
         if (user == null) return LocaleController.getString(R.string.AppName)

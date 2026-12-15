@@ -122,10 +122,8 @@ fn scope_name(scopes: &str) -> String {
     for c in scopes.chars() {
         if lower && c.is_ascii_uppercase() {
             out.push('_');
-            lower = false;
-        } else {
-            lower = c.is_ascii_lowercase();
         }
+        lower = c.is_ascii_lowercase();
         out.push(c.to_ascii_uppercase());
     }
     out
@@ -176,39 +174,36 @@ internal val GRANT_INFO: Map<String, Int> = mapOf(
     )
 }
 
-fn render(catalog: &Value) -> String {
-    let entries = grants(catalog)
+fn render_entry(g: &Value) -> String {
+    let fields = [
+        format!("name = {}", kt(text(g, "name"))),
+        format!("scopes = ScopeKind.{}", scope_name(text(g, "scopes"))),
+        format!("values = {}", kt_set(&list(g, "values"), "            ")),
+        format!(
+            "extraValues = {}",
+            kt_set(&list(g, "extraValues"), "            ")
+        ),
+        format!(
+            "refusesTakeover = {}",
+            g.get("refusesTakeover") == Some(&Value::Bool(true))
+        ),
+        format!("tier = {}", kt_tier(text(g, "tier"))),
+        format!(
+            "tierWhenUnscoped = {}",
+            kt_tier(text(g, "tierWhenUnscoped"))
+        ),
+    ];
+    let lines = fields
         .iter()
-        .map(|g| {
-            let fields = [
-                format!("name = {}", kt(text(g, "name"))),
-                format!("scopes = ScopeKind.{}", scope_name(text(g, "scopes"))),
-                format!("values = {}", kt_set(&list(g, "values"), "            ")),
-                format!(
-                    "extraValues = {}",
-                    kt_set(&list(g, "extraValues"), "            ")
-                ),
-                format!(
-                    "refusesTakeover = {}",
-                    g.get("refusesTakeover") == Some(&Value::Bool(true))
-                ),
-                format!("tier = {}", kt_tier(text(g, "tier"))),
-                format!(
-                    "tierWhenUnscoped = {}",
-                    kt_tier(text(g, "tierWhenUnscoped"))
-                ),
-            ];
-            let lines = fields
-                .iter()
-                .map(|f| format!("            {f},"))
-                .collect::<Vec<_>>();
-            format!("        Entry(\n{}\n        ),", lines.join("\n"))
-        })
+        .map(|f| format!("            {f},"))
         .collect::<Vec<_>>();
-    let empty = Value::Null;
-    let section = |key: &str| catalog.get(key).unwrap_or(&empty);
-    let patterns = section("patterns");
-    let takeover = section("takeoverMethods");
+    format!("        Entry(\n{}\n        ),", lines.join("\n"))
+}
+
+fn render(catalog: &Value) -> String {
+    let entries = grants(catalog).iter().map(render_entry).collect::<Vec<_>>();
+    let patterns = &catalog["patterns"];
+    let takeover = &catalog["takeoverMethods"];
     let prefixes = list(takeover, "prefixes")
         .iter()
         .map(|p| format!("name.startsWith({}) || ", kt(p)))
@@ -280,7 +275,7 @@ object GrantCatalog {{
         domain = kt(text(patterns, "domain")),
         fs_size = kt(text(patterns, "fsSize")),
         methods = kt_set(&list(takeover, "names"), "    "),
-        updates = kt_set(&list(section("undeliverableUpdates"), "names"), "    "),
+        updates = kt_set(&list(&catalog["undeliverableUpdates"], "names"), "    "),
     )
 }
 

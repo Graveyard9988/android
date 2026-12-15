@@ -9,12 +9,16 @@ import java.util.Date
 import java.util.Locale
 
 object SavedMediaNameHelper {
+    private val stampFormat = object : ThreadLocal<SimpleDateFormat>() {
+        override fun initialValue() = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US)
+    }
+
     @JvmStatic
     fun name(message: MessageObject?, path: String?, original: String?, video: Boolean): String? {
         if (!InuConfig.SAVE_FILENAME_DATE.value) return original
         val date = message?.messageOwner?.date ?: return original
         if (date <= 0) return original
-        val stamp = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(Date(date * 1000L))
+        val stamp = stampFormat.get()!!.format(Date(date * 1000L))
         if (original.isNullOrEmpty()) {
             val ext = path?.let { FileLoader.getFileExtension(File(it)) }?.takeIf { it.isNotEmpty() } ?: if (video) "mp4" else "jpg"
             return "${if (video) "VID" else "IMG"}_$stamp.$ext"
