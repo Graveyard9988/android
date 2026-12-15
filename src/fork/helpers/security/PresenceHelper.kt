@@ -16,7 +16,16 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private fun newTimeFormat() = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
+private val timeFormat = ThreadLocal<Pair<Locale, SimpleDateFormat>>()
+
+private fun formatTime(millis: Long): String {
+    val locale = Locale.getDefault()
+    val cached = timeFormat.get()
+    val fmt = if (cached != null && cached.first == locale) cached.second else {
+        SimpleDateFormat("HH:mm:ss", locale).also { timeFormat.set(locale to it) }
+    }
+    return fmt.format(Date(millis))
+}
 
 object PresenceHelper {
     private const val POLL_MS = 45_000L
@@ -157,7 +166,7 @@ object PresenceHelper {
         val name = UserObject.getFirstName(user)
         AndroidUtilities.runOnUIThread {
             if (!InuHooks.isCurrentSlot(account, generation)) return@runOnUIThread
-            val time = newTimeFormat().format(Date(nowSeconds * 1000L))
+            val time = formatTime(nowSeconds * 1000L)
             val text = if (statusType == "online") "$name online [$time]" else "$name offline [$time]"
             Toast.makeText(ApplicationLoader.applicationContext, text, Toast.LENGTH_SHORT).show()
         }

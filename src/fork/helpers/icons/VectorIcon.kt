@@ -128,6 +128,7 @@ class VectorIcon private constructor(
         private val IGNORED_ATTRS = setOf("xmlns", "xmlns:xlink", "version", "id", "xml:space")
         private val SKIPPED_ELEMENTS = setOf("title", "desc", "metadata")
         private val CLIP_URL = Regex("url\\(#([^)]+)\\)")
+        private val NUMBER_SEP = Regex("[\\s,]+")
         private val RECT_ATTRS = listOf("x", "y", "width", "height", "rx", "ry")
 
         /** null when the svg uses anything outside the supported subset */
@@ -319,7 +320,7 @@ class VectorIcon private constructor(
         }
 
         private fun parseNumbers(value: String) =
-            value.trim().split(Regex("[\\s,]+")).map { it.toFloat() }.toFloatArray()
+            value.trim().split(NUMBER_SEP).map { it.toFloat() }.toFloatArray()
 
         private fun parseColor(value: String): Int {
             val trimmed = value.trim()

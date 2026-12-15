@@ -1780,11 +1780,6 @@ author = "alina sireneva alina@tei.pet"
 date = "2026-10-06T18:00:08+04:00"
 message = "black placeholder blinking on videos without thumbs"
 
-[patches."feature/proxy-batch-import.patch"]
-author = "alina sireneva alina@tei.pet"
-date = "2026-10-06T18:01:59+04:00"
-message = "batch import proxies from clipboard"
-
 [patches."bugfix/channel-updates-queue-pts.patch"]
 author = "alina sireneva alina@tei.pet"
 date = "2026-10-06T19:58:07+04:00"
@@ -3305,16 +3300,6 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-11-19T16:58:36+02:00"
 message = "Fade the shared chat blur beneath the iOS header."
 
-[patches."network/proxy-settings.patch"]
-author = "Oleksii Kulinich entaytion@gmail.com"
-date = "2026-11-20T23:57:57+02:00"
-message = "Add the optional proxy toolkit: list tools, connect choice, link alert and stronger rotation, all behind toggles."
-
-[patches."network/anticensorship.patch"]
-author = "Oleksii Kulinich entaytion@gmail.com"
-date = "2026-11-21T11:22:42+02:00"
-message = "Add the optional websocket tunnel and leak guard hooks in the connections manager, both behind toggles."
-
 [patches."premium/local-reactions.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-11-21T15:34:37+02:00"
@@ -3824,11 +3809,6 @@ message = "Show the saved offline time for approximate user statuses."
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-13T14:30:34+02:00"
 message = "Group chat folders locally and switch between combined and individual lists."
-
-[patches."network/proxy-list-actions.patch"]
-author = "Oleksii Kulinich entaytion@gmail.com"
-date = "2026-12-13T15:04:36+02:00"
-message = "Add proxy sorting and file transfers, consolidate menu actions and limit concurrent checks."
 
 [patches."feed/custom-feed.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"

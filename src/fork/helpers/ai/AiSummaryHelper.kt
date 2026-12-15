@@ -75,8 +75,12 @@ object AiSummaryHelper {
         NotificationCenter.getInstance(message.currentAccount).postNotificationName(NotificationCenter.messageTranslated, message, true)
     }
 
+    private val MARKDOWN_INLINE = Regex("\\*\\*|__|`")
+    private val MARKDOWN_HEADING = Regex("(?m)^#{1,6}\\s*")
+    private val MARKDOWN_BULLET = Regex("(?m)^\\s*[-*]\\s+")
+
     private fun clean(raw: String): String = raw.trim()
-        .replace(Regex("\\*\\*|__|`"), "")
-        .replace(Regex("(?m)^#{1,6}\\s*"), "")
-        .replace(Regex("(?m)^\\s*[-*]\\s+"), "• ")
+        .replace(MARKDOWN_INLINE, "")
+        .replace(MARKDOWN_HEADING, "")
+        .replace(MARKDOWN_BULLET, "• ")
 }

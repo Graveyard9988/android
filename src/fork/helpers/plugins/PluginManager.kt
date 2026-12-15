@@ -453,8 +453,9 @@ object PluginManager {
         plugin.file.delete()
         plugins.remove(plugin)
         PluginStore.persist(plugins)
-        PluginActions.retainInstalls(PluginStore.installIds(plugins))
-        PluginTranslation.retainInstalls(PluginStore.installIds(plugins))
+        val live = PluginStore.installIds(plugins)
+        PluginActions.retainInstalls(live)
+        PluginTranslation.retainInstalls(live)
         republishOrder()
         stopUnmet()
         notifyChanged()
@@ -544,9 +545,8 @@ object PluginManager {
 
     private fun run(plugin: Plugin, after: () -> Unit = {}) {
         EngineDispatch.scheduler.postRunnable {
-            val pending = stopping[plugin]
-            if (pending != null) pending.add { start(plugin); after() }
-            else { start(plugin); after() }
+            val action = { start(plugin); after() }
+            stopping[plugin]?.add(action) ?: action()
         }
     }
 

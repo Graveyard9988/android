@@ -25,6 +25,9 @@ object StickerDownloadHelper {
     const val MENU_OPTION_SAVE_TO_DOWNLOADS = 520
 
     private val REMOVAL_ACTIONS = setOf(4, 5, 8)
+    private val voiceStampFormat = object : ThreadLocal<SimpleDateFormat>() {
+        override fun initialValue() = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US)
+    }
 
     @JvmStatic
     fun addPreviewMenuItems(
@@ -79,7 +82,7 @@ object StickerDownloadHelper {
     fun saveVoiceToDownloads(activity: Activity, accountId: Int, message: MessageObject, resourcesProvider: Theme.ResourcesProvider?) {
         val document = message.document ?: return
         if (!ensureStoragePermission(activity)) return
-        val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date(message.messageOwner.date * 1000L))
+        val stamp = voiceStampFormat.get()!!.format(Date(message.messageOwner.date * 1000L))
         val extension = when (document.mime_type) {
             "audio/ogg" -> "ogg"
             "audio/mpeg" -> "mp3"
