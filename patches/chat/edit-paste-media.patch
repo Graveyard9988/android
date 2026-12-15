@@ -1,0 +1,363 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+index be8b0033cc..fa3a00d969 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+@@ -10442,7 +10442,13 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+ 
+     @UiThread
+     public static void prepareSendingPhoto(AccountInstance accountInstance, String imageFilePath, String thumbFilePath, Uri imageUri, long dialogId, MessageObject replyToMsg, MessageObject replyToTopMsg, TL_stories.StoryItem storyItem, ChatActivity.ReplyQuote quote, ArrayList<TLRPC.MessageEntity> entities, ArrayList<TLRPC.InputDocument> stickers, InputContentInfoCompat inputContent, int ttl, MessageObject editingMessageObject, VideoEditedInfo videoEditedInfo, boolean notify, int scheduleDate, int scheduleRepeatPeriod, int mode, boolean forceDocument, CharSequence caption, SendMessageChatArguments sendMessageChatArguments, long effectId, long payStars, long monoForumPeerId, MessageSuggestionParams suggestionParams) {
++        prepareSendingPhoto(accountInstance, imageFilePath, thumbFilePath, imageUri, dialogId, replyToMsg, replyToTopMsg, storyItem, quote, entities, stickers, inputContent, ttl, editingMessageObject, videoEditedInfo, notify, scheduleDate, scheduleRepeatPeriod, mode, forceDocument, caption, sendMessageChatArguments, effectId, payStars, monoForumPeerId, suggestionParams, false);
++    }
++
++    @UiThread
++    public static void prepareSendingPhoto(AccountInstance accountInstance, String imageFilePath, String thumbFilePath, Uri imageUri, long dialogId, MessageObject replyToMsg, MessageObject replyToTopMsg, TL_stories.StoryItem storyItem, ChatActivity.ReplyQuote quote, ArrayList<TLRPC.MessageEntity> entities, ArrayList<TLRPC.InputDocument> stickers, InputContentInfoCompat inputContent, int ttl, MessageObject editingMessageObject, VideoEditedInfo videoEditedInfo, boolean notify, int scheduleDate, int scheduleRepeatPeriod, int mode, boolean forceDocument, CharSequence caption, SendMessageChatArguments sendMessageChatArguments, long effectId, long payStars, long monoForumPeerId, MessageSuggestionParams suggestionParams, boolean hasMediaSpoilers) {
+         SendingMediaInfo info = new SendingMediaInfo();
++        info.hasMediaSpoilers = hasMediaSpoilers;
+         info.path = imageFilePath;
+         info.thumbPath = thumbFilePath;
+         info.uri = imageUri;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 2ee91fa8de..cde1e86103 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -38732,7 +38732,10 @@ public class ChatActivity extends BaseFragment implements
+             }, 3000);
+         }
+         fillEditingMediaWithCaption(photoEntry.caption, photoEntry.entities);
+-        AlertsCreator.ensurePaidMessageConfirmation(currentAccount, getDialogId(), 1, payStars -> {
++        final MessageObject editTarget = editingMessageObject;
++        int count = editTarget != null && !editTarget.needResendWhenEdit() ? 0 : 1;
++        AlertsCreator.ensurePaidMessageConfirmation(currentAccount, getDialogId(), count, payStars -> {
++            if (editingMessageObject != editTarget) return;
+             if (editingMessageObject != null && editingMessageObject.needResendWhenEdit()) {
+                 MessageSuggestionParams params = messageSuggestionParams != null ?
+                     messageSuggestionParams : MessageSuggestionParams.of(editingMessageObject.messageOwner.suggested_post);
+@@ -38740,9 +38743,9 @@ public class ChatActivity extends BaseFragment implements
+                     SendMessagesHelper.prepareSendingVideo(getAccountInstance(), photoEntry.path, videoEditedInfo, photoEntry.coverPath, photoEntry.coverPhoto, dialog_id, editingMessageObject, getThreadMessage(), null, replyingQuote, photoEntry.entities, photoEntry.ttl, null, notify, scheduleDate, scheduleRepeatPeriod, forceDocument, photoEntry.hasSpoiler, photoEntry.caption, getMessageChatSendParams(), photoEntry.effectId, payStars, getSendMonoForumPeerId(), params);
+                 } else {
+                     if (photoEntry.imagePath != null) {
+-                        SendMessagesHelper.prepareSendingPhoto(getAccountInstance(), photoEntry.imagePath, photoEntry.thumbPath, null, dialog_id, editingMessageObject, getThreadMessage(), null, replyingQuote, photoEntry.entities, photoEntry.stickers, null, photoEntry.ttl, null, videoEditedInfo, notify, scheduleDate, scheduleRepeatPeriod, 0, forceDocument, photoEntry.caption, getMessageChatSendParams(), photoEntry.effectId, payStars, getSendMonoForumPeerId(), params);
++                        SendMessagesHelper.prepareSendingPhoto(getAccountInstance(), photoEntry.imagePath, photoEntry.thumbPath, null, dialog_id, editingMessageObject, getThreadMessage(), null, replyingQuote, photoEntry.entities, photoEntry.stickers, null, photoEntry.ttl, null, videoEditedInfo, notify, scheduleDate, scheduleRepeatPeriod, 0, forceDocument, photoEntry.caption, getMessageChatSendParams(), photoEntry.effectId, payStars, getSendMonoForumPeerId(), params, photoEntry.hasSpoiler);
+                     } else if (photoEntry.path != null) {
+-                        SendMessagesHelper.prepareSendingPhoto(getAccountInstance(), photoEntry.path, photoEntry.thumbPath, null, dialog_id, editingMessageObject, getThreadMessage(), null, replyingQuote, photoEntry.entities, photoEntry.stickers, null, photoEntry.ttl, null, videoEditedInfo, notify, scheduleDate, scheduleRepeatPeriod, 0, forceDocument, photoEntry.caption, getMessageChatSendParams(), photoEntry.effectId, payStars, getSendMonoForumPeerId(), params);
++                        SendMessagesHelper.prepareSendingPhoto(getAccountInstance(), photoEntry.path, photoEntry.thumbPath, null, dialog_id, editingMessageObject, getThreadMessage(), null, replyingQuote, photoEntry.entities, photoEntry.stickers, null, photoEntry.ttl, null, videoEditedInfo, notify, scheduleDate, scheduleRepeatPeriod, 0, forceDocument, photoEntry.caption, getMessageChatSendParams(), photoEntry.effectId, payStars, getSendMonoForumPeerId(), params, photoEntry.hasSpoiler);
+                     }
+                 }
+             } else {
+@@ -38750,9 +38753,9 @@ public class ChatActivity extends BaseFragment implements
+                     SendMessagesHelper.prepareSendingVideo(getAccountInstance(), photoEntry.path, videoEditedInfo, photoEntry.coverPath, photoEntry.coverPhoto, dialog_id, replyingMessageObject, getThreadMessage(), null, replyingQuote, photoEntry.entities, photoEntry.ttl, editingMessageObject, notify, scheduleDate, scheduleRepeatPeriod, forceDocument, photoEntry.hasSpoiler, photoEntry.caption, getMessageChatSendParams(), photoEntry.effectId, payStars, getSendMonoForumPeerId(), getSendMessageSuggestionParams());
+                 } else {
+                     if (photoEntry.imagePath != null) {
+-                        SendMessagesHelper.prepareSendingPhoto(getAccountInstance(), photoEntry.imagePath, photoEntry.thumbPath, null, dialog_id, replyingMessageObject, getThreadMessage(), null, replyingQuote, photoEntry.entities, photoEntry.stickers, null, photoEntry.ttl, editingMessageObject, videoEditedInfo, notify, scheduleDate, scheduleRepeatPeriod, 0, forceDocument, photoEntry.caption, getMessageChatSendParams(), photoEntry.effectId, payStars, getSendMonoForumPeerId(), getSendMessageSuggestionParams());
++                        SendMessagesHelper.prepareSendingPhoto(getAccountInstance(), photoEntry.imagePath, photoEntry.thumbPath, null, dialog_id, replyingMessageObject, getThreadMessage(), null, replyingQuote, photoEntry.entities, photoEntry.stickers, null, photoEntry.ttl, editingMessageObject, videoEditedInfo, notify, scheduleDate, scheduleRepeatPeriod, 0, forceDocument, photoEntry.caption, getMessageChatSendParams(), photoEntry.effectId, payStars, getSendMonoForumPeerId(), getSendMessageSuggestionParams(), photoEntry.hasSpoiler);
+                     } else if (photoEntry.path != null) {
+-                        SendMessagesHelper.prepareSendingPhoto(getAccountInstance(), photoEntry.path, photoEntry.thumbPath, null, dialog_id, replyingMessageObject, getThreadMessage(), null, replyingQuote, photoEntry.entities, photoEntry.stickers, null, photoEntry.ttl, editingMessageObject, videoEditedInfo, notify, scheduleDate, scheduleRepeatPeriod, 0, forceDocument, photoEntry.caption, getMessageChatSendParams(), photoEntry.effectId, payStars, getSendMonoForumPeerId(), getSendMessageSuggestionParams());
++                        SendMessagesHelper.prepareSendingPhoto(getAccountInstance(), photoEntry.path, photoEntry.thumbPath, null, dialog_id, replyingMessageObject, getThreadMessage(), null, replyingQuote, photoEntry.entities, photoEntry.stickers, null, photoEntry.ttl, editingMessageObject, videoEditedInfo, notify, scheduleDate, scheduleRepeatPeriod, 0, forceDocument, photoEntry.caption, getMessageChatSendParams(), photoEntry.effectId, payStars, getSendMonoForumPeerId(), getSendMessageSuggestionParams(), photoEntry.hasSpoiler);
+                     }
+                 }
+             }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+index 15f3be75c9..3852d16adc 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+@@ -76,6 +76,7 @@ import desu.inugram.helpers.vibration.HapticFeedbackConstants;
+ import android.view.KeyEvent;
+ import android.view.Menu;
+ import android.view.MotionEvent;
++import android.view.DragEvent;
+ import android.view.View;
+ import android.view.ViewConfiguration;
+ import android.view.ViewGroup;
+@@ -131,6 +132,7 @@ import org.telegram.messenger.ContactsController;
+ import org.telegram.messenger.DialogObject;
+ import org.telegram.messenger.Emoji;
+ import org.telegram.messenger.FileLoader;
++import desu.inugram.helpers.chat.EditPasteMedia;
+ import org.telegram.messenger.FileLog;
+ import org.telegram.messenger.ImageReceiver;
+ import org.telegram.messenger.LiteMode;
+@@ -8335,6 +8337,10 @@ public class ChatActivityEnterView extends FrameLayout implements
+                     }
+                     ClipDescription description = inputContentInfo.getDescription();
+                     Uri uri = inputContentInfo.getContentUri();
++                    if (editingMessageObject != null) {
++                        editPhoto(uri, description.getMimeType(0), inputContentInfo::releasePermission);
++                        return true;
++                    }
+                     boolean isGboardSticker = desu.inugram.helpers.chat.StickerSendHelper.isKeyboardSticker(description);
+                     if (description.hasMimeType("image/gif") || isGboardSticker || (description.hasMimeType("image/webp") && MediaController.isWebp(uri) && SendMessagesHelper.shouldSendWebPAsSticker(null, uri))) {
+                         if (isInScheduleMode()) {
+@@ -8343,7 +8349,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+                             send(inputContentInfo, true, 0, 0);
+                         }
+                     } else {
+-                        editPhoto(uri, description.getMimeType(0));
++                        editPhoto(uri, description.getMimeType(0), inputContentInfo::releasePermission);
+                     }
+                     return true;
+                 };
+@@ -8486,42 +8492,98 @@ public class ChatActivityEnterView extends FrameLayout implements
+                 ClipData clipData = clipboard.getPrimaryClip();
+                 if (clipData != null) {
+                     if (clipData.getItemCount() == 1 && clipData.getDescription().hasMimeType("image/*") && !isEditingBusinessLink()) {
+-                        editPhoto(clipData.getItemAt(0).getUri(), clipData.getDescription().getMimeType(0));
++                        editPhoto(clipData.getItemAt(0).getUri(), clipData.getDescription().getMimeType(0), null);
++                        if (editingMessageObject != null && clipData.getItemAt(0).getUri() != null) {
++                            isPaste = false;
++                            return true;
++                        }
+                     }
+                 }
+             }
+             return super.onTextContextMenuItem(id);
+         }
+ 
+-        private void editPhoto(Uri uri, String mime) {
+-            final File file = AndroidUtilities.generatePicturePath(parentFragment != null && parentFragment.isSecretChat(), MimeTypeMap.getSingleton().getExtensionFromMimeType(mime));
++        private MessageObject inu_dragTarget;
++
++        @Override
++        public boolean onDragEvent(DragEvent event) {
++            if (event.getAction() == DragEvent.ACTION_DRAG_STARTED) {
++                ClipDescription description = event.getClipDescription();
++                inu_dragTarget = editingMessageObject != null && !isEditingBusinessLink() && !isLiveComment &&
++                    description != null && description.hasMimeType("image/*") ? editingMessageObject : null;
++            }
++            if (inu_dragTarget == null) return super.onDragEvent(event);
++            if (event.getAction() == DragEvent.ACTION_DRAG_ENDED) {
++                inu_dragTarget = null;
++            } else if (event.getAction() == DragEvent.ACTION_DROP && editingMessageObject == inu_dragTarget) {
++                ClipData clip = event.getClipData();
++                if (clip == null || clip.getItemCount() != 1 || parentActivity == null) return false;
++                android.view.DragAndDropPermissions permission = Build.VERSION.SDK_INT >= 24
++                    ? parentActivity.requestDragAndDropPermissions(event) : null;
++                editPhoto(clip.getItemAt(0).getUri(), clip.getDescription().getMimeType(0),
++                    permission == null ? null : permission::release);
++            }
++            return true;
++        }
++
++        private void editPhoto(Uri uri, String mime, Runnable release) {
++            final MessageObject editTarget = editingMessageObject;
++            if (uri == null || editTarget != null && (!"content".equals(uri.getScheme()) || !EditPasteMedia.canAttach(editTarget))) {
++                if (release != null) release.run();
++                if (editTarget != null && parentFragment != null) {
++                    BulletinFactory.of(parentFragment).createErrorBulletin(getString(R.string.UnsupportedAttachment), resourcesProvider).show();
++                }
++                return;
++            }
++            String extension = editTarget != null ? EditPasteMedia.extension(editTarget, mime)
++                : MimeTypeMap.getSingleton().getExtensionFromMimeType(mime);
++            final File file = AndroidUtilities.generatePicturePath(parentFragment != null && parentFragment.isSecretChat(), extension);
++            if (file == null) {
++                if (release != null) release.run();
++                return;
++            }
+             Utilities.globalQueue.postRunnable(() -> {
+                 try {
+-                    InputStream in = getContext().getContentResolver().openInputStream(uri);
+-                    FileOutputStream fos = new FileOutputStream(file);
+-                    byte[] buffer = new byte[1024];
+-                    int lengthRead;
+-                    while ((lengthRead = in.read(buffer)) > 0) {
+-                        fos.write(buffer, 0, lengthRead);
+-                        fos.flush();
+-                    }
+-                    in.close();
+-                    fos.close();
++                    if (editTarget != null && AndroidUtilities.isInternalUri(uri)) throw new java.io.IOException();
++                    try (InputStream in = getContext().getContentResolver().openInputStream(uri);
++                         FileOutputStream fos = new FileOutputStream(file)) {
++                        if (in == null) throw new java.io.IOException();
++                        byte[] buffer = new byte[16384];
++                        int lengthRead;
++                        while ((lengthRead = in.read(buffer)) > 0) {
++                            fos.write(buffer, 0, lengthRead);
++                        }
++                    }
++                    if (editTarget != null) {
++                        android.graphics.BitmapFactory.Options bounds = new android.graphics.BitmapFactory.Options();
++                        bounds.inJustDecodeBounds = true;
++                        android.graphics.BitmapFactory.decodeFile(file.getAbsolutePath(), bounds);
++                        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw new java.io.IOException();
++                    }
+                     MediaController.PhotoEntry photoEntry = new MediaController.PhotoEntry(0, -1, 0, file.getAbsolutePath(), 0, false, 0, 0, 0);
++                    if (editTarget != null && photoEntry.isLivePhoto()) {
++                        photoEntry.isLivePhoto = false;
++                        photoEntry.isVideo = false;
++                    }
+                     ArrayList<Object> entries = new ArrayList<>();
+                     entries.add(photoEntry);
++                    AndroidUtilities.runOnUIThread(() -> openPhotoViewerForEdit(entries, file, editTarget));
++                } catch (Exception error) {
++                    file.delete();
+                     AndroidUtilities.runOnUIThread(() -> {
+-                        photoEntry.caption = getFieldText();
+-                        openPhotoViewerForEdit(entries, file);
++                        if (parentFragment != null && editingMessageObject == editTarget) {
++                            BulletinFactory.of(parentFragment).createErrorBulletin(getString(R.string.UnsupportedAttachment), resourcesProvider).show();
++                        }
+                     });
+-                } catch (Throwable e) {
+-                    e.printStackTrace();
++                } finally {
++                    if (release != null) AndroidUtilities.runOnUIThread(release);
+                 }
+             });
+         }
+ 
+-        private void openPhotoViewerForEdit(ArrayList<Object> entries, File sourceFile) {
+-            if (parentFragment == null || parentFragment.getParentActivity() == null) {
++        private void openPhotoViewerForEdit(ArrayList<Object> entries, File sourceFile, MessageObject editTarget) {
++            if (editingMessageObject != editTarget || parentFragment == null || parentFragment.getParentActivity() == null) {
++                sourceFile.delete();
+                 return;
+             }
+             MediaController.PhotoEntry photoEntry = (MediaController.PhotoEntry) entries.get(0);
+@@ -8530,17 +8592,52 @@ public class ChatActivityEnterView extends FrameLayout implements
+                 AndroidUtilities.runOnUIThread(new Runnable() {
+                     @Override
+                     public void run() {
+-                        openPhotoViewerForEdit(entries, sourceFile);
++                        openPhotoViewerForEdit(entries, sourceFile, editTarget);
+                     }
+                 }, 100);
+                 return;
+             }
+ 
++            CharSequence field = getFieldText();
++            photoEntry.caption = editTarget != null && field != null ? new SpannableStringBuilder(field) : field;
++            if (editTarget != null) photoEntry.hasSpoiler = EditPasteMedia.hidden(editTarget);
+             PhotoViewer.getInstance().setParentActivity(parentFragment, resourcesProvider);
+-            PhotoViewer.getInstance().openPhotoForSelect(entries, 0, 2, false, new PhotoViewer.EmptyPhotoViewerProvider() {
++            boolean opened = PhotoViewer.getInstance().openPhotoForSelect(entries, 0, 2, false, new PhotoViewer.EmptyPhotoViewerProvider() {
+                 boolean sending;
++
++                @Override
++                public boolean isEditingMessage() {
++                    return editTarget != null;
++                }
++
++                @Override
++                public boolean isEditingMessageResend() {
++                    return editTarget != null && editTarget.needResendWhenEdit();
++                }
++
++                @Override
++                public boolean allowSendingSubmenu() {
++                    return editTarget == null || !sourceFile.getName().endsWith(".gif");
++                }
++
++                @Override
++                public boolean inu_onlyMediaOptions() {
++                    return editTarget != null;
++                }
++
+                 @Override
+                 public void sendButtonPressed(int index, VideoEditedInfo videoEditedInfo, boolean notify, int scheduleDate, int scheduleRepeatPeriod, boolean forceDocument) {
++                    if (sending || editingMessageObject != editTarget || parentFragment == null) return;
++                    if (editTarget != null) {
++                        if (photoEntry.entities == null && photoEntry.caption != null) {
++                            CharSequence[] caption = {photoEntry.caption};
++                            photoEntry.entities = MediaDataController.getInstance(currentAccount).getEntities(caption, supportsSendingNewEntities());
++                            photoEntry.caption = caption[0];
++                        }
++                        sending = true;
++                        parentFragment.sendMedia(photoEntry, videoEditedInfo, notify, 0, 0, false, 0);
++                        return;
++                    }
+                     if (replyingQuote != null && parentFragment != null && replyingQuote.outdated) {
+                         parentFragment.showQuoteMessageUpdate();
+                         return;
+@@ -8578,7 +8675,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+ 
+                 @Override
+                 public void onApplyCaption(CharSequence caption) {
+-                    if (!sending) {
++                    if (!sending && editingMessageObject == editTarget) {
+                         setFieldText(caption, true);
+                     }
+                 }
+@@ -8599,6 +8696,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+                     return false;
+                 }
+             }, parentFragment);
++            if (!opened) sourceFile.delete();
+         }
+ 
+         @Override
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+index 4398586d78..4b70bb753d 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+@@ -3102,6 +3102,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+             return false;
+         }
+ 
++        default boolean inu_onlyMediaOptions() {
++            return false;
++        }
++
+         default void onPollAttachReplace() {
+ 
+         }
+@@ -7642,7 +7646,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+                 }
+                 return;
+             }
+-            if (parentChatActivity != null && parentChatActivity.isInScheduleMode() && !parentChatActivity.isEditingMessageMedia()) {
++            if (parentChatActivity != null && parentChatActivity.isInScheduleMode() && !parentChatActivity.isEditingMessageMedia() && !(placeProvider != null && placeProvider.inu_onlyMediaOptions())) {
+                 showScheduleDatePickerDialog();
+             } else {
+                 sendPressed(true, 0, 0);
+@@ -7652,7 +7656,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+             if (placeProvider != null && !placeProvider.allowSendingSubmenu()) return false;
+             if (sendPhotoType == SELECT_TYPE_STICKER) return false;
+             final boolean isStoryViewer = parentFragment != null && parentFragment.getLastStoryViewer() != null;
+-            if (parentChatActivity != null && parentChatActivity.isInScheduleMode()) return false;
++            final boolean onlyMediaOptions = placeProvider != null && placeProvider.inu_onlyMediaOptions();
++            if (parentChatActivity != null && parentChatActivity.isInScheduleMode() && !onlyMediaOptions) return false;
+             if (parentChatActivity == null && !isStoryViewer && placeProvider == null) return false;
+             if (captionEdit.isCaptionOverLimit()) return false;
+             final TLRPC.User user;
+@@ -7672,7 +7677,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+             boolean canSpoiler = parentChatActivity != null && !parentChatActivity.isSecretChat() && currentObject instanceof MediaController.PhotoEntry;
+ 
+             final boolean canEdit = placeProvider != null && placeProvider.canEdit(currentIndex);
+-            final boolean canReplace = placeProvider != null && placeProvider.canReplace(currentIndex);
++            final boolean canReplace = !onlyMediaOptions && placeProvider != null && placeProvider.canReplace(currentIndex);
+             final boolean userIsSelf = UserObject.isUserSelf(user);
+ 
+             boolean hasTtl = false;
+@@ -7693,17 +7698,17 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+                 }
+             }
+ 
+-            final boolean showSendAsFile = !canEdit && !captionEdit.hasTimer() && (placeProvider == null || placeProvider.canSendAsFile()) && !hasVideoEditsLostAsDocument();
+-            final boolean showSchedule = !canEdit && canScheduleMessage && !hasTtl;
+-            final boolean showWithoutSound = !(canEdit && canReplace) && !userIsSelf;
+-            final boolean showSendAsRound = isCurrentVideo && !captionEdit.hasTimer();
++            final boolean showSendAsFile = !onlyMediaOptions && !canEdit && !captionEdit.hasTimer() && (placeProvider == null || placeProvider.canSendAsFile()) && !hasVideoEditsLostAsDocument();
++            final boolean showSchedule = !onlyMediaOptions && !canEdit && canScheduleMessage && !hasTtl;
++            final boolean showWithoutSound = !onlyMediaOptions && !(canEdit && canReplace) && !userIsSelf;
++            final boolean showSendAsRound = !onlyMediaOptions && isCurrentVideo && !captionEdit.hasTimer();
+             final boolean multipleSelected = placeProvider != null && placeProvider.getSelectedCount() > 1;
+             final boolean spoilerEnabled = canSpoiler && ((MediaController.PhotoEntry) currentObject).hasSpoiler;
+ 
+             final ItemOptions options = ItemOptions.makeOptions(containerView, new DarkThemeResourceProvider(), view)
+                 .addIf(showSendAsFile, R.drawable.msg_sendfile, getString(multipleSelected ? R.string.SendAsFiles : R.string.SendAsFile), () -> sendPressed(true, 0, 0, false, true, false))
+                 .addIf(showSendAsRound, R.drawable.entiny_circle, getString(R.string.InuSendAsRoundVideo), this::inu_sendAsRoundVideoPressed)
+-                .addIf(!canEdit && desu.inugram.helpers.chat.StickerSendHelper.canSendPhoto(parentChatActivity, currentObject), R.drawable.msg_sticker, getString(R.string.InuSendAsSticker), () -> {
++                .addIf(!onlyMediaOptions && !canEdit && desu.inugram.helpers.chat.StickerSendHelper.canSendPhoto(parentChatActivity, currentObject), R.drawable.msg_sticker, getString(R.string.InuSendAsSticker), () -> {
+                     desu.inugram.helpers.chat.StickerSendHelper.arm();
+                     sendPressed(true, 0, 0);
+                 })
+@@ -14908,7 +14913,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+                 (parentChatActivity != null && !parentChatActivity.isSecretChat() && !parentChatActivity.isInScheduleMode() && user != null && !user.bot && !UserObject.isUserSelf(user) && !parentChatActivity.isEditingMessageMedia())
+                 || (parentChatActivity == null && placeProvider != null && placeProvider.canSetTimer())
+             );
+-            if (placeProvider != null && placeProvider.getEditingMessageObject() != null) {
++            if (placeProvider != null && (placeProvider.getEditingMessageObject() != null || placeProvider.isEditingMessage())) {
+                 allowTimeItem = false;
+             }
+             if (entry instanceof TLRPC.BotInlineResult) {
