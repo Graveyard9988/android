@@ -39,6 +39,10 @@ Run git commands from `worktree/` or with `git -C worktree`.
 5. To remove a patch, use `git rebase --autostash --onto <sha>^ <sha> inugram`. Resolve conflicts in dependent patches with the rebase skill. Remove associated settings and helpers when retiring a feature.
 6. Run `cargo entiny export`, `cargo entiny lint-patches`, and `cargo entiny export --check`.
 
+## a contributor's patch
+
+A pull request ships `patches/<area>/<name>.patch` and a `patches.toml` entry, but the stack in `worktree/` does not have it yet. Apply it with `git -C worktree apply`, stage only its files, commit with the contributor's `--author`, the entry's `--date` and message, then `cargo entiny patch` and `export`. See the `triage` skill.
+
 ## F2 path moves
 
 After explicit approval for each mutation, move one area block at a time. Resolve each SHA by its exact `Entiny-Patch` trailer on the current `inugram` tip. Renaming a patch rewrites the following SHAs. Keep the basename and manifest order.
