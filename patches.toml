@@ -3855,6 +3855,11 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-13T22:49:24+02:00"
 message = "Keep local folders and pins out of server actions, adjust tab badges and guard the debug canvas action."
 
+[patches."media/smart-long-captions.patch"]
+author = "Codex codex@openai.com"
+date = "2026-12-15T23:46:23+03:30"
+message = "Split long gallery captions and reply to each confirmed media message with its remaining text."
+
 [patches."archive/kept-photo-loading.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-14T13:34:00+02:00"
