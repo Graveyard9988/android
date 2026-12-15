@@ -18,6 +18,9 @@ import java.util.Date
 import java.util.Locale
 
 object ArchiveExportHelper {
+    private val stampFormat = object : ThreadLocal<SimpleDateFormat>() {
+        override fun initialValue() = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US)
+    }
 
     fun export(fragment: BaseFragment) {
         val filesDir = fragment.parentActivity?.filesDir ?: return
@@ -36,7 +39,7 @@ object ArchiveExportHelper {
     private fun write(filesDir: File, db: SQLiteDatabase): Pair<File, Int> {
         val dir = File(filesDir, "cache/inu_share_once")
         if (!dir.exists()) dir.mkdirs()
-        val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
+        val stamp = stampFormat.get()!!.format(Date())
         val target = File(dir, "entinygram-archive-$stamp.json")
         val count = target.bufferedWriter().use { ArchiveStore.writeArchiveJson(db, it) }
         return target to count

@@ -12,6 +12,7 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.widget.FrameLayout
 import android.widget.TextView
+import desu.inugram.helpers.theme.SpringMotion
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.ui.ActionBar.Theme
@@ -68,7 +69,7 @@ class SheetButtonsView(context: Context, private val fadeBackground: Boolean = t
         animator?.cancel()
         animator = ValueAnimator.ofFloat(progress, if (value) 1f else 0f).apply {
             duration = 180
-            interpolator = CubicBezierInterpolator.DEFAULT
+            interpolator = SpringMotion.select(CubicBezierInterpolator.DEFAULT)
             addUpdateListener {
                 progress = it.animatedValue as Float
                 invalidate()

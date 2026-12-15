@@ -54,6 +54,7 @@ object MessageMenuGestureHelper {
         }
 
         private fun find(root: View, rawX: Float, rawY: Float): View? {
+            if (root is MessageMenuOverlay && !root.canPick(rawX, rawY)) return null
             val hit = ItemOptions.findItemAt(root, rawX.toInt(), rawY.toInt()) ?: return null
             if (!hit.hasOnClickListeners()) return null
             // entiny: reactions are picked by their own list, a hover there must not send one

@@ -7,6 +7,7 @@ use std::{
     env, fs,
     path::{Path, PathBuf},
     process::{Command, Stdio},
+    sync::LazyLock,
     time::{SystemTime, UNIX_EPOCH},
 };
 
@@ -70,20 +71,19 @@ fn launcher(mat: &Path) -> PathBuf {
 
 fn report_zip(dump: &Path, aliases: &[&str]) -> PathBuf {
     let stem = dump.file_stem().unwrap_or_default().to_string_lossy();
-    let paths = aliases
+    let path = |alias: &str| dump.with_file_name(format!("{stem}_{alias}.zip"));
+    aliases
         .iter()
-        .map(|alias| dump.with_file_name(format!("{stem}_{alias}.zip")))
-        .collect::<Vec<_>>();
-    paths
-        .iter()
+        .copied()
+        .map(path)
         .find(|path| path.exists())
-        .unwrap_or(&paths[0])
-        .clone()
+        .unwrap_or_else(|| path(aliases[0]))
 }
 
-fn unescape(text: &str) -> Result<String> {
-    let entity = Regex::new(r"&(#x[0-9a-fA-F]+|#[0-9]+|[a-z]+);")?;
-    Ok(entity
+fn unescape(text: &str) -> String {
+    static ENTITY: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"&(#x[0-9a-fA-F]+|#[0-9]+|[a-z]+);").unwrap());
+    ENTITY
         .replace_all(text, |found: &regex::Captures| {
             let name = &found[1];
             let code = if let Some(hex) = name.strip_prefix("#x") {
@@ -104,22 +104,23 @@ fn unescape(text: &str) -> Result<String> {
             code.and_then(char::from_u32)
                 .map_or_else(|| found[0].to_owned(), String::from)
         })
-        .into_owned())
+        .into_owned()
 }
 
-fn strip_html(raw: &str) -> Result<Vec<String>> {
-    let blocks = Regex::new(r"(?is)<script.*?</script>|<style.*?</style>")?;
-    let tags = Regex::new(r"(?s)<[^>]+>")?;
-    let spaces = Regex::new(r"[ \t\r\x0c\x0b]+")?;
-    let text = blocks.replace_all(raw, " ");
-    let text = unescape(&tags.replace_all(&text, " "))?;
-    Ok(spaces
+fn strip_html(raw: &str) -> Vec<String> {
+    static BLOCKS: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"(?is)<script.*?</script>|<style.*?</style>").unwrap());
+    static TAGS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?s)<[^>]+>").unwrap());
+    static SPACES: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[ \t\r\x0c\x0b]+").unwrap());
+    let text = BLOCKS.replace_all(raw, " ");
+    let text = unescape(&TAGS.replace_all(&text, " "));
+    SPACES
         .replace_all(&text, " ")
         .lines()
         .map(str::trim)
         .filter(|line| !line.is_empty())
         .map(str::to_owned)
-        .collect())
+        .collect()
 }
 
 fn extract(zip: &Path, out: &Path) -> Result<Vec<PathBuf>> {
@@ -146,15 +147,15 @@ fn extract(zip: &Path, out: &Path) -> Result<Vec<PathBuf>> {
 pub fn report(args: &[String]) -> Result<bool> {
     let mut dump = None;
     let mut mat = None;
-    let mut xmx = "8g".to_owned();
+    let mut xmx = "8g";
     let mut out = None;
     let mut run = true;
     let mut rest = args.iter();
     while let Some(arg) = rest.next() {
         let mut value = || rest.next().ok_or_else(|| format!("{arg} needs a value"));
         match arg.as_str() {
-            "--mat" => mat = Some(value()?.clone()),
-            "--xmx" => xmx = value()?.clone(),
+            "--mat" => mat = Some(value()?.as_str()),
+            "--xmx" => xmx = value()?.as_str(),
             "--out" => out = Some(PathBuf::from(value()?)),
             "--no-run-mat" => run = false,
             _ => dump = Some(PathBuf::from(arg)),
@@ -167,7 +168,7 @@ pub fn report(args: &[String]) -> Result<bool> {
     let dump = std::path::absolute(dump)?;
     let zips = || REPORTS.map(|(_, aliases, _)| report_zip(&dump, aliases));
     if run && !zips().iter().all(|zip| zip.exists()) {
-        let program = mat_root(mat.as_deref())
+        let program = mat_root(mat)
             .map(|root| launcher(&root))
             .filter(|program| program.is_file())
             .ok_or("mat reports missing and MemoryAnalyzer not found, pass --mat <path>")?;
@@ -216,7 +217,7 @@ pub fn report(args: &[String]) -> Result<bool> {
                 continue;
             }
             println!("\n### {}", page.strip_prefix(&out)?.display());
-            let lines = strip_html(&String::from_utf8_lossy(&fs::read(&page)?))?;
+            let lines = strip_html(&String::from_utf8_lossy(&fs::read(&page)?));
             println!("{}", lines[..lines.len().min(PAGE_LINES)].join("\n"));
         }
     }

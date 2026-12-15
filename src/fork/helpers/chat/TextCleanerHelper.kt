@@ -64,32 +64,10 @@ object TextCleanerHelper {
             }
         }
         val widened = ranges.map { widen(text, it) }.toMutableList()
-        if (zalgo) zalgoRanges(text, widened)
+        if (zalgo) ZalgoFilter.ranges(text) { start, end -> widened.add(intArrayOf(start, end)) }
         if (widened.isEmpty()) return null
         return mergeRanges(widened)
     }
-
-    // entiny: only the combining diacritics blocks, past two in a row, so real accents, emoji selectors and keycaps stay
-    private fun zalgoRanges(text: String, out: MutableList<IntArray>) {
-        var run = 0
-        var start = -1
-        for (i in text.indices) {
-            if (isCombining(text[i])) {
-                run++
-                if (run == ZALGO_KEEP + 1) start = i
-            } else {
-                if (start >= 0) out.add(intArrayOf(start, i))
-                run = 0
-                start = -1
-            }
-        }
-        if (start >= 0) out.add(intArrayOf(start, text.length))
-    }
-
-    private fun isCombining(c: Char): Boolean =
-        c in '̀'..'ͯ' || c in '᪰'..'᫿' || c in '᷀'..'᷿' || (c in '⃐'..'⃿' && c != '⃣') || c in '︠'..'︯'
-
-    private const val ZALGO_KEEP = 2
 
     private fun applyCuts(text: String, cut: List<IntArray>): String {
         val out = StringBuilder(text.length)

@@ -638,6 +638,10 @@ object BingProvider : TranslationProvider {
         synchronized(this) { tokenTs = 0L }
     }
 
+    private val IG_RE = Regex("IG:\"([^\"]*)\"")
+    private val IID_RE = Regex("data-iid=\"([^\"]*)\"")
+    private val PARAMS_RE = Regex("params_AbusePreventionHelper = \\[([^\\]]+)\\]")
+
     @Synchronized
     private fun ensureConfig() {
         val cached = token
@@ -646,9 +650,9 @@ object BingProvider : TranslationProvider {
             "https://www.bing.com/translator",
             headers = mapOf("User-Agent" to USER_AGENT),
         )
-        ig = Regex("IG:\"([^\"]*)\"").find(html)?.groupValues?.get(1)
-        iid = Regex("data-iid=\"([^\"]*)\"").find(html)?.groupValues?.get(1)
-        val params = Regex("params_AbusePreventionHelper = \\[([^\\]]+)\\]")
+        ig = IG_RE.find(html)?.groupValues?.get(1)
+        iid = IID_RE.find(html)?.groupValues?.get(1)
+        val params = PARAMS_RE
             .find(html)?.groupValues?.getOrNull(1)
             ?.split(",")?.map { it.trim().trim('"') } ?: emptyList()
         if (ig == null || iid == null || params.size < 3) {

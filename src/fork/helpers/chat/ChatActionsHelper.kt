@@ -271,7 +271,7 @@ object ChatActionsHelper {
             ChatMenuConfig.Item.CHAT_PROXY.id, R.drawable.outline_shield_check,
             LocaleController.getString(R.string.ProxySettings),
         )
-        if (notEncrypted && !ChatObject.isChannelAndNotMegaGroup(activity.currentChat) && dialogId != UserConfig.getInstance(activity.currentAccount).clientUserId) {
+        if (notEncrypted && SelfMessageWipeHelper.canDelete(activity.currentAccount, dialogId)) {
             headerItem.lazilyAddSubItem(
                 ChatMenuConfig.Item.CHAT_DELETE_MY_MESSAGES.id, R.drawable.msg_delete,
                 LocaleController.getString(R.string.InuDeleteMyMessages),
@@ -1071,7 +1071,8 @@ object ChatActionsHelper {
         val canTranslate = chat != null && hasText && InuConfig.IN_PLACE_TRANSLATION.value
         val canSaveToGallery = hasMedia && canForward
         val canSaveToDownloads = hasFiles && canForward
-        val showOverflowNoQuote = canForward && !(chat != null && isNoQuoteForwardItemShown(chat))
+        val showOverflowNoQuote = canForward && (chat == null ||
+            InuConfig.SELECTION_TOP_NO_QUOTE.available && !isNoQuoteForwardItemShown(chat))
         val canShoot = chat != null && InuConfig.MESSAGE_SHOT.value && messages.size in 1..MessageShotSheet.MAX_MESSAGES
         overflow.setSubItemShown(ACTION_SEL_SHOT, canShoot)
         overflow.setSubItemShown(ACTION_SEL_SAVE, canSave)

@@ -16,6 +16,7 @@ import desu.inugram.ui.settings.CameraSoundSettingsActivity
 import desu.inugram.ui.settings.Schemas
 import desu.inugram.ui.settings.ChatHeaderSettingsActivity
 import desu.inugram.ui.settings.DebugSettingsActivity
+import desu.inugram.ui.settings.FeedExcludedChannelsSettingsActivity
 import desu.inugram.ui.settings.GhostModeSettingsActivity
 import desu.inugram.ui.settings.InuSettingsActivity
 import desu.inugram.ui.settings.Material3SettingsActivity
@@ -73,6 +74,7 @@ object SearchRegistry {
             add(ChatHeaderSettingsActivity.PAGE)
             add(Schemas.DIALOGS.page)
             add(Schemas.FOLDERS.page)
+            add(FeedExcludedChannelsSettingsActivity.PAGE)
             add(Schemas.BOTTOM_TABS.page)
             add(Schemas.SIDE_MENU.page)
             add(Schemas.PROFILE.page)

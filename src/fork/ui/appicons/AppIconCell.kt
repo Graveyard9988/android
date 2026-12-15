@@ -29,11 +29,14 @@ class AppIconCell(
         minimumHeight = dp(98f)
         setPadding(dp(4f), dp(8f), dp(4f), dp(8f))
         isFocusable = true
-        foreground = Theme.createSelectorDrawable(Theme.getColor(Theme.key_listSelector, provider))
 
         val artwork = FrameLayout(context)
+        artwork.isDuplicateParentStateEnabled = true
         artwork.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-        artwork.addView(IconPreviewView(context, icon), LayoutHelper.createFrame(52, 52, Gravity.CENTER))
+        val preview = IconPreviewView(context, icon)
+        preview.isDuplicateParentStateEnabled = true
+        preview.foreground = Theme.createRadSelectorDrawable(Theme.getColor(Theme.key_listSelector, provider), 13, 13)
+        artwork.addView(preview, LayoutHelper.createFrame(52, 52, Gravity.CENTER))
         status.scaleType = ImageView.ScaleType.CENTER_INSIDE
         status.setPadding(dp(3f), dp(3f), dp(3f), dp(3f))
         status.setColorFilter(Color.WHITE)

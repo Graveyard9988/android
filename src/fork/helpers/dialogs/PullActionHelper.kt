@@ -6,6 +6,7 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.graphics.Canvas
+import desu.inugram.helpers.theme.SpringMotion
 import desu.inugram.helpers.vibration.HapticFeedbackConstants
 import android.view.View
 import desu.inugram.InuConfig
@@ -176,7 +177,7 @@ object PullActionHelper {
                 list.invalidate()
             }
             animator.duration = (350f - 120f * (list.viewOffset / (getCellHeight() + getMaxOverscroll()))).toLong().coerceAtLeast(100)
-            animator.interpolator = CubicBezierInterpolator.EASE_OUT_QUINT
+            animator.interpolator = SpringMotion.select(CubicBezierInterpolator.EASE_OUT_QUINT)
             list.setScrollEnabled(false)
             animator.addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {

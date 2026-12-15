@@ -25,7 +25,7 @@ import org.telegram.tgnet.tl.TL_update
 import org.telegram.tgnet.tl.legacy.TL_legacy_message
 
 /**
- * Rules mirrored in `sdk/types/common.d.ts`: `flags`/`flags2` are neither exposed nor accepted, cleared
+ * Rules mirrored in `engine/inugram/types/common.d.ts`: `flags`/`flags2` are neither exposed nor accepted, cleared
  * optional fields are omitted, and assignments recompute the bit (`null`, `0`, `""`, `[]` clear it).
  * Stock's `//custom` fields (`Message.dialog_id`, `attachPath`, ...) are exposed too: reflection cannot
  * tell them from wire fields.

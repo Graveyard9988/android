@@ -7,6 +7,7 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.widget.FrameLayout
 import desu.inugram.InuConfig
+import desu.inugram.helpers.dialogs.FolderGroupTabs
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessagesController
@@ -121,7 +122,8 @@ class FilterTabsPreviewCell(context: Context) : FrameLayout(context), Notificati
         filterTabsView.removeTabs()
         idsWithCounters.clear()
 
-        val filters = MessagesController.getInstance(UserConfig.selectedAccount).dialogFilters
+        val account = UserConfig.selectedAccount
+        val filters = FolderGroupTabs.forDisplay(account, MessagesController.getInstance(account).dialogFilters)
         var firstId = -1
         var count = 0
         for (i in 0 until filters.size) {

@@ -29,10 +29,10 @@ index 73736d4d5d..41674941bc 100644
              FileLoader.getInstance(messageObject.currentAccount).loadFile(messageObject.getDocument(), messageObject, FileLoader.PRIORITY_LOW, messageObject.shouldEncryptPhotoOrVideo() ? 2 : 0);
              downloadingCurrentMessage = true;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 01683bbb8d..a9e3708b8a 100644
+index a12652dc9d..20d094c244 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -10553,6 +10553,12 @@ public class MessageObject {
+@@ -10554,6 +10554,12 @@ public class MessageObject {
          return getDialogId(messageOwner);
      }
  
@@ -46,7 +46,7 @@ index 01683bbb8d..a9e3708b8a 100644
          if (hasVideoQualities()) return true;
          TLRPC.Document document = getDocument();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index e6c5a69b7a..23373aee48 100644
+index 84fd2ab839..52f3bb6ca2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 @@ -14850,7 +14850,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
@@ -59,7 +59,7 @@ index e6c5a69b7a..23373aee48 100644
                      (currentPosition.flags & MessageObject.POSITION_FLAG_LEFT) == 0 ||
                      (currentPosition.flags & MessageObject.POSITION_FLAG_RIGHT) == 0
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedAudioCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedAudioCell.java
-index 3a3aeb99b0..f4147fcc2a 100644
+index 3bafdd200f..705d27073b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedAudioCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedAudioCell.java
 @@ -511,7 +511,7 @@ public class SharedAudioCell extends FrameLayout implements DownloadController.F

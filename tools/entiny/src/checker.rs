@@ -270,8 +270,85 @@ fn dead_strings(root: &Path, stock: &Path) -> Result<(Vec<String>, usize)> {
     Ok((dead, declared.len()))
 }
 
+fn walk_filtered(
+    dir: &Path,
+    extensions: &[&str],
+    skip_dirs: &[&str],
+    out: &mut Vec<PathBuf>,
+) -> Result<()> {
+    for (name, kind) in repo::names(dir)? {
+        let path = dir.join(&name);
+        if kind.is_dir() {
+            if !skip_dirs.iter().any(|skip| *skip == name) {
+                walk_filtered(&path, extensions, skip_dirs, out)?;
+            }
+        } else if extensions.iter().any(|ext| name.ends_with(ext)) {
+            out.push(path);
+        }
+    }
+    Ok(())
+}
+
+fn check_defaults(root: &Path) -> Result<bool> {
+    let fork = root.join("src/fork");
+    let defaults_src = read(&fork.join("InuDefaults.kt"))?;
+    let config_src = read(&fork.join("InuConfig.kt"))?;
+
+    let default_key = Regex::new(r#""([^"]+)""#)?;
+    let bool_item_key = Regex::new(r#"\b(?:flag|BoolItem)\(\s*"([^"]+)""#)?;
+
+    let declared: HashSet<String> = bool_item_key
+        .captures_iter(&config_src)
+        .map(|c| c[1].to_string())
+        .collect();
+
+    let mut seen = HashSet::new();
+    let mut duplicates = Vec::new();
+    let mut missing = Vec::new();
+    let mut total = 0usize;
+
+    for found in default_key.captures_iter(&defaults_src) {
+        let key = found[1].to_string();
+        total += 1;
+        if !seen.insert(key.clone()) {
+            duplicates.push(key.clone());
+        }
+        if !declared.contains(&key) {
+            missing.push(key);
+        }
+    }
+
+    if duplicates.is_empty() && missing.is_empty() {
+        success(&format!(
+            "All {total} InuDefaults keys exist in InuConfig.kt"
+        ));
+        return Ok(true);
+    }
+    if !duplicates.is_empty() {
+        warn(&format!(
+            "Found {} duplicate key(s) in InuDefaults.kt:",
+            duplicates.len()
+        ));
+        for key in &duplicates {
+            println!("  {key}");
+        }
+    }
+    if !missing.is_empty() {
+        warn(&format!(
+            "Found {} key(s) in InuDefaults.kt missing from InuConfig.kt:",
+            missing.len()
+        ));
+        for key in &missing {
+            println!("  {key}");
+        }
+    }
+    Ok(false)
+}
+
 fn unread_config(root: &Path, stock: &Path) -> Result<(Vec<String>, usize)> {
-    let item = Regex::new(r"val ([A-Z][A-Z0-9_]+)\s*=\s*[A-Za-z0-9_]*Item\(")?;
+    let item = Regex::new(
+        r"val ([A-Z][A-Z0-9_]+)\s*=\s*(?:[A-Za-z0-9_]*Item|(?:int|long|float|str|strSet)?[Ff]lag)\(",
+    )?;
     let constant = Regex::new(r"[A-Z][A-Z0-9_]+")?;
     let fork = root.join("src/fork");
     let config = read(&fork.join("InuConfig.kt"))?;
@@ -281,12 +358,34 @@ fn unread_config(root: &Path, stock: &Path) -> Result<(Vec<String>, usize)> {
         .collect::<Vec<_>>();
     let mut files = Vec::new();
     repo::walk(&fork, &[".kt", ".java"], &mut files)?;
+    let fork_app = root.join("src/fork-app");
+    if fork_app.is_dir() {
+        repo::walk(&fork_app, &[".kt", ".java"], &mut files)?;
+    }
     repo::walk(&stock.join("TMessagesProj/src"), &[".java"], &mut files)?;
+    let engine = root.join("engine");
+    if engine.is_dir() {
+        walk_filtered(
+            &engine,
+            &[".kt", ".java", ".in"],
+            &[".git", "node_modules", "target", "build"],
+            &mut files,
+        )?;
+    }
     let mut used = HashSet::new();
     for path in files {
-        let rel = relative(&fork, &path);
-        if rel == "InuConfig.kt" || rel.starts_with("ui/settings/") {
-            continue;
+        if path.starts_with(&fork) {
+            let rel = relative(&fork, &path);
+            // entiny: PluginRepoActivity and PluginTrustSheet consume their own prefs directly instead of declaring settings toggles
+            let is_feature_ui = matches!(
+                rel.as_str(),
+                "ui/settings/PluginRepoActivity.kt" | "ui/settings/PluginTrustSheet.kt"
+            );
+            if matches!(rel.as_str(), "InuConfig.kt" | "InuDefaults.kt")
+                || (rel.starts_with("ui/settings/") && !is_feature_ui)
+            {
+                continue;
+            }
         }
         let content = read(&path)?;
         used.extend(constant.find_iter(&content).map(|m| m.as_str().to_string()));
@@ -313,6 +412,7 @@ pub fn run(root: &Path, args: &[String]) -> Result<bool> {
     }
     let mut passed = check_slugs(root)?;
     passed &= report_resources(root)?;
+    passed &= check_defaults(root)?;
 
     let (dead, total) = dead_strings(root, &stock)?;
     if dead.is_empty() {

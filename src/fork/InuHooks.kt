@@ -3,9 +3,9 @@ package desu.inugram
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.view.WindowManager
 import desu.inugram.helpers.CrashReporter
 import desu.inugram.helpers.LoginHelper
-import desu.inugram.helpers.ProxyVpnHelper
 import desu.inugram.helpers.SafeModeHelper
 import desu.inugram.helpers.ShortcutHelper
 import desu.inugram.helpers.SplashScreenHelper
@@ -32,6 +32,7 @@ import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.BuildConfig
 import org.telegram.messenger.FileLog
+import org.telegram.messenger.FlagSecureReason
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MessagesController
@@ -58,6 +59,7 @@ import desu.inugram.helpers.archive.ArchiveCache
 import desu.inugram.helpers.archive.ArchiveMediaHelper
 import desu.inugram.helpers.archive.KeptMedia
 import desu.inugram.helpers.chat.BlockedMessagesHelper
+import desu.inugram.helpers.feed.FeedController
 import desu.inugram.helpers.chat.BookmarksHelper
 import desu.inugram.helpers.chat.ReadTimeHelper
 import desu.inugram.helpers.chat.SelfReactionWipeHelper
@@ -75,6 +77,7 @@ import desu.inugram.helpers.search.SearchFromHelper
 import desu.inugram.helpers.restrictions.RestrictedFeaturesHelper
 import desu.inugram.helpers.restrictions.RestrictedReferenceSender
 import desu.inugram.helpers.security.GhostHelper
+import desu.inugram.helpers.security.SavedLastSeen
 import desu.inugram.helpers.security.PresenceHelper
 
 
@@ -154,10 +157,12 @@ object InuHooks {
         FolderMembershipHelper.resetSlot(account)
         RecentChatsHelper.resetSlot(account)
         BookmarksHelper.resetSlot(account)
+        SavedLastSeen.resetSlot(account)
         PresenceHelper.resetSlot(account)
         ReadTimeHelper.resetSlot(account)
         UserInfoSaverHelper.resetSlot(account)
         BlockedMessagesHelper.resetSlot(account)
+        FeedController.resetSlot(account)
         DialogEntriesHelper.resetSlot(account)
         ArchiveMediaHelper.resetSlot(account)
         TypingSpoofHelper.resetSlot(account)
@@ -199,6 +204,7 @@ object InuHooks {
         FolderMembershipHelper.load(account)
         RecentChatsHelper.load(account)
         BookmarksHelper.load(account)
+        SavedLastSeen.load(account)
         PresenceHelper.load(account)
         storage.storageQueue.postRunnable {
             AndroidUtilities.runOnUIThread {
@@ -230,7 +236,6 @@ object InuHooks {
         AndroidUtilities.inu_applyTabletMode(InuConfig.TABLET_MODE.value)
         SafeModeHelper.init(context)
         CrashReporter.collectNativeExit(context)
-        desu.inugram.helpers.proxy.CensorshipHelper.init()
     }
 
     /**
@@ -255,7 +260,6 @@ object InuHooks {
         }
         Utilities.globalQueue.postRunnable {
             CloudSettingsHelper.syncAutoSyncListener()
-            ProxyVpnHelper.init(context)
             if (InuConfig.STRIP_TRACKING_PARAMS_ON_OPEN.value || InuConfig.STRIP_TRACKING_PARAMS_ON_PASTE.value) {
                 UrlCleanerHelper.preload()
             }
@@ -346,6 +350,7 @@ object InuHooks {
     @JvmStatic
     fun onUpdate(update: TLObject?, account: Int) {
         if (update is TL_update.TL_updateUserStatus) {
+            SavedLastSeen.record(account, update.user_id, update.status)
             desu.inugram.helpers.security.PresenceHelper.onStatusUpdate(update, account)
         }
         LoginHelper.onUpdate(update, account)
@@ -412,7 +417,6 @@ object InuHooks {
         CrashReporter.maybeShowReportSheet(launchActivity)
         desu.inugram.helpers.accounts.BotAccountHelper.ensurePolling()
         desu.inugram.helpers.LogsHelper.trimIfNeeded()
-        ProxyVpnHelper.reconcile()
         DrawerHelper.refreshUpdateState()
         desu.inugram.helpers.security.GhostHelper.syncPresence(org.telegram.messenger.UserConfig.selectedAccount)
         // #if PLUGINS
@@ -424,6 +428,12 @@ object InuHooks {
     @JvmStatic
     fun onFragmentResume(fragment: BaseFragment) {
         LinkedChatsHelper.onFragmentResume(fragment)
+        if (InuConfig.ALLOW_SCREENSHOTS.value && !InuConfig.STREAMER_MODE.value) {
+            val window = fragment.parentActivity?.window
+            if (window != null && window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0) {
+                FlagSecureReason.inu_update(window)
+            }
+        }
     }
 
     @JvmStatic

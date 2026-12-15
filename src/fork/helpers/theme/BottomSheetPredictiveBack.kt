@@ -111,7 +111,7 @@ object BottomSheetPredictiveBack {
             if (sheet.isDismissed()) return
             settleAnim = ValueAnimator.ofFloat(progress, 0f).apply {
                 duration = CANCEL_DURATION
-                interpolator = FastOutSlowInInterpolator()
+                interpolator = SpringMotion.select(FastOutSlowInInterpolator())
                 addUpdateListener { inu_setPredictiveBackProgress(it.animatedValue as Float) }
                 start()
             }

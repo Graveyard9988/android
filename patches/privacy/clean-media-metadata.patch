@@ -1,0 +1,99 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+index 11a2e420d7..3e49c04609 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+@@ -9600,7 +9600,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                 extension = null;
+             }
+         }
+-        final File f = new File(path);
++        File f = new File(path);
+         if (!f.exists() || f.length() == 0) {
+             return ERROR_TYPE_UNSUPPORTED;
+         }
+@@ -9612,6 +9612,14 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+         boolean isEncrypted = DialogObject.isEncryptedDialog(dialogId);
+ 
+         String name = f.getName();
++        if (desu.inugram.InuConfig.CLEAN_MEDIA_METADATA.getValue()) {
++            path = desu.inugram.helpers.media.MediaSendHelper.cleanUpload(path);
++            if (path == null) return ERROR_TYPE_UNSUPPORTED;
++            if (!path.equals(f.getPath())) {
++                originalPath = path;
++                f = new File(path);
++            }
++        }
+         String ext = "";
+         if (extension != null) {
+             ext = extension;
+@@ -11111,7 +11119,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+             }
+         }
+         final long forcedPollGroupId = pollSendParams != null ? pollSendParams.groupId : 0;
+-        final boolean forceDisableCheckSentMedia = forcedPollGroupId != 0;
++        final boolean inu_cleanMetadata = desu.inugram.InuConfig.CLEAN_MEDIA_METADATA.getValue();
++        final boolean forceDisableCheckSentMedia = forcedPollGroupId != 0 || inu_cleanMetadata;
+         final boolean groupMediaFinal = groupMedia;
+         mediaSendQueue.postRunnable(() -> {
+             long beginTime = System.currentTimeMillis();
+@@ -11655,6 +11664,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                                     document.flags |= 1;
+                                 }
+                             }
++                            if (inu_cleanMetadata && !TextUtils.isEmpty(info.coverPath)) {
++                                info.coverPath = desu.inugram.helpers.media.MediaSendHelper.cleanUpload(info.coverPath);
++                            }
+                             if (cover == null) {
+                                 cover = ImageLoader.fileToSize(info.coverPath, false);
+                             }
+@@ -11679,6 +11691,13 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                                 File cacheFile = new File(FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE), fileName);
+                                 SharedConfig.saveConfig();
+                                 path = cacheFile.getAbsolutePath();
++                            } else if (inu_cleanMetadata) {
++                                path = desu.inugram.helpers.media.MediaSendHelper.cleanUpload(path);
++                                if (path == null) {
++                                    handleError(ERROR_TYPE_UNSUPPORTED, accountInstance);
++                                    continue;
++                                }
++                                originalPath = path;
+                             }
+                             final TLRPC.TL_document videoFinal = document;
+                             final String parentFinal = parentObject;
+@@ -12332,8 +12351,16 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+             String thumbKey = null;
+ 
+             if (videoEditedInfo != null || videoPath.endsWith("mp4") || isRound) {
++                final boolean inu_cleanMetadata = desu.inugram.InuConfig.CLEAN_MEDIA_METADATA.getValue();
+                 String path = videoPath;
+-                String originalPath = videoPath;
++                if (inu_cleanMetadata && (videoEditedInfo == null || !videoEditedInfo.needConvert())) {
++                    path = desu.inugram.helpers.media.MediaSendHelper.cleanUpload(path);
++                    if (path == null) {
++                        handleError(ERROR_TYPE_UNSUPPORTED, accountInstance);
++                        return;
++                    }
++                }
++                String originalPath = path;
+                 File temp = new File(originalPath);
+                 long startTime = 0;
+ 
+@@ -12355,7 +12382,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                 }
+                 TLRPC.TL_document document = null;
+                 String parentObject = null;
+-                if (!isEncrypted && ttl == 0 && (videoEditedInfo == null || videoEditedInfo.filterState == null && videoEditedInfo.paintPath == null && videoEditedInfo.mediaEntities == null && videoEditedInfo.cropState == null)) {
++                if (!inu_cleanMetadata && !isEncrypted && ttl == 0 && (videoEditedInfo == null || videoEditedInfo.filterState == null && videoEditedInfo.paintPath == null && videoEditedInfo.mediaEntities == null && videoEditedInfo.cropState == null)) {
+                     Object[] sentData = accountInstance.getMessagesStorage().getSentFile(originalPath, !isEncrypted ? MessagesStorage.SENT_FILE_TYPE_VIDEO : MessagesStorage.SENT_FILE_TYPE_VIDEO_ENCRYPTED);
+                     if (sentData != null && sentData[0] instanceof TLRPC.TL_document) {
+                         document = (TLRPC.TL_document) sentData[0];
+@@ -12486,7 +12513,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                 }
+                 TLRPC.PhotoSize cover = null;
+                 if (cover == null) {
+-                    cover = ImageLoader.fileToSize(coverPath, false);
++                    cover = ImageLoader.fileToSize(inu_cleanMetadata && !TextUtils.isEmpty(coverPath)
++                            ? desu.inugram.helpers.media.MediaSendHelper.cleanUpload(coverPath) : coverPath, false);
+                 }
+                 if (cover == null && coverPhoto != null) {
+                     cover = new ImageLoader.PhotoSizeFromPhoto(coverPhoto);

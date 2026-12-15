@@ -478,14 +478,14 @@ object PluginChatHistory : SessionResource {
         ChatHelper.OPTION_COPY_MEDIA, ChatHelper.OPTION_SAVE_STICKER_TO_DOWNLOADS, ChatHelper.OPTION_SAVE_VOICE_TO_DOWNLOADS, ChatHelper.OPTION_PLUGIN_ACTIONS,
     )
 
-    /** routed to `realId` and the message's own chat, so they work on real entries */
     private val REAL_MESSAGE_OPTIONS = setOf(
         ChatActivity.OPTION_FORWARD, ChatHelper.OPTION_FORWARD_NO_QUOTE, ChatHelper.OPTION_SAVE,
         ChatHelper.OPTION_REPLY_IN, ChatHelper.OPTION_SHOW_IN_CHAT,
         ChatActivity.OPTION_VIEW_REPLIES_OR_THREAD, ChatActivity.OPTION_COPY_LINK, ChatActivity.OPTION_SEND_MONEY,
     )
 
-    /** stock gates view thread and copy link on the screen's chat, which this screen has none of */
+    private val ALL_REAL_OPTIONS = LOCAL_MESSAGE_OPTIONS + REAL_MESSAGE_OPTIONS
+
     @JvmStatic
     fun filterMessageMenu(
         activity: ChatActivity,
@@ -496,7 +496,7 @@ object PluginChatHistory : SessionResource {
         icons: ArrayList<Int>,
     ) {
         val real = showsInChat(activity, selectedObject)
-        val allowed = LOCAL_MESSAGE_OPTIONS + if (real) REAL_MESSAGE_OPTIONS else emptySet()
+        val allowed = if (real) ALL_REAL_OPTIONS else LOCAL_MESSAGE_OPTIONS
         for (idx in options.indices.reversed()) {
             if (options[idx] !in allowed) {
                 items.removeAt(idx); options.removeAt(idx); icons.removeAt(idx)
@@ -824,14 +824,16 @@ object PluginChatHistory : SessionResource {
                     loadReplies(screen, activity, messages)
                 }
                 OP_REMOVE -> {
-                    val ids = ArrayList<Int>()
-                    for (key in keys) screen.previews.remove(key)
-                    for (key in keys) screen.idsByKey.remove(key)?.let {
-                        ids.add(it)
-                        screen.keysById.remove(it)
-                        screen.messagesById.remove(it)
-                        screen.replyKeysById.remove(it)
-                        screen.syntheticIds.remove(it)
+                    val ids = ArrayList<Int>(keys.size)
+                    for (key in keys) {
+                        screen.previews.remove(key)
+                        screen.idsByKey.remove(key)?.let {
+                            ids.add(it)
+                            screen.keysById.remove(it)
+                            screen.messagesById.remove(it)
+                            screen.replyKeysById.remove(it)
+                            screen.syntheticIds.remove(it)
+                        }
                     }
                     if (ids.isNotEmpty()) activity.processDeletedMessages(ids, 0L, false)
                 }

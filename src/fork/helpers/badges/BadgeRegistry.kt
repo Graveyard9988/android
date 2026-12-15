@@ -80,6 +80,10 @@ object BadgeRegistry {
     fun showInfoBulletin(fragment: org.telegram.ui.ActionBar.BaseFragment?, rawId: Long) {
         if (fragment == null) return
         val badge = badgeFor(rawId) ?: return
+        if (rawId > 0 && (badge.slug == "supporter" || badge.slug == "supporter-$rawId")) {
+            desu.inugram.ui.settings.SupporterSheet.show(fragment, badge)
+            return
+        }
         val title = localizedTitle(badge).ifBlank { LocaleController.getString(org.telegram.messenger.R.string.InuDevBadge) }
         val description = localizedDescription(badge).ifBlank { LocaleController.getString(org.telegram.messenger.R.string.InuDevBadgeInfo) }
         org.telegram.ui.Components.BulletinFactory.of(fragment)

@@ -10,7 +10,7 @@ import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.Vector
 
 /**
- * The live get/set path is [TlHandles]'s. Mirrored in sdk/types/common.d.ts: longs are JSON strings
+ * The live get/set path is [TlHandles]'s. Mirrored in engine/inugram/types/common.d.ts: longs are JSON strings
  * except [TlReflect.FieldInfo.isInt53] ones, and either is accepted back; a number past the safe range
  * is refused. Field types with no JSON mapping are skipped so one exotic field can't sink a snapshot.
  */
