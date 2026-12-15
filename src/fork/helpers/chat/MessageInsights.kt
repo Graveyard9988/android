@@ -16,7 +16,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-// entiny: fields telegram sends with a message but never draws, as extra rows of the details menu: link targets behind text, bot button payloads, other video qualities, sender data center and rough sign-up date, restriction and fact-check notes, view-once state, file metadata with a device guess, location records
+// entiny: fields telegram sends with a message but never draws, as extra rows of the details menu: link targets behind text, bot button payloads, other video qualities, sender data center, restriction and fact-check notes, view-once state, file metadata, location records
 object MessageInsights {
     private fun s(res: Int) = LocaleController.getString(res)
     private fun stamp(sec: Int): String = SimpleDateFormat("yyyy-MM-dd  HH:mm", Locale.US).format(Date(sec * 1000L))
@@ -89,7 +89,6 @@ object MessageInsights {
         val sender = message.fromChatId
         if (sender > 0) {
             MessagesController.getInstance(account).getUser(sender)?.photo?.dc_id?.takeIf { it > 0 }?.let { b.add(s(R.string.InuInsSenderDc), "DC$it", R.drawable.msg_satellite) }
-            b.add(s(R.string.InuInsSignUp), signUp(sender), R.drawable.msg_calendar2)
         }
         owner.restriction_reason?.forEach { r -> b.add(s(R.string.InuInsRestriction), "${r.platform}: ${r.reason}", R.drawable.msg_secret, "${r.platform}: ${r.reason}\n${r.text}") }
         owner.factcheck?.let { f ->
@@ -108,37 +107,6 @@ object MessageInsights {
         val text = String(data, Charsets.UTF_8)
         val printable = text.all { it == '\n' || it == '\t' || !Character.isISOControl(it) } && !text.contains('�')
         return if (printable) text else data.joinToString("") { String.format(Locale.US, "%02x", it) } + " (hex)"
-    }
-
-    // entiny: user ids grow with time, so known sign-up dates at a few ids give a rough date by interpolation
-    private val ANCHORS = longArrayOf(
-        2768409, 1383264000, 7679610, 1388448000, 11538514, 1391212000, 15835244, 1392940000, 23646077, 1393459000,
-        38015510, 1393632000, 44634663, 1399334000, 46145305, 1400198000, 54845238, 1411257000, 63263518, 1414454000,
-        101260938, 1425600000, 111220210, 1429574000, 116812045, 1437696000, 122600695, 1437782000, 124872445, 1439856000,
-        130029930, 1441324000, 133909606, 1444176000, 157242073, 1446768000, 171295414, 1457481000, 181783990, 1460246000,
-        222021233, 1465344000, 225034354, 1466208000, 278941742, 1473465000, 285253072, 1476835000, 294851037, 1479600000,
-        297621225, 1481846000, 328594461, 1482969000, 337808429, 1487707000, 341546272, 1487782000, 352940995, 1487894000,
-        369669043, 1490918000, 400169472, 1501459000, 805158066, 1563208000, 1974255900, 1634000000, 5795034000, 1662076800,
-        6227468000, 1679270400, 7583599300, 1739664000, 7947063900, 1754092800, 8235679900, 1758758400,
-    )
-
-    @JvmStatic
-    fun signUp(id: Long): String? {
-        val n = ANCHORS.size / 2
-        val month = SimpleDateFormat("yyyy-MM", Locale.US)
-        if (id < ANCHORS[0]) return "< " + month.format(Date(ANCHORS[1] * 1000L))
-        if (id > ANCHORS[(n - 1) * 2]) return "> " + month.format(Date(ANCHORS[(n - 1) * 2 + 1] * 1000L))
-        for (i in 0 until n - 1) {
-            val a = ANCHORS[i * 2]
-            val c = ANCHORS[i * 2 + 2]
-            if (id in a..c) {
-                val ta = ANCHORS[i * 2 + 1]
-                val tb = ANCHORS[i * 2 + 3]
-                val t = ta + (tb - ta) * (id - a).toDouble() / (c - a).coerceAtLeast(1)
-                return "≈ " + month.format(Date(t.toLong() * 1000L))
-            }
-        }
-        return null
     }
 
     private fun duration(sec: Int): String = when {
@@ -190,17 +158,12 @@ object MessageInsights {
         if (doc == null && media.photo == null) return
         val file = runCatching { FileLoader.getInstance(account).getPathToMessage(owner) }.getOrNull()?.takeIf { it.exists() }
             ?: owner.attachPath?.takeIf { it.isNotEmpty() }?.let { File(it) }?.takeIf { it.exists() }
-        val name = doc?.let { FileLoader.getDocumentFileName(it) }
         if (file == null) {
-            MediaInsights.fromName(name)?.let { b.add(s(R.string.InuInsDeviceGuess), osLabel(it), R.drawable.msg_info) }
             b.add(s(R.string.InuInsFileMeta), s(R.string.InuInsDownloadForMeta), R.drawable.msg_info)
             return
         }
         val rows = MediaInsights.rows(file, doc?.mime_type)
         for ((label, value) in rows) b.add(label, value, R.drawable.msg_info)
-        MediaInsights.guess(file, name, rows)?.let { b.add(s(R.string.InuInsDeviceGuess), osLabel(it), R.drawable.msg_info) }
         if (rows.isEmpty() && doc == null) b.add(s(R.string.InuInsFileMeta), s(R.string.InuInsCompressedNoMeta), R.drawable.msg_info)
     }
-
-    private fun osLabel(g: MediaInsights.Guess): String = (if (g.os == MediaInsights.Os.IOS) "iOS" else "Android") + "  " + g.reason
 }

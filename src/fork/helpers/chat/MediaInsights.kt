@@ -6,44 +6,8 @@ import org.telegram.messenger.FileLog
 import java.io.File
 import java.util.Locale
 
-// entiny: what a shared file says about where it came from: exif of pictures sent as files, container tags of video and audio, the container brand and the camera's file naming; telegram strips this from compressed photos, so only files carry it
+// entiny: what a shared file says about where it came from: exif of pictures sent as files, container tags of video and audio and the container brand; telegram strips this from compressed photos, so only files carry it
 object MediaInsights {
-    enum class Os { IOS, ANDROID }
-
-    class Guess(val os: Os, val reason: String)
-
-    private val IOS_NAMES = listOf(
-        Regex("^IMG_\\d{4}\\.(HEIC|heic|JPG|jpg|PNG|png|MOV|mov|MP4|mp4)$"),
-        Regex("^IMG_E\\d{4}\\."),
-        Regex("\\.(HEIC|heic|HEIF|heif|MOV|mov)$"),
-        Regex("^RPReplay_Final\\d+"),
-        Regex("^ScreenRecording_\\d{2}-\\d{2}-\\d{4}"),
-        Regex("^New Recording( \\d+)?\\.m4a$"),
-    )
-    private val ANDROID_NAMES = listOf(
-        Regex("^(IMG|VID)_\\d{8}_\\d{6}"),
-        Regex("^PXL_\\d{8}_\\d+"),
-        Regex("^Screenshot_\\d{8}[-_]\\d{6}"),
-        Regex("^Screenshot_\\d{4}-\\d{2}-\\d{2}"),
-        Regex("^(IMG|VID)-\\d{8}-WA\\d{4}"),
-        Regex("^\\d{8}_\\d{6}\\.(jpg|mp4)$"),
-        Regex("^Record(ing)?_\\d{8}"),
-    )
-
-    @JvmStatic
-    fun fromName(name: String?): Guess? {
-        if (name.isNullOrBlank()) return null
-        if (ANDROID_NAMES.any { it.containsMatchIn(name) }) return Guess(Os.ANDROID, name)
-        if (IOS_NAMES.any { it.containsMatchIn(name) }) return Guess(Os.IOS, name)
-        return null
-    }
-
-    private fun fromMake(make: String?, model: String?): Guess? {
-        val m = listOfNotNull(make, model).joinToString(" ").trim()
-        if (m.isEmpty()) return null
-        return if (m.contains("apple", true) || m.contains("iphone", true) || m.contains("ipad", true)) Guess(Os.IOS, m) else Guess(Os.ANDROID, m)
-    }
-
     // entiny: iphones write quicktime containers ("qt  "); android cameras and telegram's own compression write iso mp4 brands
     private fun brand(file: File): String? = try {
         file.inputStream().use { input ->
@@ -105,12 +69,5 @@ object MediaInsights {
             brand(file)?.let { out.add("Container" to it.trim()) }
         }
         return out
-    }
-
-    @JvmStatic
-    fun guess(file: File?, name: String?, rows: List<Pair<String, String>>): Guess? {
-        fromMake(rows.firstOrNull { it.first == "Make" }?.second, rows.firstOrNull { it.first == "Model" }?.second)?.let { return it }
-        if (rows.firstOrNull { it.first == "Container" }?.second == "qt") return Guess(Os.IOS, "QuickTime")
-        return fromName(name) ?: fromName(file?.name)
     }
 }

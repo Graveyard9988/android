@@ -56,7 +56,7 @@ object DeletedMessagesHelper {
     fun filterInChat(account: Int, dialogId: Long, ids: ArrayList<Int>, userInitiated: Boolean, lookup: (Int) -> MessageObject?): ArrayList<Int>? {
         if (ids.isEmpty() || !userInitiated && !isSaveDeletedEnabled() && !BurnHelper.anyBurned(account, dialogId, ids)) return null
         if (userInitiated) {
-            synchronized(ArchiveCache.cacheLock) { for (id in ids) ArchiveCache.forgetKept(account, dialogId, id) }
+            synchronized(ArchiveCache.cacheLock) { for (id in ids) { ArchiveCache.forgetKept(account, dialogId, id); BurnHelper.forget(account, dialogId, id) } }
             return null
         }
         ArchiveCache.ensureAccountLoaded(account)
