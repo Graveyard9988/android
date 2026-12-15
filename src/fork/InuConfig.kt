@@ -313,6 +313,7 @@ object InuConfig {
     @JvmField val CLOCK_FORMAT = ClockFormatItem()
     @JvmField val SHOW_SPOILERS_DIRECTLY = flag("show_spoilers_directly")
     @JvmField val HDR_IMAGES = flag("hdr_images", exportable = false)
+    @JvmField val TRANSFER_PROGRESS_TEXT = flag("transfer_progress_text")
 
     class TextSpoilerModeItem : IntItem("text_spoiler_mode", SIMPLE) {
         companion object {

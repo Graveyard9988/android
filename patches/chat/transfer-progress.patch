@@ -1,0 +1,12 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+index c2d9141f76..15c0fbb6b6 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+@@ -23615,6 +23615,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+             radialProgress.iconScale *= mediaSpoilerRevealProgress;
+         }
+         radialProgress.draw(canvas);
++        desu.inugram.helpers.chat.TransferProgress.drawMediaOverlay(canvas, radialProgress, currentMessageObject, buttonState);
+ 
+         if (withPeriod) {
+             canvas.save();

@@ -3,6 +3,7 @@ package desu.inugram.ui.settings.schemas
 import android.os.Build
 import desu.inugram.InuConfig
 import desu.inugram.ui.settings.*
+import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 
 internal object MediaSchemas {
@@ -36,6 +37,10 @@ internal object MediaSchemas {
         }
         section(R.string.InuCategoryAppearance) {
             toggle(InuConfig.VIEWER_FORCE_ROTATION, R.string.InuViewerForceRotation, R.string.InuViewerForceRotationInfo)
+            toggle(
+                InuConfig.TRANSFER_PROGRESS_TEXT, R.string.InuTransferProgressText, R.string.InuTransferProgressTextInfo,
+                onChange = { _, _ -> NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.reloadInterface) },
+            )
             toggle(
                 InuConfig.HDR_IMAGES, R.string.InuHdrImages, R.string.InuHdrImagesInfo,
                 visible = { Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE },
