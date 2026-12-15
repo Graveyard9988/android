@@ -3909,3 +3909,8 @@ message = "Restore optional proxy list tools, TXT transfers, save without connec
 author = "Codex codex@openai.com"
 date = "2026-12-16T02:01:55+03:30"
 message = "Add proxy selection actions and delegate optional connection failover to the selected policy."
+
+[patches."network/mtproto-diagnostics.patch"]
+author = "Codex codex@openai.com"
+date = "2026-12-16T02:18:35+03:30"
+message = "Report MTProto probe failures and handle fragmented FakeTLS response headers."

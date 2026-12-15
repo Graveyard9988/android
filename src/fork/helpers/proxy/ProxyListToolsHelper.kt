@@ -25,12 +25,45 @@ object ProxyListToolsHelper {
     fun enabled(): Boolean = InuConfig.PROXY_LIST_TOOLS.value || InuConfig.PROXY_LIST_MENU.value ||
         InuConfig.PROXY_SELECTION.value in 1..3 || InuConfig.PROXY_TEST_URL.value.isNotEmpty()
 
+    private val failures = java.util.WeakHashMap<SharedConfig.ProxyInfo, Pair<ProxySettings, Long>>()
+    const val TIMEOUT = -2L
+    const val HANDSHAKE = -3L
+    const val INVALID = -4L
+
+    @JvmStatic
+    fun validSecret(raw: String): Boolean = MtSecret.type(raw) != null
+
+    @JvmStatic
+    fun invalidSecret(settings: ProxySettings): Boolean =
+        settings.type == ProxySettings.Type.MTPROTO && !validSecret(settings.secret)
+
+    @JvmStatic
+    fun suffix(settings: ProxySettings): String {
+        if (settings.type != ProxySettings.Type.MTPROTO || (!enabled() && !InuConfig.PROXY_LINK_ALERT.value)) return ""
+        return " (" + (MtSecret.type(settings.secret) ?: "MTProto") + ")"
+    }
+
+    fun failureText(code: Long): String = LocaleController.getString(when (code) {
+        TIMEOUT -> R.string.InuProbeTimeout
+        HANDSHAKE -> R.string.InuProbeHandshake
+        INVALID -> R.string.InuProbeBadSecret
+        else -> R.string.Unavailable
+    })
+
+    @JvmStatic
+    fun failureText(info: SharedConfig.ProxyInfo): String {
+        if (!enabled()) return LocaleController.getString(R.string.Unavailable)
+        if (invalidSecret(info.settings)) return failureText(INVALID)
+        return failureText(failures[info]?.takeIf { it.first == info.settings }?.second ?: -1L)
+    }
+
     private val health = ProxyHealth<ProxySettings>()
     private val histories = java.util.WeakHashMap<SharedConfig.ProxyInfo, ProxyHealth.History<ProxySettings>>()
     private class Check(val account: Int, val info: SharedConfig.ProxyInfo) {
         val settings = info.settings
         val url = InuConfig.PROXY_TEST_URL.value
         var attempt = 0
+        var inconclusive = false
         fun current() = info.settings == settings && url == InuConfig.PROXY_TEST_URL.value && info in SharedConfig.proxyList
     }
     private val workers = Executors.newFixedThreadPool(4)
@@ -89,8 +122,9 @@ object ProxyListToolsHelper {
                 done = true
                 running--
                 val valid = check.current()
+                if (time in INVALID..TIMEOUT) check.inconclusive = true
                 val delay = health.retryDelay(check.attempt, time)
-                if (valid && settings.isValid && delay != null) {
+                if (valid && settings.isValid && time != INVALID && delay != null) {
                     check.attempt++
                     AndroidUtilities.runOnUIThread({
                         pending.addLast(check)
@@ -105,7 +139,8 @@ object ProxyListToolsHelper {
                     info.availableCheckTime = SystemClock.elapsedRealtime()
                     val history = histories[info]?.takeIf { it.settings == settings }
                         ?: ProxyHealth.History(settings).also { histories[info] = it }
-                    health.record(history, time, target == null && settings.isValid, info.availableCheckTime)
+                    if (time < 0) failures[info] = settings to time else failures.remove(info)
+                    health.record(history, time, target == null && settings.isValid && (time >= 0 || !check.inconclusive), info.availableCheckTime)
                     info.available = time >= 0
                     info.ping = time.coerceAtLeast(0L)
                 } else info.availableCheckTime = 0L
@@ -113,21 +148,25 @@ object ProxyListToolsHelper {
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxyCheckDone, info)
                 drain()
             }
-            val timeout = Runnable { finish(-1L) }
+            val timeout = Runnable { finish(TIMEOUT) }
             fun complete(time: Long) {
                 AndroidUtilities.runOnUIThread {
                     AndroidUtilities.cancelRunOnUIThread(timeout)
                     finish(time)
                 }
             }
+            if (invalidSecret(settings)) {
+                complete(INVALID)
+                continue
+            }
             if (!settings.isValid || !check.current()) {
-                AndroidUtilities.runOnUIThread(timeout)
+                complete(-1L)
                 continue
             }
             AndroidUtilities.runOnUIThread(timeout, 45_000L)
             if (target == null) {
                 try {
-                    ConnectionsManager.getInstance(account).checkProxy(settings) { time -> complete(time) }
+                    ConnectionsManager.getInstance(account).inu_checkProxyDetailed(settings) { time -> complete(time) }
                 } catch (_: RuntimeException) {
                     complete(-1L)
                 }
@@ -138,7 +177,7 @@ object ProxyListToolsHelper {
                     } else ProxyProbe.measure(target) { host, port ->
                         ProxyProbe.socks(settings.address, settings.port, settings.user, settings.password, host, port)
                     }
-                }.getOrDefault(-1L)
+                }.getOrElse { if (it is java.net.SocketTimeoutException) TIMEOUT else -1L }
                 complete(elapsed)
             }
         }

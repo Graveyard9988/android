@@ -33,6 +33,7 @@ object ProxySubscriptionMenuHelper {
             rows.add(LocaleController.getString(R.string.InuProxySubscriptionRefreshAll))
             for (sub in subs) {
                 val state = when {
+                    sub.lastError == "invalid-secret" -> LocaleController.getString(R.string.InuProbeBadSecret)
                     sub.lastError != null -> LocaleController.getString(R.string.InuProxySubscriptionError)
                     sub.lastRefresh == 0L -> LocaleController.getString(R.string.InuProxySubscriptionNever)
                     else -> LocaleHelper.formatPluralString(R.plurals.InuProxyImported, sub.lastCount)
@@ -171,6 +172,7 @@ object ProxySubscriptionMenuHelper {
             if (error == "busy") return@refresh
             val failed = error != null
             val text = when {
+                error == "invalid-secret" -> LocaleController.getString(R.string.InuProbeBadSecret)
                 failed -> LocaleController.getString(R.string.InuProxySubscriptionFailed)
                 added > 0 -> LocaleHelper.formatPluralString(R.plurals.InuProxyImported, added)
                 else -> LocaleController.getString(R.string.InuProxySubscriptionNoNew)

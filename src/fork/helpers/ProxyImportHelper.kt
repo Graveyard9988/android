@@ -6,6 +6,7 @@ import android.net.Uri
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.Utilities
 import desu.inugram.helpers.proxy.ProxyLinkParser
+import desu.inugram.helpers.proxy.ProxyListToolsHelper
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import org.telegram.messenger.LocaleController
@@ -18,6 +19,8 @@ import org.telegram.utils.proxy.ProxySettings
 
 object ProxyImportHelper {
     class FileTooLarge : Exception()
+
+    class InvalidSecret : Exception()
 
     fun readFile(input: InputStream): List<ProxySettings> {
         val bytes = ByteArrayOutputStream()
@@ -50,20 +53,28 @@ object ProxyImportHelper {
             return
         }
         Utilities.globalQueue.postRunnable {
-            val proxies = parse(text)
+            val proxies = try { parse(text) } catch (_: InvalidSecret) { null }
             AndroidUtilities.runOnUIThread {
-                if (!fragment.isFinished && fragment.parentActivity != null) add(fragment, proxies)
+                if (fragment.isFinished || fragment.parentActivity == null) return@runOnUIThread
+                if (proxies != null) add(fragment, proxies)
+                else BulletinFactory.of(fragment).createErrorBulletin(LocaleController.getString(R.string.InuProbeBadSecret)).show()
             }
         }
     }
 
-    private fun parse(text: String): List<ProxySettings> =
-        ProxyLinkParser.tokens(text).mapNotNull { link ->
+    private fun parse(text: String): List<ProxySettings> {
+        var invalid = false
+        val valid = ProxyLinkParser.tokens(text).mapNotNull { link ->
             runCatching {
                 ProxySettings.fromUri(Uri.parse(link)) ?: ProxyLinkParser.parse(link)
             }.getOrNull()
+        }.filterNot {
+            ProxyListToolsHelper.invalidSecret(it).also { bad -> if (bad) invalid = true }
         }.filter { it.isValid && (it.type == ProxySettings.Type.WEB || it.port in 1..65535) }
             .distinct().toList()
+        if (valid.isEmpty() && invalid) throw InvalidSecret()
+        return valid
+    }
 
     fun add(fragment: BaseFragment, proxies: List<ProxySettings>) {
         SharedConfig.loadProxyList()

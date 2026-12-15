@@ -147,7 +147,11 @@ object ProxyListMenuHelper {
                     if (proxies != null) ProxyImportHelper.add(fragment, proxies)
                     else BulletinFactory.of(fragment).createSimpleBulletin(R.raw.contact_check, LocaleController.getString(R.string.InuProxyExported)).show()
                 }, {
-                    val error = if (it is ProxyImportHelper.FileTooLarge) R.string.ImportFileTooLarge else R.string.ErrorOccurred
+                    val error = when (it) {
+                        is ProxyImportHelper.FileTooLarge -> R.string.ImportFileTooLarge
+                        is ProxyImportHelper.InvalidSecret -> R.string.InuProbeBadSecret
+                        else -> R.string.ErrorOccurred
+                    }
                     BulletinFactory.of(fragment).createErrorBulletin(LocaleController.getString(error)).show()
                 })
             }

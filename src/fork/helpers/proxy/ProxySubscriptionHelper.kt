@@ -132,7 +132,7 @@ object ProxySubscriptionHelper {
                 try {
                     Fetched(sub, parse(decode(fetch(sub.url))), null)
                 } catch (e: Throwable) {
-                    val msg = e.javaClass.simpleName
+                    val msg = if (e is InvalidSecret) "invalid-secret" else e.javaClass.simpleName
                     FileLog.e("proxy subscription failed: " + msg)
                     Fetched(sub, null, msg)
                 }
@@ -171,16 +171,23 @@ object ProxySubscriptionHelper {
         }
     }
 
-    // an empty result is an error, so a 200 error page can never wipe the list in replace mode
+    private class InvalidSecret : Exception()
+
     private fun parse(text: String): Set<ProxySettings> {
+        var invalid = false
         val parsed = linkedSetOf<ProxySettings>()
         for (raw in text.lineSequence()) {
             val line = TME_PROXY.replaceFirst(raw.trim(), "tg://proxy?")
             if (line.isEmpty()) continue
             // entiny: socks5://, http:// and https:// links are not t.me links, ProxyLinkParser reads those
             val settings = ProxySettings.fromUri(Uri.parse(line)) ?: ProxyLinkParser.parse(line) ?: continue
+            if (ProxyListToolsHelper.invalidSecret(settings)) {
+                invalid = true
+                continue
+            }
             if (settings.isValid) parsed.add(settings)
         }
+        if (invalid && (parsed.isEmpty() || !ProxySubscriptionConfig.MERGE.value)) throw InvalidSecret()
         if (parsed.isEmpty()) throw IllegalStateException("no proxy links")
         return parsed
     }

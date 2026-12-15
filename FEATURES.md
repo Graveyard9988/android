@@ -200,6 +200,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE198 | remove media metadata | active | remove location, camera and date tags from outgoing JPEG, PNG, WebP, MP4 and MOV copies, including files. off by default - *inspired by [wwgtr](https://github.com/wwgtr/android/commit/60cca95a907ec16d29ea56f97459c3193e37a8bc)* |
 | FE221 | smart long captions | active | type up to 65,536 characters for photos and videos. after delivery, excess text is sent as replies to the corresponding media. off by default |
 | FE222 | proxy testing and selection | active | retest all or selected proxies, select by least use, round robin or lowest ping for test and connect and optional rotation. Custom HTTP(S) test targets apply to HTTP(S) and SOCKS5 proxies. Retry failed probes twice. Bulk deletion requires two failed native rounds at least a minute apart and a recent working connection check. |
+| FE223 | MTProto diagnostics | active | validate classic, DD and FakeTLS secrets on import. Proxy tools show protocol labels, timeouts and FakeTLS handshake failures. Inconclusive checks do not count toward bulk deletion. |
 | FE199 | phone number country | active | show a flag and localized country under visible profile numbers, or an anonymous label for +888. off by default - *ported from [wwgtr/android](https://github.com/wwgtr/android/commit/dc79146cf0c4a28b034aec5a21a2d95340ebb18d)* |
 | FE220 | call debug upload | active | stop the phone from sending call problem reports and call log files to telegram when its server asks for them after a call, on by default |
 | FE215 | media size on voice and kept self-destruct media | active | show the file size next to a voice message duration and on self-destruct media while keeping it is enabled. follows the show media size toggle. stickers and GIFs never show a size - *requested in [HushTelegram#169](https://github.com/SysAdminDoc/HushTelegram/issues/169)* |
@@ -1128,6 +1129,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E558 | smart-long-captions | active | extend the chat gallery caption editor and reply with overflow after the server confirms delivery | |
 | E559 | proxy-list-tools | active | restore selected FE152 list, file, save and link actions without rotation or clipboard import | adapted from E441 and E530 |
 | E560 | proxy-selection | active | retest a selection and apply the chosen policy during proxy rotation | |
+| E561 | mtproto-diagnostics | active | report native proxy check errors and wait for complete FakeTLS record headers | |
 | E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
 | E539 | sender-avatar-preview | active | draw a small sender avatar before the last message preview in group chat rows | |
 | E540 | closed-screen-leaks | active | release closed chats, dialog lists and profiles held by listeners, the photo viewer, navigation and thumbnail or link caches | |

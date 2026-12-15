@@ -41,7 +41,7 @@ object ProxyLinkAlertHelper {
         builder.setCustomView(content)
 
         val header = TextView(activity).apply {
-            text = LocaleController.getString(R.string.UseProxyTitle)
+            text = LocaleController.getString(R.string.UseProxyTitle) + ProxyListToolsHelper.suffix(settings)
             textSize = 20f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Theme.getColor(Theme.key_dialogTextBlack))
@@ -70,11 +70,11 @@ object ProxyLinkAlertHelper {
                 statusViews[0]!!.clear()
                 statusViews[0]!!.text = LocaleController.getString(R.string.ProxyBottomSheetChecking) + "..."
                 try {
-                    ConnectionsManager.getInstance(UserConfig.selectedAccount).checkProxy(settings) { time ->
+                    ConnectionsManager.getInstance(UserConfig.selectedAccount).inu_checkProxyDetailed(settings) { time ->
                         AndroidUtilities.runOnUIThread {
                             checking[0] = false
-                            if (time == -1L) {
-                                statusViews[0]!!.text = LocaleController.getString(R.string.Unavailable)
+                            if (time < 0) {
+                                statusViews[0]!!.text = ProxyListToolsHelper.failureText(time)
                                 statusViews[0]!!.setTextColor(Theme.getColor(Theme.key_text_RedRegular))
                             } else {
                                 statusViews[0]!!.text = LocaleController.formatString(R.string.Ping2, time)
