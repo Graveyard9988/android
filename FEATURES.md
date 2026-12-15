@@ -263,6 +263,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE158 | system emoji | active | draw emoji with the system font |
 | FE159 | quiet voice messages when locked | active | headset, car or lock screen controls cannot start voice or round messages on a locked phone - *inspired by HushTelegram* |
 | FE160 | cache management | active | stock storage chart per category, every category opens: archives, saved media browser, or a clear sheet |
+| FE204 | clear everything, keep the login | active | an item in the storage usage menu (three dots) restarts the app and deletes every internal file: cache, media, chat database, downloads, imported fonts and packs, saved deleted messages. the login keys of every account and the settings stay; secret chats are lost (2026-12-13) |
 | FE161 | stability & ui fixes | active | photo viewer close crash, topics panel flicker, interrupted theme switches recover, rtl truncation in the header |
 | FE162 | **push notifications** in optimized builds | active | **push notifications** in optimized builds |
 | FE163 | lock max refresh rate | removed | did not hold the high rate (2026-11-30) |
@@ -1107,6 +1108,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E535 | custom-feed-glass-fix | active | avoid synchronous glass invalidation recursion between ChatActivity and MainTabsActivity in the custom channel feed | |
 | E536 | external-engine-host-build-fixes | active | apply host.pro in library R8 release builds and fix custom-feed anchor and FragmentState visibility in MainTabsActivity | |
 | E537 | local-folders-pins-and-tabs | active | prevent sharing local folders, skip local pins when reordering server pins, keep tab badges clear of labels and guard the debug canvas action | |
+| E539 | full-wipe | active | add a clear-everything item to the storage usage menu | 2026-12-13 |
 | E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
 | E539 | sender-avatar-preview | active | draw a small sender avatar before the last message preview in group chat rows | |
 | E540 | closed-screen-leaks | active | release closed chats, dialog lists and profiles held by listeners, the photo viewer, navigation and thumbnail or link caches | |
