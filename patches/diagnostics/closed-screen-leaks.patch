@@ -1,0 +1,298 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
+index 75a723e1a6..a8e60d7738 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
+@@ -152,7 +152,7 @@ public class ImageLoader {
+     private String ignoreRemoval = null;
+ 
+     private volatile long lastCacheOutTime = 0;
+-    private int lastImageNum = 0;
++    private int lastImageNum = 1;
+ 
+     private File telegramPath = null;
+ 
+@@ -873,29 +873,32 @@ public class ImageLoader {
+                     FileLog.e(e);
+                 }
+                 final BitmapDrawable bitmapDrawable = new BitmapDrawable(originalBitmap);
+-                final ArrayList<ImageReceiver> finalImageReceiverArray = new ArrayList<>(info.imageReceiverArray);
+-                final ArrayList<Integer> finalImageReceiverGuidsArray = new ArrayList<>(info.imageReceiverGuidsArray);
+-                AndroidUtilities.runOnUIThread(() -> {
+-                    removeTask();
+-
+-                    String kf = key;
+-                    if (info.filter != null) {
+-                        kf += "@" + info.filter;
+-                    }
+-
+-                    for (int a = 0; a < finalImageReceiverArray.size(); a++) {
+-                        ImageReceiver imgView = finalImageReceiverArray.get(a);
+-                        imgView.setImageBitmapByKey(bitmapDrawable, kf, ImageReceiver.TYPE_IMAGE, false, finalImageReceiverGuidsArray.get(a));
+-                    }
+-
+-                    if (!kf.contains("nocache"))
+-                        memCache.put(kf, bitmapDrawable);
+-                });
++                imageLoadQueue.postRunnable(() -> inu_deliverThumb(key, bitmapDrawable));
+             } catch (Throwable e) {
+                 FileLog.e(e);
+                 removeTask();
+             }
+         }
++
++        private void inu_deliverThumb(String key, BitmapDrawable bitmapDrawable) {
++            final String location = FileLoader.getAttachFileName(info.parentDocument);
++            inu_clearThumbWaiters(location, info);
++            removeTask();
++            AndroidUtilities.runOnUIThread(() -> {
++                String kf = key;
++                if (info.filter != null) {
++                    kf += "@" + info.filter;
++                }
++
++                for (int a = 0; a < info.imageReceiverArray.size(); a++) {
++                    ImageReceiver imgView = info.imageReceiverArray.get(a);
++                    imgView.setImageBitmapByKey(bitmapDrawable, kf, ImageReceiver.TYPE_IMAGE, false, info.imageReceiverGuidsArray.get(a));
++                }
++
++                if (!kf.contains("nocache"))
++                    memCache.put(kf, bitmapDrawable);
++            });
++        }
+     }
+ 
+     public static String decompressGzip(File file) {
+@@ -2875,6 +2878,16 @@ public class ImageLoader {
+         lottieMemCache.evictAll();
+     }
+ 
++    private void inu_clearThumbWaiters(String location, ThumbGenerateInfo info) {
++        if (waitingForQualityThumb.get(location) != info) {
++            return;
++        }
++        waitingForQualityThumb.remove(location);
++        for (ImageReceiver receiver : info.imageReceiverArray) {
++            waitingForQualityThumbByTag.remove(receiver.getTag(ImageReceiver.TYPE_IMAGE));
++        }
++    }
++
+     private void removeFromWaitingForThumb(int TAG, ImageReceiver imageReceiver) {
+         String location = waitingForQualityThumbByTag.get(TAG);
+         if (location != null) {
+@@ -2947,7 +2960,7 @@ public class ImageLoader {
+                 }
+                 int TAG = imageReceiver.getTag(type);
+                 if (TAG != 0) {
+-                    if (a == 0) {
++                    if (type == ImageReceiver.TYPE_IMAGE) {
+                         removeFromWaitingForThumb(TAG, imageReceiver);
+                     }
+                     CacheImage ei = imageLoadingByTag.get(TAG);
+@@ -3067,7 +3080,7 @@ public class ImageLoader {
+             imageReceiver.setTag(TAG = lastImageNum, type);
+             lastImageNum++;
+             if (lastImageNum == Integer.MAX_VALUE) {
+-                lastImageNum = 0;
++                lastImageNum = 1;
+             }
+         }
+ 
+@@ -3080,6 +3093,9 @@ public class ImageLoader {
+         final boolean currentKeyQuality = type == ImageReceiver.TYPE_IMAGE && imageReceiver.isCurrentKeyQuality();
+ 
+         final Runnable loadOperationRunnable = () -> {
++            if (type == ImageReceiver.TYPE_IMAGE) {
++                removeFromWaitingForThumb(finalTag, imageReceiver);
++            }
+             boolean added = false;
+             if (thumb != 2) {
+                 CacheImage alreadyLoadingUrl = imageLoadingByUrl.get(url);
+@@ -3826,7 +3842,7 @@ public class ImageLoader {
+             ThumbGenerateInfo info = waitingForQualityThumb.get(location);
+             if (info != null && info.parentDocument != null) {
+                 generateThumb(mediaType, finalFile, info);
+-                waitingForQualityThumb.remove(location);
++                inu_clearThumbWaiters(location, info);
+             }
+             CacheImage img = imageLoadingByUrl.get(location);
+             if (img == null) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
+index 160b69a22e..7c35591bf2 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
+@@ -2790,6 +2790,8 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+                 }
+                 onFragmentStackChanged("closeLastFragment");
+             } else {
++                oldFragment = null;
++                newFragment = null;
+                 closeLastFragmentInternalRemoveOld(currentFragment);
+                 currentFragment.onTransitionAnimationEnd(false, true);
+                 previousFragment.onTransitionAnimationEnd(true, true);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
+index 1f02602b34..62c88ad7bb 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
+@@ -223,13 +223,13 @@ public class ActionBarPopupWindow extends PopupWindow {
+ 
+             if ((flags & FLAG_DONT_USE_SCROLLVIEW) == 0) {
+                 try {
+-                    scrollView = new ScrollView(context);
+-                    scrollView.getViewTreeObserver().addOnScrollChangedListener(new ViewTreeObserver.OnScrollChangedListener() {
++                    scrollView = new ScrollView(context) {
+                         @Override
+-                        public void onScrollChanged() {
+-                            invalidate();
++                        protected void onScrollChanged(int l, int t, int oldl, int oldt) {
++                            super.onScrollChanged(l, t, oldl, oldt);
++                            ActionBarPopupWindowLayout.this.invalidate();
+                         }
+-                    });
++                    };
+                     scrollView.setVerticalScrollBarEnabled(false);
+                     if (swipeBackLayout != null) {
+                         swipeBackLayout.addView(scrollView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, shownFromBottom ? Gravity.BOTTOM : Gravity.TOP));
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/LinkSpanDrawable.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/LinkSpanDrawable.java
+index d53e84a7e2..1eea02d687 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/LinkSpanDrawable.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/LinkSpanDrawable.java
+@@ -126,6 +126,9 @@ public class LinkSpanDrawable<S extends CharacterStyle> {
+         if (mPathes.isEmpty()) {
+             return;
+         }
++        for (int i = 0; i < mPathes.size(); i++) {
++            mPathes.get(i).setCurrentLayout(null, 0, 0f);
++        }
+         pathCache.addAll(mPathes);
+         mPathes.clear();
+         mPathesCount = 0;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+index 8a530ec70e..0c6cdb55eb 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+@@ -1867,6 +1867,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+ 
+     private ChatActivity parentChatActivity;
+     private BaseFragment parentFragment;
++    private int inu_parentGeneration;
+ //    private MentionsAdapter mentionsAdapter;
+ //    private RecyclerListView mentionListView;
+ //    private LinearLayoutManager mentionLayoutManager;
+@@ -4831,6 +4832,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+ 
+         Activity activity = inActivity != null ? inActivity : fragment.getParentActivity();
+         Theme.createChatResources(activity, false);
++        inu_parentGeneration++;
+         this.resourcesProvider = resourcesProvider;
+         this.parentFragment = fragment;
+         currentAccount = fragment != null ? fragment.getCurrentAccount() : UserConfig.selectedAccount;
+@@ -4852,6 +4854,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+             updateColors();
+             return;
+         }
++        inu_createViewerViews(activity, new desu.inugram.helpers.media.ViewerTheme(() -> this.resourcesProvider));
++    }
++
++    private void inu_createViewerViews(Activity activity, Theme.ResourcesProvider resourcesProvider) {
+         inBubbleMode = activity instanceof BubbleActivity;
+         parentActivity = activity;
+         activityContext = new ContextThemeWrapper(parentActivity, R.style.Theme_TMessages);
+@@ -17966,6 +17972,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+             }
+         } catch (Exception e) {
+             FileLog.e(e);
++            inu_releaseParent();
+             return false;
+         }
+ 
+@@ -19245,6 +19252,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+             Instance = null;
+         }
+         onHideView();
++        inu_releaseParent();
++    }
++
++    private void inu_releaseParent() {
++        parentFragment = null;
++        parentChatActivity = null;
++        resourcesProvider = null;
+     }
+ 
+     private void onPhotoClosed(PlaceProviderObject object) {
+@@ -19312,7 +19326,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+         leftBlur.destroy();
+         rightImage.setImageBitmap((Bitmap) null);
+         rightBlur.destroy();
++        final int inu_closingGeneration = inu_parentGeneration;
+         Runnable inu_removeWindow = () -> {
++            if (isVisible || windowView == null) return;
+             animatingImageView.setImageBitmap(null);
+             if (object != null && !AndroidUtilities.isTablet() && object.animatingImageView != null) {
+                 object.animatingImageView.setImageBitmap(null);
+@@ -19325,13 +19341,15 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+                 }
+             } catch (Exception e) {
+                 FileLog.e(e);
++            } finally {
++                if (inu_closingGeneration == inu_parentGeneration) inu_releaseParent();
+             }
+         };
+         if (pipPrimaryHidden && pipSession == null) {
+             pipPrimaryHidden = false;
+             inu_removeWindow.run();
+         } else {
+-            containerView.post(inu_removeWindow);
++            AndroidUtilities.runOnUIThread(inu_removeWindow);
+         }
+         if (placeProvider != null) {
+             placeProvider.willHidePhotoViewer();
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+index 6fa52cd8f2..ac4ff940c9 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+@@ -455,6 +455,13 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+     private int listContentHeight;
+     private boolean openingAvatar;
+     private boolean fragmentViewAttached;
++    private final ViewTreeObserver.OnPreDrawListener inu_headerPreDraw = () -> {
++        checkPagesVisibleOverscan();
++        updateHeaderBlurHeight();
++        updateHeaderBlurViews();
++        updateHeaderButtonsColors();
++        return true;
++    };
+ 
+     private boolean doNotSetForeground;
+     public boolean hasMainTabs;
+@@ -3979,6 +3986,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+             protected void onAttachedToWindow() {
+                 super.onAttachedToWindow();
+                 fragmentViewAttached = true;
++                getViewTreeObserver().addOnPreDrawListener(inu_headerPreDraw);
+                 if (emojiStatusDrawable != null) {
+                     emojiStatusDrawable.attach();
+                 }
+@@ -3990,6 +3998,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+             @Override
+             protected void onDetachedFromWindow() {
+                 super.onDetachedFromWindow();
++                getViewTreeObserver().removeOnPreDrawListener(inu_headerPreDraw);
+                 fragmentViewAttached = false;
+                 if (emojiStatusDrawable != null) {
+                     emojiStatusDrawable.detach();
+@@ -8893,15 +8902,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+         // under the tabs of the media, so it is in their layout, up over the header when the media reach it
+         headerFadeView = new View(getContext());
+         headerFadeView.setAlpha(0);
+-        // follows the media every frame: it stays at the top of the screen
+-        contentView.getViewTreeObserver().addOnPreDrawListener(() -> {
+-            checkPagesVisibleOverscan();
+-            updateHeaderBlurHeight();
+-            updateHeaderBlurViews();
+-            // the colours come in with the open animation
+-            updateHeaderButtonsColors();
+-            return true;
+-        });
+         sharedMediaLayout.addPagesOverlay(headerFadeView, 0);
+         if (!desu.inugram.helpers.theme.NonIslandHelper.applyClassicHeaderBackground(headerFadeView, null, resourcesProvider, glass, desu.inugram.helpers.theme.NonIslandHelper.profileHeaders())) {
+             headerFadeColor.setColor(getThemedColor(Theme.key_windowBackgroundGray));
