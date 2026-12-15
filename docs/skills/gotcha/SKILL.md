@@ -104,45 +104,22 @@ adb shell "run-as ua.entaytion.entinygram sh -c 'ls -l /proc/$(pidof ua.entaytio
 
 **instead.** ask in this order:
 
-1. the version from the app info screen (`13.2.2-<hash>`). the hash is a worktree commit, `git -C worktree log` maps it.
+1. the version from the app info screen (`13.2.2-<hash>`). for current host builds the hash is the Android repository commit. check it in the Android repo, not the stock stack in `worktree/`.
 2. which toggles are on, with a screenshot, or the `.entiny-settings.json` export, whose author is known.
 3. what exactly downloads, from which chat kind, how large.
 4. whether it stops when "save attachments" is turned off.
 
 a settings export posted in a chat may belong to someone else. do not reason from it as the reporter's config.
 
-## 6. building on this windows machine
+## 6. building on Windows
 
-**trap.** running `cargo entiny gradle`, `bash ./gradlew`, or bare `./gradlew TMessagesProj_App:assembleRelease` directly inside `worktree/` without the external-engine host flags.
+**trap.** running bare Gradle against the canonical `worktree/` or applying the engine bridge in that checkout.
 
-**how it bites.**
+**how it bites.** Bare Gradle can produce a legacy APK with a bundled runtime instead of the downloadable-engine host, which the host verifier rejects. Local bridge preparation writes generated code into its target; the CLI's `--apply` and `--fetch` are restricted to GitHub Actions. In PowerShell, an unqualified `bash` may resolve to WSL rather than Git for Windows.
 
-- bare `./gradlew TMessagesProj_App:assembleRelease` builds with `inu.external.engines=false` — it bundles `libinu_native.so` (legacy monolithic inu-plugins-only APK) and omits the downloadable JS + Python engine bridge (`ExternalPythonHost`, `host.pro`, `INU_ENGINE_HOST_BUILD`, `INU_ENGINE_PUBLIC_KEY`). `engine/bridge/check_host_apk.py` rejects it.
-- running `prepare-host.ts --apply` directly in the main repo dirties `src/fork/InuHooks.kt`, `src/fork/helpers/plugins/PythonEngineBridge.kt`, and `worktree/` in a shared workspace (and `prepare-host.ts` blocks `--apply` outside `GITHUB_ACTIONS=true` for that reason).
-- `cargo entiny gradle` calls `gradlew.bat`, which `worktree/` does not have.
-- `bash` in powershell resolves to wsl, which has no distribution here, and exits with a wsl help text.
-- the release build takes about 8–10 minutes (2–4 minutes incremental in a warm staging copy), with r8 on unless `INU_BUILD_TYPE=beta`.
-- the release `versionCode` is `YYYYMMDD * 100 + counter * 10`. a hand-picked code such as `2026111501` is lower than `2026111510`, so the in-app updater and `adb install -r` can treat it as a downgrade.
+**instead.** Use the [local host build workflow](../../README.md#local-preview) only when a build is requested. `cargo entiny build-apk` uses Git Bash, prepares the host bridge in `out/b/`, and checks the resulting APK. `cargo entiny gradle` is a separate task runner against `worktree/`; on Windows it invokes the Gradle wrapper JAR with Java. It does not stage or prepare an external-engine host.
 
-**instead.**
-
-run the single-command wrapper (only when the user asks for a build):
-
-```powershell
-cargo entiny build-apk --version-code <YYYYMMDDN0> [--host-build <40-hex>] [--beta] [--committed]
-```
-
-what `cargo entiny build-apk` does automatically:
-
-1. runs `node engine/bridge/trust.mjs` and `python -B engine/bridge/check_inugram_boundary.py`.
-2. syncs `src/` + `worktree/` sources into the disposable `out/b/` staging checkout (preserving warm `build/`/`.gradle` caches, copying `engine/bridge/host.pro` → `out/b/tools/engine-packs/host.pro`) and applies `engine/bridge/prepare-host.ts` inside `out/b/` — never dirtying the shared root `src/` or `worktree/`.
-3. chooses `hostBuild` (`--host-build`, or `out/engine-validation/host.txt`, or current 40-char `HEAD` SHA) and reads `src/engine/public-key.spki`.
-   - for a published release commit, use the full 40-char Android commit SHA (and publish matching signed packs under `engines-<hostBuild>` on `entinyGram/engine`).
-   - for a local preview APK reusing an existing signed engine release (`gh release list --repo entinyGram/engine --limit 5`), pass that release's `hostBuild`; `build-apk` also checks link compatibility against its `extera-*.egengine` if present in `engine/out/full-<hostBuild>/`.
-4. builds `:TMessagesProj_App:assembleRelease` inside `out/b/worktree` via Git Bash with `-Pinu.external.engines=true`, `-Pinu.engine.hostBuild`, and `-Pinu.engine.publicKey`.
-5. verifies the APK with `engine/bridge/check_host_apk.py` (must report `Bridge present, no bundled engine`) and copies it to `out/entinygram-<track>-arm64-<base>-<versionCode>-<shortSha>.apk`.
-- verify `aapt2 dump badging` and `apksigner verify --print-certs` when checking signing/metadata.
-- a local build runs only when the user asks for it.
+Release version codes use `YYYYMMDD * 100 + counter * 10`. An older counter can make a local APK look like a downgrade. Use [release versioning](../release/SKILL.md#versions) when comparing builds.
 
 ## 7. changing the stack and the tree together
 

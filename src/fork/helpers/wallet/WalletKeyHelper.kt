@@ -68,9 +68,11 @@ object WalletKeyHelper {
     @JvmStatic
     fun extractKey(words: List<String>): String? = words.firstOrNull()?.takeIf { isPrivateKey(words) }
 
+    internal val WHITESPACE = Regex("\\s+")
+
     @JvmStatic
     fun readSecretInput(text: CharSequence): SecretPhrase {
-        val tokens = text.trim().split(Regex("\\s+"))
+        val tokens = text.trim().split(WHITESPACE)
         // a base64 key is case-sensitive, the words after it are not
         SecretPhrase.fromWords(listOf(tokens[0]) + tokens.drop(1).map { it.lowercase() }).use { entered ->
             val bytes = entered.copyBytes()

@@ -23,8 +23,10 @@ object LogsHelper {
     private val handlerFromStartup = BuildVars.LOGS_ENABLED
     private var handlerInstalled = false
 
-    // FileLog names the session file "<dd_MM_yyyy_HH_mm_ss>.txt"; siblings carry _mtproto/_net/_tonlib suffixes
     private val SESSION_LOG_NAME = Regex("""\d{2}_\d{2}_\d{4}_\d{2}_\d{2}_\d{2}\.txt""")
+    private val stampFormat = object : ThreadLocal<SimpleDateFormat>() {
+        override fun initialValue() = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US)
+    }
 
     fun isEnabled(): Boolean = BuildVars.LOGS_ENABLED
 
@@ -122,7 +124,7 @@ object LogsHelper {
     fun stagedFile(kind: String, ext: String, time: Long = System.currentTimeMillis()): File {
         val dir = AndroidUtilities.getCacheDir().apply { mkdirs() }
         dir.listFiles { f -> f.name.startsWith("entinygram-$kind-") }?.forEach { it.delete() }
-        val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date(time))
+        val stamp = stampFormat.get()!!.format(Date(time))
         return File(dir, "entinygram-$kind-$stamp.$ext")
     }
 
@@ -137,7 +139,6 @@ object LogsHelper {
         return dst
     }
 
-    /** Latest FileLog session file, or null. */
     fun currentLogFile(): File? {
         val dir = AndroidUtilities.getLogsDir() ?: return null
         return dir.listFiles { f ->
