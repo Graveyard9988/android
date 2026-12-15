@@ -515,13 +515,7 @@ internal object ChatMessageMenuHelper {
                 WebAppHelper.openTlViewer(activity, selectedObject.currentEvent ?: selectedObject.messageOwner)
             }
 
-            ChatHelper.OPTION_ADD_FILTER -> {
-                val text = selectedObject.messageText?.toString()?.takeIf { it.isNotBlank() }
-                    ?: selectedObject.caption?.toString().orEmpty()
-                activity.presentFragment(
-                    desu.inugram.ui.settings.RegexFilterEditActivity(null, null, java.util.regex.Pattern.quote(text))
-                )
-            }
+            ChatHelper.OPTION_ADD_FILTER -> FilterFromMessageHelper.show(activity, selectedObject)
 
             ChatHelper.OPTION_FORWARD_NO_QUOTE -> forwardWithoutAuthor(activity, selectedObject, selectedObjectGroup)
 
