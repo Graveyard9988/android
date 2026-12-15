@@ -957,6 +957,7 @@ object InuConfig {
 
     @JvmField val SAVE_LAST_SEEN = flag("save_confirmed_last_seen")
     @JvmField val SAVE_USER_INFO = flag("save_user_info")
+    @JvmField val NOTIFY_ON_READ = flag("notify_on_read")
     @JvmField val SAVE_READ_TIME = flag("save_read_time")
     @JvmField val SHOW_MUTUAL_CONTACT_ICON = flag("show_mutual_contact_icon")
     @JvmField val SHOW_MUTUAL_CONTACT_IN_CHATS = flag("show_mutual_contact_in_chats")

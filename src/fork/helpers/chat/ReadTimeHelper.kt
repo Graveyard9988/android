@@ -4,7 +4,17 @@ import android.util.SparseArray
 import desu.inugram.InuHooks
 import desu.inugram.InuConfig
 import desu.inugram.helpers.InuDatabaseHelper
+import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.ApplicationLoader
+import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessageObject
+import org.telegram.messenger.MessagesController
+import org.telegram.messenger.R
+import org.telegram.messenger.SharedConfig
+import org.telegram.messenger.UserConfig
+import org.telegram.messenger.UserObject
+import org.telegram.tgnet.ConnectionsManager
+import org.telegram.ui.Components.BulletinFactory
 import org.telegram.messenger.MessagesStorage
 
 object ReadTimeHelper {
@@ -22,11 +32,35 @@ object ReadTimeHelper {
         }
     }
 
+    private fun notifyRead(account: Int, userId: Long, maxId: Int, date: Int, generation: Long) {
+        if (account != UserConfig.selectedAccount || ApplicationLoader.mainInterfacePaused) return
+        if (userId == UserConfig.getInstance(account).clientUserId || maxId <= 0) return
+        if (kotlin.math.abs(ConnectionsManager.getInstance(account).currentTime - date) >= 30) return
+        val controller = MessagesController.getInstance(account)
+        // entiny: the outbox hook runs just before Telegram advances this read boundary.
+        val previous = controller.dialogs_read_outbox_max[userId]
+            ?: MessagesStorage.getInstance(account).getDialogReadMax(true, userId)
+        if (maxId <= previous) return
+        AndroidUtilities.runOnUIThread {
+            if (!InuHooks.isCurrentSlot(account, generation) || !InuConfig.NOTIFY_ON_READ.value) return@runOnUIThread
+            if (account != UserConfig.selectedAccount || ApplicationLoader.mainInterfacePaused) return@runOnUIThread
+            if (SharedConfig.appLocked || SharedConfig.isWaitingForPasscodeEnter || AndroidUtilities.needShowPasscode()) return@runOnUIThread
+            if (controller.isDialogMuted(userId, 0) || controller.allDialogs.none { it.id == userId }) return@runOnUIThread
+            val user = controller.getUser(userId) ?: return@runOnUIThread
+            if (user.bot || UserObject.isDeleted(user)) return@runOnUIThread
+            val text = LocaleController.formatString(R.string.InuReadReceiptAlert, UserObject.getUserName(user))
+            BulletinFactory.global().createSimpleBulletin(R.raw.info, text).show()
+        }
+    }
+
     @JvmStatic
     fun onReadOutbox(account: Int, userId: Long, maxId: Int, date: Int) {
-        if (!InuConfig.SAVE_READ_TIME.value || userId <= 0L || date <= 0) return
+        if (userId <= 0L || date <= 0) return
+        if (!InuConfig.SAVE_READ_TIME.value && !InuConfig.NOTIFY_ON_READ.value) return
         val generation = InuHooks.slotGeneration(account)
         if (!InuHooks.isSlotReady(account)) return
+        if (InuConfig.NOTIFY_ON_READ.value) notifyRead(account, userId, maxId, date, generation)
+        if (!InuConfig.SAVE_READ_TIME.value) return
         val storage = MessagesStorage.getInstance(account) ?: return
         ensureDialogLoaded(account, userId, generation)
         synchronized(cache) {
