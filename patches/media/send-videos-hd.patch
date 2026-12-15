@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 33bf671e27..eabfeb9d71 100644
+index 33bf671e27..4894252912 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 @@ -979,7 +979,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
@@ -20,6 +20,14 @@ index 33bf671e27..eabfeb9d71 100644
                  } catch (Exception e) {
                      FileLog.e(e);
                  }
+@@ -7141,6 +7141,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+             compressFactor = 0.6f;
+             minCompressFactor = 0.7f;
+         }
++        if (Math.max(height, width) > 1920 && desu.inugram.InuConfig.SEND_VIDEO_2K.getValue()) maxBitrate = 12_000_000;
+         int remeasuredBitrate = (int) (originalBitrate / (Math.min(originalHeight / (float) (height), originalWidth / (float) (width))));
+         remeasuredBitrate *= compressFactor;
+         int minBitrate = (int) (getVideoBitrateWithFactor(minCompressFactor) / (1280f * 720f / (width * height)));
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 index 0cf7151dd4..9d9c24548e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
@@ -43,10 +51,18 @@ index 0cf7151dd4..9d9c24548e 100644
          }
          boolean needCompress = false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 1a0e685092..398049329d 100644
+index 1a0e685092..a5eed5252f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -22354,6 +22354,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -22082,6 +22082,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+                 maxSize = 1920.0f;
+                 break;
+         }
++        if (selectedCompression == 4) maxSize = 2560.0f;
+         float scale = originalWidth > originalHeight ? maxSize / originalWidth : maxSize / originalHeight;
+         if (selectedCompression == compressionsCount - 1 && scale >= 1f) {
+             resultWidth = originalWidth;
+@@ -22354,6 +22355,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      }
  
      private int selectCompression() {
@@ -56,3 +72,20 @@ index 1a0e685092..398049329d 100644
          //1GB
          if (originalSize > 1024L * 1024L * 1000L) {
              return compressionsCount - 1;
+@@ -22361,7 +22365,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+         SharedPreferences preferences = MessagesController.getGlobalMainSettings();
+         int compressionsCount = this.compressionsCount;
+         int maxCompression = 2;
+-        while (compressionsCount < 5) {
++        while (compressionsCount <= Math.max(4, this.compressionsCount)) {
+             int selectedCompression = preferences.getInt(String.format(Locale.US, "compress_video_%d", compressionsCount), -1);
+             if (selectedCompression >= 0) {
+                 return Math.min(selectedCompression, maxCompression);
+@@ -22382,6 +22386,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+         } else {
+             compressionsCount = 1;
+         }
++        if (maxSize > 1920 && desu.inugram.InuConfig.SEND_VIDEO_2K.getValue()) compressionsCount = 5;
+     }
+ 
+     private void updateAccessibilityOverlayVisibility() {

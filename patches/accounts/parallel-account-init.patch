@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-index 1736bfc0f4..e3a699589b 100644
+index 1736bfc0f4..e1a0eb686e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
 @@ -254,18 +254,18 @@ public class ApplicationLoader extends Application {
@@ -33,12 +33,28 @@ index 1736bfc0f4..e3a699589b 100644
                  FeedReports.resume(a);
              }
          }
-@@ -296,6 +296,21 @@ public class ApplicationLoader extends Application {
+@@ -278,8 +278,10 @@ public class ApplicationLoader extends Application {
+ 
+         MediaController.getInstance();
+         for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) { //TODO improve account
+-            ContactsController.getInstance(a).checkAppAccount();
+-            DownloadController.getInstance(a);
++            if (a == 0 || UserConfig.getInstance(a).isClientActivated()) {
++                ContactsController.getInstance(a).checkAppAccount();
++                DownloadController.getInstance(a);
++            }
+         }
+         BillingController.getInstance().startConnection();
+         // HTML widgets: the isolated engine's process up front, after the app's own start, so that a widget's first
+@@ -296,6 +298,24 @@ public class ApplicationLoader extends Application {
          }
      }
  
 +    private static void initAccount(int a) {
 +        UserConfig.getInstance(a).loadConfig();
++        if (a != 0 && !UserConfig.getInstance(a).isClientActivated()) {
++            return;
++        }
 +        MessagesController.getInstance(a);
 +        if (a == 0) {
 +            SharedConfig.pushStringStatus = "__FIREBASE_GENERATING_SINCE_" + ConnectionsManager.getInstance(a).getCurrentTime() + "__";
@@ -55,8 +71,65 @@ index 1736bfc0f4..e3a699589b 100644
      public ApplicationLoader() {
          super();
      }
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
+index df13bf3549..bd5780e20e 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
+@@ -1225,17 +1225,23 @@ public class LocaleController {
+     // on a parse error returns the strings read so far, or null with nullOnError, so a partial file
+     // is never merged or saved over a good one; setReloadFlag is false off the UI thread
+     private HashMap<String, String> getLocaleFileStrings(File file, boolean preserveEscapes, boolean nullOnError, boolean setReloadFlag) {
++        if (!preserveEscapes) {
++            HashMap<String, String> cached = desu.inugram.helpers.translate.LocaleCacheHelper.readCache(file);
++            if (cached != null) {
++                return cached;
++            }
++        }
+         FileInputStream stream = null;
+         HashMap<String, String> stringMap = null;
+         try {
+             if (!file.exists()) {
+                 return new HashMap<>();
+             }
+-            stringMap = new HashMap<>(10_000);
++            stringMap = new HashMap<>(16384);
+             XmlPullParser parser = Xml.newPullParser();
+             //AndroidUtilities.copyFile(file, new File(ApplicationLoader.applicationContext.getExternalFilesDir(null), "locale10.xml"));
+             stream = new FileInputStream(file);
+-            parser.setInput(stream, "UTF-8");
++            parser.setInput(new java.io.BufferedInputStream(stream, 32768), "UTF-8");
+             int eventType = parser.getEventType();
+             String name = null;
+             String value = null;
+@@ -1279,6 +1285,9 @@ public class LocaleController {
+                 }
+                 eventType = parser.next();
+             }
++            if (!preserveEscapes && !reloadLastFile) {
++                desu.inugram.helpers.translate.LocaleCacheHelper.writeCache(file, stringMap);
++            }
+             return stringMap;
+         } catch (Exception e) {
+             try {
+@@ -2086,9 +2095,13 @@ public class LocaleController {
+         is24HourFormat = DateFormat.is24HourFormat(ApplicationLoader.applicationContext);
+         systemDefaultLocale = newConfig.locale;
+         if (languageOverride != null) {
+-            LocaleInfo toSet = currentLocaleInfo;
+-            currentLocaleInfo = null;
+-            applyLanguage(toSet, false, false, UserConfig.selectedAccount);
++            if (currentLocaleInfo != null && localizationExternalSize > 0) {
++                applyLanguage(currentLocaleInfo, false, false, true, false, UserConfig.selectedAccount, null);
++            } else {
++                LocaleInfo toSet = currentLocaleInfo;
++                currentLocaleInfo = null;
++                applyLanguage(toSet, false, false, UserConfig.selectedAccount);
++            }
+         } else {
+             Locale newLocale = newConfig.locale;
+             if (newLocale != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index 175033f63d..169a569ca9 100644
+index 44c2978133..98d806be0f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 @@ -218,10 +218,16 @@ public class ConnectionsManager extends BaseController {
@@ -77,3 +150,12 @@ index 175033f63d..169a569ca9 100644
                  localInstance = Instance[num];
                  if (localInstance == null) {
                      Instance[num] = localInstance = new ConnectionsManager(num);
+@@ -760,7 +766,7 @@ public class ConnectionsManager extends BaseController {
+         // Server config: the account's sessions run on the Rust MTProto engine (jni/tgnet/EngineHost.h).
+         // Read at each account's first init, so a change takes effect after a restart.
+         native_setRustEngine(currentAccount, isMtprotoEngineEnabled(currentAccount));
+-        native_init(currentAccount, version, layer, apiId, deviceModel, systemVersion, appVersion, langCode, systemLangCode, configPath, logPath, regId, cFingerprint, installer, packageId, timezoneOffset, userId, userPremium, enablePushConnection, ApplicationLoader.isNetworkOnline(), ApplicationLoader.getCurrentNetworkType(), SharedConfig.measureDevicePerformanceClass());
++        native_init(currentAccount, version, layer, apiId, deviceModel, systemVersion, appVersion, langCode, systemLangCode, configPath, logPath, regId, cFingerprint, installer, packageId, timezoneOffset, userId, userPremium, enablePushConnection, ApplicationLoader.isNetworkOnline(), ApplicationLoader.getCurrentNetworkType(), SharedConfig.getDevicePerformanceClass());
+         checkConnection();
+     }
+ 

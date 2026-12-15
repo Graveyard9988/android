@@ -13,10 +13,10 @@ index 31e9b3265f..892162b240 100644
                      int encryptedChatId = DialogObject.getEncryptedChatId(did);
                      if (!encryptedToLoad.contains(encryptedChatId)) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 182834cdac..b665780752 100644
+index 573896c718..823f84f22b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3708,7 +3708,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3707,7 +3707,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      if (desu.inugram.InuConfig.FOLDERS_UNREAD_COUNTER_MODE.getValue() == desu.inugram.InuConfig.FoldersUnreadCounterModeItem.HIDE) {
                          return 0;
                      }

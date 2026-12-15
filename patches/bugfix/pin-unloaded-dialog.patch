@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 990cc43ab4..0144fec966 100644
+index 6cbe77b6c7..5ecf9882dc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -289,6 +289,7 @@ public class MessagesController extends BaseController implements NotificationCe
@@ -10,7 +10,7 @@ index 990cc43ab4..0144fec966 100644
      private LongSparseArray<Boolean> checkingLastMessagesDialogs = new LongSparseArray<>();
  
      private ArrayList<TLRPC.Updates> updatesQueueSeq = new ArrayList<>();
-@@ -11033,6 +11034,85 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -11032,6 +11033,85 @@ public class MessagesController extends BaseController implements NotificationCe
          });
      }
  
@@ -96,7 +96,7 @@ index 990cc43ab4..0144fec966 100644
      private void fetchFolderInLoadedPinnedDialogs(TLRPC.TL_messages_peerDialogs res) {
          for (int a = 0, N = res.dialogs.size(); a < N; a++) {
              TLRPC.Dialog dialog = res.dialogs.get(a);
-@@ -15706,6 +15786,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -15699,6 +15779,9 @@ public class MessagesController extends BaseController implements NotificationCe
              }
          }
          getMessagesStorage().setDialogPinned(dialogId, dialog.pinnedNum);
@@ -106,7 +106,7 @@ index 990cc43ab4..0144fec966 100644
          return true;
      }
  
-@@ -20992,7 +21075,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -20984,7 +21067,7 @@ public class MessagesController extends BaseController implements NotificationCe
                          }
                      }
                      if (maxDate > Integer.MIN_VALUE) {
@@ -177,10 +177,10 @@ index da8c181fc2..eaee5eb4fd 100644
                          });
                      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 0332e7b7f7..d8c54ba351 100644
+index 71a43095e9..2542688dee 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -10210,6 +10210,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10209,6 +10209,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          if (filter != null) {
              if (pin) {
                  filter.pinnedDialogs.put(selectedDialog, minPinnedNum);
@@ -190,7 +190,7 @@ index 0332e7b7f7..d8c54ba351 100644
              } else {
                  filter.pinnedDialogs.delete(selectedDialog);
              }
-@@ -10544,6 +10547,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10543,6 +10546,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
      private void showOrUpdateActionMode(long dialogId, View cell) {
          addOrRemoveSelectedDialog(dialogId, cell);

@@ -1,8 +1,28 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java b/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java
+index b445e7d769..724ba180f9 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java
+@@ -618,6 +618,7 @@ public class DownloadController extends BaseController implements NotificationCe
+         }
+         if (messageObject.isHiddenSensitive())
+             return false;
++        if (desu.inugram.helpers.archive.EditHistoryHelper.isHistoryPreview(messageObject)) return false;
+         return canDownloadMediaInternal(messageObject) == 1;
+     }
+ 
+@@ -658,6 +659,7 @@ public class DownloadController extends BaseController implements NotificationCe
+         }
+         if (messageObject.isHiddenSensitive())
+             return 0;
++        if (desu.inugram.helpers.archive.EditHistoryHelper.isHistoryPreview(messageObject)) return 0;
+         return canDownloadMediaInternal(messageObject);
+     }
+ 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 6de16c6f2a..ada731658a 100644
+index 6055d54eb4..91c97f0265 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -7487,13 +7487,21 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -7486,13 +7486,21 @@ public class MessagesController extends BaseController implements NotificationCe
          deleteMessages(messages, randoms, encryptedChat, dialogId, forAll, mode, cacheOnly, taskId, taskRequest, topicId, false, 0);
      }
  
@@ -25,7 +45,7 @@ index 6de16c6f2a..ada731658a 100644
              }
              messages = new ArrayList<>(messages.subList(0, 100));
          }
-@@ -7542,10 +7550,10 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -7541,10 +7549,10 @@ public class MessagesController extends BaseController implements NotificationCe
                  } else {
                      markDialogMessageAsDeleted(dialogId, messages);
                  }
@@ -38,7 +58,7 @@ index 6de16c6f2a..ada731658a 100644
          } else {
              if (taskRequest instanceof TLRPC.TL_channels_deleteMessages) {
                  channelId = ((TLRPC.TL_channels_deleteMessages) taskRequest).channel.channel_id;
-@@ -17174,6 +17182,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -17166,6 +17174,7 @@ public class MessagesController extends BaseController implements NotificationCe
                          messagesArr = new ArrayList<>();
                      }
                      messagesArr.add(message);
@@ -47,10 +67,33 @@ index 6de16c6f2a..ada731658a 100644
                      ConcurrentHashMap<Long, Integer> read_max = message.out ? dialogs_read_outbox_max : dialogs_read_inbox_max;
                      Integer value = read_max.get(message.dialog_id);
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 892162b240..6124780225 100644
+index 892162b240..05bae7bbef 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -15776,6 +15776,10 @@ public class MessagesStorage extends BaseController {
+@@ -12641,7 +12641,12 @@ public class MessagesStorage extends BaseController {
+     }
+ 
+     private void inu_keepStaleChannelHistory(long did, TLRPC.Dialog dialog) throws Exception {
+-        database.executeFast(String.format(Locale.US, "DELETE FROM messages_v2 WHERE uid = %d AND mid > %d", did, dialog.top_message)).stepThis().dispose();
++        if (desu.inugram.helpers.archive.DeletedMessagesHelper.isSaveDeletedEnabled()) {
++            ArrayList<Integer> inu_stale = desu.inugram.helpers.archive.DeletedMessagesHelper.staleChannelIds(database, did, dialog.top_message);
++            if (!inu_stale.isEmpty()) markMessagesAsDeletedInternal(did, inu_stale, false, 0, 0);
++        } else {
++            database.executeFast(String.format(Locale.US, "DELETE FROM messages_v2 WHERE uid = %d AND mid > %d", did, dialog.top_message)).stepThis().dispose();
++        }
+         database.executeFast(String.format(Locale.US, "UPDATE messages_v2 SET read_state = read_state | 1 WHERE uid = %d AND mid > 0 AND mid <= %d AND read_state IN(0,2) AND out = 0", did, dialog.read_inbox_max_id)).stepThis().dispose();
+         database.executeFast(String.format(Locale.US, "UPDATE messages_v2 SET read_state = read_state | 1 WHERE uid = %d AND mid > 0 AND mid <= %d AND read_state IN(0,2) AND out = 1", did, dialog.read_outbox_max_id)).stepThis().dispose();
+         if (dialog.unread_mentions_count == 0) {
+@@ -12673,7 +12678,7 @@ public class MessagesStorage extends BaseController {
+                 cursor = database.queryFinalized(String.format(Locale.US, "SELECT mid FROM messages_v2 WHERE uid = %d AND mid > %d AND mid < %d", dialogId, fromId, toId));
+                 while (cursor.next()) {
+                     int mid = cursor.intValue(0);
+-                    if (!ids.contains(mid)) {
++                    if (!ids.contains(mid) && !desu.inugram.helpers.archive.DeletedMessagesHelper.isKept(currentAccount, dialogId, mid)) {
+                         update.messages.add(mid);
+                     }
+                 }
+@@ -15776,6 +15781,10 @@ public class MessagesStorage extends BaseController {
      }
  
      private ArrayList<Long> markMessagesAsDeletedInternal(long dialogId, ArrayList<Integer> messages, boolean deleteFiles, int mode, int threadMessageId) {
@@ -61,7 +104,7 @@ index 892162b240..6124780225 100644
          SQLiteCursor cursor = null;
          SQLitePreparedStatement state = null;
          try {
-@@ -15858,6 +15862,8 @@ public class MessagesStorage extends BaseController {
+@@ -15858,6 +15867,8 @@ public class MessagesStorage extends BaseController {
                  ArrayList<Pair<Long, Integer>> idsToDelete = new ArrayList<>();
                  ArrayList<TopicsController.TopicUpdate> topicUpdatesInUi = null;
                  ArrayList<TLRPC.Message> deletedMessages = currentUser == dialogId || dialogId == 0 ? new ArrayList<>() : null;
@@ -70,7 +113,7 @@ index 892162b240..6124780225 100644
  
                  if (dialogId != 0) {
                      cursor = database.queryFinalized(String.format(Locale.US, "SELECT uid, data, read_state, out, mention, mid FROM messages_v2 WHERE mid IN(%s) AND uid = %d", ids, dialogId));
-@@ -15892,18 +15898,21 @@ public class MessagesStorage extends BaseController {
+@@ -15892,18 +15903,21 @@ public class MessagesStorage extends BaseController {
                                  }
                              }
                          }
@@ -94,7 +137,7 @@ index 892162b240..6124780225 100644
                                  addFilesToDelete(message, filesToDelete, idsToDelete, namesToDelete, false);
                              }
  
-@@ -15945,7 +15954,7 @@ public class MessagesStorage extends BaseController {
+@@ -15945,7 +15959,7 @@ public class MessagesStorage extends BaseController {
                              TLRPC.Message message = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
                              message.readAttachPath(data, getUserConfig().clientUserId);
                              data.reuse();
@@ -103,7 +146,7 @@ index 892162b240..6124780225 100644
                              if (message.action instanceof TLRPC.TL_messageActionTopicCreate) {
                                  if (topicsToDelete == null) {
                                      topicsToDelete = new ArrayList<>();
-@@ -16150,13 +16159,14 @@ public class MessagesStorage extends BaseController {
+@@ -16150,13 +16164,14 @@ public class MessagesStorage extends BaseController {
                          cursor.dispose();
                          cursor = null;
                      }
@@ -125,7 +168,7 @@ index 892162b240..6124780225 100644
                      if (unknownMessages.isEmpty()) {
                          cursor = database.queryFinalized(String.format(Locale.US, "SELECT uid, type FROM media_v4 WHERE mid IN(%s) AND uid = %d", ids, did));
                          SparseArray<LongSparseArray<Integer>> mediaCounts = null;
-@@ -16579,13 +16589,17 @@ public class MessagesStorage extends BaseController {
+@@ -16579,13 +16594,17 @@ public class MessagesStorage extends BaseController {
      }
  
      public ArrayList<Long> markMessagesAsDeleted(long dialogId, ArrayList<Integer> messages, boolean useQueue, boolean deleteFiles, int mode, int topicId) {
@@ -145,7 +188,7 @@ index 892162b240..6124780225 100644
          }
          return null;
      }
-@@ -16601,8 +16615,9 @@ public class MessagesStorage extends BaseController {
+@@ -16601,8 +16620,9 @@ public class MessagesStorage extends BaseController {
              ArrayList<String> namesToDelete = new ArrayList<>();
              ArrayList<Pair<Long, Integer>> idsToDelete = new ArrayList<>();
              long currentUser = getUserConfig().getClientUserId();
@@ -156,7 +199,7 @@ index 892162b240..6124780225 100644
  
              try {
                  while (cursor.next()) {
-@@ -16623,15 +16638,24 @@ public class MessagesStorage extends BaseController {
+@@ -16623,15 +16643,24 @@ public class MessagesStorage extends BaseController {
                              }
                          }
                      }
@@ -183,7 +226,7 @@ index 892162b240..6124780225 100644
                      }
                  }
              } catch (Exception e) {
-@@ -16698,10 +16722,11 @@ public class MessagesStorage extends BaseController {
+@@ -16698,10 +16727,11 @@ public class MessagesStorage extends BaseController {
                  cursor = null;
              }
  
@@ -199,6 +242,30 @@ index 892162b240..6124780225 100644
              database.executeFast(String.format(Locale.US, "DELETE FROM media_v4 WHERE uid = %d AND mid <= %d", -channelId, mid)).stepThis().dispose();
              database.executeFast(String.format(Locale.US, "UPDATE media_counts_v2 SET old = 1 WHERE uid = %d", -channelId)).stepThis().dispose();
              database.executeFast(String.format(Locale.US, "UPDATE media_counts_topics SET old = 1 WHERE uid = %d", -channelId)).stepThis().dispose();
+@@ -17498,6 +17528,7 @@ public class MessagesStorage extends BaseController {
+                         closeHolesInMedia(dialogId, minId, maxId, -1, threadMessageId);
+                     }
+                     int count = messages.messages.size();
++                    if (load_type != -2) desu.inugram.helpers.archive.EditHistoryHelper.onStoredHistory(database, currentAccount, dialogId, messages.messages);
+ 
+                     //load_type == 0 ? backward loading
+                     //load_type == 1 ? forward loading
+@@ -17552,6 +17583,7 @@ public class MessagesStorage extends BaseController {
+                                     TLRPC.Message oldMessage = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
+                                     oldMessage.readAttachPath(data, getUserConfig().clientUserId);
+                                     data.reuse();
++                                    desu.inugram.helpers.archive.EditHistoryHelper.onStoredEdit(currentAccount, oldMessage, message);
+                                     if (reactionUpdates != null) {
+                                         reactionUpdates.add(new SavedReactionsUpdate(selfId, oldMessage, message));
+                                     }
+@@ -17623,6 +17655,7 @@ public class MessagesStorage extends BaseController {
+                             cursor.dispose();
+                             cursor = null;
+                             if (!exist) {
++                                desu.inugram.helpers.archive.EditHistoryHelper.onStoredEdit(currentAccount, null, message);
+                                 continue;
+                             }
+                         }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerController.java b/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerController.java
 index 31fdbe16ba..e855f05882 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerController.java
@@ -212,7 +279,7 @@ index 31fdbe16ba..e855f05882 100644
  
                              MessagesController.getInstance(currentAccount).deleteMessagesByPush(dialogId, ids, channel_id);
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 9d9c24548e..741b42c11f 100644
+index 9d9c24548e..97bee8dfea 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 @@ -1708,7 +1708,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
@@ -224,6 +291,22 @@ index 9d9c24548e..741b42c11f 100644
          }
      }
  
+@@ -3146,6 +3146,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                 messageObject.editingMessageEntities = newMsg.entities;
+                 path = newMsg.attachPath;
+             } else {
++                desu.inugram.helpers.archive.EditHistoryHelper.recordOwnEdit(currentAccount, messageObject, newMsg.message, newMsg.entities, newMsg.media);
+                 messageObject.previousMedia = newMsg.media;
+                 messageObject.previousMessage = newMsg.message;
+                 messageObject.previousMessageEntities = newMsg.entities;
+@@ -3667,6 +3668,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                 req.flags |= TLObject.FLAG_18;
+             }
+         }
++        desu.inugram.helpers.archive.EditHistoryHelper.recordOwnEdit(currentAccount, messageObject, message, entities, null);
+         return getConnectionsManager().sendRequest(req, (response, error) -> {
+             if (error == null) {
+                 getMessagesController().processUpdates((TLRPC.Updates) response, false);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 index fed9fab334..d801903cb1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
@@ -265,17 +348,19 @@ index fed9fab334..d801903cb1 100644
              invalidate();
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index aaf7209809..8a5fcd5ec4 100644
+index aaf7209809..1046b88eb3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -24115,6 +24115,19 @@ public class ChatActivity extends BaseFragment implements
+@@ -24115,6 +24115,21 @@ public class ChatActivity extends BaseFragment implements
              ArrayList<Integer> sentMessages = null;
              if (args.length > 6) sentMessages = (ArrayList<Integer>) args[6];
              boolean movedToScheduled = args.length > 4 && (boolean) args[4] || sentMessages != null && !sentMessages.isEmpty();
-+            if (chatMode == MODE_DEFAULT && !movedToScheduled) {
-+                ArrayList<Integer> inuKeptIds = desu.inugram.helpers.archive.DeletedMessagesHelper.filterInChat(currentAccount, dialog_id, markAsDeletedMessages, args.length > 7 && (Boolean) args[7], mid -> {
-+                    MessageObject object = messagesDict[0].get(mid);
-+                    return object != null ? object : messagesDict[1].get(mid);
++            final int inuDeletionLoadIndex = inu_deletedMessagesLoadIndex(channelId);
++            if (chatMode == MODE_DEFAULT && !movedToScheduled && inuDeletionLoadIndex >= 0) {
++                final long inuDeletionDialogId = inuDeletionLoadIndex == 0 ? dialog_id : mergeDialogId;
++                ArrayList<Integer> inuKeptIds = desu.inugram.helpers.archive.DeletedMessagesHelper.filterInChat(currentAccount, inuDeletionDialogId, markAsDeletedMessages, args.length > 7 && (Boolean) args[7], mid -> {
++                    MessageObject filtered = chatAdapter != null && chatAdapter.isFiltered ? filteredMessagesDict.get(mid) : null;
++                    return filtered != null && filtered.getDialogId() == inuDeletionDialogId ? filtered : messagesDict[inuDeletionLoadIndex].get(mid);
 +                });
 +                if (inuKeptIds != null) {
 +                    markAsDeletedMessages = inuKeptIds;
@@ -288,6 +373,42 @@ index aaf7209809..8a5fcd5ec4 100644
              final ArrayList<MessageObject> messages = new ArrayList<>();
              MessageObject conversionMessage = null;
              boolean conversion = false;
+@@ -28346,18 +28361,8 @@ public class ChatActivity extends BaseFragment implements
+         ArrayList<Integer> removedIndexes = new ArrayList<>();
+         ArrayList<Integer> thanosMessagesIndexes = new ArrayList<>();
+         final int currentTime = getConnectionsManager().getCurrentTime();
+-        int loadIndex = 0;
+-        if (ChatObject.isChannel(currentChat)) {
+-            if (channelId == 0 && mergeDialogId != 0) {
+-                loadIndex = 1;
+-            } else if (channelId == -dialog_id) {
+-                loadIndex = 0;
+-            } else {
+-                return;
+-            }
+-        } else if (channelId != 0) {
+-            return;
+-        }
++        final int loadIndex = inu_deletedMessagesLoadIndex(channelId);
++        if (loadIndex < 0) return;
+         if (replyingMessageObject != null && markAsDeletedMessages.contains(replyingMessageObject.getId())) {
+             replyingMessageObject = null;
+             replyingQuote = null;
+@@ -28698,6 +28703,14 @@ public class ChatActivity extends BaseFragment implements
+         }
+     }
+ 
++    private int inu_deletedMessagesLoadIndex(long channelId) {
++        if (ChatObject.isChannel(currentChat)) {
++            if (channelId == 0 && mergeDialogId != 0) return 1;
++            return channelId == -dialog_id ? 0 : -1;
++        }
++        return channelId == 0 ? 0 : -1;
++    }
++
+     private final BotForumHelper.BotDraftAnimationsPool botDraftAnimationsPool = new BotForumHelper.BotDraftAnimationsPool();
+     private final ChatActivityDraftMessageMeasureController botDraftHeightController = new ChatActivityDraftMessageMeasureController();
+ 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
 index 6117492ccd..a13caa253e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java

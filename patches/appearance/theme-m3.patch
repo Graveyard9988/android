@@ -1,15 +1,3 @@
-diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index f40058426e..01cddd61a3 100644
---- a/TMessagesProj/build.gradle
-+++ b/TMessagesProj/build.gradle
-@@ -64,6 +64,7 @@ dependencies {
-     implementation 'com.google.android.gms:play-services-cast-framework:21.4.0'
-     implementation "androidx.mediarouter:mediarouter:1.7.0"
-     implementation 'com.google.zxing:core:3.5.4'
-+    implementation 'com.google.android.material:material:1.12.0'
-     implementation 'com.neovisionaries:nv-websocket-client:2.14'
- 
-     implementation 'androidx.car.app:app:1.4.0'
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
 index 262eea26ad..1929575abc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java

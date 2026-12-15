@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 623c6eb116..2066584afa 100644
+index c7b011c134..db315d7110 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3465,6 +3465,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3464,6 +3464,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  searching = false;
                  if (fragmentSearchField != null && fragmentSearchField.inu_pillStackController != null) fragmentSearchField.inu_pillStackController.onSearchStateChanged(false);
                  searchWas = false;

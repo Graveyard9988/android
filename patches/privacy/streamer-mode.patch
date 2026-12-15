@@ -176,10 +176,10 @@ index 43e1272251..039ef5dd77 100644
              try {
                  getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 3dfbc2680f..356633a62a 100644
+index 22f8ea90e6..612b90c81e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -21513,7 +21513,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -21514,7 +21514,7 @@ public class ChatActivity extends BaseFragment implements
                  final boolean spam = isSpamMarkedDialog();
                  final boolean premium = !spam && getMessagesController().isPremiumUser(currentUser);
                  final TLRPC.EmojiStatus emojiStatus = !spam && !titleEmojiStatusHidden ? currentUser.emoji_status : null;
@@ -267,7 +267,7 @@ index b40b62a558..e1c312065f 100644
              windowView.setFocusable(false);
              containerView.setFocusable(false);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 978e4aa530..49fe5c8ba4 100644
+index a3b8d4de90..d70020e2f3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 @@ -8258,6 +8258,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
@@ -278,7 +278,7 @@ index 978e4aa530..49fe5c8ba4 100644
  
              final TLRPC.User user = getMessagesController().getUser(userId);
              if (user == null || user.phone == null || user.phone.length() == 0 || getParentActivity() == null) {
-@@ -14769,6 +14770,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -14765,6 +14766,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                              text = LocaleController.getString(R.string.PhoneHidden);
                              phoneNumber = null;
                          }
@@ -289,7 +289,7 @@ index 978e4aa530..49fe5c8ba4 100644
                          isFragmentPhoneNumber = phoneNumber != null && phoneNumber.matches("888\\d{8}");
                          detailCell.setTextAndValue(text, LocaleController.getString(isFragmentPhoneNumber ? R.string.AnonymousNumber : R.string.PhoneMobile), false);
                      } else if (position == inu_idRow) {
-@@ -14861,7 +14866,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -14857,7 +14862,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      } else if (position == numberRow) {
                          TLRPC.User user = UserConfig.getInstance(currentAccount).getCurrentUser();
                          String value;

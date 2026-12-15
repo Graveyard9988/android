@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 1d4a3f586e..905092c8f7 100644
+index f904b83ad0..c6b1705bd1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -36280,34 +36280,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -36281,34 +36281,7 @@ public class ChatActivity extends BaseFragment implements
                  break;
              }
              case OPTION_SHARE: {
@@ -38,7 +38,7 @@ index 1d4a3f586e..905092c8f7 100644
                  break;
              }
              case OPTION_SAVE_TO_GALLERY2: {
-@@ -48823,6 +48796,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -48824,6 +48797,10 @@ public class ChatActivity extends BaseFragment implements
                              items.add(LocaleController.getString(R.string.SaveToDownloads));
                              options.add(OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC);
                              icons.add(R.drawable.msg_download);
@@ -50,7 +50,7 @@ index 1d4a3f586e..905092c8f7 100644
                      }
                  } else if (type == 3 && !noforwardsOrPaidMedia) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index ce76884beb..89f1861f74 100644
+index c426323bf5..1eafec20b7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 @@ -4700,20 +4700,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat

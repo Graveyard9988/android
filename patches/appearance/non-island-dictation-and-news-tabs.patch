@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 846e32e153..fcf0cc6779 100644
+index eaee3f119e..9ed7522e02 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -5043,6 +5043,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -5045,6 +5045,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                      }
                      if (desu.inugram.helpers.theme.NonIslandHelper.chatElements()) dictHoldIcon.setColorFilter(getColorFilter());
                      final int cx = getMeasuredWidth() / 2, cy = getMeasuredHeight() / 2, h = dp(12);

@@ -46,7 +46,7 @@ index 0116170d4c..6387f5a762 100644
                      downsample
                  );
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 3593e18d6a..f549459af0 100644
+index 061f5916f4..fc9ccad713 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -2567,6 +2567,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
@@ -59,7 +59,7 @@ index 3593e18d6a..f549459af0 100644
              int fromIndex = source.getAdapterPosition();
              int toIndex = target.getAdapterPosition();
              if (parentPage.listView.getItemAnimator() == null) {
-@@ -4565,6 +4568,17 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -4564,6 +4567,17 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                              dialogCell.avatarImage.getImageX(), dialogCell.avatarImage.getImageY(),
                              dialogCell.avatarImage.getImageX2(), dialogCell.avatarImage.getImageY2()
                      );
@@ -77,7 +77,7 @@ index 3593e18d6a..f549459af0 100644
                  }
                  onItemClick(view, position, viewPage.dialogsAdapter, x, y);
              });
-@@ -7350,6 +7364,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7349,6 +7363,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
      public void onResume() {
          super.onResume();
          listViewTick();
@@ -85,7 +85,7 @@ index 3593e18d6a..f549459af0 100644
          if (desu.inugram.helpers.security.ArchiveLockHelper.shouldGate(this, folderId)) {
              if (fragmentView != null) {
                  fragmentView.setAlpha(0f);
-@@ -14605,10 +14620,27 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14602,10 +14617,27 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          final float factor1 = 1f - animatorSearchVisible.getFloatValue();
          final float factor2 = 1f - getRightSlidingProgress();
          final float factor3 = 1f - animatorDoneButtonVisible.getFloatValue();

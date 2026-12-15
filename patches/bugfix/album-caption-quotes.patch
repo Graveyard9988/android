@@ -115,10 +115,10 @@ index dc437c0212..674ee8b8a2 100644
          return dp(MessageObject.COMPACT_IN_HORIZONTAL_PADDING);
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 21095018d3..e03e67d7fd 100644
+index 6d5e93996d..f9b406f498 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -5972,7 +5972,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -5973,7 +5973,7 @@ public class ChatActivity extends BaseFragment implements
                          float canvasOffsetY = cell.getY() + cell.getPaddingTop();
                          canvas.save();
                          MessageObject.GroupedMessages groupedMessages = cell.getCurrentMessagesGroup();
@@ -127,7 +127,7 @@ index 21095018d3..e03e67d7fd 100644
                              float x = cell.getNonAnimationTranslationX(true);
                              float l = (groupedMessages.transitionParams.left + x + groupedMessages.transitionParams.offsetLeft);
                              float t = (groupedMessages.transitionParams.top + groupedMessages.transitionParams.offsetTop);
-@@ -6014,7 +6014,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -6015,7 +6015,7 @@ public class ChatActivity extends BaseFragment implements
                          float canvasOffsetY = cell.getY() + cell.getPaddingTop();
                          canvas.save();
                          MessageObject.GroupedMessages groupedMessages = cell.getCurrentMessagesGroup();
@@ -136,7 +136,7 @@ index 21095018d3..e03e67d7fd 100644
                              float x = cell.getNonAnimationTranslationX(true);
                              float l = (groupedMessages.transitionParams.left + x + groupedMessages.transitionParams.offsetLeft);
                              float t = (groupedMessages.transitionParams.top + groupedMessages.transitionParams.offsetTop);
-@@ -6399,7 +6399,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -6400,7 +6400,7 @@ public class ChatActivity extends BaseFragment implements
  
                  boolean result;
                  if (!skipDraw) {

@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ContactsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/ContactsController.java
-index 181344d480..0090206d44 100644
+index 5b348a4034..5b6ca29324 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ContactsController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ContactsController.java
 @@ -390,6 +390,10 @@ public class ContactsController extends BaseController {
@@ -22,7 +22,7 @@ index 181344d480..0090206d44 100644
                      } catch (Exception ignore) {
  
                      }
-@@ -2953,7 +2957,7 @@ public class ContactsController extends BaseController {
+@@ -2952,7 +2956,7 @@ public class ContactsController extends BaseController {
      }
  
      public void createOrUpdateConnectionServiceContact(long id, String firstName, String lastName) {
@@ -31,7 +31,7 @@ index 181344d480..0090206d44 100644
              return;
          }
          try {
-@@ -3045,7 +3049,7 @@ public class ContactsController extends BaseController {
+@@ -3044,7 +3048,7 @@ public class ContactsController extends BaseController {
      }
  
      public void deleteConnectionServiceContact() {

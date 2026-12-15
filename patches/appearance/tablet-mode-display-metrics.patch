@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-index dd35ee8644..d8d3834490 100644
+index a93caafb28..d8d3834490 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 @@ -321,6 +321,7 @@ public class AndroidUtilities {
@@ -10,7 +10,7 @@ index dd35ee8644..d8d3834490 100644
      private static int adjustOwnerClassGuid = 0;
      private static int altFocusableClassGuid = 0;
  
-@@ -3097,10 +3098,21 @@ public class AndroidUtilities {
+@@ -3097,7 +3098,20 @@ public class AndroidUtilities {
          return ch == '-' || ch == '~';
      }
  
@@ -25,24 +25,9 @@ index dd35ee8644..d8d3834490 100644
 +    }
 +
      public static boolean isTabletForce() {
--        return desu.inugram.helpers.TabletModeHelper.apply(
--            ApplicationLoader.applicationContext != null && ApplicationLoader.applicationContext.getResources().getBoolean(R.bool.isTablet)
--        );
 +        if (inu_tabletMode != desu.inugram.InuConfig.TabletModeItem.AUTO) {
 +            return inu_tabletMode == desu.inugram.InuConfig.TabletModeItem.ON;
 +        }
-+        return ApplicationLoader.applicationContext != null && ApplicationLoader.applicationContext.getResources().getBoolean(R.bool.isTablet);
+         return ApplicationLoader.applicationContext != null && ApplicationLoader.applicationContext.getResources().getBoolean(R.bool.isTablet);
      }
  
-     public static boolean isTabletInternal() {
-@@ -3110,10 +3122,6 @@ public class AndroidUtilities {
-         return isTablet;
-     }
- 
--    public static void inu_resetTabletCache() {
--        isTablet = null;
--    }
--
-     public static void resetTabletFlag() {
-         if (wasTablet == null) {
-             wasTablet = isTabletInternal();

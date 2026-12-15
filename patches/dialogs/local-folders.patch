@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index aad2d168b2..1195645bb2 100644
+index a6a32b7674..9b15895f76 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -725,7 +725,7 @@ public class MessagesController extends BaseController implements NotificationCe
@@ -11,7 +11,7 @@ index aad2d168b2..1195645bb2 100644
              int n = dialogFilters.size() - 1 - config.dialogFiltersLimitDefault.get();
              ArrayList<DialogFilter> filtersSortedById = new ArrayList<>(dialogFilters);
              Collections.reverse(filtersSortedById);
-@@ -2352,7 +2352,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -2351,7 +2351,7 @@ public class MessagesController extends BaseController implements NotificationCe
                  });
              } else if (response instanceof TLRPC.TL_messages_dialogFilters) {
                  TLRPC.TL_messages_dialogFilters res = (TLRPC.TL_messages_dialogFilters) response;
@@ -20,8 +20,17 @@ index aad2d168b2..1195645bb2 100644
                      setFolderTags(res.tags_enabled);
                      AndroidUtilities.runOnUIThread(() -> {
                          getNotificationCenter().postNotificationName(NotificationCenter.dialogFiltersUpdated);
+@@ -16117,7 +16117,7 @@ public class MessagesController extends BaseController implements NotificationCe
+                     continue;
+                 }
+                 if (!dialog.pinned) {
+-                    if (dialog.id != promoDialogId) {
++                    if (dialog.id != promoDialogId && !desu.inugram.helpers.dialogs.PinHelper.isLocallyPinned(currentAccount, folderId, null, dialog.id)) {
+                         break;
+                     }
+                     continue;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index dde996dd9b..7e53d4143b 100644
+index 678054824d..15dfa97f76 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 @@ -4084,6 +4084,9 @@ public class MessagesStorage extends BaseController {
@@ -34,16 +43,46 @@ index dde996dd9b..7e53d4143b 100644
                      filtersToDelete.put(filter.id, filter);
                  }
                  ArrayList<Integer> filtersOrder = new ArrayList<>();
-@@ -4428,6 +4431,9 @@ public class MessagesStorage extends BaseController {
-         boolean orderChanged = false;
-         for (int a = 0, N = dialogFilters.size(); a < N; a++) {
-             MessagesController.DialogFilter filter = dialogFilters.get(a);
-+            if (desu.inugram.helpers.dialogs.LocalFoldersHelper.isLocal(filter.id)) {
-+                continue;
+@@ -4425,25 +4428,23 @@ public class MessagesStorage extends BaseController {
+             anythingChanged = true;
+         }
+         FolderHelper.saveMeta(MessagesStorage.this, dialogFilters);
+-        boolean orderChanged = false;
+-        for (int a = 0, N = dialogFilters.size(); a < N; a++) {
+-            MessagesController.DialogFilter filter = dialogFilters.get(a);
+-            int order = filtersOrder.indexOf(filter.id);
+-            if (filter.order != order) {
+-                filter.order = order;
+-                anythingChanged = true;
+-                orderChanged = true;
++        Boolean localOrderChanged = desu.inugram.helpers.dialogs.LocalFoldersHelper.mergeRemoteOrder(dialogFilters, filtersOrder);
++        boolean orderChanged = Boolean.TRUE.equals(localOrderChanged);
++        if (localOrderChanged == null) {
++            for (int a = 0, N = dialogFilters.size(); a < N; a++) {
++                MessagesController.DialogFilter filter = dialogFilters.get(a);
++                int order = filtersOrder.indexOf(filter.id);
++                if (filter.order != order) {
++                    filter.order = order;
++                    orderChanged = true;
++                }
 +            }
-             int order = filtersOrder.indexOf(filter.id);
-             if (filter.order != order) {
-                 filter.order = order;
++            if (orderChanged) {
++                Collections.sort(dialogFilters, (o1, o2) -> Integer.compare(o1.order, o2.order));
+             }
+         }
+         if (orderChanged) {
+-            Collections.sort(dialogFilters, (o1, o2) -> {
+-                if (o1.order > o2.order) {
+-                    return 1;
+-                } else if (o1.order < o2.order) {
+-                    return -1;
+-                }
+-                return 0;
+-            });
++            anythingChanged = true;
+             saveDialogFiltersOrderInternal();
+         }
+         int remote = anythingChanged ? 1 : 2;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 index 8f7d1718de..e7fd0119dc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
@@ -139,11 +178,43 @@ index a94cb7a120..28e40e06a6 100644
                      req.order.add(filters.get(a).id);
                  }
                  ConnectionsManager.getInstance(UserConfig.selectedAccount).sendRequest(req, (response, error) -> {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
+index 98557fcd1a..97ffc08fb8 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
+@@ -237,10 +237,15 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+             canvas.save();
+ 
+             final float gap = dpf2(1.33f);
+-            final float cx = inu_v2 ? MainTabsV2Helper.badgeCenterX(viewWidth, selectedFactor, inu_v2LabelWidth()) : viewWidth / 2f + dpf2(inu_materialTabs ? M3MainTabsHelper.BADGE_CENTER_X_OFFSET : 11);
+-            final float cy = inu_v2 ? MainTabsV2Helper.badgeCenterY(getHeight()) : dpf2(inu_materialTabs ? M3MainTabsHelper.getBadgeCenterY() : 10);
++            float cx = inu_v2 ? MainTabsV2Helper.badgeCenterX(viewWidth, selectedFactor, inu_v2LabelWidth()) : viewWidth / 2f + dpf2(inu_materialTabs ? M3MainTabsHelper.BADGE_CENTER_X_OFFSET : 11);
++            float cy = inu_v2 ? MainTabsV2Helper.badgeCenterY(getHeight()) : dpf2(inu_materialTabs ? M3MainTabsHelper.getBadgeCenterY() : 10);
+             final float height = dpf2(16);
+             final float width = Math.max(height, counter.getCurrentWidth() + dp(8));
++            if (inu_v2 && textView.getVisibility() == VISIBLE && textView.getAlpha() > 0f) {
++                final float overflow = cx + width / 2f + gap + dpf2(3) - textView.getX();
++                cx -= Math.max(0f, overflow) * textView.getAlpha();
++                cy -= dpf2(3) * textView.getAlpha();
++            }
+             final float rOuter = dpf2(9.333f);
+             final float rInner = dpf2(8f);
+             tmpRectF.set(
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 7d13647bb2..2fb56a6b3d 100644
+index a9babfd404..e3e28ff1dc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -9209,7 +9209,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3859,7 +3859,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+                                     i--;
+                                 }
+                             }
+-                            hasShare = filter.isChatlist() || filter.neverShow.isEmpty() && (filter.flags & ~(MessagesController.DIALOG_FILTER_FLAG_CHATLIST | MessagesController.DIALOG_FILTER_FLAG_CHATLIST_ADMIN)) == 0;
++                            hasShare = FilterCreateActivity.inu_canShareFilter(filter) &&
++                                    (filter.isChatlist() || filter.neverShow.isEmpty() && (filter.flags & ~(MessagesController.DIALOG_FILTER_FLAG_CHATLIST | MessagesController.DIALOG_FILTER_FLAG_CHATLIST_ADMIN)) == 0);
+                             if (hasShare) {
+                                 for (int i = 0; i < filter.alwaysShow.size(); ++i) {
+                                     long did = filter.alwaysShow.get(i);
+@@ -9208,7 +9209,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
              int maxPinnedCount;
              if (containsFilter && filter != null) {
@@ -152,7 +223,7 @@ index 7d13647bb2..2fb56a6b3d 100644
              } else if (folderId != 0 || filter != null) {
                  if (getUserConfig().isPremium()) {
                      maxPinnedCount = getMessagesController().maxFolderPinnedDialogsCountPremium;
-@@ -9950,7 +9950,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9949,7 +9950,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
              int maxPinnedCount;
              if (containsFilter && filter != null) {
@@ -162,21 +233,72 @@ index 7d13647bb2..2fb56a6b3d 100644
                  if (UserConfig.getInstance(currentAccount).isPremium()) {
                      maxPinnedCount = getMessagesController().maxFolderPinnedDialogsCountPremium;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
-index ab1d6d539a..585d8bbcf7 100644
+index ab1d6d539a..86baeef00d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
-@@ -201,6 +201,10 @@ public class FilterCreateActivity extends BaseFragment {
-             while (getMessagesController().dialogFiltersById.get(filter.id) != null) {
-                 filter.id++;
-             }
-+            // entiny: when server folder slots are exhausted, new folders get local ids
-+            if (desu.inugram.InuConfig.LOCAL_FOLDERS.getValue() && desu.inugram.helpers.dialogs.FolderHelper.isFolderLimitReached(currentAccount)) {
-+                filter.id = desu.inugram.helpers.dialogs.LocalFoldersHelper.nextLocalFilterId();
-+            }
+@@ -142,8 +142,13 @@ public class FilterCreateActivity extends BaseFragment {
+ 
+     private EditEmojiTextCell nameEditTextCell;
+ 
++    static boolean inu_canShareFilter(MessagesController.DialogFilter filter) {
++        return filter != null && !desu.inugram.helpers.dialogs.LocalFoldersHelper.isLocal(filter.id);
++    }
++
+     private boolean canCreateLink() {
+         return (
++            inu_canShareFilter(filter) &&
+             (!TextUtils.isEmpty(newFilterName) || !TextUtils.isEmpty(filter.name)) &&
+             (newFilterFlags & ~(MessagesController.DIALOG_FILTER_FLAG_CHATLIST | MessagesController.DIALOG_FILTER_FLAG_CHATLIST_ADMIN)) == 0 &&
+             newNeverShow.isEmpty() &&
+@@ -197,10 +202,6 @@ public class FilterCreateActivity extends BaseFragment {
+         filter = dialogFilter;
+         if (filter == null) {
+             filter = new MessagesController.DialogFilter();
+-            filter.id = 2;
+-            while (getMessagesController().dialogFiltersById.get(filter.id) != null) {
+-                filter.id++;
+-            }
              filter.name = "";
              filter.color = (int) (Math.random() * 8);
              creatingNew = true;
-@@ -631,16 +635,28 @@ public class FilterCreateActivity extends BaseFragment {
+@@ -227,6 +228,16 @@ public class FilterCreateActivity extends BaseFragment {
+ 
+     @Override
+     public boolean onFragmentCreate() {
++        if (creatingNew) {
++            if (desu.inugram.InuConfig.LOCAL_FOLDERS.getValue() && desu.inugram.helpers.dialogs.FolderHelper.isFolderLimitReached(currentAccount)) {
++                filter.id = desu.inugram.helpers.dialogs.LocalFoldersHelper.nextLocalFilterId(currentAccount);
++            } else {
++                filter.id = 2;
++                while (getMessagesController().dialogFiltersById.get(filter.id) != null) {
++                    filter.id++;
++                }
++            }
++        }
+         updateRows();
+         return super.onFragmentCreate();
+     }
+@@ -236,7 +247,7 @@ public class FilterCreateActivity extends BaseFragment {
+         if (loadingInvites) {
+             return;
+         }
+-        if (filter == null || !filter.isChatlist()) {
++        if (!inu_canShareFilter(filter) || !filter.isChatlist()) {
+             return;
+         }
+         loadingInvites = true;
+@@ -387,7 +398,9 @@ public class FilterCreateActivity extends BaseFragment {
+             items.add(ItemInner.asShadow(LocaleController.getString(R.string.FolderTagColorInfo)));
+         }
+ 
+-        if (invites.isEmpty()) {
++        if (!inu_canShareFilter(filter)) {
++            items.add(ItemInner.asShadow(LocaleController.getString(R.string.InuLocalFoldersInfo)));
++        } else if (invites.isEmpty()) {
+             items.add(ItemInner.asHeader(LocaleController.getString(R.string.FilterShareFolder), true));
+             items.add(ItemInner.asButton(R.drawable.msg2_link2, LocaleController.getString(R.string.FilterShareFolderButton), false));
+             items.add(ItemInner.asShadow(LocaleController.getString(R.string.FilterInviteLinksHintNew)));
+@@ -631,16 +644,28 @@ public class FilterCreateActivity extends BaseFragment {
          itemAnimator.setDurations(350);
          listView.setItemAnimator(itemAnimator);
          listView.setOnScrollListener(new RecyclerView.OnScrollListener() {
@@ -212,7 +334,18 @@ index ab1d6d539a..585d8bbcf7 100644
                  }
              }
          });
-@@ -847,7 +863,19 @@ public class FilterCreateActivity extends BaseFragment {
+@@ -676,6 +701,10 @@ public class FilterCreateActivity extends BaseFragment {
+     }
+ 
+     private void onClickCreateLink(View view) {
++        if (!inu_canShareFilter(filter)) {
++            BulletinFactory.of(this).createErrorBulletin(LocaleController.getString(R.string.InuLocalFoldersInfo)).show();
++            return;
++        }
+         if (creatingNew && doneItem.isActive()) {
+             AndroidUtilities.shakeViewSpring(view, shiftDp = -shiftDp);
+             BotWebViewVibrationEffect.APP_ERROR.vibrate();
+@@ -847,7 +876,19 @@ public class FilterCreateActivity extends BaseFragment {
                  final AlertDialog progressDialogFinal = progressDialog;
                  TLRPC.TL_messages_updateDialogFilter req = new TLRPC.TL_messages_updateDialogFilter();
                  req.id = filter.id;
@@ -233,7 +366,7 @@ index ab1d6d539a..585d8bbcf7 100644
                      try {
                          if (progressDialogFinal != null) {
                              progressDialogFinal.dismiss();
-@@ -1162,6 +1190,10 @@ public class FilterCreateActivity extends BaseFragment {
+@@ -1162,6 +1203,10 @@ public class FilterCreateActivity extends BaseFragment {
              TLRPC.TL_messages_updateDialogFiltersOrder req = new TLRPC.TL_messages_updateDialogFiltersOrder();
              ArrayList<MessagesController.DialogFilter> filters = fragment.getMessagesController().getDialogFilters();
              for (int a = 0, N = filters.size(); a < N; a++) {
@@ -244,7 +377,7 @@ index ab1d6d539a..585d8bbcf7 100644
                  req.order.add(filters.get(a).id);
              }
              fragment.getConnectionsManager().sendRequest(req, null);
-@@ -1175,6 +1207,10 @@ public class FilterCreateActivity extends BaseFragment {
+@@ -1175,6 +1220,10 @@ public class FilterCreateActivity extends BaseFragment {
          if (fragment == null || fragment.getParentActivity() == null) {
              return;
          }
@@ -255,10 +388,44 @@ index ab1d6d539a..585d8bbcf7 100644
          AlertDialog progressDialog;
          if (progress) {
              progressDialog = new AlertDialog(fragment.getParentActivity(), AlertDialog.ALERT_TYPE_SPINNER);
+@@ -2453,6 +2502,13 @@ public class FilterCreateActivity extends BaseFragment {
+         }
+ 
+         public static void show(BaseFragment fragment, MessagesController.DialogFilter filter, Runnable onLoaded) {
++            if (!inu_canShareFilter(filter)) {
++                if (fragment != null && fragment.getContext() != null) {
++                    BulletinFactory.of(fragment).createErrorBulletin(LocaleController.getString(R.string.InuLocalFoldersInfo)).show();
++                }
++                if (onLoaded != null) onLoaded.run();
++                return;
++            }
+             long start = System.currentTimeMillis();
+             TL_chatlists.TL_chatlists_getExportedInvites req = new TL_chatlists.TL_chatlists_getExportedInvites();
+             req.chatlist = new TL_chatlists.TL_inputChatlistDialogFilter();
+@@ -2780,6 +2836,10 @@ public class FilterCreateActivity extends BaseFragment {
+         }
+ 
+         private void createLink() {
++            if (!inu_canShareFilter(filter)) {
++                BulletinFactory.of(bulletinContainer, null).createErrorBulletin(LocaleController.getString(R.string.InuLocalFoldersInfo)).show();
++                return;
++            }
+             ArrayList<TLRPC.InputPeer> peers = new ArrayList<>();
+             for (int i = 0; i < filter.alwaysShow.size(); ++i) {
+                 long did = filter.alwaysShow.get(i);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java
-index 46e71855ad..d375d48cd7 100644
+index 46e71855ad..2e3e8ff459 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/FiltersSetupActivity.java
+@@ -489,7 +489,7 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
+                 lastColor = color;
+             }
+ 
+-            shareImageView.setVisibility(filter.isChatlist() ? VISIBLE : GONE);
++            shareImageView.setVisibility(FilterCreateActivity.inu_canShareFilter(filter) && filter.isChatlist() ? VISIBLE : GONE);
+ 
+             StringBuilder info = new StringBuilder();
+             if (filter.isDefault() || (filter.flags & MessagesController.DIALOG_FILTER_FLAG_ALL_CHATS) == MessagesController.DIALOG_FILTER_FLAG_ALL_CHATS) {
 @@ -680,11 +680,11 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
              }
              filtersSectionEnd = items.size();

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 1195645bb2..4aa3e07abd 100644
+index 9b15895f76..b7ae0c9ef8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -2380,6 +2380,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -2379,6 +2379,7 @@ public class MessagesController extends BaseController implements NotificationCe
          if (selectedDialogFilter[index] == filter) {
              return;
          }
@@ -48,7 +48,7 @@ index 3fa11361f8..8532323155 100644
  
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 2fb56a6b3d..1e575ed345 100644
+index e3e28ff1dc..d5dc882b2d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -2215,6 +2215,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.

@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 92999eec45..38536207d1 100644
+index 5fe5df7d2b..22568e6d93 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -1459,7 +1459,7 @@ public class MessagesController extends BaseController implements NotificationCe
@@ -149,7 +149,7 @@ index 0a45fe553d..02f033edc8 100644
  
      private Tab findDefaultTab() {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 1aadfc55d0..e3fad0510c 100644
+index 7bab96992f..85dda4e56b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -285,6 +285,8 @@ import java.util.concurrent.ConcurrentHashMap;
@@ -266,7 +266,7 @@ index 1aadfc55d0..e3fad0510c 100644
                          if (filter != null) {
                              for (int i = 0; i < dialogs.size(); i++) {
                                  if (!filter.includesDialog(getAccountInstance(), dialogs.get(i).id)) {
-@@ -3938,6 +3953,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3939,6 +3954,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                                  }
                              })
                              .addIf(getMessagesController().getDialogFilters().size() > 1, R.drawable.tabs_reorder, LocaleController.getString(R.string.FilterReorder), () -> {
@@ -277,7 +277,7 @@ index 1aadfc55d0..e3fad0510c 100644
                                  filterTabsView.setIsEditing(true);
                                  showDoneItem(true);
                              })
-@@ -3986,6 +4005,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3987,6 +4006,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
                  @Override
                  public void onDeletePressed(int id) {
@@ -285,7 +285,7 @@ index 1aadfc55d0..e3fad0510c 100644
                      showDeleteAlert(getMessagesController().getDialogFilters().get(id));
                  }
              });
-@@ -4143,7 +4163,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -4144,7 +4164,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      });
                      showDialog(sheet);
                  } else if (id == remove_from_folder) {
@@ -295,7 +295,7 @@ index 1aadfc55d0..e3fad0510c 100644
                      ArrayList<Long> neverShow = FiltersListBottomSheet.getDialogsCount(DialogsActivity.this, filter, selectedDialogs, false, false);
  
                      int currentCount;
-@@ -6883,7 +6904,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -6884,7 +6905,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          } else if (filterTabsView != null) {
              filterTabsView.setTranslationY(totalOffset - (NonIslandHelper.globalSearch() ? 0 : searchOffset) - (NonIslandHelper.foldersBar() ? NonIslandHelper.getFoldersBarOverlap() * getFilterTabsVisibilityFactor(false) : 0));
              filtersTabVisibility = filterTabsView.getAlpha();
@@ -304,7 +304,7 @@ index 1aadfc55d0..e3fad0510c 100644
              totalOffset += filtersTabHeight;
          }
  
-@@ -6891,7 +6912,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -6892,7 +6913,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              if (NonIslandHelper.globalSearch()) {
                  topPanelLayout.setTranslationY(
                      scrollYOffset + storiesHeight + tabsYOffset + storiesOverscroll
@@ -313,7 +313,7 @@ index 1aadfc55d0..e3fad0510c 100644
                  );
              } else {
                  topPanelLayout.setTranslationY(lerp(
-@@ -7068,6 +7089,29 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7069,6 +7090,29 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
      }
  
@@ -343,7 +343,7 @@ index 1aadfc55d0..e3fad0510c 100644
      public void scrollToFolder(int fid) {
          if (filterTabsView == null) {
              updateFilterTabs(true, true);
-@@ -7075,6 +7119,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7076,6 +7120,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  return;
              }
          }
@@ -354,7 +354,7 @@ index 1aadfc55d0..e3fad0510c 100644
          int index = filterTabsView.getTabsCount() - 1;
          ArrayList<MessagesController.DialogFilter> filters = getMessagesController().getDialogFilters();
          for (int i = 0; i < filters.size(); ++i) {
-@@ -7098,6 +7146,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7099,6 +7147,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
      public void inu_setActiveFilter(int filterIndex) {
          if (filterTabsView == null || viewPages == null) return;
          if (filterIndex < 0 || filterIndex >= getMessagesController().getDialogFilters().size()) return;
@@ -365,7 +365,7 @@ index 1aadfc55d0..e3fad0510c 100644
          if (viewPages[0].selectedType == filterIndex) return;
          viewPages[0].selectedType = filterIndex;
          filterTabsView.selectTabWithId(filterIndex, 1f);
-@@ -7126,14 +7178,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7127,14 +7179,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          if (viewPages == null || viewPages.length == 0 || viewPages[0] == null) {
              return null;
          }
@@ -386,7 +386,7 @@ index 1aadfc55d0..e3fad0510c 100644
          if (filter == null) {
              return;
          }
-@@ -7171,10 +7227,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7172,10 +7228,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              viewPages[a].listView.stopScroll();
          }
          int a = animated && viewPages.length > 1 ? 1 : 0;
@@ -400,7 +400,7 @@ index 1aadfc55d0..e3fad0510c 100644
          if (filter.isDefault()) {
              viewPages[a].dialogsType = initialDialogsType;
              viewPages[a].listView.updatePullState();
-@@ -7186,7 +7243,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7187,7 +7244,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
              viewPages[a].listView.setScrollEnabled(true);
              getMessagesController().selectDialogFilter(filter, viewPages[a].dialogsType == 8 ? 1 : 0);
@@ -409,7 +409,7 @@ index 1aadfc55d0..e3fad0510c 100644
          }
  
          if (viewPages.length > 1) {
-@@ -7229,7 +7286,19 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7230,7 +7287,19 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              filterOptions.dismiss();
              filterOptions = null;
          }
@@ -430,7 +430,7 @@ index 1aadfc55d0..e3fad0510c 100644
          if (filters.size() > 1 && !desu.inugram.helpers.security.ParanoiaHelper.shouldHideFolders()) {
              if (force || filterTabsView.getVisibility() != View.VISIBLE) {
                  boolean animatedUpdateItems = animated;
-@@ -7262,7 +7331,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7263,7 +7332,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                          filterTabsView.inu_addTab(a, filter.localId, info.first, filter.entities, filter.title_noanimate, false, filters.get(a).locked, info.second);
                      }
                  }
@@ -443,7 +443,7 @@ index 1aadfc55d0..e3fad0510c 100644
                      if (selectWithStableId) {
                          if (!filterTabsView.selectTabWithStableId(stableId)) {
                              while (id >= 0 && !filterTabsView.selectTabWithStableId(filterTabsView.getStableId(id))) {
-@@ -7292,9 +7365,17 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7293,9 +7366,17 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      viewPages[a].listView.setScrollingTouchSlop(RecyclerView.TOUCH_SLOP_PAGING);
                  }
                  filterTabsView.finishAddingTabs(animatedUpdateItems);
@@ -462,7 +462,7 @@ index 1aadfc55d0..e3fad0510c 100644
                  } else {
                      inu_applyDialogsTitle();
                  }
-@@ -7347,7 +7428,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7348,7 +7429,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          final int currentDialogsType = viewPages[0].dialogsType;
          if (currentDialogsType == 7 || currentDialogsType == 8) {
              MessagesController.DialogFilter currentFilter = getMessagesController().selectedDialogFilter[currentDialogsType - 7];
@@ -471,7 +471,7 @@ index 1aadfc55d0..e3fad0510c 100644
                  boolean found = false;
                  for (int i = 0; i < filters.size(); ++i) {
                      MessagesController.DialogFilter f = filters.get(i);
-@@ -7609,13 +7690,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7610,13 +7691,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          showFiltersHint();
          if (viewPages != null) {
              boolean filtersReselected = false;
@@ -488,7 +488,7 @@ index 1aadfc55d0..e3fad0510c 100644
                  int slot = page.dialogsType - DIALOGS_TYPE_FOLDER1;
                  if (!filter.isDefault() && getMessagesController().selectedDialogFilter[slot] != filter) {
                      getMessagesController().selectDialogFilter(filter, slot);
-@@ -7685,7 +7767,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7686,7 +7768,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              int dialogsType = viewPages[0].dialogsAdapter.getDialogsType();
              if (dialogsType == DIALOGS_TYPE_FOLDER1 || dialogsType == DIALOGS_TYPE_FOLDER2) {
                  MessagesController.DialogFilter dialogFilter = getMessagesController().selectedDialogFilter[dialogsType == DIALOGS_TYPE_FOLDER1 ? 0 : 1];
@@ -499,7 +499,7 @@ index 1aadfc55d0..e3fad0510c 100644
                      filterTabsView.selectTabWithStableId(dialogFilter.localId);
                  }
              }
-@@ -8307,9 +8391,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -8308,9 +8392,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          boolean load = false;
          boolean loadFromCache = false;
          if (viewPage.dialogsType == DIALOGS_TYPE_FOLDER1 || viewPage.dialogsType == DIALOGS_TYPE_FOLDER2) {
@@ -511,7 +511,7 @@ index 1aadfc55d0..e3fad0510c 100644
                  if ((filter.flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_ARCHIVED) == 0) {
                      if (visibleItemCount > 0 && lastVisibleItem >= getDialogsArray(currentAccount, viewPage.dialogsType, 1, dialogsListFrozen).size() - 10 ||
                              visibleItemCount == 0 && !getMessagesController().isDialogsEndReached(1)) {
-@@ -8364,7 +8448,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -8365,7 +8449,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              int dialogsType = dialogsAdapter.getDialogsType();
              if (dialogsType == DIALOGS_TYPE_FOLDER1 || dialogsType == DIALOGS_TYPE_FOLDER2) {
                  MessagesController.DialogFilter dialogFilter = getMessagesController().selectedDialogFilter[dialogsType == DIALOGS_TYPE_FOLDER1 ? 0 : 1];
@@ -520,7 +520,7 @@ index 1aadfc55d0..e3fad0510c 100644
              }
              Object object = dialogsAdapter.getItem(position);
              if (delegate != null && dialogsAdapter.isAllowForwardAsStories() && adapter.getItemViewType(position) == DialogsAdapter.VIEW_TYPE_FORWARD_TO_STORIES_CELL) {
-@@ -9237,7 +9321,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9238,7 +9322,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
          }
  
@@ -529,7 +529,7 @@ index 1aadfc55d0..e3fad0510c 100644
              ActionBarMenuSubItem unpinItem = new ActionBarMenuSubItem(getParentActivity(), !hasFolders && isCommunityCell, false);
              if (isDialogPinned(dialog)) {
                  unpinItem.setTextAndIcon(LocaleController.getString(R.string.UnpinMessage), R.drawable.msg_unpin);
-@@ -9684,10 +9768,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9685,10 +9769,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
          }
          if (filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE) {
@@ -546,7 +546,7 @@ index 1aadfc55d0..e3fad0510c 100644
      private boolean resortAfterTopicsPending;
      private final Runnable resortAfterTopicsLoaded = () -> {
          if (viewPages == null) {
-@@ -9707,12 +9796,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9708,12 +9797,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          if (viewPages == null || viewPages[0] == null) {
              return null;
          }
@@ -561,7 +561,7 @@ index 1aadfc55d0..e3fad0510c 100644
      }
  
      private int bannerSelectedType = -1;
-@@ -9881,6 +9970,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9882,6 +9971,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          } else {
              filter = null;
          }
@@ -569,7 +569,7 @@ index 1aadfc55d0..e3fad0510c 100644
          int count = selectedDialogs.size();
          int pinnedActionCount = 0;
          boolean bulkUseLocalPin = false;
-@@ -10656,7 +10746,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10657,7 +10747,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
          }
          if (pinItem != null && pin2Item != null) {
@@ -578,7 +578,7 @@ index 1aadfc55d0..e3fad0510c 100644
                  pinItem.setVisibility(View.GONE);
                  pin2Item.setVisibility(View.GONE);
              } else {
-@@ -10677,7 +10767,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10678,7 +10768,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
          }
          if (removeFromFolderItem != null) {
@@ -587,7 +587,7 @@ index 1aadfc55d0..e3fad0510c 100644
              if (!cantRemoveFromFolder) {
                  try {
                      final int dialogsCount = getDialogsArray(currentAccount, viewPages[0].dialogsAdapter.getDialogsType(), folderId, dialogsListFrozen).size();
-@@ -11285,7 +11375,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -11286,7 +11376,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      AndroidUtilities.runOnUIThread(() -> {
                          reloadViewPageDialogs(viewPage, args.length > 0);
                          if (filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE) {
@@ -596,7 +596,7 @@ index 1aadfc55d0..e3fad0510c 100644
                          }
                      }, 160);
                  } else {
-@@ -11293,7 +11383,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -11294,7 +11384,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  }
              }
              if (filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE) {
@@ -605,7 +605,7 @@ index 1aadfc55d0..e3fad0510c 100644
              }
              updateUnreadOnlyBanner(true);
              slowedReloadAfterDialogClick = false;
-@@ -11358,7 +11448,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -11359,7 +11449,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              Integer mask = (Integer) args[0];
              updateVisibleRows(mask);
              if (filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE && (mask & MessagesController.UPDATE_MASK_READ_DIALOG_MESSAGE) != 0) {

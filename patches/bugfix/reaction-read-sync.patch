@@ -22,7 +22,7 @@ index f718e7bd06..ade3dfed26 100644
              FileLog.d("InuRx copy stable did=" + getDialogId() + " mid=" + getId() + " reactionsChanged=" + reactionsChanged + " old=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(old.messageOwner.reactions) + " new=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(messageOwner.reactions));
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index ba90217881..bf4d159a96 100644
+index dad3f2eb37..10388dafc5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -643,9 +643,6 @@ public class MessagesController extends BaseController implements NotificationCe
@@ -49,7 +49,7 @@ index ba90217881..bf4d159a96 100644
                      int finalMessageId = messageId;
                      AndroidUtilities.runOnUIThread(() -> callback.accept(finalMessageId));
                  });
-@@ -12601,10 +12605,10 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12598,10 +12602,10 @@ public class MessagesController extends BaseController implements NotificationCe
                                  getNotificationCenter().postNotificationName(NotificationCenter.updateMentionsCount, currentDialog.id, 0L, currentDialog.unread_mentions_count);
                              }
                          }
@@ -64,7 +64,7 @@ index ba90217881..bf4d159a96 100644
                              currentDialog.unread_reactions_count = value.unread_reactions_count;
                              getNotificationCenter().postNotificationName(NotificationCenter.dialogsUnreadReactionsCounterChanged, currentDialog.id, 0L, currentDialog.unread_reactions_count, null);
                          }
-@@ -12868,6 +12872,437 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12865,6 +12869,437 @@ public class MessagesController extends BaseController implements NotificationCe
          }
      }
  
@@ -502,7 +502,7 @@ index ba90217881..bf4d159a96 100644
      public long createDeleteShowOnceTask(long dialogId, int mid) {
          NativeByteBuffer data = null;
          try {
-@@ -18059,6 +18494,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -18051,6 +18486,9 @@ public class MessagesController extends BaseController implements NotificationCe
                      }
                  });
  
@@ -512,7 +512,7 @@ index ba90217881..bf4d159a96 100644
                  boolean isDialogCreated = createdDialogIds.contains(message.dialog_id);
                  MessageObject obj = new MessageObject(currentAccount, message, usersDict, chatsDict, isDialogCreated, isDialogCreated);
                  getTranslateController().invalidateTranslation(obj);
-@@ -18140,7 +18578,13 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -18132,7 +18570,13 @@ public class MessagesController extends BaseController implements NotificationCe
                      FileLog.d("InuRx update reactions did=" + dialogId + " mid=" + update.msg_id + " top=" + update.top_msg_id + " updateUnread=" + update.updateUnreadState + " " + desu.inugram.helpers.chat.ReactionDebugHelper.describe(update.reactions) + " from " + desu.inugram.helpers.chat.ReactionDebugHelper.caller());
                  }
  
@@ -527,7 +527,7 @@ index ba90217881..bf4d159a96 100644
  
                  if (update.updateUnreadState) {
                      SparseBooleanArray sparseBooleanArray = new SparseBooleanArray();
-@@ -18151,6 +18595,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -18143,6 +18587,7 @@ public class MessagesController extends BaseController implements NotificationCe
                      }
                      checkUnreadReactions(dialogId, topicId, sparseBooleanArray);
                  }
@@ -535,7 +535,7 @@ index ba90217881..bf4d159a96 100644
                  if (updatesOnMainThread == null) {
                      updatesOnMainThread = new ArrayList<>();
                  }
-@@ -19537,7 +19982,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19529,7 +19974,7 @@ public class MessagesController extends BaseController implements NotificationCe
                              if (unreadReactions == null) {
                                  unreadReactions = new SparseBooleanArray();
                              }
@@ -544,7 +544,7 @@ index ba90217881..bf4d159a96 100644
  
                              if (messageObject != null && messageObject.messageOwner instanceof TLRPC.TL_messageService && messageObject.messageOwner.action instanceof TLRPC.TL_messageActionConferenceCall && VoIPService.getSharedInstance() != null) {
                                  VoIPService.getSharedInstance().processMessageUpdate(messageObject);
-@@ -19547,6 +19992,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19539,6 +19984,9 @@ public class MessagesController extends BaseController implements NotificationCe
                      if (dialogId > 0) {
                          checkUnreadReactions(dialogId, 0, unreadReactions);
                      }
@@ -554,7 +554,7 @@ index ba90217881..bf4d159a96 100644
                      ArrayList<MessageObject> oldObjects = dialogMessage.get(dialogId);
                      if (oldObjects != null) {
                          for (int i = 0; i < oldObjects.size(); ++i) {
-@@ -19892,17 +20340,21 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19884,17 +20332,21 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public void checkUnreadReactions(long dialogId, long topicId, SparseBooleanArray unreadReactions) {
@@ -580,7 +580,7 @@ index ba90217881..bf4d159a96 100644
          }
          final String tableMentionsForDialogs = isReactions ? "reaction_mentions" : "poll_votes_mentions";
          final String tableMentionsForTopics = isReactions ? "reaction_mentions_topics" : "poll_votes_mentions_topics";
-@@ -19942,13 +20394,23 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19934,13 +20386,23 @@ public class MessagesController extends BaseController implements NotificationCe
              for (int i = 0; i < unreadReactions.size(); i++) {
                  int messageId = unreadReactions.keyAt(i);
                  boolean hasUnreadReaction = unreadReactions.valueAt(i);
@@ -605,7 +605,7 @@ index ba90217881..bf4d159a96 100644
                  }
                  if (hasUnreadReaction) {
                      newUnreadMessages.add(messageId);
-@@ -19990,8 +20452,35 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19982,8 +20444,35 @@ public class MessagesController extends BaseController implements NotificationCe
          });
      }
  
@@ -641,7 +641,7 @@ index ba90217881..bf4d159a96 100644
              if (topicId == 0) {
                  TLRPC.TL_messages_getPeerDialogs req = new TLRPC.TL_messages_getPeerDialogs();
                  TLRPC.TL_inputDialogPeer inputDialogPeer = new TLRPC.TL_inputDialogPeer();
-@@ -20008,6 +20497,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -20000,6 +20489,9 @@ public class MessagesController extends BaseController implements NotificationCe
                              FileLog.d("InuRx reload response did=" + dialogId + " server=" + count);
                          }
                          AndroidUtilities.runOnUIThread(() -> {
@@ -651,7 +651,7 @@ index ba90217881..bf4d159a96 100644
                              TLRPC.Dialog dialog = dialogs_dict.get(dialogId);
                              if (dialog == null) {
                                  getMessagesStorage().updateDialogUnreadReactions(dialogId, 0, count, false);
-@@ -20031,6 +20523,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -20023,6 +20515,9 @@ public class MessagesController extends BaseController implements NotificationCe
                          TLRPC.TL_messages_savedDialogs topics = (TLRPC.TL_messages_savedDialogs) response;
                          int count = topics.dialogs.size() == 0 ? 0 : topics.dialogs.get(0).unread_reactions_count;
                          AndroidUtilities.runOnUIThread(() -> {
@@ -661,7 +661,7 @@ index ba90217881..bf4d159a96 100644
                              getMessagesController().getTopicsController().updateReactionsUnread(dialogId, topicId, count, false);
                              getMessagesStorage().updateUnreadReactionsCount(dialogId, topicId, count);
                              getNotificationCenter().postNotificationName(NotificationCenter.dialogsUnreadReactionsCounterChanged, dialogId, topicId, count, newUnreadMessages);
-@@ -20046,6 +20541,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -20038,6 +20533,9 @@ public class MessagesController extends BaseController implements NotificationCe
                          TLRPC.TL_messages_forumTopics topics = (TLRPC.TL_messages_forumTopics) response;
                          int count = topics.topics.size() == 0 ? 0 : topics.topics.get(0).unread_reactions_count;
                          AndroidUtilities.runOnUIThread(() -> {
@@ -671,7 +671,7 @@ index ba90217881..bf4d159a96 100644
                              getMessagesController().getTopicsController().updateReactionsUnread(dialogId, topicId, count, false);
                              getMessagesStorage().updateUnreadReactionsCount(dialogId, topicId, count);
                              getNotificationCenter().postNotificationName(NotificationCenter.dialogsUnreadReactionsCounterChanged, dialogId, topicId, count, newUnreadMessages);
-@@ -20069,17 +20567,16 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -20061,17 +20559,16 @@ public class MessagesController extends BaseController implements NotificationCe
                      if (dialog.unread_reactions_count < 0) {
                          dialog.unread_reactions_count = 0;
                      }
@@ -696,7 +696,7 @@ index ba90217881..bf4d159a96 100644
                      }
                  }
              });
-@@ -20220,6 +20717,10 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -20212,6 +20709,10 @@ public class MessagesController extends BaseController implements NotificationCe
              topicsController.markAllReactionsAsRead(-dialogId, topicId);
          }
          getMessagesStorage().updateUnreadReactionsCount(dialogId, topicId, 0);
@@ -707,7 +707,7 @@ index ba90217881..bf4d159a96 100644
          TLRPC.TL_messages_readReactions req = new TLRPC.TL_messages_readReactions();
          req.peer = getInputPeer(dialogId);
  
-@@ -20233,7 +20734,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -20225,7 +20726,7 @@ public class MessagesController extends BaseController implements NotificationCe
              }
          }
          getConnectionsManager().sendRequest(req, (response, error) -> {
@@ -717,10 +717,10 @@ index ba90217881..bf4d159a96 100644
          NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.updateInterfaces, UPDATE_MASK_REACTIONS_READ);
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 1dc7194b65..6db84bc1e3 100644
+index f80c87c34d..ef8f234e33 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -20190,7 +20190,11 @@ public class MessagesStorage extends BaseController {
+@@ -20195,7 +20195,11 @@ public class MessagesStorage extends BaseController {
      }
  
      public void updateUnreadReactionsCount(long dialogId, long topicId, int count, boolean increment) {
@@ -733,7 +733,7 @@ index 1dc7194b65..6db84bc1e3 100644
      }
  
      public void updateUnreadPollVotesCount(long dialogId, long topicId, int count) {
-@@ -20198,12 +20202,12 @@ public class MessagesStorage extends BaseController {
+@@ -20203,12 +20207,12 @@ public class MessagesStorage extends BaseController {
      }
  
      public void updateUnreadPollVotesCount(long dialogId, long topicId, int count, boolean increment) {
@@ -749,7 +749,7 @@ index 1dc7194b65..6db84bc1e3 100644
          }
          storageQueue.postRunnable(() -> {
              SQLitePreparedStatement state = null;
-@@ -20225,7 +20229,7 @@ public class MessagesStorage extends BaseController {
+@@ -20230,7 +20234,7 @@ public class MessagesStorage extends BaseController {
                      state.dispose();
                      state = null;
  
@@ -758,7 +758,7 @@ index 1dc7194b65..6db84bc1e3 100644
                          state = database.executeFast(String.format(Locale.ENGLISH, "UPDATE %s SET state = 0 WHERE dialog_id = ? AND topic_id = ? ", tableMentionsForTopics));
                          state.bindLong(1, dialogId);
                          state.bindLong(2, topicId);
-@@ -20249,7 +20253,7 @@ public class MessagesStorage extends BaseController {
+@@ -20254,7 +20258,7 @@ public class MessagesStorage extends BaseController {
                      state.dispose();
                      state = null;
  
@@ -767,7 +767,7 @@ index 1dc7194b65..6db84bc1e3 100644
                          state = database.executeFast(String.format(Locale.ENGLISH, "UPDATE %s SET state = 0 WHERE dialog_id = ?", tableMentionsForDialogs));
                          state.bindLong(1, dialogId);
                          state.step();
-@@ -20289,6 +20293,97 @@ public class MessagesStorage extends BaseController {
+@@ -20294,6 +20298,97 @@ public class MessagesStorage extends BaseController {
          return "[" + result.toString().trim() + "]";
      }
  
@@ -896,7 +896,7 @@ index 6093d300b9..7ddff694e7 100644
                  getMessagesController().processUpdates((TLRPC.Updates) response, false);
                  if (callback != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index a293dcef1a..f9d3fc2b08 100644
+index 6aa2cfd3bf..2f8aefa302 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -548,6 +548,7 @@ public class ChatActivity extends BaseFragment implements
@@ -1012,7 +1012,7 @@ index a293dcef1a..f9d3fc2b08 100644
                  }
                  cell.setVisiblePart(visibleTop, visibleBackgroundHeight);
                  if (fragmentOpened && openAnimationEnded && !paused
-@@ -25165,6 +25169,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -25167,6 +25171,7 @@ public class ChatActivity extends BaseFragment implements
              long did = (Long) args[0];
              doOnIdle(() -> {
                  int msgId = (Integer) args[1];
@@ -1020,7 +1020,7 @@ index a293dcef1a..f9d3fc2b08 100644
                  if (filteredMessagesDict != null) {
                      MessageObject messageObject = filteredMessagesDict.get(msgId);
                      if (messageObject != null) {
-@@ -25182,6 +25187,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -25184,6 +25189,10 @@ public class ChatActivity extends BaseFragment implements
                      messageObject.forceUpdate = true;
                      messageObject.reactionsChanged = true;
                      updateMessageAnimated(messageObject, true);
@@ -1031,7 +1031,7 @@ index a293dcef1a..f9d3fc2b08 100644
                  }
              });
          } else if (id == NotificationCenter.savedReactionTagsUpdate) {
-@@ -26267,32 +26276,34 @@ public class ChatActivity extends BaseFragment implements
+@@ -26269,32 +26278,34 @@ public class ChatActivity extends BaseFragment implements
              long topicId = (long) args[1];
              if (dialogId == dialog_id && ((!isTopic && (!ChatObject.isMonoForum(currentChat) || getTopicId() == 0)) || topicId == getTopicId())) {
                  reactionsMentionCount = (int) args[2];

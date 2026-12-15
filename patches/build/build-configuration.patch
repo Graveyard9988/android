@@ -16,7 +16,7 @@ index 9db930039c..21b9e60c13 100644
 +**/.cxx/
 +.local_build_number
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index 01cddd61a3..bdfaca5f3c 100644
+index f40058426e..d57d64e95f 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
 @@ -51,7 +51,7 @@ dependencies {
@@ -28,8 +28,8 @@ index 01cddd61a3..bdfaca5f3c 100644
      implementation 'androidx.palette:palette:1.0.0'
      implementation 'androidx.exifinterface:exifinterface:1.3.6'
      implementation 'androidx.dynamicanimation:dynamicanimation:1.0.0'
-@@ -67,12 +67,11 @@ dependencies {
-     implementation 'com.google.android.material:material:1.12.0'
+@@ -66,12 +66,11 @@ dependencies {
+     implementation 'com.google.zxing:core:3.5.4'
      implementation 'com.neovisionaries:nv-websocket-client:2.14'
  
 -    implementation 'androidx.car.app:app:1.4.0'
@@ -42,7 +42,7 @@ index 01cddd61a3..bdfaca5f3c 100644
  
      implementation 'com.google.android.gms:play-services-maps:18.1.0'
      implementation 'com.google.android.gms:play-services-auth:20.4.0'
-@@ -81,11 +80,23 @@ dependencies {
+@@ -80,11 +79,23 @@ dependencies {
      implementation 'com.google.android.gms:play-services-location:21.0.1'
      implementation 'com.google.android.gms:play-services-wallet:19.1.0'
      implementation 'com.googlecode.mp4parser:isoparser:1.0.6'
@@ -68,7 +68,7 @@ index 01cddd61a3..bdfaca5f3c 100644
  
      implementation 'com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1'
      implementation 'com.google.android.gms:play-services-mlkit-image-labeling:16.0.8'
-@@ -97,7 +108,6 @@ dependencies {
+@@ -96,7 +107,6 @@ dependencies {
      // 34.19.0 is the last BoM for minSdk 23: BoM 35.x requires minSdk 24 (33.16.0 was the last for Android 5).
      api platform('com.google.firebase:firebase-bom:34.19.0')
      implementation 'com.google.firebase:firebase-messaging'
@@ -76,7 +76,7 @@ index 01cddd61a3..bdfaca5f3c 100644
  
      implementation "io.noties.markwon:core:4.6.2"
      implementation "io.noties.markwon:ext-strikethrough:4.6.2"
-@@ -119,9 +129,8 @@ dependencies {
+@@ -118,9 +128,8 @@ dependencies {
      api project(':TMessagesProj_Modules:webrtc')
  
      // inu
@@ -88,18 +88,22 @@ index 01cddd61a3..bdfaca5f3c 100644
      implementation 'com.caverock:androidsvg-aar:1.4'
      implementation 'org.lsposed.hiddenapibypass:hiddenapibypass:6.1'
      // end inu
-@@ -198,9 +207,7 @@ android {
-     sourceSets.main.kotlin.srcDir inuGeneratedSources
+@@ -194,12 +203,10 @@ android {
+     ndkVersion "27.2.12479018"
+ 
+     sourceSets.main.jniLibs.srcDirs = ['./jni/']
+-    sourceSets.main.kotlin.srcDir inuGeneratedSources
++    sourceSets.main.kotlin.srcDir inuGeneratedSources.get().asFile
  
      // inu
 -    if (!project.hasProperty("NOMAPS")) {
 -        sourceSets.main.java.srcDirs += 'src/main/kotlin-maps'
 -    }
-+    sourceSets.main.java.srcDirs += 'src/main/kotlin-osmdroid'
++    sourceSets.main.kotlin.srcDir 'src/main/kotlin-osmdroid'
      // end inu
  
      externalNativeBuild {
-@@ -216,6 +223,7 @@ android {
+@@ -215,6 +222,7 @@ android {
          buildConfig true
      }
  
@@ -107,7 +111,7 @@ index 01cddd61a3..bdfaca5f3c 100644
      lint {
          disable += ['MissingTranslation', 'ExtraTranslation', 'BlockedPrivateApi']
      }
-@@ -231,7 +239,12 @@ android {
+@@ -230,7 +238,12 @@ android {
          minSdk 23
  
          ndk {
@@ -121,17 +125,7 @@ index 01cddd61a3..bdfaca5f3c 100644
          }
  
          externalNativeBuild {
-@@ -239,6 +252,9 @@ android {
-                 version '3.22.1'
-                 arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-26' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
-                 targets 'tmessages.49', 'twidget'
-+                if (!rootProject.ext.inuPluginless) {
-+                    arguments += ['-DINU_EXPORT_SQLITE=ON']
-+                }
-                 if (rootProject.ext.ccachePath) {
-                     arguments += ["-DCMAKE_C_COMPILER_LAUNCHER=${rootProject.ext.ccachePath}", "-DCMAKE_CXX_COMPILER_LAUNCHER=${rootProject.ext.ccachePath}"]
-                 }
-@@ -251,6 +267,7 @@ android {
+@@ -250,6 +263,7 @@ android {
              jniDebuggable true
              shrinkResources false
              multiDexEnabled true
@@ -139,7 +133,7 @@ index 01cddd61a3..bdfaca5f3c 100644
              ndk.debugSymbolLevel = 'FULL'
              buildConfigField "String", "BUILD_VERSION_STRING", "\"" + rootProject.ext.verName + "\""
              buildConfigField "String", "BUILD_DATE", "\"" + rootProject.ext.buildDate + "\""
-@@ -263,9 +280,15 @@ android {
+@@ -262,9 +276,15 @@ android {
  
          release {
              jniDebuggable false
@@ -156,7 +150,7 @@ index 01cddd61a3..bdfaca5f3c 100644
              buildConfigField "String", "BUILD_VERSION_STRING", "\"" + rootProject.ext.verName + "\""
              buildConfigField "String", "BUILD_DATE", "\"" + rootProject.ext.buildDate + "\""
              buildConfigField "String", "INU_BUILD_TYPE", "\"" + (System.getenv('INU_BUILD_TYPE') ?: 'debug') + "\""
-@@ -276,6 +299,10 @@ android {
+@@ -275,6 +295,10 @@ android {
          }
      }
  
@@ -167,33 +161,21 @@ index 01cddd61a3..bdfaca5f3c 100644
      namespace 'org.telegram.messenger'
  }
  
-diff --git a/TMessagesProj/jni/CMakeLists.txt b/TMessagesProj/jni/CMakeLists.txt
-index 678eed5cc6..f04a6fc2a2 100644
---- a/TMessagesProj/jni/CMakeLists.txt
-+++ b/TMessagesProj/jni/CMakeLists.txt
-@@ -189,6 +189,9 @@ set_property(TARGET sqlite PROPERTY INTERFACE_COMPILE_OPTIONS
-         -fno-strict-aliasing -Oz)
- set_property(TARGET sqlite PROPERTY INTERFACE_COMPILE_DEFINITIONS
-         NULL=0 SOCKLEN_T=socklen_t LOCALE_NOT_USED ANDROID_NDK DISABLE_IMPORTGL AVOID_TABLES ANDROID_TILE_BASED_DECODE HAVE_STRCHRNUL=0 ANDROID_ARMV6_IDCT)
-+if(INU_EXPORT_SQLITE)
-+    target_compile_options(sqlite PRIVATE -fvisibility=default)
-+endif()
+diff --git a/TMessagesProj/jni/prebuild/common.sh b/TMessagesProj/jni/prebuild/common.sh
+index ca896b2107..38177d5a03 100755
+--- a/TMessagesProj/jni/prebuild/common.sh
++++ b/TMessagesProj/jni/prebuild/common.sh
+@@ -76,7 +76,9 @@ NDK_TOOLCHAIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/$NDK_HOST_TAG"
+ REPRODUCIBLE_SOURCE_ROOT="${REPRODUCIBLE_SOURCE_ROOT:-/jni}"
+ REPRODUCIBLE_NDK_ROOT="${REPRODUCIBLE_NDK_ROOT:-/android-ndk}"
  
- #voip
- include(${CMAKE_HOME_DIRECTORY}/voip/CMakeLists.txt)
-diff --git a/TMessagesProj/jni/exports.map b/TMessagesProj/jni/exports.map
-index 77964c7ba2..fb1a4e8f6e 100644
---- a/TMessagesProj/jni/exports.map
-+++ b/TMessagesProj/jni/exports.map
-@@ -3,6 +3,7 @@
-     Java_*;        # all JNI functions resolved by name
-     JNI_OnLoad;
-     JNI_OnUnload;
-+    sqlite3_*;     # only when built with INU_EXPORT_SQLITE, hidden otherwise
-   local:
-     *;             # hide everything else (FFmpeg, libyuv, webrtc, ...)
- };
-\ No newline at end of file
+-REPRODUCIBLE_PATH_FLAGS="-ffile-prefix-map=$JNI_DIR=$REPRODUCIBLE_SOURCE_ROOT -fdebug-prefix-map=$JNI_DIR=$REPRODUCIBLE_SOURCE_ROOT -fmacro-prefix-map=$JNI_DIR=$REPRODUCIBLE_SOURCE_ROOT -ffile-prefix-map=$ANDROID_NDK_HOME=$REPRODUCIBLE_NDK_ROOT -fdebug-prefix-map=$ANDROID_NDK_HOME=$REPRODUCIBLE_NDK_ROOT -fmacro-prefix-map=$ANDROID_NDK_HOME=$REPRODUCIBLE_NDK_ROOT"
++# entiny: a POSIX path in CFLAGS makes MSYS rewrite the whole value as a path list for native cargo
++REPRODUCIBLE_JNI_DIR="$(native_path "$JNI_DIR")"
++REPRODUCIBLE_PATH_FLAGS="-ffile-prefix-map=$REPRODUCIBLE_JNI_DIR=$REPRODUCIBLE_SOURCE_ROOT -fdebug-prefix-map=$REPRODUCIBLE_JNI_DIR=$REPRODUCIBLE_SOURCE_ROOT -fmacro-prefix-map=$REPRODUCIBLE_JNI_DIR=$REPRODUCIBLE_SOURCE_ROOT -ffile-prefix-map=$ANDROID_NDK_HOME=$REPRODUCIBLE_NDK_ROOT -fdebug-prefix-map=$ANDROID_NDK_HOME=$REPRODUCIBLE_NDK_ROOT -fmacro-prefix-map=$ANDROID_NDK_HOME=$REPRODUCIBLE_NDK_ROOT"
+ 
+ # Produce final static-library objects directly. Avoid post-build strip/objcopy,
+ # which can invalidate SHT_LLVM_ADDRSIG used by LLD --icf=safe.
 diff --git a/TMessagesProj/proguard-rules.pro b/TMessagesProj/proguard-rules.pro
 index 4b1113f632..00a3e16907 100644
 --- a/TMessagesProj/proguard-rules.pro
@@ -390,7 +372,7 @@ index 3a653bc898..1e7fbc0afa 100644
                                  if (canceled) {
                                      return;
 diff --git a/TMessagesProj_App/build.gradle b/TMessagesProj_App/build.gradle
-index d88f58aa8d..7911e1070b 100644
+index d88f58aa8d..aec1ce2961 100644
 --- a/TMessagesProj_App/build.gradle
 +++ b/TMessagesProj_App/build.gradle
 @@ -32,14 +32,27 @@ dependencies {
@@ -520,24 +502,11 @@ index d88f58aa8d..7911e1070b 100644
  }
  
  apply plugin: 'com.google.gms.google-services'
-@@ -222,11 +227,22 @@ def inuNativeProfiles = [debug: 'profiling', release: 'release']
- inuNativeProfiles.each { buildType, cargoProfile ->
-     def taskName = "buildInuNative${buildType.capitalize()}"
+@@ -224,9 +229,9 @@ inuNativeProfiles.each { buildType, cargoProfile ->
      def outputDir = new File(rustJniLibsDir, buildType)
-+    def stockJniTask = "copy${buildType.capitalize()}JniLibsProjectOnly"
-+    def stockLib = project(':TMessagesProj').file("build/intermediates/library_jni/$buildType/$stockJniTask/jni/${System.getenv('ABI_FILTERS') ?: 'arm64-v8a'}/libtmessages.49.so")
-+    def sqliteLinkDir = file("$buildDir/inuSqliteLink/$buildType")
      tasks.register(taskName, Exec) {
-+        dependsOn ":TMessagesProj:$stockJniTask"
          workingDir rustModuleDir
 -        environment 'ANDROID_NDK_HOME', android.ndkDirectory.absolutePath
-+        // libsqlite3-sys always links `-lsqlite3`, so a linker script by that name points it at the stock lib
-+        environment 'SQLITE3_LIB_DIR', sqliteLinkDir.absolutePath
-+        environment 'SQLITE3_INCLUDE_DIR', project(':TMessagesProj').file('jni/sqlite').absolutePath
-+        doFirst {
-+            sqliteLinkDir.mkdirs()
-+            new File(sqliteLinkDir, 'libsqlite3.so').text = "INPUT(${stockLib.absolutePath})\n"
-+        }
 +        environment 'ANDROID_NDK_HOME', androidComponents.sdkComponents.ndkDirectory.get().asFile.absolutePath
          environment 'PATH', (cargoPathDirs + [System.getenv('PATH') ?: '']).join(File.pathSeparator)
 -        def prebuilt = file("${android.ndkDirectory}/toolchains/llvm/prebuilt")
@@ -545,7 +514,7 @@ index d88f58aa8d..7911e1070b 100644
          def ndkHost = prebuilt.listFiles()?.find { it.isDirectory() }
          def libclangCandidates = [
              project.findProperty('libclang.path'),
-@@ -236,13 +252,24 @@ inuNativeProfiles.each { buildType, cargoProfile ->
+@@ -236,13 +241,24 @@ inuNativeProfiles.each { buildType, cargoProfile ->
              '/opt/homebrew/opt/llvm/lib', '/usr/local/opt/llvm/lib',
              '/run/current-system/sw/lib', "${System.getProperty('user.home')}/.nix-profile/lib",
              '/usr/lib/llvm/lib', '/usr/lib',
@@ -658,31 +627,45 @@ index f09a6f7b14..1333bd7fd4 100644
 +  }
  }
 diff --git a/gradle.properties b/gradle.properties
-index 6267ce4143..e0c13b4a45 100644
+index 6267ce4143..bc4d48b39e 100644
 --- a/gradle.properties
 +++ b/gradle.properties
-@@ -25,7 +25,8 @@ org.gradle.daemon=true
+@@ -25,7 +25,7 @@ org.gradle.daemon=true
  org.gradle.parallel=true
  org.gradle.configureondemand=false
  android.useAndroidX=true
 -android.enableJetifier=false
 +android.enableJetifier=true
-+android.defaults.buildfeatures.buildconfig=true
  android.enableR8.fullMode=true
  android.r8.optimizedResourceShrinking=true
  android.enableResourceOptimizations=true
 diff --git a/settings.gradle b/settings.gradle
-index 6bceec1cc1..8271a4654d 100644
+index 6bceec1cc1..5a5d40e662 100644
 --- a/settings.gradle
 +++ b/settings.gradle
-@@ -1,3 +1,6 @@
-+plugins {
+@@ -1,7 +1,3 @@
+-import java.nio.channels.FileChannel
+-import java.nio.channels.FileLock
+-import java.nio.file.StandardOpenOption
+-
+ pluginManagement {
+     // media3 (TMessagesProj_Modules/media, Telegram's fork) is an included build since 1.11.
+     includeBuild('TMessagesProj_Modules/media/build-logic-settings')
+@@ -9,8 +5,13 @@ pluginManagement {
+ 
+ plugins {
+     id 'gradlebuild.media3-settings-logic'
 +    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
-+}
- import java.nio.channels.FileChannel
- import java.nio.channels.FileLock
- import java.nio.file.StandardOpenOption
-@@ -79,3 +82,4 @@ if (rootLocalProperties.exists()) {
+ }
+ 
++import java.nio.channels.FileChannel
++import java.nio.channels.FileLock
++import java.nio.file.StandardOpenOption
++
+ abstract class InuBuildLock implements BuildService<Params>, AutoCloseable {
+     interface Params extends BuildServiceParameters {
+         Property<String> getLockPath()
+@@ -79,3 +80,4 @@ if (rootLocalProperties.exists()) {
  }
  
  includeMedia3.execute(media3Dir)

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index 90dc6e44b2..d3f0f1582b 100644
+index 8d14e4ccfd..96738f11d4 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -142,6 +142,7 @@ dependencies {
+@@ -141,6 +141,7 @@ dependencies {
  
  }
  
@@ -10,7 +10,7 @@ index 90dc6e44b2..d3f0f1582b 100644
  def inuSourceDir = file('src/inu/kotlin')
  def inuGeneratedSources = layout.buildDirectory.dir('generated/inu/kotlin')
  def inuSources = fileTree(inuSourceDir) {
-@@ -283,6 +284,17 @@ android {
+@@ -282,6 +283,17 @@ android {
  
      defaultConfig {
          buildConfigField "boolean", "INU_PLUGINLESS", rootProject.ext.inuPluginless.toString()
@@ -28,7 +28,7 @@ index 90dc6e44b2..d3f0f1582b 100644
          minSdk 23
  
          ndk {
-@@ -385,7 +397,7 @@ task checkVisibility {
+@@ -384,7 +396,7 @@ task checkVisibility {
  
  preBuild.dependsOn checkVisibility, preprocessInuSources
  
@@ -38,7 +38,7 @@ index 90dc6e44b2..d3f0f1582b 100644
          dependsOn ':TMessagesProj_App:prepareInuTestJniLibs'
      }
 diff --git a/TMessagesProj_App/build.gradle b/TMessagesProj_App/build.gradle
-index b8a6f8c533..cb12aa4188 100644
+index ac132035c3..d9628ec87a 100644
 --- a/TMessagesProj_App/build.gradle
 +++ b/TMessagesProj_App/build.gradle
 @@ -1,6 +1,9 @@
@@ -82,7 +82,7 @@ index b8a6f8c533..cb12aa4188 100644
      defaultConfig {
          buildConfigField "boolean", "INU_PLUGINLESS", rootProject.ext.inuPluginless.toString()
 +        buildConfigField "boolean", "INU_EXTERNAL_ENGINES", externalEngines.toString()
-         minSdk 24
+         minSdk 23
          targetSdk 37
          versionName rootProject.ext.verName
 @@ -145,7 +155,7 @@ android {

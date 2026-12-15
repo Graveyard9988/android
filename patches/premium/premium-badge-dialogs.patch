@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index e680dcf549..d041c438c7 100644
+index 7f6dae32f4..133d479b18 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -4815,6 +4815,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -4814,6 +4814,7 @@ public class MessagesController extends BaseController implements NotificationCe
              return false;
          }
          desu.inugram.helpers.LocalPremiumHelper.applyToSelfUser(user, currentAccount);
@@ -10,7 +10,7 @@ index e680dcf549..d041c438c7 100644
          fromCache = fromCache && user.id / 1000 != 333 && user.id != 777000;
          TLRPC.User oldUser = users.get(user.id);
          if (oldUser == user && !force) {
-@@ -4970,6 +4971,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -4969,6 +4970,7 @@ public class MessagesController extends BaseController implements NotificationCe
          if (chat == null) {
              return;
          }
@@ -40,10 +40,10 @@ index 21d6ab6c05..e076d907a9 100644
 \ No newline at end of file
 +}
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index a9205a13fd..be70fb4792 100644
+index 4ca59fdc6a..1bf2d2f2e6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -2995,7 +2995,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2994,7 +2994,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
          Long emojiStatusId = UserObject.getEmojiStatusDocumentId(user);
          statusDrawableGiftId = null;
@@ -52,7 +52,7 @@ index a9205a13fd..be70fb4792 100644
              final boolean isCollectible = user.emoji_status instanceof TLRPC.TL_emojiStatusCollectible;
              statusDrawable.set(emojiStatusId, animated);
              statusDrawable.setParticles(isCollectible, animated);
-@@ -3010,7 +3010,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3009,7 +3009,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  showSelectStatusDialog();
              });
              SelectAnimatedEmojiDialog.preload(currentAccount);
@@ -62,10 +62,10 @@ index a9205a13fd..be70fb4792 100644
                  premiumStar = getContext().getResources().getDrawable(R.drawable.msg_premium_liststar).mutate();
                  premiumStar = new AnimatedEmojiDrawable.WrapSizeDrawable(premiumStar, dp(18), dp(18)) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 1a405f4c30..dcdd242655 100644
+index cc0751ec33..cda2f287a9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -12752,8 +12752,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12748,8 +12748,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  if (leftIcon == null && currentEncryptedChat == null && user.bot_verification_icon != 0) {
                      nameTextView.setLeftDrawableOutside(true);
                      leftIcon = getBotVerificationDrawable(user.bot_verification_icon, false);
@@ -81,7 +81,7 @@ index 1a405f4c30..dcdd242655 100644
                  }
                  nameTextView.setLeftDrawable(leftIcon);
                  if (rightIconIsStatus || rightIconIsPremium) {
-@@ -13026,8 +13033,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -13022,8 +13029,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  if (chat.bot_verification_icon != 0) {
                      nameTextView.setLeftDrawableOutside(true);
                      nameTextView.setLeftDrawable(getBotVerificationDrawable(chat.bot_verification_icon, false));

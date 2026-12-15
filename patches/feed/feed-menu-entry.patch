@@ -11,10 +11,10 @@ index fd4cb61338..22cd0b3356 100644
          GRAM(R.raw.gram, R.raw.gram_reverse),
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index be70fb4792..d7ef692344 100644
+index 1bf2d2f2e6..f7b0575eb5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -14015,6 +14015,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14012,6 +14012,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
              presentFragment(new ChatActivity(args));
          });
