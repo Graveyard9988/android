@@ -24,6 +24,7 @@ class ProxySubscription(
     var lastRefresh: Long = 0L,
     var lastError: String? = null,
     var lastCount: Int = 0,
+    var lastAttempt: Long = 0L,
     val proxyLinks: MutableSet<String> = linkedSetOf(),
 ) {
     fun toJson(): JSONObject {
@@ -33,6 +34,7 @@ class ProxySubscription(
         obj.put("enabled", enabled)
         obj.put("lastRefresh", lastRefresh)
         obj.put("lastError", lastError ?: JSONObject.NULL)
+        obj.put("lastAttempt", lastAttempt)
         obj.put("lastCount", lastCount)
         obj.put("links", JSONArray(proxyLinks.toList()))
         return obj
@@ -55,6 +57,7 @@ class ProxySubscription(
                 enabled = obj.optBoolean("enabled", true),
                 lastRefresh = obj.optLong("lastRefresh", 0L),
                 lastError = if (error.isEmpty() || error == "null") null else error,
+                lastAttempt = obj.optLong("lastAttempt", 0L),
                 lastCount = obj.optInt("lastCount", 0),
                 proxyLinks = links,
             )
@@ -69,9 +72,7 @@ object ProxySubscriptionHelper {
     private const val CONNECT_TIMEOUT = 15000
     private const val READ_TIMEOUT = 20000
     private const val MAX_BODY = 512 * 1024
-    private const val MIN_INTERVAL = 15 * 60 * 1000L
     private const val FIRST_DELAY = 8000L
-    private const val STALE_DELAY = 3000L
     private const val USER_AGENT = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36"
     private val TME_PROXY = Regex("^https?://(?:t\\.me|telegram\\.me|telegram\\.dog)/proxy\\?", RegexOption.IGNORE_CASE)
 
@@ -83,22 +84,37 @@ object ProxySubscriptionHelper {
     @JvmStatic
     fun init() {
         if (!ProxySubscriptionConfig.ENABLED.value) return
-        schedule(FIRST_DELAY)
+        AndroidUtilities.cancelRunOnUIThread(autoTick)
+        AndroidUtilities.runOnUIThread(autoTick, FIRST_DELAY)
     }
 
     @Synchronized
     fun all(): List<ProxySubscription> = load().toList()
 
     @Synchronized
-    fun add(rawUrl: String): ProxySubscription? {
-        val url = rawUrl.trim().substringBefore('#')
-        val address = SubscriptionUrl.parse(url) ?: return null
+    fun saveUrls(selected: List<ProxySubscription>, lines: List<String>): Set<String>? {
         val list = load()
-        if (list.any { SubscriptionUrl.parse(it.url)?.identity == address.identity }) return null
-        val sub = ProxySubscription(UUID.randomUUID().toString(), url)
-        list.add(sub)
+        if (selected.any { it !in list } || lines.isEmpty() || selected.isNotEmpty() && selected.size != lines.size) return null
+        val known = list.filterNot { it in selected }.mapNotNullTo(hashSetOf()) { SubscriptionUrl.parse(it.url)?.identity }
+        val replacements = lines.mapIndexed { index, input ->
+            val url = input.trim().substringBefore('#')
+            if (!known.add(SubscriptionUrl.parse(url)?.identity ?: return null)) return null
+            val old = selected.getOrNull(index)
+            if (old == null) ProxySubscription(UUID.randomUUID().toString(), url)
+            else if (old.url == url) old
+            else ProxySubscription(old.id, url, old.enabled, proxyLinks = old.proxyLinks.toMutableSet())
+        }
+        if (selected.isEmpty()) list.addAll(replacements)
+        else selected.forEachIndexed { i, sub -> list[list.indexOf(sub)] = replacements[i] }
         persist()
-        return sub
+        onAutoSettingsChanged()
+        return replacements.mapTo(hashSetOf()) { it.id }
+    }
+
+    @Synchronized
+    fun detach(links: Set<String>) {
+        load().forEach { it.proxyLinks.removeAll(links) }
+        persist()
     }
 
     @Synchronized
@@ -108,19 +124,24 @@ object ProxySubscriptionHelper {
         if (dropProxies) removeOwned(sub)
         list.remove(sub)
         persist()
+        onAutoSettingsChanged()
     }
 
     private class Fetched(val sub: ProxySubscription, val parsed: Set<ProxySettings>?, val error: String?)
 
     // id == null refreshes every enabled subscription; onDone(added, error) runs on the ui thread
     fun refresh(id: String?, onDone: ((Int, String?) -> Unit)?) {
+        refreshSelected(id?.let { setOf(it) }, onDone)
+    }
+
+    fun refreshSelected(ids: Set<String>?, onDone: ((Int, String?) -> Unit)?) {
         if (!refreshing.compareAndSet(false, true)) {
             if (onDone != null) AndroidUtilities.runOnUIThread { onDone(0, "busy") }
             return
         }
         val targets = try {
             synchronized(this) {
-                load().filter { (id == null && it.enabled) || it.id == id }
+                load().filter { ids?.contains(it.id) ?: it.enabled }
             }
         } catch (e: Throwable) {
             // entiny: the flag must not stay set, or every later refresh would answer "busy"
@@ -146,6 +167,7 @@ object ProxySubscriptionHelper {
                     synchronized(this) {
                         for (r in results) {
                             if (load().none { it === r.sub }) continue
+                            r.sub.lastAttempt = System.currentTimeMillis()
                             if (r.parsed != null) {
                                 val before = SharedConfig.proxyList.size
                                 val fresh = applyResult(r.sub, r.parsed)
@@ -166,6 +188,7 @@ object ProxySubscriptionHelper {
                 } finally {
                     refreshing.set(false)
                 }
+                armTimer()
                 onDone?.invoke(added, firstError)
             }
         }
@@ -336,43 +359,35 @@ object ProxySubscriptionHelper {
             ProxyLinkParser.containsLinks(text)
 
     fun onAutoSettingsChanged() {
-        AndroidUtilities.cancelRunOnUIThread(autoTick)
-        if (ProxySubscriptionConfig.ENABLED.value && ProxySubscriptionConfig.AUTO.value) {
-            schedule(nextDelay())
-        }
+        SubscriptionJob.enable(automatic())
+        armTimer()
     }
 
-    // entiny: a stale or never refreshed subscription is due now, so switching auto on does not wait a whole interval
-    @Synchronized
-    private fun nextDelay(): Long {
-        val interval = intervalMs()
+    private fun automatic() = ProxySubscriptionConfig.ENABLED.value && ProxySubscriptionConfig.AUTO.value &&
+        all().any { it.enabled }
+
+    private fun due(sub: ProxySubscription, now: Long) = SubscriptionSchedule.dueAt(
+        now, maxOf(sub.lastAttempt, sub.lastRefresh), ProxySubscriptionConfig.INTERVAL_H.value,
+        ProxySubscriptionConfig.DAILY_MINUTE.value,
+    )
+
+    private fun armTimer() {
+        AndroidUtilities.cancelRunOnUIThread(autoTick)
+        if (!automatic()) return
         val now = System.currentTimeMillis()
-        var wait = interval
-        for (sub in load()) {
-            if (!sub.enabled) continue
-            val left = if (sub.lastRefresh == 0L) 0L else sub.lastRefresh + interval - now
-            wait = minOf(wait, left)
-        }
-        return if (wait <= 0L) STALE_DELAY else wait
+        val delay = all().filter { it.enabled }.minOf { due(it, now) } - now
+        AndroidUtilities.runOnUIThread(autoTick, delay.coerceIn(3000L, 3600000L))
     }
 
-    private fun schedule(delay: Long) {
-        if (!ProxySubscriptionConfig.ENABLED.value) return
-        AndroidUtilities.cancelRunOnUIThread(autoTick)
-        AndroidUtilities.runOnUIThread(autoTick, delay.coerceAtLeast(1000L))
-    }
-
-    private fun tick() {
-        if (!ProxySubscriptionConfig.ENABLED.value) return
-        if (ProxySubscriptionConfig.AUTO.value) {
-            refresh(null, null)
-            schedule(intervalMs())
-        }
-    }
-
-    private fun intervalMs(): Long {
-        val h = ProxySubscriptionConfig.INTERVAL_H.value.coerceAtLeast(1)
-        return (h * 3600L * 1000L).coerceAtLeast(MIN_INTERVAL)
+    internal fun tick(done: (() -> Unit)? = null) {
+        val enabled = automatic()
+        if (done == null) SubscriptionJob.enable(enabled)
+        val now = System.currentTimeMillis()
+        val ids = all().filter { enabled && it.enabled && due(it, now) <= now }.mapTo(hashSetOf()) { it.id }
+        if (ids.isEmpty() || refreshing.get()) {
+            armTimer()
+            done?.invoke()
+        } else refreshSelected(ids) { _, _ -> done?.invoke() }
     }
 
     @Synchronized

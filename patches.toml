@@ -3919,3 +3919,8 @@ message = "Report MTProto probe failures and handle fragmented FakeTLS response 
 author = "Codex codex@openai.com"
 date = "2026-12-16T02:23:51+03:30"
 message = "Paste HTTP and HTTPS proxy credentials without double URL decoding."
+
+[patches."network/subscription-job.patch"]
+author = "Codex codex@openai.com"
+date = "2026-12-16T02:28:42+03:30"
+message = "Schedule optional proxy subscription refreshes in the background."

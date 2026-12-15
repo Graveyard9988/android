@@ -18,6 +18,7 @@ import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.BulletinFactory
 
 object ProxyListMenuHelper {
+    private const val MENU_BATCH = 109
     private const val MENU_IMPORT = 101
     private const val MENU_CONNECT = 108
     private const val MENU_MORE = 100
@@ -35,6 +36,7 @@ object ProxyListMenuHelper {
         if (!InuConfig.PROXY_LIST_MENU.value || actionBar == null) return null
         val item = actionBar.createMenu().addItem(MENU_MORE, R.drawable.ic_ab_other)
         item.contentDescription = LocaleController.getString(R.string.AccDescrMoreOptions)
+        item.addSubItem(MENU_BATCH, R.drawable.msg_edit, LocaleController.getString(R.string.InuProxyBatch))
         item.addSubItem(MENU_IMPORT, R.drawable.msg_addbot, LocaleController.getString(R.string.InuProxyImportFromClipboard))
         item.addSubItem(MENU_CONNECT, R.drawable.msg_retry, LocaleController.getString(R.string.InuProbeConnect))
         item.addSubItem(MENU_IMPORT_FILE, R.drawable.msg_download, LocaleController.getString(R.string.InuProxyImportFile))
@@ -71,8 +73,9 @@ object ProxyListMenuHelper {
         onDeleted: Utilities.Callback<Boolean>,
     ): Boolean {
         if (!InuConfig.PROXY_LIST_MENU.value) return false
-        if (list.isEmpty() && id != MENU_IMPORT_FILE && id != MENU_IMPORT) return false
+        if (list.isEmpty() && id != MENU_BATCH && id != MENU_IMPORT_FILE && id != MENU_IMPORT) return false
         when (id) {
+            MENU_BATCH -> ProxyBatch(fragment, false).open()
             MENU_IMPORT -> ProxyImportHelper.importFromClipboard(fragment)
             MENU_CONNECT -> ProxyRouting.connect(fragment, list)
             MENU_IMPORT_FILE, MENU_EXPORT_FILE -> {

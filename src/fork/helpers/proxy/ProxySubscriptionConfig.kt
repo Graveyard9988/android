@@ -19,7 +19,8 @@ object ProxySubscriptionConfig {
     @JvmField
     val INTERVAL_H = InuConfig.IntItem("proxy_subscription_interval_h", 6)
 
-    // json array of subscriptions; device-local, holds urls not secrets, not exported
+    val DAILY_MINUTE = InuConfig.IntItem("proxy_subscription_daily_minute", -1)
+
     @JvmField
     val STORE = InuConfig.StringItem("proxy_subscriptions", "", exportable = false)
 

@@ -1,0 +1,15 @@
+diff --git a/TMessagesProj/src/main/AndroidManifest.xml b/TMessagesProj/src/main/AndroidManifest.xml
+index 2ae6d07c3f..acdc7ac72b 100644
+--- a/TMessagesProj/src/main/AndroidManifest.xml
++++ b/TMessagesProj/src/main/AndroidManifest.xml
+@@ -906,6 +906,10 @@
+                 android:resource="@xml/contacts" />
+         </service>
+ 
++        <service
++            android:name="desu.inugram.helpers.proxy.SubscriptionJob"
++            android:exported="false"
++            android:permission="android.permission.BIND_JOB_SERVICE" />
+         <service
+             android:name=".KeepAliveJob"
+             android:exported="false"
