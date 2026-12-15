@@ -370,6 +370,7 @@ object InuConfig {
     @JvmField val REPLY_SWIPE_BOTH_WAYS = flag("reply_swipe_both_ways")
     @JvmField val DISABLE_VIDEO_MESSAGE_AUTOPLAY = flag("disable_video_message_autoplay")
     @JvmField val SEND_MP4_DOCUMENT_AS_VIDEO = flag("send_mp4_document_as_video")
+    @JvmField val SMART_LONG_CAPTIONS = flag("smart_long_captions")
     @JvmField val BYPASS_GIF_RESTRICTIONS = flag("bypass_gif_restrictions")
     @JvmField val KEEP_CHATS_IN_STACK = flag("keep_chats_in_stack")
     @JvmField val SORT_ALBUMS_BY_SIZE = flag("sort_albums_by_size")
