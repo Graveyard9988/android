@@ -8,14 +8,6 @@ import java.time.ZoneId
 import java.util.regex.Pattern
 import java.util.regex.PatternSyntaxException
 
-/**
- * Parses an advanced search query: regex, operators, exact phrases and exclusions.
- *
- * Operators: from:@user | from:<numeric id>, type:photo|video|voice|round|file|gif|music|poll|link|sticker|forwarded,
- *            ext:pdf, after:YYYY-MM-DD, before:YYYY-MM-DD.
- * Plain text: bare words (AND), "quoted phrase" (exact), -word (exclude).
- * In regex mode every non-operator token joins the pattern instead.
- */
 class AdvancedSearchQuery private constructor(
     val include: List<String>,
     val phrases: List<String>,
@@ -30,13 +22,11 @@ class AdvancedSearchQuery private constructor(
     val caseSensitive: Boolean,
     val regexError: Boolean,
 ) {
-    /** True when anything here needs client-side work the server cannot do. */
     val isActive: Boolean
         get() = regex != null || regexError || phrases.isNotEmpty() || exclude.isNotEmpty() ||
             caseSensitive || extensions.isNotEmpty() || afterSec != null || beforeSec != null ||
             fromUsername != null || fromId != null || types.isNotEmpty()
 
-    /** What goes into TL_messages_search.q. Empty in regex mode: the server cannot run a regex. */
     val serverQuery: String
         get() = if (regex != null || regexError) "" else (include + phrases).joinToString(" ")
 
@@ -66,7 +56,6 @@ class AdvancedSearchQuery private constructor(
         return ext in extensions
     }
 
-    /** Resolved against users already cached by MessagesController — no extra network call. */
     fun matchesSender(account: Int, message: TLRPC.Message): Boolean {
         if (fromId == null && fromUsername == null) return true
         val senderId = MessageObject.getFromChatId(message)
@@ -75,10 +64,12 @@ class AdvancedSearchQuery private constructor(
         val user = MessagesController.getInstance(account).getUser(senderId) ?: return false
         val wanted = fromUsername!!
         if (user.username?.equals(wanted, ignoreCase = true) == true) return true
-        return user.usernames?.any { it.username.equals(wanted, ignoreCase = true) } == true
+        if (user.usernames?.any { it.username.equals(wanted, ignoreCase = true) } == true) return true
+        // entiny: from:"John Smith" has to match the display name, a username never has a space
+        val fullName = listOfNotNull(user.first_name, user.last_name).joinToString(" ").trim()
+        return fullName.equals(wanted, ignoreCase = true) || user.first_name?.equals(wanted, ignoreCase = true) == true
     }
 
-    /** Message body + hidden hyperlink targets + document file name. */
     fun haystackFor(message: TLRPC.Message, fileName: String?): String {
         val sb = StringBuilder()
         message.message?.let { sb.append(it) }
@@ -95,7 +86,6 @@ class AdvancedSearchQuery private constructor(
         override fun fillInStackTrace(): Throwable = this
     }
 
-    /** Aborts regex evaluation once the per-message budget is spent, to survive ReDoS patterns. */
     private class TimedSequence(private val s: CharSequence, private val deadlineNs: Long) : CharSequence {
         private var calls = 0
         override val length: Int get() = s.length
@@ -109,7 +99,7 @@ class AdvancedSearchQuery private constructor(
     }
 
     companion object {
-        private const val REGEX_BUDGET_NS = 50_000_000L
+        private const val REGEX_BUDGET_NS = 10_000_000L
         private val OPERATOR_KEYS = setOf("from", "type", "ext", "after", "before")
 
         @JvmStatic
@@ -211,7 +201,6 @@ class AdvancedSearchQuery private constructor(
             else -> null
         }
 
-        /** Splits on whitespace, keeping "quoted phrases" (quotes kept) as a single token, with where each one sits in the input. */
         private fun tokenize(s: String): List<Pair<IntRange, String>> {
             val out = mutableListOf<Pair<IntRange, String>>()
             val sb = StringBuilder()
@@ -241,7 +230,6 @@ class AdvancedSearchQuery private constructor(
             return sb.toString()
         }
 
-        /** `after:` is inclusive from 00:00 local; `before:` is exclusive from 00:00. */
         private fun parseDay(value: String): Int? = try {
             LocalDate.parse(value).atStartOfDay(ZoneId.systemDefault()).toEpochSecond().coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
         } catch (_: Exception) {

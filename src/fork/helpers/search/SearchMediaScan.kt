@@ -13,6 +13,8 @@ import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.TLRPC
 import org.telegram.ui.Components.Reactions.ReactionsLayoutInBubble
 
+private const val MAX_LOCAL_PAGES_PER_ROUND = 30
+
 class SearchMediaScan internal constructor(
     private val account: Int,
     @JvmField val guid: Int,
@@ -31,6 +33,8 @@ class SearchMediaScan internal constructor(
 ) {
     // entiny: no media type asked for, only text rules, so messages without media are kept
     private val textMode: Boolean get() = types.isEmpty() && advanced != null
+    private val localNarrowing: Boolean
+        get() = advanced != null || SearchFilterHelper.FilterItem.STICKERS in types || SearchFilterHelper.FilterItem.FORWARDED in types
 
     internal class PageCache {
         data class Key(
@@ -64,8 +68,10 @@ class SearchMediaScan internal constructor(
     private var jumped = false
     private var nextMatchIndex = -1
     private var targetMatches = 20
+    private var pagesThisRound = 0
 
     fun start() {
+        pagesThisRound = 0
         controller.inu_publishSearchScan(this, arrayListOf(), false)
         startPeer()
     }
@@ -84,6 +90,7 @@ class SearchMediaScan internal constructor(
     fun loadMore() {
         if (loading || !hasMore) return
         targetMatches = controller.foundMessageObjects.size + 20
+        pagesThisRound = 0
         loading = true
         controller.inu_publishSearchScan(this, arrayListOf(), false)
         schedule { send(filterBySender, ::acceptPage) }
@@ -301,6 +308,8 @@ class SearchMediaScan internal constructor(
         if (cancelled) return
         val wasLoading = loading
         loading = controller.foundMessageObjects.size + matches.size < targetMatches
+        // entiny: stickers, forwarded and text rules have no server filter, so a rare match would read the whole history; stop a round after a bounded number of pages and let scrolling or next continue
+        if (loading && localNarrowing && ++pagesThisRound >= MAX_LOCAL_PAGES_PER_ROUND) loading = false
         val jump = jumpToMessage && !jumped && nextMatchIndex < 0 && matches.isNotEmpty()
         if (matches.isNotEmpty()) jumped = true
         if (matches.isNotEmpty() || loading != wasLoading) {

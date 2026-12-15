@@ -290,7 +290,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE190 | hide menu items | active | open the existing menu editors from Cleanup and manage automatically discovered profile, context, and popup actions without duplicate switches |
 | FE191 | classic channel button | active | restore Join and the direct notification toggle in the channel bottom bar, also used when all News entry points are hidden |
 | FE192 | spring animations | active | spring motion for navigation, menus, sheets, tabs, lists, switches, media viewers and the player. the Material 3 tab indicator adjusts its size and opacity independently when switching tabs |
-| FE193 | sender avatar in chat list | active | optional small avatar of the last sender before the preview text in group chats, under chat list appearance |
+| FE209 | sender avatar in chat list | active | optional small avatar of the last sender before the preview text in group chats, under chat list appearance |
 
 ## inugram base
 
