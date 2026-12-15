@@ -14,6 +14,23 @@ import org.telegram.ui.Components.URLSpanReplacement
 object WebPreviewHelper {
     data class Replacement(val pattern: String, val replacement: String)
 
+    private class ReplacementCache(
+        val raw: String,
+        val entries: List<Replacement>,
+        val compiled: List<Pair<Regex, String>>,
+    )
+
+    private val FULL_PREVIEW_SITES = setOf(
+        "twitter",
+        "x (formerly twitter)",
+        "bluesky social",
+        "witchsky",
+        "blacksky",
+        "deer.social",
+        "anartia",
+    )
+    private val FULL_PREVIEW_SUBSTRINGS = arrayOf("fixupx", "fxtwitter", "vxtwitter", "girlcockx")
+
     val DEFAULT_REPLACEMENTS = listOf(
         Replacement("""(?:x|twitter)\.com/(.*)""", "fixupx.com/$1"),
         Replacement("""(?:www)?\.instagram\.com/(.*)""", "kkclip.com/$1"),
@@ -24,19 +41,34 @@ object WebPreviewHelper {
         Replacement("""(?:www\.|m\.|mbasic\.)?facebook\.com/(.*)""", "facebed.com/$1"),
     )
 
-    fun load(): List<Replacement> {
-        val json = InuConfig.WEB_PREVIEW_REPLACEMENTS.value
-        if (json.isEmpty()) return DEFAULT_REPLACEMENTS
-        return try {
-            val arr = JSONArray(json)
-            (0 until arr.length()).map { i ->
-                val obj = arr.getJSONObject(i)
-                Replacement(obj.getString("p"), obj.getString("r"))
+    @Volatile
+    private var cache: ReplacementCache? = null
+
+    private fun cached(): ReplacementCache {
+        val raw = InuConfig.WEB_PREVIEW_REPLACEMENTS.value
+        cache?.takeIf { it.raw == raw }?.let { return it }
+        val entries = if (raw.isEmpty()) DEFAULT_REPLACEMENTS else try {
+            val arr = JSONArray(raw)
+            ArrayList<Replacement>(arr.length()).apply {
+                for (i in 0 until arr.length()) {
+                    val obj = arr.getJSONObject(i)
+                    add(Replacement(obj.getString("p"), obj.getString("r")))
+                }
             }
         } catch (_: Exception) {
             DEFAULT_REPLACEMENTS
         }
+        val compiled = ArrayList<Pair<Regex, String>>(entries.size)
+        for (r in entries) {
+            try {
+                compiled.add(Regex("(?<=https?://|\\s|^)" + r.pattern) to r.replacement)
+            } catch (_: Exception) {
+            }
+        }
+        return ReplacementCache(raw, entries, compiled).also { cache = it }
     }
+
+    fun load(): List<Replacement> = cached().entries
 
     fun save(list: List<Replacement>) {
         val arr = JSONArray()
@@ -57,29 +89,14 @@ object WebPreviewHelper {
 
     @JvmStatic
     fun shouldShowAllLines(webPage: TLRPC.WebPage?): Boolean {
-        if (webPage?.site_name == null) return false
+        val rawSiteName = webPage?.site_name ?: return false
 
         // entiny: admin log original message uses a fake webpage preview that needs all lines
-        if (webPage.site_name == LocaleController.getString(R.string.EventLogOriginalMessages)) return true;
+        if (rawSiteName == LocaleController.getString(R.string.EventLogOriginalMessages)) return true
 
-        val siteName = webPage.site_name.lowercase()
-        if (siteName == "twitter" || siteName == "x (formerly twitter)") return true
-        if (
-            siteName == "bluesky social"
-            || siteName == "witchsky"
-            || siteName == "blacksky"
-            || siteName == "deer.social"
-            || siteName == "anartia"
-        ) return true
-
-        if (webPage.cached_page == null) {
-            return siteName.contains("fixupx")
-                || siteName.contains("fxtwitter")
-                || siteName.contains("vxtwitter")
-                || siteName.contains("girlcockx")
-        }
-
-        return false;
+        val siteName = rawSiteName.lowercase()
+        if (siteName in FULL_PREVIEW_SITES) return true
+        return webPage.cached_page == null && FULL_PREVIEW_SUBSTRINGS.any { siteName.contains(it) }
     }
 
     @JvmStatic
@@ -98,12 +115,10 @@ object WebPreviewHelper {
     @JvmStatic
     fun applyReplacements(url: String): String {
         if (!InuConfig.WEB_PREVIEW_REPLACEMENTS_ENABLED.value) return url
-        val replacements = load()
-        for (r in replacements) {
+        for ((regex, replacement) in cached().compiled) {
             try {
-                val regex = Regex("(?<=https?://|\\s|^)" + r.pattern)
                 if (regex.containsMatchIn(url)) {
-                    return regex.replaceFirst(url, r.replacement)
+                    return regex.replaceFirst(url, replacement)
                 }
             } catch (_: Exception) {
             }

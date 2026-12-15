@@ -3,6 +3,7 @@ use crate::{
     patch_stack::{command, run},
     repo::{native, read, step},
 };
+use indexmap::IndexSet;
 use regex::Regex;
 use sha2::{Digest, Sha256};
 use std::{fs, path::Path};
@@ -113,16 +114,13 @@ impl Drop for TempDir {
 }
 
 // entiny: one submodule's patches can overlap, a single one may neither apply nor reverse alone
-fn patch_state(dir: &Path, patches: &[String]) -> Result<PatchState> {
-    let header = Regex::new(r"(?mR)^diff --git a/(\S+) b/(\S+)$")?;
-    let mut paths: Vec<String> = Vec::new();
+fn patch_state(dir: &Path, patches: &[String], header: &Regex) -> Result<PatchState> {
+    let mut paths = IndexSet::new();
     for patch in patches {
         let text = read(Path::new(patch))?;
         for found in header.captures_iter(&text) {
             for path in [&found[1], &found[2]] {
-                if !paths.iter().any(|p| p == path) {
-                    paths.push(path.to_owned());
-                }
+                paths.insert(path.to_owned());
             }
         }
     }
@@ -158,6 +156,7 @@ fn patch_state(dir: &Path, patches: &[String]) -> Result<PatchState> {
 }
 
 pub fn apply_submodule_patches(root: &Path, repo_dir: &Path, excluded: &[&str]) -> Result<bool> {
+    let header = Regex::new(r"(?mR)^diff --git a/(\S+) b/(\S+)$")?;
     let mut applied = false;
     for group in config::SUBMODULE_PATCHES.chunk_by(|a, b| a.0 == b.0) {
         let submodule = group[0].0;
@@ -169,7 +168,7 @@ pub fn apply_submodule_patches(root: &Path, repo_dir: &Path, excluded: &[&str]) 
             .iter()
             .map(|(_, name)| patch_path(root, name))
             .collect::<Vec<_>>();
-        match patch_state(&dir, &patches)? {
+        match patch_state(&dir, &patches, &header)? {
             PatchState::Applied => continue,
             PatchState::Modified => {
                 return Err(format!(

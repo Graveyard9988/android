@@ -1,4 +1,8 @@
-use crate::{Result, config::Profile, repo::read};
+use crate::{
+    Result,
+    config::Profile,
+    repo::{hex, read},
+};
 use indexmap::IndexMap;
 use regex::Regex;
 use serde_json::{Map, Value};
@@ -9,6 +13,7 @@ use std::{
     io::Write,
     path::{Path, PathBuf},
     process::{Command, Stdio},
+    sync::LazyLock,
 };
 
 pub const BRANCH: &str = "inugram";
@@ -105,7 +110,9 @@ pub fn git(dir: &Path, args: &[&str]) -> Result<String> {
 }
 
 pub fn validate_path(path: &str) -> Result<()> {
-    if !Regex::new(r"^[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+\.patch$")?.is_match(path) {
+    static PATH: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"^[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+\.patch$").unwrap());
+    if !PATH.is_match(path) {
         return Err(format!("Invalid patch path: {path}").into());
     }
     Ok(())
@@ -185,10 +192,6 @@ pub fn require_canonical_repo(dir: &Path) -> Result<()> {
 
 pub fn sha256(bytes: &[u8]) -> String {
     hex(Sha256::digest(bytes).as_slice())
-}
-
-fn hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
 pub fn fingerprint(root: &Path, manifest: &Manifest, text: &str) -> Result<String> {

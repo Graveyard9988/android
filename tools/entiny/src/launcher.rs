@@ -31,10 +31,10 @@ struct Art {
     height: f64,
 }
 
-fn load(root: &Path, converter: &Converter, name: &str) -> Result<Art> {
+fn load(root: &Path, converter: &Converter, view_box: &Regex, name: &str) -> Result<Art> {
     let path = format!("src/res/launcher/{name}.svg");
     let svg = read(&native(root, &path))?;
-    let view = Regex::new(r#"viewBox\s*=\s*"\s*0\s+0\s+([0-9.]+)\s+([0-9.]+)\s*""#)?
+    let view = view_box
         .captures(&svg)
         .ok_or_else(|| format!("{path} missing viewBox starting at 0 0"))?;
     Ok(Art {
@@ -209,7 +209,8 @@ fn old_background() -> String {
 
 pub fn generate(root: &Path) -> Result<bool> {
     let converter = Converter::new()?;
-    let art = |name: &str| load(root, &converter, name);
+    let view_box = Regex::new(r#"viewBox\s*=\s*"\s*0\s+0\s+([0-9.]+)\s+([0-9.]+)\s*""#)?;
+    let art = |name: &str| load(root, &converter, &view_box, name);
     let (fg, mono) = (art("icon")?, art("icon-mono")?);
     let (old_fg, old_mono) = (art("icon-old")?, art("icon-old-mono")?);
 
@@ -250,44 +251,44 @@ pub fn generate(root: &Path) -> Result<bool> {
     );
 
     let targets = [
-        (DRAWABLE, "icon_background_inu", background()),
-        (DRAWABLE, "icon_plane_inu", foreground(&mono, true, "")?),
-        (DRAWABLE, "icon_foreground_inu", regular.clone()),
-        (DRAWABLE, "icon_foreground_inu_round", regular),
+        (DRAWABLE, "icon_background_inu", &background()),
+        (DRAWABLE, "icon_plane_inu", &foreground(&mono, true, "")?),
+        (DRAWABLE, "icon_foreground_inu", &regular),
+        (DRAWABLE, "icon_foreground_inu_round", &regular),
         (
             DRAWABLE,
             "icon_foreground_inu_debug",
-            foreground(&fg, false, &badge)?,
+            &foreground(&fg, false, &badge)?,
         ),
-        (DRAWABLE, "icon_settings_inu", settings),
-        (DRAWABLE, "icon_notification_inu", notification(&mono)?),
-        (DRAWABLE, "icon_background_old_inu", old_background()),
+        (DRAWABLE, "icon_settings_inu", &settings),
+        (DRAWABLE, "icon_notification_inu", &notification(&mono)?),
+        (DRAWABLE, "icon_background_old_inu", &old_background()),
         (
             DRAWABLE,
             "icon_foreground_old_inu",
-            foreground(&old_fg, false, "")?,
+            &foreground(&old_fg, false, "")?,
         ),
         (
             DRAWABLE,
             "icon_foreground_old_inu_debug",
-            foreground(&old_fg, false, &badge)?,
+            &foreground(&old_fg, false, &badge)?,
         ),
         (
             DRAWABLE,
             "icon_plane_old_inu",
-            foreground(&old_mono, true, "")?,
+            &foreground(&old_mono, true, "")?,
         ),
         (
             DRAWABLE,
             "icon_notification_old_inu",
-            notification(&old_mono)?,
+            &notification(&old_mono)?,
         ),
-        (MIPMAP, "ic_launcher", release.clone()),
-        (MIPMAP, "ic_launcher_round", release),
-        (MIPMAP, "ic_launcher_old", old),
-        (DEBUG_MIPMAP, "ic_launcher", debug.clone()),
-        (DEBUG_MIPMAP, "ic_launcher_round", debug),
-        (DEBUG_MIPMAP, "ic_launcher_old", old_debug),
+        (MIPMAP, "ic_launcher", &release),
+        (MIPMAP, "ic_launcher_round", &release),
+        (MIPMAP, "ic_launcher_old", &old),
+        (DEBUG_MIPMAP, "ic_launcher", &debug),
+        (DEBUG_MIPMAP, "ic_launcher_round", &debug),
+        (DEBUG_MIPMAP, "ic_launcher_old", &old_debug),
     ];
 
     let mut dirty = false;

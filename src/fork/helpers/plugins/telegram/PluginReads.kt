@@ -253,14 +253,19 @@ object PluginReads {
     internal fun mintEach(handles: TlHandles, values: List<TLObject?>, fields: List<String>? = null): String =
         values.joinToString(PeerSpecs.LIST_SEPARATOR) { mint(handles, it, fields) }
 
+    private fun findUserById(controller: MessagesController, accountId: Int, id: Long): TLRPC.User? {
+        if (id <= 0) return null
+        val userConfig = UserConfig.getInstance(accountId)
+        return if (id == userConfig.getClientUserId()) {
+            controller.getUser(id) ?: userConfig.getCurrentUser()
+        } else {
+            controller.getUser(id)
+        }
+    }
+
     private fun findUser(controller: MessagesController, accountId: Int, spec: String): TLRPC.User? {
         val id = PeerSpecs.resolveDialogId(controller, accountId, spec) ?: return null
-        // stock's getUser(0) answers with the logged-in user
-        if (id <= 0) return null
-        if (id == UserConfig.getInstance(accountId).getClientUserId()) {
-            return controller.getUser(id) ?: UserConfig.getInstance(accountId).getCurrentUser()
-        }
-        return controller.getUser(id)
+        return findUserById(controller, accountId, id)
     }
 
     private fun findChat(controller: MessagesController, accountId: Int, spec: String): TLRPC.Chat? {
@@ -272,8 +277,7 @@ object PluginReads {
     private fun findPeer(controller: MessagesController, accountId: Int, spec: String): TLObject? {
         val id = PeerSpecs.resolveDialogId(controller, accountId, spec) ?: return null
         if (id == 0L) return null
-        if (id > 0) return findUser(controller, accountId, spec)
-        return controller.getUserOrChat(id)
+        return if (id > 0) findUserById(controller, accountId, id) else controller.getUserOrChat(id)
     }
 
     private fun findDialog(controller: MessagesController, accountId: Int, spec: String): TLRPC.Dialog? {
@@ -873,24 +877,30 @@ object PluginReads {
         return null
     }
 
-    /**
-     * ui thread only. `TL_dialogFolder` is the archive row, not a dialog. Secret chats are dropped:
-     * [PeerSpecs.resolveDialogId] refuses them, and their ids are positive.
-     */
+    private fun isVisibleDialog(accountId: Int, dialog: TLRPC.Dialog?): Boolean =
+        dialog != null &&
+            !DialogObject.isFolderDialogId(dialog.id) &&
+            !DialogObject.isEncryptedDialog(dialog.id) &&
+            !ParanoiaHelper.isHidden(accountId, dialog.id)
+
     private fun copyDialogs(accountId: Int, source: List<TLRPC.Dialog>, limit: Int): List<TLRPC.Dialog> {
         val cap = if (limit in 1 until ARRAY_LIMIT) limit else ARRAY_LIMIT
         val out = ArrayList<TLRPC.Dialog>(minOf(source.size, cap))
         for (dialog in source) {
             if (out.size == cap) break
-            if (dialog == null) continue
-            if (DialogObject.isFolderDialogId(dialog.id) || DialogObject.isEncryptedDialog(dialog.id)) continue
-            if (ParanoiaHelper.isHidden(accountId, dialog.id)) continue
-            out.add(dialog)
+            if (isVisibleDialog(accountId, dialog)) out.add(dialog)
         }
         return out
     }
 
-    /** ui thread only */
+    private fun countDialogs(accountId: Int, source: List<TLRPC.Dialog>): Int {
+        var count = 0
+        for (dialog in source) {
+            if (isVisibleDialog(accountId, dialog) && ++count == ARRAY_LIMIT) break
+        }
+        return count
+    }
+
     private fun chatFoldersJson(controller: MessagesController, accountId: Int, policy: TlFilter.Policy): String {
         val out = JSONArray()
         for (folder in controller.getDialogFilters()) {
@@ -901,23 +911,21 @@ object PluginReads {
                 title.put("entities", entities)
             }
             val pinned = JSONArray()
-            // the value is the pin position
             val pins = ArrayList<Long>(folder.pinnedDialogs.size())
             for (index in 0 until folder.pinnedDialogs.size()) pins.add(folder.pinnedDialogs.keyAt(index))
             pins.sortBy { folder.pinnedDialogs.get(it, Int.MAX_VALUE) }
             for (id in pins) {
                 if (DialogObject.isEncryptedDialog(id) || ParanoiaHelper.isHidden(accountId, id)) continue
-                pinned.put(PeerSpecs.toMarkedPeerId(MessagesController.getInstance(accountId), id))
+                pinned.put(PeerSpecs.toMarkedPeerId(controller, id))
             }
             out.put(
                 JSONObject()
                     .put("id", folder.id)
                     .put("title", title)
                     .put("emoticon", folder.inu_emoticon?.takeIf { it.isNotEmpty() } ?: JSONObject.NULL)
-                    // stock writes -1 for no colour
                     .put("colorIndex", if (folder.color < 0) JSONObject.NULL else folder.color)
                     .put("unreadCount", folder.unreadCount)
-                    .put("dialogCount", copyDialogs(accountId, folder.dialogs, 0).size)
+                    .put("dialogCount", countDialogs(accountId, folder.dialogs))
                     .put("isDefault", folder.isDefault)
                     .put("isChatlist", folder.isChatlist)
                     .put("pinned", pinned),
