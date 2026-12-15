@@ -61,7 +61,9 @@ object DialogsListDebugHelper {
     @JvmStatic
     fun onListUpdated(adapter: DialogsAdapter, account: Int, kind: String, oldHead: String?) {
         if (!isEnabled()) return
-        FileLog.d("InuDl $kind acc=$account dialogsType=${adapter.dialogsType} slots=${describeSlots(account)} old=$oldHead new=${describeHead(adapter, account)}")
+        val main = MessagesController.getInstance(account).getDialogs(0).take(HEAD_SIZE)
+            .joinToString(",", "[", "]") { "${it.id}@${it.last_message_date}" }
+        FileLog.d("InuDl $kind acc=$account dialogsType=${adapter.dialogsType} slots=${describeSlots(account)} main=$main old=$oldHead new=${describeHead(adapter, account)}")
     }
 
     @JvmStatic

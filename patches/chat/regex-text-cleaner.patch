@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index bf0c1a5922..1b824d119e 100644
+index bf0c1a5922..b3f575cef9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 @@ -352,6 +352,7 @@ public class MessageObject {
@@ -47,6 +47,15 @@ index bf0c1a5922..1b824d119e 100644
              }
          }
  
+@@ -6458,7 +6464,7 @@ public class MessageObject {
+         addEntitiesToText(taskText, text.entities, out, false, photoViewer, false);
+         taskText = Emoji.replaceEmoji(taskText, paint.getFontMetricsInt(), false);
+         taskText = replaceAnimatedEmoji(taskText, text.entities, paint.getFontMetricsInt());
+-        return taskText;
++        return desu.inugram.helpers.chat.ZalgoFilter.display(taskText);
+     }
+ 
+     public static CharSequence formatRichMessage(TL_iv.RichMessage richMessage, boolean isOut) {
 @@ -7965,6 +7971,11 @@ public class MessageObject {
          captionLinksHidden = hideLinks;
          String text = messageOwner.message;
@@ -69,10 +78,27 @@ index bf0c1a5922..1b824d119e 100644
          return messageOwner.entities;
      }
  
+@@ -8998,6 +9012,7 @@ public class MessageObject {
+     }
+ 
+     public static StaticLayout makeStaticLayout(CharSequence text_, TextPaint paint, int width, float lineSpacingMult, float lineSpacingAdd, boolean dontIncludePad, Layout.Alignment alignment, boolean simpleBreak) {
++        text_ = desu.inugram.helpers.chat.ZalgoFilter.display(text_);
+         if (width <= 0) width = 1;
+         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+             final CharSequence text = /* Build.VERSION.SDK_INT >= Build.VERSION_CODES.P ?
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-index c2e3c74649..59ee154566 100644
+index c2e3c74649..c7c66c9fa6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
+@@ -401,7 +401,7 @@ public class NotificationsController extends BaseController implements Notificat
+                         || !getAccountInstance().getNotificationsSettings().getBoolean("EnablePreviewAll", true);
+                 String message = TextUtils.isEmpty(dapp) || hidePreview
+                         ? LocaleController.getString(R.string.NotificationWalletTonConnectRequest)
+-                        : LocaleController.formatString(R.string.NotificationWalletTonConnectRequestDapp, dapp);
++                        : LocaleController.formatString(R.string.NotificationWalletTonConnectRequestDapp, desu.inugram.helpers.chat.ZalgoFilter.plain(dapp));
+                 Intent intent = new Intent(ApplicationLoader.applicationContext, LaunchActivity.class);
+                 intent.setAction(Intent.ACTION_VIEW);
+                 intent.setData(Uri.parse("tg://resolve?domain=sendgrams"));
 @@ -2638,7 +2638,7 @@ public class NotificationsController extends BaseController implements Notificat
          if (messageObject == null || messageObject.messageOwner == null) {
              return null;
@@ -82,11 +108,389 @@ index c2e3c74649..59ee154566 100644
          if (text == null || messageObject.messageOwner.entities == null && !desu.inugram.helpers.chat.BlockedMessagesHelper.shouldSpoil(messageObject)) {
              return null;
          }
+@@ -4725,15 +4725,16 @@ public class NotificationsController extends BaseController implements Notificat
+                         }
+                     }
+                 }
++                message = desu.inugram.helpers.chat.ZalgoFilter.plain(message);
+                 mBuilder.setContentText(message);
+                 if (!allowSummary) {
+                     detailText = message;
+                 }
+                 mBuilder.setStyle(new NotificationCompat.BigTextStyle().bigText(message));
+             } else {
+-                mBuilder.setContentText(detailText);
++                mBuilder.setContentText(desu.inugram.helpers.chat.ZalgoFilter.display(detailText));
+                 NotificationCompat.InboxStyle inboxStyle = new NotificationCompat.InboxStyle();
+-                inboxStyle.setBigContentTitle(name);
++                inboxStyle.setBigContentTitle(desu.inugram.helpers.chat.ZalgoFilter.display(name));
+                 int count = Math.min(10, pushMessages.size());
+                 boolean[] text = new boolean[1];
+                 for (int i = 0; i < count; i++) {
+@@ -4759,9 +4760,9 @@ public class NotificationsController extends BaseController implements Notificat
+                             }
+                         }
+                     }
+-                    inboxStyle.addLine(message);
++                    inboxStyle.addLine(desu.inugram.helpers.chat.ZalgoFilter.display(message));
+                 }
+-                inboxStyle.setSummaryText(detailText);
++                inboxStyle.setSummaryText(desu.inugram.helpers.chat.ZalgoFilter.display(detailText));
+                 mBuilder.setStyle(inboxStyle);
+             }
+ 
+@@ -4865,7 +4866,7 @@ public class NotificationsController extends BaseController implements Notificat
+             intent.putExtra("currentAccount", currentAccount);
+             PendingIntent contentIntent = PendingIntent.getActivity(ApplicationLoader.applicationContext, 0, intent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_ONE_SHOT);
+ 
+-            mBuilder.setContentTitle(name)
++            mBuilder.setContentTitle(desu.inugram.helpers.chat.ZalgoFilter.display(name))
+                     .setSmallIcon(NotificationsHelper.smallIconRes())
+                     .setAutoCancel(true)
+                     .setNumber(total_unread_count)
+@@ -4956,7 +4957,7 @@ public class NotificationsController extends BaseController implements Notificat
+                     if (lastMessage.length() > 100) {
+                         lastMessage = lastMessage.substring(0, 100).replace('\n', ' ').trim() + "...";
+                     }
+-                    mBuilder.setTicker(lastMessage);
++                    mBuilder.setTicker(desu.inugram.helpers.chat.ZalgoFilter.display(lastMessage));
+                 }
+                 if (soundPath != null && !soundPath.equalsIgnoreCase("NoSound")) {
+                     if (Build.VERSION.SDK_INT >= 26) {
+@@ -5413,7 +5414,7 @@ public class NotificationsController extends BaseController implements Notificat
+ 
+             desu.inugram.helpers.NotificationDebugHelper.onAvatarResolved(currentAccount, dialogId, "dialog", chat != null ? chat : user, avatarFile);
+             if (chat != null) {
+-                Person.Builder personBuilder = new Person.Builder().setName(name);
++                Person.Builder personBuilder = new Person.Builder().setName(desu.inugram.helpers.chat.ZalgoFilter.display(name));
+                 if (avatarFile != null && avatarFile.exists() && Build.VERSION.SDK_INT >= 28) {
+                     loadRoundAvatar(dialogId, avatarFile, personBuilder);
+                 }
+@@ -5502,7 +5503,7 @@ public class NotificationsController extends BaseController implements Notificat
+                 messagingStyle = new NotificationCompat.MessagingStyle("");
+             }
+             if (Build.VERSION.SDK_INT < 28 || DialogObject.isChatDialog(dialogId) && !isChannel || UserObject.isReplyUser(dialogId)) {
+-                messagingStyle.setConversationTitle(conversationName);
++                messagingStyle.setConversationTitle(desu.inugram.helpers.chat.ZalgoFilter.display(conversationName));
+             }
+             messagingStyle.setGroupConversation(Build.VERSION.SDK_INT < 28 || !isChannel && DialogObject.isChatDialog(dialogId) || UserObject.isReplyUser(dialogId));
+ 
+@@ -5541,7 +5542,7 @@ public class NotificationsController extends BaseController implements Notificat
+                 }
+                 messagingStyle.setGroupConversation(false);
+                 final String title = name = names.size() == 1 && !hidden ? names.get(0) : LocaleController.formatPluralString("Stories", storiesCount);
+-                messagingStyle.addMessage(text, date, new Person.Builder().setName(title).build());
++                messagingStyle.addMessage(desu.inugram.helpers.chat.ZalgoFilter.display(text), date, new Person.Builder().setName(desu.inugram.helpers.chat.ZalgoFilter.display(title)).build());
+                 if (!hidden) {
+                     avatarBitmap = loadMultipleAvatars(avatars);
+                 } else {
+@@ -5556,7 +5557,7 @@ public class NotificationsController extends BaseController implements Notificat
+                         FileLog.d("showExtraNotifications: ["+dialogId+"] continue; topic id is not equal: topicId=" + topicId + " messageTopicId=" + messageTopicId + "; selfId=" + getUserConfig().getClientUserId());
+                         continue;
+                     }
+-                    String message = getShortStringForMessage(messageObject, senderName, preview);
++                    String message = desu.inugram.helpers.chat.ZalgoFilter.plain(getShortStringForMessage(messageObject, senderName, preview));
+                     if (dialogId == UserObject.OAUTH) {
+                         senderName[0] = LocaleController.getString(R.string.BotAuthNotificationTitle);
+                     } else if (dialogId == UserObject.VERIFY && messageObject.getForwardedFromId() != null) {
+@@ -5575,6 +5576,7 @@ public class NotificationsController extends BaseController implements Notificat
+                     if (text.length() > 0) {
+                         text.append("\n\n");
+                     }
++                    senderName[0] = desu.inugram.helpers.chat.ZalgoFilter.plain(senderName[0]);
+                     if (dialogId != selfUserId && messageObject.messageOwner.from_scheduled && DialogObject.isUserDialog(dialogId)) {
+                         message = String.format("%1$s: %2$s", LocaleController.getString(R.string.NotificationMessageScheduledName), message);
+                         text.append(message);
+@@ -5619,7 +5621,7 @@ public class NotificationsController extends BaseController implements Notificat
+                     }
+ 
+                     if (person == null || !TextUtils.equals(person.getName(), personName)) {
+-                        Person.Builder personBuilder = new Person.Builder().setName(personName);
++                        Person.Builder personBuilder = new Person.Builder().setName(desu.inugram.helpers.chat.ZalgoFilter.display(personName));
+                         if (!preview[0] || DialogObject.isEncryptedDialog(dialogId) || Build.VERSION.SDK_INT < 28) {
+                             desu.inugram.helpers.NotificationDebugHelper.onPersonIconSkipped(dialogId, "preview=" + preview[0]);
+                         }
+@@ -5743,7 +5745,7 @@ public class NotificationsController extends BaseController implements Notificat
+                                     }, 20_000);
+ 
+                                     if (!TextUtils.isEmpty(messageObject.caption)) {
+-                                        messagingStyle.addMessage(messageObject.caption, ((long) messageObject.messageOwner.date) * 1000, person);
++                                        messagingStyle.addMessage(desu.inugram.helpers.chat.ZalgoFilter.display(messageObject.caption), ((long) messageObject.messageOwner.date) * 1000, person);
+                                     }
+                                     setPhoto = true;
+                                 }
+@@ -5874,9 +5876,9 @@ public class NotificationsController extends BaseController implements Notificat
+             }
+ 
+             NotificationCompat.Builder builder = new NotificationCompat.Builder(ApplicationLoader.applicationContext)
+-                    .setContentTitle(name)
++                    .setContentTitle(desu.inugram.helpers.chat.ZalgoFilter.display(name))
+                     .setSmallIcon(NotificationsHelper.smallIconRes())
+-                    .setContentText(text.toString())
++                    .setContentText(desu.inugram.helpers.chat.ZalgoFilter.display(text.toString()))
+                     .setAutoCancel(true)
+                     .setNumber(dialogKey.story ? storyPushMessages.size() : messageObjects.size())
+                     .setColor(0xff11acfa)
+@@ -5947,7 +5949,7 @@ public class NotificationsController extends BaseController implements Notificat
+                 }
+             }
+             if (sortedDialogs.size() == 1 && !TextUtils.isEmpty(summary) && !dialogKey.story) {
+-                builder.setSubText(summary);
++                builder.setSubText(desu.inugram.helpers.chat.ZalgoFilter.display(summary));
+             }
+             if (DialogObject.isEncryptedDialog(dialogId)) {
+                 builder.setLocalOnly(true);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java
+index 1675be7b2d..a8a69d7f63 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java
+@@ -413,7 +413,7 @@ public class SimpleTextView extends View implements Drawable.Callback {
+     }
+ 
+     protected boolean createLayout(int width) {
+-        CharSequence text = this.text;
++        CharSequence text = desu.inugram.helpers.chat.ZalgoFilter.display(this.text);
+         replacingDrawableTextIndex = -1;
+         rightDrawableHidden = false;
+         if (text != null) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/AboutLinkCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/AboutLinkCell.java
+index 93560a9518..d26fa565a9 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/AboutLinkCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/AboutLinkCell.java
+@@ -410,6 +410,7 @@ public class AboutLinkCell extends FrameLayout implements Theme.Colorable {
+     }
+ 
+     public void setTextAndValue(String text, String value, boolean parseLinks) {
++        text = desu.inugram.helpers.chat.ZalgoFilter.plain(text);
+         if (TextUtils.isEmpty(text) || TextUtils.equals(text, oldText)) {
+             return;
+         }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/AccountSelectCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/AccountSelectCell.java
+index 0f089a430b..4200bdb3ea 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/AccountSelectCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/AccountSelectCell.java
+@@ -120,7 +120,7 @@ public class AccountSelectCell extends FrameLayout {
+         if (object instanceof TLRPC.User) {
+             TLRPC.User user = (TLRPC.User) object;
+             avatarDrawable.setInfo(user);
+-            infoTextView.setText(ContactsController.formatName(user.first_name, user.last_name));
++            infoTextView.setText(desu.inugram.helpers.chat.ZalgoFilter.display(ContactsController.formatName(user.first_name, user.last_name)));
+             imageView.setForUserOrChat(user, avatarDrawable);
+         } else {
+             TLRPC.Chat chat = (TLRPC.Chat) object;
+@@ -134,7 +134,7 @@ public class AccountSelectCell extends FrameLayout {
+         accountNumber = account;
+         TLRPC.User user = UserConfig.getInstance(accountNumber).getCurrentUser();
+         avatarDrawable.setInfo(account, user);
+-        textView.setText(ContactsController.formatName(user.first_name, user.last_name));
++        textView.setText(desu.inugram.helpers.chat.ZalgoFilter.display(ContactsController.formatName(user.first_name, user.last_name)));
+         imageView.getImageReceiver().setCurrentAccount(account);
+         imageView.setForUserOrChat(user, avatarDrawable);
+         checkImageView.setVisibility(check && account == UserConfig.selectedAccount ? VISIBLE : INVISIBLE);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/AudioPlayerCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/AudioPlayerCell.java
+index ef20962c26..84cdd46d6a 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/AudioPlayerCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/AudioPlayerCell.java
+@@ -147,7 +147,7 @@ public class AudioPlayerCell extends FrameLayout implements DownloadController.F
+             CharSequence titleFinal = TextUtils.ellipsize(title.replace('\n', ' '), Theme.chat_contextResult_titleTextPaint, Math.min(width, maxWidth), TextUtils.TruncateAt.END);
+             CharSequence titleFinalH = AndroidUtilities.highlightText(titleFinal, currentMessageObject.highlightedWords, resourcesProvider);
+             if (titleFinalH == null) titleFinalH = titleFinal;
+-            titleLayout = new StaticLayout(titleFinalH, Theme.chat_contextResult_titleTextPaint, maxWidth + dp(4), Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
++            titleLayout = new StaticLayout(desu.inugram.helpers.chat.ZalgoFilter.display(titleFinalH), Theme.chat_contextResult_titleTextPaint, maxWidth + dp(4), Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
+             titleLayoutEmojis = AnimatedEmojiSpan.update(AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, this, titleLayoutEmojis, titleLayout);
+         } catch (Exception e) {
+             FileLog.e(e);
+@@ -161,7 +161,7 @@ public class AudioPlayerCell extends FrameLayout implements DownloadController.F
+             CharSequence authorFinal = TextUtils.ellipsize(author, Theme.chat_contextResult_descriptionTextPaint, maxWidth, TextUtils.TruncateAt.END);
+             CharSequence authorFinalH = AndroidUtilities.highlightText(authorFinal, currentMessageObject.highlightedWords, resourcesProvider);
+             if (authorFinalH == null) authorFinalH = authorFinal;
+-            descriptionLayout = new StaticLayout(Emoji.replaceEmoji(authorFinalH, Theme.chat_contextResult_descriptionTextPaint.getFontMetricsInt(), false), Theme.chat_contextResult_descriptionTextPaint, maxWidth + dp(4), Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
++            descriptionLayout = new StaticLayout(Emoji.replaceEmoji(desu.inugram.helpers.chat.ZalgoFilter.display(authorFinalH), Theme.chat_contextResult_descriptionTextPaint.getFontMetricsInt(), false), Theme.chat_contextResult_descriptionTextPaint, maxWidth + dp(4), Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
+             descriptionLayoutEmojis = AnimatedEmojiSpan.update(AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, this, descriptionLayoutEmojis, descriptionLayout);
+         } catch (Exception e) {
+             FileLog.e(e);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
+index 38900df32c..3800a72411 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
+@@ -1910,7 +1910,7 @@ public class ChatActionCell extends BaseCell implements DownloadController.FileD
+             text = Emoji.replaceEmoji(text, paint.getFontMetricsInt(), false, null);
+         }
+ 
+-        textLayout = new StaticLayout(text, paint, maxWidth,
++        textLayout = new StaticLayout(desu.inugram.helpers.chat.ZalgoFilter.display(text), paint, maxWidth,
+             isMessageActionSuggestedPostApproval() ? Layout.Alignment.ALIGN_NORMAL : Layout.Alignment.ALIGN_CENTER,
+         1.0f, 0.0f, false);
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+index 5a3961b8c2..869f14941c 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+@@ -7653,7 +7653,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+                             int width = (int) Math.ceil(Theme.chat_replyNamePaint.measureText(site_name.toString()) + 1 + site_name_additionalWidth);
+                             int restLines = 0;
+                             if (!isSmallImage) {
+-                                siteNameLayout = new StaticLayout(site_name, Theme.chat_replyNamePaint, Math.min(width, linkPreviewMaxWidth), Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
++                                siteNameLayout = new StaticLayout(desu.inugram.helpers.chat.ZalgoFilter.display(site_name), Theme.chat_replyNamePaint, Math.min(width, linkPreviewMaxWidth), Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
+                             } else {
+                                 restLines = restLinesCount;
+                                 siteNameLayout = generateStaticLayout(site_name, Theme.chat_replyNamePaint, linkPreviewMaxWidth, linkPreviewMaxWidth - smallImageSide - smallSideMargin, restLinesCount, 1);
+@@ -7722,7 +7722,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+                             int restLines = 0;
+                             CharSequence titleCs = title;
+                             try {
+-                                titleCs = Emoji.replaceEmoji(title, Theme.chat_replyNamePaint.getFontMetricsInt(), false);
++                                titleCs = Emoji.replaceEmoji(desu.inugram.helpers.chat.ZalgoFilter.display(title), Theme.chat_replyNamePaint.getFontMetricsInt(), false);
+                             } catch (Exception ignore) {
+                             }
+                             int maxLines = 4;
+@@ -7769,7 +7769,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+                                 totalHeight += dp(2);
+                             }
+                             try {
+-                                author = Emoji.replaceEmoji(author, Theme.chat_replyNamePaint.getFontMetricsInt(), false);
++                                author = Emoji.replaceEmoji(desu.inugram.helpers.chat.ZalgoFilter.display(author), Theme.chat_replyNamePaint.getFontMetricsInt(), false);
+                             } catch (Exception ignore) {
+                             }
+                             if (restLinesCount == 3 && (!isSmallImage || description == null)) {
+@@ -10218,7 +10218,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+                 TLRPC.WebPage webPage = MessageObject.getMedia(currentMessageObject.messageOwner).webpage;
+                 try {
+                     int width = siteNameWidth = (int) Math.ceil(Theme.chat_replyNamePaint.measureText(webPage.site_name) + 1);
+-                    siteNameLayout = new StaticLayout(webPage.site_name, Theme.chat_replyNamePaint, Math.min(width, linkPreviewMaxWidth), Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
++                    siteNameLayout = new StaticLayout(desu.inugram.helpers.chat.ZalgoFilter.display(webPage.site_name), Theme.chat_replyNamePaint, Math.min(width, linkPreviewMaxWidth), Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
+                     siteNameLeft = siteNameLayoutWidth = 0;
+                     for (int i = 0; i < siteNameLayout.getLineCount(); ++i) {
+                         siteNameLeft = siteNameLayout.getLineLeft(i);
+@@ -11522,7 +11522,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+             }
+ 
+             CharSequence stringFinal = TextUtils.ellipsize(messageObject.getMusicTitle().replace('\n', ' '), Theme.chat_audioTitlePaint, maxWidth - dp(12), TextUtils.TruncateAt.END);
+-            audio.songLayout = new StaticLayout(stringFinal, Theme.chat_audioTitlePaint, maxWidth, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
++            audio.songLayout = new StaticLayout(desu.inugram.helpers.chat.ZalgoFilter.display(stringFinal), Theme.chat_audioTitlePaint, maxWidth, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
+             if (audio.songLayout.getLineCount() > 0) {
+                 audio.songX = -(int) Math.ceil(audio.songLayout.getLineLeft(0));
+                 int songLayoutWidth = (int) audio.songLayout.getLineWidth(0);
+@@ -11532,7 +11532,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+             }
+ 
+             stringFinal = TextUtils.ellipsize(messageObject.getMusicAuthor().replace('\n', ' '), Theme.chat_audioPerformerPaint, maxWidth, TextUtils.TruncateAt.END);
+-            audio.performerLayout = new StaticLayout(stringFinal, Theme.chat_audioPerformerPaint, maxWidth, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
++            audio.performerLayout = new StaticLayout(desu.inugram.helpers.chat.ZalgoFilter.display(stringFinal), Theme.chat_audioPerformerPaint, maxWidth, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
+             if (audio.performerLayout.getLineCount() > 0) {
+                 audio.performerX = -(int) Math.ceil(audio.performerLayout.getLineLeft(0));
+                 int performerLayoutWidth = (int) audio.performerLayout.getLineWidth(0);
+@@ -16339,7 +16339,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+             int additionalWidth = dp(currentMessageObject.isSponsored() ? -24 : 0);
+             CharSequence nameStringFinal = AndroidUtilities.removeDiacritics(currentNameString.replace('\n', ' ').replace('\u200F', ' '));
+             try {
+-                nameStringFinal = Emoji.replaceEmoji(nameStringFinal, Theme.chat_namePaint.getFontMetricsInt(), false);
++                nameStringFinal = Emoji.replaceEmoji(desu.inugram.helpers.chat.ZalgoFilter.display(nameStringFinal), Theme.chat_namePaint.getFontMetricsInt(), false);
+             } catch (Exception ignore) {}
+             if (currentNameStatus != null && !viaBot) {
+                 nameWidth -= dp(4 + 12 + 4);
+@@ -16599,7 +16599,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+                     lastLine = stringBuilder;
+                 }
+                 try {
+-                    lastLine = Emoji.replaceEmoji(lastLine, Theme.chat_forwardNamePaint.getFontMetricsInt(), false);
++                    lastLine = Emoji.replaceEmoji(desu.inugram.helpers.chat.ZalgoFilter.display(lastLine), Theme.chat_forwardNamePaint.getFontMetricsInt(), false);
+                 } catch (Exception ignore) {
+                 }
+                 lastLine = desu.inugram.helpers.chat.ChatHelper.maybeCompactForwardLine(lastLine, forwardedNameWidth, messageObject);
+@@ -17029,7 +17029,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+ 
+                     replyNameWidth = dp(4) + (needReplyImage ? dp(16) + (int) (textPaint.getTextSize() + Theme.chat_replyNamePaint.getTextSize()) : 0);
+                     if (stringFinalName != null) {
+-                        replyNameLayout = new StaticLayout(stringFinalName, Theme.chat_replyNamePaint, maxWidth + dp(6), Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
++                        replyNameLayout = new StaticLayout(desu.inugram.helpers.chat.ZalgoFilter.display(stringFinalName), Theme.chat_replyNamePaint, maxWidth + dp(6), Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
+                         if (replyNameLayout.getLineCount() > 0) {
+                             replyNameWidth += (int) Math.ceil(replyNameLayout.getLineWidth(0)) + dp(4);
+                             replyNameOffset = (int) replyNameLayout.getLineLeft(0);
+@@ -17086,6 +17086,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+                         } else {
+                             stringFinalText = sb;
+                         }
++                        stringFinalText = desu.inugram.helpers.chat.ZalgoFilter.display(stringFinalText);
+                         replyTextOffset = 0;
+                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                             StaticLayout.Builder slb = StaticLayout.Builder.obtain(stringFinalText, 0, stringFinalText.length(), textPaint, maxWidth)
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessagePoll.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessagePoll.java
+index 0c22a8a6df..4500f82b40 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessagePoll.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessagePoll.java
+@@ -257,7 +257,7 @@ class ChatMessagePoll {
+             questionText = MessageObject.replaceAnimatedEmoji(questionText, title.entities, Theme.chat_audioTitlePaint.getFontMetricsInt(), true);
+             MessageObject.addEntitiesToText(questionText, title.entities, cell.currentMessageObject.isOutOwner(), false, false, false);
+         }
+-        cell.titleLayout = new StaticLayout(questionText, Theme.chat_audioTitlePaint, maxWidth + dp(2) - cell.getExtraTextX() * 2, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
++        cell.titleLayout = new StaticLayout(desu.inugram.helpers.chat.ZalgoFilter.display(questionText), Theme.chat_audioTitlePaint, maxWidth + dp(2) - cell.getExtraTextX() * 2, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
+         cell.animatedEmojiPollQuestion = AnimatedEmojiSpan.update(AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, cell, false, cell.animatedEmojiPollQuestion, cell.titleLayout);
+         boolean titleRtl = false;
+         if (cell.titleLayout != null) {
+@@ -490,7 +490,7 @@ class ChatMessagePoll {
+                 button.selectorDrawable.setCallback(cell);
+                 button.answer = pollAnswer;
+                 final int titleMaxWidth = maxWidth - dp(48 + (withMediaInAnswers ? 48 : 0));
+-                button.title = new StaticLayout(answerText, Theme.chat_audioPerformerPaint, titleMaxWidth, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
++                button.title = new StaticLayout(desu.inugram.helpers.chat.ZalgoFilter.display(answerText), Theme.chat_audioPerformerPaint, titleMaxWidth, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
+                 button.moveTitleByCounter = false;
+                 button.animatedEmoji = AnimatedEmojiSpan.update(AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, cell, false, button.animatedEmoji, button.title);
+                 button.y = height + dp(52);
+@@ -697,7 +697,7 @@ class ChatMessagePoll {
+                     ((SpannableStringBuilder) answerText).setSpan(new StrikethroughSpan(), 0, answerText.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                 }
+                 button.task = task;
+-                button.title = new StaticLayout(answerText, Theme.chat_audioPerformerPaint, maxWidth - dp(48 - 2), Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
++                button.title = new StaticLayout(desu.inugram.helpers.chat.ZalgoFilter.display(answerText), Theme.chat_audioPerformerPaint, maxWidth - dp(48 - 2), Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
+                 button.animatedEmoji = AnimatedEmojiSpan.update(AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, cell, false, button.animatedEmoji, button.title);
+                 button.y = height + dp(52);
+                 button.height = button.title.getHeight();
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ContextLinkCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ContextLinkCell.java
+index 0341c011f4..00da12daca 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ContextLinkCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ContextLinkCell.java
+@@ -217,7 +217,7 @@ public class ContextLinkCell extends FrameLayout implements DownloadController.F
+                 try {
+                     int width = (int) Math.ceil(Theme.chat_contextResult_titleTextPaint.measureText(inlineResult.title));
+                     CharSequence titleFinal = TextUtils.ellipsize(Emoji.replaceEmoji(inlineResult.title.replace('\n', ' '), Theme.chat_contextResult_titleTextPaint.getFontMetricsInt(), false), Theme.chat_contextResult_titleTextPaint, Math.min(width, maxWidth), TextUtils.TruncateAt.END);
+-                    titleLayout = new StaticLayout(titleFinal, Theme.chat_contextResult_titleTextPaint, maxWidth + AndroidUtilities.dp(4), Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
++                    titleLayout = new StaticLayout(desu.inugram.helpers.chat.ZalgoFilter.display(titleFinal), Theme.chat_contextResult_titleTextPaint, maxWidth + AndroidUtilities.dp(4), Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
+                 } catch (Exception e) {
+                     FileLog.e(e);
+                 }
+@@ -239,7 +239,7 @@ public class ContextLinkCell extends FrameLayout implements DownloadController.F
+                 try {
+                     int width = (int) Math.ceil(Theme.chat_contextResult_descriptionTextPaint.measureText(inlineResult.url));
+                     CharSequence linkFinal = TextUtils.ellipsize(inlineResult.url.replace('\n', ' '), Theme.chat_contextResult_descriptionTextPaint, Math.min(width, maxWidth), TextUtils.TruncateAt.MIDDLE);
+-                    linkLayout = new StaticLayout(linkFinal, Theme.chat_contextResult_descriptionTextPaint, maxWidth, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
++                    linkLayout = new StaticLayout(desu.inugram.helpers.chat.ZalgoFilter.display(linkFinal), Theme.chat_contextResult_descriptionTextPaint, maxWidth, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
+                 } catch (Exception e) {
+                     FileLog.e(e);
+                 }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 02ae339f6f..da956bb037 100644
+index 02ae339f6f..9fbc8e5bb1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -6291,7 +6291,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -2524,7 +2524,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+             if (nameString instanceof String) {
+                 nameString = ((String) nameString).replace('\n', ' ');
+             }
+-            CharSequence nameStringFinal = nameString;
++            CharSequence nameStringFinal = desu.inugram.helpers.chat.ZalgoFilter.display(nameString);
+             if (nameLayoutEllipsizeByGradient) {
+                 nameLayoutFits = nameStringFinal.length() == TextUtils.ellipsize(nameStringFinal, Theme.dialogs_namePaint[paintIndex], ellipsizeWidth, TextUtils.TruncateAt.END).length();
+                 ellipsizeWidth += dp(48);
+@@ -2900,6 +2900,8 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+         }
+ 
+         try {
++            messageString = desu.inugram.helpers.chat.ZalgoFilter.display(messageString);
++            messageNameString = desu.inugram.helpers.chat.ZalgoFilter.display(messageNameString);
+             CharSequence messageStringFinal;
+             // Removing links and bold spans to get rid of underlining and boldness
+             if (messageString instanceof Spannable) {
+@@ -6291,7 +6293,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                  }
              }
          } else if (message.messageOwner.message != null) {
@@ -95,3 +499,285 @@ index 02ae339f6f..da956bb037 100644
              if (message.hasHighlightedWords()) {
                  if (message.messageTrimmedToHighlight != null) {
                      mess = message.messageTrimmedToHighlight;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/HintDialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/HintDialogCell.java
+index 4b965aa5b5..252ea07b73 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/HintDialogCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/HintDialogCell.java
+@@ -89,7 +89,7 @@ public class HintDialogCell extends FrameLayout implements Theme.Colorable {
+             @Override
+             public void setText(CharSequence text, BufferType type) {
+                 text = Emoji.replaceEmoji(text, getPaint().getFontMetricsInt(), false);
+-                super.setText(text, type);
++                super.setText(desu.inugram.helpers.chat.ZalgoFilter.display(text), type);
+             }
+         };
+         NotificationCenter.listenEmojiLoading(nameTextView);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/MentionCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/MentionCell.java
+index 58ab2195c7..334e59d597 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/MentionCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/MentionCell.java
+@@ -64,7 +64,7 @@ public class MentionCell extends LinearLayout {
+             @Override
+             public void setText(CharSequence text, BufferType type) {
+                 text = Emoji.replaceEmoji(text, getPaint().getFontMetricsInt(), false);
+-                super.setText(text, type);
++                super.setText(desu.inugram.helpers.chat.ZalgoFilter.display(text), type);
+             }
+         };
+         NotificationCenter.listenEmojiLoading(nameTextView);
+@@ -260,7 +260,7 @@ public class MentionCell extends LinearLayout {
+             nameTextView.setText(command);
+         }
+ 
+-        usernameTextView.setText(Emoji.replaceEmoji(help, usernameTextView.getPaint().getFontMetricsInt(), false));
++        usernameTextView.setText(Emoji.replaceEmoji(desu.inugram.helpers.chat.ZalgoFilter.display(help), usernameTextView.getPaint().getFontMetricsInt(), false));
+     }
+ 
+     public void setIsDarkTheme(boolean isDarkTheme) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java
+index 1899af6adc..4a1093db11 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java
+@@ -674,7 +674,7 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
+         if (nameWidth < 0) {
+             nameWidth = 0;
+         }
+-        CharSequence nameStringFinal = TextUtils.ellipsize(nameString, currentNamePaint, nameWidth - dp(12), TextUtils.TruncateAt.END);
++        CharSequence nameStringFinal = TextUtils.ellipsize(desu.inugram.helpers.chat.ZalgoFilter.display(nameString), currentNamePaint, nameWidth - dp(12), TextUtils.TruncateAt.END);
+         if (nameStringFinal != null) {
+             nameStringFinal = Emoji.replaceEmoji(nameStringFinal, currentNamePaint.getFontMetricsInt(), false);
+         }
+@@ -760,7 +760,7 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
+         }
+ 
+         if (!TextUtils.isEmpty(statusString)) {
+-            CharSequence statusStringFinal = TextUtils.ellipsize(statusString, currentStatusPaint, statusWidth - dp(12), TextUtils.TruncateAt.END);
++            CharSequence statusStringFinal = TextUtils.ellipsize(desu.inugram.helpers.chat.ZalgoFilter.display(statusString), currentStatusPaint, statusWidth - dp(12), TextUtils.TruncateAt.END);
+             statusLayout = new StaticLayout(statusStringFinal, currentStatusPaint, statusWidth, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
+             nameTop = dp(9);
+             nameLockTop -= dp(10);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ShareDialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ShareDialogCell.java
+index a33287d85a..b396d437be 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ShareDialogCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ShareDialogCell.java
+@@ -139,7 +139,7 @@ public class ShareDialogCell extends FrameLayout implements NotificationCenter.N
+             @Override
+             public void setText(CharSequence text, BufferType type) {
+                 text = Emoji.replaceEmoji(text, getPaint().getFontMetricsInt(), false);
+-                super.setText(text, type);
++                super.setText(desu.inugram.helpers.chat.ZalgoFilter.display(text), type);
+             }
+         };
+         NotificationCenter.listenEmojiLoading(nameTextView);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedAudioCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedAudioCell.java
+index 3a3aeb99b0..3bafdd200f 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedAudioCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedAudioCell.java
+@@ -204,7 +204,7 @@ public class SharedAudioCell extends FrameLayout implements DownloadController.F
+             }
+             TextPaint titlePaintFinal = titlePaint != null ? titlePaint : Theme.chat_contextResult_titleTextPaint;
+             CharSequence titleFinal = TextUtils.ellipsize(title, titlePaintFinal, maxWidth - dateWidth, TextUtils.TruncateAt.END);
+-            titleLayout = new StaticLayout(titleFinal, titlePaintFinal, maxWidth + dp(4) - dateWidth, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
++            titleLayout = new StaticLayout(desu.inugram.helpers.chat.ZalgoFilter.display(titleFinal), titlePaintFinal, maxWidth + dp(4) - dateWidth, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
+             titleLayoutLeft = titleLayout.getLineCount() > 0 ? titleLayout.getLineLeft(0) : 0;
+             titleLayoutWidth = titleLayout.getLineCount() > 0 ? titleLayout.getLineWidth(0) : 0;
+             titleLayoutEmojis = AnimatedEmojiSpan.update(AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, this, titleLayoutEmojis, titleLayout);
+@@ -217,7 +217,7 @@ public class SharedAudioCell extends FrameLayout implements DownloadController.F
+             CharSequence sequence = AndroidUtilities.highlightText(caption, currentMessageObject.highlightedWords, resourcesProvider);
+             if (sequence != null) {
+                 sequence = TextUtils.ellipsize(AndroidUtilities.ellipsizeCenterEnd(sequence, currentMessageObject.highlightedWords.get(0), maxWidth, captionTextPaint, 130), captionTextPaint, maxWidth, TextUtils.TruncateAt.END);
+-                captionLayout = new StaticLayout(sequence, captionTextPaint, maxWidth + dp(4), Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
++                captionLayout = new StaticLayout(desu.inugram.helpers.chat.ZalgoFilter.display(sequence), captionTextPaint, maxWidth + dp(4), Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
+                 captionLayoutLeft = captionLayout.getLineCount() > 0 ? captionLayout.getLineLeft(0) : 0;
+                 captionLayoutWidth = captionLayout.getLineCount() > 0 ? captionLayout.getLineWidth(0) : 0;
+             }
+@@ -245,7 +245,7 @@ public class SharedAudioCell extends FrameLayout implements DownloadController.F
+                 }
+                 author = TextUtils.ellipsize(author, paint, maxWidth - paint.measureText(durationText), TextUtils.TruncateAt.END);
+                 author = SpannableStringBuilder.valueOf(author).append(durationText);
+-                descriptionLayout = new StaticLayout(author, paint, maxWidth + dp(4), Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
++                descriptionLayout = new StaticLayout(desu.inugram.helpers.chat.ZalgoFilter.display(author), paint, maxWidth + dp(4), Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
+             }
+             descriptionLayoutLeft = descriptionLayout.getLineCount() > 0 ? descriptionLayout.getLineLeft(0) : 0;
+             descriptionLayoutWidth = descriptionLayout.getLineCount() > 0 ? descriptionLayout.getLineWidth(0) : 0;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedDocumentCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedDocumentCell.java
+index 8281c8bec1..9aa4e1618b 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedDocumentCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedDocumentCell.java
+@@ -258,7 +258,7 @@ public class SharedDocumentCell extends FrameLayout implements Theme.Colorable,
+     }
+ 
+     public void setTextAndValueAndTypeAndThumb(String text, String value, String type, String thumb, int resId, boolean divider) {
+-        nameTextView.setText(text);
++        nameTextView.setText(desu.inugram.helpers.chat.ZalgoFilter.display(text));
+         dateTextView.setText(value);
+         if (type != null) {
+             extTextView.setVisibility(VISIBLE);
+@@ -336,7 +336,7 @@ public class SharedDocumentCell extends FrameLayout implements Theme.Colorable,
+         }
+ 
+         File file = new File(path);
+-        nameTextView.setText(file.getName());
++        nameTextView.setText(desu.inugram.helpers.chat.ZalgoFilter.display(file.getName()));
+         String type = FileLoader.getFileExtension(file);
+         extTextView.setVisibility(GONE);
+         StringBuilder builder = new StringBuilder();
+@@ -444,9 +444,9 @@ public class SharedDocumentCell extends FrameLayout implements Theme.Colorable,
+             }
+             CharSequence nameH = AndroidUtilities.highlightText(name, messageObject.highlightedWords, resourcesProvider);
+             if (nameH != null) {
+-                nameTextView.setText(nameH);
++                nameTextView.setText(desu.inugram.helpers.chat.ZalgoFilter.display(nameH));
+             } else {
+-                nameTextView.setText(name);
++                nameTextView.setText(desu.inugram.helpers.chat.ZalgoFilter.display(name));
+             }
+ 
+             placeholderImageView.setVisibility(VISIBLE);
+@@ -631,7 +631,7 @@ public class SharedDocumentCell extends FrameLayout implements Theme.Colorable,
+             int h = AndroidUtilities.dp(5 + 29) + nameTextView.getMeasuredHeight() + (needDivider ? 1 : 0);
+             if (caption != null && captionTextView != null && message.hasHighlightedWords()) {
+                 ignoreRequestLayout = true;
+-                captionTextView.setText(AndroidUtilities.ellipsizeCenterEnd(caption, message.highlightedWords.get(0), captionTextView.getMeasuredWidth(), captionTextView.getPaint(), 130));
++                captionTextView.setText(desu.inugram.helpers.chat.ZalgoFilter.display(AndroidUtilities.ellipsizeCenterEnd(caption, message.highlightedWords.get(0), captionTextView.getMeasuredWidth(), captionTextView.getPaint(), 130)));
+                 ignoreRequestLayout = false;
+ 
+                 h += captionTextView.getMeasuredHeight() + AndroidUtilities.dp(3);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedLinkCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedLinkCell.java
+index 8ca7175e33..2317cfd83d 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedLinkCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedLinkCell.java
+@@ -528,7 +528,7 @@ public class SharedLinkCell extends FrameLayout implements Theme.Colorable {
+             CharSequence sequence = AndroidUtilities.highlightText(caption, message.highlightedWords, null);
+             if (sequence != null) {
+                 sequence = TextUtils.ellipsize(AndroidUtilities.ellipsizeCenterEnd(sequence, message.highlightedWords.get(0), maxWidth, captionTextPaint, 130), captionTextPaint, maxWidth, TextUtils.TruncateAt.END);
+-                captionLayout = new StaticLayout(sequence, captionTextPaint, maxWidth + dp(4), Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
++                captionLayout = new StaticLayout(desu.inugram.helpers.chat.ZalgoFilter.display(sequence), captionTextPaint, maxWidth + dp(4), Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
+             }
+         }
+ 
+@@ -547,7 +547,7 @@ public class SharedLinkCell extends FrameLayout implements Theme.Colorable {
+                     CharSequence link = links.get(a);
+                     int width = (int) Math.ceil(descriptionTextPaint.measureText(link, 0, link.length()));
+                     CharSequence linkFinal = TextUtils.ellipsize(AndroidUtilities.replaceNewLines(SpannableStringBuilder.valueOf(link)), descriptionTextPaint, Math.min(width, maxWidth), TextUtils.TruncateAt.MIDDLE);
+-                    StaticLayout layout = new StaticLayout(linkFinal, descriptionTextPaint, maxWidth, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
++                    StaticLayout layout = new StaticLayout(desu.inugram.helpers.chat.ZalgoFilter.display(linkFinal), descriptionTextPaint, maxWidth, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
+                     linkY = description2Y;
+                     if (descriptionLayout2 != null && descriptionLayout2.getLineCount() != 0) {
+                         linkY += descriptionLayout2.getLineBottom(descriptionLayout2.getLineCount() - 1) + dp(5);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedTextView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedTextView.java
+index 7ebbcae67f..31483e8d6e 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedTextView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedTextView.java
+@@ -462,6 +462,7 @@ public class AnimatedTextView extends View {
+         }
+ 
+         public void setText(CharSequence text, boolean animated, boolean moveDown) {
++            text = desu.inugram.helpers.chat.ZalgoFilter.display(text);
+             if (this.currentText == null || text == null) {
+                 animated = false;
+             }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
+index 073101f348..8f7d1718de 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
+@@ -174,7 +174,7 @@ public class FilterTabsView extends FrameLayout {
+                 return false;
+             }
+             title = new SpannableStringBuilder(newTitle);
+-            title = Emoji.replaceEmoji(title, textPaint.getFontMetricsInt(), false);
++            title = Emoji.replaceEmoji(desu.inugram.helpers.chat.ZalgoFilter.display(title), textPaint.getFontMetricsInt(), false);
+ //            MessageObject.addEntitiesToText(title, newEntities, false, false, false, true);
+             title = MessageObject.replaceAnimatedEmoji(title, newEntities, textPaint.getFontMetricsInt());
+             this.noanimate = noanimate;
+@@ -1449,7 +1449,7 @@ public class FilterTabsView extends FrameLayout {
+ 
+     public CharSequence text(String t, ArrayList<TLRPC.MessageEntity> e)  {
+         CharSequence title = new SpannableStringBuilder(t);
+-        title = Emoji.replaceEmoji(title, textPaint.getFontMetricsInt(), false);
++        title = Emoji.replaceEmoji(desu.inugram.helpers.chat.ZalgoFilter.display(title), textPaint.getFontMetricsInt(), false);
+         title = MessageObject.replaceAnimatedEmoji(title, e, textPaint.getFontMetricsInt());
+         return title;
+     }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/LinkSpanDrawable.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/LinkSpanDrawable.java
+index ac85cf54d4..4d2946409b 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/LinkSpanDrawable.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/LinkSpanDrawable.java
+@@ -785,6 +785,7 @@ public class LinkSpanDrawable<S extends CharacterStyle> {
+ 
+         @Override
+         public void setText(CharSequence text, TextView.BufferType type) {
++            text = desu.inugram.helpers.chat.ZalgoFilter.display(text);
+             super.setText(text, type);
+             stack = AnimatedEmojiSpan.update(emojiCacheType(), this, stack, getLayout());
+         }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/StaticLayoutEx.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/StaticLayoutEx.java
+index 849f75b501..454499eae8 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/StaticLayoutEx.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/StaticLayoutEx.java
+@@ -34,6 +34,7 @@ public class StaticLayoutEx {
+ 
+     public static StaticLayout createStaticLayout2(CharSequence source, TextPaint paint, int width, Layout.Alignment align, float spacingmult, float spacingadd, boolean includepad, TextUtils.TruncateAt ellipsize, int ellipsisWidth, int maxLines) {
+         if (Build.VERSION.SDK_INT >= 23) {
++            source = desu.inugram.helpers.chat.ZalgoFilter.display(source);
+             StaticLayout.Builder builder = StaticLayout.Builder.obtain(source, 0, source.length(), paint, ellipsisWidth)
+                     .setAlignment(align)
+                     .setLineSpacing(spacingadd, spacingmult)
+@@ -55,6 +56,7 @@ public class StaticLayoutEx {
+ 
+     public static StaticLayout createStaticLayout(CharSequence source, TextPaint paint, int outerWidth, Layout.Alignment align, float spacingMult, float spacingAdd, boolean includePad, TextUtils.TruncateAt ellipsize, int ellipsisWidth, int maxLines, boolean canContainUrl) {
+         try {
++            source = desu.inugram.helpers.chat.ZalgoFilter.display(source);
+             if (maxLines == 1) {
+                 int index = TextUtils.indexOf(source, "\n") - 1;
+                 if (index > 0) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Text.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Text.java
+index 501d48447d..c0af618865 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Text.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Text.java
+@@ -97,6 +97,7 @@ public class Text {
+     }
+ 
+     public void setText(CharSequence text) {
++        text = desu.inugram.helpers.chat.ZalgoFilter.display(text);
+         if (maxLines > 1 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+             layout = StaticLayout.Builder.obtain(text, 0, text.length(), paint, (int) Math.max(maxWidth, 1)).setAlignment(align).setMaxLines(maxLines).setLineSpacing(lineSpacingAdd, 1.0f).build();
+         } else {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilersTextView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilersTextView.java
+index 4b4c6593dc..c0ca762356 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilersTextView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilersTextView.java
+@@ -218,7 +218,7 @@ public class SpoilersTextView extends TextView implements TextSelectionHelper.Si
+         revealPending = false;
+         revealInProgress = false;
+         isSpoilersRevealed = desu.inugram.InuConfig.SHOW_SPOILERS_DIRECTLY.getValue();
+-        super.setText(text, type);
++        super.setText(desu.inugram.helpers.chat.ZalgoFilter.display(text), type);
+     }
+ 
+     public void setUseAlphaForEmoji(boolean useAlphaForEmoji) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
+index 4062f05355..15b615fc78 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
+@@ -846,7 +846,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+         final TextView textView = new TextView(getContext());
+         textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
+         ThemeBind.textColor(textView, Theme.key_dialogTextBlack, getResourceProvider());
+-        textView.setText(Emoji.replaceEmoji(UserObject.getUserName(user), textView.getPaint().getFontMetricsInt(), false));
++        textView.setText(Emoji.replaceEmoji(desu.inugram.helpers.chat.ZalgoFilter.display(UserObject.getUserName(user)), textView.getPaint().getFontMetricsInt(), false));
+         textView.setMaxLines(2);
+         textView.setEllipsize(TextUtils.TruncateAt.END);
+         NotificationCenter.listenEmojiLoading(textView);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryCaptionView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryCaptionView.java
+index 554741a9d6..90063f4985 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryCaptionView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryCaptionView.java
+@@ -1383,6 +1383,7 @@ public class StoryCaptionView extends NestedScrollView implements ItemOptions.Sc
+             if (text == null) {
+                 text = "";
+             }
++            text = desu.inugram.helpers.chat.ZalgoFilter.display(text);
+             if (MediaDataController.stringsEqual(state[0].text, text) && state[0].topPanel == panel && state[0].bottomPanel == panel2) {
+                 state[0].translating = translating;
+                 invalidate();

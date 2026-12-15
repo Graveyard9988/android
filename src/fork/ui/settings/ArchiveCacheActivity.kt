@@ -1,6 +1,5 @@
 package desu.inugram.ui.settings
 
-import desu.inugram.helpers.archive.ArchiveStore
 import android.content.Context
 import android.text.TextUtils
 import android.text.format.DateFormat
@@ -12,9 +11,10 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import desu.inugram.helpers.InuDatabaseHelper
 import desu.inugram.helpers.archive.ArchiveCache
 import desu.inugram.helpers.archive.ArchiveChatHistory
+import desu.inugram.helpers.archive.ArchiveStore
+import desu.inugram.helpers.archive.ArchiveStore.DialogSummary
 import desu.inugram.helpers.security.ArchiveExportHelper
 import desu.inugram.ui.ChipsRow
 import java.text.SimpleDateFormat
@@ -42,15 +42,15 @@ class ArchiveCacheActivity(
 ) : BaseFragment() {
     private class Merged(
         val dialogId: Long,
-        val deleted: InuDatabaseHelper.DialogCacheStat?,
-        val edited: InuDatabaseHelper.DialogCacheStat?,
+        val deleted: DialogSummary?,
+        val edited: DialogSummary?,
     ) {
-        fun stat(tab: Int): InuDatabaseHelper.DialogCacheStat? = when (tab) {
+        val latest = if (deleted == null || edited != null && edited.lastDate > deleted.lastDate) edited else deleted
+
+        fun stat(tab: Int): DialogSummary? = when (tab) {
             TAB_DELETED -> deleted
             TAB_EDITED -> edited
-            else -> if (deleted != null && edited != null) {
-                if (deleted.lastDate >= edited.lastDate) deleted else edited
-            } else deleted ?: edited
+            else -> latest
         }
 
         fun count(tab: Int): Int = when (tab) {
@@ -60,8 +60,29 @@ class ArchiveCacheActivity(
         }
     }
 
-    private var all = emptyList<Merged>()
-    private var stats = emptyList<Merged>()
+    private class TabData(val rows: List<Merged>) {
+        val ids: Set<Long> = rows.mapTo(LinkedHashSet(rows.size)) { it.dialogId }
+    }
+
+    private class Snapshot(
+        val all: TabData,
+        val deleted: TabData,
+        val edited: TabData,
+        val allCount: Int,
+        val deletedCount: Int,
+        val editedCount: Int,
+    ) {
+        fun forTab(tab: Int): TabData = when (tab) {
+            TAB_DELETED -> deleted
+            TAB_EDITED -> edited
+            else -> all
+        }
+    }
+
+    private val emptyTab = TabData(emptyList())
+    private var snapshot = Snapshot(emptyTab, emptyTab, emptyTab, 0, 0, 0)
+    private val stats: List<Merged> get() = snapshot.forTab(tab).rows
+    private var refreshGeneration = 0
     private var chips: ChipsRow? = null
     private var loading = true
     private var clearing = false
@@ -80,12 +101,11 @@ class ArchiveCacheActivity(
     )
 
     private fun applyTab() {
-        stats = all.filter { it.count(tab) > 0 }
         chips?.bind(
             listOf(
-                "${LocaleController.getString(R.string.InuArchiveAll)} (${all.size})",
-                "${LocaleController.getString(R.string.InuCacheDeletedCategory)} (${all.count { it.deleted != null }})",
-                "${LocaleController.getString(R.string.InuCacheEditsCategory)} (${all.count { it.edited != null }})",
+                "${LocaleController.getString(R.string.InuArchiveAll)} (${snapshot.allCount})",
+                "${LocaleController.getString(R.string.InuCacheDeletedCategory)} (${snapshot.deletedCount})",
+                "${LocaleController.getString(R.string.InuCacheEditsCategory)} (${snapshot.editedCount})",
             ),
             tab,
         ) {
@@ -106,6 +126,11 @@ class ArchiveCacheActivity(
     override fun onResume() {
         super.onResume()
         refreshStats()
+    }
+
+    override fun onFragmentDestroy() {
+        refreshGeneration++
+        super.onFragmentDestroy()
     }
 
     override fun createView(context: Context): View {
@@ -185,32 +210,51 @@ class ArchiveCacheActivity(
     }
 
     private fun refreshStats() {
+        val generation = ++refreshGeneration
         loading = true
         refreshRows()
         val storage = MessagesStorage.getInstance(currentAccount)
         storage.storageQueue.postRunnable {
             val result = runCatching {
                 val db = checkNotNull(storage.database)
-                ArchiveStore.getDeletedMessagesStats(db, false) to ArchiveStore.getDeletedMessagesStats(db, true)
+                buildSnapshot(ArchiveStore.dialogs(db, edited = false), ArchiveStore.dialogs(db, edited = true))
             }
             AndroidUtilities.runOnUIThread {
-                if (isFinished) return@runOnUIThread
-                result.onSuccess { (deleted, edits) ->
-                    val deletedById = deleted.associateBy { it.dialogId }
-                    val editedById = edits.associateBy { it.dialogId }
-                    all = (deletedById.keys + editedById.keys)
-                        .map { Merged(it, deletedById[it], editedById[it]) }
-                        .sortedByDescending { it.stat(TAB_ALL)?.lastDate ?: 0L }
+                if (isFinished || generation != refreshGeneration) return@runOnUIThread
+                result.onSuccess {
+                    snapshot = it
                     applyTab()
                 }.onFailure {
                     BulletinFactory.of(this).createErrorBulletin(LocaleController.getString(R.string.ErrorOccurred))
                         .show()
                 }
-                selected.retainAll(stats.map { it.dialogId }.toSet())
+                if (selected.isNotEmpty()) selected.retainAll(snapshot.forTab(tab).ids)
                 loading = false
                 refreshRows()
             }
         }
+    }
+
+    private fun buildSnapshot(
+        deleted: List<DialogSummary>,
+        edited: List<DialogSummary>,
+    ): Snapshot {
+        val deletedById = deleted.associateBy { it.dialogId }
+        val editedById = edited.associateBy { it.dialogId }
+        val merged = ArrayList<Merged>(deletedById.size + editedById.size)
+        for ((id, stat) in deletedById) merged.add(Merged(id, stat, editedById[id]))
+        for ((id, stat) in editedById) {
+            if (id !in deletedById) merged.add(Merged(id, null, stat))
+        }
+        merged.sortByDescending { it.latest?.lastDate ?: 0L }
+        return Snapshot(
+            TabData(merged.filter { it.count(TAB_ALL) > 0 }),
+            TabData(merged.filter { it.count(TAB_DELETED) > 0 }),
+            TabData(merged.filter { it.count(TAB_EDITED) > 0 }),
+            merged.size,
+            deletedById.size,
+            editedById.size,
+        )
     }
 
     private fun refreshRows() {
@@ -247,7 +291,7 @@ class ArchiveCacheActivity(
         } else {
             selecting = true
             selected.clear()
-            selected.addAll(stats.map { it.dialogId })
+            selected.addAll(snapshot.forTab(tab).ids)
             refreshRows()
         }
     }
@@ -260,7 +304,7 @@ class ArchiveCacheActivity(
 
     private fun confirmClear() {
         if (clearing || stats.isEmpty()) return
-        val ids = if (selecting) selected.toList() else stats.map { it.dialogId }
+        val ids = if (selecting) selected.toList() else snapshot.forTab(tab).ids.toList()
         if (ids.isEmpty()) return
         val activity = parentActivity ?: return
         showDialog(
@@ -300,7 +344,7 @@ class ArchiveCacheActivity(
         }
     }
 
-    private fun previewText(stat: InuDatabaseHelper.DialogCacheStat, edited: Boolean): CharSequence {
+    private fun previewText(stat: DialogSummary, edited: Boolean): CharSequence {
         val body = stat.preview
         if (body.isEmpty() || edited) return body
         val chat = if (stat.dialogId < 0) messagesController.getChat(-stat.dialogId) else null

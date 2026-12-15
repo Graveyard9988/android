@@ -29,11 +29,13 @@ object DialogsM3SectionsHelper {
     @JvmStatic
     fun isEnabled(): Boolean = InuConfig.DIALOGS_M3_SECTIONS.value
 
-    private fun sideMarginDp(collapsed: Boolean = false): Float = when {
-        collapsed -> 0f
-        InuConfig.DIALOGS_M3_MARGIN.value == 0 -> 0f
-        InuConfig.DIALOGS_M3_MARGIN.value == 2 -> 14f
-        else -> 8f
+    private fun sideMarginDp(collapsed: Boolean): Float {
+        if (collapsed) return 0f
+        return when (InuConfig.DIALOGS_M3_MARGIN.value) {
+            0 -> 0f
+            2 -> 14f
+            else -> 8f
+        }
     }
 
     private fun sectionOf(adapter: DialogsAdapter, i: Int): Int {
@@ -58,26 +60,16 @@ object DialogsM3SectionsHelper {
     @JvmStatic
     fun cardBackground(first: Boolean, last: Boolean): InsetDrawable {
         val gap = AndroidUtilities.dp(GAP_DP)
-        val card = GradientDrawable().apply {
+        val top = AndroidUtilities.dp(if (first) OUTER_DP else INNER_DP).toFloat()
+        val bottom = AndroidUtilities.dp(if (last) OUTER_DP else INNER_DP).toFloat()
+        fun layer(color: Int) = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
-            setColor(Theme.getColor(Theme.key_windowBackgroundWhite))
-            cornerRadii = radii(first, last)
+            setColor(color)
+            cornerRadii = floatArrayOf(top, top, top, top, bottom, bottom, bottom, bottom)
         }
-        val mask = GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            setColor(-1)
-            cornerRadii = radii(first, last)
-        }
-        val ripple = RippleDrawable(ColorStateList.valueOf(Theme.getColor(Theme.key_listSelector)), card, mask)
+        val card = layer(Theme.getColor(Theme.key_windowBackgroundWhite))
+        val ripple = RippleDrawable(ColorStateList.valueOf(Theme.getColor(Theme.key_listSelector)), card, layer(-1))
         return InsetDrawable(ripple, 0, if (first) gap * 3 else gap, 0, if (last) gap * 3 else 0)
-    }
-
-    private fun radii(first: Boolean, last: Boolean): FloatArray {
-        val o = AndroidUtilities.dp(OUTER_DP).toFloat()
-        val n = AndroidUtilities.dp(INNER_DP).toFloat()
-        val t = if (first) o else n
-        val b = if (last) o else n
-        return floatArrayOf(t, t, t, t, b, b, b, b)
     }
 
     internal fun appearanceKey(first: Boolean, last: Boolean): Int {
@@ -95,7 +87,10 @@ object DialogsM3SectionsHelper {
         val sec = sectionOf(adapter, position)
         val first = sectionOf(adapter, position - 1) != sec
         val last = sectionOf(adapter, position + 1) != sec
-        val code = appearanceKey(first, last)
+        applyStyle(view, first, last, appearanceKey(first, last))
+    }
+
+    private fun applyStyle(view: DialogCell, first: Boolean, last: Boolean, code: Int) {
         if (applied[view] != code || view.background !is InsetDrawable) {
             applied[view] = code
             view.background = cardBackground(first, last)
@@ -134,13 +129,22 @@ object DialogsM3SectionsHelper {
                 if (!isEnabled()) return
                 c.drawColor(Theme.getColor(Theme.key_windowBackgroundGray))
                 val adapter = parent.adapter as? DialogsAdapter ?: return
+                var nextPosition = -1
+                var nextSection = -1
+                var previousWasLast = false
                 for (i in 0 until parent.childCount) {
                     val child = parent.getChildAt(i) as? DialogCell ?: continue
                     val pos = parent.getChildAdapterPosition(child)
                     if (pos < 0) continue
-                    val sec = sectionOf(adapter, pos)
-                    val code = appearanceKey(sectionOf(adapter, pos - 1) != sec, sectionOf(adapter, pos + 1) != sec)
-                    if (applied[child] != code) style(child, pos, adapter)
+                    val adjacent = pos == nextPosition
+                    val section = if (adjacent) nextSection else sectionOf(adapter, pos)
+                    val first = if (adjacent) previousWasLast else sectionOf(adapter, pos - 1) != section
+                    nextPosition = pos + 1
+                    nextSection = sectionOf(adapter, nextPosition)
+                    val last = nextSection != section
+                    previousWasLast = last
+                    val code = appearanceKey(first, last)
+                    if (applied[child] != code) applyStyle(child, first, last, code)
                 }
             }
         })

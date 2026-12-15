@@ -2,7 +2,6 @@ package desu.inugram.helpers.update
 
 import android.os.Build
 import desu.inugram.InuConfig
-import desu.inugram.helpers.Http
 import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.security.ParanoiaHelper
 import org.telegram.messenger.AndroidUtilities
@@ -29,7 +28,6 @@ import kotlin.math.min
 
 object UpdateHelper {
     const val USERNAME = "entinyGramCI"
-    private const val CHANGELOG_URL = "https://raw.githubusercontent.com/entinyGram/android/main/changelogs/"
     private const val CHECK_INTERVAL_MS = 4L * 60 * 60 * 1000
     private const val INFLIGHT_TIMEOUT_MS = 60L * 1000
     private const val RESOLVE_BACKOFF_MS = 30L * 60 * 1000
@@ -48,14 +46,16 @@ object UpdateHelper {
         )
     }
 
+    private val commitSuffix = Regex("-([0-9a-f]{7})$")
+
     @JvmStatic
     val stockVersionName by lazy {
-        packageInfo.versionName?.replace(Regex("-[0-9a-f]{7}$"), "") ?: ""
+        packageInfo.versionName?.replace(commitSuffix, "") ?: ""
     }
 
     @JvmStatic
     val commitSha: String? by lazy {
-        Regex("-([0-9a-f]{7})$").find(packageInfo.versionName ?: "")?.groupValues?.get(1)
+        commitSuffix.find(packageInfo.versionName ?: "")?.groupValues?.get(1)
     }
 
     fun getVersionInfoString(): String {
@@ -154,6 +154,8 @@ object UpdateHelper {
         if (pendingVer <= currentVersionCode()) clearPending()
     }
 
+    private fun isInvalidPeer(peerId: Long?): Boolean = peerId == null || peerId == 0L || peerId == Long.MAX_VALUE
+
     fun startDownload(account: Int) {
         val update = SharedConfig.pendingAppUpdate ?: return
         val doc = update.document ?: return
@@ -177,11 +179,11 @@ object UpdateHelper {
         mc.userNameResolver.resolve(USERNAME) { peerId ->
             AndroidUtilities.runOnUIThread {
                 if (!isPendingStart) return@runOnUIThread
-                if (peerId == null || peerId == 0L || peerId == Long.MAX_VALUE) {
+                if (isInvalidPeer(peerId)) {
                     stopPendingStart()
                     return@runOnUIThread
                 }
-                resolvedChannelId = -peerId
+                resolvedChannelId = -peerId!!
                 val req = TLRPC.TL_channels_getMessages().apply {
                     channel = mc.getInputChannel(-peerId)
                     id.add(messageId)
@@ -307,13 +309,13 @@ object UpdateHelper {
         inflight = true
         inflightSince = now
         MessagesController.getInstance(account).userNameResolver.resolve(USERNAME) { peerId ->
-            if (peerId == null || peerId == 0L || peerId == Long.MAX_VALUE) {
+            if (isInvalidPeer(peerId)) {
                 lastResolveFailureMs = System.currentTimeMillis()
                 finish(callback, CheckResult.Error("resolve failed"))
                 return@resolve
             }
             lastResolveFailureMs = 0L
-            resolvedChannelId = -peerId
+            resolvedChannelId = -peerId!!
             performSearch(account, peerId, callback)
         }
     }
@@ -321,7 +323,7 @@ object UpdateHelper {
     data class VariantApk(val message: TLRPC.Message, val document: TLRPC.Document)
 
     fun findOtherVariant(account: Int, callback: (VariantApk?) -> Unit) {
-        if (BuildConfig.INU_BUILD_TYPE == "debug" || !UserConfig.getInstance(account).isClientActivated) {
+        if (BuildConfig.INU_EXTERNAL_ENGINES || BuildConfig.INU_BUILD_TYPE == "debug" || !UserConfig.getInstance(account).isClientActivated) {
             callback(null)
             return
         }
@@ -390,7 +392,7 @@ object UpdateHelper {
         account: Int,
         peerId: Long,
         tag: String,
-        plugins: Boolean = !BuildConfig.INU_PLUGINLESS,
+        plugins: Boolean = !BuildConfig.INU_PLUGINLESS && !BuildConfig.INU_EXTERNAL_ENGINES,
         abi: String = "arm64",
         callback: (List<TLRPC.Message>, String?) -> Unit,
     ) {
@@ -490,32 +492,21 @@ object UpdateHelper {
         val (msg, info) = match
         val isBeta = isBetaPost(msg)
         val updateObj = applyUpdate(msg, info, currentVerCode, isBeta)
-        if (!isBeta && !hasOwnChangelog(msg, updateObj)) {
-            fetchChangelog(info, updateObj) {
-                finish(callback, CheckResult.Updated(updateObj))
-            }
-        } else {
-            finish(callback, CheckResult.Updated(updateObj))
-        }
+        withChangelog(msg, info, updateObj, isBeta) { finish(callback, CheckResult.Updated(updateObj)) }
     }
 
     @JvmStatic
     fun onNewMessage(msg: TLRPC.Message) {
-        if (!InuConfig.UPDATES_ENABLED.value) return
-        if (BuildConfig.INU_BUILD_TYPE == "debug") return
-        val channelId = resolvedChannelId
-        if (channelId == null) {
-            check(null)
-            return
-        }
+        if (!InuConfig.UPDATES_ENABLED.value || BuildConfig.INU_BUILD_TYPE == "debug") return
+        val channelId = resolvedChannelId ?: run { check(null); return }
         if (msg.peer_id?.channel_id != channelId) return
         if (msg.rich_message != null) {
             val account = UserConfig.selectedAccount
             AndroidUtilities.runOnUIThread {
                 if (msg.rich_message?.part == true) {
-                    loadRichMessage(account, msg.id) { full -> if (full != null) onNewRichMessage(full) }
+                    loadRichMessage(account, msg.id) { full -> if (full != null) handleLiveCandidate(full, postTags(full)) }
                 } else {
-                    onNewRichMessage(msg)
+                    handleLiveCandidate(msg, postTags(msg))
                 }
             }
             return
@@ -531,9 +522,7 @@ object UpdateHelper {
                     targetMsg = prevApk
                 }
             } else {
-                if (extractApkInfo(msg) != null) {
-                    lastAlbumApkMsg = msg
-                }
+                if (extractApkInfo(msg) != null) lastAlbumApkMsg = msg
                 val cached = lastAlbumCaption
                 if (cached != null && cached.groupedId == msg.grouped_id) {
                     msg.message = cached.message
@@ -542,20 +531,10 @@ object UpdateHelper {
             }
         }
         val text = targetMsg.message ?: return
-        val isBeta = text.contains("#prerelease")
-        if (isBeta) {
-            if (!InuConfig.UPDATES_INCLUDE_BETA.value) return
-        } else if (!text.contains("#release")) {
-            return
-        }
-        val info = extractApkInfo(targetMsg) ?: return
-        val currentVerCode = currentVersionCode()
-        if (info.verCode <= currentVerCode) return
-        AndroidUtilities.runOnUIThread { publishLiveUpdate(targetMsg, info, currentVerCode, isBeta) }
+        handleLiveCandidate(targetMsg, text, postToUi = true)
     }
 
-    private fun onNewRichMessage(msg: TLRPC.Message) {
-        val tags = postTags(msg)
+    private fun handleLiveCandidate(msg: TLRPC.Message, tags: String, postToUi: Boolean = false) {
         val isBeta = tags.contains("#prerelease")
         if (isBeta) {
             if (!InuConfig.UPDATES_INCLUDE_BETA.value) return
@@ -565,20 +544,27 @@ object UpdateHelper {
         val info = extractApkInfo(msg) ?: return
         val currentVerCode = currentVersionCode()
         if (info.verCode <= currentVerCode) return
-        publishLiveUpdate(msg, info, currentVerCode, isBeta)
+        if (postToUi) AndroidUtilities.runOnUIThread { publishLiveUpdate(msg, info, currentVerCode, isBeta) }
+        else publishLiveUpdate(msg, info, currentVerCode, isBeta)
     }
 
     private fun publishLiveUpdate(msg: TLRPC.Message, info: ApkInfo, currentVerCode: Int, isBeta: Boolean) {
         val updateObj = applyUpdate(msg, info, currentVerCode, isBeta)
-        if (!isBeta && !hasOwnChangelog(msg, updateObj)) {
-            fetchChangelog(info, updateObj) {
-                revealPendingUpdate()
-                InuConfig.UPDATE_LAST_CHECK_MS.value = System.currentTimeMillis()
-            }
-        } else {
+        withChangelog(msg, info, updateObj, isBeta) {
             revealPendingUpdate()
             InuConfig.UPDATE_LAST_CHECK_MS.value = System.currentTimeMillis()
         }
+    }
+
+    private fun withChangelog(
+        msg: TLRPC.Message,
+        info: ApkInfo,
+        updateObj: TLRPC.TL_help_appUpdate,
+        isBeta: Boolean,
+        onDone: () -> Unit,
+    ) {
+        if (!isBeta && !hasOwnChangelog(msg, updateObj)) fetchChangelog(info, updateObj, onDone)
+        else onDone()
     }
 
     private fun hasOwnChangelog(msg: TLRPC.Message, updateObj: TLRPC.TL_help_appUpdate): Boolean =
@@ -639,17 +625,9 @@ object UpdateHelper {
         return updateObj
     }
 
-    // the versionCode is YYYYMMDD * 100 + counter * 10, so the day's changelog file is changelogs/<YYYYMMDD>.md
     private fun fetchChangelog(info: ApkInfo, updateObj: TLRPC.TL_help_appUpdate, onDone: () -> Unit) {
         Utilities.globalQueue.postRunnable {
-            var fetchedText: String? = null
-            try {
-                val response = Http.request("$CHANGELOG_URL${info.verCode / 100}.md", connectTimeout = 3500, readTimeout = 3500)
-                if (response.code == 200) {
-                    fetchedText = parseChangelog(response.body)
-                }
-            } catch (_: Throwable) {
-            }
+            val fetchedText = runCatching { ReleaseNotes.fetchForUpdate(info.appVerName, info.verCode) }.getOrNull()
             AndroidUtilities.runOnUIThread {
                 if (!fetchedText.isNullOrEmpty()) {
                     updateObj.text = fetchedText
@@ -658,36 +636,6 @@ object UpdateHelper {
                     pendingBetaUpdate = BetaUpdate(info.appVerName, info.verCode, updateObj.text)
                 }
                 onDone()
-            }
-        }
-    }
-
-    private val CHANGELOG_COMMENT = Regex("""<!--[\s\S]*?-->""")
-    private val CHANGELOG_SECTION = Regex("""^##\s+(uk|en)\s*$""", RegexOption.IGNORE_CASE)
-    private val CHANGELOG_BULLET = Regex("""^\s*[-*•–]\s+(.*\S)\s*$""")
-    private val CHANGELOG_LINK = Regex("""\[([^\]]+)]\([^)]*\)""")
-
-    // `## uk` and `## en` bullet lists; a [label](url) link keeps only its label
-    private fun parseChangelog(raw: String): String? {
-        val sections = mapOf("uk" to mutableListOf<String>(), "en" to mutableListOf<String>())
-        var current: MutableList<String>? = null
-        for (line in raw.replace(CHANGELOG_COMMENT, "").lines()) {
-            val section = CHANGELOG_SECTION.find(line)
-            if (section != null) {
-                current = sections[section.groupValues[1].lowercase()]
-                continue
-            }
-            val bullet = CHANGELOG_BULLET.find(line)?.groupValues?.get(1) ?: continue
-            current?.add("• " + bullet.replace(CHANGELOG_LINK, "\$1"))
-        }
-        val uk = sections.getValue("uk")
-        val en = sections.getValue("en")
-        if (uk.isEmpty() && en.isEmpty()) return null
-        return buildString {
-            if (uk.isNotEmpty()) append("🇺🇦 UK:\n").append(uk.joinToString("\n"))
-            if (en.isNotEmpty()) {
-                if (isNotEmpty()) append("\n\n")
-                append("🇺🇸 EN:\n").append(en.joinToString("\n"))
             }
         }
     }
@@ -792,7 +740,7 @@ object UpdateHelper {
 
     private fun extractApkInfo(
         msg: TLRPC.Message,
-        plugins: Boolean = !BuildConfig.INU_PLUGINLESS,
+        plugins: Boolean = !BuildConfig.INU_PLUGINLESS && !BuildConfig.INU_EXTERNAL_ENGINES,
         abi: String = "arm64",
     ): ApkInfo? {
         val apkName = apkNames.getValue(plugins)

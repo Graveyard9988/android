@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 16f898cafe..aa8ad85590 100644
+index 26017def2c..0437a438d5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -24458,10 +24458,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -24459,10 +24459,12 @@ public class ChatActivity extends BaseFragment implements
              ArrayList<Integer> sentMessages = null;
              if (args.length > 6) sentMessages = (ArrayList<Integer>) args[6];
              boolean movedToScheduled = args.length > 4 && (boolean) args[4] || sentMessages != null && !sentMessages.isEmpty();
@@ -19,7 +19,7 @@ index 16f898cafe..aa8ad85590 100644
                  });
                  if (inuKeptIds != null) {
                      markAsDeletedMessages = inuKeptIds;
-@@ -28742,18 +28744,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -28743,18 +28745,8 @@ public class ChatActivity extends BaseFragment implements
          ArrayList<Integer> removedIndexes = new ArrayList<>();
          ArrayList<Integer> thanosMessagesIndexes = new ArrayList<>();
          final int currentTime = getConnectionsManager().getCurrentTime();
@@ -40,7 +40,7 @@ index 16f898cafe..aa8ad85590 100644
          if (replyingMessageObject != null && markAsDeletedMessages.contains(replyingMessageObject.getId())) {
              replyingMessageObject = null;
              replyingQuote = null;
-@@ -29094,6 +29086,14 @@ public class ChatActivity extends BaseFragment implements
+@@ -29095,6 +29087,14 @@ public class ChatActivity extends BaseFragment implements
          }
      }
  

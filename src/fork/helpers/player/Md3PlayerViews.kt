@@ -14,7 +14,6 @@ import android.os.SystemClock
 import android.text.TextPaint
 import android.text.TextUtils
 import android.util.TypedValue
-import desu.inugram.helpers.vibration.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.SoundEffectConstants
 import android.view.View
@@ -22,6 +21,7 @@ import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.PathParser
+import desu.inugram.helpers.vibration.HapticFeedbackConstants
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.LiteMode
@@ -42,6 +42,7 @@ private fun dpf(value: Float): Float = AndroidUtilities.dpf2(value)
 internal fun clamp01(v: Float): Float = max(0f, min(1f, v))
 
 private const val TAU = (PI * 2).toFloat()
+private const val DEG_TO_RAD = (PI / 180.0).toFloat()
 
 class Md3Spring(value: Float, private val stiffness: Float, dampingRatio: Float, private val epsilon: Float) {
     private val damping = 2f * dampingRatio * sqrt(stiffness)
@@ -53,6 +54,10 @@ class Md3Spring(value: Float, private val stiffness: Float, dampingRatio: Float,
         value = v
         target = v
         velocity = 0f
+    }
+
+    fun set(v: Float, animated: Boolean) {
+        if (animated) target = v else snap(v)
     }
 
     fun settled(): Boolean = abs(value - target) < epsilon && abs(velocity) < epsilon * 10f
@@ -77,6 +82,42 @@ class Md3Spring(value: Float, private val stiffness: Float, dampingRatio: Float,
             return false
         }
         return true
+    }
+}
+
+private class Md3WaveState(private val maxAmplitude: Float, private val settleEpsilon: Float) {
+    var amplitude = 0f
+        private set
+    var phase = 0f
+        private set
+    private var lastFrame = 0L
+    private var targetAmp = 0f
+
+    fun resetClock() {
+        lastFrame = 0L
+    }
+
+    fun step(playing: Boolean): Float {
+        val now = SystemClock.elapsedRealtime()
+        val dt = if (lastFrame == 0L) 0.016f else min(0.05f, (now - lastFrame) / 1000f)
+        lastFrame = now
+        targetAmp = if (playing && !LiteMode.isPowerSaverApplied()) maxAmplitude else 0f
+        amplitude += (targetAmp - amplitude) * (1f - 0.85.pow((dt / 0.04f).toDouble()).toFloat())
+        if (abs(amplitude - targetAmp) < settleEpsilon) amplitude = targetAmp
+        if (amplitude > 0f) phase = (phase + 6f * dt) % TAU
+        return dt
+    }
+
+    fun schedule(view: View, waveFrame: Runnable, forceHighRate: Boolean) {
+        view.removeCallbacks(waveFrame)
+        if (forceHighRate || targetAmp != amplitude) {
+            view.postInvalidateOnAnimation()
+        } else if (amplitude > 0f && view.isShown) {
+            // entiny: steady wave runs at ~30 fps and pauses when scrolled off-screen; onDraw resumes it
+            view.postDelayed(waveFrame, 33)
+        } else {
+            lastFrame = 0L
+        }
     }
 }
 
@@ -108,6 +149,19 @@ class Md3PlayerIcon(stroke: String?, fill: String?, sizeDp: Float) : Drawable() 
         }
     }
 
+    internal fun drawCentered(canvas: Canvas, cx: Float, cy: Float, color: Int, alpha: Float, scale: Float) {
+        val a = clamp01(alpha)
+        if (a <= 0f) return
+        val half = size / 2f
+        setColor(color)
+        setAlpha((255 * a).toInt())
+        setBounds((cx - half).toInt(), (cy - half).toInt(), (cx + half).toInt(), (cy + half).toInt())
+        canvas.save()
+        canvas.scale(scale, scale, cx, cy)
+        draw(canvas)
+        canvas.restore()
+    }
+
     override fun draw(canvas: Canvas) {
         val b = bounds
         canvas.save()
@@ -124,9 +178,11 @@ class Md3PlayerIcon(stroke: String?, fill: String?, sizeDp: Float) : Drawable() 
 
     override fun setAlpha(alpha: Int) {
         val a = max(0, min(255, alpha))
-        strokePaint.alpha = a
-        fillPaint.alpha = a
-        invalidateSelf()
+        if (strokePaint.alpha != a || fillPaint.alpha != a) {
+            strokePaint.alpha = a
+            fillPaint.alpha = a
+            invalidateSelf()
+        }
     }
 
     override fun setColorFilter(colorFilter: ColorFilter?) {
@@ -173,7 +229,7 @@ class Md3PlayerIcon(stroke: String?, fill: String?, sizeDp: Float) : Drawable() 
     }
 }
 
-class Md3MorphButton(context: Context, private var icon: Md3PlayerIcon?) : View(context) {
+class Md3MorphButton(context: Context, private val icon: Md3PlayerIcon?) : View(context) {
     fun interface PressListener {
         fun onPressChanged(button: Md3MorphButton, pressed: Boolean)
     }
@@ -199,6 +255,9 @@ class Md3MorphButton(context: Context, private var icon: Md3PlayerIcon?) : View(
     private val rect = RectF()
     private val path = Path()
     private val radii = FloatArray(8)
+    private val labelGap = dp(8f).toFloat()
+    private val badgeRadius = dp(7.5f).toFloat()
+    private val badgeOffset = dp(3f) + badgeRadius
     private var altIcon: Md3PlayerIcon? = null
     private var text: String? = null
     private var badgeText: String? = null
@@ -216,11 +275,6 @@ class Md3MorphButton(context: Context, private var icon: Md3PlayerIcon?) : View(
     init {
         isClickable = true
         isFocusable = true
-    }
-
-    fun setIcon(value: Md3PlayerIcon?) {
-        icon = value
-        invalidate()
     }
 
     fun setAltIcon(value: Md3PlayerIcon?) {
@@ -250,34 +304,26 @@ class Md3MorphButton(context: Context, private var icon: Md3PlayerIcon?) : View(
     }
 
     fun setRadius(left: Float, right: Float, animated: Boolean) {
-        if (animated) {
-            radiusLeft.target = left
-            radiusRight.target = right
-        } else {
-            radiusLeft.snap(left)
-            radiusRight.snap(right)
-        }
+        radiusLeft.set(left, animated)
+        radiusRight.set(right, animated)
         invalidate()
     }
 
     fun setRadius(r: Float, animated: Boolean) = setRadius(r, r, animated)
 
     fun setAlt(value: Boolean, animated: Boolean) {
-        val t = if (value) 1f else 0f
-        if (animated) alt.target = t else alt.snap(t)
+        alt.set(if (value) 1f else 0f, animated)
         invalidate()
     }
 
     fun setActive(value: Boolean, animated: Boolean) {
-        val t = if (value) 1f else 0f
-        if (animated) active.target = t else active.snap(t)
+        active.set(if (value) 1f else 0f, animated)
         invalidate()
     }
 
     fun setBadge(value: String?, animated: Boolean) {
         if (value != null) badgeText = value
-        val t = if (value != null) 1f else 0f
-        if (animated) badge.target = t else badge.snap(t)
+        badge.set(if (value != null) 1f else 0f, animated)
         invalidate()
     }
 
@@ -323,54 +369,41 @@ class Md3MorphButton(context: Context, private var icon: Md3PlayerIcon?) : View(
 
         val iconSize = icon?.intrinsicWidth ?: 0
         val label = text
-        val contentWidth = if (label != null) iconSize + dp(8f) + textPaint.measureText(label) else 0f
+        val contentWidth = if (label != null) iconSize + labelGap + textPaint.measureText(label) else 0f
         val iconCx = if (label != null) (w - contentWidth) / 2f + iconSize / 2f else w / 2f
         val cy = h / 2f
         val second = altIcon
         if (second == null) {
-            drawIcon(canvas, icon, iconCx, cy, fg, 1f, 1f)
+            icon?.drawCentered(canvas, iconCx, cy, fg, 1f, scale)
         } else {
             val t = alt.value
-            drawIcon(canvas, icon, iconCx, cy, fg, 1f - t, 1f - 0.4f * t)
-            drawIcon(canvas, second, iconCx, cy, fg, t, 0.6f + 0.4f * t)
+            icon?.drawCentered(canvas, iconCx, cy, fg, 1f - t, (1f - 0.4f * t) * scale)
+            second.drawCentered(canvas, iconCx, cy, fg, t, (0.6f + 0.4f * t) * scale)
         }
         if (label != null) {
             textPaint.color = fg
-            val tx = iconCx + iconSize / 2f + dp(8f)
+            val tx = iconCx + iconSize / 2f + labelGap
             val ty = cy - (textPaint.descent() + textPaint.ascent()) / 2f
             canvas.drawText(label, tx, ty, textPaint)
         }
         val b = clamp01(badge.value)
         val bt = badgeText
         if (b > 0f && bt != null) {
-            val r = dp(7.5f) * (0.6f + 0.4f * b)
-            val bx = w - dp(3f) - dp(7.5f)
-            val by = (dp(3f) + dp(7.5f)).toFloat()
-            badgePaint.color = ColorUtils.setAlphaComponent(badgeBg, (255 * b).toInt())
+            val r = badgeRadius * (0.6f + 0.4f * b)
+            val bx = w - badgeOffset
+            val by = badgeOffset
+            val alpha = (255 * b).toInt()
+            badgePaint.color = ColorUtils.setAlphaComponent(badgeBg, alpha)
             canvas.drawCircle(bx, by, r, badgePaint)
-            badgeTextPaint.color = ColorUtils.setAlphaComponent(badgeFg, (255 * b).toInt())
+            badgeTextPaint.color = ColorUtils.setAlphaComponent(badgeFg, alpha)
             canvas.drawText(bt, bx, by - (badgeTextPaint.descent() + badgeTextPaint.ascent()) / 2f, badgeTextPaint)
         }
 
         if (animating) postInvalidateOnAnimation() else lastFrame = 0L
     }
-
-    private fun drawIcon(canvas: Canvas, drawable: Md3PlayerIcon?, cx: Float, cy: Float, color: Int, alpha: Float, s: Float) {
-        if (drawable == null) return
-        val a = clamp01(alpha)
-        if (a <= 0f) return
-        val size = drawable.intrinsicWidth
-        drawable.setColor(color)
-        drawable.alpha = (255 * a).toInt()
-        drawable.setBounds((cx - size / 2f).toInt(), (cy - size / 2f).toInt(), (cx + size / 2f).toInt(), (cy + size / 2f).toInt())
-        canvas.save()
-        canvas.scale(s * scale, s * scale, cx, cy)
-        drawable.draw(canvas)
-        canvas.restore()
-    }
 }
 
-class Md3RingPlayButton(context: Context, radiusDp: Float, strokeDp: Float, iconDp: Float, amplitudeDp: Float, private val waves: Int) : View(context) {
+class Md3RingPlayButton(context: Context, radiusDp: Float, strokeDp: Float, iconDp: Float, amplitudeDp: Float, waves: Int) : View(context) {
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = dpf(strokeDp)
@@ -386,15 +419,13 @@ class Md3RingPlayButton(context: Context, radiusDp: Float, strokeDp: Float, icon
     private val playIcon = Md3PlayerIcon.fill(Md3PlayerIcon.PLAY, iconDp)
     private val pauseIcon = Md3PlayerIcon.fill(Md3PlayerIcon.PAUSE, iconDp)
     private val alt = Md3Spring(0f, 520f, 0.6f, 0.002f)
+    private val wave = Md3WaveState(dpf(amplitudeDp), dpf(0.03f))
     private val radius = dp(radiusDp).toFloat()
-    private val maxAmplitude = dpf(amplitudeDp)
+    private val waveRadPerDeg = waves * DEG_TO_RAD
     private var ringColor = 0
     private var iconColor = 0
     private var msg: MessageObject? = null
     private var playing = false
-    private var amplitude = 0f
-    private var phase = 0f
-    private var lastFrame = 0L
     private var drawnProgress = -1f
 
     fun setColors(ring: Int, track: Int, icon: Int) {
@@ -413,13 +444,13 @@ class Md3RingPlayButton(context: Context, radiusDp: Float, strokeDp: Float, icon
         val t = if (value) 1f else 0f
         if (playing == value && alt.target == t) return
         playing = value
-        if (animated) alt.target = t else alt.snap(t)
-        lastFrame = 0L
+        alt.set(t, animated)
+        wave.resetClock()
         invalidate()
     }
 
     fun progressChanged() {
-        if (amplitude > 0f) return
+        if (wave.amplitude > 0f) return
         val progress = clamp01(msg?.audioProgress ?: 0f)
         if (abs(progress - drawnProgress) * TAU * radius >= 1f) invalidate()
     }
@@ -427,17 +458,23 @@ class Md3RingPlayButton(context: Context, radiusDp: Float, strokeDp: Float, icon
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         removeCallbacks(waveFrame)
+        wave.resetClock()
+    }
+
+    private object RingDirections {
+        const val STEP = 3
+        val x = FloatArray(360 / STEP) { cos((it * STEP - 90) * DEG_TO_RAD) }
+        val y = FloatArray(360 / STEP) { sin((it * STEP - 90) * DEG_TO_RAD) }
+    }
+
+    private fun radiusAt(degrees: Float): Float {
+        val amp = wave.amplitude
+        return if (amp == 0f) radius else radius + amp * sin(degrees * waveRadPerDeg - wave.phase)
     }
 
     override fun onDraw(canvas: Canvas) {
-        val now = SystemClock.elapsedRealtime()
-        val dt = if (lastFrame == 0L) 0.016f else min(0.05f, (now - lastFrame) / 1000f)
-        lastFrame = now
+        val dt = wave.step(playing)
         val animating = alt.step(dt)
-        val targetAmp = if (playing && !LiteMode.isPowerSaverApplied()) maxAmplitude else 0f
-        amplitude += (targetAmp - amplitude) * (1f - 0.85.pow((dt / 0.04f).toDouble()).toFloat())
-        if (abs(amplitude - targetAmp) < dpf(0.03f)) amplitude = targetAmp
-        if (amplitude > 0f) phase = (phase + 6f * dt) % TAU
         val cx = width / 2f
         val cy = height / 2f
         canvas.drawCircle(cx, cy, radius, trackPaint)
@@ -446,53 +483,24 @@ class Md3RingPlayButton(context: Context, radiusDp: Float, strokeDp: Float, icon
         val sweep = 360f * progress
         if (sweep > 0.5f) {
             path.rewind()
-            var deg = 0f
-            var first = true
-            while (true) {
-                val last = deg >= sweep
-                val d = if (last) sweep else deg
-                val th = Math.toRadians((d - 90f).toDouble())
-                val r = radius + amplitude * sin(waves * Math.toRadians(d.toDouble()) - phase).toFloat()
-                val x = cx + r * cos(th).toFloat()
-                val y = cy + r * sin(th).toFloat()
-                if (first) {
-                    path.moveTo(x, y)
-                    first = false
-                } else {
-                    path.lineTo(x, y)
-                }
-                if (last) break
-                deg += 3f
+            for (i in RingDirections.x.indices) {
+                val degrees = (i * RingDirections.STEP).toFloat()
+                if (degrees >= sweep) break
+                val r = radiusAt(degrees)
+                val x = cx + r * RingDirections.x[i]
+                val y = cy + r * RingDirections.y[i]
+                if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
             }
+            val end = (sweep - 90f) * DEG_TO_RAD
+            val r = radiusAt(sweep)
+            path.lineTo(cx + r * cos(end), cy + r * sin(end))
             ringPaint.color = ringColor
             canvas.drawPath(path, ringPaint)
         }
         val t = clamp01(alt.value)
-        drawIcon(canvas, playIcon, 1f - t, 1f - 0.4f * alt.value)
-        drawIcon(canvas, pauseIcon, t, 0.6f + 0.4f * alt.value)
-        removeCallbacks(waveFrame)
-        if (animating || targetAmp != amplitude) {
-            postInvalidateOnAnimation()
-        } else if (amplitude > 0f && isShown) {
-            // entiny: no frames while scrolled off-screen; onDraw resumes the loop when visible again
-            postDelayed(waveFrame, 33)
-        } else {
-            lastFrame = 0L
-        }
-    }
-
-    private fun drawIcon(canvas: Canvas, icon: Md3PlayerIcon, alpha: Float, scale: Float) {
-        if (alpha <= 0f) return
-        val size = icon.intrinsicWidth
-        val cx = width / 2
-        val cy = height / 2
-        icon.setColor(iconColor)
-        icon.alpha = (255 * min(1f, alpha)).toInt()
-        icon.setBounds(cx - size / 2, cy - size / 2, cx + size / 2, cy + size / 2)
-        canvas.save()
-        canvas.scale(scale, scale, cx.toFloat(), cy.toFloat())
-        icon.draw(canvas)
-        canvas.restore()
+        playIcon.drawCentered(canvas, cx, cy, iconColor, 1f - t, 1f - 0.4f * alt.value)
+        pauseIcon.drawCentered(canvas, cx, cy, iconColor, t, 0.6f + 0.4f * alt.value)
+        wave.schedule(this, waveFrame, animating)
     }
 }
 
@@ -503,31 +511,39 @@ class Md3WavySeekBar(context: Context) : View(context) {
         fun onSeekEnd(progress: Float, commit: Boolean)
     }
 
+    private val strokeWidthPx = dp(4f).toFloat()
     private val wavePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = dp(4f).toFloat()
+        strokeWidth = strokeWidthPx
         strokeCap = Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
     }
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = dp(4f).toFloat()
+        strokeWidth = strokeWidthPx
         strokeCap = Paint.Cap.ROUND
     }
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val path = Path()
     private val rect = RectF()
+    private val waveFrame = Runnable { invalidate() }
+    private val wave = Md3WaveState(dp(4f).toFloat(), dpf(0.05f))
+    private val edgeInset = dp(3f).toFloat()
+    private val thumbWidthDrag = dp(3f).toFloat()
+    private val thumbWidthIdle = dp(5f).toFloat()
+    private val thumbHalfHeight = dp(14f).toFloat()
+    private val thumbCornerRadius = dpf(1.5f)
+    private val thumbGap = dp(6f).toFloat()
+    private val stopInset = dp(1f).toFloat()
+    private val stopDotRadius = dp(2f).toFloat()
+    private val waveStep = dp(2f).toFloat()
+    private val waveK = TAU / dp(34f)
     var delegate: Delegate? = null
     private var progressValue = 0f
     private var dragProgress = 0f
     var isDragging = false
         private set
     private var playing = false
-    private var amplitude = 0f
-    private var phase = 0f
-    private var lastFrame = 0L
-    private val waveFrame = Runnable { invalidate() }
-    private val maxAmplitude = dp(4f).toFloat()
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
@@ -552,19 +568,14 @@ class Md3WavySeekBar(context: Context) : View(context) {
     fun setPlaying(value: Boolean) {
         if (playing != value) {
             playing = value
-            lastFrame = 0L
+            wave.resetClock()
             invalidate()
         }
     }
 
-    private fun left(): Float = dp(3f).toFloat()
-
-    private fun right(): Float = (width - dp(3f)).toFloat()
-
     private fun progressAt(x: Float): Float {
-        val w = right() - left()
-        if (w <= 0f) return 0f
-        return clamp01((x - left()) / w)
+        val w = width - edgeInset * 2f
+        return if (w <= 0f) 0f else clamp01((x - edgeInset) / w)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -588,19 +599,12 @@ class Md3WavySeekBar(context: Context) : View(context) {
                 }
                 return true
             }
-            MotionEvent.ACTION_UP -> {
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 if (isDragging) {
                     isDragging = false
-                    progressValue = dragProgress
-                    delegate?.onSeekEnd(progressValue, true)
-                    invalidate()
-                }
-                return true
-            }
-            MotionEvent.ACTION_CANCEL -> {
-                if (isDragging) {
-                    isDragging = false
-                    delegate?.onSeekEnd(progressValue, false)
+                    val commit = event.actionMasked == MotionEvent.ACTION_UP
+                    if (commit) progressValue = dragProgress
+                    delegate?.onSeekEnd(progressValue, commit)
                     invalidate()
                 }
                 return true
@@ -610,64 +614,46 @@ class Md3WavySeekBar(context: Context) : View(context) {
     }
 
     override fun onDraw(canvas: Canvas) {
-        val now = SystemClock.elapsedRealtime()
-        val dt = if (lastFrame == 0L) 0.016f else min(0.05f, (now - lastFrame) / 1000f)
-        lastFrame = now
-        val targetAmp = if (playing && !LiteMode.isPowerSaverApplied()) maxAmplitude else 0f
-        amplitude += (targetAmp - amplitude) * (1f - 0.85.pow((dt / 0.04f).toDouble()).toFloat())
-        if (abs(amplitude - targetAmp) < dpf(0.05f)) amplitude = targetAmp
-        if (amplitude > 0f) phase = (phase + 6f * dt) % TAU
+        wave.step(playing)
+        val amp = wave.amplitude
+        val phase = wave.phase
 
         val cy = height / 2f
-        val left = left()
-        val right = right()
+        val left = edgeInset
+        val right = width - edgeInset
         val p = if (isDragging) dragProgress else progressValue
-        val thumbW = (if (isDragging) dp(3f) else dp(5f)).toFloat()
+        val thumbW = if (isDragging) thumbWidthDrag else thumbWidthIdle
         val x = left + p * (right - left)
-        val gap = dp(6f).toFloat()
-        val waveEnd = x - gap - thumbW / 2f
-        val lambda = dp(34f).toFloat()
-        val step = dp(2f).toFloat()
+        val waveEnd = x - thumbGap - thumbW / 2f
         if (waveEnd > left) {
             path.rewind()
-            var px = left
-            var first = true
-            while (true) {
-                val last = px >= waveEnd
-                val cx = if (last) waveEnd else px
-                val y = cy + amplitude * sin(TAU * cx / lambda - phase)
-                if (first) {
-                    path.moveTo(cx, y)
-                    first = false
-                } else {
-                    path.lineTo(cx, y)
-                }
-                if (last) break
-                px += step
+            if (amp == 0f) {
+                path.moveTo(left, cy)
+                path.lineTo(waveEnd, cy)
+            } else {
+                var px = left
+                path.moveTo(px, cy + amp * sin(px * waveK - phase))
+                do {
+                    px = min(px + waveStep, waveEnd)
+                    path.lineTo(px, cy + amp * sin(px * waveK - phase))
+                } while (px < waveEnd)
             }
             canvas.drawPath(path, wavePaint)
         }
-        val stopX = right - dp(1f)
-        val restX = min(stopX, x + thumbW / 2f + gap)
+        val stopX = right - stopInset
+        val restX = min(stopX, x + thumbW / 2f + thumbGap)
         if (restX < stopX) canvas.drawLine(restX, cy, stopX, cy, trackPaint)
-        canvas.drawCircle(stopX, cy, dp(2f).toFloat(), fillPaint)
-        rect.set(x - thumbW / 2f, cy - dp(14f), x + thumbW / 2f, cy + dp(14f))
-        canvas.drawRoundRect(rect, dpf(1.5f), dpf(1.5f), fillPaint)
+        canvas.drawCircle(stopX, cy, stopDotRadius, fillPaint)
+        rect.set(x - thumbW / 2f, cy - thumbHalfHeight, x + thumbW / 2f, cy + thumbHalfHeight)
+        canvas.drawRoundRect(rect, thumbCornerRadius, thumbCornerRadius, fillPaint)
 
-        removeCallbacks(waveFrame)
-        if (targetAmp != amplitude) {
-            postInvalidateOnAnimation()
-        } else if (amplitude > 0f && isShown) {
-            // entiny: steady wave runs at ~30 fps instead of the display rate
-            postDelayed(waveFrame, 33)
-        } else {
-            lastFrame = 0L
-        }
+        wave.schedule(this, waveFrame, false)
     }
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         removeCallbacks(waveFrame)
+        wave.resetClock()
     }
 
     override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
@@ -696,6 +682,9 @@ class Md3ControlsRow(context: Context) : ViewGroup(context), Md3MorphButton.Pres
     val next = Md3MorphButton(context, Md3PlayerIcon.fill(Md3PlayerIcon.NEXT, 28f))
     val repeat = Md3MorphButton(context, Md3PlayerIcon.stroke(Md3PlayerIcon.REPEAT, 22f))
     private val buttons = arrayOf(shuffle, prev, play, next, repeat)
+    private val rowInset = dp(16f)
+    private val minRowWidth = dp(312f).toFloat()
+    private val baseRowHeight = dp(88f)
     private var pressed: Md3MorphButton? = null
     private var playing = false
     private var shuffleOn = false
@@ -710,16 +699,13 @@ class Md3ControlsRow(context: Context) : ViewGroup(context), Md3MorphButton.Pres
         val sizes = floatArrayOf(48f, 64f, 88f, 64f, 48f)
         for (i in buttons.indices) {
             val b = buttons[i]
-            b.widthSpring.snap(dp(sizes[i]).toFloat())
-            b.baseHeight = dp(sizes[i]).toFloat()
+            val px = dp(sizes[i]).toFloat()
+            b.widthSpring.snap(px)
+            b.baseHeight = px
+            b.setRadius(px / 2f, false)
             b.pressListener = this
             addView(b)
         }
-        shuffle.setRadius(dp(24f).toFloat(), false)
-        repeat.setRadius(dp(24f).toFloat(), false)
-        prev.setRadius(dp(32f).toFloat(), false)
-        next.setRadius(dp(32f).toFloat(), false)
-        play.setRadius(dp(44f).toFloat(), false)
     }
 
     override fun shouldDelayChildPressedState(): Boolean = false
@@ -753,9 +739,9 @@ class Md3ControlsRow(context: Context) : ViewGroup(context), Md3MorphButton.Pres
         val prevW = if (p === prev) 76f else if (p === play) 58f else 64f
         val nextW = if (p === next) 76f else if (p === play) 58f else 64f
         val playW = if (p === play) 100f else if (p === prev || p === next) 80f else 88f
-        setButtonWidth(prev, dp(prevW).toFloat(), animated)
-        setButtonWidth(next, dp(nextW).toFloat(), animated)
-        setButtonWidth(play, dp(playW).toFloat(), animated)
+        prev.widthSpring.set(dp(prevW).toFloat(), animated)
+        next.widthSpring.set(dp(nextW).toFloat(), animated)
+        play.widthSpring.set(dp(playW).toFloat(), animated)
         prev.setRadius(dp(if (p === prev) 18f else 32f).toFloat(), animated)
         next.setRadius(dp(if (p === next) 18f else 32f).toFloat(), animated)
         play.setRadius(dp(if (p === play) 20f else if (playing) 28f else 44f).toFloat(), animated)
@@ -767,10 +753,6 @@ class Md3ControlsRow(context: Context) : ViewGroup(context), Md3MorphButton.Pres
             measureButtons()
             layoutButtons(width, height)
         }
-    }
-
-    private fun setButtonWidth(b: Md3MorphButton, w: Float, animated: Boolean) {
-        if (animated) b.widthSpring.target = w else b.widthSpring.snap(w)
     }
 
     private fun startTick() {
@@ -805,9 +787,9 @@ class Md3ControlsRow(context: Context) : ViewGroup(context), Md3MorphButton.Pres
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
-        rowScale = min(1f, (w - dp(16f)) / dp(312f).toFloat())
+        rowScale = min(1f, (w - rowInset) / minRowWidth)
         measureButtons()
-        setMeasuredDimension(w, (dp(88f) * rowScale).roundToInt())
+        setMeasuredDimension(w, (baseRowHeight * rowScale).roundToInt())
     }
 
     private fun measureButtons() {
@@ -911,9 +893,9 @@ class Md3CoverImage(context: Context, noteSizeDp: Float) : BackupImageView(conte
 
     override fun onDraw(canvas: Canvas) {
         if (!imageReceiver.hasBitmapImage()) {
-            rect.set(0f, 0f, getWidth().toFloat(), getHeight().toFloat())
+            rect.set(0f, 0f, width.toFloat(), height.toFloat())
             canvas.drawRoundRect(rect, radius.toFloat(), radius.toFloat(), placeholderPaint)
-            note.setBounds(0, 0, getWidth(), getHeight())
+            note.setBounds(0, 0, width, height)
             note.draw(canvas)
         }
         super.onDraw(canvas)

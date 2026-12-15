@@ -57,7 +57,8 @@ object IosInputLayout {
         val attach = v.attachButton
         var cursorDp = 0
         var hasLeftAttach = false
-        if (attach != null && attach.parent === v.messageEditTextContainer && attach.visibility == View.VISIBLE && attach.alpha > 0) {
+        if (attach != null && attach.parent === v.messageEditTextContainer &&
+            (attach.visibility == View.VISIBLE && attach.alpha > 0 || appearance && v.inu_glass.recording.isMerging)) {
             attach.leftMarginDp(0)
             cursorDp += height + gapDp
             hasLeftAttach = true

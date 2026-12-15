@@ -88,8 +88,7 @@ object FolderHelper {
 
     const val ICON_GAP = 4
 
-    @JvmStatic
-    fun getIconChoices(): List<Pair<String, Int>> = folderIcons.entries.map { Pair(it.key, it.value) }
+    internal val iconChoices get() = folderIcons.entries
 
     @JvmStatic
     fun canSuggestJoinFolder(account: Int, chatId: Long, fragment: BaseFragment?): Boolean {

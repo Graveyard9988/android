@@ -22,24 +22,9 @@ everything entinygram adds lives in **settings → entinygram**, grouped into pa
 
 ## docs
 
-| guide | contents |
-| --- | --- |
-| [features and patches](FEATURES.md) | every feature and patch, including removed ones and why |
-| [build guide](https://entaytion.is-a.dev/entinygram/build) | prerequisites, setup and signing |
-| [plugin sdk](sdk/docs/README.md) | plugin api and authoring |
-| [docs index](docs/README.md) | contributor guides and skills |
-
-## quick start
-
-signed apks are on the [releases](https://github.com/entinyGram/android/releases) page.
-
-```sh
-git clone https://github.com/entinyGram/android.git entinyGram
-cd entinyGram
-cargo entiny setup
-```
-
-Install Git and Rust before running local setup. Project tools live in `tools/entiny` and run as `cargo entiny <command>` from the repository root. Edit stock patches in `worktree/`. Local setup links resources and prepares submodules in the same directory. Local Gradle builds include uncommitted stock edits. Finish the build before switching or rebasing the shared workspace. The [patch workflow](docs/skills/patches/SKILL.md) describes how to edit the stack and regenerate the ordered manifest and diffs.
+- [contributor guide](docs/README.md): setup, workspace layout, local builds and release CI.
+- [features and patches](FEATURES.md): what ships and where it lives.
+- [JavaScript and Python SDKs](docs/README.md#plugin-development): guides for plugin authors.
 
 ## credits
 

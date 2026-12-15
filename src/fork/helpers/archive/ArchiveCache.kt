@@ -1,5 +1,7 @@
 package desu.inugram.helpers.archive
 
+import android.util.SparseBooleanArray
+import android.util.SparseLongArray
 import androidx.collection.LongSparseArray
 import desu.inugram.InuHooks
 import desu.inugram.InuConfig
@@ -16,172 +18,58 @@ import org.telegram.tgnet.TLRPC
 object ArchiveCache {
     private const val TAG = "ArchiveCache"
 
-    internal fun rememberDeletedMediaPath(account: Int, dialogId: Long, msgId: Int, path: String) {
-        synchronized(cacheLock) {
-            val paths = deletedMessageMediaPaths.get(account.toLong()) ?: LongSparseArray<LongSparseArray<String>>().also { deletedMessageMediaPaths.put(account.toLong(), it) }
-            val dialogPaths = paths.get(dialogId) ?: LongSparseArray<String>().also { paths.put(dialogId, it) }
-            dialogPaths.put(msgId.toLong(), path)
-        }
-    }
-
-    internal fun forgetDeletedMediaPath(account: Int, dialogId: Long, msgId: Int) {
-        synchronized(cacheLock) {
-            deletedMessageMediaPaths.get(account.toLong())?.get(dialogId)?.remove(msgId.toLong())
-        }
-    }
-
-    internal fun rememberKept(account: Int, dialogId: Long, msgId: Int, date: Long) {
-        synchronized(cacheLock) {
-            val dialogs = deletedMessageIds.get(account.toLong())
-                ?: LongSparseArray<DeletedIdSet>().also { deletedMessageIds.put(account.toLong(), it) }
-            val set = dialogs.get(dialogId) ?: DeletedIdSet().also { dialogs.put(dialogId, it) }
-            set.add(msgId, date)
-        }
-    }
-
-    internal fun forgetKept(account: Int, dialogId: Long, msgId: Int) {
-        synchronized(cacheLock) {
-            deletedMessageIds.get(account.toLong())?.get(dialogId)?.remove(msgId)
-        }
-    }
-
-    internal val deletedMessageIds = LongSparseArray<LongSparseArray<DeletedIdSet>>()
-    // entiny: keep in-memory media paths for synchronous fallback in FileLoader without SQLite queries
-    internal val deletedMessageMediaPaths = LongSparseArray<LongSparseArray<LongSparseArray<String>>>()
-    private val loadedAccounts = HashSet<Int>()
-    private val loadingAccounts = HashSet<Int>()
     internal val cacheLock = Any()
-    private val cacheGeneration = HashMap<Int, Long>()
+    private val loadedAccounts = HashSet<Int>()
+    private val loadingAccounts = HashMap<Int, IndexLoad>()
+    private val deletedMessageIds = LongSparseArray<LongSparseArray<SparseLongArray>>()
+    private val editHistoryIds = LongSparseArray<LongSparseArray<SparseBooleanArray>>()
+    private val deletedMessageMediaPaths = LongSparseArray<LongSparseArray<LongSparseArray<String>>>()
 
-    internal val editHistoryCache = LongSparseArray<LongSparseArray<LongSparseArray<ArrayList<EditHistoryHelper.EditEntry>>>>()
+    private inline fun <T : Any> LongSparseArray<T>.getOrCreate(key: Long, create: () -> T): T =
+        get(key) ?: create().also { put(key, it) }
 
-    // entiny: presence index avoids UI-thread SQLite queries during message layout
-    internal val editHistoryIds = LongSparseArray<LongSparseArray<DeletedIdSet>>()
+    internal fun mediaPath(account: Int, dialogId: Long, msgId: Int): String? = synchronized(cacheLock) {
+        deletedMessageMediaPaths.get(account.toLong())?.get(dialogId)?.get(msgId.toLong())
+    }
 
-    /** sorted ids with deletion dates: ~12 bytes per entry instead of a boxed HashSet plus two sparse maps */
-    internal class DeletedIdSet {
-        private var ids = IntArray(16)
-        private var dates = LongArray(16)
-        private var count = 0
+    internal fun rememberDeletedMediaPath(account: Int, dialogId: Long, msgId: Int, path: String) = synchronized(cacheLock) {
+        deletedMessageMediaPaths.getOrCreate(account.toLong()) { LongSparseArray() }
+            .getOrCreate(dialogId) { LongSparseArray() }.put(msgId.toLong(), path)
+    }
 
-        fun size(): Int = count
+    internal fun forgetDeletedMediaPath(account: Int, dialogId: Long, msgId: Int) = synchronized(cacheLock) {
+        deletedMessageMediaPaths.get(account.toLong())?.get(dialogId)?.remove(msgId.toLong())
+    }
 
-        private fun indexOf(id: Int): Int {
-            var lo = 0
-            var hi = count - 1
-            while (lo <= hi) {
-                val mid = (lo + hi) ushr 1
-                val v = ids[mid]
-                when {
-                    v < id -> lo = mid + 1
-                    v > id -> hi = mid - 1
-                    else -> return mid
-                }
-            }
-            return -(lo + 1)
-        }
+    internal fun rememberKept(account: Int, dialogId: Long, msgId: Int, date: Long) = synchronized(cacheLock) {
+        val ids = deletedMessageIds.getOrCreate(account.toLong()) { LongSparseArray() }.getOrCreate(dialogId) { SparseLongArray() }
+        val old = ids.get(msgId)
+        ids.append(msgId, if (old > 0 && (date <= 0 || old < date)) old else date)
+    }
 
-        fun contains(id: Int): Boolean = indexOf(id) >= 0
+    internal fun forgetKept(account: Int, dialogId: Long, msgId: Int) = synchronized(cacheLock) {
+        deletedMessageIds.get(account.toLong())?.get(dialogId)?.delete(msgId)
+        forgetDeletedMediaPath(account, dialogId, msgId)
+    }
 
-        fun dateOf(id: Int): Long {
-            val pos = indexOf(id)
-            return if (pos >= 0) dates[pos] else 0L
-        }
+    internal fun isKept(account: Int, dialogId: Long, msgId: Int): Boolean = synchronized(cacheLock) {
+        InuHooks.isSlotReady(account) && (deletedMessageIds.get(account.toLong())?.get(dialogId)?.indexOfKey(msgId) ?: -1) >= 0
+    }
 
-        fun add(id: Int, date: Long): Boolean {
-            val pos = indexOf(id)
-            if (pos >= 0) {
-                dates[pos] = firstDeletionDate(dates[pos], date)
-                return false
-            }
-            val at = -(pos + 1)
-            ensure(count + 1)
-            if (at < count) {
-                System.arraycopy(ids, at, ids, at + 1, count - at)
-                System.arraycopy(dates, at, dates, at + 1, count - at)
-            }
-            ids[at] = id
-            dates[at] = date
-            count++
-            return true
-        }
+    internal fun deletedDate(account: Int, dialogId: Long, msgId: Int): Long = synchronized(cacheLock) {
+        deletedMessageIds.get(account.toLong())?.get(dialogId)?.get(msgId) ?: 0L
+    }
 
-        fun remove(id: Int): Boolean {
-            val pos = indexOf(id)
-            if (pos < 0) return false
-            if (pos < count - 1) {
-                System.arraycopy(ids, pos + 1, ids, pos, count - pos - 1)
-                System.arraycopy(dates, pos + 1, dates, pos, count - pos - 1)
-            }
-            count--
-            return true
-        }
+    internal fun rememberEdit(account: Int, dialogId: Long, msgId: Int) = synchronized(cacheLock) {
+        editHistoryIds.getOrCreate(account.toLong()) { LongSparseArray() }.getOrCreate(dialogId) { SparseBooleanArray() }.append(msgId, true)
+    }
 
-        fun addAll(other: DeletedIdSet) {
-            if (other.count == 0) return
-            if (count == 0) {
-                ids = other.ids.copyOf(other.count)
-                dates = other.dates.copyOf(other.count)
-                count = other.count
-                return
-            }
-            val mergedIds = IntArray(count + other.count)
-            val mergedDates = LongArray(count + other.count)
-            var i = 0
-            var j = 0
-            var k = 0
-            while (i < count && j < other.count) {
-                val a = ids[i]
-                val b = other.ids[j]
-                when {
-                    a < b -> {
-                        mergedIds[k] = a
-                        mergedDates[k] = dates[i]
-                        i++
-                    }
-                    a > b -> {
-                        mergedIds[k] = b
-                        mergedDates[k] = other.dates[j]
-                        j++
-                    }
-                    else -> {
-                        mergedIds[k] = a
-                        mergedDates[k] = firstDeletionDate(dates[i], other.dates[j])
-                        i++
-                        j++
-                    }
-                }
-                k++
-            }
-            while (i < count) {
-                mergedIds[k] = ids[i]
-                mergedDates[k] = dates[i]
-                i++
-                k++
-            }
-            while (j < other.count) {
-                mergedIds[k] = other.ids[j]
-                mergedDates[k] = other.dates[j]
-                j++
-                k++
-            }
-            ids = mergedIds
-            dates = mergedDates
-            count = k
-        }
+    internal fun forgetEdit(account: Int, dialogId: Long, msgId: Int) = synchronized(cacheLock) {
+        editHistoryIds.get(account.toLong())?.get(dialogId)?.delete(msgId)
+    }
 
-        private fun firstDeletionDate(previous: Long, incoming: Long): Long = when {
-            previous <= 0 -> incoming
-            incoming <= 0 -> previous
-            else -> minOf(previous, incoming)
-        }
-
-        private fun ensure(capacity: Int) {
-            if (capacity <= ids.size) return
-            val grown = maxOf(capacity, ids.size + (ids.size shr 1))
-            ids = ids.copyOf(grown)
-            dates = dates.copyOf(grown)
-        }
+    internal fun hasEdit(account: Int, dialogId: Long, msgId: Int): Boolean = synchronized(cacheLock) {
+        InuHooks.isSlotReady(account) && editHistoryIds.get(account.toLong())?.get(dialogId)?.get(msgId) == true
     }
 
     private const val SHADOW_CACHE_MAX_PER_ACCOUNT = 500
@@ -198,16 +86,10 @@ object ArchiveCache {
     private val loadFailedAt = HashMap<Int, Long>()
     private val requestedGenerations = AtomicLongArray(UserConfig.MAX_ACCOUNT_COUNT)
 
-    private class ArchiveIndex(val generation: Long, val slotGeneration: Long) {
-        val deleted = LongSparseArray<DeletedIdSet>()
-        val media = LongSparseArray<LongSparseArray<String>>()
-        val edits = LongSparseArray<DeletedIdSet>()
-        // entiny: rows are buffered per page and merged once, arraycopy-shifting the master set per row is O(n^2)
-        val pageDeleted = LongSparseArray<DeletedIdSet>()
-        val pageEdits = LongSparseArray<DeletedIdSet>()
-        var lastDeletedRow = 0L
-        var lastEditRow = 0L
-        var deletedDone = false
+    private class IndexLoad(val generation: Long) {
+        var edits = false
+        var dialogId = Long.MIN_VALUE
+        var msgId = Int.MIN_VALUE
     }
 
     @JvmStatic
@@ -232,115 +114,75 @@ object ArchiveCache {
     }
 
     private fun loadAccount(account: Int, slotGeneration: Long) {
-        if (!InuHooks.isCurrentSlot(account, slotGeneration)) return
-        KeptMedia.prepare()
-        val generation = synchronized(cacheLock) {
-            if (!InuHooks.isCurrentSlot(account, slotGeneration) || loadedAccounts.contains(account) || loadingAccounts.contains(account)) return
+        val load = synchronized(cacheLock) {
+            if (!InuHooks.isCurrentSlot(account, slotGeneration) || account in loadedAccounts || account in loadingAccounts) return
             val failed = loadFailedAt[account]
             if (failed != null && android.os.SystemClock.elapsedRealtime() - failed < LOAD_RETRY_MS) return
-            loadingAccounts.add(account)
-            cacheGeneration[account] ?: 0L
+            IndexLoad(slotGeneration).also { loadingAccounts[account] = it }
         }
+        KeptMedia.prepare()
         val storage = MessagesStorage.getInstance(account)
         if (storage == null) {
-            synchronized(cacheLock) {
-                if (InuHooks.isCurrentSlot(account, slotGeneration) && (cacheGeneration[account] ?: 0L) == generation) {
-                    loadingAccounts.remove(account)
-                }
-            }
+            synchronized(cacheLock) { if (loadingAccounts[account] === load) loadingAccounts.remove(account) }
             return
         }
-        val index = ArchiveIndex(generation, slotGeneration)
-        storage.storageQueue.postRunnable { loadIndexPage(account, storage, index) }
+        storage.storageQueue.postRunnable { loadIndexPage(account, storage, load) }
     }
 
-    private fun mergePageSets(page: LongSparseArray<DeletedIdSet>, master: LongSparseArray<DeletedIdSet>) {
-        for (i in 0 until page.size()) {
-            val dialogId = page.keyAt(i)
-            val set = master.get(dialogId) ?: DeletedIdSet().also { master.put(dialogId, it) }
-            set.addAll(page.valueAt(i))
-        }
-        page.clear()
-    }
-
-    // entiny: one page per runnable so dialog and message loads can run between pages
-    private fun loadIndexPage(account: Int, storage: MessagesStorage, index: ArchiveIndex) {
-        if (!InuHooks.isCurrentSlot(account, index.slotGeneration)) return
-        if (synchronized(cacheLock) { (cacheGeneration[account] ?: 0L) != index.generation }) return
+    // entiny: read in key order so each page appends to primitive arrays and never copies the entire index.
+    private fun loadIndexPage(account: Int, storage: MessagesStorage, load: IndexLoad) {
+        if (synchronized(cacheLock) { loadingAccounts[account] !== load }) return
         try {
             val db = storage.database ?: throw IllegalStateException("database closed")
-            val finished: Boolean
-            if (!index.deletedDone) {
-                val count = ArchiveStore.readDeletedIndexPage(db, index.lastDeletedRow, LOAD_PAGE_ROWS) { rowId, dialogId, msgId, date, mediaPath ->
-                    index.lastDeletedRow = rowId
-                    (index.pageDeleted.get(dialogId) ?: DeletedIdSet().also { index.pageDeleted.put(dialogId, it) }).add(msgId, date)
-                    if (mediaPath != null) (index.media.get(dialogId) ?: LongSparseArray<String>().also { index.media.put(dialogId, it) }).put(msgId.toLong(), mediaPath)
+            val page = ArchiveStore.readIndexPage(db, load.edits, load.dialogId, load.msgId, LOAD_PAGE_ROWS)
+            val finished = synchronized(cacheLock) {
+                if (loadingAccounts[account] !== load || !InuHooks.isCurrentSlot(account, load.generation)) return
+                for (row in page) {
+                    if (load.edits) {
+                        rememberEdit(account, row.dialogId, row.msgId)
+                    } else {
+                        rememberKept(account, row.dialogId, row.msgId, row.date)
+                        if (!row.path.isNullOrEmpty()) rememberDeletedMediaPath(account, row.dialogId, row.msgId, row.path)
+                    }
                 }
-                mergePageSets(index.pageDeleted, index.deleted)
-                if (count < LOAD_PAGE_ROWS) index.deletedDone = true
-                finished = false
-            } else {
-                val count = ArchiveStore.readEditIndexPage(db, index.lastEditRow, LOAD_PAGE_ROWS) { rowId, dialogId, msgId ->
-                    index.lastEditRow = rowId
-                    (index.pageEdits.get(dialogId) ?: DeletedIdSet().also { index.pageEdits.put(dialogId, it) }).add(msgId, 0L)
+                when {
+                    page.size == LOAD_PAGE_ROWS -> {
+                        load.dialogId = page.last().dialogId
+                        load.msgId = page.last().msgId
+                        false
+                    }
+                    !load.edits -> {
+                        load.edits = true
+                        load.dialogId = Long.MIN_VALUE
+                        load.msgId = Int.MIN_VALUE
+                        false
+                    }
+                    else -> {
+                        loadedAccounts.add(account)
+                        loadingAccounts.remove(account)
+                        loadFailedAt.remove(account)
+                        true
+                    }
                 }
-                mergePageSets(index.pageEdits, index.edits)
-                finished = count < LOAD_PAGE_ROWS
             }
-            if (finished) finishIndex(account, index) else storage.storageQueue.postRunnable { loadIndexPage(account, storage, index) }
+            if (!finished) {
+                storage.storageQueue.postRunnable { loadIndexPage(account, storage, load) }
+                return
+            }
+            org.telegram.messenger.AndroidUtilities.runOnUIThread {
+                if (!InuHooks.isCurrentSlot(account, load.generation)) return@runOnUIThread
+                if (DeletedMessagesHelper.isSaveDeletedEnabled() && synchronized(cacheLock) { deletedMessageIds.get(account.toLong()) != null }) {
+                    NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_AVATAR)
+                }
+                ArchiveMediaHelper.scheduleMediaMigration(account, load.generation)
+            }
         } catch (e: Throwable) {
             synchronized(cacheLock) {
-                if (!InuHooks.isCurrentSlot(account, index.slotGeneration) ||
-                    (cacheGeneration[account] ?: 0L) != index.generation
-                ) return
+                if (loadingAccounts[account] !== load) return
                 loadingAccounts.remove(account)
                 loadFailedAt[account] = android.os.SystemClock.elapsedRealtime()
             }
             android.util.Log.e(TAG, "load archive failed", e)
-        }
-    }
-
-    private fun mergeSets(all: LongSparseArray<LongSparseArray<DeletedIdSet>>, account: Int, loaded: LongSparseArray<DeletedIdSet>) {
-        val existing = all.get(account.toLong())
-        if (existing == null) {
-            all.put(account.toLong(), loaded)
-            return
-        }
-        for (i in 0 until loaded.size()) {
-            val target = existing.get(loaded.keyAt(i))
-            if (target == null) existing.put(loaded.keyAt(i), loaded.valueAt(i)) else target.addAll(loaded.valueAt(i))
-        }
-    }
-
-    private fun finishIndex(account: Int, index: ArchiveIndex) {
-        org.telegram.messenger.AndroidUtilities.runOnUIThread {
-            synchronized(cacheLock) {
-                if (!InuHooks.isCurrentSlot(account, index.slotGeneration) ||
-                    (cacheGeneration[account] ?: 0L) != index.generation
-                ) return@runOnUIThread
-                mergeSets(editHistoryIds, account, index.edits)
-                mergeSets(deletedMessageIds, account, index.deleted)
-                val paths = deletedMessageMediaPaths.get(account.toLong())
-                if (paths == null) {
-                    deletedMessageMediaPaths.put(account.toLong(), index.media)
-                } else {
-                    for (i in 0 until index.media.size()) {
-                        val loaded = index.media.valueAt(i)
-                        val target = paths.get(index.media.keyAt(i))
-                        if (target == null) paths.put(index.media.keyAt(i), loaded) else for (j in 0 until loaded.size()) target.put(loaded.keyAt(j), loaded.valueAt(j))
-                    }
-                }
-                loadedAccounts.add(account)
-                loadingAccounts.remove(account)
-                loadFailedAt.remove(account)
-            }
-            if (!InuHooks.isCurrentSlot(account, index.slotGeneration)) return@runOnUIThread
-            if (index.deleted.size() > 0 && DeletedMessagesHelper.isSaveDeletedEnabled()) {
-                NotificationCenter.getInstance(account).postNotificationName(
-                    NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_AVATAR,
-                )
-            }
-            ArchiveMediaHelper.scheduleMediaMigration(account, index.slotGeneration)
         }
     }
 
@@ -350,17 +192,16 @@ object ArchiveCache {
     internal fun invalidateSlot(account: Int) {
         synchronized(cacheLock) {
             pruneTimers.remove(account)?.let { (queue, task) -> queue.cancelRunnable(task) }
+            EditHistoryHelper.invalidateSlot(account)
             resetAccount(account, true)
         }
     }
 
     private fun resetAccount(account: Int, deleted: Boolean) {
         synchronized(cacheLock) {
-            cacheGeneration[account] = (cacheGeneration[account] ?: 0L) + 1L
             loadedAccounts.remove(account)
             loadingAccounts.remove(account)
             loadFailedAt.remove(account)
-            editHistoryCache.remove(account.toLong())
             editHistoryIds.remove(account.toLong())
             if (deleted) {
                 deletedMessageIds.remove(account.toLong())
@@ -398,39 +239,44 @@ object ArchiveCache {
         if (ttlDays == 0) return
         val cutoff = System.currentTimeMillis() / 1000L - ttlDays * 86400L
         val storage = MessagesStorage.getInstance(account) ?: return
-        var firstBatch = true
-        fun pruneBatch(): Boolean {
-            if (!InuHooks.isCurrentSlot(account, generation) || InuConfig.DELETED_MESSAGES_TTL.value != ttlDays) return false
-            val db = storage.database ?: return false
-            val expired = try {
-                ArchiveStore.expiredDeletedMessageIds(db, cutoff, PRUNE_BATCH_SIZE)
-            } catch (e: Throwable) {
-                android.util.Log.e(TAG, "archive prune failed", e)
-                return false
-            }
-            if (!InuHooks.isCurrentSlot(account, generation) || InuConfig.DELETED_MESSAGES_TTL.value != ttlDays) return false
-            val editsPruned = if (firstBatch) try {
-                ArchiveStore.pruneEditHistory(db, cutoff)
-            } catch (e: Throwable) {
-                android.util.Log.d(TAG, "edit history prune failed", e)
-                0
-            } else 0
-            firstBatch = false
-            if (expired.isEmpty() && editsPruned == 0) return false
-            for ((dialogId, mids) in expired) {
-                if (!InuHooks.isCurrentSlot(account, generation) || InuConfig.DELETED_MESSAGES_TTL.value != ttlDays) return false
-                DeletedMessagesHelper.purgeInStorage(account, storage, db, dialogId, mids, generation)
-            }
-            org.telegram.messenger.AndroidUtilities.runOnUIThread {
-                if (!InuHooks.isCurrentSlot(account, generation)) return@runOnUIThread
-                resetAccount(account, true)
-                ensureAccountLoaded(account)
-            }
-            return expired.values.sumOf { it.size } == PRUNE_BATCH_SIZE
-        }
+        var deleted = false
+        var edited = false
+        var moreEdits = true
+        fun current() = InuHooks.isCurrentSlot(account, generation) && InuConfig.DELETED_MESSAGES_TTL.value == ttlDays
         storage.storageQueue.postRunnable(object : Runnable {
             override fun run() {
-                if (pruneBatch()) storage.storageQueue.postRunnable(this, 50L)
+                val db = storage.database ?: return
+                if (!InuHooks.isCurrentSlot(account, generation)) return
+                try {
+                    if (current()) {
+                        val expired = ArchiveStore.expiredDeletedMessageIds(db, cutoff, PRUNE_BATCH_SIZE)
+                        if (moreEdits && current()) {
+                            val count = ArchiveStore.pruneEditHistory(db, cutoff, PRUNE_BATCH_SIZE)
+                            edited = edited || count > 0
+                            moreEdits = count == PRUNE_BATCH_SIZE
+                        }
+                        for ((dialogId, mids) in expired) {
+                            if (!current()) break
+                            deleted = true
+                            DeletedMessagesHelper.purgeInStorage(account, storage, db, dialogId, mids, generation, releaseMedia = false)
+                        }
+                        if (current() && (moreEdits || expired.values.sumOf { it.size } == PRUNE_BATCH_SIZE)) {
+                            storage.storageQueue.postRunnable(this, 50L)
+                            return
+                        }
+                    }
+                } catch (e: Throwable) {
+                    android.util.Log.e(TAG, "archive prune failed", e)
+                }
+                if (!InuHooks.isCurrentSlot(account, generation)) return
+                if (deleted) KeptMedia.release(account, db)
+                if (edited) {
+                    synchronized(cacheLock) {
+                        if (!InuHooks.isCurrentSlot(account, generation)) return
+                        resetAccount(account, false)
+                    }
+                    ensureAccountLoaded(account)
+                }
             }
         })
     }
@@ -470,7 +316,7 @@ object ArchiveCache {
             val pairs = ArchiveStore.getDeletedMessageIds(db, dialogIds)
             for ((dialogId, mids) in pairs) {
                 if (!InuHooks.isCurrentSlot(account, generation)) return@runSlotStorageAction
-                DeletedMessagesHelper.purgeInStorage(account, storage, db, dialogId, mids, generation)
+                DeletedMessagesHelper.purgeInStorage(account, storage, db, dialogId, mids, generation, releaseMedia = false)
             }
             if (!InuHooks.isCurrentSlot(account, generation)) return@runSlotStorageAction
             ArchiveStore.clearDeletedMessages(db, dialogIds, !deletedOnly)
@@ -521,8 +367,6 @@ object ArchiveCache {
     fun invalidateMediaCache(account: Int) {
         synchronized(cacheLock) {
             deletedMessageMediaPaths.remove(account.toLong())
-            editHistoryCache.remove(account.toLong())
-            cacheGeneration[account] = (cacheGeneration[account] ?: 0L) + 1L
             loadedAccounts.remove(account)
             loadingAccounts.remove(account)
         }

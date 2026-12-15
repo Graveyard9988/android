@@ -80,8 +80,21 @@ object PluginDevServer {
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action != ACTION) return
-            when (intent.getStringExtra("cmd")) {
+            if (intent.action != ACTION || !InuConfig.PLUGINS_DEV_MODE.value) return
+            val command = intent.getStringExtra("cmd") ?: "ping"
+            val name = intent.getStringExtra("file")
+            if (command != "ping" && (intent.getStringExtra("engine") == "extera" || name?.endsWith(".plugin", true) == true)) {
+                return answerLater(isOrderedBroadcast, goAsync()) { answer ->
+                    val python = ExternalEngines.pythonDev() ?: return@answerLater fail("extera engine is not ready")
+                    val file = if (command == "install" || command == "review") {
+                        if (name == null || !name.endsWith(".plugin", true)) return@answerLater fail("expected a .plugin file")
+                        resolve(context, name).singleOrNull() ?: return@answerLater fail("invalid or missing .plugin file")
+                    } else null
+                    python.devCommand(command, intent.getStringExtra("id"), file, answer)
+                    null
+                }
+            }
+            when (command) {
                 "eval" -> return answerLater(isOrderedBroadcast, goAsync()) { startEval(context, intent, it) }
                 "memory" -> return answerLater(isOrderedBroadcast, goAsync()) { startMemory(context, intent, it) }
                 "install" -> return answerLater(isOrderedBroadcast, goAsync()) { install(context, intent.getStringExtra("file"), it) }
@@ -103,6 +116,7 @@ object PluginDevServer {
                 .put("ok", true)
                 .put("pluginApi", PluginManager.PLUGIN_API_VERSION)
                 .put("engineEnabled", PluginManager.isEngineEnabled())
+                .put("exteraEnabled", ExternalEngines.pythonDev() != null)
                 .put("safeMode", PluginManager.safeMode)
                 .put("dropDir", dropDir(context)?.absolutePath ?: "")
 
@@ -322,7 +336,7 @@ object PluginDevServer {
             return dir.listFiles { f -> f.isFile && f.name.endsWith(".js") }?.sortedBy { it.name } ?: emptyList()
         }
         if (name == "." || name == ".." || !safeName.matches(name)) return emptyList()
-        return listOf(File(dir, name)).filter { it.isFile }
+        return listOf(File(dir, name)).filter { it.isFile && it.canonicalFile.parentFile == dir.canonicalFile }
     }
 
     private fun fail(error: String): JSONObject = JSONObject().put("ok", false).put("error", error)

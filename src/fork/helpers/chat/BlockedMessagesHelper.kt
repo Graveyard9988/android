@@ -56,6 +56,20 @@ object BlockedMessagesHelper {
 
     fun isExtraHidden(account: Int, dialogId: Long): Boolean = getExtraHidden(account).contains(dialogId)
 
+    fun addExtraHidden(account: Int, dialogId: Long): Boolean {
+        val set = HashSet(getExtraHidden(account))
+        if (!set.add(dialogId)) return false
+        setExtraHidden(account, set)
+        return true
+    }
+
+    fun removeExtraHidden(account: Int, dialogId: Long): Boolean {
+        val set = HashSet(getExtraHidden(account))
+        if (!set.remove(dialogId)) return false
+        setExtraHidden(account, set)
+        return true
+    }
+
     fun toggleExtraHidden(account: Int, dialogId: Long): Boolean {
         val set = HashSet(getExtraHidden(account))
         val added = set.add(dialogId)
@@ -65,18 +79,21 @@ object BlockedMessagesHelper {
     }
 
     @JvmStatic
+    fun isShadowBanEnabled(): Boolean = InuConfig.SHADOW_BAN.value
+
+    @JvmStatic
     fun isEnabled(): Boolean {
         return InuConfig.BLOCKED_MESSAGES_MODE.value != InuConfig.BlockedMessagesModeItem.OFF
     }
 
     @JvmStatic
     fun isHideMode(): Boolean {
-        return isBlockedHideMode() || isPluginFiltering()
+        return isBlockedHideMode() || isShadowBanEnabled() || isPluginFiltering()
     }
 
     fun hasFiltered(messages: List<MessageObject>): Boolean {
-        if (!isEnabled() && !isPluginFiltering() && !RegexFilterHelper.isEnabled()) return false
-        return messages.any { shouldSpoil(it) || TextCleanerHelper.getRewrite(it) != null }
+        if (!isEnabled() && !isShadowBanEnabled() && !isPluginFiltering() && !RegexFilterHelper.isEnabled()) return false
+        return messages.any { shouldHide(it) || shouldSpoil(it) || TextCleanerHelper.getRewrite(it) != null }
     }
 
     fun isRevealed(account: Int, dialogId: Long): Boolean = revealed.isNotEmpty() && Pair(account, dialogId) in revealed
@@ -173,6 +190,7 @@ object BlockedMessagesHelper {
         // #if PLUGINS
         if (PluginMessageFilters.getVerdict(messageObject)?.hide == true) return true
         // #endif
+        if (isShadowBanEnabled() && isShadowBannedMessage(messageObject)) return true
         if (isBlockedHideMode() && isBlockedMessage(messageObject)) return true
         if (RegexFilterHelper.isEnabled() && RegexFilterHelper.getMode() == InuConfig.RegexFilterModeItem.HIDE) {
             if (isRegexFilteredMessage(messageObject)) return true
@@ -282,7 +300,8 @@ object BlockedMessagesHelper {
             (if (InuConfig.HIDE_GIFT_CARDS_IN_CHAT.value) 4 else 0) or
             (if (InuConfig.HIDE_GIVEAWAYS.value) 8 else 0) or
             (if (InuConfig.HIDE_CHANNEL_RECOMMENDATIONS.value) 16 else 0) or
-            (if (InuConfig.REGEX_FILTER_HIDE_REPLIES.value) 32 else 0)
+            (if (InuConfig.REGEX_FILTER_HIDE_REPLIES.value) 32 else 0) or
+            (if (isShadowBanEnabled()) 64 else 0)
 
     private fun stateFor(adapter: ChatActivity.ChatActivityAdapter, account: Int): VisibleState {
         val states = visibleStates ?: java.util.WeakHashMap<ChatActivity.ChatActivityAdapter, VisibleState>().also {
@@ -602,6 +621,30 @@ object BlockedMessagesHelper {
             if (shouldHide(group.messages[i])) return null
         }
         return group
+    }
+
+    private fun isShadowBannedMessage(messageObject: MessageObject?): Boolean {
+        if (messageObject?.messageOwner == null || messageObject.storyItem != null) return false
+        if (messageObject.isForwardedChannelPost) return false
+        val hidden = getExtraHidden(messageObject.currentAccount)
+        if (hidden.isEmpty()) return false
+        val from = messageObject.fromChatId
+        if (from != 0L && from != messageObject.dialogId && from in hidden) return true
+        if (InuConfig.BLOCKED_MESSAGES_HIDE_REPLIES.value && !messageObject.isOutOwner() && isReplyToHidden(messageObject, hidden)) return true
+        val forwardedFrom = messageObject.messageOwner.fwd_from?.from_id ?: return false
+        val fwdId = MessageObject.getPeerId(forwardedFrom)
+        return fwdId != 0L && fwdId != messageObject.dialogId && fwdId in hidden
+    }
+
+    private fun isReplyToHidden(messageObject: MessageObject, hidden: Set<Long>): Boolean {
+        val reply = messageObject.replyMessageObject
+        if (reply != null && reply.messageOwner != null && reply.messageOwner !is TLRPC.TL_messageEmpty) {
+            val from = reply.fromChatId
+            if (from != 0L && from != messageObject.dialogId && from in hidden) return true
+        }
+        val from = messageObject.messageOwner.reply_to?.reply_from?.from_id ?: return false
+        val peerId = MessageObject.getPeerId(from)
+        return peerId != 0L && peerId != messageObject.dialogId && peerId in hidden
     }
 
     private fun isBlockedMessage(messageObject: MessageObject?): Boolean {

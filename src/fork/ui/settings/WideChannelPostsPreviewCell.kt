@@ -13,6 +13,7 @@ import android.view.View
 import android.widget.FrameLayout
 import desu.inugram.InuConfig
 import desu.inugram.helpers.chat.WidePostLayout
+import desu.inugram.helpers.theme.SpringMotion
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.LocaleController
@@ -126,7 +127,7 @@ class WideChannelPostsPreviewCell(context: Context, fragment: BaseFragment) : Fr
         }
         animator = ValueAnimator.ofFloat(progress, target).apply {
             duration = 280
-            interpolator = CubicBezierInterpolator.EASE_OUT_QUINT
+            interpolator = SpringMotion.select(CubicBezierInterpolator.EASE_OUT_QUINT)
             addUpdateListener {
                 progress = it.animatedValue as Float
                 invalidate()

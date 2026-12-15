@@ -15,7 +15,6 @@ import org.telegram.tgnet.ConnectionsManager
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.IOException
-import java.nio.charset.StandardCharsets
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.zip.GZIPInputStream
@@ -51,6 +50,11 @@ object CloudSettingsHelper {
         }
     }
 
+    private data class BackupManifest(val syncId: String?, val numChunks: Int) {
+        val chunkPrefix: String
+            get() = if (syncId != null) "$GEN_CHUNK_PREFIX${syncId}_" else CHUNK_KEY_PREFIX
+    }
+
     private const val KEY_PREFIX = "inu_settings"
     private const val CHUNK_KEY_PREFIX = "${KEY_PREFIX}_"
     private const val GEN_CHUNK_PREFIX = "${KEY_PREFIX}_chunk_"
@@ -63,6 +67,8 @@ object CloudSettingsHelper {
     private const val MAX_DECOMPRESSED_BYTES = 16L * 1024 * 1024
     private const val RESTORE_BATCH_SIZE = 50
     private const val AUTO_SYNC_DEBOUNCE_MS = 5000L
+
+    private val META_KEYS = arrayOf(KEY_PREFIX, ENCODING_KEY)
 
     private val restoringDepth = AtomicInteger(0)
     private val listenerLock = Any()
@@ -91,11 +97,8 @@ object CloudSettingsHelper {
             decrementRestoring()
             return
         }
-        val handler = ApplicationLoader.applicationHandler
-        if (handler != null) {
-            // entiny: background commit() posts OnSharedPreferenceChangeListener to main Looper; release after it drains
-            handler.post { decrementRestoring() }
-        } else {
+        // entiny: background commit() posts OnSharedPreferenceChangeListener to main Looper; release after it drains
+        if (ApplicationLoader.applicationHandler?.post { decrementRestoring() } != true) {
             decrementRestoring()
         }
     }
@@ -109,7 +112,9 @@ object CloudSettingsHelper {
     }
 
     fun cancelPendingAutoSync() {
-        pendingAutoSync?.let(AndroidUtilities::cancelRunOnUIThread)
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            pendingAutoSync?.let(AndroidUtilities::cancelRunOnUIThread)
+        }
         runOnMain {
             pendingAutoSync?.let(AndroidUtilities::cancelRunOnUIThread)
             dirtyDuringSync = false
@@ -135,7 +140,7 @@ object CloudSettingsHelper {
     }
 
     private val exportableInuKeys: Set<String> by lazy {
-        InuConfig.items.filter { it.exportable }.map { it.key }.toSet()
+        InuConfig.items.mapNotNullTo(HashSet()) { if (it.exportable) it.key else null }
     }
 
     private fun runAutoSync() {
@@ -245,6 +250,15 @@ object CloudSettingsHelper {
         AndroidUtilities.runOnUIThread { if (!op.alive()) op.cancel() else block() }
     }
 
+    private fun parseManifest(raw: String?): BackupManifest? {
+        if (raw.isNullOrEmpty()) return null
+        val colon = raw.indexOf(':')
+        val syncId = if (colon >= 0) raw.substring(0, colon) else null
+        val count = (if (colon >= 0) raw.substring(colon + 1) else raw).toIntOrNull()
+        if (count == null || count <= 0) return null
+        return BackupManifest(syncId, count)
+    }
+
     fun syncToCloud(session: CloudSession, onCancel: (() -> Unit)? = null, callback: (Boolean, String?) -> Unit): CloudOp {
         val op = startOp(session, onCancel)
         if (!op.alive()) {
@@ -295,10 +309,10 @@ object CloudSettingsHelper {
         }
         val start = idx * MAX_CHUNK_CHARS
         val end = minOf(start + MAX_CHUNK_CHARS, data.length)
-        CloudStorageHelper.setItem(op, GEN_CHUNK_PREFIX + syncId + "_" + idx, data.substring(start, end)) { _, error ->
+        CloudStorageHelper.setItem(op, "$GEN_CHUNK_PREFIX${syncId}_$idx", data.substring(start, end)) { _, error ->
             if (error != null) {
                 op.finish()
-                removeChunks(startOp(op.session), GEN_CHUNK_PREFIX + syncId + "_", idx + 1)
+                removeChunks(startOp(op.session), "$GEN_CHUNK_PREFIX${syncId}_", idx + 1)
                 callback(false, error)
             } else {
                 syncChunk(op, data, syncId, idx + 1, numChunks, callback)
@@ -315,14 +329,13 @@ object CloudSettingsHelper {
         }
     }
 
-    private fun cleanupPreviousBackup(op: CloudOp, manifest: String?) {
-        val count = manifest?.substringAfter(':')?.toIntOrNull()
-        if (manifest == null || count == null || count !in 1..MAX_SYNC_CHUNKS) {
+    private fun cleanupPreviousBackup(op: CloudOp, raw: String?) {
+        val manifest = parseManifest(raw)
+        if (manifest == null || manifest.numChunks > MAX_SYNC_CHUNKS) {
             op.finish()
             return
         }
-        val prefix = if (':' in manifest) GEN_CHUNK_PREFIX + manifest.substringBefore(':') + "_" else CHUNK_KEY_PREFIX
-        removeChunks(op, prefix, count)
+        removeChunks(op, manifest.chunkPrefix, manifest.numChunks)
     }
 
     private fun removeChunks(op: CloudOp, prefix: String, count: Int, offset: Int = 0) {
@@ -350,16 +363,13 @@ object CloudSettingsHelper {
             op.finish()
             callback(ok, err)
         }
-        CloudStorageHelper.getItems(op, arrayOf(KEY_PREFIX, ENCODING_KEY)) { meta, error ->
+        CloudStorageHelper.getItems(op, META_KEYS) { meta, error ->
             if (error != null || meta == null) return@getItems done(null, error)
-            val raw = meta[KEY_PREFIX].orEmpty()
-            val syncId = raw.substringBefore(':').takeIf { raw.contains(':') }
-            val numChunks = raw.substringAfter(':').toIntOrNull() ?: raw.toIntOrNull()
-            if (numChunks == null || numChunks <= 0) return@getItems done(null, null)
-            if (numChunks > MAX_SYNC_CHUNKS) return@getItems done(null, "backup too large")
-            val encoding = meta[ENCODING_KEY]
-            val chunkPrefix = if (syncId != null) GEN_CHUNK_PREFIX + syncId + "_" else CHUNK_KEY_PREFIX
-            fetchChunks(op, numChunks, 0, chunkPrefix, StringBuilder()) { payload, fetchError ->
+            val manifest = parseManifest(meta[KEY_PREFIX]) ?: return@getItems done(null, null)
+            if (manifest.numChunks > MAX_SYNC_CHUNKS) return@getItems done(null, "backup too large")
+            val encoded = manifest.syncId != null || meta[ENCODING_KEY] == ENCODING_GZIP_BASE64_V1
+            val buffer = StringBuilder(minOf(manifest.numChunks, 16) * MAX_CHUNK_CHARS)
+            fetchChunks(op, manifest.numChunks, 0, manifest.chunkPrefix, buffer) { payload, fetchError ->
                 if (payload == null) {
                     if (retry) restoreFromCloud(op, retry = false, callback = callback) else done(null, fetchError)
                     return@fetchChunks
@@ -367,7 +377,7 @@ object CloudSettingsHelper {
                 Utilities.globalQueue.postRunnable {
                     if (op.cancelled) return@postRunnable
                     val parsed = try {
-                        val json = if (syncId != null || encoding == ENCODING_GZIP_BASE64_V1) gzipBase64Decode(payload) else payload
+                        val json = if (encoded) gzipBase64Decode(payload) else payload
                         SettingsBackupHelper.parse(json)
                     } catch (e: Exception) {
                         postForOp(op) { done(null, e.message) }
@@ -434,7 +444,7 @@ object CloudSettingsHelper {
 
     private fun gzipBase64Encode(input: String): String {
         val baos = ByteArrayOutputStream()
-        GZIPOutputStream(baos).use { it.write(input.toByteArray(StandardCharsets.UTF_8)) }
+        GZIPOutputStream(baos).use { it.write(input.toByteArray(Charsets.UTF_8)) }
         return Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP)
     }
 
@@ -453,7 +463,7 @@ object CloudSettingsHelper {
                 baos.write(buf, 0, read)
             }
         }
-        return baos.toString(StandardCharsets.UTF_8.name())
+        return baos.toString(Charsets.UTF_8.name())
     }
 
     fun fetchCloudTimestamp(session: CloudSession, onCancel: (() -> Unit)? = null, callback: (Long) -> Unit): CloudOp =

@@ -13,13 +13,8 @@ object RateInstances {
     // entiny: always-offered bases; every other supported code joins the list dynamically from the rate source.
     val PINNED_BASES = listOf("BTC", "ETH", "XAU", "TON")
 
-    fun getBases(): List<String> {
-        val bases = ArrayList(PINNED_BASES)
-        for (code in ExchangeRates.allSupportedCodes()) {
-            if (!bases.contains(code)) bases.add(code)
-        }
-        return bases
-    }
+    fun getBases(): List<String> = ExchangeRates.allSupportedCodes()
+        .filterNotTo(ArrayList(PINNED_BASES)) { it in PINNED_BASES }
 
     class Instance(val id: Int, var from: String, var to: String)
 

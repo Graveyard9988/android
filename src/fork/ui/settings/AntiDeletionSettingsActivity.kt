@@ -114,6 +114,10 @@ class AntiDeletionSettingsActivity : SettingsPageActivity() {
         items.add(UItem.asShadow(null))
 
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuStalkerSaved)))
+        items.add(mkTwoLineCheckItem(
+            TOGGLE_SAVE_LAST_SEEN, R.string.InuSaveLastSeen, R.string.InuSaveLastSeenInfo,
+            InuConfig.SAVE_LAST_SEEN.value, slug = "save-confirmed-last-seen",
+        ))
         items.add(mkTwoLineCheckItem(TOGGLE_SAVE_USER_INFO, R.string.InuSaveUserInfo, R.string.InuSaveUserInfoInfo, InuConfig.SAVE_USER_INFO.value, experimental = true))
         items.add(mkTwoLineCheckItem(TOGGLE_SAVE_READ_TIME, R.string.InuSaveReadTime, R.string.InuSaveReadTimeInfo, InuConfig.SAVE_READ_TIME.value, experimental = true))
         items.add(UItem.asShadow(null))
@@ -160,6 +164,7 @@ class AntiDeletionSettingsActivity : SettingsPageActivity() {
                 listView?.adapter?.update(true)
             }
             TOGGLE_KEEP_REMOVED_CHATS -> view.updateSettingsCheck(InuConfig.KEEP_REMOVED_CHATS.toggle())
+            TOGGLE_SAVE_LAST_SEEN -> view.updateSettingsCheck(InuConfig.SAVE_LAST_SEEN.toggle())
             TOGGLE_SAVE_USER_INFO -> view.updateSettingsCheck(InuConfig.SAVE_USER_INFO.toggle())
             TOGGLE_SAVE_READ_TIME -> view.updateSettingsCheck(InuConfig.SAVE_READ_TIME.toggle())
         }
@@ -184,6 +189,7 @@ class AntiDeletionSettingsActivity : SettingsPageActivity() {
         private val TOGGLE_ONE_TIME_PEEK = InuUtils.generateId()
         private val TOGGLE_AUTO_SAVE_ONE_TIME = InuUtils.generateId()
         private val SECTION_SELF_DESTRUCT_SAVE = InuUtils.generateId()
+        private val TOGGLE_SAVE_LAST_SEEN = InuUtils.generateId()
         private val TOGGLE_SAVE_USER_INFO = InuUtils.generateId()
         private val TOGGLE_SAVE_READ_TIME = InuUtils.generateId()
 
@@ -213,6 +219,7 @@ class AntiDeletionSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("view-once-show-normal", R.string.InuViewOnceShowNormal, TOGGLE_VIEW_ONCE_SHOW_NORMAL),
                 SearchRegistry.Entry("one-time-peek", R.string.InuOneTimePeek, TOGGLE_ONE_TIME_PEEK),
                 SearchRegistry.Entry("auto-save-one-time", R.string.InuAutoSaveOneTime, TOGGLE_AUTO_SAVE_ONE_TIME),
+                SearchRegistry.Entry("save-confirmed-last-seen", R.string.InuSaveLastSeen, TOGGLE_SAVE_LAST_SEEN),
                 SearchRegistry.Entry("save-user-info", R.string.InuSaveUserInfo, TOGGLE_SAVE_USER_INFO),
                 SearchRegistry.Entry("save-read-time", R.string.InuSaveReadTime, TOGGLE_SAVE_READ_TIME, Schemas.LEGACY_ENTRY_SLUGS["save-read-time"].orEmpty()),
             ),

@@ -278,53 +278,14 @@ abstract class SettingsPageActivity : UniversalFragment() {
         // #endif
     }
 
-    internal fun mkSubPageButton(id: Int, text: CharSequence): UItem {
-        return UItem.asButton(id, text).also {
-            it.bind = Utilities.Callback { view ->
-                val cell = view as? TextCell ?: return@Callback
-                val iv = cell.valueImageView
-                iv.setImageResource(R.drawable.msg_arrowright)
-                iv.scaleX = if (LocaleController.isRTL) -1f else 1f // plain bitmap, never auto-mirrored
-                iv.colorFilter = PorterDuffColorFilter(
-                    Theme.getColor(Theme.key_windowBackgroundWhiteGrayIcon),
-                    PorterDuff.Mode.MULTIPLY,
-                )
-                iv.visibility = View.VISIBLE
-            }
-        }
-    }
+    internal fun mkSubPageButton(id: Int, text: CharSequence): UItem =
+        UItem.asButton(id, text).onBind(bindSubPageArrow)
 
-    protected fun mkSubPageButton(id: Int, text: CharSequence, value: CharSequence?): UItem {
-        return UItem.asButton(id, text, value).also {
-            it.bind = Utilities.Callback { view ->
-                val cell = view as? TextCell ?: return@Callback
-                val iv = cell.valueImageView
-                iv.setImageResource(R.drawable.msg_arrowright)
-                iv.scaleX = if (LocaleController.isRTL) -1f else 1f // plain bitmap, never auto-mirrored
-                iv.colorFilter = PorterDuffColorFilter(
-                    Theme.getColor(Theme.key_windowBackgroundWhiteGrayIcon),
-                    PorterDuff.Mode.MULTIPLY,
-                )
-                iv.visibility = View.VISIBLE
-            }
-        }
-    }
+    protected fun mkSubPageButton(id: Int, text: CharSequence, value: CharSequence?): UItem =
+        UItem.asButton(id, text, value).onBind(bindSubPageArrow)
 
-    protected fun mkSubPageButton(id: Int, iconRes: Int, text: CharSequence): UItem {
-        return UItem.asButton(id, iconRes, text).also {
-            it.bind = Utilities.Callback { view ->
-                val cell = view as? TextCell ?: return@Callback
-                val iv = cell.valueImageView
-                iv.setImageResource(R.drawable.msg_arrowright)
-                iv.scaleX = if (LocaleController.isRTL) -1f else 1f // plain bitmap, never auto-mirrored
-                iv.colorFilter = PorterDuffColorFilter(
-                    Theme.getColor(Theme.key_windowBackgroundWhiteGrayIcon),
-                    PorterDuff.Mode.MULTIPLY,
-                )
-                iv.visibility = View.VISIBLE
-            }
-        }
-    }
+    protected fun mkSubPageButton(id: Int, iconRes: Int, text: CharSequence): UItem =
+        UItem.asButton(id, iconRes, text).onBind(bindSubPageArrow)
 
     protected fun mkSplitCheckItem(
         id: Int,
@@ -396,6 +357,19 @@ abstract class SettingsPageActivity : UniversalFragment() {
 
     companion object {
         private const val STICKY_BUTTON_HEIGHT = 64
+
+        private val bindSubPageArrow = Utilities.Callback<View> { view ->
+            val cell = view as? TextCell ?: return@Callback
+            cell.valueImageView.apply {
+                setImageResource(R.drawable.msg_arrowright)
+                scaleX = if (LocaleController.isRTL) -1f else 1f // plain bitmap, never auto-mirrored
+                colorFilter = PorterDuffColorFilter(
+                    Theme.getColor(Theme.key_windowBackgroundWhiteGrayIcon),
+                    PorterDuff.Mode.MULTIPLY,
+                )
+                visibility = View.VISIBLE
+            }
+        }
 
         /** [string] with a small pill of [tag] after it, the way settings badge an experiment */
         fun appendTag(string: CharSequence, tag: CharSequence, color: Int): CharSequence {

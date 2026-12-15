@@ -422,6 +422,7 @@ class Md3LyricsView(context: Context) : FrameLayout(context) {
         }
 
         fun setRole(value: Int, animated: Boolean) {
+            if (animated && role == value) return
             role = value
             val targetOpacity = when (value) {
                 ROLE_PAST -> opacityPast

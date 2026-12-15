@@ -11,6 +11,7 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewTreeObserver
 import androidx.core.graphics.ColorUtils
+import desu.inugram.helpers.theme.SpringMotion
 import desu.inugram.helpers.vibration.HapticFeedbackConstants
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
@@ -165,7 +166,7 @@ class RoundZoomArc(
         spreadAnimator?.cancel()
         spreadAnimator = ValueAnimator.ofFloat(spread, if (open) 1f else 0f).apply {
             duration = 260
-            interpolator = CubicBezierInterpolator.EASE_OUT_QUINT
+            interpolator = SpringMotion.select(CubicBezierInterpolator.EASE_OUT_QUINT)
             addUpdateListener {
                 spread = it.animatedValue as Float
                 invalidate()

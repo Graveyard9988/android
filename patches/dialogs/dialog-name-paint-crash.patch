@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index cb6129b410..df678bd7fc 100644
+index f01ab808fe..2caf1e2da2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -4312,17 +4312,18 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -4311,17 +4311,18 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                      canvas.saveLayerAlpha(0, 0, getMeasuredWidth(), getMeasuredHeight(), 255, Canvas.ALL_SAVE_FLAG);
                      canvas.clipRect(nameLeft, 0, nameLeft + nameWidth, getMeasuredHeight());
                  }

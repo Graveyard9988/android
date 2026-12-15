@@ -1,11 +1,13 @@
 package desu.inugram.helpers.chat
 
+import android.graphics.RectF
 import android.text.Spannable
 import android.text.Spanned
 import android.text.TextPaint
 import android.text.style.CharacterStyle
 import android.text.style.ClickableSpan
 import android.text.style.URLSpan
+import android.view.Gravity
 import android.view.View
 import androidx.core.graphics.ColorUtils
 import desu.inugram.InuConfig
@@ -56,6 +58,8 @@ object CurrencyLens {
         if (!InuConfig.CURRENCY_LENS.value || span !is PriceSpan || span.amount.code == target(fragment.currentAccount)) return
         val anchor = cell?.let(::WeakReference)
         val message = cell?.messageObject
+        val tapX = cell?.lastTouchX ?: 0f
+        val tapY = cell?.lastTouchY ?: 0f
         ExchangeRates.fetch { rates ->
             if (fragment.parentActivity == null || !InuConfig.CURRENCY_LENS.value) return@fetch
             val view = anchor?.get()
@@ -66,14 +70,38 @@ object CurrencyLens {
                     BulletinFactory.of(fragment).createSimpleBulletin(R.raw.info, getString(R.string.InuCurrencyLensUnavailable)).show()
                 view == null ->
                     BulletinFactory.of(fragment).createSimpleBulletin(R.raw.info, result, span.amount.original).show()
-                else -> ItemOptions.makeOptions(fragment, view)
-                    .setDrawScrim(false)
-                    .setDimAlpha(0)
-                    .addText(result, 18)
-                    .addText(span.amount.original, 13)
-                    .show()
+                else -> showConversion(fragment, view, tapX, tapY + view.paddingTop, "${span.amount.original} $result")
             }
         }
+    }
+
+    private fun showConversion(fragment: BaseFragment, cell: ChatMessageCell, x: Float, y: Float, text: String) {
+        val menu = ItemOptions.makeOptions(fragment, cell)
+            .setDrawScrim(false)
+            .setDimAlpha(0)
+            .setGravity(Gravity.CENTER_HORIZONTAL)
+            .addText(text, 16, cell.width - AndroidUtilities.dp(32f))
+        val layout = menu.layout
+        layout.measure(
+            View.MeasureSpec.makeMeasureSpec(cell.width, View.MeasureSpec.AT_MOST),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+        )
+        val bounds = RectF().also { cell.getBounds(it) }
+        val inset = (layout.measuredWidth / 2f + AndroidUtilities.dp(8f)).coerceAtMost(cell.width / 2f)
+        val center = x.coerceIn(inset, cell.width - inset)
+        val location = IntArray(2)
+        cell.getLocationInWindow(location)
+        val gap = AndroidUtilities.dp(20f)
+        val header = fragment.actionBar
+        val top = if (header != null && header.isShown) {
+            val position = IntArray(2)
+            header.getLocationInWindow(position)
+            position[1] + header.height
+        } else AndroidUtilities.statusBarHeight
+        val above = location[1] + y - gap - layout.measuredHeight >= top
+        menu.forceTop(above).forceBelow(!above)
+            .translate(center - bounds.centerX(), if (above) y - gap - bounds.top else y + gap - bounds.bottom)
+            .show()
     }
 
     fun hasPrices(message: MessageObject): Boolean = amounts(message).isNotEmpty()

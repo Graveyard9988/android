@@ -1,0 +1,47 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
+index ec29331c82..75a723e1a6 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
+@@ -1446,7 +1446,7 @@ public class ImageLoader {
+ 
+                         if (image == null) {
+                             if (cacheFileFinal.length() == 0 || cacheImage.filter == null) {
+-                                cacheFileFinal.delete();
++                                if (!cacheImage.inu_archivedPhoto) cacheFileFinal.delete();
+                             }
+                         } else {
+                             if (cacheImage.filter != null) {
+@@ -1592,7 +1592,7 @@ public class ImageLoader {
+                             }
+                         }
+                         if (image == null) {
+-                            if (canDeleteFile && (cacheFileFinal.length() == 0 || cacheImage.filter == null)) {
++                            if (canDeleteFile && !cacheImage.inu_archivedPhoto && (cacheFileFinal.length() == 0 || cacheImage.filter == null)) {
+                                 cacheFileFinal.delete();
+                             }
+                         } else {
+@@ -1936,6 +1936,7 @@ public class ImageLoader {
+         protected int currentAccount;
+ 
+         protected File finalFilePath;
++        private boolean inu_archivedPhoto;
+         protected File tempFilePath;
+         protected File encryptionKeyPath;
+ 
+@@ -3336,7 +3337,15 @@ public class ImageLoader {
+                     }
+                     img.addImageReceiver(imageReceiver, key, filter, type, guid);
+ 
+-                    if (onlyCache || cacheFileExists || cacheFile.exists()) {
++                    boolean local = onlyCache || cacheFileExists || cacheFile.exists();
++                    if (!local && thumb == 0 && cacheType != 2 && !isEncrypted && imageLocation.photo != null && parentObject instanceof MessageObject) {
++                        File archived = desu.inugram.helpers.archive.ArchiveMediaHelper.archivedPhoto(currentAccount, (MessageObject) parentObject, imageLocation);
++                        if (archived != null) {
++                            cacheFile = archived;
++                            img.inu_archivedPhoto = true;
++                        }
++                    }
++                    if (local || img.inu_archivedPhoto) {
+                         img.finalFilePath = cacheFile;
+                         img.imageLocation = imageLocation;
+                         img.cacheTask = new CacheOutTask(img);

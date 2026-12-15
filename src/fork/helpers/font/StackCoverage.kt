@@ -7,18 +7,21 @@ data class StyleCoverage(val regular: Boolean, val bold: Boolean, val upright: B
         StyleCoverage(regular || o.regular, bold || o.bold, upright || o.upright, italic || o.italic)
 }
 
-internal object StackCoverage {
-    fun style(primary: String?, fallbacks: List<String>): StyleCoverage {
-        if (primary == null || primary == FontConfig.SYSTEM_STACK_ID) return StyleCoverage(true, true, true, true)
-        var c = StyleCoverage(false, false, false, false)
-        for (tok in listOf(primary) + fallbacks) FontLibrary.getStyleCoverageFor(FontId.parse(tok))?.let { c = c or it }
-        return c
+internal class StackCoverage(primary: String, fallbacks: List<String>) {
+    private val fonts = buildList(fallbacks.size + 1) {
+        add(FontId.parse(primary))
+        fallbacks.mapTo(this) { FontId.parse(it) }
     }
 
-    fun scripts(primary: String?, fallbacks: List<String>): Set<Script>? {
-        if (primary == null || primary == FontConfig.SYSTEM_STACK_ID) return null
+    fun style(): StyleCoverage {
+        var result = StyleCoverage(false, false, false, false)
+        for (font in fonts) FontLibrary.getStyleCoverageFor(font)?.let { result = result or it }
+        return result
+    }
+
+    fun scripts(): Set<Script> {
         val out = HashSet<Script>()
-        for (tok in listOf(primary) + fallbacks) FontLibrary.getScriptCoverageFor(FontId.parse(tok))?.let { out.addAll(it) }
+        for (font in fonts) FontLibrary.getScriptCoverageFor(font)?.let { out.addAll(it) }
         return out
     }
 }

@@ -64,7 +64,7 @@ object IosInputHelper {
                 canvas.scale(view.scaleX, view.scaleY, (l + r) / 2f, (t + b) / 2f)
             }
         }
-        val inset = bubbleInsetPx()
+        val inset = if (view is ChatActivityEnterView.SendButton) AndroidUtilities.dp(2f) else bubbleInsetPx()
         bubble.setBounds(l + inset, t + inset, r - inset, b - inset)
         bubble.alpha = (255 * view.alpha).toInt()
         bubble.draw(canvas)

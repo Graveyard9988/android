@@ -104,36 +104,22 @@ adb shell "run-as ua.entaytion.entinygram sh -c 'ls -l /proc/$(pidof ua.entaytio
 
 **instead.** ask in this order:
 
-1. the version from the app info screen (`13.2.2-<hash>`). the hash is a worktree commit, `git -C worktree log` maps it.
+1. the version from the app info screen (`13.2.2-<hash>`). for current host builds the hash is the Android repository commit. check it in the Android repo, not the stock stack in `worktree/`.
 2. which toggles are on, with a screenshot, or the `.entiny-settings.json` export, whose author is known.
 3. what exactly downloads, from which chat kind, how large.
 4. whether it stops when "save attachments" is turned off.
 
 a settings export posted in a chat may belong to someone else. do not reason from it as the reporter's config.
 
-## 6. building on this windows machine
+## 6. building on Windows
 
-**trap.** `cargo entiny gradle`, `bash ./gradlew` from powershell, or a release build with the default version.
+**trap.** running bare Gradle against the canonical `worktree/` or applying the engine bridge in that checkout.
 
-**how it bites.**
+**how it bites.** Bare Gradle can produce a legacy APK with a bundled runtime instead of the downloadable-engine host, which the host verifier rejects. Local bridge preparation writes generated code into its target; the CLI's `--apply` and `--fetch` are restricted to GitHub Actions. In PowerShell, an unqualified `bash` may resolve to WSL rather than Git for Windows.
 
-- `cargo entiny gradle` calls `gradlew.bat`, which `worktree/` does not have. it fails at once.
-- `bash` in powershell resolves to wsl, which has no distribution here, and exits with a wsl help text.
-- the release build takes about 9 minutes, with r8 on unless `INU_BUILD_TYPE=beta`.
-- the release `versionCode` is `YYYYMMDD * 100 + counter * 10`. a hand-picked code such as `2026111501` is lower than `2026111510`, so the in-app updater and `adb install -r` can treat it as a downgrade.
+**instead.** Use the [local host build workflow](../../README.md#local-preview) only when a build is requested. `cargo entiny build-apk` uses Git Bash, prepares the host bridge in `out/b/`, and checks the resulting APK. `cargo entiny gradle` is a separate task runner against `worktree/`; on Windows it invokes the Gradle wrapper JAR with Java. It does not stage or prepare an external-engine host.
 
-**instead.**
-
-```powershell
-$env:INU_BUILD = "<versionCode>"
-$env:ABI_FILTERS = "arm64-v8a"
-Set-Location worktree
-& "C:\Program Files\Git\bin\bash.exe" ./gradlew TMessagesProj_App:assembleRelease --console=plain
-```
-
-- the apk lands in `TMessagesProj_App/build/outputs/apk/release/app.apk`. check it with `aapt2 dump badging` and `apksigner verify --print-certs` instead of installing blind.
-- file name for hand-built betas: `entinygram-beta-arm64-<base>-<versionCode>.apk`.
-- a local build runs only when the user asks for it.
+Release version codes use `YYYYMMDD * 100 + counter * 10`. An older counter can make a local APK look like a downgrade. Use [release versioning](../release/SKILL.md#versions) when comparing builds.
 
 ## 7. changing the stack and the tree together
 

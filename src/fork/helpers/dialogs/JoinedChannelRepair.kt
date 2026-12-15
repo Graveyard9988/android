@@ -1,6 +1,7 @@
 package desu.inugram.helpers.dialogs
 
 import desu.inugram.InuHooks
+import desu.inugram.helpers.useCursor
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.MessagesStorage
@@ -8,8 +9,15 @@ import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.TLRPC
 
 object JoinedChannelRepair {
-    @JvmStatic
-    fun run(account: Int) {
+    private val retryGeneration = LongArray(UserConfig.MAX_ACCOUNT_COUNT) { -1L }
+
+    fun onConnected(account: Int) {
+        if (retryGeneration[account] != InuHooks.slotGeneration(account)) return
+        retryGeneration[account] = -1L
+        run(account, false)
+    }
+
+    fun run(account: Int, retryOnConnect: Boolean = true) {
         val generation = InuHooks.slotGeneration(account)
         if (!UserConfig.getInstance(account).isClientActivated) return
         val storage = MessagesStorage.getInstance(account) ?: return
@@ -19,11 +27,8 @@ object JoinedChannelRepair {
             val ids = HashSet<Long>()
             val chats = ArrayList<TLRPC.Chat>()
             try {
-                val cursor = db.queryFinalized("SELECT did FROM dialogs WHERE folder_id = -1 AND did < 0")
-                try {
+                db.queryFinalized("SELECT did FROM dialogs WHERE folder_id = -1 AND did < 0").useCursor { cursor ->
                     while (cursor.next()) ids.add(-cursor.longValue(0))
-                } finally {
-                    cursor.dispose()
                 }
                 if (ids.isEmpty()) return@postRunnable
                 storage.getChatsInternal(ids.joinToString(","), chats)
@@ -35,7 +40,10 @@ object JoinedChannelRepair {
                 if (!InuHooks.isCurrentSlot(account, generation)) return@runOnUIThread
                 val controller = MessagesController.getInstance(account)
                 controller.putChats(chats, true)
-                chats.filter { it.id in ids }.forEach { controller.inu_loadMissingJoinedChannelDialog(it.id) }
+                for (chat in chats) {
+                    if (chat.id !in ids || !controller.inu_loadMissingJoinedChannelDialog(chat.id)) continue
+                    if (retryOnConnect) retryGeneration[account] = generation
+                }
             }
         }
     }

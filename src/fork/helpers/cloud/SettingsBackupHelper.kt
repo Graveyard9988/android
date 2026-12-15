@@ -8,6 +8,7 @@ import desu.inugram.InuConfig
 import desu.inugram.helpers.InuPrefs
 import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.ReleaseDefaultsFreeze
+import desu.inugram.helpers.archive.ArchiveQuota
 import desu.inugram.ui.settings.SettingsImportConfirmSheet
 import org.json.JSONArray
 import org.json.JSONObject
@@ -27,6 +28,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 object SettingsBackupHelper {
     const val FORMAT_VERSION = 1
+    const val FILENAME_SUFFIX = ".entiny-settings.json"
 
     internal const val STOCK_PREF_NAME = "mainconfig"
     private val STOCK_KEY_TYPES: Map<String, InuConfig.PrefType> = mapOf(
@@ -108,14 +110,11 @@ object SettingsBackupHelper {
     ) {
         fun withoutStricterArchive(): ImportPlan {
             val limits = stricterArchive ?: return this
-            val drop = HashSet<String>()
+            val drop = HashSet<String>(2)
             if (limits.hasTtl) drop.add(InuConfig.DELETED_MESSAGES_TTL.key)
             if (limits.hasQuota) drop.add(InuConfig.ARCHIVE_MEDIA_QUOTA_GB.key)
             if (drop.isEmpty()) return this
-            var removedChanges = 0
-            for (k in drop) {
-                if (k in inuPuts) removedChanges++
-            }
+            val removedChanges = drop.count { it in inuPuts }
             return copy(
                 inuPuts = inuPuts - drop,
                 inuRemovals = inuRemovals - drop,
@@ -144,8 +143,7 @@ object SettingsBackupHelper {
             FileLog.e("SettingsBackupHelper: parse failed", e)
             return ParseResult.BadFormat
         }
-        val version = root.opt("version")
-        val versionInt = when (version) {
+        val versionInt = when (val version = root.opt("version")) {
             is Int -> version
             is Long -> if (version in Int.MIN_VALUE..Int.MAX_VALUE) version.toInt() else -1
             else -> -1
@@ -153,7 +151,7 @@ object SettingsBackupHelper {
         if (versionInt != FORMAT_VERSION) return ParseResult.BadFormat
 
         val values = root.opt("values") as? JSONObject ?: return ParseResult.BadFormat
-        val stockSub: JSONObject? = if (root.has("stock") && !root.isNull("stock")) {
+        val stockSub = if (root.has("stock") && !root.isNull("stock")) {
             val stockObj = root.opt("stock") as? JSONObject ?: return ParseResult.BadFormat
             if (stockObj.has(STOCK_PREF_NAME) && !stockObj.isNull(STOCK_PREF_NAME)) {
                 stockObj.opt(STOCK_PREF_NAME) as? JSONObject ?: return ParseResult.BadFormat
@@ -164,7 +162,10 @@ object SettingsBackupHelper {
             null
         }
 
-        val byKey = InuConfig.items.filter { it.exportable }.associateBy { it.key }
+        val byKey = HashMap<String, InuConfig.Item<*>>(InuConfig.items.size)
+        for (item in InuConfig.items) {
+            if (item.exportable) byKey[item.key] = item
+        }
         val inuSnap = InuConfig.prefs.all.toMap()
         val stockSnap = stockPrefs().all.toMap()
 
@@ -283,49 +284,44 @@ object SettingsBackupHelper {
     }
 
     private fun isValidInuValue(key: String, value: Any): Boolean = when (key) {
-        InuConfig.DELETED_MESSAGES_TTL.key,
-        InuConfig.ARCHIVE_MEDIA_QUOTA_GB.key -> value is Int && value >= 0
+        InuConfig.DELETED_MESSAGES_TTL.key -> value is Int && value >= 0
+        InuConfig.ARCHIVE_MEDIA_QUOTA_GB.key -> value is Int && value >= ArchiveQuota.PAUSE
         else -> true
     }
 
     private fun readStringSet(raw: Any?): Set<String>? {
         if (raw !is JSONArray) return null
-        val values = HashSet<String>()
+        val values = HashSet<String>(raw.length())
         for (index in 0 until raw.length()) {
             values.add(raw.opt(index) as? String ?: return null)
         }
         return values
     }
 
-    private fun inuEntryDiffers(item: InuConfig.Item<*>, incoming: Any, snap: Map<String, Any?>): Boolean {
-        val stored = snap[item.key] ?: item.default
-        return when (item.prefType) {
-            InuConfig.PrefType.BOOL -> incoming != stored
-            InuConfig.PrefType.INT -> incoming != (stored as? Number)?.toInt()
-            InuConfig.PrefType.LONG -> incoming != (stored as? Number)?.toLong()
-            InuConfig.PrefType.FLOAT -> incoming != (stored as? Number)?.toFloat()
-            InuConfig.PrefType.STRING -> incoming != stored
-            InuConfig.PrefType.STRING_SET -> {
-                val cur = (stored as? Set<*>)?.filterIsInstance<String>()?.toSet()
-                incoming != cur
-            }
-        }
+    private fun toStringSet(value: Any?): Set<String>? =
+        (value as? Set<*>)?.filterIsInstanceTo(HashSet())
+
+    private fun normalizePrefValue(type: InuConfig.PrefType, value: Any?): Any? = when (type) {
+        InuConfig.PrefType.BOOL -> value as? Boolean
+        InuConfig.PrefType.INT -> (value as? Number)?.toInt()
+        InuConfig.PrefType.LONG -> (value as? Number)?.toLong()
+        InuConfig.PrefType.FLOAT -> (value as? Number)?.toFloat()
+        InuConfig.PrefType.STRING -> value as? String
+        InuConfig.PrefType.STRING_SET -> toStringSet(value)
     }
+
+    private fun prefValuesEqual(type: InuConfig.PrefType, a: Any?, b: Any?): Boolean {
+        val na = normalizePrefValue(type, a) ?: return false
+        val nb = normalizePrefValue(type, b) ?: return false
+        return na == nb
+    }
+
+    private fun inuEntryDiffers(item: InuConfig.Item<*>, incoming: Any, snap: Map<String, Any?>): Boolean =
+        !prefValuesEqual(item.prefType, incoming, snap[item.key] ?: item.default)
 
     private fun inuRemovalChanges(item: InuConfig.Item<*>, snap: Map<String, Any?>): Boolean {
         val stored = snap[item.key] ?: return false
-        return when (item.prefType) {
-            InuConfig.PrefType.BOOL -> (stored as? Boolean) != (item.default as? Boolean)
-            InuConfig.PrefType.INT -> (stored as? Number)?.toInt() != (item.default as? Number)?.toInt()
-            InuConfig.PrefType.LONG -> (stored as? Number)?.toLong() != (item.default as? Number)?.toLong()
-            InuConfig.PrefType.FLOAT -> (stored as? Number)?.toFloat() != (item.default as? Number)?.toFloat()
-            InuConfig.PrefType.STRING -> (item.default as? String)?.let { stored != it } ?: true
-            InuConfig.PrefType.STRING_SET -> {
-                val cur = (stored as? Set<*>)?.filterIsInstance<String>()?.toSet()
-                val def = (item.default as? Set<*>)?.filterIsInstance<String>()?.toSet()
-                cur != def
-            }
-        }
+        return !prefValuesEqual(item.prefType, stored, item.default)
     }
 
     private fun stockEntryDiffers(
@@ -333,24 +329,10 @@ object SettingsBackupHelper {
         expectedType: InuConfig.PrefType,
         incoming: Any,
         stockSnap: Map<String, Any?>,
-    ): Boolean {
-        if (key !in stockSnap) return true
-        val stored = stockSnap[key]
-        return when (expectedType) {
-            InuConfig.PrefType.BOOL -> incoming != (stored as? Boolean)
-            InuConfig.PrefType.INT -> incoming != (stored as? Number)?.toInt()
-            InuConfig.PrefType.LONG -> incoming != (stored as? Number)?.toLong()
-            InuConfig.PrefType.FLOAT -> incoming != (stored as? Number)?.toFloat()
-            InuConfig.PrefType.STRING -> incoming != (stored as? String)
-            InuConfig.PrefType.STRING_SET -> {
-                val cur = (stored as? Set<*>)?.filterIsInstance<String>()?.toSet()
-                incoming != cur
-            }
-        }
-    }
+    ): Boolean = key !in stockSnap || !prefValuesEqual(expectedType, incoming, stockSnap[key])
 
     private fun isStricterLimit(current: Int, incoming: Int): Boolean =
-        incoming > 0 && (current == 0 || incoming < current)
+        incoming > 0 && (current <= 0 || incoming < current)
 
     private fun detectStricterArchive(
         inuPuts: Map<String, Any>,
@@ -395,14 +377,13 @@ object SettingsBackupHelper {
         for ((k, v) in stockPrefs().all) {
             val expected = STOCK_KEY_TYPES[k] ?: continue
             val jsonKey = STOCK_LEGACY_NAMES[k] ?: k
-            when {
-                expected == InuConfig.PrefType.BOOL && v is Boolean -> sub.put(jsonKey, v)
-                expected == InuConfig.PrefType.INT && v is Int -> sub.put(jsonKey, v)
-                expected == InuConfig.PrefType.LONG && v is Long -> sub.put(typedKey(jsonKey, v), v)
-                expected == InuConfig.PrefType.FLOAT && v is Float && v.isFinite() -> sub.put(typedKey(jsonKey, v), v)
-                expected == InuConfig.PrefType.STRING && v is String -> sub.put(jsonKey, v)
-                expected == InuConfig.PrefType.STRING_SET && v is Set<*> ->
-                    sub.put(jsonKey, JSONArray(v.filterIsInstance<String>().sorted()))
+            when (expected) {
+                InuConfig.PrefType.BOOL -> if (v is Boolean) sub.put(jsonKey, v)
+                InuConfig.PrefType.INT -> if (v is Int) sub.put(jsonKey, v)
+                InuConfig.PrefType.LONG -> if (v is Long) sub.put(typedKey(jsonKey, v), v)
+                InuConfig.PrefType.FLOAT -> if (v is Float && v.isFinite()) sub.put(typedKey(jsonKey, v), v)
+                InuConfig.PrefType.STRING -> if (v is String) sub.put(jsonKey, v)
+                InuConfig.PrefType.STRING_SET -> if (v is Set<*>) sub.put(jsonKey, JSONArray(v.filterIsInstance<String>().sorted()))
             }
         }
         val root = JSONObject()
@@ -421,7 +402,7 @@ object SettingsBackupHelper {
             is Long -> editor.putLong(key, value)
             is Float -> editor.putFloat(key, value)
             is String -> editor.putString(key, value)
-            is Set<*> -> editor.putStringSet(key, value.filterIsInstance<String>().toSet())
+            is Set<*> -> editor.putStringSet(key, value.filterIsInstanceTo(HashSet()))
         }
     }
 
@@ -432,15 +413,26 @@ object SettingsBackupHelper {
     ): Map<String, Any?> {
         val snap = prefs.all
         val affected = HashMap<String, Any?>(puts.size + removals.size)
-        for (k in puts) {
-            val v = snap[k]
-            affected[k] = if (v is Set<*>) v.filterIsInstance<String>().toSet() else v
+        fun capture(keys: Set<String>) {
+            for (k in keys) {
+                val v = snap[k]
+                affected[k] = if (v is Set<*>) toStringSet(v) else v
+            }
         }
-        for (k in removals) {
-            val v = snap[k]
-            affected[k] = if (v is Set<*>) v.filterIsInstance<String>().toSet() else v
-        }
+        capture(puts)
+        capture(removals)
         return affected
+    }
+
+    private fun applyBatch(
+        prefs: SharedPreferences,
+        puts: Map<String, Any>,
+        removals: Set<String>,
+    ): Boolean {
+        val editor = prefs.edit()
+        for (k in removals) editor.remove(k)
+        for ((k, v) in puts) putTyped(editor, k, v)
+        return editor.commit()
     }
 
     private fun rollbackPrefs(prefs: SharedPreferences, backup: Map<String, Any?>, name: String) {
@@ -460,24 +452,16 @@ object SettingsBackupHelper {
 
         val inuPrefs = InuConfig.prefs
         val inuBackup = if (hasInu) snapshotAffected(inuPrefs, plan.inuPuts.keys, plan.inuRemovals) else null
-        if (hasInu) {
-            val editor = inuPrefs.edit()
-            for (k in plan.inuRemovals) editor.remove(k)
-            for ((k, v) in plan.inuPuts) putTyped(editor, k, v)
-            if (!editor.commit()) {
-                FileLog.e("SettingsBackupHelper: import inugram commit failed, rolling back inugram")
-                rollbackPrefs(inuPrefs, inuBackup!!, "inugram")
-                return false
-            }
+        if (hasInu && !applyBatch(inuPrefs, plan.inuPuts, plan.inuRemovals)) {
+            FileLog.e("SettingsBackupHelper: import inugram commit failed, rolling back inugram")
+            rollbackPrefs(inuPrefs, inuBackup!!, "inugram")
+            return false
         }
 
         if (hasStock) {
             val stock = stockPrefs()
             val stockBackup = snapshotAffected(stock, plan.stockPuts.keys, plan.stockRemovals)
-            val stockEditor = stock.edit()
-            for (k in plan.stockRemovals) stockEditor.remove(k)
-            for ((k, v) in plan.stockPuts) putTyped(stockEditor, k, v)
-            if (!stockEditor.commit()) {
+            if (!applyBatch(stock, plan.stockPuts, plan.stockRemovals)) {
                 FileLog.e("SettingsBackupHelper: import mainconfig commit failed, rolling back")
                 rollbackPrefs(stock, stockBackup, STOCK_PREF_NAME)
                 if (inuBackup != null) rollbackPrefs(inuPrefs, inuBackup, "inugram")
@@ -531,76 +515,60 @@ object SettingsBackupHelper {
 
     private data class ResetDiskResult(val resetCount: Int, val ok: Boolean)
 
+    private fun removeKeys(prefs: SharedPreferences, keys: List<String>): Boolean {
+        if (keys.isEmpty()) return true
+        val editor = prefs.edit()
+        for (key in keys) editor.remove(key)
+        return editor.commit()
+    }
+
     private fun clearResettablePrefs(): ResetDiskResult {
         val keep = RESET_KEEP
         val stored = InuConfig.prefs.all
-        val toRemove = InuConfig.items.filter { it.key !in keep && it.key in stored }
-        val inuOk = if (toRemove.isEmpty()) {
-            true
-        } else {
-            val editor = InuConfig.prefs.edit()
-            for (item in toRemove) editor.remove(item.key)
-            editor.commit()
-        }
+        val toRemove = InuConfig.items.mapNotNull { if (it.key !in keep && it.key in stored) it.key else null }
+        val inuOk = removeKeys(InuConfig.prefs, toRemove)
 
         // entiny: remove mainconfig keys on reset so stock falls back to hardcoded defaults
         val stock = stockPrefs()
         val stockStored = stock.all
         val stockToRemove = STOCK_KEYS.filter { it in stockStored }
-        val stockOk = if (stockToRemove.isEmpty()) {
-            true
-        } else {
-            val editor = stock.edit()
-            for (key in stockToRemove) editor.remove(key)
-            editor.commit()
-        }
+        val stockOk = removeKeys(stock, stockToRemove)
         if (!inuOk || !stockOk) {
             FileLog.e("SettingsBackupHelper: reset commit failed (inuOk=$inuOk, stockOk=$stockOk)")
         }
         return ResetDiskResult(toRemove.size + stockToRemove.size, inuOk && stockOk)
     }
 
-    private fun postOnMainThread(action: () -> Unit): Boolean {
-        val handler = ApplicationLoader.applicationHandler ?: return false
-        return handler.post { action() }
+    private fun isFragmentAlive(fragment: BaseFragment): Boolean =
+        !fragment.isFinished && fragment.parentActivity != null
+
+    private fun showRestartBulletin(fragment: BaseFragment, message: String) {
+        BulletinFactory.of(fragment).createSimpleBulletin(
+            R.raw.chats_infotip,
+            message,
+            LocaleController.getString(R.string.InuRestartNow)
+        ) {
+            val activity = fragment.parentActivity ?: return@createSimpleBulletin
+            InuUtils.restartApp(activity)
+        }.show()
     }
 
-    fun resetAndPromptRestart(fragment: BaseFragment) {
+    private fun <T> runPrefWrite(work: () -> T, onMain: (T) -> Unit) {
         if (!writeInFlight.compareAndSet(false, true)) return
         Utilities.globalQueue.postRunnable {
             CloudSettingsHelper.beginRestoring()
             var postedToUi = false
             try {
-                val result = clearResettablePrefs()
+                val result = work()
                 // entiny: post after commit() returns so main Looper drains listener callbacks before releasing restoring
-                postedToUi = postOnMainThread {
+                postedToUi = ApplicationLoader.applicationHandler?.post {
                     try {
-                        ConfigSanitizer.loadAll(InuConfig.prefs, InuConfig.items)
-                        if (fragment.isFinished || fragment.parentActivity == null) return@postOnMainThread
-                        when {
-                            !result.ok -> BulletinFactory.of(fragment).createErrorBulletin(
-                                LocaleController.getString(R.string.InuBackupResetFailed)
-                            ).show()
-
-                            result.resetCount == 0 -> BulletinFactory.of(fragment).createSimpleBulletin(
-                                R.raw.chats_infotip,
-                                LocaleController.getString(R.string.InuBackupResetNoChanges)
-                            ).show()
-
-                            else -> BulletinFactory.of(fragment).createSimpleBulletin(
-                                R.raw.chats_infotip,
-                                LocaleController.formatString(R.string.InuBackupResetSuccess, result.resetCount),
-                                LocaleController.getString(R.string.InuRestartNow)
-                            ) {
-                                val activity = fragment.parentActivity ?: return@createSimpleBulletin
-                                InuUtils.restartApp(activity)
-                            }.show()
-                        }
+                        onMain(result)
                     } finally {
                         writeInFlight.set(false)
                         CloudSettingsHelper.endRestoring()
                     }
-                }
+                } == true
             } finally {
                 if (!postedToUi) {
                     writeInFlight.set(false)
@@ -610,7 +578,27 @@ object SettingsBackupHelper {
         }
     }
 
-    const val FILENAME_SUFFIX = ".entiny-settings.json"
+    fun resetAndPromptRestart(fragment: BaseFragment) {
+        runPrefWrite(::clearResettablePrefs) { result ->
+            ConfigSanitizer.loadAll(InuConfig.prefs, InuConfig.items)
+            if (!isFragmentAlive(fragment)) return@runPrefWrite
+            when {
+                !result.ok -> BulletinFactory.of(fragment).createErrorBulletin(
+                    LocaleController.getString(R.string.InuBackupResetFailed)
+                ).show()
+
+                result.resetCount == 0 -> BulletinFactory.of(fragment).createSimpleBulletin(
+                    R.raw.chats_infotip,
+                    LocaleController.getString(R.string.InuBackupResetNoChanges)
+                ).show()
+
+                else -> showRestartBulletin(
+                    fragment,
+                    LocaleController.formatString(R.string.InuBackupResetSuccess, result.resetCount)
+                )
+            }
+        }
+    }
 
     fun startImportFromFile(fragment: BaseFragment, file: File) {
         Utilities.globalQueue.postRunnable {
@@ -627,7 +615,7 @@ object SettingsBackupHelper {
     }
 
     fun showImportConfirm(fragment: BaseFragment, parsed: ParseResult) {
-        if (fragment.isFinished || fragment.parentActivity == null) return
+        if (!isFragmentAlive(fragment)) return
         val ctx = fragment.context ?: fragment.parentActivity ?: return
         when (parsed) {
             is ParseResult.BadFormat -> BulletinFactory.of(fragment).createErrorBulletin(
@@ -655,7 +643,7 @@ object SettingsBackupHelper {
     }
 
     private fun confirmAndApply(fragment: BaseFragment, plan: ImportPlan) {
-        if (fragment.isFinished || fragment.parentActivity == null) return
+        if (!isFragmentAlive(fragment)) return
         val stricter = plan.stricterArchive
         if (stricter == null) {
             applyPlanAndPromptRestart(fragment, plan)
@@ -677,7 +665,7 @@ object SettingsBackupHelper {
         }
         if (limits.hasQuota) {
             val label = LocaleController.getString(R.string.InuArchiveQuota)
-            lines.add("• $label: ${formatQuota(limits.currentQuotaGb!!)} → ${formatQuota(limits.incomingQuotaGb!!)}")
+            lines.add("• $label: ${ArchiveQuota.label(limits.currentQuotaGb!!)} → ${ArchiveQuota.label(limits.incomingQuotaGb!!)}")
         }
         val dialog = AlertDialog.Builder(ctx, fragment.resourceProvider)
             .setTitle(LocaleController.getString(R.string.InuBackupArchiveLimitsTitle))
@@ -703,12 +691,8 @@ object SettingsBackupHelper {
         else -> LocaleController.formatPluralString("Days", days)
     }
 
-    private fun formatQuota(gb: Int): String =
-        if (gb <= 0) LocaleController.getString(R.string.InuArchiveQuotaOff)
-        else AndroidUtilities.formatFileSize(gb.toLong() * 1024L * 1024L * 1024L)
-
     private fun applyPlanAndPromptRestart(fragment: BaseFragment, plan: ImportPlan) {
-        if (fragment.isFinished || fragment.parentActivity == null) return
+        if (!isFragmentAlive(fragment)) return
         if (plan.changedCount == 0) {
             BulletinFactory.of(fragment).createSimpleBulletin(
                 R.raw.chats_infotip,
@@ -716,43 +700,20 @@ object SettingsBackupHelper {
             ).show()
             return
         }
-        if (!writeInFlight.compareAndSet(false, true)) return
-        Utilities.globalQueue.postRunnable {
-            CloudSettingsHelper.beginRestoring()
-            var postedToUi = false
-            try {
-                val ok = writePlanToDisk(plan)
-                // entiny: post after commit() returns so main Looper drains listener callbacks before releasing restoring
-                postedToUi = postOnMainThread {
-                    try {
-                        ConfigSanitizer.loadAll(InuConfig.prefs, InuConfig.items)
-                        if (ok) InuConfig.migrateDialogsFab()
-                        if (fragment.isFinished || fragment.parentActivity == null) return@postOnMainThread
-                        if (!ok) {
-                            BulletinFactory.of(fragment).createErrorBulletin(
-                                LocaleController.getString(R.string.InuBackupImportFailed)
-                            ).show()
-                            return@postOnMainThread
-                        }
-                        BulletinFactory.of(fragment).createSimpleBulletin(
-                            R.raw.chats_infotip,
-                            LocaleController.formatString(R.string.InuBackupImportSuccess, plan.changedCount),
-                            LocaleController.getString(R.string.InuRestartNow)
-                        ) {
-                            val activity = fragment.parentActivity ?: return@createSimpleBulletin
-                            InuUtils.restartApp(activity)
-                        }.show()
-                    } finally {
-                        writeInFlight.set(false)
-                        CloudSettingsHelper.endRestoring()
-                    }
-                }
-            } finally {
-                if (!postedToUi) {
-                    writeInFlight.set(false)
-                    CloudSettingsHelper.endRestoring()
-                }
+        runPrefWrite({ writePlanToDisk(plan) }) { ok ->
+            ConfigSanitizer.loadAll(InuConfig.prefs, InuConfig.items)
+            if (ok) InuConfig.migrateDialogsFab()
+            if (!isFragmentAlive(fragment)) return@runPrefWrite
+            if (!ok) {
+                BulletinFactory.of(fragment).createErrorBulletin(
+                    LocaleController.getString(R.string.InuBackupImportFailed)
+                ).show()
+                return@runPrefWrite
             }
+            showRestartBulletin(
+                fragment,
+                LocaleController.formatString(R.string.InuBackupImportSuccess, plan.changedCount)
+            )
         }
     }
 }

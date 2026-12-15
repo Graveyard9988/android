@@ -1,0 +1,66 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
+index 20d094c244..b317627053 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
+@@ -10557,7 +10557,8 @@ public class MessageObject {
+     public boolean inu_canStreamVoice() {
+         return SharedConfig.streamMedia && desu.inugram.InuConfig.STREAM_VOICE_MESSAGES.getValue()
+             && isVoice() && isSent() && getDocument() != null && !isVoiceOnce() && !isSecretMedia()
+-            && !shouldEncryptPhotoOrVideo() && !DialogObject.isEncryptedDialog(getDialogId());
++            && !shouldEncryptPhotoOrVideo() && !DialogObject.isEncryptedDialog(getDialogId())
++            && !desu.inugram.helpers.archive.DeletedMessagesHelper.isKept(this);
+     }
+ 
+     public boolean canStreamVideo() {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+index 52f3bb6ca2..47c34bb34c 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+@@ -14819,6 +14819,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+                 fileName = currentMessageObject.getFileName();
+ //                currentMessageObject.updateQualitiesCached(true);
+                 fileExists = currentMessageObject.mediaExists();
++                if (!fileExists && documentAttachType == DOCUMENT_ATTACH_TYPE_AUDIO) {
++                    fileExists = desu.inugram.helpers.archive.ArchiveMediaHelper.hasKeptVoiceFile(currentMessageObject);
++                }
+             }
+         } else if (documentAttachType != DOCUMENT_ATTACH_TYPE_NONE) {
+             fileName = FileLoader.getAttachFileName(documentAttach);
+@@ -14859,6 +14862,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+         ) {
+             hasMiniProgress = fileExists ? 1 : 2;
+             fileExists = true;
++        } else if (hasMiniProgress != 0 && documentAttachType == DOCUMENT_ATTACH_TYPE_AUDIO) {
++            hasMiniProgress = 0;
++            miniButtonState = -1;
+         }
+         if (currentMessageObject.isSendError() || TextUtils.isEmpty(fileName) && (currentMessageObject.isAnyKindOfSticker() || !currentMessageObject.isSending() && !currentMessageObject.isEditing())) {
+             radialProgress.setIcon(MediaActionDrawable.ICON_NONE, ifSame, false);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedAudioCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedAudioCell.java
+index 705d27073b..74d8b2ec72 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedAudioCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedAudioCell.java
+@@ -502,7 +502,8 @@ public class SharedAudioCell extends FrameLayout implements DownloadController.F
+     }
+ 
+     public boolean isDownloaded() {
+-        return currentMessageObject.attachPathExists || currentMessageObject.mediaExists;
++        return currentMessageObject.attachPathExists || currentMessageObject.mediaExists
++            || desu.inugram.helpers.archive.ArchiveMediaHelper.hasKeptVoiceFile(currentMessageObject);
+     }
+ 
+     public void updateButtonState(boolean ifSame, boolean animated) {
+@@ -510,11 +511,12 @@ public class SharedAudioCell extends FrameLayout implements DownloadController.F
+         if (TextUtils.isEmpty(fileName)) {
+             return;
+         }
+-        boolean fileExists = currentMessageObject.attachPathExists || currentMessageObject.mediaExists;
++        boolean fileExists = isDownloaded();
+         if (currentMessageObject.inu_canStreamVoice() || SharedConfig.streamMedia && currentMessageObject.isMusic() && (int) currentMessageObject.getDialogId() != 0) {
+             hasMiniProgress = fileExists ? 1 : 2;
+             fileExists = true;
+         } else {
++            if (hasMiniProgress != 0 && currentMessageObject.isVoice()) radialProgress.setMiniIcon(MediaActionDrawable.ICON_NONE, false, animated);
+             hasMiniProgress = 0;
+             miniButtonState = -1;
+         }
