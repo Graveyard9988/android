@@ -105,10 +105,10 @@ index c7c8a3c398..a6fe47852f 100644
              float dx;
              ValueAnimator invalidate = ValueAnimator.ofFloat(0, 1);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 3a7519395d..a7403a80d6 100644
+index 5536b8674c..d987d7850b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -1503,14 +1503,21 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -1505,14 +1505,21 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                                  if (Math.abs(velX) > 1500) {
                                      backAnimation = animatingForward ? velX > 0 : velX < 0;
                                  } else {
@@ -132,7 +132,7 @@ index 3a7519395d..a7403a80d6 100644
                              }
                          }
                          float dx;
-@@ -2729,7 +2736,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2731,7 +2738,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
          @Override
          public float getSwipeThreshold(RecyclerView.ViewHolder viewHolder) {

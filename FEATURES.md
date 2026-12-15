@@ -1085,7 +1085,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E502 | stream-voice-messages | active | enable early playback for eligible voice messages in chats and shared audio |  |
 | E508 | automatic-menu-visibility | active | discover popup actions and share visibility controls with existing menu settings | issue #153 |
 | E503 | dialog-name-paint-crash | active | use the chat name layout's paint to avoid a crash during theme resource reloads |  |
-| E504 | dialogs-options-menu-order | active | build the chats options menu in the configured order and hide disabled items | GitHub #140 |
+| E504 | dialogs-options-menu-order | merged | build the chats options menu in the configured order and hide disabled items | GitHub #140, squashed into `dialogs/dialogs-menu-customization` (2026-12-16) |
 | E505 | ios-input-back-gesture | active | allow system back swipes beside both chat input styles when composing |  |
 | E506 | profile-channel-empty-preview | active | finish loading profile channel previews when the server returns no posts |  |
 | E507 | regex-channel-preview-history | active | find the latest unfiltered channel preview in local history | GitHub #154 |

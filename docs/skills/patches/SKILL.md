@@ -35,7 +35,7 @@ Run git commands from `worktree/` or with `git -C worktree`.
 1. Check `git status --short` and `git diff`. Never `git add -A`, `git add .` or `git clean`.
 2. Stage your paths only (`git add <path>...`, `git add -p` for shared files) and commit with `git commit -m "<sentence>"`.
 3. From the project root run `cargo entiny patch <area>/<name>.patch`. By default this names `HEAD`.
-4. For a fix to an existing patch, stage the paths, run `git commit --fixup=<sha>`, then `git rebase --autosquash --autostash <base>`. The base is the content of `upstream-commit`. To rename a patch or take it over, run `cargo entiny patch <area>/<name>.patch <sha>`.
+4. For a fix to an existing patch, stage the paths, run `git commit --fixup=<sha>`, then `git rebase --autosquash --autostash <base>`. The base is `upstream` in `patches.toml`. To rename a patch or take it over, run `cargo entiny patch <area>/<name>.patch <sha>`.
 5. To remove a patch, use `git rebase --autostash --onto <sha>^ <sha> inugram`. Resolve conflicts in dependent patches with the rebase skill. Remove associated settings and helpers when retiring a feature.
 6. Run `cargo entiny export`, `cargo entiny lint-patches`, and `cargo entiny export --check`.
 

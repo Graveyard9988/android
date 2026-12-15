@@ -63,6 +63,7 @@ pub fn run(root: &Path, args: &[String]) -> Result<bool> {
     let patches = root.join("patches");
     let manifest_path = root.join("patches.toml");
     let text = stack::format_manifest(&manifest);
+    let file = stack::manifest_file(&state_base, &manifest);
     let mut stale = Vec::new();
     for (group, kind) in repo::names(&patches)? {
         if !kind.is_dir() {
@@ -75,7 +76,7 @@ pub fn run(root: &Path, args: &[String]) -> Result<bool> {
             }
         }
     }
-    if check && (!stale.is_empty() || base != state_base || read_or_empty(&manifest_path)? != text)
+    if check && (!stale.is_empty() || base != state_base || read_or_empty(&manifest_path)? != file)
     {
         return Err(
             "Patch files, manifest or base differ from the patch stack. Run cargo entiny export."
@@ -99,8 +100,7 @@ pub fn run(root: &Path, args: &[String]) -> Result<bool> {
         for path in &stale {
             fs::remove_file(patches.join(path))?;
         }
-        fs::write(&manifest_path, &text)?;
-        fs::write(root.join("upstream-commit"), format!("{state_base}\n"))?;
+        fs::write(&manifest_path, &file)?;
         state.set("base", &state_base);
         state.remove("target");
         state.set("published", &stack::fingerprint(root, &manifest, &text)?);

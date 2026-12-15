@@ -94,10 +94,10 @@ index 1d6e3f367f..b09fefbf18 100644
              if (playingMessageObject != null) {
                  final float left = -dpf2(1);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 475936659f..778636c354 100644
+index 0ac9108a23..52727b1f93 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -9171,8 +9171,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9173,8 +9173,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
      }
  
@@ -108,7 +108,7 @@ index 475936659f..778636c354 100644
          final float baseTranslationY = top
              - floatingButtonPanOffset;
  
-@@ -14544,7 +14544,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14529,7 +14529,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          } else if (communityId != 0) {
              return navigationBarHeight + dp(12 + 48 + 12);
          } else {
@@ -117,7 +117,7 @@ index 475936659f..778636c354 100644
          }
      }
  
-@@ -14602,7 +14602,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14587,7 +14587,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
      }
  

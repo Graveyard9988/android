@@ -150,6 +150,11 @@ pub fn read_manifest(root: &Path) -> Result<Manifest> {
     Ok(patches)
 }
 
+pub fn manifest_file(base: &str, patches: &Manifest) -> String {
+    let upstream = format!("\n\nupstream = {}\n\n", Value::from(base));
+    format_manifest(patches).replacen("\n\n", &upstream, 1)
+}
+
 pub fn format_manifest(patches: &Manifest) -> String {
     let quote = |text: &str| Value::from(text).to_string();
     let tables = patches

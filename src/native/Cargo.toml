@@ -41,7 +41,7 @@ tgtext = { path = "crates/tgtext" }
 url = "2.5.8"
 yuv = { version = "0.8.18", default-features = false, features = [ "rdm" ] }
 
-# unpacked and patched by `pnpm run setup`, see `vendoredCrates`
+# unpacked and patched by `cargo entiny setup`, see `vendoredCrates`
 [patch.crates-io]
 rquickjs-sys = { path = "vendor/rquickjs-sys-0.14.0" }
 
