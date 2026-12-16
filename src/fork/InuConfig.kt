@@ -223,6 +223,7 @@ object InuConfig {
     @JvmField val MESSAGE_INSIGHTS = flag("message_insights")
     @JvmField val PROFILE_INSIGHTS = flag("profile_insights")
     @JvmField val SHOW_SECONDS = flag("show_seconds")
+    val CHAT_CALENDAR = StringItem("chat_calendar", "")
     @JvmField val HIDE_REPLY_BACKGROUND = flag("hide_reply_background")
     @JvmField val DISABLE_REPLY_CUSTOM_COLORS = flag("disable_reply_custom_colors")
     @JvmField val HIDE_REPLY_BACKGROUND_EMOJI = flag("hide_reply_background_emoji")
