@@ -72,17 +72,22 @@ object RichCopyHelper {
         if (MessagesController.getInstance(account).richEditorAllowed() || messages.none { isRich(it) }) return false
         val sender = SendMessagesHelper.getInstance(account)
         val convert = Runnable {
-            val plain = ArrayList<MessageObject>()
+            var plain = ArrayList<MessageObject>()
+            fun flush() {
+                if (plain.isEmpty()) return
+                val batch = plain
+                plain = ArrayList()
+                sender.sendMessage(batch, peer, hideAuthor, hideCaption, notify, scheduleDate, scheduleRepeatPeriod, replyTop, videoTimestamp, payStars, mono, suggestion)
+            }
             for (message in messages) {
                 if (isRich(message)) {
+                    flush()
                     sendRichAsText(account, message.messageOwner.rich_message, message, peer, replyTop, notify, scheduleDate, mono)
                 } else {
                     plain.add(message)
                 }
             }
-            if (plain.isNotEmpty()) {
-                sender.sendMessage(plain, peer, hideAuthor, hideCaption, notify, scheduleDate, scheduleRepeatPeriod, replyTop, videoTimestamp, payStars, mono, suggestion)
-            }
+            flush()
         }
         return askToConvert(messages, convert)
     }

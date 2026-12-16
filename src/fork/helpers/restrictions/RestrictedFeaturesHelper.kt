@@ -235,7 +235,7 @@ object RestrictedFeaturesHelper {
                 emptyList<SendMessagesHelper.SendMessageParams>()
             }
 
-            if (album.size > 1) {
+            if (album.size > 1 && album.size == end - index) {
                 val newGroupId = Utilities.random.nextLong()
                 album.forEachIndexed { i, params ->
                     params.params = HashMap<String, String>().apply {

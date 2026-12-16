@@ -23,7 +23,6 @@ import org.telegram.ui.Components.Forum.ForumUtilities
 import org.telegram.ui.LaunchActivity
 
 object CrossAccountForwardHelper {
-    private const val MAX_FORWARD_IDS = 100
     private const val HISTORY_SLACK = 20
     private const val FIND_ATTEMPTS = 10
     private const val FIND_RETRY_DELAY_MS = 500L
@@ -67,11 +66,8 @@ object CrossAccountForwardHelper {
         scheduleRepeatPeriod: Int,
     ) {
         val job = Job(source, relay, ArrayList(targets), prices, hideAuthor, hideCaption, notify, scheduleDate, scheduleRepeatPeriod)
-        val chunks = messages
-            .filter { it.id > 0 && !it.needDrawBluredPreview() }
-            .groupBy { it.dialogId }
-            .values
-            .flatMap { it.chunked(MAX_FORWARD_IDS) }
+        val eligible = messages.filter { it.id > 0 && !it.needDrawBluredPreview() }
+        val chunks = ForwardBatches.split(ForwardBatches.ordered(eligible))
         ensureUser(job, source, relay) {
             ensureUser(job, relay, source) {
                 if (comment != null) sendComment(job, comment.toString())
@@ -139,7 +135,7 @@ object CrossAccountForwardHelper {
             val relayed = res.updates.filterIsInstance<TL_update.TL_updateNewMessage>().map { it.message }.sortedBy { it.id }
             controller.processUpdates(res, false)
             AndroidUtilities.runOnUIThread {
-                if (relayed.isEmpty()) return@runOnUIThread job.fail(null)
+                if (relayed.size != chunk.size) return@runOnUIThread job.fail(null)
                 findRelayed(job, relayed, 0) { relayIds ->
                     forwardToTargets(job, relayIds) { ok ->
                         deleteRelayed(job, relayed)

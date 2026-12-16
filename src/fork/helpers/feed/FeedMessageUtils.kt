@@ -5,6 +5,7 @@ import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ChatObject
 import org.telegram.messenger.FileLog
 import org.telegram.messenger.LocaleController
+import desu.inugram.helpers.chat.ForwardBatches
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MessagesController
 import org.telegram.tgnet.NativeByteBuffer
@@ -124,13 +125,8 @@ object FeedMessageUtils {
 
     @JvmStatic
     fun groupForForward(currentAccount: Int, messages: ArrayList<MessageObject>?): ArrayList<ArrayList<MessageObject>> {
-        val grouped = LinkedHashMap<Long, ArrayList<MessageObject>>()
-        if (messages == null) return ArrayList()
-        for (message in messages) {
-            val resolved = getForwardingMessageObject(currentAccount, true, message) ?: continue
-            grouped.getOrPut(resolved.dialogId) { ArrayList() }.add(resolved)
-        }
-        return ArrayList(grouped.values)
+        val resolved = messages.orEmpty().mapNotNull { getForwardingMessageObject(currentAccount, true, it) }
+        return ArrayList(ForwardBatches.split(ForwardBatches.ordered(resolved)))
     }
 
     @JvmStatic

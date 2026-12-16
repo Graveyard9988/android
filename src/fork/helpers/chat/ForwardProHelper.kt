@@ -91,9 +91,7 @@ object ForwardProHelper {
                     DialogObject.isEncryptedDialog(it.dialogId) || (it.messageOwner.media?.ttl_seconds ?: 0) != 0 ||
                     (!InuConfig.ALLOW_FORWARD_RESTRICTED.value && RestrictedFeaturesHelper.isSourceNoForwards(controller, it))
             }) return false
-        val units = messages.sortedWith(compareBy<MessageObject>({ it.messageOwner.date }, { it.dialogId }, { it.id }))
-            .groupBy { Triple(it.dialogId, it.groupId, if (it.groupId == 0L) it.id else 0) }
-        val ordered = ArrayList(units.values.flatten())
+        val ordered = ForwardBatches.chronological(messages)
         val state = Sheet(owner, ordered, hide, onSend)
         val alert = ShareAlert(
             context, owner as? ChatActivity, ordered, null, null, false,

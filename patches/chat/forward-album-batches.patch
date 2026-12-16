@@ -1,0 +1,871 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+index be8b0033cc..5affb9364d 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+@@ -2255,6 +2255,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+         if (messages == null || messages.isEmpty()) {
+             return 0;
+         }
++        if (messages.size() > 1 && !(messages instanceof desu.inugram.helpers.chat.ForwardProHelper.CopyList)) {
++            messages = desu.inugram.helpers.chat.ForwardBatches.ordered(messages);
++        }
+         if (desu.inugram.helpers.plugins.telegram.PluginCompose.interceptForward(this, currentAccount, messages, peer, forwardFromMyName, hideCaption, notify, scheduleDate, scheduleRepeatPeriod, replyToTopMsg, video_timestamp, payStars, monoForumPeerId, suggestionParams)) {
+             return 0;
+         }
+@@ -2349,424 +2352,426 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                 canSendMusic = ChatObject.canSendMusic(chat);
+             }
+ 
+-            LongSparseArray<Long> groupsMap = new LongSparseArray<>();
+-            ArrayList<MessageObject> objArr = new ArrayList<>();
+-            ArrayList<TLRPC.Message> arr = new ArrayList<>();
+-            ArrayList<Long> randomIds = new ArrayList<>();
+-            ArrayList<Integer> ids = new ArrayList<>();
+-            boolean fwdEphemeral = false;
+-            LongSparseArray<TLRPC.Message> messagesByRandomIds = new LongSparseArray<>();
+-            TLRPC.InputPeer inputPeer = getMessagesController().getInputPeer(peer);
+-            long lastDialogId = 0;
+-            final boolean toMyself = peer == myId;
+-            long lastGroupedId;
+-            for (int a = 0; a < messages.size(); a++) {
+-                MessageObject msgObj = messages.get(a);
+-                if (msgObj.getId() <= 0 || msgObj.needDrawBluredPreview()) {
+-                    if (msgObj.type == MessageObject.TYPE_TEXT && !TextUtils.isEmpty(msgObj.messageText)) {
+-                        TLRPC.WebPage webPage = msgObj.messageOwner.media != null ? msgObj.messageOwner.media.webpage : null;
+-                        final SendMessageParams params = SendMessageParams.of(msgObj.messageText.toString(), peer, null, replyToTopMsg, webPage, webPage != null, msgObj.messageOwner.entities, null, null, notify, scheduleDate, scheduleRepeatPeriod, null, false);
+-                        params.suggestionParams = suggestionParams;
+-                        params.monoForumPeer = monoForumPeerId;
+-                        params.quick_reply_shortcut = msgObj.getQuickReplyName();
+-                        params.quick_reply_shortcut_id = msgObj.getQuickReplyId();
+-                        sendMessage(params);
+-                    }
+-                    continue;
+-                }
+-                if (desu.inugram.helpers.chat.RichCopyHelper.forwardRich(currentAccount, msgObj, peer, forwardFromMyName, hideCaption, notify, scheduleDate, scheduleRepeatPeriod, replyToTopMsg, payStars, monoForumPeerId, suggestionParams)) {
+-                    continue;
+-                }
+-                boolean mediaIsSticker = (msgObj.isSticker() || msgObj.isAnimatedSticker() || msgObj.isGif() || msgObj.isGame());
+-                if (!canSendStickers && mediaIsSticker) {
+-                    if (sendResult == 0) {
+-                        sendResult = ChatObject.isActionBannedByDefault(chat, ChatObject.ACTION_SEND_STICKERS) ? 4 : 1;
+-                    }
+-                    continue;
+-                } else if (!canSendPhoto && msgObj.messageOwner.media instanceof TLRPC.TL_messageMediaPhoto && !msgObj.isVideo() && !mediaIsSticker) {
+-                    if (sendResult == 0) {
+-                        sendResult = ChatObject.isActionBannedByDefault(chat, ChatObject.ACTION_SEND_PHOTO) ? 10 : 12;
+-                    }
+-                    continue;
+-                } else if (!canSendMusic && msgObj.isMusic()) {
+-                    if (sendResult == 0) {
+-                        sendResult = ChatObject.isActionBannedByDefault(chat, ChatObject.ACTION_SEND_MUSIC) ? 19 : 20;
+-                    }
+-                    continue;
+-                } else if (!canSendVideo && msgObj.messageOwner.media instanceof TLRPC.TL_messageMediaPhoto && msgObj.isVideo() && !mediaIsSticker) {
+-                    if (sendResult == 0) {
+-                        sendResult = ChatObject.isActionBannedByDefault(chat, ChatObject.ACTION_SEND_VIDEO) ? 9 : 11;
+-                    }
+-                    continue;
+-                } else if (!canSendPolls && msgObj.messageOwner.media instanceof TLRPC.TL_messageMediaPoll) {
+-                    if (sendResult == 0) {
+-                        sendResult = ChatObject.isActionBannedByDefault(chat, ChatObject.ACTION_SEND_POLLS) ? 6 : 3;
++            for (ArrayList<MessageObject> inu_batch : desu.inugram.helpers.chat.ForwardBatches.split(messages)) {
++                LongSparseArray<Long> groupsMap = new LongSparseArray<>();
++                ArrayList<MessageObject> objArr = new ArrayList<>();
++                ArrayList<TLRPC.Message> arr = new ArrayList<>();
++                ArrayList<Long> randomIds = new ArrayList<>();
++                ArrayList<Integer> ids = new ArrayList<>();
++                boolean fwdEphemeral = false;
++                LongSparseArray<TLRPC.Message> messagesByRandomIds = new LongSparseArray<>();
++                TLRPC.InputPeer inputPeer = getMessagesController().getInputPeer(peer);
++                final boolean toMyself = peer == myId;
++                long lastGroupedId;
++                MessageObject inu_source = null;
++                for (MessageObject msgObj : inu_batch) {
++                    if (msgObj.getId() <= 0 || msgObj.needDrawBluredPreview()) {
++                        if (msgObj.type == MessageObject.TYPE_TEXT && !TextUtils.isEmpty(msgObj.messageText)) {
++                            TLRPC.WebPage webPage = msgObj.messageOwner.media != null ? msgObj.messageOwner.media.webpage : null;
++                            final SendMessageParams params = SendMessageParams.of(msgObj.messageText.toString(), peer, null, replyToTopMsg, webPage, webPage != null, msgObj.messageOwner.entities, null, null, notify, scheduleDate, scheduleRepeatPeriod, null, false);
++                            params.suggestionParams = suggestionParams;
++                            params.monoForumPeer = monoForumPeerId;
++                            params.quick_reply_shortcut = msgObj.getQuickReplyName();
++                            params.quick_reply_shortcut_id = msgObj.getQuickReplyId();
++                            sendMessage(params);
++                        }
++                        continue;
+                     }
+-                    continue;
+-                } else if (!canSendPolls && msgObj.messageOwner.media instanceof TLRPC.TL_messageMediaToDo) {
+-                    if (sendResult == 0) {
+-                        sendResult = ChatObject.isActionBannedByDefault(chat, ChatObject.ACTION_SEND_POLLS) ? 21 : 22;
++                    if (desu.inugram.helpers.chat.RichCopyHelper.forwardRich(currentAccount, msgObj, peer, forwardFromMyName, hideCaption, notify, scheduleDate, scheduleRepeatPeriod, replyToTopMsg, payStars, monoForumPeerId, suggestionParams)) {
++                        continue;
+                     }
+-                    continue;
+-                } else if (!canSendVoiceMessages && MessageObject.isVoiceMessage(msgObj.messageOwner)) {
+-                    if (chat != null) {
++                    boolean mediaIsSticker = (msgObj.isSticker() || msgObj.isAnimatedSticker() || msgObj.isGif() || msgObj.isGame());
++                    if (!canSendStickers && mediaIsSticker) {
+                         if (sendResult == 0) {
+-                            sendResult = ChatObject.isActionBannedByDefault(chat, ChatObject.ACTION_SEND_VOICE) ? 13 : 14;
++                            sendResult = ChatObject.isActionBannedByDefault(chat, ChatObject.ACTION_SEND_STICKERS) ? 4 : 1;
+                         }
+-                    } else {
++                        continue;
++                    } else if (!canSendPhoto && msgObj.messageOwner.media instanceof TLRPC.TL_messageMediaPhoto && !msgObj.isVideo() && !mediaIsSticker) {
+                         if (sendResult == 0) {
+-                            sendResult = 7;
++                            sendResult = ChatObject.isActionBannedByDefault(chat, ChatObject.ACTION_SEND_PHOTO) ? 10 : 12;
+                         }
+-                    }
+-                    continue;
+-                } else if (!canSendVoiceRound && MessageObject.isRoundVideoMessage(msgObj.messageOwner)) {
+-                    if (chat != null) {
++                        continue;
++                    } else if (!canSendMusic && msgObj.isMusic()) {
+                         if (sendResult == 0) {
+-                            sendResult = ChatObject.isActionBannedByDefault(chat, ChatObject.ACTION_SEND_ROUND) ? 15 : 16;
++                            sendResult = ChatObject.isActionBannedByDefault(chat, ChatObject.ACTION_SEND_MUSIC) ? 19 : 20;
+                         }
+-                    } else {
++                        continue;
++                    } else if (!canSendVideo && msgObj.messageOwner.media instanceof TLRPC.TL_messageMediaPhoto && msgObj.isVideo() && !mediaIsSticker) {
+                         if (sendResult == 0) {
+-                            sendResult = 8;
++                            sendResult = ChatObject.isActionBannedByDefault(chat, ChatObject.ACTION_SEND_VIDEO) ? 9 : 11;
+                         }
+-                    }
+-                    continue;
+-                } else if (!canSendDocument && msgObj.messageOwner.media instanceof TLRPC.TL_messageMediaDocument && !mediaIsSticker) {
+-                    if (sendResult == 0) {
+-                        sendResult = ChatObject.isActionBannedByDefault(chat, ChatObject.ACTION_SEND_DOCUMENTS) ? 17 : 18;
+-                    }
+-                    continue;
+-                }
+-
+-                final TLRPC.Message newMsg = new TLRPC.TL_message();
+-                // A widget always keeps who it is from: the server ignores drop_author for it (widget-sandbox
+-                // docs/sdk-v1.md §5.11, "Forwards").
+-                if (!forwardFromMyName || msgObj.messageOwner.media instanceof TLRPC.TL_messageMediaWidget) {
+-                    boolean forwardFromSaved = msgObj.getDialogId() == myId && msgObj.isFromUser() && msgObj.messageOwner.from_id.user_id == myId;
+-                    if (msgObj.isForwarded()) {
+-                        newMsg.fwd_from = new TLRPC.TL_messageFwdHeader();
+-                        if ((msgObj.messageOwner.fwd_from.flags & 1) != 0) {
+-                            newMsg.fwd_from.flags |= 1;
+-                            newMsg.fwd_from.from_id = msgObj.messageOwner.fwd_from.from_id;
+-                        }
+-                        if ((msgObj.messageOwner.fwd_from.flags & 32) != 0) {
+-                            newMsg.fwd_from.flags |= 32;
+-                            newMsg.fwd_from.from_name = msgObj.messageOwner.fwd_from.from_name;
++                        continue;
++                    } else if (!canSendPolls && msgObj.messageOwner.media instanceof TLRPC.TL_messageMediaPoll) {
++                        if (sendResult == 0) {
++                            sendResult = ChatObject.isActionBannedByDefault(chat, ChatObject.ACTION_SEND_POLLS) ? 6 : 3;
+                         }
+-                        if ((msgObj.messageOwner.fwd_from.flags & 4) != 0) {
+-                            newMsg.fwd_from.flags |= 4;
+-                            newMsg.fwd_from.channel_post = msgObj.messageOwner.fwd_from.channel_post;
++                        continue;
++                    } else if (!canSendPolls && msgObj.messageOwner.media instanceof TLRPC.TL_messageMediaToDo) {
++                        if (sendResult == 0) {
++                            sendResult = ChatObject.isActionBannedByDefault(chat, ChatObject.ACTION_SEND_POLLS) ? 21 : 22;
+                         }
+-                        if ((msgObj.messageOwner.fwd_from.flags & 8) != 0) {
+-                            newMsg.fwd_from.flags |= 8;
+-                            newMsg.fwd_from.post_author = msgObj.messageOwner.fwd_from.post_author;
++                        continue;
++                    } else if (!canSendVoiceMessages && MessageObject.isVoiceMessage(msgObj.messageOwner)) {
++                        if (chat != null) {
++                            if (sendResult == 0) {
++                                sendResult = ChatObject.isActionBannedByDefault(chat, ChatObject.ACTION_SEND_VOICE) ? 13 : 14;
++                            }
++                        } else {
++                            if (sendResult == 0) {
++                                sendResult = 7;
++                            }
+                         }
+-                        if ((peer == myId || isChannel) && (msgObj.messageOwner.fwd_from.flags & 16) != 0 && !UserObject.isReplyUser(msgObj.getDialogId())) {
+-                            newMsg.fwd_from.flags |= 16;
+-                            newMsg.fwd_from.saved_from_peer = msgObj.messageOwner.fwd_from.saved_from_peer;
+-                            newMsg.fwd_from.saved_from_msg_id = msgObj.messageOwner.fwd_from.saved_from_msg_id;
+-                        }
+-                        newMsg.fwd_from.date = msgObj.messageOwner.fwd_from.date;
+-                        newMsg.flags = TLRPC.MESSAGE_FLAG_FWD;
+-                    } else if (!forwardFromSaved) { //if (!toMyself || !msgObj.isOutOwner())
+-                        long fromId = msgObj.getFromChatId();
+-                        newMsg.fwd_from = new TLRPC.TL_messageFwdHeader();
+-                        if (desu.inugram.InuConfig.SHOW_FORWARD_TIME.getValue()) {
+-                            newMsg.fwd_from.date = msgObj.messageOwner.date;
+-                        }
+-                        newMsg.fwd_from.channel_post = msgObj.getId();
+-                        newMsg.fwd_from.flags |= 4;
+-                        String inu_privateForwardName = null;
+-                        if (msgObj.isFromUser() && msgObj.messageOwner.from_id.user_id != 0) {
+-                            TLRPC.UserFull inu_userFull = getMessagesController().getUserFull(msgObj.messageOwner.from_id.user_id);
+-                            if (inu_userFull != null && !TextUtils.isEmpty(inu_userFull.private_forward_name)) {
+-                                inu_privateForwardName = inu_userFull.private_forward_name;
+-                            }
+-                        }
+-                        if (inu_privateForwardName != null) {
+-                            newMsg.fwd_from.from_name = inu_privateForwardName;
+-                            newMsg.fwd_from.flags |= 32;
+-                        } else if (msgObj.isFromUser()) {
+-                            newMsg.fwd_from.from_id = msgObj.messageOwner.from_id;
+-                            newMsg.fwd_from.flags |= 1;
++                        continue;
++                    } else if (!canSendVoiceRound && MessageObject.isRoundVideoMessage(msgObj.messageOwner)) {
++                        if (chat != null) {
++                            if (sendResult == 0) {
++                                sendResult = ChatObject.isActionBannedByDefault(chat, ChatObject.ACTION_SEND_ROUND) ? 15 : 16;
++                            }
+                         } else {
+-                            newMsg.fwd_from.from_id = new TLRPC.TL_peerChannel();
+-                            newMsg.fwd_from.from_id.channel_id = msgObj.messageOwner.peer_id.channel_id;
+-                            newMsg.fwd_from.flags |= 1;
+-                            if (msgObj.messageOwner.post && fromId > 0) {
+-                                newMsg.fwd_from.from_id = msgObj.messageOwner.from_id != null ? msgObj.messageOwner.from_id : msgObj.messageOwner.peer_id;
+-                            }
+-                        }
+-                        if (msgObj.messageOwner.post_author != null) {
+-                        /*newMsg.fwd_from.post_author = msgObj.messageOwner.post_author;
+-                        newMsg.fwd_from.flags |= 8;*/
+-                        } else if (!msgObj.isOutOwner() && fromId > 0 && msgObj.messageOwner.post) {
+-                            TLRPC.User signUser = getMessagesController().getUser(fromId);
+-                            if (signUser != null) {
+-                                newMsg.fwd_from.post_author = ContactsController.formatName(signUser.first_name, signUser.last_name);
+-                                newMsg.fwd_from.flags |= 8;
++                            if (sendResult == 0) {
++                                sendResult = 8;
+                             }
+                         }
+-                        newMsg.date = msgObj.messageOwner.date;
+-                        newMsg.flags = TLRPC.MESSAGE_FLAG_FWD;
++                        continue;
++                    } else if (!canSendDocument && msgObj.messageOwner.media instanceof TLRPC.TL_messageMediaDocument && !mediaIsSticker) {
++                        if (sendResult == 0) {
++                            sendResult = ChatObject.isActionBannedByDefault(chat, ChatObject.ACTION_SEND_DOCUMENTS) ? 17 : 18;
++                        }
++                        continue;
+                     }
+-                    if (peer == myId && newMsg.fwd_from != null) {
+-                        newMsg.fwd_from.saved_out = true;
+-                        newMsg.fwd_from.flags |= 16;
+-                        newMsg.fwd_from.saved_from_msg_id = msgObj.getId();
+-                        newMsg.fwd_from.saved_from_peer = msgObj.messageOwner.peer_id;
+-                        if (newMsg.fwd_from.saved_from_peer.user_id == myId) {
+-                            newMsg.fwd_from.saved_from_peer.user_id = msgObj.getDialogId();
++
++                    final TLRPC.Message newMsg = new TLRPC.TL_message();
++                    // A widget always keeps who it is from: the server ignores drop_author for it (widget-sandbox
++                    // docs/sdk-v1.md §5.11, "Forwards").
++                    if (!forwardFromMyName || msgObj.messageOwner.media instanceof TLRPC.TL_messageMediaWidget) {
++                        boolean forwardFromSaved = msgObj.getDialogId() == myId && msgObj.isFromUser() && msgObj.messageOwner.from_id.user_id == myId;
++                        if (msgObj.isForwarded()) {
++                            newMsg.fwd_from = new TLRPC.TL_messageFwdHeader();
++                            if ((msgObj.messageOwner.fwd_from.flags & 1) != 0) {
++                                newMsg.fwd_from.flags |= 1;
++                                newMsg.fwd_from.from_id = msgObj.messageOwner.fwd_from.from_id;
++                            }
++                            if ((msgObj.messageOwner.fwd_from.flags & 32) != 0) {
++                                newMsg.fwd_from.flags |= 32;
++                                newMsg.fwd_from.from_name = msgObj.messageOwner.fwd_from.from_name;
++                            }
++                            if ((msgObj.messageOwner.fwd_from.flags & 4) != 0) {
++                                newMsg.fwd_from.flags |= 4;
++                                newMsg.fwd_from.channel_post = msgObj.messageOwner.fwd_from.channel_post;
++                            }
++                            if ((msgObj.messageOwner.fwd_from.flags & 8) != 0) {
++                                newMsg.fwd_from.flags |= 8;
++                                newMsg.fwd_from.post_author = msgObj.messageOwner.fwd_from.post_author;
++                            }
++                            if ((peer == myId || isChannel) && (msgObj.messageOwner.fwd_from.flags & 16) != 0 && !UserObject.isReplyUser(msgObj.getDialogId())) {
++                                newMsg.fwd_from.flags |= 16;
++                                newMsg.fwd_from.saved_from_peer = msgObj.messageOwner.fwd_from.saved_from_peer;
++                                newMsg.fwd_from.saved_from_msg_id = msgObj.messageOwner.fwd_from.saved_from_msg_id;
++                            }
++                            newMsg.fwd_from.date = msgObj.messageOwner.fwd_from.date;
++                            newMsg.flags = TLRPC.MESSAGE_FLAG_FWD;
++                        } else if (!forwardFromSaved) { //if (!toMyself || !msgObj.isOutOwner())
++                            long fromId = msgObj.getFromChatId();
++                            newMsg.fwd_from = new TLRPC.TL_messageFwdHeader();
++                            if (desu.inugram.InuConfig.SHOW_FORWARD_TIME.getValue()) {
++                                newMsg.fwd_from.date = msgObj.messageOwner.date;
++                            }
++                            newMsg.fwd_from.channel_post = msgObj.getId();
++                            newMsg.fwd_from.flags |= 4;
++                            String inu_privateForwardName = null;
++                            if (msgObj.isFromUser() && msgObj.messageOwner.from_id.user_id != 0) {
++                                TLRPC.UserFull inu_userFull = getMessagesController().getUserFull(msgObj.messageOwner.from_id.user_id);
++                                if (inu_userFull != null && !TextUtils.isEmpty(inu_userFull.private_forward_name)) {
++                                    inu_privateForwardName = inu_userFull.private_forward_name;
++                                }
++                            }
++                            if (inu_privateForwardName != null) {
++                                newMsg.fwd_from.from_name = inu_privateForwardName;
++                                newMsg.fwd_from.flags |= 32;
++                            } else if (msgObj.isFromUser()) {
++                                newMsg.fwd_from.from_id = msgObj.messageOwner.from_id;
++                                newMsg.fwd_from.flags |= 1;
++                            } else {
++                                newMsg.fwd_from.from_id = new TLRPC.TL_peerChannel();
++                                newMsg.fwd_from.from_id.channel_id = msgObj.messageOwner.peer_id.channel_id;
++                                newMsg.fwd_from.flags |= 1;
++                                if (msgObj.messageOwner.post && fromId > 0) {
++                                    newMsg.fwd_from.from_id = msgObj.messageOwner.from_id != null ? msgObj.messageOwner.from_id : msgObj.messageOwner.peer_id;
++                                }
++                            }
++                            if (msgObj.messageOwner.post_author != null) {
++                            /*newMsg.fwd_from.post_author = msgObj.messageOwner.post_author;
++                            newMsg.fwd_from.flags |= 8;*/
++                            } else if (!msgObj.isOutOwner() && fromId > 0 && msgObj.messageOwner.post) {
++                                TLRPC.User signUser = getMessagesController().getUser(fromId);
++                                if (signUser != null) {
++                                    newMsg.fwd_from.post_author = ContactsController.formatName(signUser.first_name, signUser.last_name);
++                                    newMsg.fwd_from.flags |= 8;
++                                }
++                            }
++                            newMsg.date = msgObj.messageOwner.date;
++                            newMsg.flags = TLRPC.MESSAGE_FLAG_FWD;
+                         }
++                        if (peer == myId && newMsg.fwd_from != null) {
++                            newMsg.fwd_from.saved_out = true;
++                            newMsg.fwd_from.flags |= 16;
++                            newMsg.fwd_from.saved_from_msg_id = msgObj.getId();
++                            newMsg.fwd_from.saved_from_peer = msgObj.messageOwner.peer_id;
++                            if (newMsg.fwd_from.saved_from_peer.user_id == myId) {
++                                newMsg.fwd_from.saved_from_peer.user_id = msgObj.getDialogId();
++                            }
++                        }
++                    }
++                    if (msgObj.isWelcomeAnchored() && newMsg.fwd_from != null && newMsg.fwd_from.from_id != null) {
++                        newMsg.fwd_from.from_id = TLObject.deepCopy(msgObj.messageOwner.peer_id, TLRPC.Peer::TLdeserialize);
++                        final long dialogId = DialogObject.getPeerDialogId(msgObj.messageOwner.from_id);
++                        if (dialogId > 0) {
++                            newMsg.via_bot_id = dialogId;
++                        }
++                    }
++
++                    newMsg.params = new HashMap<>();
++                    newMsg.params.put("fwd_id", "" + msgObj.getId());
++                    newMsg.params.put("fwd_peer", "" + msgObj.getDialogId());
++                    desu.inugram.helpers.plugins.telegram.PluginCompose.markForward(newMsg);
++                    if (!msgObj.messageOwner.restriction_reason.isEmpty()) {
++                        newMsg.restriction_reason = msgObj.messageOwner.restriction_reason;
++                        newMsg.flags |= 4194304;
++                    }
++                    if (!canSendPreview && msgObj.messageOwner.media instanceof TLRPC.TL_messageMediaWebPage) {
++                        newMsg.media = new TLRPC.TL_messageMediaEmpty();
++                    } else if (msgObj.messageOwner.media instanceof TLRPC.TL_messageMediaWidget) {
++                        // The local copy of a forwarded widget is a copy: no chat state, no requests until the server's
++                        // message brings its own flags.
++                        TLRPC.TL_messageMediaWidget original = (TLRPC.TL_messageMediaWidget) msgObj.messageOwner.media;
++                        TLRPC.TL_messageMediaWidget copy = new TLRPC.TL_messageMediaWidget();
++                        copy.is_copy = true;
++                        copy.width = original.width;
++                        copy.height = original.height;
++                        copy.payload = original.payload;
++                        copy.public_data = original.public_data;
++                        copy.public_data_hash = original.public_data_hash;
++                        copy.widget_id = original.widget_id;
++                        newMsg.media = copy;
++                    } else {
++                        newMsg.media = msgObj.messageOwner.media;
+                     }
+-                }
+-                if (msgObj.isWelcomeAnchored() && newMsg.fwd_from != null && newMsg.fwd_from.from_id != null) {
+-                    newMsg.fwd_from.from_id = TLObject.deepCopy(msgObj.messageOwner.peer_id, TLRPC.Peer::TLdeserialize);
+-                    final long dialogId = DialogObject.getPeerDialogId(msgObj.messageOwner.from_id);
+-                    if (dialogId > 0) {
+-                        newMsg.via_bot_id = dialogId;
++                    newMsg.invert_media = msgObj.messageOwner.invert_media;
++                    if (newMsg.media != null) {
++                        newMsg.flags |= TLRPC.MESSAGE_FLAG_HAS_MEDIA;
+                     }
+-                }
+-
+-                newMsg.params = new HashMap<>();
+-                newMsg.params.put("fwd_id", "" + msgObj.getId());
+-                newMsg.params.put("fwd_peer", "" + msgObj.getDialogId());
+-                desu.inugram.helpers.plugins.telegram.PluginCompose.markForward(newMsg);
+-                if (!msgObj.messageOwner.restriction_reason.isEmpty()) {
+-                    newMsg.restriction_reason = msgObj.messageOwner.restriction_reason;
+-                    newMsg.flags |= 4194304;
+-                }
+-                if (!canSendPreview && msgObj.messageOwner.media instanceof TLRPC.TL_messageMediaWebPage) {
+-                    newMsg.media = new TLRPC.TL_messageMediaEmpty();
+-                } else if (msgObj.messageOwner.media instanceof TLRPC.TL_messageMediaWidget) {
+-                    // The local copy of a forwarded widget is a copy: no chat state, no requests until the server's
+-                    // message brings its own flags.
+-                    TLRPC.TL_messageMediaWidget original = (TLRPC.TL_messageMediaWidget) msgObj.messageOwner.media;
+-                    TLRPC.TL_messageMediaWidget copy = new TLRPC.TL_messageMediaWidget();
+-                    copy.is_copy = true;
+-                    copy.width = original.width;
+-                    copy.height = original.height;
+-                    copy.payload = original.payload;
+-                    copy.public_data = original.public_data;
+-                    copy.public_data_hash = original.public_data_hash;
+-                    copy.widget_id = original.widget_id;
+-                    newMsg.media = copy;
+-                } else {
+-                    newMsg.media = msgObj.messageOwner.media;
+-                }
+-                newMsg.invert_media = msgObj.messageOwner.invert_media;
+-                if (newMsg.media != null) {
+-                    newMsg.flags |= TLRPC.MESSAGE_FLAG_HAS_MEDIA;
+-                }
+-                if (msgObj.messageOwner.via_bot_id != 0) {
+-                    newMsg.via_bot_id = msgObj.messageOwner.via_bot_id;
+-                    newMsg.flags |= TLRPC.MESSAGE_FLAG_HAS_BOT_ID;
+-                }
+-                if (linkedToGroup != 0) {
+-                    newMsg.replies = new TLRPC.TL_messageReplies();
+-                    newMsg.replies.comments = true;
+-                    newMsg.replies.channel_id = linkedToGroup;
+-                    newMsg.replies.flags |= 1;
++                    if (msgObj.messageOwner.via_bot_id != 0) {
++                        newMsg.via_bot_id = msgObj.messageOwner.via_bot_id;
++                        newMsg.flags |= TLRPC.MESSAGE_FLAG_HAS_BOT_ID;
++                    }
++                    if (linkedToGroup != 0) {
++                        newMsg.replies = new TLRPC.TL_messageReplies();
++                        newMsg.replies.comments = true;
++                        newMsg.replies.channel_id = linkedToGroup;
++                        newMsg.replies.flags |= 1;
+ 
+-                    newMsg.flags |= 8388608;
+-                }
+-                if (!hideCaption || MessageObject.isMediaEmpty(newMsg)) {
+-                    newMsg.message = msgObj.messageOwner.message;
+-                }
+-                if (msgObj.messageOwner.rich_message != null) {
+-                    newMsg.flags2 |= TLObject.FLAG_13;
+-                    newMsg.rich_message = msgObj.messageOwner.rich_message;
+-                }
+-                if (newMsg.message == null) {
+-                    newMsg.message = "";
+-                }
+-                newMsg.fwd_msg_id = msgObj.getId();
+-                newMsg.attachPath = msgObj.messageOwner.attachPath;
+-                newMsg.entities = msgObj.messageOwner.entities;
+-                if (msgObj.messageOwner.reply_markup instanceof TLRPC.TL_replyInlineMarkup) {
+-                    final TLRPC.TL_replyInlineMarkup messageInlineReplyMarkup = (TLRPC.TL_replyInlineMarkup) msgObj.messageOwner.reply_markup;
+-                    final TLRPC.TL_replyInlineMarkup newMsgInlineReplyMarkup = new TLRPC.TL_replyInlineMarkup();
+-
+-                    newMsg.reply_markup = newMsgInlineReplyMarkup;
+-                    boolean dropMarkup = false;
+-                    for (int b = 0, N = messageInlineReplyMarkup.rows.size(); b < N; b++) {
+-                        TL_keyboard.KeyboardInlineButtonRow oldRow = messageInlineReplyMarkup.rows.get(b);
+-                        TL_keyboard.KeyboardInlineButtonRow newRow = null;
+-                        for (int c = 0, N2 = oldRow.buttons.size(); c < N2; c++) {
+-                            TL_keyboard.KeyboardInlineButton button = oldRow.buttons.get(c);
+-
+-                            final TL_keyboard.TL_inlineButtonTypeUrlAuth buttonTypeUrlAuth =
+-                                    TLKeyboardHelper.getType(button, TL_keyboard.TL_inlineButtonTypeUrlAuth.class);
+-                            if (buttonTypeUrlAuth != null || TLKeyboardHelper.isType(button, TL_keyboard.TL_inlineButtonTypeUrl.class) || TLKeyboardHelper.isType(button, TL_keyboard.TL_inlineButtonTypeSwitchInline.class) || TLKeyboardHelper.isType(button, TL_keyboard.TL_inlineButtonTypeBuy.class)) {
+-                                if (buttonTypeUrlAuth != null) {
+-                                    final TL_keyboard.TL_keyboardInlineButton auth = new TL_keyboard.TL_keyboardInlineButton();
+-                                    final TL_keyboard.TL_inlineButtonTypeUrlAuth authType = new TL_keyboard.TL_inlineButtonTypeUrlAuth();
+-                                    auth.type = authType;
+-
+-                                    authType.flags = buttonTypeUrlAuth.flags;
+-                                    auth.style = button.style;
+-                                    if (buttonTypeUrlAuth.fwd_text != null) {
+-                                        auth.text = authType.fwd_text = buttonTypeUrlAuth.fwd_text;
+-                                    } else {
+-                                        auth.text = button.text;
++                        newMsg.flags |= 8388608;
++                    }
++                    if (!hideCaption || MessageObject.isMediaEmpty(newMsg)) {
++                        newMsg.message = msgObj.messageOwner.message;
++                    }
++                    if (msgObj.messageOwner.rich_message != null) {
++                        newMsg.flags2 |= TLObject.FLAG_13;
++                        newMsg.rich_message = msgObj.messageOwner.rich_message;
++                    }
++                    if (newMsg.message == null) {
++                        newMsg.message = "";
++                    }
++                    newMsg.fwd_msg_id = msgObj.getId();
++                    newMsg.attachPath = msgObj.messageOwner.attachPath;
++                    newMsg.entities = msgObj.messageOwner.entities;
++                    if (msgObj.messageOwner.reply_markup instanceof TLRPC.TL_replyInlineMarkup) {
++                        final TLRPC.TL_replyInlineMarkup messageInlineReplyMarkup = (TLRPC.TL_replyInlineMarkup) msgObj.messageOwner.reply_markup;
++                        final TLRPC.TL_replyInlineMarkup newMsgInlineReplyMarkup = new TLRPC.TL_replyInlineMarkup();
++
++                        newMsg.reply_markup = newMsgInlineReplyMarkup;
++                        boolean dropMarkup = false;
++                        for (int b = 0, N = messageInlineReplyMarkup.rows.size(); b < N; b++) {
++                            TL_keyboard.KeyboardInlineButtonRow oldRow = messageInlineReplyMarkup.rows.get(b);
++                            TL_keyboard.KeyboardInlineButtonRow newRow = null;
++                            for (int c = 0, N2 = oldRow.buttons.size(); c < N2; c++) {
++                                TL_keyboard.KeyboardInlineButton button = oldRow.buttons.get(c);
++
++                                final TL_keyboard.TL_inlineButtonTypeUrlAuth buttonTypeUrlAuth =
++                                        TLKeyboardHelper.getType(button, TL_keyboard.TL_inlineButtonTypeUrlAuth.class);
++                                if (buttonTypeUrlAuth != null || TLKeyboardHelper.isType(button, TL_keyboard.TL_inlineButtonTypeUrl.class) || TLKeyboardHelper.isType(button, TL_keyboard.TL_inlineButtonTypeSwitchInline.class) || TLKeyboardHelper.isType(button, TL_keyboard.TL_inlineButtonTypeBuy.class)) {
++                                    if (buttonTypeUrlAuth != null) {
++                                        final TL_keyboard.TL_keyboardInlineButton auth = new TL_keyboard.TL_keyboardInlineButton();
++                                        final TL_keyboard.TL_inlineButtonTypeUrlAuth authType = new TL_keyboard.TL_inlineButtonTypeUrlAuth();
++                                        auth.type = authType;
++
++                                        authType.flags = buttonTypeUrlAuth.flags;
++                                        auth.style = button.style;
++                                        if (buttonTypeUrlAuth.fwd_text != null) {
++                                            auth.text = authType.fwd_text = buttonTypeUrlAuth.fwd_text;
++                                        } else {
++                                            auth.text = button.text;
++                                        }
++                                        authType.url = buttonTypeUrlAuth.url;
++                                        authType.button_id = buttonTypeUrlAuth.button_id;
++                                        button = auth;
+                                     }
+-                                    authType.url = buttonTypeUrlAuth.url;
+-                                    authType.button_id = buttonTypeUrlAuth.button_id;
+-                                    button = auth;
+-                                }
+-                                if (newRow == null) {
+-                                    newRow = new TL_keyboard.TL_keyboardInlineButtonRow();
+-                                    newMsgInlineReplyMarkup.rows.add(newRow);
++                                    if (newRow == null) {
++                                        newRow = new TL_keyboard.TL_keyboardInlineButtonRow();
++                                        newMsgInlineReplyMarkup.rows.add(newRow);
++                                    }
++                                    newRow.buttons.add(button);
++                                } else {
++                                    dropMarkup = true;
++                                    break;
+                                 }
+-                                newRow.buttons.add(button);
+-                            } else {
+-                                dropMarkup = true;
++                            }
++                            if (dropMarkup) {
+                                 break;
+                             }
+                         }
+-                        if (dropMarkup) {
+-                            break;
++                        if (!dropMarkup) {
++                            newMsg.flags |= 64;
++                        } else {
++                            msgObj.messageOwner.reply_markup = null;
++                            newMsg.flags &=~ 64;
+                         }
+                     }
+-                    if (!dropMarkup) {
+-                        newMsg.flags |= 64;
+-                    } else {
+-                        msgObj.messageOwner.reply_markup = null;
+-                        newMsg.flags &=~ 64;
++                    if (newMsg.entities != null && !newMsg.entities.isEmpty()) {
++                        newMsg.flags |= TLRPC.MESSAGE_FLAG_HAS_ENTITIES;
+                     }
+-                }
+-                if (newMsg.entities != null && !newMsg.entities.isEmpty()) {
+-                    newMsg.flags |= TLRPC.MESSAGE_FLAG_HAS_ENTITIES;
+-                }
+-                if (newMsg.attachPath == null) {
+-                    newMsg.attachPath = "";
+-                }
+-                newMsg.local_id = newMsg.id = getUserConfig().getNewMessageId();
+-                newMsg.out = true;
+-                if ((lastGroupedId = msgObj.messageOwner.grouped_id) != 0) {
+-                    Long gId = groupsMap.get(msgObj.messageOwner.grouped_id);
+-                    if (gId == null) {
+-                        gId = Utilities.random.nextLong();
+-                        groupsMap.put(msgObj.messageOwner.grouped_id, gId);
++                    if (newMsg.attachPath == null) {
++                        newMsg.attachPath = "";
+                     }
+-                    newMsg.grouped_id = gId;
+-                    newMsg.flags |= 131072;
+-                }
+-                if (peer_id.channel_id != 0 && isChannel) {
+-                    if (isSignature) {
+-                        newMsg.from_id = new TLRPC.TL_peerUser();
+-                        newMsg.from_id.user_id = myId;
+-                    } else {
+-                        newMsg.from_id = peer_id;
++                    newMsg.local_id = newMsg.id = getUserConfig().getNewMessageId();
++                    newMsg.out = true;
++                    if ((lastGroupedId = msgObj.messageOwner.grouped_id) != 0) {
++                        Long gId = groupsMap.get(msgObj.messageOwner.grouped_id);
++                        if (gId == null) {
++                            gId = Utilities.random.nextLong();
++                            groupsMap.put(msgObj.messageOwner.grouped_id, gId);
++                        }
++                        newMsg.grouped_id = gId;
++                        newMsg.flags |= 131072;
+                     }
+-                    newMsg.post = true;
+-                } else {
+-                    long fromPeerId = ChatObject.getSendAsPeerId(chat, getMessagesController().getChatFull(-peer), true);
+-
+-                    if (fromPeerId == myId) {
+-                        newMsg.from_id = new TLRPC.TL_peerUser();
+-                        newMsg.from_id.user_id = myId;
+-                        newMsg.flags |= TLRPC.MESSAGE_FLAG_HAS_FROM_ID;
++                    if (peer_id.channel_id != 0 && isChannel) {
++                        if (isSignature) {
++                            newMsg.from_id = new TLRPC.TL_peerUser();
++                            newMsg.from_id.user_id = myId;
++                        } else {
++                            newMsg.from_id = peer_id;
++                        }
++                        newMsg.post = true;
+                     } else {
+-                        newMsg.from_id = getMessagesController().getPeer(fromPeerId);
+-                        if (rank != null) {
+-                            newMsg.post_author = rank;
+-                            newMsg.flags |= 65536;
++                        long fromPeerId = ChatObject.getSendAsPeerId(chat, getMessagesController().getChatFull(-peer), true);
++
++                        if (fromPeerId == myId) {
++                            newMsg.from_id = new TLRPC.TL_peerUser();
++                            newMsg.from_id.user_id = myId;
++                            newMsg.flags |= TLRPC.MESSAGE_FLAG_HAS_FROM_ID;
++                        } else {
++                            newMsg.from_id = getMessagesController().getPeer(fromPeerId);
++                            if (rank != null) {
++                                newMsg.post_author = rank;
++                                newMsg.flags |= 65536;
++                            }
+                         }
+                     }
+-                }
+-                if (newMsg.random_id == 0) {
+-                    newMsg.random_id = getNextRandomId();
+-                }
+-                randomIds.add(newMsg.random_id);
+-                messagesByRandomIds.put(newMsg.random_id, newMsg);
+-                if (msgObj.isEphemeral()) {
+-                    fwdEphemeral = true;
+-                    ids.add(msgObj.getEphemeralId());
+-                } else {
+-                    ids.add(newMsg.fwd_msg_id);
+-                }
+-                newMsg.date = scheduleDate != 0 ? scheduleDate : getConnectionsManager().getCurrentTime();
+-                if (inputPeer instanceof TLRPC.TL_inputPeerChannel && isChannel) {
+-                    if (scheduleDate == 0) {
+-                        newMsg.views = 1;
+-                        newMsg.flags |= TLRPC.MESSAGE_FLAG_HAS_VIEWS;
++                    if (newMsg.random_id == 0) {
++                        newMsg.random_id = getNextRandomId();
+                     }
+-                } else {
+-                    if ((msgObj.messageOwner.flags & TLRPC.MESSAGE_FLAG_HAS_VIEWS) != 0) {
++                    randomIds.add(newMsg.random_id);
++                    messagesByRandomIds.put(newMsg.random_id, newMsg);
++                    if (msgObj.isEphemeral()) {
++                        fwdEphemeral = true;
++                        ids.add(msgObj.getEphemeralId());
++                    } else {
++                        ids.add(newMsg.fwd_msg_id);
++                    }
++                    newMsg.date = scheduleDate != 0 ? scheduleDate : getConnectionsManager().getCurrentTime();
++                    if (inputPeer instanceof TLRPC.TL_inputPeerChannel && isChannel) {
+                         if (scheduleDate == 0) {
+-                            newMsg.views = msgObj.messageOwner.views;
++                            newMsg.views = 1;
+                             newMsg.flags |= TLRPC.MESSAGE_FLAG_HAS_VIEWS;
+                         }
+-                    }
+-                    newMsg.unread = true;
+-                }
+-                newMsg.dialog_id = peer;
+-                newMsg.peer_id = peer_id;
+-                if (MessageObject.isVoiceMessage(newMsg) || MessageObject.isRoundVideoMessage(newMsg)) {
+-                    if (inputPeer instanceof TLRPC.TL_inputPeerChannel && msgObj.getChannelId() != 0) {
+-                        newMsg.media_unread = msgObj.isContentUnread();
+                     } else {
+-                        newMsg.media_unread = true;
++                        if ((msgObj.messageOwner.flags & TLRPC.MESSAGE_FLAG_HAS_VIEWS) != 0) {
++                            if (scheduleDate == 0) {
++                                newMsg.views = msgObj.messageOwner.views;
++                                newMsg.flags |= TLRPC.MESSAGE_FLAG_HAS_VIEWS;
++                            }
++                        }
++                        newMsg.unread = true;
+                     }
+-                }
+-                if (!forwardFromMyName && replyToTopMsg == null && suggestionParams == null && msgObj.messageOwner.reply_to != null) {
+-                    if (
+-                        !(msgObj.messageOwner.reply_to.reply_to_peer_id == null || MessageObject.peersEqual(msgObj.messageOwner.reply_to.reply_to_peer_id, msgObj.messageOwner.peer_id)) ||
+-                        ids != null && (msgObj.messageOwner.reply_to.flags & 16) != 0 && ids.contains(msgObj.messageOwner.reply_to.reply_to_msg_id)
+-                    ) {
+-                        newMsg.flags |= 8;
+-                        newMsg.reply_to = msgObj.messageOwner.reply_to;
++                    newMsg.dialog_id = peer;
++                    newMsg.peer_id = peer_id;
++                    if (MessageObject.isVoiceMessage(newMsg) || MessageObject.isRoundVideoMessage(newMsg)) {
++                        if (inputPeer instanceof TLRPC.TL_inputPeerChannel && msgObj.getChannelId() != 0) {
++                            newMsg.media_unread = msgObj.isContentUnread();
++                        } else {
++                            newMsg.media_unread = true;
++                        }
++                    }
++                    if (!forwardFromMyName && replyToTopMsg == null && suggestionParams == null && msgObj.messageOwner.reply_to != null) {
++                        if (
++                            !(msgObj.messageOwner.reply_to.reply_to_peer_id == null || MessageObject.peersEqual(msgObj.messageOwner.reply_to.reply_to_peer_id, msgObj.messageOwner.peer_id)) ||
++                            ids != null && (msgObj.messageOwner.reply_to.flags & 16) != 0 && ids.contains(msgObj.messageOwner.reply_to.reply_to_msg_id)
++                        ) {
++                            newMsg.flags |= 8;
++                            newMsg.reply_to = msgObj.messageOwner.reply_to;
++                        }
++                    }
++                    if (payStars > 0) {
++                        newMsg.flags2 |= 64;
++                        newMsg.paid_message_stars = payStars;
++                    }
++                    if (monoForumPeerId != 0) {
++                        newMsg.saved_peer_id = getMessagesController().getPeer(monoForumPeerId);
++                        newMsg.flags |= 268435456;
+                     }
+-                }
+-                if (payStars > 0) {
+-                    newMsg.flags2 |= 64;
+-                    newMsg.paid_message_stars = payStars;
+-                }
+-                if (monoForumPeerId != 0) {
+-                    newMsg.saved_peer_id = getMessagesController().getPeer(monoForumPeerId);
+-                    newMsg.flags |= 268435456;
+-                }
+ 
+-                if (suggestionParams != null) {
+-                    newMsg.suggested_post = suggestionParams.toTl();
+-                }
++                    if (suggestionParams != null) {
++                        newMsg.suggested_post = suggestionParams.toTl();
++                    }
+ 
+-                MessageObject newMsgObj = new MessageObject(currentAccount, newMsg, true, true);
+-                newMsgObj.scheduled = scheduleDate != 0;
+-                newMsgObj.messageOwner.send_state = MessageObject.MESSAGE_SEND_STATE_SENDING;
+-                newMsgObj.wasJustSent = true;
+-                objArr.add(newMsgObj);
+-                arr.add(newMsg);
+-                StarsController.getInstance(currentAccount).beforeSendingMessage(newMsgObj);
++                    MessageObject newMsgObj = new MessageObject(currentAccount, newMsg, true, true);
++                    newMsgObj.scheduled = scheduleDate != 0;
++                    newMsgObj.messageOwner.send_state = MessageObject.MESSAGE_SEND_STATE_SENDING;
++                    newMsgObj.wasJustSent = true;
++                    objArr.add(newMsgObj);
++                    arr.add(newMsg);
++                    StarsController.getInstance(currentAccount).beforeSendingMessage(newMsgObj);
+ 
+-                if (!forwardFromMyName && msgObj.replyMessageObject != null) {
+-                    for (int i = 0; i < messages.size(); i++) {
+-                        if (messages.get(i).getId() == msgObj.replyMessageObject.getId()) {
+-                            newMsgObj.messageOwner.replyMessage = msgObj.replyMessageObject.messageOwner;
+-                            newMsgObj.replyMessageObject = msgObj.replyMessageObject;
+-                            break;
++                    if (!forwardFromMyName && msgObj.replyMessageObject != null) {
++                        for (int i = 0; i < messages.size(); i++) {
++                            if (messages.get(i).getId() == msgObj.replyMessageObject.getId()) {
++                                newMsgObj.messageOwner.replyMessage = msgObj.replyMessageObject.messageOwner;
++                                newMsgObj.replyMessageObject = msgObj.replyMessageObject;
++                                break;
++                            }
+                         }
+                     }
+-                }
+ 
+-                putToSendingMessages(newMsg, scheduleDate != 0);
+-                boolean differentDialog = false;
++                    putToSendingMessages(newMsg, scheduleDate != 0);
+ 
+-                if (BuildVars.LOGS_ENABLED) {
+-                    FileLog.d("forward message user_id = " + inputPeer.user_id + " chat_id = " + inputPeer.chat_id + " channel_id = " + inputPeer.channel_id + " access_hash = " + inputPeer.access_hash);
+-                }
++                    if (BuildVars.LOGS_ENABLED) {
++                        FileLog.d("forward message user_id = " + inputPeer.user_id + " chat_id = " + inputPeer.chat_id + " channel_id = " + inputPeer.channel_id + " access_hash = " + inputPeer.access_hash);
++                    }
+ 
+-                if (replyToTopMsg != null && suggestionParams == null) {
+-                    newMsg.reply_to = new TLRPC.TL_messageReplyHeader();
+-                    newMsg.reply_to.flags |= 16;
+-                    newMsg.reply_to.reply_to_msg_id = replyToTopMsg.getId();
+-                    if (replyToTopMsg.isTopicMainMessage) {
+-                        newMsg.reply_to.forum_topic = true;
+-                        newMsg.reply_to.flags |= 8;
++                    if (replyToTopMsg != null && suggestionParams == null) {
++                        newMsg.reply_to = new TLRPC.TL_messageReplyHeader();
++                        newMsg.reply_to.flags |= 16;
++                        newMsg.reply_to.reply_to_msg_id = replyToTopMsg.getId();
++                        if (replyToTopMsg.isTopicMainMessage) {
++                            newMsg.reply_to.forum_topic = true;
++                            newMsg.reply_to.flags |= 8;
++                        }
+                     }
++                    inu_source = msgObj;
+                 }
+-
+-                if (arr.size() == 100 || a == messages.size() - 1 || a != messages.size() - 1 && messages.get(a + 1).getDialogId() != msgObj.getDialogId()) {
++                // A skipped final item must not strand earlier accepted messages.
++                if (inu_source != null) {
++                    final MessageObject msgObj = inu_source;
+                     getMessagesStorage().putMessages(new ArrayList<>(arr), false, true, false, 0, scheduleDate != 0 ? 1 : 0, 0);
+                     getMessagesController().updateInterfaceWithMessages(peer, objArr, scheduleDate != 0 ? 1 : 0);
+                     getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
+@@ -3011,14 +3016,6 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                     if (StarsController.getInstance(currentAccount).beforeSendingFinalRequest(req, newMsgArr, send2)) {
+                         send2.run();
+                     }
+-
+-                    if (a != messages.size() - 1) {
+-                        objArr = new ArrayList<>();
+-                        arr = new ArrayList<>();
+-                        randomIds = new ArrayList<>();
+-                        ids = new ArrayList<>();
+-                        messagesByRandomIds = new LongSparseArray<>();
+-                    }
+                 }
+             }
+         } else {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java
+index a93a5d4a21..9f60b54796 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java
+@@ -816,12 +816,7 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
+         if (selectedFiles.size() == 0 && selectedMessages.size() == 0 || delegate == null || sendPressed) {
+             return false;
+         }
+-        final ArrayList<MessageObject> fmessages = new ArrayList<>();
+-        final Iterator<FilteredSearchView.MessageHashId> idIterator = selectedMessages.keySet().iterator();
+-        while (idIterator.hasNext()) {
+-            FilteredSearchView.MessageHashId hashId = idIterator.next();
+-            fmessages.add(selectedMessages.get(hashId));
+-        }
++        final ArrayList<MessageObject> fmessages = desu.inugram.helpers.chat.ForwardBatches.chronological(selectedMessages.values());
+         final ArrayList<String> files = new ArrayList<>(selectedFilesOrder);
+         final boolean inu_saved = fmessages.stream().anyMatch(message ->
+                 desu.inugram.helpers.chat.SavedMessagesPicker.isOwnSaved(parentAlert.currentAccount, message));
+@@ -903,10 +898,7 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
+             if (selectedFiles.isEmpty() && selectedMessages.isEmpty() || delegate == null || sendPressed) {
+                 return true;
+             }
+-            final ArrayList<MessageObject> fmessages = new ArrayList<>();
+-            for (FilteredSearchView.MessageHashId hashId : selectedMessages.keySet()) {
+-                fmessages.add(selectedMessages.get(hashId));
+-            }
++            final ArrayList<MessageObject> fmessages = desu.inugram.helpers.chat.ForwardBatches.chronological(selectedMessages.values());
+             final ArrayList<String> files = new ArrayList<>(selectedFilesOrder);
+             delegate.didSelectFiles(files, null, null, fmessages, false, 0, 0, 0, false, 0);
+             return true;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchViewPager.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchViewPager.java
+index 94c27adaa5..a8f1235f97 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchViewPager.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchViewPager.java
+@@ -995,12 +995,7 @@ public class SearchViewPager extends ViewPagerFixed implements FilteredSearchVie
+             args.putInt("dialogsType", DialogsActivity.DIALOGS_TYPE_FORWARD);
+             DialogsActivity fragment = new DialogsActivity(args);
+             fragment.setDelegate((fragment1, dids, message, param, notify, scheduleDate, scheduleRepeatPeriod, topicsFragment) -> {
+-                ArrayList<MessageObject> fmessages = new ArrayList<>();
+-                Iterator<FilteredSearchView.MessageHashId> idIterator = selectedFiles.keySet().iterator();
+-                while (idIterator.hasNext()) {
+-                    FilteredSearchView.MessageHashId hashId = idIterator.next();
+-                    fmessages.add(selectedFiles.get(hashId));
+-                }
++                ArrayList<MessageObject> fmessages = desu.inugram.helpers.chat.ForwardBatches.chronological(selectedFiles.values());
+                 selectedFiles.clear();
+ 
+                 showActionMode(false);
