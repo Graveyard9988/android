@@ -9,6 +9,14 @@ object BurnHelper {
 
     private fun key(account: Int, dialogId: Long, id: Int) = "$account:$dialogId:$id"
 
+    fun clearAccount(account: Int) {
+        val editor = prefs.edit()
+        for (key in prefs.all.keys) {
+            if (key.startsWith("$account:")) editor.remove(key)
+        }
+        editor.apply()
+    }
+
     @JvmStatic
     fun mark(account: Int, dialogId: Long, id: Int) {
         prefs.edit().putBoolean(key(account, dialogId, id), true).apply()
