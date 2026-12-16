@@ -129,8 +129,7 @@ internal object InterfaceSchemas {
         section {
             link(R.string.InuPillStack, R.drawable.entiny_layers, slug = "pill-stack-open") { PillStackSettingsActivity() }
             link(R.string.InuBookmarks, R.drawable.entiny_bookmarks, slug = "bookmarks-open") { BookmarksManagerActivity() }
-            toggle(InuConfig.HIDE_DIALOGS_MENU, R.string.InuHideDialogsMenu, onChange = { page, _ -> page.rebuildSoft() })
-            link(R.string.InuDialogsMenuOrder, R.drawable.entiny_compact_view, slug = "dialogs-menu-order") { DialogsMenuOrderActivity() }
+            link(R.string.InuDialogsMenuOrder, R.drawable.entiny_compact_view, slug = "dialogs-menu-open") { DialogsMenuOrderActivity() }
         }
         section(R.string.InuCategoryAppearance) {
             toggle(InuConfig.IOS_CHAT_LIST, R.string.InuIosChatList)

@@ -12,7 +12,6 @@ object Schemas {
     val LEGACY_ENTRY_SLUGS: Map<String, List<String>> = mapOf(
         "always-show-downloads" to listOf("hide-downloads-button"),
         "allow-screenshots" to listOf("disable-flag-secure"),
-        "hide-dialogs-menu" to listOf("drawer-keep-options-menu"),
         "blocked-messages-hide-replies" to listOf("blocked-messages-replies"),
         "shadow-ban-list" to listOf("blocked-messages-extra"),
         "clown-avatar-blocked" to listOf("blocked-avatars"),
