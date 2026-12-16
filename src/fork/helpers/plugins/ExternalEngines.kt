@@ -1,6 +1,7 @@
 package desu.inugram.helpers.plugins
 
 import desu.inugram.InuConfig
+import desu.inugram.helpers.pillstack.PillTransfers
 import desu.inugram.helpers.SafeModeHelper
 import desu.inugram.helpers.update.EnginePackRepository
 import desu.inugram.helpers.update.InuExternalRuntime
@@ -275,6 +276,7 @@ internal object ExternalEngines {
             availableUpdates -= engine
         }
         statuses[engine] = Status(phase, progress)
+        PillTransfers.update(engine, progress.takeIf { phase == Phase.DOWNLOADING })
         PluginManager.notifyChanged()
     }
 }

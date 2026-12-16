@@ -122,7 +122,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE062 | profile swipe | active | disable swipe-up on profile to open the account menu, long press still works |
 | FE063 | floating pill bottom bar | active | the active tab stretches into a pill with icon and label in one row, the rest show icons only; replaces the material 3, ios and compact bar looks, off by default |
 | FE064 | system folders | active | administrator, bots, unread, groups and channels tabs in the folder bar, each switchable on this device |
-| FE065 | pill stack | active | interactive status pills in the chats search bar |
+| FE065 | pill stack | active | up to three swipeable stacks in the search bar or header, pinned and rotating pills, Telegram counters, live events, plugin pills and a custom .pill editor with templates and sharing |
 | FE066 | recent chats | active | preview the popup, side panel, full page or strip under folders and choose a history limit |
 | FE067 | material 3 music player | active | full-screen player with cover-based colors, wavy seek bar, queue, synced lyrics and mini player |
 | FE068 | online dots | active | hide the standard online indicator |

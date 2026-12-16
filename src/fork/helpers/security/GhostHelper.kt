@@ -107,6 +107,7 @@ object GhostHelper {
 
     @JvmStatic
     fun setGhostMode(enabled: Boolean) {
+        if (InuConfig.PILL_STACK_GHOST_UNTIL.value != 0L) desu.inugram.helpers.pillstack.PillTimers.cancelGhostDeadline()
         InuConfig.GHOST_MODE_ENABLED.value = enabled
         syncPresenceAll()
         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.mainUserInfoChanged)

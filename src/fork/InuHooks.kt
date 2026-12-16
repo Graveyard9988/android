@@ -250,6 +250,7 @@ object InuHooks {
     @JvmStatic
     fun init(context: Context) {
         FontHelper.init(context)
+        if (InuConfig.PILL_STACK_GHOST_UNTIL.value != 0L) desu.inugram.helpers.pillstack.PillTimers.restoreGhost()
         syncDoubleTapDelay()
         if (InuConfig.ANIMATION_SPEED.value != 1f) syncAnimationSpeed()
         syncChatInputRowHeight()
@@ -415,6 +416,7 @@ object InuHooks {
     @JvmStatic
     fun onResume(launchActivity: LaunchActivity) {
         SplashScreenHelper.sync(launchActivity)
+        if (InuConfig.PILL_STACK_GHOST_UNTIL.value != 0L) desu.inugram.helpers.pillstack.PillTimers.restoreGhost()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             MonetHelper.refreshMonetThemeIfChanged()
         }

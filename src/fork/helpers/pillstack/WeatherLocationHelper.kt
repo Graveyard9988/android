@@ -14,6 +14,8 @@ object WeatherLocationHelper {
     @JvmStatic
     fun hasPoint(): Boolean = point() != null
 
+    fun hasFixedPoint() = !useCurrentLocation() && hasPoint()
+
     @JvmStatic
     fun latitude(): Double = point()?.first ?: 0.0
 

@@ -3,6 +3,14 @@ package desu.inugram.ui.settings
 object NewFeatureBadges {
     // entiny: settings added in the current release cycle, keep in sync with the draft changelog (see changelog skill)
     private val SLUGS = setOf(
+        "pill-stack",
+        "pill-stack-create",
+        "pill-stack-gallery",
+        "pill-stack-import",
+        "pill-stack-live",
+        "pill-stack-rotate",
+        "pill-stack-compact",
+        "pill-stack-overview",
         "phone-country",
         "hide-dialogs-menu",
         "clean-media-metadata",

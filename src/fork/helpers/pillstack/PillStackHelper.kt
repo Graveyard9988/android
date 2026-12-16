@@ -11,6 +11,6 @@ object PillStackHelper {
     // entiny: the niche placement toggle picks between the search field and the action bar menu (left of the icons)
     @JvmStatic
     fun attach(fragment: BaseFragment, field: FragmentSearchField, editText: EditText?): PillStackController {
-        return PillStackController(field, fragment.getActionBar()?.menu, editText)
+        return PillStackController(field, fragment.getActionBar()?.menu, editText, fragment as? org.telegram.ui.DialogsActivity)
     }
 }

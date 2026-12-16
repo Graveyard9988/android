@@ -3,6 +3,7 @@ package desu.inugram.helpers.chat
 import desu.inugram.helpers.cloud.SettingsBackupHelper
 import desu.inugram.helpers.font.FontImportHelper
 import desu.inugram.helpers.icons.IconPackHelper
+import desu.inugram.ui.settings.PillFiles
 // #if PLUGINS
 import desu.inugram.helpers.plugins.PluginImportHelper
 import desu.inugram.helpers.plugins.PluginManager
@@ -52,6 +53,7 @@ internal object ChatFileClickHelper {
 
     private fun isRecognizedFileName(name: String): Boolean =
         name.endsWith(SettingsBackupHelper.FILENAME_SUFFIX) ||
+            PillFiles.handles(name) ||
             name.endsWith(".inu.js", ignoreCase = true) ||
             FontImportHelper.isFontFileName(name)
 
@@ -63,13 +65,15 @@ internal object ChatFileClickHelper {
         resolveFile: () -> File?,
     ): Boolean {
         val isSettings = name.endsWith(SettingsBackupHelper.FILENAME_SUFFIX)
+        val isPill = PillFiles.handles(name)
         val isPlugin = !isSettings && name.endsWith(".inu.js", ignoreCase = true)
         val isFont = !isSettings && !isPlugin && FontImportHelper.isFontFileName(name)
         val isIconPack = !isSettings && !isPlugin && !isFont && IconPackHelper.isIconPackFileName(name)
-        if (!isSettings && !isPlugin && !isFont && !isIconPack) return false
+        if (!isSettings && !isPlugin && !isFont && !isIconPack && !isPill) return false
         val file = resolveFile()?.takeIf { it.exists() } ?: return false
         when {
             isSettings -> SettingsBackupHelper.startImportFromFile(fragment, file)
+            isPill -> PillFiles.read(fragment, file)
             isIconPack -> IconPackHelper.startImportFromFile(fragment, file)
             // #if PLUGINS
             isPlugin && PluginManager.isEngineEnabled() -> PluginImportHelper.startImportFromFile(fragment, file)
