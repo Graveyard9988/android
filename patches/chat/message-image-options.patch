@@ -1,0 +1,1087 @@
+diff --git a/TMessagesProj/src/main/java/desu/inugram/helpers/chat/image/MessageImageCard.java b/TMessagesProj/src/main/java/desu/inugram/helpers/chat/image/MessageImageCard.java
+index 7853d72055..e81277d987 100644
+--- a/TMessagesProj/src/main/java/desu/inugram/helpers/chat/image/MessageImageCard.java
++++ b/TMessagesProj/src/main/java/desu/inugram/helpers/chat/image/MessageImageCard.java
+@@ -6,7 +6,13 @@ import android.annotation.SuppressLint;
+ import android.content.Context;
+ import android.graphics.Bitmap;
+ import android.graphics.Canvas;
++import android.graphics.Paint;
++import android.graphics.Path;
++import android.graphics.PorterDuff;
++import android.graphics.PorterDuffXfermode;
++import android.graphics.RectF;
+ import android.graphics.drawable.Drawable;
++import android.text.TextUtils;
+ import android.view.View;
+ import android.view.ViewGroup;
+ import android.widget.FrameLayout;
+@@ -16,6 +22,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
+ import androidx.recyclerview.widget.RecyclerView;
+ 
+ import org.telegram.messenger.AndroidUtilities;
++import org.telegram.messenger.ChatObject;
+ import org.telegram.messenger.ImageReceiver;
+ import org.telegram.messenger.MessageObject;
+ import org.telegram.messenger.UserObject;
+@@ -32,18 +39,32 @@ import java.util.ArrayList;
+ class MessageImageCard extends FrameLayout {
+ 
+     private final ChatActivity chat;
++    private final MessageImageOptions options;
++    private final MessageImageTheme theme;
++    private final Theme.ResourcesProvider resources;
+     private final ArrayList<MessageObject> messages;
+     private final RecyclerListView listView;
+     private final int pad = dp(16);
+     private int contentLeft;
++    private float cornerRadius;
++    private final Path corners = new Path();
++    private final RectF rect = new RectF();
++    private final Paint cornerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+ 
+-    MessageImageCard(Context context, ChatActivity chat, ArrayList<MessageObject> messages) {
++    MessageImageCard(Context context, ChatActivity chat, ArrayList<MessageObject> selected, MessageImageOptions options, MessageImageTheme theme) {
+         super(context);
+         this.chat = chat;
+-        this.messages = messages;
++        this.options = options;
++        this.theme = theme;
++        resources = theme != null ? theme : chat.themeDelegate;
++        messages = new ArrayList<>(selected.size());
++        for (MessageObject message : selected) {
++            messages.add(MessageImageOptions.bindable(message, !options.reactions, !options.reply));
++        }
+         setWillNotDraw(false);
++        cornerPaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_OUT));
+ 
+-        listView = new RecyclerListView(context, chat.themeDelegate);
++        listView = new RecyclerListView(context, resources);
+         listView.setItemAnimator(null);
+         listView.setOverScrollMode(OVER_SCROLL_NEVER);
+         listView.setVerticalScrollBarEnabled(false);
+@@ -52,6 +73,62 @@ class MessageImageCard extends FrameLayout {
+         addView(listView);
+     }
+ 
++    static boolean isChatLike(ChatActivity chat) {
++        TLRPC.User user = chat.getCurrentUser();
++        return chat.getCurrentChat() != null || UserObject.isUserSelf(user) || UserObject.isReplyUser(user);
++    }
++
++    private static void applyChatFlags(ChatMessageCell cell, ChatActivity chat) {
++        TLRPC.Chat currentChat = chat.getCurrentChat();
++        TLRPC.User currentUser = chat.getCurrentUser();
++        cell.isMegagroup = currentChat != null && currentChat.megagroup;
++        cell.isBot = currentUser != null && currentUser.bot;
++        cell.isRepliesChat = UserObject.isReplyUser(currentUser);
++        cell.isBotForum = UserObject.isBotForum(currentUser);
++        cell.isSavedChat = chat.getChatMode() == ChatActivity.MODE_SAVED;
++        cell.isForum = ChatObject.isForum(currentChat);
++        cell.isMonoForum = ChatObject.isMonoForum(currentChat);
++        cell.isForumGeneral = cell.isForum && chat.isTopic && chat.getTopicId() == 1;
++        cell.isThreadChat = (chat.getThreadId() != 0 || cell.isForum && chat.isTopic) && !cell.isMonoForum;
++    }
++
++    static boolean hasReplyPanel(ChatActivity chat, MessageObject m) {
++        TLRPC.MessageReplyHeader reply = m.messageOwner.reply_to;
++        if (reply == null) {
++            return false;
++        }
++        if (m.isReplyToStory() || !TextUtils.isEmpty(reply.quote_text) || reply.reply_from != null) {
++            return true;
++        }
++        TLRPC.Chat currentChat = chat.getCurrentChat();
++        boolean forum = ChatObject.isForum(currentChat), monoForum = ChatObject.isMonoForum(currentChat);
++        boolean thread = (chat.getThreadId() != 0 || forum && chat.isTopic) && !monoForum;
++        boolean general = forum && chat.isTopic && chat.getTopicId() == 1;
++        boolean saved = chat.getChatMode() == ChatActivity.MODE_SAVED;
++        return (!thread || monoForum || m.isQuickReply() || saved || m.getReplyTopMsgId(forum) != 0 || general) && m.hasValidReplyMessageObject();
++    }
++
++    void setCornerRadius(float radius) {
++        if (cornerRadius != radius) {
++            cornerRadius = radius;
++            updateCorners();
++            invalidate();
++        }
++    }
++
++    private void updateCorners() {
++        corners.rewind();
++        rect.set(0, 0, getWidth(), getHeight());
++        corners.addRoundRect(rect, cornerRadius, cornerRadius, Path.Direction.CW);
++        corners.setFillType(Path.FillType.INVERSE_WINDING);
++    }
++
++    @Override
++    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
++        super.onSizeChanged(w, h, oldw, oldh);
++        updateCorners();
++    }
++
+     private boolean joins(MessageObject upper, MessageObject lower) {
+         if (upper == null || lower == null || upper.isOutOwner() != lower.isOutOwner()) {
+             return false;
+@@ -92,12 +169,21 @@ class MessageImageCard extends FrameLayout {
+ 
+     @Override
+     protected void onDraw(@NonNull Canvas canvas) {
+-        Drawable wallpaper = chat.themeDelegate.getWallpaperDrawable();
+-        if (wallpaper == null) {
+-            canvas.drawColor(Theme.getColor(Theme.key_chat_wallpaper, chat.themeDelegate));
++        if (options.background == MessageImageOptions.BACKGROUND_TRANSPARENT) {
+             return;
+         }
+-        StoryEntry.drawBackgroundDrawable(canvas, wallpaper, getWidth(), getHeight());
++        boolean rounded = options.background == MessageImageOptions.BACKGROUND_ROUNDED && cornerRadius > 0;
++        int restore = rounded ? canvas.saveLayer(0, 0, getWidth(), getHeight(), null) : -1;
++        Drawable wallpaper = theme != null ? theme.wallpaper : chat.themeDelegate.getWallpaperDrawable();
++        if (wallpaper == null) {
++            canvas.drawColor(Theme.getColor(Theme.key_chat_wallpaper, resources));
++        } else {
++            StoryEntry.drawBackgroundDrawable(canvas, wallpaper, getWidth(), getHeight());
++        }
++        if (rounded) {
++            canvas.drawPath(corners, cornerPaint);
++            canvas.restoreToCount(restore);
++        }
+     }
+ 
+     Bitmap render(int maxHeight) {
+@@ -133,7 +219,21 @@ class MessageImageCard extends FrameLayout {
+         @NonNull
+         @Override
+         public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+-            ChatMessageCell cell = new ChatMessageCell(parent.getContext(), chat.getCurrentAccount(), false, null, chat.themeDelegate) {
++            boolean chatLike = isChatLike(chat);
++            boolean forceNames = options.names && !options.chatNames;
++            ChatMessageCell cell = new ChatMessageCell(parent.getContext(), chat.getCurrentAccount(), false, null, resources) {
++                @Override
++                protected boolean isNeedAuthorName() {
++                    if (!options.names) {
++                        return false;
++                    }
++                    MessageObject message = getMessageObject();
++                    if (forceNames && message != null && !pinnedTop && !message.shouldDrawWithoutBackground()) {
++                        return true;
++                    }
++                    return super.isNeedAuthorName();
++                }
++
+                 @Override
+                 protected boolean checkNeedDrawShareButton(MessageObject messageObject) {
+                     return false;
+@@ -151,12 +251,8 @@ class MessageImageCard extends FrameLayout {
+                 }
+             };
+             cell.setDelegate(new ChatMessageCell.ChatMessageCellDelegate() {});
+-            TLRPC.Chat currentChat = chat.getCurrentChat();
+-            TLRPC.User currentUser = chat.getCurrentUser();
+-            cell.isChat = currentChat != null || UserObject.isUserSelf(currentUser) || UserObject.isReplyUser(currentUser);
+-            cell.isMegagroup = currentChat != null && currentChat.megagroup;
+-            cell.isBot = currentUser != null && currentUser.bot;
+-            cell.isRepliesChat = UserObject.isReplyUser(currentUser);
++            applyChatFlags(cell, chat);
++            cell.isChat = chatLike && (options.names || !options.chatNames);
+             return new RecyclerListView.Holder(cell);
+         }
+ 
+diff --git a/TMessagesProj/src/main/java/desu/inugram/helpers/chat/image/MessageImageOptions.java b/TMessagesProj/src/main/java/desu/inugram/helpers/chat/image/MessageImageOptions.java
+new file mode 100644
+index 0000000000..f1428e3d23
+--- /dev/null
++++ b/TMessagesProj/src/main/java/desu/inugram/helpers/chat/image/MessageImageOptions.java
+@@ -0,0 +1,109 @@
++package desu.inugram.helpers.chat.image;
++
++import org.telegram.messenger.FileLog;
++import org.telegram.messenger.MessageObject;
++import org.telegram.tgnet.TLRPC;
++
++import java.lang.reflect.Field;
++import java.lang.reflect.Modifier;
++
++import desu.inugram.InuConfig;
++
++final class MessageImageOptions {
++
++    static final int BACKGROUND_WALLPAPER = 0;
++    static final int BACKGROUND_ROUNDED = 1;
++    static final int BACKGROUND_TRANSPARENT = 2;
++
++    static final int THEME_CURRENT = 0;
++    static final int THEME_ALTERNATE = 1;
++    static final int THEME_DEFAULT = 2;
++
++    boolean chatNames;
++    boolean names;
++    boolean reactions = true;
++    boolean reply = true;
++    int background = readBackground();
++    int theme = readTheme();
++
++    private static int readBackground() {
++        int value = InuConfig.MESSAGE_IMAGE_BACKGROUND.getValue();
++        return value >= BACKGROUND_WALLPAPER && value <= BACKGROUND_TRANSPARENT ? value : BACKGROUND_WALLPAPER;
++    }
++
++    private static int readTheme() {
++        int value = InuConfig.MESSAGE_IMAGE_THEME.getValue();
++        return value >= THEME_CURRENT && value <= THEME_DEFAULT ? value : THEME_CURRENT;
++    }
++
++    void cycleTheme() {
++        theme = (theme + 1) % 3;
++        InuConfig.MESSAGE_IMAGE_THEME.setValue(theme);
++    }
++
++    void cycleBackground() {
++        background = (background + 1) % 3;
++        InuConfig.MESSAGE_IMAGE_BACKGROUND.setValue(background);
++    }
++
++    boolean hasAlpha() {
++        return background != BACKGROUND_WALLPAPER;
++    }
++
++    static MessageObject bindable(MessageObject original, boolean dropReactions, boolean dropReply) {
++        TLRPC.Message owner = original.messageOwner;
++        dropReactions &= owner.reactions != null;
++        dropReply &= owner.reply_to != null || owner.replyMessage != null || owner.replyStory != null;
++        boolean dropEdited = (owner.flags & TLRPC.MESSAGE_FLAG_EDITED) != 0;
++        boolean dropReplies = owner.replies != null;
++        if (!dropReactions && !dropReply && !dropEdited && !dropReplies) {
++            return original;
++        }
++        TLRPC.Message copy = shallowCopy(owner);
++        if (copy == null) {
++            return original;
++        }
++        if (dropReactions) {
++            copy.reactions = null;
++        }
++        if (dropReply) {
++            copy.reply_to = null;
++            copy.replyMessage = null;
++            copy.replyStory = null;
++            copy.flags &= ~TLRPC.MESSAGE_FLAG_REPLY;
++        }
++        copy.flags &= ~TLRPC.MESSAGE_FLAG_EDITED;
++        copy.replies = null;
++        MessageObject result = new MessageObject(original.currentAccount, copy, null, null, null, null, null, true, false, 0, false, false, original.isSaved, original.searchType);
++        result.copyStableParams(original);
++        if (dropReply) {
++            copy.replyStory = null;
++        } else {
++            result.replyMessageObject = original.replyMessageObject;
++        }
++        result.isMediaSpoilersRevealed = original.isMediaSpoilersRevealed;
++        result.mediaExists = original.mediaExists;
++        result.attachPathExists = original.attachPathExists;
++        return result;
++    }
++
++    private static TLRPC.Message shallowCopy(TLRPC.Message message) {
++        try {
++            TLRPC.Message copy = message.getClass().getDeclaredConstructor().newInstance();
++            for (Class<?> c = message.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
++                for (Field field : c.getDeclaredFields()) {
++                    int modifiers = field.getModifiers();
++                    if (Modifier.isStatic(modifiers) || Modifier.isFinal(modifiers)) {
++                        continue;
++                    }
++                    field.setAccessible(true);
++                    field.set(copy, field.get(message));
++                }
++            }
++            return copy;
++        } catch (Throwable e) {
++            FileLog.e(e);
++            return null;
++        }
++    }
++}
+diff --git a/TMessagesProj/src/main/java/desu/inugram/helpers/chat/image/MessageImagePreview.java b/TMessagesProj/src/main/java/desu/inugram/helpers/chat/image/MessageImagePreview.java
+index 98a4fcec96..c10863d1b4 100644
+--- a/TMessagesProj/src/main/java/desu/inugram/helpers/chat/image/MessageImagePreview.java
++++ b/TMessagesProj/src/main/java/desu/inugram/helpers/chat/image/MessageImagePreview.java
+@@ -16,7 +16,6 @@ import android.graphics.Bitmap;
+ import android.graphics.BitmapShader;
+ import android.graphics.Canvas;
+ import android.graphics.Matrix;
+-import android.graphics.Outline;
+ import android.graphics.Paint;
+ import android.graphics.Shader;
+ import android.net.Uri;
+@@ -26,7 +25,6 @@ import android.view.Gravity;
+ import android.view.MotionEvent;
+ import android.view.View;
+ import android.view.ViewGroup;
+-import android.view.ViewOutlineProvider;
+ import android.view.Window;
+ import android.view.WindowManager;
+ import android.widget.FrameLayout;
+@@ -38,6 +36,7 @@ import androidx.core.content.FileProvider;
+ import org.telegram.messenger.AccountInstance;
+ import org.telegram.messenger.AndroidUtilities;
+ import org.telegram.messenger.ApplicationLoader;
++import org.telegram.messenger.ChatObject;
+ import org.telegram.messenger.DialogObject;
+ import org.telegram.messenger.FileLoader;
+ import org.telegram.messenger.FileLog;
+@@ -70,6 +69,19 @@ public class MessageImagePreview extends Dialog {
+     private static final int MAX_MESSAGES = 50;
+     private static final int MAX_HEIGHT = 5000;
+ 
++    public static boolean isPictureCopy(MessageObject message) {
++        return message != null && MessageImageOptions.copies.contains(message);
++    }
++
++    public static void showAfterMenu(ChatActivity chat, ArrayList<MessageObject> messages) {
++        AndroidUtilities.runOnUIThread(() -> {
++            if (chat.getParentActivity() != null && !chat.isRemovingFromStack() && chat.getFragmentView() != null
++                && !chat.isPaused() && chat.isLastFragment()) {
++                show(chat, messages, null);
++            }
++        }, 350);
++    }
++
+     public static void show(ChatActivity chat, ArrayList<MessageObject> selected, Runnable clearSelection) {
+         if (chat.getParentActivity() == null || selected.isEmpty() || chat.isSecretChat() || chat.isPeerNoForwards()) {
+             return;
+@@ -99,12 +111,18 @@ public class MessageImagePreview extends Dialog {
+     }
+ 
+     private final ChatActivity chat;
++    private final ArrayList<MessageObject> messages;
++    private final MessageImageOptions options = new MessageImageOptions();
+     private final Runnable clearSelection;
+     private final FrameLayout windowView;
+     private final Column column;
+     private final ScaledHost cardHost;
+-    private final MessageImageCard card;
++    private MessageImageCard card;
+     private final ActionBarPopupWindow.ActionBarPopupWindowLayout menu;
++    private final ActionBarMenuSubItem sendItem;
++    private ActionBarMenuSubItem backgroundItem;
++    private ActionBarMenuSubItem themeItem;
++    private MessageImageTheme alternateTheme, defaultTheme;
+     private final Paint blurPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+     private final Matrix blurMatrix = new Matrix();
+     private final Bitmap blurBitmap;
+@@ -117,6 +135,7 @@ public class MessageImagePreview extends Dialog {
+     private MessageImagePreview(ChatActivity chat, ArrayList<MessageObject> messages, Bitmap blurBitmap, Runnable clearSelection) {
+         super(chat.getParentActivity(), R.style.TransparentDialog);
+         this.chat = chat;
++        this.messages = messages;
+         this.clearSelection = clearSelection;
+         this.blurBitmap = blurBitmap;
+         if (blurBitmap != null) {
+@@ -146,15 +165,22 @@ public class MessageImagePreview extends Dialog {
+         });
+         windowView.setOnClickListener(v -> dismiss());
+ 
+-        card = new MessageImageCard(getContext(), chat, messages);
++        boolean named = false;
++        for (MessageObject m : messages) {
++            named |= !m.isOutOwner() || m.isSupergroup() && m.isFromGroup();
++        }
++        options.chatNames = named && MessageImageCard.isChatLike(chat);
++        options.names = options.chatNames;
++        card = new MessageImageCard(getContext(), chat, messages, options, theme());
+         cardHost = new ScaledHost(card);
+ 
+         menu = new ActionBarPopupWindow.ActionBarPopupWindowLayout(getContext(), chat.themeDelegate);
+         menu.setClickable(true);
+         addMenuItem(true, false, R.drawable.msg_copy, getString(R.string.InuShareAsImageCopy), this::copy);
+-        addMenuItem(false, false, R.drawable.msg_forward, getString(R.string.InuShareAsImageSend), this::sendTo);
++        sendItem = addMenuItem(false, false, R.drawable.msg_forward, getString(R.string.InuShareAsImageSend), this::sendTo);
+         addMenuItem(false, false, R.drawable.msg_download, getString(R.string.SaveToGallery), this::save);
+-        addMenuItem(false, true, R.drawable.msg_shareout, getString(R.string.ShareFile), this::share);
++        addMenuItem(false, false, R.drawable.msg_shareout, getString(R.string.ShareFile), this::share);
++        addOptionRows();
+ 
+         column = new Column();
+         column.setOnClickListener(v -> dismiss());
+@@ -174,10 +200,88 @@ public class MessageImagePreview extends Dialog {
+         windowView.addView(scrollView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+     }
+ 
+-    private void addMenuItem(boolean first, boolean last, int icon, CharSequence text, Runnable action) {
++    private ActionBarMenuSubItem addMenuItem(boolean first, boolean last, int icon, CharSequence text, Runnable action) {
+         ActionBarMenuSubItem item = ActionBarMenuItem.addItem(first, last, menu, icon, text, false, chat.themeDelegate);
+         item.setMinimumWidth(dp(220));
+         item.setOnClickListener(v -> action.run());
++        return item;
++    }
++
++    private void addOptionRows() {
++        ActionBarMenuItem.addColoredGap(menu, chat.themeDelegate);
++        boolean reactions = false, replies = false;
++        for (MessageObject m : messages) {
++            TLRPC.TL_messageReactions r = m.messageOwner.reactions;
++            reactions |= m.shouldDrawReactions() && r != null && r.results != null && !r.results.isEmpty();
++            replies |= MessageImageCard.hasReplyPanel(chat, m);
++        }
++        addCheckRow(R.drawable.msg_openprofile, getString(R.string.InuShareAsImageSenderName), options.names, () -> options.names = !options.names);
++        if (reactions) {
++            addCheckRow(R.drawable.msg_reactions2, getString(R.string.Reactions), options.reactions, () -> options.reactions = !options.reactions);
++        }
++        if (replies) {
++            addCheckRow(R.drawable.menu_reply, getString(R.string.Reply), options.reply, () -> options.reply = !options.reply);
++        }
++        backgroundItem = addMenuItem(false, false, R.drawable.msg_background, getString(R.string.InuShareAsImageBackground), () -> {
++            if (!busy && !dismissing) {
++                options.cycleBackground();
++                updateOptionRows();
++                rebuildCard();
++            }
++        });
++        themeItem = addMenuItem(false, true, R.drawable.msg_theme, getString(R.string.Theme), () -> {
++            if (!busy && !dismissing) {
++                options.cycleTheme();
++                updateOptionRows();
++                rebuildCard();
++            }
++        });
++        updateOptionRows();
++    }
++
++    private MessageImageTheme theme() {
++        try {
++            if (options.theme == MessageImageOptions.THEME_ALTERNATE) {
++                return alternateTheme != null ? alternateTheme : (alternateTheme = MessageImageTheme.alternate(chat));
++            }
++            if (options.theme == MessageImageOptions.THEME_DEFAULT) {
++                return defaultTheme != null ? defaultTheme : (defaultTheme = MessageImageTheme.stock(chat));
++            }
++        } catch (Exception e) {
++            FileLog.e(e);
++        }
++        return null;
++    }
++
++    private void addCheckRow(int icon, CharSequence text, boolean checked, Utilities.Callback0Return<Boolean> toggle) {
++        ActionBarMenuSubItem item = new ActionBarMenuSubItem(getContext(), 2, false, false, chat.themeDelegate);
++        item.setTextAndIcon(text, icon);
++        item.setChecked(checked);
++        item.setMinimumWidth(dp(220));
++        menu.addView(item, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48));
++        item.setOnClickListener(v -> {
++            if (!busy && !dismissing) {
++                item.setChecked(toggle.run());
++                rebuildCard();
++            }
++        });
++    }
++
++    private void updateOptionRows() {
++        int background = options.background == MessageImageOptions.BACKGROUND_ROUNDED ? R.string.InuShareAsImageBackgroundRounded
++            : options.background == MessageImageOptions.BACKGROUND_TRANSPARENT ? R.string.InuShareAsImageBackgroundTransparent
++            : R.string.InuShareAsImageBackgroundWallpaper;
++        backgroundItem.setSubtext(getString(background));
++        int theme = options.theme == MessageImageOptions.THEME_ALTERNATE ? R.string.InuShareAsImageThemeAlternate
++            : options.theme == MessageImageOptions.THEME_DEFAULT ? R.string.InuShareAsImageThemeDefault
++            : R.string.InuShareAsImageThemeCurrent;
++        themeItem.setSubtext(getString(theme));
++        sendItem.setSubtext(options.hasAlpha() ? getString(R.string.InuShareAsImageSendAsFile) : null);
++    }
++
++    private void rebuildCard() {
++        card = new MessageImageCard(getContext(), chat, messages, options, theme());
++        cardHost.setCard(card);
+     }
+ 
+     private class Column extends ViewGroup {
+@@ -291,7 +395,7 @@ public class MessageImagePreview extends Dialog {
+     }
+ 
+     private void export(String name, Utilities.Callback<File> onFile) {
+-        if (busy || dismissing) {
++        if (busy || dismissing || !card.isLaidOut()) {
+             return;
+         }
+         Bitmap bitmap;
+@@ -302,7 +406,11 @@ public class MessageImagePreview extends Dialog {
+             bitmap = null;
+         }
+         if (bitmap == null) {
+-            fail(card.getHeight() > MAX_HEIGHT ? R.string.InuShareAsImageTooLong : R.string.InuShareAsImageFailed);
++            if (card.getHeight() > MAX_HEIGHT) {
++                BulletinFactory.of(chat).createErrorBulletin(getString(R.string.InuShareAsImageTooLong)).show();
++            } else {
++                fail(R.string.InuShareAsImageFailed);
++            }
+             return;
+         }
+         busy = true;
+@@ -406,6 +514,7 @@ public class MessageImagePreview extends Dialog {
+     private void sendTo() {
+         export(exportName(), file -> {
+             int width = card.getWidth(), height = card.getHeight();
++            boolean asFile = options.hasAlpha();
+             Bundle args = new Bundle();
+             args.putBoolean("onlySelect", true);
+             args.putBoolean("canSelectTopics", true);
+@@ -414,7 +523,7 @@ public class MessageImagePreview extends Dialog {
+             ChatActivity chat = this.chat;
+             Runnable clearSelection = this.clearSelection;
+             picker.setDelegate((fragment, dids, message, param, notify, scheduleDate, scheduleRepeatPeriod, topicsFragment) -> {
+-                send(AccountInstance.getInstance(fragment.getCurrentAccount()), file.getAbsolutePath(), width, height, dids, message, notify, scheduleDate, scheduleRepeatPeriod);
++                send(AccountInstance.getInstance(fragment.getCurrentAccount()), file.getAbsolutePath(), width, height, asFile, dids, message, notify, scheduleDate, scheduleRepeatPeriod);
+                 if (topicsFragment != null) {
+                     topicsFragment.removeSelfFromStack();
+                 }
+@@ -429,8 +538,8 @@ public class MessageImagePreview extends Dialog {
+         });
+     }
+ 
+-    private static void send(AccountInstance account, String path, int width, int height, ArrayList<MessagesStorage.TopicKey> dids, CharSequence comment, boolean notify, int scheduleDate, int scheduleRepeatPeriod) {
+-        boolean asFile = Math.max(width, height) > AndroidUtilities.getPhotoSize() * 3 / 2;
++    private static void send(AccountInstance account, String path, int width, int height, boolean transparent, ArrayList<MessagesStorage.TopicKey> dids, CharSequence comment, boolean notify, int scheduleDate, int scheduleRepeatPeriod) {
++        boolean asFile = transparent || Math.max(width, height) > AndroidUtilities.getPhotoSize() * 3 / 2;
+         for (MessagesStorage.TopicKey key : dids) {
+             MessageObject replyTo = null;
+             boolean mono = account.getMessagesController().isMonoForum(key.dialogId);
+@@ -480,38 +589,108 @@ public class MessageImagePreview extends Dialog {
+     }
+ 
+     private static class ScaledHost extends FrameLayout {
+-        private final View child;
+-        private float scale = 1f;
+-
+-        ScaledHost(View child) {
++        private MessageImageCard child;
++        private MessageImageCard outgoing;
++        private float scale = 1f, outgoingScale = 1f;
++        private float progress = 1f;
++        private int fromWidth, fromHeight;
++        private int shownWidth, shownHeight;
++        private ValueAnimator animator;
++
++        ScaledHost(MessageImageCard child) {
+             super(child.getContext());
+             this.child = child;
+             addView(child);
+-            setClipToOutline(true);
+-            setOutlineProvider(new ViewOutlineProvider() {
++        }
++
++        void setCard(MessageImageCard card) {
++            if (animator != null) {
++                ValueAnimator running = animator;
++                animator = null;
++                running.cancel();
++            }
++            if (outgoing != null) {
++                removeView(outgoing);
++            }
++            outgoing = child;
++            outgoingScale = scale;
++            float outgoingAlpha = child.getAlpha();
++            fromWidth = shownWidth;
++            fromHeight = shownHeight;
++            child = card;
++            card.setAlpha(0f);
++            addView(card);
++            progress = 0f;
++            animator = ValueAnimator.ofFloat(0f, 1f);
++            animator.addUpdateListener(a -> {
++                progress = (float) a.getAnimatedValue();
++                child.setAlpha(progress);
++                if (outgoing != null) {
++                    outgoing.setAlpha(outgoingAlpha * (1f - progress));
++                }
++                requestLayout();
++            });
++            animator.addListener(new AnimatorListenerAdapter() {
+                 @Override
+-                public void getOutline(View view, Outline outline) {
+-                    outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), dp(20));
++                public void onAnimationEnd(Animator animation) {
++                    if (animator != animation) {
++                        return;
++                    }
++                    animator = null;
++                    progress = 1f;
++                    child.setAlpha(1f);
++                    if (outgoing != null) {
++                        removeView(outgoing);
++                        outgoing = null;
++                    }
++                    requestLayout();
+                 }
+             });
++            animator.setDuration(250);
++            animator.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
++            animator.start();
++        }
++
++        private static float fit(MessageImageCard card, int available) {
++            card.measure(MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
++            float scale = available > 0 && card.getMeasuredWidth() > available ? (float) available / card.getMeasuredWidth() : 1f;
++            card.setCornerRadius(dp(20) / scale);
++            return scale;
+         }
+ 
+         @Override
+         protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+-            child.measure(MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+             int available = MeasureSpec.getSize(widthMeasureSpec);
+-            scale = available > 0 && child.getMeasuredWidth() > available ? (float) available / child.getMeasuredWidth() : 1f;
+-            setMeasuredDimension((int) (child.getMeasuredWidth() * scale), (int) (child.getMeasuredHeight() * scale));
++            scale = fit(child, available);
++            if (outgoing != null) {
++                outgoingScale = fit(outgoing, available);
++            }
++            int width = (int) (child.getMeasuredWidth() * scale), height = (int) (child.getMeasuredHeight() * scale);
++            if (progress < 1f && fromWidth > 0 && fromHeight > 0) {
++                width = AndroidUtilities.lerp(fromWidth, width, progress);
++                height = AndroidUtilities.lerp(fromHeight, height, progress);
++            }
++            shownWidth = width;
++            shownHeight = height;
++            setMeasuredDimension(width, height);
+         }
+ 
+         @Override
+         protected void onLayout(boolean changed, int l, int t, int r, int b) {
+-            child.layout(0, 0, child.getMeasuredWidth(), child.getMeasuredHeight());
+-            child.setPivotX(0);
+-            child.setPivotY(0);
+-            child.setScaleX(scale);
+-            child.setScaleY(scale);
+-            invalidateOutline();
++            place(child, scale, r - l, b - t);
++            if (outgoing != null) {
++                place(outgoing, outgoingScale, r - l, b - t);
++            }
++        }
++
++        private static void place(MessageImageCard card, float scale, int width, int height) {
++            card.layout(0, 0, card.getMeasuredWidth(), card.getMeasuredHeight());
++            card.setPivotX(0);
++            card.setPivotY(0);
++            card.setScaleX(scale);
++            card.setScaleY(scale);
++            card.setTranslationX((width - card.getMeasuredWidth() * scale) / 2f);
++            card.setTranslationY((height - card.getMeasuredHeight() * scale) / 2f);
+         }
+ 
+         @Override
+diff --git a/TMessagesProj/src/main/java/desu/inugram/helpers/chat/image/MessageImageTheme.java b/TMessagesProj/src/main/java/desu/inugram/helpers/chat/image/MessageImageTheme.java
+new file mode 100644
+index 0000000000..30a9ce3301
+--- /dev/null
++++ b/TMessagesProj/src/main/java/desu/inugram/helpers/chat/image/MessageImageTheme.java
+@@ -0,0 +1,229 @@
++package desu.inugram.helpers.chat.image;
++
++import android.app.Activity;
++import android.content.SharedPreferences;
++import android.graphics.ColorFilter;
++import android.graphics.Paint;
++import android.graphics.PorterDuff;
++import android.graphics.PorterDuffColorFilter;
++import android.graphics.drawable.Drawable;
++import android.text.TextPaint;
++import android.util.SparseIntArray;
++
++import org.telegram.messenger.AndroidUtilities;
++import org.telegram.messenger.ApplicationLoader;
++import org.telegram.tgnet.TLRPC;
++import org.telegram.ui.ActionBar.MessageDrawable;
++import org.telegram.ui.ActionBar.Theme;
++import org.telegram.ui.ChatActivity;
++
++import java.io.File;
++import java.util.HashMap;
++import java.util.Map;
++
++final class MessageImageTheme implements Theme.ResourcesProvider {
++
++    final Drawable wallpaper;
++    private final boolean dark;
++    private final Theme.ResourcesProvider chat;
++    private final SparseIntArray colors;
++    private final int serviceColor, serviceSelectedColor;
++    private final HashMap<String, Drawable> drawables = new HashMap<>();
++    private final HashMap<String, Paint> paints = new HashMap<>();
++    private ColorFilter emojiColorFilter;
++
++    static MessageImageTheme alternate(ChatActivity chat) {
++        boolean dark = !chat.themeDelegate.isDark();
++        Theme.ThemeInfo theme = alternateTheme(dark);
++        String[] wallpaperLink = new String[1];
++        SparseIntArray colors = themeColors(theme, wallpaperLink);
++        return new MessageImageTheme(chat, dark, colors, themeWallpaper(theme, colors, wallpaperLink[0]));
++    }
++
++    private static Theme.ThemeInfo alternateTheme(boolean dark) {
++        Theme.ThemeInfo active = Theme.getActiveTheme();
++        if (active != null && active.isDark() == dark) {
++            return active;
++        }
++        SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("themeconfig", Activity.MODE_PRIVATE);
++        Theme.ThemeInfo theme = Theme.getTheme(preferences.getString(dark ? "lastDarkTheme" : "lastDayTheme", null));
++        return theme != null && theme.isDark() == dark ? theme : Theme.getTheme(dark ? "Dark Blue" : "Blue");
++    }
++
++    private static SparseIntArray themeColors(Theme.ThemeInfo theme, String[] wallpaperLink) {
++        SparseIntArray noAccent = null;
++        if (theme.pathToFile != null) {
++            noAccent = Theme.getThemeFileValues(new File(theme.pathToFile), null, wallpaperLink);
++        } else if (theme.assetName != null) {
++            noAccent = Theme.getThemeFileValues(null, theme.assetName, wallpaperLink);
++        }
++        if (noAccent == null) {
++            noAccent = new SparseIntArray();
++        }
++        SparseIntArray colors = noAccent.clone();
++        Theme.ThemeAccent accent = theme.getAccent(false);
++        if (accent != null) {
++            accent.fillAccentColors(noAccent, colors);
++        }
++        return colors;
++    }
++
++    private static Drawable themeWallpaper(Theme.ThemeInfo theme, SparseIntArray colors, String wallpaperLink) {
++        Theme.ThemeAccent accent = theme.getAccent(false);
++        Theme.OverrideWallpaperInfo override = accent != null ? accent.overrideWallpaper : theme.overrideWallpaper;
++        String patternSlug = null;
++        boolean motion = false;
++        TLRPC.Document document = null;
++        if (accent != null) {
++            patternSlug = accent.patternSlug;
++            motion = accent.patternMotion;
++            if (accent.info != null && accent.info.settings.size() > 0) {
++                TLRPC.ThemeSettings settings = accent.info.settings.get(0);
++                if (settings != null && settings.wallpaper != null) {
++                    document = settings.wallpaper.document;
++                }
++            }
++        }
++        int intensity = override != null ? (int) (override.intensity * 100) : (int) (accent != null ? accent.patternIntensity * 100 : theme.patternIntensity);
++        boolean defaultTheme = theme.firstAccentIsDefault && theme.currentAccentId == Theme.DEFALT_THEME_ACCENT_ID;
++        Theme.BackgroundDrawableSettings settings = Theme.createBackgroundDrawable(theme, override, colors, patternSlug, wallpaperLink, -1, intensity, 0, defaultTheme, false, false, motion, document, true);
++        return settings.themedWallpaper != null ? settings.themedWallpaper : settings.wallpaper;
++    }
++
++    static MessageImageTheme stock(ChatActivity chat) {
++        return new MessageImageTheme(chat, false, null, Theme.createDefaultWallpaper());
++    }
++
++    private MessageImageTheme(ChatActivity chat, boolean dark, SparseIntArray colors, Drawable wallpaper) {
++        this.chat = chat.themeDelegate;
++        this.dark = dark;
++        this.colors = colors;
++        this.wallpaper = wallpaper;
++        int[] service = AndroidUtilities.calcDrawableColor(wallpaper);
++        serviceColor = service[0];
++        serviceSelectedColor = service[1];
++        initDrawables();
++        initPaints();
++    }
++
++    private void initDrawables() {
++        for (Map.Entry<String, Drawable> entry : Theme.getThemeDrawablesMap().entrySet()) {
++            Drawable drawable;
++            switch (entry.getKey()) {
++                case Theme.key_drawable_msgIn:
++                    drawable = new MessageDrawable(MessageDrawable.TYPE_TEXT, false, false, this);
++                    break;
++                case Theme.key_drawable_msgInSelected:
++                    drawable = new MessageDrawable(MessageDrawable.TYPE_TEXT, false, true, this);
++                    break;
++                case Theme.key_drawable_msgInMedia:
++                    drawable = new MessageDrawable(MessageDrawable.TYPE_MEDIA, false, false, this);
++                    break;
++                case Theme.key_drawable_msgInMediaSelected:
++                    drawable = new MessageDrawable(MessageDrawable.TYPE_MEDIA, false, true, this);
++                    break;
++                case Theme.key_drawable_msgOut:
++                    drawable = new MessageDrawable(MessageDrawable.TYPE_TEXT, true, false, this);
++                    break;
++                case Theme.key_drawable_msgOutSelected:
++                    drawable = new MessageDrawable(MessageDrawable.TYPE_TEXT, true, true, this);
++                    break;
++                case Theme.key_drawable_msgOutMedia:
++                    drawable = new MessageDrawable(MessageDrawable.TYPE_MEDIA, true, false, this);
++                    break;
++                case Theme.key_drawable_msgOutMediaSelected:
++                    drawable = new MessageDrawable(MessageDrawable.TYPE_MEDIA, true, true, this);
++                    break;
++                default:
++                    Drawable.ConstantState state = entry.getValue().getConstantState();
++                    drawable = state != null ? state.newDrawable().mutate() : null;
++                    int colorKey = Theme.getThemeDrawableColorKey(entry.getKey());
++                    if (drawable != null && colorKey >= 0) {
++                        Theme.setDrawableColor(drawable, getColor(colorKey));
++                    }
++            }
++            if (drawable != null) {
++                drawables.put(entry.getKey(), drawable);
++            }
++        }
++        for (String key : new String[]{Theme.key_drawable_msgOut, Theme.key_drawable_msgOutSelected, Theme.key_drawable_msgOutMedia, Theme.key_drawable_msgOutMediaSelected}) {
++            Drawable drawable = drawables.get(key);
++            if (drawable instanceof MessageDrawable) {
++                ((MessageDrawable) drawable).themePreview = true;
++            }
++        }
++    }
++
++    private void initPaints() {
++        for (Map.Entry<String, Paint> entry : Theme.getThemePaintsMap().entrySet()) {
++            Paint old = entry.getValue();
++            Paint paint;
++            if (old instanceof TextPaint) {
++                paint = new TextPaint();
++                paint.setTextSize(old.getTextSize());
++                paint.setTypeface(old.getTypeface());
++            } else {
++                paint = new Paint();
++            }
++            if ((old.getFlags() & Paint.ANTI_ALIAS_FLAG) != 0) {
++                paint.setFlags(Paint.ANTI_ALIAS_FLAG);
++            }
++            int colorKey = Theme.getThemePaintColorKey(entry.getKey());
++            if (colorKey >= 0 && !Theme.key_paint_chatActionBackgroundDarken.equals(entry.getKey())) {
++                paint.setColor(getColor(colorKey));
++            }
++            paints.put(entry.getKey(), paint);
++        }
++    }
++
++    @Override
++    public int getColor(int key) {
++        if (key == Theme.key_chat_serviceBackground) {
++            return serviceColor;
++        }
++        if (key == Theme.key_chat_serviceBackgroundSelected) {
++            return serviceSelectedColor;
++        }
++        if (colors != null) {
++            int index = colors.indexOfKey(key);
++            if (index >= 0) {
++                return colors.valueAt(index);
++            }
++            int fallback = Theme.getFallbackKeys().get(key, -1);
++            if (fallback != -1 && (index = colors.indexOfKey(fallback)) >= 0) {
++                return colors.valueAt(index);
++            }
++        }
++        return Theme.getDefaultColor(key);
++    }
++
++    @Override
++    public Drawable getDrawable(String drawableKey) {
++        Drawable drawable = drawables.get(drawableKey);
++        return drawable != null ? drawable : Theme.getThemeDrawable(drawableKey);
++    }
++
++    @Override
++    public Paint getPaint(String paintKey) {
++        Paint paint = paints.get(paintKey);
++        return paint != null ? paint : Theme.getThemePaint(paintKey);
++    }
++
++    @Override
++    public boolean isDark() {
++        return dark;
++    }
++
++    @Override
++    public ColorFilter getAnimatedEmojiColorFilter() {
++        if (emojiColorFilter == null) {
++            emojiColorFilter = new PorterDuffColorFilter(getColor(Theme.key_windowBackgroundWhiteBlackText), PorterDuff.Mode.SRC_IN);
++        }
++        return emojiColorFilter;
++    }
++
++    @Override
++    public boolean isCompactMode() {
++        return chat.isCompactMode();
++    }
++}
+diff --git a/TMessagesProj/src/main/res/values-ar/strings_inu_image_options.xml b/TMessagesProj/src/main/res/values-ar/strings_inu_image_options.xml
+new file mode 100644
+index 0000000000..62dfb962ac
+--- /dev/null
++++ b/TMessagesProj/src/main/res/values-ar/strings_inu_image_options.xml
+@@ -0,0 +1,12 @@
++<resources>
++    <string name="InuShareAsImageSenderName">اسم المرسل</string>
++    <string name="InuShareAsImageBackground">الخلفية</string>
++    <string name="InuShareAsImageBackgroundWallpaper">خلفية الدردشة</string>
++    <string name="InuShareAsImageBackgroundRounded">مستديرة</string>
++    <string name="InuShareAsImageBackgroundTransparent">شفافة</string>
++    <string name="InuShareAsImageSendAsFile">كملف للحفاظ على الشفافية</string>
++    <string name="InuShareAsImageThemeCurrent">الحالي</string>
++    <string name="InuShareAsImageThemeAlternate">البديل</string>
++    <string name="InuShareAsImageThemeDefault">الافتراضي</string>
++    <string name="InuShareAsImageMenu">مشاركة كصورة في قائمة الرسالة</string>
++</resources>
+diff --git a/TMessagesProj/src/main/res/values-es/strings_inu_image_options.xml b/TMessagesProj/src/main/res/values-es/strings_inu_image_options.xml
+new file mode 100644
+index 0000000000..6a2ff3bd2e
+--- /dev/null
++++ b/TMessagesProj/src/main/res/values-es/strings_inu_image_options.xml
+@@ -0,0 +1,12 @@
++<resources>
++    <string name="InuShareAsImageSenderName">Nombre del remitente</string>
++    <string name="InuShareAsImageBackground">Fondo</string>
++    <string name="InuShareAsImageBackgroundWallpaper">Fondo de chat</string>
++    <string name="InuShareAsImageBackgroundRounded">Redondeado</string>
++    <string name="InuShareAsImageBackgroundTransparent">Transparente</string>
++    <string name="InuShareAsImageSendAsFile">Como archivo para conservar la transparencia</string>
++    <string name="InuShareAsImageThemeCurrent">Actual</string>
++    <string name="InuShareAsImageThemeAlternate">Alternativo</string>
++    <string name="InuShareAsImageThemeDefault">Predeterminado</string>
++    <string name="InuShareAsImageMenu">Compartir como imagen en el menú del mensaje</string>
++</resources>
+diff --git a/TMessagesProj/src/main/res/values-fa/strings_inu_image_options.xml b/TMessagesProj/src/main/res/values-fa/strings_inu_image_options.xml
+new file mode 100644
+index 0000000000..fd8567e5c7
+--- /dev/null
++++ b/TMessagesProj/src/main/res/values-fa/strings_inu_image_options.xml
+@@ -0,0 +1,12 @@
++<resources>
++    <string name="InuShareAsImageSenderName">نام فرستنده</string>
++    <string name="InuShareAsImageBackground">پس‌زمینه</string>
++    <string name="InuShareAsImageBackgroundWallpaper">کاغذدیواری</string>
++    <string name="InuShareAsImageBackgroundRounded">گوشه‌های گرد</string>
++    <string name="InuShareAsImageBackgroundTransparent">شفاف</string>
++    <string name="InuShareAsImageSendAsFile">ارسال به‌صورت فایل برای حفظ شفافیت</string>
++    <string name="InuShareAsImageThemeCurrent">فعلی</string>
++    <string name="InuShareAsImageThemeAlternate">جایگزین</string>
++    <string name="InuShareAsImageThemeDefault">پیش‌فرض</string>
++    <string name="InuShareAsImageMenu">اشتراک‌گذاری به‌صورت تصویر در منوی پیام</string>
++</resources>
+diff --git a/TMessagesProj/src/main/res/values-it/strings_inu_image_options.xml b/TMessagesProj/src/main/res/values-it/strings_inu_image_options.xml
+new file mode 100644
+index 0000000000..0d661bc7b5
+--- /dev/null
++++ b/TMessagesProj/src/main/res/values-it/strings_inu_image_options.xml
+@@ -0,0 +1,12 @@
++<resources>
++    <string name="InuShareAsImageSenderName">Nome mittente</string>
++    <string name="InuShareAsImageBackground">Sfondo</string>
++    <string name="InuShareAsImageBackgroundWallpaper">Sfondo chat</string>
++    <string name="InuShareAsImageBackgroundRounded">Arrotondato</string>
++    <string name="InuShareAsImageBackgroundTransparent">Trasparente</string>
++    <string name="InuShareAsImageSendAsFile">Come file per mantenere la trasparenza</string>
++    <string name="InuShareAsImageThemeCurrent">Attuale</string>
++    <string name="InuShareAsImageThemeAlternate">Alternativo</string>
++    <string name="InuShareAsImageThemeDefault">Predefinito</string>
++    <string name="InuShareAsImageMenu">Condividi come immagine nel menu del messaggio</string>
++</resources>
+diff --git a/TMessagesProj/src/main/res/values-ja/strings_inu_image_options.xml b/TMessagesProj/src/main/res/values-ja/strings_inu_image_options.xml
+new file mode 100644
+index 0000000000..ecbf07a4e8
+--- /dev/null
++++ b/TMessagesProj/src/main/res/values-ja/strings_inu_image_options.xml
+@@ -0,0 +1,12 @@
++<resources>
++    <string name="InuShareAsImageSenderName">送信者名</string>
++    <string name="InuShareAsImageBackground">背景</string>
++    <string name="InuShareAsImageBackgroundWallpaper">壁紙</string>
++    <string name="InuShareAsImageBackgroundRounded">角丸</string>
++    <string name="InuShareAsImageBackgroundTransparent">透明</string>
++    <string name="InuShareAsImageSendAsFile">透明度を保つためファイルで送信</string>
++    <string name="InuShareAsImageThemeCurrent">現在</string>
++    <string name="InuShareAsImageThemeAlternate">別のテーマ</string>
++    <string name="InuShareAsImageThemeDefault">標準</string>
++    <string name="InuShareAsImageMenu">メッセージメニューで画像として共有</string>
++</resources>
+diff --git a/TMessagesProj/src/main/res/values-ru/strings_inu_image_options.xml b/TMessagesProj/src/main/res/values-ru/strings_inu_image_options.xml
+new file mode 100644
+index 0000000000..d11463ff92
+--- /dev/null
++++ b/TMessagesProj/src/main/res/values-ru/strings_inu_image_options.xml
+@@ -0,0 +1,12 @@
++<resources>
++    <string name="InuShareAsImageSenderName">Имя отправителя</string>
++    <string name="InuShareAsImageBackground">Фон</string>
++    <string name="InuShareAsImageBackgroundWallpaper">Обои</string>
++    <string name="InuShareAsImageBackgroundRounded">Скруглённый</string>
++    <string name="InuShareAsImageBackgroundTransparent">Прозрачный</string>
++    <string name="InuShareAsImageSendAsFile">Файлом для сохранения прозрачности</string>
++    <string name="InuShareAsImageThemeCurrent">Текущая</string>
++    <string name="InuShareAsImageThemeAlternate">Другая</string>
++    <string name="InuShareAsImageThemeDefault">Стандартная</string>
++    <string name="InuShareAsImageMenu">Поделиться изображением в меню сообщения</string>
++</resources>
+diff --git a/TMessagesProj/src/main/res/values-tr/strings_inu_image_options.xml b/TMessagesProj/src/main/res/values-tr/strings_inu_image_options.xml
+new file mode 100644
+index 0000000000..b97a970d93
+--- /dev/null
++++ b/TMessagesProj/src/main/res/values-tr/strings_inu_image_options.xml
+@@ -0,0 +1,12 @@
++<resources>
++    <string name="InuShareAsImageSenderName">Gönderen adı</string>
++    <string name="InuShareAsImageBackground">Arka plan</string>
++    <string name="InuShareAsImageBackgroundWallpaper">Duvar kâğıdı</string>
++    <string name="InuShareAsImageBackgroundRounded">Yuvarlatılmış</string>
++    <string name="InuShareAsImageBackgroundTransparent">Şeffaf</string>
++    <string name="InuShareAsImageSendAsFile">Şeffaflığı korumak için dosya olarak</string>
++    <string name="InuShareAsImageThemeCurrent">Mevcut</string>
++    <string name="InuShareAsImageThemeAlternate">Alternatif</string>
++    <string name="InuShareAsImageThemeDefault">Varsayılan</string>
++    <string name="InuShareAsImageMenu">Mesaj menüsünde resim olarak paylaş</string>
++</resources>
+diff --git a/TMessagesProj/src/main/res/values-uk/strings_inu_image_options.xml b/TMessagesProj/src/main/res/values-uk/strings_inu_image_options.xml
+new file mode 100644
+index 0000000000..590fc715ef
+--- /dev/null
++++ b/TMessagesProj/src/main/res/values-uk/strings_inu_image_options.xml
+@@ -0,0 +1,12 @@
++<resources>
++    <string name="InuShareAsImageSenderName">Ім’я відправника</string>
++    <string name="InuShareAsImageBackground">Тло</string>
++    <string name="InuShareAsImageBackgroundWallpaper">Шпалери</string>
++    <string name="InuShareAsImageBackgroundRounded">Заокруглене</string>
++    <string name="InuShareAsImageBackgroundTransparent">Прозоре</string>
++    <string name="InuShareAsImageSendAsFile">Файлом для збереження прозорості</string>
++    <string name="InuShareAsImageThemeCurrent">Поточна</string>
++    <string name="InuShareAsImageThemeAlternate">Інша</string>
++    <string name="InuShareAsImageThemeDefault">Стандартна</string>
++    <string name="InuShareAsImageMenu">Поширення як зображення в меню повідомлення</string>
++</resources>
+diff --git a/TMessagesProj/src/main/res/values-zh-rCN/strings_inu_image_options.xml b/TMessagesProj/src/main/res/values-zh-rCN/strings_inu_image_options.xml
+new file mode 100644
+index 0000000000..eb1a5b1ee4
+--- /dev/null
++++ b/TMessagesProj/src/main/res/values-zh-rCN/strings_inu_image_options.xml
+@@ -0,0 +1,12 @@
++<resources>
++    <string name="InuShareAsImageSenderName">发送者名称</string>
++    <string name="InuShareAsImageBackground">背景</string>
++    <string name="InuShareAsImageBackgroundWallpaper">壁纸</string>
++    <string name="InuShareAsImageBackgroundRounded">圆角</string>
++    <string name="InuShareAsImageBackgroundTransparent">透明</string>
++    <string name="InuShareAsImageSendAsFile">以文件发送以保留透明度</string>
++    <string name="InuShareAsImageThemeCurrent">当前</string>
++    <string name="InuShareAsImageThemeAlternate">备选</string>
++    <string name="InuShareAsImageThemeDefault">默认</string>
++    <string name="InuShareAsImageMenu">在消息菜单中显示分享为图片</string>
++</resources>
+diff --git a/TMessagesProj/src/main/res/values/strings_inu_image_options.xml b/TMessagesProj/src/main/res/values/strings_inu_image_options.xml
+new file mode 100644
+index 0000000000..48b8b3c929
+--- /dev/null
++++ b/TMessagesProj/src/main/res/values/strings_inu_image_options.xml
+@@ -0,0 +1,12 @@
++<resources>
++    <string name="InuShareAsImageSenderName">Sender name</string>
++    <string name="InuShareAsImageBackground">Background</string>
++    <string name="InuShareAsImageBackgroundWallpaper">Wallpaper</string>
++    <string name="InuShareAsImageBackgroundRounded">Rounded</string>
++    <string name="InuShareAsImageBackgroundTransparent">Transparent</string>
++    <string name="InuShareAsImageSendAsFile">As a file, keeps transparency</string>
++    <string name="InuShareAsImageThemeCurrent">Current</string>
++    <string name="InuShareAsImageThemeAlternate">Alternate</string>
++    <string name="InuShareAsImageThemeDefault">Default</string>
++    <string name="InuShareAsImageMenu">Share as image in the message menu</string>
++</resources>

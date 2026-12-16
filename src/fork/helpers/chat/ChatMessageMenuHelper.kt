@@ -308,6 +308,13 @@ internal object ChatMessageMenuHelper {
             addOption(R.string.InuPollPreview, ChatHelper.OPTION_POLL_PREVIEW, R.drawable.msg_stats)
         }
 
+        if (InuConfig.MESSAGE_IMAGE_MENU.value && !noforwards && !activity.isSecretChat &&
+            !activity.isInScheduleMode && selectedObject.dialogId == dialogId &&
+            (selectedObjectGroup?.messages ?: listOf(selectedObject)).all { it.canForwardMessage() && !it.isSponsored && it.storyItem == null }
+        ) {
+            addOption(R.string.InuMessageShot, ChatHelper.OPTION_MESSAGE_IMAGE, R.drawable.msg_gallery)
+        }
+
         addOption(R.string.InuMessageDetails, ChatHelper.OPTION_DETAILS, R.drawable.msg_info)
 
         // #if PLUGINS
@@ -474,6 +481,10 @@ internal object ChatMessageMenuHelper {
         if (option >= PluginActions.OPTION_BASE) return dispatchPluginItem(option)
         // #endif
         when (option) {
+            ChatHelper.OPTION_MESSAGE_IMAGE -> {
+                val messages = selectedObjectGroup?.let { ArrayList(it.messages) } ?: arrayListOf(selectedObject)
+                desu.inugram.helpers.chat.image.MessageImagePreview.showAfterMenu(activity, messages)
+            }
             ChatHelper.OPTION_POLL_PREVIEW -> PollPreview.open(activity, selectedObject)
 
             ChatHelper.OPTION_CONVERT_PRICES -> {
