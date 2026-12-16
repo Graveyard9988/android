@@ -71,7 +71,9 @@ object RichCopyHelper {
         if (!hideAuthor || hideCaption || !eligible(peer, scheduleRepeatPeriod, payStars, suggestion)) return false
         if (MessagesController.getInstance(account).richEditorAllowed() || messages.none { isRich(it) }) return false
         val sender = SendMessagesHelper.getInstance(account)
+        val generation = InuHooks.slotGeneration(account)
         val convert = Runnable {
+            if (!InuHooks.isCurrentSlot(account, generation)) return@Runnable
             var plain = ArrayList<MessageObject>()
             fun flush() {
                 if (plain.isEmpty()) return
@@ -129,7 +131,12 @@ object RichCopyHelper {
         if (MessagesController.getInstance(account).richEditorAllowed()) {
             sendRichCopy(account, edited, source, peer, replyTop, notify, scheduleDate, mono)
         } else {
-            askToConvert(edited) { sendRichAsText(account, edited, source, peer, replyTop, notify, scheduleDate, mono) }
+            val generation = InuHooks.slotGeneration(account)
+            askToConvert(edited) {
+                if (InuHooks.isCurrentSlot(account, generation)) {
+                    sendRichAsText(account, edited, source, peer, replyTop, notify, scheduleDate, mono)
+                }
+            }
         }
     }
 
@@ -231,9 +238,10 @@ object RichCopyHelper {
             sendRichMediaOnly(account, mediaSource, peer, replyTop, notify, scheduleDate, mono)
             return
         }
-        val entities = MediaDataController.getInstance(account).getEntities(arrayOf<CharSequence>(text), true, false)
+        val holder = arrayOf<CharSequence>(text)
+        val entities = MediaDataController.getInstance(account).getEntities(holder, true, false)
         val params = SendMessagesHelper.SendMessageParams.of(
-            text.toString(), peer, null, replyTop, null, false, entities, null, null, notify, scheduleDate, 0, null, false,
+            holder[0].toString(), peer, null, replyTop, null, false, entities, null, null, notify, scheduleDate, 0, null, false,
         )
         params.monoForumPeer = mono
         SendMessagesHelper.getInstance(account).sendMessage(params)
@@ -314,7 +322,7 @@ object RichCopyHelper {
             }
         }
         post(account, request) { error ->
-            if (error == null) return@post
+            if (error == null || !InuHooks.isCurrentSlot(account, generation)) return@post
             if (!FileRefController.isFileRefError(error.text)) {
                 FileLog.d("rich copy refused: ${error.text}")
                 runFallback.run()
@@ -328,7 +336,7 @@ object RichCopyHelper {
             var pending = refresh.size
             val retry = Runnable {
                 AndroidUtilities.runOnUIThread {
-                    if (fallbackDone || retried || --pending > 0) return@runOnUIThread
+                    if (!InuHooks.isCurrentSlot(account, generation) || fallbackDone || retried || --pending > 0) return@runOnUIThread
                     retried = true
                     AndroidUtilities.cancelRunOnUIThread(runFallback)
                     post(account, request) { second ->
@@ -345,9 +353,11 @@ object RichCopyHelper {
     }
 
     private fun post(account: Int, request: TLObject, onError: (TLRPC.TL_error?) -> Unit) {
+        val generation = InuHooks.slotGeneration(account)
         ConnectionsManager.getInstance(account).sendRequest(request, RequestDelegate { response, error ->
             if (error == null && response is TLRPC.Updates) {
                 AndroidUtilities.runOnUIThread {
+                    if (!InuHooks.isCurrentSlot(account, generation)) return@runOnUIThread
                     try {
                         MessagesController.getInstance(account).processUpdates(response, false)
                     } catch (e: Exception) {

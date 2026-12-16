@@ -1123,6 +1123,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E547 | play-video-files | active | let a tap on a not yet downloaded video file card reach the click handler | |
 | E558 | smart-long-captions | active | extend the chat gallery caption editor and reply with overflow after the server confirms delivery | |
 | E559 | forward-album-batches | active | keep albums together and send each selected post once in source order across forward batches | |
+| E560 | forward-pro-confirmation | active | confirm the per-chat Stars cost and recheck recipients before sending | |
 | E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
 | E539 | sender-avatar-preview | active | draw a small sender avatar before the last message preview in group chat rows | |
 | E540 | closed-screen-leaks | active | release closed chats, dialog lists and profiles held by listeners, the photo viewer, navigation and thumbnail or link caches | |

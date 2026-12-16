@@ -59,6 +59,7 @@ class MessageEditorFragment(
         val resultKey: Int = carrier.id,
     )
 
+    private var loadingText = false
     private var undoTexts: List<CharSequence>? = null
     private var pageStart = 0
     private val pageSize = if (forwardRules) 20 else items.size
@@ -181,14 +182,35 @@ class MessageEditorFragment(
             .show()
     }
 
-    private fun hasEmptyText(): Boolean {
-        val bad = items.indices.any { items[it].editable && !items[it].isMedia && texts[it].trim().isEmpty() }
-        if (bad) Toast.makeText(context, LocaleController.getString(R.string.InuMessageEditorEmptyNotice), Toast.LENGTH_SHORT).show()
-        return bad
+    private fun hasInvalidText(): Boolean {
+        val maxText = if (forwardRules) messagesController.getMaxMessageLength() else Int.MAX_VALUE
+        val maxCaption = if (forwardRules) messagesController.captionMaxLengthLimit else Int.MAX_VALUE
+        for (i in items.indices) {
+            val item = items[i]
+            if (!item.editable) continue
+            val value = texts[i]
+            val limit = if (item.isMedia) maxCaption else maxText
+            val error = when {
+                !item.isMedia && value.isBlank() -> R.string.InuMessageEditorEmptyNotice
+                forwardRules && value.length > limit &&
+                    differs(value, item.original) &&
+                    Character.codePointCount(value, 0, value.length) > limit ->
+                    R.string.InuForwardProInvalid
+                else -> continue
+            }
+            Toast.makeText(context, LocaleController.getString(error), Toast.LENGTH_SHORT).show()
+            if (forwardRules && selected != i) {
+                pageStart = i / pageSize * pageSize
+                select(i)
+                showPreview()
+            }
+            return true
+        }
+        return false
     }
 
     private fun done() {
-        if (pendingResult != null || hasEmptyText()) return
+        if (pendingResult != null || hasInvalidText()) return
         val result = LinkedHashMap<Int, CharSequence>()
         for (i in items.indices) {
             if (items[i].editable && differs(texts[i], items[i].original)) {
@@ -200,9 +222,18 @@ class MessageEditorFragment(
     }
 
     private fun apply() {
-        if (hasEmptyText()) return
+        if (hasInvalidText()) return
         showPreview()
         if (maxEditorLines != null) setExpanded(false)
+    }
+
+    private fun loadText(index: Int) {
+        loadingText = true
+        try {
+            editor?.setText(SpannableStringBuilder(texts[index]))
+        } finally {
+            loadingText = false
+        }
     }
 
     private fun select(index: Int) {
@@ -211,7 +242,7 @@ class MessageEditorFragment(
         selected = index
         label?.text = LocaleController.getString(if (item.isMedia) R.string.Caption else R.string.EditMessage)
         editor?.hint = LocaleController.getString(if (item.isMedia) R.string.InuMessageEditorPlaceholder else R.string.Message)
-        editor?.setText(SpannableStringBuilder(texts[index]))
+        loadText(index)
         editor?.setSelection(editor?.text?.length ?: 0)
         setExpanded(true)
     }
@@ -335,11 +366,20 @@ class MessageEditorFragment(
             setPadding(dp(16f), dp(8f), dp(8f), dp(12f))
             setText(texts[selected])
             setSelection(text?.length ?: 0)
+            fun remember(value: Editable?) {
+                if (loadingText) return
+                texts[selected] = SpannableStringBuilder(value ?: "")
+                if (undoTexts != null) {
+                    undoTexts = null
+                    undoButton?.visibility = View.GONE
+                }
+            }
+            if (compareFormatting) setDelegate { remember(text) }
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
                 override fun afterTextChanged(s: Editable?) {
-                    texts[selected] = SpannableStringBuilder(s ?: "")
+                    remember(s)
                 }
             })
         }
@@ -368,15 +408,12 @@ class MessageEditorFragment(
             }
         })
 
-        override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
+        override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
             detector.onTouchEvent(ev)
-            return false
+            return super.dispatchTouchEvent(ev)
         }
 
-        override fun onTouchEvent(event: MotionEvent): Boolean {
-            detector.onTouchEvent(event)
-            return true
-        }
+        override fun onTouchEvent(event: MotionEvent): Boolean = true
     }
 
     private fun ruleBar(ctx: Context): View {
@@ -399,7 +436,7 @@ class MessageEditorFragment(
             values.forEachIndexed { i, value -> texts[i] = value }
             pageStart = first / pageSize * pageSize
             selected = first
-            editor?.setText(SpannableStringBuilder(texts[first]))
+            loadText(first)
             setExpanded(false)
             showPreview()
             (previewHolder?.parent as? ScrollView)?.scrollTo(0, 0)
@@ -421,6 +458,7 @@ class MessageEditorFragment(
                 if (pageStart + delta !in items.indices) return
                 pageStart += delta
                 selected = pageStart
+                loadText(selected)
                 setExpanded(false)
                 showPreview()
                 (previewHolder?.parent as? ScrollView)?.scrollTo(0, 0)
@@ -439,7 +477,7 @@ class MessageEditorFragment(
         pageLabel?.text = "${pageStart / pageSize + 1}/${(items.size + pageSize - 1) / pageSize}"
         for (i in pageStart until minOf(pageStart + pageSize, items.size)) {
             val item = items[i]
-            val message = if (item.editable) copyWithText(item.carrier, texts[i]) else item.carrier
+            val message = if (item.editable) copyWithText(item, texts[i]) else item.carrier
             val cell = ChatMessageCell(ctx, currentAccount, false, null, resourceProvider).apply {
                 isChat = false
                 setFullyDraw(true)
@@ -458,16 +496,28 @@ class MessageEditorFragment(
     }
 
     // entiny: the original message stays untouched, the preview renders a serialized copy with the edited text
-    private fun copyWithText(source: MessageObject, text: CharSequence): MessageObject {
+    private fun copyWithText(item: Item, text: CharSequence): MessageObject {
+        val source = item.carrier
         val owner = source.messageOwner
         val data = SerializedData()
         owner.serializeToStream(data)
         val read = SerializedData(data.toByteArray())
-        val copy = TLRPC.Message.TLdeserialize(read, read.readInt32(false), false)
+        data.cleanup()
+        val copy = try {
+            TLRPC.Message.TLdeserialize(read, read.readInt32(false), false)
+        } finally {
+            read.cleanup()
+        } ?: return source
         val holder = arrayOf<CharSequence>(SpannableStringBuilder(text))
-        val entities = MediaDataController.getInstance(currentAccount).getEntities(holder, true)
+        val entities = MediaDataController.getInstance(currentAccount).getEntities(holder, true, !forwardRules)
         copy.message = holder[0].toString()
         copy.entities = entities ?: ArrayList()
+        copy.flags = if (copy.entities.isEmpty()) copy.flags and TLRPC.MESSAGE_FLAG_HAS_ENTITIES.inv()
+            else copy.flags or TLRPC.MESSAGE_FLAG_HAS_ENTITIES
+        if (forwardRules && differs(text, item.original) && copy.media is TLRPC.TL_messageMediaWebPage) {
+            copy.media = null
+            copy.flags = copy.flags and TLRPC.MESSAGE_FLAG_HAS_MEDIA.inv()
+        }
         return MessageObject(currentAccount, copy, true, false)
     }
 

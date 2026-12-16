@@ -19,11 +19,14 @@ import org.telegram.messenger.MessagesController
 import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.Theme
+import org.telegram.ui.Components.AnimatedEmojiSpan
+import java.util.concurrent.Semaphore
 import java.util.concurrent.atomic.AtomicBoolean
 
 internal object ForwardRulesDialog {
     private const val KEY = "inu_forward_rules"
-    private val running = AtomicBoolean()
+    // A native matcher may outlive its dialog. Bound outstanding workers across reopenings.
+    private val workers = Semaphore(2)
 
     fun show(
         host: MessageEditorFragment, items: List<MessageEditorFragment.Item>,
@@ -101,6 +104,7 @@ internal object ForwardRulesDialog {
         val textLimit = controller.getMaxMessageLength()
         val captionLimit = controller.captionMaxLengthLimit
         val active = AtomicBoolean(true)
+        val running = AtomicBoolean()
         val progress = ProgressBar(ctx).apply { visibility = android.view.View.GONE }
         val preview = action(R.string.HeaderDoneButtonPreview) {
             val list = rules()
@@ -108,9 +112,16 @@ internal object ForwardRulesDialog {
                 toast(R.string.InuForwardRulesError)
                 return@action
             }
+            if (!workers.tryAcquire()) {
+                running.set(false)
+                toast(R.string.InuForwardRulesError)
+                return@action
+            }
             val input = texts.toList()
+            val deadline = System.nanoTime() + 30_000_000_000L
             val timeout = Runnable {
                 if (active.get() && dialog.isShowing) {
+                    active.set(false)
                     dialog.dismiss()
                     toast(R.string.InuForwardRulesError)
                 }
@@ -122,7 +133,7 @@ internal object ForwardRulesDialog {
                 val result = try {
                     val transform = ForwardReplacement.compile(list)
                     input.mapIndexed { i, source ->
-                        require(active.get())
+                        require(active.get() && System.nanoTime() <= deadline)
                         val media = items[i].isMedia
                         val output = transform(source.toString(), if (media) captionLimit else textLimit)
                         if (output.steps.isEmpty()) source else {
@@ -131,6 +142,13 @@ internal object ForwardRulesDialog {
                                 output.text
                             } else SpannableStringBuilder(source).apply {
                                 for (step in output.steps) for (change in step.asReversed()) {
+                                    if (change.start < change.end) {
+                                        // A fully replaced label must not retain the original hidden destination.
+                                        for (span in getSpans(change.start, change.end, android.text.style.URLSpan::class.java)) {
+                                            if (getSpanStart(span) >= change.start && getSpanEnd(span) <= change.end) removeSpan(span)
+                                        }
+                                        for (span in getSpans(change.start, change.end, AnimatedEmojiSpan::class.java)) removeSpan(span)
+                                    }
                                     replace(change.start, change.end, change.value)
                                 }
                             }
@@ -141,16 +159,21 @@ internal object ForwardRulesDialog {
                 } catch (_: StackOverflowError) {
                     null
                 } finally {
+                    workers.release()
                     AndroidUtilities.cancelRunOnUIThread(timeout)
-                    running.set(false)
                 }
                 AndroidUtilities.runOnUIThread {
-                    if (!active.get() || !dialog.isShowing || host.parentActivity !== ctx ||
-                        !InuHooks.isCurrentSlot(account, generation)) return@runOnUIThread
+                    running.set(false)
+                    if (!active.get() || !dialog.isShowing) return@runOnUIThread
+                    if (host.parentActivity !== ctx || host.currentAccount != account ||
+                        !InuHooks.isCurrentSlot(account, generation)) {
+                        dialog.dismiss()
+                        return@runOnUIThread
+                    }
                     progress.visibility = android.view.View.GONE
                     for (i in 0 until box.childCount - 1) box.getChildAt(i).visibility = android.view.View.VISIBLE
                     when {
-                        result == null -> toast(R.string.InuForwardRulesError)
+                        result == null || System.nanoTime() > deadline -> toast(R.string.InuForwardRulesError)
                         result.indices.none { result[it] !== input[it] } -> toast(R.string.NoResult)
                         else -> {
                             dialog.dismiss()

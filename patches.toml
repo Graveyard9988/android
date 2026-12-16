@@ -3896,3 +3896,8 @@ message = "Split long gallery captions and reply to each confirmed media message
 author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
 date = "2026-12-16T12:07:35+03:30"
 message = "Keep albums intact and flush each forward batch in source order."
+
+[patches."chat/forward-pro-confirmation.patch"]
+author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
+date = "2026-12-16T12:15:27+03:30"
+message = "Recheck Forward Pro recipients and confirm the per-dialog message count once."

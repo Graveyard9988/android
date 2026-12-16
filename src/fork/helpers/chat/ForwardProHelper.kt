@@ -39,6 +39,7 @@ import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.LayoutHelper
 import org.telegram.ui.Components.ShareAlert
 import org.telegram.ui.Components.URLSpanReplacement
+import org.telegram.ui.Components.URLSpanUserMention
 import org.telegram.ui.iv.RichEditor
 
 object ForwardProHelper {
@@ -86,7 +87,7 @@ object ForwardProHelper {
         if (!enabled(entry) || messages.isEmpty()) return false
         val controller = owner.messagesController
         val context = owner.context ?: return false
-        if (controller.isFrozen || messages.any {
+        if (!InuHooks.isSlotReady(owner.currentAccount) || controller.isFrozen || messages.any {
                 it.currentAccount != owner.currentAccount || it.id <= 0 || !it.canForwardMessage() ||
                     DialogObject.isEncryptedDialog(it.dialogId) || (it.messageOwner.media?.ttl_seconds ?: 0) != 0 ||
                     (!InuConfig.ALLOW_FORWARD_RESTRICTED.value && RestrictedFeaturesHelper.isSourceNoForwards(controller, it))
@@ -314,6 +315,10 @@ object ForwardProHelper {
 
         fun prepare(comment: CharSequence?): Payload? {
             if (!InuHooks.isCurrentSlot(account, generation) || !InuConfig.FORWARD_PRO_ENABLED.value) return null
+            if (owner.currentAccount != account || controller.isFrozen || messages.any {
+                    it.currentAccount != account || it.id <= 0 || !it.canForwardMessage() ||
+                        (it.messageOwner.media?.ttl_seconds ?: 0) != 0
+                }) return invalid()
             val note = comment?.let { readContent(it) }
             val preparedNote = if (stripLinks && note != null) withoutLinks(note) ?: return invalid() else note
             val richEdited = richSource?.let { source -> richEdit?.takeUnless { hideCaption && RichCopyHelper.hasRichMedia(source) } }
@@ -345,7 +350,7 @@ object ForwardProHelper {
                     val text = if (edit == null) {
                         Content(original.message.orEmpty(), original.entities ?: ArrayList())
                     } else {
-                        readContent(edit)
+                        readContent(edit, parseMarkdown = false)
                     }
                     val content = if (stripLinks) withoutLinks(text) ?: return invalid() else text
                     if (edit == null && content == text && !(stripLinks && original.media is TLRPC.TL_messageMediaWebPage)) {
@@ -355,7 +360,7 @@ object ForwardProHelper {
                     if (!editable(source)) return invalid()
                     val isMedia = hasMedia(source)
                     changed = true
-                    if (content.text.isBlank() && !isMedia) continue
+                    if (content.text.isBlank() && !isMedia) return invalid()
                     val limit = if (isMedia) controller.captionMaxLengthLimit else controller.getMaxMessageLength()
                     if (content.text.codePointCount(0, content.text.length) > limit) return invalid()
                     unit.add(copy(source, content) ?: return invalid())
@@ -374,9 +379,9 @@ object ForwardProHelper {
             )
         }
 
-        private fun readContent(text: CharSequence): Content {
+        private fun readContent(text: CharSequence, parseMarkdown: Boolean = true): Content {
             val holder = arrayOf<CharSequence>(SpannableStringBuilder(text))
-            val entities = MediaDataController.getInstance(account).getEntities(holder, true)
+            val entities = MediaDataController.getInstance(account).getEntities(holder, true, parseMarkdown)
             return Content(holder[0].toString(), entities ?: ArrayList())
         }
 
@@ -411,14 +416,37 @@ object ForwardProHelper {
             groups.count { it.second == 0L } + groups.filter { it.second != 0L }.distinct().size
         }
 
-        fun canSend(did: Long): Boolean {
+        fun canSend(did: Long, repeat: Int, confirmedPrice: Long?): Boolean {
             if (!InuHooks.isCurrentSlot(account, generation) || !InuConfig.FORWARD_PRO_ENABLED.value) return false
+            val controller = owner.messagesController
+            if (owner.currentAccount != account || controller.isFrozen || !InuHooks.isSlotReady(account)) return false
+            var price = controller.getSendPaidMessagesStars(did)
+            if (price <= 0 && did > 0) price = DialogObject.getMessagesStarsPrice(controller.isUserContactBlocked(did))
+            // Edited rich copies have no paid or recurring transport. Reject before sending a comment.
+            if ((confirmedPrice != null && confirmedPrice != price.coerceAtLeast(0L)) ||
+                (price > 0 || repeat != 0) && batches.any { it.rich != null }) {
+                owner.parentActivity?.let {
+                    android.widget.Toast.makeText(it, getString(R.string.UnableForward), android.widget.Toast.LENGTH_SHORT).show()
+                }
+                return false
+            }
             if (!InuConfig.ALLOW_FORWARD_RESTRICTED.value && messages.any {
                     RestrictedFeaturesHelper.isSourceNoForwards(owner.messagesController, it)
                 }) return false
-            if (DialogObject.isUserDialog(did)) return owner.messagesController.getUser(did) != null
+            if (DialogObject.isUserDialog(did)) {
+                if (controller.getUser(did) == null) return false
+                if (controller.getUserFull(did)?.voice_messages_forbidden == true) {
+                    val blocked = messages.firstOrNull { it.isVoice || it.isRoundVideo }
+                    if (blocked != null) {
+                        AlertsCreator.showSendMediaAlert(if (blocked.isVoice) 7 else 8, owner, owner.resourceProvider)
+                        return false
+                    }
+                }
+                return true
+            }
             if (!DialogObject.isChatDialog(did)) return false
-            val chat = owner.messagesController.getChat(-did) ?: return false
+            val chat = controller.getChat(-did) ?: return false
+            if (!ChatObject.canWriteToChat(chat)) return false
             for (message in messages) {
                 val error = SendMessagesHelper.canSendMessageToChat(chat, message)
                 if (error != 0) {
@@ -482,10 +510,14 @@ object ForwardProHelper {
         MediaDataController.addTextStyleRuns(entities, text, text)
         MediaDataController.addAnimatedEmojiSpans(entities, text, null)
         for (entity in entities) {
-            if (entity is TLRPC.TL_messageEntityTextUrl && entity.offset >= 0 &&
-                entity.length in 1..(text.length - entity.offset)) {
-                text.setSpan(URLSpanReplacement(entity.url), entity.offset, entity.offset + entity.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            if (entity.offset !in text.indices || entity.length !in 1..(text.length - entity.offset)) continue
+            val span = when (entity) {
+                is TLRPC.TL_messageEntityTextUrl -> URLSpanReplacement(entity.url)
+                is TLRPC.TL_messageEntityMentionName -> URLSpanUserMention(entity.user_id.toString(), 3)
+                is TLRPC.TL_inputMessageEntityMentionName -> URLSpanUserMention((entity.user_id ?: continue).user_id.toString(), 3)
+                else -> continue
             }
+            text.setSpan(span, entity.offset, entity.offset + entity.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         return text
     }
@@ -564,7 +596,15 @@ object ForwardProHelper {
         message.entities = content.entities
         message.dialog_id = source.dialogId
         message.attachPath = original.attachPath
-        if (message.media is TLRPC.TL_messageMediaWebPage) message.media = null
-        return MessageObject(source.currentAccount, message, false, false)
+        message.flags = if (content.entities.isEmpty()) message.flags and TLRPC.MESSAGE_FLAG_HAS_ENTITIES.inv()
+            else message.flags or TLRPC.MESSAGE_FLAG_HAS_ENTITIES
+        if (message.media is TLRPC.TL_messageMediaWebPage) {
+            message.media = null
+            message.flags = message.flags and TLRPC.MESSAGE_FLAG_HAS_MEDIA.inv()
+        }
+        return MessageObject(source.currentAccount, message, false, false).also {
+            it.localGroupId = source.localGroupId
+            it.localSentGroupId = source.localSentGroupId
+        }
     }
 }

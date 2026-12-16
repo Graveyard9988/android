@@ -1,0 +1,67 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
+index 460614dbc9..814769d715 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
+@@ -145,6 +145,7 @@ import me.vkryl.core.BitwiseUtils;
+ 
+ public class ShareAlert extends BottomSheet implements NotificationCenter.NotificationCenterDelegate {
+     private final ForwardProHelper.Sheet inu_forwardPro;
++    private ForwardProHelper.Payload inu_pendingForward;
+     private final int inu_forwardProHeight;
+ 
+     private FrameLayout frameLayout;
+@@ -2468,7 +2469,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+         final boolean inu_notify = inu_forwardPro == null ? withSound : inu_forwardPro.notify(withSound);
+         for (int a = 0; a < selectedDialogs.size(); a++) {
+             long key = selectedDialogs.keyAt(a);
+-            if (inu_payload != null && !inu_payload.canSend(key)) return;
++            if (inu_payload != null && !inu_payload.canSend(key, repeat, null)) return;
+             if (AlertsCreator.checkSlowMode(getContext(), currentAccount, key, inu_payload == null ? inu_hasComment : inu_payload.getUnits() + (inu_hasComment ? 1 : 0) > 1)) {
+                 return;
+             }
+@@ -2552,16 +2553,32 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+             }
+         }
+ 
++        // The confirmation helper multiplies the per-dialog count by the sum of prices.
++        final Map<Long, TLRPC.TL_forumTopic> inu_targets = new HashMap<>();
++        if (inu_payload != null) {
++            messagesCount = inu_payload.getCount() + (inu_hasComment ? 1 : 0);
++            for (int i = 0; i < selectedDialogs.size(); i++) {
++                inu_targets.put(selectedDialogs.keyAt(i), selectedDialogTopics.get(selectedDialogs.valueAt(i)));
++            }
++            inu_pendingForward = inu_payload;
++        }
+         AlertsCreator.ensurePaidMessagesMultiConfirmation(currentAccount, paidDialogIds, messagesCount, prices -> {
++            if (inu_payload != null) {
++                if (isDismissed() || inu_pendingForward != inu_payload) return;
++                inu_pendingForward = null;
++                if (inu_targets.size() != selectedDialogs.size()) return;
++                for (int i = 0; i < selectedDialogs.size(); i++) {
++                    long key = selectedDialogs.keyAt(i);
++                    if (!inu_targets.containsKey(key) || inu_targets.get(key) != selectedDialogTopics.get(selectedDialogs.valueAt(i))) return;
++                    Long price = prices == null ? null : prices.get(key);
++                    if (!inu_payload.canSend(key, repeat, price == null ? 0L : price)) return;
++                }
++            }
+             boolean hadPaid = false;
+             if (sendingMessageObjects != null) {
+                 List<Long> removeKeys = new ArrayList<>();
+                 for (int a = 0; a < selectedDialogs.size(); a++) {
+                     long key = selectedDialogs.keyAt(a);
+-                    if (inu_payload != null && !inu_payload.canSend(key)) {
+-                        removeKeys.add(key);
+-                        continue;
+-                    }
+                     boolean isMonoForum = MessagesController.getInstance(currentAccount).isMonoForum(key);
+                     final Long price = prices == null ? (Long) 0L : prices.get(key);
+                     if (price != null && price > 0) hadPaid = true;
+@@ -2602,7 +2619,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+                 }
+                 if (!selectedDialogs.isEmpty()) {
+                     if (inu_forwardPro != null) inu_forwardPro.accepted(writeButton);
+-                    onSend(selectedDialogs, sendingMessageObjects.size(), selectedDialogs.size() == 1 ? selectedDialogTopics.get(selectedDialogs.valueAt(0)) : null, !hadPaid && scheduleDate == 0);
++                    onSend(selectedDialogs, inu_payload == null ? sendingMessageObjects.size() : inu_payload.getCount(), selectedDialogs.size() == 1 ? selectedDialogTopics.get(selectedDialogs.valueAt(0)) : null, !hadPaid && scheduleDate == 0);
+                 }
+             } else {
+                 int num;

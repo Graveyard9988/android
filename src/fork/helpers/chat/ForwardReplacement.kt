@@ -26,21 +26,43 @@ internal object ForwardReplacement {
         override fun toString() = source
     }
 
-    private fun expand(m: Matcher, replacement: String, limit: Int): String = buildString {
+    // Parse once so invalid references are rejected even when the pattern never matches.
+    private fun references(replacement: String, groups: Int): List<Pair<String, Int>> {
+        val parts = ArrayList<Pair<String, Int>>()
+        val literal = StringBuilder()
         var i = 0
         while (i < replacement.length) {
             val c = replacement[i++]
             val next = replacement.getOrNull(i)
             if (c == '$' && next != null && next in '0'..'9') {
-                val group = next - '0'
-                require(group <= m.groupCount())
-                append(m.group(group).orEmpty())
+                var group = next - '0'
+                require(group <= groups)
                 i++
+                while (i < replacement.length && replacement[i] in '0'..'9') {
+                    val candidate = group * 10 + (replacement[i] - '0')
+                    if (candidate > groups) break
+                    group = candidate
+                    i++
+                }
+                parts.add(literal.toString() to group)
+                literal.clear()
             } else if (c == '$' && next == '$') {
-                append('$')
+                literal.append('$')
                 i++
-            } else append(c)
-            require(length <= limit)
+            } else literal.append(c)
+        }
+        if (literal.isNotEmpty()) parts.add(literal.toString() to -1)
+        return parts
+    }
+
+    private fun expand(m: Matcher, parts: List<Pair<String, Int>>, limit: Int): String = buildString {
+        for ((literal, group) in parts) {
+            require(literal.length <= limit - length)
+            append(literal)
+            if (group >= 0) {
+                require(m.end(group) - m.start(group) <= limit - length)
+                append(m.group(group).orEmpty())
+            }
         }
     }
 
@@ -48,12 +70,14 @@ internal object ForwardReplacement {
         require(rules.isNotEmpty())
         val compiled = rules.map {
             require(it.find.isNotEmpty())
-            Pattern.compile(if (it.regex) it.find else Pattern.quote(it.find)) to it
+            val pattern = Pattern.compile(if (it.regex) it.find else Pattern.quote(it.find))
+            pattern to if (it.regex) references(it.replacement, pattern.matcher("").groupCount())
+                else listOf(it.replacement to -1)
         }
         return { input, limit ->
             var text = input
             val steps = mutableListOf<List<Change>>()
-            for ((pattern, rule) in compiled) {
+            for ((pattern, parts) in compiled) {
                 val deadline = System.nanoTime() + 150_000_000L
                 val matcher = pattern.matcher(Timed(text, deadline))
                 val edits = mutableListOf<Change>()
@@ -66,13 +90,16 @@ internal object ForwardReplacement {
                     val end = matcher.end()
                     if (start in 1 until text.length && text[start].isLowSurrogate() ||
                         end in 1 until text.length && text[end].isLowSurrogate()) continue
-                    val value = if (rule.regex) expand(matcher, rule.replacement, budget) else rule.replacement
+                    val remaining = budget - out.length - (start - last)
+                    val value = expand(matcher, parts, remaining)
                     out.append(text, last, start).append(value)
                     require(out.length <= budget)
                     if (value != text.substring(start, end)) edits.add(Change(start, end, value))
                     last = end
                 }
+                require(System.nanoTime() <= deadline)
                 if (edits.isNotEmpty()) {
+                    require(text.length - last <= budget - out.length)
                     text = out.append(text, last, text.length).toString()
                     steps.add(edits)
                 }
