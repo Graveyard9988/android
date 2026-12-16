@@ -166,6 +166,122 @@ jobs:
             -Pinu.external.engines=true -Pinu.engine.hostBuild="$COMMIT_ID" \
             -Pinu.engine.publicKey="$ENGINE_PUBLIC_KEY"
           cargo run --locked --manifest-path ../engine/Cargo.toml -- bridge check-host-apk TMessagesProj_App/build/outputs/apk/release/app.apk
+      - name: Exercise full entinyGram update
+        if: startsWith(github.event.head_commit.message, '[ci] full')
+        working-directory: worktree
+        env:
+          INU_BUILD_TYPE: beta
+          ABI_FILTERS: arm64-v8a
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/build-tools/36.0.0:$PATH"
+          apk=TMessagesProj_App/build/outputs/apk/release/app.apk
+          dir="$RUNNER_TEMP/full"
+          mkdir -p "$dir/assets"
+          cp "$apk" "$dir/v1.apk"
+          export INU_BUILD=2026121601
+          ./gradlew --no-daemon --no-configuration-cache :TMessagesProj_App:assembleRelease \
+            -Pinu.external.engines=true -Pinu.engine.hostBuild="$COMMIT_ID" \
+            -Pinu.engine.publicKey="$(cat ../src/engine/public-key.spki)"
+          cp "$apk" "$dir/v2.apk"
+          cd "$dir"
+          pkg=ua.entaytion.entinygram
+          jar="$ANDROID_HOME/platforms/android-36/android.jar"
+          keytool -genkeypair -keystore ci.jks -alias ci -storepass temporary -keypass temporary -dname CN=CI -keyalg RSA -validity 2
+          sign() { apksigner sign --ks ci.jks --ks-pass pass:temporary --out "$2" "$1"; }
+          sign v1.apk first.apk
+          sign v2.apk assets/update.apk
+          version() { aapt dump badging "$1" | sed -n "s/^package: name='ua.entaytion.entinygram' versionCode='\\([0-9]*\\)'.*/\\1/p"; }
+          v1=$(version first.apk)
+          v2=$(version assets/update.apk)
+          echo "Testing $pkg $v1 -> $v2"
+          test "$v2" -gt "$v1"
+          cat > AndroidManifest.xml <<XML
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ci.full209">
+          <uses-sdk android:minSdkVersion="31" android:targetSdkVersion="35"/>
+          <instrumentation android:name=".Runner" android:targetPackage="$pkg"/>
+          <application/>
+          </manifest>
+          XML
+          cat > Runner.java <<'JAVA'
+          package ci.full209;
+          import android.app.*;
+          import android.content.*;
+          import android.os.Bundle;
+          import android.util.Log;
+          import java.io.*;
+          public class Runner extends Instrumentation {
+            public void onCreate(Bundle args) { super.onCreate(args); start(); }
+            public void onStart() {
+              try {
+                Context c = getTargetContext();
+                File f = new File(c.getCacheDir(),"ci-update.apk");
+                try(InputStream in=getContext().getAssets().open("update.apk"); OutputStream out=new FileOutputStream(f)){
+                  byte[] buf=new byte[65536]; int n;
+                  while((n=in.read(buf))!=-1) out.write(buf,0,n);
+                }
+                Intent launch=new Intent(Intent.ACTION_MAIN).setClassName(c,"org.telegram.ui.LaunchActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                Activity a=startActivitySync(launch);
+                waitForIdleSync();
+                Log.i("Full209","activity="+a+" permission="+c.getPackageManager().canRequestPackageInstalls());
+                Class<?> k=c.getClassLoader().loadClass("desu.inugram.helpers.update.ApkInstaller");
+                runOnMainSync(()->{
+                  try {
+                    k.getMethod("installFromFile",Activity.class,File.class).invoke(k.getField("INSTANCE").get(null),a,f);
+                    Log.i("Full209","installFromFile invoked");
+                  } catch(Exception e){Log.e("Full209","invoke",e);}
+                });
+              } catch(Throwable e){Log.e("Full209","setup",e);}
+            }
+          }
+          JAVA
+          mkdir classes
+          javac -source 8 -target 8 -cp "$jar" -d classes Runner.java
+          d8 --lib "$jar" --min-api 31 classes/ci/full209/*.class
+          aapt2 link -I "$jar" --manifest AndroidManifest.xml -o runner.apk
+          zip -0q runner.apk classes.dex assets/update.apk
+          zipalign -f 4 runner.apk aligned.apk
+          sign aligned.apk test.apk
+          sudo chmod 666 /dev/kvm
+          df -h .
+          for api in 31 34; do
+            image="system-images;android-$api;google_apis;x86_64"
+            sdkmanager "emulator" "platform-tools" "$image"
+            echo no | avdmanager create avd -n ci -k "$image" -f
+            emulator -avd ci -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect -memory 4096 > /tmp/emu.log 2>&1 &
+            pid=$!
+            trap 'tail /tmp/emu.log; adb logcat -d -s Full209 AndroidRuntime PackageInstallerSession ActivityTaskManager | tail -80; adb emu kill || true' EXIT
+            timeout 180 adb wait-for-device
+            for i in {1..90}; do
+              if [[ $(adb shell getprop sys.boot_completed | tr -d '\r') == 1 ]]; then break; fi
+              sleep 2
+            done
+            adb shell getprop ro.product.cpu.abilist
+            adb shell input keyevent 82
+            adb install first.apk
+            adb install -t test.apk
+            adb shell appops set "$pkg" REQUEST_INSTALL_PACKAGES allow
+            adb shell dumpsys package "$pkg" | grep "versionCode=$v1 "
+            adb logcat -c
+            adb shell am instrument -w ci.full209/.Runner > result.txt 2>&1 &
+            for i in {1..75}; do
+              adb shell dumpsys package "$pkg" > info
+              if grep -q "versionCode=$v2 " info; then break; fi
+              sleep 2
+            done
+            tail -20 result.txt
+            adb logcat -d -s Full209 ActivityTaskManager > events
+            grep 'installFromFile invoked' events
+            grep "versionCode=$v2 " info
+            adb shell pm list packages -i "$pkg" | grep -F "installer=$pkg"
+            if grep -Ei 'START .*cmp=.*packageinstaller/.*(InstallStart|PackageInstallerActivity)' events; then exit 1; fi
+            echo "PASS API $api full entinyGram $v1 -> $v2"
+            trap - EXIT
+            adb emu kill
+            wait "$pid" || true
+            avdmanager delete avd -n ci
+            sdkmanager --uninstall "$image"
+          done
       - name: Run Android JVM tests
         working-directory: worktree
         env:
