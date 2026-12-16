@@ -464,6 +464,7 @@ object InuConfig {
     val FORWARD_PRO_EDIT = flag("forward_pro_edit")
     val FORWARD_PRO_EDITOR_MAX_LINES = intFlag("forward_pro_editor_max_lines", 10)
     val FORWARD_PRO_SILENT = flag("forward_pro_silent")
+    val FORWARD_PRO_REPLACE = flag("forward_pro_replace")
     val FORWARD_PRO_LINKS = flag("forward_pro_links")
     val FORWARD_PRO_CAPTION = flag("forward_pro_caption")
     val FORWARD_PRO_SENDER = flag("forward_pro_sender")
