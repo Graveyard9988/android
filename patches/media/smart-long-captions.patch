@@ -146,7 +146,7 @@ index ce0f646305..a77a66e1ba 100644
          }
          if (!MessagesController.getInstance(currentAccount).premiumFeaturesBlocked() && MessagesController.getInstance(currentAccount).config.captionLengthLimitPremium.get() > codepointCount) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 0c6cdb55eb..4398586d78 100644
+index 0d18e9b4f9..7b9565a508 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 @@ -7042,6 +7042,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat

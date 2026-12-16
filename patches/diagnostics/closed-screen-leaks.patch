@@ -117,7 +117,7 @@ index 75a723e1a6..a8e60d7738 100644
              CacheImage img = imageLoadingByUrl.get(location);
              if (img == null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-index 160b69a22e..7c35591bf2 100644
+index 87ab4dda66..0ef9b6b261 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
 @@ -2790,6 +2790,8 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
@@ -130,7 +130,7 @@ index 160b69a22e..7c35591bf2 100644
                  currentFragment.onTransitionAnimationEnd(false, true);
                  previousFragment.onTransitionAnimationEnd(true, true);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
-index 1f02602b34..62c88ad7bb 100644
+index e5fad30cea..d019f1f44d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
 @@ -223,13 +223,13 @@ public class ActionBarPopupWindow extends PopupWindow {
@@ -167,7 +167,7 @@ index d53e84a7e2..1eea02d687 100644
          mPathes.clear();
          mPathesCount = 0;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 8a530ec70e..0c6cdb55eb 100644
+index 3786012d5a..0d18e9b4f9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 @@ -1867,6 +1867,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat

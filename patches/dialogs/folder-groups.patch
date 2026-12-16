@@ -64,7 +64,7 @@ index 5fe5df7d2b..22568e6d93 100644
              if (hidChats) {
                  getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-index 0a45fe553d..02f033edc8 100644
+index 8e412f154c..3a325a9354 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 @@ -109,6 +109,10 @@ public class FilterTabsView extends FrameLayout {
@@ -131,7 +131,7 @@ index 0a45fe553d..02f033edc8 100644
      public void setDelegate(FilterTabsViewDelegate filterTabsViewDelegate) {
          delegate = filterTabsViewDelegate;
      }
-@@ -1770,6 +1795,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -1768,6 +1793,7 @@ public class FilterTabsView extends FrameLayout {
      }
  
      public void updateColors() {
@@ -139,7 +139,7 @@ index 0a45fe553d..02f033edc8 100644
          if (blurredBackgroundDrawable != null) {
              blurredBackgroundDrawable.updateColors();
          }
-@@ -1811,7 +1837,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -1809,7 +1835,7 @@ public class FilterTabsView extends FrameLayout {
      }
  
      public int inu_getTotalHeight() {
