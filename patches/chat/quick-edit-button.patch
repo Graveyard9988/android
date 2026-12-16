@@ -1,0 +1,113 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+index 676dc807ab..892d8b3d72 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+@@ -672,6 +672,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+         default void didPressGroupImage(ChatMessageCell cell, ImageReceiver imageReceiver, TLRPC.MessageExtendedMedia media, float x, float y) {
+         }
+ 
++        default boolean inu_quickEdit(MessageObject message, boolean open) {
++            return false;
++        }
++
+         default void didPressSideButton(ChatMessageCell cell) {
+         }
+ 
+@@ -1644,6 +1648,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+     private Path sideButtonPath1, sideButtonPath2;
+     private float[] sideButtonPathCorners1, sideButtonPathCorners2;
+     private static final int SIDE_BUTTON_SPONSORED_CLOSE = 4;
++    private static final int INU_SIDE_EDIT = 6;
++    private Drawable inu_editIcon;
+     private static final int SIDE_BUTTON_SPONSORED_MORE = 5;
+     float sideStartX, sideStartY;
+     private float summarizeButtonX, summarizeButtonY;
+@@ -4850,6 +4856,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+                                 delegate.didPressSponsoredClose(this);
+                             } else if (pressedSideButton == SIDE_BUTTON_SPONSORED_MORE) {
+                                 delegate.didPressSponsoredInfo(this, x, y);
++                            } else if (pressedSideButton == INU_SIDE_EDIT) {
++                                delegate.inu_quickEdit(currentMessageObject, true);
+                             } else if (pressedSideButton == 3) {
+                                 delegate.didPressCommentButton(this);
+                             } else {
+@@ -6563,6 +6571,14 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+                     drawSideButton = 2;
+                 }
+             }
++            if (drawSideButton == 0 && !isCompactMode() && !messageObject.inu_isWide() && !isPinnedChat && !isRepliesChat &&
++                    desu.inugram.InuConfig.QUICK_EDIT_BUTTON.getValue() != 0 && delegate != null &&
++                    (currentPosition == null || (currentMessagesGroup.isDocuments ? currentPosition.last :
++                            (currentPosition.flags & MessageObject.POSITION_FLAG_BOTTOM) != 0 &&
++                            (currentPosition.flags & (messageObject.isOutOwner() ? MessageObject.POSITION_FLAG_LEFT : MessageObject.POSITION_FLAG_RIGHT)) != 0)) &&
++                    delegate.inu_quickEdit(messageObject, false)) {
++                drawSideButton = INU_SIDE_EDIT;
++            }
+             drawSummarizeButton = !desu.inugram.InuConfig.HIDE_MESSAGE_SUMMARY.getValue() && TranslateController.isSummarizable(messageObject);
+             if (isCompactMode()) {
+                 // no share/go-to side buttons in compact mode; comments and sponsored actions have no other entry point
+@@ -11072,6 +11088,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+                 if (pressedSideButton != SIDE_BUTTON_SPONSORED_CLOSE &&
+                     pressedSideButton != SIDE_BUTTON_SPONSORED_MORE &&
+                     pressedSideButton != 3 && pressedSideButton != 2 &&
++                    pressedSideButton != INU_SIDE_EDIT &&
+                     !desu.inugram.InuConfig.DISABLE_QUICK_SHARE.getValue()
+                 ) {
+                     delegate.didQuickShareStart(this, lastTouchX, lastTouchY);
+@@ -19389,7 +19406,14 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+                 canvas.drawRoundRect(rect, dp(16), dp(16), Theme.chat_actionBackgroundGradientDarkenPaint);
+             }
+ 
+-            if (drawSideButton == 2) {
++            if (drawSideButton == INU_SIDE_EDIT) {
++                if (inu_editIcon == null) {
++                    inu_editIcon = getResources().getDrawable(R.drawable.msg_edit).mutate();
++                }
++                inu_editIcon.setTint(getThemedColor(Theme.key_chat_serviceText));
++                inu_editIcon.setBounds((int) sideStartX + dp(6), (int) sideStartY + dp(6), (int) sideStartX + dp(26), (int) sideStartY + dp(26));
++                inu_editIcon.draw(canvas);
++            } else if (drawSideButton == 2) {
+                 Drawable goIconDrawable = getThemedDrawable(Theme.key_drawable_goIcon);
+                 setDrawableBounds(goIconDrawable, sideStartX + dp(16) - goIconDrawable.getIntrinsicWidth() / 2f, sideStartY + dp(16) - goIconDrawable.getIntrinsicHeight() / 2f);
+                 goIconDrawable.draw(canvas);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 2ee91fa8de..65d85e9acd 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -42504,6 +42504,36 @@ public class ChatActivity extends BaseFragment implements
+             return bulletin.allowBlur().show(bulletin.getLayout() instanceof Bulletin.LottieLayoutWithReactions);
+         }
+ 
++        @Override
++        public boolean inu_quickEdit(MessageObject message, boolean open) {
++            int mode = desu.inugram.InuConfig.QUICK_EDIT_BUTTON.getValue();
++            if (mode == 0 || chatMode != MODE_DEFAULT || message == null || message.messageOwner == null || message.getDialogId() != dialog_id ||
++                    message.getId() <= 0 || !message.isSent() || message.isSponsored() || message.isEphemeral() ||
++                    message.type == MessageObject.TYPE_STORY || message.type == MessageObject.TYPE_POLL ||
++                    chatActivityEnterView == null || getMessagesController().isFrozen()) {
++                return false;
++            }
++            MessageObject.GroupedMessages group = getValidGroupedMessage(message);
++            if (group != null && !group.isDocuments && !group.messages.isEmpty()) {
++                message = group.messages.get(0);
++                boolean found = false;
++                for (MessageObject item : group.messages) {
++                    if (TextUtils.isEmpty(item.caption)) continue;
++                    if (found) return false;
++                    message = item;
++                    found = true;
++                }
++            }
++            if ((mode == 1 && !message.isOutOwner()) || !message.isSent() || message.getId() <= 0 ||
++                    !message.canEditMessage(currentChat)) return false;
++            if (open) {
++                if (editingMessageObject != null || isReport() || actionBar == null || actionBar.isActionModeShowed() ||
++                        chatActivityEnterView.hasAudioToSend() || chatActivityEnterView.isRecordingAudioVideo()) return false;
++                startEditingMessageObject(message);
++            }
++            return true;
++        }
++
+         @Override
+         public void didPressSideButton(ChatMessageCell cell) {
+             if (getParentActivity() == null) {

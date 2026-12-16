@@ -605,6 +605,7 @@ object InuConfig {
     @JvmField val DELETE_FOR_BOTH_DMS = flag("delete_for_both_dms")
     @JvmField val DELETE_FOR_BOTH_GROUPS = flag("delete_for_both_groups")
     @JvmField val DOUBLE_TAP_ACTION_INCOMING = intFlag("double_tap_action_incoming", 1)
+    @JvmField val QUICK_EDIT_BUTTON = intFlag("quick_edit_button", 0)
     @JvmField val DOUBLE_TAP_ACTION_OUTGOING = intFlag("double_tap_action_outgoing", 1)
     @JvmField val DOUBLE_TAP_ACTION_CHANNEL = intFlag("double_tap_action_channel", DoubleTapActionHelper.INHERIT_INCOMING)
     @JvmField val DOUBLE_TAP_DELAY = intFlag("double_tap_delay", 220)
