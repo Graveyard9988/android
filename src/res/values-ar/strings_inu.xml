@@ -29,6 +29,9 @@
     <string name="InuAiChatTitle">الذكاء الاصطناعي</string>
     <string name="InuAiEditorButtonInfo">يعرض إجراءات الذكاء الاصطناعي بجانب حقل الرسالة لإعادة الصياغة والمتابعة والتلخيص وتصحيح النص.</string>
     <string name="InuAiEditorButtonSetupInfo">أضف مفتاح API في خدمات الذكاء الاصطناعي أولاً؛ يعمل هذا الزر أثناء الكتابة.</string>
+    <string name="InuAiEditorQuota">نفدت الحصة (HTTP %1$s)</string>
+    <string name="InuAiEditorDenied">رُفض الوصول (HTTP %1$s)</string>
+    <string name="InuAiEditorEndpoint">خطأ في نقطة الاتصال (HTTP %1$s)</string>
     <string name="InuAiEditorTitle">محرر الذكاء الاصطناعي</string>
     <string name="InuAiEndpointUrl">عنوان نقطة النهاية</string>
     <string name="InuAiFeatureProvider">المزوّد</string>
@@ -1281,6 +1284,7 @@
     <string name="InuLogsPrivacyTitle">تفعيل وضع التصحيح؟</string>
     <string name="InuLogsRedact">إخفاء البيانات الحساسة</string>
     <string name="InuLogsRedactInfo">استبدال أرقام الهواتف والمعرّفات والرموز وعناوين IP وأسماء المستخدمين في السجلات برموز ثابتة أثناء الكتابة</string>
+    <string name="InuLogsGcFinished">اكتمل تحرير الذاكرة غير المستخدمة</string>
     <string name="InuLogsRunGc">تشغيل جمع القمامة</string>
     <string name="InuLogsShare">مشاركة السجلات</string>
     <string name="InuLogsShareCurrent">السجل الحالي (.txt)</string>
@@ -2015,6 +2019,8 @@
     <string name="InuPresenceKeepLog">الاحتفاظ بالسجل</string>
     <string name="InuPresenceLogEmpty">لم تُسجَّل تغييرات في الحالة بعد.</string>
     <string name="InuPresenceLogEntries">%1$d سجل</string>
+    <string name="InuPresenceNowOnline">%1$s متصل الآن [%2$s]</string>
+    <string name="InuPresenceNowOffline">%1$s غير متصل الآن [%2$s]</string>
     <string name="InuPresenceLoggerNotify">إشعارات التواجد</string>
     <string name="InuPresenceLoggerNotifyInfo">نافذة منبثقة عندما يتصل جهة اتصال مراقَبة أو ينقطع اتصالها، فقط أثناء فتح التطبيق؛ تُسجَّل التغييرات محليًا دائمًا.</string>
     <string name="InuPresenceLogsTtl">مسح سجلات التواجد تلقائياً</string>
@@ -2037,6 +2043,7 @@
     <string name="InuProfileId">المعرّف</string>
     <string name="InuProfileIdCopied">تم نسخ المعرّف إلى الحافظة</string>
     <string name="InuProfileIdMode">إظهار المعرّف في الملف الشخصي</string>
+    <string name="InuProfileCacheCleared">مُسحت ذاكرة التخزين المؤقت للملف الشخصي. أغلق الملف الشخصي وافتحه مجددًا.</string>
     <string name="InuProfileIdModeBotApi">معرّف Bot API</string>
     <string name="InuProfileIdModeOff">إيقاف</string>
     <string name="InuProfileIdModeTelegram">معرّف Telegram</string>
@@ -2619,8 +2626,8 @@
     <string name="InuPluginsErrorAndroidVersion">تتطلب الإضافات Android 8 أو أحدث</string>
     <string name="InuReplySwipeBothWays">الرد بالسحب في أي اتجاه</string>
     <string name="InuReplySwipeBothWaysInfo">السحب على الرسالة لليمين يرد عليها بدلًا من الرجوع. للخروج من المحادثة اسحب العنوان أو استخدم إيماءة النظام.</string>
-    <string name="InuForwardPro">Forward Pro</string>
-    <string name="InuForwardProEnabled">تفعيل Forward Pro</string>
+    <string name="InuForwardPro">إعادة التوجيه المتقدمة</string>
+    <string name="InuForwardProEnabled">تفعيل إعادة التوجيه المتقدمة</string>
     <string name="InuForwardProEntryPoints">أزرار إعادة التوجيه</string>
     <string name="InuForwardProMenu">قائمة الرسالة</string>
     <string name="InuForwardProSelectionBottom">شريط التحديد السفلي</string>

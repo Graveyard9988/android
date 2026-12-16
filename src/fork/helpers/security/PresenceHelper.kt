@@ -7,10 +7,14 @@ import desu.inugram.InuConfig
 import desu.inugram.helpers.InuDatabaseHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
+import org.telegram.messenger.LocaleController
+import org.telegram.messenger.R
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.UserObject
+import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.TLRPC
+import org.telegram.tgnet.Vector
 import org.telegram.tgnet.tl.TL_update
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -31,7 +35,8 @@ object PresenceHelper {
     private const val POLL_MS = 45_000L
 
     private val watched = SparseArray<MutableSet<Long>>()
-    private val lastType = HashMap<Pair<Int, Long>, String>()
+    private class Status(val type: String?)
+    private val lastType = HashMap<Pair<Int, Long>, Status>()
     private val polling = HashMap<Int, Runnable>()
 
     internal fun resetSlot(account: Int) {
@@ -77,10 +82,9 @@ object PresenceHelper {
                     }
                     if (!ApplicationLoader.mainInterfacePaused) {
                         val controller = MessagesController.getInstance(account)
-                        for (id in users) {
+                        for (batch in users.chunked(100)) {
                             if (!InuHooks.isCurrentSlot(account, generation)) return
-                            val user = controller.getUser(id) ?: continue
-                            controller.loadFullUser(user, 0, true) { _ -> noteStatus(account, id, generation) }
+                            pollStatuses(account, generation, controller, batch)
                         }
                     }
                     synchronized(polling) {
@@ -93,14 +97,36 @@ object PresenceHelper {
         }
     }
 
-    private fun noteStatus(account: Int, userId: Long, generation: Long) {
-        if (!InuHooks.isCurrentSlot(account, generation)) return
-        val type = statusTypeOf(MessagesController.getInstance(account).getUser(userId)?.status)
-        val previous = synchronized(lastType) {
-            if (!InuHooks.isCurrentSlot(account, generation)) return
-            lastType.put(account to userId, type)
+    private fun pollStatuses(account: Int, generation: Long, controller: MessagesController, ids: List<Long>) {
+        val request = TLRPC.TL_users_getUsers()
+        val pending = HashMap<Long, Status>()
+        for (id in ids) {
+            val user = controller.getUser(id) ?: continue
+            request.id.add(controller.getInputUser(user))
+            synchronized(lastType) {
+                if (!InuHooks.isCurrentSlot(account, generation)) return
+                val key = account to id
+                val snapshot = Status(lastType[key]?.type)
+                lastType[key] = snapshot
+                pending[id] = snapshot
+            }
         }
-        if (previous != null && previous != type) record(account, userId, type, generation)
+        if (request.id.isEmpty()) return
+        ConnectionsManager.getInstance(account).sendRequest(request, { response, error ->
+            if (error != null || response !is Vector<*> || !InuHooks.isCurrentSlot(account, generation)) return@sendRequest
+            for (user in response.objects) {
+                if (user !is TLRPC.User || user is TLRPC.TL_userEmpty || !isWatched(account, user.id)) continue
+                val snapshot = pending[user.id] ?: continue
+                val type = statusTypeOf(user.status)
+                val changed = synchronized(lastType) {
+                    val key = account to user.id
+                    if (!InuHooks.isCurrentSlot(account, generation) || lastType[key] !== snapshot) return@synchronized false
+                    lastType[key] = Status(type)
+                    snapshot.type != null && snapshot.type != type
+                }
+                if (changed) record(account, user.id, type, generation)
+            }
+        })
     }
 
     @JvmStatic
@@ -148,7 +174,7 @@ object PresenceHelper {
         val statusType = statusTypeOf(update.status)
         synchronized(lastType) {
             if (!InuHooks.isCurrentSlot(account, generation)) return
-            lastType[account to update.user_id] = statusType
+            lastType[account to update.user_id] = Status(statusType)
         }
         record(account, update.user_id, statusType, generation)
     }
@@ -167,7 +193,8 @@ object PresenceHelper {
         AndroidUtilities.runOnUIThread {
             if (!InuHooks.isCurrentSlot(account, generation)) return@runOnUIThread
             val time = formatTime(nowSeconds * 1000L)
-            val text = if (statusType == "online") "$name online [$time]" else "$name offline [$time]"
+            val label = if (statusType == "online") R.string.InuPresenceNowOnline else R.string.InuPresenceNowOffline
+            val text = LocaleController.formatString(label, name, time)
             Toast.makeText(ApplicationLoader.applicationContext, text, Toast.LENGTH_SHORT).show()
         }
     }

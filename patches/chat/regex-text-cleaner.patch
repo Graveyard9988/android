@@ -469,10 +469,22 @@ index 0341c011f4..00da12daca 100644
                      FileLog.e(e);
                  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 02ae339f6f..9fbc8e5bb1 100644
+index 02ae339f6f..c39bd96b58 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -2524,7 +2524,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -509,6 +509,11 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+     public boolean insideCommunityListNoDialog;
+     public boolean isHiddenInCommunity;
+     private int lastMessageDate;
++    private final Runnable inu_refreshFilteredPreview = () -> {
++        if (this.isDialogCell && this.currentDialogId != 0) {
++            update(0, false);
++        }
++    };
+     private int unreadCount;
+     private boolean markUnread;
+     private int mentionCount;
+@@ -2524,7 +2529,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
              if (nameString instanceof String) {
                  nameString = ((String) nameString).replace('\n', ' ');
              }
@@ -481,7 +493,7 @@ index 02ae339f6f..9fbc8e5bb1 100644
              if (nameLayoutEllipsizeByGradient) {
                  nameLayoutFits = nameStringFinal.length() == TextUtils.ellipsize(nameStringFinal, Theme.dialogs_namePaint[paintIndex], ellipsizeWidth, TextUtils.TruncateAt.END).length();
                  ellipsizeWidth += dp(48);
-@@ -2900,6 +2900,8 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -2900,6 +2905,8 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
          }
  
          try {
@@ -490,7 +502,39 @@ index 02ae339f6f..9fbc8e5bb1 100644
              CharSequence messageStringFinal;
              // Removing links and bold spans to get rid of underlining and boldness
              if (messageString instanceof Spannable) {
-@@ -6291,7 +6293,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -3443,6 +3450,11 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+                         groupMessages = MessagesController.getInstance(currentAccount).dialogMessage.get(dialog.id);
+                         message = groupMessages != null && groupMessages.size() > 0 ? groupMessages.get(0) : null;
+                         lastUnreadState = message != null && message.isUnread();
++                        final MessageObject topMessage = message;
++                        message = desu.inugram.helpers.chat.BlockedMessagesHelper.dialogPreviewMessage(topMessage, inu_refreshFilteredPreview);
++                        if (message != topMessage) {
++                            groupMessages = null;
++                        }
+                         TLRPC.Chat localChat = MessagesController.getInstance(currentAccount).getChat(-dialog.id);
+                         boolean isForumCell = localChat != null && localChat.forum && !isTopic;
+                         if (localChat != null && (localChat.forum || localChat.monoforum && ChatObject.canManageMonoForum(currentAccount, localChat))) {
+@@ -3474,7 +3486,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+                             mentionCount = 0;
+                         }
+                         markUnread = dialog.unread_mark;
+-                        currentEditDate = message != null ? message.messageOwner.edit_date : 0;
++                        currentEditDate = topMessage != null ? topMessage.messageOwner.edit_date : 0;
+                         lastMessageDate = dialog.last_message_date;
+                         if (dialogsType == 7 || dialogsType == 8) {
+                             MessagesController.DialogFilter filter = MessagesController.getInstance(currentAccount).selectedDialogFilter[dialogsType == 8 ? 1 : 0];
+@@ -3482,8 +3494,8 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+                         } else {
+                             drawPin = currentDialogFolderId == 0 && (dialog.pinned || desu.inugram.helpers.dialogs.PinHelper.isLocallyPinned(currentAccount, currentDialogFolderId, null, dialog.id));
+                         }
+-                        if (message != null) {
+-                            lastSendState = message.messageOwner.send_state;
++                        if (topMessage != null) {
++                            lastSendState = topMessage.messageOwner.send_state;
+                         }
+                     }
+                 } else {
+@@ -6291,7 +6303,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                  }
              }
          } else if (message.messageOwner.message != null) {
@@ -665,6 +709,23 @@ index 8ca7175e33..2317cfd83d 100644
                      linkY = description2Y;
                      if (descriptionLayout2 != null && descriptionLayout2.getLineCount() != 0) {
                          linkY += descriptionLayout2.getLineBottom(descriptionLayout2.getLineCount() - 1) + dp(5);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 727cc5cf8d..a82d734ca1 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -18023,6 +18023,12 @@ public class ChatActivity extends BaseFragment implements
+         invalidateChatListViewTopPadding();
+         if (!firstLoading && !paused && !inPreviewMode && (chatMode == 0 || chatMode == MODE_SUGGESTIONS) && !getMessagesController().ignoreSetOnline) {
+             int scheduledRead = 0;
++            if (chatAdapter != null && forwardEndReached[0] && threadId == 0) {
++                maxPositiveUnreadId = desu.inugram.helpers.chat.BlockedMessagesHelper.readHiddenTail(chatAdapter, messages, maxPositiveUnreadId, chatLayoutManager.findFirstVisibleItemPosition() <= chatAdapter.messagesStartRow + chatAdapter.inu_hiddenMessages.size());
++                if (maxPositiveUnreadId != Integer.MIN_VALUE && maxUnreadDate == Integer.MIN_VALUE) {
++                    maxUnreadDate = maxDate[0];
++                }
++            }
+             if ((maxPositiveUnreadId != Integer.MIN_VALUE || maxNegativeUnreadId != Integer.MAX_VALUE)) {
+                 int counterDecrement = 0;
+                 for (int a = 0; a < messages.size(); a++) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedTextView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedTextView.java
 index 7ebbcae67f..31483e8d6e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedTextView.java

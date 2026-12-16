@@ -36,10 +36,10 @@ index 4865500db7..1cac1df466 100644
                                      if (requestedLength != C.LENGTH_UNSET) {
                                          bytesRemaining = Math.min(bytesRemaining, requestedLength - bytesTransferred);
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index 76bd466ee8..dafd65140d 100644
+index 4953d3cc6a..ce5a32792a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -501,10 +501,7 @@ public class ConnectionsManager extends BaseController {
+@@ -498,10 +498,7 @@ public class ConnectionsManager extends BaseController {
                          }
                      }
                      if ((connectionType & ConnectionTypeDownload) != 0 && VideoPlayer.activePlayers.isEmpty()) {
@@ -107,7 +107,7 @@ index b0c38527e9..638e64b16f 100644
      public void onTracksChanged(Tracks tracks) {
          Player.Listener.super.onTracksChanged(tracks);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 25a77f4e51..9c09d71da3 100644
+index e14a053fe4..5456a21c29 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 @@ -8900,7 +8900,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat

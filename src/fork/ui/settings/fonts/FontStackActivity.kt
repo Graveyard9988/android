@@ -19,6 +19,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.content.edit
+import androidx.core.os.ConfigurationCompat
 import desu.inugram.InuConfig
 import desu.inugram.SearchRegistry
 import desu.inugram.helpers.InuUtils
@@ -253,8 +254,8 @@ class FontStackActivity : SettingsPageActivity() {
         val langs = LinkedHashSet<String>()
         LocaleController.getInstance().getCurrentLocale()?.language?.let { langs.add(it) }
         langs.add(Locale.getDefault().language)
-        val cfg = Resources.getSystem().configuration.locales
-        for (i in 0 until cfg.size()) langs.add(cfg[i].language)
+        val locales = ConfigurationCompat.getLocales(Resources.getSystem().configuration)
+        for (i in 0 until locales.size()) locales[i]?.let { langs.add(it.language) }
 
         val out = LinkedHashMap<Script, String>()
         out[Script.LATIN] = LocaleController.getString(R.string.InuFontScriptLatin)

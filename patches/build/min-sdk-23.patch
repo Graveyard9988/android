@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index 74bcc42abd..90dc6e44b2 100644
+index 49ce90ae44..0f3cf9f06f 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
 @@ -48,6 +48,7 @@ configurations.all {
@@ -10,7 +10,7 @@ index 74bcc42abd..90dc6e44b2 100644
      if (!rootProject.ext.inuPluginless) api project(':InuPluginGuard')
      implementation 'androidx.core:core:1.16.0'
      // Used directly (MutableIntList etc.). Since AGP 9 the compile classpath is no longer aligned
-@@ -276,6 +277,7 @@ android {
+@@ -275,6 +276,7 @@ android {
      compileOptions {
          sourceCompatibility JavaVersion.VERSION_17
          targetCompatibility JavaVersion.VERSION_17
@@ -18,12 +18,12 @@ index 74bcc42abd..90dc6e44b2 100644
      }
  
  
-@@ -295,7 +297,7 @@ android {
+@@ -294,7 +296,7 @@ android {
          externalNativeBuild {
              cmake {
                  version '3.22.1'
 -                arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-26' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
-+                arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-24' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
++                arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-23' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
                  arguments += ["-DINU_RUST_BUNDLE_DIR=${inuRustBundleDir.absolutePath.replace('\\', '/')}"]
                  targets 'tmessages.49', 'twidget'
                  if (rootProject.ext.ccachePath) {
@@ -43,7 +43,7 @@ index e9e42e2f76..9434df60bd 100644
                      .setShowWhen(false)
                      .setOngoing(true)
 diff --git a/TMessagesProj_App/build.gradle b/TMessagesProj_App/build.gradle
-index aec1ce2961..b8a6f8c533 100644
+index aec1ce2961..ac132035c3 100644
 --- a/TMessagesProj_App/build.gradle
 +++ b/TMessagesProj_App/build.gradle
 @@ -21,6 +21,7 @@ configurations {
@@ -67,7 +67,7 @@ index aec1ce2961..b8a6f8c533 100644
      defaultConfig {
          buildConfigField "boolean", "INU_PLUGINLESS", rootProject.ext.inuPluginless.toString()
 -        minSdk 26
-+        minSdk 24
++        minSdk 23
          targetSdk 37
          versionName rootProject.ext.verName
          ndkVersion "29.0.14206865"

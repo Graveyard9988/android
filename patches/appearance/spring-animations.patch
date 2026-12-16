@@ -1,9 +1,100 @@
+diff --git a/TMessagesProj/src/main/java/androidx/recyclerview/widget/DefaultItemAnimator.java b/TMessagesProj/src/main/java/androidx/recyclerview/widget/DefaultItemAnimator.java
+index d16bccf26a..e5187cea24 100644
+--- a/TMessagesProj/src/main/java/androidx/recyclerview/widget/DefaultItemAnimator.java
++++ b/TMessagesProj/src/main/java/androidx/recyclerview/widget/DefaultItemAnimator.java
+@@ -249,7 +249,7 @@ public class DefaultItemAnimator extends SimpleItemAnimator {
+         animation
+             .setDuration(getRemoveDuration())
+             .setStartDelay(getRemoveDelay() + delay)
+-            .setInterpolator(getRemoveInterpolator())
++            .setInterpolator(desu.inugram.helpers.theme.SpringMotion.list(getRemoveInterpolator()))
+             .alpha(0)
+             .scaleX(1f - animateByScale(view))
+             .scaleY(1f - animateByScale(view));
+@@ -317,7 +317,7 @@ public class DefaultItemAnimator extends SimpleItemAnimator {
+             .scaleY(1f)
+             .setDuration(getAddDuration())
+             .setStartDelay(getAddDelay() + delay)
+-            .setInterpolator(getAddInterpolator());
++            .setInterpolator(desu.inugram.helpers.theme.SpringMotion.list(getAddInterpolator()));
+         if (Build.VERSION.SDK_INT >= 19) {
+             animation.setUpdateListener(animation1 -> {
+                 onAddAnimationUpdate(holder);
+@@ -444,9 +444,9 @@ public class DefaultItemAnimator extends SimpleItemAnimator {
+             });
+         }
+         if (translationInterpolator != null) {
+-            animation.setInterpolator(translationInterpolator);
++            animation.setInterpolator(desu.inugram.helpers.theme.SpringMotion.list(translationInterpolator));
+         } else {
+-            animation.setInterpolator(getMoveInterpolator());
++            animation.setInterpolator(desu.inugram.helpers.theme.SpringMotion.list(getMoveInterpolator()));
+         }
+         beforeAnimateMoveImpl(holder);
+         animation
+@@ -551,7 +551,7 @@ public class DefaultItemAnimator extends SimpleItemAnimator {
+             }
+             oldViewAnim
+                 .setStartDelay(delay)
+-                .setInterpolator(getChangeInterpolator())
++                .setInterpolator(desu.inugram.helpers.theme.SpringMotion.list(getChangeInterpolator()))
+                 .setListener(new AnimatorListenerAdapter() {
+                     @Override
+                     public void onAnimationStart(Animator animator) {
+@@ -585,7 +585,7 @@ public class DefaultItemAnimator extends SimpleItemAnimator {
+                 .translationX(0).translationY(0)
+                 .setDuration(getChangeAddDuration())
+                 .setStartDelay(getChangeDelay() + (getChangeDuration() - getChangeAddDuration()) + delay)
+-                .setInterpolator(getChangeInterpolator())
++                .setInterpolator(desu.inugram.helpers.theme.SpringMotion.list(getChangeInterpolator()))
+                 .alpha(1);
+             if (animateByScale(newView) > 0) {
+                 newViewAnimation.scaleX(1f).scaleY(1f);
+@@ -766,7 +766,7 @@ public class DefaultItemAnimator extends SimpleItemAnimator {
+         if (sDefaultInterpolator == null) {
+             sDefaultInterpolator = new ValueAnimator().getInterpolator();
+         }
+-        holder.itemView.animate().setInterpolator(sDefaultInterpolator);
++        holder.itemView.animate().setInterpolator(desu.inugram.helpers.theme.SpringMotion.shared(sDefaultInterpolator));
+         endAnimation(holder);
+     }
+ 
+diff --git a/TMessagesProj/src/main/java/me/vkryl/android/animator/FactorAnimator.java b/TMessagesProj/src/main/java/me/vkryl/android/animator/FactorAnimator.java
+index 2fc7c106a3..b0c74f79d0 100644
+--- a/TMessagesProj/src/main/java/me/vkryl/android/animator/FactorAnimator.java
++++ b/TMessagesProj/src/main/java/me/vkryl/android/animator/FactorAnimator.java
+@@ -214,7 +214,7 @@ public class FactorAnimator {
+ 
+     animator = AnimatorUtils.simpleValueAnimator();
+     animator.setDuration(duration);
+-    animator.setInterpolator(interpolator);
++    animator.setInterpolator(desu.inugram.helpers.theme.SpringMotion.shared(interpolator));
+     animator.addUpdateListener(animation -> {
+       if (isAnimating) {
+         float fraction = AnimatorUtils.getFraction(animation);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-index 3384a459f0..6d0001fea0 100644
+index 3384a459f0..87ab4dda66 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-@@ -2007,7 +2007,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
-                         interpolated = CubicBezierInterpolator.EASE_OUT_QUINT.getInterpolation(animationProgress);
+@@ -1763,6 +1763,9 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+             }
+         }
+ 
++        if (!overrideTransition) {
++            desu.inugram.helpers.theme.SpringMotion.applyTo(animatorSet);
++        }
+         Animator customTransition = currentFragment.getCustomSlideTransition(false, backAnimation, distToMove);
+         if (customTransition != null) {
+             animatorSet.playTogether(customTransition);
+@@ -2002,12 +2005,12 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+                 float interpolated;
+                 if (preview) {
+                     if (open) {
+-                        interpolated = overshootInterpolator.getInterpolation(animationProgress);
++                        interpolated = desu.inugram.helpers.theme.SpringMotion.spatial(overshootInterpolator).getInterpolation(animationProgress);
+                     } else {
+-                        interpolated = CubicBezierInterpolator.EASE_OUT_QUINT.getInterpolation(animationProgress);
++                        interpolated = desu.inugram.helpers.theme.SpringMotion.select(CubicBezierInterpolator.EASE_OUT_QUINT).getInterpolation(animationProgress);
                      }
                  } else {
 -                    interpolated = decelerateInterpolator.getInterpolation(animationProgress);
@@ -11,43 +102,701 @@ index 3384a459f0..6d0001fea0 100644
                  }
                  if (open && !desu.inugram.helpers.theme.Material3NavigationAnimation.applyOpenFrame(ActionBarLayout.this, animationProgress, preview)) {
                      float clampedInterpolated = MathUtils.clamp(interpolated, 0, 1);
+@@ -2311,7 +2314,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+                 fragment.onTransitionAnimationStart(true, false);
+                 currentAnimation = new AnimatorSet();
+                 currentAnimation.playTogether(animators);
+-                currentAnimation.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
++                currentAnimation.setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(CubicBezierInterpolator.EASE_OUT_QUINT));
+                 currentAnimation.setDuration(200);
+                 currentAnimation.addListener(new AnimatorListenerAdapter() {
+                     @Override
+@@ -2620,7 +2623,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+                 ObjectAnimator.ofFloat(fragment.fragmentView, View.SCALE_X, 1.0f, 1.05f, 1.0f),
+                 ObjectAnimator.ofFloat(fragment.fragmentView, View.SCALE_Y, 1.0f, 1.05f, 1.0f));
+         animatorSet.setDuration(200);
+-        animatorSet.setInterpolator(new CubicBezierInterpolator(0.42, 0.0, 0.58, 1.0));
++        animatorSet.setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(new CubicBezierInterpolator(0.42, 0.0, 0.58, 1.0)));
+         animatorSet.addListener(new AnimatorListenerAdapter() {
+             @Override
+             public void onAnimationEnd(Animator animation) {
+@@ -2816,7 +2819,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+ 
+                 currentAnimation = new AnimatorSet();
+                 currentAnimation.playTogether(animators);
+-                currentAnimation.setInterpolator(accelerateDecelerateInterpolator);
++                currentAnimation.setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(accelerateDecelerateInterpolator));
+                 currentAnimation.setDuration(200);
+                 currentAnimation.addListener(new AnimatorListenerAdapter() {
+                     @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
-index e63668ed6f..a4c1ffeb6f 100644
+index e63668ed6f..e5fad30cea 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
-@@ -1097,6 +1097,9 @@ public class ActionBarPopupWindow extends PopupWindow {
+@@ -439,7 +439,7 @@ public class ActionBarPopupWindow extends PopupWindow {
+                         }
+                     }
+                 });
+-                animatorSet.setInterpolator(decelerateInterpolator);
++                animatorSet.setInterpolator(desu.inugram.helpers.theme.SpringMotion.selectMenu(decelerateInterpolator));
+                 animatorSet.start();
+                 if (itemAnimators == null) {
+                     itemAnimators = new ArrayList<>();
+@@ -1025,6 +1025,7 @@ public class ActionBarPopupWindow extends PopupWindow {
+         );
+         windowAnimatorSet.setDuration(150 + 16 * visibleCount);
+         }
++        desu.inugram.helpers.theme.SpringMotion.applyMenuTo(windowAnimatorSet);
+         windowAnimatorSet.addListener(new AnimatorListenerAdapter() {
+             @Override
+             public void onAnimationEnd(Animator animation) {
+@@ -1097,6 +1098,7 @@ public class ActionBarPopupWindow extends PopupWindow {
                      ObjectAnimator.ofFloat(content, "backScaleY", 0.0f, finalScaleY),
                      ObjectAnimator.ofInt(content, "backAlpha", 0, 255));
              windowAnimatorSet.setDuration(150 + 16 * visibleCount);
-+            if (!desu.inugram.InuConfig.REDUCE_MENU_MOTION.getValue() && desu.inugram.helpers.theme.SpringMotion.enabled()) {
-+                windowAnimatorSet.setInterpolator(desu.inugram.helpers.theme.SpringMotion.CURVE);
-+            }
++            desu.inugram.helpers.theme.SpringMotion.applyMenuTo(windowAnimatorSet);
              }
              windowAnimatorSet.addListener(new AnimatorListenerAdapter() {
                  @Override
+@@ -1203,6 +1205,9 @@ public class ActionBarPopupWindow extends PopupWindow {
+                         ObjectAnimator.ofFloat(viewGroup, View.ALPHA, 0.0f));
+                 windowAnimatorSet.setDuration(dismissAnimationDuration);
+             }
++            if (outEmptyTime <= 0) {
++                desu.inugram.helpers.theme.SpringMotion.applyMenuTo(windowAnimatorSet);
++            }
+ 
+             windowAnimatorSet.addListener(new AnimatorListenerAdapter() {
+                 @Override
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java
+index 2fd5fb0c4b..de86533c2b 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java
+@@ -1877,7 +1877,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
+                 window.setDimAmount((float) a.getAnimatedValue());
+             }
+         });
+-        animator.setDuration(WINDOW_ANIMATION_SCALE_DURATION).setInterpolator(CubicBezierInterpolator.EASE_BOTH);
++        animator.setDuration(WINDOW_ANIMATION_SCALE_DURATION).setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(CubicBezierInterpolator.EASE_BOTH));
+         animator.start();
+     }
+ 
+@@ -1959,8 +1959,8 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
+ 
+     private AnimatorSet createWindowAnimator(float scale, float alpha) {
+         // decelerate_quint and decelerate_cubic of the system's animations
+-        final Interpolator scaleInterpolator = new DecelerateInterpolator(2.5f);
+-        final Interpolator alphaInterpolator = new DecelerateInterpolator(1.5f);
++        final Interpolator scaleInterpolator = desu.inugram.helpers.theme.SpringMotion.spatial(new DecelerateInterpolator(2.5f));
++        final Interpolator alphaInterpolator = desu.inugram.helpers.theme.SpringMotion.select(new DecelerateInterpolator(1.5f));
+         final ArrayList<Animator> animators = new ArrayList<>();
+         final ObjectAnimator scaleX = ObjectAnimator.ofFloat(containerView, View.SCALE_X, containerView.getScaleX(), scale);
+         final ObjectAnimator scaleY = ObjectAnimator.ofFloat(containerView, View.SCALE_Y, containerView.getScaleY(), scale);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java
-index 6b854e0068..91f670da05 100644
+index 6b854e0068..e04ff2c180 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java
-@@ -2036,7 +2036,8 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet, d
+@@ -468,7 +468,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet, d
+                     invalidateContainer
+                 );
+                 currentAnimation.setDuration((int) (250 * (Math.max(0, translationY) / AndroidUtilities.getPixelsInCM(0.8f, false))));
+-                currentAnimation.setInterpolator(CubicBezierInterpolator.DEFAULT);
++                currentAnimation.setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(CubicBezierInterpolator.DEFAULT));
+                 currentAnimation.addListener(new AnimatorListenerAdapter() {
+                     @Override
+                     public void onAnimationEnd(Animator animation) {
+@@ -552,7 +552,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet, d
+                                 container.invalidate();
+                             }
+                         });
+-                        animator.setInterpolator(CubicBezierInterpolator.DEFAULT);
++                        animator.setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(CubicBezierInterpolator.DEFAULT));
+                         animator.setDuration(220);
+                         animator.start();
+                     } else {
+@@ -571,7 +571,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet, d
+                                 container.invalidate();
+                             }
+                         });
+-                        animator.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
++                        animator.setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(CubicBezierInterpolator.EASE_OUT_QUINT));
+                         animator.setDuration(320);
+                         animator.start();
+ 
+@@ -580,7 +580,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet, d
+                             final float t = (float) animation.getAnimatedValue();
+                             backDrawable.setAlpha(dimBehind ? (int) (dimBehindAlpha * t) : 0);
+                         });
+-                        dimAnimator.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
++                        dimAnimator.setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(CubicBezierInterpolator.EASE_OUT_QUINT));
+                         dimAnimator.setDuration(320);
+                         dimAnimator.start();
+                     }
+@@ -2036,7 +2036,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet, d
                  currentSheetAnimation.setInterpolator(openInterpolator);
              }
              currentSheetAnimation.setStartDelay(waitingKeyboard ? 0 : 20);
 -            currentSheetAnimation.setInterpolator(openInterpolator);
-+            currentSheetAnimation.setInterpolator(!transitionFromRight && openInterpolator == CubicBezierInterpolator.EASE_OUT_QUINT
-+                    ? desu.inugram.helpers.theme.SpringMotion.select(openInterpolator) : openInterpolator);
++            currentSheetAnimation.setInterpolator(desu.inugram.helpers.theme.SpringMotion.shared(openInterpolator));
              int finalAccount = currentAccount;
              notificationsLocker.lock();
              currentSheetAnimation.addListener(new AnimatorListenerAdapter() {
+@@ -2161,7 +2161,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet, d
+                 ObjectAnimator.ofInt(backDrawable, AnimationProperties.COLOR_DRAWABLE_ALPHA, 0)
+         );
+         currentSheetAnimation.setDuration(cellType == Builder.CELL_TYPE_CALL ? 330 : 180);
+-        currentSheetAnimation.setInterpolator(CubicBezierInterpolator.EASE_OUT);
++        currentSheetAnimation.setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(CubicBezierInterpolator.EASE_OUT));
+         currentSheetAnimation.addListener(new AnimatorListenerAdapter() {
+             @Override
+             public void onAnimationEnd(Animator animation) {
+@@ -2323,10 +2323,10 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet, d
+ 
+                 if (transitionFromRight) {
+                     currentSheetAnimation.setDuration(200);
+-                    currentSheetAnimation.setInterpolator(CubicBezierInterpolator.DEFAULT);
++                    currentSheetAnimation.setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(CubicBezierInterpolator.DEFAULT));
+                 } else {
+                     currentSheetAnimation.setDuration(duration = inu_backDismissDuration > 0 ? inu_backDismissDuration : 250);
+-                    currentSheetAnimation.setInterpolator(inu_backDismissDuration > 0 ? new androidx.interpolator.view.animation.FastOutSlowInInterpolator() : CubicBezierInterpolator.EASE_OUT);
++                    currentSheetAnimation.setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(inu_backDismissDuration > 0 ? new androidx.interpolator.view.animation.FastOutSlowInInterpolator() : CubicBezierInterpolator.EASE_OUT));
+                 }
+                 currentSheetAnimation.addListener(new AnimatorListenerAdapter() {
+                     @Override
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedColor.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedColor.java
+index cf6366fa63..da491909f4 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedColor.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedColor.java
+@@ -139,7 +139,7 @@ public class AnimatedColor {
+                 if (transitionInterpolator == null) {
+                     value = ColorUtils.blendARGB(startValue, targetValue, t);
+                 } else {
+-                    value = ColorUtils.blendARGB(startValue, targetValue, transitionInterpolator.getInterpolation(t));
++                    value = ColorUtils.blendARGB(startValue, targetValue, desu.inugram.helpers.theme.SpringMotion.shared(transitionInterpolator).getInterpolation(t));
+                 }
+             }
+             if (t >= 1f) {
+@@ -166,7 +166,7 @@ public class AnimatedColor {
+ 
+     public float getTransitionProgressInterpolated() {
+         if (transitionInterpolator != null) {
+-            return transitionInterpolator.getInterpolation(getTransitionProgress());
++            return desu.inugram.helpers.theme.SpringMotion.shared(transitionInterpolator).getInterpolation(getTransitionProgress());
+         } else {
+             return getTransitionProgress();
+         }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFloat.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFloat.java
+index 3415142ae6..0f4a9aaf04 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFloat.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFloat.java
+@@ -170,7 +170,7 @@ public class AnimatedFloat {
+                 if (transitionInterpolator == null) {
+                     value = AndroidUtilities.lerp(startValue, targetValue, t);
+                 } else {
+-                    value = AndroidUtilities.lerp(startValue, targetValue, transitionInterpolator.getInterpolation(t));
++                    value = AndroidUtilities.lerp(startValue, targetValue, desu.inugram.helpers.theme.SpringMotion.shared(transitionInterpolator).getInterpolation(t));
+                 }
+             }
+             if (t >= 1f) {
+@@ -213,7 +213,7 @@ public class AnimatedFloat {
+ 
+     public float getTransitionProgressInterpolated() {
+         if (transitionInterpolator != null) {
+-            return transitionInterpolator.getInterpolation(getTransitionProgress());
++            return desu.inugram.helpers.theme.SpringMotion.shared(transitionInterpolator).getInterpolation(getTransitionProgress());
+         } else {
+             return getTransitionProgress();
+         }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedTextView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedTextView.java
+index 31483e8d6e..614f51fa9f 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedTextView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedTextView.java
+@@ -245,7 +245,7 @@ public class AnimatedTextView extends View {
+         }
+ 
+         private float interpolate(float progress) {
+-            return animateInterpolator == null ? progress : animateInterpolator.getInterpolation(progress);
++            return animateInterpolator == null ? progress : desu.inugram.helpers.theme.SpringMotion.shared(animateInterpolator).getInterpolation(progress);
+         }
+ 
+         private float getPartAnimationProgress(Part part, float textWidth) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/CheckBox.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/CheckBox.java
+index 4bc5787a34..ee652da0d9 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/CheckBox.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/CheckBox.java
+@@ -175,6 +175,7 @@ public class CheckBox extends View {
+             }
+         });
+         checkAnimator.setDuration(300);
++        desu.inugram.helpers.theme.SpringMotion.applyTo(checkAnimator);
+         checkAnimator.start();
+     }
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/CheckBoxBase.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/CheckBoxBase.java
+index ef03f13c40..cb8c766f22 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/CheckBoxBase.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/CheckBoxBase.java
+@@ -289,7 +289,7 @@ public class CheckBoxBase {
+                 }
+             }
+         });
+-        checkAnimator.setInterpolator(CubicBezierInterpolator.EASE_OUT);
++        checkAnimator.setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(CubicBezierInterpolator.EASE_OUT));
+         checkAnimator.setDuration(animationDuration);
+         checkAnimator.start();
+     }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/CheckBoxSquare.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/CheckBoxSquare.java
+index b0f3ac0756..72036ef6d5 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/CheckBoxSquare.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/CheckBoxSquare.java
+@@ -94,6 +94,7 @@ public class CheckBoxSquare extends View {
+     private void animateToCheckedState(boolean newCheckedState) {
+         checkAnimator = ObjectAnimator.ofFloat(this, "progress", newCheckedState ? 1 : 0);
+         checkAnimator.setDuration(300);
++        desu.inugram.helpers.theme.SpringMotion.applyTo(checkAnimator);
+         checkAnimator.start();
+     }
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/DialogsItemAnimator.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/DialogsItemAnimator.java
+index 0028d1132b..1f03266973 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/DialogsItemAnimator.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/DialogsItemAnimator.java
+@@ -215,7 +215,7 @@ public class DialogsItemAnimator extends SimpleItemAnimator {
+                 }
+                 final ObjectAnimator animator = ObjectAnimator.ofFloat(dialogCell, AnimationProperties.CLIP_DIALOG_CELL_PROGRESS, 1.0f)
+                         .setDuration(deleteDuration);
+-                animator.setInterpolator(sDefaultInterpolator);
++                animator.setInterpolator(desu.inugram.helpers.theme.SpringMotion.shared(sDefaultInterpolator));
+                 animator.addListener(new AnimatorListenerAdapter() {
+                     @Override
+                     public void onAnimationStart(Animator animator) {
+@@ -237,7 +237,7 @@ public class DialogsItemAnimator extends SimpleItemAnimator {
+                 animator.start();
+             } else {
+                 final ObjectAnimator animator = ObjectAnimator.ofFloat(dialogCell, View.ALPHA, 1.0f).setDuration(deleteDuration);
+-                animator.setInterpolator(sDefaultInterpolator);
++                animator.setInterpolator(desu.inugram.helpers.theme.SpringMotion.shared(sDefaultInterpolator));
+                 animator.addListener(new AnimatorListenerAdapter() {
+                     @Override
+                     public void onAnimationStart(Animator animator) {
+@@ -473,6 +473,7 @@ public class DialogsItemAnimator extends SimpleItemAnimator {
+ 
+         AnimatorSet animatorSet = new AnimatorSet();
+         animatorSet.setDuration(changeDuration);
++        desu.inugram.helpers.theme.SpringMotion.applyTo(animatorSet);
+         animatorSet.playTogether(
+                 ObjectAnimator.ofFloat(holder.itemView, View.ALPHA, 0.0f),
+                 ObjectAnimator.ofFloat(newHolder.itemView, View.ALPHA, 1.0f));
+@@ -635,7 +636,7 @@ public class DialogsItemAnimator extends SimpleItemAnimator {
+     }
+ 
+     private void resetAnimation(ViewHolder holder) {
+-        holder.itemView.animate().setInterpolator(sDefaultInterpolator);
++        holder.itemView.animate().setInterpolator(desu.inugram.helpers.theme.SpringMotion.shared(sDefaultInterpolator));
+         endAnimation(holder);
+     }
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
+index e6d2c03d6d..8e412f154c 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
+@@ -904,7 +904,7 @@ public class FilterTabsView extends FrameLayout {
+                 dt = 17;
+             }
+             animationTime += dt / 320.0f;
+-            setAnimationIdicatorProgress(interpolator.getInterpolation(animationTime));
++            setAnimationIdicatorProgress(desu.inugram.helpers.theme.SpringMotion.select(interpolator).getInterpolation(animationTime));
+             if (animationTime > 1.0f) {
+                 animationTime = 1.0f;
+             }
+@@ -1301,7 +1301,7 @@ public class FilterTabsView extends FrameLayout {
+             }
+         });
+         unreadOnlyBannerAnimator.setDuration(320);
+-        unreadOnlyBannerAnimator.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
++        unreadOnlyBannerAnimator.setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(CubicBezierInterpolator.EASE_OUT_QUINT));
+         unreadOnlyBannerAnimator.start();
+     }
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
+index ff792a9f93..bd553b5129 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
+@@ -1679,6 +1679,7 @@ public class ItemOptions {
+             } else {
+                 dimAnimator.setDuration(150);
+             }
++            desu.inugram.helpers.theme.SpringMotion.applyMenuTo(dimAnimator);
+             dimAnimator.start();
+         }
+         if (allowMoveScrim && dimView != null) {
+@@ -2252,6 +2253,7 @@ public class ItemOptions {
+         } else {
+             dimAnimator.setDuration(150);
+         }
++        desu.inugram.helpers.theme.SpringMotion.applyMenuTo(dimAnimator);
+         dimAnimator.start();
+     }
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/PopupSwipeBackLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/PopupSwipeBackLayout.java
+index c67b208fc3..3e9b6e6c97 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/PopupSwipeBackLayout.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/PopupSwipeBackLayout.java
+@@ -346,7 +346,7 @@ public class PopupSwipeBackLayout extends FrameLayout {
+      */
+     private void animateToState(float f, float flingVal) {
+         ValueAnimator val = ValueAnimator.ofFloat(transitionProgress, f).setDuration((long) (DURATION * Math.max(0.5f, Math.abs(transitionProgress - f) - Math.min(0.2f, flingVal))));
+-        val.setInterpolator(CubicBezierInterpolator.DEFAULT);
++        val.setInterpolator(desu.inugram.helpers.theme.SpringMotion.selectMenu(CubicBezierInterpolator.DEFAULT));
+         int selectedAccount = UserConfig.selectedAccount;
+         notificationsLocker.lock();
+         val.addUpdateListener(animation -> {
+@@ -592,7 +592,7 @@ public class PopupSwipeBackLayout extends FrameLayout {
+             float toH = height;
+ 
+             ValueAnimator animator = ValueAnimator.ofFloat(fromH, toH).setDuration(240);
+-            animator.setInterpolator(Easings.easeInOutQuad);
++            animator.setInterpolator(desu.inugram.helpers.theme.SpringMotion.selectMenu(Easings.easeInOutQuad));
+             animator.addUpdateListener(animation -> {
+                 overrideForegroundHeight = (float) animation.getAnimatedValue();
+                 invalidateTransforms();
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/RadioButton.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/RadioButton.java
+index 47c19bbd62..80c5e87150 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/RadioButton.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/RadioButton.java
+@@ -126,6 +126,7 @@ public class RadioButton extends View {
+     private void animateToCheckedState(boolean newCheckedState) {
+         checkAnimator = ObjectAnimator.ofFloat(this, "progress", newCheckedState ? 1 : 0);
+         checkAnimator.setDuration(200);
++        desu.inugram.helpers.theme.SpringMotion.applyTo(checkAnimator);
+         checkAnimator.start();
+     }
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrimOptions.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrimOptions.java
+index 262a680bf4..206c72d933 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrimOptions.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrimOptions.java
+@@ -290,7 +290,7 @@ public class ScrimOptions extends Dialog {
+             }
+         });
+         final long duration = 350;
+-        openAnimator.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
++        openAnimator.setInterpolator(desu.inugram.helpers.theme.SpringMotion.selectMenu(CubicBezierInterpolator.EASE_OUT_QUINT));
+         openAnimator.setDuration(duration);
+         openAnimator.start();
+     }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrollSlidingTextTabStrip.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrollSlidingTextTabStrip.java
+index 9b3f9e4587..071b8ebe47 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrollSlidingTextTabStrip.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrollSlidingTextTabStrip.java
+@@ -136,7 +136,7 @@ public class ScrollSlidingTextTabStrip extends HorizontalScrollView implements T
+                 dt = 17;
+             }
+             animationTime += dt / (float) animationDuration;
+-            setAnimationIdicatorProgress(interpolator.getInterpolation(animationTime));
++            setAnimationIdicatorProgress(desu.inugram.helpers.theme.SpringMotion.select(interpolator).getInterpolation(animationTime));
+             if (animationTime > 1.0f) {
+                 animationTime = 1.0f;
+             }
+@@ -293,7 +293,7 @@ public class ScrollSlidingTextTabStrip extends HorizontalScrollView implements T
+ 
+                             replacing.setTranslationX(toX - fromX);
+                             replacing.animate().translationX(0)
+-                                .setDuration(320).setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT)
++                                .setDuration(320).setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(CubicBezierInterpolator.EASE_OUT_QUINT))
+                                 .setUpdateListener(a -> {
+                                     invalidate();
+                                     ScrollSlidingTextTabStrip.this.invalidate();
+@@ -311,7 +311,7 @@ public class ScrollSlidingTextTabStrip extends HorizontalScrollView implements T
+                                 invalidate();
+                                 ScrollSlidingTextTabStrip.this.invalidate();
+                             })
+-                            .setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT)
++                            .setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(CubicBezierInterpolator.EASE_OUT_QUINT))
+                             .start();
+                     }
+                     dragging = null;
+@@ -326,7 +326,7 @@ public class ScrollSlidingTextTabStrip extends HorizontalScrollView implements T
+                                 invalidate();
+                                 ScrollSlidingTextTabStrip.this.invalidate();
+                             })
+-                            .setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT)
++                            .setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(CubicBezierInterpolator.EASE_OUT_QUINT))
+                             .start();
+                     }
+                     dragging = null;
+@@ -949,7 +949,7 @@ public class ScrollSlidingTextTabStrip extends HorizontalScrollView implements T
+                             invalidate();
+                         });
+                         valueAnimator.setDuration(200);
+-                        valueAnimator.setInterpolator(CubicBezierInterpolator.DEFAULT);
++                        valueAnimator.setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(CubicBezierInterpolator.DEFAULT));
+                         valueAnimator.start();
+                     }
+                     animateFromIndicaxtorX = 0;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Switch.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Switch.java
+index e59dc4ddb1..70c5093e2b 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Switch.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Switch.java
+@@ -242,7 +242,9 @@ public class Switch extends View implements Theme.Colorable {
+         checkAnimator = ObjectAnimator.ofFloat(this, "progress", newCheckedState ? 1 : 0);
+         checkAnimator.setDuration(200);
+         if (desu.inugram.InuConfig.MATERIAL3_SWITCHES.getValue()) {
+-            checkAnimator.setInterpolator(new android.view.animation.OvershootInterpolator(1.4f));
++            checkAnimator.setInterpolator(desu.inugram.helpers.theme.SpringMotion.spatial(new android.view.animation.OvershootInterpolator(1.4f)));
++        } else {
++            desu.inugram.helpers.theme.SpringMotion.applyTo(checkAnimator);
+         }
+         checkAnimator.addListener(new AnimatorListenerAdapter() {
+             @Override
+@@ -256,6 +258,7 @@ public class Switch extends View implements Theme.Colorable {
+     private void animateIcon(boolean newCheckedState) {
+         iconAnimator = ObjectAnimator.ofFloat(this, "iconProgress", newCheckedState ? 1 : 0);
+         iconAnimator.setDuration(200);
++        desu.inugram.helpers.theme.SpringMotion.applyTo(iconAnimator);
+         iconAnimator.addListener(new AnimatorListenerAdapter() {
+             @Override
+             public void onAnimationEnd(Animator animation) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ViewPagerFixed.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ViewPagerFixed.java
+index 28e40e06a6..8a8d1a21ba 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ViewPagerFixed.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ViewPagerFixed.java
+@@ -317,7 +317,7 @@ public class ViewPagerFixed extends FrameLayout {
+             }
+         });
+         manualScrolling.setDuration(getManualScrollDuration());
+-        manualScrolling.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
++        manualScrolling.setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(CubicBezierInterpolator.EASE_OUT_QUINT));
+         manualScrolling.start();
+         return true;
+     }
+@@ -800,7 +800,7 @@ public class ViewPagerFixed extends FrameLayout {
+                 ValueAnimator animator = ValueAnimator.ofFloat(0,1f);
+                 animator.addUpdateListener(updateTabProgress);
+                 tabsAnimation.playTogether(animator);
+-                tabsAnimation.setInterpolator(interpolator);
++                tabsAnimation.setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(interpolator));
+ 
+                 int width = getMeasuredWidth();
+                 int halfWidth = width / 2;
+@@ -1066,7 +1066,7 @@ public class ViewPagerFixed extends FrameLayout {
+                 tabsView.invalidate();
+             });
+             tabsAnimation.playTogether(animator);
+-            tabsAnimation.setInterpolator(interpolator);
++            tabsAnimation.setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(interpolator));
+             tabsAnimation.setDuration(220);
+             tabsAnimation.addListener(new AnimatorListenerAdapter() {
+                 @Override
+@@ -1228,7 +1228,7 @@ public class ViewPagerFixed extends FrameLayout {
+             ValueAnimator animator = ValueAnimator.ofFloat(0,1f);
+             animator.addUpdateListener(updateTabProgress);
+             tabsAnimation.playTogether(animator);
+-            tabsAnimation.setInterpolator(interpolator);
++            tabsAnimation.setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(interpolator));
+ 
+             int width = getMeasuredWidth();
+             int halfWidth = width / 2;
+@@ -1615,7 +1615,7 @@ public class ViewPagerFixed extends FrameLayout {
+                     dt = 17;
+                 }
+                 animationTime += dt / 200.0f;
+-                setAnimationIdicatorProgress(interpolator.getInterpolation(animationTime));
++                setAnimationIdicatorProgress(desu.inugram.helpers.theme.SpringMotion.select(interpolator).getInterpolation(animationTime));
+                 if (animationTime > 1.0f) {
+                     animationTime = 1.0f;
+                 }
+@@ -1867,7 +1867,7 @@ public class ViewPagerFixed extends FrameLayout {
+                 }
+             });
+             tabsAnimator.setDuration(250);
+-            tabsAnimator.setInterpolator(CubicBezierInterpolator.DEFAULT);
++            tabsAnimator.setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(CubicBezierInterpolator.DEFAULT));
+             tabsAnimator.addListener(new AnimatorListenerAdapter() {
+                 @Override
+                 public void onAnimationEnd(Animator animation) {
+@@ -2385,7 +2385,7 @@ public class ViewPagerFixed extends FrameLayout {
+ 
+             if (animated) {
+                 for (int i = 0; i < listView.getChildCount(); i++) {
+-                    listView.getChildAt(i).animate().alpha(hide ? 0 : 1f).scaleX(hide ? 0 : 1f).scaleY(hide ? 0 : 1f).setInterpolator(CubicBezierInterpolator.DEFAULT).setDuration(220).start();
++                    listView.getChildAt(i).animate().alpha(hide ? 0 : 1f).scaleX(hide ? 0 : 1f).scaleY(hide ? 0 : 1f).setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(CubicBezierInterpolator.DEFAULT)).setDuration(220).start();
+                 }
+             } else {
+                 for (int i = 0; i < listView.getChildCount(); i++) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
-index 98557fcd1a..78dfb9a8b7 100644
+index 97ffc08fb8..9d0f8aa48e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
-@@ -292,6 +292,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+@@ -91,6 +91,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+ 
+     @Override
+     protected void onDetachedFromWindow() {
++        if (inu_indicator != null) inu_indicator.select(isTabSelected(), false);
+         if (inu_glintAnimator != null) {
+             inu_glintAnimator.cancel();
+             inu_selectionGlint.setAlpha(0);
+@@ -106,6 +107,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+     private final BoolAnimator isSelectedAnimator = new BoolAnimator(ANIMATOR_ID_IS_SELECTED, this, AnimatorUtils.DECELERATE_INTERPOLATOR, 320);
+     private final BoolAnimator isHasCounterAnimator = new BoolAnimator(ANIMATOR_ID_COUNTER_VISIBLE, this, CubicBezierInterpolator.EASE_OUT_QUINT, 380);
+     private final BoolAnimator isHasCounterErrorAnimator = new BoolAnimator(ANIMATOR_ID_COUNTER_ERROR, this, CubicBezierInterpolator.EASE_OUT_QUINT, 380);
++    private M3MainTabsHelper.Indicator inu_indicator;
+     private int colorSelected;
+     private int colorSelectedText;
+     private int colorDefault;
+@@ -215,8 +217,8 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+             canvas.restore();
+         }
+ 
+-        if (selectedFactor > 0 && !skipDrawSelector && inu_materialTabs) {
+-            M3MainTabsHelper.drawIndicator(canvas, paintCounterBackground, viewWidth, colorSelected, selectedFactor);
++        if (!skipDrawSelector && inu_materialTabs) {
++            M3MainTabsHelper.drawIndicator(canvas, paintCounterBackground, viewWidth, colorSelected, selectedFactor, hasGestureSelectedOverride ? null : inu_indicator);
+         }
+ 
+         if (inu_selectionGlint != null && inu_selectionGlint.getAlpha() > 0 && isTabSelected() && !skipDrawSelector) {
+@@ -297,6 +299,10 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
      }
  
      public void setSelected(boolean selected, boolean animated) {
++        if (inu_materialTabs) {
++            inu_indicator = M3MainTabsHelper.updateIndicator(this, inu_indicator, isSelectedAnimator.getFloatValue(), selected, animated);
++        }
 +        isSelectedAnimator.setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(AnimatorUtils.DECELERATE_INTERPOLATOR));
          isSelectedAnimator.setValue(selected, animated);
          checkPlayAnimation(animated);
          if (inu_v2) requestLayout();
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+index 0e5f02ac50..8e46e78604 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+@@ -18275,6 +18275,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+                         }
+                         animatorSet.playTogether(animators);
+                         animatorSet.setDuration(200);
++                        desu.inugram.helpers.theme.SpringMotion.applyTo(animatorSet);
+                         animatorSet.addListener(new AnimatorListenerAdapter() {
+                             @Override
+                             public void onAnimationEnd(Animator animation) {
+@@ -18963,6 +18964,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+                 };
+ 
+                 animatorSet.setDuration(200);
++                desu.inugram.helpers.theme.SpringMotion.applyTo(animatorSet);
+                 animatorSet.addListener(new AnimatorListenerAdapter() {
+                     @Override
+                     public void onAnimationEnd(Animator animation) {
+@@ -19026,6 +19028,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+                     }
+                 };
+                 animatorSet.setDuration(200);
++                desu.inugram.helpers.theme.SpringMotion.applyTo(animatorSet);
+                 animatorSet.addListener(new AnimatorListenerAdapter() {
+                     @Override
+                     public void onAnimationEnd(Animator animation) {
+@@ -19966,7 +19969,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+         imageMoveAnimation.playTogether(
+                 ObjectAnimator.ofFloat(this, AnimationProperties.PHOTO_VIEWER_ANIMATION_VALUE, 0, 1)
+         );
+-        imageMoveAnimation.setInterpolator(interpolator);
++        imageMoveAnimation.setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(interpolator));
+         imageMoveAnimation.setDuration(duration);
+         imageMoveAnimation.addListener(new AnimatorListenerAdapter() {
+             @Override
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
+index eb0fe0b173..8f188923a3 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
+@@ -910,7 +910,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
+                                 }
+                             });
+                             swipeToDissmissBackAnimator.setDuration(250);
+-                            swipeToDissmissBackAnimator.setInterpolator(CubicBezierInterpolator.DEFAULT);
++                            swipeToDissmissBackAnimator.setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(CubicBezierInterpolator.DEFAULT));
+                             swipeToDissmissBackAnimator.start();
+                         }
+                         swipeToReplyCancelled = true;
+@@ -1097,7 +1097,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
+                                 }
+                             });
+                             swipeToDissmissBackAnimator.setDuration(150);
+-                            swipeToDissmissBackAnimator.setInterpolator(CubicBezierInterpolator.DEFAULT);
++                            swipeToDissmissBackAnimator.setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(CubicBezierInterpolator.DEFAULT));
+                             swipeToDissmissBackAnimator.start();
+                         }
+                         final PeerStoriesView peerView = getCurrentPeerView();
+@@ -1875,10 +1875,10 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
+             });
+             if (open) {
+                 swipeToViewsAnimator.setDuration(350);
+-                swipeToViewsAnimator.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
++                swipeToViewsAnimator.setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(CubicBezierInterpolator.EASE_OUT_QUINT));
+             } else {
+                 swipeToViewsAnimator.setDuration(350);
+-                swipeToViewsAnimator.setInterpolator(CubicBezierInterpolator.DEFAULT);
++                swipeToViewsAnimator.setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(CubicBezierInterpolator.DEFAULT));
+             }
+             swipeToViewsAnimator.start();
+         }
+@@ -2378,7 +2378,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
+             }
+         });
+         swipeToDissmissBackAnimator.setDuration(150);
+-        swipeToDissmissBackAnimator.setInterpolator(CubicBezierInterpolator.DEFAULT);
++        swipeToDissmissBackAnimator.setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(CubicBezierInterpolator.DEFAULT));
+         swipeToDissmissBackAnimator.start();
+     }
+ 
+@@ -2518,7 +2518,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
+ 
+         openCloseAnimator.setStartDelay(40);
+         openCloseAnimator.setDuration(250);
+-        openCloseAnimator.setInterpolator(CubicBezierInterpolator.DEFAULT);
++        openCloseAnimator.setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(CubicBezierInterpolator.DEFAULT));
+         openCloseAnimator.start();
+ 
+         if (!doOnAnimationReadyRunnables.isEmpty()) {
+@@ -2673,7 +2673,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
+                 }
+             });
+             openCloseAnimator.setDuration(320);
+-            openCloseAnimator.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
++            openCloseAnimator.setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(CubicBezierInterpolator.EASE_OUT_QUINT));
+             openCloseAnimator.start();
+         }, 16);
+     }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/recyclerview/ChatListItemAnimator.java b/TMessagesProj/src/main/java/org/telegram/ui/recyclerview/ChatListItemAnimator.java
+index 35011bd4a0..0c93201fe3 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/recyclerview/ChatListItemAnimator.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/recyclerview/ChatListItemAnimator.java
+@@ -368,7 +368,7 @@ public class ChatListItemAnimator extends DefaultItemAnimator {
+             }
+         }
+         animation.translationY(0).setDuration(getMoveDuration())
+-                .setInterpolator(translationInterpolator)
++                .setInterpolator(desu.inugram.helpers.theme.SpringMotion.list(translationInterpolator))
+                 .setListener(new AnimatorListenerAdapter() {
+                     @Override
+                     public void onAnimationStart(Animator animator) {
+@@ -980,7 +980,7 @@ public class ChatListItemAnimator extends DefaultItemAnimator {
+         if (withThanos) {
+             animatorSet.setInterpolator(CubicBezierInterpolator.EASE_OUT);
+         } else if (translationInterpolator != null) {
+-            animatorSet.setInterpolator(translationInterpolator);
++            animatorSet.setInterpolator(desu.inugram.helpers.theme.SpringMotion.list(translationInterpolator));
+         }
+         animatorSet.setDuration((long) (getMoveDuration() * (withThanos ? 1.9f : 1f)));
+         animatorSet.addListener(new AnimatorListenerAdapter() {
+@@ -1520,10 +1520,11 @@ public class ChatListItemAnimator extends DefaultItemAnimator {
+ 
+         if (holder == greetingsSticker) {
+             animatorSet.setDuration(350);
+-            animatorSet.setInterpolator(new OvershootInterpolator());
++            animatorSet.setInterpolator(desu.inugram.helpers.theme.SpringMotion.spatial(new OvershootInterpolator()));
+         } else {
+             animatorSet.setStartDelay(currentDelay);
+             animatorSet.setDuration(DEFAULT_DURATION);
++            desu.inugram.helpers.theme.SpringMotion.applyTo(animatorSet);
+         }
+ 
+         animatorSet.addListener(new AnimatorListenerAdapter() {

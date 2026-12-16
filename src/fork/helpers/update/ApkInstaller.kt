@@ -33,6 +33,7 @@ import org.telegram.messenger.FileLoader
 import org.telegram.messenger.FileLog
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
+import org.telegram.messenger.SharedConfig
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.Utilities
 import org.telegram.messenger.XiaomiUtilities
@@ -44,7 +45,6 @@ import org.telegram.ui.Components.LayoutHelper
 import org.telegram.ui.Components.RLottieImageView
 import org.telegram.ui.LaunchActivity
 import java.io.File
-import java.io.IOException
 
 object ApkInstaller {
     private const val ACTION = "desu.inugram.helpers.update.ApkInstaller.STATUS"
@@ -59,12 +59,12 @@ object ApkInstaller {
     private var dialog: AlertDialog? = null
 
     fun installUpdate(activity: Activity, document: TLRPC.Document) {
-        if (hasBrokenPackageInstaller()) {
-            AndroidUtilities.openForView(document, false, activity)
+        val apk = FileLoader.getInstance(UserConfig.selectedAccount).getPathToAttach(document, true) ?: return
+        if (!apk.isFile || apk.length() == 0L || (document.size > 0 && apk.length() != document.size)) {
+            AlertsCreator.createSimpleAlert(activity, LocaleController.getString(R.string.ErrorOccurred)).show()
             return
         }
-        val apk = FileLoader.getInstance(UserConfig.selectedAccount).getPathToAttach(document, true) ?: return
-        if (!apk.exists()) {
+        if (hasBrokenPackageInstaller()) {
             AndroidUtilities.openForView(document, false, activity)
             return
         }
@@ -80,85 +80,68 @@ object ApkInstaller {
         }
 
         val progressBar = buildProgressBar(activity)
-        dialog = buildProgressDialog(activity, progressBar).also { it.show() }
+        val progressDialog = buildProgressDialog(activity, progressBar)
+        dialog = progressDialog
+        progressDialog.show()
 
         Utilities.globalQueue.postRunnable {
-            val receiver = registerStatusReceiver(activity) {
-                AndroidUtilities.runOnUIThread {
-                    dialog?.dismiss()
-                    dialog = null
+            val result = runCatching {
+                commitSession(activity, apk, progressBar) {
+                    if (dialog === progressDialog) dialog = null
+                    progressDialog.dismiss()
                 }
             }
-            val started = runCatching { commitSession(activity, apk) }
-            val sessionId = started.getOrElse { err ->
+            result.onFailure { err ->
                 FileLog.e(err)
                 AndroidUtilities.runOnUIThread {
-                    dialog?.dismiss()
+                    if (dialog !== progressDialog) return@runOnUIThread
                     dialog = null
-                    AlertsCreator.createSimpleAlert(
-                        activity,
-                        LocaleController.getString(R.string.ErrorOccurred) + "\n" + (err.localizedMessage ?: ""),
-                    ).show()
+                    progressDialog.dismiss()
+                    if (!activity.isFinishing && !activity.isDestroyed) {
+                        AlertsCreator.createSimpleAlert(
+                            activity,
+                            LocaleController.getString(R.string.ErrorOccurred) + "\n" + (err.localizedMessage ?: ""),
+                        ).show()
+                    }
                 }
-                runCatching { activity.unregisterReceiver(receiver) }
-                return@postRunnable
             }
-            registerProgressCallback(activity, sessionId, progressBar)
         }
     }
 
-    private fun registerProgressCallback(context: Context, sessionId: Int, progressBar: ProgressBar) {
+    private fun commitSession(activity: Activity, apk: File, progressBar: ProgressBar, onDone: Runnable) {
+        val size = apk.length()
+        require(apk.isFile && size > 0)
+        val context = activity.applicationContext
         val installer = context.packageManager.packageInstaller
-        runCatching {
-            installer.registerSessionCallback(
-                object : PackageInstaller.SessionCallback() {
-                    override fun onCreated(id: Int) = Unit
-                    override fun onBadgingChanged(id: Int) = Unit
-                    override fun onActiveChanged(id: Int, active: Boolean) = Unit
-
-                    override fun onProgressChanged(id: Int, progress: Float) {
-                        if (id != sessionId) return
-                        if (progressBar.isIndeterminate) progressBar.isIndeterminate = false
-                        progressBar.progress = (progress.coerceIn(0f, 1f) * progressBar.max).toInt()
-                    }
-
-                    override fun onFinished(id: Int, success: Boolean) {
-                        if (id != sessionId) return
-                        runCatching { installer.unregisterSessionCallback(this) }
-                    }
-                },
-                Handler(Looper.getMainLooper()),
-            )
-        }
-    }
-
-    @Throws(IOException::class)
-    private fun commitSession(activity: Activity, apk: File): Int {
-        val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
-        val intent = Intent(ACTION).setPackage(activity.packageName)
-        val pending = PendingIntent.getBroadcast(activity, 0, intent, flags)
-
-        val installer = activity.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
+        params.setAppPackageName(context.packageName)
+        params.setSize(size)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
         }
         val sessionId = installer.createSession(params)
-        installer.openSession(sessionId).use { session ->
-            session.openWrite(apk.name, 0, apk.length()).use { out ->
-                apk.inputStream().use { it.copyTo(out) }
+        val receiver = InstallReceiver(context, sessionId, progressBar, onDone)
+        var committed = false
+        try {
+            installer.openSession(sessionId).use { session ->
+                session.openWrite("base.apk", 0, size).use { out ->
+                    apk.inputStream().use { input -> check(input.copyTo(out) == size) }
+                    session.fsync(out)
+                }
+                val action = "$ACTION.$sessionId"
+                val intent = Intent(action).setPackage(context.packageName)
+                val mutable = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
+                val pending = PendingIntent.getBroadcast(context, sessionId, intent, PendingIntent.FLAG_UPDATE_CURRENT or mutable)
+                receiver.register(action)
+                session.commit(pending.intentSender)
+                committed = true
             }
-            session.commit(pending.intentSender)
+        } finally {
+            if (!committed) {
+                receiver.dispose()
+                runCatching { installer.abandonSession(sessionId) }
+            }
         }
-        return sessionId
-    }
-
-    private fun registerStatusReceiver(activity: Activity, onDone: Runnable): InstallReceiver {
-        val receiver = InstallReceiver(activity, ApplicationLoader.getApplicationId(), onDone)
-        ContextCompat.registerReceiver(
-            activity, receiver, IntentFilter(ACTION), ContextCompat.RECEIVER_NOT_EXPORTED,
-        )
-        return receiver
     }
 
     // entiny: fallback to Intent.ACTION_VIEW on MIUI because PackageInstaller.commit() broadcast never fires
@@ -243,20 +226,45 @@ object ApkInstaller {
 
     private class InstallReceiver(
         private val context: Context,
-        private val packageName: String,
+        private val sessionId: Int,
+        private val progressBar: ProgressBar,
         private val onDone: Runnable,
     ) : BroadcastReceiver() {
-        @Volatile
-        private var unregistered = false
+        private val pendingUpdate = SharedConfig.pendingAppUpdate
+        private val installer = context.packageManager.packageInstaller
+        private val handler = Handler(Looper.getMainLooper())
+        private val timeout = Runnable {
+            dispose()
+            onDone.run()
+            showInstallError(PackageInstaller.STATUS_FAILURE)
+        }
+        private val progress = object : PackageInstaller.SessionCallback() {
+            override fun onCreated(id: Int) = Unit
+            override fun onBadgingChanged(id: Int) = Unit
+            override fun onActiveChanged(id: Int, active: Boolean) = Unit
+            override fun onFinished(id: Int, success: Boolean) = Unit
+
+            override fun onProgressChanged(id: Int, value: Float) {
+                if (id != sessionId) return
+                progressBar.isIndeterminate = false
+                progressBar.progress = (value.coerceIn(0f, 1f) * progressBar.max).toInt()
+            }
+        }
+
+        fun register(action: String) {
+            ContextCompat.registerReceiver(context, this, IntentFilter(action), ContextCompat.RECEIVER_NOT_EXPORTED)
+            runCatching { installer.registerSessionCallback(progress, handler) }
+            handler.postDelayed(timeout, 5 * 60_000L)
+        }
+
+        fun dispose() {
+            handler.removeCallbacks(timeout)
+            runCatching { installer.unregisterSessionCallback(progress) }
+            runCatching { context.unregisterReceiver(this) }
+        }
 
         override fun onReceive(c: Context, i: Intent) {
-            if (Intent.ACTION_PACKAGE_ADDED == i.action) {
-                if (i.data?.schemeSpecificPart == packageName) {
-                    onDone.run()
-                    safeUnregister()
-                }
-                return
-            }
+            if (i.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, sessionId) != sessionId) return
             val status = i.getIntExtra(
                 PackageInstaller.EXTRA_STATUS,
                 PackageInstaller.STATUS_FAILURE_INVALID,
@@ -269,37 +277,20 @@ object ApkInstaller {
                         launcher.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     }.isSuccess
                 ) {
+                    handler.removeCallbacks(timeout)
+                    handler.postDelayed(timeout, 30 * 60_000L)
                     return
                 }
-                abandonSession(i.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, 0))
-                showInstallError(status)
+                runCatching { installer.abandonSession(sessionId) }
             }
-            if (isFailure(status)) {
-                abandonSession(i.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, 0))
-                showInstallError(status)
-            } else if (status == PackageInstaller.STATUS_SUCCESS) {
-                UpdateHelper.clearPending()
-            }
+            dispose()
             onDone.run()
-            safeUnregister()
-        }
-
-        private fun isFailure(status: Int) = when (status) {
-            PackageInstaller.STATUS_FAILURE,
-            PackageInstaller.STATUS_FAILURE_BLOCKED,
-            PackageInstaller.STATUS_FAILURE_CONFLICT,
-            PackageInstaller.STATUS_FAILURE_INCOMPATIBLE,
-            PackageInstaller.STATUS_FAILURE_INVALID,
-            PackageInstaller.STATUS_FAILURE_STORAGE -> true
-
-            else -> false
-        }
-
-        private fun abandonSession(sessionId: Int) {
-            if (sessionId <= 0) return
-            runCatching {
-                val pi = context.packageManager.packageInstaller
-                pi.getSessionInfo(sessionId)?.let { pi.abandonSession(it.sessionId) }
+            when (status) {
+                PackageInstaller.STATUS_SUCCESS -> {
+                    if (SharedConfig.pendingAppUpdate === pendingUpdate) UpdateHelper.clearPending()
+                }
+                PackageInstaller.STATUS_FAILURE_ABORTED -> Unit
+                else -> showInstallError(status)
             }
         }
 
@@ -312,12 +303,6 @@ object ApkInstaller {
                     )
                 }
             }
-        }
-
-        private fun safeUnregister() {
-            if (unregistered) return
-            unregistered = true
-            runCatching { context.unregisterReceiver(this) }
         }
     }
 

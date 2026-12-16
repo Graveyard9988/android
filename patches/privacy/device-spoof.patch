@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index 043073b757..88e8905e43 100644
+index 98d806be0f..ec71ba880b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -725,6 +725,11 @@ public class ConnectionsManager extends BaseController {
+@@ -721,6 +721,11 @@ public class ConnectionsManager extends BaseController {
      }
  
      public void init(int version, int layer, int apiId, String deviceModel, String systemVersion, String appVersion, String langCode, String systemLangCode, String configPath, String logPath, String regId, String cFingerprint, int timezoneOffset, long userId, boolean userPremium, boolean enablePushConnection) {
@@ -14,7 +14,7 @@ index 043073b757..88e8905e43 100644
          final SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE);
          final ProxySettings proxySettings = ProxySettings.fromSharedPreferences(preferences);
          if (preferences.getBoolean("proxy_enabled", false) && proxySettings.isValid()) {
-@@ -770,6 +775,7 @@ public class ConnectionsManager extends BaseController {
+@@ -766,6 +771,7 @@ public class ConnectionsManager extends BaseController {
          // Server config: the account's sessions run on the Rust MTProto engine (jni/tgnet/EngineHost.h).
          // Read at each account's first init, so a change takes effect after a restart.
          native_setRustEngine(currentAccount, isMtprotoEngineEnabled(currentAccount));

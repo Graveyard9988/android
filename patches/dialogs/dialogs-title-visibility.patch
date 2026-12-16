@@ -20,10 +20,10 @@ index 16c7ad8e55..820ec3d480 100644
              titleTextView[1] = titleTextView[0];
              titleTextView[0] = tmp;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 4c1af0f784..9fb6dd61b3 100644
+index db315d7110..bbf9d31ebf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -1699,6 +1699,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -1701,6 +1701,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              actionBar.setTranslationY(0);
          }
          final float inu_preSearchAlpha = containersAlpha;

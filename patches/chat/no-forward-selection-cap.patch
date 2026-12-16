@@ -13,7 +13,7 @@ index a3921304b9..086a9803a4 100644
          }
          if (selectedFiles.size() == 0) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index 669f84814a..843ddee391 100644
+index 617bd7ede9..5642841de4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 @@ -2218,9 +2218,6 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
@@ -26,7 +26,37 @@ index 669f84814a..843ddee391 100644
                          selectedFiles[loadIndex].put(messageObject.getId(), messageObject);
                          if (!messageObject.canDeleteMessage(false, null)) {
                              cantDeleteMessagesCount++;
-@@ -7811,9 +7808,6 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -6862,6 +6859,29 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+         }
+     }
+ 
++    public void inu_selectAllLoaded() {
++        final int type = mediaPages[0].selectedType;
++        if (!isActionModeShowed || type < 0 || type > TAB_GIF || sharedMediaData[type] == null) {
++            return;
++        }
++        for (MessageObject message : sharedMediaData[type].messages) {
++            final int loadIndex = message.getDialogId() == dialog_id ? 0 : 1;
++            if (message.getId() == 0 || selectedFiles[loadIndex].indexOfKey(message.getId()) >= 0) {
++                continue;
++            }
++            selectedFiles[loadIndex].put(message.getId(), message);
++            if (!message.canDeleteMessage(false, null)) {
++                cantDeleteMessagesCount++;
++            }
++        }
++        onActionModeSelectedUpdate(selectedFiles[0]);
++        setSelectedMessagesCount(selectedFiles[0].size() + selectedFiles[1].size(), true);
++        deleteItem.setVisibility(cantDeleteMessagesCount == 0 ? View.VISIBLE : View.GONE);
++        if (mediaPages[0].listView.getAdapter() != null) {
++            mediaPages[0].listView.getAdapter().notifyDataSetChanged();
++        }
++    }
++
+     private void updateRowsSelection(boolean animated) {
+         for (int i = 0; i < mediaPages.length; i++) {
+             int count = mediaPages[i].listView.getChildCount();
+@@ -7811,9 +7831,6 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                      cantDeleteMessagesCount--;
                  }
              } else {

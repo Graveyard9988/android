@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.DialogInterface
 import android.widget.Toast
 import desu.inugram.InuConfig
+import desu.inugram.InuHooks
 import org.telegram.messenger.AccountInstance
 import org.telegram.messenger.ChatObject
 import org.telegram.messenger.AndroidUtilities
@@ -38,8 +39,11 @@ object LiveGhostHelper {
     // entiny: keyed by the LivePlayer instance, so reopening a live story asks again
     private val storyDecisions: MutableMap<Any, Int> = Collections.synchronizedMap(WeakHashMap())
 
-    // entiny: chat id -> group call id where the server refused a channel join_as, so the retry goes straight to the fallback
-    private val rejectedJoinAs = ConcurrentHashMap<Long, Long>()
+    private val rejectedJoinAs = ConcurrentHashMap<Pair<Int, Long>, Long>()
+
+    internal fun resetSlot(account: Int) {
+        rejectedJoinAs.keys.filter { it.first == account }.forEach { rejectedJoinAs.remove(it) }
+    }
 
     // entiny: global toggle plus the per-chat Live override, see GhostHelper.shouldHideLive
     @JvmStatic
@@ -62,15 +66,35 @@ object LiveGhostHelper {
         if (!isActive(-chat.id)) return false
         val controller = accountInstance.messagesController
         val callId = controller.getGroupCall(chat.id, false)?.call?.id
-        val rejectedCall = rejectedJoinAs[chat.id]
+        val account = accountInstance.currentAccount
+        val generation = InuHooks.slotGeneration(account)
+        val key = account to chat.id
+        var cancelled = false
+        fun stillValid(): Boolean {
+            if (cancelled || activity.isFinishing || activity.isDestroyed ||
+                !InuHooks.isCurrentSlot(account, generation) || !isActive(-chat.id) ||
+                (fragment != null && fragment.currentAccount != account)) return false
+            val current = controller.getGroupCall(chat.id, false)?.call?.id
+            return callId == null || current == callId
+        }
+        val guarded = Utilities.Callback2<TLRPC.InputPeer, Boolean> { peer, few ->
+            if (stillValid()) {
+                cancelled = true
+                join.run(peer, few)
+            }
+        }
+        val rejectedCall = rejectedJoinAs[key]
         if (rejectedCall != null) {
             if (callId == null || callId == rejectedCall) {
-                resolveGroupCallJoin(activity, fragment, accountInstance, chat, hash, null, join, rejected = true)
+                resolveGroupCallJoin(activity, fragment, accountInstance, chat, hash, null, guarded, rejected = true)
                 return true
             }
-            rejectedJoinAs.remove(chat.id)
+            rejectedJoinAs.remove(key, rejectedCall)
         }
-        val inputChat = controller.getInputPeer(-chat.id) ?: return false
+        val inputChat = controller.getInputPeer(-chat.id) ?: run {
+            resolveGroupCallJoin(activity, fragment, accountInstance, chat, hash, null, guarded)
+            return true
+        }
         val progress = AlertDialog(activity, AlertDialog.ALERT_TYPE_SPINNER)
         val req = TL_phone.getGroupCallJoinAs().apply { peer = inputChat }
         val reqId = accountInstance.connectionsManager.sendRequest(req) { res, _ ->
@@ -80,15 +104,19 @@ object LiveGhostHelper {
                 } catch (e: Exception) {
                     FileLog.e(e)
                 }
+                if (!stillValid()) return@runOnUIThread
                 val peers = (res as? TL_phone.joinAsPeers)?.let {
                     controller.putChats(it.chats, false)
                     controller.putUsers(it.users, false)
                     it.peers
                 }
-                resolveGroupCallJoin(activity, fragment, accountInstance, chat, hash, peers, join)
+                resolveGroupCallJoin(activity, fragment, accountInstance, chat, hash, peers, guarded)
             }
         }
-        progress.setOnCancelListener { accountInstance.connectionsManager.cancelRequest(reqId, true) }
+        progress.setOnCancelListener {
+            cancelled = true
+            accountInstance.connectionsManager.cancelRequest(reqId, true)
+        }
         try {
             progress.showDelayed(500)
         } catch (_: Exception) {
@@ -169,18 +197,23 @@ object LiveGhostHelper {
         val selfId = UserConfig.getInstance(account).clientUserId
         if (peer is TLRPC.TL_inputPeerSelf || peer is TLRPC.TL_inputPeerUser && peer.user_id == selfId) return
         val callId = call?.call?.id ?: return
-        rejectedJoinAs[chat.id] = callId
-        retryAfterRejection(account, chat, hash, 5)
+        rejectedJoinAs[account to chat.id] = callId
+        retryAfterRejection(account, chat, hash, 5, InuHooks.slotGeneration(account), callId)
     }
 
-    private fun retryAfterRejection(account: Int, chat: TLRPC.Chat, hash: String?, attempts: Int) {
+    private fun retryAfterRejection(account: Int, chat: TLRPC.Chat, hash: String?, attempts: Int, generation: Long, callId: Long) {
         AndroidUtilities.runOnUIThread({
+            if (!InuHooks.isCurrentSlot(account, generation) || !isActive(-chat.id) ||
+                rejectedJoinAs[account to chat.id] != callId) return@runOnUIThread
+            val current = AccountInstance.getInstance(account).messagesController.getGroupCall(chat.id, false)?.call?.id
+            if (current != null && current != callId) return@runOnUIThread
             // entiny: the old service has to finish tearing down before VoIPHelper accepts a new call
             if (VoIPService.getSharedInstance() != null) {
-                if (attempts > 1) retryAfterRejection(account, chat, hash, attempts - 1)
+                if (attempts > 1) retryAfterRejection(account, chat, hash, attempts - 1, generation, callId)
                 return@runOnUIThread
             }
             val fragment = LaunchActivity.getSafeLastFragment() ?: return@runOnUIThread
+            if (fragment.currentAccount != account) return@runOnUIThread
             val activity = fragment.parentActivity ?: return@runOnUIThread
             VoIPHelper.startCall(chat, null, hash, false, true, activity, fragment, AccountInstance.getInstance(account))
         }, 400)

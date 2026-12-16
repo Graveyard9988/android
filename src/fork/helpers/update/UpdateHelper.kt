@@ -92,6 +92,7 @@ object UpdateHelper {
     @Volatile
     private var pendingSourceMessage: TLRPC.Message? = null
 
+    private var downloadGeneration = 0L
     @Volatile var isPendingStart: Boolean = false
         private set
 
@@ -160,6 +161,10 @@ object UpdateHelper {
         val update = SharedConfig.pendingAppUpdate ?: return
         val doc = update.document ?: return
 
+        if (isPendingStart || isDownloading()) return
+        downloadGeneration++
+        val generation = downloadGeneration
+        lastProgress = 0f
         downloadAccount = account
         isPendingStart = true
         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.appUpdateLoading)
@@ -172,13 +177,13 @@ object UpdateHelper {
 
         val messageId = update.id
         if (messageId <= 0) {
-            refreshPendingAndStart(account)
+            refreshPendingAndStart(account, generation)
             return
         }
         val mc = MessagesController.getInstance(account)
         mc.userNameResolver.resolve(USERNAME) { peerId ->
             AndroidUtilities.runOnUIThread {
-                if (!isPendingStart) return@runOnUIThread
+                if (!isPendingStart || generation != downloadGeneration) return@runOnUIThread
                 if (isInvalidPeer(peerId)) {
                     stopPendingStart()
                     return@runOnUIThread
@@ -190,12 +195,12 @@ object UpdateHelper {
                 }
                 ConnectionsManager.getInstance(account).sendRequest(req) { resp, _ ->
                     AndroidUtilities.runOnUIThread {
-                        if (!isPendingStart) return@runOnUIThread
+                        if (!isPendingStart || generation != downloadGeneration) return@runOnUIThread
                         val msg = (resp as? TLRPC.messages_Messages)?.messages
                             ?.firstOrNull { it.id == messageId }
                         if (msg != null && msg.rich_message?.part == true && extractApkInfo(msg) == null) {
                             loadRichMessage(account, messageId) { full ->
-                                if (isPendingStart) beginRefreshedLoad(account, doc, messageId, full ?: msg)
+                                if (isPendingStart && generation == downloadGeneration) beginRefreshedLoad(account, doc, messageId, full ?: msg)
                             }
                         } else {
                             beginRefreshedLoad(account, doc, messageId, msg)
@@ -207,8 +212,15 @@ object UpdateHelper {
     }
 
     private fun beginRefreshedLoad(account: Int, doc: TLRPC.Document, messageId: Int, msg: TLRPC.Message?) {
+        if (SharedConfig.pendingAppUpdate?.document?.id != doc.id) {
+            stopPendingStart()
+            return
+        }
         val freshDoc = msg?.let { extractApkInfo(it)?.document }
-        if (msg == null || freshDoc == null) {
+        if (freshDoc != null && freshDoc.id != doc.id) {
+            stopPendingStart()
+            check(manual = true, callback = null)
+        } else if (msg == null || freshDoc == null) {
             beginLoad(account, doc, sourceMessageParent(messageId))
         } else {
             pendingSourceMessage = msg
@@ -228,11 +240,12 @@ object UpdateHelper {
         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.appUpdateLoading)
     }
 
-    private fun refreshPendingAndStart(account: Int) {
-        check {
+    private fun refreshPendingAndStart(account: Int, generation: Long) {
+        check(manual = true) {
             AndroidUtilities.runOnUIThread {
-                if (!isPendingStart) return@runOnUIThread
+                if (!isPendingStart || generation != downloadGeneration) return@runOnUIThread
                 if ((SharedConfig.pendingAppUpdate?.id ?: 0) > 0) {
+                    isPendingStart = false
                     startDownload(account)
                 } else {
                     stopPendingStart()
@@ -278,7 +291,7 @@ object UpdateHelper {
         val doc = SharedConfig.pendingAppUpdate?.document ?: return null
         if (isDownloading()) return null
         val file = FileLoader.getInstance(UserConfig.selectedAccount).getPathToAttach(doc, true)
-        return file?.takeIf { it.exists() }
+        return file?.takeIf { it.isFile && it.length() > 0 && (doc.size <= 0 || it.length() == doc.size) }
     }
 
     fun check(callback: ((CheckResult) -> Unit)?) = check(manual = false, callback = callback)
@@ -296,11 +309,11 @@ object UpdateHelper {
         if (BuildConfig.INU_BUILD_TYPE == "debug") { callback?.invoke(CheckResult.UpToDate); return }
         val now = System.currentTimeMillis()
         // entiny: back off after a failed resolve so offline/censored networks don't retry per message
-        if (now - lastResolveFailureMs < RESOLVE_BACKOFF_MS) {
+        if (!manual && now - lastResolveFailureMs in 0L until RESOLVE_BACKOFF_MS) {
             callback?.invoke(CheckResult.Error("resolve backoff"))
             return
         }
-        if (inflight && now - inflightSince < INFLIGHT_TIMEOUT_MS) {
+        if (inflight && now - inflightSince in 0L until INFLIGHT_TIMEOUT_MS) {
             if (callback != null) {
                 synchronized(queuedCallbacks) { queuedCallbacks.add(callback) }
             }
@@ -549,8 +562,11 @@ object UpdateHelper {
     }
 
     private fun publishLiveUpdate(msg: TLRPC.Message, info: ApkInfo, currentVerCode: Int, isBeta: Boolean) {
+        val pendingCode = SharedConfig.pendingAppUpdate?.version?.toIntOrNull() ?: 0
+        if (info.verCode < pendingCode && (!pendingIsBeta || InuConfig.UPDATES_INCLUDE_BETA.value)) return
         val updateObj = applyUpdate(msg, info, currentVerCode, isBeta)
         withChangelog(msg, info, updateObj, isBeta) {
+            if (SharedConfig.pendingAppUpdate !== updateObj) return@withChangelog
             revealPendingUpdate()
             InuConfig.UPDATE_LAST_CHECK_MS.value = System.currentTimeMillis()
         }
@@ -629,7 +645,7 @@ object UpdateHelper {
         Utilities.globalQueue.postRunnable {
             val fetchedText = runCatching { ReleaseNotes.fetchForUpdate(info.appVerName, info.verCode) }.getOrNull()
             AndroidUtilities.runOnUIThread {
-                if (!fetchedText.isNullOrEmpty()) {
+                if (SharedConfig.pendingAppUpdate === updateObj && !fetchedText.isNullOrEmpty()) {
                     updateObj.text = fetchedText
                     updateObj.entities = ArrayList()
                     SharedConfig.saveConfig()
@@ -727,11 +743,11 @@ object UpdateHelper {
         if (result is CheckResult.UpToDate || result is CheckResult.Updated) {
             InuConfig.UPDATE_LAST_CHECK_MS.value = System.currentTimeMillis()
         }
-        callback?.invoke(result)
         val queued = synchronized(queuedCallbacks) {
             if (queuedCallbacks.isEmpty()) null
             else ArrayList(queuedCallbacks).also { queuedCallbacks.clear() }
         }
+        callback?.invoke(result)
         queued?.forEach { it.invoke(result) }
     }
 

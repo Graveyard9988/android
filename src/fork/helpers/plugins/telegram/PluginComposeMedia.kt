@@ -186,21 +186,12 @@ internal object PluginComposeMedia {
 
     fun isSameJson(a: Any?, b: Any?): Boolean = when {
         a is JSONObject && b is JSONObject -> {
-            if (a.length() != b.length()) return false
-            val keys = a.keys()
-            while (keys.hasNext()) {
-                val key = keys.next()
-                if (!b.has(key) || !isSameJson(a.get(key), b.get(key))) return false
+            a.length() == b.length() && a.keys().asSequence().all { key ->
+                b.has(key) && isSameJson(a.get(key), b.get(key))
             }
-            true
         }
         a is JSONArray && b is JSONArray -> {
-            val len = a.length()
-            if (len != b.length()) return false
-            for (i in 0 until len) {
-                if (!isSameJson(a.get(i), b.get(i))) return false
-            }
-            true
+            a.length() == b.length() && (0 until a.length()).all { isSameJson(a.get(it), b.get(it)) }
         }
         a is Number && b is Number -> a.toDouble() == b.toDouble()
         else -> (a ?: JSONObject.NULL) == (b ?: JSONObject.NULL)

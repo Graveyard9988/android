@@ -13,7 +13,7 @@ object BotAccountHelper {
 
     private val tick = object : Runnable {
         override fun run() {
-            if (!anyBot()) {
+            if (ApplicationLoader.mainInterfacePaused || !anyBot()) {
                 polling = false
                 return
             }

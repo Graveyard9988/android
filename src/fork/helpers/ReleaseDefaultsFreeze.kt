@@ -3,6 +3,7 @@ package desu.inugram.helpers
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
+import androidx.core.content.ContextCompat
 import desu.inugram.InuConfig
 import desu.inugram.helpers.archive.ArchiveMediaHelper
 import java.io.File
@@ -83,7 +84,7 @@ object ReleaseDefaultsFreeze {
     }
 
     private fun hasAuxiliaryForkPrefs(context: Context): Boolean {
-        val dir = context.dataDir?.let { File(it, "shared_prefs") } ?: return false
+        val dir = File(ContextCompat.getDataDir(context) ?: return false, "shared_prefs")
         return FORK_PREFS_FILES.any { File(dir, it).exists() }
     }
 }

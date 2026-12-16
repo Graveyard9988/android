@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index 843ddee391..c7c8a3c398 100644
+index 5642841de4..cc698549b4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-@@ -11043,6 +11043,15 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -11066,6 +11066,15 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
  
          public ChatUsersAdapter(Context context) {
              mContext = context;
@@ -19,7 +19,7 @@ index 843ddee391..c7c8a3c398 100644
  
          @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index dde964515b..4b01ff04b9 100644
+index 4dfa295085..6555c2a9a4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 @@ -4993,10 +4993,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.

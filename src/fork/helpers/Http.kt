@@ -1,5 +1,6 @@
 package desu.inugram.helpers
 
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -14,12 +15,14 @@ internal object Http {
         body: ByteArray? = null,
         connectTimeout: Int,
         readTimeout: Int,
-        maxChars: Int = 0,
+        maxChars: Int = Int.MAX_VALUE,
         followRedirects: Boolean = true,
     ): Response {
         val conn = URL(url).openConnection() as HttpURLConnection
         try {
-            if (!followRedirects) conn.instanceFollowRedirects = false
+            if (!followRedirects || headers.keys.any { it.equals("x-goog-api-key", true) || it.equals("Authorization", true) }) {
+                conn.instanceFollowRedirects = false
+            }
             conn.requestMethod = method
             conn.connectTimeout = connectTimeout
             conn.readTimeout = readTimeout
@@ -27,23 +30,21 @@ internal object Http {
             for ((name, value) in headers) conn.setRequestProperty(name, value)
             if (body != null) conn.outputStream.use { it.write(body) }
             val code = conn.responseCode
-            val stream = if (code in 200..299) conn.inputStream else conn.errorStream
-            // entiny: maxChars > 0 stops reading one char past the limit, so a huge body is never held in memory whole
-            val text = stream?.bufferedReader()?.use { if (maxChars > 0) readLimited(it, maxChars) else it.readText() } ?: ""
+            val text = (if (code in 200..299) conn.inputStream else conn.errorStream)
+                ?.bufferedReader()?.use { reader ->
+                    val out = StringBuilder()
+                    val buffer = CharArray(8192)
+                    while (true) {
+                        val n = reader.read(buffer)
+                        if (n < 0) break
+                        if (n > maxChars - out.length) throw IOException("Provider response too large")
+                        out.append(buffer, 0, n)
+                    }
+                    out.toString()
+                } ?: ""
             return Response(code, text)
         } finally {
             conn.disconnect()
         }
-    }
-
-    private fun readLimited(reader: java.io.Reader, limit: Int): String {
-        val out = StringBuilder()
-        val buffer = CharArray(8192)
-        while (out.length <= limit) {
-            val read = reader.read(buffer, 0, minOf(buffer.size, limit + 1 - out.length))
-            if (read < 0) break
-            out.append(buffer, 0, read)
-        }
-        return out.toString()
     }
 }

@@ -6,9 +6,9 @@ import android.graphics.Point
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.location.Location
-import android.text.Html
 import android.widget.FrameLayout
 import androidx.core.content.ContextCompat
+import androidx.core.text.HtmlCompat
 import androidx.core.util.Consumer
 import desu.inugram.helpers.maps.LocationProvider
 import desu.inugram.helpers.maps.createLocationProvider
@@ -208,7 +208,7 @@ internal class OsmIMap(
 
             else -> normalTileSource to normalAttribution()
         }
-        viewWrapper.attribution.text = Html.fromHtml(attr, Html.FROM_HTML_MODE_LEGACY)
+        viewWrapper.attribution.text = HtmlCompat.fromHtml(attr, HtmlCompat.FROM_HTML_MODE_LEGACY)
         mapView.setTileSource(source)
         mapView.invalidate()
     }

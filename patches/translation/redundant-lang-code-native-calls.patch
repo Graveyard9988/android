@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
-index 11585efc62..52e8db8b71 100644
+index dbabe4881f..df13bf3549 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
-@@ -3616,9 +3616,7 @@ public class LocaleController {
+@@ -3610,9 +3610,7 @@ public class LocaleController {
                      }), ConnectionsManager.RequestFlagWithoutLogin);
                      request.token = requestId;
                  } else {

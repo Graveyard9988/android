@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-index b13bb88980..cce7e7c3ff 100644
+index cb15b32494..90eba45652 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-@@ -4327,7 +4327,7 @@ public class AndroidUtilities {
+@@ -4321,7 +4321,7 @@ public class AndroidUtilities {
              f = new File(message.messageOwner.attachPath);
          }
          if (f == null || f != null && !f.exists()) {
@@ -206,7 +206,7 @@ index d979d2ba0b..09fa8edf72 100644
  
          itemAnimator = new DefaultItemAnimator();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index bd890cb2e8..421d38906a 100644
+index faa0e6fb36..65eaf09049 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 @@ -4818,7 +4818,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat

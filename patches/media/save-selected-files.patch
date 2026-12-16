@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 5473901cde..ffee95f396 100644
+index 2bffeca3b1..c9617a40f0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 @@ -6412,7 +6412,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
@@ -46,7 +46,7 @@ index 36b9d6c7ad..d979d2ba0b 100644
              if (parent == null || parent.getParentActivity() == null) {
                  return;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index a6fe47852f..f426992f38 100644
+index 626240f640..5b636035db 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 @@ -1604,6 +1604,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
@@ -80,10 +80,10 @@ index a6fe47852f..f426992f38 100644
              if (isAnyStoryPageType(getSelectedTab()) || getSelectedTab() == TAB_BOT_PREVIEWS) {
                  if (selectedFiles[0] != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 5c740f7723..6d6bfdef76 100644
+index 3ee2602e1b..3c1b4b630b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3962,7 +3962,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3963,7 +3963,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
              @Override
              public void onItemClick(int id) {

@@ -57,6 +57,7 @@ import java.util.concurrent.atomic.AtomicLongArray
 import android.widget.Toast
 import desu.inugram.helpers.archive.ArchiveCache
 import desu.inugram.helpers.archive.ArchiveMediaHelper
+import desu.inugram.helpers.archive.BurnHelper
 import desu.inugram.helpers.archive.KeptMedia
 import desu.inugram.helpers.chat.BlockedMessagesHelper
 import desu.inugram.helpers.feed.FeedController
@@ -182,7 +183,10 @@ object InuHooks {
 
     private val slotObserver = NotificationCenter.NotificationCenterDelegate { id, account, _ ->
         when (id) {
-            NotificationCenter.appDidLogout -> invalidateSlot(account)
+            NotificationCenter.appDidLogout -> {
+                invalidateSlot(account)
+                BurnHelper.clearAccount(account)
+            }
             NotificationCenter.onDatabaseReset -> {
                 invalidateSlot(account)
                 reloadSlot(account)
@@ -405,6 +409,7 @@ object InuHooks {
     @JvmStatic
     fun onAuthSuccess(account: Int) {
         invalidateSlot(account)
+        BurnHelper.clearAccount(account)
         PasscodeHelper.removeForAccount(account)
         desu.inugram.helpers.accounts.BotAccountHelper.ensurePolling()
     }

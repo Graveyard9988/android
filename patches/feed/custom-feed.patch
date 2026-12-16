@@ -80,17 +80,17 @@ index cad9b08a76..0a95be3832 100644
                      state.step();
                      state.dispose();
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index dafd65140d..21ac1748b7 100644
+index dafd65140d..766a92f6df 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -462,6 +462,7 @@ public class ConnectionsManager extends BaseController {
-         if (desu.inugram.helpers.security.GhostHelper.processSendRequest(object, currentAccount, onComplete, onCompleteTimestamp)) {
+@@ -459,6 +459,7 @@ public class ConnectionsManager extends BaseController {
+         if (desu.inugram.helpers.ai.AiComposeHelper.maybeCompose(currentAccount, requestToken, object, onComplete, onCompleteTimestamp)) {
              return;
          }
 +        desu.inugram.helpers.feed.FeedRequestNormalizer.normalize(currentAccount, object);
-         try {
-             NativeByteBuffer buffer = new NativeByteBuffer(object.getObjectSize());
-             object.serializeToStream(buffer);
+         if (desu.inugram.helpers.security.GhostHelper.processSendRequest(object, currentAccount, onComplete, onCompleteTimestamp)) {
+             return;
+         }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/MessagesSearchAdapter.java b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/MessagesSearchAdapter.java
 index 5754e067dd..259b82c203 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/MessagesSearchAdapter.java
@@ -146,7 +146,7 @@ index 47c34bb34c..c2d9141f76 100644
              !pinnedTop && drawName && isChat && (!currentMessageObject.isOutOwner() || currentMessageObject.isSupergroup() && currentMessageObject.isFromGroup() || currentMessageObject.isRepostPreview) ||
              currentMessageObject.isImportedForward() && currentMessageObject.messageOwner.fwd_from.from_id == null
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index c8a49ed3bb..054952d1e2 100644
+index c8a49ed3bb..5be55bc948 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -548,7 +548,7 @@ public class ChatActivity extends BaseFragment implements
@@ -1215,7 +1215,7 @@ index c8a49ed3bb..054952d1e2 100644
              HashtagSearchController.getInstance(currentAccount).jumpToMessage(classGuid, hashtagSearchSelectedIndex + (searchUp ? 1 : -1), searchType);
          } else {
              getMediaDataController().searchMessagesInChat(null, dialog_id, mergeDialogId, classGuid, searchUp ? (reversed ? 2 : 1) : (reversed ? 1 : 2), threadMessageId, searchingUserMessages, searchingChatMessages, searchingReaction);
-@@ -50182,6 +50417,38 @@ public class ChatActivity extends BaseFragment implements
+@@ -50182,6 +50417,35 @@ public class ChatActivity extends BaseFragment implements
          return topicsTabs != null ? topicsTabs.getTabsVisibleSpaceWithPadding(position, dp(NonIslandHelper.chatElements() ? 0 : 7)) : 0;
      }
  
@@ -1236,9 +1236,6 @@ index c8a49ed3bb..054952d1e2 100644
 +    public void setParentGlass(@Nullable RectF position, @Nullable Runnable onCaptured) {
 +        getGlassEngine().setExternalCapturePosition(position);
 +        inu_parentGlassCaptured = onCaptured;
-+        if (contentView != null && chatListView != null && contentView.getWidth() > 0 && contentView.getHeight() > 0) {
-+            invalidateBlurCaptures(GlassEngine.FLAG_INVALIDATED_POSITIONS);
-+        }
 +    }
 +
 +    @Nullable
@@ -1254,7 +1251,7 @@ index c8a49ed3bb..054952d1e2 100644
      private void invalidateBlurCaptures(int flags) {
          if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || scrollableViewNoiseSuppressor == null) {
              return;
-@@ -50195,6 +50462,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -50195,6 +50459,9 @@ public class ChatActivity extends BaseFragment implements
          }
  
          scrollableViewNoiseSuppressor.invalidateResultRenderNodes(contentView.mDrawList, contentView.getWidth(), contentView.getHeight());
@@ -1320,7 +1317,7 @@ index 9f76326243..0ca3686954 100644
  
              addView(button, LayoutHelper.createFrame(size, size + 8, gravity));
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index c7dfb13228..4cd313ea15 100644
+index c7dfb13228..e0d16d81a0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 @@ -554,6 +554,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
@@ -1351,7 +1348,7 @@ index c7dfb13228..4cd313ea15 100644
          } else if (index == inu_INDEX_PLUGINS) {
              return MainTabsHelper.createPluginsTab();
          } else if (index == INDEX_PROFILE) {
-@@ -983,6 +988,23 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -983,6 +988,20 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          return null;
      }
  
@@ -1361,10 +1358,7 @@ index c7dfb13228..4cd313ea15 100644
 +        if (feedPos >= 0) {
 +            final FragmentState feedState = fragmentsArr.get(feedPos);
 +            if (feedState != null && (feedState.fragment instanceof NewsActivity) == desu.inugram.helpers.feed.FeedHelper.isCustomFeed()) {
-+                if (feedState.isResumed) {
-+                    feedState.fragment.onPause();
-+                    feedState.isResumed = false;
-+                }
++                feedState.setVisibility(0f, 0f, false, false);
 +                feedState.fragment.onFragmentDestroy();
 +                fragmentsArr.remove(feedPos);
 +            }

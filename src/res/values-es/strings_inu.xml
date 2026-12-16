@@ -29,6 +29,9 @@
     <string name="InuAiChatTitle">IA</string>
     <string name="InuAiEditorButtonInfo">Muestra acciones de IA junto al campo de mensaje para reescribir, continuar, resumir y corregir texto.</string>
     <string name="InuAiEditorButtonSetupInfo">Añade primero una clave API en Servicios de IA; este botón funciona mientras redactas.</string>
+    <string name="InuAiEditorQuota">Cuota agotada (HTTP %1$s)</string>
+    <string name="InuAiEditorDenied">Acceso denegado (HTTP %1$s)</string>
+    <string name="InuAiEditorEndpoint">Error del servicio (HTTP %1$s)</string>
     <string name="InuAiEditorTitle">Editor de IA</string>
     <string name="InuAiEndpointUrl">URL del endpoint</string>
     <string name="InuAiFeatureProvider">Proveedor</string>
@@ -1282,6 +1285,7 @@ Toca para personalizar…</string>
     <string name="InuLogsPrivacyTitle">¿Activar el modo de depuración?</string>
     <string name="InuLogsRedact">Ocultar datos sensibles</string>
     <string name="InuLogsRedactInfo">Reemplaza números de teléfono, ID, tokens, IP y nombres de usuario en los registros por marcadores estables a medida que se escriben</string>
+    <string name="InuLogsGcFinished">Se ha liberado la memoria sin usar</string>
     <string name="InuLogsRunGc">Ejecutar el recolector de basura</string>
     <string name="InuLogsShare">Compartir registros</string>
     <string name="InuLogsShareCurrent">Registro actual (.txt)</string>
@@ -2019,6 +2023,8 @@ Aunque los concedas, un plugin todavía puede:</string>
     <string name="InuPresenceKeepLog">Conservar registro</string>
     <string name="InuPresenceLogEmpty">Aún no hay cambios de estado registrados.</string>
     <string name="InuPresenceLogEntries">%1$d registros</string>
+    <string name="InuPresenceNowOnline">%1$s está en línea [%2$s]</string>
+    <string name="InuPresenceNowOffline">%1$s está sin conexión [%2$s]</string>
     <string name="InuPresenceLoggerNotify">Notificaciones de presencia</string>
     <string name="InuPresenceLoggerNotifyInfo">Aviso emergente cuando un contacto vigilado se conecta o desconecta, solo con la app abierta; los cambios siempre se registran localmente.</string>
     <string name="InuPresenceLogsTtl">Limpiar automáticamente los registros de presencia</string>
@@ -2041,6 +2047,7 @@ Aunque los concedas, un plugin todavía puede:</string>
     <string name="InuProfileId">ID</string>
     <string name="InuProfileIdCopied">ID copiado al portapapeles</string>
     <string name="InuProfileIdMode">Mostrar ID en el perfil</string>
+    <string name="InuProfileCacheCleared">Se ha borrado la caché del perfil. Cierra el perfil y vuelve a abrirlo.</string>
     <string name="InuProfileIdModeBotApi">ID de la API de bots</string>
     <string name="InuProfileIdModeOff">Desactivado</string>
     <string name="InuProfileIdModeTelegram">ID de Telegram</string>
@@ -2625,8 +2632,8 @@ Aunque los concedas, un plugin todavía puede:</string>
     <string name="InuPluginsErrorAndroidVersion">Los complementos requieren Android 8 o posterior</string>
     <string name="InuReplySwipeBothWays">Responder deslizando hacia cualquier lado</string>
     <string name="InuReplySwipeBothWaysInfo">Deslizar un mensaje a la derecha responde en lugar de volver. Para salir del chat, desliza la cabecera o usa el gesto del sistema.</string>
-    <string name="InuForwardPro">Forward Pro</string>
-    <string name="InuForwardProEnabled">Activar Forward Pro</string>
+    <string name="InuForwardPro">Reenvío avanzado</string>
+    <string name="InuForwardProEnabled">Activar el reenvío avanzado</string>
     <string name="InuForwardProEntryPoints">Botones de reenvío</string>
     <string name="InuForwardProMenu">Menú del mensaje</string>
     <string name="InuForwardProSelectionBottom">Barra inferior de selección</string>

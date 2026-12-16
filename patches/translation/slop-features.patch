@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index fb66881075..aad2d168b2 100644
+index 167beb9a66..a6a32b7674 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -22984,6 +22984,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -22964,6 +22964,7 @@ public class MessagesController extends BaseController implements NotificationCe
  
      /** The speech_to_text app config: on-device speech recognition offered to this user. */
      public boolean speechToTextAllowed() {

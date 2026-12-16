@@ -544,6 +544,7 @@ class FormattingPopup private constructor(private val edit: EditTextCaption) {
         private val content = GradientDrawable().apply { setColor(Color.TRANSPARENT) }
         private var current: Boolean? = null
         private var currentTint = itemColor
+        private var currentBg = Color.TRANSPARENT
         private var anim: ValueAnimator? = null
         private val argb = ArgbEvaluator()
 
@@ -560,7 +561,7 @@ class FormattingPopup private constructor(private val edit: EditTextCaption) {
         fun refresh(force: Boolean = false) {
             val active = isActive()
             if (!force && active == current) return
-            val fromBg = (content.color?.defaultColor) ?: Color.TRANSPARENT
+            val fromBg = currentBg
             val toBg = if (active) activeBg else Color.TRANSPARENT
             val fromTint = currentTint
             val toTint = if (active) accentColor else itemColor
@@ -570,7 +571,8 @@ class FormattingPopup private constructor(private val edit: EditTextCaption) {
                 duration = 180
                 addUpdateListener {
                     val t = it.animatedValue as Float
-                    content.setColor(argb.evaluate(t, fromBg, toBg) as Int)
+                    currentBg = argb.evaluate(t, fromBg, toBg) as Int
+                    content.setColor(currentBg)
                     applyTint(argb.evaluate(t, fromTint, toTint) as Int)
                 }
                 start()

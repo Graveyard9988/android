@@ -188,6 +188,8 @@ class TranslateProviderSettingsActivity : SettingsPageActivity() {
             return
         }
         AiModelsHelper.detectEndpoint(url, key) { result ->
+            if (parentActivity == null || InuConfig.TRANSLATE_LLM_URL.value.trim() != url ||
+                InuConfig.TRANSLATE_LLM_KEY.value.trim() != key) return@detectEndpoint
             result.onSuccess { base ->
                 InuConfig.TRANSLATE_LLM_URL.value = base
                 listView?.adapter?.update(true)
@@ -208,6 +210,8 @@ class TranslateProviderSettingsActivity : SettingsPageActivity() {
             return
         }
         AiModelsHelper.fetchOpenAiCompatModels(url, key) { result ->
+            if (parentActivity == null || AiComposeHelper.normalizeBase(InuConfig.TRANSLATE_LLM_URL.value) != url ||
+                InuConfig.TRANSLATE_LLM_KEY.value.trim() != key) return@fetchOpenAiCompatModels
             val models = result.getOrNull().orEmpty()
             if (models.isEmpty()) {
                 BulletinFactory.of(this).createErrorBulletin(result.exceptionOrNull()?.message ?: LocaleController.getString(R.string.InuAiTranscribeFetchModelsFailed)).show()

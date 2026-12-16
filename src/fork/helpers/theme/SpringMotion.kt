@@ -59,20 +59,17 @@ object SpringMotion {
     fun spatial(fallback: Interpolator): Interpolator = if (enabled()) SPATIAL else fallback
 
     @JvmStatic
-    fun useShared(fallback: TimeInterpolator?): Boolean {
-        if (!enabled()) return false
+    fun shared(fallback: TimeInterpolator?): TimeInterpolator? {
+        if (!enabled()) return fallback
         return when (fallback) {
             is DecelerateInterpolator, is AccelerateDecelerateInterpolator, is AccelerateInterpolator,
             is FastOutSlowInInterpolator, CubicBezierInterpolator.DEFAULT, CubicBezierInterpolator.EASE_OUT,
             CubicBezierInterpolator.EASE_OUT_QUINT, CubicBezierInterpolator.EASE_IN, CubicBezierInterpolator.EASE_BOTH,
             CubicBezierInterpolator.Emphasized, CubicBezierInterpolator.EmphasizedAccelerate,
-            CubicBezierInterpolator.EmphasizedDecelerate, CubicBezierInterpolator.StandardDecelerate -> true
-            else -> false
+            CubicBezierInterpolator.EmphasizedDecelerate, CubicBezierInterpolator.StandardDecelerate -> CURVE
+            else -> fallback
         }
     }
-
-    @JvmStatic
-    fun shared(fallback: TimeInterpolator?): TimeInterpolator? = if (useShared(fallback)) CURVE else fallback
 
     @JvmStatic
     fun list(fallback: TimeInterpolator?): TimeInterpolator? = when (fallback) {
@@ -83,5 +80,10 @@ object SpringMotion {
     @JvmStatic
     fun applyTo(animator: Animator) {
         if (enabled()) animator.interpolator = CURVE
+    }
+
+    @JvmStatic
+    fun applyMenuTo(animator: Animator) {
+        if (menuEnabled()) animator.interpolator = CURVE
     }
 }

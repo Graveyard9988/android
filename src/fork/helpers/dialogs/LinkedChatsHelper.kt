@@ -403,15 +403,19 @@ object LinkedChatsHelper {
         private val accounts = getOtherAccounts(fragment.currentAccount)
 
         private fun hasLinks(source: Int): Boolean {
+            if (!InuConfig.LINKED_CHATS.value || links.isEmpty()) return false
+            val hostUserId = UserConfig.getInstance(fragment.currentAccount).clientUserId
             val sourceUserId = UserConfig.getInstance(source).clientUserId
-            return InuConfig.LINKED_CHATS.value && getLinks(fragment.currentAccount).any { it.sourceUserId == sourceUserId }
+            return links.any { it.hostUserId == hostUserId && it.sourceUserId == sourceUserId }
         }
 
         // a partial resume wakes the paused connection for about 10 seconds without marking the account online
         private val keepAwake = object : Runnable {
             override fun run() {
                 if (!ApplicationLoader.mainInterfacePaused) {
-                    accounts.filter(::hasLinks).forEach { ConnectionsManager.getInstance(it).resumeNetworkMaybe() }
+                    for (account in accounts) {
+                        if (hasLinks(account)) ConnectionsManager.getInstance(account).resumeNetworkMaybe()
+                    }
                 }
                 AndroidUtilities.runOnUIThread(this, 8000)
             }

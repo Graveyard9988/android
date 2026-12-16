@@ -574,7 +574,7 @@ object ProfileHelper {
             }.onFailure { FileLog.e(it) }
         }
 
-        Toast.makeText(ApplicationLoader.applicationContext, "Profile cache cleared — close & reopen profile", Toast.LENGTH_LONG).show()
+        Toast.makeText(ApplicationLoader.applicationContext, LocaleController.getString(R.string.InuProfileCacheCleared), Toast.LENGTH_LONG).show()
     }
 
     @JvmStatic

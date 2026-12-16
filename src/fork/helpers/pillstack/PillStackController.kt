@@ -1,6 +1,7 @@
 package desu.inugram.helpers.pillstack
 
 import android.content.SharedPreferences
+import android.os.Build
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.Gravity
@@ -39,6 +40,20 @@ class PillStackController(
     private val screenProbe = object : View(searchField.context) {
         override fun onVisibilityAggregated(isVisible: Boolean) {
             super.onVisibilityAggregated(isVisible)
+            setScreenVisible(isVisible)
+        }
+
+        override fun onVisibilityChanged(changedView: View, visibility: Int) {
+            super.onVisibilityChanged(changedView, visibility)
+            if (Build.VERSION.SDK_INT < 24 && isAttachedToWindow) setScreenVisible(isShown && windowVisibility == VISIBLE)
+        }
+
+        override fun onWindowVisibilityChanged(visibility: Int) {
+            super.onWindowVisibilityChanged(visibility)
+            if (Build.VERSION.SDK_INT < 24) setScreenVisible(isShown && visibility == VISIBLE)
+        }
+
+        private fun setScreenVisible(isVisible: Boolean) {
             if (screenOn == isVisible) return
             screenOn = isVisible
             updateVisibility()

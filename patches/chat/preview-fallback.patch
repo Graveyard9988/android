@@ -1,0 +1,83 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 2ee91fa8de..2c744b30b0 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -15639,34 +15639,32 @@ public class ChatActivity extends BaseFragment implements
+                 return;
+             }
+ 
+-            final TL_account.getWebPagePreview req = new TL_account.getWebPagePreview();
+-            if (textToCheck instanceof String) {
+-                req.message = (String) textToCheck;
+-            } else {
+-                req.message = textToCheck.toString();
+-            }
+-            req.message = desu.inugram.helpers.chat.WebPreviewHelper.applyReplacements(req.message);
+-            if (foundWebPage != null && req.message.equals(foundWebPage.displayedText)) {
++            final String original = textToCheck.toString();
++            final String replacement = desu.inugram.helpers.chat.WebPreviewHelper.applyReplacements(original);
++            if (foundWebPage != null && replacement.equals(foundWebPage.displayedText)) {
+                 return;
+             }
+             final int myId = ++waitingForWebpageId;
+-            requestLinkPreviewCached(req, (success, webpage) -> AndroidUtilities.runOnUIThread(() -> {
+-                if (waitingForWebpageId != myId) {
+-                    return;
+-                }
+-                CharSequence currentText = chatActivityEnterView != null ? chatActivityEnterView.getFieldText() : null;
+-                if (TextUtils.isEmpty(currentText) || requestUrls != null && !desu.inugram.helpers.chat.WebPreviewHelper.allUrlsPresent(requestUrls, currentText) || requestUrls == null && !TextUtils.equals(currentText, charSequence)) {
+-                    return;
+-                }
+-                if (success) {
++            final Utilities.Callback0Return<Boolean> current = () -> {
++                if (waitingForWebpageId != myId || chatActivityEnterView == null) return false;
++                if (!replacement.equals(original) && (isFinishing() || !chatActivityEnterView.isMessageWebPageSearchEnabled()
++                        || desu.inugram.InuConfig.DISABLE_LINK_PREVIEWS.getValue()
++                        || currentChat != null && !ChatObject.canSendEmbed(currentChat)
++                        || currentEncryptedChat != null && messagesController.secretWebpagePreview != 1)) return false;
++                CharSequence currentText = chatActivityEnterView.getFieldText();
++                return !TextUtils.isEmpty(currentText) && (requestUrls == null ? TextUtils.equals(currentText, charSequence)
++                        : desu.inugram.helpers.chat.WebPreviewHelper.allUrlsPresent(requestUrls, currentText));
++            };
++            inu_requestPreview(replacement, original, current, (url, success, webpage) -> {
++                if (success && webpage != null) {
+                     foundWebPage = webpage;
+-                    foundWebPage.display_url = req.message;
++                    foundWebPage.display_url = url;
+                     if (foundWebPage instanceof TLRPC.TL_webPage || foundWebPage instanceof TLRPC.TL_webPagePending) {
+                         if (foundWebPage instanceof TLRPC.TL_webPagePending) {
+-                            pendingLinkSearchString = req.message;
++                            pendingLinkSearchString = url;
+                         }
+                         if (currentEncryptedChat != null && foundWebPage instanceof TLRPC.TL_webPagePending) {
+-                            foundWebPage.url = req.message;
++                            foundWebPage.url = url;
+                         }
+                         if (messagePreviewParams != null) {
+                             messagePreviewParams.updateLink(currentAccount, null, chatActivityEnterView.getFieldText(), replyingMessageObject == threadMessageObject ? null : replyingMessageObject, replyingQuote, editingMessageObject);
+@@ -15685,10 +15683,24 @@ public class ChatActivity extends BaseFragment implements
+                     foundWebPage = null;
+                     fallbackFieldPanel();
+                 }
+-            }));
++            });
+         });
+     }
+ 
++    private void inu_requestPreview(String url, String original, Utilities.Callback0Return<Boolean> current,
++                                    Utilities.Callback3<String, Boolean, TLRPC.WebPage> done) {
++        TL_account.getWebPagePreview req = new TL_account.getWebPagePreview();
++        req.message = url;
++        requestLinkPreviewCached(req, (success, page) -> AndroidUtilities.runOnUIThread(() -> {
++            if (!current.run()) return;
++            if (!url.equals(original) && (!success || !(page instanceof TLRPC.TL_webPage || page instanceof TLRPC.TL_webPagePending))) {
++                inu_requestPreview(original, original, current, done);
++                return;
++            }
++            done.run(url, success, page);
++        }));
++    }
++
+     private HashMap<String, TLRPC.WebPage> lastLinkPreviewResults;
+ 
+     public void inu_refetchWebPreview() {

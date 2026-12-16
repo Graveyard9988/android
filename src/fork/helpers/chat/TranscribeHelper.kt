@@ -269,18 +269,22 @@ object TranscribeHelper {
         if (json.has("error")) {
             throw IOException(json.getJSONObject("error").optString("message", "Groq error"))
         }
-        return json.optString("text", "").trim()
+        return (json.opt("text") as? String).orEmpty().trim()
     }
 
     private fun transcribeOpenAI(p: AiProviderStore.Provider, file: File, fileName: String, mime: String, prompt: String): String {
         val apiKey = p.key.trim()
         val url = "https://api.openai.com/v1/audio/transcriptions"
         val parts = mutableMapOf(
-            "model" to p.voiceModel.trim().ifBlank { "whisper-1" },
+            "model" to p.voiceModel.trim().ifBlank { AiProviderStore.defaultVoiceModel(p.kind) },
             "response_format" to "json",
             "temperature" to "0"
         )
-        if (prompt.isNotBlank()) parts["prompt"] = prompt
+        if (parts["model"]?.contains("-transcribe-diarize") == true) {
+            parts["chunking_strategy"] = "auto"
+        } else if (prompt.isNotBlank()) {
+            parts["prompt"] = prompt
+        }
         languageHint().takeIf { it.isNotBlank() }?.let { parts["language"] = it }
 
         val headers = mapOf("Authorization" to "Bearer $apiKey")
@@ -289,7 +293,7 @@ object TranscribeHelper {
         if (json.has("error")) {
             throw IOException(json.getJSONObject("error").optString("message", "OpenAI error"))
         }
-        return json.optString("text", "").trim()
+        return (json.opt("text") as? String).orEmpty().trim()
     }
 
     private fun transcribeCustom(p: AiProviderStore.Provider, file: File, fileName: String, mime: String, prompt: String): String {
@@ -315,7 +319,7 @@ object TranscribeHelper {
         if (json.has("error")) {
             throw IOException(json.getJSONObject("error").optString("message", "Custom API error"))
         }
-        return json.optString("text", "").trim()
+        return (json.opt("text") as? String).orEmpty().trim()
     }
 
     private fun transcribeGemini(p: AiProviderStore.Provider, file: File, mime: String, prompt: String): String {
@@ -323,8 +327,8 @@ object TranscribeHelper {
             throw IOException(LocaleController.formatString(R.string.InuAiTranscribeErrorTooLargeInline, "Gemini"))
         }
         val apiKey = p.key.trim()
-        val model = p.voiceModel.trim().ifBlank { "gemini-3.5-flash" }
-        val url = "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$apiKey"
+        val model = p.voiceModel.trim().removePrefix("models/").ifBlank { "gemini-3.5-flash" }
+        val url = "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent"
 
         val instruction = buildString {
             append(
@@ -340,9 +344,11 @@ object TranscribeHelper {
 
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
+            instanceFollowRedirects = false
             connectTimeout = 30_000
             readTimeout = 120_000
             doOutput = true
+            setRequestProperty("x-goog-api-key", apiKey)
             // entiny: chunked streaming prevents buffering entire Base64 audio in memory
             setChunkedStreamingMode(0)
             setRequestProperty("Content-Type", "application/json")
@@ -353,27 +359,30 @@ object TranscribeHelper {
             ",{\"inlineData\":{\"mimeType\":" + JSONObject.quote(mime) + ",\"data\":\""
         val tail = "\"}}]}],\"generationConfig\":{\"temperature\":0}}"
 
-        conn.outputStream.buffered().use { out ->
-            out.write(head.toByteArray())
-            streamBase64(file, out)
-            out.write(tail.toByteArray())
+        val (code, resp) = try {
+            conn.outputStream.buffered().use { out ->
+                out.write(head.toByteArray())
+                streamBase64(file, out)
+                out.write(tail.toByteArray())
+            }
+            val status = conn.responseCode
+            val stream = if (status in 200..299) conn.inputStream else conn.errorStream
+            status to stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+        } finally {
+            conn.disconnect()
         }
-
-        val code = conn.responseCode
-        val resp = (if (code in 200..299) conn.inputStream else conn.errorStream)
-            ?.bufferedReader()?.use { it.readText() } ?: ""
-        conn.disconnect()
 
         if (code !in 200..299) throw geminiError(code, resp)
 
-        val parts = JSONObject(resp)
-            .optJSONArray("candidates")?.optJSONObject(0)
-            ?.optJSONObject("content")?.optJSONArray("parts")
+        val candidate = JSONObject(resp).optJSONArray("candidates")?.optJSONObject(0) ?: return ""
+        if (candidate.optString("finishReason", "STOP") != "STOP") return ""
+        val parts = candidate.optJSONObject("content")?.optJSONArray("parts")
             ?: return ""
         // entiny: concatenate all candidate parts to avoid truncating long Gemini transcripts
         return buildString {
             for (i in 0 until parts.length()) {
-                append(parts.optJSONObject(i)?.optString("text").orEmpty())
+                val part = parts.optJSONObject(i) ?: continue
+                if (!part.optBoolean("thought")) append(part.opt("text") as? String ?: "")
             }
         }.trim()
     }
@@ -465,6 +474,7 @@ object TranscribeHelper {
 
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
+            instanceFollowRedirects = false
             connectTimeout = 30_000
             readTimeout = 120_000
             doOutput = true
@@ -501,7 +511,7 @@ object TranscribeHelper {
         val json = JSONObject(resp)
         if (json.optBoolean("success", false)) {
             val result = json.optJSONObject("result")
-            return result?.optString("text", "")?.trim() ?: ""
+            return (result?.opt("text") as? String).orEmpty().trim()
         }
         val errors = json.optJSONArray("errors")
         val errMsg = if (errors != null && errors.length() > 0) errors.getJSONObject(0).optString("message", "CF error") else "CF error"
@@ -523,6 +533,7 @@ object TranscribeHelper {
 
         val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
+            instanceFollowRedirects = false
             connectTimeout = 30_000
             readTimeout = 120_000
             doOutput = true

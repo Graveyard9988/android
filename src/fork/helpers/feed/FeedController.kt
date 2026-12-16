@@ -110,7 +110,7 @@ class FeedController private constructor(
 
     private fun isUiActive(): Boolean = uiActiveClients > 0
 
-    private inline fun runOnStorage(crossinline block: (slotGen: Int, generation: Int) -> Unit) {
+    private inline fun runOnStorage(crossinline block: (slotGen: Long, generation: Int) -> Unit) {
         val generation = sessionGeneration
         val slotGen = InuHooks.slotGeneration(currentAccount)
         MessagesStorage.getInstance(currentAccount).storageQueue.postRunnable {
@@ -119,13 +119,13 @@ class FeedController private constructor(
         }
     }
 
-    private inline fun runOnUiIfSlotCurrent(slotGen: Int, crossinline block: () -> Unit) {
+    private inline fun runOnUiIfSlotCurrent(slotGen: Long, crossinline block: () -> Unit) {
         AndroidUtilities.runOnUIThread {
             if (slotGen == InuHooks.slotGeneration(currentAccount)) block()
         }
     }
 
-    private inline fun runOnUiIfSessionCurrent(slotGen: Int, generation: Int, crossinline block: () -> Unit) {
+    private inline fun runOnUiIfSessionCurrent(slotGen: Long, generation: Int, crossinline block: () -> Unit) {
         AndroidUtilities.runOnUIThread {
             if (slotGen == InuHooks.slotGeneration(currentAccount) && generation == sessionGeneration) block()
         }

@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 92621091df..fbdc85f36c 100644
+index 323225fcd9..8da4ffc978 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -1180,6 +1180,9 @@ public class MessagesController extends BaseController implements NotificationCe
@@ -12,7 +12,7 @@ index 92621091df..fbdc85f36c 100644
              if (d.folder_id != 0 && (flags & DIALOG_FILTER_FLAG_EXCLUDE_ARCHIVED) != 0) {
                  return false;
              }
-@@ -2111,6 +2114,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -2110,6 +2113,7 @@ public class MessagesController extends BaseController implements NotificationCe
                      putUsers(users, true);
                      putChats(chats, true);
                      dialogFiltersLoaded = true;
@@ -20,7 +20,7 @@ index 92621091df..fbdc85f36c 100644
                      getNotificationCenter().postNotificationName(NotificationCenter.dialogFiltersUpdated);
                      if (remote == 0) {
                          loadRemoteFilters(false);
-@@ -2554,6 +2558,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -2553,6 +2557,7 @@ public class MessagesController extends BaseController implements NotificationCe
      public void removeFilter(DialogFilter filter) {
          dialogFilters.remove(filter);
          dialogFiltersById.remove(filter.id);

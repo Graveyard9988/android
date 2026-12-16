@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index d3f0f1582b..8012d7781c 100644
+index 4430822461..9a4a3065aa 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -345,6 +345,7 @@ android {
+@@ -344,6 +344,7 @@ android {
              shrinkResources false
              multiDexEnabled true
              proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), '../TMessagesProj/proguard-rules.pro'
@@ -10,35 +10,3 @@ index d3f0f1582b..8012d7781c 100644
              ndk.debugSymbolLevel = 'NONE'
              buildConfigField "String", "BUILD_VERSION_STRING", "\"" + rootProject.ext.verName + "\""
              buildConfigField "String", "BUILD_DATE", "\"" + rootProject.ext.buildDate + "\""
-diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index 21ac1748b7..766a92f6df 100644
---- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-+++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -459,10 +459,10 @@ public class ConnectionsManager extends BaseController {
-         if (desu.inugram.helpers.ai.AiComposeHelper.maybeCompose(currentAccount, requestToken, object, onComplete, onCompleteTimestamp)) {
-             return;
-         }
-+        desu.inugram.helpers.feed.FeedRequestNormalizer.normalize(currentAccount, object);
-         if (desu.inugram.helpers.security.GhostHelper.processSendRequest(object, currentAccount, onComplete, onCompleteTimestamp)) {
-             return;
-         }
--        desu.inugram.helpers.feed.FeedRequestNormalizer.normalize(currentAccount, object);
-         try {
-             NativeByteBuffer buffer = new NativeByteBuffer(object.getObjectSize());
-             object.serializeToStream(buffer);
-diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 4cd313ea15..e0d16d81a0 100644
---- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-+++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -994,10 +994,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
-         if (feedPos >= 0) {
-             final FragmentState feedState = fragmentsArr.get(feedPos);
-             if (feedState != null && (feedState.fragment instanceof NewsActivity) == desu.inugram.helpers.feed.FeedHelper.isCustomFeed()) {
--                if (feedState.isResumed) {
--                    feedState.fragment.onPause();
--                    feedState.isResumed = false;
--                }
-+                feedState.setVisibility(0f, 0f, false, false);
-                 feedState.fragment.onFragmentDestroy();
-                 fragmentsArr.remove(feedPos);
-             }

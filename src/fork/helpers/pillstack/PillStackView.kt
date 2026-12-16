@@ -5,6 +5,8 @@ import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
+import android.os.Build
+import android.view.View
 import desu.inugram.helpers.theme.SpringMotion
 import desu.inugram.helpers.vibration.HapticFeedbackConstants
 import android.view.MotionEvent
@@ -114,6 +116,20 @@ class PillStackView(context: Context) : FrameLayout(context) {
 
     override fun onVisibilityAggregated(isVisible: Boolean) {
         super.onVisibilityAggregated(isVisible)
+        setStackVisible(isVisible)
+    }
+
+    override fun onVisibilityChanged(changedView: View, visibility: Int) {
+        super.onVisibilityChanged(changedView, visibility)
+        if (Build.VERSION.SDK_INT < 24 && isAttachedToWindow) setStackVisible(isShown && windowVisibility == VISIBLE)
+    }
+
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        if (Build.VERSION.SDK_INT < 24) setStackVisible(isShown && visibility == VISIBLE)
+    }
+
+    private fun setStackVisible(isVisible: Boolean) {
         if (stackOnScreen == isVisible) return
         stackOnScreen = isVisible
         for (pill in pills) pill.onStackVisibilityChanged(isVisible)

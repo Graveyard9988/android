@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index 6cdd1fff90..a073654c46 100644
+index 3ccf4cf81b..80b8a560ee 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -199,6 +199,49 @@ def preprocessInuSources = tasks.register('preprocessInuSources') {
+@@ -198,6 +198,49 @@ def preprocessInuSources = tasks.register('preprocessInuSources') {
      }
  }
  
@@ -52,16 +52,16 @@ index 6cdd1fff90..a073654c46 100644
  android {
      compileSdk 36
      buildToolsVersion '36.0.0'
-@@ -252,6 +295,7 @@ android {
+@@ -251,6 +294,7 @@ android {
              cmake {
                  version '3.22.1'
                  arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-26' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
 +                arguments += ["-DINU_RUST_BUNDLE_DIR=${inuRustBundleDir.absolutePath.replace('\\', '/')}"]
                  targets 'tmessages.49', 'twidget'
-                 if (!rootProject.ext.inuPluginless) {
-                     arguments += ['-DINU_EXPORT_SQLITE=ON']
+                 if (rootProject.ext.ccachePath) {
+                     arguments += ["-DCMAKE_C_COMPILER_LAUNCHER=${rootProject.ext.ccachePath}", "-DCMAKE_CXX_COMPILER_LAUNCHER=${rootProject.ext.ccachePath}"]
 diff --git a/TMessagesProj/jni/CMakeLists.txt b/TMessagesProj/jni/CMakeLists.txt
-index f04a6fc2a2..404bdb14fc 100644
+index 678eed5cc6..7efef45868 100644
 --- a/TMessagesProj/jni/CMakeLists.txt
 +++ b/TMessagesProj/jni/CMakeLists.txt
 @@ -153,13 +153,13 @@ target_include_directories(tgnet PUBLIC
@@ -141,7 +141,7 @@ index d8e2267e65..663ed8af5d 100755
  echo "Generating Wallet Engine C++ bindings with $(rustc --version)"
  cargo rustc --manifest-path "$ADAPTER_DIR/Cargo.toml" \
 diff --git a/TMessagesProj/jni/prebuild/common.sh b/TMessagesProj/jni/prebuild/common.sh
-index ca896b2107..bf77c02c3c 100755
+index 38177d5a03..efd94ef7d0 100755
 --- a/TMessagesProj/jni/prebuild/common.sh
 +++ b/TMessagesProj/jni/prebuild/common.sh
 @@ -17,6 +17,9 @@ API="${API:-21}"

@@ -2,6 +2,7 @@ package desu.inugram.ui.settings.schemas
 
 import android.os.Build
 import desu.inugram.InuConfig
+import desu.inugram.helpers.chat.ChatCalendar
 import desu.inugram.helpers.dialogs.DialogPreviewHelper
 import desu.inugram.helpers.dialogs.DialogsFabHelper
 import desu.inugram.helpers.dialogs.DrawerHelper
@@ -29,6 +30,25 @@ internal object InterfaceSchemas {
             link(R.string.InuSideMenu, R.drawable.entiny_side_menu, slug = "side-menu-open") { SchemaPageActivity(SIDE_MENU) }
         }
         section(R.string.InuCategoryAppearance) {
+            button(
+                "chat-calendar", R.string.Calendar, R.drawable.msg_calendar2,
+                value = { ChatCalendar.label(InuConfig.CHAT_CALENDAR.value) },
+                click = { page, _ ->
+                    val context = page.context ?: return@button
+                    val today = System.currentTimeMillis() / 1000L
+                    val options = ChatCalendar.choices.mapNotNull { id ->
+                        val sample = ChatCalendar.render(id, today)
+                        if (id.isNotEmpty() && sample == null) null else id to RadioDialogBuilder.Item(ChatCalendar.label(id), sample)
+                    }
+                    val selected = options.indexOfFirst { it.first == InuConfig.CHAT_CALENDAR.value }.coerceAtLeast(0)
+                    page.showDialog(RadioDialogBuilder(context, page.resourceProvider)
+                        .setTitle(LocaleController.getString(R.string.Calendar))
+                        .setItems(options.map { it.second }, selected) { _, index ->
+                            InuConfig.CHAT_CALENDAR.value = options[index].first
+                            page.refresh()
+                        }.create())
+                },
+            )
             link(R.string.InuChatHeaderSettings, R.drawable.entiny_chat_header, slug = "chat-header-settings") { ChatHeaderSettingsActivity() }
             link(R.string.InuProfilePage, R.drawable.entiny_profile_accounts, slug = "profile-open") { SchemaPageActivity(AppearanceSchemas.PROFILE) }
             link(R.string.InuStylePage, R.drawable.entiny_appearance, slug = "style-open") { SchemaPageActivity(AppearanceSchemas.STYLE) }

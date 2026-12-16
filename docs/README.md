@@ -12,7 +12,7 @@ cd entinyGram
 git clone https://github.com/entinyGram/engine.git engine
 ```
 
-Use the Engine commit in the `repository: entinyGram/engine` checkout step of the [APK workflow](../.github/workflows/apk.yml). Check out that commit in `engine/`, then run `cargo entiny setup` from the Android repository root. This prepares the stock stack over [the pinned Telegram commit](../upstream-commit), sets up native dependencies, generates resources and bindings, and links fork code. Run other `cargo entiny` commands from the same root.
+Use the Engine commit in the `repository: entinyGram/engine` checkout step of the [APK workflow](../.github/workflows/apk.yml). Check out that commit in `engine/`, then run `cargo entiny setup` from the Android repository root. This prepares the stock stack over [the pinned Telegram commit](../patches.toml) (`upstream`), sets up native dependencies, generates resources and bindings, and links fork code. Run other `cargo entiny` commands from the same root.
 
 ## where work belongs
 

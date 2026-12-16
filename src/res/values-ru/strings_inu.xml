@@ -29,6 +29,9 @@
     <string name="InuAiChatTitle">ИИ</string>
     <string name="InuAiEditorButtonInfo">Показывает действия AI рядом с полем ввода для переписывания, продолжения, суммаризации и исправления текста.</string>
     <string name="InuAiEditorButtonSetupInfo">Сначала добавьте API-ключ в AI-сервисах; эта кнопка работает при наборе сообщения.</string>
+    <string name="InuAiEditorQuota">Квота исчерпана (HTTP %1$s)</string>
+    <string name="InuAiEditorDenied">Доступ запрещён (HTTP %1$s)</string>
+    <string name="InuAiEditorEndpoint">Ошибка сервиса (HTTP %1$s)</string>
     <string name="InuAiEditorTitle">AI-редактор</string>
     <string name="InuAiEndpointUrl">URL эндпоинта</string>
     <string name="InuAiFeatureProvider">Провайдер</string>
@@ -1278,6 +1281,7 @@
     <string name="InuLogsPrivacyTitle">Включить режим отладки?</string>
     <string name="InuLogsRedact">Скрывать чувствительные данные</string>
     <string name="InuLogsRedactInfo">Заменять номера, ID, токены, IP и юзернеймы в логах на стабильные плейсхолдеры при записи</string>
+    <string name="InuLogsGcFinished">Сборка мусора завершена</string>
     <string name="InuLogsRunGc">Запустить сборку мусора</string>
     <string name="InuLogsShare">Поделиться логами</string>
     <string name="InuLogsShareCurrent">Текущий лог (.txt)</string>
@@ -2014,6 +2018,8 @@
     <string name="InuPresenceKeepLog">Сохранить журнал</string>
     <string name="InuPresenceLogEmpty">Изменений статуса пока не зафиксировано.</string>
     <string name="InuPresenceLogEntries">%1$d записей</string>
+    <string name="InuPresenceNowOnline">%1$s в сети [%2$s]</string>
+    <string name="InuPresenceNowOffline">%1$s не в сети [%2$s]</string>
     <string name="InuPresenceLoggerNotify">Уведомления о присутствии</string>
     <string name="InuPresenceLoggerNotifyInfo">Всплывающее уведомление, когда отслеживаемый контакт входит или выходит из сети, только пока приложение открыто; изменения всегда сохраняются локально.</string>
     <string name="InuPresenceLogsTtl">Автоочистка журналов активности</string>
@@ -2036,6 +2042,7 @@
     <string name="InuProfileId">ID</string>
     <string name="InuProfileIdCopied">ID скопирован в буфер обмена</string>
     <string name="InuProfileIdMode">Показывать ID в профиле</string>
+    <string name="InuProfileCacheCleared">Кеш профиля очищен. Закройте и снова откройте профиль.</string>
     <string name="InuProfileIdModeBotApi">Bot API ID</string>
     <string name="InuProfileIdModeOff">Выкл.</string>
     <string name="InuProfileIdModeTelegram">Telegram ID</string>
@@ -2618,8 +2625,8 @@
     <string name="InuPluginsErrorAndroidVersion">Плагинам нужен Android 8 или новее</string>
     <string name="InuReplySwipeBothWays">Ответ свайпом в любую сторону</string>
     <string name="InuReplySwipeBothWaysInfo">Свайп по сообщению вправо отвечает на него, а не возвращает назад. Чтобы выйти из чата, проведите по шапке или используйте системный жест.</string>
-    <string name="InuForwardPro">Forward Pro</string>
-    <string name="InuForwardProEnabled">Включить Forward Pro</string>
+    <string name="InuForwardPro">Расширенная пересылка</string>
+    <string name="InuForwardProEnabled">Включить расширенную пересылку</string>
     <string name="InuForwardProEntryPoints">Кнопки пересылки</string>
     <string name="InuForwardProMenu">Меню сообщения</string>
     <string name="InuForwardProSelectionBottom">Нижняя панель выбора</string>

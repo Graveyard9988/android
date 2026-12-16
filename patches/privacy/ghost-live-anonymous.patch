@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 4aa3e07abd..c665df116d 100644
+index b7ae0c9ef8..e914e901e5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -1168,7 +1168,7 @@ public class MessagesController extends BaseController implements NotificationCe
@@ -35,7 +35,7 @@ index 4aa3e07abd..c665df116d 100644
      }
  
      /**
-@@ -8011,7 +8011,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -8008,7 +8008,7 @@ public class MessagesController extends BaseController implements NotificationCe
              }
  
              unreadCounts.unreadCount += dialog.unread_count;
@@ -44,7 +44,7 @@ index 4aa3e07abd..c665df116d 100644
              unreadCounts.reactionMentionCount += dialog.unread_reactions_count;
              unreadCounts.pollVotesMentionCount += dialog.unread_poll_votes_count;
              if (!unreadCounts.hasUnmutedUnreadDialogs && dialog.unread_count > 0) {
-@@ -13585,6 +13585,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -13568,6 +13568,7 @@ public class MessagesController extends BaseController implements NotificationCe
                              }
                          }
                          getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, UPDATE_MASK_READ_DIALOG_MESSAGE);
@@ -52,7 +52,7 @@ index 4aa3e07abd..c665df116d 100644
                      }
                      if (!popup) {
                          getNotificationsController().processReadMessages(null, dialogId, 0, maxPositiveId, false);
-@@ -13636,6 +13637,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -13619,6 +13620,7 @@ public class MessagesController extends BaseController implements NotificationCe
                              }
                          }
                          getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, UPDATE_MASK_READ_DIALOG_MESSAGE);
@@ -102,10 +102,10 @@ index aaca829e7c..f6b92ebacd 100644
              TLRPC.TL_messages_addPollAnswer r = (TLRPC.TL_messages_addPollAnswer) req;
              if (r.answer.input_media instanceof TLRPC.TL_inputMediaUploadedDocument || r.answer.input_media instanceof TLRPC.TL_inputMediaUploadedPhoto) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/TopicsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/TopicsController.java
-index 0b0c9c832b..14eb6a4584 100644
+index ceae0ec403..22d58b7a4c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/TopicsController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/TopicsController.java
-@@ -770,7 +770,7 @@ public class TopicsController extends BaseController {
+@@ -768,7 +768,7 @@ public class TopicsController extends BaseController {
              for (int i = 0; i < topics.size(); i++) {
                  TLRPC.TL_forumTopic topic = topics.get(i);
                  countsTmp[0] += topic.unread_count > 0 ? 1 : 0;
@@ -127,10 +127,10 @@ index 34352d7cbc..f85b9538b8 100755
  								TLRPC.ChatFull chatFull = MessagesController.getInstance(currentAccount).getChatFull(chat.id);
  								if (chatFull != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 832692ecab..f01ab808fe 100644
+index 8bde741389..940c1822b4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -2389,6 +2389,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -2394,6 +2394,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                  if (nameString != null && nameString.length() == 0) {
                      nameString = getString(R.string.HiddenName);
                  }
@@ -138,7 +138,7 @@ index 832692ecab..f01ab808fe 100644
              }
          }
  
-@@ -3471,7 +3472,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -3480,7 +3481,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                              hasUnmutedCommunityDialogs = unreadCounts.hasUnmutedUnreadDialogs;
                          } else {
                              unreadCount = dialog.unread_count;
@@ -147,7 +147,7 @@ index 832692ecab..f01ab808fe 100644
                              reactionMentionCount = dialog.unread_reactions_count;
                              pollVotesMentionCount = dialog.unread_poll_votes_count;
                          }
-@@ -3506,7 +3507,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -3515,7 +3516,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
              }
              if (forumTopic != null) {
                  unreadCount = forumTopic.unread_count;
@@ -156,7 +156,7 @@ index 832692ecab..f01ab808fe 100644
                  reactionMentionCount = forumTopic.unread_reactions_count;
                  pollVotesMentionCount = forumTopic.unread_poll_votes_count;
              }
-@@ -3652,7 +3653,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -3661,7 +3662,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                              hasUnmutedCommunityDialogs = unreadCounts.hasUnmutedUnreadDialogs;
                          } else if (dialog != null) {
                              newCount = dialog.unread_count;
@@ -165,7 +165,7 @@ index 832692ecab..f01ab808fe 100644
                              newReactionCout = dialog.unread_reactions_count;
                              newPollVotesCount = dialog.unread_poll_votes_count;
                          } else {
-@@ -6466,7 +6467,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -6475,7 +6476,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
              Integer printingType = null;
              long readHash = dialog.read_inbox_max_id + ((long) dialog.read_outbox_max_id << 8) + ((long) (dialog.unread_count + (dialog.unread_mark ? -1 : 0)) << 16) +
                      (dialog.unread_reactions_count > 0 ? (1 << 18) : 0) +
@@ -175,10 +175,10 @@ index 832692ecab..f01ab808fe 100644
  
              if (isForumCell()) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index e3a6e64324..1d4a3f586e 100644
+index 5ef66d7f04..f904b83ad0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -18914,6 +18914,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -18915,6 +18915,9 @@ public class ChatActivity extends BaseFragment implements
          if (sideControlsButtonsLayout == null) {
              return;
          }
@@ -188,7 +188,7 @@ index e3a6e64324..1d4a3f586e 100644
  
          sideControlsButtonsLayout.showButton(ChatActivitySideControlsButtonsLayout.BUTTON_MENTION, show && !ChatObject.isMonoForum(currentChat), animated);
          if (!show) {
-@@ -24077,6 +24080,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -24078,6 +24081,7 @@ public class ChatActivity extends BaseFragment implements
              long did = (Long) args[0];
              ArrayList<MessageObject> arr = (ArrayList<MessageObject>) args[1];
              if (isInsideContainer) return;
@@ -196,7 +196,7 @@ index e3a6e64324..1d4a3f586e 100644
              if (did == dialog_id) {
                  boolean scheduled = (Boolean) args[2];
                  int mode = (Integer) args[3];
-@@ -26279,6 +26283,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -26282,6 +26286,9 @@ public class ChatActivity extends BaseFragment implements
              long topicId = (Long) args[1];
              if (dialog_id == dialogId && this.getTopicId() == topicId) {
                  int count = (int) args[2];

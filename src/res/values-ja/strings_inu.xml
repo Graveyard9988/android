@@ -29,6 +29,9 @@
     <string name="InuAiChatTitle">AI</string>
     <string name="InuAiEditorButtonInfo">メッセージ入力欄の横に、文章の書き直し・続きの作成・要約・校正を行う AI アクションを表示します。</string>
     <string name="InuAiEditorButtonSetupInfo">まずAIサービスでAPIキーを追加してください。このボタンはメッセージ作成時に機能します。</string>
+    <string name="InuAiEditorQuota">利用上限に達しました（HTTP %1$s）</string>
+    <string name="InuAiEditorDenied">アクセスが拒否されました（HTTP %1$s）</string>
+    <string name="InuAiEditorEndpoint">接続先のエラー（HTTP %1$s）</string>
     <string name="InuAiEditorTitle">AIエディター</string>
     <string name="InuAiEndpointUrl">エンドポイントURL</string>
     <string name="InuAiFeatureProvider">プロバイダー</string>
@@ -1264,6 +1267,7 @@
     <string name="InuLogsPrivacyTitle">デバッグモードを有効にしますか？</string>
     <string name="InuLogsRedact">機密データを隠す</string>
     <string name="InuLogsRedactInfo">電話番号、ID、トークン、IP、ユーザー名を、ログへの書き込み時に固定のプレースホルダーへ置き換えます</string>
+    <string name="InuLogsGcFinished">ガベージコレクションが完了しました</string>
     <string name="InuLogsRunGc">ガベージコレクションを実行</string>
     <string name="InuLogsShare">ログを共有</string>
     <string name="InuLogsShareCurrent">現在のログ (.txt)</string>
@@ -1985,6 +1989,8 @@
     <string name="InuPresenceKeepLog">記録を残す</string>
     <string name="InuPresenceLogEmpty">まだ状態変化の記録はありません。</string>
     <string name="InuPresenceLogEntries">%1$d件の記録</string>
+    <string name="InuPresenceNowOnline">%1$s がオンラインになりました [%2$s]</string>
+    <string name="InuPresenceNowOffline">%1$s がオフラインになりました [%2$s]</string>
     <string name="InuPresenceLoggerNotify">在席通知</string>
     <string name="InuPresenceLoggerNotifyInfo">監視中の連絡先がオンライン/オフラインになるとポップアップを表示します(アプリを開いている間のみ)。変更は常にローカルに記録されます。</string>
     <string name="InuPresenceLogsTtl">オンライン状態記録の自動消去</string>
@@ -2007,6 +2013,7 @@
     <string name="InuProfileId">ID</string>
     <string name="InuProfileIdCopied">ID をクリップボードにコピーしました</string>
     <string name="InuProfileIdMode">プロフィールに ID を表示</string>
+    <string name="InuProfileCacheCleared">プロフィールのキャッシュを消去しました。プロフィールを閉じて開き直してください。</string>
     <string name="InuProfileIdModeBotApi">Bot API ID</string>
     <string name="InuProfileIdModeOff">オフ</string>
     <string name="InuProfileIdModeTelegram">Telegram ID</string>
@@ -2589,8 +2596,8 @@
     <string name="InuPluginsErrorAndroidVersion">プラグインには Android 8 以降が必要です</string>
     <string name="InuReplySwipeBothWays">どちらにスワイプしても返信</string>
     <string name="InuReplySwipeBothWaysInfo">メッセージを右にスワイプすると、戻らずに返信します。チャットを閉じるにはヘッダーをスワイプするか、システムのジェスチャーを使ってください。</string>
-    <string name="InuForwardPro">Forward Pro</string>
-    <string name="InuForwardProEnabled">Forward Pro を有効にする</string>
+    <string name="InuForwardPro">高度な転送</string>
+    <string name="InuForwardProEnabled">高度な転送を有効にする</string>
     <string name="InuForwardProEntryPoints">転送ボタン</string>
     <string name="InuForwardProMenu">メッセージメニュー</string>
     <string name="InuForwardProSelectionBottom">選択時の下部バー</string>

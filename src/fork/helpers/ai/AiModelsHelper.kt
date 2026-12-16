@@ -5,7 +5,7 @@ import desu.inugram.helpers.Http
 import org.json.JSONObject
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.FileLog
-import org.telegram.messenger.Utilities
+import java.net.URLEncoder
 import java.io.IOException
 
 object AiModelsHelper {
@@ -15,22 +15,32 @@ object AiModelsHelper {
 
     @JvmStatic
     fun fetchGeminiModels(apiKey: String, callback: (Result<List<String>>) -> Unit) {
-        Utilities.globalQueue.postRunnable {
+        AiProtocol.worker.execute {
             val result = runCatching {
-                val url = "https://generativelanguage.googleapis.com/v1beta/models?key=$apiKey&pageSize=200"
-                val (code, resp) = Http.request(url, connectTimeout = 15_000, readTimeout = 15_000)
-                if (code !in 200..299) {
-                    val msg = try { JSONObject(resp).getJSONObject("error").optString("message", resp) } catch (_: Exception) { resp }
-                    throw IOException("Gemini API error ($code): ${msg.take(300)}")
-                }
-                val models = JSONObject(resp).optJSONArray("models") ?: return@runCatching emptyList()
-                (0 until models.length()).mapNotNull { i ->
-                    val m = models.getJSONObject(i)
-                    val methods = m.optJSONArray("supportedGenerationMethods")
-                    val supportsGenerate = methods != null && (0 until methods.length()).any { methods.getString(it) == "generateContent" }
-                    if (!supportsGenerate) return@mapNotNull null
-                    m.optString("name", "").removePrefix("models/").ifBlank { null }
-                }.sorted()
+                val headers = mapOf("x-goog-api-key" to apiKey.trim())
+                val names = sortedSetOf<String>()
+                val seen = mutableSetOf<String>()
+                var token = ""
+                do {
+                    val page = if (token.isEmpty()) "" else "&pageToken=" + URLEncoder.encode(token, "UTF-8")
+                    val url = "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200$page"
+                    val (code, resp) = Http.request(url, headers = headers, connectTimeout = 15_000, readTimeout = 15_000, maxChars = 4_000_000)
+                    if (code !in 200..299) throw IOException("Gemini models API error ($code)")
+                    val data = JSONObject(resp)
+                    val models = data.getJSONArray("models")
+                    for (i in 0 until models.length()) {
+                        val m = models.optJSONObject(i) ?: continue
+                        val methods = m.optJSONArray("supportedGenerationMethods") ?: continue
+                        if ((0 until methods.length()).none { methods.optString(it) == "generateContent" }) continue
+                        val id = (m.opt("name") as? String)?.removePrefix("models/") ?: continue
+                        if (id.isNotBlank()) names.add(id)
+                    }
+                    token = data.opt("nextPageToken") as? String ?: ""
+                    if (token.isNotEmpty() && (!seen.add(token) || seen.size >= 20)) {
+                        throw IOException("Invalid Gemini pagination")
+                    }
+                } while (token.isNotEmpty())
+                names.toList()
             }
             AndroidUtilities.runOnUIThread { callback(result) }
         }
@@ -39,20 +49,24 @@ object AiModelsHelper {
     @JvmStatic
     @JvmOverloads
     fun fetchOpenAiCompatModels(baseUrl: String, apiKey: String, filterSubstring: String? = null, callback: (Result<List<String>>) -> Unit) {
-        Utilities.globalQueue.postRunnable {
+        AiProtocol.worker.execute {
             val result = runCatching {
-                val normalized = baseUrl.trimEnd('/')
+                val normalized = baseUrl.trim().trimEnd('/').removeSuffix("/chat/completions")
                 val url = if (normalized.endsWith("/models")) normalized else "$normalized/models"
                 requireSecureEndpoint(url)
-                val (code, resp) = Http.request(url, headers = bearer(apiKey), connectTimeout = 15_000, readTimeout = 15_000)
+                val (code, resp) = Http.request(url, headers = bearer(apiKey), connectTimeout = 15_000, readTimeout = 15_000, maxChars = 4_000_000)
                 if (code !in 200..299) {
                     val msg = try { JSONObject(resp).getJSONObject("error").optString("message", resp) } catch (_: Exception) { resp }
                     throw IOException("Models API error ($code): ${msg.take(300)}")
                 }
-                val data = JSONObject(resp).optJSONArray("data") ?: return@runCatching emptyList()
+                val root = JSONObject(resp)
+                val data = root.optJSONArray("data") ?: root.optJSONArray("models")
+                    ?: throw IOException("Missing model list")
                 (0 until data.length()).mapNotNull { i ->
-                    data.getJSONObject(i).optString("id", "").removePrefix("models/").ifBlank { null }
-                }
+                    val item = data.optJSONObject(i)
+                    val id = item?.opt("id") as? String ?: item?.opt("name") as? String ?: data.opt(i) as? String
+                    id?.trim()?.removePrefix("models/")?.takeIf { it.isNotBlank() }
+                }.distinct()
                     .filter { filterSubstring == null || it.contains(filterSubstring, ignoreCase = true) }
                     .sorted()
             }
@@ -69,8 +83,16 @@ object AiModelsHelper {
             InuConfig.TRANSCRIBE_PROVIDER_GEMINI -> fetchGeminiModels(p.key, callback)
             InuConfig.TRANSCRIBE_PROVIDER_CF -> callback(Result.success(emptyList()))
             else -> {
-                val whisperOnly = voice && (p.kind == InuConfig.TRANSCRIBE_PROVIDER_OPENAI || p.kind == InuConfig.TRANSCRIBE_PROVIDER_GROQ)
-                fetchOpenAiCompatModels(AiProviderStore.baseUrl(p), p.key, if (whisperOnly) "whisper" else null, callback)
+                fetchOpenAiCompatModels(AiProviderStore.baseUrl(p), p.key) { result ->
+                    callback(result.map { ids ->
+                        when {
+                            !voice -> ids
+                            p.kind == InuConfig.TRANSCRIBE_PROVIDER_OPENAI -> ids.filter(AiProtocol::voiceModel)
+                            p.kind == InuConfig.TRANSCRIBE_PROVIDER_GROQ -> ids.filter { it.startsWith("whisper-") }
+                            else -> ids
+                        }
+                    })
+                }
             }
         }
     }
@@ -78,7 +100,7 @@ object AiModelsHelper {
     // entiny: probes common API roots and returns the first one whose /models answers like an OpenAI-compatible server
     @JvmStatic
     fun detectEndpoint(rawUrl: String, apiKey: String, callback: (Result<String>) -> Unit) {
-        Utilities.globalQueue.postRunnable {
+        AiProtocol.worker.execute {
             val result = runCatching {
                 var root = rawUrl.trim().trimEnd('/').removeSuffix("/chat/completions").removeSuffix("/models").trimEnd('/')
                 if (root.isEmpty()) throw IOException("empty url")
@@ -94,7 +116,7 @@ object AiModelsHelper {
         val url = "$base/models"
         requireSecureEndpoint(url)
         return runCatching {
-            val (code, resp) = Http.request(url, headers = bearer(apiKey), connectTimeout = 8_000, readTimeout = 8_000)
+            val (code, resp) = Http.request(url, headers = bearer(apiKey), connectTimeout = 8_000, readTimeout = 8_000, maxChars = 4_000_000)
             code in 200..299 && JSONObject(resp).let { it.optJSONArray("data") != null || it.optJSONArray("models") != null }
         }.getOrDefault(false)
     }

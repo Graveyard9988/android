@@ -39,6 +39,7 @@ class ApplicationLoaderImpl : BaseApplicationLoaderImpl() {
     private var popup: UpdateAppAlertDialog? = null
 
     override fun checkApkInstallPermissions(context: Context): Boolean {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) return true
         if (!ApplicationLoader.applicationContext.packageManager.canRequestPackageInstalls()) {
             AlertsCreator.createApkRestrictedDialog(context, null).show()
             return false

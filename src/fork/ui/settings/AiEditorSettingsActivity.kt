@@ -95,7 +95,7 @@ class AiEditorSettingsActivity : AiTaskSettingsActivity(
                     LocaleController.getString(R.string.InuAiReasoningHigh),
                 )
                 val efforts = arrayOf("", "low", "medium", "high")
-                val selected = if (!InuConfig.AI_REASONING_ENABLED.value) 0 else efforts.indexOf(InuConfig.AI_REASONING_EFFORT.value).coerceAtLeast(2)
+                val selected = if (!InuConfig.AI_REASONING_ENABLED.value) 0 else efforts.indexOf(InuConfig.AI_REASONING_EFFORT.value).takeIf { it > 0 } ?: 2
                 showDialog(
                     RadioDialogBuilder(ctx, resourceProvider)
                         .setTitle(LocaleController.getString(R.string.InuAiReasoning))
