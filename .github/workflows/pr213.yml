@@ -1,0 +1,182 @@
+name: PR 213 verification
+on:
+  push:
+    branches: [ci/pr-213]
+permissions:
+  contents: read
+concurrency:
+  group: verify-pr-213
+  cancel-in-progress: true
+jobs:
+  verify:
+    if: github.repository == 'Graveyard9988/android' && !startsWith(github.event.head_commit.message, '[ci] emulator')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # main
+        with:
+          tool-cache: false
+          android: false
+          dotnet: true
+          haskell: true
+          large-packages: false
+          swap-storage: true
+
+      # entiny: the cleanup above runs swapoff -a, so the build needs its own swap
+      - name: Add swap
+        run: |
+          sudo fallocate -l 10G /inu-swapfile
+          sudo chmod 600 /inu-swapfile
+          sudo mkswap /inu-swapfile
+          sudo swapon /inu-swapfile
+          free -h
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: 1fcb939cc05a18f413a33efa740a52c9553423e5
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Record source revision
+        run: |
+          git rev-parse HEAD
+          echo "COMMIT_ID=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "Verified source: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Configure git identity
+        run: |
+          git config --global user.email ci@entinygram
+          git config --global user.name 'entinygram ci'
+
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install ccache
+        run: sudo apt-get update && sudo apt-get install -y ccache
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: entinyGram/engine
+          ref: 3cbcf9a9b86371bb2ed2aa4c0d5b8c60754b0c3a
+          path: engine
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Cargo.toml
+            /Cargo.lock
+            /tools/src/
+            /bridge/
+            /scanner/host/
+            /inugram/types/grants.json
+            /inugram/types/package.json
+            /exteragram/manifest/
+            /exteragram/overlay/strings/
+            /exteragram/overlay/res/drawable/inu_engine_*.xml
+            /exteragram/overlay/engine/java/de/robv/android/xposed/
+            /exteragram/overlay/src/fork/helpers/plugins/PythonEngineBridge.kt
+            /exteragram/overlay/src/fork/ui/settings/PythonGrantRow.kt
+
+      - name: Cache Rust tools
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.cargo/registry
+            tools/entiny/target
+            engine/target
+          key: pr209-rust-${{ hashFiles('tools/entiny/Cargo.lock', 'engine/Cargo.lock') }}
+      - name: Prepare the plugin bridge
+        run: |
+          cargo entiny setup --ci
+          cargo run --locked --manifest-path engine/Cargo.toml -- bridge trust
+          cargo run --locked --manifest-path engine/Cargo.toml -- bridge check-boundary
+          cargo entiny prepare-host --apply --fetch
+
+      - name: Configure offline Firebase placeholders
+        run: |
+          for module in TMessagesProj TMessagesProj_App; do
+            cat > "worktree/$module/google-services.json" <<'JSON'
+          {"project_info":{"project_number":"123456789000","project_id":"offline-ci-only","storage_bucket":"offline-ci-only.appspot.com"},"client":[{"client_info":{"mobilesdk_app_id":"1:123456789000:android:0000000000000000","android_client_info":{"package_name":"ua.entaytion.entinygram"}},"api_key":[{"current_key":"offline-ci-placeholder"}]}],"configuration_version":"1"}
+          JSON
+          done
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        with:
+          packages: >-
+            platforms;android-36
+            build-tools;36.0.0
+            cmake;3.31.6
+            ndk;27.2.12479018
+
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c
+        with:
+          cache-read-only: false
+      - name: Tune Gradle
+        run: |
+          mkdir -p ~/.gradle
+          echo 'org.gradle.caching=true'                                              >> ~/.gradle/gradle.properties
+          echo 'org.gradle.parallel=true'                                             >> ~/.gradle/gradle.properties
+          echo 'org.gradle.jvmargs=-Xmx8192m -Dfile.encoding=UTF-8 -XX:+UseParallelGC' >> ~/.gradle/gradle.properties
+          echo 'android.native.buildOutput=verbose'                                   >> ~/.gradle/gradle.properties
+
+      # entiny: wallet-engine builds from source in every variant; run inside gram-wallet so the
+      # targets land on the toolchain its rust-toolchain.toml pins, not the runner default
+      - name: Install wallet engine Rust targets
+        working-directory: worktree/TMessagesProj/jni/gram-wallet
+        run: rustup target add aarch64-linux-android armv7-linux-androideabi
+
+      - name: Project checks
+        id: checks
+        continue-on-error: true
+        run: |
+          status=0
+          if ! cargo entiny lint-patches --check; then
+            cargo entiny lint-patches || status=1
+            echo "::warning::Existing patch overlaps reported"
+          fi
+          if ! cargo entiny check-translations; then
+            if git diff --quiet c7c5df63bd44871940b93474afd9c522e418697d HEAD -- src/res tools/entiny/src/translations.rs; then
+              echo "::warning::Translation checks failed on unchanged baseline resources"
+            else
+              status=1
+            fi
+          fi
+          if ! cargo entiny checker > "$RUNNER_TEMP/checks" 2>&1; then
+            grep -q '^warn Found 6 dead string' "$RUNNER_TEMP/checks" || status=1
+            for key in InuPluginEngineSettings InuPluginsEngine InuPluginsEngineInugram InuPythonPlugins InuPythonPluginsDevInfo InuPythonPluginsInfo; do
+              grep -qx "  $key" "$RUNNER_TEMP/checks" || status=1
+            done
+            grep -q '^ok No duplicate' "$RUNNER_TEMP/checks" || status=1
+            grep -q '^ok All values/' "$RUNNER_TEMP/checks" || status=1
+            grep -q '^ok All .* InuDefaults' "$RUNNER_TEMP/checks" || status=1
+            echo "::warning::Check existing unused plugin strings"
+          fi
+          cat "$RUNNER_TEMP/checks"
+          cargo test --locked --manifest-path tools/entiny/Cargo.toml || status=1
+          exit "$status"
+      - name: Assemble and verify unsigned arm64 host
+        working-directory: worktree
+        env:
+          INU_BUILD: '2026121600'
+          INU_BUILD_TYPE: beta
+          ABI_FILTERS: arm64-v8a
+        run: |
+          ENGINE_PUBLIC_KEY=$(cat ../src/engine/public-key.spki)
+          ./gradlew --no-daemon :TMessagesProj_App:assembleRelease \
+            -Pinu.external.engines=true -Pinu.engine.hostBuild="$COMMIT_ID" \
+            -Pinu.engine.publicKey="$ENGINE_PUBLIC_KEY"
+          cargo run --locked --manifest-path ../engine/Cargo.toml -- bridge check-host-apk TMessagesProj_App/build/outputs/apk/release/app.apk
+      - name: Sign test APK with a disposable key
+        run: |
+          export PATH="$ANDROID_HOME/build-tools/36.0.0:$PATH"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/test.jks" -alias test -storepass temporary -keypass temporary -dname CN=PR213 -keyalg RSA -validity 30
+          apksigner sign --ks "$RUNNER_TEMP/test.jks" --ks-pass pass:temporary --out entinyGram-213-arm64.apk worktree/TMessagesProj_App/build/outputs/apk/release/app.apk
+          apksigner verify --verbose entinyGram-213-arm64.apk
+          aapt dump badging entinyGram-213-arm64.apk | grep -E '^(package:|sdkVersion|native-code)'
+          sha256sum entinyGram-213-arm64.apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pr213-arm64
+          path: entinyGram-213-arm64.apk
+          retention-days: 5
+      - if: steps.checks.outcome == 'failure'
+        run: exit 1
