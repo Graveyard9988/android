@@ -268,7 +268,7 @@ class DrawerProfileCell(
         }
         status.setColor(Theme.getColor(Theme.key_chats_verifiedBackground))
         updateBadge(user)
-        phoneTextView.text = if (InuConfig.HIDE_MY_PHONE_NUMBER.value || InuConfig.STREAMER_MODE.value) {
+        phoneTextView.text = if (InuConfig.HIDE_MY_PHONE_NUMBER.value) {
             LocaleController.getString(R.string.MobileHidden)
         } else {
             PhoneFormat.getInstance().format("+" + user.phone)

@@ -67,14 +67,14 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE023 | mask app name on the server | removed | changed only what this device showed (2026-11-29) |
 | FE024 | estimated registration date | removed | guessed registration date of users; reason not recorded (4a4956924) (2026-10-22) |
 | FE025 | compact deleted archive view | removed | broken, with its diff toggle (2026-10-20) |
-| FE185 | streamer mode | active | one switch that blocks screen capture of the app, its viewers, sheets and dialogs, hides notification senders and text, and hides phone numbers; it wins over screenshots anywhere. popup menus can still be captured. off by default - *idea from [tele](https://github.com/gettele/android)* |
+| FE185 | "streamer mode" | active | expandable group of privacy toggles for hiding your phone number, other users' phone numbers, phone numbers in chat titles, and notification content; does not force FLAG_SECURE or block screenshots. existing streamer mode users migrate to the individual toggles - *idea from [tele](https://github.com/gettele/android)* |
 
 ### unlocks & restrictions
 
 | id | feature | status | details |
 | --- | --- | --- | --- |
 | FE026 | device spoof | active | custom device name (or a random pick from 16 phone presets per launch), system and app version, hidden time zone and install source |
-| FE027 | screenshots anywhere | active | disable FLAG_SECURE in protected windows, secret chats, expiring media and protected stories. applies immediately, including in chat folders. streamer mode takes priority |
+| FE027 | screenshots anywhere | active | disable FLAG_SECURE in protected windows, secret chats, expiring media and protected stories. applies immediately, including in chat folders |
 | FE028 | protected chats | active | one switch: forward, copy, select text and save media from private channels and chats where telegram forbids it, including albums, with background bulk download |
 | FE029 | protected content | active | save any story or auto-save viewed ones, forward without the "Forwarded from" header, re-send saved view-once media |
 | FE030 | **quote protected posts** into another chat as a bold… | active | **quote protected posts** into another chat as a bold title and blockquote |
@@ -1073,7 +1073,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E489 | private-channel-preview | active | open a private channel from its invite link for reading and leave it on close |  |
 | E490 | chat-preview-sheet | removed | optional bottom sheet chat preview on avatar long-press that sends no read, listened or watched receipts | removed with FE183 (2026-12-13) |
 | E491 | calculator | active | compute messages that start with = on the device before sending |  |
-| E492 | streamer-mode | active | streamer mode: secure windows, hidden notification content and phone numbers |  |
+| E492 | streamer-mode | active | split streamer mode into phone and notification hiding without forcing FLAG_SECURE |  |
 | E493 | merge-messages | active | append typed text to your own last message by editing it, with a send as new message entry |  |
 | E494 | skip-kept-history-rows | merged | do not delete already kept messages again when channel history is refreshed | squashed into `archive/save-deleted-messages` (2026-12-16) |
 | E495 | min-sdk-23 | active | set the app and native minimum to Android 6 and enable core library desugaring |  |

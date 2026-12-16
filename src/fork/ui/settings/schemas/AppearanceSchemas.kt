@@ -42,7 +42,6 @@ internal object AppearanceSchemas {
             )
             toggle(InuConfig.SHOW_PROFILE_REG_DATE, R.string.InuShowProfileRegDate)
             toggle(InuConfig.PHONE_COUNTRY, R.string.InuPhoneCountry)
-            toggle(InuConfig.DISABLE_CHAT_TITLE_PHONE, R.string.InuDisableChatTitlePhone)
             toggle(InuConfig.OPEN_BY_USER_ID, R.string.InuOpenByUserId, R.string.InuOpenByUserIdInfo)
             link(
                 R.string.InuLocalNames,

@@ -61,6 +61,14 @@ object InuConfig {
             val hidden = old[NAVIGATION_DRAWER.key] == true && old["drawer_keep_options_menu"] != true
             prefs.edit { putBoolean(HIDE_DIALOGS_MENU.key, hidden).remove("drawer_keep_options_menu") }
         }
+        if (prefs.all["streamer_mode"] == true) {
+            prefs.edit {
+                putBoolean(HIDE_MY_PHONE_NUMBER.key, true)
+                putBoolean(HIDE_OTHER_PHONE_NUMBERS.key, true)
+                putBoolean(HIDE_NOTIFICATION_CONTENT.key, true)
+                remove("streamer_mode")
+            }
+        }
         ConfigSanitizer.loadAll(prefs, _items)
         migrateDialogsFab()
         migrateCenterTitleDialogs()
@@ -776,6 +784,8 @@ object InuConfig {
     @JvmField val DISABLE_CHAT_TITLE_PHONE = flag("disable_chat_title_phone")
     @JvmField val SEARCH_FROM_GLOBAL = flag("search_from_global")
     @JvmField val HIDE_MY_PHONE_NUMBER = flag("hide_my_phone_number")
+    @JvmField val HIDE_OTHER_PHONE_NUMBERS = flag("hide_other_phone_numbers")
+    @JvmField val HIDE_NOTIFICATION_CONTENT = flag("hide_notification_content")
     @JvmField val HIDE_SYSTEM_ACCOUNT = flag("hide_system_account")
     @JvmField val NO_JOINED_NOTIFICATIONS = flag("no_joined_notifications")
     @JvmField val CHAT_PREVIEW_BUTTONS = flag("chat_preview_buttons")
@@ -1125,7 +1135,6 @@ object InuConfig {
     @JvmField val SEND_VIDEO_2K = flag("send_video_2k")
     @JvmField val PREVIEW_PRIVATE_CHANNELS = flag("preview_private_channels")
     @JvmField val CALCULATOR = flag("calculator")
-    @JvmField val STREAMER_MODE = flag("streamer_mode")
     @JvmField val MERGE_MESSAGES = flag("merge_messages")
     @JvmField val MESSAGE_SHOT = flag("message_shot")
     @JvmField val FASTER_UPLOADS = flag("faster_uploads")

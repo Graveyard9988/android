@@ -3525,7 +3525,7 @@ message = "Compute messages that start with an equals sign before sending."
 [patches."privacy/streamer-mode.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-08T01:14:28+02:00"
-message = "Add a streamer mode that blocks capture and hides notification content and phone numbers."
+message = "Split streamer mode into phone and notification hiding without forcing FLAG_SECURE."
 
 [patches."chat/merge-messages.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"

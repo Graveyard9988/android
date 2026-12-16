@@ -60,6 +60,7 @@ object Schemas {
         "allow-forward-restricted" to listOf("restricted-content", "allow-copy-restricted"),
         "customize-messages" to listOf("hide-reply-background", "disable-reply-custom-colors", "hide-reply-background-emoji"),
         "hide-proxy-sponsor-chat" to listOf("proxy-sponsor-open"),
+        "streamer-mode" to listOf("hide-my-phone-number", "disable-chat-title-phone"),
     )
 
     val LEGACY_PAGE_SLUGS: Map<String, List<String>> = mapOf(

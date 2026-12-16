@@ -434,7 +434,7 @@ object InuHooks {
     @JvmStatic
     fun onFragmentResume(fragment: BaseFragment) {
         LinkedChatsHelper.onFragmentResume(fragment)
-        if (InuConfig.ALLOW_SCREENSHOTS.value && !InuConfig.STREAMER_MODE.value) {
+        if (InuConfig.ALLOW_SCREENSHOTS.value) {
             val window = fragment.parentActivity?.window
             if (window != null && window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0) {
                 FlagSecureReason.inu_update(window)

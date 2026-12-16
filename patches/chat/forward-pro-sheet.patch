@@ -22,7 +22,7 @@ index 30b3fc7c89..a4b63a5a04 100644
                  TLRPC.User sendToUser = getMessagesController().getUser(peer);
                  if (sendToUser == null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 21c2fac797..a1c7cf4286 100644
+index 5982c77dde..48ca6894a8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -385,6 +385,7 @@ import me.vkryl.core.BitwiseUtils;
