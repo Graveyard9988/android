@@ -16,7 +16,7 @@ internal object LinkMismatch {
                 else -> "https://$value"
             })
         }.getOrNull() ?: return null
-        if (uri.scheme.lowercase(Locale.ROOT) !in listOf("http", "https")) return null
+        if (uri.scheme?.lowercase(Locale.ROOT) !in listOf("http", "https")) return null
         val authority = uri.rawAuthority?.substringAfterLast('@') ?: return null
         if (authority.startsWith("[")) return uri.host?.lowercase(Locale.ROOT)
         val name = authority.substringBefore(':').trimEnd('.')
