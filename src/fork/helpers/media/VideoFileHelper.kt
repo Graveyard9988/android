@@ -88,7 +88,7 @@ object VideoFileHelper {
             date = owner.date
             out = owner.out
             unread = false
-            message = ""
+            this.message = ""
             this.media = media
             attachPath = owner.attachPath
         }

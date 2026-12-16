@@ -3,6 +3,7 @@ package desu.inugram.helpers.player
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import desu.inugram.helpers.media.SleepTimerHelper
 import desu.inugram.ui.SleepTimerDialog
 import org.telegram.messenger.LocaleController
@@ -18,7 +19,7 @@ internal object Md3PlayerSheetMenu {
         container: ViewGroup,
         anchor: View,
         activity: LaunchActivity,
-        root: ViewGroup,
+        root: FrameLayout,
         mo: MessageObject,
         colors: Md3PlayerColors,
         rp: Theme.ResourcesProvider?,
