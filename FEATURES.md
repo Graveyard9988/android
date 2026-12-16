@@ -229,6 +229,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE211 | transfer progress text | active | optional percentage and downloaded/total size under the download or upload circle on photos, videos and gifs; off by default (issue #168) |
 | FE177 | external media share | active | share photos, not-yet-downloaded media and protected media to other apps via Share, and save not-yet-downloaded photos to the gallery |
 | FE129 | legacy round-video recorder | removed | old camera engine for video messages; removed by Telegram 13.4.0 (2026-12-01) |
+| FE229 | manual download queue | active | opt-in, session-only document and music queue with Wi-Fi and local start windows |
 | FE130 | download queue | removed | large files one at a time; caused download problems (2026-11-15) |
 | FE131 | keep downloads in background | removed | caused download problems (2026-11-15) |
 

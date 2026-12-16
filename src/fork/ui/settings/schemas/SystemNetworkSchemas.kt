@@ -144,6 +144,11 @@ internal object SystemNetworkSchemas {
 
     val DOWNLOADS = schema("downloads", R.string.InuDownloadsPage, R.drawable.entiny_download_folder, R.string.InuRootSystem) {
         section(R.string.InuFasterDownloadsSection) {
+            toggle(InuConfig.DOWNLOAD_QUEUE, R.string.InuQueueFiles)
+            button("download-queue", R.string.InuQueueFiles, R.drawable.msg_download,
+                visible = { InuConfig.DOWNLOAD_QUEUE.value },
+                click = { page, _ -> desu.inugram.helpers.chat.ManualDownloads.show(page, emptyList()) },
+            )
             toggle(InuConfig.FASTER_DOWNLOADS, R.string.InuFasterDownloads)
             toggle(InuConfig.FASTER_UPLOADS, R.string.InuFasterUploads)
         }

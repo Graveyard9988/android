@@ -88,6 +88,7 @@ object ChatActionsHelper {
     const val ACTION_SEL_SELECT_ALL = 1509
     const val ACTION_NO_QUOTE_FORWARD = 1510
     const val ACTION_SEL_SHOT = 1511
+    private const val ACTION_QUEUE_FILES = 1512
     private const val SELECT_ALL_LIMIT = 100
     private const val SELECTION_RENDER_DEBOUNCE_MS = 32L
 
@@ -621,7 +622,7 @@ object ChatActionsHelper {
             ACTION_SELECT_RANGE -> fillSelectionGaps(activity)
             ACTION_NO_QUOTE_FORWARD -> forwardSelectionNoQuote(activity, true)
             ACTION_SEL_SELECT_ALL -> selectAllLoaded(activity)
-            ACTION_SEL_SAVE, ACTION_SEL_FORWARD_NO_QUOTE, ACTION_SEL_GALLERY, ACTION_SEL_DOWNLOADS, ACTION_SEL_SHOT ->
+            ACTION_SEL_SAVE, ACTION_SEL_FORWARD_NO_QUOTE, ACTION_SEL_GALLERY, ACTION_SEL_DOWNLOADS, ACTION_QUEUE_FILES, ACTION_SEL_SHOT ->
                 return selectionMenus[activity]?.let { handleSelectionClick(it, id) } ?: false
             ACTION_SEL_TRANSLATE -> translateSelection(activity)
             ACTION_SEL_PIN -> pinSelection(activity)
@@ -944,6 +945,9 @@ object ChatActionsHelper {
             R.drawable.msg_gallery,
             LocaleController.getString(R.string.SaveToGallery),
         )
+        if (InuConfig.DOWNLOAD_QUEUE.value) {
+            overflow.addSubItem(ACTION_QUEUE_FILES, R.drawable.msg_download, LocaleController.getString(R.string.InuQueueFiles))
+        }
         overflow.addSubItem(
             ACTION_SEL_DOWNLOADS,
             R.drawable.msg_download,
@@ -1006,6 +1010,7 @@ object ChatActionsHelper {
             ACTION_SEL_SAVE -> saveSelectionToSavedMessages(menu)
             ACTION_SEL_FORWARD_NO_QUOTE -> menu.forwardWithoutQuote.run()
             ACTION_SEL_GALLERY -> saveSelectionToGallery(menu)
+            ACTION_QUEUE_FILES -> ManualDownloads.show(menu.fragment, collectSelected(menu))
             ACTION_SEL_DOWNLOADS -> saveSelectionToDownloads(menu)
             ACTION_SEL_SHOT -> shootSelection(menu)
             // #if PLUGINS
@@ -1085,6 +1090,7 @@ object ChatActionsHelper {
         overflow.setSubItemShown(ACTION_SEL_FORWARD_NO_QUOTE, showOverflowNoQuote)
         overflow.setSubItemShown(ACTION_SEL_GALLERY, canSaveToGallery)
         overflow.setSubItemShown(ACTION_SEL_DOWNLOADS, canSaveToDownloads)
+        if (InuConfig.DOWNLOAD_QUEUE.value) overflow.setSubItemShown(ACTION_QUEUE_FILES, canSaveToDownloads)
         if (chat != null) {
             overflow.setSubItemShown(ACTION_SEL_TRANSLATE, canTranslate)
             overflow.setSubItemShown(ACTION_SEL_PIN, canPin)
