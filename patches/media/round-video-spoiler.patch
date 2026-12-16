@@ -1,0 +1,215 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+index 15f3be75c9..741fe76a97 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+@@ -2896,6 +2896,12 @@ public class ChatActivityEnterView extends FrameLayout implements
+                     pausePressed = oncePressed = false;
+                     return true;
+                 } else if (oncePressed && onceRect.contains(x, y)) {
++                    if (!voiceOnce && isInVideoMode() && parentFragment != null && parentFragment.instantCameraView instanceof InstantCameraView2
++                            && ((InstantCameraView2) parentFragment.instantCameraView).inu_spoilerSelected()) {
++                        pausePressed = oncePressed = false;
++                        android.widget.Toast.makeText(getContext(), getString(R.string.InuVideoMessagesSpoilerHint), android.widget.Toast.LENGTH_SHORT).show();
++                        return true;
++                    }
+                     voiceOnce = !voiceOnce;
+                     periodDrawable.setValue(1, voiceOnce, true);
+                     MediaDataController.getInstance(currentAccount).toggleDraftVoiceOnce(dialog_id, parentFragment != null && parentFragment.isTopic ? parentFragment.getTopicId() : 0, voiceOnce);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
+index fa84c9ba7d..b03b626003 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
+@@ -96,6 +96,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+     private RoundVideoSession.CameraCapabilities capabilities;
+     private TelegramRoundVideoUpload upload;
+     private VideoEditedInfo videoEditedInfo;
++    private final desu.inugram.helpers.chat.RoundVideoSpoiler inu_spoiler;
+     private SendOptions pendingSend;
+     private boolean finishRequested;
+     /** The host destroyed the view while a send was finishing; the session completes detached. */
+@@ -259,6 +260,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+         buttonsLayout.addView(flashButton, LayoutHelper.createLinear(44, 44));
+         flashButton.setOnClickListener(view -> toggleFlash());
+ 
++        inu_spoiler = new desu.inugram.helpers.chat.RoundVideoSpoiler(buttonsLayout, delegate);
+         inu_controls = new desu.inugram.helpers.chat.RoundCameraControls(this, cameraContainer, resourcesProvider, () -> session);
+ 
+         buttonIconSize = dp(isNewDesign ? 24 : 28);
+@@ -391,6 +393,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+     @Override
+     public void showCamera(boolean fromPaused) {
+         if (session != null) return;
++        inu_spoiler.reset();
+         setVisibilityFromPause = fromPaused;
+         setVisibility(VISIBLE);
+         progressView.getPaint().setAlpha(255);
+@@ -546,11 +549,16 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+                 scheduleRepeatPeriod,
+                 ttl,
+                 effectId,
++                inu_spoiler.getSelected() && ttl == 0,
+                 stars
+         );
+         finishPendingSend();
+     }
+ 
++    public boolean inu_spoilerSelected() {
++        return inu_spoiler.getSelected() && session != null;
++    }
++
+     private boolean isSendFinishing() {
+         return pendingSend != null
+                 && finishRequested
+@@ -956,6 +964,10 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+                 0,
+                 0
+         );
++        if (options.spoiler) {
++            info.roundVideo = false;
++            entry.hasSpoiler = true;
++        }
+         entry.ttl = options.ttl;
+         entry.effectId = options.effectId;
+         delegate.sendMedia(
+@@ -967,6 +979,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+                 false,
+                 options.stars
+         );
++        if (options.spoiler && !sendDetached) startAnimation(false, false);
+         if (upload != null) upload.release(false);
+         upload = null;
+         MediaController.getInstance().requestRecordAudioFocus(false);
+@@ -1448,6 +1461,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+         final int scheduleRepeatPeriod;
+         final int ttl;
+         final long effectId;
++        final boolean spoiler;
+         final long stars;
+ 
+         SendOptions(
+@@ -1456,6 +1470,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+                 int scheduleRepeatPeriod,
+                 int ttl,
+                 long effectId,
++                boolean spoiler,
+                 long stars
+         ) {
+             this.notify = notify;
+@@ -1463,6 +1478,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+             this.scheduleRepeatPeriod = scheduleRepeatPeriod;
+             this.ttl = ttl;
+             this.effectId = effectId;
++            this.spoiler = spoiler;
+             this.stars = stars;
+         }
+     }
+diff --git a/TMessagesProj/src/main/res/values-ar/strings_inu_video_spoiler.xml b/TMessagesProj/src/main/res/values-ar/strings_inu_video_spoiler.xml
+new file mode 100644
+index 0000000000..219c02aa09
+--- /dev/null
++++ b/TMessagesProj/src/main/res/values-ar/strings_inu_video_spoiler.xml
+@@ -0,0 +1,5 @@
++<resources>
++    <string name="InuVideoMessagesSpoiler">إخفاء رسائل الفيديو</string>
++    <string name="InuVideoMessagesSpoilerNotice">يضيف زر إخفاء إلى المسجل. يبدأ كل تسجيل والزر معطل.</string>
++    <string name="InuVideoMessagesSpoilerHint">سيُرسل فيديو مربع مخفي حتى النقر</string>
++</resources>
+diff --git a/TMessagesProj/src/main/res/values-es/strings_inu_video_spoiler.xml b/TMessagesProj/src/main/res/values-es/strings_inu_video_spoiler.xml
+new file mode 100644
+index 0000000000..7a93e8d07f
+--- /dev/null
++++ b/TMessagesProj/src/main/res/values-es/strings_inu_video_spoiler.xml
+@@ -0,0 +1,5 @@
++<resources>
++    <string name="InuVideoMessagesSpoiler">Spoiler en videomensajes</string>
++    <string name="InuVideoMessagesSpoilerNotice">Añade un botón de spoiler que empieza desactivado en cada grabación.</string>
++    <string name="InuVideoMessagesSpoilerHint">Se enviará un vídeo cuadrado oculto hasta que se toque</string>
++</resources>
+diff --git a/TMessagesProj/src/main/res/values-fa/strings_inu_video_spoiler.xml b/TMessagesProj/src/main/res/values-fa/strings_inu_video_spoiler.xml
+new file mode 100644
+index 0000000000..ca6f838234
+--- /dev/null
++++ b/TMessagesProj/src/main/res/values-fa/strings_inu_video_spoiler.xml
+@@ -0,0 +1,5 @@
++<resources>
++    <string name="InuVideoMessagesSpoiler">اسپویلر پیام ویدیویی</string>
++    <string name="InuVideoMessagesSpoilerNotice">دکمهٔ اسپویلر را به ضبط‌کننده اضافه می‌کند. در شروع هر ضبط خاموش است.</string>
++    <string name="InuVideoMessagesSpoilerHint">ویدیو به‌صورت مربعی ارسال می‌شود و تا لمس پنهان می‌ماند</string>
++</resources>
+diff --git a/TMessagesProj/src/main/res/values-it/strings_inu_video_spoiler.xml b/TMessagesProj/src/main/res/values-it/strings_inu_video_spoiler.xml
+new file mode 100644
+index 0000000000..956f789182
+--- /dev/null
++++ b/TMessagesProj/src/main/res/values-it/strings_inu_video_spoiler.xml
+@@ -0,0 +1,5 @@
++<resources>
++    <string name="InuVideoMessagesSpoiler">Spoiler per videomessaggi</string>
++    <string name="InuVideoMessagesSpoilerNotice">Aggiunge un pulsante spoiler disattivato a ogni nuova registrazione.</string>
++    <string name="InuVideoMessagesSpoilerHint">Invia un video quadrato nascosto fino al tocco</string>
++</resources>
+diff --git a/TMessagesProj/src/main/res/values-ja/strings_inu_video_spoiler.xml b/TMessagesProj/src/main/res/values-ja/strings_inu_video_spoiler.xml
+new file mode 100644
+index 0000000000..2bc1e56e32
+--- /dev/null
++++ b/TMessagesProj/src/main/res/values-ja/strings_inu_video_spoiler.xml
+@@ -0,0 +1,5 @@
++<resources>
++    <string name="InuVideoMessagesSpoiler">ビデオメッセージのネタバレ防止</string>
++    <string name="InuVideoMessagesSpoilerNotice">録画にネタバレ防止ボタンを追加します。録画開始時はオフです。</string>
++    <string name="InuVideoMessagesSpoilerHint">タップするまで非表示の正方形動画として送信します</string>
++</resources>
+diff --git a/TMessagesProj/src/main/res/values-ru/strings_inu_video_spoiler.xml b/TMessagesProj/src/main/res/values-ru/strings_inu_video_spoiler.xml
+new file mode 100644
+index 0000000000..7068e00e0c
+--- /dev/null
++++ b/TMessagesProj/src/main/res/values-ru/strings_inu_video_spoiler.xml
+@@ -0,0 +1,5 @@
++<resources>
++    <string name="InuVideoMessagesSpoiler">Спойлер для видеосообщений</string>
++    <string name="InuVideoMessagesSpoilerNotice">Добавляет кнопку спойлера. В начале записи она выключена.</string>
++    <string name="InuVideoMessagesSpoilerHint">Квадратное видео будет скрыто до нажатия</string>
++</resources>
+diff --git a/TMessagesProj/src/main/res/values-tr/strings_inu_video_spoiler.xml b/TMessagesProj/src/main/res/values-tr/strings_inu_video_spoiler.xml
+new file mode 100644
+index 0000000000..06e0a123e8
+--- /dev/null
++++ b/TMessagesProj/src/main/res/values-tr/strings_inu_video_spoiler.xml
+@@ -0,0 +1,5 @@
++<resources>
++    <string name="InuVideoMessagesSpoiler">Video mesajlarda spoiler</string>
++    <string name="InuVideoMessagesSpoilerNotice">Her kayıtta kapalı başlayan bir spoiler düğmesi ekler.</string>
++    <string name="InuVideoMessagesSpoilerHint">Dokunana kadar gizlenen kare video olarak gönderilir</string>
++</resources>
+diff --git a/TMessagesProj/src/main/res/values-uk/strings_inu_video_spoiler.xml b/TMessagesProj/src/main/res/values-uk/strings_inu_video_spoiler.xml
+new file mode 100644
+index 0000000000..73e25a6cd2
+--- /dev/null
++++ b/TMessagesProj/src/main/res/values-uk/strings_inu_video_spoiler.xml
+@@ -0,0 +1,5 @@
++<resources>
++    <string name="InuVideoMessagesSpoiler">Спойлер для відеоповідомлень</string>
++    <string name="InuVideoMessagesSpoilerNotice">Додає кнопку спойлера. На початку запису вона вимкнена.</string>
++    <string name="InuVideoMessagesSpoilerHint">Квадратне відео буде приховано до натискання</string>
++</resources>
+diff --git a/TMessagesProj/src/main/res/values-zh-rCN/strings_inu_video_spoiler.xml b/TMessagesProj/src/main/res/values-zh-rCN/strings_inu_video_spoiler.xml
+new file mode 100644
+index 0000000000..00fc521673
+--- /dev/null
++++ b/TMessagesProj/src/main/res/values-zh-rCN/strings_inu_video_spoiler.xml
+@@ -0,0 +1,5 @@
++<resources>
++    <string name="InuVideoMessagesSpoiler">视频消息剧透遮罩</string>
++    <string name="InuVideoMessagesSpoilerNotice">在录制界面添加剧透按钮，每次开始录制时默认关闭。</string>
++    <string name="InuVideoMessagesSpoilerHint">将发送方形视频，点按后才会显示</string>
++</resources>
+diff --git a/TMessagesProj/src/main/res/values/strings_inu_video_spoiler.xml b/TMessagesProj/src/main/res/values/strings_inu_video_spoiler.xml
+new file mode 100644
+index 0000000000..a0ac49989d
+--- /dev/null
++++ b/TMessagesProj/src/main/res/values/strings_inu_video_spoiler.xml
+@@ -0,0 +1,5 @@
++<resources>
++    <string name="InuVideoMessagesSpoiler">Spoiler video messages</string>
++    <string name="InuVideoMessagesSpoilerNotice">Adds a Spoiler button to the video message recorder. A video message sent with it on goes out as a square video, hidden until tapped. Every new recording starts with it off.</string>
++    <string name="InuVideoMessagesSpoilerHint">Sends this as a square video, hidden until tapped</string>
++</resources>

@@ -218,6 +218,7 @@ object InuConfig {
     @JvmField val HIDE_STORIES = flag("hide_stories")
     @JvmField val HIDE_STORY_AVATARS = flag("hide_story_avatars")
     @JvmField val DISABLE_OVERSCROLL_STORY = flag("disable_overscroll_story")
+    @JvmField val VIDEO_MESSAGES_SPOILER = flag("video_messages_spoiler")
     @JvmField val POLL_PREVIEW = flag("poll_preview")
     @JvmField val BURN_MESSAGE = flag("burn_message")
     @JvmField val MESSAGE_INSIGHTS = flag("message_insights")

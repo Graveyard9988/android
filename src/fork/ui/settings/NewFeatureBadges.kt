@@ -13,6 +13,7 @@ object NewFeatureBadges {
         "spring-animations",
         "folder-groups",
         "folder-groups-manage",
+        "video-messages-spoiler",
         "poll-preview",
         "save-confirmed-last-seen",
         "shadow-ban",
