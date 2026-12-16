@@ -1121,6 +1121,7 @@ object InuConfig {
     @JvmField val CHAT_EXPORT_SIZE_LIMIT = intFlag("chat_export_size_limit", 100)
     @JvmField val FASTER_DOWNLOADS = flag("faster_downloads")
     @JvmField val CLEAN_MEDIA_METADATA = flag("clean_media_metadata")
+    @JvmField val RENAME_DOCUMENTS = flag("rename_documents")
     @JvmField val ALWAYS_SEND_VIDEOS_HD = flag("always_send_videos_hd")
     @JvmField val SEND_VIDEO_2K = flag("send_video_2k")
     @JvmField val PREVIEW_PRIVATE_CHANNELS = flag("preview_private_channels")

@@ -1,0 +1,124 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+index be8b0033cc..08bc2d8bdb 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+@@ -9569,7 +9569,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+     private final static int ERROR_TYPE_UNSUPPORTED = 1;
+     private final static int ERROR_TYPE_FILE_TOO_LARGE = 2;
+ 
+-    private static int prepareSendingDocumentInternal(AccountInstance accountInstance, String path, String originalPath, Uri uri, String mime, long dialogId, MessageObject replyToMsg, MessageObject replyToTopMsg, TL_stories.StoryItem storyItem, ChatActivity.ReplyQuote quote, final ArrayList<TLRPC.MessageEntity> entities, final MessageObject editingMessageObject, long[] groupId, boolean isGroupFinal, CharSequence caption, boolean notify, int scheduleDate, int scheduleRepeatPeriod, Integer[] docType, boolean forceDocument, SendMessageChatArguments sendMessageChatArguments, long effectId, boolean invertMedia, long payStars, long monoForumPeerId, MessageSuggestionParams suggestionParams, PollSendParams pollSendParams, int pollIndex, boolean inu_mp4AsVideo, boolean inu_keyboardSticker) {
++    private static int prepareSendingDocumentInternal(AccountInstance accountInstance, String path, String originalPath, Uri uri, String mime, long dialogId, MessageObject replyToMsg, MessageObject replyToTopMsg, TL_stories.StoryItem storyItem, ChatActivity.ReplyQuote quote, final ArrayList<TLRPC.MessageEntity> entities, final MessageObject editingMessageObject, long[] groupId, boolean isGroupFinal, CharSequence caption, boolean notify, int scheduleDate, int scheduleRepeatPeriod, Integer[] docType, boolean forceDocument, SendMessageChatArguments sendMessageChatArguments, long effectId, boolean invertMedia, long payStars, long monoForumPeerId, MessageSuggestionParams suggestionParams, PollSendParams pollSendParams, int pollIndex, boolean inu_mp4AsVideo, boolean inu_keyboardSticker, String inu_uploadName) {
+         final long forcedPollGroupId = pollSendParams != null ? pollSendParams.groupId : 0;
+ 
+         if ((path == null || path.length() == 0) && uri == null) {
+@@ -9703,7 +9703,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                 attributeAudio.voice = true;
+             }
+         }
+-        boolean sendNew = false;
++        boolean sendNew = inu_uploadName != null;
+         if (originalPath != null) {
+             if (originalPath.endsWith("attheme")) {
+                 sendNew = true;
+@@ -9737,7 +9737,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+             document.id = 0;
+             document.date = accountInstance.getConnectionsManager().getCurrentTime();
+             TLRPC.TL_documentAttributeFilename fileName = new TLRPC.TL_documentAttributeFilename();
+-            fileName.file_name = name;
++            fileName.file_name = inu_uploadName != null ? inu_uploadName : name;
+             document.file_reference = new byte[0];
+             document.attributes.add(fileName);
+             document.size = f.length();
+@@ -9781,7 +9781,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                 try {
+                     Bitmap bitmap = ImageLoader.loadBitmap(f.getAbsolutePath(), null, 90, 90, true);
+                     if (bitmap != null) {
+-                        fileName.file_name = "animation.gif";
++                        if (inu_uploadName == null) fileName.file_name = "animation.gif";
+                         document.attributes.add(new TLRPC.TL_documentAttributeAnimated());
+                         TLRPC.PhotoSize thumb = ImageLoader.scaleAndSaveImage(bitmap, 90, 90, 55, isEncrypted);
+                         if (thumb != null) {
+@@ -9840,7 +9840,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+         final String pathFinal = path;
+         final String parentFinal = parentObject;
+         final HashMap<String, String> params = new HashMap<>();
+-        if (originalPath != null) {
++        if (originalPath != null && inu_uploadName == null) {
+             params.put("originalPath", originalPath);
+         }
+         if (forceDocument && attributeAudio == null && !inu_sendMp4DocumentAsVideo) {
+@@ -10338,7 +10338,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                 (p, op, u, c, e, did, reply, top, q, n, date, args) -> prepareSendingDocuments(accountInstance, p, op, u, c, e, mime, did, reply, top, storyItem, q, editingMessageObject, n, date, scheduleRepeatPeriod, inputContent, args, effectId, invertMedia, payStars, monoForumPeerId, suggestionParams, pollSendParams, pollSendIndexes, pollSendUriIndexes, forcedPollDoNotSendFinal))) {
+             return;
+         }
+-        Utilities.globalQueue.postRunnable(() -> {
++        desu.inugram.helpers.media.DocumentRenameHelper.prepare(paths, uris, null, inputContent == null && pollSendParams == null, inu_names -> Utilities.globalQueue.postRunnable(() -> {
+             int error = 0;
+             long[] groupId = new long[1];
+             int mediaCount = 0;
+@@ -10360,7 +10360,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                     mediaCount++;
+                     long prevGroupId = groupId[0];
+                     final boolean isGroupFinal = !forcedPollDoNotSendFinal && (pollSendParams == null && mediaCount == 10 || a == count - 1);
+-                    error = prepareSendingDocumentInternal(accountInstance, paths.get(a), originalPaths.get(a), null, mime, dialogId, replyToMsg, replyToTopMsg, storyItem, quote, a == 0 ? captionEntities : null, editingMessageObject, groupId, isGroupFinal, captionFinal, notify, scheduleDate, scheduleRepeatPeriod, docType, inputContent == null, sendMessageChatArguments, first ? effectId : 0, invertMedia, payStars, monoForumPeerId, suggestionParams, pollSendParams, pollSendIndexes!= null ? pollSendIndexes.get(a) : -1, true, false);
++                    error = prepareSendingDocumentInternal(accountInstance, paths.get(a), originalPaths.get(a), null, mime, dialogId, replyToMsg, replyToTopMsg, storyItem, quote, a == 0 ? captionEntities : null, editingMessageObject, groupId, isGroupFinal, captionFinal, notify, scheduleDate, scheduleRepeatPeriod, docType, inputContent == null, sendMessageChatArguments, first ? effectId : 0, invertMedia, payStars, monoForumPeerId, suggestionParams, pollSendParams, pollSendIndexes!= null ? pollSendIndexes.get(a) : -1, true, false, inu_names.get(paths.get(a)));
+                     first = false;
+                     if (prevGroupId != groupId[0] || groupId[0] == -1) {
+                         mediaCount = 1;
+@@ -10393,7 +10393,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                     Uri uri = uris.get(a);
+                     boolean inu_keyboardSticker = inputContent != null && uri != null && uri.equals(inputContent.getContentUri())
+                             && "image/webp".equals(mime) && desu.inugram.helpers.chat.StickerSendHelper.isKeyboardSticker(inputContent.getDescription());
+-                    error = prepareSendingDocumentInternal(accountInstance, null, null, uri, mime, dialogId, replyToMsg, replyToTopMsg, storyItem, quote, captionEntitiesFinal, editingMessageObject, groupId, isGroupFinal, captionFinal, notify, scheduleDate, scheduleRepeatPeriod, docType, inputContent == null, sendMessageChatArguments, first ? effectId : 0, invertMedia, payStars, monoForumPeerId, suggestionParams, pollSendParams, pollSendUriIndexes != null ? pollSendUriIndexes.get(a) : -1, true, inu_keyboardSticker);
++                    error = prepareSendingDocumentInternal(accountInstance, null, null, uri, mime, dialogId, replyToMsg, replyToTopMsg, storyItem, quote, captionEntitiesFinal, editingMessageObject, groupId, isGroupFinal, captionFinal, notify, scheduleDate, scheduleRepeatPeriod, docType, inputContent == null, sendMessageChatArguments, first ? effectId : 0, invertMedia, payStars, monoForumPeerId, suggestionParams, pollSendParams, pollSendUriIndexes != null ? pollSendUriIndexes.get(a) : -1, true, inu_keyboardSticker, inu_names.get(uri.toString()));
+                     first = false;
+                     if (prevGroupId != groupId[0] || groupId[0] == -1) {
+                         mediaCount = 1;
+@@ -10410,7 +10410,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                 inputContent.releasePermission();
+             }
+             handleError(error, accountInstance);
+-        });
++        }));
+     }
+ 
+     private static void handleError(int error, AccountInstance accountInstance) {
+@@ -11132,7 +11132,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+         final boolean inu_cleanMetadata = desu.inugram.InuConfig.CLEAN_MEDIA_METADATA.getValue();
+         final boolean forceDisableCheckSentMedia = forcedPollGroupId != 0 || inu_cleanMetadata;
+         final boolean groupMediaFinal = groupMedia;
+-        mediaSendQueue.postRunnable(() -> {
++        desu.inugram.helpers.media.DocumentRenameHelper.prepare(null, null, media, forceDocument && inputContent == null && pollSendParams == null, inu_names -> mediaSendQueue.postRunnable(() -> {
+             long beginTime = System.currentTimeMillis();
+             HashMap<SendingMediaInfo, MediaSendPrepareWorker> workers;
+             int count = media.size();
+@@ -12014,14 +12014,18 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                         mediaCount = 0;
+                     }
+                     mediaCount++;
+-                    int error = prepareSendingDocumentInternal(accountInstance, sendAsDocuments.get(a), sendAsDocumentsOriginal.get(a), sendAsDocumentsUri.get(a), extension, dialogId, replyToMsg, replyToTopMsg, storyItem, quote, sendAsDocumentsEntities.get(a), editingMessageObject, groupId2, mediaCount == 10 || a == documentsCount - 1, sendAsDocumentsCaptions.get(a), notify, scheduleDate, 0, null, forceDocument, sendMessageChatArguments, effectId, invertMedia, payStars, monoForumPeerId, suggestionParams, null, -1, false, false);
++                    String inu_nameKey = sendAsDocumentsOriginal.get(a);
++                    if (TextUtils.isEmpty(inu_nameKey) && sendAsDocumentsUri.get(a) != null) {
++                        inu_nameKey = sendAsDocumentsUri.get(a).toString();
++                    }
++                    int error = prepareSendingDocumentInternal(accountInstance, sendAsDocuments.get(a), sendAsDocumentsOriginal.get(a), sendAsDocumentsUri.get(a), extension, dialogId, replyToMsg, replyToTopMsg, storyItem, quote, sendAsDocumentsEntities.get(a), editingMessageObject, groupId2, mediaCount == 10 || a == documentsCount - 1, sendAsDocumentsCaptions.get(a), notify, scheduleDate, 0, null, forceDocument, sendMessageChatArguments, effectId, invertMedia, payStars, monoForumPeerId, suggestionParams, null, -1, false, false, inu_nameKey == null ? null : inu_names.get(inu_nameKey));
+                     handleError(error, accountInstance);
+                 }
+             }
+             if (BuildVars.LOGS_ENABLED) {
+                 FileLog.d("total send time = " + (System.currentTimeMillis() - beginTime));
+             }
+-        });
++        }));
+     }
+ 
+ 
+@@ -12572,7 +12576,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                     }
+                 });
+             } else {
+-                prepareSendingDocumentInternal(accountInstance, videoPath, videoPath, null, null, dialogId, replyToMsg, replyToTopMsg, storyItem, quote, entities, editingMessageObject, null, false, caption, notify, scheduleDate, scheduleRepeatPeriod, null, forceDocument, sendMessageChatArguments, 0, invertMedia, stars, monoForumPeerId, suggestionParams, null, -1, false, false);
++                prepareSendingDocumentInternal(accountInstance, videoPath, videoPath, null, null, dialogId, replyToMsg, replyToTopMsg, storyItem, quote, entities, editingMessageObject, null, false, caption, notify, scheduleDate, scheduleRepeatPeriod, null, forceDocument, sendMessageChatArguments, 0, invertMedia, stars, monoForumPeerId, suggestionParams, null, -1, false, false, null);
+             }
+         }).start();
+     }
