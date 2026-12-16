@@ -32,6 +32,7 @@
     <string name="InuAiEditorQuota">Квота исчерпана (HTTP %1$s)</string>
     <string name="InuAiEditorDenied">Доступ запрещён (HTTP %1$s)</string>
     <string name="InuAiEditorEndpoint">Ошибка сервиса (HTTP %1$s)</string>
+    <string name="InuAutoRewriteFailed">Не удалось переписать текст. Сообщение не отправлено.</string>
     <string name="InuAiEditorTitle">AI-редактор</string>
     <string name="InuAiEndpointUrl">URL эндпоинта</string>
     <string name="InuAiFeatureProvider">Провайдер</string>
@@ -2471,6 +2472,27 @@
     <string name="InuChatListAvatarSize">Размер аватаров в списке чатов</string>
     <string name="InuChatListSenderAvatar">Аватар отправника в превью</string>
     <string name="InuChatListSenderAvatarInfo">Показывает маленький аватар автора последнего сообщения перед текстом в групповых чатах</string>
+    <string name="InuTranslateAgain">Перевести заново</string>
+    <string name="InuTranslateAnother">Перевести другим сервисом</string>
+    <string name="InuTranslateBusiness">Деловой</string>
+    <string name="InuTranslateCasual">Разговорный</string>
+    <string name="InuTranslateChatControls">Перевод по чатам</string>
+    <string name="InuTranslateChatControlsInfo">Зажмите панель перевода или откройте меню ввода, чтобы выбрать языки и провайдера для этого чата.</string>
+    <string name="InuTranslateCloud">Google Cloud Translation (ключ API)</string>
+    <string name="InuTranslateCustom">Свой</string>
+    <string name="InuTranslateGlossary">Словарь перевода</string>
+    <string name="InuTranslateGlossaryInfo">Одно правило на строку. Укажите слово=замена или только слово, чтобы оставить его без изменений.</string>
+    <string name="InuTranslateLibre">LibreTranslate (свой сервер)</string>
+    <string name="InuTranslateLiteral">Дословный</string>
+    <string name="InuTranslateNatural">Естественный</string>
+    <string name="InuTranslateOffline">Офлайн-перевод · Google ML Kit</string>
+    <string name="InuTranslateOfflineInfo">Каждый язык занимает около 30 МБ. Загрузка только по Wi-Fi. Английский встроен.</string>
+    <string name="InuTranslateOfflineMissing">Офлайн-перевод недоступен. Проверьте языковую пару и загруженные модели.</string>
+    <string name="InuTranslateRemaining">Осталось символов: %1$s</string>
+    <string name="InuTranslateSendOriginal">Отправить оригинал</string>
+    <string name="InuTranslateStyle">Стиль перевода</string>
+    <string name="InuTranslateTechnical">Технический</string>
+    <string name="InuTranslateTest">Проверить подключение</string>
     <string name="InuTranslateAutoDetectLang">Учитывать DNT в меню сообщения</string>
     <string name="InuTranslateAutoDetectLangInfo">Определение языка на устройстве для сообщений, не распознанных Telegram. Может немного замедлить меню.</string>
     <string name="InuTranslateAutoFallback">Переключать провайдера при блокировке</string>
@@ -2507,7 +2529,7 @@
     <string name="InuTranslateProviderMicrosoft">Bing Translate (бесплатно, без ключа)</string>
     <string name="InuTranslateProviderMicrosoftAzure">Microsoft Azure (API-ключ)</string>
     <string name="InuTranslateProviderMyMemory">MyMemory (бесплатно, без ключа)</string>
-    <string name="InuTranslateProviderNotConfigured">Провайдер перевода не настроен. Использую перевод через Telegram.</string>
+    <string name="InuTranslateProviderNotConfigured">Провайдер перевода недоступен или не настроен.</string>
     <string name="InuTranslateProviderSection">Провайдеры перевода</string>
     <string name="InuTranslateProviderTelegram">API Telegram</string>
     <string name="InuTranslateSectionDisplay">Отображение</string>

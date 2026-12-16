@@ -39,6 +39,7 @@ import desu.inugram.helpers.restrictions.RestrictedFeaturesHelper
 import desu.inugram.helpers.security.GhostHelper
 import desu.inugram.helpers.security.SelfDestructHelper
 import desu.inugram.helpers.translate.TranslateHelper
+import desu.inugram.helpers.translate.TranslationMenu
 import java.io.File
 import java.util.EnumSet
 import kotlin.math.roundToInt
@@ -116,6 +117,12 @@ internal object ChatMessageMenuHelper {
             TranslateHelper.hasTranslatableWebPage(selectedObject)
         ) {
             addOption(R.string.TranslateMessage, ChatActivity.OPTION_TRANSLATE, R.drawable.msg_translate)
+        }
+
+        if (InuConfig.TRANSLATE_CHAT_CONTROLS.value && !activity.isSecretChat &&
+            (options.contains(ChatActivity.OPTION_TRANSLATE) || options.contains(ChatHelper.OPTION_TRANSLATE_REVERT)) &&
+            !(selectedObjectGroup?.captionMessage ?: selectedObject).messageOwner?.message.isNullOrBlank()) {
+            addOption(R.string.InuTranslateAnother, ChatHelper.OPTION_TRANSLATE_OTHER, R.drawable.msg_translate)
         }
 
         if (InuConfig.AI_SUMMARY_ENABLED.value && AiComposeHelper.endpointFor(AiComposeHelper.Feature.SUMMARY) != null && AiSummaryHelper.canSummarize(selectedObject)) {
@@ -535,6 +542,8 @@ internal object ChatMessageMenuHelper {
             }
 
             ChatActivity.OPTION_TRANSLATE -> TranslateHelper.triggerTranslate(activity, selectedObject, selectedObjectGroup)
+
+            ChatHelper.OPTION_TRANSLATE_OTHER -> TranslationMenu.alternative(activity, selectedObjectGroup?.captionMessage ?: selectedObject)
 
             ChatHelper.OPTION_TRANSLATE_REVERT -> TranslateHelper.revert(activity, selectedObjectGroup?.captionMessage ?: selectedObject)
 

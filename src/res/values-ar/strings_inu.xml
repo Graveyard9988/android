@@ -32,6 +32,7 @@
     <string name="InuAiEditorQuota">نفدت الحصة (HTTP %1$s)</string>
     <string name="InuAiEditorDenied">رُفض الوصول (HTTP %1$s)</string>
     <string name="InuAiEditorEndpoint">خطأ في نقطة الاتصال (HTTP %1$s)</string>
+    <string name="InuAutoRewriteFailed">تعذرت إعادة الصياغة التلقائية. لم تُرسل الرسالة.</string>
     <string name="InuAiEditorTitle">محرر الذكاء الاصطناعي</string>
     <string name="InuAiEndpointUrl">عنوان نقطة النهاية</string>
     <string name="InuAiFeatureProvider">المزوّد</string>
@@ -2472,6 +2473,27 @@
     <string name="InuChatListAvatarSize">حجم الصور الرمزية في قائمة الدردشات</string>
     <string name="InuChatListSenderAvatar">صورة المرسل في المعاينة</string>
     <string name="InuChatListSenderAvatarInfo">تعرض صورة صغيرة لمرسل آخر رسالة قبل النص في المحادثات الجماعية</string>
+    <string name="InuTranslateAgain">ترجمة مجددًا</string>
+    <string name="InuTranslateAnother">الترجمة بمزود آخر</string>
+    <string name="InuTranslateBusiness">مهني</string>
+    <string name="InuTranslateCasual">محادثة</string>
+    <string name="InuTranslateChatControls">الترجمة لكل محادثة</string>
+    <string name="InuTranslateChatControlsInfo">اضغط مطولًا على شريط الترجمة أو استخدم قائمة الكتابة لاختيار اللغات والمزود لهذه المحادثة.</string>
+    <string name="InuTranslateCloud">Google Cloud Translation (مفتاح API)</string>
+    <string name="InuTranslateCustom">مخصص</string>
+    <string name="InuTranslateGlossary">مسرد الترجمة</string>
+    <string name="InuTranslateGlossaryInfo">قاعدة واحدة في كل سطر. اكتب مصطلح=بديل أو المصطلح وحده لإبقائه دون تغيير.</string>
+    <string name="InuTranslateLibre">LibreTranslate (خادمك الخاص)</string>
+    <string name="InuTranslateLiteral">حرفي</string>
+    <string name="InuTranslateNatural">طبيعي</string>
+    <string name="InuTranslateOffline">الترجمة دون اتصال · Google ML Kit</string>
+    <string name="InuTranslateOfflineInfo">تشغل كل لغة نحو 30 م.ب. يتطلب التنزيل اتصال واي فاي. الإنجليزية مدمجة.</string>
+    <string name="InuTranslateOfflineMissing">الترجمة دون اتصال غير متاحة. تحقق من اللغتين والنماذج المنزلة.</string>
+    <string name="InuTranslateRemaining">الأحرف المتبقية: %1$s</string>
+    <string name="InuTranslateSendOriginal">إرسال النص الأصلي</string>
+    <string name="InuTranslateStyle">أسلوب الترجمة</string>
+    <string name="InuTranslateTechnical">تقني</string>
+    <string name="InuTranslateTest">اختبار الاتصال</string>
     <string name="InuTranslateAutoDetectLang">اكتشاف اللغة لقائمة الرسالة</string>
     <string name="InuTranslateAutoDetectLangInfo">اكتشاف اللغة على الجهاز للرسائل التي لم يحدد Telegram لغتها. قد يبطئ القائمة قليلاً.</string>
     <string name="InuTranslateAutoFallback">تبديل المزوّد عند الحظر</string>
@@ -2508,7 +2530,7 @@
     <string name="InuTranslateProviderMicrosoft">ترجمة Bing (مجانية، بدون مفتاح)</string>
     <string name="InuTranslateProviderMicrosoftAzure">Microsoft Azure (مفتاح API)</string>
     <string name="InuTranslateProviderMyMemory">MyMemory (مجانية، بدون مفتاح)</string>
-    <string name="InuTranslateProviderNotConfigured">لم يُضبط مزود الترجمة. سيُستخدم Telegram للترجمة بدلاً منه.</string>
+    <string name="InuTranslateProviderNotConfigured">مزود الترجمة غير متاح أو غير مهيأ.</string>
     <string name="InuTranslateProviderSection">مزودو الترجمة</string>
     <string name="InuTranslateProviderTelegram">واجهة Telegram</string>
     <string name="InuTranslateSectionDisplay">العرض</string>

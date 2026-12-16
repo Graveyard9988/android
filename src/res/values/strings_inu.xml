@@ -32,6 +32,7 @@
     <string name="InuAiEditorQuota">Quota exceeded (HTTP %1$s)</string>
     <string name="InuAiEditorDenied">Access denied (HTTP %1$s)</string>
     <string name="InuAiEditorEndpoint">Endpoint error (HTTP %1$s)</string>
+    <string name="InuAutoRewriteFailed">Auto-rewrite failed. Message not sent.</string>
     <string name="InuAiEditorTitle">AI editor</string>
     <string name="InuAiEndpointUrl">Endpoint URL</string>
     <string name="InuAiFeatureProvider">Provider</string>
@@ -2453,6 +2454,27 @@
     <string name="InuChatListAvatarSize">Avatar size in chat list</string>
     <string name="InuChatListSenderAvatar">Sender avatar in preview</string>
     <string name="InuChatListSenderAvatarInfo">Shows a small avatar of the last sender before the message text in group chats</string>
+    <string name="InuTranslateAgain">Translate again</string>
+    <string name="InuTranslateAnother">Translate with another provider</string>
+    <string name="InuTranslateBusiness">Business</string>
+    <string name="InuTranslateCasual">Conversational</string>
+    <string name="InuTranslateChatControls">Per-chat translation</string>
+    <string name="InuTranslateChatControlsInfo">Hold the translation bar or use the input menu to choose languages and a provider for this chat.</string>
+    <string name="InuTranslateCloud">Google Cloud Translation (API key)</string>
+    <string name="InuTranslateCustom">Custom</string>
+    <string name="InuTranslateGlossary">Translation glossary</string>
+    <string name="InuTranslateGlossaryInfo">One rule per line. Use term=replacement or a word alone to keep it unchanged.</string>
+    <string name="InuTranslateLibre">LibreTranslate (your server)</string>
+    <string name="InuTranslateLiteral">Literal</string>
+    <string name="InuTranslateNatural">Natural</string>
+    <string name="InuTranslateOffline">Offline translation · Google ML Kit</string>
+    <string name="InuTranslateOfflineInfo">Each language uses about 30 MB. Downloads require Wi-Fi. English is built in.</string>
+    <string name="InuTranslateOfflineMissing">Offline translation unavailable. Check the language pair and downloaded models.</string>
+    <string name="InuTranslateRemaining">Characters remaining: %1$s</string>
+    <string name="InuTranslateSendOriginal">Send original</string>
+    <string name="InuTranslateStyle">Translation style</string>
+    <string name="InuTranslateTechnical">Technical</string>
+    <string name="InuTranslateTest">Test connection</string>
     <string name="InuTranslateAutoDetectLang">Detect language for the message menu</string>
     <string name="InuTranslateAutoDetectLangInfo">On-device language detection for messages Telegram hasn\'t identified. May slow the menu slightly.</string>
     <string name="InuTranslateAutoFallback">Switch provider when blocked</string>
@@ -2489,7 +2511,7 @@
     <string name="InuTranslateProviderMicrosoft">Bing Translate (free, no key)</string>
     <string name="InuTranslateProviderMicrosoftAzure">Microsoft Azure (API key)</string>
     <string name="InuTranslateProviderMyMemory">MyMemory (free, no key)</string>
-    <string name="InuTranslateProviderNotConfigured">Translation provider is not configured. Falling back to Telegram translation.</string>
+    <string name="InuTranslateProviderNotConfigured">Translation provider unavailable or not configured.</string>
     <string name="InuTranslateProviderSection">Translation providers</string>
     <string name="InuTranslateProviderTelegram">Telegram API</string>
     <string name="InuTranslateSectionDisplay">Display</string>

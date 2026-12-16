@@ -1,0 +1,69 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+index 15f3be75c9..45470d5082 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+@@ -9717,7 +9717,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+         if (aiBusy) return true; // a rewrite is running: taps are no-ops
+         if (messageEditText == null || editingMessageObject != null || richDraftActive || isInScheduleMode()) return false;
+         if (parentFragment != null && parentFragment.isSecretChat()) return false;
+-        final AiAlways.Setting setting = AiAlways.get(currentAccount, aiDialogId());
++        final int rewriteAccount = currentAccount;
++        final long rewriteDialog = aiDialogId();
++        final AiAlways.Setting setting = AiAlways.get(rewriteAccount, rewriteDialog);
+         if (setting == null) return false;
+         final Editable ed = messageEditText.getText();
+         final String original = ed == null ? "" : ed.toString();
+@@ -9738,12 +9740,13 @@ public class ChatActivityEnterView extends FrameLayout implements
+             aiReqId = -1;
+             if (!aiBusy) return; // cancelled
+             final Editable now = messageEditText != null ? messageEditText.getText() : null;
+-            if (now == null || !original.equals(now.toString())) {
+-                aiAlwaysCancel(false); // the user changed the text meanwhile: never overwrite it, never send
++            if (currentAccount != rewriteAccount || aiDialogId() != rewriteDialog || now == null || !original.equals(now.toString())) {
++                aiAlwaysCancel(); // the user changed the text meanwhile: never overwrite it, never send
+                 return;
+             }
+             if (result == null) {
+-                aiAlwaysCancel(true);
++                aiAlwaysCancel();
++                desu.inugram.helpers.ai.AiComposeHelper.showAutoRewriteError(parentFragment, setting, err, this::updateAiAlways);
+                 return;
+             }
+             final long dur = aiRebuildTo(result);
+@@ -9776,7 +9779,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+         return true;
+     }
+ 
+-    private void aiAlwaysCancel(boolean error) {
++    private void aiAlwaysCancel() {
+         if (aiReqId >= 0) {
+             ConnectionsManager.getInstance(currentAccount).cancelRequest(aiReqId, true);
+             aiReqId = -1;
+@@ -9788,9 +9791,6 @@ public class ChatActivityEnterView extends FrameLayout implements
+         aiBusy = false;
+         if (aiFx != null) aiFx.setBusy(false);
+         aiEndFlow();
+-        if (error && parentFragment != null) {
+-            BulletinFactory.of(parentFragment).createSimpleBulletin(R.raw.error, "Couldn't rewrite the message. It wasn't sent.").show();
+-        }
+     }
+ 
+     private void aiEndFlow() {
+@@ -11310,7 +11310,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+ 
+     public void onDestroy() {
+         inu_glass.recording.finish(this);
+-        aiAlwaysCancel(false); // [AI-ALWAYS]
++        aiAlwaysCancel(); // [AI-ALWAYS]
+         if (voiceLive != null) { // [VOICE-LIVE]
+             voiceLive.onDestroy();
+             voiceLive = null;
+@@ -20770,7 +20770,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+             }
+             updateColors();
+             checkBackgroundRect();
+-            final boolean aiFxOn = aiFx != null && isNewDesignSendButton && starsPrice <= 0 && Math.abs(backgroundRect.width() - backgroundRect.height()) < 1 // [AI-ALWAYS]
++            final boolean aiFxOn = aiFx != null && starsPrice <= 0 && Math.abs(backgroundRect.width() - backgroundRect.height()) < 1 // [AI-ALWAYS]
+                 && (aiOwner == null || !aiOwner.isPlainMediaSend()); // [VOICE-SEND-SPARKLE] no AI sparkles on a plain voice / video note
+             if (!aiFxOn && aiFx != null && aiOwner != null && aiOwner.aiPlainMediaUptime != 0) { // [VOICE-SEND-SPARKLE] back after the grace
+                 final long left = AI_PLAIN_MEDIA_GRACE - (SystemClock.uptimeMillis() - aiOwner.aiPlainMediaUptime);

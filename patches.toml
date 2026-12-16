@@ -3796,3 +3796,23 @@ message = "Scope temporary Ghost Mode state by account and confirm sends before 
 author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
 date = "2026-12-16T10:11:29+03:30"
 message = "Use the selected calendar for chat date labels."
+
+[patches."translation/auto-rewrite.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-16T19:53:11+02:00"
+message = "Show auto-rewrite on classic send buttons and offer to disable it after a failure."
+
+[patches."translation/account-queue.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-16T20:32:49+02:00"
+message = "Scope translation requests and language preferences to the active account and chat."
+
+[patches."translation/outgoing-routing.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-16T20:32:54+02:00"
+message = "Preserve outgoing translation preferences and skip a second translation after AI translation."
+
+[patches."translation/chat-controls.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-16T20:32:58+02:00"
+message = "Open chat translation controls from the translation bar and show the active provider."

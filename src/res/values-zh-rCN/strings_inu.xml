@@ -32,6 +32,7 @@
     <string name="InuAiEditorQuota">配额已用完（HTTP %1$s）</string>
     <string name="InuAiEditorDenied">访问被拒绝（HTTP %1$s）</string>
     <string name="InuAiEditorEndpoint">服务端点错误（HTTP %1$s）</string>
+    <string name="InuAutoRewriteFailed">自动改写失败，消息未发送。</string>
     <string name="InuAiEditorTitle">AI 编辑器</string>
     <string name="InuAiEndpointUrl">终端 URL</string>
     <string name="InuAiFeatureProvider">提供商</string>
@@ -2442,6 +2443,27 @@
     <string name="InuChatListAvatarSize">聊天列表头像大小</string>
     <string name="InuChatListSenderAvatar">预览中显示发送者头像</string>
     <string name="InuChatListSenderAvatarInfo">在群聊中于消息文本前显示最后发送者的小头像</string>
+    <string name="InuTranslateAgain">重新翻译</string>
+    <string name="InuTranslateAnother">使用其他服务翻译</string>
+    <string name="InuTranslateBusiness">商务</string>
+    <string name="InuTranslateCasual">口语</string>
+    <string name="InuTranslateChatControls">按聊天设置翻译</string>
+    <string name="InuTranslateChatControlsInfo">长按翻译栏或使用输入菜单，为此聊天选择语言和翻译服务。</string>
+    <string name="InuTranslateCloud">Google Cloud Translation（API 密钥）</string>
+    <string name="InuTranslateCustom">自定义</string>
+    <string name="InuTranslateGlossary">翻译词汇表</string>
+    <string name="InuTranslateGlossaryInfo">每行一条规则。输入“术语=译文”，或只输入术语以保留原文。</string>
+    <string name="InuTranslateLibre">LibreTranslate（自建服务器）</string>
+    <string name="InuTranslateLiteral">直译</string>
+    <string name="InuTranslateNatural">自然</string>
+    <string name="InuTranslateOffline">离线翻译 · Google ML Kit</string>
+    <string name="InuTranslateOfflineInfo">每种语言约占 30 MB。仅通过 Wi-Fi 下载。已内置英语。</string>
+    <string name="InuTranslateOfflineMissing">无法离线翻译。请检查语言组合及已下载的模型。</string>
+    <string name="InuTranslateRemaining">剩余字符数：%1$s</string>
+    <string name="InuTranslateSendOriginal">发送原文</string>
+    <string name="InuTranslateStyle">翻译风格</string>
+    <string name="InuTranslateTechnical">技术</string>
+    <string name="InuTranslateTest">测试连接</string>
     <string name="InuTranslateAutoDetectLang">在消息菜单中遵循「不翻译」列表</string>
     <string name="InuTranslateAutoDetectLangInfo">当消息语言在「不翻译」列表中时，会自动检测其语言并隐藏该菜单项。\n这可能会让菜单打开得稍慢一些。</string>
     <string name="InuTranslateAutoFallback">被屏蔽时切换提供商</string>
@@ -2478,7 +2500,7 @@
     <string name="InuTranslateProviderMicrosoft">必应翻译 (免费, 无需密钥)</string>
     <string name="InuTranslateProviderMicrosoftAzure">Microsoft Azure (API 密钥)</string>
     <string name="InuTranslateProviderMyMemory">MyMemory (免费, 无需密钥)</string>
-    <string name="InuTranslateProviderNotConfigured">翻译提供商未配置。正在回退到 Telegram 翻译。</string>
+    <string name="InuTranslateProviderNotConfigured">翻译服务不可用或尚未配置。</string>
     <string name="InuTranslateProviderSection">翻译提供商</string>
     <string name="InuTranslateProviderTelegram">Telegram API</string>
     <string name="InuTranslateSectionDisplay">显示</string>

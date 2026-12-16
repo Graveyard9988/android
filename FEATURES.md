@@ -98,6 +98,11 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE043 | ai providers as cards | active | any number of gemini, openai, groq, openrouter, cloudflare or custom openai-compatible endpoints. choose which one serves chat and voice |
 | FE044 | ai by task | active | voice-to-text, AI editor and summaries each get their own provider and model. Editor and summary temperatures apply where supported |
 | FE045 | ai compose & tools | active | the stock ai editor (styles, translate, fix, emojis) on your own endpoint |
+| FE223 | offline translation | active | download and remove Google ML Kit language packs for on-device translation over Wi-Fi |
+| FE224 | chat translation controls | active | hold the translation bar to set incoming and outgoing languages, provider and translation on send for a chat |
+| FE225 | alternate translation | active | try another provider for a message or retry a failed send without changing the default |
+| FE226 | translation glossary | active | keep selected words or substitute preferred terms |
+| FE227 | translation providers | active | connect LibreTranslate or Google Cloud, select Google fallback services, test a provider and use a saved AI profile with a translation style |
 | FE046 | **voice transcription** | active | voice transcription via Groq Whisper, Gemini Flash, OpenAI Whisper or GPT transcription models, Cloudflare AI or a custom endpoint |
 | FE047 | insecure endpoints opt-in | active | plain-http providers (e.g. ollama on your lan) work behind an explicit toggle. secure by default |
 
@@ -598,6 +603,11 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E014 | enable-premium-purchase | active | enable Premium purchase via invoice and PremiumBot |  |
 | E015 | save-deleted-all-chats | merged | save deleted messages in non-channel chats | split into focused patches (2026-08-15, bc450df86) |
 | E016 | ai-compose | active | client-side AI compose with custom endpoints |  |
+| E561 | auto-rewrite | active | show auto-rewrite on classic send buttons and let users turn it off in the chat after a failed rewrite | |
+| E562 | account-queue | active | separate translation requests, cancellations and language choices by account and chat | |
+| E563 | outgoing-routing | active | coordinate translation on send with auto-rewrite and cancel obsolete sends | |
+| E564 | chat-controls | active | open per-chat settings from the translation bar and show the effective service | |
+| E565 | offline-models | merged | enable local language models for offline translation, merged into build-configuration (2026-12-16) | |
 | E017 | bypass-noforwards | merged | allow forwarding from content-protected chats | into protected content and screenshot patches (2026-08-19, 34e433191) |
 | E018 | abi-toggle | merged | add ABI filter toggle driven by ABI_FILTERS env var | squashed into a bigger patch (2026-08-16, 773f2e065) |
 | E019 | unlock-chat-translation | merged | allow translating whole chats without premium | squashed into a bigger patch (2026-08-17, f08e67d30) |
@@ -630,7 +640,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E046 | webrtc-audio-fix | merged | fix WebRTC audio track initialization | 100% of its code is still found (2026-10-06, e0973c903) |
 | E047 | local-premium | active | unlock local premium features and client restrictions |  |
 | E048 | allow-screenshots-and-copy | merged | allow screenshots and copying in protected chats | into protected content and screenshot patches (2026-08-19, 34e433191) |
-| E049 | build-configuration | active | entinyGram build configuration with direct CommonMark table and strikethrough extensions |  |
+| E049 | build-configuration | active | entinyGram build configuration with direct CommonMark table and strikethrough extensions and ML Kit translation |  |
 | E050 | profile-actionbar-lifecycle | active | fix profile crashes and shared media scroll |  |
 | E051 | hidden-star-gifts | removed | add hidden star gifts support in gifts catalog | the feature was broken (2026-09-16, bf8022c99) |
 | E052 | chat-activity-layout-crash | active | prevent ChatActivity layout inconsistency crash in debug builds |  |

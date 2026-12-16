@@ -32,6 +32,7 @@
     <string name="InuAiEditorQuota">Квоту вичерпано (HTTP %1$s)</string>
     <string name="InuAiEditorDenied">У доступі відмовлено (HTTP %1$s)</string>
     <string name="InuAiEditorEndpoint">Помилка сервісу (HTTP %1$s)</string>
+    <string name="InuAutoRewriteFailed">Не вдалося переписати текст. Повідомлення не надіслано.</string>
     <string name="InuAiEditorTitle">AI-редактор</string>
     <string name="InuAiEndpointUrl">URL ендпоінта</string>
     <string name="InuAiFeatureProvider">Провайдер</string>
@@ -2471,6 +2472,27 @@
     <string name="InuChatListAvatarSize">Розмір аватарів у списку чатів</string>
     <string name="InuChatListSenderAvatar">Аватар відправника в прев\'ю</string>
     <string name="InuChatListSenderAvatarInfo">Показує маленький аватар автора останнього повідомлення перед текстом у групових чатах</string>
+    <string name="InuTranslateAgain">Перекласти знову</string>
+    <string name="InuTranslateAnother">Перекласти іншим сервісом</string>
+    <string name="InuTranslateBusiness">Діловий</string>
+    <string name="InuTranslateCasual">Розмовний</string>
+    <string name="InuTranslateChatControls">Переклад для окремих чатів</string>
+    <string name="InuTranslateChatControlsInfo">Утримуйте панель перекладу або відкрийте меню введення, щоб вибрати мови й провайдера для цього чату.</string>
+    <string name="InuTranslateCloud">Google Cloud Translation (ключ API)</string>
+    <string name="InuTranslateCustom">Власний</string>
+    <string name="InuTranslateGlossary">Словник перекладу</string>
+    <string name="InuTranslateGlossaryInfo">Одне правило на рядок. Укажіть слово=заміна або лише слово, щоб залишити його без змін.</string>
+    <string name="InuTranslateLibre">LibreTranslate (власний сервер)</string>
+    <string name="InuTranslateLiteral">Дослівний</string>
+    <string name="InuTranslateNatural">Природний</string>
+    <string name="InuTranslateOffline">Офлайн-переклад · Google ML Kit</string>
+    <string name="InuTranslateOfflineInfo">Кожна мова займає близько 30 МБ. Завантаження лише через Wi-Fi. Англійська вбудована.</string>
+    <string name="InuTranslateOfflineMissing">Офлайн-переклад недоступний. Перевірте мовну пару й завантажені моделі.</string>
+    <string name="InuTranslateRemaining">Залишилося символів: %1$s</string>
+    <string name="InuTranslateSendOriginal">Надіслати оригінал</string>
+    <string name="InuTranslateStyle">Стиль перекладу</string>
+    <string name="InuTranslateTechnical">Технічний</string>
+    <string name="InuTranslateTest">Перевірити з’єднання</string>
     <string name="InuTranslateAutoDetectLang">Визначати мову для меню повідомлення</string>
     <string name="InuTranslateAutoDetectLangInfo">Визначення мови на пристрої для повідомлень, які Telegram ще не розпізнав. Може трохи сповільнити меню.</string>
     <string name="InuTranslateAutoFallback">Перемикати провайдера при блокуванні</string>
@@ -2507,7 +2529,7 @@
     <string name="InuTranslateProviderMicrosoft">Bing Translate (безкоштовний)</string>
     <string name="InuTranslateProviderMicrosoftAzure">Microsoft Azure (API-ключ)</string>
     <string name="InuTranslateProviderMyMemory">MyMemory (безкоштовний)</string>
-    <string name="InuTranslateProviderNotConfigured">Постачальник не налаштовано. Використовується переклад Telegram.</string>
+    <string name="InuTranslateProviderNotConfigured">Провайдер перекладу недоступний або не налаштований.</string>
     <string name="InuTranslateProviderSection">Постачальники перекладу</string>
     <string name="InuTranslateProviderTelegram">API Telegram</string>
     <string name="InuTranslateSectionDisplay">Відображення</string>

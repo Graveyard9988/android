@@ -32,6 +32,7 @@
     <string name="InuAiEditorQuota">سهمیه تمام شده است (\u2066HTTP %1$s\u2069)</string>
     <string name="InuAiEditorDenied">دسترسی مجاز نیست (\u2066HTTP %1$s\u2069)</string>
     <string name="InuAiEditorEndpoint">خطا در سرویس ارائه‌دهنده (\u2066HTTP %1$s\u2069)</string>
+    <string name="InuAutoRewriteFailed">بازنویسی خودکار انجام نشد. پیام ارسال نشد.</string>
     <string name="InuAiEditorTitle">ویرایشگر هوش مصنوعی</string>
     <string name="InuAiEndpointUrl">نشانی نقطه پایانی</string>
     <string name="InuAiFeatureProvider">ارائه‌دهنده</string>
@@ -2457,6 +2458,27 @@
     <string name="InuChatListAvatarSize">اندازه آواتار در فهرست گفتگو</string>
     <string name="InuChatListSenderAvatar">آواتار فرستنده در پیش‌نمایش</string>
     <string name="InuChatListSenderAvatarInfo">آواتار کوچک فرستنده آخرین پیام را پیش از متن در گروه‌ها نشان می‌دهد</string>
+    <string name="InuTranslateAgain">ترجمهٔ دوباره</string>
+    <string name="InuTranslateAnother">ترجمه با سرویس دیگر</string>
+    <string name="InuTranslateBusiness">کاری</string>
+    <string name="InuTranslateCasual">محاوره‌ای</string>
+    <string name="InuTranslateChatControls">ترجمه برای هر گفتگو</string>
+    <string name="InuTranslateChatControlsInfo">نوار ترجمه را نگه دارید یا از منوی ورودی برای انتخاب زبان‌ها و سرویس این گفتگو استفاده کنید.</string>
+    <string name="InuTranslateCloud">Google Cloud Translation (کلید API)</string>
+    <string name="InuTranslateCustom">سفارشی</string>
+    <string name="InuTranslateGlossary">واژه‌نامهٔ ترجمه</string>
+    <string name="InuTranslateGlossaryInfo">در هر خط یک قانون بنویسید. از واژه=جایگزین یا فقط واژه برای حفظ آن استفاده کنید.</string>
+    <string name="InuTranslateLibre">LibreTranslate (سرور شخصی)</string>
+    <string name="InuTranslateLiteral">تحت‌اللفظی</string>
+    <string name="InuTranslateNatural">طبیعی</string>
+    <string name="InuTranslateOffline">ترجمهٔ آفلاین · Google ML Kit</string>
+    <string name="InuTranslateOfflineInfo">هر زبان حدود ۳۰ مگابایت فضا می‌گیرد. دریافت فقط با وای‌فای است. انگلیسی از پیش نصب شده است.</string>
+    <string name="InuTranslateOfflineMissing">ترجمهٔ آفلاین در دسترس نیست. زبان‌ها و مدل‌های دریافت‌شده را بررسی کنید.</string>
+    <string name="InuTranslateRemaining">نویسه‌های باقی‌مانده: %1$s</string>
+    <string name="InuTranslateSendOriginal">ارسال متن اصلی</string>
+    <string name="InuTranslateStyle">سبک ترجمه</string>
+    <string name="InuTranslateTechnical">فنی</string>
+    <string name="InuTranslateTest">آزمایش اتصال</string>
     <string name="InuTranslateAutoDetectLang">تشخیص زبان برای منوی پیام</string>
     <string name="InuTranslateAutoDetectLangInfo">تشخیص زبان روی دستگاه برای پیام‌هایی که تلگرام زبانشان را تشخیص نداده است. ممکن است منو را کمی کند کند.</string>
     <string name="InuTranslateAutoFallback">تغییر ارائه‌دهنده هنگام مسدود شدن</string>
@@ -2493,7 +2515,7 @@
     <string name="InuTranslateProviderMicrosoft">مترجم بینگ (رایگان، بدون نیاز به کلید)</string>
     <string name="InuTranslateProviderMicrosoftAzure">Microsoft Azure (کلید API)</string>
     <string name="InuTranslateProviderMyMemory">MyMemory (رایگان، بدون کلید)</string>
-    <string name="InuTranslateProviderNotConfigured">ارائه‌دهنده ترجمه تنظیم نشده است. به ترجمه تلگرام برمی‌گردد.</string>
+    <string name="InuTranslateProviderNotConfigured">سرویس ترجمه در دسترس نیست یا تنظیم نشده است.</string>
     <string name="InuTranslateProviderSection">ارائه‌دهندگان ترجمه</string>
     <string name="InuTranslateProviderTelegram">API تلگرام</string>
     <string name="InuTranslateSectionDisplay">نمایش</string>

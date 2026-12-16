@@ -32,6 +32,7 @@
     <string name="InuAiEditorQuota">Quota esaurita (HTTP %1$s)</string>
     <string name="InuAiEditorDenied">Accesso negato (HTTP %1$s)</string>
     <string name="InuAiEditorEndpoint">Errore del servizio (HTTP %1$s)</string>
+    <string name="InuAutoRewriteFailed">Riscrittura automatica non riuscita. Messaggio non inviato.</string>
     <string name="InuAiEditorTitle">Editor IA</string>
     <string name="InuAiEndpointUrl">URL dell\'endpoint</string>
     <string name="InuAiFeatureProvider">Fornitore</string>
@@ -2479,6 +2480,27 @@ Anche concedendoli, un plugin può comunque:</string>
     <string name="InuChatListAvatarSize">Dimensione avatar nella lista chat</string>
     <string name="InuChatListSenderAvatar">Avatar del mittente nell\'anteprima</string>
     <string name="InuChatListSenderAvatarInfo">Mostra un piccolo avatar dell\'ultimo mittente prima del testo nei gruppi</string>
+    <string name="InuTranslateAgain">Traduci di nuovo</string>
+    <string name="InuTranslateAnother">Traduci con un altro servizio</string>
+    <string name="InuTranslateBusiness">Professionale</string>
+    <string name="InuTranslateCasual">Colloquiale</string>
+    <string name="InuTranslateChatControls">Traduzione per chat</string>
+    <string name="InuTranslateChatControlsInfo">Tieni premuta la barra di traduzione o usa il menu di scrittura per scegliere lingue e servizio per questa chat.</string>
+    <string name="InuTranslateCloud">Google Cloud Translation (chiave API)</string>
+    <string name="InuTranslateCustom">Personalizzato</string>
+    <string name="InuTranslateGlossary">Glossario di traduzione</string>
+    <string name="InuTranslateGlossaryInfo">Una regola per riga. Usa termine=sostituzione o solo il termine per mantenerlo invariato.</string>
+    <string name="InuTranslateLibre">LibreTranslate (server proprio)</string>
+    <string name="InuTranslateLiteral">Letterale</string>
+    <string name="InuTranslateNatural">Naturale</string>
+    <string name="InuTranslateOffline">Traduzione offline · Google ML Kit</string>
+    <string name="InuTranslateOfflineInfo">Ogni lingua occupa circa 30 MB. I download richiedono il Wi-Fi. L’inglese è incluso.</string>
+    <string name="InuTranslateOfflineMissing">Traduzione offline non disponibile. Verifica le lingue e i modelli scaricati.</string>
+    <string name="InuTranslateRemaining">Caratteri rimanenti: %1$s</string>
+    <string name="InuTranslateSendOriginal">Invia originale</string>
+    <string name="InuTranslateStyle">Stile di traduzione</string>
+    <string name="InuTranslateTechnical">Tecnico</string>
+    <string name="InuTranslateTest">Verifica connessione</string>
     <string name="InuTranslateAutoDetectLang">Rileva la lingua per il menu dei messaggi</string>
     <string name="InuTranslateAutoDetectLangInfo">Rilevamento della lingua sul dispositivo per i messaggi che Telegram non ha identificato. Può rallentare leggermente il menu.</string>
     <string name="InuTranslateAutoFallback">Cambia fornitore se bloccato</string>
@@ -2515,7 +2537,7 @@ Anche concedendoli, un plugin può comunque:</string>
     <string name="InuTranslateProviderMicrosoft">Bing Translate (gratuito, senza chiave)</string>
     <string name="InuTranslateProviderMicrosoftAzure">Microsoft Azure (chiave API)</string>
     <string name="InuTranslateProviderMyMemory">MyMemory (gratuito, senza chiave)</string>
-    <string name="InuTranslateProviderNotConfigured">Il fornitore di traduzione non è configurato. Si usa la traduzione di Telegram.</string>
+    <string name="InuTranslateProviderNotConfigured">Servizio di traduzione non disponibile o non configurato.</string>
     <string name="InuTranslateProviderSection">Fornitori di traduzione</string>
     <string name="InuTranslateProviderTelegram">API di Telegram</string>
     <string name="InuTranslateSectionDisplay">Visualizzazione</string>

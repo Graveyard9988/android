@@ -130,6 +130,7 @@ object ChatHelper {
     const val OPTION_POLL_PREVIEW = 540
     const val OPTION_HIDE_SENDER = 541
     const val OPTION_BURN = 542
+    const val OPTION_TRANSLATE_OTHER = 543
 
     @JvmStatic
     fun timeAdditionsHash(msg: MessageObject?): Int = ChatMessageMetadata.timeAdditionsHash(msg)
@@ -631,10 +632,10 @@ object ChatHelper {
     @JvmStatic
     fun onFragmentDestroy(activity: ChatActivity) {
         // entiny: cancel in-flight translations and clear per-dialog cooldown state so entries don't grow forever
-        desu.inugram.helpers.translate.engine.EntinyTranslate.cancelDialog(activity.dialogId)
-        desu.inugram.helpers.translate.engine.EntinyTranslate.resetDialog(activity.dialogId)
+        desu.inugram.helpers.translate.engine.TranslationQueue.cancel(activity.currentAccount, activity.dialogId, includeDrafts = true)
+        desu.inugram.helpers.translate.engine.EntinyTranslate.resetDialog(activity.currentAccount, activity.dialogId)
         ChatActionsHelper.onFragmentDestroy(activity)
-        TranslateHelper.resetForDialog(activity.dialogId)
+        TranslateHelper.resetForDialog(activity.currentAccount, activity.dialogId)
         TypingSpoofHelper.stop(activity.currentAccount, activity.dialogId)
         activity.chatAdapter?.let(BlockedMessagesHelper::releaseVisibleState)
         BlockedMessagesHelper.forgetManual(activity.currentAccount, activity.dialogId)

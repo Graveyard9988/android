@@ -32,6 +32,7 @@
     <string name="InuAiEditorQuota">利用上限に達しました（HTTP %1$s）</string>
     <string name="InuAiEditorDenied">アクセスが拒否されました（HTTP %1$s）</string>
     <string name="InuAiEditorEndpoint">接続先のエラー（HTTP %1$s）</string>
+    <string name="InuAutoRewriteFailed">自動書き換えに失敗したため、メッセージは送信されませんでした。</string>
     <string name="InuAiEditorTitle">AIエディター</string>
     <string name="InuAiEndpointUrl">エンドポイントURL</string>
     <string name="InuAiFeatureProvider">プロバイダー</string>
@@ -2442,6 +2443,27 @@
     <string name="InuChatListAvatarSize">チャット一覧のアバターサイズ</string>
     <string name="InuChatListSenderAvatar">プレビューに送信者のアバター</string>
     <string name="InuChatListSenderAvatarInfo">グループチャットで、最後の送信者の小さなアバターをテキストの前に表示します</string>
+    <string name="InuTranslateAgain">再翻訳</string>
+    <string name="InuTranslateAnother">別のサービスで翻訳</string>
+    <string name="InuTranslateBusiness">ビジネス</string>
+    <string name="InuTranslateCasual">会話調</string>
+    <string name="InuTranslateChatControls">チャット別の翻訳</string>
+    <string name="InuTranslateChatControlsInfo">翻訳バーを長押しするか入力メニューから、このチャットの言語と翻訳サービスを選択できます。</string>
+    <string name="InuTranslateCloud">Google Cloud Translation（API キー）</string>
+    <string name="InuTranslateCustom">カスタム</string>
+    <string name="InuTranslateGlossary">翻訳用語集</string>
+    <string name="InuTranslateGlossaryInfo">1 行に 1 件ずつ「用語=訳語」と入力します。用語だけを入力すると原文を保持します。</string>
+    <string name="InuTranslateLibre">LibreTranslate（独自サーバー）</string>
+    <string name="InuTranslateLiteral">直訳</string>
+    <string name="InuTranslateNatural">自然な表現</string>
+    <string name="InuTranslateOffline">オフライン翻訳 · Google ML Kit</string>
+    <string name="InuTranslateOfflineInfo">各言語は約 30 MB です。ダウンロードには Wi-Fi が必要です。英語は内蔵されています。</string>
+    <string name="InuTranslateOfflineMissing">オフライン翻訳を利用できません。言語の組み合わせとダウンロード済みのモデルを確認してください。</string>
+    <string name="InuTranslateRemaining">残り文字数：%1$s</string>
+    <string name="InuTranslateSendOriginal">原文を送信</string>
+    <string name="InuTranslateStyle">翻訳スタイル</string>
+    <string name="InuTranslateTechnical">技術文書</string>
+    <string name="InuTranslateTest">接続をテスト</string>
     <string name="InuTranslateAutoDetectLang">メッセージメニューで DNT を尊重</string>
     <string name="InuTranslateAutoDetectLangInfo">メッセージの言語が DNT リストに含まれる場合、その言語は自動検出され、メニュー項目は非表示になります。\nこれによりメニューを開く動作がやや遅くなることがあります。</string>
     <string name="InuTranslateAutoFallback">ブロック時にプロバイダーを切り替える</string>
@@ -2478,7 +2500,7 @@
     <string name="InuTranslateProviderMicrosoft">Bing翻訳 (無料、キー不要)</string>
     <string name="InuTranslateProviderMicrosoftAzure">Microsoft Azure (API キー)</string>
     <string name="InuTranslateProviderMyMemory">MyMemory (無料、キー不要)</string>
-    <string name="InuTranslateProviderNotConfigured">翻訳プロバイダーが設定されていません。Telegram 翻訳にフォールバックします。</string>
+    <string name="InuTranslateProviderNotConfigured">翻訳サービスが利用できないか、未設定です。</string>
     <string name="InuTranslateProviderSection">翻訳プロバイダー</string>
     <string name="InuTranslateProviderTelegram">Telegram API</string>
     <string name="InuTranslateSectionDisplay">表示</string>

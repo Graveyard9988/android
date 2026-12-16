@@ -3,6 +3,9 @@ package desu.inugram.ui.settings
 object NewFeatureBadges {
     // entiny: settings added in the current release cycle, keep in sync with the draft changelog (see changelog skill)
     private val SLUGS = setOf(
+        "translate-chat-controls",
+        "translate-glossary",
+        "translate-offline",
         "pill-stack",
         "pill-stack-create",
         "pill-stack-gallery",

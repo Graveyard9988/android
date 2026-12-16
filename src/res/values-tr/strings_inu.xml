@@ -32,6 +32,7 @@
     <string name="InuAiEditorQuota">Kota aşıldı (HTTP %1$s)</string>
     <string name="InuAiEditorDenied">Erişim reddedildi (HTTP %1$s)</string>
     <string name="InuAiEditorEndpoint">Hizmet hatası (HTTP %1$s)</string>
+    <string name="InuAutoRewriteFailed">Otomatik yeniden yazma başarısız oldu. Mesaj gönderilmedi.</string>
     <string name="InuAiEditorTitle">Yapay zeka düzenleyici</string>
     <string name="InuAiEndpointUrl">Uç nokta URL\'si</string>
     <string name="InuAiFeatureProvider">Sağlayıcı</string>
@@ -2450,6 +2451,27 @@
     <string name="InuChatListAvatarSize">Sohbet listesinde avatar boyutu</string>
     <string name="InuChatListSenderAvatar">Önizlemede gönderen avatarı</string>
     <string name="InuChatListSenderAvatarInfo">Grup sohbetlerinde son göndericinin küçük avatarını metnin önünde gösterir</string>
+    <string name="InuTranslateAgain">Yeniden çevir</string>
+    <string name="InuTranslateAnother">Başka bir sağlayıcıyla çevir</string>
+    <string name="InuTranslateBusiness">Kurumsal</string>
+    <string name="InuTranslateCasual">Günlük</string>
+    <string name="InuTranslateChatControls">Sohbete özel çeviri</string>
+    <string name="InuTranslateChatControlsInfo">Bu sohbetin dillerini ve sağlayıcısını seçmek için çeviri çubuğunu basılı tutun veya giriş menüsünü kullanın.</string>
+    <string name="InuTranslateCloud">Google Cloud Translation (API anahtarı)</string>
+    <string name="InuTranslateCustom">Özel</string>
+    <string name="InuTranslateGlossary">Çeviri sözlüğü</string>
+    <string name="InuTranslateGlossaryInfo">Her satıra bir kural yazın. terim=karşılık biçimini kullanın veya terimi korumak için tek başına yazın.</string>
+    <string name="InuTranslateLibre">LibreTranslate (kendi sunucunuz)</string>
+    <string name="InuTranslateLiteral">Kelimesi kelimesine</string>
+    <string name="InuTranslateNatural">Doğal</string>
+    <string name="InuTranslateOffline">Çevrimdışı çeviri · Google ML Kit</string>
+    <string name="InuTranslateOfflineInfo">Her dil yaklaşık 30 MB yer kaplar. İndirmeler Wi-Fi gerektirir. İngilizce dahildir.</string>
+    <string name="InuTranslateOfflineMissing">Çevrimdışı çeviri kullanılamıyor. Dil çiftini ve indirilen modelleri kontrol edin.</string>
+    <string name="InuTranslateRemaining">Kalan karakter: %1$s</string>
+    <string name="InuTranslateSendOriginal">Özgün metni gönder</string>
+    <string name="InuTranslateStyle">Çeviri tarzı</string>
+    <string name="InuTranslateTechnical">Teknik</string>
+    <string name="InuTranslateTest">Bağlantıyı sına</string>
     <string name="InuTranslateAutoDetectLang">Mesaj menüsünde Çevirme listesine uy</string>
     <string name="InuTranslateAutoDetectLangInfo">Mesaj dili Çevirme (DNT) listesindeyse dili otomatik algılanır ve menü ögesi gizlenir.\nBu, menünün biraz daha yavaş açılmasına neden olabilir.</string>
     <string name="InuTranslateAutoFallback">Engellenince sağlayıcı değiştir</string>
@@ -2486,7 +2508,7 @@
     <string name="InuTranslateProviderMicrosoft">Bing Translate (ücretsiz, anahtar gerekmez)</string>
     <string name="InuTranslateProviderMicrosoftAzure">Microsoft Azure (API anahtarı)</string>
     <string name="InuTranslateProviderMyMemory">MyMemory (ücretsiz, anahtar gerekmez)</string>
-    <string name="InuTranslateProviderNotConfigured">Çeviri sağlayıcısı yapılandırılmadı. Telegram çevirisine geri dönülüyor.</string>
+    <string name="InuTranslateProviderNotConfigured">Çeviri sağlayıcısı kullanılamıyor veya yapılandırılmamış.</string>
     <string name="InuTranslateProviderSection">Çeviri sağlayıcıları</string>
     <string name="InuTranslateProviderTelegram">Telegram API</string>
     <string name="InuTranslateSectionDisplay">Görünüm</string>
