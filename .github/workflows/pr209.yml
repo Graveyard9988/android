@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   verify:
-    if: github.repository == 'Graveyard9988/android'
+    if: github.repository == 'Graveyard9988/android' && !startsWith(github.event.head_commit.message, '[ci] emulator')
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
@@ -178,3 +178,133 @@ jobs:
       - name: Propagate project check failures
         if: steps.checks.outcome == 'failure'
         run: exit 1
+
+  emulator:
+    if: github.repository == 'Graveyard9988/android' && startsWith(github.event.head_commit.message, '[ci] emulator')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [31, 34]
+    env:
+      API: ${{ matrix.api }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: bfb2493cbeb02bd2b06dccbebbcae29877744bf2
+          persist-credentials: false
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+        with:
+          packages: 'platform-tools emulator platforms;android-35 build-tools;35.0.0 system-images;android-${{ matrix.api }};google_apis;x86_64'
+      - name: Test update session on disposable emulator
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/build-tools/35.0.0:$PATH"
+          sudo chmod 666 /dev/kvm
+          image="system-images;android-$API;google_apis;x86_64"
+          echo no | avdmanager create avd -n ci -k "$image" -f
+          emulator -avd ci -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect > /tmp/emu.log 2>&1 &
+          trap 'adb logcat -d -s Update209 AndroidRuntime || true; tail -15 /tmp/emu.log; adb emu kill || true' EXIT
+          src=src/fork/helpers/update/ApkInstaller.kt
+          mkdir -p /tmp/pr209
+          cp "$src" /tmp/pr209/source
+          cd /tmp/pr209
+          jar="$ANDROID_HOME/platforms/android-35/android.jar"
+          cat > Probe.kt <<'KT'
+          package ci.update209
+          import android.app.Activity
+          import android.app.PendingIntent
+          import android.content.*
+          import android.content.pm.PackageInstaller
+          import android.os.Build
+          import android.widget.ProgressBar
+          import java.io.File
+          import android.util.Log
+          class Probe: Activity() {
+              override fun onCreate(state: android.os.Bundle?) {
+                  super.onCreate(state)
+                  val progress = ProgressBar(this)
+                  setContentView(progress)
+                  val file = File(filesDir, "update.apk")
+                  Thread {
+                      try {
+                          commitSession(this, file, progress, Runnable {})
+                      } catch (e: Exception) {
+                          Log.e("Update209", "rejected", e)
+                      }
+                  }.start()
+              }
+              private class InstallReceiver(val context: Context, val sessionId: Int, bar: ProgressBar, done: Runnable): BroadcastReceiver() {
+                  fun register(action: String) {
+                      if (Build.VERSION.SDK_INT >= 33) context.registerReceiver(this, IntentFilter(action), Context.RECEIVER_NOT_EXPORTED)
+                      else context.registerReceiver(this, IntentFilter(action))
+                  }
+                  fun dispose() { runCatching { context.unregisterReceiver(this) } }
+                  override fun onReceive(c: Context, i: Intent) {
+                      check(i.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1) == sessionId)
+                      Log.i("Update209", "status=" + i.getIntExtra(PackageInstaller.EXTRA_STATUS, -99))
+                  }
+              }
+          KT
+          grep 'private const val ACTION =' source | sed 's/private const val/companion object { const val/;s/$/ }/' >> Probe.kt
+          sed -n '/    private fun commitSession(/,/^    }$/p' source >> Probe.kt
+          echo '}' >> Probe.kt
+          if ! command -v kotlinc; then
+            curl -fsSL https://github.com/JetBrains/kotlin/releases/download/v2.1.21/kotlin-compiler-2.1.21.zip -o kotlin.zip
+            unzip -q kotlin.zip
+            export PATH="$PWD/kotlinc/bin:$PATH"
+          fi
+          kotlinc Probe.kt -classpath "$jar" -include-runtime -d probe.jar
+          d8 --lib "$jar" --min-api 31 probe.jar
+          keytool -genkeypair -keystore temp.jks -alias ci -storepass temporary -keypass temporary -dname CN=CI -keyalg RSA -validity 2
+          for version in 1 2; do
+          cat > AndroidManifest.xml <<XML
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ci.update209" android:versionCode="$version">
+          <uses-sdk android:minSdkVersion="31" android:targetSdkVersion="35"/>
+          <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+          <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION"/>
+          <application android:debuggable="true"><activity android:name=".Probe" android:exported="true"/></application>
+          </manifest>
+          XML
+          aapt2 link -I "$jar" --manifest AndroidManifest.xml -o temp.apk
+          zip -q temp.apk classes.dex
+          zipalign -f 4 temp.apk aligned.apk
+          apksigner sign --ks temp.jks --ks-pass pass:temporary --out "$version.apk" aligned.apk
+          done
+          timeout 180 adb wait-for-device
+          for i in {1..90}; do
+            if [[ $(adb shell getprop sys.boot_completed | tr -d '\r') == 1 ]]; then break; fi
+            sleep 2
+          done
+          adb shell input keyevent 82
+          adb install 1.apk
+          adb shell appops set ci.update209 REQUEST_INSTALL_PACKAGES allow
+          start() {
+            adb shell am force-stop ci.update209
+            adb shell run-as ci.update209 mkdir -p files
+            adb shell -T 'run-as ci.update209 sh -c "cat > files/update.apk"' < "$1"
+            adb logcat -c
+            adb shell am start -W -n ci.update209/.Probe
+          }
+          printf 'bad archive' > bad.apk
+          start bad.apk
+          for i in {1..20}; do
+            adb logcat -d -s Update209 > log
+            if grep -Eq 'status=[1-9]|rejected' log; then break; fi
+            sleep 1
+          done
+          cat log
+          grep -Eq 'status=[1-9]|rejected' log
+          adb shell dumpsys package ci.update209 | grep 'versionCode=1 '
+          start 2.apk
+          for i in {1..45}; do
+            adb shell dumpsys package ci.update209 > info
+            if grep -q 'versionCode=2 ' info; then break; fi
+            sleep 1
+          done
+          grep 'versionCode=2 ' info
+          adb logcat -d -s Update209 > log
+          ! grep -q 'status=-1' log || exit 1
+          echo "API $API passed invalid APK rejection and unattended self-update"
+          
