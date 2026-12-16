@@ -55,7 +55,7 @@ object AiProviderStore {
     }
 
     fun defaultChatModel(kind: Int) = when (kind) {
-        InuConfig.TRANSCRIBE_PROVIDER_GEMINI -> "gemini-3.1-flash-lite"
+        InuConfig.TRANSCRIBE_PROVIDER_GEMINI -> "gemini-4-hydrogen"
         InuConfig.TRANSCRIBE_PROVIDER_OPENAI -> "gpt-6-luna"
         InuConfig.TRANSCRIBE_PROVIDER_GROQ -> "openai/gpt-oss-20b"
         InuConfig.AI_PROVIDER_OPENROUTER -> "openai/gpt-4o-mini"

@@ -501,7 +501,7 @@ object InuConfig {
     @JvmField val AI_PROVIDER_GEMINI_KEY = strFlag("ai_provider_gemini_key", "", exportable = false)
     @JvmField val AI_PROVIDER_OPENAI_KEY = strFlag("ai_provider_openai_key", "", exportable = false)
     @JvmField val AI_CHAT_GROQ_MODEL = strFlag("ai_chat_groq_model", "llama-3.3-70b-versatile", exportable = false)
-    @JvmField val AI_CHAT_GEMINI_MODEL = strFlag("ai_chat_gemini_model", "gemini-3.1-flash-lite", exportable = false)
+    @JvmField val AI_CHAT_GEMINI_MODEL = strFlag("ai_chat_gemini_model", "gemini-4-hydrogen", exportable = false)
     @JvmField val AI_CHAT_OPENAI_MODEL = strFlag("ai_chat_openai_model", "gpt-4o-mini", exportable = false)
     @JvmField val AI_CHAT_OPENROUTER_KEY = strFlag("ai_chat_openrouter_key", "", exportable = false)
     @JvmField val AI_CHAT_OPENROUTER_MODEL = strFlag("ai_chat_openrouter_model", "openai/gpt-4o-mini", exportable = false)
