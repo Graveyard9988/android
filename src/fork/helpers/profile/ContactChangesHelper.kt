@@ -1,5 +1,15 @@
 package desu.inugram.helpers.profile
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.drawable.BitmapDrawable
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ImageSpan
+import android.util.Base64
+import java.io.ByteArrayOutputStream
+import org.telegram.messenger.FileLoader
+import org.telegram.messenger.ImageLoader
 import desu.inugram.InuConfig
 import desu.inugram.helpers.InuDatabaseHelper
 import org.telegram.messenger.AndroidUtilities
@@ -27,7 +37,10 @@ object ContactChangesHelper {
         if (old.last_name.orEmpty() != new.last_name.orEmpty()) changes.add(Triple(FIELD_LAST_NAME, old.last_name, new.last_name))
         if (old.username.orEmpty() != new.username.orEmpty()) changes.add(Triple(FIELD_USERNAME, old.username, new.username))
         if ((old.photo?.photo_id ?: 0L) != (new.photo?.photo_id ?: 0L)) changes.add(Triple(FIELD_PHOTO, null, null))
-        write(account, new.id, changes, date)
+        val previous = old.photo?.takeIf {
+            it.photo_id != 0L && old.contact && !old.self && !old.bot && !new.min && InuConfig.SAVE_CONTACT_PHOTOS.value
+        }
+        write(account, new.id, changes, date, previous)
     }
 
     @JvmStatic
@@ -38,16 +51,39 @@ object ContactChangesHelper {
         write(account, userId, listOf(Triple(FIELD_BIO, old.about, new.about)), date)
     }
 
-    private fun write(account: Int, userId: Long, changes: List<Triple<String, String?, String?>>, date: Int) {
+    private fun write(account: Int, userId: Long, changes: List<Triple<String, String?, String?>>, date: Int, previous: TLRPC.UserProfilePhoto? = null) {
         if (changes.isEmpty()) return
         val storage = MessagesStorage.getInstance(account) ?: return
         storage.storageQueue.postRunnable {
             val db = storage.database ?: return@postRunnable
             for ((field, oldValue, newValue) in changes) {
-                InuDatabaseHelper.saveContactChange(db, userId, field, oldValue, newValue, date)
+                val thumbnail = if (field == FIELD_PHOTO && previous != null &&
+                    InuConfig.SAVE_USER_INFO.value && InuConfig.SAVE_CONTACT_PHOTOS.value
+                ) encodePhoto(account, previous) else null
+                InuDatabaseHelper.saveContactChange(db, userId, field, thumbnail ?: oldValue, newValue, date)
+                if (thumbnail != null) InuDatabaseHelper.trimContactPhotos(db, userId)
             }
         }
     }
+
+    private fun encodePhoto(account: Int, photo: TLRPC.UserProfilePhoto): String? = runCatching {
+        val cached = photo.photo_small?.let { location ->
+            val file = FileLoader.getInstance(account).getPathToAttach(location, true)
+            if (!file.isFile) return@let null
+            val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(file.path, options)
+            if (options.outWidth !in 1..512 || options.outHeight !in 1..512) return@let null
+            BitmapFactory.decodeFile(file.path)
+        }
+        val bitmap = cached ?: photo.stripped_thumb?.takeIf { it.size > 3 }?.let {
+            ImageLoader.getStrippedPhotoBitmap(it, null)
+        } ?: return null
+        val size = minOf(96, bitmap.width, bitmap.height)
+        val preview = Bitmap.createScaledBitmap(bitmap, size, size, true)
+        val bytes = ByteArrayOutputStream()
+        if (!preview.compress(Bitmap.CompressFormat.JPEG, 82, bytes)) return null
+        Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP)
+    }.getOrNull()
 
     @JvmStatic
     fun showLog(fragment: BaseFragment, account: Int, userId: Long) {
@@ -55,12 +91,32 @@ object ContactChangesHelper {
         storage.storageQueue.postRunnable {
             val db = storage.database ?: return@postRunnable
             val rows = InuDatabaseHelper.loadContactChanges(db, userId)
+            val photos = if (InuConfig.SAVE_CONTACT_PHOTOS.value) rows.mapIndexedNotNull { index, row ->
+                if (row.field != FIELD_PHOTO) return@mapIndexedNotNull null
+                val value = row.oldValue ?: return@mapIndexedNotNull null
+                runCatching {
+                    val bytes = Base64.decode(value, Base64.NO_WRAP)
+                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.let { index to it }
+                }.getOrNull()
+            }.toMap() else emptyMap()
             AndroidUtilities.runOnUIThread {
                 val activity = fragment.parentActivity ?: return@runOnUIThread
-                val text = if (rows.isEmpty()) {
+                val text: CharSequence = if (rows.isEmpty()) {
                     LocaleController.getString(R.string.InuContactChangesEmpty)
                 } else {
-                    rows.joinToString("\n\n") { formatRow(it) }
+                    SpannableStringBuilder().apply {
+                        rows.forEachIndexed { index, row ->
+                            if (index > 0) append("\n\n")
+                            append(formatRow(row))
+                            photos[index]?.let { bitmap ->
+                                val drawable = BitmapDrawable(activity.resources, bitmap)
+                                val size = AndroidUtilities.dp(80f)
+                                drawable.setBounds(0, 0, size, size)
+                                append("\n\uFFFC")
+                                setSpan(ImageSpan(drawable), length - 1, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                            }
+                        }
+                    }
                 }
                 AlertDialog.Builder(activity)
                     .setTitle(LocaleController.getString(R.string.InuContactChanges))
