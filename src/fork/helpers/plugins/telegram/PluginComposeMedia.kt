@@ -184,26 +184,28 @@ internal object PluginComposeMedia {
         return edited.optString("_") == LOCAL_MEDIA && edited.optString("id") == original.optString("id")
     }
 
-    fun isSameJson(a: Any?, b: Any?): Boolean = when {
-        a is JSONObject && b is JSONObject -> {
-            if (a.length() != b.length()) return false
-            val keys = a.keys()
-            while (keys.hasNext()) {
-                val key = keys.next()
-                if (!b.has(key) || !isSameJson(a.get(key), b.get(key))) return false
+    fun isSameJson(a: Any?, b: Any?): Boolean {
+        return when {
+            a is JSONObject && b is JSONObject -> {
+                if (a.length() != b.length()) return false
+                val keys = a.keys()
+                while (keys.hasNext()) {
+                    val key = keys.next()
+                    if (!b.has(key) || !isSameJson(a.get(key), b.get(key))) return false
+                }
+                true
             }
-            true
-        }
-        a is JSONArray && b is JSONArray -> {
-            val len = a.length()
-            if (len != b.length()) return false
-            for (i in 0 until len) {
-                if (!isSameJson(a.get(i), b.get(i))) return false
+            a is JSONArray && b is JSONArray -> {
+                val len = a.length()
+                if (len != b.length()) return false
+                for (i in 0 until len) {
+                    if (!isSameJson(a.get(i), b.get(i))) return false
+                }
+                true
             }
-            true
+            a is Number && b is Number -> a.toDouble() == b.toDouble()
+            else -> (a ?: JSONObject.NULL) == (b ?: JSONObject.NULL)
         }
-        a is Number && b is Number -> a.toDouble() == b.toDouble()
-        else -> (a ?: JSONObject.NULL) == (b ?: JSONObject.NULL)
     }
 
     fun createLocal(id: Long, kind: String, name: String, mime: String, spoiler: Boolean, edited: Boolean = false): JSONObject = JSONObject()

@@ -113,7 +113,6 @@ object SearchRegistry {
             add(Schemas.NETWORK.page)
             add(Schemas.NOTIFICATIONS.page)
             add(Schemas.DOWNLOADS.page)
-            add(Schemas.PROXY.page)
             add(Schemas.SYSTEM.page)
             add(BackupSettingsActivity.PAGE)
             add(Schemas.PERFORMANCE.page)

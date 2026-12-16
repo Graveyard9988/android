@@ -253,7 +253,7 @@ object ArchiveMediaHelper {
 
     private fun telegramMediaPrefixes(): List<String> {
         val cache = canonical(FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE))
-        return TELEGRAM_MEDIA_DIRS.mapNotNull { type ->
+        return TELEGRAM_MEDIA_DIRS.asIterable().mapNotNull { type ->
             canonical(FileLoader.getDirectory(type))?.takeIf { it != cache }?.let { it + File.separator }
         }
     }

@@ -476,7 +476,6 @@ object SettingsBackupHelper {
     private val RESET_KEEP: Set<String> by lazy {
         setOf(
             InuConfig.AI_PROVIDERS.key,
-            InuConfig.ANTICENSOR_WS_SECRET.key,
             InuConfig.RELEASE1_DEFAULTS_FROZEN.key,
             InuConfig.ARCHIVE_MEDIA_SPACE_OFFER_SHOWN.key,
             InuConfig.TRANSLATE_DEEPL_KEY.key,
