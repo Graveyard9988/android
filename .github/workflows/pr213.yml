@@ -95,6 +95,13 @@ jobs:
           cargo run --locked --manifest-path engine/Cargo.toml -- bridge trust
           cargo run --locked --manifest-path engine/Cargo.toml -- bridge check-boundary
           sed -i 's@src/fork/helpers/dialogs/DrawerHelper.kt@src/fork/helpers/dialogs/DrawerDialogsMenu.kt@g' engine/exteragram/manifest/edits-fork.json
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("engine/exteragram/manifest/edits-stock.json")
+          stale=r"        desu.inugram.helpers.proxy.CensorshipHelper.onSendRequest(object);\n"
+          assert p.read_text().count(stale)==2
+          p.write_text(p.read_text().replace(stale,""))
+          PY
           cargo entiny prepare-host --apply --fetch
 
       - name: Configure offline Firebase placeholders
