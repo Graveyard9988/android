@@ -106,7 +106,10 @@ class AdvancedSearchQuery private constructor(
         fun looksAdvanced(raw: String?): Boolean {
             if (raw.isNullOrEmpty()) return false
             if (raw.contains('"')) return true
-            if (raw.split(' ').any { it.length > 1 && it.startsWith('-') }) return true
+            if (raw.indices.any { i ->
+                    raw[i] == '-' && (i == 0 || raw[i - 1].isWhitespace()) &&
+                        i + 1 < raw.length && !raw[i + 1].isWhitespace()
+                }) return true
             return OPERATOR_KEYS.any { raw.contains("$it:", ignoreCase = true) }
         }
 
