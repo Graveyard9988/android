@@ -409,7 +409,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 | FI080 | double-tap message actions | inherited | double-tap message actions (separate for incoming/outgoing/editable channel posts), 🐶 customizable double-tap delay |
 | FI081 | hide keyboard on scroll | inherited | hide keyboard on scroll |
 | FI082 | always show go-to-bottom button | inherited | always show go-to-bottom button (don't hide on scroll-down) |
-| FI083 | web preview replacements | inherited | web preview replacements (e.g. twitter→fixupx), optionally applied when pasting links |
+| FI083 | web preview replacements | inherited | web preview replacements (e.g. twitter→fixupx), optionally applied when pasting links. if a replacement fails, try the original preview once |
 | FI084 | strip tracking params | inherited | 🐶 strip tracking params (utm_*, fbclid, si, erid, …) from links before opening and/or when pasting — *rules from AdGuard URL Tracking filter* |
 | FI085 | resolve trackable share redirects | inherited | 🐶 resolve trackable share redirects (TikTok, SoundCloud and more) when pasting/opening |
 | FI086 | unwrap redirect links | inherited | 🐶 unwrap redirect links (Google, YouTube, Facebook, Instagram, VK, Steam) along with tracking param stripping |
@@ -1130,6 +1130,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E549 | voice-size | active | media size next to the voice message duration | |
 | E550 | rich-forward | active | forward rich posts as a copy, media only or an edited rich post | |
 | E551 | hidden-accounts-no-trace | active | hidden accounts stay out of the badge, widgets, system accounts, call invites and login prompts | |
+| E555 | preview-fallback | active | retry the original URL once when a replacement returns no usable preview | |
 
 ### patches: inugram (549)
 
