@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: verify-pr-213
+  group: verify-pr-213-x86
   cancel-in-progress: true
 jobs:
   verify:
@@ -122,7 +122,7 @@ jobs:
       # targets land on the toolchain its rust-toolchain.toml pins, not the runner default
       - name: Install wallet engine Rust targets
         working-directory: worktree/TMessagesProj/jni/gram-wallet
-        run: rustup target add aarch64-linux-android armv7-linux-androideabi
+        run: rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
 
       - name: Project checks
         id: checks
@@ -153,12 +153,12 @@ jobs:
           cat "$RUNNER_TEMP/checks"
           cargo test --locked --manifest-path tools/entiny/Cargo.toml || status=1
           exit "$status"
-      - name: Assemble and verify unsigned arm64 host
+      - name: Assemble and verify unsigned x86_64 host
         working-directory: worktree
         env:
           INU_BUILD: '2026121600'
           INU_BUILD_TYPE: beta
-          ABI_FILTERS: arm64-v8a
+          ABI_FILTERS: x86_64
         run: |
           ENGINE_PUBLIC_KEY=$(cat ../src/engine/public-key.spki)
           ./gradlew --no-daemon :TMessagesProj_App:assembleRelease \
@@ -169,14 +169,41 @@ jobs:
         run: |
           export PATH="$ANDROID_HOME/build-tools/36.0.0:$PATH"
           keytool -genkeypair -keystore "$RUNNER_TEMP/test.jks" -alias test -storepass temporary -keypass temporary -dname CN=PR213 -keyalg RSA -validity 30
-          apksigner sign --ks "$RUNNER_TEMP/test.jks" --ks-pass pass:temporary --out entinyGram-213-arm64.apk worktree/TMessagesProj_App/build/outputs/apk/release/app.apk
-          apksigner verify --verbose entinyGram-213-arm64.apk
-          aapt dump badging entinyGram-213-arm64.apk | grep -E '^(package:|sdkVersion|native-code)'
-          sha256sum entinyGram-213-arm64.apk
+          apksigner sign --ks "$RUNNER_TEMP/test.jks" --ks-pass pass:temporary --out entinyGram-213-x86_64.apk worktree/TMessagesProj_App/build/outputs/apk/release/app.apk
+          apksigner verify --verbose entinyGram-213-x86_64.apk
+          aapt dump badging entinyGram-213-x86_64.apk | grep -E '^(package:|sdkVersion|native-code)'
+          sha256sum entinyGram-213-x86_64.apk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: pr213-arm64
-          path: entinyGram-213-arm64.apk
+          name: pr213-x86_64
+          path: entinyGram-213-x86_64.apk
           retention-days: 5
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+        with:
+          packages: 'platform-tools emulator platforms;android-35 build-tools;35.0.0 system-images;android-24;default;x86_64'
+      - name: Test app launch on disposable emulator
+        run: |
+          set -euo pipefail
+          API=24
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/build-tools/35.0.0:$PATH"
+          sudo chmod 666 /dev/kvm
+          image="system-images;android-$API;default;x86_64"
+          echo no | avdmanager create avd -n ci -k "$image" -f
+          emulator -avd ci -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect > /tmp/emu.log 2>&1 &
+          trap 'adb logcat -d -s Pr213 AndroidRuntime || true; tail -15 /tmp/emu.log; adb emu kill || true' EXIT
+          timeout 180 adb wait-for-device
+          for i in {1..100}; do
+            if [[ $(adb shell getprop sys.boot_completed | tr -d '\r') == 1 ]]; then break; fi
+            sleep 2
+          done
+          test "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 24
+          adb shell input keyevent 82
+          apk=entinyGram-213-x86_64.apk
+          pkg=$(aapt dump badging "$apk" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+          adb install "$apk"
+          adb shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1
+          sleep 15
+          adb shell ps | grep -F "$pkg"
+          adb shell dumpsys activity activities | grep 'mResumedActivity' | grep -F "$pkg"
       - if: steps.checks.outcome == 'failure'
         run: exit 1
