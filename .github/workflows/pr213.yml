@@ -104,8 +104,7 @@ jobs:
           {"project_info":{"project_number":"123456789000","project_id":"offline-ci-only","storage_bucket":"offline-ci-only.appspot.com"},"client":[{"client_info":{"mobilesdk_app_id":"1:123456789000:android:0000000000000000","android_client_info":{"package_name":"ua.entaytion.entinygram"}},"api_key":[{"current_key":"offline-ci-placeholder"}]}],"configuration_version":"1"}
           JSON
           done
-      - if: matrix.abi == 'x86_64'
-        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
         with:
           packages: >-
             platforms;android-36
@@ -184,7 +183,8 @@ jobs:
           name: pr213-${{ matrix.abi }}
           path: entinyGram-213-${{ matrix.abi }}.apk
           retention-days: 5
-      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+      - if: matrix.abi == 'x86_64'
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
         with:
           packages: 'platform-tools emulator platforms;android-35 build-tools;35.0.0 system-images;android-24;default;x86_64'
       - if: matrix.abi == 'x86_64'
