@@ -24,7 +24,7 @@ object AiComposeHelper {
     // entiny: accepts host, /v1 or a full /chat/completions URL
     @JvmStatic
     fun normalizeBase(raw: String): String {
-        var url = raw.trim().trimEnd('/').removeSuffix("/chat/completions").trimEnd('/')
+        var url = raw.trim().trimEnd('/').removeSuffix("/chat/completions").removeSuffix("/models").removeSuffix("/audio/transcriptions").trimEnd('/')
         if (url.isEmpty()) return ""
         if (!url.contains("://")) url = "https://$url"
         // entiny: a bare host is never the API root on OpenAI-compatible routers
@@ -39,10 +39,14 @@ object AiComposeHelper {
     @JvmStatic
     fun isEndpointSecure(url: String): Boolean = runCatching {
         val u = URL(url)
-        if (!u.protocol.equals("http", ignoreCase = true)) return@runCatching true
+        if (u.host.isBlank() || u.userInfo != null) return@runCatching false
+        if (u.protocol == "https") return@runCatching true
+        if (u.protocol != "http") return@runCatching false
         if (InuConfig.AI_ALLOW_INSECURE.value) return@runCatching true
         val h = u.host.lowercase()
-        h == "localhost" || h == "::1" || h == "[::1]" || h.startsWith("127.")
+        h == "localhost" || h == "::1" || h == "[::1]" || (h.startsWith("127.") && h.split('.').let { parts ->
+            parts.size == 4 && parts.all { it.length in 1..3 && it.all { c -> c in '0'..'9' } && it.toInt() <= 255 }
+        })
     }.getOrDefault(false)
 
     enum class Feature { EDITOR, SUMMARY }
@@ -69,6 +73,11 @@ object AiComposeHelper {
     fun temperatureFor(feature: Feature): Float = when (feature) {
         Feature.EDITOR -> InuConfig.AI_TEMPERATURE.value
         Feature.SUMMARY -> InuConfig.AI_SUMMARY_TEMPERATURE.value.takeIf { it >= 0f } ?: InuConfig.AI_TEMPERATURE.value
+    }
+
+    internal fun chatModel(url: String, selected: String): String = selected.trim().ifBlank {
+        if (host(url).equals("api.openai.com", true)) AiProviderStore.defaultChatModel(InuConfig.TRANSCRIBE_PROVIDER_OPENAI)
+        else "gpt-4o-mini"
     }
 
     @JvmStatic
@@ -112,12 +121,6 @@ object AiComposeHelper {
     }
 
     // entiny: some routers return content as a list of {type,text} parts
-    private fun messageText(content: Any?): String = when (content) {
-        is String -> content
-        is JSONArray -> (0 until content.length()).joinToString("") { content.optJSONObject(it)?.optString("text", "").orEmpty() }
-        else -> ""
-    }
-
     @JvmStatic
     fun request(
         endpoint: AiEndpoint,
@@ -127,57 +130,33 @@ object AiComposeHelper {
         temperature: Float = InuConfig.AI_TEMPERATURE.value,
         onResult: (result: String?, error: String?) -> Unit,
     ) {
-        Utilities.globalQueue.postRunnable {
+        val prompt = withRole(systemPrompt)
+        AiProtocol.worker.execute {
             var result: String? = null
             var error: String? = null
             try {
                 if (!isEndpointSecure(endpoint.url)) throw IOException("plain HTTP is not allowed: ${host(endpoint.url)}")
                 val json = JSONObject()
-                    .put("model", endpoint.model.ifBlank { "gpt-4o-mini" })
+                    .put("model", chatModel(endpoint.url, endpoint.model))
                     .put(
                         "messages",
                         JSONArray()
-                            .put(JSONObject().put("role", "system").put("content", withRole(systemPrompt)))
+                            .put(JSONObject().put("role", "system").put("content", prompt))
                             .put(JSONObject().put("role", "user").put("content", userText))
                     )
 
-                if (temperature != 1.0f) {
-                    json.put("temperature", temperature.toDouble())
-                }
-
-                if (InuConfig.AI_REASONING_ENABLED.value) {
-                    val effort = InuConfig.AI_REASONING_EFFORT.value
-                    json.put("reasoning_effort", effort)
-                    if (endpoint.url.contains("openrouter")) {
-                        json.put("include_reasoning", true)
-                    }
-                }
-
+                AiProtocol.options(json, endpoint.url, temperature,
+                    InuConfig.AI_REASONING_EFFORT.value.takeIf { InuConfig.AI_REASONING_ENABLED.value }, answerOnly)
                 val body = json.toString()
                 val headers = LinkedHashMap<String, String>()
                 headers["Content-Type"] = "application/json"
                 if (endpoint.apiKey.isNotBlank()) headers["Authorization"] = "Bearer ${endpoint.apiKey}"
                 val (code, resp) = Http.request(
                     endpoint.url, "POST", headers, body.toByteArray(Charsets.UTF_8),
-                    connectTimeout = 20_000, readTimeout = 60_000,
+                    connectTimeout = 20_000, readTimeout = 60_000, maxChars = 2_000_000,
                 )
                 if (code !in 200..299) throw IOException("HTTP $code: ${resp.take(300)}")
-                val msgObj = try {
-                    JSONObject(resp).getJSONArray("choices").getJSONObject(0).getJSONObject("message")
-                } catch (_: Exception) {
-                    throw IOException("Unexpected response: ${resp.take(200)}")
-                }
-
-                val content = messageText(msgObj.opt("content")).trim()
-                val reasoning = msgObj.optString("reasoning_content", "").ifBlank { msgObj.optString("reasoning", "") }.trim()
-
-                result = if (answerOnly) {
-                    content.ifBlank { reasoning }
-                } else if (reasoning.isNotBlank() && content.isNotBlank()) {
-                    "💭 $reasoning\n\n$content"
-                } else {
-                    content.ifBlank { reasoning }
-                }
+                result = AiProtocol.answer(resp, answerOnly)
             } catch (e: Exception) {
                 error = e.message ?: e.javaClass.simpleName
             }

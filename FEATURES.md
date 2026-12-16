@@ -96,9 +96,9 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE041 | translate before sending | active | in the send preview, as you send, and drafts from the input menu |
 | FE042 | **llm translation with conversation context** | active | **llm translation with conversation context**, auto-detected endpoints, models picked from the provider list |
 | FE043 | ai providers as cards | active | any number of gemini, openai, groq, openrouter, cloudflare or custom openai-compatible endpoints. choose which one serves chat and voice |
-| FE044 | ai by task | active | voice-to-text, ai editor and summaries each get their own provider, model and temperature |
+| FE044 | ai by task | active | voice-to-text, AI editor and summaries each get their own provider and model. Editor and summary temperatures apply where supported |
 | FE045 | ai compose & tools | active | the stock ai editor (styles, translate, fix, emojis) on your own endpoint |
-| FE046 | **free voice transcription** via groq whisper | active | **free voice transcription** via groq whisper, gemini flash, openai or cloudflare ai |
+| FE046 | **voice transcription** | active | voice transcription via Groq Whisper, Gemini Flash, OpenAI Whisper or GPT transcription models, Cloudflare AI or a custom endpoint |
 | FE047 | insecure endpoints opt-in | active | plain-http providers (e.g. ollama on your lan) work behind an explicit toggle. secure by default |
 
 ### appearance & customization

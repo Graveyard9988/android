@@ -56,15 +56,15 @@ object AiProviderStore {
 
     fun defaultChatModel(kind: Int) = when (kind) {
         InuConfig.TRANSCRIBE_PROVIDER_GEMINI -> "gemini-3.1-flash-lite"
-        InuConfig.TRANSCRIBE_PROVIDER_OPENAI -> "gpt-4o-mini"
-        InuConfig.TRANSCRIBE_PROVIDER_GROQ -> "llama-3.3-70b-versatile"
+        InuConfig.TRANSCRIBE_PROVIDER_OPENAI -> "gpt-6-luna"
+        InuConfig.TRANSCRIBE_PROVIDER_GROQ -> "openai/gpt-oss-20b"
         InuConfig.AI_PROVIDER_OPENROUTER -> "openai/gpt-4o-mini"
         else -> ""
     }
 
     fun defaultVoiceModel(kind: Int) = when (kind) {
         InuConfig.TRANSCRIBE_PROVIDER_GEMINI -> "gemini-3.5-flash"
-        InuConfig.TRANSCRIBE_PROVIDER_OPENAI -> "whisper-1"
+        InuConfig.TRANSCRIBE_PROVIDER_OPENAI -> "gpt-transcribe"
         InuConfig.TRANSCRIBE_PROVIDER_GROQ -> "whisper-large-v3-turbo"
         InuConfig.TRANSCRIBE_PROVIDER_CF -> "@cf/openai/whisper"
         else -> ""
@@ -136,7 +136,18 @@ object AiProviderStore {
     fun remove(id: String) {
         save(all().filter { it.id != id })
         if (InuConfig.AI_CHAT_PROVIDER_ID.value == id) InuConfig.AI_CHAT_PROVIDER_ID.value = ""
-        if (InuConfig.AI_VOICE_PROVIDER_ID.value == id) InuConfig.AI_VOICE_PROVIDER_ID.value = ""
+        if (InuConfig.AI_VOICE_PROVIDER_ID.value == id) {
+            InuConfig.AI_VOICE_PROVIDER_ID.value = ""
+            InuConfig.AI_VOICE_MODEL.value = ""
+        }
+        if (InuConfig.AI_EDITOR_PROVIDER_ID.value == id) {
+            InuConfig.AI_EDITOR_PROVIDER_ID.value = ""
+            InuConfig.AI_EDITOR_MODEL.value = ""
+        }
+        if (InuConfig.AI_SUMMARY_PROVIDER_ID.value == id) {
+            InuConfig.AI_SUMMARY_PROVIDER_ID.value = ""
+            InuConfig.AI_SUMMARY_MODEL.value = ""
+        }
     }
 
     private fun save(list: List<Provider>) {

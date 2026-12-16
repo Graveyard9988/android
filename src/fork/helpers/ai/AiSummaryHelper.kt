@@ -11,7 +11,7 @@ import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.Components.BulletinFactory
 
 object AiSummaryHelper {
-    private val loading = HashSet<Int>()
+    private val loading = HashSet<Triple<Int, Long, Int>>()
 
     private const val PROMPT =
         "Summarize the following Telegram channel post clearly and concisely. Preserve important names, dates, numbers and links. " +
@@ -29,6 +29,12 @@ object AiSummaryHelper {
 
     @JvmStatic
     fun summarize(context: Context, message: MessageObject) {
+        val owner = message.messageOwner ?: return
+        if (owner.summaryText != null) {
+            owner.summarizedOpen = !owner.summarizedOpen
+            commit(message)
+            return
+        }
         if (AiComposeHelper.showProviderSetup(context, AiComposeHelper.providerFor(AiComposeHelper.Feature.SUMMARY))) return
         val endpoint = AiComposeHelper.endpointFor(AiComposeHelper.Feature.SUMMARY)
         if (endpoint == null || endpoint.url.isBlank()) {
@@ -41,19 +47,14 @@ object AiSummaryHelper {
                 .show()
             return
         }
-        val owner = message.messageOwner ?: return
-        if (owner.summaryText != null) {
-            owner.summarizedOpen = !owner.summarizedOpen
-            commit(message)
-            return
-        }
         val text = owner.message?.trim().orEmpty()
         if (text.isBlank()) return
-        val key = message.dialogId.hashCode() * 31 + message.id
+        val key = Triple(message.currentAccount, message.dialogId, message.id)
         if (!loading.add(key)) return
         BulletinFactory.global().createSimpleBulletin(R.raw.info, LocaleController.getString(R.string.InuAiSummarizing)).show()
         AiComposeHelper.request(endpoint, PROMPT, text, answerOnly = true, temperature = AiComposeHelper.temperatureFor(AiComposeHelper.Feature.SUMMARY)) { result, error ->
             loading.remove(key)
+            if (owner.message?.trim() != text || message.messageOwner !== owner) return@request
             if (result.isNullOrBlank()) {
                 BulletinFactory.global()
                     .createSimpleBulletin(R.raw.error, LocaleController.formatString(R.string.InuAiSummaryFailed, error.orEmpty()))

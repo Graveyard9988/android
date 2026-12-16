@@ -122,6 +122,7 @@ class AiProviderEditActivity(private val existingId: String?, private val kind: 
             TOGGLE_VOICE -> {
                 persist()
                 val on = AiProviderStore.voiceProvider()?.id != draft.id
+                InuConfig.AI_VOICE_MODEL.value = ""
                 InuConfig.AI_VOICE_PROVIDER_ID.value = if (on) draft.id else AiProviderStore.NONE
                 (view as? TextCheckCell)?.isChecked = on
             }
@@ -159,7 +160,9 @@ class AiProviderEditActivity(private val existingId: String?, private val kind: 
             BulletinFactory.of(this).createErrorBulletin(LocaleController.getString(R.string.InuAiEndpointUrl)).show()
             return
         }
-        AiModelsHelper.detectEndpoint(draft.url, draft.key) { result ->
+        val requested = draft
+        AiModelsHelper.detectEndpoint(requested.url, requested.key) detected@{ result ->
+            if (parentActivity == null || draft != requested || (saved && AiProviderStore.get(requested.id) == null)) return@detected
             result.onSuccess { base ->
                 draft = draft.copy(url = base)
                 persist()
