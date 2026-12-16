@@ -1,0 +1,109 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+index 15f3be75c9..df4753980d 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+@@ -8486,7 +8486,18 @@ public class ChatActivityEnterView extends FrameLayout implements
+                 ClipData clipData = clipboard.getPrimaryClip();
+                 if (clipData != null) {
+                     if (clipData.getItemCount() == 1 && clipData.getDescription().hasMimeType("image/*") && !isEditingBusinessLink()) {
+-                        editPhoto(clipData.getItemAt(0).getUri(), clipData.getDescription().getMimeType(0));
++                        Uri uri = clipData.getItemAt(0).getUri();
++                        String mime = clipData.getDescription().getMimeType(0);
++                        MessageObject target = editingMessageObject;
++                        if (target != null && InuConfig.PASTE_PHOTO_IN_EDIT.getValue() && uri != null && "content".equals(uri.getScheme())
++                                && ("image/jpeg".equals(mime) || "image/png".equals(mime)) && !isInScheduleMode()
++                                && target.canEditMedia() && !target.hasValidGroupId() && !target.needResendWhenEdit()
++                                && (target.isMediaEmpty() || target.isPhoto())) {
++                            isPaste = false;
++                            editPhoto(uri, mime, target);
++                            return true;
++                        }
++                        editPhoto(uri, mime);
+                     }
+                 }
+             }
+@@ -8494,9 +8505,14 @@ public class ChatActivityEnterView extends FrameLayout implements
+         }
+ 
+         private void editPhoto(Uri uri, String mime) {
++            editPhoto(uri, mime, null);
++        }
++
++        private void editPhoto(Uri uri, String mime, MessageObject target) {
+             final File file = AndroidUtilities.generatePicturePath(parentFragment != null && parentFragment.isSecretChat(), MimeTypeMap.getSingleton().getExtensionFromMimeType(mime));
+             Utilities.globalQueue.postRunnable(() -> {
+                 try {
++                    if (target != null && AndroidUtilities.isInternalUri(uri)) return;
+                     InputStream in = getContext().getContentResolver().openInputStream(uri);
+                     FileOutputStream fos = new FileOutputStream(file);
+                     byte[] buffer = new byte[1024];
+@@ -8511,8 +8527,10 @@ public class ChatActivityEnterView extends FrameLayout implements
+                     ArrayList<Object> entries = new ArrayList<>();
+                     entries.add(photoEntry);
+                     AndroidUtilities.runOnUIThread(() -> {
+-                        photoEntry.caption = getFieldText();
+-                        openPhotoViewerForEdit(entries, file);
++                        CharSequence text = getFieldText();
++                        photoEntry.caption = target != null && text != null ? new SpannableStringBuilder(text) : text;
++                        if (target != null && target.messageOwner.media != null) photoEntry.hasSpoiler = target.messageOwner.media.spoiler;
++                        openPhotoViewerForEdit(entries, file, target);
+                     });
+                 } catch (Throwable e) {
+                     e.printStackTrace();
+@@ -8520,8 +8538,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+             });
+         }
+ 
+-        private void openPhotoViewerForEdit(ArrayList<Object> entries, File sourceFile) {
+-            if (parentFragment == null || parentFragment.getParentActivity() == null) {
++        private void openPhotoViewerForEdit(ArrayList<Object> entries, File sourceFile, MessageObject target) {
++            if (parentFragment == null || parentFragment.getParentActivity() == null || target != null && target != editingMessageObject) {
++                if (target != null) sourceFile.delete();
+                 return;
+             }
+             MediaController.PhotoEntry photoEntry = (MediaController.PhotoEntry) entries.get(0);
+@@ -8530,7 +8549,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+                 AndroidUtilities.runOnUIThread(new Runnable() {
+                     @Override
+                     public void run() {
+-                        openPhotoViewerForEdit(entries, sourceFile);
++                        openPhotoViewerForEdit(entries, sourceFile, target);
+                     }
+                 }, 100);
+                 return;
+@@ -8539,8 +8558,15 @@ public class ChatActivityEnterView extends FrameLayout implements
+             PhotoViewer.getInstance().setParentActivity(parentFragment, resourcesProvider);
+             PhotoViewer.getInstance().openPhotoForSelect(entries, 0, 2, false, new PhotoViewer.EmptyPhotoViewerProvider() {
+                 boolean sending;
++
++                @Override
++                public boolean isEditingMessage() {
++                    return target != null;
++                }
++
+                 @Override
+                 public void sendButtonPressed(int index, VideoEditedInfo videoEditedInfo, boolean notify, int scheduleDate, int scheduleRepeatPeriod, boolean forceDocument) {
++                    if (target != null && target != editingMessageObject) return;
+                     if (replyingQuote != null && parentFragment != null && replyingQuote.outdated) {
+                         parentFragment.showQuoteMessageUpdate();
+                         return;
+@@ -8570,6 +8596,10 @@ public class ChatActivityEnterView extends FrameLayout implements
+                     sending = true;
+                     boolean updateStickersOrder = SendMessagesHelper.checkUpdateStickersOrder(info.caption);
+                     SendMessagesHelper.prepareSendingMedia(accountInstance, photos, dialog_id, replyingMessageObject, getThreadMessage(), null, replyingQuote, false, false, editingMessageObject, notify, scheduleDate, scheduleRepeatPeriod, parentFragment == null ? 0 : parentFragment.getChatMode(), updateStickersOrder, null, parentFragment != null ? parentFragment.getMessageChatSendParams() : null, 0, false, 0, getSendMonoForumPeerId(), parentFragment != null ? parentFragment.messageSuggestionParams : null);
++                    if (target != null) {
++                        setEditingMessageObject(null, null, false);
++                        return;
++                    }
+                     setFieldText("");
+                     if (delegate != null) {
+                         delegate.onMessageSend(null, true, scheduleDate, scheduleRepeatPeriod, 0);
+@@ -8578,7 +8608,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+ 
+                 @Override
+                 public void onApplyCaption(CharSequence caption) {
+-                    if (!sending) {
++                    if (!sending && (target == null || target == editingMessageObject)) {
+                         setFieldText(caption, true);
+                     }
+                 }

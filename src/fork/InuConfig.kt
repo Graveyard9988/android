@@ -1124,6 +1124,7 @@ object InuConfig {
     @JvmField val ALWAYS_SEND_VIDEOS_HD = flag("always_send_videos_hd")
     @JvmField val SEND_VIDEO_2K = flag("send_video_2k")
     @JvmField val PREVIEW_PRIVATE_CHANNELS = flag("preview_private_channels")
+    @JvmField val PASTE_PHOTO_IN_EDIT = flag("paste_photo_in_edit")
     @JvmField val CALCULATOR = flag("calculator")
     @JvmField val STREAMER_MODE = flag("streamer_mode")
     @JvmField val MERGE_MESSAGES = flag("merge_messages")

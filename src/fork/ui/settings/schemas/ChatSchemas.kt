@@ -78,6 +78,7 @@ internal object ChatSchemas {
                 FormattingPopupActivity()
             }
             slider(InuConfig.CHAT_INPUT_MAX_LINES, R.string.InuChatInputMaxLines, 5f, 15f)
+            toggle(InuConfig.PASTE_PHOTO_IN_EDIT, R.string.InuPastePhotoInEdit)
             toggle(InuConfig.CALCULATOR, R.string.InuCalculator, R.string.InuCalculatorInfo)
         }
         section(R.string.InuSettingsSectionKeyboard) {
