@@ -232,12 +232,11 @@ impl Manifest {
             "    @Override\n    public void onCues(androidx.media3.common.text.CueGroup group) {\n",
             "        if (delegate != null) delegate.inu_onCues(group);\n    }\n\n",
         )));
-        let legacy = "desu.inugram.helpers.proxy.CensorshipHelper.onSendRequest(object);";
-        let normalize = "desu.inugram.helpers.feed.FeedRequestNormalizer.normalize(currentAccount, object);";
+        let legacy = "        desu.inugram.helpers.proxy.CensorshipHelper.onSendRequest(object);\n";
         for edit in &mut self.edits {
             if edit.path.ends_with("/ConnectionsManager.java") && edit.before.contains(legacy) {
-                edit.before = edit.before.replace(legacy, normalize);
-                edit.after = edit.after.replace(legacy, normalize);
+                edit.before = edit.before.replace(legacy, "");
+                edit.after = edit.after.replace(legacy, "");
             }
         }
         let mut boot = self.edits.iter_mut().filter(|edit| {
