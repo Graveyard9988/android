@@ -3796,3 +3796,8 @@ message = "Scope temporary Ghost Mode state by account and confirm sends before 
 author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
 date = "2026-12-16T10:11:29+03:30"
 message = "Use the selected calendar for chat date labels."
+
+[patches."privacy/link-mismatch.patch"]
+author = "Codex codex@localhost"
+date = "2026-12-16T16:54:04+03:30"
+message = "Check the visible message link against its destination before opening it."
