@@ -59,7 +59,7 @@ object UrlCleanerHelper {
         "||soundcloud.com^\$removeparam=p",
         "||soundcloud.com^\$removeparam=c",
         "||soundcloud.com^\$removeparam=si",
-        "||instagram.com^\$removeparam=/^[a-z]{4}=[A-Za-z0-9]+(=|%3D){0,2}\$/",
+        "||instagram.com^\$removeparam=/^(igsh|igshid)(=|\$)/i",
         "||pinterest.*^\$removeparam=/^(invite_code|sender|sfo)=/",
         "||yandex.*/maps/\$removeparam=si",
         "||maps.yango.com/\$removeparam=si",
