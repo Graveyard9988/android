@@ -32,7 +32,23 @@ object PasscodeHelper {
     fun check(activity: Any?, passcode: String): Boolean {
         if (hasPasscodeForAccount(PANIC_ACCOUNT) && verify(PANIC_ACCOUNT, passcode)) {
             for (a in 0 until UserConfig.MAX_ACCOUNT_COUNT) {
-                if (UserConfig.getInstance(a).isClientActivated && isAccountAllowPanic(a)) {
+                if (!UserConfig.getInstance(a).isClientActivated) continue
+                if (clearsSearchOnPanic(a)) {
+                    try {
+                        org.telegram.ui.Adapters.DialogsSearchAdapter.clearRecentSearch(a)
+                        desu.inugram.helpers.dialogs.LinkedChatsHelper.clearRecentSearch(a)
+                        org.telegram.ui.Adapters.SearchAdapterHelper(false).apply {
+                            currentAccount = a
+                            clearRecentHashtags()
+                        }
+                        org.telegram.messenger.NotificationCenter.getInstance(a).postNotificationName(
+                            org.telegram.messenger.NotificationCenter.needReloadRecentDialogsSearch, "inu_panic"
+                        )
+                    } catch (e: Exception) {
+                        org.telegram.messenger.FileLog.e(e)
+                    }
+                }
+                if (isAccountAllowPanic(a)) {
                     MessagesController.getInstance(a).performLogout(1)
                 }
             }
@@ -80,6 +96,9 @@ object PasscodeHelper {
             remove("passcodeSalt$account")
             remove("hide$account")
             remove("allowPanic$account")
+            if (account == PANIC_ACCOUNT) {
+                for (a in 0 until UserConfig.MAX_ACCOUNT_COUNT) remove("clearSearchOwner$a")
+            } else remove("clearSearchOwner$account")
         }
         if (wasHidden) onHiddenChanged(account, false)
     }
@@ -163,6 +182,19 @@ object PasscodeHelper {
 
     fun setAccountAllowPanic(account: Int, allow: Boolean) {
         prefs.edit { putBoolean("allowPanic$account", allow) }
+    }
+
+    fun clearsSearchOnPanic(account: Int): Boolean {
+        val user = UserConfig.getInstance(account).clientUserId
+        return user > 0L && prefs.getLong("clearSearchOwner$account", 0L) == user
+    }
+
+    fun setClearSearchOnPanic(account: Int, enabled: Boolean) {
+        val user = UserConfig.getInstance(account).clientUserId
+        prefs.edit {
+            if (enabled && user > 0L) putLong("clearSearchOwner$account", user)
+            else remove("clearSearchOwner$account")
+        }
     }
 
     fun hasPanicCode(): Boolean = hasPasscodeForAccount(PANIC_ACCOUNT)

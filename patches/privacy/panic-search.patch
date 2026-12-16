@@ -1,0 +1,12 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+index 7c39b9410b..26a3465418 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+@@ -11528,6 +11528,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+             checkUi_itemPasscodeVisibility();
+         } else if (id == NotificationCenter.needReloadRecentDialogsSearch) {
+             if (searchViewPager != null && searchViewPager.dialogsSearchAdapter != null) {
++                if (args.length == 1 && "inu_panic".equals(args[0])) searchViewPager.dialogsSearchAdapter.clearRecentHashtags();
+                 searchViewPager.dialogsSearchAdapter.loadRecentSearch();
+             }
+         } else if (id == NotificationCenter.replyMessagesDidLoad) {

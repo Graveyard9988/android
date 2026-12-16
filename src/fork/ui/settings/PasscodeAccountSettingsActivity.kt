@@ -51,6 +51,7 @@ class PasscodeAccountSettingsActivity(private val account: Int) : SettingsPageAc
             items.add(mkTwoLineCheckItem(HIDE, R.string.InuPasscodeHideAccount, R.string.InuPasscodeHideAccountInfo, PasscodeHelper.isAccountHiddenByPasscode(account)))
         }
 
+        items.add(mkTwoLineCheckItem(CLEAR_SEARCH, R.string.InuPanicSearch, R.string.InuPanicSearchInfo, PasscodeHelper.clearsSearchOnPanic(account)))
         items.add(mkTwoLineCheckItem(ALLOW_PANIC, R.string.InuPasscodeAllowPanic, R.string.InuPasscodeAllowPanicInfo, PasscodeHelper.isAccountAllowPanic(account)))
         items.add(UItem.asShadow(null))
     }
@@ -68,6 +69,11 @@ class PasscodeAccountSettingsActivity(private val account: Int) : SettingsPageAc
                 PasscodeHelper.setAccountHidden(account, hide)
                 setCellChecked(view, hide)
                 postNotificationForAllAccounts(NotificationCenter.mainUserInfoChanged)
+            }
+            CLEAR_SEARCH -> {
+                val enabled = !PasscodeHelper.clearsSearchOnPanic(account)
+                PasscodeHelper.setClearSearchOnPanic(account, enabled)
+                setCellChecked(view, enabled)
             }
             ALLOW_PANIC -> {
                 val allow = !PasscodeHelper.isAccountAllowPanic(account)
@@ -99,6 +105,7 @@ class PasscodeAccountSettingsActivity(private val account: Int) : SettingsPageAc
         private val EDIT = InuUtils.generateId()
         private val REMOVE = InuUtils.generateId()
         private val HIDE = InuUtils.generateId()
+        private val CLEAR_SEARCH = InuUtils.generateId()
         private val ALLOW_PANIC = InuUtils.generateId()
     }
 }
