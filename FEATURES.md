@@ -1122,6 +1122,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E544 | transfer-progress | active | draw the percentage and size label under the media transfer circle | |
 | E547 | play-video-files | active | let a tap on a not yet downloaded video file card reach the click handler | |
 | E558 | smart-long-captions | active | extend the chat gallery caption editor and reply with overflow after the server confirms delivery | |
+| E559 | ghost-account-state | active | isolate temporary read and schedule state by account and wait for successful sends before marking chats read | |
 | E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
 | E539 | sender-avatar-preview | active | draw a small sender avatar before the last message preview in group chat rows | |
 | E540 | closed-screen-leaks | active | release closed chats, dialog lists and profiles held by listeners, the photo viewer, navigation and thumbnail or link caches | |

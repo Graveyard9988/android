@@ -1,0 +1,48 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+index 22568e6d93..323d118000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+@@ -13541,7 +13541,7 @@ public class MessagesController extends BaseController implements NotificationCe
+     }
+ 
+     public void markDialogAsRead(long dialogId, int maxPositiveId, int maxNegativeId, int maxDate, boolean popup, long threadId, int countDiff, boolean readNow, int scheduledCount) {
+-        if (desu.inugram.helpers.security.GhostHelper.shouldSuppressLocalRead(dialogId)) {
++        if (desu.inugram.helpers.security.GhostHelper.shouldSuppressLocalRead(currentAccount, dialogId)) {
+             return;
+         }
+         desu.inugram.helpers.security.GhostHelper.rememberLocalRead(currentAccount, dialogId, threadId, maxPositiveId, countDiff);
+diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
+index 766a92f6df..3789872246 100644
+--- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
++++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
+@@ -522,7 +522,7 @@ public class ConnectionsManager extends BaseController {
+                     final TLObject finalResponse = resp;
+                     final TLRPC.TL_error finalError = error;
+                     Utilities.stageQueue.postRunnable(() -> {
+-                        desu.inugram.helpers.security.GhostHelper.onResponse(object, currentAccount, finalError);
++                        desu.inugram.helpers.security.GhostHelper.onResponse(object, currentAccount, finalError, finalResponse);
+                         if (onComplete != null) {
+                             onComplete.run(finalResponse, finalError);
+                         } else if (onCompleteTimestamp != null) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 2ee91fa8de..5befb923bf 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -17146,7 +17146,7 @@ public class ChatActivity extends BaseFragment implements
+             return null;
+         }
+         if (desu.inugram.helpers.security.SelfDestructHelper.shouldAllowMediaViewRead(dialog_id, messageObject)) {
+-            desu.inugram.helpers.security.GhostHelper.allowReadContents(messageObject.getId());
++            desu.inugram.helpers.security.GhostHelper.allowReadContents(currentAccount, dialog_id, messageObject.getId());
+         }
+         if (readNow) {
+             final boolean delete = messageObject.messageOwner.ttl != 0x7FFFFFFF;
+@@ -24207,7 +24207,7 @@ public class ChatActivity extends BaseFragment implements
+             long did = (Long) args[0];
+             ArrayList<MessageObject> arr = (ArrayList<MessageObject>) args[1];
+             if (isInsideContainer || isFeedSearch()) return;
+-            if (did == dialog_id && (Integer) args[3] == MODE_SCHEDULED && chatMode != MODE_SCHEDULED && chatMode != MODE_SAVED && chatMode != MODE_SUGGESTIONS && desu.inugram.helpers.security.GhostScheduleHelper.justScheduled(dialog_id)) return;
++            if (did == dialog_id && (Integer) args[3] == MODE_SCHEDULED && chatMode != MODE_SCHEDULED && chatMode != MODE_SAVED && chatMode != MODE_SUGGESTIONS && desu.inugram.helpers.security.GhostScheduleHelper.justScheduled(currentAccount, dialog_id)) return;
+             if (did == dialog_id) {
+                 boolean scheduled = (Boolean) args[2];
+                 int mode = (Integer) args[3];

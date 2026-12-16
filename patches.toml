@@ -3891,3 +3891,8 @@ message = "Keep a hidden account out of the badge, widgets, system accounts and 
 author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
 date = "2026-12-15T23:46:23+03:30"
 message = "Split long gallery captions and reply to each confirmed media message with its remaining text."
+
+[patches."privacy/ghost-account-state.patch"]
+author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
+date = "2026-12-16T12:26:03+03:30"
+message = "Scope temporary Ghost Mode state by account and confirm sends before marking chats read."

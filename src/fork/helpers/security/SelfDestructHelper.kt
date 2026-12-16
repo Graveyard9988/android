@@ -35,7 +35,7 @@ object SelfDestructHelper {
 
     @JvmStatic
     fun markViewed(message: MessageObject) {
-        if (shouldAllowMediaViewRead(message.dialogId, message)) GhostHelper.allowReadContents(message.id)
+        if (shouldAllowMediaViewRead(message.dialogId, message)) GhostHelper.allowReadContents(message.currentAccount, message.dialogId, message.id)
         forceViewed = true
         try {
             MessagesController.getInstance(message.currentAccount).markMessageContentAsRead(message)
