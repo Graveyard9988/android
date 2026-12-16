@@ -25,13 +25,13 @@
     <string name="InuAiAllowInsecureInfo">اگر ارائه‌دهنده از TLS پشتیبانی نمی‌کند، درخواست‌ها را از طریق HTTP بفرستید. فقط در شبکه‌های محلی مطمئن از این گزینه استفاده کنید، چون کلید API و متن درخواست‌ها بدون رمزنگاری ارسال می‌شوند.</string>
     <string name="InuAiAndTranslator">ترجمه و هوش مصنوعی</string>
     <string name="InuAiApiKeyHint">کلید API</string>
-    <string name="InuAiChatCustomInfo">هر API سازگار با OpenAI، مثلاً https://host/v1 (نشانی کامل /chat/completions هم کار می‌کند). کلید API برای روترهای محلی اختیاری است.</string>
+    <string name="InuAiChatCustomInfo">هر API سازگار با OpenAI، مثلاً \u2066https://host/v1\u2069 (نشانی کامل \u2066/chat/completions\u2069 هم کار می‌کند). کلید API برای روترهای محلی اختیاری است.</string>
     <string name="InuAiChatTitle">هوش مصنوعی</string>
     <string name="InuAiEditorButtonInfo">کنش‌های هوش مصنوعی را کنار کادر پیام برای بازنویسی، ادامه دادن، خلاصه‌سازی و اصلاح متن نشان می‌دهد.</string>
     <string name="InuAiEditorButtonSetupInfo">ابتدا در سرویس‌های هوش مصنوعی یک کلید API اضافه کنید؛ این دکمه هنگام نوشتن کار می‌کند.</string>
-    <string name="InuAiEditorQuota">سهمیه تمام شده است (HTTP %1$s)</string>
-    <string name="InuAiEditorDenied">دسترسی مجاز نیست (HTTP %1$s)</string>
-    <string name="InuAiEditorEndpoint">خطا در سرویس ارائه‌دهنده (HTTP %1$s)</string>
+    <string name="InuAiEditorQuota">سهمیه تمام شده است (\u2066HTTP %1$s\u2069)</string>
+    <string name="InuAiEditorDenied">دسترسی مجاز نیست (\u2066HTTP %1$s\u2069)</string>
+    <string name="InuAiEditorEndpoint">خطا در سرویس ارائه‌دهنده (\u2066HTTP %1$s\u2069)</string>
     <string name="InuAiEditorTitle">ویرایشگر هوش مصنوعی</string>
     <string name="InuAiEndpointUrl">نشانی نقطه پایانی</string>
     <string name="InuAiFeatureProvider">ارائه‌دهنده</string>
@@ -334,7 +334,7 @@
     <string name="InuBotHelp">راهنمای ربات</string>
     <string name="InuBotSettings">تنظیمات ربات</string>
     <string name="InuBotTokenLoginHint">123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11</string>
-    <string name="InuBotTokenLoginInfo">با توکنی از @BotFather به‌عنوان ربات وارد شوید؛ محدود به امکانات Bot API.</string>
+    <string name="InuBotTokenLoginInfo">با توکنی از \u2066@BotFather\u2069 به‌عنوان ربات وارد شوید؛ محدود به امکانات Bot API.</string>
     <string name="InuBotTokenLoginTitle">توکن ربات</string>
     <string name="InuBottomTabs">نوار پایین</string>
     <string name="InuBottomTabsDisableProfileSwipe">غیرفعال کردن کشیدن به بالا روی نمایه</string>
@@ -1060,7 +1060,7 @@
     <string name="InuHideDevBadges">غیرفعال کردن نشان‌های entinyGram</string>
     <string name="InuHideDevBadgesInfo">معنایی ندارند و هیچ برتری‌ای نمی‌دهند — فقط یک تشکر از طرف توسعه‌دهنده</string>
     <string name="InuSettingsWebLinks">کپی آسان پیوندها</string>
-    <string name="InuSettingsWebLinksInfo">پیوند تنظیمات به شکل https://t.me/entinySettings/… کپی شود</string>
+    <string name="InuSettingsWebLinksInfo">پیوند تنظیمات به شکل \u2066https://t.me/entinySettings/…\u2069 کپی شود</string>
     <string name="InuHideDialogPreview">پنهان‌کردن پیش‌نمایش آخرین پیام</string>
     <string name="InuHideDialogPreviewInfo">نمایش آخرین پیام در فهرست گفتگو زیر اسپویلر</string>
     <string name="InuHideDividers">غیرفعال کردن جداکننده‌ها</string>
@@ -2004,8 +2004,8 @@
     <string name="InuPresenceKeepLog">نگه داشتن گزارش</string>
     <string name="InuPresenceLogEmpty">هنوز تغییر وضعیتی ثبت نشده است.</string>
     <string name="InuPresenceLogEntries">%1$d رکورد</string>
-    <string name="InuPresenceNowOnline">%1$s آنلاین شد [%2$s]</string>
-    <string name="InuPresenceNowOffline">%1$s آفلاین شد [%2$s]</string>
+    <string name="InuPresenceNowOnline">\u200F\u2068%1$s\u2069 آنلاین شد [\u2066%2$s\u2069]</string>
+    <string name="InuPresenceNowOffline">\u200F\u2068%1$s\u2069 آفلاین شد [\u2066%2$s\u2069]</string>
     <string name="InuPresenceLoggerNotify">اعلان حضور</string>
     <string name="InuPresenceLoggerNotifyInfo">پنجره بازشو وقتی مخاطب تحت نظر آنلاین یا آفلاین می‌شود، فقط هنگام باز بودن برنامه؛ تغییرات همیشه به‌صورت محلی ثبت می‌شوند.</string>
     <string name="InuPresenceLogsTtl">پاک کردن خودکار گزارش‌های حضور</string>
@@ -2048,7 +2048,7 @@
     <string name="InuProfileSettingsRowsOrder">ترتیب صفحه تنظیمات</string>
     <string name="InuProfileSettingsRowsOrderInfo">ردیف‌های صفحه تنظیمات را مرتب یا پنهان کنید. برای جابه‌جایی بکشید، برای پنهان کردن کلید را تغییر دهید.</string>
     <string name="InuProfileSettingsRowsReset">بازنشانی به پیش‌فرض</string>
-    <string name="InuProtectedChatsMenuHint">فعال‌سازی عملکردها در چت‌های محافظت‌شده: %1$s → %2$s → %3$s.</string>
+    <string name="InuProtectedChatsMenuHint">فعال‌سازی عملکردها در چت‌های محافظت‌شده: \u2068%1$s\u2069 ← \u2068%2$s\u2069 ← \u2068%3$s\u2069.</string>
     <string name="InuPublicPhotoMark">عکس عمومی</string>
     <string name="InuPullDownAction">کنش کشیدن به پایین</string>
     <string name="InuPullDownActionDisabled">غیرفعال</string>
@@ -2403,7 +2403,7 @@
     <string name="InuTranslateAutoFallback">تغییر ارائه‌دهنده هنگام مسدود شدن</string>
     <string name="InuTranslateAutoFallbackInfo">اگر گوگل درخواست ترجمه از شبکهٔ شما را مسدود کند، متن شما برای ترجمه ابتدا به بینگ و در صورت شکست به MyMemory ارسال می‌شود.</string>
     <string name="InuTranslateDeepLApiKey">کلید API دیپل (DeepL)</string>
-    <string name="InuTranslateGoogleBlocked">گوگل ترجمه را از این شبکه مسدود کرده است (HTTP 429). اتصال را عوض کنید یا ارائه‌دهنده دیگری انتخاب کنید.</string>
+    <string name="InuTranslateGoogleBlocked">گوگل ترجمه را از این شبکه مسدود کرده است (\u2066HTTP 429\u2069). اتصال را عوض کنید یا ارائه‌دهنده دیگری انتخاب کنید.</string>
     <string name="InuTranslateInSendPreview">ترجمه در پیش‌نمایش ارسال</string>
     <string name="InuTranslateInSendPreviewInfo">گزینه ترجمه را به منوی پیش‌نمایش ارسال اضافه می‌کند.</string>
     <string name="InuTranslateInstantView">ترجمه صفحه</string>

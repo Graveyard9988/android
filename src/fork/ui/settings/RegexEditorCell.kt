@@ -58,6 +58,7 @@ class RegexEditorCell(
 
     init {
         orientation = VERTICAL
+        gravity = LayoutHelper.getAbsoluteGravityStart() or Gravity.TOP
         isClickable = true
         setPadding(dp(21f), dp(12f), dp(21f), dp(16f))
 
@@ -75,8 +76,8 @@ class RegexEditorCell(
 
         addView(label(LocaleController.getString(R.string.InuRegexAction)), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0f, 18f, 0f, 0f))
         val chips = LinearLayout(context)
-        chips.addView(blockChip, LinearLayout.LayoutParams(0, dp(44f), 1f).apply { rightMargin = dp(4f) })
-        chips.addView(cleanChip, LinearLayout.LayoutParams(0, dp(44f), 1f).apply { leftMargin = dp(4f) })
+        chips.addView(if (LocaleController.isRTL) cleanChip else blockChip, LinearLayout.LayoutParams(0, dp(44f), 1f).apply { rightMargin = dp(4f) })
+        chips.addView(if (LocaleController.isRTL) blockChip else cleanChip, LinearLayout.LayoutParams(0, dp(44f), 1f).apply { leftMargin = dp(4f) })
         addView(chips, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0f, 8f, 0f, 0f))
         addView(actionInfo, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 2f, 8f, 2f, 0f))
         blockChip.setOnClickListener { setAction(RegexFilterHelper.ACTION_BLOCK) }
@@ -86,6 +87,7 @@ class RegexEditorCell(
         testInput.hint = LocaleController.getString(R.string.InuRegexTestHint)
         addView(testInput, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0f, 6f, 0f, 0f))
         addView(resultLabel, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0f, 12f, 0f, 0f))
+        result.gravity = LayoutHelper.getAbsoluteGravityStart()
         result.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15f)
         result.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText))
         result.setTextIsSelectable(true)
@@ -192,12 +194,14 @@ class RegexEditorCell(
 
     private fun label(text: String) = TextView(context).apply {
         this.text = text
+        gravity = LayoutHelper.getAbsoluteGravityStart()
         setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14f)
         typeface = AndroidUtilities.bold()
         setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueHeader))
     }
 
     private fun note(size: Float) = TextView(context).apply {
+        gravity = LayoutHelper.getAbsoluteGravityStart()
         setTextSize(TypedValue.COMPLEX_UNIT_DIP, size)
         setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText))
     }
@@ -231,7 +235,9 @@ class RegexEditorCell(
         setCursorSize(dp(20f))
         setCursorWidth(1.5f)
         setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
-        gravity = Gravity.LEFT or Gravity.TOP
+        gravity = Gravity.TOP or (if (noSuggestions) Gravity.LEFT else LayoutHelper.getAbsoluteGravityStart())
+        if (noSuggestions) textDirection = View.TEXT_DIRECTION_LTR
+        else if (LocaleController.isRTL) textDirection = View.TEXT_DIRECTION_FIRST_STRONG_RTL
         var type = InputType.TYPE_CLASS_TEXT
         if (noSuggestions) type = type or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
         if (multiline) {

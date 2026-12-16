@@ -21,6 +21,7 @@ import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.ChatObject
 import org.telegram.messenger.DialogObject
+import org.telegram.messenger.LocaleController
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.MediaDataController
 import org.telegram.messenger.MessageObject
@@ -164,7 +165,7 @@ object ForwardProHelper {
                             refreshDialogs.run()
                         }
                     }
-                    tabs.addView(tab, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 36))
+                    tabs.addView(tab, if (LocaleController.isRTL) 0 else -1, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 36))
                 }
             }
             if (!hasButtons) return controls
@@ -188,7 +189,8 @@ object ForwardProHelper {
                     includeFontPadding = false
                     setPadding(dp(12f), 0, dp(12f), 0)
                     compoundDrawablePadding = dp(6f)
-                    setCompoundDrawablesRelative(glyph, null, null, null)
+                    if (LocaleController.isRTL) setCompoundDrawables(null, null, glyph, null)
+                    else setCompoundDrawables(glyph, null, null, null)
                 }
                 val refresh = {
                     button.isSelected = active()
@@ -204,7 +206,7 @@ object ForwardProHelper {
                     refresh()
                 }
                 refresh()
-                buttons.addView(button, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 36, 3f, 0f, 3f, 0f))
+                buttons.addView(button, if (LocaleController.isRTL) 0 else -1, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 36, 3f, 0f, 3f, 0f))
                 return refresh
             }
             button(InuConfig.FORWARD_PRO_SENDER.value, R.string.InuForwardProSender, R.drawable.msg_contact, { hideAuthor }) { hideAuthor = !hideAuthor }
@@ -217,12 +219,14 @@ object ForwardProHelper {
 
         private fun row(context: Context, controls: LinearLayout): LinearLayout {
             val content = LinearLayout(context).apply {
-                gravity = Gravity.CENTER_VERTICAL
+                gravity = LayoutHelper.getAbsoluteGravityStart() or Gravity.CENTER_VERTICAL
                 setPadding(dp(8f), 0, dp(8f), 0)
             }
             val scroll = HorizontalScrollView(context).apply {
                 isHorizontalScrollBarEnabled = false
+                isFillViewport = true
                 addView(content)
+                if (LocaleController.isRTL) post { scrollTo(content.width - width, 0) }
             }
             controls.addView(scroll, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48))
             return content
