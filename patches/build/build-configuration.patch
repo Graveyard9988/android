@@ -16,7 +16,7 @@ index 9db930039c..21b9e60c13 100644
 +**/.cxx/
 +.local_build_number
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index f40058426e..7b755d81b6 100644
+index f40058426e..26426b65af 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
 @@ -51,7 +51,7 @@ dependencies {
@@ -42,13 +42,14 @@ index f40058426e..7b755d81b6 100644
  
      implementation 'com.google.android.gms:play-services-maps:18.1.0'
      implementation 'com.google.android.gms:play-services-auth:20.4.0'
-@@ -80,11 +79,23 @@ dependencies {
+@@ -80,11 +79,24 @@ dependencies {
      implementation 'com.google.android.gms:play-services-location:21.0.1'
      implementation 'com.google.android.gms:play-services-wallet:19.1.0'
      implementation 'com.googlecode.mp4parser:isoparser:1.0.6'
 -    implementation 'com.stripe:stripe-android:11.3.0'
 +    implementation 'com.stripe:stripe-android:2.0.2'
      implementation 'com.google.mlkit:language-id:17.0.6'
++    implementation 'com.google.mlkit:translate:17.0.3'
      implementation 'com.android.billingclient:billing:8.0.0'
      implementation 'com.google.code.gson:gson:2.11.0'
 -    implementation 'com.google.guava:guava:31.1-android'
@@ -68,7 +69,7 @@ index f40058426e..7b755d81b6 100644
  
      implementation 'com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1'
      implementation 'com.google.android.gms:play-services-mlkit-image-labeling:16.0.8'
-@@ -96,11 +107,10 @@ dependencies {
+@@ -96,11 +108,10 @@ dependencies {
      // 34.19.0 is the last BoM for minSdk 23: BoM 35.x requires minSdk 24 (33.16.0 was the last for Android 5).
      api platform('com.google.firebase:firebase-bom:34.19.0')
      implementation 'com.google.firebase:firebase-messaging'
@@ -82,7 +83,7 @@ index f40058426e..7b755d81b6 100644
      implementation "io.noties.markwon:html:4.6.2"
      implementation "io.noties.markwon:inline-parser:4.6.2"
      implementation("io.noties.markwon:ext-latex:4.6.2") {
-@@ -118,9 +128,8 @@ dependencies {
+@@ -118,15 +129,12 @@ dependencies {
      api project(':TMessagesProj_Modules:webrtc')
  
      // inu
@@ -94,7 +95,13 @@ index f40058426e..7b755d81b6 100644
      implementation 'com.caverock:androidsvg-aar:1.4'
      implementation 'org.lsposed.hiddenapibypass:hiddenapibypass:6.1'
      // end inu
-@@ -194,12 +203,10 @@ android {
+ 
+-//    implementation 'com.google.mlkit:translate:17.0.3'
+-
+ }
+ 
+ def inuSourceDir = file('src/inu/kotlin')
+@@ -194,12 +202,10 @@ android {
      ndkVersion "27.2.12479018"
  
      sourceSets.main.jniLibs.srcDirs = ['./jni/']
@@ -109,7 +116,7 @@ index f40058426e..7b755d81b6 100644
      // end inu
  
      externalNativeBuild {
-@@ -215,6 +222,7 @@ android {
+@@ -215,6 +221,7 @@ android {
          buildConfig true
      }
  
@@ -117,7 +124,7 @@ index f40058426e..7b755d81b6 100644
      lint {
          disable += ['MissingTranslation', 'ExtraTranslation', 'BlockedPrivateApi']
      }
-@@ -230,7 +238,12 @@ android {
+@@ -230,7 +237,12 @@ android {
          minSdk 23
  
          ndk {
@@ -131,7 +138,7 @@ index f40058426e..7b755d81b6 100644
          }
  
          externalNativeBuild {
-@@ -250,6 +263,7 @@ android {
+@@ -250,6 +262,7 @@ android {
              jniDebuggable true
              shrinkResources false
              multiDexEnabled true
@@ -139,7 +146,7 @@ index f40058426e..7b755d81b6 100644
              ndk.debugSymbolLevel = 'FULL'
              buildConfigField "String", "BUILD_VERSION_STRING", "\"" + rootProject.ext.verName + "\""
              buildConfigField "String", "BUILD_DATE", "\"" + rootProject.ext.buildDate + "\""
-@@ -262,9 +276,15 @@ android {
+@@ -262,9 +275,15 @@ android {
  
          release {
              jniDebuggable false
@@ -156,7 +163,7 @@ index f40058426e..7b755d81b6 100644
              buildConfigField "String", "BUILD_VERSION_STRING", "\"" + rootProject.ext.verName + "\""
              buildConfigField "String", "BUILD_DATE", "\"" + rootProject.ext.buildDate + "\""
              buildConfigField "String", "INU_BUILD_TYPE", "\"" + (System.getenv('INU_BUILD_TYPE') ?: 'debug') + "\""
-@@ -275,6 +295,10 @@ android {
+@@ -275,6 +294,10 @@ android {
          }
      }
  

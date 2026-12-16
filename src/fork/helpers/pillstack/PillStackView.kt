@@ -3,354 +3,427 @@ package desu.inugram.helpers.pillstack
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
-import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.os.Build
-import android.view.View
-import desu.inugram.helpers.theme.SpringMotion
-import desu.inugram.helpers.vibration.HapticFeedbackConstants
+import android.os.Bundle
 import android.view.MotionEvent
+import android.view.VelocityTracker
+import android.view.View
 import android.view.ViewConfiguration
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
 import desu.inugram.InuConfig
 import desu.inugram.helpers.pillstack.pills.BasePill
+import desu.inugram.helpers.theme.SpringMotion
+import desu.inugram.helpers.vibration.HapticFeedbackConstants
 import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.LocaleController
+import org.telegram.messenger.R
+import org.telegram.ui.ActionBar.AlertDialog
+import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.CubicBezierInterpolator
+import org.telegram.ui.DialogsActivity
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
-// entiny: one pill-stack "slot" -- shows one pill, vertical swipe cycles its neighbors. PillStackController runs several side by side for the visible-count feature.
-class PillStackView(context: Context) : FrameLayout(context) {
-
+class PillStackView(context: Context, val dialogs: DialogsActivity? = null) : FrameLayout(context) {
     private val pills = ArrayList<BasePill>()
-    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
-
-    private var currentIndex = 0
-    private var currentAnimator: ValueAnimator? = null
-    private var currentSwipeProgress = 0f
-    private var isSwiping = false
-    private var isSwipingUp = false
-    private var maybeClick = false
-    private var longClickPerformed = false
+    private val config = ViewConfiguration.get(context)
+    private val indicator = Paint(Paint.ANTI_ALIAS_FLAG)
+    private var current = 0
+    private var target = -1
+    private var pinned = false
+    private var live: BasePill? = null
+    private var progress = 0f
+    private var transition: ValueAnimator? = null
+    private var velocity: VelocityTracker? = null
+    private var swiping = false
+    private var pressedPill = false
+    private var held = false
     private var startX = 0f
     private var startY = 0f
-    private var stackOnScreen = true
+    private var onScreen = false
+    private var up = false
+    private var overview: AlertDialog? = null
+    private val selected get() = live ?: pills.getOrNull(current)
+    var onCurrentPillChanged: (() -> Unit)? = null
+    var preview = false
+    var maxSlotWidth = Int.MAX_VALUE
 
-    private val longPressRunnable = Runnable {
-        if (!maybeClick || isSwiping || pills.isEmpty()) return@Runnable
-        longClickPerformed = pills[currentIndex].onPillLongClicked()
-        if (longClickPerformed) performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+    private val hold = Runnable {
+        if (pressedPill && !swiping && performLongClick()) {
+            held = true
+            performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        }
+    }
+
+    private val rotate = Runnable {
+        if (!canRotate()) return@Runnable
+        up = true
+        target = (current + 1) % pills.size
+        settle(true, manual = false)
     }
 
     init {
-        clipChildren = true
+        isClickable = true
+        isLongClickable = true
+        isFocusable = true
     }
 
-    var onCurrentPillChanged: (() -> Unit)? = null
+    fun getPillsCount() = pills.size
+    fun getCurrentPillId() = pills.getOrNull(current)?.getPillId()
+    fun isPinned() = pinned
 
-    fun getPillsCount(): Int = pills.size
-
-    fun getCurrentPillId(): Int? = pills.getOrNull(currentIndex)?.getPillId()
-
-    fun selectPillId(pillId: Int) {
-        val index = pills.indexOfFirst { it.getPillId() == pillId }
-        if (index >= 0) setCurrentIndex(index)
-    }
-
-    fun addPill(pill: BasePill) {
-        pills.add(pill)
-        addView(pill)
-        if (pills.size - 1 != currentIndex) {
-            pill.alpha = 0f
-            pill.scaleX = 0.8f
-            pill.scaleY = 0.8f
-            pill.visibility = GONE
-        } else {
-            pill.visibility = VISIBLE
-            pill.onPillSelected()
+    fun bind(entries: List<BasePill>, preferred: Int?, pin: Int?) {
+        clearPills()
+        pills.addAll(entries)
+        current = pills.indexOfFirst { it.getPillId() == (pin ?: preferred) }.coerceAtLeast(0)
+        pinned = pin != null && getCurrentPillId() == pin
+        for ((index, pill) in pills.withIndex()) {
+            pill.visibility = if (index == current) VISIBLE else GONE
+            pill.setCompactMode(InuConfig.PILL_STACK_COMPACT.value)
+            addView(pill)
         }
-        pill.onStackVisibilityChanged(stackOnScreen)
+        activate()
     }
 
     fun clearPills() {
-        if (pills.isNotEmpty() && currentIndex < pills.size) {
-            pills[currentIndex].onPillUnselected()
-        }
+        overview?.dismiss()
+        resetGesture()
+        stopTransition()
+        deactivate()
+        live = null
         pills.clear()
         removeAllViews()
-        currentIndex = 0
+        current = 0
     }
 
-    fun setCurrentIndex(index: Int) {
-        if (index < 0 || index >= pills.size || index == currentIndex) return
-        val previous = pills[currentIndex]
-        previous.visibility = GONE
-        previous.onPillUnselected()
-        currentIndex = index
-        val next = pills[index]
-        next.visibility = VISIBLE
-        next.alpha = 1f
-        next.scaleX = 1f
-        next.scaleY = 1f
-        next.translationY = 0f
-        next.onPillSelected()
-        requestLayout()
+    fun setLivePill(pill: BasePill?) {
+        if (live === pill) return
+        overview?.dismiss()
+        resetGesture()
+        stopTransition()
+        deactivate()
+        live?.let { removeView(it) }
+        live = pill
+        if (pill != null) {
+            pill.setCompactMode(InuConfig.PILL_STACK_COMPACT.value)
+            addView(pill)
+        }
+        activate()
+    }
+
+    private fun deactivate() {
+        removeCallbacks(rotate)
+        selected?.let {
+            it.onStackVisibilityChanged(false)
+            it.onPillUnselected()
+            it.visibility = GONE
+        }
+    }
+
+    private fun activate() {
+        val pill = selected
+        if (pill == null) {
+            contentDescription = null
+            return
+        }
+        pill.visibility = VISIBLE
+        pill.onPillSelected()
+        pill.onStackVisibilityChanged(onScreen)
+        contentDescription = PillRegistry.title(pill.getPillId()) ?: pill.contentDescription
+        schedule()
+    }
+
+    private fun select(index: Int, persist: Boolean) {
+        if (index !in pills.indices || index == current || live != null || pinned) return
+        deactivate()
+        current = index
+        activate()
+        if (persist) onCurrentPillChanged?.invoke()
+    }
+
+    private fun canRotate() = onScreen && hasWindowFocus() && !preview && !pinned && live == null && pills.size > 1 &&
+        !pressedPill && !swiping && transition == null && overview == null && InuConfig.PILL_STACK_ROTATE.value > 0
+
+    private fun schedule() {
+        removeCallbacks(rotate)
+        if (canRotate()) postDelayed(rotate, InuConfig.PILL_STACK_ROTATE.value.coerceIn(3, 3600) * 1000L)
     }
 
     fun updateColors() {
         for (pill in pills) pill.updateColors()
-    }
-
-    private var visibilityFactor = -1f
-
-    fun setVisibilityFactor(factor: Float) {
-        if (visibilityFactor == factor && (factor <= 0.01f) == (visibility == GONE)) return
-        visibilityFactor = factor
-        if (factor <= 0.01f) {
-            visibility = GONE
-            return
-        }
-        if (visibility != VISIBLE) visibility = VISIBLE
-        alpha = factor
-        scaleX = AndroidUtilities.lerp(0.6f, 1f, factor)
-        scaleY = AndroidUtilities.lerp(0.6f, 1f, factor)
+        live?.updateColors()
     }
 
     override fun onVisibilityAggregated(isVisible: Boolean) {
         super.onVisibilityAggregated(isVisible)
-        setStackVisible(isVisible)
+        setOnScreen(isVisible)
+    }
+
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+        super.onWindowFocusChanged(hasWindowFocus)
+        if (hasWindowFocus) schedule() else removeCallbacks(rotate)
     }
 
     override fun onVisibilityChanged(changedView: View, visibility: Int) {
         super.onVisibilityChanged(changedView, visibility)
-        if (Build.VERSION.SDK_INT < 24 && isAttachedToWindow) setStackVisible(isShown && windowVisibility == VISIBLE)
+        if (Build.VERSION.SDK_INT < 24 && isAttachedToWindow) setOnScreen(isShown && windowVisibility == VISIBLE)
     }
 
     override fun onWindowVisibilityChanged(visibility: Int) {
         super.onWindowVisibilityChanged(visibility)
-        if (Build.VERSION.SDK_INT < 24) setStackVisible(isShown && visibility == VISIBLE)
+        if (Build.VERSION.SDK_INT < 24) setOnScreen(isShown && visibility == VISIBLE)
     }
 
-    private fun setStackVisible(isVisible: Boolean) {
-        if (stackOnScreen == isVisible) return
-        stackOnScreen = isVisible
-        for (pill in pills) pill.onStackVisibilityChanged(isVisible)
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        setOnScreen(isShown && windowVisibility == VISIBLE)
     }
 
-    override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
-        if (pills.isEmpty()) return super.onInterceptTouchEvent(event)
-        when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> {
-                startX = event.rawX
-                startY = event.rawY
-                isSwiping = false
-            }
-            MotionEvent.ACTION_MOVE -> {
-                val dx = event.rawX - startX
-                val dy = event.rawY - startY
-                if (Math.abs(dy) > touchSlop && Math.abs(dy) > Math.abs(dx) && pills.size > 1) {
-                    isSwiping = true
-                    currentAnimator?.cancel()
-                    startY = event.rawY - (if (isSwipingUp) -currentSwipeProgress * height else currentSwipeProgress * height)
-                    parent?.requestDisallowInterceptTouchEvent(true)
-                    return true
-                }
+    override fun onDetachedFromWindow() {
+        setOnScreen(false)
+        super.onDetachedFromWindow()
+    }
+
+    private fun setOnScreen(visible: Boolean) {
+        if (onScreen == visible) return
+        onScreen = visible
+        if (!visible) {
+            overview?.dismiss()
+            resetGesture()
+            stopTransition()
+        }
+        selected?.onStackVisibilityChanged(visible)
+        schedule()
+    }
+
+    override fun performClick(): Boolean {
+        super.performClick()
+        if (!preview) selected?.onPillClicked()
+        return true
+    }
+
+    override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        val pill = selected ?: return
+        val value = pill.displayText().toString()
+        info.contentDescription = listOfNotNull(PillRegistry.title(pill.getPillId()), value)
+            .filter { it.isNotBlank() }.distinct().joinToString(", ")
+        if (pinned || live != null || pills.size < 2) return
+        info.isScrollable = true
+        if (adjacent(true) >= 0) info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD)
+        if (adjacent(false) >= 0) info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD)
+    }
+
+    override fun performAccessibilityAction(action: Int, arguments: Bundle?): Boolean {
+        if (action != AccessibilityNodeInfo.ACTION_SCROLL_FORWARD && action != AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD) {
+            return super.performAccessibilityAction(action, arguments)
+        }
+        if (pinned || live != null || pills.size < 2) return false
+        val index = adjacent(action == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
+        if (index < 0) return false
+        stopTransition()
+        select(index, true)
+        return true
+    }
+
+    override fun performLongClick(): Boolean {
+        val active = selected ?: return false
+        if (preview) return false
+        if (!InuConfig.PILL_STACK_OVERVIEW.value || live != null || pills.size < 2 || pinned) return active.onPillLongClicked()
+        val entries = pills.toList()
+        val labels = entries.map {
+            val title = PillRegistry.title(it.getPillId()).orEmpty()
+            val value = it.displayText().toString()
+            if (value.isBlank() || value == title) title else "$title  ·  $value"
+        } + LocaleController.getString(R.string.InuPillActions)
+        removeCallbacks(rotate)
+        val dialog = AlertDialog.Builder(context, active.resourcesProvider)
+            .setTitle(LocaleController.getString(R.string.InuPillStack))
+            .setItems(labels.toTypedArray()) { _, i ->
+                if (!isAttachedToWindow || selected !== active) return@setItems
+                if (i == entries.size) active.onPillLongClicked()
+                else if (entries.getOrNull(i) === pills.getOrNull(i)) select(i, true)
+            }.create()
+        overview = dialog
+        dialog.setOnDismissListener {
+            if (overview === dialog) {
+                overview = null
+                schedule()
             }
         }
-        return super.onInterceptTouchEvent(event)
+        dialog.show()
+        return true
     }
 
-    @SuppressLint("ClickableViewAccessibility")
+    override fun onInterceptTouchEvent(event: MotionEvent) = selected != null
+
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        if (pills.isEmpty()) return super.onTouchEvent(event)
-        val current = pills[currentIndex]
+        val pill = selected ?: return false
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+            resetGesture()
+            stopTransition()
+            removeCallbacks(rotate)
+            startX = event.rawX
+            startY = event.rawY
+            pressedPill = true
+            pill.isPressed = true
+            pill.drawableHotspotChanged(event.x, event.y)
+            velocity = VelocityTracker.obtain().also { it.addMovement(event) }
+            postDelayed(hold, ViewConfiguration.getLongPressTimeout().toLong())
+            parent?.requestDisallowInterceptTouchEvent(true)
+            return true
+        }
+        val tracker = velocity ?: return false
+        tracker.addMovement(event)
+        val dy = event.rawY - startY
+        val dx = event.rawX - startX
         when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> {
-                startX = event.rawX
-                startY = event.rawY
-                isSwiping = false
-                maybeClick = true
-                longClickPerformed = false
-                current.isPressed = true
-                current.drawableHotspotChanged(event.x, event.y)
-                removeCallbacks(longPressRunnable)
-                postDelayed(longPressRunnable, ViewConfiguration.getLongPressTimeout().toLong())
-                parent?.requestDisallowInterceptTouchEvent(true)
-                return true
-            }
             MotionEvent.ACTION_MOVE -> {
-                var dx = event.rawX - startX
-                var dy = event.rawY - startY
-                if (!isSwiping && (Math.abs(dx) > touchSlop || Math.abs(dy) > touchSlop)) {
-                    maybeClick = false
-                    removeCallbacks(longPressRunnable)
-                    current.isPressed = false
-                    if (Math.abs(dy) > Math.abs(dx) && pills.size > 1) {
-                        isSwiping = true
-                        currentAnimator?.cancel()
-                        startY = event.rawY
-                        dy = 0f
-                    }
+                if (pressedPill && !held && (abs(dx) > config.scaledTouchSlop || abs(dy) > config.scaledTouchSlop)) {
+                    pressedPill = false
+                    pill.isPressed = false
+                    removeCallbacks(hold)
+                    swiping = abs(dy) > abs(dx) && pills.size > 1 && !pinned && live == null
+                    if (!swiping) parent?.requestDisallowInterceptTouchEvent(false)
                 }
-                if (isSwiping) handleSwipeProgress(dy)
-                return true
+                if (swiping) move(dy)
             }
             MotionEvent.ACTION_UP -> {
-                removeCallbacks(longPressRunnable)
-                current.isPressed = false
-                if (isSwiping) {
-                    finishSwipe(event.rawY - startY)
-                } else if (maybeClick && !longClickPerformed) {
-                    current.onPillClicked()
-                }
-                maybeClick = false
-                isSwiping = false
-                return true
+                val click = pressedPill && !held && abs(dx) <= config.scaledTouchSlop && abs(dy) <= config.scaledTouchSlop
+                val drag = swiping || (pressedPill && !held && abs(dy) > config.scaledTouchSlop && abs(dy) > abs(dx) &&
+                    pills.size > 1 && !pinned && live == null)
+                if (drag) move(dy)
+                tracker.computeCurrentVelocity(1000, config.scaledMaximumFlingVelocity.toFloat())
+                val fling = tracker.yVelocity * (if (up) -1 else 1)
+                resetGesture()
+                if (drag) settle(target >= 0 && (progress >= 0.25f || fling > config.scaledMinimumFlingVelocity))
+                else if (click) performClick()
+                schedule()
             }
-            MotionEvent.ACTION_CANCEL -> {
-                removeCallbacks(longPressRunnable)
-                current.isPressed = false
-                if (isSwiping) cancelSwipe(isSwipingUp)
-                maybeClick = false
-                isSwiping = false
-                return true
+            MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_POINTER_DOWN -> {
+                val drag = swiping
+                resetGesture()
+                if (drag) settle(false) else schedule()
             }
         }
-        return super.onTouchEvent(event)
+        return true
     }
 
-    // entiny: -1 when there is nothing further; with infinite scrolling the ends wrap around
-    private fun targetIndex(up: Boolean): Int {
-        val next = currentIndex + (if (up) 1 else -1)
-        if (next in pills.indices) return next
-        return if (InuConfig.PILL_STACK_INFINITE_SCROLL.value && pills.size > 1) (next + pills.size) % pills.size else -1
+    private fun resetGesture() {
+        removeCallbacks(hold)
+        velocity?.recycle()
+        velocity = null
+        selected?.isPressed = false
+        if (pressedPill || swiping) parent?.requestDisallowInterceptTouchEvent(false)
+        pressedPill = false
+        swiping = false
+        held = false
     }
 
-    private fun handleSwipeProgress(dy: Float) {
-        if (pills.size <= 1) return
-        val h = height
-        if (h <= 0) return
-        isSwipingUp = dy < 0
-        val progress = Math.abs(dy) / h
-        currentSwipeProgress = if (targetIndex(isSwipingUp) >= 0) Math.min(progress, 1f) else progress
-        applyProgress(currentSwipeProgress, isSwipingUp)
-    }
-
-    private fun finishSwipe(dy: Float) {
-        val h = height
-        if (h <= 0) {
-            cancelSwipe(isSwipingUp)
-            return
-        }
-        if (Math.abs(dy) > h * 0.25f && targetIndex(isSwipingUp) >= 0) {
-            animateToNextPill(isSwipingUp)
-        } else {
-            cancelSwipe(isSwipingUp)
+    private fun adjacent(forward: Boolean): Int {
+        val next = current + if (forward) 1 else -1
+        return when {
+            next in pills.indices -> next
+            InuConfig.PILL_STACK_INFINITE_SCROLL.value -> (next + pills.size) % pills.size
+            else -> -1
         }
     }
 
-    private fun applyProgress(progress: Float, up: Boolean) {
-        val current = pills[currentIndex]
-        val next = targetIndex(up)
-        for (i in pills.indices) {
-            if (i != currentIndex && i != next && pills[i].visibility != GONE) {
-                pills[i].visibility = GONE
-            }
-        }
-        if (next < 0) {
-            val overscroll = height * (1.0 - 1.0 / (progress * 0.18 + 1.0)).toFloat()
-            current.translationY = if (up) -overscroll else overscroll
-            current.alpha = 1f
-            return
-        }
-        val value = Math.min(progress, 1f)
-        val nextPill = pills[next]
-        if (nextPill.visibility != VISIBLE) nextPill.visibility = VISIBLE
-        val offset = height * value
-        current.translationY = if (up) -offset else offset
-        current.alpha = 1f - value
-        val scaleDelta = 0.2f * value
-        current.scaleX = 1f - scaleDelta
-        current.scaleY = 1f - scaleDelta
-        nextPill.scaleX = 0.8f + scaleDelta
-        nextPill.scaleY = 0.8f + scaleDelta
-        nextPill.alpha = value
-        val from = if (up) height.toFloat() else -height.toFloat()
-        nextPill.translationY = from - value * from
+    private fun move(dy: Float) {
+        up = dy < 0
+        val index = adjacent(up)
+        if (index != target) pills.getOrNull(target)?.visibility = GONE
+        target = index
+        val distance = (abs(dy) - config.scaledTouchSlop).coerceAtLeast(0f) / height.coerceAtLeast(1)
+        applyProgress(if (target >= 0) distance.coerceAtMost(1f) else distance)
     }
 
-    private fun animateToNextPill(up: Boolean) {
-        currentAnimator?.cancel()
-        val animator = ValueAnimator.ofFloat(currentSwipeProgress, 1f)
-        animator.duration = 250
+    private fun applyProgress(value: Float) {
+        progress = value.coerceAtLeast(0f)
+        val active = pills.getOrNull(current) ?: return
+        val next = pills.getOrNull(target)
+        val fraction = if (next == null) 0f else progress.coerceAtMost(1f)
+        val offset = (if (up) -height else height).toFloat()
+        active.translationY = offset * if (next == null) (1f - 1f / (1f + 0.18f * progress)) else fraction
+        active.alpha = 1f - fraction
+        active.scaleX = 1f - 0.2f * fraction
+        active.scaleY = active.scaleX
+        if (next != null) {
+            next.visibility = VISIBLE
+            next.translationY = -offset * (1f - fraction)
+            next.alpha = fraction
+            next.scaleX = 0.8f + 0.2f * fraction
+            next.scaleY = next.scaleX
+            requestLayout()
+        }
+        invalidate()
+    }
+
+    private fun settle(commit: Boolean, manual: Boolean = true) {
+        val animator = ValueAnimator.ofFloat(progress, if (commit) 1f else 0f)
+        transition = animator
+        animator.duration = if (commit) 250 else 180
         animator.interpolator = SpringMotion.select(CubicBezierInterpolator.EASE_OUT_QUINT)
-        animator.addUpdateListener { applyProgress(it.animatedValue as Float, up) }
+        animator.addUpdateListener { applyProgress(it.animatedValue as Float) }
         animator.addListener(object : AnimatorListenerAdapter() {
-            private var cancelled = false
-
-            override fun onAnimationCancel(animation: Animator) {
-                cancelled = true
-            }
-
             override fun onAnimationEnd(animation: Animator) {
-                if (cancelled) return
-                val previous = pills[currentIndex]
-                previous.visibility = GONE
-                previous.isPressed = false
-                previous.scaleX = 1f
-                previous.scaleY = 1f
-                previous.onPillUnselected()
-
-                currentIndex = targetIndex(up).takeIf { it >= 0 } ?: currentIndex
-
-                for (i in pills.indices) {
-                    if (i != currentIndex) pills[i].visibility = GONE
-                }
-                val selected = pills[currentIndex]
-                selected.visibility = VISIBLE
-                selected.scaleX = 1f
-                selected.scaleY = 1f
-                selected.translationY = 0f
-                selected.alpha = 1f
-                selected.onPillSelected()
-                currentSwipeProgress = 0f
-                onCurrentPillChanged?.invoke()
+                if (transition !== animation) return
+                val index = target
+                transition = null
+                stopTransition()
+                if (commit) select(index, manual)
+                schedule()
             }
         })
-        currentAnimator = animator
         animator.start()
     }
 
-    private fun cancelSwipe(up: Boolean) {
-        currentAnimator?.cancel()
-        val animator = ValueAnimator.ofFloat(currentSwipeProgress, 0f)
-        animator.duration = 200
-        animator.addUpdateListener { applyProgress(it.animatedValue as Float, up) }
-        animator.addListener(object : AnimatorListenerAdapter() {
-            private var cancelled = false
-
-            override fun onAnimationCancel(animation: Animator) {
-                cancelled = true
+    private fun stopTransition() {
+        val running = transition
+        transition = null
+        running?.cancel()
+        if (target >= 0 || progress != 0f) {
+            for ((i, pill) in pills.withIndex()) {
+                pill.translationY = 0f
+                pill.alpha = 1f
+                pill.scaleX = 1f
+                pill.scaleY = 1f
+                pill.visibility = if (live == null && i == current) VISIBLE else GONE
             }
+        }
+        target = -1
+        progress = 0f
+        requestLayout()
+    }
 
-            override fun onAnimationEnd(animation: Animator) {
-                if (cancelled) return
-                for (i in pills.indices) {
-                    if (i != currentIndex) {
-                        val pill = pills[i]
-                        pill.visibility = GONE
-                        pill.isPressed = false
-                        pill.scaleX = 1f
-                        pill.scaleY = 1f
-                    }
-                }
-                val current = pills[currentIndex]
-                current.translationY = 0f
-                current.alpha = 1f
-                current.scaleX = 1f
-                current.scaleY = 1f
-                currentSwipeProgress = 0f
-            }
-        })
-        currentAnimator = animator
-        animator.start()
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val capped = if (maxSlotWidth < Int.MAX_VALUE && (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED ||
+            MeasureSpec.getSize(widthMeasureSpec) > maxSlotWidth))
+            MeasureSpec.makeMeasureSpec(maxSlotWidth, MeasureSpec.AT_MOST) else widthMeasureSpec
+        super.onMeasure(capped, heightMeasureSpec)
+        val next = pills.getOrNull(target) ?: return
+        val active = pills.getOrNull(current) ?: return
+        val width = AndroidUtilities.lerp(active.measuredWidth.toFloat(), next.measuredWidth.toFloat(), progress.coerceAtMost(1f))
+        setMeasuredDimension(resolveSize(width.roundToInt(), capped), measuredHeight)
+    }
+
+    override fun dispatchDraw(canvas: Canvas) {
+        super.dispatchDraw(canvas)
+        if (target < 0 || pills.size < 2 || width == 0) return
+        val color = Theme.getColor(Theme.key_windowBackgroundWhiteBlackText)
+        val radius = AndroidUtilities.dp(1f).toFloat()
+        val step = (width - 2 * AndroidUtilities.dp(6f)).toFloat() / pills.size
+        val y = height - AndroidUtilities.dp(2f).toFloat()
+        indicator.strokeWidth = radius
+        indicator.strokeCap = Paint.Cap.ROUND
+        for (i in pills.indices) {
+            val x = AndroidUtilities.dp(6f) + step * i
+            indicator.color = Theme.multAlpha(color, if (i == (if (progress >= 0.5f) target else current)) 0.8f else 0.24f)
+            canvas.drawLine(x, y, x + (step - radius).coerceAtLeast(0f), y, indicator)
+        }
     }
 }

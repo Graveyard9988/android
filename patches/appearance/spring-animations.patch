@@ -169,10 +169,10 @@ index e63668ed6f..e5fad30cea 100644
              windowAnimatorSet.addListener(new AnimatorListenerAdapter() {
                  @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java
-index 2fd5fb0c4b..de86533c2b 100644
+index 2594fa8b15..fb18f2a0bf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java
-@@ -1877,7 +1877,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
+@@ -1874,7 +1874,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
                  window.setDimAmount((float) a.getAnimatedValue());
              }
          });
@@ -181,7 +181,7 @@ index 2fd5fb0c4b..de86533c2b 100644
          animator.start();
      }
  
-@@ -1959,8 +1959,8 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
+@@ -1956,8 +1956,8 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
  
      private AnimatorSet createWindowAnimator(float scale, float alpha) {
          // decelerate_quint and decelerate_cubic of the system's animations
@@ -193,7 +193,7 @@ index 2fd5fb0c4b..de86533c2b 100644
          final ObjectAnimator scaleX = ObjectAnimator.ofFloat(containerView, View.SCALE_X, containerView.getScaleX(), scale);
          final ObjectAnimator scaleY = ObjectAnimator.ofFloat(containerView, View.SCALE_Y, containerView.getScaleY(), scale);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java
-index 6b854e0068..e04ff2c180 100644
+index f547285aee..ecf60d169a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java
 @@ -468,7 +468,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet, d
@@ -232,7 +232,7 @@ index 6b854e0068..e04ff2c180 100644
                          dimAnimator.setDuration(320);
                          dimAnimator.start();
                      }
-@@ -2036,7 +2036,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet, d
+@@ -2033,7 +2033,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet, d
                  currentSheetAnimation.setInterpolator(openInterpolator);
              }
              currentSheetAnimation.setStartDelay(waitingKeyboard ? 0 : 20);
@@ -241,7 +241,7 @@ index 6b854e0068..e04ff2c180 100644
              int finalAccount = currentAccount;
              notificationsLocker.lock();
              currentSheetAnimation.addListener(new AnimatorListenerAdapter() {
-@@ -2161,7 +2161,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet, d
+@@ -2158,7 +2158,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet, d
                  ObjectAnimator.ofInt(backDrawable, AnimationProperties.COLOR_DRAWABLE_ALPHA, 0)
          );
          currentSheetAnimation.setDuration(cellType == Builder.CELL_TYPE_CALL ? 330 : 180);
@@ -250,7 +250,7 @@ index 6b854e0068..e04ff2c180 100644
          currentSheetAnimation.addListener(new AnimatorListenerAdapter() {
              @Override
              public void onAnimationEnd(Animator animation) {
-@@ -2323,10 +2323,10 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet, d
+@@ -2320,10 +2320,10 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet, d
  
                  if (transitionFromRight) {
                      currentSheetAnimation.setDuration(200);
@@ -667,10 +667,10 @@ index 97ffc08fb8..9d0f8aa48e 100644
          checkPlayAnimation(animated);
          if (inu_v2) requestLayout();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 0e5f02ac50..8e46e78604 100644
+index d474df0e9b..b9841e9c00 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -18275,6 +18275,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18272,6 +18272,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                          }
                          animatorSet.playTogether(animators);
                          animatorSet.setDuration(200);
@@ -678,7 +678,7 @@ index 0e5f02ac50..8e46e78604 100644
                          animatorSet.addListener(new AnimatorListenerAdapter() {
                              @Override
                              public void onAnimationEnd(Animator animation) {
-@@ -18963,6 +18964,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18960,6 +18961,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  };
  
                  animatorSet.setDuration(200);
@@ -686,7 +686,7 @@ index 0e5f02ac50..8e46e78604 100644
                  animatorSet.addListener(new AnimatorListenerAdapter() {
                      @Override
                      public void onAnimationEnd(Animator animation) {
-@@ -19026,6 +19028,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19023,6 +19025,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                      }
                  };
                  animatorSet.setDuration(200);
@@ -694,7 +694,7 @@ index 0e5f02ac50..8e46e78604 100644
                  animatorSet.addListener(new AnimatorListenerAdapter() {
                      @Override
                      public void onAnimationEnd(Animator animation) {
-@@ -19966,7 +19969,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19963,7 +19966,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          imageMoveAnimation.playTogether(
                  ObjectAnimator.ofFloat(this, AnimationProperties.PHOTO_VIEWER_ANIMATION_VALUE, 0, 1)
          );
@@ -704,7 +704,7 @@ index 0e5f02ac50..8e46e78604 100644
          imageMoveAnimation.addListener(new AnimatorListenerAdapter() {
              @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
-index eb0fe0b173..8f188923a3 100644
+index cc9c6a82af..b6e4c4dc86 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
 @@ -910,7 +910,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat

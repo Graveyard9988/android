@@ -76,7 +76,7 @@ class CachePill(context: Context, resourcesProvider: Theme.ResourcesProvider?) :
         setupPill(startPaddingDp = 6f, endPaddingDp = 8f, iconGapDp = 6f)
         iconView.setImageDrawable(progressDrawable)
 
-        if (lastKnownCacheSize.get() != -1L && !isRefreshDue()) {
+        if (lastKnownCacheSize.get() != -1L) {
             setData(lastKnownCacheSize.get(), lastKnownProgress, false)
         } else {
             iconView.visibility = GONE
@@ -115,6 +115,7 @@ class CachePill(context: Context, resourcesProvider: Theme.ResourcesProvider?) :
                 lastKnownProgress = progress
                 calculating.set(false)
                 setData(cacheSize, progress, true)
+                markDataUpdated()
             }
         }
     }

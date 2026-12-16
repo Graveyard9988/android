@@ -44,13 +44,17 @@ abstract class BasePill(context: Context, val resourcesProvider: Theme.Resources
     private var loadingTargetView: View? = null
 
     private val rectF = RectF()
-    private var stackVisible = true
+    protected var stackVisible = false
+        private set
+    private var compact = 0
+    private var iconGap = 0
 
     protected val layout = LinearLayout(context)
     protected val iconView = ImageView(context)
     protected val textView = AnimatedTextView(context, true, true, true)
 
     private val autoRefreshRunnable = Runnable {
+        if (!stackVisible || !isShown || !isAttachedToWindow) return@Runnable
         onUpdateData(false)
         scheduleNextUpdate()
     }
@@ -79,6 +83,24 @@ abstract class BasePill(context: Context, val resourcesProvider: Theme.Resources
     open fun onPillSelected() {}
 
     open fun onPillUnselected() {}
+
+    fun displayText(): CharSequence = textView.text ?: ""
+
+    fun setCompactMode(mode: Int) {
+        compact = mode
+        layout.minimumWidth = AndroidUtilities.dp(if (mode == 1) 32f else 48f)
+        requestLayout()
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val iconOnly = compact == 1 && iconView.visibility == VISIBLE && iconView.drawable != null
+        val valueOnly = compact == 2 && textView.visibility == VISIBLE && !textView.text.isNullOrEmpty()
+        val iconParams = iconView.layoutParams as LinearLayout.LayoutParams
+        iconParams.width = if (valueOnly) 0 else AndroidUtilities.dp(16f)
+        iconParams.rightMargin = if (iconOnly || valueOnly) 0 else iconGap
+        textView.layoutParams.width = if (iconOnly) 0 else LayoutParams.WRAP_CONTENT
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
 
     // entiny: shared long-press menu -- anchored on the pill, without a scrim so the search bar stays visible
     protected fun showPillMenu(configure: ItemOptions.() -> Unit): Boolean {
@@ -118,6 +140,7 @@ abstract class BasePill(context: Context, val resourcesProvider: Theme.Resources
         )
 
         iconView.scaleType = ImageView.ScaleType.CENTER_INSIDE
+        iconGap = AndroidUtilities.dp(iconGapDp)
         if (iconResId != 0) iconView.setImageResource(iconResId)
         layout.addView(iconView, LayoutHelper.createLinear(16, 16, Gravity.CENTER_VERTICAL, 0f, 0f, iconGapDp, 0f))
 
@@ -157,7 +180,7 @@ abstract class BasePill(context: Context, val resourcesProvider: Theme.Resources
 
     fun isRefreshDue(): Boolean {
         val interval = getRefreshInterval()
-        if (interval <= 0) return true
+        if (interval <= 0 || textView.text.isNullOrEmpty()) return true
         val last = globalLastUpdateTimes.get(getPillId(), 0L)
         return last == 0L || SystemClock.elapsedRealtime() - last >= interval
     }
@@ -175,12 +198,12 @@ abstract class BasePill(context: Context, val resourcesProvider: Theme.Resources
         if (interval > 0) postDelayed(autoRefreshRunnable, interval)
     }
 
-    fun onStackVisibilityChanged(visible: Boolean) {
+    open fun onStackVisibilityChanged(visible: Boolean) {
         if (stackVisible == visible) return
         stackVisible = visible
         if (!visible) {
             removeCallbacks(autoRefreshRunnable)
-        } else if (visibility == VISIBLE && getRefreshInterval() > 0) {
+        } else if (isAttachedToWindow && isShown && getRefreshInterval() > 0) {
             if (isRefreshDue()) onUpdateData(false)
             scheduleNextUpdate()
         }
@@ -190,7 +213,7 @@ abstract class BasePill(context: Context, val resourcesProvider: Theme.Resources
         super.onVisibilityChanged(changedView, visibility)
         if (changedView !== this) return
         if (visibility == VISIBLE) {
-            if (stackVisible && getRefreshInterval() > 0) {
+            if (stackVisible && isAttachedToWindow && isShown && getRefreshInterval() > 0) {
                 if (isRefreshDue()) onUpdateData(false)
                 scheduleNextUpdate()
             }
@@ -274,7 +297,7 @@ abstract class BasePill(context: Context, val resourcesProvider: Theme.Resources
         val interval = getRefreshInterval()
         if (interval <= 0) return
         val last = globalLastUpdateTimes.get(getPillId(), 0L)
-        if (last != 0L) {
+        if (last != 0L && !textView.text.isNullOrEmpty()) {
             val passed = SystemClock.elapsedRealtime() - last
             if (passed < interval) {
                 postDelayed(autoRefreshRunnable, interval - passed)

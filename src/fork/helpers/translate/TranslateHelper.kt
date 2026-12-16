@@ -52,12 +52,14 @@ object TranslateHelper {
     }
     private const val ORIGINAL_SEPARATOR = "\n\n--------\n\n"
 
-    private val manual = ConcurrentHashMap<Long, MutableSet<Int>>()
-    private val bodies = ConcurrentHashMap<Long, ConcurrentHashMap<Int, TLRPC.TL_textWithEntities>>()
-    private val webPages = ConcurrentHashMap<Long, ConcurrentHashMap<Int, TLRPC.TL_webPage>>()
-    private val webPagesLoading = ConcurrentHashMap<Long, MutableSet<Int>>()
-    private val webPagesLangs = ConcurrentHashMap<Long, ConcurrentHashMap<Int, Pair<String?, String>>>()
-    private val originals = ConcurrentHashMap<Long, ConcurrentHashMap<Int, String>>()
+    private data class Dialog(val account: Int, val id: Long)
+    private val MessageObject.translationDialog get() = Dialog(currentAccount, dialogId)
+    private val manual = ConcurrentHashMap<Dialog, MutableSet<Int>>()
+    private val bodies = ConcurrentHashMap<Dialog, ConcurrentHashMap<Int, TLRPC.TL_textWithEntities>>()
+    private val webPages = ConcurrentHashMap<Dialog, ConcurrentHashMap<Int, TLRPC.TL_webPage>>()
+    private val webPagesLoading = ConcurrentHashMap<Dialog, MutableSet<Int>>()
+    private val webPagesLangs = ConcurrentHashMap<Dialog, ConcurrentHashMap<Int, Pair<String?, String>>>()
+    private val originals = ConcurrentHashMap<Dialog, ConcurrentHashMap<Int, String>>()
 
     @JvmStatic
     fun resolveTargetLanguage(): String = InuConfig.TRANSLATE_TARGET_LANGUAGE.value
@@ -76,16 +78,16 @@ object TranslateHelper {
     @JvmStatic
     fun isWebPageTranslating(msg: MessageObject?): Boolean {
         if (msg == null || webPagesLoading.isEmpty()) return false
-        return webPagesLoading[msg.dialogId]?.contains(msg.id) == true
+        return webPagesLoading[msg.translationDialog]?.contains(msg.id) == true
     }
 
     @JvmStatic
     @JvmOverloads
     fun isManualTranslated(msg: MessageObject?, group: MessageObject.GroupedMessages? = null): Boolean {
         if (manual.isEmpty()) return false
-        if (msg != null && manual[msg.dialogId]?.contains(msg.id) == true) return true
+        if (msg != null && manual[msg.translationDialog]?.contains(msg.id) == true) return true
         val cap = group?.captionMessage ?: return false
-        return manual[cap.dialogId]?.contains(cap.id) == true
+        return manual[cap.translationDialog]?.contains(cap.id) == true
     }
 
     @JvmStatic
@@ -107,7 +109,7 @@ object TranslateHelper {
 
     private fun translatedWebPageClone(msg: MessageObject?): TLRPC.TL_webPage? {
         if (msg == null || webPages.isEmpty()) return null
-        return webPages[msg.dialogId]?.get(msg.id)
+        return webPages[msg.translationDialog]?.get(msg.id)
     }
 
     private fun hasTranslatedWebPage(msg: MessageObject?): Boolean = translatedWebPageClone(msg) != null
@@ -184,7 +186,7 @@ object TranslateHelper {
         val parent = activity.parentActivity ?: return
         val account = activity.currentAccount
 
-        val toLang = currentTargetLanguage()
+        val toLang = TranslationPreferences.incoming(account, activity.dialogId) ?: currentTargetLanguage()
         val toLangDefault = LocaleController.getInstance().currentLocale.language
         val messageIdToTranslate = intArrayOf(selected.id)
 
@@ -355,10 +357,10 @@ object TranslateHelper {
         val dialogId = target.dialogId
 
         if (owner.voiceTranscription == null || !owner.voiceTranscriptionFinal || !owner.voiceTranscriptionOpen) {
-            bodies[dialogId]?.remove(target.id)
+            bodies[target.translationDialog]?.remove(target.id)
             owner.translatedText = null
         }
-        manual.computeIfAbsent(dialogId) { ConcurrentHashMap.newKeySet() }.add(target.id)
+        manual.computeIfAbsent(target.translationDialog) { ConcurrentHashMap.newKeySet() }.add(target.id)
         if (fromLang != null && fromLang != "und" && owner.originalLanguage == null) {
             owner.originalLanguage = fromLang
         }
@@ -367,7 +369,7 @@ object TranslateHelper {
         controller.inu_pushToTranslate(target, toLang, provider) { isTranscription, id, text, lang ->
             if (id != target.id) return@inu_pushToTranslate
             if (text == null || text.text.isNullOrEmpty()) {
-                manual[dialogId]?.remove(target.id)
+                manual[target.translationDialog]?.remove(target.id)
                 NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.messageTranslated, target)
                 BulletinFactory.of(activity)
                     .createErrorBulletin(LocaleController.getString(R.string.TranslationFailedAlert1))
@@ -397,14 +399,14 @@ object TranslateHelper {
     ) {
         val account = activity.currentAccount
         val dialogId = target.dialogId
-        manual.computeIfAbsent(dialogId) { ConcurrentHashMap.newKeySet() }.add(target.id)
+        manual.computeIfAbsent(target.translationDialog) { ConcurrentHashMap.newKeySet() }.add(target.id)
         if (fromLang != null && fromLang != "und" && owner.originalLanguage == null) {
             owner.originalLanguage = fromLang
         }
         NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.messageTranslating, target)
         MessagesController.getInstance(account).translateController.inu_pushRichMessageToTranslate(target, toLang, provider) { id, rich, lang ->
             if (id != target.id || rich == null) {
-                manual[dialogId]?.remove(target.id)
+                manual[target.translationDialog]?.remove(target.id)
                 NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.messageTranslated, target)
                 BulletinFactory.of(activity)
                     .createErrorBulletin(LocaleController.getString(R.string.TranslationFailedAlert1))
@@ -461,9 +463,9 @@ object TranslateHelper {
 
     private fun markLoading(target: MessageObject, loading: Boolean) {
         if (loading) {
-            webPagesLoading.computeIfAbsent(target.dialogId) { ConcurrentHashMap.newKeySet() }.add(target.id)
+            webPagesLoading.computeIfAbsent(target.translationDialog) { ConcurrentHashMap.newKeySet() }.add(target.id)
         } else {
-            webPagesLoading[target.dialogId]?.remove(target.id)
+            webPagesLoading[target.translationDialog]?.remove(target.id)
         }
     }
 
@@ -488,11 +490,11 @@ object TranslateHelper {
         }
 
         if (desu.inugram.helpers.translate.engine.EntinyTranslate.handleWebPage(
-                target.dialogId, target.id, original, parts, toLang, { _, _, translated, lang ->
+                account, target.dialogId, target.id, original, parts, toLang, { _, _, translated, lang ->
                     markLoading(target, false)
                     if (translated != null) {
-                        webPages.computeIfAbsent(target.dialogId) { ConcurrentHashMap() }[target.id] = translated
-                        webPagesLangs.computeIfAbsent(target.dialogId) { ConcurrentHashMap() }[target.id] = srcLang to lang
+                        webPages.computeIfAbsent(target.translationDialog) { ConcurrentHashMap() }[target.id] = translated
+                        webPagesLangs.computeIfAbsent(target.translationDialog) { ConcurrentHashMap() }[target.id] = srcLang to lang
                         target.linkDescription = null
                     }
                     NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.messageTranslated, target)
@@ -526,8 +528,8 @@ object TranslateHelper {
                                 'a' -> clone.author = text
                             }
                         }
-                        webPages.computeIfAbsent(target.dialogId) { ConcurrentHashMap() }[target.id] = clone
-                        webPagesLangs.computeIfAbsent(target.dialogId) { ConcurrentHashMap() }[target.id] = srcLang to toLang
+                        webPages.computeIfAbsent(target.translationDialog) { ConcurrentHashMap() }[target.id] = clone
+                        webPagesLangs.computeIfAbsent(target.translationDialog) { ConcurrentHashMap() }[target.id] = srcLang to toLang
                         target.linkDescription = null
                     }
                 }
@@ -554,7 +556,7 @@ object TranslateHelper {
                 list += from to to
             }
         }
-        val wp = if (webPagesLangs.isEmpty()) null else webPagesLangs[msg.dialogId]?.get(msg.id)
+        val wp = if (webPagesLangs.isEmpty()) null else webPagesLangs[msg.translationDialog]?.get(msg.id)
         if (wp != null) {
             val from = wp.first
             val to = wp.second
@@ -625,28 +627,28 @@ object TranslateHelper {
     // entiny: also called from stock TranslateController.invalidateTranslation() so shadow maps never outlive stock fields
     @JvmStatic
     fun clearState(msg: MessageObject) {
-        manual[msg.dialogId]?.remove(msg.id)
-        bodies[msg.dialogId]?.remove(msg.id)
-        if (webPages[msg.dialogId]?.remove(msg.id) != null) {
+        manual[msg.translationDialog]?.remove(msg.id)
+        bodies[msg.translationDialog]?.remove(msg.id)
+        if (webPages[msg.translationDialog]?.remove(msg.id) != null) {
             msg.linkDescription = null
         }
-        webPagesLoading[msg.dialogId]?.remove(msg.id)
-        webPagesLangs[msg.dialogId]?.remove(msg.id)
-        originals[msg.dialogId]?.remove(msg.id)
+        webPagesLoading[msg.translationDialog]?.remove(msg.id)
+        webPagesLangs[msg.translationDialog]?.remove(msg.id)
+        originals[msg.translationDialog]?.remove(msg.id)
     }
 
     // entiny: reactions arrive as edit updates, so keep the translation while the text matches the baseline
     @JvmStatic
     fun shouldKeepTranslation(msg: MessageObject?): Boolean {
         if (msg == null || !InuConfig.IN_PLACE_TRANSLATION.value) return false
-        val original = originals[msg.dialogId]?.get(msg.id) ?: return false
+        val original = originals[msg.translationDialog]?.get(msg.id) ?: return false
         return TextUtils.equals(original, msg.messageOwner?.message)
     }
 
     // entiny: call right before pushToTranslate(), manual and stock auto-translate paths alike
     @JvmStatic
     fun recordTranslationBaseline(msg: MessageObject) {
-        originals.computeIfAbsent(msg.dialogId) { ConcurrentHashMap() }[msg.id] = msg.messageOwner?.message.orEmpty()
+        originals.computeIfAbsent(msg.translationDialog) { ConcurrentHashMap() }[msg.id] = msg.messageOwner?.message.orEmpty()
     }
 
     @JvmStatic
@@ -681,7 +683,8 @@ object TranslateHelper {
         updated.updateTranslation(false)
     }
 
-    fun resetForDialog(dialogId: Long) {
+    fun resetForDialog(account: Int, id: Long) {
+        val dialogId = Dialog(account, id)
         manual.remove(dialogId)
         bodies.remove(dialogId)
         webPages.remove(dialogId)
@@ -697,9 +700,9 @@ object TranslateHelper {
     ): TLRPC.TL_textWithEntities? {
         if (msg == null || original == null) return original
         if (!InuConfig.KEEP_ORIGINAL_AFTER_TRANSLATION.value) return original
-        val cached = bodies[msg.dialogId]?.get(msg.id) ?: return original
+        val cached = bodies[msg.translationDialog]?.get(msg.id) ?: return original
         if (original.text == null || !cached.text.startsWith(original.text + ORIGINAL_SEPARATOR)) {
-            bodies[msg.dialogId]?.remove(msg.id)
+            bodies[msg.translationDialog]?.remove(msg.id)
             return original
         }
         return cached
@@ -708,7 +711,7 @@ object TranslateHelper {
     private fun storeMergedBody(target: MessageObject, translated: TLRPC.TL_textWithEntities) {
         val originalText = target.messageOwner?.message
         if (translated.text.isNullOrEmpty() || originalText.isNullOrEmpty()) {
-            bodies[target.dialogId]?.remove(target.id)
+            bodies[target.translationDialog]?.remove(target.id)
             return
         }
         val merged = TLRPC.TL_textWithEntities()
@@ -723,6 +726,6 @@ object TranslateHelper {
                 merged.entities.add(it)
             }
         }
-        bodies.computeIfAbsent(target.dialogId) { ConcurrentHashMap() }[target.id] = merged
+        bodies.computeIfAbsent(target.translationDialog) { ConcurrentHashMap() }[target.id] = merged
     }
 }

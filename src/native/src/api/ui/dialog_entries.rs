@@ -15,7 +15,6 @@ use crate::utils::arguments::{
 use crate::utils::qjs::qjs_symbol_dispose_atom;
 
 const WHAT: &str = "addDialogEntry";
-/// every entry is a row the chat list merges on each rebuild
 const MAX_ENTRIES: usize = 20;
 
 pub trait DialogEntryHost {
@@ -25,6 +24,7 @@ pub trait DialogEntryHost {
 }
 
 struct EntryDef {
+  pill_id: Option<String>,
   on_click: Persistent<Function<'static>>,
   on_secondary_click: Option<Persistent<Function<'static>>>,
   retained_icon: RefCell<Option<Persistent<Value<'static>>>>,
@@ -55,8 +55,21 @@ impl DialogEntryState {
     ctx: &Ctx<'js>,
     content: &Object<'js>,
     what: &str,
+    pill_id: Option<&str>,
   ) -> JsResult<(Object<'js>, Option<Value<'js>>)> {
     let out = Object::new(ctx.clone())?;
+    if let Some(id) = pill_id {
+      out.set("pillId", id)?;
+      for key in ["title", "text", "icon", "color"] {
+        if let Some(value) = opt_str(ctx, content, what, key)? {
+          if value.len() > 1024 {
+            return Err(Exception::throw_range(ctx, &format!("{what}: '{key}' exceeds 1024 bytes")));
+          }
+          out.set(key, value)?;
+        }
+      }
+      return Ok((out, None));
+    }
     out.set("pinned", opt_bool(ctx, content, what, "pinned")?.unwrap_or_default())?;
     let peer = field(ctx, content, what, "peer")?;
     if !peer.is_undefined() && !peer.is_null() {
@@ -82,7 +95,10 @@ impl DialogEntryState {
     if let Some(icon) = opt_icon(ctx, content, what, self.jvm.as_ref())? {
       // the avatar slot is static: nothing plays there
       if icon.spec.starts_with(['a', 'e', 't']) {
-        return Err(Exception::throw_type(ctx, &format!("{what}: animated, emoji and sticker icons cannot be an avatar")));
+        return Err(Exception::throw_type(
+          ctx,
+          &format!("{what}: animated, emoji and sticker icons cannot be an avatar"),
+        ));
       }
       out.set("icon", icon.spec)?;
       retained = icon.retained_value;
@@ -97,26 +113,45 @@ impl DialogEntryState {
     }
   }
 
-  fn js_add<'js>(self: &Rc<Self>, ctx: &Ctx<'js>, options: Value<'js>) -> JsResult<Object<'js>> {
+  fn js_add<'js>(self: &Rc<Self>, ctx: &Ctx<'js>, options: Value<'js>, pill: bool) -> JsResult<Object<'js>> {
+    let what = if pill { "registerPill" } else { WHAT };
     let opts = options
       .as_object()
-      .ok_or_else(|| Exception::throw_type(ctx, &format!("{WHAT}: expected an options object")))?;
-    let (content, retained_icon) = self.serialize_content(ctx, opts, WHAT)?;
-    if let Some(account) = opt_int(ctx, opts, WHAT, "account")? {
-      content.set("account", account)?;
-    }
-    let folders = field(ctx, opts, WHAT, "chatFolders")?;
-    if !folders.is_undefined() && !folders.is_null() {
-      let invalid = || Exception::throw_type(ctx, &format!("{WHAT}: 'chatFolders' must be an array of chat folder ids"));
-      let ids = Array::new(ctx.clone())?;
-      for (i, id) in array_values(ctx, folders.as_array().ok_or_else(invalid)?, WHAT)?.iter().enumerate() {
-        ids.set(i, to_int(id).filter(|id| *id >= 0).ok_or_else(invalid)?)?;
+      .ok_or_else(|| Exception::throw_type(ctx, &format!("{what}: expected an options object")))?;
+    let pill_id = if pill {
+      let id = req_str(ctx, opts, what, "id")?;
+      if id.is_empty() || id.len() > 64 || !id.bytes().all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b)) {
+        return Err(Exception::throw_type(ctx, "registerPill: invalid id"));
       }
-      content.set("chatFolders", ids)?;
+      if self.entries.values().iter().any(|entry| entry.pill_id.as_ref() == Some(&id)) {
+        return Err(Exception::throw_type(ctx, "registerPill: id already in use"));
+      }
+      Some(id)
+    } else {
+      None
+    };
+    let (content, retained_icon) = self.serialize_content(ctx, opts, what, pill_id.as_deref())?;
+    if !pill {
+      if let Some(account) = opt_int(ctx, opts, WHAT, "account")? {
+        content.set("account", account)?;
+      }
+      let folders = field(ctx, opts, WHAT, "chatFolders")?;
+      if !folders.is_undefined() && !folders.is_null() {
+        let invalid =
+          || Exception::throw_type(ctx, &format!("{WHAT}: 'chatFolders' must be an array of chat folder ids"));
+        let ids = Array::new(ctx.clone())?;
+        for (i, id) in array_values(ctx, folders.as_array().ok_or_else(invalid)?, WHAT)?.iter().enumerate() {
+          ids.set(i, to_int(id).filter(|id| *id >= 0).ok_or_else(invalid)?)?;
+        }
+        content.set("chatFolders", ids)?;
+      }
     }
-    let on_click = req_fn(ctx, opts, WHAT, "onClick")?;
-    let on_secondary_click = opt_fn(ctx, opts, WHAT, "onSecondaryClick")?;
-    let json = stringify_json(ctx, content.into_value(), WHAT)?;
+    let on_click = req_fn(ctx, opts, what, "onClick")?;
+    let on_secondary_click = opt_fn(ctx, opts, what, "onSecondaryClick")?;
+    if pill {
+      content.set("secondary", on_secondary_click.is_some())?;
+    }
+    let json = stringify_json(ctx, content.into_value(), what)?;
 
     let handle = Object::new(ctx.clone())?;
     if self.lifecycle.is_unloading() {
@@ -128,7 +163,7 @@ impl DialogEntryState {
     }
     if self.entries.len() >= MAX_ENTRIES {
       return PluginErrorCode::QuotaExceeded(self.entries.len() as i64, MAX_ENTRIES as i64)
-        .throw(ctx, &format!("{WHAT}: at most {MAX_ENTRIES} entries per plugin"));
+        .throw(ctx, &format!("{what}: at most {MAX_ENTRIES} entries per plugin"));
     }
     let token = self.entries.alloc();
     self.set(ctx, token, &json)?;
@@ -136,6 +171,7 @@ impl DialogEntryState {
       token,
       None,
       Rc::new(EntryDef {
+        pill_id,
         on_click: Persistent::save(ctx, on_click),
         on_secondary_click: on_secondary_click.map(|f| Persistent::save(ctx, f)),
         retained_icon: RefCell::new(retained_icon.map(|value| Persistent::save(ctx, value))),
@@ -146,14 +182,14 @@ impl DialogEntryState {
     handle.set(
       "update",
       Function::new(ctx.clone(), move |ctx: Ctx<'js>, content: Value<'js>| -> JsResult<()> {
-        let what = "DialogEntry.update";
+        let what = if pill { "Pill.update" } else { "DialogEntry.update" };
         let Some(def) = state.entries.get(token) else {
           return PluginErrorCode::HandleExpired.throw(&ctx, &format!("{what}: this entry has been disposed"));
         };
         let content = content
           .as_object()
           .ok_or_else(|| Exception::throw_type(&ctx, &format!("{what}: expected a content object")))?;
-        let (content, retained_icon) = state.serialize_content(&ctx, content, what)?;
+        let (content, retained_icon) = state.serialize_content(&ctx, content, what, def.pill_id.as_deref())?;
         state.set(&ctx, token, &stringify_json(&ctx, content.into_value(), what)?)?;
         def.retained_icon.replace(retained_icon.map(|value| Persistent::save(&ctx, value)));
         Ok(())
@@ -182,6 +218,10 @@ impl DialogEntryState {
         Ok(f) => f,
         Err(e) => return (self.log)(&format!("{WHAT}: failed to restore a callback: {e:?}")),
       };
+      if def.pill_id.is_some() {
+        call_callback(&ctx, &self.log, "Pill click callback", &callback, ());
+        return;
+      }
       let anchor = match self.ui.make_anchor(&ctx, MenuAnchor::DialogEntryTap(tap_id)) {
         Ok(anchor) => anchor,
         Err(e) => return (self.log)(&format!("{WHAT}: failed to build the anchor: {e:?}")),
@@ -202,12 +242,24 @@ pub fn install_dialog_entries<'js>(
   log: crate::Log,
   globals: &crate::api::Globals<'js>,
 ) -> JsResult<Rc<DialogEntryState>> {
-  let state = Rc::new(DialogEntryState { host, ui, jvm, lifecycle, log, entries: Registry::default() });
+  let state = Rc::new(DialogEntryState {
+    host,
+    ui,
+    jvm,
+    lifecycle,
+    log,
+    entries: Registry::default(),
+  });
   let namespace = globals.get_namespace(ctx, "ui")?;
   let state2 = state.clone();
   namespace.set(
     "addDialogEntry",
-    Function::new(ctx.clone(), move |ctx: Ctx<'js>, options: Value<'js>| state2.js_add(&ctx, options))?,
+    Function::new(ctx.clone(), move |ctx: Ctx<'js>, options: Value<'js>| state2.js_add(&ctx, options, false))?,
+  )?;
+  let pills = state.clone();
+  namespace.set(
+    "registerPill",
+    Function::new(ctx.clone(), move |ctx: Ctx<'js>, options: Value<'js>| pills.js_add(&ctx, options, true))?,
   )?;
   Ok(state)
 }

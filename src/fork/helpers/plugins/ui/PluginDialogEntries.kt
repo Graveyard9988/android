@@ -5,6 +5,7 @@ import android.view.View
 import androidx.recyclerview.widget.RecyclerView
 import desu.inugram.core.plugins.PluginWire
 import desu.inugram.helpers.dialogs.DialogEntriesHelper
+import desu.inugram.helpers.pillstack.PluginPills
 import desu.inugram.helpers.plugins.EngineDispatch
 import desu.inugram.helpers.plugins.PluginSession
 import desu.inugram.helpers.plugins.SessionResource
@@ -145,6 +146,17 @@ object PluginDialogEntries : SessionResource {
         } catch (_: Exception) {
             return PluginWire.encodePluginError("invalid-argument", "addDialogEntry: malformed content")
         }
+        if (options.has("pillId")) {
+            AndroidUtilities.runOnUIThread {
+                if (!session.canDispatch()) return@runOnUIThread
+                PluginPills.publish(session, token, "js:${session.plugin.id}", options) { secondary ->
+                    EngineDispatch.onEngine(session) {
+                        if (session.canDispatch()) session.engine.dialogEntryClick(token, 0L, secondary)
+                    }
+                }
+            }
+            return null
+        }
         val content = Content(
             if (options.has("peer")) PeerSpecs.toSimpleDialogId(options.getLong("peer")) else 0L,
             options.optString("title"),
@@ -174,7 +186,11 @@ object PluginDialogEntries : SessionResource {
 
     /** plugin queue */
     fun remove(session: PluginSession, token: Int) {
-        val removed = entries.find { it.session === session && it.token == token } ?: return
+        val removed = entries.find { it.session === session && it.token == token }
+        if (removed == null) {
+            AndroidUtilities.runOnUIThread { PluginPills.remove(session, token) }
+            return
+        }
         entries -= removed
         notifyChanged(removed.account)
     }
@@ -196,6 +212,7 @@ object PluginDialogEntries : SessionResource {
     }
 
     override fun detach(session: PluginSession) {
+        AndroidUtilities.runOnUIThread { PluginPills.remove(session) }
         val removed = entries.filter { it.session === session }
         if (removed.isEmpty()) return
         entries -= removed.toSet()

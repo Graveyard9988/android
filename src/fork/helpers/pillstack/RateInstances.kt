@@ -46,7 +46,7 @@ object RateInstances {
             val arrow = entry.indexOf('>')
             if (colon <= 0 || arrow <= colon) continue
             val id = entry.substring(0, colon).trim().toIntOrNull() ?: continue
-            if (id < FIRST_ID || instances.containsKey(id)) continue
+            if (id !in FIRST_ID until FIRST_ID + MAX_COUNT || instances.containsKey(id)) continue
             val from = normalizeBase(entry.substring(colon + 1, arrow))
             val to = PillCurrencies.normalize(entry.substring(arrow + 1))
             if (from.isEmpty() || to.isEmpty()) continue
@@ -103,6 +103,7 @@ object RateInstances {
             persist()
         }
         PillRegistry.unregister(id)
+        PillStackLayout.forget(id)
     }
 
     fun setPair(id: Int, from: String, to: String) {

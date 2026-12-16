@@ -284,7 +284,7 @@ index 2f1589219e..15f3be75c9 100644
              recordPanel.setVisibility(GONE);
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 43f44d315f..313acf593c 100644
+index eb1e5513e2..1286f5f2d3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 @@ -7261,7 +7261,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
@@ -296,7 +296,7 @@ index 43f44d315f..313acf593c 100644
          }
          avatarContainer.setTranslationX(avatarX);
      }
-@@ -9372,7 +9372,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9374,7 +9374,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  + actionBar.getTranslationY();
  
          avatarScale = lerp(42f / 100f, backwardInitialValues[0], backwardDiff);
@@ -305,7 +305,7 @@ index 43f44d315f..313acf593c 100644
          avatarY = lerp(startAvatarY, backwardInitialValues[2], backwardDiff);
          pullUpProgress = lerp(backwardInitialValues[11], 0f, backwardDiff);
          avatarContainer.setScaleX(avatarScale);
-@@ -9426,6 +9426,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9428,6 +9428,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
  
          nameY = AndroidUtilities.lerp(minNameY, backwardInitialValues[8], backwardDiff);
          onlineY = AndroidUtilities.lerp(minOnlineY, backwardInitialValues[9], backwardDiff);
@@ -313,7 +313,7 @@ index 43f44d315f..313acf593c 100644
  
          final float nameX = lerp(getPreviousHeaderTranslationX(nameTextView, PREVIOUS_HEADER_TITLE, inu_getStartTitleX()), backwardInitialValues[12], backwardDiff);
          final float onlineX = lerp(getPreviousHeaderTranslationX(onlineTextView, PREVIOUS_HEADER_SUBTITLE, inu_getStartSubtitleX(customPhotoOffset)) - customPhotoOffset, backwardInitialValues[13], backwardDiff);
-@@ -9894,6 +9895,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9896,6 +9897,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  final float avatarBottom = (float) Math.floor(endNameY) + (avatarContainer.getHeight() * avatarContainer.getScaleY() + dpf2(8)) * (openAnimationInProgress ? avatarAnimationProgress : diff);
                  nameY = avatarBottom + dp(1.3f) + dp(7) * diff + titleAnimationsYDiff * (1f - avatarAnimationProgress);
                  onlineY = avatarBottom + dp(24) + (float) Math.floor(11 * AndroidUtilities.density) * diff;
@@ -321,7 +321,7 @@ index 43f44d315f..313acf593c 100644
                  final float minimizedX = openAnimationInProgress ? inu_getStartTitleX() : -dpf2(42 + 4);
                  final float minimizedOnlineX = openAnimationInProgress ? inu_getStartSubtitleX(0) : -dpf2(42 + 4);
  
-@@ -10090,6 +10092,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10092,6 +10094,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          final int titleSide = (int) Math.max(dp(64), pillWidth + dp(6 + 12));
          int minOnlineWidth = viewWidth - titleSide * 2;
          int minWidth = (int) (minOnlineWidth / (startWidth != 0 ? 1f : minScale));
@@ -333,7 +333,7 @@ index 43f44d315f..313acf593c 100644
          int maxOnlineWidth = startWidth != 0 ? startWidth : viewWidth - AndroidUtilities.dp(18) * 2;
          int maxWidth = startWidth != 0 ? startWidth : (int) (maxOnlineWidth / maxScale);
  
-@@ -10102,7 +10109,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10104,7 +10111,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              float x = layoutParams.leftMargin + nameTextView.getTranslationX();
              layoutParams.width = Math.min(layoutParams.width, (int) ((viewWidth - AndroidUtilities.dp(18f)) / nameTextView.getScaleX() - x));
          }
@@ -342,7 +342,7 @@ index 43f44d315f..313acf593c 100644
              nameTextView.requestLayout();
          }
  
-@@ -11095,6 +11102,22 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11097,6 +11104,22 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
      private float prevAvatarTranslation;
      private float prevTitleTranslation = Float.NaN;
      private float prevSubtitleTranslation = Float.NaN;
@@ -365,7 +365,7 @@ index 43f44d315f..313acf593c 100644
  
      private float inu_getStartTitleX() {
          if (!Float.isNaN(prevTitleTranslation)) {
-@@ -11113,10 +11136,13 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11115,10 +11138,13 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
      public void inu_captureChatHeader(ChatAvatarContainer header, View root) {
          if (header == null || root == null || !header.isLaidOut() || header.getVisibility() != View.VISIBLE) return;
          final boolean centered = header.inu_isCenteredCandidate();
@@ -379,7 +379,7 @@ index 43f44d315f..313acf593c 100644
          }
          final View subtitle = centered ? header.getSubtitleTextView() : null;
          if (subtitle != null && subtitle.getVisibility() == View.VISIBLE && ViewPositionWatcher.computeRectInParent(subtitle, root, previousAvatarRect)) {
-@@ -11126,6 +11152,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11128,6 +11154,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  final float textWidth = ((AnimatedTextView) subtitle).getDrawable().getCurrentWidth();
                  prevSubtitleTranslation = previousAvatarRect.centerX() + (subtitle.getPaddingLeft() - subtitle.getPaddingRight() - textWidth) / 2f;
              }
@@ -387,7 +387,7 @@ index 43f44d315f..313acf593c 100644
          }
          if (header.hasVisibleAvatar() && ViewPositionWatcher.computeRectInParent(header.getAvatarImageView(), root, previousAvatarRect)) {
              prevAvatarTranslation = previousAvatarRect.left;
-@@ -11194,13 +11221,16 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11196,13 +11223,16 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              updateStar();
          }
          final AnimatorSet animatorSet = new AnimatorSet();
@@ -405,7 +405,7 @@ index 43f44d315f..313acf593c 100644
          }
          if (previousTransitionFragment != null) {
              inu_captureChatHeader(previousTransitionFragment.getAvatarContainer(), getPreviousTransitionRoot());
-@@ -11208,6 +11238,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11210,6 +11240,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          if (isOpen) {
              final FrameLayout.LayoutParams onlineLayoutParams = (FrameLayout.LayoutParams) onlineTextView.getLayoutParams();
              onlineLayoutParams.rightMargin = (int) (-21 * AndroidUtilities.density + AndroidUtilities.dp(8));
@@ -413,7 +413,7 @@ index 43f44d315f..313acf593c 100644
              onlineTextView.setLayoutParams(onlineLayoutParams);
  
              if (playProfileAnimation != 2) {
-@@ -11219,6 +11250,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11221,6 +11252,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  } else {
                      layoutParams.width = LayoutHelper.WRAP_CONTENT;
                  }
@@ -421,7 +421,7 @@ index 43f44d315f..313acf593c 100644
                  nameTextView.setLayoutParams(layoutParams);
  
                  initialAnimationExtraHeight = getHeaderExtraHeight();
-@@ -11517,7 +11549,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11519,7 +11551,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  fragmentView.invalidate();
              }
          });

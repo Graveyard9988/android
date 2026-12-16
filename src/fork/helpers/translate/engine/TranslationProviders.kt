@@ -3,6 +3,8 @@ package desu.inugram.helpers.translate.engine
 import android.util.Log
 import desu.inugram.InuConfig
 import desu.inugram.helpers.ai.AiComposeHelper
+import desu.inugram.helpers.ai.AiProtocol
+import desu.inugram.helpers.ai.AiProviderStore
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -19,6 +21,8 @@ interface TranslationProvider {
 
     val id: Int
     val nameRes: Int
+    val supportsBatch: Boolean get() = false
+    fun batch(texts: List<String>, toLang: String): List<String> = texts.map { translate(it, toLang) }
 
     fun displayName(): String = LocaleController.getString(nameRes)
 
@@ -33,7 +37,7 @@ interface TranslationProvider {
     fun translate(text: String, toLang: String, context: List<String>): String = translate(text, toLang)
 }
 
-class ProviderRateLimitException(message: String) : IOException(message)
+class ProviderRateLimitException(message: String, val delayMs: Long = 0) : IOException(message)
 
 class ProviderConfigException(message: String) : IOException(message)
 
@@ -47,6 +51,9 @@ object TranslationProviders {
     const val PROVIDER_MYMEMORY = 6
     const val PROVIDER_BING = 9
 
+    const val PROVIDER_LIBRE = 10
+    const val PROVIDER_CLOUD = 11
+    const val PROVIDER_LOCAL = 12
     const val PROVIDER_PLUGIN = 100
 
     val all: List<TranslationProvider> = listOf(
@@ -56,6 +63,9 @@ object TranslationProviders {
         BingProvider,
         MicrosoftProvider,
         MyMemoryProvider,
+        LibreProvider,
+        CloudProvider,
+        OfflineProvider,
     )
 
     fun plugins(): List<TranslationProvider> {
@@ -68,21 +78,12 @@ object TranslationProviders {
         // #endif
     }
 
-    fun current(): TranslationProvider? = when (InuConfig.TRANSLATE_PROVIDER.value) {
-        PROVIDER_GOOGLE -> GoogleWebProvider
-        PROVIDER_DEEPL -> DeepLProvider
-        PROVIDER_LLM -> LlmProvider
-        // #if PLUGINS
-        PROVIDER_PLUGIN -> plugins().firstOrNull { it.pluginKey == InuConfig.TRANSLATION_PROVIDER.value }
-        // #endif
-        PROVIDER_MICROSOFT -> MicrosoftProvider
-        PROVIDER_MYMEMORY -> MyMemoryProvider
-        PROVIDER_BING -> BingProvider
-        else -> null
-    }
+    fun current(id: Int = InuConfig.TRANSLATE_PROVIDER.value): TranslationProvider? =
+        if (id == PROVIDER_PLUGIN) plugins().firstOrNull { it.pluginKey == InuConfig.TRANSLATION_PROVIDER.value }
+        else all.firstOrNull { it.id == id }
 
     fun missingConfiguration(provider: TranslationProvider): String {
-        val field = if (provider.id == PROVIDER_LLM) R.string.InuAiEndpointUrl else R.string.InuAiApiKeyHint
+        val field = if (provider.id == PROVIDER_LLM || provider.id == PROVIDER_LIBRE) R.string.InuAiEndpointUrl else R.string.InuAiApiKeyHint
         return "${provider.displayName()} • ${LocaleController.getString(field)}: ${LocaleController.getString(R.string.InuAiProviderNotSet)}"
     }
 
@@ -109,39 +110,53 @@ internal fun httpJson(
     connectTimeout: Int = 10_000,
     readTimeout: Int = 15_000,
 ): String {
-    val conn = (URL(url).openConnection() as HttpURLConnection).apply {
-        requestMethod = method
-        this.connectTimeout = connectTimeout
-        this.readTimeout = readTimeout
-        doOutput = body != null
-        contentType?.let { setRequestProperty("Content-Type", it) }
-        for ((k, v) in headers) setRequestProperty(k, v)
-        if (body != null) {
-            val bytes = body.toByteArray(Charsets.UTF_8)
-            setFixedLengthStreamingMode(bytes.size)
-            outputStream.use { it.write(bytes) }
-        }
-    }
-    val code = conn.responseCode
-    val text = (if (code in 200..299) conn.inputStream else conn.errorStream)
-        ?.bufferedReader()?.use { r ->
-            val sb = StringBuilder()
-            val buf = CharArray(8192)
-            while (true) {
-                val n = r.read(buf)
-                if (n <= 0) break
-                sb.append(buf, 0, n)
-                // entiny: providers are trusted-ish but a runaway body must not eat the heap
-                if (sb.length > MAX_RESPONSE_CHARS) throw IOException("provider response too large")
+    val conn = URL(url).openConnection() as HttpURLConnection
+    TranslationQueue.connect(conn)
+    try {
+        conn.apply {
+            requestMethod = method
+            this.connectTimeout = connectTimeout
+            this.readTimeout = readTimeout
+            doOutput = body != null
+            contentType?.let { setRequestProperty("Content-Type", it) }
+            for ((k, v) in headers) setRequestProperty(k, v)
+            if (body != null) {
+                val bytes = body.toByteArray(Charsets.UTF_8)
+                setFixedLengthStreamingMode(bytes.size)
+                outputStream.use { it.write(bytes) }
             }
-            sb.toString()
-        } ?: ""
-    return when {
-        code == 429 -> throw ProviderRateLimitException("HTTP 429: ${errorSnippet(text)}")
-        code in 200..299 -> text
-        code in 400..499 -> throw ProviderConfigException("HTTP $code: ${errorSnippet(text)}")
-        else -> throw IOException("HTTP $code: ${errorSnippet(text)}")
+        }
+        val code = conn.responseCode
+        val text = (if (code in 200..299) conn.inputStream else conn.errorStream)
+            ?.bufferedReader()?.use { r ->
+                val sb = StringBuilder()
+                val buf = CharArray(8192)
+                while (true) {
+                    val n = r.read(buf)
+                    if (n <= 0) break
+                    sb.append(buf, 0, n)
+                    // entiny: providers are trusted-ish but a runaway body must not eat the heap
+                    if (sb.length > MAX_RESPONSE_CHARS) throw IOException("provider response too large")
+                }
+                sb.toString()
+            } ?: ""
+        return when {
+            code == 429 -> throw ProviderRateLimitException("HTTP 429", retryDelay(conn))
+            code in 200..299 -> text
+            code in 400..499 -> throw ProviderConfigException("HTTP $code: ${errorSnippet(text)}")
+            else -> throw IOException("HTTP $code: ${errorSnippet(text)}")
+        }
+    } finally {
+        TranslationQueue.disconnect(conn)
+        conn.disconnect()
     }
+}
+
+private fun retryDelay(conn: HttpURLConnection): Long {
+    val seconds = conn.getHeaderField("Retry-After")?.toLongOrNull()
+    if (seconds != null) return seconds.coerceIn(0, 3600) * 1000
+    return (conn.getHeaderFieldDate("Retry-After", 0) - System.currentTimeMillis()).coerceIn(0, 3_600_000)
+
 }
 
 object GoogleWebProvider : TranslationProvider {
@@ -182,7 +197,9 @@ object GoogleWebProvider : TranslationProvider {
         }
     }
 
-    private fun translateGated(text: String, toLang: String): String {
+    fun probe(text: String, toLang: String) = translateGated(text, toLang, false)
+
+    private fun translateGated(text: String, toLang: String, allowFallback: Boolean = true): String {
         val tl = normalizeToLang(toLang)
         if (System.currentTimeMillis() < blockedUntil) {
             return translateViaApp(text, tl)
@@ -190,7 +207,7 @@ object GoogleWebProvider : TranslationProvider {
                 ?: try {
                     translateViaGtx(text, tl)
                 } catch (e: ProviderRateLimitException) {
-                    blockedFallback(text, toLang)
+                    blockedFallback(text, toLang, allowFallback)
                 }
         }
         if (InuConfig.TRANSLATE_NEW_GOOGLE.value) translateViaNew(text, tl)?.let { return it }
@@ -201,13 +218,14 @@ object GoogleWebProvider : TranslationProvider {
             blockedUntil = System.currentTimeMillis() + BLOCK_COOLDOWN_MS
             translateViaApp(text, tl)
                 ?: translateViaDictionary(text, tl)
-                ?: blockedFallback(text, toLang)
+                ?: blockedFallback(text, toLang, allowFallback)
         }
     }
 
-    private fun blockedFallback(text: String, toLang: String): String {
-        if (InuConfig.TRANSLATE_AUTO_FALLBACK.value) {
+    private fun blockedFallback(text: String, toLang: String, allowFallback: Boolean): String {
+        if (allowFallback && InuConfig.TRANSLATE_AUTO_FALLBACK.value) {
             for (provider in listOf(BingProvider, MyMemoryProvider)) {
+                if (provider.id.toString() in InuConfig.TRANSLATE_FALLBACK_EXCLUDED.value) continue
                 try {
                     return provider.translate(text, toLang)
                 } catch (e: Exception) {
@@ -322,13 +340,29 @@ object GoogleWebProvider : TranslationProvider {
     }
 }
 
-internal fun splitForProvider(text: String, maxChars: Int): List<Pair<String, String>> {
+internal fun splitForProvider(text: String, maxChars: Int, utf8: Boolean = false): List<Pair<String, String>> {
     val out = ArrayList<Pair<String, String>>()
     var start = 0
     var marker = EntityKeeper.MARKER_PATTERN.find(text)
-    while (text.length - start > maxChars) {
-        val limit = start + maxChars
-        val preferredStart = start + maxChars / 2
+    while (start < text.length) {
+        var limit = minOf(start + maxChars, text.length)
+        if (utf8) {
+            var bytes = 0
+            limit = start
+            while (limit < text.length) {
+                val cp = text.codePointAt(limit)
+                bytes += when {
+                    cp <= 0x7f -> 1
+                    cp <= 0x7ff -> 2
+                    cp <= 0xffff -> 3
+                    else -> 4
+                }
+                if (bytes > maxChars) break
+                limit += Character.charCount(cp)
+            }
+        }
+        if (limit == text.length) break
+        val preferredStart = (start + limit) / 2
         var end = text.lastIndexOf('\n', limit).takeIf { it >= preferredStart }
             ?: text.lastIndexOf(' ', limit).takeIf { it > start }
             ?: limit
@@ -360,33 +394,42 @@ object DeepLProvider : TranslationProvider {
 
     override fun isConfigured(): Boolean = InuConfig.TRANSLATE_DEEPL_KEY.value.trim().isNotEmpty()
 
-    override fun translate(text: String, toLang: String): String {
+    fun remaining(): Long? {
         val key = InuConfig.TRANSLATE_DEEPL_KEY.value.trim()
         val host = if (key.endsWith(":fx")) "https://api-free.deepl.com" else "https://api.deepl.com"
-        // entiny: no ignore_tags, it skips the tag content; tag_handling=xml alone keeps marker positions
-        val body = "auth_key=" + encodeURIComponent(key) +
-            "&text=" + encodeURIComponent(escapeXmlKeepingMarkers(text)) +
-            "&target_lang=" + encodeURIComponent(normalizeToLang(toLang)) +
-            "&tag_handling=xml"
-        val resp = httpJson(
-            host + "/v2/translate",
-            method = "POST",
-            body = body,
-            contentType = "application/x-www-form-urlencoded",
-        )
-        val translations = JSONObject(resp).optJSONArray("translations") ?: JSONArray()
-        if (translations.length() == 0) throw IOException("DeepL returned an empty result")
-        return translations.getJSONObject(0).optString("text", "")
+        val usage = JSONObject(httpJson("$host/v2/usage", headers = mapOf("Authorization" to "DeepL-Auth-Key $key")))
+        val limit = usage.optLong("character_limit", -1)
+        if (limit !in 0L until 1_000_000_000_000L || !usage.has("character_count")) return null
+        return (limit - usage.getLong("character_count")).coerceAtLeast(0)
     }
 
-    // entiny: DeepL parses xml, a raw < > & outside our markers would break the round trip
+    override val supportsBatch = true
+    override fun translate(text: String, toLang: String) = batch(listOf(text), toLang).single()
+
+    override fun batch(texts: List<String>, toLang: String): List<String> {
+        val key = InuConfig.TRANSLATE_DEEPL_KEY.value.trim()
+        val host = if (key.endsWith(":fx")) "https://api-free.deepl.com" else "https://api.deepl.com"
+        val body = JSONObject()
+            .put("text", JSONArray(texts.map { escapeXmlKeepingMarkers(it) }))
+            .put("target_lang", normalizeToLang(toLang))
+            .put("tag_handling", "xml")
+        val resp = httpJson("$host/v2/translate", "POST", body.toString(), "application/json",
+            mapOf("Authorization" to "DeepL-Auth-Key $key"))
+        val results = JSONObject(resp).getJSONArray("translations")
+        return List(results.length()) {
+            results.getJSONObject(it).getString("text").replace(Regex("<(inux[0-9]+)\\s*/>"), "<$1>")
+                .replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
+        }
+    }
+
     private fun escapeXmlKeepingMarkers(text: String): String {
         if (text.isEmpty()) return text
         val sb = StringBuilder(text.length + 16)
         var last = 0
         for (m in EntityKeeper.MARKER_PATTERN.findAll(text)) {
             appendXmlEscaped(sb, text, last, m.range.first)
-            sb.append(m.value)
+            if (m.value.startsWith("<inux")) sb.append(m.value.dropLast(1)).append("/>")
+            else sb.append(m.value)
             last = m.range.last + 1
         }
         appendXmlEscaped(sb, text, last, text.length)
@@ -417,16 +460,32 @@ object LlmProvider : TranslationProvider {
     override val id: Int = TranslationProviders.PROVIDER_LLM
     override val nameRes: Int = R.string.InuTranslateProviderLlm
 
-    override fun isConfigured(): Boolean = InuConfig.TRANSLATE_LLM_URL.value.trim().isNotEmpty()
+    fun profile() = AiProviderStore.get(InuConfig.TRANSLATE_AI_ID.value)?.takeIf { AiProviderStore.canChat(it.kind) }
+
+    override fun isConfigured(): Boolean = if (InuConfig.TRANSLATE_AI_ID.value.isEmpty()) {
+        InuConfig.TRANSLATE_LLM_URL.value.isNotBlank()
+    } else profile()?.let(AiProviderStore::isReady) == true
 
     override fun translate(text: String, toLang: String): String = translate(text, toLang, emptyList())
 
     override fun translate(text: String, toLang: String, context: List<String>): String {
-        val endpoint = AiComposeHelper.completionsUrl(InuConfig.TRANSLATE_LLM_URL.value.trim())
-        if (!AiComposeHelper.isEndpointSecure(endpoint)) throw IOException("plain HTTP is not allowed: ${AiComposeHelper.host(endpoint)}")
-        val key = InuConfig.TRANSLATE_LLM_KEY.value.trim()
-        val model = InuConfig.TRANSLATE_LLM_MODEL.value.trim().ifBlank { "gpt-4o-mini" }
-        val system = InuConfig.TRANSLATE_LLM_PROMPT.value.trim().ifBlank { DEFAULT_SYSTEM_PROMPT }
+        val profile = profile()
+        if (!isConfigured()) throw ProviderConfigException(LocaleController.getString(R.string.InuTranslateProviderNotConfigured))
+        val endpoint = AiComposeHelper.completionsUrl(profile?.let(AiProviderStore::baseUrl) ?: InuConfig.TRANSLATE_LLM_URL.value)
+        if (!AiComposeHelper.isEndpointSecure(endpoint)) throw ProviderConfigException(LocaleController.getString(R.string.InuAiEndpointUrl))
+        val key = (profile?.key ?: InuConfig.TRANSLATE_LLM_KEY.value).trim()
+        val model = AiComposeHelper.chatModel(endpoint, if (profile == null) InuConfig.TRANSLATE_LLM_MODEL.value
+            else InuConfig.TRANSLATE_AI_MODEL.value.ifBlank { profile.chatModel })
+        val style = when (InuConfig.TRANSLATE_STYLE.value) {
+            1 -> "Use natural, idiomatic language."
+            2 -> "Translate literally, preserving the original sentence structure."
+            3 -> "Use formal business language."
+            4 -> "Use conversational language and preserve slang."
+            5 -> "Use technical terminology and leave code intact."
+            6 -> InuConfig.TRANSLATE_LLM_PROMPT.value.trim()
+            else -> ""
+        }
+        val system = if (InuConfig.TRANSLATE_STYLE.value == 0) InuConfig.TRANSLATE_LLM_PROMPT.value.trim().ifBlank { DEFAULT_SYSTEM_PROMPT } else DEFAULT_SYSTEM_PROMPT + "\n" + style
         val langName = TranslateAlert2.languageName(toLang) ?: toLang
 
         // entiny: conversation context goes as separate user turn so model does not translate the context itself
@@ -450,7 +509,7 @@ object LlmProvider : TranslationProvider {
         val payload = JSONObject()
             .put("model", model)
             .put("messages", messages)
-            .put("temperature", InuConfig.TRANSLATE_LLM_TEMPERATURE.value.coerceIn(0f, 2f).toDouble())
+        AiProtocol.options(payload, endpoint, InuConfig.TRANSLATE_LLM_TEMPERATURE.value.coerceIn(0f, 2f), null, true)
 
         val headers = if (key.isNotEmpty()) mapOf("Authorization" to "Bearer $key") else emptyMap()
         val resp = httpJson(
@@ -460,14 +519,7 @@ object LlmProvider : TranslationProvider {
             contentType = "application/json",
             headers = headers,
         )
-        val content = JSONObject(resp)
-            .optJSONArray("choices")?.optJSONObject(0)
-            ?.optJSONObject("message")
-            ?.optString("content", "")
-            ?.trim()
-            .orEmpty()
-        if (content.isEmpty()) throw IOException("LLM returned empty content")
-        return content
+        return AiProtocol.answer(resp, true)
     }
 
     private val DEFAULT_SYSTEM_PROMPT = """
@@ -475,7 +527,7 @@ object LlmProvider : TranslationProvider {
 
         Rules:
         1. Output ONLY the translation. No explanations, no notes, no quotes.
-        2. Preserve markup tags such as <inu0>, <inu1> and their closing tags exactly as they appear.
+        2. Preserve markup tags such as <inue0>, <inue1> and their closing tags exactly as they appear.
         3. Tags like <inux0> stand for a url, @mention or hashtag. Reproduce them exactly, never translate or reword them, and keep each one exactly once.
         4. Preserve markdown formatting (bold, italic, strikethrough, inline code, code blocks, headings, lists, links) exactly as in the source.
         5. Preserve line breaks and code blocks.
@@ -489,7 +541,10 @@ object MicrosoftProvider : TranslationProvider {
 
     override fun isConfigured(): Boolean = InuConfig.TRANSLATE_MICROSOFT_KEY.value.trim().isNotEmpty()
 
-    override fun translate(text: String, toLang: String): String {
+    override val supportsBatch = true
+    override fun translate(text: String, toLang: String) = batch(listOf(text), toLang).single()
+
+    override fun batch(texts: List<String>, toLang: String): List<String> {
         val key = InuConfig.TRANSLATE_MICROSOFT_KEY.value.trim()
         val region = InuConfig.TRANSLATE_MICROSOFT_REGION.value.trim()
         val headers = mutableMapOf("Ocp-Apim-Subscription-Key" to key)
@@ -499,13 +554,12 @@ object MicrosoftProvider : TranslationProvider {
         val resp = httpJson(
             url,
             method = "POST",
-            body = JSONArray().put(JSONObject().put("Text", text)).toString(),
+            body = JSONArray(texts.map { JSONObject().put("Text", it) }).toString(),
             contentType = "application/json",
             headers = headers,
         )
-        val translations = JSONArray(resp).optJSONObject(0)?.optJSONArray("translations") ?: JSONArray()
-        if (translations.length() == 0) throw IOException("Microsoft Translator returned an empty result")
-        return translations.getJSONObject(0).optString("text", "")
+        val translations = JSONArray(resp)
+        return List(translations.length()) { translations.getJSONObject(it).getJSONArray("translations").getJSONObject(0).getString("text") }
     }
 
     private fun normalizeToLang(code: String): String = when (code.lowercase()) {
@@ -521,11 +575,9 @@ object MyMemoryProvider : TranslationProvider {
     override val id: Int = TranslationProviders.PROVIDER_MYMEMORY
     override val nameRes: Int = R.string.InuTranslateProviderMyMemory
 
-    private const val MAX_CHUNK_CHARS = 450
-
     override fun translate(text: String, toLang: String): String {
         val lang = normalizeToLang(toLang)
-        val chunks = if (text.length <= MAX_CHUNK_CHARS) listOf(text to "") else splitForProvider(text, MAX_CHUNK_CHARS)
+        val chunks = splitForProvider(text, 500, utf8 = true)
         val sb = StringBuilder(text.length + 32)
         var foreignSource = false
         for ((chunk, tail) in chunks) {
@@ -674,7 +726,7 @@ object BingProvider : TranslationProvider {
 
 // #if PLUGINS
 // entiny: blocks until the plugin answers, the engine calls providers off the main thread
-class PluginTranslationProvider(val key: String, private val name: String) : TranslationProvider {
+data class PluginTranslationProvider(val key: String, private val name: String) : TranslationProvider {
     override val id: Int = TranslationProviders.PROVIDER_PLUGIN
     override val pluginKey: String get() = key
     override val nameRes: Int = 0

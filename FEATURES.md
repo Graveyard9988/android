@@ -67,14 +67,14 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE023 | mask app name on the server | removed | changed only what this device showed (2026-11-29) |
 | FE024 | estimated registration date | removed | guessed registration date of users; reason not recorded (4a4956924) (2026-10-22) |
 | FE025 | compact deleted archive view | removed | broken, with its diff toggle (2026-10-20) |
-| FE185 | streamer mode | active | one switch that blocks screen capture of the app, its viewers, sheets and dialogs, hides notification senders and text, and hides phone numbers; it wins over screenshots anywhere. popup menus can still be captured. off by default - *idea from [tele](https://github.com/gettele/android)* |
+| FE185 | "streamer mode" | active | expandable group of privacy toggles for hiding your phone number, other users' phone numbers, phone numbers in chat titles, and notification content; does not force FLAG_SECURE or block screenshots. existing streamer mode users migrate to the individual toggles - *idea from [tele](https://github.com/gettele/android)* |
 
 ### unlocks & restrictions
 
 | id | feature | status | details |
 | --- | --- | --- | --- |
 | FE026 | device spoof | active | custom device name (or a random pick from 16 phone presets per launch), system and app version, hidden time zone and install source |
-| FE027 | screenshots anywhere | active | disable FLAG_SECURE in protected windows, secret chats, expiring media and protected stories. applies immediately, including in chat folders. streamer mode takes priority |
+| FE027 | screenshots anywhere | active | disable FLAG_SECURE in protected windows, secret chats, expiring media and protected stories. applies immediately, including in chat folders |
 | FE028 | protected chats | active | one switch: forward, copy, select text and save media from private channels and chats where telegram forbids it, including albums, with background bulk download |
 | FE029 | protected content | active | save any story or auto-save viewed ones, forward without the "Forwarded from" header, re-send saved view-once media |
 | FE030 | **quote protected posts** into another chat as a bold… | active | **quote protected posts** into another chat as a bold title and blockquote |
@@ -98,6 +98,11 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE043 | ai providers as cards | active | any number of gemini, openai, groq, openrouter, cloudflare or custom openai-compatible endpoints. choose which one serves chat and voice |
 | FE044 | ai by task | active | voice-to-text, AI editor and summaries each get their own provider and model. Editor and summary temperatures apply where supported |
 | FE045 | ai compose & tools | active | the stock ai editor (styles, translate, fix, emojis) on your own endpoint |
+| FE223 | offline translation | active | download and remove Google ML Kit language packs for on-device translation over Wi-Fi |
+| FE224 | chat translation controls | active | hold the translation bar to set incoming and outgoing languages, provider and translation on send for a chat |
+| FE225 | alternate translation | active | try another provider for a message or retry a failed send without changing the default |
+| FE226 | translation glossary | active | keep selected words or substitute preferred terms |
+| FE227 | translation providers | active | connect LibreTranslate or Google Cloud, select Google fallback services, test a provider and use a saved AI profile with a translation style |
 | FE046 | **voice transcription** | active | voice transcription via Groq Whisper, Gemini Flash, OpenAI Whisper or GPT transcription models, Cloudflare AI or a custom endpoint |
 | FE047 | insecure endpoints opt-in | active | plain-http providers (e.g. ollama on your lan) work behind an explicit toggle. secure by default |
 
@@ -122,7 +127,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE062 | profile swipe | active | disable swipe-up on profile to open the account menu, long press still works |
 | FE063 | floating pill bottom bar | active | the active tab stretches into a pill with icon and label in one row, the rest show icons only; replaces the material 3, ios and compact bar looks, off by default |
 | FE064 | system folders | active | administrator, bots, unread, groups and channels tabs in the folder bar, each switchable on this device |
-| FE065 | pill stack | active | interactive status pills in the chats search bar |
+| FE065 | pill stack | active | up to three swipeable stacks in the search bar or header, pinned and rotating pills, Telegram counters, live events, plugin pills and a custom .pill editor with templates and sharing |
 | FE066 | recent chats | active | preview the popup, side panel, full page or strip under folders and choose a history limit |
 | FE067 | material 3 music player | active | full-screen player with cover-based colors, wavy seek bar, queue, synced lyrics and mini player |
 | FE068 | online dots | active | hide the standard online indicator |
@@ -199,8 +204,8 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE197 | shadow ban | active | hide messages from selected users, bots and channels across groups, comments and notifications without blocking them on Telegram, straight from the message menu, profile menu or the Shadow ban list; off by default |
 | FE198 | remove media metadata | active | remove location, camera and date tags from outgoing JPEG, PNG, WebP, MP4 and MOV copies, including files. off by default - *inspired by [wwgtr](https://github.com/wwgtr/android/commit/60cca95a907ec16d29ea56f97459c3193e37a8bc)* |
 | FE221 | smart long captions | active | type up to 65,536 characters for photos and videos. after delivery, excess text is sent as replies to the corresponding media. off by default |
-| FE223 | proxy testing and selection | active | retest all or selected proxies, select by least use, round robin or lowest ping for test and connect and optional rotation. Custom HTTP(S) test targets apply to HTTP(S) and SOCKS5 proxies. Retry failed probes twice. Bulk deletion requires two failed native rounds at least a minute apart and a recent working connection check. |
-| FE224 | MTProto diagnostics | active | validate classic, DD and FakeTLS secrets on import. Proxy tools show protocol labels, timeouts and FakeTLS handshake failures. Inconclusive checks do not count toward bulk deletion. |
+| FE228 | proxy testing and selection | active | retest all or selected proxies, select by least use, round robin or lowest ping for test and connect and optional rotation. Custom HTTP(S) test targets apply to HTTP(S) and SOCKS5 proxies. Retry failed probes twice. Bulk deletion requires two failed native rounds at least a minute apart and a recent working connection check. |
+| FE229 | MTProto diagnostics | active | validate classic, DD and FakeTLS secrets on import. Proxy tools show protocol labels, timeouts and FakeTLS handshake failures. Inconclusive checks do not count toward bulk deletion. |
 | FE206 | proxy subscriptions | active | add HTTP(S) subscription URLs by domain, IPv4 or bracketed IPv6 with optional ports, case-sensitive path/query tokens and optional Basic credentials. Read feeds (plain text, base64, json or a PAC script; t.me/proxy and tg://proxy links, socks5://, http:// and https:// links) from Network and notifications, select, edit, delete, import and share individual or grouped links via text or QR images, refresh selected feeds manually or schedule all feeds every N hours, days or weeks or daily at a local time (background delivery subject to Android scheduling), merge or replace mode, keep or remove the proxies when a subscription is deleted, last update time in the list, overdue interval refreshes run soon after auto refresh is switched on, off by default; adapted from mei-mei |
 | FE207 | http and https proxies | active | add HTTP and HTTPS proxy types (optional user and password, including direct link paste) next to SOCKS5, MTProto and web proxies, reached through a local SOCKS5 bridge with random credentials; shareable as http(s):// links; import socks5://, http:// and https:// links and the servers named in a PAC script from subscriptions; PAC rules are not evaluated |
 | FE222 | chat calendar | active | choose a local calendar for chat dates in Interface, with today’s date shown beside each option. defaults to Telegram dates |
@@ -602,6 +607,11 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E014 | enable-premium-purchase | active | enable Premium purchase via invoice and PremiumBot |  |
 | E015 | save-deleted-all-chats | merged | save deleted messages in non-channel chats | split into focused patches (2026-08-15, bc450df86) |
 | E016 | ai-compose | active | client-side AI compose with custom endpoints |  |
+| E561 | auto-rewrite | active | show auto-rewrite on classic send buttons and let users turn it off in the chat after a failed rewrite | |
+| E562 | account-queue | active | separate translation requests, cancellations and language choices by account and chat | |
+| E563 | outgoing-routing | active | coordinate translation on send with auto-rewrite and cancel obsolete sends | |
+| E564 | chat-controls | active | open per-chat settings from the translation bar and show the effective service | |
+| E565 | offline-models | merged | enable local language models for offline translation, merged into build-configuration (2026-12-16) | |
 | E017 | bypass-noforwards | merged | allow forwarding from content-protected chats | into protected content and screenshot patches (2026-08-19, 34e433191) |
 | E018 | abi-toggle | merged | add ABI filter toggle driven by ABI_FILTERS env var | squashed into a bigger patch (2026-08-16, 773f2e065) |
 | E019 | unlock-chat-translation | merged | allow translating whole chats without premium | squashed into a bigger patch (2026-08-17, f08e67d30) |
@@ -634,7 +644,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E046 | webrtc-audio-fix | merged | fix WebRTC audio track initialization | 100% of its code is still found (2026-10-06, e0973c903) |
 | E047 | local-premium | active | unlock local premium features and client restrictions |  |
 | E048 | allow-screenshots-and-copy | merged | allow screenshots and copying in protected chats | into protected content and screenshot patches (2026-08-19, 34e433191) |
-| E049 | build-configuration | active | entinyGram build configuration with direct CommonMark table and strikethrough extensions |  |
+| E049 | build-configuration | active | entinyGram build configuration with direct CommonMark table and strikethrough extensions and ML Kit translation |  |
 | E050 | profile-actionbar-lifecycle | active | fix profile crashes and shared media scroll |  |
 | E051 | hidden-star-gifts | removed | add hidden star gifts support in gifts catalog | the feature was broken (2026-09-16, bf8022c99) |
 | E052 | chat-activity-layout-crash | active | prevent ChatActivity layout inconsistency crash in debug builds |  |
@@ -1077,7 +1087,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E489 | private-channel-preview | active | open a private channel from its invite link for reading and leave it on close |  |
 | E490 | chat-preview-sheet | removed | optional bottom sheet chat preview on avatar long-press that sends no read, listened or watched receipts | removed with FE183 (2026-12-13) |
 | E491 | calculator | active | compute messages that start with = on the device before sending |  |
-| E492 | streamer-mode | active | streamer mode: secure windows, hidden notification content and phone numbers |  |
+| E492 | streamer-mode | active | split streamer mode into phone and notification hiding without forcing FLAG_SECURE |  |
 | E493 | merge-messages | active | append typed text to your own last message by editing it, with a send as new message entry |  |
 | E494 | skip-kept-history-rows | merged | do not delete already kept messages again when channel history is refreshed | squashed into `archive/save-deleted-messages` (2026-12-16) |
 | E495 | min-sdk-23 | active | set the app and native minimum to Android 6 and enable core library desugaring |  |
@@ -1129,11 +1139,11 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E558 | smart-long-captions | active | extend the chat gallery caption editor and reply with overflow after the server confirms delivery | |
 | E559 | ghost-account-state | active | isolate temporary read and schedule state by account and wait for successful sends before marking chats read | |
 | E541 | http-proxy-types | active | add HTTP and HTTPS proxy types to the proxy settings, list and connection setup via a local SOCKS5 bridge |  |
-| E561 | proxy-list-tools | active | restore selected FE152 list, file, save and link actions without rotation or clipboard import | adapted from E441 and E530 |
-| E562 | proxy-selection | active | retest a selection and apply the chosen policy during proxy rotation | |
-| E563 | mtproto-diagnostics | active | report native proxy check errors and wait for complete FakeTLS record headers | |
-| E564 | proxy-credential-paste | active | paste HTTP(S) and SOCKS proxy URLs without decoding credentials twice | |
-| E565 | subscription-job | active | refresh subscriptions in the background when automatic updates are enabled | |
+| E566 | proxy-list-tools | active | restore selected FE152 list, file, save and link actions without rotation or clipboard import | adapted from E441 and E530 |
+| E567 | proxy-selection | active | retest a selection and apply the chosen policy during proxy rotation | |
+| E568 | mtproto-diagnostics | active | report native proxy check errors and wait for complete FakeTLS record headers | |
+| E569 | proxy-credential-paste | active | paste HTTP(S) and SOCKS proxy URLs without decoding credentials twice | |
+| E570 | subscription-job | active | refresh subscriptions in the background when automatic updates are enabled | |
 | E560 | chat-calendar | active | format chat date labels with the selected ICU calendar | |
 | E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
 | E539 | sender-avatar-preview | active | draw a small sender avatar before the last message preview in group chat rows | |

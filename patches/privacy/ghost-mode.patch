@@ -169,7 +169,7 @@ index ce5a32792a..dafd65140d 100644
                              onComplete.run(finalResponse, finalError);
                          } else if (onCompleteTimestamp != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index a1c7cf4286..d8ef49498f 100644
+index 48ca6894a8..a252fd1b0d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -49892,7 +49892,7 @@ public class ChatActivity extends BaseFragment implements
@@ -203,10 +203,10 @@ index 65d0b64293..7bab96992f 100644
              Integer mask = (Integer) args[0];
              updateVisibleRows(mask);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index d70020e2f3..49fe5c8ba4 100644
+index f0e2097da6..991958bb5a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -12780,7 +12780,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12782,7 +12782,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      if (userInfo != null && userInfo.stars_rating != null && userInfo.stars_rating.stars < 0) {
                          newString2 = getString(R.string.StarRatingLevelNegative).toLowerCase(Locale.ROOT);
                      } else {

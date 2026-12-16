@@ -251,6 +251,7 @@ object InuHooks {
     @JvmStatic
     fun init(context: Context) {
         FontHelper.init(context)
+        if (InuConfig.PILL_STACK_GHOST_UNTIL.value != 0L) desu.inugram.helpers.pillstack.PillTimers.restoreGhost()
         syncDoubleTapDelay()
         if (InuConfig.ANIMATION_SPEED.value != 1f) syncAnimationSpeed()
         syncChatInputRowHeight()
@@ -417,6 +418,7 @@ object InuHooks {
     @JvmStatic
     fun onResume(launchActivity: LaunchActivity) {
         SplashScreenHelper.sync(launchActivity)
+        if (InuConfig.PILL_STACK_GHOST_UNTIL.value != 0L) desu.inugram.helpers.pillstack.PillTimers.restoreGhost()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             MonetHelper.refreshMonetThemeIfChanged()
         }
@@ -436,7 +438,7 @@ object InuHooks {
     @JvmStatic
     fun onFragmentResume(fragment: BaseFragment) {
         LinkedChatsHelper.onFragmentResume(fragment)
-        if (InuConfig.ALLOW_SCREENSHOTS.value && !InuConfig.STREAMER_MODE.value) {
+        if (InuConfig.ALLOW_SCREENSHOTS.value) {
             val window = fragment.parentActivity?.window
             if (window != null && window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0) {
                 FlagSecureReason.inu_update(window)

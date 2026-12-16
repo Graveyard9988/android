@@ -72,9 +72,10 @@ object SharePicker {
         })
     }
 
-    private fun openChat(from: BaseFragment, did: Long, replace: Boolean) {
+    internal fun openChat(from: BaseFragment, did: Long, replace: Boolean, messageId: Int = 0) {
         val args = Bundle().apply {
-            putBoolean("scrollToTopOnResume", true)
+            if (messageId > 0) putInt("message_id", messageId)
+            else putBoolean("scrollToTopOnResume", true)
             when {
                 DialogObject.isEncryptedDialog(did) -> putInt("enc_id", DialogObject.getEncryptedChatId(did))
                 DialogObject.isUserDialog(did) -> putLong("user_id", did)

@@ -2,6 +2,7 @@ package desu.inugram.helpers.plugins.market
 
 import desu.inugram.helpers.plugins.PluginImportHelper
 import desu.inugram.ui.settings.installRepoPost
+import desu.inugram.helpers.pillstack.PillTransfers
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
@@ -27,14 +28,18 @@ private fun downloadOfficial(fragment: BaseFragment, file: MarketFile) {
         setOnCancelListener { cancelled = true }
         showDelayed(300)
     }
+    val account = fragment.currentAccount
+    val transfer = Any()
+    PillTransfers.update(transfer, 0, account)
     Utilities.externalNetworkQueue.postRunnable {
         val result = runCatching {
-            val bytes = MarketCatalog.download(file.url, MAX_BYTES)
+            val bytes = MarketCatalog.download(file.url, MAX_BYTES) { PillTransfers.update(transfer, it, account) }
             // entiny: a bundle is only handed to the installer when the catalog states its sha256 and it matches
             check(file.sha256.isNotEmpty() && MarketCatalog.sha256(bytes).equals(file.sha256, ignoreCase = true)) { "sha256 missing or differs" }
             bytes.toString(Charsets.UTF_8)
         }
         AndroidUtilities.runOnUIThread {
+            PillTransfers.update(transfer, null)
             progress.dismiss()
             if (cancelled) return@runOnUIThread
             val source = result.getOrNull()

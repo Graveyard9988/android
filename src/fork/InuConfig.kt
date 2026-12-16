@@ -61,6 +61,14 @@ object InuConfig {
             val hidden = old[NAVIGATION_DRAWER.key] == true && old["drawer_keep_options_menu"] != true
             prefs.edit { putBoolean(HIDE_DIALOGS_MENU.key, hidden).remove("drawer_keep_options_menu") }
         }
+        if (prefs.all["streamer_mode"] == true) {
+            prefs.edit {
+                putBoolean(HIDE_MY_PHONE_NUMBER.key, true)
+                putBoolean(HIDE_OTHER_PHONE_NUMBERS.key, true)
+                putBoolean(HIDE_NOTIFICATION_CONTENT.key, true)
+                remove("streamer_mode")
+            }
+        }
         ConfigSanitizer.loadAll(prefs, _items)
         migrateDialogsFab()
         migrateCenterTitleDialogs()
@@ -783,6 +791,8 @@ object InuConfig {
     @JvmField val DISABLE_CHAT_TITLE_PHONE = flag("disable_chat_title_phone")
     @JvmField val SEARCH_FROM_GLOBAL = flag("search_from_global")
     @JvmField val HIDE_MY_PHONE_NUMBER = flag("hide_my_phone_number")
+    @JvmField val HIDE_OTHER_PHONE_NUMBERS = flag("hide_other_phone_numbers")
+    @JvmField val HIDE_NOTIFICATION_CONTENT = flag("hide_notification_content")
     @JvmField val HIDE_SYSTEM_ACCOUNT = flag("hide_system_account")
     @JvmField val NO_JOINED_NOTIFICATIONS = flag("no_joined_notifications")
     @JvmField val CHAT_PREVIEW_BUTTONS = flag("chat_preview_buttons")
@@ -1086,6 +1096,7 @@ object InuConfig {
     @JvmField val INPUT_TRANSLATE_LANGUAGE = strFlag("input_translate_language", "")
     @JvmField val TRANSLATE_IN_SEND_PREVIEW = flag("translate_in_send_preview")
     @JvmField val TRANSLATE_PROVIDER = intFlag("translate_provider", 0)
+    val TRANSLATE_FALLBACK_EXCLUDED = strSetFlag("translate_fallback_excluded")
     @JvmField val TRANSLATE_AUTO_FALLBACK = flag("translate_auto_fallback")
     @JvmField val TRANSLATE_NEW_GOOGLE = flag("translate_new_google")
 
@@ -1095,6 +1106,14 @@ object InuConfig {
     @JvmField val TRANSLATE_DEEPL_KEY = strFlag("translate_deepl_key", "", exportable = false)
     @JvmField val TRANSLATE_MICROSOFT_KEY = strFlag("translate_microsoft_key", "", exportable = false)
     @JvmField val TRANSLATE_MICROSOFT_REGION = strFlag("translate_microsoft_region", "", exportable = false)
+    @JvmField val TRANSLATE_CHAT_CONTROLS = flag("translate_chat_controls")
+    @JvmField val TRANSLATE_GLOSSARY = strFlag("translate_glossary", "", exportable = false)
+    @JvmField val TRANSLATE_LIBRE_URL = strFlag("translate_libre_url", "", exportable = false)
+    @JvmField val TRANSLATE_LIBRE_KEY = strFlag("translate_libre_key", "", exportable = false)
+    @JvmField val TRANSLATE_CLOUD_KEY = strFlag("translate_cloud_key", "", exportable = false)
+    @JvmField val TRANSLATE_AI_ID = strFlag("translate_ai_id", "")
+    @JvmField val TRANSLATE_AI_MODEL = strFlag("translate_ai_model", "")
+    @JvmField val TRANSLATE_STYLE = intFlag("translate_style", 0)
     @JvmField val TRANSLATE_LLM_URL = strFlag("translate_llm_url", "", exportable = false)
     @JvmField val TRANSLATE_LLM_KEY = strFlag("translate_llm_key", "", exportable = false)
     @JvmField val TRANSLATE_LLM_MODEL = strFlag("translate_llm_model", "")
@@ -1132,7 +1151,6 @@ object InuConfig {
     @JvmField val SEND_VIDEO_2K = flag("send_video_2k")
     @JvmField val PREVIEW_PRIVATE_CHANNELS = flag("preview_private_channels")
     @JvmField val CALCULATOR = flag("calculator")
-    @JvmField val STREAMER_MODE = flag("streamer_mode")
     @JvmField val MERGE_MESSAGES = flag("merge_messages")
     @JvmField val MESSAGE_SHOT = flag("message_shot")
     @JvmField val FASTER_UPLOADS = flag("faster_uploads")
@@ -1247,6 +1265,17 @@ object InuConfig {
     @JvmField val PILL_STACK_ENABLED = flag("pill_stack_enabled")
     @JvmField val PILL_STACK_VISIBLE_COUNT = intFlag("pill_stack_visible_count", 1)
     @JvmField val PILL_STACK_INFINITE_SCROLL = flag("pill_stack_infinite_scroll")
+    @JvmField val PILL_STACK_SLOTS = strFlag("pill_stack_slots")
+    @JvmField val PILL_STACK_PINNED = strFlag("pill_stack_pinned")
+    @JvmField val PILL_STACK_ROTATE = intFlag("pill_stack_rotate")
+    @JvmField val PILL_STACK_COMPACT = intFlag("pill_stack_compact")
+    @JvmField val PILL_STACK_OVERVIEW = flag("pill_stack_overview")
+    @JvmField val PILL_STACK_LIVE = intFlag("pill_stack_live")
+    @JvmField val PILL_STACK_TIMER = longFlag("pill_stack_timer", 0L, exportable = false)
+    @JvmField val PILL_STACK_GHOST_UNTIL = longFlag("pill_stack_ghost_until", 0L, exportable = false)
+    @JvmField val PILL_STACK_CUSTOM = strFlag("pill_stack_custom", exportable = false)
+    @JvmField val PILL_STACK_SECRETS = strFlag("pill_stack_secrets", exportable = false)
+    @JvmField val PILL_STACK_PLUGINS = strFlag("pill_stack_plugins", exportable = false)
     @JvmField val PILL_STACK_ACTIVE_PILLS = strFlag("pill_stack_active_pills", "")
     @JvmField val PILL_STACK_HIDDEN_PILLS = strFlag("pill_stack_hidden_pills", "")
     @JvmField val PILL_STACK_LAYOUT = PillStackMenuConfig("pill_stack_layout")

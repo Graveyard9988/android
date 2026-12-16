@@ -2,6 +2,8 @@ package desu.inugram.helpers.pillstack
 
 import android.content.Context
 import desu.inugram.helpers.pillstack.pills.BasePill
+import desu.inugram.helpers.pillstack.custom.CustomPills
+import org.telegram.messenger.LocaleController
 import desu.inugram.helpers.pillstack.pills.BatteryPill
 import desu.inugram.helpers.pillstack.pills.CachePill
 import desu.inugram.helpers.pillstack.pills.ClockPill
@@ -62,5 +64,13 @@ object PillRegistry {
 
     fun getIconRes(id: Int): Int? = registry[id]?.iconRes
 
-    fun activePillIds(): List<Int> = PillStackLayout.getActivePills()
+    fun available(id: Int) = id in registry
+
+    fun title(id: Int): String? {
+        PillType.entries.firstOrNull { it.id == id }?.let { return LocaleController.getString(it.labelRes) }
+        RateInstances.get(id)?.let { return RateInstances.getLabel(it).toString() }
+        return CustomPills.get(id)?.name ?: PluginPills.title(id)
+    }
+
+    fun activePillIds(): List<Int> = PillStackLayout.getActivePills().filter(::available)
 }

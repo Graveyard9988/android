@@ -1,5 +1,6 @@
 package desu.inugram.ui.settings
 
+import desu.inugram.helpers.translate.engine.GoogleWebProvider
 import android.text.InputType
 import android.view.View
 import desu.inugram.InuConfig
@@ -12,7 +13,13 @@ import desu.inugram.ui.showInputDialog
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.R
-import org.telegram.messenger.UserConfig
+import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.LocaleController.getString
+import org.telegram.ui.ActionBar.AlertDialog
+import desu.inugram.helpers.translate.TranslateHelper
+import desu.inugram.helpers.translate.engine.DeepLProvider
+import desu.inugram.helpers.translate.engine.LibreProvider
+import desu.inugram.helpers.translate.engine.LlmProvider
 import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
@@ -26,7 +33,7 @@ class TranslateProviderSettingsActivity : SettingsPageActivity() {
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuTranslateProviderSection)))
         items.add(UItem.asRadio(PROVIDER_BASE + TranslationProviders.PROVIDER_TELEGRAM, LocaleController.getString(R.string.InuTranslateProviderTelegram)).also { it.checked = provider == TranslationProviders.PROVIDER_TELEGRAM })
         for (p in TranslationProviders.all) {
-            val name = if (p.isConfigured()) p.displayName() else TranslationProviders.missingConfiguration(p)
+            val name = if (p.isConfigured() || p.id == TranslationProviders.PROVIDER_LOCAL) p.displayName() else TranslationProviders.missingConfiguration(p)
             items.add(UItem.asRadio(PROVIDER_BASE + p.id, name).also { it.checked = provider == p.id })
         }
         // entiny: providers that plugins registered, picked the same way
@@ -38,19 +45,41 @@ class TranslateProviderSettingsActivity : SettingsPageActivity() {
         }
         items.add(UItem.asShadow(LocaleController.getString(R.string.InuTranslateProviderInfo)))
 
+        val active = EntinyTranslate.provider(currentAccount, 0L)
+        if (active != null) {
+            items.add(UItem.asButton(TEST, getString(if (testing) R.string.Loading else R.string.InuTranslateTest), active.displayName()))
+            items.add(UItem.asShadow(null))
+        }
         when (provider) {
+            TranslationProviders.PROVIDER_CLOUD -> fieldRow(items, cloudKey)
+            TranslationProviders.PROVIDER_LIBRE -> {
+                fieldRow(items, libreUrl)
+                fieldRow(items, libreKey)
+            }
+            TranslationProviders.PROVIDER_LOCAL -> items.add(UItem.asButton(OFFLINE, getString(R.string.InuTranslateOffline)))
             TranslationProviders.PROVIDER_DEEPL -> {
                 fieldRow(items, deeplKey)
                 items.add(UItem.asShadow(null))
             }
 
             TranslationProviders.PROVIDER_LLM -> {
-                fieldRow(items, llmUrl)
-                items.add(UItem.asButton(BUTTON_DETECT_LLM, LocaleController.getString(R.string.InuAiProviderDetect)))
-                fieldRow(items, llmKey)
-                fieldRow(items, llmModel)
-                items.add(UItem.asButton(BUTTON_PICK_MODEL, LocaleController.getString(R.string.InuAiModelPickerTitle)))
-                fieldRow(items, llmPrompt)
+                val profile = LlmProvider.profile()
+                val custom = InuConfig.TRANSLATE_AI_ID.value.isEmpty()
+                items.add(UItem.asButton(PROFILE, getString(R.string.InuAiFeatureProvider),
+                    if (custom) getString(R.string.Default) else profile?.name ?: getString(R.string.InuAiProviderNotSet)))
+                if (custom) {
+                    fieldRow(items, llmUrl)
+                    items.add(UItem.asButton(BUTTON_DETECT_LLM, getString(R.string.InuAiProviderDetect)))
+                    fieldRow(items, llmKey)
+                    fieldRow(items, llmModel)
+                } else {
+                    items.add(UItem.asButton(PROFILE_MODEL, getString(R.string.InuTranslateLlmModel),
+                        AiFeatureSupport.modelLabel(InuConfig.TRANSLATE_AI_MODEL.value, profile, false)))
+                }
+                items.add(UItem.asButton(BUTTON_PICK_MODEL, getString(R.string.InuAiModelPickerTitle)))
+                val style = InuConfig.TRANSLATE_STYLE.value.coerceIn(styles.indices)
+                items.add(UItem.asButton(STYLE, getString(R.string.InuTranslateStyle), getString(styles[style])))
+                if (style == 6 || style == 0) fieldRow(items, llmPrompt)
                 items.add(UItem.asShadow(null))
 
                 // entiny: keep slider instances as fields so rebuilding items does not reset thumb mid-drag
@@ -77,7 +106,10 @@ class TranslateProviderSettingsActivity : SettingsPageActivity() {
                     step = 0.05f,
                     title = LocaleController.getString(R.string.InuTranslateLlmTemperature),
                     format = { String.format(java.util.Locale.US, "%.2f", it) },
-                    onChanged = { InuConfig.TRANSLATE_LLM_TEMPERATURE.value = it },
+                    onChanged = {
+                        InuConfig.TRANSLATE_LLM_TEMPERATURE.value = it
+                        EntinyTranslate.onProviderChanged()
+                    },
                 )
                 items.add(UItem.asCustom(temperatureSlider))
                 items.add(UItem.asShadow(LocaleController.getString(R.string.InuTranslateLlmTemperatureInfo)))
@@ -94,6 +126,14 @@ class TranslateProviderSettingsActivity : SettingsPageActivity() {
     private var contextSlider: SliderCell? = null
     private var temperatureSlider: SliderCell? = null
 
+    private val TEST = InuUtils.generateId()
+    private val PROFILE = InuUtils.generateId()
+    private val PROFILE_MODEL = InuUtils.generateId()
+    private val STYLE = InuUtils.generateId()
+    private val OFFLINE = InuUtils.generateId()
+    private var testing = false
+    private val styles = intArrayOf(R.string.Default, R.string.InuTranslateNatural, R.string.InuTranslateLiteral,
+        R.string.InuTranslateBusiness, R.string.InuTranslateCasual, R.string.InuTranslateTechnical, R.string.InuTranslateCustom)
     private val BUTTON_DETECT_LLM = InuUtils.generateId()
     private val BUTTON_PICK_MODEL = InuUtils.generateId()
 
@@ -116,7 +156,11 @@ class TranslateProviderSettingsActivity : SettingsPageActivity() {
     private val llmPrompt = Field(R.string.InuTranslateLlmPrompt, InuConfig.TRANSLATE_LLM_PROMPT, R.drawable.entiny_message_design, multiline = true)
     private val microsoftKey = Field(R.string.InuTranslateMicrosoftApiKey, InuConfig.TRANSLATE_MICROSOFT_KEY, R.drawable.msg_secret, secret = true, inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
     private val microsoftRegion = Field(R.string.InuTranslateMicrosoftRegion, InuConfig.TRANSLATE_MICROSOFT_REGION, R.drawable.entiny_globe)
-    private val fields = listOf(deeplKey, llmUrl, llmKey, llmModel, llmPrompt, microsoftKey, microsoftRegion)
+    private val cloudKey = deeplKey.copyFor(InuConfig.TRANSLATE_CLOUD_KEY)
+    private val libreKey = deeplKey.copyFor(InuConfig.TRANSLATE_LIBRE_KEY)
+    private val libreUrl = Field(R.string.InuAiEndpointUrl, InuConfig.TRANSLATE_LIBRE_URL, R.drawable.entiny_globe, inputType = llmUrl.inputType)
+    private fun Field.copyFor(item: InuConfig.StringItem) = Field(R.string.InuAiApiKeyHint, item, icon, true, inputType)
+    private val fields = listOf(cloudKey, libreKey, libreUrl, deeplKey, llmUrl, llmKey, llmModel, llmPrompt, microsoftKey, microsoftRegion)
 
     private fun fieldRow(items: ArrayList<UItem>, field: Field) {
         val value = field.config.value
@@ -138,12 +182,41 @@ class TranslateProviderSettingsActivity : SettingsPageActivity() {
             multiline = field.multiline,
         ) { input ->
             field.config.value = input.trim()
+            EntinyTranslate.onProviderChanged()
             listView?.adapter?.update(true)
             true
         }
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
+        when (item.id) {
+            TEST -> return checkConnection()
+            OFFLINE -> {
+                presentFragment(OfflineLanguagesActivity())
+                return
+            }
+            PROFILE -> return AiFeatureSupport.pickProvider(this, false, InuConfig.TRANSLATE_AI_ID.value) {
+                if (it != InuConfig.TRANSLATE_AI_ID.value) InuConfig.TRANSLATE_AI_MODEL.value = ""
+                InuConfig.TRANSLATE_AI_ID.value = it
+                EntinyTranslate.onProviderChanged()
+                listView.adapter.update(true)
+            }
+            PROFILE_MODEL -> {
+                editField(Field(R.string.InuTranslateLlmModel, InuConfig.TRANSLATE_AI_MODEL, R.drawable.entiny_sparkles))
+                return
+            }
+            STYLE -> {
+                showDialog(RadioDialogBuilder(view.context, resourceProvider)
+                    .setTitle(getString(R.string.InuTranslateStyle))
+                    .setItems(Array<CharSequence>(styles.size) { getString(styles[it]) }, InuConfig.TRANSLATE_STYLE.value.coerceIn(styles.indices)) { dialog, which ->
+                        dialog.dismiss()
+                        InuConfig.TRANSLATE_STYLE.value = which
+                        EntinyTranslate.onProviderChanged()
+                        listView.adapter.update(true)
+                    }.create())
+                return
+            }
+        }
         fields.firstOrNull { it.id == item.id }?.let {
             editField(it)
             return
@@ -153,10 +226,15 @@ class TranslateProviderSettingsActivity : SettingsPageActivity() {
             return
         }
         if (item.id == BUTTON_PICK_MODEL) {
-            pickLlmModel()
+            if (InuConfig.TRANSLATE_AI_ID.value.isEmpty()) pickLlmModel()
+            else AiFeatureSupport.pickModel(this, LlmProvider.profile(), false, InuConfig.TRANSLATE_AI_MODEL.value) {
+                InuConfig.TRANSLATE_AI_MODEL.value = it
+                EntinyTranslate.onProviderChanged()
+                listView.adapter.update(true)
+            }
             return
         }
-        if (item.id in PROVIDER_BASE..(PROVIDER_BASE + 10)) {
+        if (item.id == PROVIDER_BASE || TranslationProviders.all.any { item.id == PROVIDER_BASE + it.id }) {
             val newProvider = item.id - PROVIDER_BASE
             // entiny: a built-in provider hands Telegram's own translation requests back to the app's engine
             InuConfig.TRANSLATION_PROVIDER.value = ""
@@ -180,6 +258,42 @@ class TranslateProviderSettingsActivity : SettingsPageActivity() {
         }
     }
 
+    private fun checkConnection() {
+        if (testing) return
+        val provider = EntinyTranslate.provider(currentAccount, 0L) ?: return
+        val target = TranslateHelper.currentTargetLanguage().ifBlank { "en" }
+        val sample = if (target.startsWith("en")) "Bonjour tout le monde" else "Hello, world!"
+        testing = true
+        listView.adapter.update(true)
+        desu.inugram.helpers.ai.AiProtocol.worker.execute {
+            val start = android.os.SystemClock.elapsedRealtime()
+            val result = runCatching {
+                if (!provider.isConfigured()) error(getString(R.string.InuTranslateProviderNotConfigured))
+                val text = if (provider === GoogleWebProvider) GoogleWebProvider.probe(sample, target) else provider.translate(sample, target)
+                if (text.isBlank()) error(getString(R.string.TranslationFailedAlert1))
+                val elapsed = android.os.SystemClock.elapsedRealtime() - start
+                buildString {
+                    append(text).append(" · ").append(elapsed).append(" ms")
+                    if (provider === DeepLProvider) runCatching { DeepLProvider.remaining() }.getOrNull()?.let {
+                        append("\n").append(LocaleController.formatString(R.string.InuTranslateRemaining, it.toString()))
+                    }
+                    if (provider === LibreProvider) runCatching { LibreProvider.languages() }.getOrNull()?.let {
+                        append("\n").append(it.joinToString(", "))
+                    }
+                }
+            }
+            AndroidUtilities.runOnUIThread {
+                testing = false
+                val host = parentActivity ?: return@runOnUIThread
+                listView?.adapter?.update(true)
+                if (EntinyTranslate.provider(currentAccount, 0L)?.id != provider.id) return@runOnUIThread
+                showDialog(AlertDialog.Builder(host, resourceProvider).setTitle(provider.displayName())
+                    .setMessage(result.getOrElse { it.localizedMessage ?: getString(R.string.UnknownError) })
+                    .setPositiveButton(getString(R.string.OK), null).create())
+            }
+        }
+    }
+
     private fun detectLlmEndpoint() {
         val url = InuConfig.TRANSLATE_LLM_URL.value.trim()
         val key = InuConfig.TRANSLATE_LLM_KEY.value.trim()
@@ -192,6 +306,7 @@ class TranslateProviderSettingsActivity : SettingsPageActivity() {
                 InuConfig.TRANSLATE_LLM_KEY.value.trim() != key) return@detectEndpoint
             result.onSuccess { base ->
                 InuConfig.TRANSLATE_LLM_URL.value = base
+                EntinyTranslate.onProviderChanged()
                 listView?.adapter?.update(true)
                 BulletinFactory.of(this).createSimpleBulletin(R.raw.info, LocaleController.formatString(R.string.InuAiProviderDetected, base)).show()
             }.onFailure {
@@ -221,6 +336,7 @@ class TranslateProviderSettingsActivity : SettingsPageActivity() {
             builder.setTitle(LocaleController.getString(R.string.InuAiModelPickerTitle))
             builder.setItems(models.toTypedArray()) { _, which ->
                 InuConfig.TRANSLATE_LLM_MODEL.value = models[which]
+                EntinyTranslate.onProviderChanged()
                 listView?.adapter?.update(true)
             }
             builder.show()
@@ -229,7 +345,7 @@ class TranslateProviderSettingsActivity : SettingsPageActivity() {
 
     // entiny: enable stock translate buttons automatically so configured provider is immediately accessible
     private fun unlockStockTranslateButton() {
-        val controller = MessagesController.getInstance(UserConfig.selectedAccount).translateController
+        val controller = MessagesController.getInstance(currentAccount).translateController
         if (!controller.isContextTranslateEnabled) controller.setContextTranslateEnabled(true)
         if (!controller.isChatTranslateEnabled) controller.setChatTranslateEnabled(true)
     }

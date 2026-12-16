@@ -27,6 +27,8 @@ import org.telegram.ui.Components.TranslateAlert3
 import desu.inugram.InuConfig
 import desu.inugram.helpers.theme.NonIslandHelper
 import desu.inugram.helpers.translate.TranslateHelper
+import desu.inugram.helpers.translate.TranslationMenu
+import desu.inugram.helpers.translate.TranslationPreferences
 import desu.inugram.helpers.translate.engine.EntinyTranslate
 
 object ChatInputMenuHelper {
@@ -138,13 +140,16 @@ object ChatInputMenuHelper {
         }
     }
 
+    private fun outgoingLanguage(enterView: ChatActivityEnterView) =
+        (enterView.parentFragment?.let { TranslationPreferences.outgoing(it.currentAccount, it.dialogId) } ?: TranslateHelper.outgoingTargetLanguage()).ifEmpty {
+            TranslateAlert2.getToLanguage().orEmpty().ifEmpty { "en" }
+        }
+
     @JvmStatic
     fun addPreviewTranslateItem(enterView: ChatActivityEnterView, options: ItemOptions) {
         if (!InuConfig.TRANSLATE_IN_SEND_PREVIEW.value) return
         if (TextUtils.isEmpty(enterView.fieldText)) return
-        val toLang = TranslateHelper.outgoingTargetLanguage().ifEmpty {
-            TranslateAlert2.getToLanguage().orEmpty().ifEmpty { "en" }
-        }
+        val toLang = outgoingLanguage(enterView)
         options.add(R.drawable.msg_translate, LocaleController.getString(R.string.TranslateMessage)) {
             translateText(enterView, toLang)
         }
@@ -168,14 +173,17 @@ object ChatInputMenuHelper {
             }
         }
 
-        val toLang = TranslateHelper.outgoingTargetLanguage().ifEmpty {
-            TranslateAlert2.getToLanguage().orEmpty().ifEmpty { "en" }
-        }
+        val toLang = outgoingLanguage(enterView)
         val transTitle = "${LocaleController.getString(R.string.TranslateMessage)} (${toLang.uppercase()})"
         options.add(R.drawable.msg_translate, transTitle) {
             translateText(enterView, toLang)
         }
 
+        if (activity != null && !activity.isSecretChat && InuConfig.TRANSLATE_CHAT_CONTROLS.value) {
+            options.add(R.drawable.entiny_translator, LocaleController.getString(R.string.InuTranslateChatControls)) {
+                TranslationMenu.open(activity)
+            }
+        }
         options.add(R.drawable.msg_edit, LocaleController.getString(R.string.InuReplaceText)) {
             showReplaceDialog(enterView)
         }
@@ -201,21 +209,22 @@ object ChatInputMenuHelper {
 
         val fragment = enterView.parentFragment
         val account = fragment?.currentAccount ?: org.telegram.messenger.UserConfig.selectedAccount
+        val dialog = fragment?.dialogId ?: 0L
+        val original = editText.text.toString()
         val alert = TranslateAlert3(enterView.context, fragment?.resourceProvider)
             .setToLanguage(toLang)
             .setText(textToTranslate)
             .setOnUse { translated ->
+                if (enterView.parentFragment !== fragment || editText.text.toString() != original || (fragment?.dialogId ?: 0L) != dialog) return@setOnUse
                 if (hasSelection) {
                     editText.text.replace(selStart, selEnd, translated)
                 } else {
-                    enterView.setFieldText(translated.toString())
+                    enterView.setFieldText(translated)
                 }
             }
-        if (EntinyTranslate.isActive(account)) {
+        if (EntinyTranslate.isActive(account, dialog)) {
             alert.setTranslationRequest { targetLanguage, result ->
-                if (!EntinyTranslate.handleDraft(textToTranslate.toString(), targetLanguage, account, result)) {
-                    result.run(null)
-                }
+                EntinyTranslate.handleDraft(textToTranslate!!, targetLanguage, account, dialog) { value, _ -> result.run(value) }
             }
         }
         alert.show()

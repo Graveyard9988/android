@@ -438,7 +438,7 @@ index 5ea17379b1..5ed4a11f64 100644
          if (text != null) {
              item.textView.setText(text);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 9d8edac81a..29a6ac66f0 100644
+index c6cfa42614..41bfb74d2e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -10593,9 +10593,11 @@ public class ChatActivity extends BaseFragment implements
@@ -597,7 +597,7 @@ index 4db5c59416..ff792a9f93 100644
              return this;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 49fe5c8ba4..43f44d315f 100644
+index 991958bb5a..eb1e5513e2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 @@ -603,6 +603,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
@@ -608,7 +608,7 @@ index 49fe5c8ba4..43f44d315f 100644
      private final static int gallery_menu_save = 21;
      private final static int view_discussion = 22;
      private final static int delete_topic = 23;
-@@ -8717,6 +8718,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -8719,6 +8720,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              simpleActionBar.setAlpha(0f);
          }
          simpleActionBar.setOccupyStatusBar(actionBar.getOccupyStatusBar());
@@ -616,7 +616,7 @@ index 49fe5c8ba4..43f44d315f 100644
          simpleActionBar.setMenuOverlayProvider(this::getSimpleMenuOverlay);
          if (hasMainTabs) {
              simpleActionBar.setBackButtonImage(R.drawable.outline_header_qr_24);
-@@ -10259,7 +10261,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10261,7 +10263,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  }
                  if (chatId != 0) {
                      boolean gift = !getMessagesController().premiumPurchaseBlocked() && chatInfo != null && chatInfo.stargifts_available;
@@ -625,7 +625,7 @@ index 49fe5c8ba4..43f44d315f 100644
                      if (actionsView != null) {
                          actionsView.set(ProfileActionsView.KEY_GIFT, gift && desu.inugram.InuConfig.SHOW_PROFILE_GIFT_BUTTON.getValue() && !desu.inugram.InuConfig.HIDE_PROFILE_GIFT_BUTTON.getValue());
                      }
-@@ -11666,7 +11668,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11668,7 +11670,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          inu_fetchLinkedChannelMessage();
          if (chatId != 0) {
              boolean gift = !getMessagesController().premiumPurchaseBlocked() && chatInfo != null && chatInfo.stargifts_available;
@@ -634,7 +634,7 @@ index 49fe5c8ba4..43f44d315f 100644
              if (actionsView != null) {
                  actionsView.set(ProfileActionsView.KEY_GIFT, gift && desu.inugram.InuConfig.SHOW_PROFILE_GIFT_BUTTON.getValue() && !desu.inugram.InuConfig.HIDE_PROFILE_GIFT_BUTTON.getValue());
              }
-@@ -13488,9 +13490,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -13490,9 +13492,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  if (!UserObject.isDeleted(user) && !isBot && currentEncryptedChat == null && !userBlocked && userId != 333000 && userId != 777000 && userId != 42777) {
                      if (!user.self && !user.bot && !MessagesController.isSupportUser(user) && !getMessagesController().premiumPurchaseBlocked()) {
                          StarsController.getInstance(currentAccount).loadStarGifts();
@@ -644,7 +644,7 @@ index 49fe5c8ba4..43f44d315f 100644
                          giftAction = true;
                      }
                      if (getMessagesController().config.walletAvailable.get() && !MessagesController.isSupportUser(user) && !UserObject.isService(user.id)) {
-@@ -13546,13 +13546,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -13548,13 +13548,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      callItemVisible = call != null;
                      voiceChatAction = call != null || voiceChatAction;
                  }
@@ -658,7 +658,7 @@ index 49fe5c8ba4..43f44d315f 100644
                      otherItem.addSubItem(channel_stories, R.drawable.msg_archive, LocaleController.getString(R.string.OpenChannelArchiveStories));
                  }
                  if (chat.megagroup) {
-@@ -13585,10 +13582,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -13587,10 +13584,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      }
                      if (!getMessagesController().premiumPurchaseBlocked()) {
                          StarsController.getInstance(currentAccount).loadStarGifts();
@@ -669,7 +669,7 @@ index 49fe5c8ba4..43f44d315f 100644
                          giftAction = true;
                      }
                      if (chatInfo != null && chatInfo.linked_chat_id != 0) {
-@@ -13731,7 +13726,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -13733,7 +13728,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              ttl = userInfo != null ? userInfo.ttl_period : chatInfo.ttl_period;
          }
          autoDeleteItemDrawable = TimerDrawable.getTtlIcon(ttl);

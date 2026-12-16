@@ -1,6 +1,7 @@
 package desu.inugram.helpers.translate.engine
 
 import desu.inugram.helpers.InuUtils
+import desu.inugram.InuConfig
 import org.telegram.tgnet.TLRPC
 
 object EntityKeeper {
@@ -26,10 +27,30 @@ object EntityKeeper {
         Regex("""(?<![\w#])#\w+"""),
     )
 
-    fun protect(marked: String): Pair<String, List<String>> {
+    private class Glossary(val source: String) {
+        val rules = source.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }
+            .associate { line ->
+                    val term = line.substringBefore('=').trim()
+                    term to line.substringAfter('=', term).trim().ifEmpty { term }
+                }.filterKeys { it.isNotEmpty() }
+        private val terms = rules.keys.sortedByDescending { it.length }.joinToString("|") { Regex.escape(it) }
+        val pattern = if (terms.isEmpty()) null else Regex(MARKER_PATTERN.pattern + "|(?<![\\p{L}\\p{N}_])(?:$terms)(?![\\p{L}\\p{N}_])")
+    }
+
+    @Volatile private var glossary = Glossary("")
+
+    fun protect(marked: String, literal: List<Int>): Pair<String, List<String>> {
         if (marked.isEmpty()) return marked to emptyList()
         val vault = ArrayList<String>()
         var text = marked
+        for (index in literal) {
+            val tag = "$OPEN$index$TAG_END"
+            val start = text.indexOf(tag)
+            val end = text.indexOf("$CLOSE$index$TAG_END")
+            if (start < 0 || end < start + tag.length) continue
+            vault.add(text.substring(start + tag.length, end))
+            text = text.replaceRange(start + tag.length, end, "$VAULT_OPEN${vault.lastIndex}$TAG_END")
+        }
         for (pattern in PROTECTED) {
             if (vault.size > MAX_PROTECTED) break
             text = pattern.replace(text) { m ->
@@ -41,7 +62,35 @@ object EntityKeeper {
                 }
             }
         }
+        val source = InuConfig.TRANSLATE_GLOSSARY.value
+        val current = glossary.takeIf { it.source == source } ?: Glossary(source).also { glossary = it }
+        current.pattern?.let { pattern ->
+            text = pattern.replace(text) { match ->
+                val replacement = current.rules[match.value]
+                if (replacement == null || MARKER_PATTERN.matches(match.value)) match.value
+                else {
+                    vault.add(replacement)
+                    "$VAULT_OPEN${vault.lastIndex}$TAG_END"
+                }
+            }
+        }
         return text to vault
+    }
+
+    fun validMarkers(source: String, translated: String): Boolean {
+        if ('<' !in source && '<' !in translated) return true
+        fun markers(text: String) = MARKER_PATTERN.findAll(text).map { it.value }.groupingBy { it }.eachCount()
+        if (markers(source) != markers(translated)) return false
+        val open = ArrayList<String>()
+        for (token in MARKER_PATTERN.findAll(translated)) {
+            when {
+                token.value.startsWith("<inue") -> open.add(token.value.substring(1))
+                token.value.startsWith("</") -> {
+                    if (open.isEmpty() || open.removeAt(open.lastIndex) != token.value.substring(2)) return false
+                }
+            }
+        }
+        return open.isEmpty()
     }
 
     fun restore(translated: String, vault: List<String>): String {
@@ -64,12 +113,13 @@ object EntityKeeper {
             .filter { it.offset >= 0 && it.length > 0 && it.offset + it.length <= text.length }
             .sortedWith(compareBy({ it.offset }, { -it.length }))
         val kept = ArrayList<TLRPC.MessageEntity>(sorted.size)
-        var frontier = -1
-        for (e in sorted) {
-            val end = e.offset + e.length
-            if (e.offset < frontier && end > frontier) continue
-            kept.add(e)
-            if (end > frontier) frontier = end
+        val ends = ArrayList<Int>()
+        for (entity in sorted) {
+            while (ends.isNotEmpty() && ends.last() <= entity.offset) ends.removeAt(ends.lastIndex)
+            val end = entity.offset + entity.length
+            if (ends.isNotEmpty() && end > ends.last()) continue
+            kept.add(entity)
+            ends.add(end)
         }
         if (kept.isEmpty()) return text to emptyList()
 
@@ -84,9 +134,7 @@ object EntityKeeper {
             // entiny: closes before opens so adjacent spans close before next one opens
             val byKind = b[1].compareTo(a[1])
             if (byKind != 0) return@sortWith byKind
-            val la = kept[a[2]].length
-            val lb = kept[b[2]].length
-            if (a[1] == 0) lb.compareTo(la) else la.compareTo(lb)
+            if (a[1] == 0) a[2].compareTo(b[2]) else b[2].compareTo(a[2])
         }
 
         val sb = StringBuilder(text.length + events.size * 12)

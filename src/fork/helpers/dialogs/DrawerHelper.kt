@@ -534,7 +534,7 @@ object DrawerHelper {
         return Theme.getTheme(if (toDark) nightThemeName else dayThemeName) to toDark
     }
 
-    private fun applyProxyEnabled(enabled: Boolean) {
+    internal fun applyProxyEnabled(enabled: Boolean) {
         val proxy = if (enabled) SharedConfig.currentProxy else null
         MessagesController.getGlobalMainSettings().edit()
             .putBoolean("proxy_enabled", enabled && proxy != null)

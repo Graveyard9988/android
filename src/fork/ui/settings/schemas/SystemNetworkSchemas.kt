@@ -16,6 +16,12 @@ import org.telegram.ui.Components.UItem
 internal object SystemNetworkSchemas {
     val SYSTEM = schema("system", R.string.InuRootSystem, R.drawable.entiny_app_controls) {
         section {
+            link(R.string.InuNotificationsPage, R.drawable.entiny_service_notification, slug = "notifications-open") { SchemaPageActivity(NOTIFICATIONS) }
+            link(R.string.InuDownloadsPage, R.drawable.entiny_download_folder, slug = "downloads-open") { SchemaPageActivity(DOWNLOADS) }
+            link(R.string.InuProxyPage, R.drawable.entiny_proxy, slug = "proxy-open") { SchemaPageActivity(PROXY) }
+            button("proxy-subscriptions", R.string.InuProxySubscriptions, R.drawable.msg_retry) { page, _ ->
+                desu.inugram.helpers.proxy.ProxySubscriptionMenuHelper.openManager(page)
+            }
             link(R.string.InuBackupSettings, R.drawable.entiny_cloud, slug = "backup-settings-open") { BackupSettingsActivity() }
             link(R.string.InuCacheManagement, R.drawable.entiny_trash, slug = "additional-cache-management") { CacheManagementSettingsActivity() }
             link(R.string.InuPerformanceAndAnimations, R.drawable.entiny_activity, slug = "performance-animations-open") { SchemaPageActivity(PERFORMANCE) }
@@ -83,18 +89,7 @@ internal object SystemNetworkSchemas {
         }
     }
 
-    val NETWORK = schema("network-notifications", R.string.InuNetworkAndNotifications, R.drawable.entiny_network_notifications) {
-        section {
-            link(R.string.InuNotificationsPage, R.drawable.entiny_service_notification, slug = "notifications-open") { SchemaPageActivity(NOTIFICATIONS) }
-            link(R.string.InuDownloadsPage, R.drawable.entiny_download_folder, slug = "downloads-open") { SchemaPageActivity(DOWNLOADS) }
-            link(R.string.InuProxyPage, R.drawable.entiny_proxy, slug = "proxy-open") { SchemaPageActivity(PROXY) }
-            button("proxy-subscriptions", R.string.InuProxySubscriptions, R.drawable.msg_retry) { page, _ ->
-                desu.inugram.helpers.proxy.ProxySubscriptionMenuHelper.openManager(page)
-            }
-        }
-    }
-
-    val NOTIFICATIONS = schema("notifications", R.string.InuNotificationsPage, R.drawable.entiny_service_notification, R.string.InuNetworkAndNotifications) {
+    val NOTIFICATIONS = schema("notifications", R.string.InuNotificationsPage, R.drawable.entiny_service_notification, R.string.InuRootSystem) {
         section(R.string.InuNotificationsPage) {
             choice(
                 InuConfig.NOTIFICATION_ICON, R.string.InuNotificationIcon,
@@ -154,7 +149,7 @@ internal object SystemNetworkSchemas {
         }
     }
 
-    val PROXY = schema("proxy", R.string.InuProxyPage, R.drawable.entiny_proxy, R.string.InuNetworkAndNotifications) {
+    val PROXY = schema("proxy", R.string.InuProxyPage, R.drawable.entiny_proxy, R.string.InuRootSystem) {
         notice(R.string.InuProxyDisclaimer)
         section {
             button(
@@ -187,7 +182,7 @@ internal object SystemNetworkSchemas {
         }
     }
 
-    val DOWNLOADS = schema("downloads", R.string.InuDownloadsPage, R.drawable.entiny_download_folder, R.string.InuNetworkAndNotifications) {
+    val DOWNLOADS = schema("downloads", R.string.InuDownloadsPage, R.drawable.entiny_download_folder, R.string.InuRootSystem) {
         section(R.string.InuFasterDownloadsSection) {
             toggle(InuConfig.FASTER_DOWNLOADS, R.string.InuFasterDownloads)
             toggle(InuConfig.FASTER_UPLOADS, R.string.InuFasterUploads)

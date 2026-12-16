@@ -151,6 +151,10 @@ object AiProviderStore {
     }
 
     private fun save(list: List<Provider>) {
+        val translationId = InuConfig.TRANSLATE_AI_ID.value
+        if (translationId.isNotEmpty() && cache != null && cache?.firstOrNull { it.id == translationId } != list.firstOrNull { it.id == translationId }) {
+            desu.inugram.helpers.translate.engine.EntinyTranslate.onProviderChanged()
+        }
         cache = list
         val arr = JSONArray()
         for (p in list) {

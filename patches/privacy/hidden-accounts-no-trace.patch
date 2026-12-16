@@ -78,7 +78,7 @@ index 81fa663549..8fb8a84972 100644
              return;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-index a242b30996..fe54dcd576 100644
+index 9666975bdb..fec928341c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 @@ -215,6 +215,9 @@ public class NotificationsController extends BaseController implements Notificat
@@ -95,8 +95,8 @@ index a242b30996..fe54dcd576 100644
                  notifyCheck = isLast;
              }
  
--            if (!popupArrayAdd.isEmpty() && !AndroidUtilities.needShowPasscode() && !SharedConfig.isWaitingForPasscodeEnter && !desu.inugram.InuConfig.STREAMER_MODE.getValue()) {
-+            if (!popupArrayAdd.isEmpty() && !desu.inugram.helpers.security.PasscodeHelper.isAccountHidden(currentAccount) && !AndroidUtilities.needShowPasscode() && !SharedConfig.isWaitingForPasscodeEnter && !desu.inugram.InuConfig.STREAMER_MODE.getValue()) {
+-            if (!popupArrayAdd.isEmpty() && !AndroidUtilities.needShowPasscode() && !SharedConfig.isWaitingForPasscodeEnter && !desu.inugram.InuConfig.HIDE_NOTIFICATION_CONTENT.getValue()) {
++            if (!popupArrayAdd.isEmpty() && !desu.inugram.helpers.security.PasscodeHelper.isAccountHidden(currentAccount) && !AndroidUtilities.needShowPasscode() && !SharedConfig.isWaitingForPasscodeEnter && !desu.inugram.InuConfig.HIDE_NOTIFICATION_CONTENT.getValue()) {
                  int popupFinal = popup;
                  AndroidUtilities.runOnUIThread(() -> {
                      popupMessages.addAll(0, popupArrayAdd);

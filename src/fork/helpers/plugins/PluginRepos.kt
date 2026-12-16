@@ -1,6 +1,7 @@
 package desu.inugram.helpers.plugins
 
 import desu.inugram.InuConfig
+import desu.inugram.helpers.pillstack.PillTransfers
 import desu.inugram.core.plugins.PluginManifest
 import desu.inugram.core.plugins.PluginManifestParser
 import desu.inugram.core.plugins.PluginOrigin
@@ -200,8 +201,10 @@ object PluginRepos {
     }
 
     fun downloadSource(account: Int, post: PluginRepoPost, callback: (String?) -> Unit) {
+        PillTransfers.update(post, 0, account)
         Utilities.globalQueue.postRunnable {
             fetch(account, post, post.document, SOURCE_CHUNK, ByteArrayOutputStream(), { false }) { bytes ->
+                PillTransfers.update(post, null)
                 AndroidUtilities.runOnUIThread { callback(bytes?.toString(Charsets.UTF_8)) }
             }
         }
@@ -238,6 +241,9 @@ object PluginRepos {
                 when {
                     bytes != null -> {
                         out.write(bytes)
+                        if (chunk == SOURCE_CHUNK && document.size > 0) {
+                            PillTransfers.update(post, (100L * out.size() / document.size).toInt(), account)
+                        }
                         if (bytes.size < chunk || out.size() >= document.size || isDone(out)) onDone(out.toByteArray())
                         else fetch(account, post, document, chunk, out, isDone, refreshed, onDone)
                     }

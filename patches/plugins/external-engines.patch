@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index 0f3cf9f06f..4430822461 100644
+index 84807510cf..309523a6d6 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -141,6 +141,7 @@ dependencies {
+@@ -140,6 +140,7 @@ dependencies {
  
  }
  
@@ -10,7 +10,7 @@ index 0f3cf9f06f..4430822461 100644
  def inuSourceDir = file('src/inu/kotlin')
  def inuGeneratedSources = layout.buildDirectory.dir('generated/inu/kotlin')
  def inuSources = fileTree(inuSourceDir) {
-@@ -282,6 +283,17 @@ android {
+@@ -281,6 +282,17 @@ android {
  
      defaultConfig {
          buildConfigField "boolean", "INU_PLUGINLESS", rootProject.ext.inuPluginless.toString()
@@ -28,7 +28,7 @@ index 0f3cf9f06f..4430822461 100644
          minSdk 23
  
          ndk {
-@@ -384,7 +396,7 @@ task checkVisibility {
+@@ -383,7 +395,7 @@ task checkVisibility {
  
  preBuild.dependsOn checkVisibility, preprocessInuSources
  

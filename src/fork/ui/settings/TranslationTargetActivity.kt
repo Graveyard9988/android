@@ -10,7 +10,11 @@ import org.telegram.ui.Components.TranslateAlert2
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 
-class TranslationTargetActivity(private val outgoing: Boolean = false) : SettingsPageActivity() {
+class TranslationTargetActivity(
+    private val outgoing: Boolean = false,
+    private val selected: String? = null,
+    private val picked: ((String) -> Unit)? = null,
+) : SettingsPageActivity() {
     override fun getTitle(): CharSequence =
         LocaleController.getString(if (outgoing) R.string.InuTranslationTargetOutgoing else R.string.InuTranslationTarget)
 
@@ -24,8 +28,8 @@ class TranslationTargetActivity(private val outgoing: Boolean = false) : Setting
         val app = LocaleController.getInstance().currentLocaleInfo
         val followAppId = 1
         idToCode[followAppId] = ""
-        val followTitle = LocaleController.getString(if (outgoing) R.string.InuTranslationTargetSameAsIncoming else R.string.InuTranslationTargetFollowApp)
-        val followSubtitle = if (outgoing) {
+        val followTitle = LocaleController.getString(if (picked != null) R.string.Default else if (outgoing) R.string.InuTranslationTargetSameAsIncoming else R.string.InuTranslationTargetFollowApp)
+        val followSubtitle = if (picked != null) "" else if (outgoing) {
             TranslateHelper.currentTargetLanguage().orEmpty().let { code ->
                 TranslateAlert2.languageName(code)?.let { TranslateAlert2.capitalFirst(it) } ?: code.uppercase()
             }
@@ -62,9 +66,14 @@ class TranslationTargetActivity(private val outgoing: Boolean = false) : Setting
     }
 
     private fun currentValue(): String =
-        if (outgoing) InuConfig.INPUT_TRANSLATE_LANGUAGE.value else TranslateHelper.resolveTargetLanguage()
+        selected ?: if (outgoing) InuConfig.INPUT_TRANSLATE_LANGUAGE.value else TranslateHelper.resolveTargetLanguage()
 
     private fun select(newValue: String) {
+        if (picked != null) {
+            picked.invoke(newValue)
+            finishFragment()
+            return
+        }
         if (newValue == currentValue()) return
         if (outgoing) {
             InuConfig.INPUT_TRANSLATE_LANGUAGE.value = newValue

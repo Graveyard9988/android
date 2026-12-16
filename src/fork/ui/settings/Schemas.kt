@@ -12,7 +12,6 @@ object Schemas {
     val LEGACY_ENTRY_SLUGS: Map<String, List<String>> = mapOf(
         "always-show-downloads" to listOf("hide-downloads-button"),
         "allow-screenshots" to listOf("disable-flag-secure"),
-        "hide-dialogs-menu" to listOf("drawer-keep-options-menu"),
         "blocked-messages-hide-replies" to listOf("blocked-messages-replies"),
         "shadow-ban-list" to listOf("blocked-messages-extra"),
         "clown-avatar-blocked" to listOf("blocked-avatars"),
@@ -61,6 +60,7 @@ object Schemas {
         "allow-forward-restricted" to listOf("restricted-content", "allow-copy-restricted"),
         "customize-messages" to listOf("hide-reply-background", "disable-reply-custom-colors", "hide-reply-background-emoji"),
         "hide-proxy-sponsor-chat" to listOf("proxy-sponsor-open"),
+        "streamer-mode" to listOf("hide-my-phone-number", "disable-chat-title-phone"),
     )
 
     val LEGACY_PAGE_SLUGS: Map<String, List<String>> = mapOf(
@@ -72,6 +72,7 @@ object Schemas {
         "bottom-tabs" to listOf("ios-bottom-tabs-open", "material3-bottom-tabs-open"),
         "chats-messages" to listOf("chats", "behavior", "messages", "messages-open"),
         "privacy-freedom" to listOf("tos", "stalker-pack", "anti-censorship"),
+        "system" to listOf("network-notifications"),
         "plugins" to listOf("slop-features"),
     )
 
@@ -107,7 +108,6 @@ object Schemas {
 
     val SYSTEM: Schema = SystemNetworkSchemas.SYSTEM
     val PERFORMANCE: Schema = SystemNetworkSchemas.PERFORMANCE
-    val NETWORK: Schema = SystemNetworkSchemas.NETWORK
     val NOTIFICATIONS: Schema = SystemNetworkSchemas.NOTIFICATIONS
     val PROXY: Schema = SystemNetworkSchemas.PROXY
     val DOWNLOADS: Schema = SystemNetworkSchemas.DOWNLOADS

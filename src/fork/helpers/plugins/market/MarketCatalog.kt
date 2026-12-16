@@ -36,7 +36,7 @@ object MarketCatalog {
     }
 
     // entiny: blocking, follows redirects because release assets live on another host
-    fun download(address: String, limit: Int): ByteArray {
+    fun download(address: String, limit: Int, progress: ((Int) -> Unit)? = null): ByteArray {
         val connection = URL(address).openConnection() as HttpURLConnection
         connection.connectTimeout = TIMEOUT_MS
         connection.readTimeout = TIMEOUT_MS
@@ -44,6 +44,8 @@ object MarketCatalog {
         try {
             check(connection.responseCode == 200) { "HTTP ${connection.responseCode}" }
             val out = java.io.ByteArrayOutputStream()
+            val total = if (progress != null) connection.contentLength else -1
+            var last = 0
             connection.inputStream.use { input ->
                 val buffer = ByteArray(16 * 1024)
                 while (true) {
@@ -51,6 +53,11 @@ object MarketCatalog {
                     if (read < 0) break
                     out.write(buffer, 0, read)
                     check(out.size() <= limit) { "too large" }
+                    if (total > 0) {
+                        val percent = (out.size() * 100L / total).coerceAtMost(100).toInt()
+                        if (percent != last) progress?.invoke(percent)
+                        last = percent
+                    }
                 }
             }
             return out.toByteArray()

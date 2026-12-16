@@ -197,7 +197,7 @@ object ShortcutHelper {
             UserConfig.getInstance(it).currentUser != null && !PasscodeHelper.isAccountHidden(it)
         }
 
-    private fun showAccountPicker(activity: LaunchActivity) {
+    internal fun showAccountPicker(activity: LaunchActivity) {
         if (countSelectableAccounts() < 2) return
         val previous = UserConfig.selectedAccount
         val controller = MessagesController.getInstance(previous)

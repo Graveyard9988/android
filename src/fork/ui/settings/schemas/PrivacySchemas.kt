@@ -61,15 +61,19 @@ internal object PrivacySchemas {
             link(R.string.InuTypingSpoof, R.drawable.entiny_typing_status, slug = "typing-spoof-open") { TypingSpoofQuickListSettingsActivity() }
         }
         section(R.string.PrivacyTitle) {
-            toggle(InuConfig.HIDE_MY_PHONE_NUMBER, R.string.InuHideMyPhoneNumber)
+            boolGroup(
+                "streamer-mode", R.string.InuStreamerMode,
+                R.string.InuHideMyPhoneNumber to InuConfig.HIDE_MY_PHONE_NUMBER,
+                R.string.InuHideOtherPhoneNumbers to InuConfig.HIDE_OTHER_PHONE_NUMBERS,
+                R.string.InuDisableChatTitlePhone to InuConfig.DISABLE_CHAT_TITLE_PHONE,
+                R.string.InuHideNotificationContent to InuConfig.HIDE_NOTIFICATION_CONTENT,
+                infoRes = R.string.InuStreamerModeInfo,
+            )
             toggle(
                 InuConfig.HIDE_SYSTEM_ACCOUNT, R.string.InuHideSystemAccount, R.string.InuHideSystemAccountInfo,
                 onChange = { _, _ -> SystemAccountHelper.onToggled() },
             )
             toggle(InuConfig.NO_JOINED_NOTIFICATIONS, R.string.InuNoJoinedNotifications, R.string.InuNoJoinedNotificationsInfo)
-            toggle(InuConfig.STREAMER_MODE, R.string.InuStreamerMode, R.string.InuStreamerModeInfo, onChange = { page, _ ->
-                page.parentActivity?.window?.let { FlagSecureReason.inu_update(it) }
-            })
         }
         section(R.string.InuRootChats) {
             toggle(InuConfig.PREVIEW_PRIVATE_CHANNELS, R.string.InuPreviewPrivateChannels, R.string.InuPreviewPrivateChannelsInfo)

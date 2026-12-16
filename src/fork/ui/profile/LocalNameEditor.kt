@@ -40,14 +40,20 @@ object LocalNameEditor {
     private var pendingUpdater: ImageUpdater? = null
 
     private fun pickEmoji(fragment: BaseFragment, account: Int, dialogId: Long, onPicked: () -> Unit) {
+        chooseEmoji(fragment) { documentId ->
+            LocalNameHelper.saveMerged(account, dialogId, mapOf(F_EMOJI to documentId.toString()))
+            onPicked()
+        }
+    }
+
+    internal fun chooseEmoji(fragment: BaseFragment, onPicked: (Long) -> Unit) {
         val context = fragment.parentActivity ?: return
         val anchor = fragment.fragmentView ?: return
         var popup: SelectAnimatedEmojiDialog.SelectAnimatedEmojiDialogWindow? = null
         val layout = object : SelectAnimatedEmojiDialog(fragment, context, true, anchor.width / 2, SelectAnimatedEmojiDialog.TYPE_EMOJI_STATUS, null) {
             override fun onEmojiSelected(emojiView: View?, documentId: Long?, document: TLRPC.Document?, gift: TL_stars.TL_starGiftUnique?, until: Int?) {
-                LocalNameHelper.saveMerged(account, dialogId, mapOf(F_EMOJI to (documentId ?: 0L).toString()))
                 popup?.dismiss()
-                onPicked()
+                onPicked(documentId ?: 0L)
             }
         }
         layout.setSaveState(2)

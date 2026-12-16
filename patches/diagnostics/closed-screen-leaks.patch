@@ -167,7 +167,7 @@ index d53e84a7e2..1eea02d687 100644
          mPathes.clear();
          mPathesCount = 0;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 3786012d5a..0d18e9b4f9 100644
+index 566b8f4184..c3303fc97b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 @@ -1867,6 +1867,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
@@ -197,7 +197,7 @@ index 3786012d5a..0d18e9b4f9 100644
          inBubbleMode = activity instanceof BubbleActivity;
          parentActivity = activity;
          activityContext = new ContextThemeWrapper(parentActivity, R.style.Theme_TMessages);
-@@ -17966,6 +17972,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -17963,6 +17969,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              }
          } catch (Exception e) {
              FileLog.e(e);
@@ -205,7 +205,7 @@ index 3786012d5a..0d18e9b4f9 100644
              return false;
          }
  
-@@ -19245,6 +19252,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19242,6 +19249,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              Instance = null;
          }
          onHideView();
@@ -219,7 +219,7 @@ index 3786012d5a..0d18e9b4f9 100644
      }
  
      private void onPhotoClosed(PlaceProviderObject object) {
-@@ -19312,7 +19326,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19309,7 +19323,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          leftBlur.destroy();
          rightImage.setImageBitmap((Bitmap) null);
          rightBlur.destroy();
@@ -229,7 +229,7 @@ index 3786012d5a..0d18e9b4f9 100644
              animatingImageView.setImageBitmap(null);
              if (object != null && !AndroidUtilities.isTablet() && object.animatingImageView != null) {
                  object.animatingImageView.setImageBitmap(null);
-@@ -19325,13 +19341,15 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19322,13 +19338,15 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  }
              } catch (Exception e) {
                  FileLog.e(e);
@@ -247,7 +247,7 @@ index 3786012d5a..0d18e9b4f9 100644
          if (placeProvider != null) {
              placeProvider.willHidePhotoViewer();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 6fa52cd8f2..ac4ff940c9 100644
+index 385f8bec22..9458f831ff 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 @@ -455,6 +455,13 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
@@ -280,7 +280,7 @@ index 6fa52cd8f2..ac4ff940c9 100644
                  fragmentViewAttached = false;
                  if (emojiStatusDrawable != null) {
                      emojiStatusDrawable.detach();
-@@ -8893,15 +8902,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -8895,15 +8904,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          // under the tabs of the media, so it is in their layout, up over the header when the media reach it
          headerFadeView = new View(getContext());
          headerFadeView.setAlpha(0);

@@ -7,6 +7,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
+import org.telegram.messenger.MessagesController
 import org.telegram.messenger.R
 import org.telegram.messenger.Utilities
 import org.telegram.tgnet.RequestDelegate
@@ -14,6 +15,10 @@ import org.telegram.tgnet.RequestDelegateTimestamp
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
 import org.telegram.tgnet.tl.TL_aicompose
+import org.telegram.ui.ChatActivity
+import org.telegram.ui.Components.AiAlways
+import org.telegram.ui.Components.Bulletin
+import org.telegram.ui.Components.BulletinFactory
 import java.io.IOException
 import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
@@ -168,8 +173,32 @@ object AiComposeHelper {
 
     private const val TRANSLATE_PROMPT = "Translate the following text into %s, preserving meaning and tone. Return only the translated text."
     private const val FIX_PROMPT = "Fix grammar, spelling and punctuation in the following text. Do not change the meaning. Return only the corrected text."
+    private const val EMOJIFY_PROMPT = "Weave relevant emojis into the following text where appropriate. Return only the rewritten text."
     private const val EMOJIFY_SUFFIX = " Additionally, weave relevant emojis into the text where appropriate."
     private const val STYLE_PROMPT = "Rewrite the following text in the style \"%s\". Return only the rewritten text."
+
+    @JvmStatic
+    fun showAutoRewriteError(fragment: ChatActivity?, setting: AiAlways.Setting, error: TLRPC.TL_error?, refresh: Runnable) {
+        if (fragment == null) return
+        val account = fragment.currentAccount
+        val dialogId = fragment.dialogId
+        val onDisable = Runnable {
+            if (fragment.currentAccount != account || fragment.dialogId != dialogId || !AiAlways.same(setting, AiAlways.get(account, dialogId))) return@Runnable
+            AiAlways.set(account, dialogId, null)
+            refresh.run()
+        }
+        val errText = error?.text?.trim().orEmpty()
+        val limit = errText.equals("SUMMARY_FLOOD_PREMIUM", true) || errText.equals("AICOMPOSE_FLOOD_PREMIUM", true)
+        val failed = LocaleController.getString(R.string.InuAutoRewriteFailed)
+        val turnOff = LocaleController.getString(R.string.NotificationsTurnOff)
+        val factory = BulletinFactory.of(fragment)
+        val bulletin = when {
+            limit -> factory.createSimpleBulletin(R.raw.star_premium_2, LocaleController.getString(R.string.AIEditorLimitTitle), failed, turnOff, onDisable)
+            errText.isNotEmpty() -> factory.createSimpleBulletin(R.raw.error, failed, errText, turnOff, onDisable)
+            else -> factory.createSimpleBulletin(R.raw.error, failed, turnOff, Bulletin.DURATION_PROLONG, onDisable)
+        }
+        bulletin.show()
+    }
 
     private class ComposeEntry {
         val cancelled = AtomicBoolean(false)
@@ -196,9 +225,9 @@ object AiComposeHelper {
             }
         }
 
-        request(endpoint, composePrompt(tlRequest), tlRequest.text?.text ?: "") { result, error ->
-            if (entry.cancelled.get() || composeRequests[key] !== entry) return@request
-            if (result.isNullOrEmpty()) {
+        fun complete(result: String?, error: String?) {
+            if (entry.cancelled.get() || composeRequests[key] !== entry) return
+            if (result.isNullOrBlank()) {
                 val err = error.orEmpty()
                 val status = HTTP_STATUS.find(err)?.groupValues?.get(1)
                 val e = TLRPC.TL_error()
@@ -216,6 +245,18 @@ object AiComposeHelper {
                 respond(res, null)
             }
         }
+        AndroidUtilities.runOnUIThread {
+            if (entry.cancelled.get() || composeRequests[key] !== entry) return@runOnUIThread
+            val prompt = composePrompt(account, tlRequest)
+            if (prompt.isBlank()) {
+                respond(null, TLRPC.TL_error().apply {
+                    code = 400
+                    text = LocaleController.getString(R.string.AIEditorStyleNotFound)
+                })
+            } else {
+                request(endpoint, prompt, tlRequest.text?.text.orEmpty(), onResult = ::complete)
+            }
+        }
         return true
     }
 
@@ -228,24 +269,39 @@ object AiComposeHelper {
         return true
     }
 
-    private fun composePrompt(req: TLRPC.TL_messages_composeMessageWithAI): String {
+    private fun composePrompt(account: Int, req: TLRPC.TL_messages_composeMessageWithAI): String {
+        val tone = req.tone?.let { tonePrompt(account, it) }.orEmpty()
+        if (req.tone is TL_aicompose.inputAiComposeToneID && tone.isEmpty()) return ""
         val base = when {
-            req.translate_to_lang != null -> TRANSLATE_PROMPT.format(translateLangName(req.translate_to_lang))
+            !req.translate_to_lang.isNullOrEmpty() -> {
+                val translate = TRANSLATE_PROMPT.format(translateLangName(req.translate_to_lang))
+                if (tone.isEmpty()) translate else "$tone $translate"
+            }
             req.proofread -> FIX_PROMPT
-            req.tone != null -> tonePrompt(req.tone)
-            else -> ""
+            else -> tone
         }
-        return if (req.emojify) base + EMOJIFY_SUFFIX else base
+        return when {
+            req.emojify && base.isEmpty() -> EMOJIFY_PROMPT
+            req.emojify -> base + EMOJIFY_SUFFIX
+            else -> base
+        }
     }
 
     private fun translateLangName(code: String): String =
         org.telegram.ui.Components.TranslateAlert2.languageName(code) ?: code
 
-    private fun tonePrompt(tone: TL_aicompose.InputAiComposeTone): String = when (tone) {
-        is TL_aicompose.inputAiComposeToneSingleUse -> tone.custom_prompt.orEmpty().trim()
-        is TL_aicompose.TL_aiComposeToneDefault -> STYLE_PROMPT.format(tone.title ?: tone.tone)
-        is TL_aicompose.TL_aiComposeTone -> tone.prompt?.trim()?.takeIf { it.isNotEmpty() }
-            ?: STYLE_PROMPT.format(tone.title ?: tone.slug ?: "")
-        else -> ""
+    private fun tonePrompt(account: Int, tone: TL_aicompose.InputAiComposeTone): String {
+        if (tone is TL_aicompose.inputAiComposeToneSingleUse) return tone.custom_prompt.orEmpty().trim()
+        if (tone is TL_aicompose.inputAiComposeToneDefault) {
+            return tone.tone?.takeIf { it.isNotBlank() }?.let { STYLE_PROMPT.format(it) }.orEmpty()
+        }
+        val controller = MessagesController.getInstance(account).tonesController
+        if (controller.tones.isEmpty()) controller.load()
+        val resolved = AiAlways.findTone(account, tone) as? TL_aicompose.TL_aiComposeTone
+        resolved?.prompt?.trim()?.takeIf { it.isNotEmpty() }?.let { return it }
+        val label = resolved?.title?.takeIf { it.isNotBlank() }
+            ?: resolved?.slug?.takeIf { it.isNotBlank() }
+            ?: (tone as? TL_aicompose.inputAiComposeToneSlug)?.slug
+        return if (label.isNullOrBlank()) "" else STYLE_PROMPT.format(label)
     }
 }

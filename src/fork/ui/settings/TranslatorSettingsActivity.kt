@@ -5,7 +5,12 @@ import desu.inugram.InuConfig
 import desu.inugram.SearchRegistry
 import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.translate.TranslateHelper
+import desu.inugram.helpers.translate.engine.BingProvider
+import desu.inugram.helpers.translate.engine.MyMemoryProvider
 import desu.inugram.helpers.translate.engine.EntinyTranslate
+import desu.inugram.helpers.translate.engine.GoogleWebProvider
+import desu.inugram.helpers.translate.engine.TranslationQueue
+import desu.inugram.ui.showInputDialog
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.NotificationCenter
@@ -27,6 +32,28 @@ class TranslatorSettingsActivity : SettingsPageActivity() {
     }
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
+        items.add(UItem.asHeader(LocaleController.getString(R.string.InuTranslateSectionEngine)))
+        items.add(
+            UItem.asButton(
+                BUTTON_PROVIDER,
+                R.drawable.entiny_translation_provider,
+                LocaleController.getString(R.string.InuTranslateProvider),
+                EntinyTranslate.currentProviderName(currentAccount)
+            )
+        )
+        if (EntinyTranslate.provider(currentAccount, 0L) === GoogleWebProvider) {
+            items.add(mkTwoLineCheckItem(TOGGLE_TRANSLATE_AUTO_FALLBACK, R.string.InuTranslateAutoFallback, R.string.InuTranslateAutoFallbackInfo, InuConfig.TRANSLATE_AUTO_FALLBACK.value))
+            if (InuConfig.TRANSLATE_AUTO_FALLBACK.value) {
+                for ((id, provider) in FALLBACKS) {
+                    items.add(UItem.asCheck(id, LocaleController.getString(provider.nameRes))
+                        .setChecked(provider.id.toString() !in InuConfig.TRANSLATE_FALLBACK_EXCLUDED.value))
+                }
+            }
+            items.add(mkTwoLineCheckItem(TOGGLE_TRANSLATE_NEW_GOOGLE, R.string.InuTranslateNewGoogle, R.string.InuTranslateNewGoogleInfo, InuConfig.TRANSLATE_NEW_GOOGLE.value))
+        }
+        items.add(UItem.asShadow(LocaleController.getString(R.string.InuTranslateProviderInfo)))
+        items.add(mkTwoLineCheckItem(CHAT_CONTROLS, R.string.InuTranslateChatControls, R.string.InuTranslateChatControlsInfo, InuConfig.TRANSLATE_CHAT_CONTROLS.value))
+        items.add(UItem.asShadow(null))
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuTranslation)))
         items.add(
             UItem.asCheck(
@@ -89,18 +116,10 @@ class TranslatorSettingsActivity : SettingsPageActivity() {
         }
         items.add(UItem.asShadow(null))
 
-        items.add(UItem.asHeader(LocaleController.getString(R.string.InuTranslateSectionEngine)))
-        items.add(
-            UItem.asButton(
-                BUTTON_PROVIDER,
-                R.drawable.entiny_translation_provider,
-                LocaleController.getString(R.string.InuTranslateProvider),
-                EntinyTranslate.currentProviderName()
-            )
-        )
-        items.add(mkTwoLineCheckItem(TOGGLE_TRANSLATE_AUTO_FALLBACK, R.string.InuTranslateAutoFallback, R.string.InuTranslateAutoFallbackInfo, InuConfig.TRANSLATE_AUTO_FALLBACK.value))
-        items.add(mkTwoLineCheckItem(TOGGLE_TRANSLATE_NEW_GOOGLE, R.string.InuTranslateNewGoogle, R.string.InuTranslateNewGoogleInfo, InuConfig.TRANSLATE_NEW_GOOGLE.value))
-        items.add(UItem.asShadow(LocaleController.getString(R.string.InuTranslateProviderInfo)))
+        items.add(UItem.asButton(OFFLINE, LocaleController.getString(R.string.InuTranslateOffline)))
+        items.add(UItem.asButton(GLOSSARY, LocaleController.getString(R.string.InuTranslateGlossary)))
+        items.add(UItem.asButton(CACHE, LocaleController.getString(R.string.ClearCache), org.telegram.messenger.AndroidUtilities.formatFileSize(TranslationQueue.cacheSize().toLong())))
+        items.add(UItem.asShadow(LocaleController.getString(R.string.InuTranslateGlossaryInfo)))
     }
 
     private fun check(id: Int, textRes: Int, item: InuConfig.BoolItem): UItem =
@@ -108,8 +127,22 @@ class TranslatorSettingsActivity : SettingsPageActivity() {
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         // entiny: rebuild list on click because UItem.itemEquals ignores checked state
+        FALLBACKS[item.id]?.let { provider ->
+            val key = provider.id.toString()
+            val excluded = InuConfig.TRANSLATE_FALLBACK_EXCLUDED.value
+            val enabled = key in excluded
+            InuConfig.TRANSLATE_FALLBACK_EXCLUDED.value = if (enabled) excluded - key else excluded + key
+            TranslationQueue.configurationChanged()
+            (view as? TextCheckCell)?.isChecked = enabled
+            view.updateSettingsCheck(enabled)
+            listView.adapter.update(true)
+            return
+        }
         BOOL_TOGGLES[item.id]?.let { config ->
             val new = config.toggle()
+            if (item.id == TOGGLE_TRANSLATE_AUTO_FALLBACK || item.id == TOGGLE_TRANSLATE_NEW_GOOGLE) {
+                TranslationQueue.configurationChanged()
+            }
             (view as? TextCheckCell)?.isChecked = new
             view.updateSettingsCheck(new)
             if (item.id == TOGGLE_KEEP_ORIGINAL) {
@@ -121,6 +154,17 @@ class TranslatorSettingsActivity : SettingsPageActivity() {
             return
         }
         when (item.id) {
+            CACHE -> {
+                TranslationQueue.clearCache()
+                listView.adapter.update(true)
+            }
+            GLOSSARY -> showInputDialog(this, LocaleController.getString(R.string.InuTranslateGlossary),
+                initialText = InuConfig.TRANSLATE_GLOSSARY.value, multiline = true) {
+                InuConfig.TRANSLATE_GLOSSARY.value = it.trim()
+                TranslationQueue.clearCache()
+                true
+            }
+            OFFLINE -> presentFragment(OfflineLanguagesActivity())
             BUTTON_PROVIDER -> presentFragment(TranslateProviderSettingsActivity())
 
             TOGGLE_SHOW_TRANSLATE_BUTTON -> {
@@ -169,6 +213,10 @@ class TranslatorSettingsActivity : SettingsPageActivity() {
     }
 
     companion object {
+        private val CACHE = InuUtils.generateId()
+        private val OFFLINE = InuUtils.generateId()
+        private val GLOSSARY = InuUtils.generateId()
+        private val CHAT_CONTROLS = InuUtils.generateId()
         private val BUTTON_PROVIDER = InuUtils.generateId()
         private val TOGGLE_AUTO_TRANSLATE_ALL = InuUtils.generateId()
         private val TOGGLE_FORCE_TRANSLATE = InuUtils.generateId()
@@ -182,6 +230,7 @@ class TranslatorSettingsActivity : SettingsPageActivity() {
         private val TOGGLE_AUTO_DETECT_LANG = InuUtils.generateId()
         private val TOGGLE_INSTANT_TRANSLATE_BANNER = InuUtils.generateId()
         private val TOGGLE_IGNORE_TRANSLATIONS_DISABLED = InuUtils.generateId()
+        private val FALLBACKS = mapOf(InuUtils.generateId() to BingProvider, InuUtils.generateId() to MyMemoryProvider)
         private val TOGGLE_TRANSLATE_AUTO_FALLBACK = InuUtils.generateId()
         private val TOGGLE_TRANSLATE_NEW_GOOGLE = InuUtils.generateId()
         private val TOGGLE_SHOW_TRANSLATE_BUTTON = InuUtils.generateId()
@@ -191,6 +240,7 @@ class TranslatorSettingsActivity : SettingsPageActivity() {
         private val BUTTON_OUTGOING_LANG = InuUtils.generateId()
 
         private val BOOL_TOGGLES: Map<Int, InuConfig.BoolItem> = mapOf(
+            CHAT_CONTROLS to InuConfig.TRANSLATE_CHAT_CONTROLS,
             TOGGLE_AUTO_TRANSLATE_ALL to InuConfig.AUTO_TRANSLATE_ALL,
             TOGGLE_FORCE_TRANSLATE to InuConfig.FORCE_TRANSLATE,
             TOGGLE_TRANSLATE_OUTGOING to InuConfig.TRANSLATE_OUTGOING,
@@ -214,6 +264,9 @@ class TranslatorSettingsActivity : SettingsPageActivity() {
             factory = ::TranslatorSettingsActivity,
             parentTitleRes = R.string.InuAiAndTranslator,
             entries = listOf(
+                SearchRegistry.Entry("translate-offline", R.string.InuTranslateOffline, OFFLINE),
+                SearchRegistry.Entry("translate-glossary", R.string.InuTranslateGlossary, GLOSSARY),
+                SearchRegistry.Entry("translate-chat-controls", R.string.InuTranslateChatControls, CHAT_CONTROLS),
                 SearchRegistry.Entry("translate-provider", R.string.InuTranslateProvider, BUTTON_PROVIDER),
                 SearchRegistry.Entry("auto-translate-all", R.string.InuAutoTranslateAll, TOGGLE_AUTO_TRANSLATE_ALL),
                 SearchRegistry.Entry("force-translate", R.string.InuForceTranslate, TOGGLE_FORCE_TRANSLATE),
