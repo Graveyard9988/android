@@ -255,7 +255,12 @@ object RecentChatsHelper {
             scrimPopupWindowRef.getAndSet(null)?.dismiss()
             fragment.presentFragment(RecentChatsActivity())
         }
-        headerView.addView(titleTextView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 24, Gravity.LEFT))
+        titleTextView.gravity = LayoutHelper.getAbsoluteGravityStart() or Gravity.CENTER_VERTICAL
+        titleTextView.maxLines = 1
+        titleTextView.ellipsize = TextUtils.TruncateAt.END
+        headerView.addView(titleTextView, LayoutHelper.createFrameRelatively(
+            LayoutHelper.WRAP_CONTENT.toFloat(), 24f, Gravity.START or Gravity.CENTER_VERTICAL, 0f, 0f, 32f, 0f
+        ))
 
         val clearImageView = ImageView(context)
         clearImageView.scaleType = ImageView.ScaleType.CENTER
@@ -274,7 +279,7 @@ object RecentChatsHelper {
                 .makeRed(AlertDialog.BUTTON_POSITIVE)
                 .show()
         }
-        headerView.addView(clearImageView, LayoutHelper.createFrame(24, 24, Gravity.RIGHT or Gravity.CENTER_VERTICAL))
+        headerView.addView(clearImageView, LayoutHelper.createFrameRelatively(24f, 24f, Gravity.END or Gravity.CENTER_VERTICAL))
 
         headerView.setPadding(dp(9f), dp(8f), dp(8f), dp(8f))
         layout.addView(headerView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0f, 0f, 0f, 0f))
@@ -307,6 +312,7 @@ object RecentChatsHelper {
             titleView.setLines(1)
             titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16f)
             titleView.setTextColor(Theme.getColor(Theme.key_actionBarDefaultSubmenuItem))
+            titleView.gravity = LayoutHelper.getAbsoluteGravityStart() or Gravity.CENTER_VERTICAL
             titleView.ellipsize = TextUtils.TruncateAt.END
             cell.addView(titleView, LayoutHelper.createFrameRelatively(LayoutHelper.MATCH_PARENT.toFloat(), LayoutHelper.WRAP_CONTENT.toFloat(), Gravity.START or Gravity.CENTER_VERTICAL, 59f, 0f, 12f, 0f))
 

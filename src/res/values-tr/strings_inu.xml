@@ -29,6 +29,9 @@
     <string name="InuAiChatTitle">Yapay Zeka</string>
     <string name="InuAiEditorButtonInfo">Mesaj yazma alanının yanında metni yeniden yazma, devam ettirme, özetleme ve düzeltme AI eylemlerini gösterir.</string>
     <string name="InuAiEditorButtonSetupInfo">Önce AI Hizmetleri\'nde bir API anahtarı ekleyin; bu düğme mesaj yazarken çalışır.</string>
+    <string name="InuAiEditorQuota">Kota aşıldı (HTTP %1$s)</string>
+    <string name="InuAiEditorDenied">Erişim reddedildi (HTTP %1$s)</string>
+    <string name="InuAiEditorEndpoint">Hizmet hatası (HTTP %1$s)</string>
     <string name="InuAiEditorTitle">Yapay zeka düzenleyici</string>
     <string name="InuAiEndpointUrl">Uç nokta URL\'si</string>
     <string name="InuAiFeatureProvider">Sağlayıcı</string>
@@ -1267,6 +1270,7 @@
     <string name="InuLogsPrivacyTitle">Hata ayıklama modu etkinleştirilsin mi?</string>
     <string name="InuLogsRedact">Hassas verileri gizle</string>
     <string name="InuLogsRedactInfo">Günlüklerdeki telefon numaralarını, kimlikleri, belirteçleri, IP\'leri ve kullanıcı adlarını yazılırken sabit yer tutucularla değiştirir</string>
+    <string name="InuLogsGcFinished">Bellek temizliği tamamlandı</string>
     <string name="InuLogsRunGc">Çöp toplamayı çalıştır</string>
     <string name="InuLogsShare">Günlükleri paylaş</string>
     <string name="InuLogsShareCurrent">Mevcut günlük (.txt)</string>
@@ -1993,6 +1997,8 @@
     <string name="InuPresenceKeepLog">Günlüğü sakla</string>
     <string name="InuPresenceLogEmpty">Henüz durum değişikliği kaydedilmedi.</string>
     <string name="InuPresenceLogEntries">%1$d kayıt</string>
+    <string name="InuPresenceNowOnline">%1$s çevrimiçi [%2$s]</string>
+    <string name="InuPresenceNowOffline">%1$s çevrimdışı [%2$s]</string>
     <string name="InuPresenceLoggerNotify">Çevrim İçi Bildirimleri</string>
     <string name="InuPresenceLoggerNotifyInfo">İzlenen bir kişi çevrimiçi veya çevrimdışı olduğunda açılır bildirim, yalnızca uygulama açıkken; değişiklikler her zaman yerelde kaydedilir.</string>
     <string name="InuPresenceLogsTtl">Çevrim içi günlüklerini otomatik temizle</string>
@@ -2015,6 +2021,7 @@
     <string name="InuProfileId">Kimlik (ID)</string>
     <string name="InuProfileIdCopied">Kimlik panoya kopyalandı</string>
     <string name="InuProfileIdMode">Profilde Kimliği (ID) göster</string>
+    <string name="InuProfileCacheCleared">Profil önbelleği temizlendi. Profili kapatıp yeniden açın.</string>
     <string name="InuProfileIdModeBotApi">Bot API Kimliği</string>
     <string name="InuProfileIdModeOff">Kapalı</string>
     <string name="InuProfileIdModeTelegram">Telegram Kimliği</string>
@@ -2597,8 +2604,8 @@
     <string name="InuPluginsErrorAndroidVersion">Eklentiler için Android 8 veya üzeri gerekir</string>
     <string name="InuReplySwipeBothWays">İki yöne kaydırarak yanıtla</string>
     <string name="InuReplySwipeBothWaysInfo">Bir mesajı sağa kaydırmak geri dönmek yerine yanıtlar. Sohbetten çıkmak için başlığı kaydırın veya sistem hareketini kullanın.</string>
-    <string name="InuForwardPro">Forward Pro</string>
-    <string name="InuForwardProEnabled">Forward Pro’yu etkinleştir</string>
+    <string name="InuForwardPro">Gelişmiş iletme</string>
+    <string name="InuForwardProEnabled">Gelişmiş iletmeyi etkinleştir</string>
     <string name="InuForwardProEntryPoints">Yönlendirme düğmeleri</string>
     <string name="InuForwardProMenu">Mesaj menüsü</string>
     <string name="InuForwardProSelectionBottom">Alt seçim çubuğu</string>

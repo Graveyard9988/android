@@ -7,6 +7,8 @@ import desu.inugram.InuConfig
 import desu.inugram.helpers.InuDatabaseHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
+import org.telegram.messenger.LocaleController
+import org.telegram.messenger.R
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.UserObject
@@ -191,7 +193,8 @@ object PresenceHelper {
         AndroidUtilities.runOnUIThread {
             if (!InuHooks.isCurrentSlot(account, generation)) return@runOnUIThread
             val time = formatTime(nowSeconds * 1000L)
-            val text = if (statusType == "online") "$name online [$time]" else "$name offline [$time]"
+            val label = if (statusType == "online") R.string.InuPresenceNowOnline else R.string.InuPresenceNowOffline
+            val text = LocaleController.formatString(label, name, time)
             Toast.makeText(ApplicationLoader.applicationContext, text, Toast.LENGTH_SHORT).show()
         }
     }

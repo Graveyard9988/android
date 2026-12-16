@@ -5,6 +5,7 @@ import android.content.DialogInterface
 import android.text.InputType
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.LinearLayout
 import org.telegram.messenger.AndroidUtilities
@@ -71,7 +72,19 @@ fun showInputDialog(
             setSingleLine(true)
             imeOptions = EditorInfo.IME_ACTION_DONE
         }
-        gravity = Gravity.LEFT or Gravity.TOP
+        val variation = typedInputType and InputType.TYPE_MASK_VARIATION
+        val technical = when (typedInputType and InputType.TYPE_MASK_CLASS) {
+            InputType.TYPE_CLASS_NUMBER, InputType.TYPE_CLASS_PHONE, InputType.TYPE_CLASS_DATETIME -> true
+            else -> when (variation) {
+                InputType.TYPE_TEXT_VARIATION_URI, InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,
+                InputType.TYPE_TEXT_VARIATION_PASSWORD, InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
+                InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS, InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD -> true
+                else -> false
+            }
+        }
+        gravity = Gravity.TOP or (if (technical) Gravity.LEFT else LayoutHelper.getAbsoluteGravityStart())
+        if (technical) textDirection = View.TEXT_DIRECTION_LTR
+        else if (LocaleController.isRTL) textDirection = View.TEXT_DIRECTION_FIRST_STRONG_RTL
         setCursorColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, theme))
         setCursorSize(AndroidUtilities.dp(20f))
         setCursorWidth(1.5f)
@@ -86,7 +99,7 @@ fun showInputDialog(
         orientation = LinearLayout.VERTICAL
         addView(
             editText,
-            LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, if (multiline) LayoutHelper.WRAP_CONTENT else 36, Gravity.TOP or Gravity.LEFT, 24, 6, 24, 0),
+            LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, if (multiline) LayoutHelper.WRAP_CONTENT else 36, Gravity.TOP or LayoutHelper.getAbsoluteGravityStart(), 24, 6, 24, 0),
         )
     }
     val submit = submit@{

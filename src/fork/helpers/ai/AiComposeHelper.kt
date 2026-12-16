@@ -224,11 +224,11 @@ object AiComposeHelper {
                 val status = HTTP_STATUS.find(err)?.groupValues?.get(1)
                 val e = TLRPC.TL_error()
                 e.code = status?.toIntOrNull() ?: 400
-                e.text = "AI editor: " + when {
-                    status == "429" || err.contains("quota", ignoreCase = true) -> "quota exceeded (HTTP 429)"
-                    status == "401" || status == "403" -> "access denied (HTTP $status)"
-                    status != null -> "endpoint error (HTTP $status)"
-                    else -> err.take(80).ifBlank { "unknown error" }
+                e.text = LocaleController.getString(R.string.InuAiEditorTitle) + ": " + when {
+                    status == "429" || err.contains("quota", ignoreCase = true) -> LocaleController.formatString(R.string.InuAiEditorQuota, status ?: "429")
+                    status == "401" || status == "403" -> LocaleController.formatString(R.string.InuAiEditorDenied, status)
+                    status != null -> LocaleController.formatString(R.string.InuAiEditorEndpoint, status)
+                    else -> err.take(80).ifBlank { LocaleController.getString(R.string.UnknownError) }
                 }
                 respond(null, e)
             } else {
