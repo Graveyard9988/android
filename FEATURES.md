@@ -1125,6 +1125,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E558 | smart-long-captions | active | extend the chat gallery caption editor and reply with overflow after the server confirms delivery | |
 | E559 | ghost-account-state | active | isolate temporary read and schedule state by account and wait for successful sends before marking chats read | |
 | E560 | chat-calendar | active | format chat date labels with the selected ICU calendar | |
+| E564 | remote-secret-delete | active | distinguish remote secret chat deletion from normal timer expiry | |
 | E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
 | E539 | sender-avatar-preview | active | draw a small sender avatar before the last message preview in group chat rows | |
 | E540 | closed-screen-leaks | active | release closed chats, dialog lists and profiles held by listeners, the photo viewer, navigation and thumbnail or link caches | |

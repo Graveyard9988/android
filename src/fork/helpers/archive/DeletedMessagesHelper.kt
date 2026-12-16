@@ -2,6 +2,8 @@ package desu.inugram.helpers.archive
 
 import desu.inugram.InuConfig
 import desu.inugram.InuHooks
+import desu.inugram.helpers.exec
+import desu.inugram.helpers.savepoint
 import java.io.File
 import org.telegram.SQLite.SQLiteDatabase
 import org.telegram.SQLite.SQLiteException
@@ -44,10 +46,23 @@ object DeletedMessagesHelper {
     }
 
     @JvmStatic
-    fun keepInChat(account: Int, dialogId: Long, message: TLRPC.Message?, userInitiated: Boolean): Boolean {
+    fun keepInChat(account: Int, dialogId: Long, message: TLRPC.Message?, userInitiated: Boolean): Boolean =
+        keepInChat(account, dialogId, message, userInitiated, remoteSecretDelete = false)
+
+    private fun keepInChat(account: Int, dialogId: Long, message: TLRPC.Message?, userInitiated: Boolean, remoteSecretDelete: Boolean): Boolean {
         if (message == null || !hasValidId(dialogId, message.id) || userInitiated) return false
         if (message.action != null && message.action !is TLRPC.TL_messageActionEmpty) return false
-        if ((message.media?.ttl_seconds ?: 0) != 0) return false
+        val media = message.media
+        val secret = DialogObject.isEncryptedDialog(dialogId)
+        if ((media?.ttl_seconds ?: 0) != 0 || (secret && message.ttl > 0)) {
+            if (!remoteSecretDelete || !secret || !isSaveDeletedEnabled()) return false
+            val keepTimed = if (media == null || media is TLRPC.TL_messageMediaEmpty) {
+                InuConfig.SAVE_SELF_DESTRUCT_TEXT.value
+            } else {
+                InuConfig.SAVE_SELF_DESTRUCT_MEDIA.value
+            }
+            if (!keepTimed) return false
+        }
         return shouldArchive(account, dialogId, message)
     }
 
@@ -220,7 +235,7 @@ object DeletedMessagesHelper {
     }
 
     @JvmStatic
-    fun onStorageDelete(db: SQLiteDatabase, account: Int, dialogId: Long, message: TLRPC.Message, userInitiated: Boolean, kept: androidx.collection.LongSparseArray<ArrayList<Int>>): Boolean {
+    fun onStorageDelete(db: SQLiteDatabase, account: Int, dialogId: Long, message: TLRPC.Message, userInitiated: Boolean, remoteSecretDelete: Boolean, kept: androidx.collection.LongSparseArray<ArrayList<Int>>): Boolean {
         val was = ArchiveStore.isDeletedMessageArchived(db, dialogId, message.id)
         if (was && userInitiated) {
             ArchiveStore.deleteDeletedMessageEntries(db, dialogId, listOf(message.id))
@@ -229,8 +244,28 @@ object DeletedMessagesHelper {
             return false
         }
         val archived = was || archiveMessage(db, account, dialogId, message)
-        if (keepInChat(account, dialogId, message, userInitiated)) (kept.get(dialogId) ?: ArrayList<Int>().also { kept.put(dialogId, it) }).add(message.id)
+        if (keepInChat(account, dialogId, message, userInitiated, remoteSecretDelete)) {
+            (kept.get(dialogId) ?: ArrayList<Int>().also { kept.put(dialogId, it) }).add(message.id)
+            if (remoteSecretDelete && DialogObject.isEncryptedDialog(dialogId) && (message.ttl > 0 || (message.media?.ttl_seconds ?: 0) != 0)) {
+                clearStoredTimer(db, dialogId, message)
+            }
+        }
         return archived
+    }
+
+    // entiny: secret chats load ttl from the serialized message, while read tasks use the column
+    private fun clearStoredTimer(db: SQLiteDatabase, dialogId: Long, message: TLRPC.Message) = db.savepoint {
+        val update = db.executeFast("UPDATE messages_v2 SET ttl = 0, data = ? WHERE uid = ? AND mid = ?")
+        try {
+            message.ttl = 0
+            update.bindTlObject(1, message)
+            update.bindLong(2, dialogId)
+            update.bindInteger(3, message.id)
+            update.step()
+        } finally {
+            update.dispose()
+        }
+        db.exec("DELETE FROM enc_tasks_v4 WHERE uid = ? AND mid = ?", dialogId, message.id)
     }
 
     @JvmStatic
