@@ -221,17 +221,35 @@ jobs:
                   while((n=in.read(buf))!=-1) out.write(buf,0,n);
                 }
                 Intent launch=new Intent(Intent.ACTION_MAIN).setClassName(c,"org.telegram.ui.LaunchActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                Activity a=startActivitySync(launch);
-                waitForIdleSync();
+                Log.i("Full209","prepared file="+f.length());
+                Application app=(Application)c.getApplicationContext();
+                app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks(){
+                  public void onActivityCreated(Activity a,Bundle b){}
+                  public void onActivityStarted(Activity a){}
+                  public void onActivityStopped(Activity a){}
+                  public void onActivityPaused(Activity a){}
+                  public void onActivityDestroyed(Activity a){}
+                  public void onActivitySaveInstanceState(Activity a,Bundle b){}
+                  public void onActivityResumed(Activity a){
+                    Log.i("Full209","resumed "+a);
+                    app.unregisterActivityLifecycleCallbacks(this);
+                    a.getWindow().getDecorView().postDelayed(()->invokeInstaller(c,f,a),3000);
+                  }
+                });
+                c.startActivity(launch);
+              } catch(Throwable e){Log.e("Full209","setup",e);}
+            }
+            void invokeInstaller(Context c,File f,Activity a){
+              try {
                 Log.i("Full209","activity="+a+" permission="+c.getPackageManager().canRequestPackageInstalls());
                 Class<?> k=c.getClassLoader().loadClass("desu.inugram.helpers.update.ApkInstaller");
-                runOnMainSync(()->{
+                {
                   try {
                     k.getMethod("installFromFile",Activity.class,File.class).invoke(k.getField("INSTANCE").get(null),a,f);
                     Log.i("Full209","installFromFile invoked");
                   } catch(Exception e){Log.e("Full209","invoke",e);}
-                });
-              } catch(Throwable e){Log.e("Full209","setup",e);}
+                }
+              } catch(Throwable e){Log.e("Full209","install",e);}
             }
           }
           JAVA
@@ -250,7 +268,7 @@ jobs:
             echo no | avdmanager create avd -n ci -k "$image" -f
             emulator -avd ci -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect -memory 4096 > /tmp/emu.log 2>&1 &
             pid=$!
-            trap 'tail /tmp/emu.log; adb logcat -d -s Full209 AndroidRuntime PackageInstallerSession ActivityTaskManager | tail -80; adb emu kill || true' EXIT
+            trap 'tail /tmp/emu.log; adb logcat -d -s Full209 AndroidRuntime PackageInstallerSession ActivityTaskManager PackageInstaller PackageManager | tail -100; adb emu kill || true' EXIT
             timeout 180 adb wait-for-device
             for i in {1..90}; do
               if [[ $(adb shell getprop sys.boot_completed | tr -d '\r') == 1 ]]; then break; fi
@@ -269,6 +287,8 @@ jobs:
               if grep -q "versionCode=$v2 " info; then break; fi
               sleep 2
             done
+            adb shell pm list packages -i "$pkg"
+            adb shell dumpsys package "$pkg" | grep versionCode || true
             tail -20 result.txt
             adb logcat -d -s Full209 ActivityTaskManager > events
             grep 'installFromFile invoked' events
