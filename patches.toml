@@ -3786,3 +3786,8 @@ message = "Split long gallery captions and reply to each confirmed media message
 author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
 date = "2026-12-16T16:21:10+03:30"
 message = "Retry the original link once when a replacement preview fails."
+
+[patches."privacy/ghost-account-state.patch"]
+author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
+date = "2026-12-16T12:26:03+03:30"
+message = "Scope temporary Ghost Mode state by account and confirm sends before marking chats read."
