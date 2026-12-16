@@ -219,7 +219,7 @@ class DebugSettingsActivity : SettingsPageActivity() {
         row.addView(buildLogsIconButton(ctx, R.drawable.entiny_cache_temp, R.string.InuLogsRunGc) {
             val rt = Runtime.getRuntime()
             rt.gc()
-            BulletinFactory.of(this).createErrorBulletin("Runtime GC finished").show()
+            BulletinFactory.of(this).createErrorBulletin(LocaleController.getString(R.string.InuLogsGcFinished)).show()
             refreshHeapUsage()
         })
         row.addView(buildLogsIconButton(ctx, R.drawable.entiny_backup_export, R.string.InuLogsMakeHeapDump) {
