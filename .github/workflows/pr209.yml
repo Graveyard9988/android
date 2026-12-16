@@ -1,0 +1,148 @@
+name: PR 209 verification
+on:
+  push:
+    branches: [ci/pr-209]
+permissions:
+  contents: read
+concurrency:
+  group: verify-pr-209
+  cancel-in-progress: true
+jobs:
+  verify:
+    if: github.repository == 'Graveyard9988/android'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # main
+        with:
+          tool-cache: false
+          android: false
+          dotnet: true
+          haskell: true
+          large-packages: false
+          swap-storage: true
+
+      # entiny: the cleanup above runs swapoff -a, so the build needs its own swap
+      - name: Add swap
+        run: |
+          sudo fallocate -l 10G /inu-swapfile
+          sudo chmod 600 /inu-swapfile
+          sudo mkswap /inu-swapfile
+          sudo swapon /inu-swapfile
+          free -h
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: fix/update-installer
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Record source revision
+        run: |
+          git rev-parse HEAD
+          echo "COMMIT_ID=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "Verified source: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Configure git identity
+        run: |
+          git config --global user.email ci@entinygram
+          git config --global user.name 'entinygram ci'
+
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install ccache
+        run: sudo apt-get update && sudo apt-get install -y ccache
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: entinyGram/engine
+          ref: 3cbcf9a9b86371bb2ed2aa4c0d5b8c60754b0c3a
+          path: engine
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Cargo.toml
+            /Cargo.lock
+            /tools/src/
+            /bridge/
+            /scanner/host/
+            /inugram/types/grants.json
+            /inugram/types/package.json
+            /exteragram/manifest/
+            /exteragram/overlay/strings/
+            /exteragram/overlay/res/drawable/inu_engine_*.xml
+            /exteragram/overlay/engine/java/de/robv/android/xposed/
+            /exteragram/overlay/src/fork/helpers/plugins/PythonEngineBridge.kt
+            /exteragram/overlay/src/fork/ui/settings/PythonGrantRow.kt
+
+      - name: Prepare the plugin bridge
+        run: |
+          cargo entiny setup --ci
+          cargo run --locked --manifest-path engine/Cargo.toml -- bridge trust
+          cargo run --locked --manifest-path engine/Cargo.toml -- bridge check-boundary
+          cargo entiny prepare-host --apply --fetch
+
+      - name: Configure offline Firebase placeholders
+        run: |
+          for module in TMessagesProj TMessagesProj_App; do
+            cat > "worktree/$module/google-services.json" <<'JSON'
+          {"project_info":{"project_number":"123456789000","project_id":"offline-ci-only","storage_bucket":"offline-ci-only.appspot.com"},"client":[{"client_info":{"mobilesdk_app_id":"1:123456789000:android:0000000000000000","android_client_info":{"package_name":"ua.entaytion.entinygram"}},"api_key":[{"current_key":"offline-ci-placeholder"}]}],"configuration_version":"1"}
+          JSON
+          done
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        with:
+          packages: >-
+            platforms;android-36
+            build-tools;36.0.0
+            cmake;3.31.6
+            ndk;27.2.12479018
+
+      - name: Tune Gradle
+        run: |
+          mkdir -p ~/.gradle
+          echo 'org.gradle.caching=true'                                              >> ~/.gradle/gradle.properties
+          echo 'org.gradle.parallel=true'                                             >> ~/.gradle/gradle.properties
+          echo 'org.gradle.jvmargs=-Xmx8192m -Dfile.encoding=UTF-8 -XX:+UseParallelGC' >> ~/.gradle/gradle.properties
+          echo 'android.native.buildOutput=verbose'                                   >> ~/.gradle/gradle.properties
+
+      # entiny: wallet-engine builds from source in every variant; run inside gram-wallet so the
+      # targets land on the toolchain its rust-toolchain.toml pins, not the runner default
+      - name: Install wallet engine Rust targets
+        working-directory: worktree/TMessagesProj/jni/gram-wallet
+        run: rustup target add aarch64-linux-android armv7-linux-androideabi
+
+      - name: Project checks
+        id: checks
+        continue-on-error: true
+        run: |
+          status=0
+          cargo entiny lint-patches --check || status=1
+          cargo entiny check-translations || status=1
+          cargo entiny checker || status=1
+          cargo test --locked --manifest-path tools/entiny/Cargo.toml || status=1
+          exit "$status"
+      - name: Assemble and verify unsigned arm64 host
+        working-directory: worktree
+        env:
+          INU_BUILD: '2026121600'
+          INU_BUILD_TYPE: beta
+          ABI_FILTERS: arm64-v8a
+        run: |
+          ENGINE_PUBLIC_KEY=$(cat ../src/engine/public-key.spki)
+          ./gradlew --no-daemon :TMessagesProj_App:assembleRelease \
+            -Pinu.external.engines=true -Pinu.engine.hostBuild="$COMMIT_ID" \
+            -Pinu.engine.publicKey="$ENGINE_PUBLIC_KEY"
+          cargo run --locked --manifest-path ../engine/Cargo.toml -- bridge check-host-apk TMessagesProj_App/build/outputs/apk/release/app.apk
+      - name: Run Android JVM tests
+        working-directory: worktree
+        env:
+          INU_BUILD: '2026121600'
+          INU_BUILD_TYPE: beta
+          ABI_FILTERS: arm64-v8a
+        run: |
+          ./gradlew --no-daemon :TMessagesProj_App:testReleaseUnitTest -Pinu.external.engines=true -Pinu.engine.hostBuild="$COMMIT_ID" -Pinu.engine.publicKey="$(cat ../src/engine/public-key.spki)"
+      - name: Propagate project check failures
+        if: steps.checks.outcome == 'failure'
+        run: exit 1
