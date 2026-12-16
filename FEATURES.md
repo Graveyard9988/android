@@ -171,6 +171,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE096 | no forward limit | active | "forward all messages" in the chat menu sends the whole chat or topic in batches of 100, oldest first, to any chats you pick. chats and shared media get "select all" in the selection menu for everything already loaded (up to 100 messages in a chat). idea and credit: [@zwylair](https://t.me/zwylair) and his NoForwardLimit plugin |
 | FE097 | round videos | active | send from the gallery, pinch zoom, optional zoom arc with lens presets under the circle, output up to 640p with 60 fps and video bitrate up to 2 Mbps or an auto mode that keeps a full minute under the round size limit |
 | FE098 | send as sticker | active | long-press send on photos to send 512 px stickers |
+| FE228 | paste images while editing | active | paste, drop or insert an image from the keyboard to update the message being edited and keep its text as the caption |
 | FE099 | confirm before sending | active | one switch for voice and video message previews on release, alongside stickers and GIFs in Confirm before sending. Keep screen on while recording remains in Voice messages |
 | FE100 | voice enhance | active | automatic gain on recorded voice messages, with platform noise suppression when rnnoise is off |
 | FE101 | typing status spoof | active | fake typing, recording or uploading in any chat |
@@ -583,7 +584,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (531)
+### patches: entinyGram (532)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -1144,6 +1145,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E550 | rich-forward | active | forward rich posts as a copy, media only or an edited rich post | |
 | E551 | hidden-accounts-no-trace | active | hidden accounts stay out of the badge, widgets, system accounts, call invites and login prompts | |
 | E555 | preview-fallback | active | retry the original URL once when a replacement returns no usable preview | |
+| E566 | paste-media-edit | active | route pasted images through the existing media edit flow | |
 
 ### patches: inugram (549)
 
