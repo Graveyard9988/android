@@ -303,6 +303,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE191 | classic channel button | active | restore Join and the direct notification toggle in the channel bottom bar, also used when all News entry points are hidden |
 | FE192 | spring animations | active | spring motion for navigation, menus, sheets, tabs, lists, switches, media viewers and the player. the Material 3 tab indicator adjusts its size and opacity independently when switching tabs |
 | FE209 | sender avatar in chat list | active | optional small avatar of the last sender before the preview text in group chats, under chat list appearance |
+| FE210 | memory management | active | Default keeps Telegram behavior, Balanced trims image caches after 45 seconds, Aggressive clears them after 5 seconds. Both optimized modes defer HTML widgets and clear caches on memory pressure. |
 
 ## inugram base
 
@@ -1130,6 +1131,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E549 | voice-size | active | media size next to the voice message duration | |
 | E550 | rich-forward | active | forward rich posts as a copy, media only or an edited rich post | |
 | E551 | hidden-accounts-no-trace | active | hidden accounts stay out of the badge, widgets, system accounts, call invites and login prompts | |
+| E552 | memory-modes | active | defer HTML widget startup and trim image caches according to memory mode | |
 
 ### patches: inugram (549)
 

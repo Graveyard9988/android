@@ -3891,3 +3891,8 @@ message = "Keep a hidden account out of the badge, widgets, system accounts and 
 author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
 date = "2026-12-15T23:46:23+03:30"
 message = "Split long gallery captions and reply to each confirmed media message with its remaining text."
+
+[patches."settings/memory-modes.patch"]
+author = "Codex codex@localhost"
+date = "2026-12-16T12:00:00+03:30"
+message = "Defer widget startup and trim image caches according to the selected memory mode."

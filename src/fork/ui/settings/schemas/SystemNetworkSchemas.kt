@@ -23,7 +23,10 @@ internal object SystemNetworkSchemas {
     val PERFORMANCE = schema("performance-animations", R.string.InuPerformanceAndAnimations, R.drawable.entiny_activity, R.string.InuRootSystem) {
         section(R.string.InuDeviceSection) {
             toggle(InuConfig.FORCE_NO_VIBRATION, R.string.InuForceNoVibration, R.string.InuForceNoVibrationInfo)
-            toggle(InuConfig.MEMORY_TRIM, R.string.InuMemoryTrim, R.string.InuMemoryTrimInfo)
+            choice(
+                InuConfig.MEMORY_TRIM_MODE, R.string.InuMemoryTrim,
+                listOf(R.string.InuMemoryDefault, R.string.InuMemoryBalanced, R.string.InuMemoryAggressive),
+            )
             button(
                 "performance-class", R.string.InuPerformanceClass,
                 value = { SchemasActions.performanceClassLabel(SharedConfig.getDevicePerformanceClass()) },

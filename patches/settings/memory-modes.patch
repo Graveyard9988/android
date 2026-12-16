@@ -1,0 +1,44 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
+index 6898ab903b..999ebd9d15 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
+@@ -279,6 +279,6 @@ public class ApplicationLoader extends Application {
+         BillingController.getInstance().startConnection();
+-        // HTML widgets: the isolated engine's process up front, after the app's own start, so that a widget's first
+-        // frame does not wait for it.
+         AndroidUtilities.runOnUIThread(() -> Utilities.globalQueue.postRunnable(() -> {
+-            org.telegram.utils.twidget.WidgetSandboxSession.prewarmEngine(applicationContext);
++            if (!desu.inugram.helpers.MemoryTrimHelper.isEnabled()) {
++                org.telegram.utils.twidget.WidgetSandboxSession.prewarmEngine(applicationContext);
++            }
+             org.telegram.ui.Dictation.DictationLid.ensureOnStartup(applicationContext);
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
+index 082cd9d89a..f3cb72095f 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
+@@ -2830,2 +2830,14 @@ public class ImageLoader {
+ 
++    public static void inu_trimCaches(boolean full) {
++        ImageLoader loader = Instance;
++        if (loader == null) return;
++        if (full) {
++            loader.clearMemory();
++        } else {
++            loader.memCache.inu_trimHalf();
++            loader.smallImagesMemCache.inu_trimHalf();
++        }
++        loader.wallpaperMemCache.evictAll();
++    }
++
+     public void clearMemory() {
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/LruCache.java b/TMessagesProj/src/main/java/org/telegram/messenger/LruCache.java
+index c2b85ef98f..d72c7db36b 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/LruCache.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/LruCache.java
+@@ -122,2 +122,6 @@ public class LruCache<T> {
+ 
++    public final void inu_trimHalf() {
++        trimToSize(maxSize() / 2, null);
++    }
++
+     /**

@@ -61,6 +61,15 @@ object InuConfig {
             val hidden = old[NAVIGATION_DRAWER.key] == true && old["drawer_keep_options_menu"] != true
             prefs.edit { putBoolean(HIDE_DIALOGS_MENU.key, hidden).remove("drawer_keep_options_menu") }
         }
+        if (prefs.contains("memory_trim")) {
+            val legacy = prefs.all["memory_trim"]
+            prefs.edit {
+                if (!prefs.contains(MEMORY_TRIM_MODE.key) && legacy is Boolean) {
+                    putInt(MEMORY_TRIM_MODE.key, if (legacy) 1 else 0)
+                }
+                remove("memory_trim")
+            }
+        }
         ConfigSanitizer.loadAll(prefs, _items)
         migrateDialogsFab()
         migrateCenterTitleDialogs()
@@ -564,7 +573,7 @@ object InuConfig {
     @JvmField val DISABLE_MOTION_PHOTOS = flag("disable_motion_photos")
     @JvmField val DISABLE_VOLUME_PLAY_VIDEO = flag("disable_volume_play_video")
     @JvmField val DISABLE_QUICK_SHARE = flag("disable_quick_share")
-    @JvmField val MEMORY_TRIM = flag("memory_trim")
+    @JvmField val MEMORY_TRIM_MODE = intFlag("memory_trim_mode", 1)
     @JvmField val USE_SYSTEM_EMOJI = flag("use_system_emoji")
     @JvmField val QUIET_VOICE_WHEN_LOCKED = flag("quiet_voice_when_locked")
     @JvmField val OPTIMIZED_ATTACHMENT_MENU = flag("optimized_attachment_menu")

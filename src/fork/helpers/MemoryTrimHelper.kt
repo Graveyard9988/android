@@ -15,8 +15,18 @@ object MemoryTrimHelper {
     private const val MIN_INTERVAL_MS = 10_000L
 
     private var started = 0
-    private var lastPurge = 0L
-    private val delayedPurge = Runnable { purge() }
+    private var lastFullPurge: Long? = null
+    private val delayedPurge = Runnable {
+        if (started == 0) {
+            when (InuConfig.MEMORY_TRIM_MODE.value) {
+                1 -> ImageLoader.inu_trimCaches(false)
+                2 -> purge()
+            }
+        }
+    }
+
+    @JvmStatic
+    fun isEnabled() = InuConfig.MEMORY_TRIM_MODE.value in 1..2
 
     @JvmStatic
     fun init(app: Application) {
@@ -28,7 +38,11 @@ object MemoryTrimHelper {
 
             override fun onActivityStopped(activity: Activity) {
                 started = (started - 1).coerceAtLeast(0)
-                if (started == 0 && InuConfig.MEMORY_TRIM.value) AndroidUtilities.runOnUIThread(delayedPurge, BACKGROUND_DELAY_MS)
+                if (started == 0 && !activity.isChangingConfigurations && isEnabled()) {
+                    AndroidUtilities.cancelRunOnUIThread(delayedPurge)
+                    val delay = if (InuConfig.MEMORY_TRIM_MODE.value == 2) 5_000L else BACKGROUND_DELAY_MS
+                    AndroidUtilities.runOnUIThread(delayedPurge, delay)
+                }
             }
 
             override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
@@ -46,15 +60,15 @@ object MemoryTrimHelper {
             }
 
             override fun onConfigurationChanged(newConfig: Configuration) {}
-            override fun onLowMemory() {}
+            override fun onLowMemory() = purge()
         })
     }
 
     private fun purge() {
-        if (!InuConfig.MEMORY_TRIM.value) return
+        if (!isEnabled()) return
         val now = SystemClock.elapsedRealtime()
-        if (now - lastPurge < MIN_INTERVAL_MS) return
-        lastPurge = now
-        ImageLoader.getInstance().clearMemory()
+        lastFullPurge?.let { if (now - it < MIN_INTERVAL_MS) return }
+        lastFullPurge = now
+        ImageLoader.inu_trimCaches(true)
     }
 }

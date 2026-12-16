@@ -64,7 +64,6 @@ object InuDefaults {
         "logs_redact",
         "m3_headers_in_card",
         "material3_fabs",
-        "memory_trim",
         "minimize_stickers_creator",
         "old_mention_indicator",
         "open_by_user_id",
