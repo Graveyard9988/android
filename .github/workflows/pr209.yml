@@ -34,7 +34,7 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: 0dd2fbc91f4c7aee1e747e1245f676bc25039cac
+          ref: c954603adb93d00ca7f8621664c6063efe54694e
           fetch-depth: 0
           persist-credentials: false
       - name: Record source revision
