@@ -1079,7 +1079,7 @@ object ChatActionsHelper {
         val canSaveToDownloads = hasFiles && canForward
         val showOverflowNoQuote = canForward && (chat == null ||
             InuConfig.SELECTION_TOP_NO_QUOTE.available && !isNoQuoteForwardItemShown(chat))
-        val canShoot = chat != null && InuConfig.MESSAGE_SHOT.value && messages.size in 1..MessageShotSheet.MAX_MESSAGES
+        val canShoot = chat != null && !chat.isSecretChat && canForward && InuConfig.MESSAGE_SHOT.value
         overflow.setSubItemShown(ACTION_SEL_SHOT, canShoot)
         overflow.setSubItemShown(ACTION_SEL_SAVE, canSave)
         overflow.setSubItemShown(ACTION_SEL_FORWARD_NO_QUOTE, showOverflowNoQuote)
@@ -1203,8 +1203,7 @@ object ChatActionsHelper {
         val chat = menu.chat ?: return
         val messages = collectSelected(menu)
         if (messages.isEmpty() || chat.parentActivity == null) return
-        chat.showDialog(MessageShotSheet(chat, messages))
-        menu.clearSelection.run()
+        desu.inugram.helpers.chat.image.MessageImagePreview.show(chat, messages, menu.clearSelection)
     }
 
     private fun saveSelectionToSavedMessages(menu: SelectionMenu) {

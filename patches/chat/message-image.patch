@@ -1,0 +1,877 @@
+diff --git a/TMessagesProj/src/main/java/desu/inugram/helpers/chat/image/MessageImageCard.java b/TMessagesProj/src/main/java/desu/inugram/helpers/chat/image/MessageImageCard.java
+new file mode 100644
+index 0000000000..7853d72055
+--- /dev/null
++++ b/TMessagesProj/src/main/java/desu/inugram/helpers/chat/image/MessageImageCard.java
+@@ -0,0 +1,177 @@
++package desu.inugram.helpers.chat.image;
++
++import static org.telegram.messenger.AndroidUtilities.dp;
++
++import android.annotation.SuppressLint;
++import android.content.Context;
++import android.graphics.Bitmap;
++import android.graphics.Canvas;
++import android.graphics.drawable.Drawable;
++import android.view.View;
++import android.view.ViewGroup;
++import android.widget.FrameLayout;
++
++import androidx.annotation.NonNull;
++import androidx.recyclerview.widget.LinearLayoutManager;
++import androidx.recyclerview.widget.RecyclerView;
++
++import org.telegram.messenger.AndroidUtilities;
++import org.telegram.messenger.ImageReceiver;
++import org.telegram.messenger.MessageObject;
++import org.telegram.messenger.UserObject;
++import org.telegram.tgnet.TLRPC;
++import org.telegram.ui.ActionBar.Theme;
++import org.telegram.ui.Cells.ChatMessageCell;
++import org.telegram.ui.ChatActivity;
++import org.telegram.ui.Components.RecyclerListView;
++import org.telegram.ui.Stories.recorder.StoryEntry;
++
++import java.util.ArrayList;
++
++@SuppressLint("ViewConstructor")
++class MessageImageCard extends FrameLayout {
++
++    private final ChatActivity chat;
++    private final ArrayList<MessageObject> messages;
++    private final RecyclerListView listView;
++    private final int pad = dp(16);
++    private int contentLeft;
++
++    MessageImageCard(Context context, ChatActivity chat, ArrayList<MessageObject> messages) {
++        super(context);
++        this.chat = chat;
++        this.messages = messages;
++        setWillNotDraw(false);
++
++        listView = new RecyclerListView(context, chat.themeDelegate);
++        listView.setItemAnimator(null);
++        listView.setOverScrollMode(OVER_SCROLL_NEVER);
++        listView.setVerticalScrollBarEnabled(false);
++        listView.setLayoutManager(new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, true));
++        listView.setAdapter(new Adapter());
++        addView(listView);
++    }
++
++    private boolean joins(MessageObject upper, MessageObject lower) {
++        if (upper == null || lower == null || upper.isOutOwner() != lower.isOutOwner()) {
++            return false;
++        }
++        if (upper.messageOwner.reply_markup instanceof TLRPC.TL_replyInlineMarkup) {
++            return false;
++        }
++        if (Math.abs(lower.messageOwner.date - upper.messageOwner.date) > 5 * 60) {
++            return false;
++        }
++        return chat.getCurrentChat() == null || upper.getFromChatId() == lower.getFromChatId();
++    }
++
++    @Override
++    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
++        int width = AndroidUtilities.displaySize.x;
++        listView.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
++        int left = width, right = 0;
++        for (int i = 0; i < listView.getChildCount(); i++) {
++            View child = listView.getChildAt(i);
++            if (child instanceof ChatMessageCell) {
++                left = Math.min(left, child.getLeft() + ((ChatMessageCell) child).getBoundsLeft());
++                right = Math.max(right, child.getLeft() + ((ChatMessageCell) child).getBoundsRight());
++            }
++        }
++        if (right <= left) {
++            left = 0;
++            right = width;
++        }
++        contentLeft = Math.max(0, left);
++        setMeasuredDimension(Math.min(width, right) - contentLeft + pad * 2, listView.getMeasuredHeight() + pad * 2);
++    }
++
++    @Override
++    protected void onLayout(boolean changed, int l, int t, int r, int b) {
++        listView.layout(pad - contentLeft, pad, pad - contentLeft + listView.getMeasuredWidth(), pad + listView.getMeasuredHeight());
++    }
++
++    @Override
++    protected void onDraw(@NonNull Canvas canvas) {
++        Drawable wallpaper = chat.themeDelegate.getWallpaperDrawable();
++        if (wallpaper == null) {
++            canvas.drawColor(Theme.getColor(Theme.key_chat_wallpaper, chat.themeDelegate));
++            return;
++        }
++        StoryEntry.drawBackgroundDrawable(canvas, wallpaper, getWidth(), getHeight());
++    }
++
++    Bitmap render(int maxHeight) {
++        if (getWidth() <= 0 || getHeight() <= 0 || getHeight() > maxHeight) {
++            return null;
++        }
++        Bitmap bitmap = Bitmap.createBitmap(getWidth(), getHeight(), Bitmap.Config.ARGB_8888);
++        setDrawingToBitmap(true);
++        try {
++            draw(new Canvas(bitmap));
++        } finally {
++            setDrawingToBitmap(false);
++        }
++        return bitmap;
++    }
++
++    private void setDrawingToBitmap(boolean value) {
++        for (int i = 0; i < listView.getChildCount(); i++) {
++            View child = listView.getChildAt(i);
++            if (child instanceof ChatMessageCell) {
++                ((ChatMessageCell) child).drawingToBitmap = value;
++            }
++        }
++    }
++
++    private class Adapter extends RecyclerListView.SelectionAdapter {
++
++        @Override
++        public boolean isEnabled(RecyclerView.ViewHolder holder) {
++            return false;
++        }
++
++        @NonNull
++        @Override
++        public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
++            ChatMessageCell cell = new ChatMessageCell(parent.getContext(), chat.getCurrentAccount(), false, null, chat.themeDelegate) {
++                @Override
++                protected boolean checkNeedDrawShareButton(MessageObject messageObject) {
++                    return false;
++                }
++
++                @Override
++                protected void dispatchDraw(@NonNull Canvas canvas) {
++                    ImageReceiver avatar = getAvatarImage();
++                    if (isAvatarVisible && !drawPinnedBottom() && avatar != null && avatar.getImageHeight() != 0) {
++                        avatar.setImageCoords(avatar.getImageX(), getMeasuredHeight() - avatar.getImageHeight() - dp(4), avatar.getImageWidth(), avatar.getImageHeight());
++                        avatar.setRoundRadius((int) (avatar.getImageHeight() / 2f));
++                        avatar.draw(canvas);
++                    }
++                    super.dispatchDraw(canvas);
++                }
++            };
++            cell.setDelegate(new ChatMessageCell.ChatMessageCellDelegate() {});
++            TLRPC.Chat currentChat = chat.getCurrentChat();
++            TLRPC.User currentUser = chat.getCurrentUser();
++            cell.isChat = currentChat != null || UserObject.isUserSelf(currentUser) || UserObject.isReplyUser(currentUser);
++            cell.isMegagroup = currentChat != null && currentChat.megagroup;
++            cell.isBot = currentUser != null && currentUser.bot;
++            cell.isRepliesChat = UserObject.isReplyUser(currentUser);
++            return new RecyclerListView.Holder(cell);
++        }
++
++        @Override
++        public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
++            int i = messages.size() - 1 - position;
++            MessageObject message = messages.get(i);
++            boolean pinnedTop = i > 0 && joins(messages.get(i - 1), message);
++            boolean pinnedBottom = i + 1 < messages.size() && joins(message, messages.get(i + 1));
++            ((ChatMessageCell) holder.itemView).setMessageObject(message, null, pinnedBottom, pinnedTop, false);
++        }
++
++        @Override
++        public int getItemCount() {
++            return messages.size();
++        }
++    }
++}
+diff --git a/TMessagesProj/src/main/java/desu/inugram/helpers/chat/image/MessageImagePreview.java b/TMessagesProj/src/main/java/desu/inugram/helpers/chat/image/MessageImagePreview.java
+new file mode 100644
+index 0000000000..98a4fcec96
+--- /dev/null
++++ b/TMessagesProj/src/main/java/desu/inugram/helpers/chat/image/MessageImagePreview.java
+@@ -0,0 +1,528 @@
++package desu.inugram.helpers.chat.image;
++
++import static org.telegram.messenger.AndroidUtilities.dp;
++import static org.telegram.messenger.LocaleController.formatString;
++import static org.telegram.messenger.LocaleController.getString;
++
++import android.animation.Animator;
++import android.animation.AnimatorListenerAdapter;
++import android.animation.ValueAnimator;
++import android.annotation.SuppressLint;
++import android.app.Activity;
++import android.app.Dialog;
++import android.content.ClipData;
++import android.content.Intent;
++import android.graphics.Bitmap;
++import android.graphics.BitmapShader;
++import android.graphics.Canvas;
++import android.graphics.Matrix;
++import android.graphics.Outline;
++import android.graphics.Paint;
++import android.graphics.Shader;
++import android.net.Uri;
++import android.os.Bundle;
++import android.text.TextUtils;
++import android.view.Gravity;
++import android.view.MotionEvent;
++import android.view.View;
++import android.view.ViewGroup;
++import android.view.ViewOutlineProvider;
++import android.view.Window;
++import android.view.WindowManager;
++import android.widget.FrameLayout;
++import android.widget.ScrollView;
++
++import androidx.annotation.NonNull;
++import androidx.core.content.FileProvider;
++
++import org.telegram.messenger.AccountInstance;
++import org.telegram.messenger.AndroidUtilities;
++import org.telegram.messenger.ApplicationLoader;
++import org.telegram.messenger.DialogObject;
++import org.telegram.messenger.FileLoader;
++import org.telegram.messenger.FileLog;
++import org.telegram.messenger.MediaDataController;
++import org.telegram.messenger.MessageObject;
++import org.telegram.messenger.MessagesStorage;
++import org.telegram.messenger.R;
++import org.telegram.messenger.SendMessagesHelper;
++import org.telegram.messenger.UserConfig;
++import org.telegram.messenger.Utilities;
++import org.telegram.tgnet.TLRPC;
++import org.telegram.ui.ActionBar.ActionBarMenuItem;
++import org.telegram.ui.ActionBar.ActionBarMenuSubItem;
++import org.telegram.ui.ActionBar.ActionBarPopupWindow;
++import org.telegram.ui.ActionBar.Theme;
++import org.telegram.ui.ChatActivity;
++import org.telegram.ui.Components.BulletinFactory;
++import org.telegram.ui.Components.CubicBezierInterpolator;
++import org.telegram.ui.Components.LayoutHelper;
++import org.telegram.ui.Components.ScrimOptions;
++import org.telegram.ui.DialogsActivity;
++
++import java.io.File;
++import java.io.FileOutputStream;
++import java.util.ArrayList;
++import java.util.Collections;
++
++public class MessageImagePreview extends Dialog {
++
++    private static final int MAX_MESSAGES = 50;
++    private static final int MAX_HEIGHT = 5000;
++
++    public static void show(ChatActivity chat, ArrayList<MessageObject> selected, Runnable clearSelection) {
++        if (chat.getParentActivity() == null || selected.isEmpty() || chat.isSecretChat() || chat.isPeerNoForwards()) {
++            return;
++        }
++        if (selected.size() > MAX_MESSAGES) {
++            BulletinFactory.of(chat).createErrorBulletin(formatString(R.string.InuShareAsImageTooMany, MAX_MESSAGES)).show();
++            return;
++        }
++        for (MessageObject m : selected) {
++            if (!m.canForwardMessage() || m.isSponsored() || m.storyItem != null) return;
++            if (m.type == MessageObject.TYPE_ARTICLE) {
++                BulletinFactory.of(chat).createErrorBulletin(getString(R.string.InuShareAsImageArticle)).show();
++                return;
++            }
++        }
++        ArrayList<MessageObject> messages = new ArrayList<>(selected);
++        Collections.sort(messages, (a, b) -> {
++            int byDate = Integer.compare(a.messageOwner.date, b.messageOwner.date);
++            return byDate != 0 ? byDate : Integer.compare(a.getId(), b.getId());
++        });
++        Bitmap[] blur = new Bitmap[1];
++        ScrimOptions.makeGlobalBlurBitmaps((background, options) -> {
++            blur[0] = background;
++            options.recycle();
++        });
++        chat.showDialog(new MessageImagePreview(chat, messages, blur[0], clearSelection));
++    }
++
++    private final ChatActivity chat;
++    private final Runnable clearSelection;
++    private final FrameLayout windowView;
++    private final Column column;
++    private final ScaledHost cardHost;
++    private final MessageImageCard card;
++    private final ActionBarPopupWindow.ActionBarPopupWindowLayout menu;
++    private final Paint blurPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
++    private final Matrix blurMatrix = new Matrix();
++    private final Bitmap blurBitmap;
++    private final int dim;
++    private float openProgress;
++    private boolean dismissing;
++    private boolean busy;
++
++    @SuppressLint("ClickableViewAccessibility")
++    private MessageImagePreview(ChatActivity chat, ArrayList<MessageObject> messages, Bitmap blurBitmap, Runnable clearSelection) {
++        super(chat.getParentActivity(), R.style.TransparentDialog);
++        this.chat = chat;
++        this.clearSelection = clearSelection;
++        this.blurBitmap = blurBitmap;
++        if (blurBitmap != null) {
++            blurPaint.setShader(new BitmapShader(blurBitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
++        }
++        boolean light = AndroidUtilities.computePerceivedBrightness(Theme.getColor(Theme.key_windowBackgroundWhite, chat.themeDelegate)) > .705f;
++        dim = light ? 0x33000000 : 0x40000000;
++
++        windowView = new FrameLayout(getContext()) {
++            @Override
++            protected void dispatchDraw(@NonNull Canvas canvas) {
++                if (blurBitmap != null) {
++                    blurMatrix.reset();
++                    float s = (float) getWidth() / blurBitmap.getWidth();
++                    blurMatrix.postScale(s, s);
++                    blurPaint.getShader().setLocalMatrix(blurMatrix);
++                    blurPaint.setAlpha((int) (0xFF * openProgress));
++                    canvas.drawRect(0, 0, getWidth(), getHeight(), blurPaint);
++                }
++                canvas.drawColor(Theme.multAlpha(dim, openProgress));
++                super.dispatchDraw(canvas);
++            }
++        };
++        windowView.setOnApplyWindowInsetsListener((v, insets) -> {
++            v.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(), insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
++            return insets.consumeSystemWindowInsets();
++        });
++        windowView.setOnClickListener(v -> dismiss());
++
++        card = new MessageImageCard(getContext(), chat, messages);
++        cardHost = new ScaledHost(card);
++
++        menu = new ActionBarPopupWindow.ActionBarPopupWindowLayout(getContext(), chat.themeDelegate);
++        menu.setClickable(true);
++        addMenuItem(true, false, R.drawable.msg_copy, getString(R.string.InuShareAsImageCopy), this::copy);
++        addMenuItem(false, false, R.drawable.msg_forward, getString(R.string.InuShareAsImageSend), this::sendTo);
++        addMenuItem(false, false, R.drawable.msg_download, getString(R.string.SaveToGallery), this::save);
++        addMenuItem(false, true, R.drawable.msg_shareout, getString(R.string.ShareFile), this::share);
++
++        column = new Column();
++        column.setOnClickListener(v -> dismiss());
++        column.addView(cardHost);
++        column.addView(menu);
++        ScrollView scrollView = new ScrollView(getContext()) {
++            @Override
++            protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
++                column.minHeight = MeasureSpec.getSize(heightMeasureSpec);
++                super.onMeasure(widthMeasureSpec, heightMeasureSpec);
++            }
++        };
++        scrollView.setVerticalScrollBarEnabled(false);
++        scrollView.setOverScrollMode(View.OVER_SCROLL_NEVER);
++        scrollView.setClipChildren(false);
++        scrollView.addView(column, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
++        windowView.addView(scrollView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
++    }
++
++    private void addMenuItem(boolean first, boolean last, int icon, CharSequence text, Runnable action) {
++        ActionBarMenuSubItem item = ActionBarMenuItem.addItem(first, last, menu, icon, text, false, chat.themeDelegate);
++        item.setMinimumWidth(dp(220));
++        item.setOnClickListener(v -> action.run());
++    }
++
++    private class Column extends ViewGroup {
++        int minHeight;
++        private final int side = dp(16), top = dp(16), bottom = dp(24), gap = dp(10);
++
++        private int gap() {
++            return gap - menu.getPadding().top;
++        }
++
++        Column() {
++            super(MessageImagePreview.this.getContext());
++            setClipChildren(false);
++        }
++
++        @Override
++        protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
++            int width = MeasureSpec.getSize(widthMeasureSpec);
++            int available = MeasureSpec.makeMeasureSpec(Math.max(0, width - side * 2), MeasureSpec.AT_MOST);
++            int unspecified = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED);
++            cardHost.measure(available, unspecified);
++            menu.measure(available, unspecified);
++            int content = cardHost.getMeasuredHeight() + gap() + menu.getMeasuredHeight();
++            setMeasuredDimension(width, Math.max(minHeight, top + content + bottom));
++        }
++
++        @Override
++        protected void onLayout(boolean changed, int l, int t, int r, int b) {
++            int width = r - l, height = b - t;
++            int content = cardHost.getMeasuredHeight() + gap() + menu.getMeasuredHeight();
++            int y = top + content + bottom <= height ? Math.max(top, (height - content) / 2 - (int) (height * 0.02f)) : top;
++            int cardX = (width - cardHost.getMeasuredWidth()) / 2;
++            cardHost.layout(cardX, y, cardX + cardHost.getMeasuredWidth(), y + cardHost.getMeasuredHeight());
++            y += cardHost.getMeasuredHeight() + gap();
++            int menuX = (width - menu.getMeasuredWidth()) / 2;
++            menu.layout(menuX, y, menuX + menu.getMeasuredWidth(), y + menu.getMeasuredHeight());
++        }
++    }
++
++    @Override
++    protected void onCreate(Bundle savedInstanceState) {
++        super.onCreate(savedInstanceState);
++        Window window = getWindow();
++        AndroidUtilities.enableEdgeToEdge(window);
++        window.setWindowAnimations(R.style.DialogNoAnimation);
++        setContentView(windowView, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
++        WindowManager.LayoutParams params = window.getAttributes();
++        params.width = ViewGroup.LayoutParams.MATCH_PARENT;
++        params.height = ViewGroup.LayoutParams.MATCH_PARENT;
++        params.gravity = Gravity.FILL;
++        params.dimAmount = 0;
++        params.flags &= ~WindowManager.LayoutParams.FLAG_DIM_BEHIND;
++        params.flags |= WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_INSET_DECOR | WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS;
++        window.setAttributes(params);
++        AndroidUtilities.setLightNavigationBar(windowView, !Theme.isCurrentThemeDark());
++    }
++
++    @Override
++    public void show() {
++        super.show();
++        menu.setVisibility(View.INVISIBLE);
++        animate(true, null);
++        AndroidUtilities.runOnUIThread(() -> {
++            if (!dismissing) {
++                menu.setVisibility(View.VISIBLE);
++                ActionBarPopupWindow.startAnimation(menu);
++            }
++        }, 60);
++    }
++
++    @Override
++    public void dismiss() {
++        if (dismissing) {
++            return;
++        }
++        dismissing = true;
++        animate(false, () -> {
++            try {
++                super.dismiss();
++            } catch (Exception e) {
++                FileLog.e(e);
++            }
++        });
++    }
++
++    private void animate(boolean open, Runnable end) {
++        float menuFrom = menu.getAlpha();
++        ValueAnimator animator = ValueAnimator.ofFloat(openProgress, open ? 1f : 0f);
++        animator.addUpdateListener(a -> {
++            openProgress = (float) a.getAnimatedValue();
++            windowView.invalidate();
++            float scale = open ? 0.92f + 0.08f * openProgress : 0.96f + 0.04f * openProgress;
++            cardHost.setScaleX(scale);
++            cardHost.setScaleY(scale);
++            cardHost.setAlpha(open ? Math.min(1f, openProgress * 2f) : openProgress);
++            if (!open) {
++                menu.setAlpha(menuFrom * openProgress);
++            }
++        });
++        if (end != null) {
++            animator.addListener(new AnimatorListenerAdapter() {
++                @Override
++                public void onAnimationEnd(Animator animation) {
++                    end.run();
++                }
++            });
++        }
++        animator.setDuration(open ? 280 : 180);
++        animator.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
++        animator.start();
++    }
++
++    private void export(String name, Utilities.Callback<File> onFile) {
++        if (busy || dismissing) {
++            return;
++        }
++        Bitmap bitmap;
++        try {
++            bitmap = card.render(MAX_HEIGHT);
++        } catch (Throwable e) {
++            FileLog.e(e);
++            bitmap = null;
++        }
++        if (bitmap == null) {
++            fail(card.getHeight() > MAX_HEIGHT ? R.string.InuShareAsImageTooLong : R.string.InuShareAsImageFailed);
++            return;
++        }
++        busy = true;
++        menu.setAlpha(0.5f);
++        Bitmap finalBitmap = bitmap;
++        Utilities.globalQueue.postRunnable(() -> {
++            File file = new File(FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE), name);
++            boolean saved = false;
++            try (FileOutputStream out = new FileOutputStream(file)) {
++                saved = finalBitmap.compress(Bitmap.CompressFormat.PNG, 100, out);
++            } catch (Exception e) {
++                FileLog.e(e);
++            } finally {
++                finalBitmap.recycle();
++            }
++            boolean ok = saved;
++            AndroidUtilities.runOnUIThread(() -> {
++                busy = false;
++                menu.setAlpha(1f);
++                if (dismissing) {
++                    return;
++                }
++                if (ok) {
++                    onFile.run(file);
++                } else {
++                    fail(R.string.InuShareAsImageFailed);
++                }
++            });
++        });
++    }
++
++    private void fail(int text) {
++        BulletinFactory.of(chat).createErrorBulletin(getString(text)).show();
++        dismiss();
++    }
++
++    private void done() {
++        if (clearSelection != null) {
++            clearSelection.run();
++        }
++        dismiss();
++    }
++
++    private static String exportName() {
++        return "message_image_" + System.currentTimeMillis() + ".png";
++    }
++
++    private void save() {
++        Activity activity = chat.getParentActivity();
++        if (activity == null) return;
++        String permission = android.Manifest.permission.WRITE_EXTERNAL_STORAGE;
++        if ((android.os.Build.VERSION.SDK_INT <= 28 || org.telegram.messenger.BuildVars.NO_SCOPED_STORAGE)
++                && activity.checkSelfPermission(permission) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
++            activity.requestPermissions(new String[]{permission}, 4);
++            return;
++        }
++        export(exportName(), file -> org.telegram.messenger.MediaController.saveFile(file.getAbsolutePath(), activity, 0, null, null, uri -> {
++            done();
++            BulletinFactory.of(chat).createDownloadBulletin(BulletinFactory.FileType.PHOTO).show();
++        }));
++    }
++
++    private void copy() {
++        export(exportName(), file -> {
++            try {
++                Uri uri = FileProvider.getUriForFile(getContext(), ApplicationLoader.getApplicationId() + ".provider", file);
++                android.content.ClipboardManager clipboard = (android.content.ClipboardManager) getContext().getSystemService(android.content.Context.CLIPBOARD_SERVICE);
++                clipboard.setPrimaryClip(ClipData.newUri(getContext().getContentResolver(), "image", uri));
++            } catch (Exception e) {
++                FileLog.e(e);
++                fail(R.string.InuShareAsImageFailed);
++                return;
++            }
++            done();
++            BulletinFactory.of(chat).createCopyBulletin(getString(R.string.InuPhotoCopied)).show();
++        });
++    }
++
++    private void share() {
++        export(exportName(), file -> {
++            Activity activity = chat.getParentActivity();
++            if (activity == null) {
++                return;
++            }
++            try {
++                Uri uri = FileProvider.getUriForFile(activity, ApplicationLoader.getApplicationId() + ".provider", file);
++                Intent intent = new Intent(Intent.ACTION_SEND);
++                intent.setType("image/png");
++                intent.putExtra(Intent.EXTRA_STREAM, uri);
++                intent.setClipData(ClipData.newRawUri(null, uri));
++                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
++                activity.startActivity(Intent.createChooser(intent, getString(R.string.ShareFile)));
++                done();
++            } catch (Exception e) {
++                FileLog.e(e);
++                fail(R.string.InuShareAsImageFailed);
++            }
++        });
++    }
++
++    private void sendTo() {
++        export(exportName(), file -> {
++            int width = card.getWidth(), height = card.getHeight();
++            Bundle args = new Bundle();
++            args.putBoolean("onlySelect", true);
++            args.putBoolean("canSelectTopics", true);
++            args.putInt("dialogsType", DialogsActivity.DIALOGS_TYPE_FORWARD);
++            DialogsActivity picker = new DialogsActivity(args);
++            ChatActivity chat = this.chat;
++            Runnable clearSelection = this.clearSelection;
++            picker.setDelegate((fragment, dids, message, param, notify, scheduleDate, scheduleRepeatPeriod, topicsFragment) -> {
++                send(AccountInstance.getInstance(fragment.getCurrentAccount()), file.getAbsolutePath(), width, height, dids, message, notify, scheduleDate, scheduleRepeatPeriod);
++                if (topicsFragment != null) {
++                    topicsFragment.removeSelfFromStack();
++                }
++                fragment.finishFragment();
++                if (clearSelection != null) {
++                    clearSelection.run();
++                }
++                showSent(chat, fragment.getCurrentAccount(), dids);
++                return true;
++            });
++            chat.presentFragment(picker);
++        });
++    }
++
++    private static void send(AccountInstance account, String path, int width, int height, ArrayList<MessagesStorage.TopicKey> dids, CharSequence comment, boolean notify, int scheduleDate, int scheduleRepeatPeriod) {
++        boolean asFile = Math.max(width, height) > AndroidUtilities.getPhotoSize() * 3 / 2;
++        for (MessagesStorage.TopicKey key : dids) {
++            MessageObject replyTo = null;
++            boolean mono = account.getMessagesController().isMonoForum(key.dialogId);
++            long monoForumPeerId = mono ? key.topicId : 0;
++            if (key.topicId != 0 && !mono) {
++                TLRPC.TL_forumTopic topic = account.getMessagesController().getTopicsController().findTopic(-key.dialogId, key.topicId);
++                if (topic != null && topic.topicStartMessage != null) {
++                    replyTo = new MessageObject(account.getCurrentAccount(), topic.topicStartMessage, false, false);
++                    replyTo.isTopicMainMessage = true;
++                }
++            }
++            SendMessagesHelper.SendingMediaInfo info = new SendMessagesHelper.SendingMediaInfo();
++            info.path = path;
++            boolean commentAsCaption = !TextUtils.isEmpty(comment) && comment.length() <= account.getMessagesController().getCaptionMaxLengthLimit();
++            if (commentAsCaption) {
++                CharSequence[] text = new CharSequence[]{comment};
++                info.entities = MediaDataController.getInstance(account.getCurrentAccount()).getEntities(text, false);
++                info.caption = text[0].toString();
++            }
++            ArrayList<SendMessagesHelper.SendingMediaInfo> infos = new ArrayList<>();
++            infos.add(info);
++            if (!TextUtils.isEmpty(comment) && !commentAsCaption) {
++                if (mono) {
++                    CharSequence[] text = new CharSequence[]{comment};
++                    ArrayList<TLRPC.MessageEntity> entities = MediaDataController.getInstance(account.getCurrentAccount()).getEntities(text, true);
++                    SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(text[0].toString(), key.dialogId, null, null, null, true, entities, null, null, notify, scheduleDate, scheduleRepeatPeriod, null, false);
++                    params.monoForumPeer = monoForumPeerId;
++                    account.getSendMessagesHelper().sendMessage(params);
++                } else {
++                    SendMessagesHelper.prepareSendingText(account, comment, key.dialogId, key.topicId, notify, scheduleDate, scheduleRepeatPeriod, 0);
++                }
++            }
++            SendMessagesHelper.prepareSendingMedia(account, infos, key.dialogId, replyTo, replyTo, null, null, asFile, false, null, notify, scheduleDate, scheduleRepeatPeriod, 0, false, null, null, 0, false, 0, monoForumPeerId, null);
++        }
++    }
++
++    private static void showSent(ChatActivity chat, int account, ArrayList<MessagesStorage.TopicKey> dids) {
++        String text;
++        if (dids.size() == 1) {
++            long did = dids.get(0).dialogId;
++            String name = did == UserConfig.getInstance(account).getClientUserId() ? getString(R.string.SavedMessages) : DialogObject.getName(account, did);
++            text = formatString(R.string.InuShareAsImageSent, name);
++        } else {
++            text = formatString(R.string.InuShareAsImageSentMany, dids.size());
++        }
++        BulletinFactory.of(chat).createSimpleBulletin(R.raw.forward, text).show();
++    }
++
++    private static class ScaledHost extends FrameLayout {
++        private final View child;
++        private float scale = 1f;
++
++        ScaledHost(View child) {
++            super(child.getContext());
++            this.child = child;
++            addView(child);
++            setClipToOutline(true);
++            setOutlineProvider(new ViewOutlineProvider() {
++                @Override
++                public void getOutline(View view, Outline outline) {
++                    outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), dp(20));
++                }
++            });
++        }
++
++        @Override
++        protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
++            child.measure(MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
++            int available = MeasureSpec.getSize(widthMeasureSpec);
++            scale = available > 0 && child.getMeasuredWidth() > available ? (float) available / child.getMeasuredWidth() : 1f;
++            setMeasuredDimension((int) (child.getMeasuredWidth() * scale), (int) (child.getMeasuredHeight() * scale));
++        }
++
++        @Override
++        protected void onLayout(boolean changed, int l, int t, int r, int b) {
++            child.layout(0, 0, child.getMeasuredWidth(), child.getMeasuredHeight());
++            child.setPivotX(0);
++            child.setPivotY(0);
++            child.setScaleX(scale);
++            child.setScaleY(scale);
++            invalidateOutline();
++        }
++
++        @Override
++        public boolean onInterceptTouchEvent(MotionEvent ev) {
++            return true;
++        }
++
++        @SuppressLint("ClickableViewAccessibility")
++        @Override
++        public boolean onTouchEvent(MotionEvent event) {
++            return true;
++        }
++    }
++}
+diff --git a/TMessagesProj/src/main/res/values-ar/strings_inu_message_image.xml b/TMessagesProj/src/main/res/values-ar/strings_inu_message_image.xml
+new file mode 100644
+index 0000000000..489979bcfc
+--- /dev/null
++++ b/TMessagesProj/src/main/res/values-ar/strings_inu_message_image.xml
+@@ -0,0 +1,10 @@
++<resources>
++    <string name="InuShareAsImageCopy">نسخ الصورة</string>
++    <string name="InuShareAsImageSend">إرسال إلى…</string>
++    <string name="InuShareAsImageSent">تم إرسال الصورة إلى %1$s</string>
++    <string name="InuShareAsImageSentMany">أُرسلت الصورة إلى %1$d محادثة</string>
++    <string name="InuShareAsImageTooMany">اختر حتى %1$d رسالة</string>
++    <string name="InuShareAsImageTooLong">الصورة طويلة جدًا. اختر رسائل أقل.</string>
++    <string name="InuShareAsImageArticle">لا يمكن مشاركة المقالات كصورة</string>
++    <string name="InuShareAsImageFailed">تعذر إنشاء الصورة</string>
++</resources>
+diff --git a/TMessagesProj/src/main/res/values-es/strings_inu_message_image.xml b/TMessagesProj/src/main/res/values-es/strings_inu_message_image.xml
+new file mode 100644
+index 0000000000..f539e060b2
+--- /dev/null
++++ b/TMessagesProj/src/main/res/values-es/strings_inu_message_image.xml
+@@ -0,0 +1,10 @@
++<resources>
++    <string name="InuShareAsImageCopy">Copiar imagen</string>
++    <string name="InuShareAsImageSend">Enviar a…</string>
++    <string name="InuShareAsImageSent">Imagen enviada a %1$s</string>
++    <string name="InuShareAsImageSentMany">Imagen enviada a %1$d chats</string>
++    <string name="InuShareAsImageTooMany">Selecciona hasta %1$d mensajes</string>
++    <string name="InuShareAsImageTooLong">Imagen demasiado larga. Selecciona menos mensajes.</string>
++    <string name="InuShareAsImageArticle">No se pueden compartir artículos como imagen</string>
++    <string name="InuShareAsImageFailed">No se pudo crear la imagen</string>
++</resources>
+diff --git a/TMessagesProj/src/main/res/values-fa/strings_inu_message_image.xml b/TMessagesProj/src/main/res/values-fa/strings_inu_message_image.xml
+new file mode 100644
+index 0000000000..d30eea02e2
+--- /dev/null
++++ b/TMessagesProj/src/main/res/values-fa/strings_inu_message_image.xml
+@@ -0,0 +1,10 @@
++<resources>
++    <string name="InuShareAsImageCopy">کپی تصویر</string>
++    <string name="InuShareAsImageSend">ارسال به…</string>
++    <string name="InuShareAsImageSent">تصویر به %1$s ارسال شد</string>
++    <string name="InuShareAsImageSentMany">تصویر به %1$d گفتگو ارسال شد</string>
++    <string name="InuShareAsImageTooMany">حداکثر %1$d پیام انتخاب کنید</string>
++    <string name="InuShareAsImageTooLong">تصویر خیلی بلند است. پیام‌های کمتری انتخاب کنید.</string>
++    <string name="InuShareAsImageArticle">اشتراک‌گذاری مقاله به‌صورت تصویر ممکن نیست</string>
++    <string name="InuShareAsImageFailed">ساخت تصویر ممکن نشد</string>
++</resources>
+diff --git a/TMessagesProj/src/main/res/values-it/strings_inu_message_image.xml b/TMessagesProj/src/main/res/values-it/strings_inu_message_image.xml
+new file mode 100644
+index 0000000000..bc475aa9cc
+--- /dev/null
++++ b/TMessagesProj/src/main/res/values-it/strings_inu_message_image.xml
+@@ -0,0 +1,10 @@
++<resources>
++    <string name="InuShareAsImageCopy">Copia immagine</string>
++    <string name="InuShareAsImageSend">Invia a…</string>
++    <string name="InuShareAsImageSent">Immagine inviata a %1$s</string>
++    <string name="InuShareAsImageSentMany">Immagine inviata a %1$d chat</string>
++    <string name="InuShareAsImageTooMany">Seleziona fino a %1$d messaggi</string>
++    <string name="InuShareAsImageTooLong">Immagine troppo lunga. Seleziona meno messaggi.</string>
++    <string name="InuShareAsImageArticle">Gli articoli non si possono condividere come immagine</string>
++    <string name="InuShareAsImageFailed">Impossibile creare immagine</string>
++</resources>
+diff --git a/TMessagesProj/src/main/res/values-ja/strings_inu_message_image.xml b/TMessagesProj/src/main/res/values-ja/strings_inu_message_image.xml
+new file mode 100644
+index 0000000000..57b976b53d
+--- /dev/null
++++ b/TMessagesProj/src/main/res/values-ja/strings_inu_message_image.xml
+@@ -0,0 +1,10 @@
++<resources>
++    <string name="InuShareAsImageCopy">画像をコピー</string>
++    <string name="InuShareAsImageSend">送信先…</string>
++    <string name="InuShareAsImageSent">%1$sに画像を送信しました</string>
++    <string name="InuShareAsImageSentMany">%1$d件のチャットに画像を送信しました</string>
++    <string name="InuShareAsImageTooMany">メッセージを%1$d件まで選択してください</string>
++    <string name="InuShareAsImageTooLong">画像が長すぎます。選択数を減らしてください。</string>
++    <string name="InuShareAsImageArticle">記事は画像として共有できません</string>
++    <string name="InuShareAsImageFailed">画像を作成できませんでした</string>
++</resources>
+diff --git a/TMessagesProj/src/main/res/values-ru/strings_inu_message_image.xml b/TMessagesProj/src/main/res/values-ru/strings_inu_message_image.xml
+new file mode 100644
+index 0000000000..2677b56c4b
+--- /dev/null
++++ b/TMessagesProj/src/main/res/values-ru/strings_inu_message_image.xml
+@@ -0,0 +1,10 @@
++<resources>
++    <string name="InuShareAsImageCopy">Копировать изображение</string>
++    <string name="InuShareAsImageSend">Отправить в…</string>
++    <string name="InuShareAsImageSent">Изображение отправлено в %1$s</string>
++    <string name="InuShareAsImageSentMany">Изображение отправлено в чаты (%1$d)</string>
++    <string name="InuShareAsImageTooMany">Выберите до %1$d сообщений</string>
++    <string name="InuShareAsImageTooLong">Изображение слишком длинное. Выберите меньше сообщений.</string>
++    <string name="InuShareAsImageArticle">Статьи нельзя отправлять как изображение</string>
++    <string name="InuShareAsImageFailed">Не удалось создать изображение</string>
++</resources>
+diff --git a/TMessagesProj/src/main/res/values-tr/strings_inu_message_image.xml b/TMessagesProj/src/main/res/values-tr/strings_inu_message_image.xml
+new file mode 100644
+index 0000000000..8cfb2f1db6
+--- /dev/null
++++ b/TMessagesProj/src/main/res/values-tr/strings_inu_message_image.xml
+@@ -0,0 +1,10 @@
++<resources>
++    <string name="InuShareAsImageCopy">Resmi kopyala</string>
++    <string name="InuShareAsImageSend">Şuraya gönder…</string>
++    <string name="InuShareAsImageSent">Resim %1$s hedefine gönderildi</string>
++    <string name="InuShareAsImageSentMany">Resim %1$d sohbete gönderildi</string>
++    <string name="InuShareAsImageTooMany">En fazla %1$d mesaj seçin</string>
++    <string name="InuShareAsImageTooLong">Resim çok uzun. Daha az mesaj seçin.</string>
++    <string name="InuShareAsImageArticle">Makaleler resim olarak paylaşılamaz</string>
++    <string name="InuShareAsImageFailed">Resim oluşturulamadı</string>
++</resources>
+diff --git a/TMessagesProj/src/main/res/values-uk/strings_inu_message_image.xml b/TMessagesProj/src/main/res/values-uk/strings_inu_message_image.xml
+new file mode 100644
+index 0000000000..4f7b90d4ad
+--- /dev/null
++++ b/TMessagesProj/src/main/res/values-uk/strings_inu_message_image.xml
+@@ -0,0 +1,10 @@
++<resources>
++    <string name="InuShareAsImageCopy">Копіювати зображення</string>
++    <string name="InuShareAsImageSend">Надіслати до…</string>
++    <string name="InuShareAsImageSent">Зображення надіслано до %1$s</string>
++    <string name="InuShareAsImageSentMany">Зображення надіслано в чати (%1$d)</string>
++    <string name="InuShareAsImageTooMany">Виберіть до %1$d повідомлень</string>
++    <string name="InuShareAsImageTooLong">Зображення задовге. Виберіть менше повідомлень.</string>
++    <string name="InuShareAsImageArticle">Статті не можна поширювати як зображення</string>
++    <string name="InuShareAsImageFailed">Не вдалося створити зображення</string>
++</resources>
+diff --git a/TMessagesProj/src/main/res/values-zh-rCN/strings_inu_message_image.xml b/TMessagesProj/src/main/res/values-zh-rCN/strings_inu_message_image.xml
+new file mode 100644
+index 0000000000..722084f9a0
+--- /dev/null
++++ b/TMessagesProj/src/main/res/values-zh-rCN/strings_inu_message_image.xml
+@@ -0,0 +1,10 @@
++<resources>
++    <string name="InuShareAsImageCopy">复制图片</string>
++    <string name="InuShareAsImageSend">发送到…</string>
++    <string name="InuShareAsImageSent">图片已发送至%1$s</string>
++    <string name="InuShareAsImageSentMany">图片已发送至%1$d个聊天</string>
++    <string name="InuShareAsImageTooMany">最多选择%1$d条消息</string>
++    <string name="InuShareAsImageTooLong">图片过长，请减少消息数量。</string>
++    <string name="InuShareAsImageArticle">文章无法作为图片分享</string>
++    <string name="InuShareAsImageFailed">无法生成图片</string>
++</resources>
+diff --git a/TMessagesProj/src/main/res/values/strings_inu_message_image.xml b/TMessagesProj/src/main/res/values/strings_inu_message_image.xml
+new file mode 100644
+index 0000000000..a5119cd524
+--- /dev/null
++++ b/TMessagesProj/src/main/res/values/strings_inu_message_image.xml
+@@ -0,0 +1,10 @@
++<resources>
++    <string name="InuShareAsImageCopy">Copy image</string>
++    <string name="InuShareAsImageSend">Send to…</string>
++    <string name="InuShareAsImageSent">Image sent to %1$s</string>
++    <string name="InuShareAsImageSentMany">Image sent to %1$d chats</string>
++    <string name="InuShareAsImageTooMany">Select up to %1$d messages to share as an image</string>
++    <string name="InuShareAsImageTooLong">Too long for one image. Select fewer messages.</string>
++    <string name="InuShareAsImageArticle">Articles can\'t be shared as an image</string>
++    <string name="InuShareAsImageFailed">Couldn\'t make the image</string>
++</resources>
