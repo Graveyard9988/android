@@ -71,6 +71,7 @@ object Schemas {
         "bottom-tabs" to listOf("ios-bottom-tabs-open", "material3-bottom-tabs-open"),
         "chats-messages" to listOf("chats", "behavior", "messages", "messages-open"),
         "privacy-freedom" to listOf("tos", "stalker-pack", "anti-censorship"),
+        "system" to listOf("network-notifications"),
         "plugins" to listOf("slop-features"),
     )
 
@@ -106,7 +107,6 @@ object Schemas {
 
     val SYSTEM: Schema = SystemNetworkSchemas.SYSTEM
     val PERFORMANCE: Schema = SystemNetworkSchemas.PERFORMANCE
-    val NETWORK: Schema = SystemNetworkSchemas.NETWORK
     val NOTIFICATIONS: Schema = SystemNetworkSchemas.NOTIFICATIONS
     val DOWNLOADS: Schema = SystemNetworkSchemas.DOWNLOADS
 }

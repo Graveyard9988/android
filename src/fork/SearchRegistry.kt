@@ -112,7 +112,6 @@ object SearchRegistry {
             add(AiVoiceSettingsActivity.PAGE)
             add(AiEditorSettingsActivity.PAGE)
             add(AiSummarySettingsActivity.PAGE)
-            add(Schemas.NETWORK.page)
             add(Schemas.NOTIFICATIONS.page)
             add(Schemas.DOWNLOADS.page)
             add(Schemas.SYSTEM.page)

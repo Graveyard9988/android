@@ -94,7 +94,6 @@ class InuSettingsActivity : SettingsPageActivity() {
         items.add(mkSubPageButton(CAT_RESTRICTED, R.drawable.entiny_permissions, LocaleController.getString(R.string.InuRestrictedFeatures)))
         items.add(UItem.asShadow(null))
 
-        items.add(mkSubPageButton(CAT_NETWORK, R.drawable.entiny_network_notifications, LocaleController.getString(R.string.InuNetworkAndNotifications)))
         items.add(mkSubPageButton(CAT_SYSTEM, R.drawable.entiny_app_controls, LocaleController.getString(R.string.InuRootSystem)))
         // #if PLUGINS
         items.add(mkSubPageButton(BUTTON_PLUGINS, R.drawable.entiny_plugins, SettingsBadge.title(LocaleController.getString(R.string.InuPlugins), experimental = true)))
@@ -120,7 +119,6 @@ class InuSettingsActivity : SettingsPageActivity() {
             CAT_PRIVACY -> presentFragment(SchemaPageActivity(Schemas.PRIVACY))
             CAT_RESTRICTED -> presentFragment(SchemaPageActivity(Schemas.RESTRICTED))
             CAT_AI_TRANSLATOR -> presentFragment(SchemaPageActivity(Schemas.AI_TRANSLATOR))
-            CAT_NETWORK -> presentFragment(SchemaPageActivity(Schemas.NETWORK))
             CAT_SYSTEM -> presentFragment(SchemaPageActivity(Schemas.SYSTEM))
             BUTTON_WHATS_NEW -> presentFragment(WhatsNewActivity())
             CAT_ABOUT -> presentFragment(AdditionalSettingsActivity())
@@ -138,7 +136,6 @@ class InuSettingsActivity : SettingsPageActivity() {
         private val CAT_PRIVACY = InuUtils.generateId()
         private val CAT_RESTRICTED = InuUtils.generateId()
         private val CAT_AI_TRANSLATOR = InuUtils.generateId()
-        private val CAT_NETWORK = InuUtils.generateId()
         private val CAT_SYSTEM = InuUtils.generateId()
         private val BUTTON_PLUGINS = InuUtils.generateId()
         private val CAT_ABOUT = InuUtils.generateId()
