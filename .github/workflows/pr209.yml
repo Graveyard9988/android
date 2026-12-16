@@ -34,7 +34,7 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: fix/update-installer
+          ref: 0dd2fbc91f4c7aee1e747e1245f676bc25039cac
           fetch-depth: 0
           persist-credentials: false
       - name: Record source revision
@@ -77,6 +77,14 @@ jobs:
             /exteragram/overlay/src/fork/helpers/plugins/PythonEngineBridge.kt
             /exteragram/overlay/src/fork/ui/settings/PythonGrantRow.kt
 
+      - name: Cache Rust tools
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.cargo/registry
+            tools/entiny/target
+            engine/target
+          key: pr209-rust-${{ hashFiles('tools/entiny/Cargo.lock', 'engine/Cargo.lock') }}
       - name: Prepare the plugin bridge
         run: |
           cargo entiny setup --ci
