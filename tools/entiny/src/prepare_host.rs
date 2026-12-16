@@ -742,6 +742,14 @@ fn choose_edit_path<'a>(root: &Path, edit: &'a Edit) -> Result<&'a str> {
     {
         return Ok(path);
     }
+    if edit.path == "src/fork/helpers/dialogs/DrawerHelper.kt"
+        && edit.before.contains("val walletAvailable = DialogsMenuConfig.Item.WALLET in stockItems")
+    {
+        let menu = "src/fork/helpers/dialogs/DrawerDialogsMenu.kt";
+        if safe_path(root, menu)?.try_exists()? {
+            return Ok(menu);
+        }
+    }
     Ok(&edit.path)
 }
 
