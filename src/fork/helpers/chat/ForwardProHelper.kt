@@ -289,6 +289,7 @@ object ForwardProHelper {
                 items,
                 R.string.InuForwardProEdit,
                 compareFormatting = true,
+                forwardRules = true,
                 maxEditorLines = InuConfig.FORWARD_PRO_EDITOR_MAX_LINES.value.coerceIn(3, 24),
             ) { result ->
                 if (result != null) {

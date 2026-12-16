@@ -46,6 +46,7 @@ class MessageEditorFragment(
     private val titleRes: Int,
     private val compareFormatting: Boolean = false,
     private val maxEditorLines: Int? = null,
+    private val forwardRules: Boolean = false,
     private val onResult: (Map<Int, CharSequence>?) -> Unit,
 ) : BaseFragment() {
 
@@ -58,6 +59,11 @@ class MessageEditorFragment(
         val resultKey: Int = carrier.id,
     )
 
+    private var undoTexts: List<CharSequence>? = null
+    private var pageStart = 0
+    private val pageSize = if (forwardRules) 20 else items.size
+    private var pageLabel: TextView? = null
+    private var undoButton: TextView? = null
     private val multi = items.size > 1
     private val texts = items.map { it.initial }.toMutableList()
     private var selected = items.indexOfFirst { it.editable }.coerceAtLeast(0)
@@ -89,6 +95,7 @@ class MessageEditorFragment(
         }
         column.addView(createTopBar(context), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 56))
 
+        if (forwardRules) column.addView(ruleBar(context), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 44))
         val holder = FrameLayout(context)
         previewHolder = holder
         val scroll = ScrollView(context).apply {
@@ -372,11 +379,65 @@ class MessageEditorFragment(
         }
     }
 
+    private fun ruleBar(ctx: Context): View {
+        val bar = LinearLayout(ctx).apply {
+            setGravity(Gravity.CENTER)
+            setBackgroundColor(Theme.getColor(Theme.key_chat_messagePanelBackground, resourceProvider))
+        }
+        fun button(title: String, weight: Float, click: () -> Unit): TextView {
+            val view = TextView(ctx).apply {
+                text = title
+                setGravity(Gravity.CENTER)
+                setTextColor(Theme.getColor(Theme.key_dialogTextBlue, resourceProvider))
+                setOnClickListener { click() }
+            }
+            bar.addView(view, LinearLayout.LayoutParams(0, -1, weight))
+            return view
+        }
+        fun update(values: List<CharSequence>) {
+            val first = values.indices.firstOrNull { values[it] !== texts[it] } ?: selected
+            values.forEachIndexed { i, value -> texts[i] = value }
+            pageStart = first / pageSize * pageSize
+            selected = first
+            editor?.setText(SpannableStringBuilder(texts[first]))
+            setExpanded(false)
+            showPreview()
+            (previewHolder?.parent as? ScrollView)?.scrollTo(0, 0)
+            undoButton?.visibility = if (undoTexts == null) View.GONE else View.VISIBLE
+        }
+        button(LocaleController.getString(R.string.InuReplaceText), 2f) {
+            ForwardRulesDialog.show(this, items, texts) { values ->
+                undoTexts = texts.toList()
+                update(values)
+            }
+        }
+        undoButton = button(LocaleController.getString(R.string.Undo), 1.3f) {
+            val previous = undoTexts ?: return@button
+            undoTexts = null
+            update(previous)
+        }.apply { visibility = if (undoTexts == null) View.GONE else View.VISIBLE }
+        if (items.size > pageSize) {
+            fun move(delta: Int) {
+                if (pageStart + delta !in items.indices) return
+                pageStart += delta
+                selected = pageStart
+                setExpanded(false)
+                showPreview()
+                (previewHolder?.parent as? ScrollView)?.scrollTo(0, 0)
+            }
+            button("−", 1f) { move(-pageSize) }
+            pageLabel = button("", 1.5f) {}
+            button("+", 1f) { move(pageSize) }
+        }
+        return bar
+    }
+
     private fun showPreview() {
         val ctx = context ?: return
         val holder = previewHolder ?: return
         val column = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        for (i in items.indices) {
+        pageLabel?.text = "${pageStart / pageSize + 1}/${(items.size + pageSize - 1) / pageSize}"
+        for (i in pageStart until minOf(pageStart + pageSize, items.size)) {
             val item = items[i]
             val message = if (item.editable) copyWithText(item.carrier, texts[i]) else item.carrier
             val cell = ChatMessageCell(ctx, currentAccount, false, null, resourceProvider).apply {
