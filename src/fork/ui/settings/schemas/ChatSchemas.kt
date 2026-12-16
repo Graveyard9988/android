@@ -24,6 +24,8 @@ internal object ChatSchemas {
             link(R.string.InuForwardAndReplies, R.drawable.msg_forward, slug = "chat-forwarding-open") { SchemaPageActivity(CHAT_FORWARDING) }
             link(R.string.InuChatReactionsStickers, R.drawable.entiny_smile, slug = "chat-reactions-stickers-open") { SchemaPageActivity(CHAT_REACTIONS_STICKERS) }
             link(R.string.InuChatLinksSearch, R.drawable.entiny_link, slug = "chat-links-search-open") { SchemaPageActivity(CHAT_LINKS_SEARCH) }
+            link(R.string.InuSavedChannels, R.drawable.msg_saved, visible = { !desu.inugram.helpers.security.ParanoiaHelper.isParanoia() }, slug = "saved-channels-open") { SavedChannelsActivity() }
+            toggle(InuConfig.SAVED_CHANNEL_SHORTCUT, R.string.InuSavedChannelShortcut)
             toggle(InuConfig.POLL_PREVIEW, R.string.InuPollPreview)
             link(R.string.InuChatFilters, R.drawable.entiny_regex_filter, slug = "chat-filters-open") { SchemaPageActivity(CHAT_FILTERS) }
         }
