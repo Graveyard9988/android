@@ -1,0 +1,32 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
+index f0fc4d4f27..a4eda1fc03 100755
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
+@@ -798,8 +798,8 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+ 		}
+ 
+ 		synchronized public void swap() {
+-			if (target != null && background != null) {
+-				target = background;
++			if (background != null) {
++				setTarget(background);
+ 				background = null;
+ 			}
+ 		}
+@@ -4123,6 +4123,16 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+ 				systemCallConnection.setAudioRoute(systemCallConnection.getCallAudioState().getRoute() == CallAudioState.ROUTE_BLUETOOTH ? CallAudioState.ROUTE_WIRED_OR_EARPIECE : CallAudioState.ROUTE_BLUETOOTH);
+ 			}
+ 		} else if (audioConfigured && !USE_CONNECTION_SERVICE) {
++			if (desu.inugram.helpers.CallAudioHelper.isActive()) {
++				if (!isSpeakerphoneOn()) {
++					setAudioRoute(AUDIO_ROUTE_SPEAKER);
++				} else if (hasEarpiece()) {
++					setAudioRoute(AUDIO_ROUTE_EARPIECE);
++				} else if (isBluetoothHeadsetConnected()) {
++					setAudioRoute(AUDIO_ROUTE_BLUETOOTH);
++				}
++				return;
++			}
+ 			VoipAudioManager vam = VoipAudioManager.get();
+ 			if (hasEarpiece()) {
+ 				vam.setSpeakerphoneOn(!vam.isSpeakerphoneOn());
