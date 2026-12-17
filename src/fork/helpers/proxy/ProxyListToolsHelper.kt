@@ -3,10 +3,8 @@ package desu.inugram.helpers.proxy
 import java.util.concurrent.Executors
 import org.telegram.utils.proxy.ProxySettings
 import android.content.Context
-import android.content.DialogInterface
 import android.os.SystemClock
 import android.view.View
-import android.widget.TextView
 import desu.inugram.InuConfig
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
@@ -15,8 +13,6 @@ import org.telegram.messenger.R
 import org.telegram.messenger.SharedConfig
 import org.telegram.messenger.Utilities
 import org.telegram.tgnet.ConnectionsManager
-import org.telegram.ui.ActionBar.AlertDialog
-import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Cells.TextCheckCell
 
@@ -57,15 +53,11 @@ object ProxyListToolsHelper {
         return failureText(failures[info]?.takeIf { it.first == info.settings }?.second ?: -1L)
     }
 
-    private var health = ProxyHealth<ProxySettings>()
-    private val histories = java.util.WeakHashMap<SharedConfig.ProxyInfo, ProxyHealth.History<ProxySettings>>()
     @JvmStatic var networkGeneration = 0
         private set
 
     fun networkChanged() {
         networkGeneration++
-        health = ProxyHealth()
-        histories.clear()
         failures.clear()
         SharedConfig.proxyList.forEach {
             it.availableCheckTime = 0L
@@ -80,7 +72,6 @@ object ProxyListToolsHelper {
         val url = InuConfig.PROXY_TEST_URL.value
         val callbacks = mutableListOf<(Long) -> Unit>()
         var attempt = 0
-        var inconclusive = false
         fun current() = scheduled[info] === this && generation == networkGeneration && info.settings === settings && url == InuConfig.PROXY_TEST_URL.value && info in SharedConfig.proxyList
     }
     private val workers = Executors.newFixedThreadPool(4)
@@ -144,8 +135,7 @@ object ProxyListToolsHelper {
                 done = true
                 running--
                 val valid = check.current()
-                if (time in INVALID..TIMEOUT) check.inconclusive = true
-                val delay = health.retryDelay(check.attempt, time)
+                val delay = ProxyHealth.retryDelay(check.attempt, time)
                 if (valid && settings.isValid && time != INVALID && delay != null) {
                     check.attempt++
                     AndroidUtilities.runOnUIThread({
@@ -164,10 +154,7 @@ object ProxyListToolsHelper {
                 info.checking = false
                 if (valid) {
                     info.availableCheckTime = SystemClock.elapsedRealtime()
-                    val history = histories[info]?.takeIf { it.settings == settings }
-                        ?: ProxyHealth.History(settings).also { histories[info] = it }
                     if (time < 0) failures[info] = settings to time else failures.remove(info)
-                    health.record(history, time, target == null && settings.isValid && (time >= 0 || !check.inconclusive), info.availableCheckTime)
                     info.available = time >= 0
                     info.ping = time.coerceAtLeast(0L)
                 } else info.availableCheckTime = 0L
@@ -211,19 +198,8 @@ object ProxyListToolsHelper {
     }
 
     @JvmStatic
-    fun isFailed(info: SharedConfig.ProxyInfo): Boolean {
-        if (info.checking || info.available || info === SharedConfig.currentProxy) return false
-        val history = histories[info] ?: return false
-        return health.canDelete(history, info.settings, info.availableCheckTime, SystemClock.elapsedRealtime())
-    }
-
-    @JvmStatic
     fun showPingAll(list: List<SharedConfig.ProxyInfo>): Boolean =
         rowsEnabled() && list.size >= 2
-
-    @JvmStatic
-    fun showDeleteFailed(list: List<SharedConfig.ProxyInfo>): Boolean =
-        rowsEnabled() && list.any(::isFailed)
 
     private fun rowsEnabled(): Boolean =
         InuConfig.PROXY_LIST_TOOLS.value && !InuConfig.PROXY_LIST_MENU.value
@@ -233,27 +209,6 @@ object ProxyListToolsHelper {
         for (info in list) {
             if (!info.checking) info.availableCheckTime = 0
         }
-    }
-
-    @JvmStatic
-    fun confirmDeleteFailed(fragment: BaseFragment, list: List<SharedConfig.ProxyInfo>, onDeleted: Utilities.Callback<Boolean>) {
-        val activity = fragment.parentActivity ?: return
-        val candidates = list.filter(::isFailed)
-        if (candidates.isEmpty()) return
-        val dialog = AlertDialog.Builder(activity)
-            .setTitle(LocaleController.getString(R.string.InuDeleteFailedProxies))
-            .setMessage(LocaleController.getString(R.string.InuDeleteFailedProxiesConfirm))
-            .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
-            .setPositiveButton(LocaleController.getString(R.string.Delete)) { _, _ ->
-                for (info in candidates) {
-                    if (!isFailed(info)) continue
-                    SharedConfig.deleteProxy(info)
-                }
-                onDeleted.run(false)
-            }
-            .create()
-        fragment.showDialog(dialog)
-        (dialog.getButton(DialogInterface.BUTTON_POSITIVE) as? TextView)?.setTextColor(Theme.getColor(Theme.key_text_RedBold))
     }
 
     @JvmStatic

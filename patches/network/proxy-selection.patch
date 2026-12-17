@@ -19,7 +19,7 @@ index e43cdc9aa1..3c306e1211 100644
          } else if (id == NotificationCenter.didUpdateConnectionState && account == UserConfig.selectedAccount) {
              if (!SharedConfig.isProxyEnabled() && !SharedConfig.proxyRotationEnabled || SharedConfig.proxyList.size() <= 1) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java
-index 2dd2689eea..53f08f49c1 100644
+index bffee0a8e2..f048c0f2df 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java
 @@ -80,6 +80,8 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
@@ -31,7 +31,7 @@ index 2dd2689eea..53f08f49c1 100644
  
      private ListAdapter listAdapter;
      private RecyclerListView listView;
-@@ -544,6 +546,12 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+@@ -541,6 +543,12 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
  
          SimpleActionBarMenu actionMode = simpleActionBar.createActionMode();
  
@@ -44,7 +44,7 @@ index 2dd2689eea..53f08f49c1 100644
          shareMenuItem = actionMode.addItemWithWidth(MENU_SHARE, R.drawable.msg_share, AndroidUtilities.dp(54));
          shareMenuItem.setContentDescription(getString(R.string.StickersShare));
          deleteMenuItem = actionMode.addItemWithWidth(MENU_DELETE, R.drawable.msg_delete, AndroidUtilities.dp(54));
-@@ -560,6 +568,15 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+@@ -557,6 +565,15 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                              listAdapter.clearSelected();
                          }
                          break;
@@ -60,7 +60,7 @@ index 2dd2689eea..53f08f49c1 100644
                      case MENU_DELETE:
                          AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
                          builder.setMessage(getString(selectedItems.size() > 1 ? R.string.DeleteProxyMultiConfirm : R.string.DeleteProxyConfirm));
-@@ -792,6 +809,10 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+@@ -774,6 +791,10 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
  
              updateRows(false);
          } else if (id == NotificationCenter.proxySettingsChanged) {

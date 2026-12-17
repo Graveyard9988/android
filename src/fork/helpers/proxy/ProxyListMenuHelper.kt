@@ -10,11 +10,9 @@ import org.telegram.messenger.R
 import org.telegram.messenger.SharedConfig
 import org.telegram.messenger.Utilities
 import org.telegram.ui.ActionBar.ActionBarMenuItem
-import org.telegram.ui.ActionBar.ActionBarMenuSubItem
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ActionBar.SimpleActionBar
-import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.BulletinFactory
 
 object ProxyListMenuHelper {
@@ -25,7 +23,6 @@ object ProxyListMenuHelper {
     private const val MENU_COPY_ALL = 102
     private const val MENU_SHARE_ALL = 103
     private const val MENU_PING_ALL = 104
-    private const val MENU_DELETE_FAILED = 105
     private const val MENU_IMPORT_FILE = 106
     private const val MENU_EXPORT_FILE = 107
     private const val OPEN_FILE = 27401
@@ -44,7 +41,6 @@ object ProxyListMenuHelper {
         item.addSubItem(MENU_COPY_ALL, R.drawable.msg_copy, LocaleController.getString(R.string.InuCopyAllProxies))
         item.addSubItem(MENU_SHARE_ALL, R.drawable.msg_share, LocaleController.getString(R.string.InuShareAllProxies))
         item.addSubItem(MENU_PING_ALL, R.drawable.msg_retry, LocaleController.getString(R.string.InuPingAllProxies))
-        item.addSubItem(MENU_DELETE_FAILED, R.drawable.msg_delete, LocaleController.getString(R.string.InuDeleteFailedProxies)).also(::styleDestructive)
         return item
     }
 
@@ -55,7 +51,6 @@ object ProxyListMenuHelper {
             item.getSubItem(id)?.apply {
                 isEnabled = when (id) {
                     MENU_IMPORT_FILE -> true
-                    MENU_DELETE_FAILED -> list.any(ProxyListToolsHelper::isFailed)
                     MENU_PING_ALL -> list.any { !it.checking }
                     else -> list.isNotEmpty()
                 }
@@ -70,7 +65,6 @@ object ProxyListMenuHelper {
         id: Int,
         list: List<SharedConfig.ProxyInfo>,
         onPing: Runnable,
-        onDeleted: Utilities.Callback<Boolean>,
     ): Boolean {
         if (!InuConfig.PROXY_LIST_MENU.value) return false
         if (list.isEmpty() && id != MENU_BATCH && id != MENU_IMPORT_FILE && id != MENU_IMPORT) return false
@@ -110,7 +104,6 @@ object ProxyListMenuHelper {
                 ProxyListToolsHelper.resetCheckTimes(list)
                 onPing.run()
             }
-            MENU_DELETE_FAILED -> ProxyListToolsHelper.confirmDeleteFailed(fragment, list, onDeleted)
             else -> return false
         }
         return true
@@ -118,12 +111,6 @@ object ProxyListMenuHelper {
 
     private fun links(list: List<SharedConfig.ProxyInfo>): String =
         list.joinToString("\n\n") { it.settings.link }
-
-    private fun styleDestructive(sub: ActionBarMenuSubItem) {
-        sub.setIconColor(Theme.getColor(Theme.key_text_RedRegular))
-        sub.setTextColor(Theme.getColor(Theme.key_text_RedBold))
-        sub.setSelectorColorKey(Theme.key_text_RedRegular, .12f)
-    }
 
     @JvmStatic
     fun onFileResult(fragment: BaseFragment, request: Int, result: Int, data: Intent?) {

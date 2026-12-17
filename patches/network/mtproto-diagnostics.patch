@@ -118,7 +118,7 @@ index c645703cdc..45b4feb619 100644
          if (settings == null || !settings.isValid()) {
              return;
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index 8bef2e13f7..09099ade2e 100644
+index 599dfba405..377df9ccd4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 @@ -845,6 +845,13 @@ public class ConnectionsManager extends BaseController {
@@ -145,10 +145,10 @@ index 8bef2e13f7..09099ade2e 100644
  
      public void setAppPaused(final boolean value, final boolean byScreenState) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java
-index 53f08f49c1..f91669a128 100644
+index f048c0f2df..505c1f8cb0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java
-@@ -204,6 +204,8 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+@@ -203,6 +203,8 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                      ? proxyInfo.settings.getAddress() + " (WEB)"
                      : proxyInfo.settings.getAddress() + ":" + proxyInfo.settings.getPort()
                      + (proxyInfo.settings.getType() == ProxySettings.Type.HTTP ? " (HTTP)" : proxyInfo.settings.getType() == ProxySettings.Type.HTTPS ? " (HTTPS)" : ""));
@@ -157,7 +157,7 @@ index 53f08f49c1..f91669a128 100644
              currentInfo = proxyInfo;
          }
  
-@@ -236,7 +238,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+@@ -235,7 +237,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                      }
                      colorKey = Theme.key_windowBackgroundWhiteGreenText;
                  } else {

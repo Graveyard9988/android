@@ -95,10 +95,10 @@ index 990a8f6286..3ec574d6da 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java
-index f91669a128..385421345a 100644
+index 505c1f8cb0..7527a2ffde 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java
-@@ -211,7 +211,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+@@ -210,7 +210,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
  
          public void updateStatus() {
              int colorKey;
@@ -107,7 +107,7 @@ index f91669a128..385421345a 100644
                  if (currentConnectionState == ConnectionsManager.ConnectionStateConnected || currentConnectionState == ConnectionsManager.ConnectionStateUpdating) {
                      colorKey = Theme.key_windowBackgroundWhiteBlueText6;
                      if (currentInfo.ping != 0) {
-@@ -466,6 +466,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+@@ -465,6 +465,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                      }
                  }
              } else if (position == rotationRow) {
@@ -115,7 +115,7 @@ index f91669a128..385421345a 100644
                  SharedConfig.proxyRotationEnabled = !SharedConfig.proxyRotationEnabled;
                  TextCheckCell textCheckCell = (TextCheckCell) view;
                  textCheckCell.setChecked(SharedConfig.proxyRotationEnabled);
-@@ -478,6 +479,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+@@ -477,6 +478,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                      return;
                  }
                  SharedConfig.ProxyInfo info = proxyList.get(position - proxyStartRow);
@@ -123,7 +123,7 @@ index f91669a128..385421345a 100644
                  useProxySettings = true;
                  SharedPreferences.Editor editor = MessagesController.getGlobalMainSettings().edit();
                  info.settings.toSharedPreferences(editor);
-@@ -765,11 +767,18 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+@@ -747,11 +749,18 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
          }
          for (int a = 0, count = proxyList.size(); a < count; a++) {
              final SharedConfig.ProxyInfo proxyInfo = proxyList.get(a);
@@ -144,7 +144,7 @@ index f91669a128..385421345a 100644
                  proxyInfo.availableCheckTime = SystemClock.elapsedRealtime();
                  proxyInfo.checking = false;
                  if (time == -1) {
-@@ -811,10 +820,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+@@ -793,10 +802,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
  
              updateRows(false);
          } else if (id == NotificationCenter.proxySettingsChanged) {
