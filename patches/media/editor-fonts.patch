@@ -1,0 +1,122 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/PaintTypeface.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/PaintTypeface.java
+index 02aee38d4b..a9e672f5e4 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/PaintTypeface.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/PaintTypeface.java
+@@ -12,6 +12,7 @@ import androidx.annotation.Nullable;
+ import androidx.annotation.RequiresApi;
+ 
+ import org.telegram.messenger.AndroidUtilities;
++import org.telegram.messenger.ApplicationLoader;
+ import org.telegram.messenger.FileLog;
+ import org.telegram.messenger.GenericProvider;
+ import org.telegram.messenger.LocaleController;
+@@ -40,7 +41,20 @@ public class PaintTypeface {
+     public static final PaintTypeface ROBOTO_MONO = new PaintTypeface ("mono", "PhotoEditorTypefaceMono", new LazyTypeface(() -> AndroidUtilities.inu_getTypeface(AndroidUtilities.TYPEFACE_ROBOTO_MONO, true)));
+     public static final PaintTypeface MW_BOLD = new PaintTypeface("mw_bold", "PhotoEditorTypefaceMerriweather", new LazyTypeface(() -> AndroidUtilities.inu_getTypeface(AndroidUtilities.TYPEFACE_MERRIWEATHER_BOLD, true)));
+ 
+-    public final static List<PaintTypeface> BUILT_IN_FONTS = Arrays.asList(ROBOTO_MEDIUM, ROBOTO_ITALIC, ROBOTO_SERIF, ROBOTO_CONDENSED, ROBOTO_MONO, MW_BOLD);
++    private static final PaintTypeface inu_impact = new PaintTypeface(new LazyTypeface(() ->
++            Typeface.createFromAsset(ApplicationLoader.applicationContext.getAssets(), "editor_fonts/EditorCondensed.ttf")), "impact", "Impact");
++    public static final PaintTypeface inu_vazirharf = new PaintTypeface(new LazyTypeface(() ->
++            Typeface.createFromAsset(ApplicationLoader.applicationContext.getAssets(), "editor_fonts/Vazirharf-Regular.ttf")), "vazirharf", "Vazirharf");
++
++    public boolean inu_matches(Typeface face) {
++        return face != null && lazyTypeface != null && lazyTypeface.typeface == face;
++    }
++
++    public static boolean inu_isImpact(Typeface face) {
++        return inu_impact.inu_matches(face);
++    }
++
++    public final static List<PaintTypeface> BUILT_IN_FONTS = Arrays.asList(ROBOTO_MEDIUM, inu_impact, inu_vazirharf, ROBOTO_ITALIC, ROBOTO_SERIF, ROBOTO_CONDENSED, ROBOTO_MONO, MW_BOLD);
+ 
+     public static final List<String> preferable = Arrays.asList(
+         "Google Sans",
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/EditTextOutline.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/EditTextOutline.java
+index f884ec5a7c..5b581811da 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/EditTextOutline.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/EditTextOutline.java
+@@ -22,6 +22,7 @@ import org.telegram.ui.ActionBar.Theme;
+ import org.telegram.ui.Components.CornerPath;
+ import org.telegram.ui.Components.CubicBezierInterpolator;
+ import org.telegram.ui.Components.EditTextBoldCursor;
++import org.telegram.ui.Components.Paint.PaintTypeface;
+ 
+ public class EditTextOutline extends EditTextBoldCursor {
+ 
+@@ -37,6 +38,12 @@ public class EditTextOutline extends EditTextBoldCursor {
+     public RectF framePadding;
+     private boolean isFrameDirty;
+ 
++    @Override
++    public void setTextAlignment(int alignment) {
++        boolean directional = alignment == TEXT_ALIGNMENT_TEXT_START || alignment == TEXT_ALIGNMENT_TEXT_END;
++        super.setTextAlignment(directional && PaintTypeface.inu_vazirharf.inu_matches(getTypeface()) ? TEXT_ALIGNMENT_GRAVITY : alignment);
++    }
++
+     public EditTextOutline(Context context) {
+         super(context);
+ 
+@@ -131,7 +138,12 @@ public class EditTextOutline extends EditTextBoldCursor {
+             final TextPaint layoutPaint = strokeLayout.getPaint();
+             textPaint.set(layoutPaint);
+             layoutPaint.setStyle(Paint.Style.FILL_AND_STROKE);
+-            layoutPaint.setStrokeWidth(mStrokeWidth > 0 ? mStrokeWidth : (float) Math.ceil(getTextSize() / 11.5f));
++            boolean impact = PaintTypeface.inu_isImpact(layoutPaint.getTypeface());
++            if (impact) {
++                layoutPaint.setStrokeJoin(Paint.Join.ROUND);
++                layoutPaint.setStrokeCap(Paint.Cap.ROUND);
++            }
++            layoutPaint.setStrokeWidth(mStrokeWidth > 0 ? mStrokeWidth : (float) Math.ceil(getTextSize() / (impact ? 7f : 11.5f)));
+             layoutPaint.setColor(mStrokeColor);
+ 
+             final int ty = Math.max(0, getMeasuredHeight() - getPaddingTop() - getPaddingBottom() - strokeLayout.getHeight()) / 2;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/LPhotoPaintView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/LPhotoPaintView.java
+index 3886084e89..35246566d3 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/LPhotoPaintView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/LPhotoPaintView.java
+@@ -2767,7 +2767,14 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
+     public void onTypefaceSelected(PaintTypeface typeface) {
+         PersistColorPalette.getInstance(currentAccount).setCurrentTypeface(typeface.getKey());
+         if (currentEntityView instanceof TextPaintView) {
+-            ((TextPaintView) currentEntityView).setTypeface(typeface);
++            TextPaintView text = (TextPaintView) currentEntityView;
++            boolean wasVazirharf = text.getTypeface() == PaintTypeface.inu_vazirharf;
++            text.setTypeface(typeface);
++            if (typeface == PaintTypeface.inu_vazirharf) {
++                textOptionsView.setAlignment(PaintTextOptionsView.ALIGN_RIGHT, true);
++            } else if (wasVazirharf) {
++                setTextAlignment(text, text.getAlign());
++            }
+         }
+     }
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintView.java
+index 0b83db3595..d5e23a6a2c 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintView.java
+@@ -3937,7 +3937,7 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
+ 
+     @Override
+     public void onTextOutlineSelected(View v) {
+-        setTextType((selectedTextType + 1) % 4);
++        setTextType((selectedTextType + 1) % 5);
+     }
+ 
+     @Override
+@@ -4158,7 +4158,14 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
+     public void onTypefaceSelected(PaintTypeface typeface) {
+         PersistColorPalette.getInstance(currentAccount).setCurrentTypeface(typeface.getKey());
+         if (currentEntityView instanceof TextPaintView) {
+-            ((TextPaintView) currentEntityView).setTypeface(typeface);
++            TextPaintView text = (TextPaintView) currentEntityView;
++            boolean wasVazirharf = text.getTypeface() == PaintTypeface.inu_vazirharf;
++            text.setTypeface(typeface);
++            if (typeface == PaintTypeface.inu_vazirharf) {
++                textOptionsView.setAlignment(PaintTextOptionsView.ALIGN_RIGHT, true);
++            } else if (wasVazirharf) {
++                setTextAlignment(text, text.getAlign());
++            }
+         }
+     }
+ 

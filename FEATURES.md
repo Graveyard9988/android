@@ -103,6 +103,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE225 | alternate translation | active | try another provider for a message or retry a failed send without changing the default |
 | FE226 | translation glossary | active | keep selected words or substitute preferred terms |
 | FE227 | translation providers | active | connect LibreTranslate or Google Cloud, select Google fallback services, test a provider and use a saved AI profile with a translation style |
+| FE228 | editor fonts | active | choose Impact (Anton + Oswald Bold) or Vazirharf with Persian right alignment in photos and stories. All three fonts are open source under SIL OFL 1.1. Cycle to the fifth style for outlines, thicker and rounded with Impact |
 | FE046 | **voice transcription** | active | voice transcription via Groq Whisper, Gemini Flash, OpenAI Whisper or GPT transcription models, Cloudflare AI or a custom endpoint |
 | FE047 | insecure endpoints opt-in | active | plain-http providers (e.g. ollama on your lan) work behind an explicit toggle. secure by default |
 
@@ -608,6 +609,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E563 | outgoing-routing | active | coordinate translation on send with auto-rewrite and cancel obsolete sends | |
 | E564 | chat-controls | active | open per-chat settings from the translation bar and show the effective service | |
 | E565 | offline-models | merged | enable local language models for offline translation, merged into build-configuration (2026-12-16) | |
+| E566 | editor-fonts | active | add open-source editor fonts, Persian alignment and story text outlines | |
 | E017 | bypass-noforwards | merged | allow forwarding from content-protected chats | into protected content and screenshot patches (2026-08-19, 34e433191) |
 | E018 | abi-toggle | merged | add ABI filter toggle driven by ABI_FILTERS env var | squashed into a bigger patch (2026-08-16, 773f2e065) |
 | E019 | unlock-chat-translation | merged | allow translating whole chats without premium | squashed into a bigger patch (2026-08-17, f08e67d30) |
