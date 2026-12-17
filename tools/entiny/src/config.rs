@@ -133,6 +133,10 @@ pub fn fork_links() -> Vec<Link> {
         res("drawable/*.xml", "drawable"),
         res("drawable-anydpi-v26/*.xml", "drawable-anydpi-v26"),
         dir(
+            "src/res/assets/editor_fonts",
+            "TMessagesProj/src/main/assets/editor_fonts",
+        ),
+        dir(
             "src/res/assets/icon_packs",
             "TMessagesProj/src/main/assets/icon_packs",
         ),

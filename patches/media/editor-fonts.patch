@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/PaintTypeface.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/PaintTypeface.java
-index 02aee38d4b..a9e672f5e4 100644
+index 02aee38d4b..c88afbfbe8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/PaintTypeface.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/PaintTypeface.java
 @@ -12,6 +12,7 @@ import androidx.annotation.Nullable;
@@ -10,18 +10,27 @@ index 02aee38d4b..a9e672f5e4 100644
  import org.telegram.messenger.FileLog;
  import org.telegram.messenger.GenericProvider;
  import org.telegram.messenger.LocaleController;
-@@ -40,7 +41,20 @@ public class PaintTypeface {
+@@ -40,7 +41,29 @@ public class PaintTypeface {
      public static final PaintTypeface ROBOTO_MONO = new PaintTypeface ("mono", "PhotoEditorTypefaceMono", new LazyTypeface(() -> AndroidUtilities.inu_getTypeface(AndroidUtilities.TYPEFACE_ROBOTO_MONO, true)));
      public static final PaintTypeface MW_BOLD = new PaintTypeface("mw_bold", "PhotoEditorTypefaceMerriweather", new LazyTypeface(() -> AndroidUtilities.inu_getTypeface(AndroidUtilities.TYPEFACE_MERRIWEATHER_BOLD, true)));
  
 -    public final static List<PaintTypeface> BUILT_IN_FONTS = Arrays.asList(ROBOTO_MEDIUM, ROBOTO_ITALIC, ROBOTO_SERIF, ROBOTO_CONDENSED, ROBOTO_MONO, MW_BOLD);
++    private static Typeface inu_loadAsset(String path) {
++        try {
++            return Typeface.createFromAsset(ApplicationLoader.applicationContext.getAssets(), path);
++        } catch (RuntimeException e) {
++            FileLog.e(e);
++            return Typeface.DEFAULT;
++        }
++    }
++
 +    private static final PaintTypeface inu_impact = new PaintTypeface(new LazyTypeface(() ->
-+            Typeface.createFromAsset(ApplicationLoader.applicationContext.getAssets(), "editor_fonts/EditorCondensed.ttf")), "impact", "Impact");
++            inu_loadAsset("editor_fonts/EditorCondensed.ttf")), "impact", "Impact");
 +    public static final PaintTypeface inu_vazirharf = new PaintTypeface(new LazyTypeface(() ->
-+            Typeface.createFromAsset(ApplicationLoader.applicationContext.getAssets(), "editor_fonts/Vazirharf-Regular.ttf")), "vazirharf", "Vazirharf");
++            inu_loadAsset("editor_fonts/Vazirharf-Regular.ttf")), "vazirharf", "Vazirharf");
 +
 +    public boolean inu_matches(Typeface face) {
-+        return face != null && lazyTypeface != null && lazyTypeface.typeface == face;
++        return face != null && face != Typeface.DEFAULT && lazyTypeface != null && lazyTypeface.typeface == face;
 +    }
 +
 +    public static boolean inu_isImpact(Typeface face) {
@@ -32,11 +41,44 @@ index 02aee38d4b..a9e672f5e4 100644
  
      public static final List<String> preferable = Arrays.asList(
          "Google Sans",
+@@ -65,12 +88,12 @@ public class PaintTypeface {
+         }
+ 
+         private final LazyTypefaceLoader loader;
+-        private Typeface typeface;
++        private volatile Typeface typeface;
+         public LazyTypeface(LazyTypefaceLoader loader) {
+             this.loader = loader;
+         }
+ 
+-        public Typeface get() {
++        public synchronized Typeface get() {
+             if (typeface == null) {
+                 typeface = loader.load();
+             }
+@@ -183,6 +206,9 @@ public class PaintTypeface {
+         if (key == null || TextUtils.isEmpty(key)) {
+             return null;
+         }
++        // entiny: hiding a font in the picker must not change saved drafts.
++        if (inu_impact.key.equals(key)) return inu_impact;
++        if (inu_vazirharf.key.equals(key)) return inu_vazirharf;
+         List<PaintTypeface> typefaces = get();
+         for (int i = 0; i < typefaces.size(); ++i) {
+             PaintTypeface typeface = typefaces.get(i);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/EditTextOutline.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/EditTextOutline.java
-index f884ec5a7c..5b581811da 100644
+index f884ec5a7c..a17357745f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/EditTextOutline.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/EditTextOutline.java
-@@ -22,6 +22,7 @@ import org.telegram.ui.ActionBar.Theme;
+@@ -12,6 +12,7 @@ import android.graphics.Paint;
+ import android.graphics.Path;
+ import android.graphics.PorterDuff;
+ import android.graphics.RectF;
++import android.graphics.Typeface;
+ import android.text.InputType;
+ import android.text.Layout;
+ import android.text.StaticLayout;
+@@ -22,6 +23,7 @@ import org.telegram.ui.ActionBar.Theme;
  import org.telegram.ui.Components.CornerPath;
  import org.telegram.ui.Components.CubicBezierInterpolator;
  import org.telegram.ui.Components.EditTextBoldCursor;
@@ -44,12 +86,25 @@ index f884ec5a7c..5b581811da 100644
  
  public class EditTextOutline extends EditTextBoldCursor {
  
-@@ -37,6 +38,12 @@ public class EditTextOutline extends EditTextBoldCursor {
+@@ -37,6 +39,25 @@ public class EditTextOutline extends EditTextBoldCursor {
      public RectF framePadding;
      private boolean isFrameDirty;
  
 +    @Override
++    public void setTypeface(Typeface typeface) {
++        super.setTypeface(typeface);
++        isFrameDirty = true;
++    }
++
++    @Override
++    public void setTextSize(int unit, float size) {
++        super.setTextSize(unit, size);
++        isFrameDirty = true;
++    }
++
++    @Override
 +    public void setTextAlignment(int alignment) {
++        isFrameDirty = true;
 +        boolean directional = alignment == TEXT_ALIGNMENT_TEXT_START || alignment == TEXT_ALIGNMENT_TEXT_END;
 +        super.setTextAlignment(directional && PaintTypeface.inu_vazirharf.inu_matches(getTypeface()) ? TEXT_ALIGNMENT_GRAVITY : alignment);
 +    }
@@ -57,7 +112,7 @@ index f884ec5a7c..5b581811da 100644
      public EditTextOutline(Context context) {
          super(context);
  
-@@ -131,7 +138,12 @@ public class EditTextOutline extends EditTextBoldCursor {
+@@ -131,15 +152,23 @@ public class EditTextOutline extends EditTextBoldCursor {
              final TextPaint layoutPaint = strokeLayout.getPaint();
              textPaint.set(layoutPaint);
              layoutPaint.setStyle(Paint.Style.FILL_AND_STROKE);
@@ -71,11 +126,58 @@ index f884ec5a7c..5b581811da 100644
              layoutPaint.setColor(mStrokeColor);
  
              final int ty = Math.max(0, getMeasuredHeight() - getPaddingTop() - getPaddingBottom() - strokeLayout.getHeight()) / 2;
+-            canvas.save();
+-            canvas.translate(getPaddingLeft(), getPaddingTop() + ty);
+-            strokeLayout.draw(canvas);
+-            canvas.restore();
+-            layoutPaint.set(textPaint);
++            int saveCount = canvas.save();
++            try {
++                canvas.translate(getPaddingLeft(), getPaddingTop() + ty);
++                strokeLayout.draw(canvas);
++            } finally {
++                layoutPaint.set(textPaint);
++                canvas.restoreToCount(saveCount);
++            }
+         }
+         if (mFrameColor != 0) {
+             canvas.save();
+@@ -147,6 +176,7 @@ public class EditTextOutline extends EditTextBoldCursor {
+             paint.setColor(mFrameColor);
+             Layout layout = getLayout();
+             if (layout == null) {
++                canvas.restore();
+                 super.onDraw(canvas);
+                 return;
+             }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/LPhotoPaintView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/LPhotoPaintView.java
-index 3886084e89..35246566d3 100644
+index 3886084e89..a222d6b820 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/LPhotoPaintView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/LPhotoPaintView.java
-@@ -2767,7 +2767,14 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
+@@ -1175,7 +1175,10 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
+                     break;
+             }
+             textOptionsView.setAlignment(align);
+-            textOptionsView.setTypeface(((TextPaintView) entityView).getTypeface().getKey());
++            PaintTypeface typeface = ((TextPaintView) entityView).getTypeface();
++            if (typeface != null) {
++                textOptionsView.setTypeface(typeface.getKey());
++            }
+             textOptionsView.setOutlineType(((TextPaintView) entityView).getType(), true);
+             textOptionsView.inu_setNoWrap(((TextPaintView) entityView).inu_isNoWrap());
+             overlayLayout.invalidate();
+@@ -2587,7 +2590,9 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
+ 
+     @Override
+     public void onTextOutlineSelected(View v) {
+-        setTextType((selectedTextType + 1) % 5);
++        int type = currentEntityView instanceof TextPaintView
++                ? ((TextPaintView) currentEntityView).getType() : selectedTextType;
++        setTextType((type + 1) % 5);
+     }
+ 
+     @Override
+@@ -2767,7 +2772,14 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
      public void onTypefaceSelected(PaintTypeface typeface) {
          PersistColorPalette.getInstance(currentAccount).setCurrentTypeface(typeface.getKey());
          if (currentEntityView instanceof TextPaintView) {
@@ -83,28 +185,30 @@ index 3886084e89..35246566d3 100644
 +            TextPaintView text = (TextPaintView) currentEntityView;
 +            boolean wasVazirharf = text.getTypeface() == PaintTypeface.inu_vazirharf;
 +            text.setTypeface(typeface);
-+            if (typeface == PaintTypeface.inu_vazirharf) {
++            if (!wasVazirharf && typeface == PaintTypeface.inu_vazirharf) {
 +                textOptionsView.setAlignment(PaintTextOptionsView.ALIGN_RIGHT, true);
-+            } else if (wasVazirharf) {
++            } else if (wasVazirharf && typeface != PaintTypeface.inu_vazirharf) {
 +                setTextAlignment(text, text.getAlign());
 +            }
          }
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintView.java
-index 0b83db3595..d5e23a6a2c 100644
+index 0b83db3595..4c5088dfcb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintView.java
-@@ -3937,7 +3937,7 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
+@@ -3937,7 +3937,9 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
  
      @Override
      public void onTextOutlineSelected(View v) {
 -        setTextType((selectedTextType + 1) % 4);
-+        setTextType((selectedTextType + 1) % 5);
++        int type = currentEntityView instanceof TextPaintView
++                ? ((TextPaintView) currentEntityView).getType() : selectedTextType;
++        setTextType((type + 1) % 5);
      }
  
      @Override
-@@ -4158,7 +4158,14 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
+@@ -4158,7 +4160,14 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
      public void onTypefaceSelected(PaintTypeface typeface) {
          PersistColorPalette.getInstance(currentAccount).setCurrentTypeface(typeface.getKey());
          if (currentEntityView instanceof TextPaintView) {
@@ -112,9 +216,9 @@ index 0b83db3595..d5e23a6a2c 100644
 +            TextPaintView text = (TextPaintView) currentEntityView;
 +            boolean wasVazirharf = text.getTypeface() == PaintTypeface.inu_vazirharf;
 +            text.setTypeface(typeface);
-+            if (typeface == PaintTypeface.inu_vazirharf) {
++            if (!wasVazirharf && typeface == PaintTypeface.inu_vazirharf) {
 +                textOptionsView.setAlignment(PaintTextOptionsView.ALIGN_RIGHT, true);
-+            } else if (wasVazirharf) {
++            } else if (wasVazirharf && typeface != PaintTypeface.inu_vazirharf) {
 +                setTextAlignment(text, text.getAlign());
 +            }
          }
