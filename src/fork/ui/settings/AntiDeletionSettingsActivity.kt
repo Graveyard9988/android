@@ -15,6 +15,20 @@ class AntiDeletionSettingsActivity : SettingsPageActivity() {
 
     override fun getTitle(): CharSequence = LocaleController.getString(R.string.InuAntiDeletion)
 
+    private fun photoQualities() = listOf(
+        R.string.InuPhotoHistoryThumb, R.string.InuPhotoHistoryMedium, R.string.InuPhotoHistoryHigh,
+    ).map { LocaleController.getString(it) }
+
+    private fun showPhotoQuality() {
+        val options = photoQualities()
+        showDialog(RadioDialogBuilder(context ?: return, getResourceProvider())
+            .setTitle(LocaleController.getString(R.string.InuPhotoHistoryQuality))
+            .setItems(options.map { RadioDialogBuilder.Item(it) }, InuConfig.CONTACT_PHOTO_QUALITY.value) { _, index ->
+                InuConfig.CONTACT_PHOTO_QUALITY.value = index
+                listView?.adapter?.update(true)
+            }.create())
+    }
+
     private var deletedPreview: DeletedMessagePreviewCell? = null
     private var deletedMarkCell: DeletedMarkCell? = null
 
@@ -120,6 +134,11 @@ class AntiDeletionSettingsActivity : SettingsPageActivity() {
         ))
         items.add(mkTwoLineCheckItem(TOGGLE_SAVE_USER_INFO, R.string.InuSaveUserInfo, R.string.InuSaveUserInfoInfo, InuConfig.SAVE_USER_INFO.value, experimental = true))
         items.add(mkTwoLineCheckItem(TOGGLE_SAVE_CONTACT_PHOTOS, R.string.InuSaveContactPhotos, R.string.InuSaveContactPhotosInfo, InuConfig.SAVE_CONTACT_PHOTOS.value, experimental = true))
+        if (InuConfig.SAVE_CONTACT_PHOTOS.value) {
+            val quality = photoQualities().getOrNull(InuConfig.CONTACT_PHOTO_QUALITY.value)
+            items.add(UItem.asButton(BUTTON_PHOTO_QUALITY, LocaleController.getString(R.string.InuPhotoHistoryQuality),
+                quality ?: LocaleController.getString(R.string.InuPhotoHistoryThumb)))
+        }
         items.add(mkTwoLineCheckItem(TOGGLE_SAVE_READ_TIME, R.string.InuSaveReadTime, R.string.InuSaveReadTimeInfo, InuConfig.SAVE_READ_TIME.value, experimental = true))
         items.add(mkTwoLineCheckItem(TOGGLE_NOTIFY_ON_READ, R.string.InuNotifyOnRead, R.string.InuNotifyOnReadInfo, InuConfig.NOTIFY_ON_READ.value, slug = "notify-on-read"))
         items.add(UItem.asShadow(null))
@@ -168,7 +187,11 @@ class AntiDeletionSettingsActivity : SettingsPageActivity() {
             TOGGLE_KEEP_REMOVED_CHATS -> view.updateSettingsCheck(InuConfig.KEEP_REMOVED_CHATS.toggle())
             TOGGLE_SAVE_LAST_SEEN -> view.updateSettingsCheck(InuConfig.SAVE_LAST_SEEN.toggle())
             TOGGLE_SAVE_USER_INFO -> view.updateSettingsCheck(InuConfig.SAVE_USER_INFO.toggle())
-            TOGGLE_SAVE_CONTACT_PHOTOS -> view.updateSettingsCheck(InuConfig.SAVE_CONTACT_PHOTOS.toggle())
+            TOGGLE_SAVE_CONTACT_PHOTOS -> {
+                view.updateSettingsCheck(InuConfig.SAVE_CONTACT_PHOTOS.toggle())
+                listView?.adapter?.update(true)
+            }
+            BUTTON_PHOTO_QUALITY -> showPhotoQuality()
             TOGGLE_SAVE_READ_TIME -> view.updateSettingsCheck(InuConfig.SAVE_READ_TIME.toggle())
             TOGGLE_NOTIFY_ON_READ -> view.updateSettingsCheck(InuConfig.NOTIFY_ON_READ.toggle())
         }
@@ -195,6 +218,7 @@ class AntiDeletionSettingsActivity : SettingsPageActivity() {
         private val SECTION_SELF_DESTRUCT_SAVE = InuUtils.generateId()
         private val TOGGLE_SAVE_LAST_SEEN = InuUtils.generateId()
         private val TOGGLE_SAVE_USER_INFO = InuUtils.generateId()
+        private val BUTTON_PHOTO_QUALITY = InuUtils.generateId()
         private val TOGGLE_SAVE_CONTACT_PHOTOS = InuUtils.generateId()
         private val TOGGLE_SAVE_READ_TIME = InuUtils.generateId()
         private val TOGGLE_NOTIFY_ON_READ = InuUtils.generateId()

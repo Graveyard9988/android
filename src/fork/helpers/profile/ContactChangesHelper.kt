@@ -5,7 +5,11 @@ import android.graphics.BitmapFactory
 import android.graphics.drawable.BitmapDrawable
 import android.text.SpannableStringBuilder
 import android.text.Spanned
+import android.text.style.ClickableSpan
 import android.text.style.ImageSpan
+import android.view.View
+import android.widget.ImageView
+import org.telegram.messenger.Utilities
 import android.util.Base64
 import java.io.ByteArrayOutputStream
 import org.telegram.messenger.FileLoader
@@ -67,23 +71,64 @@ object ContactChangesHelper {
     }
 
     private fun encodePhoto(account: Int, photo: TLRPC.UserProfilePhoto): String? = runCatching {
-        val cached = photo.photo_small?.let { location ->
-            val file = FileLoader.getInstance(account).getPathToAttach(location, true)
-            if (!file.isFile) return@let null
-            val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeFile(file.path, options)
-            if (options.outWidth !in 1..512 || options.outHeight !in 1..512) return@let null
-            BitmapFactory.decodeFile(file.path)
+        val quality = InuConfig.CONTACT_PHOTO_QUALITY.value.takeIf { it in 0..2 } ?: 0
+        val limit = when (quality) {
+            2 -> 1280
+            1 -> 320
+            else -> 96
         }
-        val bitmap = cached ?: photo.stripped_thumb?.takeIf { it.size > 3 }?.let {
-            ImageLoader.getStrippedPhotoBitmap(it, null)
-        } ?: return null
-        val size = minOf(96, bitmap.width, bitmap.height)
-        val preview = Bitmap.createScaledBitmap(bitmap, size, size, true)
-        val bytes = ByteArrayOutputStream()
-        if (!preview.compress(Bitmap.CompressFormat.JPEG, 82, bytes)) return null
-        Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP)
+        val locations = listOfNotNull(photo.photo_big.takeIf { quality > 0 }, photo.photo_small)
+        for (location in locations) {
+            val encoded = runCatching cached@{
+                val file = FileLoader.getInstance(account).getPathToAttach(location, true)
+                if (!file.isFile || file.length() !in 1L..4194304L) return@cached null
+                val bytes = file.readBytes()
+                val bitmap = decodePhoto(bytes, limit) ?: return@cached null
+                if (quality == 2 && bytes.size <= 1048576) Base64.encodeToString(bytes, Base64.NO_WRAP)
+                else compressPhoto(bitmap, limit)
+            }.getOrNull()
+            if (encoded != null) return encoded
+        }
+        val thumb = photo.stripped_thumb?.takeIf { it.size > 3 } ?: return null
+        compressPhoto(ImageLoader.getStrippedPhotoBitmap(thumb, null) ?: return null, 96)
     }.getOrNull()
+
+    private fun decodePhoto(bytes: ByteArray, limit: Int): Bitmap? {
+        val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+        if (options.outWidth !in 1..4096 || options.outHeight !in 1..4096) return null
+        val side = maxOf(options.outWidth, options.outHeight)
+        while (side / options.inSampleSize >= limit * 2) options.inSampleSize *= 2
+        options.inJustDecodeBounds = false
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+    }
+
+    private fun compressPhoto(bitmap: Bitmap, limit: Int): String? {
+        val scale = minOf(1f, limit.toFloat() / maxOf(bitmap.width, bitmap.height))
+        val preview = Bitmap.createScaledBitmap(bitmap, (bitmap.width * scale).toInt().coerceAtLeast(1),
+            (bitmap.height * scale).toInt().coerceAtLeast(1), true)
+        val bytes = ByteArrayOutputStream()
+        if (!preview.compress(Bitmap.CompressFormat.JPEG, if (limit == 96) 82 else 90, bytes)) return null
+        if (bytes.size() > 1048576) return null
+        return Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP)
+    }
+
+    private fun openPhoto(fragment: BaseFragment, value: String) {
+        Utilities.globalQueue.postRunnable {
+            val bitmap = runCatching { decodePhoto(Base64.decode(value, Base64.NO_WRAP), 1024) }.getOrNull()
+                ?: return@postRunnable
+            AndroidUtilities.runOnUIThread {
+                val activity = fragment.parentActivity ?: return@runOnUIThread
+                if (!InuConfig.SAVE_CONTACT_PHOTOS.value || !InuConfig.SAVE_USER_INFO.value) return@runOnUIThread
+                val image = ImageView(activity).apply {
+                    adjustViewBounds = true
+                    setImageBitmap(bitmap)
+                }
+                AlertDialog.Builder(activity).setView(image)
+                    .setPositiveButton(LocaleController.getString(R.string.OK), null).show()
+            }
+        }
+    }
 
     @JvmStatic
     fun showLog(fragment: BaseFragment, account: Int, userId: Long) {
@@ -96,7 +141,7 @@ object ContactChangesHelper {
                 val value = row.oldValue ?: return@mapIndexedNotNull null
                 runCatching {
                     val bytes = Base64.decode(value, Base64.NO_WRAP)
-                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.let { index to it }
+                    decodePhoto(bytes, 96)?.let { index to it }
                 }.getOrNull()
             }.toMap() else emptyMap()
             AndroidUtilities.runOnUIThread {
@@ -113,6 +158,11 @@ object ContactChangesHelper {
                                 val size = AndroidUtilities.dp(80f)
                                 drawable.setBounds(0, 0, size, size)
                                 append("\n\uFFFC")
+                                setSpan(object : ClickableSpan() {
+                                    override fun onClick(widget: View) {
+                                        row.oldValue?.let { openPhoto(fragment, it) }
+                                    }
+                                }, length - 1, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                                 setSpan(ImageSpan(drawable), length - 1, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                             }
                         }
