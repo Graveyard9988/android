@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp b/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
-index 9f22b708c6..7657a6da54 100644
+index 5f2a1f2864..e6d40edb74 100644
 --- a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
 +++ b/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
-@@ -1242,6 +1242,9 @@ bool ConnectionsManager::processRequestResult(Request *request, std::unique_ptr<
+@@ -1246,6 +1246,9 @@ bool ConnectionsManager::processRequestResult(Request *request, std::unique_ptr<
              } else {
                  bool failServerErrors = (request->requestFlags & RequestFlagFailOnServerErrors) == 0 || processEvenFailed;
                  bool exceptFloodWait = (request->requestFlags & RequestFlagFailOnServerErrorsExceptFloodWait) != 0;
@@ -12,7 +12,7 @@ index 9f22b708c6..7657a6da54 100644
                  if (failServerErrors && (error->error_code == 500 || error->error_code < 0)) {
                      static std::string waitFailed = "MSG_WAIT_FAILED";
                      static std::string waitTimeout = "MSG_WAIT_TIMEOUT";
-@@ -1265,7 +1268,7 @@ bool ConnectionsManager::processRequestResult(Request *request, std::unique_ptr<
+@@ -1272,7 +1275,7 @@ bool ConnectionsManager::processRequestResult(Request *request, std::unique_ptr<
                      request->startTimeMillis = 0;
                      request->minStartTime = (int32_t) (getCurrentTimeMonotonicMillis() / 1000 + 2);
                  } else if (
@@ -21,7 +21,7 @@ index 9f22b708c6..7657a6da54 100644
                      error->error_code == 420 && (request->requestFlags & RequestFlagIgnoreFloodWait) == 0 &&
                      error->error_message.find("STORY_SEND_FLOOD") == std::string::npos
                  ) {
-@@ -1296,6 +1299,10 @@ bool ConnectionsManager::processRequestResult(Request *request, std::unique_ptr<
+@@ -1303,6 +1306,10 @@ bool ConnectionsManager::processRequestResult(Request *request, std::unique_ptr<
                          }
                          discardResponse = false;
                      }
@@ -32,7 +32,7 @@ index 9f22b708c6..7657a6da54 100644
                      request->premiumFloodWait = isPremiumFloodWait;
                      request->failedByFloodWait = waitTime;
                      request->startTime = 0;
-@@ -2749,7 +2756,8 @@ void ConnectionsManager::processRequestQueue(uint32_t connectionTypes, uint32_t
+@@ -2778,7 +2785,8 @@ void ConnectionsManager::processRequestQueue(uint32_t connectionTypes, uint32_t
              )
          );
  
@@ -43,7 +43,7 @@ index 9f22b708c6..7657a6da54 100644
                  if ((request->connectionType & ConnectionTypeGeneric || request->connectionType & ConnectionTypeTemp) && request->connectionToken == connection->getConnectionToken()) {
  //                    if (LOGS_ENABLED) DEBUG_D("request token is valid, not retrying %s (%p)", typeInfo.name(), request->rawRequest);
 diff --git a/TMessagesProj/jni/tgnet/Request.h b/TMessagesProj/jni/tgnet/Request.h
-index 43dd710aeb..de64d6a9c6 100644
+index 6c2ef365ef..e1883abc4b 100644
 --- a/TMessagesProj/jni/tgnet/Request.h
 +++ b/TMessagesProj/jni/tgnet/Request.h
 @@ -37,6 +37,8 @@ public:
