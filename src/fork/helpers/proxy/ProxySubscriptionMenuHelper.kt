@@ -143,7 +143,7 @@ object ProxySubscriptionMenuHelper {
         ).show()
         ProxySubscriptionHelper.refreshSelected(ids) { added, error ->
             // a refresh is already running and its own bulletin is up, so there is nothing to report here
-            if (error == "busy") return@refreshSelected
+            if (fragment.isFinished || fragment.parentActivity == null || error == "busy") return@refreshSelected
             val failed = error != null
             val text = when {
                 error == "invalid-secret" -> LocaleController.getString(R.string.InuProbeBadSecret)

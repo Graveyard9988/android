@@ -66,8 +66,9 @@ object ProxyRouting {
 
     @JvmStatic
     fun rotate(): Boolean {
+        if (ProxyVpn.bypassed() || testing) return true
         if (mode == 0) return false
-        if (!testing && SharedConfig.isProxyEnabled() && SharedConfig.proxyRotationEnabled) {
+        if (SharedConfig.isProxyEnabled() && SharedConfig.proxyRotationEnabled) {
             start(null, SharedConfig.proxyList.toList())
         }
         return true
@@ -97,7 +98,7 @@ object ProxyRouting {
             testing = false
             if (wasEnabled != SharedConfig.isProxyEnabled() || previous !== SharedConfig.currentProxy || account != UserConfig.selectedAccount) return@retest
             if (fragment != null && (fragment.isFinished || fragment.parentActivity == null)) return@retest
-            if (fragment == null && (!SharedConfig.proxyRotationEnabled || !SharedConfig.isProxyEnabled() ||
+            if (fragment == null && (ProxyVpn.bypassed() || !SharedConfig.proxyRotationEnabled || !SharedConfig.isProxyEnabled() ||
                     ConnectionsManager.getInstance(account).connectionState != ConnectionsManager.ConnectionStateConnectingToProxy)) return@retest
             val next = policy.choose(mode, SharedConfig.proxyList.filter { it in subset }, previous, results)
             if (next == null) {

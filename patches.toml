@@ -3851,3 +3851,8 @@ message = "Schedule optional proxy subscription refreshes in the background."
 author = "Codex codex@openai.com"
 date = "2026-12-17T11:34:55+03:30"
 message = "Pause proxy connections and rotation while the default network uses a VPN."
+
+[patches."network/proxy-state.patch"]
+author = "Codex codex@openai.com"
+date = "2026-12-17T11:52:16+03:30"
+message = "Keep proxy edits, rotation and subscription ownership consistent across network changes."

@@ -10,7 +10,7 @@ import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.FileLog
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.SharedConfig
-import org.telegram.messenger.Utilities
+import java.util.concurrent.Executors
 import org.telegram.utils.proxy.ProxySettings
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
@@ -67,7 +67,6 @@ class ProxySubscription(
 
 // entiny: subscription urls hold mtproto proxy links. fetched over http(s), decoded (plain or
 // base64), parsed with the stock ProxySettings.fromUri and folded into SharedConfig.proxyList.
-// network runs on globalQueue; list changes and bulletins bounce back to the ui thread.
 object ProxySubscriptionHelper {
     private const val CONNECT_TIMEOUT = 15000
     private const val READ_TIMEOUT = 20000
@@ -78,12 +77,16 @@ object ProxySubscriptionHelper {
 
     @Volatile
     private var cache: MutableList<ProxySubscription>? = null
+    private val worker = Executors.newSingleThreadExecutor()
     private val refreshing = AtomicBoolean(false)
     private val autoTick = Runnable { tick() }
 
     @JvmStatic
     fun init() {
-        if (!ProxySubscriptionConfig.ENABLED.value) return
+        if (!ProxySubscriptionConfig.ENABLED.value) {
+            SubscriptionJob.enable(false)
+            return
+        }
         AndroidUtilities.cancelRunOnUIThread(autoTick)
         AndroidUtilities.runOnUIThread(autoTick, FIRST_DELAY)
     }
@@ -113,15 +116,17 @@ object ProxySubscriptionHelper {
 
     @Synchronized
     fun detach(links: Set<String>) {
-        load().forEach { it.proxyLinks.removeAll(links) }
-        persist()
+        if (links.isEmpty()) return
+        var changed = false
+        load().forEach { if (it.proxyLinks.removeAll(links)) changed = true }
+        if (changed) persist()
     }
 
     @Synchronized
     fun remove(id: String, dropProxies: Boolean) {
         val list = load()
         val sub = list.firstOrNull { it.id == id } ?: return
-        if (dropProxies) removeOwned(sub)
+        if (dropProxies) removeLinks(ProxyOwnership.obsolete(sub.proxyLinks, emptySet(), otherOwners(sub)))
         list.remove(sub)
         persist()
         onAutoSettingsChanged()
@@ -135,6 +140,10 @@ object ProxySubscriptionHelper {
     }
 
     fun refreshSelected(ids: Set<String>?, onDone: ((Int, String?) -> Unit)?) {
+        refreshSelected(ids, false, onDone)
+    }
+
+    private fun refreshSelected(ids: Set<String>?, automaticRefresh: Boolean, onDone: ((Int, String?) -> Unit)?) {
         if (!refreshing.compareAndSet(false, true)) {
             if (onDone != null) AndroidUtilities.runOnUIThread { onDone(0, "busy") }
             return
@@ -148,10 +157,11 @@ object ProxySubscriptionHelper {
             refreshing.set(false)
             throw e
         }
-        Utilities.globalQueue.postRunnable {
+        val merge = ProxySubscriptionConfig.MERGE.value
+        worker.execute {
             val results = targets.map { sub ->
                 try {
-                    Fetched(sub, parse(decode(fetch(sub.url))), null)
+                    Fetched(sub, parse(decode(fetch(sub.url)), merge), null)
                 } catch (e: Throwable) {
                     val msg = if (e is InvalidSecret) "invalid-secret" else e.javaClass.simpleName
                     FileLog.e("proxy subscription failed: " + msg)
@@ -167,10 +177,15 @@ object ProxySubscriptionHelper {
                     synchronized(this) {
                         for (r in results) {
                             if (load().none { it === r.sub }) continue
+                            if (automaticRefresh && (!automatic() || !r.sub.enabled)) continue
+                            if (merge != ProxySubscriptionConfig.MERGE.value) {
+                                firstError = "settings-changed"
+                                continue
+                            }
                             r.sub.lastAttempt = System.currentTimeMillis()
                             if (r.parsed != null) {
                                 val before = SharedConfig.proxyList.size
-                                val fresh = applyResult(r.sub, r.parsed)
+                                val fresh = applyResult(r.sub, r.parsed, merge)
                                 added += fresh
                                 // entiny: replace mode can delete proxies without adding any, the list ui must hear about that too
                                 if (fresh > 0 || SharedConfig.proxyList.size != before + fresh) changed = true
@@ -196,7 +211,7 @@ object ProxySubscriptionHelper {
 
     private class InvalidSecret : Exception()
 
-    private fun parse(text: String): Set<ProxySettings> {
+    private fun parse(text: String, merge: Boolean): Set<ProxySettings> {
         var invalid = false
         val parsed = linkedSetOf<ProxySettings>()
         for (raw in text.lineSequence()) {
@@ -208,25 +223,22 @@ object ProxySubscriptionHelper {
                 invalid = true
                 continue
             }
-            if (settings.isValid) parsed.add(settings)
+            if (settings.isValid && (settings.type == ProxySettings.Type.WEB || settings.port in 1..65535)) {
+                parsed.add(settings)
+            } else if (!merge) throw IllegalArgumentException("invalid proxy")
         }
-        if (invalid && (parsed.isEmpty() || !ProxySubscriptionConfig.MERGE.value)) throw InvalidSecret()
+        if (invalid && (parsed.isEmpty() || !merge)) throw InvalidSecret()
         if (parsed.isEmpty()) throw IllegalStateException("no proxy links")
         return parsed
     }
 
     // ui thread. returns how many NEW proxies this subscription contributed to SharedConfig.proxyList
-    private fun applyResult(sub: ProxySubscription, parsed: Set<ProxySettings>): Int {
+    private fun applyResult(sub: ProxySubscription, parsed: Set<ProxySettings>, merge: Boolean): Int {
         SharedConfig.loadProxyList()
-        val merge = ProxySubscriptionConfig.MERGE.value
-        val links = parsed.mapTo(linkedSetOf()) { it.link }
-        val owned = HashSet(sub.proxyLinks)
-        // entiny: replace drops only owned proxies missing from the new list, so the proxy in use is never deleted and re-added
-        if (!merge) {
-            // entiny: a refresh must never disconnect the selected proxy.
-            SharedConfig.currentProxy?.settings?.link?.let { links.add(it) }
-            removeOwned(sub, links)
-        }
+        val others = otherOwners(sub)
+        val retained = ProxyOwnership.retained(sub.proxyLinks, parsed.mapTo(hashSetOf()) { it.link },
+            others, merge, SharedConfig.currentProxy?.settings?.link)
+        if (!merge) removeLinks(ProxyOwnership.obsolete(sub.proxyLinks, retained, others))
         val known = SharedConfig.proxyList.mapTo(HashSet()) { it.settings }
         val fresh = mutableListOf<SharedConfig.ProxyInfo>()
         for (settings in parsed) {
@@ -237,10 +249,8 @@ object ProxySubscriptionHelper {
             SharedConfig.proxyList.addAll(0, fresh)
             SharedConfig.saveProxyList()
         }
-        // entiny: own only what this subscription brought in. a proxy that was already in the list, added
-        // by hand or by another subscription, stays unowned so replace and delete never touch it
         sub.proxyLinks.clear()
-        sub.proxyLinks.addAll(owned.filter { merge || it in links })
+        sub.proxyLinks.addAll(retained)
         fresh.mapTo(sub.proxyLinks) { it.settings.link }
         sub.lastRefresh = System.currentTimeMillis()
         sub.lastError = null
@@ -248,17 +258,16 @@ object ProxySubscriptionHelper {
         return fresh.size
     }
 
-    // delete proxies owned by this subscription, not shared with another one and not in keep
-    private fun removeOwned(sub: ProxySubscription, keep: Set<String> = emptySet()) {
-        if (sub.proxyLinks.isEmpty()) return
-        val others = HashSet<String>()
-        for (s in load()) if (s.id != sub.id) others.addAll(s.proxyLinks)
+    private fun otherOwners(sub: ProxySubscription): Set<String> =
+        load().filterNot { it === sub }.flatMapTo(hashSetOf()) { it.proxyLinks }
+
+    private fun removeLinks(links: Set<String>) {
+        if (links.isEmpty()) return
         SharedConfig.loadProxyList()
-        for (info in SharedConfig.proxyList.toList()) {
-            val link = info.settings.link
-            if (link in sub.proxyLinks && link !in others && link !in keep) SharedConfig.deleteProxy(info)
-        }
-        sub.proxyLinks.clear()
+        val current = SharedConfig.currentProxy
+        val changed = SharedConfig.proxyList.removeAll { it !== current && it.settings.link in links }
+        if (current != null && current.settings.link in links) SharedConfig.deleteProxy(current)
+        else if (changed) SharedConfig.saveProxyList()
     }
 
     private fun fetch(url: String): String {
@@ -387,7 +396,7 @@ object ProxySubscriptionHelper {
         if (ids.isEmpty() || refreshing.get()) {
             armTimer()
             done?.invoke()
-        } else refreshSelected(ids) { _, _ -> done?.invoke() }
+        } else refreshSelected(ids, true) { _, _ -> done?.invoke() }
     }
 
     @Synchronized

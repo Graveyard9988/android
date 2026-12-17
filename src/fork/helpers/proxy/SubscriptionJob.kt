@@ -6,6 +6,7 @@ import android.app.job.JobScheduler
 import android.app.job.JobService
 import android.content.ComponentName
 import android.content.Context
+import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.FileLog
 
@@ -16,16 +17,18 @@ class SubscriptionJob : JobService() {
         ApplicationLoader.postInitApplication()
         active = params
         ProxySubscriptionHelper.tick {
-            if (active === params) {
-                active = null
-                jobFinished(params, false)
+            AndroidUtilities.runOnUIThread {
+                if (active === params) {
+                    active = null
+                    jobFinished(params, false)
+                }
             }
         }
         return true
     }
 
     override fun onStopJob(params: JobParameters): Boolean {
-        active = null
+        if (active === params) active = null
         return true
     }
 

@@ -1,0 +1,204 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ProxyRotationController.java b/TMessagesProj/src/main/java/org/telegram/messenger/ProxyRotationController.java
+index 126b43b509..3b77e86a75 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/ProxyRotationController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/ProxyRotationController.java
+@@ -19,20 +19,39 @@ public class ProxyRotationController implements NotificationCenter.NotificationC
+     );
+ 
+     private boolean isCurrentlyChecking;
++    private boolean inu_canRotate() {
++        return SharedConfig.proxyRotationEnabled && SharedConfig.isProxyEnabled() && SharedConfig.proxyList.size() > 1
++            && !desu.inugram.helpers.proxy.ProxyVpn.bypassed()
++            && ConnectionsManager.getInstance(UserConfig.selectedAccount).getConnectionState() == ConnectionsManager.ConnectionStateConnectingToProxy;
++    }
++
++    public static void inu_cancelRotation() {
++        INSTANCE.isCurrentlyChecking = false;
++        AndroidUtilities.cancelRunOnUIThread(INSTANCE.checkProxyAndSwitchRunnable);
++        desu.inugram.helpers.proxy.ProxyRouting.cancel();
++    }
++
+     private Runnable checkProxyAndSwitchRunnable = () -> {
+-        if (desu.inugram.helpers.proxy.ProxyVpn.bypassed() || desu.inugram.helpers.proxy.ProxyRouting.rotate()) return;
++        if (!inu_canRotate() || desu.inugram.helpers.proxy.ProxyRouting.rotate()) return;
+         isCurrentlyChecking = true;
+ 
+         int currentAccount = UserConfig.selectedAccount;
+         boolean startedCheck = false;
+         for (int i = 0; i < SharedConfig.proxyList.size(); i++) {
+             SharedConfig.ProxyInfo proxyInfo = SharedConfig.proxyList.get(i);
+-            if (proxyInfo.checking || SystemClock.elapsedRealtime() - proxyInfo.availableCheckTime < 2 * 60 * 1000) {
++            if (proxyInfo.checking || proxyInfo.availableCheckTime != 0 && SystemClock.elapsedRealtime() - proxyInfo.availableCheckTime < 2 * 60 * 1000) {
+                 continue;
+             }
+             startedCheck = true;
++            final org.telegram.utils.proxy.ProxySettings inu_checked = proxyInfo.settings;
++            final int inu_network = desu.inugram.helpers.proxy.ProxyListToolsHelper.getNetworkGeneration();
+             proxyInfo.checking = true;
+-            ConnectionsManager.getInstance(currentAccount).checkProxy(proxyInfo.settings, time -> AndroidUtilities.runOnUIThread(() -> {
++            ConnectionsManager.getInstance(currentAccount).checkProxy(inu_checked, time -> AndroidUtilities.runOnUIThread(() -> {
++                if (inu_network != desu.inugram.helpers.proxy.ProxyListToolsHelper.getNetworkGeneration() ||
++                        inu_checked != proxyInfo.settings || !SharedConfig.proxyList.contains(proxyInfo)) {
++                    proxyInfo.checking = false;
++                    return;
++                }
+                 proxyInfo.availableCheckTime = SystemClock.elapsedRealtime();
+                 proxyInfo.checking = false;
+                 if (time == -1) {
+@@ -60,7 +79,7 @@ public class ProxyRotationController implements NotificationCenter.NotificationC
+     private void switchToAvailable() {
+         isCurrentlyChecking = false;
+ 
+-        if (!SharedConfig.proxyRotationEnabled || desu.inugram.helpers.proxy.ProxyVpn.bypassed()) {
++        if (!inu_canRotate()) {
+             return;
+         }
+ 
+@@ -101,20 +120,21 @@ public class ProxyRotationController implements NotificationCenter.NotificationC
+ 
+             switchToAvailable();
+         } else if (id == NotificationCenter.proxySettingsChanged) {
+-            desu.inugram.helpers.proxy.ProxyRouting.cancel();
+-            AndroidUtilities.cancelRunOnUIThread(checkProxyAndSwitchRunnable);
++            inu_cancelRotation();
+         } else if (id == NotificationCenter.didUpdateConnectionState && account == UserConfig.selectedAccount) {
+-            if (!SharedConfig.isProxyEnabled() && !SharedConfig.proxyRotationEnabled || SharedConfig.proxyList.size() <= 1) {
++            if (!SharedConfig.isProxyEnabled() || !SharedConfig.proxyRotationEnabled || SharedConfig.proxyList.size() <= 1) {
+                 return;
+             }
+ 
+             int state = ConnectionsManager.getInstance(account).getConnectionState();
+ 
+             if (state == ConnectionsManager.ConnectionStateConnectingToProxy) {
+-                if (!isCurrentlyChecking) {
++                if (!isCurrentlyChecking && !desu.inugram.helpers.proxy.ProxyVpn.bypassed()) {
++                    AndroidUtilities.cancelRunOnUIThread(checkProxyAndSwitchRunnable);
+                     AndroidUtilities.runOnUIThread(checkProxyAndSwitchRunnable, ROTATION_TIMEOUTS.get(SharedConfig.proxyRotationTimeout) * 1000L);
+                 }
+             } else {
++                isCurrentlyChecking = false;
+                 AndroidUtilities.cancelRunOnUIThread(checkProxyAndSwitchRunnable);
+             }
+         }
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
+index 990a8f6286..3ec574d6da 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
+@@ -1534,7 +1534,8 @@ public class SharedConfig {
+                 ConnectionsManager.setProxySettings(false, null);
+             }
+         }
+-        proxyList.remove(proxyInfo);
++        if (!proxyList.remove(proxyInfo)) return;
++        desu.inugram.helpers.proxy.ProxySubscriptionHelper.INSTANCE.detach(java.util.Collections.singleton(proxyInfo.settings.getLink()));
+         saveProxyList();
+     }
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java
+index f91669a128..385421345a 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java
+@@ -211,7 +211,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+ 
+         public void updateStatus() {
+             int colorKey;
+-            if (SharedConfig.currentProxy == currentInfo && useProxySettings) {
++            if (SharedConfig.currentProxy == currentInfo && useProxySettings && !desu.inugram.helpers.proxy.ProxyVpn.bypassed()) {
+                 if (currentConnectionState == ConnectionsManager.ConnectionStateConnected || currentConnectionState == ConnectionsManager.ConnectionStateUpdating) {
+                     colorKey = Theme.key_windowBackgroundWhiteBlueText6;
+                     if (currentInfo.ping != 0) {
+@@ -466,6 +466,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+                     }
+                 }
+             } else if (position == rotationRow) {
++                ProxyRotationController.inu_cancelRotation();
+                 SharedConfig.proxyRotationEnabled = !SharedConfig.proxyRotationEnabled;
+                 TextCheckCell textCheckCell = (TextCheckCell) view;
+                 textCheckCell.setChecked(SharedConfig.proxyRotationEnabled);
+@@ -478,6 +479,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+                     return;
+                 }
+                 SharedConfig.ProxyInfo info = proxyList.get(position - proxyStartRow);
++                ProxyRotationController.inu_cancelRotation();
+                 useProxySettings = true;
+                 SharedPreferences.Editor editor = MessagesController.getGlobalMainSettings().edit();
+                 info.settings.toSharedPreferences(editor);
+@@ -765,11 +767,18 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+         }
+         for (int a = 0, count = proxyList.size(); a < count; a++) {
+             final SharedConfig.ProxyInfo proxyInfo = proxyList.get(a);
+-            if (proxyInfo.checking || SystemClock.elapsedRealtime() - proxyInfo.availableCheckTime < 2 * 60 * 1000) {
++            if (proxyInfo.checking || proxyInfo.availableCheckTime != 0 && SystemClock.elapsedRealtime() - proxyInfo.availableCheckTime < 2 * 60 * 1000) {
+                 continue;
+             }
++            final org.telegram.utils.proxy.ProxySettings inu_checked = proxyInfo.settings;
++            final int inu_network = desu.inugram.helpers.proxy.ProxyListToolsHelper.getNetworkGeneration();
+             proxyInfo.checking = true;
+-            ConnectionsManager.getInstance(currentAccount).checkProxy(proxyInfo.settings, time -> AndroidUtilities.runOnUIThread(() -> {
++            ConnectionsManager.getInstance(currentAccount).checkProxy(inu_checked, time -> AndroidUtilities.runOnUIThread(() -> {
++                if (inu_network != desu.inugram.helpers.proxy.ProxyListToolsHelper.getNetworkGeneration() ||
++                        inu_checked != proxyInfo.settings || !SharedConfig.proxyList.contains(proxyInfo)) {
++                    proxyInfo.checking = false;
++                    return;
++                }
+                 proxyInfo.availableCheckTime = SystemClock.elapsedRealtime();
+                 proxyInfo.checking = false;
+                 if (time == -1) {
+@@ -811,10 +820,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+ 
+             updateRows(false);
+         } else if (id == NotificationCenter.proxySettingsChanged) {
+-            if (desu.inugram.helpers.proxy.ProxyListToolsHelper.enabled()) {
+-                useProxySettings = SharedConfig.isProxyEnabled();
+-                if (listAdapter != null) listAdapter.notifyItemChanged(useProxyRow, ListAdapter.PAYLOAD_CHECKED_CHANGED);
+-            }
++            useProxySettings = SharedConfig.isProxyEnabled();
+             updateRows(true);
+         } else if (id == NotificationCenter.didUpdateConnectionState) {
+             int state = ConnectionsManager.getInstance(account).getConnectionState();
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProxySettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProxySettingsActivity.java
+index ac4bec88fb..93934a3eba 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ProxySettingsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ProxySettingsActivity.java
+@@ -229,7 +229,7 @@ public class ProxySettingsActivity extends BaseFragment {
+                         }
+                         if (inu_secret.length() != inputFields[FIELD_SECRET].length()) inputFields[FIELD_SECRET].setText(inu_secret);
+                     }
+-                    currentProxyInfo.settings = ProxySettings.builder()
++                    ProxySettings inu_settings = ProxySettings.builder()
+                         .setType(currentType)
+                         .setAddress(inputFields[FIELD_IP].getText().toString())
+                         .setPort(currentType == ProxySettings.Type.WEB ? 0 : Utilities.parseInt(inputFields[FIELD_PORT].getText().toString()))
+@@ -238,6 +238,23 @@ public class ProxySettingsActivity extends BaseFragment {
+                         .setSecret(!ProxySettings.hasCredentials(currentType) ? inputFields[FIELD_SECRET].getText().toString() : "")
+                         .build();
+ 
++                    if (!addingNewProxy && !currentProxyInfo.settings.equals(inu_settings)) {
++                        if (!SharedConfig.proxyList.contains(currentProxyInfo)) {
++                            finishFragment();
++                            return;
++                        }
++                        for (SharedConfig.ProxyInfo info : SharedConfig.proxyList) {
++                            if (info != currentProxyInfo && info.settings.equals(inu_settings)) {
++                                inputFields[FIELD_IP].setError(LocaleController.getString(R.string.InuProxyBatchInvalid));
++                                return;
++                            }
++                        }
++                        desu.inugram.helpers.proxy.ProxySubscriptionHelper.INSTANCE.detach(java.util.Collections.singleton(currentProxyInfo.settings.getLink()));
++                        currentProxyInfo.availableCheckTime = 0;
++                        currentProxyInfo.available = false;
++                        currentProxyInfo.ping = 0;
++                    }
++                    if (addingNewProxy || !currentProxyInfo.settings.equals(inu_settings)) currentProxyInfo.settings = inu_settings;
+                     if (addingNewProxy && !inu_connectImmediately) {
+                         SharedConfig.addProxy(currentProxyInfo);
+                         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxySettingsChanged);
+@@ -249,7 +266,7 @@ public class ProxySettingsActivity extends BaseFragment {
+                     SharedPreferences.Editor editor = preferences.edit();
+                     boolean enabled;
+                     if (addingNewProxy) {
+-                        SharedConfig.addProxy(currentProxyInfo);
++                        currentProxyInfo = SharedConfig.addProxy(currentProxyInfo);
+                         SharedConfig.currentProxy = currentProxyInfo;
+                         editor.putBoolean("proxy_enabled", true);
+                         enabled = true;

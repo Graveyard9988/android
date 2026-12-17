@@ -57,25 +57,43 @@ object ProxyListToolsHelper {
         return failureText(failures[info]?.takeIf { it.first == info.settings }?.second ?: -1L)
     }
 
-    private val health = ProxyHealth<ProxySettings>()
+    private var health = ProxyHealth<ProxySettings>()
     private val histories = java.util.WeakHashMap<SharedConfig.ProxyInfo, ProxyHealth.History<ProxySettings>>()
+    @JvmStatic var networkGeneration = 0
+        private set
+
+    fun networkChanged() {
+        networkGeneration++
+        health = ProxyHealth()
+        histories.clear()
+        failures.clear()
+        SharedConfig.proxyList.forEach {
+            it.availableCheckTime = 0L
+            it.available = false
+            it.ping = 0L
+        }
+    }
+
     private class Check(val account: Int, val info: SharedConfig.ProxyInfo) {
+        val generation = networkGeneration
         val settings = info.settings
         val url = InuConfig.PROXY_TEST_URL.value
+        val callbacks = mutableListOf<(Long) -> Unit>()
         var attempt = 0
         var inconclusive = false
-        fun current() = info.settings == settings && url == InuConfig.PROXY_TEST_URL.value && info in SharedConfig.proxyList
+        fun current() = scheduled[info] === this && generation == networkGeneration && info.settings === settings && url == InuConfig.PROXY_TEST_URL.value && info in SharedConfig.proxyList
     }
     private val workers = Executors.newFixedThreadPool(4)
     private val pending = java.util.ArrayDeque<Check>()
-    private val scheduled = mutableMapOf<SharedConfig.ProxyInfo, MutableList<(Long) -> Unit>>()
+    private val scheduled = mutableMapOf<SharedConfig.ProxyInfo, Check>()
     private var running = 0
 
     @JvmStatic
     fun checkList(account: Int, list: List<SharedConfig.ProxyInfo>) {
         val now = SystemClock.elapsedRealtime()
         for (info in list) {
-            if (info.checking || info.availableCheckTime != 0L && now - info.availableCheckTime in 0L until 120_000L) continue
+            if (info.checking && scheduled[info]?.current() != false) continue
+            if (info.availableCheckTime != 0L && now - info.availableCheckTime in 0L until 120_000L) continue
             enqueue(account, info)
         }
         drain()
@@ -100,10 +118,14 @@ object ProxyListToolsHelper {
         drain()
     }
 
-    private fun enqueue(account: Int, info: SharedConfig.ProxyInfo) = scheduled.getOrPut(info) {
+    private fun enqueue(account: Int, info: SharedConfig.ProxyInfo): MutableList<(Long) -> Unit> {
+        val existing = scheduled[info]
+        if (existing != null && existing.current()) return existing.callbacks
+        val check = Check(account, info)
         info.checking = true
-        pending.addLast(Check(account, info))
-        mutableListOf()
+        scheduled[info] = check
+        pending.addLast(check)
+        return check.callbacks
     }
 
     private fun drain() {
@@ -133,7 +155,12 @@ object ProxyListToolsHelper {
                     drain()
                     return
                 }
-                val callbacks = scheduled.remove(info).orEmpty()
+                if (scheduled[info] !== check) {
+                    check.callbacks.forEach { it(-1L) }
+                    drain()
+                    return
+                }
+                scheduled.remove(info)
                 info.checking = false
                 if (valid) {
                     info.availableCheckTime = SystemClock.elapsedRealtime()
@@ -144,7 +171,7 @@ object ProxyListToolsHelper {
                     info.available = time >= 0
                     info.ping = time.coerceAtLeast(0L)
                 } else info.availableCheckTime = 0L
-                callbacks.forEach { it(if (valid) time else -1L) }
+                check.callbacks.forEach { it(if (valid) time else -1L) }
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxyCheckDone, info)
                 drain()
             }

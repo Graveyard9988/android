@@ -41,6 +41,8 @@ object ProxyVpn {
         val next = shouldPause()
         if (paused == next) return
         paused = next
+        ProxyRouting.cancel()
+        ProxyListToolsHelper.networkChanged()
         val prefs = MessagesController.getGlobalMainSettings()
         if (!prefs.getBoolean("proxy_enabled", false)) return
         ConnectionsManager.setProxySettings(!paused, ProxySettings.fromSharedPreferences(prefs))

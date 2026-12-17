@@ -37,6 +37,7 @@ class HttpProxyBridge(private val upstream: ProxySettings) : Closeable {
 
     @Volatile
     private var server: ServerSocket? = null
+    private var closed = false
     private val connections = HashSet<Socket>()
     private val threadId = AtomicInteger()
     private val pool = Executors.newCachedThreadPool(ThreadFactory { r ->
@@ -66,7 +67,10 @@ class HttpProxyBridge(private val upstream: ProxySettings) : Closeable {
         } catch (_: Throwable) {
         }
         port = 0
-        val open = synchronized(connections) { connections.toList().also { connections.clear() } }
+        val open = synchronized(connections) {
+            closed = true
+            connections.toList().also { connections.clear() }
+        }
         open.forEach { closeQuietly(it) }
         pool.shutdownNow()
     }
@@ -80,17 +84,23 @@ class HttpProxyBridge(private val upstream: ProxySettings) : Closeable {
             } catch (_: Throwable) {
                 break
             }
-            track(client)
             try {
+                track(client)
                 pool.execute { serve(client) }
             } catch (_: Throwable) {
-                closeQuietly(client)
+                untrack(client)
             }
         }
     }
 
     private fun track(socket: Socket) {
-        synchronized(connections) { connections.add(socket) }
+        synchronized(connections) {
+            if (closed) {
+                closeQuietly(socket)
+                throw IOException("bridge closed")
+            }
+            connections.add(socket)
+        }
     }
 
     private fun untrack(socket: Socket) {
@@ -150,7 +160,6 @@ class HttpProxyBridge(private val upstream: ProxySettings) : Closeable {
                 return
             }
             remote = out
-            track(out)
             reply(output, 0)
             client.soTimeout = 0
 
@@ -172,6 +181,7 @@ class HttpProxyBridge(private val upstream: ProxySettings) : Closeable {
         try {
             val plain = Socket()
             socket = plain
+            track(plain)
             plain.tcpNoDelay = true
             plain.connect(InetSocketAddress(upstream.address, upstream.port), CONNECT_TIMEOUT_MS)
             plain.soTimeout = HANDSHAKE_TIMEOUT_MS
@@ -180,6 +190,10 @@ class HttpProxyBridge(private val upstream: ProxySettings) : Closeable {
                 val tls = (SSLSocketFactory.getDefault() as SSLSocketFactory)
                     .createSocket(plain, upstream.address, upstream.port, true) as SSLSocket
                 socket = tls
+                synchronized(connections) {
+                    connections.remove(plain)
+                    track(tls)
+                }
                 tls.startHandshake()
                 // entiny: the default factory does not check the host name for a raw socket
                 if (!HttpsURLConnection.getDefaultHostnameVerifier().verify(upstream.address, tls.session)) {
@@ -188,7 +202,9 @@ class HttpProxyBridge(private val upstream: ProxySettings) : Closeable {
                 tunnel = tls
             }
 
-            val target = "$targetHost:$targetPort"
+            require(targetHost.isNotEmpty() && targetHost.none { it.isWhitespace() || it.isISOControl() })
+            val host = if (':' in targetHost) "[" + targetHost.removeSurrounding("[", "]") + "]" else targetHost
+            val target = "$host:$targetPort"
             val request = StringBuilder("CONNECT $target HTTP/1.1\r\nHost: $target\r\n")
             if (upstream.user.isNotEmpty() || upstream.password.isNotEmpty()) {
                 val credentials = "${upstream.user}:${upstream.password}".toByteArray(Charsets.UTF_8)
@@ -206,7 +222,7 @@ class HttpProxyBridge(private val upstream: ProxySettings) : Closeable {
             tunnel.soTimeout = 0
             return tunnel
         } catch (t: Throwable) {
-            socket?.let { closeQuietly(it) }
+            socket?.let { untrack(it) }
             throw t
         }
     }
