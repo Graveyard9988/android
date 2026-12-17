@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/DialogsChannelsAdapter.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/DialogsChannelsAdapter.java
-index acda553f4d..ca42ca1a45 100644
+index acda553f4d..17e9479b2e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/DialogsChannelsAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/DialogsChannelsAdapter.java
 @@ -33,6 +33,9 @@ import org.telegram.ui.UserInfoActivity;
@@ -12,7 +12,7 @@ index acda553f4d..ca42ca1a45 100644
  
  public class DialogsChannelsAdapter extends UniversalAdapter {
  
-@@ -60,23 +63,53 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
+@@ -60,23 +63,65 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
          update(false);
      }
  
@@ -46,6 +46,19 @@ index acda553f4d..ca42ca1a45 100644
 +        }
 +    }
 +
++    private void inu_prune(ArrayList<TLRPC.Chat> chats) {
++        for (int i = chats.size() - 1; i >= 0; i--) {
++            TLRPC.Chat chat = chats.get(i);
++            TLRPC.Chat cached = MessagesController.getInstance(currentAccount).getChat(chat.id);
++            if (cached != null) chat = cached;
++            if (!inu_visible(chat) || (ChatObject.isNotInChat(chat) && (chats == myChannels || !ChatObject.isPublic(chat)))) {
++                chats.remove(i);
++            } else if (cached != null) {
++                chats.set(i, cached);
++            }
++        }
++    }
++
 +    private boolean inu_matches(TLRPC.Chat chat, String q) {
 +        if (q.isEmpty()) return false;
 +        if (chat.title != null && chat.title.toLowerCase(Locale.ROOT).contains(q)) return true;
@@ -56,10 +69,8 @@ index acda553f4d..ca42ca1a45 100644
 +
 +    private void inu_collect(ArrayList<TLRPC.Chat> source, HashSet<Long> seen,
 +                             ArrayList<TLRPC.Chat> joined, ArrayList<TLRPC.Chat> global) {
-+        for (TLRPC.Chat result : source) {
-+            TLRPC.Chat cached = MessagesController.getInstance(currentAccount).getChat(result.id);
-+            TLRPC.Chat chat = cached != null ? cached : result;
-+            if (!inu_visible(chat) || !seen.add(chat.id)) continue;
++        for (TLRPC.Chat chat : source) {
++            if (!seen.add(chat.id)) continue;
 +            if (!ChatObject.isNotInChat(chat)) {
 +                joined.add(chat);
 +            } else if (ChatObject.isPublic(chat)) {
@@ -70,23 +81,24 @@ index acda553f4d..ca42ca1a45 100644
  
      public void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
 +        HashSet<Long> seen = new HashSet<>();
++        if (myChannels != null) inu_prune(myChannels);
          if (TextUtils.isEmpty(query)) {
              if (myChannels != null && !myChannels.isEmpty()) {
 +                for (TLRPC.Chat chat : myChannels) seen.add(chat.id);
                  if (myChannels.size() > 5) {
                      items.add(UItem.asGraySection(getString(R.string.SearchMyChannels), getString(expandedMyChannels ? R.string.ShowLess : R.string.ShowMore), this::toggleExpandedMyChannels));
                  } else {
-@@ -86,7 +119,8 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
+@@ -86,7 +131,8 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
                  if (!expandedMyChannels)
                      count = Math.min(5, count);
                  for (int i = 0; i < count; ++i) {
 -                    items.add(UItem.asProfileCell(myChannels.get(i)).withUsername(true));
 +                    TLRPC.Chat chat = myChannels.get(i);
-+                    if (inu_visible(chat)) items.add(UItem.asProfileCell(chat).withUsername(true));
++                    items.add(UItem.asProfileCell(chat).withUsername(true));
                  }
              }
              MessagesController.ChannelRecommendations recommendations = MessagesController.getInstance(currentAccount).getCachedChannelRecommendations(0);
-@@ -96,7 +130,7 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
+@@ -96,7 +142,7 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
                      if (obj instanceof TLRPC.Chat) {
                          final TLRPC.Chat chat = (TLRPC.Chat) obj;
                          TLRPC.Chat localChat = MessagesController.getInstance(currentAccount).getChat(chat.id);
@@ -95,24 +107,31 @@ index acda553f4d..ca42ca1a45 100644
                              chats.add(chat);
                      }
                  }
-@@ -115,26 +149,25 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
+@@ -114,27 +160,32 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
+                 items.add(UItem.asFlicker(FlickerLoadingView.PROFILE_SEARCH_CELL));
              }
          } else {
-             ArrayList<TLRPC.Chat> foundChannels = new ArrayList<>();
+-            ArrayList<TLRPC.Chat> foundChannels = new ArrayList<>();
 -            for (TLRPC.Chat chat : searchMyChannels) {
 -                TLRPC.Chat localChat = MessagesController.getInstance(currentAccount).getChat(chat.id);
 -                if (ChatObject.isNotInChat(chat) && (localChat == null || ChatObject.isNotInChat(localChat)))
 -                    foundChannels.add(chat);
-+            ArrayList<TLRPC.Chat> joined = new ArrayList<>();
-+            String q = query.trim().toLowerCase(Locale.ROOT);
-+            for (TLRPC.Chat chat : myChannels) {
-+                if (inu_visible(chat) && inu_matches(chat, q) && seen.add(chat.id)) joined.add(chat);
++            inu_prune(searchMyChannels);
++            inu_prune(searchRecommendedChannels);
++            inu_prune(searchChannels);
++            for (int i = messages.size() - 1; i >= 0; i--) {
++                if (ParanoiaHelper.isHidden(currentAccount, messages.get(i).getDialogId())) messages.remove(i);
              }
 -            for (TLRPC.Chat chat : searchRecommendedChannels) {
 -                TLRPC.Chat localChat = MessagesController.getInstance(currentAccount).getChat(chat.id);
 -                if (ChatObject.isNotInChat(chat) && (localChat == null || ChatObject.isNotInChat(localChat)))
 -                    foundChannels.add(chat);
--            }
++            ArrayList<TLRPC.Chat> foundChannels = new ArrayList<>();
++            ArrayList<TLRPC.Chat> joined = new ArrayList<>();
++            String q = query.trim().toLowerCase(Locale.ROOT);
++            for (TLRPC.Chat chat : myChannels) {
++                if (inu_matches(chat, q) && seen.add(chat.id)) joined.add(chat);
+             }
 -            for (TLRPC.Chat chat : searchChannels) {
 -                TLRPC.Chat localChat = MessagesController.getInstance(currentAccount).getChat(chat.id);
 -                if (ChatObject.isNotInChat(chat) && (localChat == null || ChatObject.isNotInChat(localChat)))
@@ -136,18 +155,25 @@ index acda553f4d..ca42ca1a45 100644
                  }
                  int count = foundChannels.size();
                  if (!expandedSearchChannels && !messages.isEmpty())
-@@ -146,7 +179,9 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
-             if (!messages.isEmpty()) {
-                 items.add(UItem.asGraySection(getString(R.string.SearchMessages)));
+@@ -148,7 +199,16 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
                  for (MessageObject message : messages) {
--                    items.add(UItem.asSearchMessage(message));
-+                    if (!ParanoiaHelper.isHidden(currentAccount, message.getDialogId())) {
-+                        items.add(UItem.asSearchMessage(message));
-+                    }
+                     items.add(UItem.asSearchMessage(message));
                  }
-                 if (hasMore) {
+-                if (hasMore) {
++            }
++            if (hasMore) {
++                if (inu_manualPage && !loadingMessages) {
++                    items.add(UItem.asGraySection(getString(R.string.SearchMessages), getString(R.string.ShowMore), v -> {
++                        if (inu_manualPage) {
++                            searchMore();
++                            update(false);
++                        }
++                    }));
++                } else {
                      items.add(UItem.asFlicker(FlickerLoadingView.DIALOG_TYPE));
-@@ -176,20 +211,25 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
+                 }
+             }
+@@ -176,20 +236,27 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
      }
  
      public TLRPC.Chat getChat(int position) {
@@ -172,12 +198,14 @@ index acda553f4d..ca42ca1a45 100644
      private boolean hasMore;
 -    private int allCount;
 +    private MessageObject inu_cursor;
++    private int inu_emptyPages;
++    private boolean inu_manualPage;
 +    private int inu_generation;
 +    private final HashSet<String> inu_messageIds = new HashSet<>();
      private int nextRate;
      private int searchChannelsId;
      public String query;
-@@ -205,8 +245,8 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
+@@ -205,8 +272,8 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
          req.q = this.query;
          req.limit = 25;
          req.filter = new TLRPC.TL_inputMessagesFilterEmpty();
@@ -188,7 +216,7 @@ index acda553f4d..ca42ca1a45 100644
              req.offset_rate = nextRate;
              req.offset_id = lastMessage.getId();
              if (lastMessage.messageOwner.peer_id == null) {
-@@ -233,15 +273,29 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
+@@ -233,15 +300,34 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
                      MessagesController.getInstance(currentAccount).putUsers(response.users, false);
                      MessagesController.getInstance(currentAccount).putChats(response.chats, false);
  
@@ -210,17 +238,22 @@ index acda553f4d..ca42ca1a45 100644
 +                            && (previousCursor == null || previousCursor.getId() != inu_cursor.getId()
 +                            || previousCursor.getDialogId() != inu_cursor.getDialogId());
                      nextRate = response.next_rate;
-+                    // entiny: a fully hidden page has no visible row to trigger pagination.
-+                    if (hasMore && previousSize == messages.size()) {
-+                        searchMessages(true);
-+                        return;
++                    inu_emptyPages = messages.size() == previousSize ? inu_emptyPages + 1 : 0;
++                    // entiny: bound automatic requests when Paranoia filters entire pages.
++                    if (hasMore && inu_emptyPages > 0) {
++                        if (inu_emptyPages < 3) {
++                            searchMessages(true);
++                            return;
++                        }
++                        inu_manualPage = true;
 +                    }
 +                } else {
-+                    hasMore = false;
++                    hasMore = next;
++                    inu_manualPage = next;
                  }
                  update(true);
              }));
-@@ -250,11 +304,12 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
+@@ -250,11 +336,12 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
          if (!next) {
              loadingChannels = true;
              TLRPC.TL_contacts_search req2 = new TLRPC.TL_contacts_search();
@@ -234,7 +267,7 @@ index acda553f4d..ca42ca1a45 100644
  
                  loadingChannels = false;
                  TLRPC.TL_contacts_found response = null;
-@@ -273,7 +328,7 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
+@@ -273,7 +360,7 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
                          if (!(peer instanceof TLRPC.TL_peerChannel)) continue;
                          TLRPC.Chat channel = MessagesController.getInstance(currentAccount).getChat(peer.channel_id);
                          if (channel == null) continue;
@@ -243,7 +276,14 @@ index acda553f4d..ca42ca1a45 100644
                              continue;
                          if (chatIds.contains(channel.id))
                              continue;
-@@ -289,7 +344,7 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
+@@ -283,21 +370,22 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
+                 }
+ 
+                 searchRecommendedChannels.clear();
+-                String q = this.query.toLowerCase(), qT = AndroidUtilities.translitSafe(q);
++                String q = this.query.toLowerCase(Locale.ROOT), qT = AndroidUtilities.translitSafe(q);
+                 MessagesController.ChannelRecommendations recommendations = MessagesController.getInstance(currentAccount).getCachedChannelRecommendations(0);
+                 if (recommendations != null && !recommendations.chats.isEmpty()) {
                      for (TLObject obj : recommendations.chats) {
                          if (obj instanceof TLRPC.Chat) {
                              final TLRPC.Chat chat = (TLRPC.Chat) obj;
@@ -252,7 +292,18 @@ index acda553f4d..ca42ca1a45 100644
                                  continue;
                              TLRPC.Chat localChat = MessagesController.getInstance(currentAccount).getChat(chat.id);
                              if (!(ChatObject.isNotInChat(chat) && (localChat == null || ChatObject.isNotInChat(localChat))))
-@@ -314,7 +369,7 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
+                                 continue;
+-                            String t = chat.title.toLowerCase(), tT = AndroidUtilities.translitSafe(t);
++                            if (TextUtils.isEmpty(chat.title)) continue;
++                            String t = chat.title.toLowerCase(Locale.ROOT), tT = AndroidUtilities.translitSafe(t);
+                             if (
+                                 t.startsWith(q) || t.contains(" " + q) ||
+-                                tT.startsWith(qT) || tT.contains(" " + qT)
++                                !TextUtils.isEmpty(qT) && !TextUtils.isEmpty(tT) && (tT.startsWith(qT) || tT.contains(" " + qT))
+                             ) {
+                                 if (chatIds.contains(chat.id))
+                                     continue;
+@@ -314,7 +402,7 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
                          if (!(peer instanceof TLRPC.TL_peerChannel)) continue;
                          TLRPC.Chat channel = MessagesController.getInstance(currentAccount).getChat(peer.channel_id);
                          if (channel == null) continue;
@@ -261,10 +312,19 @@ index acda553f4d..ca42ca1a45 100644
                              continue;
                          if (chatIds.contains(channel.id))
                              continue;
-@@ -332,6 +387,12 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
+@@ -330,8 +418,20 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
+ 
+     private final Runnable searchMessagesRunnable = () -> searchMessages(false);
      public void search(String query) {
++        query = query == null ? "" : query.trim();
          updateMyChannels();
-         if (TextUtils.equals(query, this.query)) return;
+-        if (TextUtils.equals(query, this.query)) return;
++        if (TextUtils.equals(query, this.query)) {
++            update(false);
++            return;
++        }
++        inu_emptyPages = 0;
++        inu_manualPage = false;
 +        inu_generation++;
 +        searchChannelsId++;
 +        inu_cursor = null;
@@ -274,7 +334,7 @@ index acda553f4d..ca42ca1a45 100644
          this.query = query;
          AndroidUtilities.cancelRunOnUIThread(searchMessagesRunnable);
          if (TextUtils.isEmpty(this.query)) {
-@@ -339,12 +400,9 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
+@@ -339,12 +439,9 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
              searchChannels.clear();
              searchRecommendedChannels.clear();
              searchMyChannels.clear();
@@ -288,3 +348,21 @@ index acda553f4d..ca42ca1a45 100644
              if (listView != null) {
                  listView.scrollToPosition(0);
              }
+@@ -371,6 +468,8 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
+         if (!hasMore || loadingMessages || TextUtils.isEmpty(this.query)) {
+             return;
+         }
++        inu_emptyPages = 0;
++        inu_manualPage = false;
+         searchMessages(true);
+     }
+ 
+@@ -387,7 +486,7 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
+     public void checkBottom() {
+         if (!hasMore || loadingMessages || TextUtils.isEmpty(this.query) || listView == null)
+             return;
+-        if (seesLoading()) {
++        if (!inu_manualPage && seesLoading()) {
+             searchMore();
+         }
+     }
