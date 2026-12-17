@@ -970,6 +970,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E376 | ai-button-spacing | merged | separate the AI and emoji buttons | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
 | E377 | avatar-delete-draw | active | prevent deleted message avatars from overlapping |  |
 | E378 | live-media-upload-progress | active | show live media conversion and upload progress |  |
+| E566 | download-flood-resume | active | honor the server wait across reconnects and resume up to three times per download request | |
 | E379 | timed-profile-media | active | show locally saved timed media in profiles |  |
 | E380 | ghost-topic-local-read | merged | preserve locally read forum topics in ghost mode | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
 | E381 | translation-banner-opt-out | merged | respect translation banner opt-outs | squashed into a bigger patch (2026-11-10, 6f29ed0db) |

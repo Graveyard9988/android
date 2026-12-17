@@ -1,0 +1,57 @@
+diff --git a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp b/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
+index 9f22b708c6..7657a6da54 100644
+--- a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
++++ b/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
+@@ -1242,6 +1242,9 @@ bool ConnectionsManager::processRequestResult(Request *request, std::unique_ptr<
+             } else {
+                 bool failServerErrors = (request->requestFlags & RequestFlagFailOnServerErrors) == 0 || processEvenFailed;
+                 bool exceptFloodWait = (request->requestFlags & RequestFlagFailOnServerErrorsExceptFloodWait) != 0;
++                const bool inu_downloadWait = error->error_code == 420 &&
++                    (request->connectionType & ConnectionTypeDownload) != 0 &&
++                    error->error_message.compare(0, 11, "FLOOD_WAIT_") == 0;
+                 if (failServerErrors && (error->error_code == 500 || error->error_code < 0)) {
+                     static std::string waitFailed = "MSG_WAIT_FAILED";
+                     static std::string waitTimeout = "MSG_WAIT_TIMEOUT";
+@@ -1265,7 +1268,7 @@ bool ConnectionsManager::processRequestResult(Request *request, std::unique_ptr<
+                     request->startTimeMillis = 0;
+                     request->minStartTime = (int32_t) (getCurrentTimeMonotonicMillis() / 1000 + 2);
+                 } else if (
+-                    (failServerErrors || exceptFloodWait) &&
++                    (failServerErrors || exceptFloodWait) && (!inu_downloadWait || request->inu_downloadWaitCount < 3) &&
+                     error->error_code == 420 && (request->requestFlags & RequestFlagIgnoreFloodWait) == 0 &&
+                     error->error_message.find("STORY_SEND_FLOOD") == std::string::npos
+                 ) {
+@@ -1296,6 +1299,10 @@ bool ConnectionsManager::processRequestResult(Request *request, std::unique_ptr<
+                         }
+                         discardResponse = false;
+                     }
++                    if (inu_downloadWait) {
++                        ++request->inu_downloadWaitCount;
++                        request->inu_downloadWaitUntil = getCurrentTimeMonotonicMillis() + 1000LL * waitTime;
++                    }
+                     request->premiumFloodWait = isPremiumFloodWait;
+                     request->failedByFloodWait = waitTime;
+                     request->startTime = 0;
+@@ -2749,7 +2756,8 @@ void ConnectionsManager::processRequestQueue(uint32_t connectionTypes, uint32_t
+             )
+         );
+ 
+-        if ((forceThisRequest || failedButTimeToTryAgain) && !request->awaitingIntegrityCheck && !request->awaitingCaptchaCheck) {
++        if ((forceThisRequest || failedButTimeToTryAgain) && currentTimeMillis >= request->inu_downloadWaitUntil &&
++                !request->awaitingIntegrityCheck && !request->awaitingCaptchaCheck) {
+             if (!forceThisRequest && request->connectionToken > 0) {
+                 if ((request->connectionType & ConnectionTypeGeneric || request->connectionType & ConnectionTypeTemp) && request->connectionToken == connection->getConnectionToken()) {
+ //                    if (LOGS_ENABLED) DEBUG_D("request token is valid, not retrying %s (%p)", typeInfo.name(), request->rawRequest);
+diff --git a/TMessagesProj/jni/tgnet/Request.h b/TMessagesProj/jni/tgnet/Request.h
+index 43dd710aeb..de64d6a9c6 100644
+--- a/TMessagesProj/jni/tgnet/Request.h
++++ b/TMessagesProj/jni/tgnet/Request.h
+@@ -37,6 +37,8 @@ public:
+     uint32_t retryCount = 0;
+     bool failedBySalt = false;
+     int32_t failedByFloodWait = 0;
++    int64_t inu_downloadWaitUntil = 0;
++    uint8_t inu_downloadWaitCount = 0;
+     bool awaitingIntegrityCheck = false;
+     bool awaitingCaptchaCheck = false;
+     int32_t captchaCheckGeneration = 0;
