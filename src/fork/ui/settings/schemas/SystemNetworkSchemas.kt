@@ -173,6 +173,7 @@ internal object SystemNetworkSchemas {
             }
         }
         section(R.string.InuProxyListHeader) {
+            toggle(InuConfig.PROXY_DISABLE_ON_VPN, R.string.InuProxyDisableOnVpn, onChange = { _, _ -> desu.inugram.helpers.proxy.ProxyVpn.refresh() })
             toggle(InuConfig.PROXY_LIST_TOOLS, R.string.InuProxyListTools, R.string.InuProxyListToolsInfo)
             toggle(InuConfig.PROXY_LIST_MENU, R.string.InuProxyListMenu, R.string.InuProxyListMenuInfo)
             toggle(InuConfig.PROXY_CONNECT_CHOICE, R.string.InuProxyConnectChoice, R.string.InuProxyConnectChoiceInfo)

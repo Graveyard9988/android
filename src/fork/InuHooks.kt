@@ -239,6 +239,7 @@ object InuHooks {
         CrashReporter.install()
         desu.inugram.helpers.proxy.ProxySubscriptionConfig.register()
         InuConfig.load(context)
+        desu.inugram.helpers.proxy.ProxyVpn.init()
         AndroidUtilities.inu_applyTabletMode(InuConfig.TABLET_MODE.value)
         SafeModeHelper.init(context)
         CrashReporter.collectNativeExit(context)

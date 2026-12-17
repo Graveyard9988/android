@@ -1,0 +1,65 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
+index 1986208868..3d9b31a449 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
+@@ -246,11 +246,17 @@ public class ApplicationLoader extends Application {
+                     AndroidUtilities.runOnUIThread(() -> networkStateReceiver.onReceive(applicationContext, null));
+                 }
+ 
++                @Override
++                public void onLost(@NonNull Network network) {
++                    AndroidUtilities.runOnUIThread(desu.inugram.helpers.proxy.ProxyVpn::refresh);
++                }
++
+                 // is called when the app default network or the vpn's underlying network changes.
+                 // may be called frequently (e.g. for bandwidth estimates on mobile data), so only recheck
+                 // when we think we're offline
+                 @Override
+                 public void onCapabilitiesChanged(@NonNull Network network, @NonNull NetworkCapabilities networkCapabilities) {
++                    desu.inugram.helpers.proxy.ProxyVpn.onCapabilities(networkCapabilities);
+                     if (!inu_lastNetworkOnline) {
+                         AndroidUtilities.runOnUIThread(() -> networkStateReceiver.onReceive(applicationContext, null));
+                     }
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ProxyRotationController.java b/TMessagesProj/src/main/java/org/telegram/messenger/ProxyRotationController.java
+index 3c306e1211..126b43b509 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/ProxyRotationController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/ProxyRotationController.java
+@@ -20,7 +20,7 @@ public class ProxyRotationController implements NotificationCenter.NotificationC
+ 
+     private boolean isCurrentlyChecking;
+     private Runnable checkProxyAndSwitchRunnable = () -> {
+-        if (desu.inugram.helpers.proxy.ProxyRouting.rotate()) return;
++        if (desu.inugram.helpers.proxy.ProxyVpn.bypassed() || desu.inugram.helpers.proxy.ProxyRouting.rotate()) return;
+         isCurrentlyChecking = true;
+ 
+         int currentAccount = UserConfig.selectedAccount;
+@@ -60,7 +60,7 @@ public class ProxyRotationController implements NotificationCenter.NotificationC
+     private void switchToAvailable() {
+         isCurrentlyChecking = false;
+ 
+-        if (!SharedConfig.proxyRotationEnabled) {
++        if (!SharedConfig.proxyRotationEnabled || desu.inugram.helpers.proxy.ProxyVpn.bypassed()) {
+             return;
+         }
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
+index 377df9ccd4..134f4ea700 100644
+--- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
++++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
+@@ -730,7 +730,7 @@ public class ConnectionsManager extends BaseController {
+         timezoneOffset = desu.inugram.helpers.spoof.DeviceIdentityProvider.timezoneOffset(timezoneOffset);
+         final SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE);
+         final ProxySettings proxySettings = ProxySettings.fromSharedPreferences(preferences);
+-        if (preferences.getBoolean("proxy_enabled", false) && proxySettings.isValid()) {
++        if (preferences.getBoolean("proxy_enabled", false) && proxySettings.isValid() && !desu.inugram.helpers.proxy.ProxyVpn.bypassed()) {
+             if (proxySettings.getType() == ProxySettings.Type.WEB) {
+                 int localPort = WebProxyTransport.start(proxySettings.getAddress(), proxySettings.getSecret());
+                 native_setProxySettings(currentAccount, "127.0.0.1", localPort != 0 ? localPort : 9, "", "",
+@@ -1078,6 +1078,7 @@ public class ConnectionsManager extends BaseController {
+     }
+ 
+     public static void setProxySettings(boolean enabled, ProxySettings settings) {
++        if (desu.inugram.helpers.proxy.ProxyVpn.bypassed()) enabled = false;
+         String address = "";
+         int port = 0;
+         String username = "";

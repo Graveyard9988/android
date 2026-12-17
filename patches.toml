@@ -3846,3 +3846,8 @@ message = "Paste HTTP and HTTPS proxy credentials without double URL decoding."
 author = "Codex codex@openai.com"
 date = "2026-12-16T02:28:42+03:30"
 message = "Schedule optional proxy subscription refreshes in the background."
+
+[patches."network/proxy-vpn.patch"]
+author = "Codex codex@openai.com"
+date = "2026-12-17T11:34:55+03:30"
+message = "Pause proxy connections and rotation while the default network uses a VPN."
