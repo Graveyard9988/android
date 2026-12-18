@@ -103,6 +103,11 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE225 | alternate translation | active | try another provider for a message or retry a failed send without changing the default |
 | FE226 | translation glossary | active | keep selected words or substitute preferred terms |
 | FE227 | translation providers | active | connect LibreTranslate or Google Cloud, select Google fallback services, test a provider and use a saved AI profile with a translation style |
+| FE232 | previous contact photos | active | optionally keep up to ten local photos per contact at thumbnail, medium or high quality in the change log when Save user info is enabled |
+| FE233 | filter from selected text | active | with message filters on, add exactly the selected text to a new or existing rule from the text selection menu | |
+| FE234 | confirm bot commands | active | optionally ask before a tapped bot command is sent, from a message or the bot menu | |
+| FE235 | skip deleted bot messages | active | optionally drop deleted bot messages from chats while still saving them to the deleted messages archive | |
+| FE236 | member messages | active | optionally open a member's messages in a group from the long-press menu in the member list | |
 | FE046 | **voice transcription** | active | voice transcription via Groq Whisper, Gemini Flash, OpenAI Whisper or GPT transcription models, Cloudflare AI or a custom endpoint |
 | FE047 | insecure endpoints opt-in | active | plain-http providers (e.g. ollama on your lan) work behind an explicit toggle. secure by default |
 
@@ -168,7 +173,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | id | feature | status | details |
 | --- | --- | --- | --- |
 | FE095 | prices in messages | active | tap a highlighted price to see the conversion next to it, or open the message menu to see all prices. |
-| FE096 | no forward limit | active | "forward all messages" in the chat menu sends the whole chat or topic in batches of 100, oldest first, to any chats you pick. chats and shared media get "select all" in the selection menu for everything already loaded (up to 100 messages in a chat). idea and credit: [@zwylair](https://t.me/zwylair) and his NoForwardLimit plugin |
+| FE096 | no forward limit | active | "forward all messages" in the chat menu sends the whole chat or topic in batches of 100, oldest first, to any chats you pick. chats and shared media get "select all" in the selection menu for everything already loaded. idea and credit: [@zwylair](https://t.me/zwylair) and his NoForwardLimit plugin |
 | FE097 | round videos | active | send from the gallery, pinch zoom, optional zoom arc with lens presets under the circle, output up to 640p with 60 fps and video bitrate up to 2 Mbps or an auto mode that keeps a full minute under the round size limit |
 | FE098 | send as sticker | active | long-press send on photos to send 512 px stickers |
 | FE099 | confirm before sending | active | one switch for voice and video message previews on release, alongside stickers and GIFs in Confirm before sending. Keep screen on while recording remains in Voice messages |
@@ -188,6 +193,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE113 | no confirmation for links | active | external links open without the "Open link" dialog |
 | FE114 | zalgo filter | active | limits stacked marks in messages, captions, names, profiles, previews, stories and notifications without editing the original text |
 | FE182 | no-quote forward next to forward in the selection bar | active | optional top-bar No-Quote forward button beside Forward in message selection mode (off by default, hidden when Forward Pro offers the same sender control) - *inspired by Novagram (azadevs), PR #121 (Graveyard9988)* |
+| FE228 | Forward Pro bulk replace | active | find literal text across selected messages and captions, review edits before sending |
 | FE115 | forward pro | active | optional share sheet with scheduled forwarding, synced and local folders, labeled controls, a post share button action, a resizable text and caption editor, sender, link and sound controls, and an optional send notice; returned 2026-12-08, inspired by fox77e's Forward Pro+ |
 | FE116 | custom edited and deleted marks | plugin | moved to a [plugin](https://github.com/entinyGram/plugins/tree/main/plugins/features/custom-marks) (2026-11-13) |
 | FE117 | emoji picker in name fields | removed | dropped in the 13.2.1 rebase (2026-11-08) |
@@ -203,12 +209,15 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE208 | advanced in-chat search | active | regex toggle with a per-message time limit, case-sensitive toggle, operators `from:` `type:` `ext:` `after:` `before:`, "exact phrases" and `-exclusions`, matching inside hidden link targets and document file names, and three new filter items (links, stickers, forwarded) - *tracks [HushTelegram#139](https://github.com/SysAdminDoc/HushTelegram/issues/139)* |
 | FE197 | shadow ban | active | hide messages from selected users, bots and channels across groups, comments and notifications without blocking them on Telegram, straight from the message menu, profile menu or the Shadow ban list; off by default |
 | FE198 | remove media metadata | active | remove location, camera and date tags from outgoing JPEG, PNG, WebP, MP4 and MOV copies, including files. off by default - *inspired by [wwgtr](https://github.com/wwgtr/android/commit/60cca95a907ec16d29ea56f97459c3193e37a8bc)* |
+| FE230 | misleading link warning | active | optional warning on message and caption links when the destination differs from the displayed domain or Telegram path |
 | FE221 | smart long captions | active | type up to 65,536 characters for photos and videos. after delivery, excess text is sent as replies to the corresponding media. off by default |
-| FE228 | proxy testing and selection | active | Optionally pause the selected proxy while the app uses a VPN and restore the latest proxy settings on disconnect (off by default). retest all or selected proxies, select by least use, round robin or lowest ping for test and connect and optional rotation. Custom HTTP(S) test targets apply to HTTP(S) and SOCKS5 proxies. Retry failed probes twice. High latency, timeouts and repeated failures never remove proxies. |
-| FE229 | MTProto diagnostics | active | validate classic, DD and FakeTLS secrets on import. Proxy tools show protocol labels, timeouts and FakeTLS handshake failures. |
+| FE237 | proxy testing and selection | active | Optionally pause the selected proxy while the app uses a VPN and restore the latest proxy settings on disconnect (off by default). retest all or selected proxies, select by least use, round robin or lowest ping for test and connect and optional rotation. Custom HTTP(S) test targets apply to HTTP(S) and SOCKS5 proxies. Retry failed probes twice. High latency, timeouts and repeated failures never remove proxies. |
+| FE238 | MTProto diagnostics | active | validate classic, DD and FakeTLS secrets on import. Proxy tools show protocol labels, timeouts and FakeTLS handshake failures. |
 | FE206 | proxy subscriptions | active | add HTTP(S) subscription URLs by domain, IPv4 or bracketed IPv6 with optional ports, case-sensitive path/query tokens and optional Basic credentials. Read feeds (plain text, base64, json or a PAC script; t.me/proxy and tg://proxy links, socks5://, http:// and https:// links) from Network and notifications, select, edit, delete, import and share individual or grouped links via text or QR images, refresh selected feeds manually or schedule all feeds every N hours, days or weeks or daily at a local time (background delivery subject to Android scheduling), merge or replace mode, keep or remove the proxies when a subscription is deleted, last update time in the list, overdue interval refreshes run soon after auto refresh is switched on, off by default; adapted from mei-mei |
 | FE207 | http and https proxies | active | add HTTP and HTTPS proxy types (optional user and password, including direct link paste) next to SOCKS5, MTProto and web proxies, reached through a local SOCKS5 bridge with random credentials; shareable as http(s):// links; import socks5://, http:// and https:// links and the servers named in a PAC script from subscriptions; PAC rules are not evaluated |
 | FE222 | chat calendar | active | choose a local calendar for chat dates in Interface, with today’s date shown beside each option. defaults to Telegram dates |
+| FE229 | rename before sending | active | edit outgoing filenames including photos sent as files, without changing local files |
+| FE231 | paste photo in edit | active | optionally bind a pasted photo to the current edit and keep its URI out of the caption |
 | FE199 | phone number country | active | show a flag and localized country under visible profile numbers, or an anonymous label for +888. off by default - *ported from [wwgtr/android](https://github.com/wwgtr/android/commit/dc79146cf0c4a28b034aec5a21a2d95340ebb18d)* |
 | FE220 | call debug upload | active | stop the phone from sending call problem reports and call log files to telegram when its server asks for them after a call, on by default |
 | FE215 | media size on voice and kept self-destruct media | active | show the file size next to a voice message duration and on self-destruct media while keeping it is enabled. follows the show media size toggle. stickers and GIFs never show a size - *requested in [HushTelegram#169](https://github.com/SysAdminDoc/HushTelegram/issues/169)* |
@@ -230,7 +239,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE179 | forced rotation in the media viewer | active | photos and videos follow the device rotation even when auto-rotate is off |
 | FE180 | 2k video sending | active | an extra 2K step in the video quality slider for videos larger than Full HD |
 | FE181 | private channel preview | active | an invite link opens the channel to read; Join keeps it, closing it leaves. admins see the join and the leave. idea from [HushTelegram](https://github.com/SysAdminDoc/HushTelegram) via [wbydc/TelegramPatches](https://github.com/wbydc/TelegramPatches), own implementation |
-| FE211 | transfer progress text | active | optional percentage and downloaded/total size under the download or upload circle on photos, videos and gifs; off by default (issue #168) |
+| FE211 | transfer progress text | active | optional estimated transfer speed above and percentage and loaded/total size below the download or upload circle on photos, videos and gifs; off by default (issue #168) |
 | FE177 | external media share | active | share photos, not-yet-downloaded media and protected media to other apps via Share, and save not-yet-downloaded photos to the gallery |
 | FE129 | legacy round-video recorder | removed | old camera engine for video messages; removed by Telegram 13.4.0 (2026-12-01) |
 | FE130 | download queue | removed | large files one at a time; caused download problems (2026-11-15) |
@@ -612,6 +621,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E563 | outgoing-routing | active | coordinate translation on send with auto-rewrite and cancel obsolete sends | |
 | E564 | chat-controls | active | open per-chat settings from the translation bar and show the effective service | |
 | E565 | offline-models | merged | enable local language models for offline translation, merged into build-configuration (2026-12-16) | |
+| E566 | paranoia-channels | active | keep chats hidden by paranoia mode out of the Channels search tab |  |
 | E017 | bypass-noforwards | merged | allow forwarding from content-protected chats | into protected content and screenshot patches (2026-08-19, 34e433191) |
 | E018 | abi-toggle | merged | add ABI filter toggle driven by ABI_FILTERS env var | squashed into a bigger patch (2026-08-16, 773f2e065) |
 | E019 | unlock-chat-translation | merged | allow translating whole chats without premium | squashed into a bigger patch (2026-08-17, f08e67d30) |
@@ -1139,17 +1149,24 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E558 | smart-long-captions | active | extend the chat gallery caption editor and reply with overflow after the server confirms delivery | |
 | E559 | ghost-account-state | active | isolate temporary read and schedule state by account and wait for successful sends before marking chats read | |
 | E541 | http-proxy-types | active | add HTTP and HTTPS proxy types to the proxy settings, list and connection setup via a local SOCKS5 bridge |  |
-| E566 | proxy-list-tools | active | restore selected FE152 list, file, save and link actions without rotation or clipboard import | adapted from E441 and E530 |
-| E567 | proxy-selection | active | retest a selection and apply the chosen policy during proxy rotation | |
-| E568 | mtproto-diagnostics | active | report native proxy check errors and wait for complete FakeTLS record headers | |
-| E569 | proxy-credential-paste | active | paste HTTP(S) and SOCKS proxy URLs without decoding credentials twice | |
-| E570 | subscription-job | active | refresh subscriptions in the background when automatic updates are enabled | |
+| E574 | proxy-list-tools | active | restore selected FE152 list, file, save and link actions without rotation or clipboard import | adapted from E441 and E530 |
+| E575 | proxy-selection | active | retest a selection and apply the chosen policy during proxy rotation | |
+| E576 | mtproto-diagnostics | active | report native proxy check errors and wait for complete FakeTLS record headers | |
+| E577 | proxy-credential-paste | active | paste HTTP(S) and SOCKS proxy URLs without decoding credentials twice | |
+| E578 | subscription-job | active | refresh subscriptions in the background when automatic updates are enabled | |
 | E560 | chat-calendar | active | format chat date labels with the selected ICU calendar | |
+| E568 | rename-documents | active | prompt for outgoing document names before upload | |
+| E569 | link-mismatch | active | check chat links before opening | |
+| E570 | paste-photo-in-edit | active | guard clipboard photo edits against a changed target | |
+| E571 | remote-secret-delete | active | distinguish remote secret chat deletion from normal timer expiry | |
+| E572 | confirm-bot-commands | active | confirm tapped bot commands before sending |  |
+| E573 | member-messages | active | search a member's messages from the member menu |  |
 | E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
 | E539 | sender-avatar-preview | active | draw a small sender avatar before the last message preview in group chat rows | |
 | E540 | closed-screen-leaks | active | release closed chats, dialog lists and profiles held by listeners, the photo viewer, navigation and thumbnail or link caches | |
 | E556 | disable-call-debug-upload | active | skip the call debug report and log file upload that the server requests after a call |  |
 | E548 | call-insights | active | add a call details item to the group call menu and open it with a long press on the private call key | 2026-12-13 |
+| E567 | voip-audio-video | active | keep video attached during PiP transitions and respect the HD audio route when toggling the speaker | 2026-12-17 |
 | E549 | voice-size | active | media size next to the voice message duration | |
 | E550 | rich-forward | active | forward rich posts as a copy, media only or an edited rich post | |
 | E551 | hidden-accounts-no-trace | active | hidden accounts stay out of the badge, widgets, system accounts, call invites and login prompts | |

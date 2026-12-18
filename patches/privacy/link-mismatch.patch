@@ -1,0 +1,16 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index e7011a3dc5..884bbc575a 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -39696,6 +39696,11 @@ public class ChatActivity extends BaseFragment implements
+     }
+ 
+     private void didPressMessageUrl(CharacterStyle url, boolean longPress, MessageObject messageObject, ChatMessageCell cell) {
++        if (!longPress && desu.inugram.helpers.security.LinkWarning.show(this, url, messageObject, () -> inu_openMessageUrl(url, false, messageObject, cell))) return;
++        inu_openMessageUrl(url, longPress, messageObject, cell);
++    }
++
++    private void inu_openMessageUrl(CharacterStyle url, boolean longPress, MessageObject messageObject, ChatMessageCell cell) {
+         if (url != null && getParentActivity() != null && desu.inugram.helpers.chat.CurrencyLens.isPrice(url)) {
+             if (cell != null) cell.resetPressedLink(-1);
+             if (longPress && cell != null && InuConfig.CURRENCY_LENS.getValue()) {

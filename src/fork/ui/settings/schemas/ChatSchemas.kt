@@ -78,6 +78,7 @@ internal object ChatSchemas {
                 FormattingPopupActivity()
             }
             slider(InuConfig.CHAT_INPUT_MAX_LINES, R.string.InuChatInputMaxLines, 5f, 15f)
+            toggle(InuConfig.PASTE_PHOTO_IN_EDIT, R.string.InuPastePhotoInEdit)
             toggle(InuConfig.CALCULATOR, R.string.InuCalculator, R.string.InuCalculatorInfo)
         }
         section(R.string.InuSettingsSectionKeyboard) {
@@ -110,6 +111,7 @@ internal object ChatSchemas {
                 R.string.InuHideBotSlashBots to InuConfig.HIDE_BOT_SLASH_BOTS,
             )
             toggle(InuConfig.HIDE_BOT_WEBVIEW_INPUT, R.string.InuHideBotWebViewInput)
+            toggle(InuConfig.CONFIRM_BOT_COMMANDS, R.string.InuConfirmBotCommands)
         }
     }
 
@@ -242,6 +244,7 @@ internal object ChatSchemas {
     val CHAT_LINKS_SEARCH = schema("chat-links-search", R.string.InuChatLinksSearch, R.drawable.entiny_link, R.string.InuRootChats) {
         section(R.string.InuLinksAndBrowser) {
             toggle(InuConfig.CONFIRM_INTERNAL_LINKS, R.string.InuConfirmInternalLinks, R.string.InuConfirmInternalLinksInfo)
+            toggle(InuConfig.WARN_LINK_MISMATCH, R.string.InuWarnLinkMismatch)
             toggle(InuConfig.SKIP_LINK_CONFIRM, R.string.InuSkipLinkConfirm, R.string.InuSkipLinkConfirmInfo)
             toggle(InuConfig.DISABLE_BROWSER_SWIPE_COLLAPSE, R.string.InuDisableBrowserSwipeCollapse)
             link(
@@ -351,6 +354,7 @@ internal object ChatSchemas {
             slider(InuConfig.FORWARD_PRO_EDITOR_MAX_LINES, R.string.InuForwardProEditorMaxLines, 3f, 24f, step = 1f)
             toggle(InuConfig.FORWARD_PRO_SENDER, R.string.InuForwardProSender)
             toggle(InuConfig.FORWARD_PRO_CAPTION, R.string.InuForwardProCaption)
+            toggle(InuConfig.FORWARD_PRO_REPLACE, R.string.InuBulkReplace)
             toggle(InuConfig.FORWARD_PRO_LINKS, R.string.InuForwardProLinks)
             toggle(InuConfig.FORWARD_PRO_SILENT, R.string.InuForwardProSilent)
         }

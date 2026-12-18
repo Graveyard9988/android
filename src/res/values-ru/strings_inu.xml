@@ -334,7 +334,7 @@
     <string name="InuBookmarksLimit">Достигнут лимит закладок (%1$d на чат)</string>
     <string name="InuBotHelp">Помощь бота</string>
     <string name="InuBotSettings">Настройки бота</string>
-    <string name="InuBotTokenLoginHint">123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11</string>
+    <string name="InuBotTokenLoginHint">123456789:…</string>
     <string name="InuBotTokenLoginInfo">Вход в качестве бота по токену от @BotFather; доступно только то, что разрешает Bot API.</string>
     <string name="InuBotTokenLoginTitle">Токен бота</string>
     <string name="InuBottomTabs">Нижняя панель</string>
@@ -452,6 +452,7 @@
     <string name="InuChatHeaderNoPillInfo">Показывать заголовок и подзаголовок поверх обоев, без пилюли.</string>
     <string name="InuChatHeaderSettings">Шапка чата</string>
     <string name="InuChatHeaderSettingsInfo">Предпросмотр выше обновляется сразу, как только вы меняете настройки ниже.</string>
+    <string name="InuPastePhotoInEdit">Прикреплять вставленное фото только к редактируемому сообщению</string>
     <string name="InuChatInputMaxLines">Максимум строк в поле ввода</string>
     <string name="InuChatInputTextSize">Размер текста поля ввода</string>
     <string name="InuMessageTimeSize">Размер времени и счётчиков</string>
@@ -818,6 +819,7 @@
     <string name="InuDrawerBots">Мини-приложения</string>
     <string name="InuHideDialogsMenu">Скрыть меню с тремя точками</string>
     <string name="InuCleanMediaMetadata">Удалять метаданные перед отправкой</string>
+    <string name="InuRenameDocuments">Переименовывать файлы перед отправкой</string>
     <string name="InuCleanMediaMetadataInfo">Убирать геолокацию, данные камеры и даты из копий JPEG, PNG, WebP, MP4 и MOV, в том числе при отправке файлом. Оригиналы не меняются.</string>
     <string name="InuTransferProgressText">Текст прогресса на медиа</string>
     <string name="InuTransferProgressTextInfo">Показывать процент и загруженный/общий размер под кругом загрузки или отправки на фото, видео и GIF</string>
@@ -2288,6 +2290,12 @@
     <string name="InuSavedLastSeen">Сохранённый онлайн: %1$s</string>
     <string name="InuSaveUserInfo">Сохранять данные о пользователе</string>
     <string name="InuSaveUserInfoInfo">Сохраняет страну телефона и журнал смены имени, юзернейма, био и фото, когда сервер перестаёт их присылать</string>
+    <string name="InuSaveContactPhotos">Сохранять прошлые фото контактов</string>
+    <string name="InuSaveContactPhotosInfo">При включённом сохранении данных пользователя на устройстве остаётся до 10 прошлых фото каждого контакта</string>
+    <string name="InuPhotoHistoryQuality">Качество фото</string>
+    <string name="InuPhotoHistoryThumb">Миниатюра</string>
+    <string name="InuPhotoHistoryMedium">Среднее</string>
+    <string name="InuPhotoHistoryHigh">Высокое</string>
     <string name="InuSaveViewOnceMedia">Сохранять одноразовые медиа</string>
     <string name="InuScrimBlurStrength">Размытие фона меню</string>
     <string name="InuSearchFilter">Фильтр по медиа</string>
@@ -2721,6 +2729,9 @@
     <string name="InuForwardProCaption">Скрыть подписи</string>
     <string name="InuForwardProEdit">Изменить текст или подпись</string>
     <string name="InuForwardProEditorMaxLines">Высота редактора в строках</string>
+    <string name="InuBulkReplace">Замена текста в выбранных сообщениях</string>
+    <string name="InuBulkFind">Найти точный текст</string>
+    <string name="InuBulkWith">Заменить на</string>
     <string name="InuForwardProLinks">Удалить ссылки</string>
     <string name="InuForwardProSilent">Отправить без звука</string>
     <string name="InuForwardProHaptics">Виброотклик</string>
@@ -2825,6 +2836,13 @@
     <string name="InuFeedModeTelegramNews">Новости Telegram</string>
     <string name="InuFeedModeCustom">Своя лента каналов</string>
     <string name="InuFeedModeInfo">Выберите между официальными Новостями Telegram и классической лентой каналов entinyGram с категориями, папками и фильтрами.</string>
+    <string name="InuWarnLinkMismatch">Предупреждать о подмене ссылок</string>
+    <string name="InuLinkMismatch">Проверьте адрес ссылки</string>
+    <string name="InuConfirmBotCommands">Подтверждать отправку команд ботам</string>
+    <string name="InuSkipDeletedBot">Не оставлять в чатах удалённые сообщения ботов</string>
+    <string name="InuSkipDeletedBotInfo">Они по-прежнему сохраняются в архив удалённых сообщений</string>
+    <string name="InuMemberMessages">Сообщения участника</string>
+    <string name="InuMemberMessagesMenu">Сообщения в меню участника</string>
     <plurals name="InuProxyImported">
         <item quantity="one">Импортирован %1$d прокси</item>
         <item quantity="few">Импортировано %1$d прокси</item>

@@ -47,10 +47,20 @@ object InuDatabaseHelper {
         db.exec("INSERT INTO inu_contact_changes(user_id, field, old_value, new_value, date) VALUES(?, ?, ?, ?, ?)", userId, field, oldValue, newValue, date)
     }
 
+    fun trimContactPhotos(db: SQLiteDatabase, userId: Long) {
+        db.exec(
+            """UPDATE inu_contact_changes SET old_value = NULL WHERE rowid IN (
+                SELECT rowid FROM inu_contact_changes WHERE user_id = ? AND field = 'photo' AND old_value IS NOT NULL
+                ORDER BY rowid DESC LIMIT -1 OFFSET 10
+            )""",
+            userId,
+        )
+    }
+
     fun loadContactChanges(db: SQLiteDatabase, userId: Long, limit: Int = 200): List<ContactChangeRow> {
         val list = ArrayList<ContactChangeRow>()
         val cursor = db.queryFinalized(
-            "SELECT field, old_value, new_value, date FROM inu_contact_changes WHERE user_id = ? ORDER BY date DESC LIMIT ?",
+            "SELECT field, old_value, new_value, date FROM inu_contact_changes WHERE user_id = ? ORDER BY date DESC, rowid DESC LIMIT ?",
             userId, limit,
         )
         try {

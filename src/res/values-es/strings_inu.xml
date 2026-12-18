@@ -335,7 +335,7 @@
     <string name="InuBookmarksLimit">Se alcanzó el límite de marcadores (%1$d por chat)</string>
     <string name="InuBotHelp">Ayuda del bot</string>
     <string name="InuBotSettings">Ajustes del bot</string>
-    <string name="InuBotTokenLoginHint">123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11</string>
+    <string name="InuBotTokenLoginHint">123456789:…</string>
     <string name="InuBotTokenLoginInfo">Inicia sesión como bot con un token de @BotFather; limitado a las capacidades de la Bot API.</string>
     <string name="InuBotTokenLoginTitle">Token del bot</string>
     <string name="InuBottomTabs">Barra inferior</string>
@@ -453,6 +453,7 @@
     <string name="InuChatHeaderNoPillInfo">Muestra el título y subtítulo sobre el fondo de pantalla sin la píldora.</string>
     <string name="InuChatHeaderSettings">Encabezado de chat</string>
     <string name="InuChatHeaderSettingsInfo">La vista previa en vivo arriba se actualiza al instante según cambias las opciones.</string>
+    <string name="InuPastePhotoInEdit">Vincular la foto pegada al mensaje en edición</string>
     <string name="InuChatInputMaxLines">Líneas máximas de entrada de chat</string>
     <string name="InuChatInputTextSize">Tamaño de texto de entrada de chat</string>
     <string name="InuMessageTimeSize">Tamaño de la hora y los contadores</string>
@@ -827,6 +828,7 @@ Sistema: %6$s
     <string name="InuDrawerBots">Miniaplicaciones</string>
     <string name="InuHideDialogsMenu">Ocultar el menú de tres puntos</string>
     <string name="InuCleanMediaMetadata">Eliminar metadatos antes de enviar</string>
+    <string name="InuRenameDocuments">Renombrar archivos antes de enviar</string>
     <string name="InuCleanMediaMetadataInfo">Quita la ubicación, los datos de la cámara y las fechas de copias JPEG, PNG, WebP, MP4 y MOV, incluso al enviar como archivo. Se conservan los originales.</string>
     <string name="InuTransferProgressText">Texto de progreso en multimedia</string>
     <string name="InuTransferProgressTextInfo">Muestra el porcentaje y el tamaño descargado/total bajo el círculo de descarga o subida en fotos, vídeos y GIF</string>
@@ -2295,6 +2297,12 @@ Aunque los concedas, un plugin todavía puede:</string>
     <string name="InuSavedLastSeen">Última conexión (guardada): %1$s</string>
     <string name="InuSaveUserInfo">Guardar información de usuario</string>
     <string name="InuSaveUserInfoInfo">Conserva el país del teléfono y un registro de cambios de nombre, usuario, bio y foto cuando el servidor deja de enviarlos</string>
+    <string name="InuSaveContactPhotos">Guardar fotos anteriores de contactos</string>
+    <string name="InuSaveContactPhotosInfo">Con el guardado de información de usuario activado, se conservan hasta 10 fotos anteriores por contacto en este dispositivo</string>
+    <string name="InuPhotoHistoryQuality">Calidad de foto</string>
+    <string name="InuPhotoHistoryThumb">Miniatura</string>
+    <string name="InuPhotoHistoryMedium">Media</string>
+    <string name="InuPhotoHistoryHigh">Alta</string>
     <string name="InuSaveViewOnceMedia">Conservar multimedia de una sola vista</string>
     <string name="InuScrimBlurStrength">Desenfoque del fondo del menú</string>
     <string name="InuSearchFilter">Filtrar por archivos</string>
@@ -2728,6 +2736,9 @@ Aunque los concedas, un plugin todavía puede:</string>
     <string name="InuForwardProCaption">Ocultar los pies de foto</string>
     <string name="InuForwardProEdit">Editar texto o pie de foto</string>
     <string name="InuForwardProEditorMaxLines">Altura del editor en líneas</string>
+    <string name="InuBulkReplace">Reemplazar texto en mensajes seleccionados</string>
+    <string name="InuBulkFind">Buscar texto exacto</string>
+    <string name="InuBulkWith">Reemplazar por</string>
     <string name="InuForwardProLinks">Eliminar enlaces</string>
     <string name="InuForwardProSilent">Enviar sin sonido</string>
     <string name="InuForwardProHaptics">Respuesta háptica</string>
@@ -2831,6 +2842,13 @@ Aunque los concedas, un plugin todavía puede:</string>
     <string name="InuFeedModeTelegramNews">Noticias de Telegram</string>
     <string name="InuFeedModeCustom">Feed personalizado de canales</string>
     <string name="InuFeedModeInfo">Elige entre las Noticias oficiales de Telegram y el feed clásico de canales de entinyGram con categorías, carpetas y filtros.</string>
+    <string name="InuWarnLinkMismatch">Avisar de enlaces engañosos</string>
+    <string name="InuLinkMismatch">Comprueba el destino del enlace</string>
+    <string name="InuConfirmBotCommands">Confirmar antes de enviar comandos de bots</string>
+    <string name="InuSkipDeletedBot">No conservar en los chats los mensajes borrados de bots</string>
+    <string name="InuSkipDeletedBotInfo">Se siguen guardando en el archivo de mensajes borrados</string>
+    <string name="InuMemberMessages">Ver mensajes</string>
+    <string name="InuMemberMessagesMenu">Ver mensajes en el menú de miembro</string>
     <plurals name="InuProxyImported">
         <item quantity="one">%1$d proxy importado</item>
         <item quantity="other">%1$d proxies importados</item>

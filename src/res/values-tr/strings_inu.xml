@@ -328,7 +328,7 @@
     <string name="InuBookmarksLimit">Yer imi sınırına ulaşıldı (sohbet başına %1$d)</string>
     <string name="InuBotHelp">Bot Yardımı</string>
     <string name="InuBotSettings">Bot Ayarları</string>
-    <string name="InuBotTokenLoginHint">123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11</string>
+    <string name="InuBotTokenLoginHint">123456789:…</string>
     <string name="InuBotTokenLoginInfo">@BotFather\'dan alınan token ile bot olarak giriş yapın; yalnızca Bot API yetenekleriyle sınırlıdır.</string>
     <string name="InuBotTokenLoginTitle">Bot tokeni</string>
     <string name="InuBottomTabs">Alt çubuk</string>
@@ -446,6 +446,7 @@
     <string name="InuChatHeaderNoPillInfo">Başlık ve alt başlığı hap olmadan duvar kâğıdının üzerinde göster.</string>
     <string name="InuChatHeaderSettings">Sohbet başlığı</string>
     <string name="InuChatHeaderSettingsInfo">Aşağıdaki seçenekleri değiştirdikçe yukarıdaki önizleme anında güncellenir.</string>
+    <string name="InuPastePhotoInEdit">Yapıştırılan fotoğrafı yalnızca düzenlenen mesaja ekle</string>
     <string name="InuChatInputMaxLines">Sohbet girişi azami satır sayısı</string>
     <string name="InuChatInputTextSize">Giriş metni boyutu</string>
     <string name="InuMessageTimeSize">Saat ve sayaç boyutu</string>
@@ -811,6 +812,7 @@
     <string name="InuDrawerBots">Mini uygulamalar</string>
     <string name="InuHideDialogsMenu">Üç noktalı menüyü gizle</string>
     <string name="InuCleanMediaMetadata">Göndermeden önce meta verileri kaldır</string>
+    <string name="InuRenameDocuments">Göndermeden önce dosyaları yeniden adlandır</string>
     <string name="InuCleanMediaMetadataInfo">Dosya olarak gönderilenler dahil JPEG, PNG, WebP, MP4 ve MOV kopyalarından konum, kamera ve tarih bilgilerini kaldırır. Asıl dosyalar değişmez.</string>
     <string name="InuTransferProgressText">Medyada ilerleme metni</string>
     <string name="InuTransferProgressTextInfo">Fotoğraf, video ve GIF\'lerde indirme veya yükleme dairesinin altında yüzdeyi ve indirilen/toplam boyutu göster</string>
@@ -2267,6 +2269,12 @@
     <string name="InuSavedLastSeen">Son görülme (kayıtlı): %1$s</string>
     <string name="InuSaveUserInfo">Kullanıcı bilgilerini kaydet</string>
     <string name="InuSaveUserInfoInfo">Sunucu göndermeyi bıraktığında telefon ülkesini ve ad, kullanıcı adı, biyografi ve fotoğraf değişikliklerinin günlüğünü saklar</string>
+    <string name="InuSaveContactPhotos">Kişilerin önceki fotoğraflarını sakla</string>
+    <string name="InuSaveContactPhotosInfo">Kullanıcı bilgilerini kaydetme açıkken her kişi için en fazla 10 eski fotoğraf bu cihazda saklanır</string>
+    <string name="InuPhotoHistoryQuality">Fotoğraf kalitesi</string>
+    <string name="InuPhotoHistoryThumb">Küçük resim</string>
+    <string name="InuPhotoHistoryMedium">Orta</string>
+    <string name="InuPhotoHistoryHigh">Yüksek</string>
     <string name="InuSaveViewOnceMedia">Tek seferlik medyayı sakla</string>
     <string name="InuScrimBlurStrength">Menü arka planı bulanıklığı</string>
     <string name="InuSearchFilter">Medyaya göre filtrele</string>
@@ -2700,6 +2708,9 @@
     <string name="InuForwardProCaption">Açıklamaları gizle</string>
     <string name="InuForwardProEdit">Metni veya açıklamayı düzenle</string>
     <string name="InuForwardProEditorMaxLines">Satır cinsinden düzenleyici yüksekliği</string>
+    <string name="InuBulkReplace">Seçili mesajlarda metni değiştir</string>
+    <string name="InuBulkFind">Tam metni bul</string>
+    <string name="InuBulkWith">Yeni metin</string>
     <string name="InuForwardProLinks">Bağlantıları kaldır</string>
     <string name="InuForwardProSilent">Sessiz gönder</string>
     <string name="InuForwardProHaptics">Dokunsal geri bildirim</string>
@@ -2804,6 +2815,13 @@
     <string name="InuFeedModeTelegramNews">Telegram Haberleri</string>
     <string name="InuFeedModeCustom">Özel kanal akışı</string>
     <string name="InuFeedModeInfo">Resmi Telegram Haberleri ile kategoriler, klasörler ve kanal filtreleri sunan klasik entinyGram kanal akışı arasında seçim yapın.</string>
+    <string name="InuWarnLinkMismatch">Yanıltıcı bağlantılar için uyar</string>
+    <string name="InuLinkMismatch">Bağlantı adresini kontrol edin</string>
+    <string name="InuConfirmBotCommands">Bot komutlarını göndermeden önce onayla</string>
+    <string name="InuSkipDeletedBot">Silinen bot mesajlarını sohbetlerde tutma</string>
+    <string name="InuSkipDeletedBotInfo">Silinen mesajlar arşivine yine kaydedilir</string>
+    <string name="InuMemberMessages">Mesajları görüntüle</string>
+    <string name="InuMemberMessagesMenu">Üye menüsünde mesajları görüntüle</string>
     <plurals name="InuProxyImported">
         <item quantity="one">%1$d proxy içe aktarıldı</item>
         <item quantity="other">%1$d proxy içe aktarıldı</item>

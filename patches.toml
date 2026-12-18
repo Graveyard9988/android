@@ -3822,6 +3822,46 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-16T20:32:58+02:00"
 message = "Open chat translation controls from the translation bar and show the active provider."
 
+[patches."dialogs/paranoia-channels.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-18T12:06:56+02:00"
+message = "Keep chats hidden by paranoia mode out of the Channels search tab."
+
+[patches."calls/voip-audio-video.patch"]
+author = "Codex codex@openai.com"
+date = "2026-12-17T11:54:17+03:30"
+message = "Promote pending PiP video sinks and route HD call audio through the selected device."
+
+[patches."media/rename-documents.patch"]
+author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
+date = "2026-12-16T09:57:22+03:30"
+message = "Allow custom names for outgoing documents."
+
+[patches."privacy/link-mismatch.patch"]
+author = "Codex codex@localhost"
+date = "2026-12-16T16:54:04+03:30"
+message = "Check the visible message link against its destination before opening it."
+
+[patches."chat/paste-photo-in-edit.patch"]
+author = "Codex codex@localhost"
+date = "2026-12-16T22:36:18+03:30"
+message = "Bind pasted photos to the active edit when enabled."
+
+[patches."archive/remote-secret-delete.patch"]
+author = "Codex codex@localhost"
+date = "2026-12-16T21:35:58+03:30"
+message = "Identify remote secret chat deletion separately from local expiry."
+
+[patches."chat/confirm-bot-commands.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-18T12:17:33+02:00"
+message = "Ask before a tapped bot command is sent when enabled."
+
+[patches."profile/member-messages.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-18T12:19:28+02:00"
+message = "Offer a member's messages from the group member menu when enabled."
+
 [patches."network/proxy-list-tools.patch"]
 author = "Codex codex@openai.com"
 date = "2026-12-16T01:49:52+03:30"

@@ -15,6 +15,20 @@ class AntiDeletionSettingsActivity : SettingsPageActivity() {
 
     override fun getTitle(): CharSequence = LocaleController.getString(R.string.InuAntiDeletion)
 
+    private fun photoQualities() = listOf(
+        R.string.InuPhotoHistoryThumb, R.string.InuPhotoHistoryMedium, R.string.InuPhotoHistoryHigh,
+    ).map { LocaleController.getString(it) }
+
+    private fun showPhotoQuality() {
+        val options = photoQualities()
+        showDialog(RadioDialogBuilder(context ?: return, getResourceProvider())
+            .setTitle(LocaleController.getString(R.string.InuPhotoHistoryQuality))
+            .setItems(options.map { RadioDialogBuilder.Item(it) }, InuConfig.CONTACT_PHOTO_QUALITY.value) { _, index ->
+                InuConfig.CONTACT_PHOTO_QUALITY.value = index
+                listView?.adapter?.update(true)
+            }.create())
+    }
+
     private var deletedPreview: DeletedMessagePreviewCell? = null
     private var deletedMarkCell: DeletedMarkCell? = null
 
@@ -71,6 +85,7 @@ class AntiDeletionSettingsActivity : SettingsPageActivity() {
             items.add(UItem.asCustom(deletedMarkCell).apply { id = CELL_DELETED_MARK })
             items.add(UItem.asButton(BUTTON_ARCHIVE_SCOPE, R.drawable.entiny_search, LocaleController.getString(R.string.InuArchiveScope), ArchiveScopeActivity.summary(ArchiveScope.Kind.DELETED)))
             items.add(UItem.asCheck(TOGGLE_SAVE_DELETED_OWN, LocaleController.getString(R.string.InuSaveDeletedOwn)).setChecked(InuConfig.SAVE_DELETED_OWN.value))
+            items.add(mkTwoLineCheckItem(TOGGLE_SKIP_DELETED_BOT, R.string.InuSkipDeletedBot, R.string.InuSkipDeletedBotInfo, InuConfig.SKIP_DELETED_BOT_MESSAGES.value))
             items.add(mkSplitCheckItem(TOGGLE_ARCHIVE_MEDIA_ENABLED, R.string.InuArchiveAttachmentsSave, R.string.InuArchiveAttachmentsInfo, InuConfig.ARCHIVE_MEDIA_ENABLED.value))
         }
         items.add(mkTwoLineCheckItem(TOGGLE_KEEP_REMOVED_CHATS, R.string.InuKeepRemovedChats, R.string.InuKeepRemovedChatsInfo, InuConfig.KEEP_REMOVED_CHATS.value))
@@ -119,6 +134,12 @@ class AntiDeletionSettingsActivity : SettingsPageActivity() {
             InuConfig.SAVE_LAST_SEEN.value, slug = "save-confirmed-last-seen",
         ))
         items.add(mkTwoLineCheckItem(TOGGLE_SAVE_USER_INFO, R.string.InuSaveUserInfo, R.string.InuSaveUserInfoInfo, InuConfig.SAVE_USER_INFO.value, experimental = true))
+        items.add(mkTwoLineCheckItem(TOGGLE_SAVE_CONTACT_PHOTOS, R.string.InuSaveContactPhotos, R.string.InuSaveContactPhotosInfo, InuConfig.SAVE_CONTACT_PHOTOS.value, experimental = true))
+        if (InuConfig.SAVE_CONTACT_PHOTOS.value) {
+            val quality = photoQualities().getOrNull(InuConfig.CONTACT_PHOTO_QUALITY.value)
+            items.add(UItem.asButton(BUTTON_PHOTO_QUALITY, LocaleController.getString(R.string.InuPhotoHistoryQuality),
+                quality ?: LocaleController.getString(R.string.InuPhotoHistoryThumb)))
+        }
         items.add(mkTwoLineCheckItem(TOGGLE_SAVE_READ_TIME, R.string.InuSaveReadTime, R.string.InuSaveReadTimeInfo, InuConfig.SAVE_READ_TIME.value, experimental = true))
         items.add(mkTwoLineCheckItem(TOGGLE_NOTIFY_ON_READ, R.string.InuNotifyOnRead, R.string.InuNotifyOnReadInfo, InuConfig.NOTIFY_ON_READ.value, slug = "notify-on-read"))
         items.add(UItem.asShadow(null))
@@ -164,9 +185,15 @@ class AntiDeletionSettingsActivity : SettingsPageActivity() {
                 InuConfig.SAVE_DELETED_OWN.toggle()
                 listView?.adapter?.update(true)
             }
+            TOGGLE_SKIP_DELETED_BOT -> view.updateSettingsCheck(InuConfig.SKIP_DELETED_BOT_MESSAGES.toggle())
             TOGGLE_KEEP_REMOVED_CHATS -> view.updateSettingsCheck(InuConfig.KEEP_REMOVED_CHATS.toggle())
             TOGGLE_SAVE_LAST_SEEN -> view.updateSettingsCheck(InuConfig.SAVE_LAST_SEEN.toggle())
             TOGGLE_SAVE_USER_INFO -> view.updateSettingsCheck(InuConfig.SAVE_USER_INFO.toggle())
+            TOGGLE_SAVE_CONTACT_PHOTOS -> {
+                view.updateSettingsCheck(InuConfig.SAVE_CONTACT_PHOTOS.toggle())
+                listView?.adapter?.update(true)
+            }
+            BUTTON_PHOTO_QUALITY -> showPhotoQuality()
             TOGGLE_SAVE_READ_TIME -> view.updateSettingsCheck(InuConfig.SAVE_READ_TIME.toggle())
             TOGGLE_NOTIFY_ON_READ -> view.updateSettingsCheck(InuConfig.NOTIFY_ON_READ.toggle())
         }
@@ -174,6 +201,7 @@ class AntiDeletionSettingsActivity : SettingsPageActivity() {
 
     companion object {
         private val TOGGLE_SAVE_DELETED_MESSAGES = InuUtils.generateId()
+        private val TOGGLE_SKIP_DELETED_BOT = InuUtils.generateId()
         private val TOGGLE_DELETED_MESSAGES_TRANSPARENT = InuUtils.generateId()
         private val CELL_DELETED_MARK = InuUtils.generateId()
         private val BUTTON_ARCHIVE_SCOPE = InuUtils.generateId()
@@ -193,6 +221,8 @@ class AntiDeletionSettingsActivity : SettingsPageActivity() {
         private val SECTION_SELF_DESTRUCT_SAVE = InuUtils.generateId()
         private val TOGGLE_SAVE_LAST_SEEN = InuUtils.generateId()
         private val TOGGLE_SAVE_USER_INFO = InuUtils.generateId()
+        private val BUTTON_PHOTO_QUALITY = InuUtils.generateId()
+        private val TOGGLE_SAVE_CONTACT_PHOTOS = InuUtils.generateId()
         private val TOGGLE_SAVE_READ_TIME = InuUtils.generateId()
         private val TOGGLE_NOTIFY_ON_READ = InuUtils.generateId()
 
@@ -211,6 +241,7 @@ class AntiDeletionSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("deleted-transparent", R.string.InuDeletedMessagesTransparent, TOGGLE_DELETED_MESSAGES_TRANSPARENT),
                 SearchRegistry.Entry("deleted-mark", R.string.InuDeletedMark, CELL_DELETED_MARK),
                 SearchRegistry.Entry("save-deleted-own", R.string.InuSaveDeletedOwn, TOGGLE_SAVE_DELETED_OWN),
+                SearchRegistry.Entry("skip-deleted-bot-messages", R.string.InuSkipDeletedBot, TOGGLE_SKIP_DELETED_BOT),
                 SearchRegistry.Entry("keep-removed-chats", R.string.InuKeepRemovedChats, TOGGLE_KEEP_REMOVED_CHATS),
                 SearchRegistry.Entry("save-edited-messages", R.string.InuSaveEditedMessages, TOGGLE_SAVE_EDITED_MESSAGES),
                 SearchRegistry.Entry("edit-history-diff", R.string.InuEditHistoryDiff, TOGGLE_EDIT_HISTORY_DIFF),
@@ -224,6 +255,7 @@ class AntiDeletionSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("auto-save-one-time", R.string.InuAutoSaveOneTime, TOGGLE_AUTO_SAVE_ONE_TIME),
                 SearchRegistry.Entry("save-confirmed-last-seen", R.string.InuSaveLastSeen, TOGGLE_SAVE_LAST_SEEN),
                 SearchRegistry.Entry("save-user-info", R.string.InuSaveUserInfo, TOGGLE_SAVE_USER_INFO),
+                SearchRegistry.Entry("save-contact-photos", R.string.InuSaveContactPhotos, TOGGLE_SAVE_CONTACT_PHOTOS),
                 SearchRegistry.Entry("save-read-time", R.string.InuSaveReadTime, TOGGLE_SAVE_READ_TIME, Schemas.LEGACY_ENTRY_SLUGS["save-read-time"].orEmpty()),
                 SearchRegistry.Entry("notify-on-read", R.string.InuNotifyOnRead, TOGGLE_NOTIFY_ON_READ),
             ),

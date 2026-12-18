@@ -334,7 +334,7 @@
     <string name="InuBookmarksLimit">به سقف نشانه‌ها رسیدید (%1$d در هر گفتگو)</string>
     <string name="InuBotHelp">راهنمای ربات</string>
     <string name="InuBotSettings">تنظیمات ربات</string>
-    <string name="InuBotTokenLoginHint">123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11</string>
+    <string name="InuBotTokenLoginHint">123456789:…</string>
     <string name="InuBotTokenLoginInfo">با توکنی از \u2066@BotFather\u2069 به‌عنوان ربات وارد شوید؛ محدود به امکانات Bot API.</string>
     <string name="InuBotTokenLoginTitle">توکن ربات</string>
     <string name="InuBottomTabs">نوار پایین</string>
@@ -452,6 +452,7 @@
     <string name="InuChatHeaderNoPillInfo">عنوان و زیرعنوان را بدون قرص روی تصویر زمینه نشان بده.</string>
     <string name="InuChatHeaderSettings">سرصفحه گفتگو</string>
     <string name="InuChatHeaderSettingsInfo">پیش‌نمایش زنده بالا با تغییر گزینه‌های پایین بی‌درنگ به‌روز می‌شود.</string>
+    <string name="InuPastePhotoInEdit">چسباندن عکس فقط به پیام در حال ویرایش</string>
     <string name="InuChatInputMaxLines">حداکثر خطوط کادر گفتگو</string>
     <string name="InuChatInputTextSize">اندازه متن کادر گفتگو</string>
     <string name="InuMessageTimeSize">اندازه زمان و شمارنده‌ها</string>
@@ -815,6 +816,7 @@
     <string name="InuDrawerBots">برنامه‌های کوچک</string>
     <string name="InuHideDialogsMenu">پنهان کردن منوی سه‌نقطه</string>
     <string name="InuCleanMediaMetadata">حذف فراداده پیش از ارسال</string>
+    <string name="InuRenameDocuments">تغییر نام فایل‌ها پیش از ارسال</string>
     <string name="InuCleanMediaMetadataInfo">مکان، اطلاعات دوربین و تاریخ از نسخه‌های JPEG، PNG، WebP، MP4 و MOV حتی هنگام ارسال به‌صورت فایل حذف می‌شوند. فایل اصلی تغییر نمی‌کند.</string>
     <string name="InuTransferProgressText">متن پیشرفت روی رسانه</string>
     <string name="InuTransferProgressTextInfo">نمایش درصد و حجم دانلودشده/کل زیر دایرهٔ دانلود یا آپلود روی عکس‌ها، ویدیوها و گیف‌ها</string>
@@ -2274,6 +2276,12 @@
     <string name="InuSavedLastSeen">آخرین بازدید ذخیره‌شده: %1$s</string>
     <string name="InuSaveUserInfo">ذخیره اطلاعات کاربر</string>
     <string name="InuSaveUserInfoInfo">کشور شماره تلفن و گزارش تغییرات نام، نام کاربری، بیو و عکس را پس از آنکه سرور دیگر نمی‌فرستد نگه می‌دارد</string>
+    <string name="InuSaveContactPhotos">نگهداری عکس‌های قبلی مخاطبان</string>
+    <string name="InuSaveContactPhotosInfo">با فعال بودن «ذخیره اطلاعات کاربر»، حداکثر ۱۰ عکس قبلی هر مخاطب در این دستگاه ذخیره می‌شود</string>
+    <string name="InuPhotoHistoryQuality">کیفیت ذخیرهٔ عکس</string>
+    <string name="InuPhotoHistoryThumb">بندانگشتی</string>
+    <string name="InuPhotoHistoryMedium">متوسط</string>
+    <string name="InuPhotoHistoryHigh">بالا</string>
     <string name="InuSaveViewOnceMedia">نگه داشتن رسانه یک‌بار مشاهده</string>
     <string name="InuScrimBlurStrength">محو پس‌زمینه منو</string>
     <string name="InuSearchFilter">فیلتر بر اساس رسانه</string>
@@ -2707,6 +2715,9 @@
     <string name="InuForwardProCaption">پنهان کردن زیرنویس‌ها</string>
     <string name="InuForwardProEdit">ویرایش متن یا زیرنویس</string>
     <string name="InuForwardProEditorMaxLines">ارتفاع ویرایشگر برحسب تعداد خط</string>
+    <string name="InuBulkReplace">جایگزینی متن در پیام‌های انتخاب‌شده</string>
+    <string name="InuBulkFind">جست‌وجوی متن دقیق</string>
+    <string name="InuBulkWith">جایگزین با</string>
     <string name="InuForwardProLinks">حذف پیوندها</string>
     <string name="InuForwardProSilent">ارسال بی‌صدا</string>
     <string name="InuForwardProHaptics">بازخورد لمسی</string>
@@ -2810,6 +2821,13 @@
     <string name="InuFeedModeTelegramNews">اخبار تلگرام</string>
     <string name="InuFeedModeCustom">فید سفارشی کانال‌ها</string>
     <string name="InuFeedModeInfo">بین اخبار رسمی تلگرام و فید کلاسیک کانال‌های entinyGram با دسته‌بندی‌ها، پوشه‌ها و فیلتر کانال‌ها انتخاب کنید.</string>
+    <string name="InuWarnLinkMismatch">هشدار لینک‌های فریبنده</string>
+    <string name="InuLinkMismatch">مقصد واقعی لینک را بررسی کنید</string>
+    <string name="InuConfirmBotCommands">تأیید پیش از ارسال دستورهای ربات</string>
+    <string name="InuSkipDeletedBot">پیام‌های حذف‌شدهٔ ربات‌ها در گفتگو نگه داشته نشوند</string>
+    <string name="InuSkipDeletedBotInfo">همچنان در بایگانی پیام‌های حذف‌شده ذخیره می‌شوند</string>
+    <string name="InuMemberMessages">مشاهدهٔ پیام‌ها</string>
+    <string name="InuMemberMessagesMenu">مشاهدهٔ پیام‌ها در فهرست عضو</string>
     <plurals name="InuProxyImported">
         <item quantity="one">%1$d پروکسی درون‌ریزی شد</item>
         <item quantity="other">%1$d پروکسی درون‌ریزی شد</item>

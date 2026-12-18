@@ -8,12 +8,15 @@ import android.graphics.drawable.Drawable
 import android.view.Menu
 import android.view.MenuItem
 import desu.inugram.InuConfig
+import desu.inugram.helpers.chat.FilterFromMessageHelper
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.FileLog
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.messenger.browser.Browser
+import org.telegram.ui.ChatActivity
 import org.telegram.ui.Components.BulletinFactory
+import org.telegram.ui.LaunchActivity
 import org.telegram.ui.web.SearchEngine
 
 object ProcessTextHelper {
@@ -33,6 +36,9 @@ object ProcessTextHelper {
 
     @JvmStatic
     fun addItems(menu: Menu) {
+        if (InuConfig.REGEX_FILTER_ENABLED.value && LaunchActivity.getLastFragment() is ChatActivity) {
+            menu.add(Menu.NONE, R.id.inu_add_filter, ORDER_START - 1, LocaleController.getString(R.string.InuRegexFilterAddFromMessage))
+        }
         if (!InuConfig.SELECTION_PROCESS_TEXT.value) return
         getOrderedActions().filter { it.second }.forEachIndexed { i, (action, _) ->
             menu.add(R.id.inu_process_text, Menu.NONE, ORDER_START + i, action.label).setIntent(action.intent)
@@ -41,6 +47,11 @@ object ProcessTextHelper {
 
     @JvmStatic
     fun launch(context: Context, item: MenuItem, text: CharSequence?) {
+        if (item.itemId == R.id.inu_add_filter) {
+            val chat = LaunchActivity.getLastFragment() as? ChatActivity ?: return
+            if (!text.isNullOrBlank()) FilterFromMessageHelper.show(chat, text.toString())
+            return
+        }
         if (item.groupId != R.id.inu_process_text) return
         val intent = item.intent ?: return
         if (text.isNullOrEmpty()) return

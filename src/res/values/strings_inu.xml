@@ -329,7 +329,7 @@
     <string name="InuBookmarksLimit">Bookmark limit reached (%1$d per chat)</string>
     <string name="InuBotHelp">Bot Help</string>
     <string name="InuBotSettings">Bot Settings</string>
-    <string name="InuBotTokenLoginHint">123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11</string>
+    <string name="InuBotTokenLoginHint">123456789:…</string>
     <string name="InuBotTokenLoginInfo">Log in as a bot with a token from @BotFather; limited to Bot API capabilities.</string>
     <string name="InuBotTokenLoginTitle">Bot token</string>
     <string name="InuBottomTabs">Bottom bar</string>
@@ -448,6 +448,7 @@
     <string name="InuChatHeaderNoPillInfo">Show the title and subtitle over the wallpaper without the pill.</string>
     <string name="InuChatHeaderSettings">Chat header</string>
     <string name="InuChatHeaderSettingsInfo">Live preview above updates instantly as you change the options below.</string>
+    <string name="InuPastePhotoInEdit">Keep pasted photos tied to the current edit</string>
     <string name="InuChatInputMaxLines">Chat input max lines</string>
     <string name="InuChatInputTextSize">Chat input text size</string>
     <string name="InuMessageTimeSize">Time and counters size</string>
@@ -814,6 +815,7 @@
     <string name="InuDrawerBots">Mini apps</string>
     <string name="InuHideDialogsMenu">Hide the three-dot menu</string>
     <string name="InuCleanMediaMetadata">Remove media metadata before sending</string>
+    <string name="InuRenameDocuments">Rename files before sending</string>
     <string name="InuCleanMediaMetadataInfo">Remove location, camera and date tags from JPEG, PNG, WebP, MP4 and MOV copies, including files. Originals stay unchanged.</string>
     <string name="InuTransferProgressText">Progress text on media</string>
     <string name="InuTransferProgressTextInfo">Show the percentage and downloaded/total size under the download or upload circle on photos, videos and gifs</string>
@@ -2270,6 +2272,12 @@
     <string name="InuSavedLastSeen">Last seen (saved): %1$s</string>
     <string name="InuSaveUserInfo">Save user info</string>
     <string name="InuSaveUserInfoInfo">Keeps phone country and a log of name, username, bio and photo changes after the server stops returning them</string>
+    <string name="InuSaveContactPhotos">Keep previous contact photos</string>
+    <string name="InuSaveContactPhotosInfo">With Save user info enabled, keep up to 10 previous photos per contact on this device</string>
+    <string name="InuPhotoHistoryQuality">Photo quality</string>
+    <string name="InuPhotoHistoryThumb">Thumbnail</string>
+    <string name="InuPhotoHistoryMedium">Medium</string>
+    <string name="InuPhotoHistoryHigh">High</string>
     <string name="InuSaveViewOnceMedia">Keep view-once media</string>
     <string name="InuScrimBlurStrength">Menu backdrop blur</string>
     <string name="InuSearchFilter">Filter by media</string>
@@ -2703,6 +2711,9 @@
     <string name="InuForwardProCaption">Hide captions</string>
     <string name="InuForwardProEdit">Edit text or caption</string>
     <string name="InuForwardProEditorMaxLines">Editor height in lines</string>
+    <string name="InuBulkReplace">Replace text in selected messages</string>
+    <string name="InuBulkFind">Find exact text</string>
+    <string name="InuBulkWith">Replace with</string>
     <string name="InuForwardProLinks">Remove links</string>
     <string name="InuForwardProSilent">Send silently</string>
     <string name="InuForwardProHaptics">Haptic feedback</string>
@@ -2807,6 +2818,13 @@
     <string name="InuFeedModeTelegramNews">Telegram News</string>
     <string name="InuFeedModeCustom">Custom channel feed</string>
     <string name="InuFeedModeInfo">Choose between official Telegram News and the classic entinyGram channel feed with categories, folders, and local channel filters.</string>
+    <string name="InuWarnLinkMismatch">Warn about misleading links</string>
+    <string name="InuLinkMismatch">Check the link destination</string>
+    <string name="InuConfirmBotCommands">Confirm before sending bot commands</string>
+    <string name="InuSkipDeletedBot">Don\'t keep deleted bot messages in chats</string>
+    <string name="InuSkipDeletedBotInfo">They are still saved to the deleted messages archive</string>
+    <string name="InuMemberMessages">View messages</string>
+    <string name="InuMemberMessagesMenu">View messages in the member menu</string>
     <plurals name="InuProxyImported">
         <item quantity="one">%1$d proxy imported</item>
         <item quantity="other">%1$d proxies imported</item>

@@ -328,7 +328,7 @@
     <string name="InuBookmarksLimit">ブックマークの上限に達しました（チャットごとに %1$d 件）</string>
     <string name="InuBotHelp">ボットヘルプ</string>
     <string name="InuBotSettings">ボット設定</string>
-    <string name="InuBotTokenLoginHint">123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11</string>
+    <string name="InuBotTokenLoginHint">123456789:…</string>
     <string name="InuBotTokenLoginInfo">@BotFatherのトークンでボットとしてログインします。Bot APIの機能に限られます。</string>
     <string name="InuBotTokenLoginTitle">ボットトークン</string>
     <string name="InuBottomTabs">下部バー</string>
@@ -446,6 +446,7 @@
     <string name="InuChatHeaderNoPillInfo">ピルなしで、タイトルとサブタイトルを壁紙の上に表示します。</string>
     <string name="InuChatHeaderSettings">チャットヘッダー</string>
     <string name="InuChatHeaderSettingsInfo">下の設定を変更すると、上のプレビューがすぐに更新されます。</string>
+    <string name="InuPastePhotoInEdit">貼り付けた写真を編集中のメッセージのみに添付</string>
     <string name="InuChatInputMaxLines">入力欄の最大行数</string>
     <string name="InuChatInputTextSize">入力欄の文字サイズ</string>
     <string name="InuMessageTimeSize">時刻とカウンターのサイズ</string>
@@ -810,6 +811,7 @@
     <string name="InuDrawerBots">ミニアプリ</string>
     <string name="InuHideDialogsMenu">3点メニューを非表示</string>
     <string name="InuCleanMediaMetadata">送信前にメタデータを削除</string>
+    <string name="InuRenameDocuments">送信前にファイル名を変更</string>
     <string name="InuCleanMediaMetadataInfo">ファイルとして送信する場合も、JPEG、PNG、WebP、MP4、MOV のコピーから位置情報、カメラ情報、日時を削除します。元のファイルは変更しません。</string>
     <string name="InuTransferProgressText">メディアの進捗テキスト</string>
     <string name="InuTransferProgressTextInfo">写真・動画・GIFのダウンロード/アップロードの円の下に、進捗率と読み込み済み/合計サイズを表示します</string>
@@ -2259,6 +2261,12 @@
     <string name="InuSavedLastSeen">最終接続（保存済み）: %1$s</string>
     <string name="InuSaveUserInfo">ユーザー情報を保存</string>
     <string name="InuSaveUserInfoInfo">サーバーが返さなくなった後も、電話の国と、名前・ユーザー名・自己紹介・写真の変更履歴を保持します</string>
+    <string name="InuSaveContactPhotos">連絡先の以前の写真を保存</string>
+    <string name="InuSaveContactPhotosInfo">ユーザー情報の保存が有効な場合、連絡先ごとに以前の写真を最大10枚この端末に保存します</string>
+    <string name="InuPhotoHistoryQuality">写真の画質</string>
+    <string name="InuPhotoHistoryThumb">サムネイル</string>
+    <string name="InuPhotoHistoryMedium">標準</string>
+    <string name="InuPhotoHistoryHigh">高画質</string>
     <string name="InuSaveViewOnceMedia">消えるメディアを保持</string>
     <string name="InuScrimBlurStrength">メニュー背景のぼかし</string>
     <string name="InuSearchFilter">メディアで絞り込み</string>
@@ -2692,6 +2700,9 @@
     <string name="InuForwardProCaption">キャプションを非表示にする</string>
     <string name="InuForwardProEdit">本文またはキャプションを編集</string>
     <string name="InuForwardProEditorMaxLines">編集欄の高さ（行数）</string>
+    <string name="InuBulkReplace">選択したメッセージの文字列を置換</string>
+    <string name="InuBulkFind">完全一致で検索</string>
+    <string name="InuBulkWith">置換後の文字列</string>
     <string name="InuForwardProLinks">リンクを削除</string>
     <string name="InuForwardProSilent">通知音なしで送信</string>
     <string name="InuForwardProHaptics">触覚フィードバック</string>
@@ -2796,6 +2807,13 @@
     <string name="InuFeedModeTelegramNews">Telegramニュース</string>
     <string name="InuFeedModeCustom">カスタムチャンネルフィード</string>
     <string name="InuFeedModeInfo">公式のTelegramニュースと、カテゴリ・フォルダ・チャンネルフィルターを備えたクラシックなentinyGramチャンネルフィードを切り替えられます。</string>
+    <string name="InuWarnLinkMismatch">紛らわしいリンクを警告</string>
+    <string name="InuLinkMismatch">リンク先を確認してください</string>
+    <string name="InuConfirmBotCommands">ボットコマンドの送信前に確認</string>
+    <string name="InuSkipDeletedBot">削除されたボットのメッセージをチャットに残さない</string>
+    <string name="InuSkipDeletedBotInfo">削除メッセージのアーカイブには引き続き保存されます</string>
+    <string name="InuMemberMessages">メッセージを表示</string>
+    <string name="InuMemberMessagesMenu">メンバーメニューにメッセージ表示を追加</string>
     <plurals name="InuProxyImported">
         <item quantity="other">%1$d 件のプロキシをインポートしました</item>
     </plurals>

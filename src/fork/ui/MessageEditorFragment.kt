@@ -161,6 +161,65 @@ class MessageEditorFragment(
             .show()
     }
 
+    private fun replaceText() {
+        val ctx = parentActivity ?: return
+        val fields = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20f), 0, dp(20f), 0)
+        }
+        fun field(label: Int) = android.widget.EditText(ctx).apply {
+            hint = LocaleController.getString(label)
+            setTextColor(Theme.getColor(Theme.key_dialogTextBlack, resourceProvider))
+            setHintTextColor(Theme.getColor(Theme.key_dialogTextHint, resourceProvider))
+            fields.addView(this)
+        }
+        val find = field(R.string.InuBulkFind)
+        val replacement = field(R.string.InuBulkWith)
+        AlertDialog.Builder(ctx, resourceProvider)
+            .setTitle(LocaleController.getString(R.string.InuBulkReplace))
+            .setView(fields)
+            .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+            .setPositiveButton(LocaleController.getString(R.string.Apply)) { _, _ ->
+                val needle = find.text.toString()
+                if (needle.isEmpty()) return@setPositiveButton
+                val value = replacement.text.toString()
+                val changes = mutableMapOf<Int, CharSequence>()
+                for (i in items.indices) {
+                    if (!items[i].editable) continue
+                    val source = texts[i]
+                    val matches = source.toString().indicesOfLiteral(needle)
+                    if (matches.isEmpty()) continue
+                    val controller = org.telegram.messenger.MessagesController.getInstance(currentAccount)
+                    val limit = if (items[i].isMedia) controller.captionMaxLengthLimit else controller.getMaxMessageLength()
+                    if (source.length.toLong() + matches.size.toLong() * (value.length - needle.length) > limit * 2L) {
+                        Toast.makeText(ctx, LocaleController.getString(R.string.InuForwardProInvalid), Toast.LENGTH_SHORT).show()
+                        return@setPositiveButton
+                    }
+                    val copy = SpannableStringBuilder(source)
+                    for (at in matches.asReversed()) copy.replace(at, at + needle.length, value)
+                    if ((!items[i].isMedia && copy.isBlank()) || Character.codePointCount(copy, 0, copy.length) > limit) {
+                        Toast.makeText(ctx, LocaleController.getString(R.string.InuForwardProInvalid), Toast.LENGTH_SHORT).show()
+                        return@setPositiveButton
+                    }
+                    changes[i] = copy
+                }
+                changes.forEach { (index, text) -> texts[index] = text }
+                select(selected)
+                showPreview()
+            }
+            .show()
+    }
+
+    private fun String.indicesOfLiteral(needle: String): List<Int> = buildList {
+        var start = 0
+        while (true) {
+            val at = this@indicesOfLiteral.indexOf(needle, start)
+            if (at < 0) break
+            add(at)
+            start = at + needle.length
+        }
+    }
+
     private fun confirmReset() {
         val ctx = parentActivity ?: return
         AlertDialog.Builder(ctx, resourceProvider)
@@ -308,6 +367,11 @@ class MessageEditorFragment(
             setImageResource(icon)
             colorFilter = PorterDuffColorFilter(accent, PorterDuff.Mode.SRC_IN)
             setOnClickListener { click() }
+        }
+        if (multi && titleRes == R.string.InuForwardProEdit && compareFormatting && desu.inugram.InuConfig.FORWARD_PRO_REPLACE.value) {
+            addTool(tool(R.drawable.msg_search) { replaceText() }.apply {
+                contentDescription = LocaleController.getString(R.string.InuBulkReplace)
+            }, LayoutHelper.createLinear(44, 44))
         }
         addTool(tool(R.drawable.msg_retry) { confirmReset() }, LayoutHelper.createLinear(44, 44))
         addTool(tool(R.drawable.msg_delete) {

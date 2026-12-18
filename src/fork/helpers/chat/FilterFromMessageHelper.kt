@@ -18,10 +18,14 @@ import java.util.regex.Pattern
 
 internal object FilterFromMessageHelper {
     fun show(activity: ChatActivity, message: MessageObject) {
-        val context = activity.parentActivity ?: return
-        val theme = activity.resourceProvider
         val text = message.messageText?.toString()?.takeIf { it.isNotBlank() }
             ?: message.caption?.toString().orEmpty()
+        show(activity, text)
+    }
+
+    fun show(activity: ChatActivity, text: String) {
+        val context = activity.parentActivity ?: return
+        val theme = activity.resourceProvider
 
         val field = EditTextBoldCursor(context).apply {
             background = null
