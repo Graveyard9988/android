@@ -787,6 +787,7 @@ object InuConfig {
     @JvmField val CHAT_VIEWS_BOTTOM = flag("chat_views_bottom")
     @JvmField val DISABLE_CHAT_TITLE_PHONE = flag("disable_chat_title_phone")
     @JvmField val SEARCH_FROM_GLOBAL = flag("search_from_global")
+    @JvmField val SEARCH_JOINED_CHANNELS = flag("search_joined_channels")
     @JvmField val HIDE_MY_PHONE_NUMBER = flag("hide_my_phone_number")
     @JvmField val HIDE_OTHER_PHONE_NUMBERS = flag("hide_other_phone_numbers")
     @JvmField val HIDE_NOTIFICATION_CONTENT = flag("hide_notification_content")
