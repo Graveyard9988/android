@@ -1,6 +1,5 @@
 package desu.inugram.helpers.chat.export
 
-import org.json.JSONArray
 import org.json.JSONObject
 import org.telegram.messenger.MessagesController
 import org.telegram.tgnet.TLRPC
@@ -10,7 +9,7 @@ import java.util.Locale
 import java.util.TimeZone
 
 internal object ExportJson {
-    internal fun build(session: ExportSession, controller: MessagesController, title: String): String {
+    internal fun header(session: ExportSession, title: String): String {
         val root = JSONObject()
         root.put("entiny_export", 1)
         root.put("type", "chat_export")
@@ -22,15 +21,10 @@ internal object ExportJson {
                 .apply { timeZone = TimeZone.getTimeZone("UTC") }
                 .format(Date())
         )
-        val arr = JSONArray()
-        for (message in session.collected.sortedBy { it.date }) {
-            arr.put(messageJson(controller, message))
-        }
-        root.put("messages", arr)
-        return root.toString(2)
+        return root.toString().dropLast(1) + ",\"messages\":["
     }
 
-    private fun messageJson(controller: MessagesController, m: TLRPC.Message): JSONObject {
+    internal fun messageJson(controller: MessagesController, m: TLRPC.Message): JSONObject {
         val o = JSONObject()
         o.put("id", m.id)
         o.put("date", m.date)
