@@ -4,6 +4,7 @@ import desu.inugram.InuHooks
 import android.text.TextUtils
 import android.util.Base64
 import desu.inugram.InuConfig
+import desu.inugram.helpers.Http
 import desu.inugram.helpers.ai.AiComposeHelper
 import desu.inugram.helpers.ai.AiProviderStore
 import org.json.JSONObject
@@ -359,15 +360,17 @@ object TranscribeHelper {
             ",{\"inlineData\":{\"mimeType\":" + JSONObject.quote(mime) + ",\"data\":\""
         val tail = "\"}}]}],\"generationConfig\":{\"temperature\":0}}"
 
-        val (code, resp) = try {
+        val code: Int
+        val resp: String
+        try {
             conn.outputStream.buffered().use { out ->
                 out.write(head.toByteArray())
                 streamBase64(file, out)
                 out.write(tail.toByteArray())
             }
-            val status = conn.responseCode
-            val stream = if (status in 200..299) conn.inputStream else conn.errorStream
-            status to stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+
+            code = conn.responseCode
+            resp = Http.readBody(conn, code)
         } finally {
             conn.disconnect()
         }
@@ -482,26 +485,31 @@ object TranscribeHelper {
             setRequestProperty("Authorization", "Bearer $apiToken")
             setRequestProperty("Content-Type", if (binary) "application/octet-stream" else "application/json")
         }
-        if (binary) {
-            FileInputStream(file).use { input ->
-                conn.outputStream.use { output -> input.copyTo(output) }
+        val code: Int
+        val resp: String
+        val retryAfter: Long
+        try {
+            if (binary) {
+                FileInputStream(file).use { input ->
+                    conn.outputStream.use { output -> input.copyTo(output) }
+                }
+            } else {
+                val head = StringBuilder("{\"task\":\"transcribe\"")
+                languageHint().takeIf { it.isNotBlank() }?.let { head.append(",\"language\":").append(JSONObject.quote(it)) }
+                prompt.takeIf { it.isNotBlank() }?.let { head.append(",\"prompt\":").append(JSONObject.quote(it)) }
+                head.append(",\"audio\":\"")
+                conn.outputStream.buffered().use { out ->
+                    out.write(head.toString().toByteArray())
+                    streamBase64(file, out)
+                    out.write("\"}".toByteArray())
+                }
             }
-        } else {
-            val head = StringBuilder("{\"task\":\"transcribe\"")
-            languageHint().takeIf { it.isNotBlank() }?.let { head.append(",\"language\":").append(JSONObject.quote(it)) }
-            prompt.takeIf { it.isNotBlank() }?.let { head.append(",\"prompt\":").append(JSONObject.quote(it)) }
-            head.append(",\"audio\":\"")
-            conn.outputStream.buffered().use { out ->
-                out.write(head.toString().toByteArray())
-                streamBase64(file, out)
-                out.write("\"}".toByteArray())
-            }
+            code = conn.responseCode
+            retryAfter = retryAfterMs(conn)
+            resp = Http.readBody(conn, code)
+        } finally {
+            conn.disconnect()
         }
-        val code = conn.responseCode
-        val retryAfter = retryAfterMs(conn)
-        val resp = (if (code in 200..299) conn.inputStream else conn.errorStream)
-            ?.bufferedReader()?.use { it.readText() } ?: ""
-        conn.disconnect()
 
         if (code !in 200..299) {
             val message = "Cloudflare error ($code): ${resp.take(300)}"
@@ -543,25 +551,30 @@ object TranscribeHelper {
             for ((k, v) in headers) setRequestProperty(k, v)
         }
 
-        conn.outputStream.buffered().use { out ->
-            for ((k, v) in parts) {
+        val code: Int
+        val resp: String
+        val retryAfter: Long
+        try {
+            conn.outputStream.buffered().use { out ->
+                for ((k, v) in parts) {
+                    out.write(("$twoHyphens$boundary$lineEnd").toByteArray())
+                    out.write(("Content-Disposition: form-data; name=\"$k\"$lineEnd$lineEnd").toByteArray())
+                    out.write(("$v$lineEnd").toByteArray())
+                }
                 out.write(("$twoHyphens$boundary$lineEnd").toByteArray())
-                out.write(("Content-Disposition: form-data; name=\"$k\"$lineEnd$lineEnd").toByteArray())
-                out.write(("$v$lineEnd").toByteArray())
+                out.write(("Content-Disposition: form-data; name=\"$fileField\"; filename=\"$fileName\"$lineEnd").toByteArray())
+                out.write(("Content-Type: $fileMime$lineEnd$lineEnd").toByteArray())
+                FileInputStream(file).use { input -> input.copyTo(out) }
+                out.write(lineEnd.toByteArray())
+                out.write(("$twoHyphens$boundary$twoHyphens$lineEnd").toByteArray())
             }
-            out.write(("$twoHyphens$boundary$lineEnd").toByteArray())
-            out.write(("Content-Disposition: form-data; name=\"$fileField\"; filename=\"$fileName\"$lineEnd").toByteArray())
-            out.write(("Content-Type: $fileMime$lineEnd$lineEnd").toByteArray())
-            FileInputStream(file).use { input -> input.copyTo(out) }
-            out.write(lineEnd.toByteArray())
-            out.write(("$twoHyphens$boundary$twoHyphens$lineEnd").toByteArray())
-        }
 
-        val code = conn.responseCode
-        val retryAfter = retryAfterMs(conn)
-        val resp = (if (code in 200..299) conn.inputStream else conn.errorStream)
-            ?.bufferedReader()?.use { it.readText() } ?: ""
-        conn.disconnect()
+            code = conn.responseCode
+            retryAfter = retryAfterMs(conn)
+            resp = Http.readBody(conn, code)
+        } finally {
+            conn.disconnect()
+        }
 
         if (code !in 200..299) {
             val err = try {
