@@ -60,9 +60,11 @@ internal object ChatLibrary {
                 db.rawQuery("SELECT id,title FROM chats WHERE instr(lower(title),lower(?))>0 ORDER BY title,id LIMIT 51 OFFSET ?",
                     arrayOf(search, offset.toString()))
             } else {
-                db.rawQuery("SELECT mid,sender,body,kind,stamp,path,name FROM entries WHERE chat=? AND " +
-                    "instr(lower(body || ' ' || name || ' ' || mid),lower(?))>0 ORDER BY stamp DESC,mid DESC,rowid DESC LIMIT 51 OFFSET ?",
-                    arrayOf(chat.toString(), search, offset.toString()))
+                val filter = if (search.isEmpty()) "" else " AND instr(lower(body || ' ' || name || ' ' || mid),lower(?))>0"
+                val args = if (search.isEmpty()) arrayOf(chat.toString(), offset.toString())
+                    else arrayOf(chat.toString(), search, offset.toString())
+                db.rawQuery("SELECT mid,sender,body,kind,stamp,path,name FROM entries WHERE chat=?$filter " +
+                    "ORDER BY stamp DESC,mid DESC,rowid DESC LIMIT 51 OFFSET ?", args)
             }
             cursor.use { c ->
                 while (c.moveToNext()) {

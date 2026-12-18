@@ -19,6 +19,7 @@ import org.telegram.messenger.FileLoader
 import org.telegram.messenger.FileLog
 import org.telegram.messenger.ImageLocation
 import org.telegram.messenger.LocaleController
+import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.NotificationCenter
@@ -178,11 +179,16 @@ object ChatExportHelper {
 
     internal fun collectBackupMedia(session: ExportSession, done: (List<ExportItem>) -> Unit) {
         val items = buildItems(session)
-        if (items.isEmpty()) done(items)
-        else MediaQueue(session, items) {
-            cleanupObservers(session)
-            done(items)
-        }.start()
+        if (items.isEmpty()) return done(items)
+        attachLocalPaths(session, items) {
+            AndroidUtilities.runOnUIThread {
+                if (session.aborted) return@runOnUIThread
+                MediaQueue(session, items) {
+                    cleanupObservers(session)
+                    done(items)
+                }.start()
+            }
+        }
     }
 
     internal fun stopBackupMedia(session: ExportSession) {
@@ -362,13 +368,15 @@ object ChatExportHelper {
         val media = m.media ?: return null
         if (media is TLRPC.TL_messageMediaPhoto || media.photo != null) return ExportMediaKind.PHOTO
         val doc = media.document ?: return null
-        if (media.voice) return ExportMediaKind.VOICE
-        if (media.video) return if (media.round) ExportMediaKind.ROUND else ExportMediaKind.VIDEO
+        if (media.voice || MessageObject.isVoiceDocument(doc)) return ExportMediaKind.VOICE
+        if (media.round || MessageObject.isRoundVideoDocument(doc)) return ExportMediaKind.ROUND
         if (media is TLRPC.TL_messageMediaDocument) {
             for (attr in doc.attributes) {
                 if (attr is TLRPC.TL_documentAttributeSticker) return ExportMediaKind.STICKER
                 if (attr is TLRPC.TL_documentAttributeAnimated) return ExportMediaKind.GIF
             }
+            if (MessageObject.isGifDocument(doc)) return ExportMediaKind.GIF
+            if (media.video || MessageObject.isVideoDocument(doc)) return ExportMediaKind.VIDEO
             return ExportMediaKind.DOCUMENT
         }
         return null
@@ -444,7 +452,7 @@ object ChatExportHelper {
             ?: loader.getPathToAttach(attachment, true).available()
 
         val media = item.message.media ?: return null
-        item.localPath?.let { File(it).available() }?.let { return it }
+        item.localPath?.let { File(it).available() }?.takeIf { it.isFile }?.let { return it }
         val sizes = media.photo?.sizes ?: return media.document?.let(::cached)
         for (i in sizes.indices.reversed()) {
             cached(sizes[i])?.let { return it }

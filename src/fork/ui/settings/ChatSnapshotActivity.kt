@@ -24,7 +24,7 @@ internal class ChatSnapshotActivity(
 ) : SettingsPageActivity() {
     private var offset = 0
     private var query = ""
-    private var version = 0
+    @Volatile private var version = 0
     private var rows = emptyList<ChatLibrary.Item>()
     private var pending: File? = null
 
@@ -44,6 +44,7 @@ internal class ChatSnapshotActivity(
         val term = query
         val start = offset
         Utilities.searchQueue.postRunnable {
+            if (token != version) return@postRunnable
             val result = runCatching { ChatLibrary.page(folder, chat, term, start) }
             AndroidUtilities.runOnUIThread {
                 if (token != version || isFinished || userConfig.clientUserId != owner) return@runOnUIThread

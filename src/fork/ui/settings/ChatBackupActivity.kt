@@ -62,7 +62,8 @@ internal class ChatBackupActivity : SettingsPageActivity() {
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         if (job != null) {
-            items.add(UItem.asButton(4, R.drawable.msg_delete, getString(R.string.Cancel), status))
+            if (job?.publishing == true) items.add(UItem.asHeader(getString(R.string.InuChatExportPacking)))
+            else items.add(UItem.asButton(4, R.drawable.msg_delete, getString(R.string.Cancel), status))
             return
         }
         items.add(UItem.asButton(1, R.drawable.msg2_chats_add, getString(R.string.InuArchiveScopeAdd), chats.size.toString()))
@@ -101,7 +102,7 @@ internal class ChatBackupActivity : SettingsPageActivity() {
             }
             2 -> chooseBackup(false)
             3 -> chooseBackup(true)
-            4 -> job?.canceled = true
+            4 -> job?.cancel()
             5 -> types.clear()
             6 -> if (types.size == labels.size) types.clear() else types.addAll(ExportMediaKind.entries)
             in 10..16 -> {
@@ -147,7 +148,7 @@ internal class ChatBackupActivity : SettingsPageActivity() {
 
     override fun onFragmentDestroy() {
         clearPendingBackup()
-        job?.canceled = true
+        job?.cancel()
         super.onFragmentDestroy()
     }
 

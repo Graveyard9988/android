@@ -29,6 +29,20 @@ internal class ChatBackupJob(
     private val progress: (String) -> Unit, private val finish: (Boolean, Int) -> Unit,
 ) {
     @Volatile var canceled = false
+        private set
+    @Volatile var publishing = false
+        private set
+
+    @Synchronized fun cancel() {
+        if (!publishing) canceled = true
+    }
+
+    @Synchronized private fun beginPublish() {
+        active()
+        publishing = true
+        AndroidUtilities.runOnUIThread { progress("…") }
+    }
+
     private val controller = MessagesController.getInstance(account)
     private val network = ConnectionsManager.getInstance(account)
     private var missing = 0
@@ -61,25 +75,36 @@ internal class ChatBackupJob(
                     }
                 } else {
                     require(chats.isNotEmpty())
-                    val cipher = ChatBackupCipher.prepare(password, null)
+                    val staged = File.createTempFile("chat-backup-", ".part", ApplicationLoader.applicationContext.cacheDir)
                     try {
-                        active()
-                        checkNotNull(resolver.openOutputStream(uri, "wt")).use { raw ->
-                            ChatBackupFile.write(cipher?.output(raw) ?: raw, owner, ::active) {
-                                for (id in chats) {
+                        val cipher = ChatBackupCipher.prepare(password, null)
+                        try {
+                            active()
+                            staged.outputStream().use { raw ->
+                                ChatBackupFile.write(cipher?.output(raw) ?: raw, owner, ::active) {
+                                    for (id in chats) {
+                                        active()
+                                        require(!DialogObject.isEncryptedDialog(id))
+                                        index++
+                                        report()
+                                        chat(id, ExportPeers.dialogTitle(controller, id))
+                                        history(id)
+                                        archive(id)
+                                    }
                                     active()
-                                    require(!DialogObject.isEncryptedDialog(id))
-                                    index++
-                                    report()
-                                    chat(id, ExportPeers.dialogTitle(controller, id))
-                                    history(id)
-                                    archive(id)
                                 }
-                                active()
+                            }
+                        } finally {
+                            cipher?.clear()
+                        }
+                        staged.inputStream().use { input ->
+                            beginPublish()
+                            checkNotNull(resolver.openOutputStream(uri, "wt")).use { output ->
+                                check(input.copyTo(output, 65536) == staged.length())
                             }
                         }
                     } finally {
-                        cipher?.clear()
+                        staged.delete()
                     }
                 }
             }
@@ -88,8 +113,10 @@ internal class ChatBackupJob(
         }
     }
 
-    private fun await(latch: CountDownLatch) {
-        repeat(1200) {
+    private fun await(latch: CountDownLatch, media: Boolean = false) {
+        // entiny: the media queue times out each stalled file and tracks progress on slow transfers.
+        var polls = 0
+        while (media || polls++ < 1200) {
             active()
             if (latch.await(250, TimeUnit.MILLISECONDS)) {
                 active()
@@ -176,7 +203,7 @@ internal class ChatBackupJob(
             }.onFailure { latch.countDown() }
         }
         try {
-            await(latch)
+            await(latch, media = true)
             val result = checkNotNull(items)
             missing += result.count { it.file == null }
             return result.associateBy { it.message.id }
