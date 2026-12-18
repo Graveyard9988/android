@@ -1,5 +1,19 @@
 package desu.inugram.helpers.profile
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.drawable.BitmapDrawable
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ClickableSpan
+import android.text.style.ImageSpan
+import android.view.View
+import android.widget.ImageView
+import org.telegram.messenger.Utilities
+import android.util.Base64
+import java.io.ByteArrayOutputStream
+import org.telegram.messenger.FileLoader
+import org.telegram.messenger.ImageLoader
 import desu.inugram.InuConfig
 import desu.inugram.helpers.InuDatabaseHelper
 import org.telegram.messenger.AndroidUtilities
@@ -27,7 +41,10 @@ object ContactChangesHelper {
         if (old.last_name.orEmpty() != new.last_name.orEmpty()) changes.add(Triple(FIELD_LAST_NAME, old.last_name, new.last_name))
         if (old.username.orEmpty() != new.username.orEmpty()) changes.add(Triple(FIELD_USERNAME, old.username, new.username))
         if ((old.photo?.photo_id ?: 0L) != (new.photo?.photo_id ?: 0L)) changes.add(Triple(FIELD_PHOTO, null, null))
-        write(account, new.id, changes, date)
+        val previous = old.photo?.takeIf {
+            it.photo_id != 0L && old.contact && !old.self && !old.bot && !new.min && InuConfig.SAVE_CONTACT_PHOTOS.value
+        }
+        write(account, new.id, changes, date, previous)
     }
 
     @JvmStatic
@@ -38,13 +55,76 @@ object ContactChangesHelper {
         write(account, userId, listOf(Triple(FIELD_BIO, old.about, new.about)), date)
     }
 
-    private fun write(account: Int, userId: Long, changes: List<Triple<String, String?, String?>>, date: Int) {
+    private fun write(account: Int, userId: Long, changes: List<Triple<String, String?, String?>>, date: Int, previous: TLRPC.UserProfilePhoto? = null) {
         if (changes.isEmpty()) return
         val storage = MessagesStorage.getInstance(account) ?: return
         storage.storageQueue.postRunnable {
             val db = storage.database ?: return@postRunnable
             for ((field, oldValue, newValue) in changes) {
-                InuDatabaseHelper.saveContactChange(db, userId, field, oldValue, newValue, date)
+                val thumbnail = if (field == FIELD_PHOTO && previous != null &&
+                    InuConfig.SAVE_USER_INFO.value && InuConfig.SAVE_CONTACT_PHOTOS.value
+                ) encodePhoto(account, previous) else null
+                InuDatabaseHelper.saveContactChange(db, userId, field, thumbnail ?: oldValue, newValue, date)
+                if (thumbnail != null) InuDatabaseHelper.trimContactPhotos(db, userId)
+            }
+        }
+    }
+
+    private fun encodePhoto(account: Int, photo: TLRPC.UserProfilePhoto): String? = runCatching {
+        val quality = InuConfig.CONTACT_PHOTO_QUALITY.value.takeIf { it in 0..2 } ?: 0
+        val limit = when (quality) {
+            2 -> 640
+            1 -> 320
+            else -> 96
+        }
+        val locations = listOfNotNull(photo.photo_big.takeIf { quality > 0 }, photo.photo_small)
+        for (location in locations) {
+            val encoded = runCatching cached@{
+                val file = FileLoader.getInstance(account).getPathToAttach(location, true)
+                if (!file.isFile || file.length() !in 1L..4194304L) return@cached null
+                val bytes = file.readBytes()
+                val bitmap = decodePhoto(bytes, limit) ?: return@cached null
+                compressPhoto(bitmap, limit)
+            }.getOrNull()
+            if (encoded != null) return encoded
+        }
+        val thumb = photo.stripped_thumb?.takeIf { it.size > 3 } ?: return null
+        compressPhoto(ImageLoader.getStrippedPhotoBitmap(thumb, null) ?: return null, 96)
+    }.getOrNull()
+
+    private fun decodePhoto(bytes: ByteArray, limit: Int): Bitmap? {
+        val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+        if (options.outWidth !in 1..4096 || options.outHeight !in 1..4096) return null
+        val side = maxOf(options.outWidth, options.outHeight)
+        while (side / options.inSampleSize >= limit * 2) options.inSampleSize *= 2
+        options.inJustDecodeBounds = false
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+    }
+
+    private fun compressPhoto(bitmap: Bitmap, limit: Int): String? {
+        val scale = minOf(1f, limit.toFloat() / maxOf(bitmap.width, bitmap.height))
+        val preview = Bitmap.createScaledBitmap(bitmap, (bitmap.width * scale).toInt().coerceAtLeast(1),
+            (bitmap.height * scale).toInt().coerceAtLeast(1), true)
+        val bytes = ByteArrayOutputStream()
+        if (!preview.compress(Bitmap.CompressFormat.JPEG, if (limit == 96) 82 else 90, bytes)) return null
+        if (bytes.size() > 1048576) return null
+        return Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP)
+    }
+
+    private fun openPhoto(fragment: BaseFragment, value: String) {
+        Utilities.globalQueue.postRunnable {
+            val bitmap = runCatching { decodePhoto(Base64.decode(value, Base64.NO_WRAP), 1024) }.getOrNull()
+                ?: return@postRunnable
+            AndroidUtilities.runOnUIThread {
+                val activity = fragment.parentActivity ?: return@runOnUIThread
+                if (!InuConfig.SAVE_CONTACT_PHOTOS.value || !InuConfig.SAVE_USER_INFO.value) return@runOnUIThread
+                val image = ImageView(activity).apply {
+                    adjustViewBounds = true
+                    setImageBitmap(bitmap)
+                }
+                AlertDialog.Builder(activity).setView(image)
+                    .setPositiveButton(LocaleController.getString(R.string.OK), null).show()
             }
         }
     }
@@ -55,12 +135,37 @@ object ContactChangesHelper {
         storage.storageQueue.postRunnable {
             val db = storage.database ?: return@postRunnable
             val rows = InuDatabaseHelper.loadContactChanges(db, userId)
+            val photos = if (InuConfig.SAVE_CONTACT_PHOTOS.value) rows.mapIndexedNotNull { index, row ->
+                if (row.field != FIELD_PHOTO) return@mapIndexedNotNull null
+                val value = row.oldValue ?: return@mapIndexedNotNull null
+                runCatching {
+                    val bytes = Base64.decode(value, Base64.NO_WRAP)
+                    decodePhoto(bytes, 96)?.let { index to it }
+                }.getOrNull()
+            }.toMap() else emptyMap()
             AndroidUtilities.runOnUIThread {
                 val activity = fragment.parentActivity ?: return@runOnUIThread
-                val text = if (rows.isEmpty()) {
+                val text: CharSequence = if (rows.isEmpty()) {
                     LocaleController.getString(R.string.InuContactChangesEmpty)
                 } else {
-                    rows.joinToString("\n\n") { formatRow(it) }
+                    SpannableStringBuilder().apply {
+                        rows.forEachIndexed { index, row ->
+                            if (index > 0) append("\n\n")
+                            append(formatRow(row))
+                            photos[index]?.let { bitmap ->
+                                val drawable = BitmapDrawable(activity.resources, bitmap)
+                                val size = AndroidUtilities.dp(80f)
+                                drawable.setBounds(0, 0, size, size)
+                                append("\n\uFFFC")
+                                setSpan(object : ClickableSpan() {
+                                    override fun onClick(widget: View) {
+                                        row.oldValue?.let { openPhoto(fragment, it) }
+                                    }
+                                }, length - 1, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                                setSpan(ImageSpan(drawable), length - 1, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                            }
+                        }
+                    }
                 }
                 AlertDialog.Builder(activity)
                     .setTitle(LocaleController.getString(R.string.InuContactChanges))

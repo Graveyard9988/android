@@ -103,6 +103,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE225 | alternate translation | active | try another provider for a message or retry a failed send without changing the default |
 | FE226 | translation glossary | active | keep selected words or substitute preferred terms |
 | FE227 | translation providers | active | connect LibreTranslate or Google Cloud, select Google fallback services, test a provider and use a saved AI profile with a translation style |
+| FE232 | previous contact photos | active | optionally keep up to ten local photos per contact at thumbnail, medium or best cached quality in the change log when Save user info is enabled |
 | FE046 | **voice transcription** | active | voice transcription via Groq Whisper, Gemini Flash, OpenAI Whisper or GPT transcription models, Cloudflare AI or a custom endpoint |
 | FE047 | insecure endpoints opt-in | active | plain-http providers (e.g. ollama on your lan) work behind an explicit toggle. secure by default |
 
