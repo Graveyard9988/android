@@ -176,9 +176,24 @@ object ChatExportHelper {
         }
     }
 
+    internal fun collectBackupMedia(session: ExportSession, done: (List<ExportItem>) -> Unit) {
+        val items = buildItems(session)
+        if (items.isEmpty()) done(items)
+        else MediaQueue(session, items) {
+            cleanupObservers(session)
+            done(items)
+        }.start()
+    }
+
+    internal fun stopBackupMedia(session: ExportSession) {
+        session.aborted = true
+        cleanupObservers(session)
+    }
+
     private class MediaQueue(
         private val session: ExportSession,
         private val items: List<ExportItem>,
+        private val onComplete: (() -> Unit)? = null,
     ) : NotificationCenter.NotificationCenterDelegate, Runnable {
         private val loader = FileLoader.getInstance(session.account)
         private class Download(val item: ExportItem) {
@@ -273,7 +288,7 @@ object ChatExportHelper {
                     checking = false
                     updateProgress()
                     if (loading.isEmpty() && next == items.size) {
-                        finishMediaPhase(session)
+                        if (onComplete != null) onComplete.invoke() else finishMediaPhase(session)
                     } else if (recheck || next < items.size && loading.size < MAX_CONCURRENT_DOWNLOADS) {
                         recheck = false
                         checkFiles()
@@ -343,7 +358,7 @@ object ChatExportHelper {
         }
     }
 
-    private fun kindOf(m: TLRPC.Message): ExportMediaKind? {
+    internal fun kindOf(m: TLRPC.Message): ExportMediaKind? {
         val media = m.media ?: return null
         if (media is TLRPC.TL_messageMediaPhoto || media.photo != null) return ExportMediaKind.PHOTO
         val doc = media.document ?: return null

@@ -58,6 +58,7 @@ class AntiDeletionSettingsActivity : SettingsPageActivity() {
             if (deletedPreview == null) deletedPreview = DeletedMessagePreviewCell(this.context, this)
             items.add(UItem.asCustom(deletedPreview))
         }
+        items.add(UItem.asButton(BUTTON_CHAT_BACKUPS, R.drawable.msg_shareout, LocaleController.getString(R.string.InuChatBackups)))
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuSaveDeletedMessages)))
         items.add(
             mkTwoLineCheckItem(
@@ -174,6 +175,7 @@ class AntiDeletionSettingsActivity : SettingsPageActivity() {
                 deletedPreview?.refresh()
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.reloadInterface)
             }
+            BUTTON_CHAT_BACKUPS -> presentFragment(ChatBackupActivity())
             BUTTON_ARCHIVE_SCOPE -> presentFragment(ArchiveScopeActivity(ArchiveScope.Kind.DELETED))
             BUTTON_SCOPE_EDITED -> presentFragment(ArchiveScopeActivity(ArchiveScope.Kind.EDITED))
             TOGGLE_ARCHIVE_MEDIA_ENABLED -> {
@@ -204,6 +206,7 @@ class AntiDeletionSettingsActivity : SettingsPageActivity() {
         private val TOGGLE_SKIP_DELETED_BOT = InuUtils.generateId()
         private val TOGGLE_DELETED_MESSAGES_TRANSPARENT = InuUtils.generateId()
         private val CELL_DELETED_MARK = InuUtils.generateId()
+        private val BUTTON_CHAT_BACKUPS = InuUtils.generateId()
         private val BUTTON_ARCHIVE_SCOPE = InuUtils.generateId()
         private val BUTTON_SCOPE_EDITED = InuUtils.generateId()
         private val TOGGLE_ARCHIVE_MEDIA_ENABLED = InuUtils.generateId()
@@ -234,6 +237,7 @@ class AntiDeletionSettingsActivity : SettingsPageActivity() {
             factory = ::AntiDeletionSettingsActivity,
             parentTitleRes = R.string.InuRootPrivacy,
             entries = listOf(
+                SearchRegistry.Entry("chat-backups", R.string.InuChatBackups, BUTTON_CHAT_BACKUPS),
                 SearchRegistry.Entry("archive-scope", R.string.InuArchiveScope, BUTTON_ARCHIVE_SCOPE),
                 SearchRegistry.Entry("archive-scope-edited", R.string.InuArchiveScope, BUTTON_SCOPE_EDITED),
                 SearchRegistry.Entry("archive-media-enabled", R.string.InuArchiveAttachmentsSave, TOGGLE_ARCHIVE_MEDIA_ENABLED, listOf("archive-scope-media")),

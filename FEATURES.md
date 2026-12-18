@@ -183,6 +183,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE103 | link previews | active | never generate or send them, or send the preview's media straight from its menu |
 | FE104 | message menu | active | message details and json, hide a message until you leave the chat, copy photo |
 | FE105 | **export chat** as json or html with media | active | **export chat** as json or html with media, including voice and video messages |
+| FE237 | selected chat backups | active | back up multiple cloud chats with saved deletions and every local edit revision. Choose text only or individual attachment types. Optional password protection on Android 8+. Restore into a searchable private local snapshot without sending messages |
 | FE106 | bookmarks | active | enable from home & chat list settings, save up to 500 per chat, and tap a bookmark to jump to its message. bookmarked messages show a star next to the time, and category filters appear when they can narrow the list |
 | FE107 | silent broadcast bell | active | moved out of the input into the chat menu |
 | FE108 | reactions | active | hide them, disable setting them, hide chat-list badges, mark read instantly |

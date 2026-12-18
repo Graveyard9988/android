@@ -278,6 +278,18 @@ object ArchiveStore {
                 "ORDER BY e.date DESC, e.id DESC LIMIT ?", dialogId, before.date, before.id, limit,
         ) { it.intValue(0) }
 
+    internal fun backupRevisions(db: SQLiteDatabase, dialogId: Long, after: Long): List<EditEntry> =
+        db.readList(
+            "SELECT date, text, media_path, media, id, msg_id, from_id FROM inu_edit_history " +
+                "WHERE dialog_id = ? AND id > ? ORDER BY id LIMIT 100", dialogId, after,
+        ) { c ->
+            EditEntry(
+                c.longValue(0), c.stringValue(1).orEmpty(), c.stringValue(2),
+                media = readTl(c, 3) { data -> TLRPC.MessageMedia.TLdeserialize(data, data.readInt32(false), false) },
+                originalMessageId = c.intValue(5), fromId = c.longValue(6), rowId = c.longValue(4),
+            )
+        }
+
     internal fun loadEditHistory(db: SQLiteDatabase, dialogId: Long, ids: List<Int>): List<EditEntry> =
         db.readList(
             "SELECT date, text, media_path, entities, media, id, msg_id, from_id FROM inu_edit_history " +
