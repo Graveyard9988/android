@@ -3,6 +3,7 @@ package desu.inugram.helpers.icons
 import android.content.res.Resources
 import android.graphics.BitmapFactory
 import android.graphics.drawable.Drawable
+import android.util.LruCache
 import android.util.SparseArray
 import android.util.SparseIntArray
 import com.caverock.androidsvg.SVG
@@ -13,7 +14,6 @@ import java.io.ByteArrayOutputStream
 import java.io.Closeable
 import java.io.File
 import java.io.IOException
-import java.util.concurrent.ConcurrentHashMap
 import java.util.zip.ZipFile
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -30,8 +30,14 @@ class IconPack private constructor(
 
     private val entries = SparseArray<String?>()
     private val originalSizes = SparseIntArray()
-    // ponytail: decoded icons are never evicted, fine for vector packs; add an LruCache if huge raster packs show up
-    private val sources = ConcurrentHashMap<String, Any>()
+    private val decodeLocks = Array(32) { Any() }
+    private val sources = object : LruCache<String, Any>(8 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: Any): Int = when (value) {
+            is BitmapIconDrawable.Content.Raster -> value.bitmap.allocationByteCount
+            is String -> value.length * 2
+            else -> 0
+        }.coerceAtLeast(16 * 1024)
+    }
 
     private val lottieFrames: Map<String, List<Pair<Int, String>>> by lazy {
         icons.entries
@@ -84,6 +90,7 @@ class IconPack private constructor(
 
     fun prewarm() {
         for (path in icons.values) {
+            if (sources.size() >= sources.maxSize() / 2) break
             if (path.endsWith(".svg", ignoreCase = true)) loadSource(path)
         }
     }
@@ -107,14 +114,17 @@ class IconPack private constructor(
 
     private fun loadSource(path: String): Any? {
         sources[path]?.let { return it.takeIf { it !== FAILED } }
-        val source = try {
-            decode(path)
-        } catch (e: Exception) {
-            FileLog.e("InuIconPacks: failed to decode $path in $id", e)
-            null
-        } ?: FAILED
-        sources[path] = source
-        return source.takeIf { it !== FAILED }
+        synchronized(decodeLocks[path.hashCode() and (decodeLocks.size - 1)]) {
+            sources[path]?.let { return it.takeIf { it !== FAILED } }
+            val source = try {
+                decode(path)
+            } catch (e: Exception) {
+                FileLog.e("InuIconPacks: failed to decode $path in $id", e)
+                null
+            } ?: FAILED
+            sources.put(path, source)
+            return source.takeIf { it !== FAILED }
+        }
     }
 
     private fun decode(path: String): Any? {
