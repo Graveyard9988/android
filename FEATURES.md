@@ -208,6 +208,8 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE221 | smart long captions | active | type up to 65,536 characters for photos and videos. after delivery, excess text is sent as replies to the corresponding media. off by default |
 | FE222 | chat calendar | active | choose a local calendar for chat dates in Interface, with today’s date shown beside each option. defaults to Telegram dates |
 | FE229 | rename before sending | active | edit outgoing filenames including photos sent as files, without changing local files |
+||||||| d360af3e9
+| FE231 | paste photo in edit | active | optionally bind a pasted photo to the current edit and keep its URI out of the caption |
 | FE199 | phone number country | active | show a flag and localized country under visible profile numbers, or an anonymous label for +888. off by default - *ported from [wwgtr/android](https://github.com/wwgtr/android/commit/dc79146cf0c4a28b034aec5a21a2d95340ebb18d)* |
 | FE220 | call debug upload | active | stop the phone from sending call problem reports and call log files to telegram when its server asks for them after a call, on by default |
 | FE215 | media size on voice and kept self-destruct media | active | show the file size next to a voice message duration and on self-destruct media while keeping it is enabled. follows the show media size toggle. stickers and GIFs never show a size - *requested in [HushTelegram#169](https://github.com/SysAdminDoc/HushTelegram/issues/169)* |
@@ -1142,6 +1144,8 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E568 | rename-documents | active | prompt for outgoing document names before upload | |
 ||||||| d360af3e9
 | E569 | link-mismatch | active | check chat links before opening | |
+||||||| d360af3e9
+| E570 | paste-photo-in-edit | active | guard clipboard photo edits against a changed target | |
 | E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
 | E539 | sender-avatar-preview | active | draw a small sender avatar before the last message preview in group chat rows | |
 | E540 | closed-screen-leaks | active | release closed chats, dialog lists and profiles held by listeners, the photo viewer, navigation and thumbnail or link caches | |
