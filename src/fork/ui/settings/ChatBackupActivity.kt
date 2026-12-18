@@ -3,6 +3,7 @@ package desu.inugram.ui.settings
 import android.app.Activity
 import android.app.Dialog
 import android.content.Intent
+import android.net.Uri
 import android.text.Editable
 import android.text.InputType
 import android.text.TextUtils
@@ -14,6 +15,7 @@ import android.widget.LinearLayout
 import android.widget.Toast
 import desu.inugram.InuHooks
 import desu.inugram.helpers.archive.ChatBackupCipher
+import desu.inugram.helpers.archive.ChatBackupFile
 import desu.inugram.helpers.archive.ChatBackupJob
 import desu.inugram.helpers.archive.ChatBackupSpace
 import desu.inugram.helpers.archive.ChatLibrary
@@ -74,6 +76,10 @@ internal class ChatBackupActivity : SettingsPageActivity() {
     }
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
+        if (inspecting) {
+            items.add(UItem.asHeader(getString(R.string.InuArchiveRestore) + "…"))
+            return
+        }
         if (job != null) {
             if (job?.publishing == true) items.add(UItem.asHeader(getString(R.string.InuChatExportPacking)))
             else {
@@ -82,6 +88,8 @@ internal class ChatBackupActivity : SettingsPageActivity() {
             }
             return
         }
+        items.add(UItem.asButton(3, R.drawable.msg_download, getString(R.string.InuArchiveRestore), ".egchats"))
+        items.add(UItem.asShadow(getString(R.string.InuChatImportInfo)))
         items.add(UItem.asButton(1, R.drawable.msg2_chats_add, getString(R.string.InuArchiveScopeAdd), chats.size.toString()))
         for (id in chats) items.add(UItem.asFilterChat(true, id))
         items.add(UItem.asShadow(getString(R.string.InuChatBackupInfo)))
@@ -92,7 +100,6 @@ internal class ChatBackupActivity : SettingsPageActivity() {
             items.add(UItem.asCheck(10 + kind.ordinal, getString(labels[kind.ordinal])).setChecked(kind in types))
         }
         if (chats.isNotEmpty()) items.add(UItem.asButton(2, R.drawable.msg_shareout, getString(R.string.InuArchiveBackup)))
-        items.add(UItem.asButton(3, R.drawable.msg_download, getString(R.string.InuArchiveRestore)))
         items.add(UItem.asShadow(null))
         for ((i, folder) in archives.withIndex()) {
             items.add(UItem.asButton(100 + i, R.drawable.msg2_chats_add, Date(folder.lastModified()).toString(), folder.name.take(8)))
@@ -116,8 +123,14 @@ internal class ChatBackupActivity : SettingsPageActivity() {
                 }
                 presentFragment(picker)
             }
-            2 -> chooseBackup(false)
-            3 -> chooseBackup(true)
+            2 -> chooseBackup()
+            3 -> {
+                if (job != null || inspecting || !InuHooks.requireSlotReady(currentAccount)) return
+                clearPendingBackup()
+                backupOwner = ownerId
+                backupGeneration = InuHooks.slotGeneration(currentAccount)
+                pickFile(true)
+            }
             4 -> job?.cancel()
             5 -> types.clear()
             6 -> if (types.size == labels.size) types.clear() else types.addAll(ExportMediaKind.entries)
@@ -219,7 +232,39 @@ internal class ChatBackupActivity : SettingsPageActivity() {
         const val REQUEST_RESTORE = 4931
     }
 
-    private fun chooseBackup(restore: Boolean) {
+    private var inspecting = false
+
+    private fun inspectBackup(uri: Uri) {
+        val owner = backupOwner
+        val generation = backupGeneration
+        clearPendingBackup()
+        inspecting = true
+        listView?.adapter?.update(true)
+        thread(name = "ChatBackupHeader") {
+            val encrypted = runCatching {
+                val resolver = ApplicationLoader.applicationContext.contentResolver
+                checkNotNull(resolver.openInputStream(uri)).use { ChatBackupFile.needsPassword(it, owner) }
+            }.getOrNull()
+            AndroidUtilities.runOnUIThread {
+                if (isFinished) return@runOnUIThread
+                val complete: () -> Unit = {
+                    inspecting = false
+                    refresh()
+                    if (owner == userConfig.clientUserId && InuHooks.isCurrentSlot(currentAccount, generation)) {
+                        when {
+                            encrypted == null -> BulletinFactory.of(this).createErrorBulletin(getString(R.string.InuArchiveRestoreFailed)).show()
+                            encrypted && !ChatBackupCipher.supported -> BulletinFactory.of(this).createErrorBulletin(getString(R.string.InuArchiveBackupInfo)).show()
+                            else -> chooseBackup(uri, encrypted)
+                        }
+                    }
+                }
+                if (foreground) complete() else pendingCheck = complete
+            }
+        }
+    }
+
+    private fun chooseBackup(source: Uri? = null, encrypted: Boolean = false) {
+        val restore = source != null
         val activity = parentActivity ?: return
         if (job != null || ownerId != userConfig.clientUserId || !InuHooks.requireSlotReady(currentAccount)) return
         val owner = userConfig.clientUserId
@@ -249,35 +294,42 @@ internal class ChatBackupActivity : SettingsPageActivity() {
             orientation = LinearLayout.VERTICAL
             val pad = AndroidUtilities.dp(24f)
             setPadding(pad, 0, pad, 0)
-            if (supported) {
+            if (supported && (!restore || encrypted)) {
                 if (!restore) addView(encrypt)
                 addView(password)
                 if (!restore) addView(repeat)
             }
         }
-        fun valid() = restore || !encrypt.isChecked ||
-            (password.text.isNotBlank() && TextUtils.equals(password.text, repeat.text))
+        fun valid() = if (restore) !encrypted || password.text.isNotEmpty()
+            else !encrypt.isChecked || (password.text.isNotBlank() && TextUtils.equals(password.text, repeat.text))
         val dialog = AlertDialog.Builder(activity)
             .setTitle(title)
-            .setMessage(LocaleController.getString(R.string.InuArchiveBackupInfo) +
-                if (supported) "" else "\n\n" + LocaleController.getString(R.string.InuArchiveLegacyDevice))
-            .setView(fields)
+            .setMessage(if (restore) getString(R.string.InuChatImportInfo)
+                else getString(R.string.InuArchiveBackupInfo) +
+                    if (supported) "" else "\n\n" + getString(R.string.InuArchiveLegacyDevice))
+            .apply { if (!restore || encrypted) setView(fields) }
             .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
             .setPositiveButton(title) { _, _ ->
                 if (!valid()) return@setPositiveButton
                 clearPendingBackup()
                 backupOwner = owner
                 backupGeneration = generation
-                backupPassword = if (supported && (restore || encrypt.isChecked)) {
+                val secret = if (supported && (if (restore) encrypted else encrypt.isChecked)) {
                     CharArray(password.length()).also { password.text.getChars(0, password.length(), it, 0) }
                 } else CharArray(0)
-                if (restore) pickFile(true) else checkBeforePicker()
+                if (source != null) {
+                    createJob(true).start(source, secret, true)
+                    backupOwner = 0L
+                } else {
+                    backupPassword = secret
+                    checkBeforePicker()
+                }
             }.create()
         showDialog(dialog, android.content.DialogInterface.OnDismissListener {
             password.text.clear()
             repeat.text.clear()
         })
-        if (!restore && supported) {
+        if ((!restore || encrypted) && supported) {
             val button = dialog.getButton(Dialog.BUTTON_POSITIVE) ?: return
             fun update() {
                 button.isEnabled = valid()
@@ -312,7 +364,6 @@ internal class ChatBackupActivity : SettingsPageActivity() {
             super.onActivityResultFragment(requestCode, resultCode, data)
             return
         }
-        val password = backupPassword ?: return
         val uri = data?.data
         if (resultCode != Activity.RESULT_OK || uri == null || uri.scheme != "content" || backupOwner == 0L) {
             clearPendingBackup()
@@ -320,14 +371,19 @@ internal class ChatBackupActivity : SettingsPageActivity() {
             refresh()
             return
         }
-        val task = if (requestCode == REQUEST_RESTORE) createJob(true) else job ?: run {
+        if (requestCode == REQUEST_RESTORE) {
+            inspectBackup(uri)
+            return
+        }
+        val password = backupPassword ?: return
+        val task = job ?: run {
             clearPendingBackup()
             return
         }
         backupPassword = null
         status = "…"
         listView?.adapter?.update(true)
-        task.start(uri, password, requestCode == REQUEST_RESTORE)
+        task.start(uri, password, false)
         backupOwner = 0L
     }
 

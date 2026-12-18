@@ -15,6 +15,15 @@ internal object ChatBackupFile {
     enum class Kind { CURRENT, DELETED, REVISION }
     data class Row(val kind: Kind, val id: Int, val time: Long, val sender: String, val text: String, val name: String)
 
+    fun needsPassword(stream: InputStream, owner: Long): Boolean {
+        val input = DataInputStream(stream.buffered())
+        input.mark(64)
+        if (ChatBackupCipher.encryptedHeader(input)) return true
+        input.reset()
+        require(input.readUTF() == MAGIC && owner > 0 && input.readLong() == owner)
+        return false
+    }
+
     private fun transfer(source: InputStream, target: OutputStream, length: Long, checkActive: () -> Unit) {
         require(length >= 0)
         if (length == 0L) return

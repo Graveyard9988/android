@@ -23,6 +23,13 @@ internal class ChatBackupCipher private constructor(private val salt: ByteArray,
         val supported: Boolean
             get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
 
+        fun encryptedHeader(input: DataInputStream): Boolean {
+            if (input.readInt() != MAGIC) return false
+            input.readFully(ByteArray(32))
+            require(input.readInt() in 1..BLOCK)
+            return true
+        }
+
         fun prepare(password: CharArray, source: InputStream?): ChatBackupCipher? {
             try {
                 require(password.isEmpty() || supported)
