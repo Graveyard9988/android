@@ -850,8 +850,8 @@
     <string name="InuArchivePassword">Password</string>
     <string name="InuArchiveRepeat">Repeat password</string>
     <string name="InuArchiveRestoreFailed">Restore failed. Check the password, account and file.</string>
-    <string name="InuArchiveBackupInfo">Only restore trusted files for this account. Attachments are excluded. Existing entries are kept. Leave the password empty for unencrypted files. Lost passwords cannot be recovered.</string>
-    <string name="InuArchiveLegacyDevice">Encryption requires Android 8 or later. Backups on this device are unencrypted.</string>
+    <string name="InuArchiveBackupInfo">Encrypted backups require Android 8 or later. If you forget the password, you cannot recover it or restore the backup.\n\nOnly restore trusted files for this account. Attachments are excluded. Existing entries are kept. Leave the password empty for unencrypted files.</string>
+    <string name="InuArchiveLegacyDevice">Backups on this device are unencrypted.</string>
     <string name="InuExportArchiveEmpty">Nothing to export</string>
     <string name="InuFasterDownloads">Faster downloads</string>
     <string name="InuFasterDownloadsSection">Download speed</string>
