@@ -1,5 +1,6 @@
 package desu.inugram.helpers.archive
 
+import android.os.Build
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.InputStream
@@ -19,8 +20,12 @@ internal class ArchiveCipher private constructor(private val salt: ByteArray, pr
         private const val BLOCK = 65536
         private const val TAG = 16
 
+        val supported: Boolean
+            get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+
         fun prepare(password: CharArray, source: InputStream?): ArchiveCipher? {
             try {
+                require(password.isEmpty() || supported)
                 val salt = ByteArray(32)
                 if (source != null) {
                     val header = DataInputStream(source)

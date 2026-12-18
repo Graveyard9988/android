@@ -23,6 +23,7 @@ import desu.inugram.InuHooks
 import desu.inugram.helpers.archive.ArchiveBackup
 import desu.inugram.helpers.archive.ArchiveCache
 import desu.inugram.helpers.archive.ArchiveChatHistory
+import desu.inugram.helpers.archive.ArchiveCipher
 import desu.inugram.helpers.archive.ArchiveStore
 import desu.inugram.helpers.archive.ArchiveStore.DialogSummary
 import desu.inugram.helpers.security.ArchiveExportHelper
@@ -149,7 +150,7 @@ class ArchiveCacheActivity(
         val generation = InuHooks.slotGeneration(currentAccount)
         val title = LocaleController.getString(if (restore) R.string.InuArchiveRestore else R.string.InuArchiveBackup)
         val color = Theme.getColor(Theme.key_dialogTextBlack)
-        val supported = android.os.Build.VERSION.SDK_INT >= 26
+        val supported = ArchiveCipher.supported
         val encrypt = CheckBox(activity).apply {
             text = LocaleController.getString(R.string.InuArchiveEncrypt)
             setTextColor(color)
@@ -191,7 +192,7 @@ class ArchiveCacheActivity(
                 clearPendingBackup()
                 backupOwner = owner
                 backupGeneration = generation
-                backupPassword = if (restore || encrypt.isChecked) {
+                backupPassword = if (supported && (restore || encrypt.isChecked)) {
                     CharArray(password.length()).also { password.text.getChars(0, password.length(), it, 0) }
                 } else CharArray(0)
                 val intent = Intent(if (restore) Intent.ACTION_OPEN_DOCUMENT else Intent.ACTION_CREATE_DOCUMENT).apply {

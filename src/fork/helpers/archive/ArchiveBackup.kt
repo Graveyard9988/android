@@ -42,6 +42,12 @@ internal object ArchiveBackup {
     fun cancel(account: Int) = jobs[account]?.cancel()
 
     fun start(account: Int, owner: Long, generation: Long, uri: Uri, restore: Boolean, password: CharArray) {
+        if (password.isNotEmpty() && !ArchiveCipher.supported) {
+            password.fill('\u0000')
+            android.widget.Toast.makeText(ApplicationLoader.applicationContext,
+                R.string.InuArchiveBackupInfo, android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
         val job = Job(account, owner, generation, uri, restore)
         if (account in jobs || uri.scheme != "content" || !InuHooks.requireSlotReady(account) || !job.valid()) {
             password.fill('\u0000')
