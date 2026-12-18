@@ -3827,6 +3827,11 @@ author = "Codex codex@openai.com"
 date = "2026-12-17T11:54:17+03:30"
 message = "Promote pending PiP video sinks and route HD call audio through the selected device."
 
+[patches."calls/voice-chat-identity.patch"]
+author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
+date = "2026-12-18T15:31:52+03:30"
+message = "Optionally ask which identity to use when joining voice chats."
+
 [patches."media/rename-documents.patch"]
 author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
 date = "2026-12-16T09:57:22+03:30"
@@ -3856,8 +3861,3 @@ message = "Ask before a tapped bot command is sent when enabled."
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-18T12:19:28+02:00"
 message = "Offer a member's messages from the group member menu when enabled."
-
-[patches."calls/voice-chat-identity.patch"]
-author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
-date = "2026-12-18T15:31:52+03:30"
-message = "Optionally ask which identity to use when joining voice chats."
