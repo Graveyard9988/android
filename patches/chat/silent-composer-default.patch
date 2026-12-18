@@ -1,0 +1,98 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+index 0281c1eee4..f8c61c7c99 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+@@ -4585,7 +4585,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+                                         slideText.setEnabled(false);
+                                     }
+                                     delegate.toggleVideoRecordingPause();
+-                                    desu.inugram.helpers.chat.ConfirmSendHelper.confirmRecorded(getContext(), resourcesProvider, currentAccount, dialog_id, payStars -> sendMessageInternal(true, 0, 0, payStars, false));
++                                    desu.inugram.helpers.chat.ConfirmSendHelper.confirmRecorded(getContext(), resourcesProvider, currentAccount, dialog_id, payStars -> sendMessageInternal(!inu_silentByDefault(), 0, 0, payStars, false));
+                                     return true;
+                                 }
+                                 delegate.needStartRecordVideo(1, true, 0, 0, voiceOnce ? 0x7FFFFFFF : 0, effectId, 0);
+@@ -4610,7 +4610,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+                                             slideText.setEnabled(false);
+                                         }
+                                     }
+-                                    desu.inugram.helpers.chat.ConfirmSendHelper.confirmRecorded(getContext(), resourcesProvider, currentAccount, dialog_id, payStars -> sendMessageInternal(true, 0, 0, payStars, false));
++                                    desu.inugram.helpers.chat.ConfirmSendHelper.confirmRecorded(getContext(), resourcesProvider, currentAccount, dialog_id, payStars -> sendMessageInternal(!inu_silentByDefault(), 0, 0, payStars, false));
+                                     return true;
+                                 }
+                                 MediaController.getInstance().stopRecording(isInScheduleMode() ? 3 : 1, true, 0, voiceOnce, 0);
+@@ -4728,7 +4728,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+                                         slideText.setEnabled(false);
+                                     }
+                                     delegate.toggleVideoRecordingPause();
+-                                    desu.inugram.helpers.chat.ConfirmSendHelper.confirmRecorded(getContext(), resourcesProvider, currentAccount, dialog_id, payStars -> sendMessageInternal(true, 0, 0, payStars, false));
++                                    desu.inugram.helpers.chat.ConfirmSendHelper.confirmRecorded(getContext(), resourcesProvider, currentAccount, dialog_id, payStars -> sendMessageInternal(!inu_silentByDefault(), 0, 0, payStars, false));
+                                     return true;
+                                 }
+                                 delegate.needStartRecordVideo(1, true, 0, 0, voiceOnce ? 0x7FFFFFFF : 0, effectId, 0);
+@@ -4749,7 +4749,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+                                     if (slideText != null) {
+                                         slideText.setEnabled(false);
+                                     }
+-                                    desu.inugram.helpers.chat.ConfirmSendHelper.confirmRecorded(getContext(), resourcesProvider, currentAccount, dialog_id, payStars -> sendMessageInternal(true, 0, 0, payStars, false));
++                                    desu.inugram.helpers.chat.ConfirmSendHelper.confirmRecorded(getContext(), resourcesProvider, currentAccount, dialog_id, payStars -> sendMessageInternal(!inu_silentByDefault(), 0, 0, payStars, false));
+                                     return true;
+                                 }
+                                 if (recordingAudioVideo && isInScheduleMode()) {
+@@ -7744,13 +7744,15 @@ public class ChatActivityEnterView extends FrameLayout implements
+                 }
+                 if (sendWithoutSoundButtonValue) {
+                     ActionBarMenuSubItem sendWithoutSoundButton = new ActionBarMenuSubItem(getContext(), !scheduleButtonValue, true, resourcesProvider);
+-                    sendWithoutSoundButton.setTextAndIcon(LocaleController.getString(R.string.SendWithoutSound), R.drawable.input_notify_off);
++                    final boolean withSound = inu_silentByDefault();
++                    sendWithoutSoundButton.setTextAndIcon(LocaleController.getString(withSound ? R.string.InuSendWithSoundOnce : R.string.SendWithoutSound),
++                            withSound ? R.drawable.input_notify_on : R.drawable.input_notify_off);
+                     sendWithoutSoundButton.setMinimumWidth(dp(196));
+                     sendWithoutSoundButton.setOnClickListener(v -> {
+                         if (sendPopupWindow != null && sendPopupWindow.isShowing()) {
+                             sendPopupWindow.dismiss();
+                         }
+-                        sendMessageInternal(false, 0, 0, 0, true);
++                        sendMessageInternal(withSound, 0, 0, 0, true);
+                     });
+                     sendPopupLayout.addView(sendWithoutSoundButton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, DEFAULT_HEIGHT));
+                 }
+@@ -8065,9 +8067,11 @@ public class ChatActivityEnterView extends FrameLayout implements
+         }
+ 
+         if (sendWithoutSoundButtonValue) {
+-            options.add(R.drawable.input_notify_off, getString(R.string.SendWithoutSound), () -> {
++            final boolean withSound = inu_silentByDefault();
++            options.add(withSound ? R.drawable.input_notify_on : R.drawable.input_notify_off,
++                    getString(withSound ? R.string.InuSendWithSoundOnce : R.string.SendWithoutSound), () -> {
+                 sentFromPreview = System.currentTimeMillis();
+-                final boolean shownDialog = sendMessageInternal(false, 0, 0, 0, true);
++                final boolean shownDialog = sendMessageInternal(withSound, 0, 0, 0, true);
+                 if (!containsSendMessage && messageSendPreview != null) {
+                     messageSendPreview.dismiss(!shownDialog);
+                     messageSendPreview = null;
+@@ -8081,7 +8085,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+         if (containsSendMessage && audioToSend == null && desu.inugram.helpers.chat.MergeMessagesHelper.canSendAsNew(currentAccount, dialog_id, parentFragment != null ? parentFragment.getTopicId() : 0)) {
+             options.add(R.drawable.msg_send, getString(R.string.InuSendAsNewMessage), () -> {
+                 sentFromPreview = System.currentTimeMillis();
+-                desu.inugram.helpers.chat.MergeMessagesHelper.sendAsNew(() -> dismissSendPreviewSent = !sendMessageInternal(true, 0, 0, 0, true));
++                desu.inugram.helpers.chat.MergeMessagesHelper.sendAsNew(() -> dismissSendPreviewSent = !sendMessageInternal(!inu_silentByDefault(), 0, 0, 0, true));
+                 AndroidUtilities.cancelRunOnUIThread(dismissSendPreview);
+                 AndroidUtilities.runOnUIThread(dismissSendPreview, 500);
+             });
+@@ -12249,10 +12253,15 @@ public class ChatActivityEnterView extends FrameLayout implements
+             }, resourcesProvider);
+             return true;
+         } else {
+-            return sendMessageInternal(true, 0, 0, 0, true);
++            return sendMessageInternal(!inu_silentByDefault(), 0, 0, 0, true);
+         }
+     }
+ 
++    private boolean inu_silentByDefault() {
++        return desu.inugram.InuConfig.SILENT_COMPOSER_DEFAULT.getValue() && parentFragment != null
++                && !DialogObject.isEncryptedDialog(dialog_id) && !ChatObject.isChannelAndNotMegaGroup(parentFragment.getCurrentChat());
++    }
++
+     protected boolean sendMessageInternal(boolean notify, int scheduleDate, int scheduleRepeatPeriod, long payStars, boolean allowConfirm) {
+         final boolean allowConfirmFinal = allowConfirm && !animatorEphemeralMessageVisibility.getValue();
+         final boolean alreadyTranslated = inu_aiTranslated;

@@ -3856,3 +3856,8 @@ message = "Ask before a tapped bot command is sent when enabled."
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-18T12:19:28+02:00"
 message = "Offer a member's messages from the group member menu when enabled."
+
+[patches."chat/silent-composer-default.patch"]
+author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
+date = "2026-12-18T15:32:36+03:30"
+message = "Optionally send chat composer messages silently and offer a one-time sound override."

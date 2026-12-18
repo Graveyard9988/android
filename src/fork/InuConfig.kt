@@ -487,6 +487,7 @@ object InuConfig {
     @JvmField val HIDE_BOT_SLASH_BOTS = flag("hide_bot_slash_bots")
     @JvmField val HIDE_BOT_WEBVIEW_INPUT = flag("hide_bot_webview_input")
     @JvmField val HIDE_SEND_AS_PICKER = flag("hide_send_as_picker")
+    @JvmField val SILENT_COMPOSER_DEFAULT = flag("silent_composer_default")
     @JvmField val SEND_TO_DISCUSS_WITHOUT_JOIN = flag("send_to_discuss_without_join")
     val TYPING_SPOOF_CHATS = strSetFlag("typing_spoof_chats", exportable = false)
     @JvmField val CHAT_SNOWFLAKES = flag("chat_snowflakes")
