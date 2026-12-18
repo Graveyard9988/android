@@ -24,7 +24,7 @@ object AiModelsHelper {
                 do {
                     val page = if (token.isEmpty()) "" else "&pageToken=" + URLEncoder.encode(token, "UTF-8")
                     val url = "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200$page"
-                    val (code, resp) = Http.request(url, headers = headers, connectTimeout = 15_000, readTimeout = 15_000, maxChars = 4_000_000)
+                    val (code, resp) = Http.request(url, headers = headers, connectTimeout = 15_000, readTimeout = 15_000)
                     if (code !in 200..299) throw IOException("Gemini models API error ($code)")
                     val data = JSONObject(resp)
                     val models = data.getJSONArray("models")
@@ -54,7 +54,7 @@ object AiModelsHelper {
                 val normalized = baseUrl.trim().trimEnd('/').removeSuffix("/chat/completions")
                 val url = if (normalized.endsWith("/models")) normalized else "$normalized/models"
                 requireSecureEndpoint(url)
-                val (code, resp) = Http.request(url, headers = bearer(apiKey), connectTimeout = 15_000, readTimeout = 15_000, maxChars = 4_000_000)
+                val (code, resp) = Http.request(url, headers = bearer(apiKey), connectTimeout = 15_000, readTimeout = 15_000)
                 if (code !in 200..299) {
                     val msg = try { JSONObject(resp).getJSONObject("error").optString("message", resp) } catch (_: Exception) { resp }
                     throw IOException("Models API error ($code): ${msg.take(300)}")
@@ -116,7 +116,7 @@ object AiModelsHelper {
         val url = "$base/models"
         requireSecureEndpoint(url)
         return runCatching {
-            val (code, resp) = Http.request(url, headers = bearer(apiKey), connectTimeout = 8_000, readTimeout = 8_000, maxChars = 4_000_000)
+            val (code, resp) = Http.request(url, headers = bearer(apiKey), connectTimeout = 8_000, readTimeout = 8_000)
             code in 200..299 && JSONObject(resp).let { it.optJSONArray("data") != null || it.optJSONArray("models") != null }
         }.getOrDefault(false)
     }

@@ -22,7 +22,6 @@ import org.telegram.ui.Components.BulletinFactory
 import java.io.IOException
 import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.atomic.AtomicBoolean
 
 object AiComposeHelper {
 
@@ -135,8 +134,21 @@ object AiComposeHelper {
         temperature: Float = InuConfig.AI_TEMPERATURE.value,
         onResult: (result: String?, error: String?) -> Unit,
     ) {
+        requestInternal(endpoint, systemPrompt, userText, answerOnly, temperature, null, onResult)
+    }
+
+    private fun requestInternal(
+        endpoint: AiEndpoint,
+        systemPrompt: String,
+        userText: String,
+        answerOnly: Boolean,
+        temperature: Float,
+        cancellation: Http.Cancellation?,
+        onResult: (String?, String?) -> Unit,
+    ) {
         val prompt = withRole(systemPrompt)
         AiProtocol.worker.execute {
+            if (cancellation?.cancelled == true) return@execute
             var result: String? = null
             var error: String? = null
             try {
@@ -158,7 +170,7 @@ object AiComposeHelper {
                 if (endpoint.apiKey.isNotBlank()) headers["Authorization"] = "Bearer ${endpoint.apiKey}"
                 val (code, resp) = Http.request(
                     endpoint.url, "POST", headers, body.toByteArray(Charsets.UTF_8),
-                    connectTimeout = 20_000, readTimeout = 60_000, maxChars = 2_000_000,
+                    connectTimeout = 20_000, readTimeout = 60_000, cancellation = cancellation,
                 )
                 if (code !in 200..299) throw IOException("HTTP $code: ${resp.take(300)}")
                 result = AiProtocol.answer(resp, answerOnly)
@@ -200,33 +212,29 @@ object AiComposeHelper {
         bulletin.show()
     }
 
-    private class ComposeEntry {
-        val cancelled = AtomicBoolean(false)
-    }
-
     private val HTTP_STATUS = Regex("HTTP (\\d{3})")
 
-    private val composeRequests = ConcurrentHashMap<Long, ComposeEntry>()
+    private val composeRequests = ConcurrentHashMap<Long, Http.Cancellation>()
 
     /** answers the stock AI editor request with the user's own endpoint, false lets Telegram handle it */
     @JvmStatic
     fun maybeCompose(account: Int, token: Int, tlRequest: TLObject, onComplete: RequestDelegate?, onCompleteTimestamp: RequestDelegateTimestamp?): Boolean {
         if (tlRequest !is TLRPC.TL_messages_composeMessageWithAI) return false
         val endpoint = activeEndpoint() ?: return false
-        val entry = ComposeEntry()
+        val entry = Http.Cancellation()
         val key = (account.toLong() shl 32) or (token.toLong() and 0xffffffffL)
         composeRequests[key] = entry
 
         fun respond(response: TLRPC.TL_composedMessageWithAI?, error: TLRPC.TL_error?) {
             Utilities.stageQueue.postRunnable {
-                if (composeRequests.remove(key) !== entry || entry.cancelled.get()) return@postRunnable
+                if (!composeRequests.remove(key, entry) || entry.cancelled) return@postRunnable
                 onComplete?.run(response, error)
                 onCompleteTimestamp?.run(response, error, 0)
             }
         }
 
         fun complete(result: String?, error: String?) {
-            if (entry.cancelled.get() || composeRequests[key] !== entry) return
+            if (entry.cancelled || composeRequests[key] !== entry) return
             if (result.isNullOrBlank()) {
                 val err = error.orEmpty()
                 val status = HTTP_STATUS.find(err)?.groupValues?.get(1)
@@ -246,7 +254,7 @@ object AiComposeHelper {
             }
         }
         AndroidUtilities.runOnUIThread {
-            if (entry.cancelled.get() || composeRequests[key] !== entry) return@runOnUIThread
+            if (entry.cancelled || composeRequests[key] !== entry) return@runOnUIThread
             val prompt = composePrompt(account, tlRequest)
             if (prompt.isBlank()) {
                 respond(null, TLRPC.TL_error().apply {
@@ -254,7 +262,10 @@ object AiComposeHelper {
                     text = LocaleController.getString(R.string.AIEditorStyleNotFound)
                 })
             } else {
-                request(endpoint, prompt, tlRequest.text?.text.orEmpty(), onResult = ::complete)
+                requestInternal(
+                    endpoint, prompt, tlRequest.text?.text.orEmpty(),
+                    InuConfig.AI_ONLY_ANSWER.value, InuConfig.AI_TEMPERATURE.value, entry, ::complete,
+                )
             }
         }
         return true
@@ -265,7 +276,9 @@ object AiComposeHelper {
     fun cancelCompose(account: Int, token: Int): Boolean {
         val key = (account.toLong() shl 32) or (token.toLong() and 0xffffffffL)
         val entry = composeRequests.remove(key) ?: return false
-        entry.cancelled.set(true)
+        entry.cancel { conn ->
+            Utilities.externalNetworkQueue.postRunnable { runCatching { conn.disconnect() } }
+        }
         return true
     }
 
