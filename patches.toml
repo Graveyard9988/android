@@ -3831,3 +3831,8 @@ message = "Promote pending PiP video sinks and route HD call audio through the s
 author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
 date = "2026-12-16T09:57:22+03:30"
 message = "Allow custom names for outgoing documents."
+
+[patches."privacy/link-mismatch.patch"]
+author = "Codex codex@localhost"
+date = "2026-12-16T16:54:04+03:30"
+message = "Check the visible message link against its destination before opening it."
