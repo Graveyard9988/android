@@ -1146,6 +1146,8 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E569 | link-mismatch | active | check chat links before opening | |
 ||||||| d360af3e9
 | E570 | paste-photo-in-edit | active | guard clipboard photo edits against a changed target | |
+||||||| d360af3e9
+| E571 | remote-secret-delete | active | distinguish remote secret chat deletion from normal timer expiry | |
 | E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
 | E539 | sender-avatar-preview | active | draw a small sender avatar before the last message preview in group chat rows | |
 | E540 | closed-screen-leaks | active | release closed chats, dialog lists and profiles held by listeners, the photo viewer, navigation and thumbnail or link caches | |

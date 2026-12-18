@@ -3841,3 +3841,8 @@ message = "Check the visible message link against its destination before opening
 author = "Codex codex@localhost"
 date = "2026-12-16T22:36:18+03:30"
 message = "Bind pasted photos to the active edit when enabled."
+
+[patches."archive/remote-secret-delete.patch"]
+author = "Codex codex@localhost"
+date = "2026-12-16T21:35:58+03:30"
+message = "Identify remote secret chat deletion separately from local expiry."
