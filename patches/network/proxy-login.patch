@@ -1,0 +1,125 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
+index 72b149417b..1657674802 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
+@@ -551,12 +551,14 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+             }
+         }
+         getNotificationCenter().removeObserver(this, NotificationCenter.didUpdateConnectionState);
++        NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.proxySettingsChanged);
+         getNotificationCenter().removeObserver(this, NotificationCenter.newSuggestionsAvailable);
+     }
+ 
+     @Override
+     public boolean onFragmentCreate() {
+         getNotificationCenter().addWeakObserver(this, NotificationCenter.didUpdateConnectionState);
++        NotificationCenter.getGlobalInstance().addWeakObserver(this, NotificationCenter.proxySettingsChanged);
+         getNotificationCenter().addWeakObserver(this, NotificationCenter.newSuggestionsAvailable);
+         return super.onFragmentCreate();
+     }
+@@ -802,10 +804,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+         proxyButtonView = new ImageView(context);
+         proxyButtonView.setImageDrawable(proxyDrawable = new ProxyDrawable(context));
+         proxyButtonView.setOnClickListener(v -> presentFragment(new ProxyListActivity()));
+-        proxyButtonView.setAlpha(0f);
+-        proxyButtonView.setVisibility(View.GONE);
+         sizeNotifierFrameLayout.addView(proxyButtonView, LayoutHelper.createFrame(32, 32, Gravity.RIGHT | Gravity.TOP, 16, 16, 56, 16));
+-        updateProxyButton(false, true);
++        updateProxyButton(false);
+ 
+         menuButton = LoginHelper.addMenuButton(sizeNotifierFrameLayout, this, currentAccount, () -> activityMode == MODE_LOGIN && currentViewNum == VIEW_PHONE_INPUT);
+ 
+@@ -959,6 +959,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+     @Override
+     public void onResume() {
+         super.onResume();
++        updateProxyButton(false);
+         if (newAccount) {
+             ConnectionsManager.getInstance(currentAccount).setAppPaused(false, false);
+         }
+@@ -9121,76 +9122,23 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+         return ColorUtils.calculateLuminance(color) > 0.7f;
+     }
+ 
+-    private int currentConnectionState;
+-
+-    private void updateProxyButton(boolean animated, boolean force) {
++    private void updateProxyButton(boolean animated) {
+         if (proxyDrawable == null) {
+             return;
+         }
+-        int state = getConnectionsManager().getConnectionState();
+-        if (currentConnectionState == state && !force) {
+-            return;
+-        }
+-        currentConnectionState = state;
+         SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE);
+-        String proxyAddress = preferences.getString("proxy_ip", "");
+-        final boolean proxyEnabled = preferences.getBoolean("proxy_enabled", false) && !TextUtils.isEmpty(proxyAddress);
+-        final boolean connected = currentConnectionState == ConnectionsManager.ConnectionStateConnected || currentConnectionState == ConnectionsManager.ConnectionStateUpdating;
+-        final boolean connecting = currentConnectionState == ConnectionsManager.ConnectionStateConnecting || currentConnectionState == ConnectionsManager.ConnectionStateWaitingForNetwork || currentConnectionState == ConnectionsManager.ConnectionStateConnectingToProxy;
+-        if (proxyEnabled) {
+-            proxyDrawable.setConnected(true, connected, animated);
+-            showProxyButton(true, animated);
+-        } else if (getMessagesController().blockedCountry && !SharedConfig.proxyList.isEmpty() || connecting) {
+-            proxyDrawable.setConnected(true, connected, animated);
+-            showProxyButtonDelayed();
+-        } else {
+-            showProxyButton(false, animated);
+-        }
+-    }
+-    
+-    private boolean proxyButtonVisible;
+-    private Runnable showProxyButtonDelayed;
+-    private void showProxyButtonDelayed() {
+-        if (proxyButtonVisible) {
+-            return;
+-        }
+-        if (showProxyButtonDelayed != null) {
+-            AndroidUtilities.cancelRunOnUIThread(showProxyButtonDelayed);
+-        }
+-        proxyButtonVisible = true;
+-        AndroidUtilities.runOnUIThread(showProxyButtonDelayed = () -> {
+-            proxyButtonVisible = false;
+-            showProxyButton(true, true);
+-        }, 5000);
+-    }
+-
+-    private void showProxyButton(boolean show, boolean animated) {
+-        if (show == proxyButtonVisible) {
+-            return;
+-        }
+-        if (showProxyButtonDelayed != null) {
+-            AndroidUtilities.cancelRunOnUIThread(showProxyButtonDelayed);
+-            showProxyButtonDelayed = null;
+-        }
+-        proxyButtonVisible = show;
+-        proxyButtonView.clearAnimation();
+-        if (animated) {
+-            proxyButtonView.setVisibility(View.VISIBLE);
+-            proxyButtonView.animate().alpha(show ? 1 : 0).withEndAction(() -> {
+-                if (!show) {
+-                    proxyButtonView.setVisibility(View.GONE);
+-                }
+-            }).start();
+-        } else {
+-            proxyButtonView.setVisibility(show ? View.VISIBLE : View.GONE);
+-            proxyButtonView.setAlpha(show ? 1f : 0f);
+-        }
++        boolean enabled = preferences.getBoolean("proxy_enabled", false)
++                && !desu.inugram.helpers.proxy.ProxyVpn.bypassed()
++                && org.telegram.utils.proxy.ProxySettings.fromSharedPreferences(preferences).isValid();
++        int state = getConnectionsManager().getConnectionState();
++        boolean connected = state == ConnectionsManager.ConnectionStateConnected || state == ConnectionsManager.ConnectionStateUpdating;
++        proxyDrawable.setConnected(enabled, enabled && connected, enabled && animated);
+     }
+ 
+     @Override
+     public void didReceivedNotification(int id, int account, Object... args) {
+-        if (id == NotificationCenter.didUpdateConnectionState) {
+-            updateProxyButton(true, false);
++        if (id == NotificationCenter.didUpdateConnectionState || id == NotificationCenter.proxySettingsChanged) {
++            updateProxyButton(true);
+         } else if (id == NotificationCenter.newSuggestionsAvailable) {
+             if (emailChangeIsSuggestion && !getMessagesController().hasSetupEmailSuggestion()) {
+                 finishFragment();

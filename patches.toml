@@ -3896,3 +3896,8 @@ message = "Pause proxy connections and rotation while the default network uses a
 author = "Codex codex@openai.com"
 date = "2026-12-17T11:52:16+03:30"
 message = "Keep proxy edits, rotation and subscription ownership consistent across network changes."
+
+[patches."network/proxy-login.patch"]
+author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
+date = "2026-12-18T15:45:00+03:30"
+message = "Keep the login proxy button visible and reflect proxy settings and VPN pauses."
