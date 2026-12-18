@@ -564,11 +564,13 @@ object GhostHelper {
         return localReadBypass.get() != (account to dialogId) && !InuConfig.GHOST_MARK_READ_LOCALLY.value && shouldSuppress(dialogId, SuppressKind.READ)
     }
 
+    @JvmStatic
+    fun forcesSilentSend(account: Int, dialogId: Long): Boolean =
+        InuConfig.GHOST_SILENT_SEND.value != InuConfig.GhostSilentModeItem.OFF &&
+            (if (dialogId != 0L) isGhostActiveForDialog(account, dialogId) else isGhostActive())
+
     private fun applySilent(account: Int, request: TLObject, dialogId: Long) {
-        val mode = InuConfig.GHOST_SILENT_SEND.value
-        if (mode == InuConfig.GhostSilentModeItem.OFF) return
-        // entiny: the retired "always" value counts as ghost-only; holding send already offers a one-off silent send
-        if (!(if (dialogId != 0L) isGhostActiveForDialog(account, dialogId) else isGhostActive())) return
+        if (!forcesSilentSend(account, dialogId)) return
         when (request) {
             is TLRPC.TL_messages_sendMessage -> request.silent = true
             is TLRPC.TL_messages_sendMedia -> request.silent = true

@@ -108,7 +108,6 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE234 | confirm bot commands | active | optionally ask before a tapped bot command is sent, from a message or the bot menu | |
 | FE235 | skip deleted bot messages | active | optionally drop deleted bot messages from chats while still saving them to the deleted messages archive | |
 | FE236 | member messages | active | optionally open a member's messages in a group from the long-press menu in the member list | |
-| FE241 | silent composer default | active | optionally send chat composer messages silently and offer a one-time sound override |  |
 | FE046 | **voice transcription** | active | voice transcription via Groq Whisper, Gemini Flash, OpenAI Whisper or GPT transcription models, Cloudflare AI or a custom endpoint |
 | FE047 | insecure endpoints opt-in | active | plain-http providers (e.g. ollama on your lan) work behind an explicit toggle. secure by default |
 
@@ -205,6 +204,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE122 | lingo and transmart translate providers | removed | narrow language lists covered by other providers (2026-09-19) |
 | FE184 | calculator in messages | active | a message or caption like `=2+2*3` is sent as `2+2*3 = 8`, counted on the device; anything that is not a calculation goes as typed. off by default - *idea from [tele](https://github.com/gettele/android)* |
 | FE186 | merge my messages | active | text typed within 2 minutes of your own last message is added to it by editing, so others get one bubble; the send menu can send it separately. not in channels, bots, secret chats, replies or paid chats. off by default - *ported from [tele](https://github.com/gettele/android)* |
+| FE241 | silent composer default | active | optionally send chat composer messages silently and offer a one-time sound override |  |
 | FE187 | save messages as a picture | active | select up to 50 messages and turn them into a picture over the chat wallpaper, then share it or save it to the gallery; album photos become separate bubbles. off by default - *idea from [tele](https://github.com/gettele/android)* |
 | FE189 | reply by swiping either way | active | swiping a message right replies too, instead of going back; off by default |
 | FE208 | advanced in-chat search | active | regex toggle with a per-message time limit, case-sensitive toggle, operators `from:` `type:` `ext:` `after:` `before:`, "exact phrases" and `-exclusions`, matching inside hidden link targets and document file names, and three new filter items (links, stickers, forwarded) - *tracks [HushTelegram#139](https://github.com/SysAdminDoc/HushTelegram/issues/139)* |
@@ -1151,8 +1151,8 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E570 | paste-photo-in-edit | active | guard clipboard photo edits against a changed target | |
 | E571 | remote-secret-delete | active | distinguish remote secret chat deletion from normal timer expiry | |
 | E572 | confirm-bot-commands | active | confirm tapped bot commands before sending |  |
-| E573 | member-messages | active | search a member's messages from the member menu |  |
 | E579 | silent-composer-default | active | optionally send chat composer messages silently and offer a one-time sound override |  |
+| E573 | member-messages | active | search a member's messages from the member menu |  |
 | E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
 | E539 | sender-avatar-preview | active | draw a small sender avatar before the last message preview in group chat rows | |
 | E540 | closed-screen-leaks | active | release closed chats, dialog lists and profiles held by listeners, the photo viewer, navigation and thumbnail or link caches | |
