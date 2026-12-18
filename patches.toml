@@ -3846,3 +3846,8 @@ message = "Bind pasted photos to the active edit when enabled."
 author = "Codex codex@localhost"
 date = "2026-12-16T21:35:58+03:30"
 message = "Identify remote secret chat deletion separately from local expiry."
+
+[patches."chat/confirm-bot-commands.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-18T12:17:33+02:00"
+message = "Ask before a tapped bot command is sent when enabled."

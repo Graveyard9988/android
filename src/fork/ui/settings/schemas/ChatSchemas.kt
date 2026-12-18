@@ -111,6 +111,7 @@ internal object ChatSchemas {
                 R.string.InuHideBotSlashBots to InuConfig.HIDE_BOT_SLASH_BOTS,
             )
             toggle(InuConfig.HIDE_BOT_WEBVIEW_INPUT, R.string.InuHideBotWebViewInput)
+            toggle(InuConfig.CONFIRM_BOT_COMMANDS, R.string.InuConfirmBotCommands)
         }
     }
 

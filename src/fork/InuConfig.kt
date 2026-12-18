@@ -482,6 +482,7 @@ object InuConfig {
     @JvmField val HIDE_BOTTOM_BAR_REPLIES = flag("hide_bottom_bar_replies")
     @JvmField val HIDE_BOTTOM_BAR_PINNED = flag("hide_bottom_bar_pinned")
     @JvmField val HIDE_BOT_SLASH_GROUPS = flag("hide_bot_slash_groups")
+    @JvmField val CONFIRM_BOT_COMMANDS = flag("confirm_bot_commands")
     @JvmField val HIDE_BOT_SLASH_BOTS = flag("hide_bot_slash_bots")
     @JvmField val HIDE_BOT_WEBVIEW_INPUT = flag("hide_bot_webview_input")
     @JvmField val HIDE_SEND_AS_PICKER = flag("hide_send_as_picker")

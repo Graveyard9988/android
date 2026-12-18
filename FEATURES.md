@@ -105,6 +105,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE227 | translation providers | active | connect LibreTranslate or Google Cloud, select Google fallback services, test a provider and use a saved AI profile with a translation style |
 | FE232 | previous contact photos | active | optionally keep up to ten local photos per contact at thumbnail, medium or best cached quality in the change log when Save user info is enabled |
 | FE233 | filter from selected text | active | with message filters on, add exactly the selected text to a new or existing rule from the text selection menu | |
+| FE234 | confirm bot commands | active | optionally ask before a tapped bot command is sent, from a message or the bot menu | |
 | FE046 | **voice transcription** | active | voice transcription via Groq Whisper, Gemini Flash, OpenAI Whisper or GPT transcription models, Cloudflare AI or a custom endpoint |
 | FE047 | insecure endpoints opt-in | active | plain-http providers (e.g. ollama on your lan) work behind an explicit toggle. secure by default |
 
@@ -1150,6 +1151,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E570 | paste-photo-in-edit | active | guard clipboard photo edits against a changed target | |
 ||||||| d360af3e9
 | E571 | remote-secret-delete | active | distinguish remote secret chat deletion from normal timer expiry | |
+| E572 | confirm-bot-commands | active | confirm tapped bot commands before sending |  |
 | E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
 | E539 | sender-avatar-preview | active | draw a small sender avatar before the last message preview in group chat rows | |
 | E540 | closed-screen-leaks | active | release closed chats, dialog lists and profiles held by listeners, the photo viewer, navigation and thumbnail or link caches | |
