@@ -29,7 +29,7 @@ internal object ChatBackupFile {
         }
     }
 
-    class Writer(private val out: DataOutputStream, private val checkActive: () -> Unit) {
+    class Writer(private val out: DataOutputStream, private val checkActive: () -> Unit, val estimate: ChatBackupSpace?) {
         fun chat(id: Long, title: String) {
             require(id != 0L)
             out.writeByte(1)
@@ -37,7 +37,7 @@ internal object ChatBackupFile {
             out.writeUTF(title.take(512))
         }
 
-        fun row(value: Row, file: File?) {
+        fun row(value: Row, file: File?, download: Long = 0) {
             checkActive()
             out.writeByte(2 + value.kind.ordinal)
             out.writeInt(value.id)
@@ -50,7 +50,8 @@ internal object ChatBackupFile {
             out.writeUTF(value.name.take(255))
             val size = file?.length() ?: 0L
             out.writeLong(size)
-            if (file != null) file.inputStream().use { transfer(it, out, size, checkActive) }
+            if (estimate != null) estimate.attachment(if (file == null) download else size, file == null)
+            else if (file != null) file.inputStream().use { transfer(it, out, size, checkActive) }
         }
     }
 
@@ -61,7 +62,7 @@ internal object ChatBackupFile {
             require(owner > 0)
             it.writeUTF(MAGIC)
             it.writeLong(owner)
-            Writer(it, checkActive).produce()
+            Writer(it, checkActive, stream as? ChatBackupSpace).produce()
             it.writeByte(0)
             sink.on(false)
             it.write(hash.digest())

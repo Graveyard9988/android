@@ -26,7 +26,7 @@ import org.telegram.ui.ActionBar.BaseFragment
 internal class ChatBackupJob(
     private val host: BaseFragment, private val account: Int, private val owner: Long, private val generation: Long,
     private val chats: List<Long>, private val options: ExportOptions,
-    private val progress: (String) -> Unit, private val finish: (Boolean, Int) -> Unit,
+    private val progress: (String) -> Unit, private val finish: (Boolean, Int, ChatBackupSpace.Shortage?) -> Unit,
 ) {
     @Volatile var canceled = false
         private set
@@ -54,6 +54,46 @@ internal class ChatBackupJob(
             UserConfig.getInstance(account).clientUserId == owner && owner > 0)
     }
 
+    private val cache get() = ApplicationLoader.applicationContext.cacheDir
+    private val estimateSize = ChatBackupSpace()
+    @Volatile var checking = false
+        private set
+
+    private fun checkSpace(encrypted: Boolean) {
+        estimateSize.verify(encrypted, cache.usableSpace)
+    }
+
+    fun preflight(encrypted: Boolean, done: (Throwable?) -> Unit) {
+        checking = true
+        thread(name = "ChatBackupEstimate") {
+            val result = runCatching {
+                active()
+                checkSpace(encrypted)
+                ChatBackupFile.write(estimateSize, owner, ::active) { collect() }
+                checkSpace(encrypted)
+            }
+            AndroidUtilities.runOnUIThread {
+                checking = false
+                done(result.exceptionOrNull())
+            }
+        }
+    }
+
+    private fun ChatBackupFile.Writer.collect() {
+        count = 0
+        index = 0
+        for (id in chats) {
+            active()
+            require(!DialogObject.isEncryptedDialog(id))
+            index++
+            report()
+            chat(id, ExportPeers.dialogTitle(controller, id))
+            history(id)
+            archive(id)
+        }
+        active()
+    }
+
     fun start(uri: Uri, password: CharArray, restore: Boolean) {
         thread(name = "ChatBackup") {
             val result = runCatching {
@@ -75,23 +115,15 @@ internal class ChatBackupJob(
                     }
                 } else {
                     require(chats.isNotEmpty())
-                    val staged = File.createTempFile("chat-backup-", ".part", ApplicationLoader.applicationContext.cacheDir)
+                    checkSpace(password.isNotEmpty())
+                    val staged = File.createTempFile("chat-backup-", ".part", cache)
                     try {
                         val cipher = ChatBackupCipher.prepare(password, null)
                         try {
                             active()
                             staged.outputStream().use { raw ->
                                 ChatBackupFile.write(cipher?.output(raw) ?: raw, owner, ::active) {
-                                    for (id in chats) {
-                                        active()
-                                        require(!DialogObject.isEncryptedDialog(id))
-                                        index++
-                                        report()
-                                        chat(id, ExportPeers.dialogTitle(controller, id))
-                                        history(id)
-                                        archive(id)
-                                    }
-                                    active()
+                                    collect()
                                 }
                             }
                         } finally {
@@ -109,7 +141,7 @@ internal class ChatBackupJob(
                 }
             }
             password.fill('\u0000')
-            AndroidUtilities.runOnUIThread { finish(result.isSuccess, missing) }
+            AndroidUtilities.runOnUIThread { finish(result.isSuccess, missing, result.exceptionOrNull() as? ChatBackupSpace.Shortage) }
         }
     }
 
@@ -172,12 +204,15 @@ internal class ChatBackupJob(
             if (batch.isEmpty()) break
             offset = batch.minOf { it.id }
             val rows = batch.filterNot { it is TLRPC.TL_messageEmpty }
-            val media = attachments(id, rows)
+            val media = attachments(id, rows, estimate != null)
             for (message in rows) {
                 val item = media[message.id]
                 val sender = message.from_id?.let { ExportPeers.peerId(it) } ?: if (message.out) owner else id
+                val download = if (estimate != null && item != null && item.file == null) {
+                    ChatExportHelper.mediaSizeBytes(message, item.kind).takeIf { it > 0 } ?: 1024L * 1024
+                } else 0L
                 row(Row(Kind.CURRENT, message.id, message.date.toLong(), sender.toString(), message.message.orEmpty(),
-                    item?.entryName?.substringAfterLast('/').orEmpty()), item?.file)
+                    item?.entryName?.substringAfterLast('/').orEmpty()), item?.file, download)
                 count++
             }
             report()
@@ -186,7 +221,7 @@ internal class ChatBackupJob(
         }
     }
 
-    private fun attachments(id: Long, rows: List<TLRPC.Message>): Map<Int, ExportItem> {
+    private fun attachments(id: Long, rows: List<TLRPC.Message>, estimate: Boolean): Map<Int, ExportItem> {
         if (rows.none { ChatExportHelper.kindOf(it)?.let(options::enabled) == true }) return emptyMap()
         val session = ExportSession(host, account, id)
         session.options = options
@@ -196,7 +231,7 @@ internal class ChatBackupJob(
         AndroidUtilities.runOnUIThread {
             runCatching {
                 active()
-                ChatExportHelper.collectBackupMedia(session) {
+                ChatExportHelper.collectBackupMedia(session, estimate) {
                     items = it
                     latch.countDown()
                 }
@@ -205,7 +240,7 @@ internal class ChatBackupJob(
         try {
             await(latch, media = true)
             val result = checkNotNull(items)
-            missing += result.count { it.file == null }
+            if (!estimate) missing += result.count { it.file == null }
             return result.associateBy { it.message.id }
         } finally {
             AndroidUtilities.runOnUIThread { ChatExportHelper.stopBackupMedia(session) }
@@ -230,7 +265,7 @@ internal class ChatBackupJob(
                         ArchiveMediaHelper.isUsable(it, message) &&
                             (ArchiveMediaHelper.isOwnedCopy(owner, it) || ArchiveMediaHelper.isTelegramMediaFile(it))
                     } else null
-                    if (selected && file == null) missing++
+                    if (estimate == null && selected && file == null) missing++
                     row(Row(kind, entry.originalMessageId, entry.timestamp, entry.fromId.toString(),
                         entry.text, file?.name.orEmpty()), file)
                     count++

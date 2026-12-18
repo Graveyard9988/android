@@ -177,10 +177,18 @@ object ChatExportHelper {
         }
     }
 
-    internal fun collectBackupMedia(session: ExportSession, done: (List<ExportItem>) -> Unit) {
+    internal fun collectBackupMedia(session: ExportSession, estimate: Boolean, done: (List<ExportItem>) -> Unit) {
         val items = buildItems(session)
         if (items.isEmpty()) return done(items)
         attachLocalPaths(session, items) {
+            if (estimate) {
+                Utilities.globalQueue.postRunnable {
+                    val loader = FileLoader.getInstance(session.account)
+                    for (item in items) item.file = findFile(loader, item).getOrNull()
+                    done(items)
+                }
+                return@attachLocalPaths
+            }
             AndroidUtilities.runOnUIThread {
                 if (session.aborted) return@runOnUIThread
                 MediaQueue(session, items) {
@@ -382,7 +390,7 @@ object ChatExportHelper {
         return null
     }
 
-    private fun mediaSizeBytes(m: TLRPC.Message, kind: ExportMediaKind): Long {
+    internal fun mediaSizeBytes(m: TLRPC.Message, kind: ExportMediaKind): Long {
         val media = m.media ?: return 0L
         return when (kind) {
             ExportMediaKind.PHOTO -> largestPhotoSize(media.photo)?.size?.toLong() ?: 0L

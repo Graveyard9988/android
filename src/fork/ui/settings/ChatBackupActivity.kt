@@ -15,6 +15,7 @@ import android.widget.Toast
 import desu.inugram.InuHooks
 import desu.inugram.helpers.archive.ChatBackupCipher
 import desu.inugram.helpers.archive.ChatBackupJob
+import desu.inugram.helpers.archive.ChatBackupSpace
 import desu.inugram.helpers.archive.ChatLibrary
 import desu.inugram.helpers.chat.export.ExportMediaKind
 import desu.inugram.helpers.chat.export.ExportOptions
@@ -63,7 +64,10 @@ internal class ChatBackupActivity : SettingsPageActivity() {
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         if (job != null) {
             if (job?.publishing == true) items.add(UItem.asHeader(getString(R.string.InuChatExportPacking)))
-            else items.add(UItem.asButton(4, R.drawable.msg_delete, getString(R.string.Cancel), status))
+            else {
+                if (job?.checking == true) items.add(UItem.asHeader(getString(R.string.InuBackupChecking)))
+                items.add(UItem.asButton(4, R.drawable.msg_delete, getString(R.string.Cancel), status))
+            }
             return
         }
         items.add(UItem.asButton(1, R.drawable.msg2_chats_add, getString(R.string.InuArchiveScopeAdd), chats.size.toString()))
@@ -114,7 +118,15 @@ internal class ChatBackupActivity : SettingsPageActivity() {
         listView?.adapter?.update(true)
     }
 
-    private fun runBackup(uri: android.net.Uri, restore: Boolean, password: CharArray) {
+    private fun warnSpace(error: ChatBackupSpace.Shortage) {
+        val ctx = parentActivity ?: return
+        val message = LocaleController.formatString(R.string.InuBackupShortage,
+            AndroidUtilities.formatFileSize(error.needed), AndroidUtilities.formatFileSize(error.available))
+        showDialog(AlertDialog.Builder(ctx).setTitle(getString(R.string.InuChatBackups))
+            .setMessage(message).setPositiveButton(getString(R.string.OK), null).create())
+    }
+
+    private fun createJob(restore: Boolean): ChatBackupJob {
         val options = ExportOptions().apply {
             photo = ExportMediaKind.PHOTO in types
             video = ExportMediaKind.VIDEO in types
@@ -129,7 +141,7 @@ internal class ChatBackupActivity : SettingsPageActivity() {
         val task = ChatBackupJob(this, currentAccount, backupOwner, backupGeneration, chats.toList(), options, {
             status = it
             if (!isFinished) listView?.adapter?.update(false)
-        }) { success, missing ->
+        }) { success, missing, shortage ->
             val message = when {
                 success && missing > 0 -> getString(R.string.Done) + " · " + LocaleController.formatString(R.string.InuChatExportSkipped, missing)
                 success -> getString(R.string.Done)
@@ -138,12 +150,46 @@ internal class ChatBackupActivity : SettingsPageActivity() {
                 else -> getString(R.string.InuChatExportFailed)
             }
             job = null
-            Toast.makeText(ApplicationLoader.applicationContext, message, Toast.LENGTH_LONG).show()
+            if (shortage != null && !isFinished) warnSpace(shortage)
+            else Toast.makeText(ApplicationLoader.applicationContext, message, Toast.LENGTH_LONG).show()
             if (!isFinished) refresh()
         }
         job = task
         listView?.adapter?.update(true)
-        task.start(uri, password, restore)
+        return task
+    }
+
+    private fun pickFile(restore: Boolean) {
+        val intent = Intent(if (restore) Intent.ACTION_OPEN_DOCUMENT else Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = if (restore) "*/*" else "application/octet-stream"
+            if (!restore) putExtra(Intent.EXTRA_TITLE, "entiny-chats-${System.currentTimeMillis()}.egchats")
+        }
+        runCatching { startActivityForResult(intent, if (restore) REQUEST_RESTORE else REQUEST_BACKUP) }
+            .onFailure {
+                clearPendingBackup()
+                job = null
+                refresh()
+                BulletinFactory.of(this).createErrorBulletin(getString(R.string.ErrorOccurred)).show()
+            }
+    }
+
+    private fun checkBeforePicker() {
+        val task = createJob(false)
+        task.preflight(backupPassword?.isNotEmpty() == true) { error ->
+            if (isFinished || task !== job) return@preflight
+            if (error == null && !task.canceled && ownerId == userConfig.clientUserId &&
+                InuHooks.isCurrentSlot(currentAccount, backupGeneration)) {
+                pickFile(false)
+            } else {
+                clearPendingBackup()
+                job = null
+                refresh()
+                if (error is ChatBackupSpace.Shortage) warnSpace(error)
+                else if (!task.canceled) Toast.makeText(ApplicationLoader.applicationContext,
+                    R.string.InuChatExportFailed, Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     override fun onFragmentDestroy() {
@@ -209,16 +255,7 @@ internal class ChatBackupActivity : SettingsPageActivity() {
                 backupPassword = if (supported && (restore || encrypt.isChecked)) {
                     CharArray(password.length()).also { password.text.getChars(0, password.length(), it, 0) }
                 } else CharArray(0)
-                val intent = Intent(if (restore) Intent.ACTION_OPEN_DOCUMENT else Intent.ACTION_CREATE_DOCUMENT).apply {
-                    addCategory(Intent.CATEGORY_OPENABLE)
-                    type = if (restore) "*/*" else "application/octet-stream"
-                    if (!restore) putExtra(Intent.EXTRA_TITLE, "entiny-chats-${System.currentTimeMillis()}.egchats")
-                }
-                runCatching { startActivityForResult(intent, if (restore) REQUEST_RESTORE else REQUEST_BACKUP) }
-                    .onFailure {
-                        clearPendingBackup()
-                        BulletinFactory.of(this).createErrorBulletin(LocaleController.getString(R.string.ErrorOccurred)).show()
-                    }
+                if (restore) pickFile(true) else checkBeforePicker()
             }.create()
         showDialog(dialog, android.content.DialogInterface.OnDismissListener {
             password.text.clear()
@@ -263,10 +300,18 @@ internal class ChatBackupActivity : SettingsPageActivity() {
         val uri = data?.data
         if (resultCode != Activity.RESULT_OK || uri == null || uri.scheme != "content" || backupOwner == 0L) {
             clearPendingBackup()
+            job = null
+            refresh()
+            return
+        }
+        val task = if (requestCode == REQUEST_RESTORE) createJob(true) else job ?: run {
+            clearPendingBackup()
             return
         }
         backupPassword = null
-        runBackup(uri, requestCode == REQUEST_RESTORE, password)
+        status = "…"
+        listView?.adapter?.update(true)
+        task.start(uri, password, requestCode == REQUEST_RESTORE)
         backupOwner = 0L
     }
 
