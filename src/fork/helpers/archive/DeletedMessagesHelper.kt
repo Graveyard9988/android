@@ -52,6 +52,7 @@ object DeletedMessagesHelper {
     private fun keepInChat(account: Int, dialogId: Long, message: TLRPC.Message?, userInitiated: Boolean, remoteSecretDelete: Boolean): Boolean {
         if (message == null || !hasValidId(dialogId, message.id) || userInitiated) return false
         if (message.action != null && message.action !is TLRPC.TL_messageActionEmpty) return false
+        if (InuConfig.SKIP_DELETED_BOT_MESSAGES.value && isFromBot(account, dialogId, message)) return false
         val media = message.media
         val secret = DialogObject.isEncryptedDialog(dialogId)
         if ((media?.ttl_seconds ?: 0) != 0 || (secret && message.ttl > 0)) {
@@ -64,6 +65,11 @@ object DeletedMessagesHelper {
             if (!keepTimed) return false
         }
         return shouldArchive(account, dialogId, message)
+    }
+
+    private fun isFromBot(account: Int, dialogId: Long, message: TLRPC.Message): Boolean {
+        val sender = message.from_id?.user_id ?: if (!message.out && DialogObject.isUserDialog(dialogId)) dialogId else 0L
+        return sender > 0 && MessagesController.getInstance(account).getUser(sender)?.bot == true
     }
 
     // entiny: with save-deleted on the row stays in messages_v2; this decision keeps or drops it

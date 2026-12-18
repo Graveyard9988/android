@@ -918,6 +918,7 @@ object InuConfig {
     @JvmField val UNREAD_BADGE_ON_BACK_BUTTON_IOS = flag("unread_badge_on_back_button_ios")
     @JvmField val SAVE_SELF_DESTRUCT_MEDIA = flag("save_self_destruct_media")
     @JvmField val SAVE_SELF_DESTRUCT_TEXT = flag("save_self_destruct_text")
+    @JvmField val SKIP_DELETED_BOT_MESSAGES = flag("skip_deleted_bot_messages")
     @JvmField val SAVE_VIEW_ONCE_MEDIA = flag("save_view_once_media")
     @JvmField val VIEW_ONCE_SHOW_NORMAL = flag("view_once_show_normal")
     @JvmField val ONE_TIME_PEEK = flag("one_time_peek")
