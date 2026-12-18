@@ -197,6 +197,12 @@ object ArchiveCache {
         }
     }
 
+    internal fun afterRestore(account: Int) {
+        resetAccount(account, true)
+        ensureAccountLoaded(account)
+        schedulePrune(account)
+    }
+
     private fun resetAccount(account: Int, deleted: Boolean) {
         synchronized(cacheLock) {
             loadedAccounts.remove(account)

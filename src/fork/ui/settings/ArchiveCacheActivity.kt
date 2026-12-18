@@ -1,6 +1,8 @@
 package desu.inugram.ui.settings
 
+import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.text.TextUtils
 import android.text.format.DateFormat
 import android.view.Gravity
@@ -11,6 +13,8 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import desu.inugram.InuHooks
+import desu.inugram.helpers.archive.ArchiveBackup
 import desu.inugram.helpers.archive.ArchiveCache
 import desu.inugram.helpers.archive.ArchiveChatHistory
 import desu.inugram.helpers.archive.ArchiveStore
@@ -123,12 +127,61 @@ class ArchiveCacheActivity(
             ?: messagesController.getChat(-id)?.title ?: "ID $id"
     }
 
+    private var backupRow: TextView? = null
+    private var backupOwner = 0L
+    private var backupGeneration = -1L
+    private val backupListener: (String?, Boolean) -> Unit = { label, restored ->
+        backupRow?.text = label
+        backupRow?.visibility = if (label == null) View.GONE else View.VISIBLE
+        if (restored && !isFinished) refreshStats()
+    }
+
+    private fun chooseBackup(restore: Boolean) {
+        val activity = parentActivity ?: return
+        if (backupRow?.visibility == View.VISIBLE || !InuHooks.requireSlotReady(currentAccount)) return
+        val owner = userConfig.clientUserId
+        val generation = InuHooks.slotGeneration(currentAccount)
+        val title = LocaleController.getString(if (restore) R.string.InuArchiveRestore else R.string.InuArchiveBackup)
+        showDialog(AlertDialog.Builder(activity)
+            .setTitle(title)
+            .setMessage(LocaleController.getString(R.string.InuArchiveBackupInfo))
+            .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+            .setPositiveButton(title) { _, _ ->
+                backupOwner = owner
+                backupGeneration = generation
+                val intent = Intent(if (restore) Intent.ACTION_OPEN_DOCUMENT else Intent.ACTION_CREATE_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = if (restore) "*/*" else "application/octet-stream"
+                    if (!restore) putExtra(Intent.EXTRA_TITLE, "entiny-archive-${System.currentTimeMillis()}.egarchive")
+                }
+                runCatching { startActivityForResult(intent, if (restore) REQUEST_RESTORE else REQUEST_BACKUP) }
+                    .onFailure { BulletinFactory.of(this).createErrorBulletin(LocaleController.getString(R.string.ErrorOccurred)).show() }
+            }.create())
+    }
+
+    override fun onActivityResultFragment(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode != REQUEST_BACKUP && requestCode != REQUEST_RESTORE) {
+            super.onActivityResultFragment(requestCode, resultCode, data)
+            return
+        }
+        if (resultCode != Activity.RESULT_OK || backupOwner == 0L) return
+        ArchiveBackup.start(currentAccount, backupOwner, backupGeneration, data?.data ?: return, requestCode == REQUEST_RESTORE)
+        backupOwner = 0L
+    }
+
+    override fun onPause() {
+        ArchiveBackup.detach(currentAccount, backupListener)
+        super.onPause()
+    }
+
     override fun onResume() {
         super.onResume()
+        ArchiveBackup.observe(currentAccount, backupListener)
         refreshStats()
     }
 
     override fun onFragmentDestroy() {
+        ArchiveBackup.detach(currentAccount, backupListener)
         refreshGeneration++
         super.onFragmentDestroy()
     }
@@ -142,6 +195,8 @@ class ArchiveCacheActivity(
                 when (id) {
                     -1 -> if (selecting) cancelSelection() else finishFragment()
                     MENU_SEARCH -> presentFragment(DeletedMessageSearchActivity())
+                    MENU_BACKUP -> chooseBackup(false)
+                    MENU_RESTORE -> chooseBackup(true)
                     MENU_EXPORT -> ArchiveExportHelper.export(this@ArchiveCacheActivity)
                     MENU_SELECT_ALL -> selectAll()
                     MENU_CLEAR -> confirmClear()
@@ -155,6 +210,8 @@ class ArchiveCacheActivity(
         other.contentDescription = LocaleController.getString(R.string.AccDescrMoreOptions)
         other.addSubItem(MENU_SELECT_ALL, R.drawable.msg_select, LocaleController.getString(R.string.SelectAll))
         other.addSubItem(MENU_EXPORT, R.drawable.msg_shareout, LocaleController.getString(R.string.InuExportArchive))
+        other.addSubItem(MENU_BACKUP, R.drawable.msg_shareout, LocaleController.getString(R.string.InuArchiveBackup))
+        other.addSubItem(MENU_RESTORE, R.drawable.msg_download, LocaleController.getString(R.string.InuArchiveRestore))
         other.addSubItem(MENU_CLEAR, R.drawable.msg_delete, LocaleController.getString(R.string.Delete)).setColorKeys(Theme.key_text_RedRegular, Theme.key_text_RedRegular)
 
         val root = FrameLayout(context).apply {
@@ -183,6 +240,13 @@ class ArchiveCacheActivity(
         val chipsRow = ChipsRow(context).also { chips = it }
         val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         column.addView(chipsRow, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 52))
+        backupRow = TextView(context).apply {
+            gravity = Gravity.CENTER
+            setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText))
+            visibility = View.GONE
+            setOnClickListener { ArchiveBackup.cancel(currentAccount) }
+            column.addView(this, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48))
+        }
         column.addView(list, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 0, 1f))
         root.addView(column, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT.toFloat()))
         applyTab()
@@ -500,5 +564,9 @@ class ArchiveCacheActivity(
         private const val MENU_CLEAR = 2
         private const val MENU_SEARCH = 3
         private const val MENU_EXPORT = 4
+        private const val MENU_BACKUP = 5
+        private const val MENU_RESTORE = 6
+        private const val REQUEST_BACKUP = 4913
+        private const val REQUEST_RESTORE = 4914
     }
 }
