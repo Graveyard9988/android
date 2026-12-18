@@ -103,7 +103,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE225 | alternate translation | active | try another provider for a message or retry a failed send without changing the default |
 | FE226 | translation glossary | active | keep selected words or substitute preferred terms |
 | FE227 | translation providers | active | connect LibreTranslate or Google Cloud, select Google fallback services, test a provider and use a saved AI profile with a translation style |
-| FE232 | previous contact photos | active | optionally keep up to ten local photos per contact at thumbnail, medium or best cached quality in the change log when Save user info is enabled |
+| FE232 | previous contact photos | active | optionally keep up to ten local photos per contact at thumbnail, medium or high quality in the change log when Save user info is enabled |
 | FE233 | filter from selected text | active | with message filters on, add exactly the selected text to a new or existing rule from the text selection menu | |
 | FE234 | confirm bot commands | active | optionally ask before a tapped bot command is sent, from a message or the bot menu | |
 | FE235 | skip deleted bot messages | active | optionally drop deleted bot messages from chats while still saving them to the deleted messages archive | |
@@ -213,7 +213,6 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE221 | smart long captions | active | type up to 65,536 characters for photos and videos. after delivery, excess text is sent as replies to the corresponding media. off by default |
 | FE222 | chat calendar | active | choose a local calendar for chat dates in Interface, with today’s date shown beside each option. defaults to Telegram dates |
 | FE229 | rename before sending | active | edit outgoing filenames including photos sent as files, without changing local files |
-||||||| d360af3e9
 | FE231 | paste photo in edit | active | optionally bind a pasted photo to the current edit and keep its URI out of the caption |
 | FE199 | phone number country | active | show a flag and localized country under visible profile numbers, or an anonymous label for +888. off by default - *ported from [wwgtr/android](https://github.com/wwgtr/android/commit/dc79146cf0c4a28b034aec5a21a2d95340ebb18d)* |
 | FE220 | call debug upload | active | stop the phone from sending call problem reports and call log files to telegram when its server asks for them after a call, on by default |
@@ -1147,11 +1146,8 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E559 | ghost-account-state | active | isolate temporary read and schedule state by account and wait for successful sends before marking chats read | |
 | E560 | chat-calendar | active | format chat date labels with the selected ICU calendar | |
 | E568 | rename-documents | active | prompt for outgoing document names before upload | |
-||||||| d360af3e9
 | E569 | link-mismatch | active | check chat links before opening | |
-||||||| d360af3e9
 | E570 | paste-photo-in-edit | active | guard clipboard photo edits against a changed target | |
-||||||| d360af3e9
 | E571 | remote-secret-delete | active | distinguish remote secret chat deletion from normal timer expiry | |
 | E572 | confirm-bot-commands | active | confirm tapped bot commands before sending |  |
 | E573 | member-messages | active | search a member's messages from the member menu |  |
