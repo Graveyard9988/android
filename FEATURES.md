@@ -608,6 +608,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E563 | outgoing-routing | active | coordinate translation on send with auto-rewrite and cancel obsolete sends | |
 | E564 | chat-controls | active | open per-chat settings from the translation bar and show the effective service | |
 | E565 | offline-models | merged | enable local language models for offline translation, merged into build-configuration (2026-12-16) | |
+| E566 | paranoia-channels | active | keep chats hidden by paranoia mode out of the Channels search tab |  |
 | E017 | bypass-noforwards | merged | allow forwarding from content-protected chats | into protected content and screenshot patches (2026-08-19, 34e433191) |
 | E018 | abi-toggle | merged | add ABI filter toggle driven by ABI_FILTERS env var | squashed into a bigger patch (2026-08-16, 773f2e065) |
 | E019 | unlock-chat-translation | merged | allow translating whole chats without premium | squashed into a bigger patch (2026-08-17, f08e67d30) |
