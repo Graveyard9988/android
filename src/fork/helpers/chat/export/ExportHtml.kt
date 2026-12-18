@@ -34,14 +34,7 @@ internal object ExportHtml {
     private val exportedFormat = CachedFormat("yyyy-MM-dd HH:mm")
     private val messageTimeFormat = CachedFormat("dd.MM.yyyy HH:mm:ss")
 
-    internal fun build(
-        session: ExportSession,
-        controller: MessagesController,
-        title: String,
-        items: List<ExportItem>,
-    ): String {
-        val byMessage = HashMap<Int, ExportItem>(items.size)
-        for (item in items) byMessage[item.message.id] = item
+    internal fun header(count: Int, title: String): String {
         val sb = StringBuilder()
         sb.append("<!DOCTYPE html><html><head><meta charset=\"utf-8\">")
         sb.append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">")
@@ -71,13 +64,26 @@ internal object ExportHtml {
         val date = Date()
         val exported = exportedFormat.get().format(date)
         sb.append("<div class=\"sub\">")
-            .append(session.collected.size).append(" messages · ")
+            .append(count).append(" messages · ")
             .append(esc(LocaleController.getString(R.string.InuChatExportExported)) ?: "exported")
             .append(" ").append(esc(exported)).append(" · entinyGram</div>")
+        return sb.toString()
+    }
+
+    internal fun writePage(
+        writer: java.io.Writer,
+        controller: MessagesController,
+        messages: List<TLRPC.Message>,
+        items: List<ExportItem>,
+    ) {
+        val byMessage = items.associateBy { it.message.id }
         val timeFmt = messageTimeFormat.get()
-        for (m in session.collected.sortedBy { it.date }) {
+        val date = Date()
+        for (m in messages) {
+            val sb = StringBuilder()
             if (m.action != null || m is TLRPC.TL_messageService) {
                 sb.append("<div class=\"service\">").append(esc(serviceLabel(m))).append("</div>")
+                writer.write(sb.toString())
                 continue
             }
             sb.append("<div class=\"msg").append(if (m.out) " out" else "").append("\" id=\"m")
@@ -102,9 +108,8 @@ internal object ExportHtml {
             }
             byMessage[m.id]?.let { sb.append(mediaHtml(it)) }
             sb.append("</div>")
+            writer.write(sb.toString())
         }
-        sb.append("</div></body></html>")
-        return sb.toString()
     }
 
     private fun mediaHtml(item: ExportItem): String {

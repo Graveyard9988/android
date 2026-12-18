@@ -4,6 +4,7 @@ import android.media.MediaScannerConnection
 import android.os.SystemClock
 import desu.inugram.helpers.chat.export.ChatExportSheet
 import desu.inugram.helpers.chat.export.ExportFiles
+import desu.inugram.helpers.chat.export.ExportHistory
 import desu.inugram.helpers.chat.export.ExportHtml
 import desu.inugram.helpers.chat.export.ExportItem
 import desu.inugram.helpers.chat.export.ExportJson
@@ -14,6 +15,7 @@ import desu.inugram.helpers.chat.export.ExportResultUi
 import desu.inugram.helpers.chat.export.ExportSession
 import desu.inugram.helpers.archive.ArchiveStore
 import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.DispatchQueue2
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.FileLoader
 import org.telegram.messenger.FileLog
@@ -23,7 +25,6 @@ import org.telegram.messenger.MessagesController
 import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
-import org.telegram.messenger.Utilities
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
@@ -58,11 +59,19 @@ object ChatExportHelper {
         NotificationCenter.fileLoadProgressChanged,
     )
 
-    private val active = HashMap<Long, ExportSession>()
+    private val exportQueue by lazy { DispatchQueue2("entinyExport") }
+    private val active = HashMap<Pair<Int, Long>, ExportSession>()
+    private val ExportSession.key get() = account to dialogId
+
+    private fun release(session: ExportSession): Boolean {
+        if (active[session.key] !== session) return false
+        active.remove(session.key)
+        return true
+    }
 
     @JvmStatic
     fun start(fragment: BaseFragment, currentAccount: Int, dialogId: Long) {
-        if (active.containsKey(dialogId)) return
+        if (active.containsKey(currentAccount to dialogId)) return
         val controller = MessagesController.getInstance(currentAccount)
         if (controller.getInputPeer(dialogId) == null) {
             BulletinFactory.of(fragment).createErrorBulletin(
@@ -81,9 +90,11 @@ object ChatExportHelper {
         dialogId: Long,
         options: ExportOptions,
     ) {
+        if (active.containsKey(currentAccount to dialogId)) return
         val session = ExportSession(fragment, currentAccount, dialogId)
+        session.history = ExportHistory(ApplicationLoader.applicationContext.cacheDir)
         session.options = options
-        active[dialogId] = session
+        active[session.key] = session
         val context = fragment.parentActivity
         if (context != null) {
             session.dialog = AlertDialog.Builder(context)
@@ -92,7 +103,8 @@ object ChatExportHelper {
                 .setNegativeButton(LocaleController.getString(R.string.Cancel)) { _, _ ->
                     session.aborted = true
                     cleanupObservers(session)
-                    active.remove(dialogId)
+                    release(session)
+                    discard(session)
                 }
                 .create()
                 .apply {
@@ -118,67 +130,75 @@ object ChatExportHelper {
         ConnectionsManager.getInstance(session.account).sendRequest(req) { response, error ->
             AndroidUtilities.runOnUIThread {
                 if (session.aborted || session.finished) return@runOnUIThread
-                if (error != null || response !is TLRPC.messages_Messages) {
-                    FileLog.e("ChatExportHelper: getHistory failed for ${session.dialogId}: ${error?.text}")
-                    if (session.collected.isEmpty()) {
-                        finishWithError(session, error?.text)
-                    } else if (session.options.html) {
-                        startMediaPhase(session)
-                    } else {
-                        writeAndShareJson(session)
-                    }
+                if (error != null || response !is TLRPC.messages_Messages || response is TLRPC.TL_messages_messagesNotModified) {
+                    finishWithError(session, error?.text)
                     return@runOnUIThread
                 }
                 controller.putUsers(response.users, false)
                 controller.putChats(response.chats, false)
-                var minId = Int.MAX_VALUE
-                for (message in response.messages) {
-                    if (message.id < minId) minId = message.id
-                    if (message is TLRPC.TL_messageEmpty) continue
-                    if (session.seenIds.add(message.id)) session.collected.add(message)
+                val next = response.messages.minOfOrNull { it.id }
+                if (next == null) {
+                    session.dialog?.setMessage(LocaleController.getString(R.string.InuChatExportPacking))
+                    val title = ExportPeers.dialogTitle(controller, session.dialogId)
+                    prepare(session) { writePage(session, controller, title) }
+                    return@runOnUIThread
                 }
-                session.dialog?.setMessage(
-                    LocaleController.formatString(R.string.InuChatExportCollected, session.collected.size)
-                )
-                if (response.messages.isEmpty() || response.messages.size < PAGE_SIZE || minId == session.offsetId) {
-                    if (session.options.html) {
-                        startMediaPhase(session)
-                    } else {
-                        writeAndShareJson(session)
+                // Short pages are possible. Require a strictly older cursor until an empty page.
+                if (next <= 0 || session.offsetId != 0 && next >= session.offsetId) {
+                    finishWithError(session, null)
+                    return@runOnUIThread
+                }
+                session.offsetId = next
+                prepare(session) {
+                    session.history.append(response.messages)
+                    val count = session.history.count
+                    AndroidUtilities.runOnUIThread {
+                        if (!session.aborted) {
+                            session.dialog?.setMessage(LocaleController.formatString(R.string.InuChatExportCollected, count))
+                            AndroidUtilities.runOnUIThread({ fetchPage(session) }, 250)
+                        }
                     }
-                } else {
-                    session.offsetId = minId
-                    AndroidUtilities.runOnUIThread({ fetchPage(session) }, 250)
                 }
             }
         }
     }
 
+    private fun prepare(session: ExportSession, task: () -> Unit) {
+        exportQueue.postRunnable {
+            if (!session.aborted) {
+                try {
+                    task()
+                } catch (e: Exception) {
+                    FileLog.e(e)
+                    AndroidUtilities.runOnUIThread { finishWithError(session, null) }
+                }
+            }
+        }
+    }
+
+    private fun discard(session: ExportSession) {
+        exportQueue.postRunnable {
+            runCatching { session.writer?.close() }
+            runCatching { session.history.close() }
+            session.staging?.deleteRecursively()
+        }
+    }
+
     private fun finishWithError(session: ExportSession, error: String?) {
-        session.finished = true
-        active.remove(session.dialogId)
+        if (!release(session)) return
+        session.aborted = true
+        cleanupObservers(session)
+        discard(session)
         session.dialog?.dismiss()
         val msg = error?.takeIf { it.isNotEmpty() }
             ?: LocaleController.getString(R.string.InuChatExportFailed)
         BulletinFactory.of(session.fragment).createErrorBulletin(msg).show()
     }
 
-    private fun startMediaPhase(session: ExportSession) {
-        Utilities.globalQueue.postRunnable {
-            val items = buildItems(session)
-            attachLocalPaths(session, items) {
-                AndroidUtilities.runOnUIThread {
-                    if (session.aborted || session.finished || active[session.dialogId] !== session) return@runOnUIThread
-                    session.items = items
-                    if (items.isEmpty()) finishMediaPhase(session) else MediaQueue(session, items).start()
-                }
-            }
-        }
-    }
-
     private class MediaQueue(
         private val session: ExportSession,
         private val items: List<ExportItem>,
+        private val complete: () -> Unit,
     ) : NotificationCenter.NotificationCenterDelegate, Runnable {
         private val loader = FileLoader.getInstance(session.account)
         private class Download(val item: ExportItem) {
@@ -237,12 +257,12 @@ object ChatExportHelper {
             val current = loading.toList()
             val checkedAt = SystemClock.elapsedRealtime()
             val start = next
-            Utilities.globalQueue.postRunnable {
+            exportQueue.postRunnable {
                 val found = current.map { findFile(loader, it.item) }
                 val slots = MAX_CONCURRENT_DOWNLOADS - found.count { it.isSuccess && it.getOrNull() == null }
                 val requests = ArrayList<ExportItem>(slots)
                 var end = start
-                // entiny: yield the shared queue regularly even for a fully cached export.
+                // entiny: yield the export queue regularly even for a fully cached export.
                 while (end < items.size && end - start < 128 && requests.size < slots) {
                     val item = items[end++]
                     if (item.overLimit) continue
@@ -273,7 +293,8 @@ object ChatExportHelper {
                     checking = false
                     updateProgress()
                     if (loading.isEmpty() && next == items.size) {
-                        finishMediaPhase(session)
+                        cleanupObservers(session)
+                        complete()
                     } else if (recheck || next < items.size && loading.size < MAX_CONCURRENT_DOWNLOADS) {
                         recheck = false
                         checkFiles()
@@ -290,16 +311,15 @@ object ChatExportHelper {
         }
     }
 
-    private fun buildItems(session: ExportSession): ArrayList<ExportItem> {
-        val usedNames = HashSet<String>()
+    private fun buildItems(session: ExportSession, messages: List<TLRPC.Message>): ArrayList<ExportItem> {
         val items = ArrayList<ExportItem>()
-        var index = 0
-        for (m in session.collected.sortedBy { it.date }) {
+        var index = session.written
+        for (m in messages) {
             index++
             val kind = kindOf(m) ?: continue
             if (!session.options.enabled(kind)) continue
             val size = mediaSizeBytes(m, kind)
-            val item = ExportItem(m, kind, entryName(kind, index, m, usedNames))
+            val item = ExportItem(m, kind, entryName(kind, index, m))
             item.attachName = m.media?.let { media ->
                 if (media.photo != null) largestPhotoSize(media.photo)?.let { FileLoader.getAttachFileName(it) }
                 else media.document?.let { FileLoader.getAttachFileName(it) }
@@ -316,7 +336,7 @@ object ChatExportHelper {
         val own = items.filter { !it.overLimit && it.message.out && it.message.id > 0 }
         if (own.isEmpty()) return ready()
         val storage = MessagesStorage.getInstance(session.account)
-        val queue = Utilities.globalQueue
+        val queue = exportQueue
         val published = AtomicBoolean()
         val publish = Runnable { if (published.compareAndSet(false, true)) ready() }
         queue.postRunnable(publish, 10_000L)
@@ -370,27 +390,20 @@ object ChatExportHelper {
     private fun largestPhotoSize(photo: TLRPC.Photo?): TLRPC.PhotoSize? =
         photo?.sizes?.lastOrNull()
 
-    private fun entryName(kind: ExportMediaKind, index: Int, m: TLRPC.Message, used: HashSet<String>): String {
+    private fun entryName(kind: ExportMediaKind, index: Int, m: TLRPC.Message): String {
         val stamp = entryStampFormat.get()!!
             .apply { timeZone = TimeZone.getDefault() }
             .format(Date(m.date * 1000L))
         val media = m.media
-        val base = when (kind) {
+        return when (kind) {
             ExportMediaKind.PHOTO -> "photos/photo_${index}@$stamp.jpg"
             ExportMediaKind.VIDEO -> "videos/video_${index}@$stamp.${docExt(media?.document, "mp4")}"
             ExportMediaKind.VOICE -> "voice/voice_${index}@$stamp.ogg"
             ExportMediaKind.ROUND -> "video_messages/round_${index}@$stamp.mp4"
             ExportMediaKind.STICKER -> "stickers/sticker_${index}@$stamp.${docExt(media?.document, "webp")}"
             ExportMediaKind.GIF -> "gifs/gif_${index}@$stamp.${docExt(media?.document, "mp4")}"
-            ExportMediaKind.DOCUMENT -> "documents/" + safeFileName(FileLoader.getDocumentFileName(media?.document))
+            ExportMediaKind.DOCUMENT -> "documents/${index}_" + safeFileName(FileLoader.getDocumentFileName(media?.document))
         }
-        var name = base
-        var n = 2
-        while (!used.add(name)) {
-            name = base.substringBeforeLast('.') + "($n)." + base.substringAfterLast('.')
-            n++
-        }
-        return name
     }
 
     private fun docExt(document: TLRPC.Document?, fallback: String): String {
@@ -466,82 +479,112 @@ object ChatExportHelper {
         session.timeoutRunnable = null
     }
 
-    private fun finishMediaPhase(session: ExportSession) {
-        if (session.finished) return
-        session.finished = true
-        cleanupObservers(session)
-        session.dialog?.setMessage(LocaleController.getString(R.string.InuChatExportPacking))
-        val controller = MessagesController.getInstance(session.account)
-        val title = ExportPeers.dialogTitle(controller, session.dialogId)
-        val items = session.items ?: ArrayList()
-        // entiny: write a plain folder like Telegram Desktop instead of zipping in cache and copying again
-        Utilities.globalQueue.postRunnable {
-            val date = exportStampFormat.get()!!.format(Date())
-            session.skipped = items.count { it.file == null }
-            val folder = ExportFiles.uniqueFile(ExportFiles.exportRoot(), "${ExportFiles.safeTitle(title)}-$date")
-            val html = File(folder, "messages.html")
-            val err = try {
-                if (!folder.mkdirs()) throw Exception("cannot create $folder")
-                for (item in items) {
-                    val src = item.file ?: continue
-                    try {
-                        val dst = File(folder, item.entryName)
-                        dst.parentFile?.mkdirs()
-                        FileInputStream(src).use { input -> FileOutputStream(dst).use { input.copyTo(it, 64 * 1024) } }
-                    } catch (e: Exception) {
-                        FileLog.e("ChatExportHelper: copy ${item.entryName}: ${e.message}")
-                        item.file = null
-                        item.failed = true
+    private fun writePage(session: ExportSession, controller: MessagesController, title: String) {
+        val html = session.options.html
+        val root = ExportFiles.exportRoot()
+        val writer = session.writer ?: run {
+            check(root.isDirectory || root.mkdirs())
+            val stage = if (html) {
+                File(root, ".export-${java.util.UUID.randomUUID()}").also { check(it.mkdir()) }
+            } else {
+                File.createTempFile(".export-", ".tmp", root)
+            }
+            session.staging = stage
+            val file = if (html) File(stage, "messages.html") else stage
+            file.bufferedWriter().also {
+                session.writer = it
+                it.write(if (html) ExportHtml.header(session.history.count, title) else ExportJson.header(session, title))
+            }
+        }
+        val messages = session.history.nextPage(PAGE_SIZE)
+        if (messages.isEmpty()) {
+            check(session.written == session.history.count)
+            writer.write(if (html) "</div></body></html>" else "]}")
+            writer.close()
+            session.writer = null
+            session.history.close()
+            publish(session, root, title)
+            return
+        }
+        if (!html) {
+            for (m in messages) {
+                if (session.aborted) return
+                if (session.written > 0) writer.write(",")
+                writer.write(ExportJson.messageJson(controller, m).toString())
+                session.written++
+            }
+            prepare(session) { writePage(session, controller, title) }
+            return
+        }
+
+        val items = buildItems(session, messages)
+        fun render() {
+            prepare(session) {
+                copyMedia(session, items)
+                if (!session.aborted) {
+                    ExportHtml.writePage(writer, controller, messages, items)
+                    session.written += messages.size
+                    prepare(session) { writePage(session, controller, title) }
+                }
+            }
+        }
+        if (items.isEmpty()) return render()
+        attachLocalPaths(session, items) {
+            AndroidUtilities.runOnUIThread {
+                if (active[session.key] === session) MediaQueue(session, items, ::render).start()
+            }
+        }
+    }
+
+    private fun copyMedia(session: ExportSession, items: List<ExportItem>) {
+        val folder = checkNotNull(session.staging)
+        val buffer = ByteArray(64 * 1024)
+        for (item in items) {
+            if (session.aborted) return
+            val src = item.file
+            if (src != null) {
+                val dst = File(folder, item.entryName)
+                try {
+                    dst.parentFile?.mkdirs()
+                    FileInputStream(src).use { input ->
+                        FileOutputStream(dst).use { output ->
+                            while (!session.aborted) {
+                                val n = input.read(buffer)
+                                if (n < 0) break
+                                output.write(buffer, 0, n)
+                            }
+                        }
                     }
+                } catch (e: Exception) {
+                    dst.delete()
+                    item.file = null
+                    item.failed = true
+                    FileLog.e(e)
                 }
-                html.writeText(ExportHtml.build(session, controller, title, items), Charsets.UTF_8)
-                MediaScannerConnection.scanFile(ApplicationLoader.applicationContext, arrayOf(html.absolutePath), arrayOf("text/html"), null)
-                null
-            } catch (e: Exception) {
-                FileLog.e("ChatExportHelper: save folder failed: ${e.message}")
-                e.message ?: e.javaClass.simpleName
             }
-            AndroidUtilities.runOnUIThread {
-                if (session.aborted || active[session.dialogId] !== session) return@runOnUIThread
-                active.remove(session.dialogId)
-                session.dialog?.dismiss()
-                if (err != null) {
-                    BulletinFactory.of(session.fragment).createErrorBulletin(err).show()
-                    return@runOnUIThread
-                }
-                ExportResultUi.showSaved(session, folder, html, "text/html")
-            }
+            if (item.file == null) session.skipped++
         }
     }
 
-    private fun writeAndShareJson(session: ExportSession) {
-        if (session.finished) return
-        session.finished = true
-        val controller = MessagesController.getInstance(session.account)
-        val title = ExportPeers.dialogTitle(controller, session.dialogId)
-        Utilities.globalQueue.postRunnable {
-            val date = exportStampFormat.get()!!.format(Date())
-            val root = ExportFiles.exportRoot()
-            val file = ExportFiles.uniqueFile(root, "${ExportFiles.safeTitle(title)}-$date$FILENAME_SUFFIX")
-            val err = try {
-                if (!root.exists() && !root.mkdirs()) throw Exception("cannot create $root")
-                file.writeText(ExportJson.build(session, controller, title), Charsets.UTF_8)
-                MediaScannerConnection.scanFile(ApplicationLoader.applicationContext, arrayOf(file.absolutePath), arrayOf("application/json"), null)
-                null
-            } catch (e: Exception) {
-                FileLog.e("ChatExportHelper: save json failed: ${e.message}")
-                e.message ?: e.javaClass.simpleName
+    private fun publish(session: ExportSession, root: File, title: String) {
+        val html = session.options.html
+        val date = exportStampFormat.get()!!.format(Date())
+        val name = "${ExportFiles.safeTitle(title)}-$date" + if (html) "" else FILENAME_SUFFIX
+        val target = ExportFiles.uniqueFile(root, name)
+        val file = if (html) File(target, "messages.html") else target
+        val mime = if (html) "text/html" else "application/json"
+        if (session.aborted) return
+        check(checkNotNull(session.staging).renameTo(target))
+        session.staging = target
+        AndroidUtilities.runOnUIThread {
+            if (!release(session)) return@runOnUIThread
+            session.finished = true
+            session.staging = null
+            session.dialog?.dismiss()
+            runCatching {
+                MediaScannerConnection.scanFile(ApplicationLoader.applicationContext, arrayOf(file.absolutePath), arrayOf(mime), null)
             }
-            AndroidUtilities.runOnUIThread {
-                active.remove(session.dialogId)
-                session.dialog?.dismiss()
-                if (err != null) {
-                    BulletinFactory.of(session.fragment).createErrorBulletin(err).show()
-                    return@runOnUIThread
-                }
-                ExportResultUi.showSaved(session, root, file, "application/json")
-            }
+            ExportResultUi.showSaved(session, if (html) target else root, file, mime)
         }
     }
-
 }

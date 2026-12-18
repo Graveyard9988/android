@@ -53,14 +53,15 @@ internal class ExportItem(val message: TLRPC.Message, val kind: ExportMediaKind,
 }
 
 internal class ExportSession(val fragment: BaseFragment, val account: Int, val dialogId: Long) {
-    val collected = ArrayList<TLRPC.Message>()
-    val seenIds = HashSet<Int>()
+    lateinit var history: ExportHistory
+    var staging: File? = null
+    var writer: java.io.BufferedWriter? = null
+    var written = 0
     var offsetId = 0
     var dialog: AlertDialog? = null
-    var aborted = false
+    @Volatile var aborted = false
     var finished = false
     var options = ExportOptions()
-    var items: ArrayList<ExportItem>? = null
     var observer: NotificationCenter.NotificationCenterDelegate? = null
     var timeoutRunnable: Runnable? = null
     var lastActivityAt = 0L
