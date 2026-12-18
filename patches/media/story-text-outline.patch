@@ -1,0 +1,15 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintView.java
+index 0b83db3595..f38431ccf2 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintView.java
+@@ -3937,7 +3937,9 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
+ 
+     @Override
+     public void onTextOutlineSelected(View v) {
+-        setTextType((selectedTextType + 1) % 4);
++        int type = currentEntityView instanceof TextPaintView
++                ? ((TextPaintView) currentEntityView).getType() : selectedTextType;
++        setTextType((type + 1) % 5);
+     }
+ 
+     @Override
