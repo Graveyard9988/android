@@ -108,6 +108,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE234 | confirm bot commands | active | optionally ask before a tapped bot command is sent, from a message or the bot menu | |
 | FE235 | skip deleted bot messages | active | optionally drop deleted bot messages from chats while still saving them to the deleted messages archive | |
 | FE236 | member messages | active | optionally open a member's messages in a group from the long-press menu in the member list | |
+| FE237 | strict downloads | active | optionally reject incomplete downloads and ignore late chunks on cancellation | |
 | FE046 | **voice transcription** | active | voice transcription via Groq Whisper, Gemini Flash, OpenAI Whisper or GPT transcription models, Cloudflare AI or a custom endpoint |
 | FE047 | insecure endpoints opt-in | active | plain-http providers (e.g. ollama on your lan) work behind an explicit toggle. secure by default |
 
@@ -1151,6 +1152,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E571 | remote-secret-delete | active | distinguish remote secret chat deletion from normal timer expiry | |
 | E572 | confirm-bot-commands | active | confirm tapped bot commands before sending |  |
 | E573 | member-messages | active | search a member's messages from the member menu |  |
+| E574 | incomplete-media-downloads | active | make download completion checks opt-in |  |
 | E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
 | E539 | sender-avatar-preview | active | draw a small sender avatar before the last message preview in group chat rows | |
 | E540 | closed-screen-leaks | active | release closed chats, dialog lists and profiles held by listeners, the photo viewer, navigation and thumbnail or link caches | |
