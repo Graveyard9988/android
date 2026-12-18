@@ -3821,3 +3821,8 @@ message = "Open chat translation controls from the translation bar and show the 
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-18T12:06:56+02:00"
 message = "Keep chats hidden by paranoia mode out of the Channels search tab."
+
+[patches."calls/voip-audio-video.patch"]
+author = "Codex codex@openai.com"
+date = "2026-12-17T11:54:17+03:30"
+message = "Promote pending PiP video sinks and route HD call audio through the selected device."

@@ -1,0 +1,90 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
+index f0fc4d4f27..3635b00799 100755
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
+@@ -798,8 +798,8 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+ 		}
+ 
+ 		synchronized public void swap() {
+-			if (target != null && background != null) {
+-				target = background;
++			if (background != null) {
++				setTarget(background);
+ 				background = null;
+ 			}
+ 		}
+@@ -4063,10 +4063,22 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+ 
+ 	public void switchToSpeaker() {
+ 		AndroidUtilities.runOnUIThread(() -> {
+-			VoipAudioManager vam = VoipAudioManager.get();
+-			if ((isBluetoothHeadsetConnected() && hasEarpiece()) || isHeadsetPlugged || isSpeakerphoneOn()) {
++			if (sharedInstance != this || currentState == STATE_ENDED || currentState == STATE_HANGING_UP || currentState == STATE_FAILED) {
++				return;
++			}
++			if (isHeadsetPlugged || isSpeakerphoneOn()) {
++				return;
++			}
++			if (desu.inugram.helpers.CallAudioHelper.isActive()) {
++				if (audioConfigured && !isBluetoothHeadsetConnected()) {
++					setAudioRoute(AUDIO_ROUTE_SPEAKER);
++				}
+ 				return;
+ 			}
++			if (isBluetoothHeadsetConnected() && hasEarpiece()) {
++				return;
++			}
++			VoipAudioManager vam = VoipAudioManager.get();
+ 			vam.setSpeakerphoneOn(true);
+ 			vam.isBluetoothAndSpeakerOnAsync((isBluetoothOn, isSpeakerOn) -> {
+ 				updateOutputGainControlState();
+@@ -4123,6 +4135,16 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+ 				systemCallConnection.setAudioRoute(systemCallConnection.getCallAudioState().getRoute() == CallAudioState.ROUTE_BLUETOOTH ? CallAudioState.ROUTE_WIRED_OR_EARPIECE : CallAudioState.ROUTE_BLUETOOTH);
+ 			}
+ 		} else if (audioConfigured && !USE_CONNECTION_SERVICE) {
++			if (desu.inugram.helpers.CallAudioHelper.isActive()) {
++				if (!isSpeakerphoneOn()) {
++					setAudioRoute(AUDIO_ROUTE_SPEAKER);
++				} else if (hasEarpiece()) {
++					setAudioRoute(AUDIO_ROUTE_EARPIECE);
++				} else if (isBluetoothHeadsetConnected()) {
++					setAudioRoute(AUDIO_ROUTE_BLUETOOTH);
++				}
++				return;
++			}
+ 			VoipAudioManager vam = VoipAudioManager.get();
+ 			if (hasEarpiece()) {
+ 				vam.setSpeakerphoneOn(!vam.isSpeakerphoneOn());
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java b/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java
+index d489708192..f9aee5950f 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java
+@@ -1459,21 +1459,19 @@ public class VoIPFragment implements
+     }
+ 
+     public void switchToPip() {
+-        if (isFinished || instance == null) {
++        if (isFinished || instance != this || VoIPService.getSharedInstance() == null) {
+             return;
+         }
+-        isFinished = true;
+-        if (VoIPService.getSharedInstance() != null) {
+-            int h = instance.windowView.getMeasuredHeight();
+-            VoIPPiPView.show(instance.activity, instance.currentAccount, instance.windowView.getMeasuredWidth(), h, VoIPPiPView.ANIMATION_ENTER_TYPE_TRANSITION);
+-            if (instance.lastInsets != null) {
+-                VoIPPiPView.topInset = instance.lastInsets.getSystemWindowInsetTop();
+-                VoIPPiPView.bottomInset = instance.lastInsets.getSystemWindowInsetBottom();
+-            }
++        int h = instance.windowView.getMeasuredHeight();
++        VoIPPiPView.show(instance.activity, instance.currentAccount, instance.windowView.getMeasuredWidth(), h, VoIPPiPView.ANIMATION_ENTER_TYPE_TRANSITION);
++        if (instance.lastInsets != null) {
++            VoIPPiPView.topInset = instance.lastInsets.getSystemWindowInsetTop();
++            VoIPPiPView.bottomInset = instance.lastInsets.getSystemWindowInsetBottom();
+         }
+         if (VoIPPiPView.getInstance() == null) {
+             return;
+         }
++        isFinished = true;
+ 
+         speakerPhoneIcon.animate().alpha(0).setDuration(150).setInterpolator(CubicBezierInterpolator.DEFAULT).start();
+         backIcon.animate().alpha(0).setDuration(150).setInterpolator(CubicBezierInterpolator.DEFAULT).start();
